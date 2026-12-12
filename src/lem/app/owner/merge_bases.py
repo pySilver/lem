@@ -93,7 +93,28 @@ def needs_base(record: Record) -> bool:
 
 
 def read_base(here: Here, ref: str) -> Head:
-    """Origin's last fetched commit and its tree."""
+    """Origin's last fetched commit, read now, and its tree, read once for each commit."""
     checkout, git = here.where.checkout, here.ports.git
     head = git.remote_head(checkout, ref)
-    return head, git.tree(checkout, head) if head else None
+    if head is None:
+        return None, None
+    return head, TREES.of(here, head)
+
+
+@dataclass
+class Trees:
+    """The tree of each commit read so far in this process: a commit names its tree for good,
+    so a tree read once for a commit is the tree of every later read of that commit."""
+
+    known: dict[str, str] = field(default_factory=dict)
+
+    def of(self, here: Here, commit: str) -> str:
+        """The tree of `commit`, read at its first need."""
+        tree = self.known.get(commit)
+        if tree is None:
+            tree = here.ports.git.tree(here.where.checkout, commit)
+            self.known[commit] = tree
+        return tree
+
+
+TREES = Trees()

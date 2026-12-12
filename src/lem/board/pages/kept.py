@@ -4,16 +4,18 @@ branch at its tip, and the version a page and its stream compare. `observations.
 each workspace, and its watch reads it again each tick.
 
 A tick reads what is cheap every time: the stamps of the watched files (`watched.py`), the
-server's results of the owner's acts (`live.py`), every branch's tip in one
-`git for-each-ref`, and `forge.json` at the wall clock, for the pull requests a missed look
-starves (`missed.py`). The rest is read again only when its inputs moved: the records when a stamp
-moved; the settings when a branch tip, `.git/HEAD`, origin's default branch or a settings file
-moved, since the team's file counts as the base branch has it (`settings/base.py`); a task's
+server's results of the owner's acts (`live.py`), every local branch's tip and origin's copy of
+each branch the settings read in one `git for-each-ref`, and `forge.json` at the wall clock,
+for the pull requests a missed look starves (`missed.py`). The rest is read again only when its
+inputs moved: the records whose `task.json` moved when a stamp moved; the settings when a
+branch tip, origin's copy of origin's default branch or of the base its file names,
+`.git/HEAD`, origin's default branch or a settings file moved, since the team's file counts as
+the newer copy of the base branch has it (`settings/base.py`, `settings/base_copy.py`); a task's
 branch facts when its tip or the base's tip moved; the terminal's sessions and the merge bases
 once in `REFRESH_SECONDS`.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.board import watched
@@ -70,20 +72,22 @@ class Kept:
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Tick:
     """One read of one workspace: the board kept before (None at the first), the workspace with
-    its ports, Lem's home folder, the server's environment, and the moment on its clock."""
+    its ports, Lem's home folder, the server's environment, the moment on its clock, and the
+    records as they were last parsed, which the watch keeps from one tick to the next."""
 
     before: Kept | None
     here: Here
     home: Path
     environ: Mapping[str, str]
     now: float
+    parsed: survey.Parsed = field(default_factory=survey.Parsed)
 
     def kept(self, acts: str) -> Kept:
         """The board now, with the results of the owner's acts `acts` in its version. The
         stamps and the tips are read before what they stand for, so a write between the two
         leaves the board's version older than its contents, and its pages owe a refresh."""
         stamps = watched.look(self.here.where.state, self.home, revision=acts).version
-        tips, problem = snapshot.tips_of(self.here)
+        tips, problem = snapshot.tips_of(self.here, base_of(self.before))
         inputs = inputs_of(self.here.where.checkout, self.home, tips)
         found = self.found(self.settings(inputs), stamps)
         return Kept(
@@ -116,11 +120,16 @@ class Tick:
         return for_views(checkout, self.home, self.environ, git)
 
     def found(self, settings: Loaded, files: str) -> snapshot.Snapshot:
-        """The records, read again when a stamp moved, with the live facts of their interval."""
+        """The records, read again when a stamp moved, with the live facts of their interval:
+        only the records whose `task.json` moved are parsed again (`survey.Parsed`), so a
+        write to another watched file, as a session's line in its `sessions.jsonl`, parses
+        none."""
         before = self.before
         state = self.here.where.state
         unmoved = before is not None and before.files == files
-        records = before.found.read if before and unmoved else survey.records(state)
+        records = (
+            before.found.read if before and unmoved else self.parsed.records(state)
+        )
         if before is None or self.live_due():
             demo = (state / gather.DEMO).is_file()
             return snapshot.capture(self.here, settings, records, demo=demo)
@@ -155,6 +164,15 @@ class Tick:
         return key, branch.at_tip(git, checkout, tip, place)
 
 
+def base_of(before: Kept | None) -> str | None:
+    """The base that the kept settings name, whose copy at origin the tips take beside
+    origin's default branch; none at the first tick, whose settings are read anyway."""
+    if before is None:
+        return None
+    named = before.found.settings.branch
+    return named.base
+
+
 def recorded(state: Path, slug: str) -> bool:
     """Whether `state` holds a record of the task `slug`; a name that is no task's has none."""
     named = places.SLUG.fullmatch(slug) is not None
@@ -162,8 +180,8 @@ def recorded(state: Path, slug: str) -> bool:
 
 
 def inputs_of(checkout: Path, home: Path, tips: Mapping[str, str]) -> str:
-    """The digest of what the settings' load reads: every local branch's tip and the stamps of
-    the files it reads."""
+    """The digest of what the settings' load reads: every local branch's tip, origin's copy of
+    each branch it reads (`snapshot.tips_of`), and the stamps of the files it reads."""
     return watched.digest(
         watched.settings_files(checkout, home), repr(sorted(tips.items()))
     )

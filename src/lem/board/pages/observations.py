@@ -22,6 +22,7 @@ from lem.board import count_look, counts, turns, workspaces
 from lem.board.duties import context
 from lem.board.pages import kept, live
 from lem.board.views.backlog.kept import Shelf
+from lem.store import survey
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -38,13 +39,15 @@ NAME = "the watch of the boards"
 @dataclass
 class Keeper:
     """One workspace's board, read under its lock, its counts with the version and the moment
-    they were counted at, and its backlog as its pages last read it (`backlog/kept.py`)."""
+    they were counted at, its backlog as its pages last read it (`backlog/kept.py`), and its
+    records as its last tick parsed them (`survey.Parsed`)."""
 
     lock: Lock = field(default_factory=Lock)
     board: kept.Kept | None = None
     count: counts.Count = field(default_factory=counts.Count)
     counted: tuple[str, float] = ("", 0)
     shelf: Shelf = field(default_factory=Shelf)
+    parsed: survey.Parsed = field(default_factory=survey.Parsed)
 
     def read(
         self, space: Workspace, home: Path, environ: Mapping[str, str]
@@ -54,7 +57,12 @@ class Keeper:
             before = self.board
             here = before.found.here if before else context.bound(space, environ, home)
             tick = kept.Tick(
-                before=before, here=here, home=home, environ=environ, now=monotonic()
+                before=before,
+                here=here,
+                home=home,
+                environ=environ,
+                now=monotonic(),
+                parsed=self.parsed,
             )
             self.board = tick.kept(live.revision(space.state))
             return self.board

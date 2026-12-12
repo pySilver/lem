@@ -36,6 +36,7 @@ from lem.ports.git_facts import (
     Pending,
     RebaseState,
 )
+from lem.ports.git_refs import Tips
 from lem.ports.git_worktree import Registered
 
 if TYPE_CHECKING:
@@ -662,6 +663,11 @@ class ModelGit:
 
     def unchanged(self, where: Path, path: str, body: bytes) -> bool:
         return self.on_disk(where).get(path) == body
+
+    def branch_tips(self, where: Path) -> Tips:
+        return Tips(
+            local=dict(self.branches), fetched=dict(self.fetched), default=self.default
+        )
 
     # ---- GitRewrite ----
 

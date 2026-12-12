@@ -10,9 +10,15 @@ The newest open (`newest_open`) says where and in which phase the task's session
 that carries the task now (`carrier`) is that open too, but none when it is a here open
 (`acts.HERE`) that a later close of the same session follows: the owner's own session, which
 carries the task no more once its shape let it go.
+
+A reader that reads every task's file again and again, as the board server's list of sessions
+does at each run of its watch, reads them through `kept`: each file's acts are kept with the
+stamp the file had before its read, and read again only when that stamp moved.
 """
 
 import contextlib
+import threading
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -21,13 +27,16 @@ from msgspec.structs import replace
 from lem.app.sessions.acts import HERE, Act, Close, Open, Wake
 from lem.kernel import files, locks
 from lem.model.task.table import ENDED
-from lem.store import guard, tasks
+from lem.store import guard, survey, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
 
 ACTS = "session-acts.jsonl"
+
+# A file's acts with the stamp the file had before they were read.
+type Held = tuple[survey.Stamp, tuple[Act, ...]]
 
 
 def append(folder: Path, act: Act) -> None:
@@ -59,6 +68,41 @@ def read(folder: Path) -> tuple[Act, ...]:
         with contextlib.suppress(msgspec.DecodeError):
             found.append(msgspec.json.decode(raw, type=Act))
     return tuple(found)
+
+
+@dataclass
+class Kept:
+    """The acts of each file as `kept` last read them, by the file's path, shared by every
+    thread of the process."""
+
+    held: dict[Path, Held] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def read(self, folder: Path) -> tuple[Act, ...]:
+        """The acts of the task folder `folder`, read again when the file's stamp moved."""
+        guard.readable(folder.parents[1])
+        path = folder / ACTS
+        stamp = survey.stamped(path)
+        with self.lock:
+            found = self.held.get(path)
+        if stamp is not None and found is not None and found[0] == stamp:
+            return found[1]
+        acts = read(folder)
+        with self.lock:
+            self.held.pop(path, None)
+            if stamp is not None:
+                self.held[path] = (stamp, acts)
+        return acts
+
+
+KEPT = Kept()
+
+
+def kept(folder: Path) -> tuple[Act, ...]:
+    """What `read` gives, kept while the stamp of the file (inode, size, change time) stays:
+    a writer appends, which moves its size and time. The stamp is read before the file, so a
+    write between the two moves it again, and the next call reads the file."""
+    return KEPT.read(folder)
 
 
 def same(one: str | None, other: str | None) -> bool:

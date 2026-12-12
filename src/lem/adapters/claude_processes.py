@@ -8,16 +8,30 @@ are what it runs now: a command of the Bash tool, a background one and a subagen
 hook's process, `caffeinate` (read on the owner's Mac with Claude Code 2.1.330, 2026-11-22:
 `signs.py` on `main`). The process table is psutil's, behind `Table`, so that a test gives its
 own.
+
+On macOS the children of a process are the kernel's list of the processes whose parent it is
+(`proc_listchildpids` of the system's libproc), one call; psutil's `children` reads the parent
+of every process on the machine to find them, which took 35 ms of CPU for each call with 1,175
+processes on the owner's Mac (2026-12-12, task lighter-board-server), and a list of 36 sessions
+makes 36 calls. Elsewhere psutil's `children` stays.
 """
 
+import contextlib
+import ctypes
+import sys
+from ctypes.util import find_library
 from typing import TYPE_CHECKING, Protocol, Self
 
 import msgspec
 import psutil
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable
     from pathlib import Path
+
+# How many child pids the first buffer of a list holds; a list that fills it is read again with
+# a larger one.
+FIRST = 64
 
 
 class Table(Protocol):
@@ -30,16 +44,59 @@ class Table(Protocol):
 
 
 class Machine:
-    """The process table of this machine, through psutil."""
+    """The process table of this machine, through psutil, with the kernel's list of a
+    process's children on macOS."""
 
     def children(self, pid: int) -> tuple[str, ...] | None:
         """The command lines of the direct children of the process `pid`; None when it is
         gone or the table does not read."""
         try:
-            found = psutil.Process(pid).children()
+            found = kids(psutil.Process(pid))
         except psutil.Error, OSError:
             return None
         return tuple(command_line(child) for child in found)
+
+
+def kids(process: psutil.Process) -> list[psutil.Process]:
+    """The direct children of `process` that still live when they are read."""
+    if LISTER is None:
+        return process.children()
+    found: list[psutil.Process] = []
+    for pid in child_pids(LISTER, process.pid):
+        with contextlib.suppress(psutil.Error):
+            found.append(psutil.Process(pid))
+    return found
+
+
+type Lister = Callable[[int, ctypes.Array[ctypes.c_int], int], int]
+
+
+def lister() -> Lister | None:
+    """The system's `proc_listchildpids` on macOS; None on another system."""
+    name = find_library("proc") if sys.platform == "darwin" else None
+    if name is None:
+        return None
+    listed = ctypes.CDLL(name, use_errno=True).proc_listchildpids
+    listed.argtypes = (ctypes.c_int, ctypes.c_void_p, ctypes.c_int)
+    listed.restype = ctypes.c_int
+    return listed
+
+
+def child_pids(listed: Lister, pid: int) -> tuple[int, ...]:
+    """The pids of the processes whose parent is `pid`, in one call of the kernel's list;
+    `OSError` when the list does not read."""
+    size = FIRST
+    while True:
+        buffer = (ctypes.c_int * size)()
+        count = listed(pid, buffer, ctypes.sizeof(buffer))
+        if count < 0:
+            raise OSError(ctypes.get_errno(), "proc_listchildpids did not read")
+        if count < size:
+            return tuple(buffer[:count])
+        size *= 4
+
+
+LISTER = lister()
 
 
 class ProcessFile(msgspec.Struct, frozen=True, kw_only=True):

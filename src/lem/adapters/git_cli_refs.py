@@ -1,6 +1,7 @@
 """The facts of the refs of the `Git` port through real git (`GitRefs`): origin's default
-branch, the commit a full ref names, the branches whose tip holds a path, and whether a
-checkout's file is a given text as git would commit it.
+branch, the commit a full ref names, the branches whose tip holds a path, whether a
+checkout's file is a given text as git would commit it, and the tips of every branch, local or
+origin's copy, with origin's default branch, in one `for-each-ref`.
 
 A ref or a path is absent only by git's own answer that it is not there: `symbolic-ref --quiet`
 and `rev-parse --verify --quiet` exit 1, and `ls-tree` exits 0 with no line. Every other failure
@@ -15,6 +16,7 @@ from typing import TYPE_CHECKING
 from lem.adapters.git_cli_facts import said_by
 from lem.adapters.git_cli_shell import GIT, QUIET, TIMEOUT, Shell, last_words, own
 from lem.ports.faults import Unanswered
+from lem.ports.git_refs import Tips
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,8 +35,8 @@ DIGESTS = ((40, "sha1"), (64, "sha256"))
 
 
 class Refs(Shell):
-    """Origin's default branch, a ref's commit, the branches that hold a path, and whether a
-    checkout's file is a text as git would commit it."""
+    """Origin's default branch, a ref's commit, the branches that hold a path, whether a
+    checkout's file is a text as git would commit it, and every branch's tip."""
 
     def origin_default(self, where: Path) -> str | None:
         ran = self.tried(where, "symbolic-ref", QUIET, ORIGIN_HEAD)
@@ -59,6 +61,37 @@ class Refs(Shell):
     def unchanged(self, where: Path, path: str, body: bytes) -> bool:
         found = self.said(where, "hash-object", f"--path={path}", "--", path)
         return found == blob_id(body, found)
+
+    def branch_tips(self, where: Path) -> Tips:
+        lines = self.said(where, "for-each-ref", TIPS, HEADS, FETCHED).splitlines()
+        rows = [f"{line} ".split(" ", 2) for line in lines]
+        return Tips(
+            local=local_of(rows), fetched=fetched_of(rows), default=default_of(rows)
+        )
+
+
+def local_of(rows: list[list[str]]) -> dict[str, str]:
+    """Each local branch's tip by its name, of the `for-each-ref` rows of `TIPS`."""
+    return {
+        ref.removeprefix(HEADS): sha for sha, ref, _ in rows if ref.startswith(HEADS)
+    }
+
+
+def fetched_of(rows: list[list[str]]) -> dict[str, str]:
+    """The tip of origin's copy of each branch by the branch's name, of the rows; origin's
+    HEAD, a name of another of them, is left out."""
+    return {
+        ref.removeprefix(FETCHED): sha
+        for sha, ref, symref in rows
+        if ref.startswith(FETCHED) and not symref.strip()
+    }
+
+
+def default_of(rows: list[list[str]]) -> str | None:
+    """The branch origin's HEAD names, of the rows; None when the clone records none."""
+    named = (symref.strip() for _, ref, symref in rows if ref == ORIGIN_HEAD)
+    symref = next(named, "")
+    return symref.removeprefix(FETCHED) if symref.startswith(FETCHED) else None
 
 
 def tips(shell: Shell, where: Path) -> dict[str, str]:

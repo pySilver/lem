@@ -1,5 +1,5 @@
 """The records and the live facts shared by a page and its version, and the tips of every local
-branch."""
+branch with origin's copies of the branches the settings read."""
 
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from lem.app.owner import merge_bases, sessions
 from lem.kernel import clock
 from lem.ports.faults import Unanswered
+from lem.settings.base_copy import FETCHED
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -15,6 +16,10 @@ if TYPE_CHECKING:
     from lem.settings.effective import Effective
     from lem.settings.load import Loaded
     from lem.store.survey import Survey
+
+
+# The tips by name, and why none read when git did not say.
+type Tipped = tuple[dict[str, str], str | None]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -79,10 +84,18 @@ def with_files(found: Snapshot, loaded: Loaded, read: Survey) -> Snapshot:
     )
 
 
-def tips_of(here: Here) -> tuple[dict[str, str], str | None]:
-    """Every local branch's tip, in one read; none, and why, when git did not say."""
+def tips_of(here: Here, base: str | None) -> Tipped:
+    """Every local branch's tip by its name, and by its full ref origin's copy of each branch
+    the settings read (`settings/base.py`): origin's default branch and the base `base` that
+    its file names. All in one read; none, and why, when git did not say. Origin's copies are
+    there so that a commit of the team's file that a fetch brings to origin's copy alone moves
+    the tips, which the settings' load reads (`base_copy.newest`)."""
     checkout = here.where.checkout
     try:
-        return here.ports.git.heads(checkout), None
+        found = here.ports.git.branch_tips(checkout)
     except Unanswered as error:
         return {}, f"The branches of {checkout} did not read: {error}"
+    fetched = found.fetched
+    read = sorted({name for name in (found.default, base) if name in fetched})
+    copies = {f"{FETCHED}{name}": fetched[name] for name in read}
+    return {**found.local, **copies}, None

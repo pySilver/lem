@@ -10,6 +10,7 @@ import msgspec
 from lem.settings import places
 
 if TYPE_CHECKING:
+    import os
     from collections.abc import Iterable
     from pathlib import Path
 
@@ -56,11 +57,22 @@ class ViewStamp(msgspec.Struct, frozen=True):
 
 
 def stamped(path: Path) -> Stamp | None:
-    """A file's name, inode, size and change time."""
+    """A file's name, inode, size and change time, through a link: a whole write
+    (`files.write_whole`) writes at a link's target, so the stamp of the link itself would not
+    move. A link whose target is gone or cannot be reached is stamped as the link."""
     with contextlib.suppress(FileNotFoundError, NotADirectoryError):
-        facts = path.lstat()
+        facts = followed(path)
         return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
     return None
+
+
+def followed(path: Path) -> os.stat_result:
+    """The facts of `path` through a link, or of the link itself when its target is gone or
+    cannot be reached (a loop of links)."""
+    try:
+        return path.stat()
+    except OSError:
+        return path.lstat()
 
 
 def files(state: Path, home: Path) -> Iterable[Path]:

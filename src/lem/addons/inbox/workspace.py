@@ -1,5 +1,11 @@
-"""One Inbox duty for a real workspace and the board URL that reaches it."""
+"""One Inbox duty for a real workspace and the board URL that reaches it.
 
+The look reads the workspace's records through a parse this process keeps for each state
+folder (`survey.Parsed`): each look reads the stamp of every `task.json` again and parses again
+only the records whose stamp moved, so it reads them as fresh as a parse of every file would.
+"""
+
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import httpx
@@ -19,9 +25,11 @@ from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
 from lem.model.owner import waiting
-from lem.store import guard
+from lem.store import guard, survey
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.addons.inbox.away_read import Away
     from lem.addons.inbox.records import Record
     from lem.records.base import Moment
@@ -61,7 +69,7 @@ def looked(
     owner, no task's ask needs the server, and the record holds nothing) needs no complete look
     and no call of the Inbox's status, a reconciliation does."""
     called = here.bound(workspace.checkout)
-    seen = looking.current(called, now)
+    seen = looking.current(called, now, PARSES.records(workspace.state))
     if seen.unknown is not None:
         return store.read(workspace.state)
     moved = move_step.step(called, seen, link, transport, away=away)
@@ -109,3 +117,18 @@ def joined(record: Record, problem: str | None) -> Record:
     if problem is None:
         return record
     return msgspec.structs.replace(record, problem=joined_line(record.problem, problem))
+
+
+@dataclass
+class Parses:
+    """The records of each state folder as the look last parsed them, by the folder; only the
+    Inbox's loop reads them."""
+
+    kept: dict[Path, survey.Parsed] = field(default_factory=dict)
+
+    def records(self, state: Path) -> survey.Survey:
+        """The records of `state`, each file whose stamp moved parsed again."""
+        return self.kept.setdefault(state, survey.Parsed()).records(state)
+
+
+PARSES = Parses()

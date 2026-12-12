@@ -172,8 +172,9 @@ def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:
 
 def newest(here: Here, record: Record) -> Open | None:
     """The session that carries the task of `record`: its newest open, but not the owner's
-    own session once its here shape let it go."""
-    return log.carrier(log.read(here.folder(record.task.slug)))
+    own session once its here shape let it go; from its acts as kept while their file stays
+    (`log.kept`)."""
+    return log.carrier(log.kept(here.folder(record.task.slug)))
 
 
 def entry(
@@ -218,6 +219,6 @@ def read_now(
 
 def closed_why(here: Here, slug: str, session: str) -> str | None:
     """Why Lem closed the session `session`, or None while it did not."""
-    acts = log.of_session(log.read(here.folder(slug)), session)
+    acts = log.of_session(log.kept(here.folder(slug)), session)
     closes = [act.why for act in acts if isinstance(act, Close)]
     return closes[0] if closes else None
