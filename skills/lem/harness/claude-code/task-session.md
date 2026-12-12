@@ -15,7 +15,7 @@ that runs with `already: true`. It writes `session.md` into the task directory a
 agterm's own words:
 
 ```bash
-agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude \"Read TASK_DIR/session.md and follow it.\"'"
+agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude --append-system-prompt-file FILE --exclude-dynamic-system-prompt-sections \"Read TASK_DIR/session.md and follow it.\"'"
 ```
 
 then `agtermctl session move --to bottom`, and never `agtermctl session select`: the task's session
@@ -42,6 +42,37 @@ installed, Claude Code 2.1.330) showed:
   left agterm's tree at once. A task whose agent ended has no session, and the board says so.
 - Each idle session posts agterm's "Claude is waiting for your input". One of the trial's two
   sessions closed 1.3 s after such a notice with no command of the trial's, most likely by a hand.
+
+`FILE` is `system-prompts/RELEASE-DIGEST.md` in Lem's home folder, which `adapters/claude_texts.py`
+writes: the header of `system-prompt.md` beside this file, filled with the release and the root of
+the `lem` that opens the session, then `SKILL.md`, `../claude-code.md` and `prompts/session.md` of
+that root, each below a line `===== PATH =====`. It names no task and no time, so every task session
+of one release and one root shares its bytes and one cache entry; Claude Code puts it at the end of
+the system prompt, and `--exclude-dynamic-system-prompt-sections` keeps the working folder, the
+environment, the memory paths and the git status out of it, so a commit between two launches keeps
+the cached prefix. The two flags come after `--model`, `--effort` and `--plugin-dir` (below), and
+the first prompt stays the transcript's first `user` record whole, as `claude_transcript.LAUNCH`
+reads it (the probe of 2026-12-11, Claude Code 2.1.346, print mode).
+
+`DIGEST` is 12 hex digits of the sha256 of the bytes, so a checkout of Lem with the same version
+number never writes its texts under the installed release's name. A launch writes the file only when
+no file has that name (`kernel.files.publish`, a link one writer wins), and nothing of Lem removes
+one (86,675 bytes for the texts of the task standing-texts-in-the-system-prompt, 2026-12-12): the
+saved launch line of a task open across releases names its file. So a relaunch of agterm after
+`brew upgrade`, which keeps Lem's home folder, starts Claude Code with the old release's file. The
+header's steps come first: "First: is this the task's newest session?" of `prompts/session.md`
+closes a pane a newer session replaced, and when `lem version` gives another `version` or `root`
+than the header names, the session hands over with `lem session next SLUG --update` in the header's
+own steps, since the old root may be gone. The fresh session gets the file of the release that
+runs. A line whose `--plugin-dir` names the data folder of a removed release gets no repair of Lem's.
+
+`lem session open` refuses with `claude-too-old` and the update line, before agterm opens a pane,
+when `claude --version` of the first `claude` on the caller's `PATH` names a release below 2.1.98,
+or none (`claude_launch.floor_refusal`, which `lem doctor`'s Claude Code row calls too); a Claude
+Code that rejects a flag ends at once, and its pane, opened with no `--wait`, closes with the error.
+2.1.98 added `--exclude-dynamic-system-prompt-sections` "to print mode" (`CHANGELOG.md` of
+anthropics/claude-code, read 2026-12-12); that it takes both flags in an interactive session rests
+on reasoning, since Lem ran them only on 2.1.346.
 
 `lem session open` puts the model and the effort of `seats.session` on the launch line
 (`claude/opus:high` when no file names the seat); a part that a named seat leaves out is the

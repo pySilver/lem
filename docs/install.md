@@ -22,7 +22,9 @@ when you type `install`.
 
 - [agterm](https://agterm.com) for task sessions and pages.
 - [agterm skill](https://agterm.com) from the agterm Help menu.
-- [Claude Code](https://code.claude.com/docs) for the agents.
+- [Claude Code](https://code.claude.com/docs) 2.1.98 or newer for the agents. With an older
+  release, `lem doctor` fails and Lem opens no task session. To update it, run
+  `brew upgrade --cask claude-code`, or `claude update` for the native install.
 - [git](https://git-scm.com) for branches and worktrees.
 - [GitHub CLI](https://cli.github.com) 2.99.0 or newer for pull requests and issues. Install `gh`
   and sign in with `gh auth login`. Release 2.99.0 is the first with `gh pr comment --attach`, which
