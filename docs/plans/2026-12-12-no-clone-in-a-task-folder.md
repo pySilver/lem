@@ -51,7 +51,12 @@ flowchart TD
 ## Tasks
 
 1. **`lem probe add` and `lem probe remove`** (criteria 1, 2, 3, 5). Tests after: the command's
-   module and its refusal decide where its cases belong.
+   module and its refusal decide where its cases belong. The new noun changes `shapes.tree()`, so
+   `test_the_tree_is_the_one_tree_json_holds` in `tests/unit/cli/test_tree.py` fails after this
+   task until `tests/unit/cli/tree.json` holds the noun and its verbs. That data file is the
+   tester's, in its run after the build (rule 3 of `agents/lem-builder.md`: a builder edits no
+   test): the builder's brief says so, and its report names the case `not run: tree.json is the
+   tester's, run 2` (question 12 of the talk).
    - A new noun `probe` in `src/lem/cli/nouns.py`, with the verbs `add` and `remove` in
      `src/lem/cli/probe/` (as the other nouns with verbs), and the work in the app layer, a module
      of `src/lem/app/tasks/` (for example `probes.py`), within the import-linter layers.
