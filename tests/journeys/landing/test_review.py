@@ -20,6 +20,7 @@ from journeys.test_skeleton import (
     SUBJECT,
     Killed,
     World,
+    brief_facts,
     command,
     explained,
     lem,
@@ -794,8 +795,7 @@ def test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_p
     assert all(f"`{path}`" in details for path in (HELD, same_place, other_place))
     shown = merge_brief(capsys, world)
     assert shown["ok"] is True, shown
-    body = world.task_folder.joinpath(shown["result"]["brief"]).read_text()
-    facts = json.loads(body.split("```json\n", 1)[1].split("\n```", 1)[0])
+    facts = brief_facts(world, shown)
     assert facts["filed"] == sorted((HELD, same_place, other_place))
     named = world.record()["landing"]["proposed"]["details"]
     assert facts["files"]["pull_request_details"] == str(world.task_folder / named)

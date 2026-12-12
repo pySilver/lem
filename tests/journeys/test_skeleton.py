@@ -274,6 +274,13 @@ def under(text: str, heading: str) -> list[str]:
     return after[:end]
 
 
+def brief_facts(world: World, shown: Envelope) -> Envelope:
+    """The facts of the merge agent's brief that `shown`, the envelope of `brief`, names:
+    the one JSON block of the brief's file."""
+    said = (world.task_folder / shown["result"]["brief"]).read_text()
+    return json.loads(said.split("```json\n", 1)[1].split("\n```", 1)[0])
+
+
 def made(folder: Path, monkeypatch: pytest.MonkeyPatch) -> World:
     """A repository with Lem's settings on `main`, its forge, and the ports bound to them."""
     files = {"README.md": b"The README says recieve.\n", ".lem/settings.toml": SETTINGS}
@@ -801,8 +808,7 @@ def test_a_cut_after_the_pull_requests_edit_adopts_it_and_edits_it_no_more(
     )
     shown = brief(capsys, world)
     assert shown["ok"] is True, shown
-    said = Path(shown["result"]["brief"]).read_text()
-    facts = json.loads(said.split("```json\n", 1)[1].split("\n```", 1)[0])
+    facts = brief_facts(world, shown)
     assert facts["files"]["pull_request_details"] == str(world.task_folder / newest)
 
 
