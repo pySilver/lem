@@ -27,6 +27,7 @@ from journeys.test_skeleton import (
     made,
     teammate,
 )
+from lem.app.landing.propose_picture import MARK, lems
 from lem.kernel import clock
 
 if TYPE_CHECKING:
@@ -101,6 +102,12 @@ def rechecked(
                 stood = envelope["result"].get("stood")
                 assert stood == (before if stands else None), envelope
     found = task.record()["landing"]
+    # the pull request keeps one picture comment, of the new tip: the one of the page that
+    # stands is edited in place, and a new page's picture replaces it in a new comment
+    marker = MARK.format(tip=tip(task), round=found.get("round", 1))
+    (picture,) = (one for one in task.forge.notes[found["pull"]["number"]] if lems(one))
+    assert picture.body.startswith(marker), picture
+    assert (picture.id in task.forge.comment_edits) == stands, task.forge.comment_edits
     assert (found["checked"]["outcome"], found["checked"]["base"]) == ("passed", base)
     assert due(capsys, task) == "merge"
     done = merge(capsys, task, "--via", "server", "--standing")
