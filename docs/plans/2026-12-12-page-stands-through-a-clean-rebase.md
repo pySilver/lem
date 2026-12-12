@@ -63,3 +63,32 @@ flowchart TD
 - The real time saved: Astra's 746 turns and 25 pictures are an unmeasured estimate, and this task measures none.
 - A page that a hand edited after it was made: the copy takes the files as they are.
 - The notes of a page that Lem 0.4.31 made: it kept no copy of them, so a page of 0.4.31 stands on its lines alone (criterion 5), and a change of the notes alone between its tip and the new one is not seen (question 4 of the plan talk).
+
+## Plan talk
+
+Who argued the plan: the reviewer, codex with GPT 6.3 Astra at high (the seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml`, as its pane's status line showed it); the defender, claude with Opus 5.5 at high (its pane's status line). Two families. Seven messages; the bound of these rules is 34.
+
+The say-back agreed with the criteria and the code: no question 1.
+
+The list, as the reviewer gave it:
+
+2. **Task 1 took the drafts' lines file as the lines of the published page**, which a later round on the same tip writes again before its `--made`. Repaired (9ce8db819): `--made` keeps `explainer/TIP/lines.md` beside the page; a page of Lem 0.4.31 counts its drafts' file only when it was not written after `Page.at`. The reviewer held it: a cut of `--made` after the page, the picture and the lines copy and before the record (a full disk, as on this machine on 2026-11-28) leaves later files under the record of an earlier round, and the picture comment keeps the earlier picture. The defender refuted it on the input (a later round with no review answered after the page, a cut inside one command's local writes, then a clean rebase before the builder runs again). It held a second time: **a design choice**, the kept copy as it stands against a copy that also proves the files are of the record's round; the ladder decides it (below).
+3. **A decision written after the copy and before a retried proposal.** Refuted: a builder's page meets the same case today (`explainer_row.holds` and `propose_picture.picture_ready` hold by tip and round; `explainer_held.lacking` runs only inside `--made`). Closed. Settled by the two, not checked by the review.
+4. **The notes' `## Decisions` and what the notes leave open are on the page but not in the lines.** Repaired (d8108b02d): `--made` keeps `explainer/TIP/notes.md`, and task 1 compares it with `notes.md` now; a page of 0.4.31 stands on its lines alone (criterion 5). Closed, same decision as 2. Settled by the two, not checked by the review.
+5. **The Inbox's second look.** Repaired (91bd1557f): a page stands only on a first look (the ruling "A page with no code", 2026-12-08). The reviewer held it at the cause: the rule also makes a new page when his approval of the old tip carries to the new one and no second question goes (PR 343 of `merge-explainer-check-your-read`: his look at 0b2b5913d, the same lines and diff counts at 872e659e0, his approval stood). The defender refuted it with `prompts/landing-explainer.md`, step 1 ("only `propose` judges whether it stands"): the page comes before that judgment. It held a second time: **a design choice**, the first-look rule against a page that stands also after his look; the ladder decides it (below).
+6. **An exact merge tree does not show a commit the base took whole.** Repaired (ab4fa7602): task 1 compares git's `diff_stat` of the old and the new change, cause "other files". The reviewer held it on a mode change (no mode in `DiffStat`); the defender refuted it on the input (4 mode changes in 1996 commits on `main` since 2026-11-01). Closed. Settled by the two, not checked by the review.
+7. **Which picture comment an edit takes after A → B → C, and after a cut run.** Repaired (4244c302f): the new tip's marker first, then the marker of the proposal on record, the text names the tip the page was first made for, and the comment taken is never deleted. Closed. Settled by the two, not checked by the review.
+8. **One cause "other lines" cannot say the checks line.** Repaired (b529ed252): the cause names the first part of the lines that differs, and `--made` asks the rule again and writes its cause into the page record. Closed. Settled by the two, not checked by the review.
+9. **The journeys and the test doubles the change meets.** Repaired (ded137bbb): the helper of `tests/journeys/explaining.py` takes both ends; `LocalForge` and `gh_standin.commented` gain the edit. The reviewer held it on notes the journey writes outside the task folder; the defender refuted it (`explainer_inputs.present`: none on both sides compares the same). Closed. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added:
+
+- the copies `explainer/TIP/lines.md` and `explainer/TIP/notes.md` (questions 2 and 4): a layer over the decision "What the page tells is compared word for word", which cites criterion 4 and decision 3 of the task's record; question 4 closed as a layer, question 2 went to the ladder;
+- the comparison of `diff_stat` (question 6): a layer over "the same is the exact merge tree", which cites the ask and criterion 1; closed;
+- the first-look rule (question 5): at the cause, on the ruling "A page with no code"; went to the ladder.
+
+No question was raised after the first turn. No addition was refused.
+
+What changed in the plan: task 1 takes the kept lines and notes, the diff counts and his last look, and names the part of the lines that differs (questions 2, 4, 5, 6, 8); task 2 keeps the copies at `--made`, passes the cause to the page record, and names the journeys it meets (questions 2, 4, 8, 9); task 3 says which picture comment it edits and the test doubles it extends (questions 7, 9); "What it will not verify" names the notes of a page of 0.4.31 (question 4).
+
+Agreement carries no authority: the review before the pull request reads each settled position as a claim.
