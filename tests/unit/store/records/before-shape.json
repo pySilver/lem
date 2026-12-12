@@ -1,5 +1,5 @@
 {
-  "release": "0.4.29",
+  "release": "0.4.30",
   "shape": {
     "schema": {"required":false,"default":"1","type":["int"]},
     "release": {"required":true,"type":["str"]},
@@ -688,6 +688,7 @@
     "landing.proposed.notes_path": {"required":false,"default":"null","type":["none","str"]},
     "landing.proposed.text": {"required":false,"default":"null","type":["none","str"]},
     "landing.proposed.text_waits": {"required":false,"default":"null","type":["none","str"]},
+    "landing.proposed.details": {"required":false,"default":"null","type":["none","str"]},
     "landing.proposed.merge_review": {"required":false,"default":"null","type":["literal=\"carried\"","none"]},
     "landing.proposed.merge_review_why": {"required":false,"default":"null","type":["none","str"]},
     "landing.proposed.owner_merge": {"required":false,"default":"null","type":["none","struct"]},
