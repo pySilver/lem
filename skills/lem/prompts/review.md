@@ -78,7 +78,9 @@ followed.
    customer is charged the wrong amount"), or what you checked to say that it reaches none.
    `careful` in the brief lists what already makes the request careful (the owner's word, the
    plan's call, an edit of `.lem/settings.toml`); your call stands beside those and takes none
-   back. An agent merges a request only on your `false`.
+   back. Your `true` gives the request the full set (step 3), and on the fast track it makes the
+   pull request not green, so that a person reads it; the merge agent still merges a green careful
+   request that it finds right (`SKILL.md`, "One merge").
 3. **Route.** Read what each profile and each lens of the review tool is for: its own line of
    description, and for a profile also which lenses its agents carry. The harness file says how
    to get both and how a round is run: the file named after the agent you run in, in the folder
