@@ -1,6 +1,7 @@
 """An explainer only where the owner approves (task 1 of
 `docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`): criterion 1, a question page
-goes to him with no explainer; criterion 3, the change of a criterion with a chart on record is
+goes to him with no explainer; criterion 5, his words that ask for an explainer of a page are no
+answer; criterion 3, the change of a criterion with a chart on record is
 a page, which is stopped without its explainer. The criteria's page with none is still stopped,
 and so is the ask of a change of a criterion that shows a picture (task 2 of
 `docs/plans/2026-12-07-explainer-at-each-approval.md`)."""
@@ -12,7 +13,7 @@ import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import criteria_ask, criteria_put, explained, page_start
+from lem.app.asks import criteria_ask, criteria_put, explained, page_start, took_inbox
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
@@ -21,6 +22,7 @@ from lem.app.decisions.writing import updated
 from lem.kernel.errors import Refusal
 from lem.model.asks import explaining
 from lem.model.decisions.criterion import Asked
+from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.asks import Ask
 from lem.records.decisions import Breaker, Taken
 from lem.store import places
@@ -79,6 +81,43 @@ def test_criterion_1_a_question_page_with_no_explainer_goes_to_the_owner(
     assert fake.messages[0][1].attachments == ()
     if talk:
         assert f"lem ask page {world.SLUG} {ask.id}" in done.say
+
+
+# ---- criterion 5: his words that ask for an explainer are no answer ----
+
+# The interview's page with one more question, in words.
+WORDED_ASK = f"""{world.INTERVIEW_ASK}
+:::question-text
+What does the export's file name say?
+:::
+"""
+
+
+def test_criterion_5_his_explain_this_in_the_inbox_records_no_answer_and_asks_for_the_page(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    """His reply in the task's Inbox thread picks A on the first question and says "Explain
+    this." in the box of the question in words: the take records his pick, records no answer
+    for the question in words, which still waits, and gives it as one that asks for an
+    explainer, once."""
+    path = world.ask_file(tmp_path / "session", WORDED_ASK)
+    world.put_ask(checkout, fake, path)
+    ask = world.ask_of(checkout)
+    assert ask.receipt is not None
+    first, *_, worded = (f"{ask.receipt.message_id}/{one.key}" for one in ask.questions)
+    answers = {
+        first: ThreadAnswer(selected=("A",)),
+        worded: ThreadAnswer(text="Explain this."),
+    }
+    reply = fake.owner_answers(ask.receipt.thread_id, answers, "")
+    took = took_inbox.took(checkout, world.SLUG, reply, fake)
+    now = world.ask_of(checkout)
+    assert [one.state for one in now.questions] == ["answered", "open", "open", "open"]
+    assert now.questions[-1].answer is None
+    assert took.explain == (f"{ask.id}/4",)
+    again = took_inbox.took(checkout, world.SLUG, None, fake)
+    assert (again.recorded, again.explain) == ((), ())
+    assert world.ask_of(checkout).questions[-1].state == "open"
 
 
 # ---- the criteria's page with no explainer is stopped, as before ----

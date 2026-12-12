@@ -7,24 +7,37 @@ careful: yes, because the change rewrites his ruling of 2026-12-07 on an explain
 Size: full, because the app's rule for a page, six stage and skill texts, the landing's page, the rulings and seven pages of the docs change.
 
 1. A question page goes to the owner with no explainer. The interview's page of task "gift-notes", with three questions and no `--explainer`, goes to his Inbox thread and shows over the session. The same holds for the brainstorm's page of ways, a choice after an investigation, an expert comparison, and a question in his Inbox after his yes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_question_page_with_no_explainer_goes_to_the_owner` in `tests/unit/asks/test_explainer_asks.py` `tests/unit/asks/world.py`
 2. A page that asks his approval still needs its explainer. The criteria's page of "gift-notes" with no explainer is refused with `explainer-missing`, and nothing goes out.
+   - no test: the change keeps behavior (the base refuses the criteria's page with no explainer too), so no test of it fails on the base; it reaches the topic "A change bends a ruling of the owner", and the suite holds it in `tests/unit/asks/test_explainer_asks.py::test_the_criteria_page_with_no_explainer_is_stopped_and_nothing_stays`
 3. A criterion changed after a breaker is an approval, and its page still needs its explainer, although Lem keeps that explainer as kind `question`.
    1. Breaker 1 of "gift-notes" changes criterion 3, which holds a chart.
    2. The session puts the change's page with no explainer.
    3. Lem refuses it with `explainer-missing`, as in criterion 2.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_explainer_asks.py::test_criterion_3_a_change_of_a_charted_criterion_needs_its_explainer` in `tests/unit/asks/test_explainer_asks.py` `tests/unit/asks/world.py` `tests/unit/criteria/world.py`
 4. A plan he asked to read waits for him with no explainer. `lem task plan-waits gift-notes --summary plan-summary.md` puts the plan's wait and its message in his Inbox; with `--explainer plan-1.html` the message still carries that page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_plan_waits_page.py` in `tests/unit/task/test_plan_waits_page.py`
 5. When he asks for an explainer on a question page, the session makes one, keeps it in the task and puts the ask again with it. His "explain this" on the interview's page of "gift-notes" gives `interview-1.html` on the board's Explainers card and in the thread.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_explainer_asks.py::test_criterion_5_his_explain_this_in_the_inbox_records_no_answer_and_asks_for_the_page` in `tests/unit/asks/test_explainer_asks.py` `tests/unit/asks/world.py`
 6. A breaker's document keeps its explainer. Breaker 1 of "gift-notes" with no page is refused, as today.
+   - no test: the change keeps behavior (the base refuses breaker 1 with no page, or blocks it with the skill missing), so no test of it fails on the base; it reaches the topic "A change bends a ruling of the owner", and the type checker holds the parted result of `stop_page` (plan talk, question 13)
 7. The criteria's explainer opens with the story of what the task builds and why, and names each criterion as a step of that story. The explainer of "gift-notes" opens with "The export gets the gift note of each order, because the shop prints it on the packing slip", and its Today and After name criteria 1 to 3.
+   - no test: a text for agents (`skills/lem/stages/interview.md`, the criteria's explainer), whose test is a real task (`AGENTS.md`); it reaches the topic "A change bends a ruling of the owner" through his ruling of 2026-12-11 on the criteria's story, which the review reads against `docs/rulings/rulings.md`
 8. In `criteria.md`, each criterion with branches has its flowchart under it, and each criterion with more than one condition has its numbered step story. The criterion "a merge that is not green calls the owner" has a chart with the two branches, green and not green.
+   - no test: a text for agents (`skills/lem/stages/interview.md`, step 4), whose test is a real task (`AGENTS.md`); it reaches the topic "A change bends a ruling of the owner" through his ruling of 2026-12-11 on the criteria's flowcharts and step stories, which the review reads against `docs/rulings/rulings.md`
 9. The pull request's page has one form, in this order: the verdict, green or not green, with its reasons; the checks; each criterion with its proof; each decision; Today and After; what is open. The page of "gift-notes" opens with "Not green: the criteria changed after the personas' read", then "Checks: 6 levels passed".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_page_verdict.py` in `tests/unit/landing/test_merge_page_verdict.py` `tests/unit/landing/worlds.py` `tests/unit/task/spaces.py`
 10. The pull request's page has a flowchart only when the change alters the steps of a run, and a screenshot only when a person sees the change.
     1. A fix of a typo in `README.md` gets neither.
     2. A new column in the board's waits view gets a screenshot and no flowchart.
     3. A new order of the landing's steps gets a flowchart and no screenshot.
+    - no test: a text for agents (`skills/lem/prompts/landing-explainer.md`), whose test is a real task (`AGENTS.md`); a flowchart or a screenshot on the page changes no verdict, check, record or merge, and the text reaches the topic "A change bends a ruling of the owner" only through his ruling of 2026-12-11 on the merge report, which the review reads against `docs/rulings/rulings.md`
 11. `docs/rulings/rulings.md` holds his rulings of 2026-12-11, and its bullet of 2026-12-07 says that an explainer comes at the criteria, a changed criterion, a breaker and each pull request, and nowhere else unless he asks.
+    - no test: a document, the owner's rulings, whose words no test checks (rule 5 of "The rules of a test"); it reaches the topic "A change bends a ruling of the owner", and the review reads each bullet against his words of 2026-12-11 and 2026-12-07
 12. The pages of `docs/` that describe explainers describe the new state. `docs/when-lem-needs-you.md` no longer says that each page and each question in his Inbox comes with an explainer.
+    - no test: pages of `docs/` that describe the current state, which reach no topic and no compatibility rule; the writer's look at the built site at 375, 390 and 430 pixels, a tablet's width and a desktop's shows them
 13. A question page that a session of the release before puts with its explainer still goes out with it. A session of Lem 0.4.30 puts the interview's page of "gift-notes" with `--explainer interview-1.html`, and the page and its thread show that explainer, as today.
+    - no test: the change keeps behavior (the base puts the interview's page with `--explainer` with its line and its attachment), so no test of it fails on the base; it reaches the two-release rule, and no record or form changes (`Ask.explainer` and `OwnerHold.explainer` are on the base)
 
 ## How it works
 
