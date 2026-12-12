@@ -7,15 +7,21 @@ that answers (`claude_turns`). The newest turn, the moment it ended and the plan
 ended it come from the one record that decides the turn, in one read, with whether that record
 is an API error and whether it is an interrupt. A file that does not read gives no sign, no turn,
 no moment and no limit.
+
+Each answer depends on the file's bytes alone, so it is kept while the file's stamp (inode, size,
+modification time) stays, and read again when Claude Code appends to it (`Kept`). The process
+of a transcript is no file's, and its signs read it fresh (`claude_signs`).
 """
 
+import threading
 from contextlib import closing, contextmanager
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.adapters import claude_transcript, claude_turns
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterable, Iterator
+    from collections.abc import Callable, Generator, Iterable, Iterator
     from datetime import datetime
     from pathlib import Path
 
@@ -23,6 +29,11 @@ if TYPE_CHECKING:
 
 # How much of a file is read at a time from its end, in bytes (`signs.BLOCK` on `main`, a guess).
 BLOCK = 65536
+# The most files whose answers are kept; past it they are all read again: the measuring world of
+# task lighter-board-server holds 36 live sessions with their subagents (2026-12-12), a guess.
+LIMIT = 4096
+
+type FileStamp = tuple[int, int, int]
 
 
 class Newest(NamedTuple):
@@ -78,8 +89,59 @@ def newest_first(path: Path) -> Generator[Iterator[claude_transcript.Entry]]:
         yield claude_transcript.entries(lines)
 
 
+@dataclass
+class Kept[Answer]:
+    """What `read` gave for each file, with the file's stamp (inode, size and modification
+    time) taken before that read, for every thread of the process: the same stamp is the same
+    bytes, so the same answer. At `LIMIT` files the whole is dropped and read again."""
+
+    read: Callable[[Path], Answer]
+    held: dict[Path, tuple[FileStamp, Answer]] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def of(self, path: Path) -> Answer:
+        """What `read` gives for the file at `path` now: kept while its stamp stays, else
+        read again; a file with no stamp is read, and kept by nothing."""
+        stamp = stamp_of(path)
+        with self.lock:
+            kept = self.held.get(path)
+        if stamp is not None and kept is not None and kept[0] == stamp:
+            return kept[1]
+        found = self.read(path)
+        if stamp is None:
+            return found
+        with self.lock:
+            if len(self.held) >= LIMIT:
+                self.held.clear()
+            self.held[path] = (stamp, found)
+        return found
+
+
+def stamp_of(path: Path) -> FileStamp | None:
+    """The inode, size and modification time of the file at `path`; None when it does not
+    read."""
+    try:
+        facts = path.stat()
+    except OSError:
+        return None
+    return facts.st_ino, facts.st_size, facts.st_mtime_ns
+
+
 def file_sign(path: Path) -> datetime | None:
-    """The newest sign of the transcript at `path`; None when it does not read."""
+    """The newest sign of the transcript at `path`; None when it does not read. Kept while the
+    file's stamp stays (`Kept`)."""
+    return SIGNS.of(path)
+
+
+def file_turn(path: Path) -> Newest:
+    """Whether the newest turn of the transcript at `path` runs, the moment it ended and the
+    plan limit that ended it; none of them when the file does not read. Kept while the file's
+    stamp stays (`Kept`)."""
+    return TURNS.of(path)
+
+
+def read_sign(path: Path) -> datetime | None:
+    """The newest sign of the transcript at `path`, read now from its end."""
     try:
         with newest_first(path) as records:
             return claude_turns.newest_sign(records)
@@ -87,9 +149,8 @@ def file_sign(path: Path) -> datetime | None:
         return None
 
 
-def file_turn(path: Path) -> Newest:
-    """Whether the newest turn of the transcript at `path` runs, the moment it ended and the
-    plan limit that ended it; none of them when the file does not read."""
+def read_turn(path: Path) -> Newest:
+    """The newest turn of the transcript at `path`, read now from its end."""
     try:
         with newest_first(path) as records:
             return newest_turn(records)
@@ -112,3 +173,7 @@ def newest_turn(records: Iterable[claude_transcript.Entry]) -> Newest:
         api_error=found.api_error,
         interrupted=found.interrupted,
     )
+
+
+SIGNS = Kept(read_sign)
+TURNS = Kept(read_turn)
