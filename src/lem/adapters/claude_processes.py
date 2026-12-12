@@ -19,7 +19,10 @@ A process file is read again only when its stamp moved (inode, size, modificatio
 36 sessions reads the process files of the folder once for each of its transcripts, and a
 file that did not change gives the pid and the session it gave. The folder is listed again only
 when its own stamp moved, as a file made, removed or renamed in it moves it; each file is
-stamped at each read. The table is read at each read.
+stamped at each read. A file or a folder that does not read is kept by nothing, so the next read
+reads it again: a process file does not change while its session lives, and one failed open kept
+under its stamp would hide the session's pid for the session's life. The table is read at each
+read.
 """
 
 import contextlib
@@ -42,6 +45,8 @@ if TYPE_CHECKING:
 # How many child pids the first buffer of a list holds; a list that fills it is read again with
 # a larger one.
 FIRST = 64
+# The pattern of a process file's name.
+PROCESS_FILE = "*.json"
 # The process files of a folder, in order, with the folder's stamp they were listed at.
 type Listed = tuple[Stamp | None, tuple[Path, ...]]
 
@@ -119,10 +124,11 @@ class ProcessFile(msgspec.Struct, frozen=True, kw_only=True):
 
     @classmethod
     def read(cls, path: Path) -> Self | None:
-        """The process file at `path`; None when it does not read."""
+        """The process file at `path`; None when its bytes are no process file, and `OSError`
+        when it does not read."""
         try:
             return msgspec.json.decode(path.read_bytes(), type=cls)
-        except OSError, msgspec.DecodeError:
+        except msgspec.DecodeError:
             return None
 
 
@@ -171,13 +177,16 @@ class Files:
         """The process files of `folder`, in order, listed again when the folder's stamp
         moved (a file made, removed or renamed in it moves it); the files kept of it that are
         gone are forgotten then. The stamp is read before the list, so a file made between the
-        two moves it again."""
+        two moves it again. A folder that does not list gives none, and is kept by nothing."""
         stamp = stamped(folder)
         with self.lock:
             kept = self.listed.get(folder)
         if kept is not None and kept[0] == stamp:
             return kept[1]
-        paths = () if stamp is None else listed_in(folder)
+        try:
+            paths = () if stamp is None else listed_in(folder)
+        except OSError:
+            return ()
         with self.lock:
             self.listed[folder] = (stamp, paths)
             self.forget(folder, set(paths))
@@ -193,13 +202,17 @@ class Files:
             self.held.pop(path)
 
     def one(self, path: Path) -> ProcessFile | None:
-        """The process file at `path`, kept while its stamp stays."""
+        """The process file at `path`, kept while its stamp stays; None when it does not read,
+        and then kept by nothing."""
         stamp = stamped(path)
         with self.lock:
             kept = self.held.get(path)
         if stamp is not None and kept is not None and kept[0] == stamp:
             return kept[1]
-        read = ProcessFile.read(path)
+        try:
+            read = ProcessFile.read(path)
+        except OSError:
+            stamp, read = None, None
         with self.lock:
             self.held.pop(path, None)
             if stamp is not None:
@@ -211,8 +224,10 @@ FILES = Files()
 
 
 def listed_in(folder: Path) -> tuple[Path, ...]:
-    """The process files of `folder`, in order."""
-    return tuple(sorted(folder.glob("*.json")))
+    """The process files of `folder`, in order; `OSError` when it does not list, where a glob
+    would give none."""
+    entries = tuple(folder.iterdir())
+    return tuple(sorted(path for path in entries if path.match(PROCESS_FILE)))
 
 
 def children(table: Table, pids: frozenset[int]) -> tuple[str, ...] | None:
