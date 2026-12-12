@@ -67,3 +67,39 @@ flowchart TD
 
 - The time a real fast task saves: Astra's 15.1 to 9.2 minutes is an unmeasured estimate, and the first fast tasks after the merge measure it.
 - That an agent follows the new stage texts: the first fast task after the merge shows it.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`). Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+The talk had 7 turns and 11 questions (2 to 12); the say-back agreed on both paragraphs, so there was no question 1. The decisions are D1 to D6 in the order of "## Decisions".
+
+The list, as the reviewer gave it, and how each ended:
+
+2. A move of origin's base with no rebase: does it void the early work? Settled by a refutation: criterion 4 binds the early work to the base of the run, which `src/lem/model/landing/base.py:moved` keeps while a pass covers the tip, and today's review reads the same range (`src/lem/app/landing/propose_seen.py:span`). Settled by the two, not checked by the review.
+3. A run named by its start time cannot be told from another run. Settled by a repair at the cause (8bbcc7e68, root: D6 changed): the run id of the checks' step lock, kept as `Checked.run`. Settled by the two, not checked by the review.
+4. The split of review step 7 between the two readers left parts with no reader. Settled by a repair (4bc08f47a): the early read takes every part of step 7 that reads no output of the checks, the overlay judgment among them (its second answer, a refutation by `src/lem/app/landing/checks_red_places.py:laid`). Settled by the two, not checked by the review.
+5. A silent early answer, a second attempt, and the owner's careful word during the checks. Settled by a repair (b49ae9522): four conditions on `early`. Settled by the two, not checked by the review.
+6. Two early reads share `review-copy` and the worktree. Repaired (d27a3ee6d: each run's own folder and clone), then closed as a design choice: the reviewer read it as a second question on D1, which question 5 named. Taken with 11 as one decision of the ladder below.
+7. Writes of the session during the checks refuse the checks' own writes (`stale`). Repaired (04a49dd9b: `checks_ready.written` in one hold of the task's lock); held a second time, since `src/lem/app/landing/checks_waits.py:noted` and `src/lem/app/landing/checks_criteria.py:red` still read the revision before the lock and `update_held` skips the write guards: a design choice, below.
+8. Which command starts the run again after the owner's repair of the machine. Settled by a repair (add220c21): today's route, `lem land checks SLUG`, named in the stage text. Settled by the two, not checked by the review.
+9. The waiter beside the checks attaches to a later run, and a lock holder is no real start. Repaired at the cause (e15d2bfad, root: D2 changed, the checks' step sends `lem: SLUG early`); held on the changed decision: `src/lem/app/sessions/seen.py:Unlisted` is raised in `waking.sent` inside the checks' step, and `src/lem/app/sessions/acts.py:WakeWhy` is a closed literal, so a wake act with `early` breaks the two-release rule. Two other parts were refuted (two lines for one run: no realistic input; a holder that refuses later: void by the run id). A design choice, below.
+10. A path cannot mark the early answer. Settled by a repair at the cause (7fba752c0): the key `early`, which `Said` forbids, refused wherever the file lies. Settled by the two, not checked by the review.
+11. A partial or late draft reaches the page. Repaired (4f797a0fe: the draft in its run's folder, with `done`), then closed as a design choice as a second question on D1. Taken with 6.
+12. Spans of agents that did not start, and open spans at a red run or a hand-over. Repaired (66d7c272b: the session marks each early agent's span); held a second time on a stop and the owner's go-on: Task 1 ends the spans only at a red end, and `src/lem/model/task/spans.py:marked` ends a span by its job alone, so a late reply of run A ends run B's span. A design choice, below.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the four conditions on `early` (question 5): a layer over D1, closed, cited by `SKILL.md`, "Capabilities, not tools" (no capability continues an agent);
+- each run's folder with its own clone (question 6) and the draft's folder with its `done` (question 11): layers over D1, design choices;
+- `Checked.run` (question 3): at the cause, D6 changed;
+- the line `lem: SLUG early` from the checks' step (question 9): at the cause, D2 changed, held on its own issues;
+- `checks_ready.written` in one hold of the task's lock (question 7): at the cause, held for the writers it did not reach;
+- the key `early` of the early answer (question 10): at the cause, D4 kept.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by task: Task 1 got the line from the checks' step and a command that waits for nothing, the run id, the early brief's attempt, floor and run folder, the draft's folder and `done`, one hold of the task's lock for the checks' writes, and the spans marked by the session; Task 2 got `Checked.run`, the four conditions on `early`, the draft named only with its `done`, and the key `early`; Task 3 got the split of step 7, the early read's own folder and clone, the route after a red run, and the line in `prompts/session.md`; the decisions D2 and D6 changed.
