@@ -43,10 +43,12 @@ copies its line `/lem new PATH`.
    after it, before step 4:
 
    ```bash
-   lem decisions log SLUG --by owner --what "where the shape runs" --chose new --why "his answer to the line of the open" --words "HIS ANSWER"
+   lem decisions log SLUG --by owner --what "where the shape runs" --chose new --why "his answer to the line of the open" --words "HIS ANSWER" --typed "SENTENCE"
    ```
 
-   His `here` goes on record at step 5, after the open that makes this session the task's.
+   `SENTENCE` is the proof of his word: one whole sentence of his answer, as he typed it in this
+   session (`SKILL.md`, "His word carries its proof"). His `here` goes on record at step 5, after
+   the open that makes this session the task's.
 3. **The task directory**, with the ask as the owner gave it:
 
    ```bash
@@ -147,7 +149,7 @@ copies its line `/lem new PATH`.
 
    ```bash
    lem session open SLUG --why here
-   lem decisions log SLUG --by owner --what "where the shape runs" --chose here --why "his answer to the line of the open" --words "HIS ANSWER"
+   lem decisions log SLUG --by owner --what "where the shape runs" --chose here --why "his answer to the line of the open" --words "HIS ANSWER" --typed "SENTENCE"
    ```
 
    The open launches nothing and renames nothing: it puts this session on record as the task's
