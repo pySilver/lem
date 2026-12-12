@@ -38,7 +38,8 @@ the name of the step. This needs a live session whose work Lem can read. The tas
 only when it has no other row. Lem sends the session no wake for it. With the Inbox on, the row goes there as
 a note.
 It never types into a session. `/lem serve restart` stops it and starts it again at the same
-address.
+address. While the server runs a merge, Lem refuses the restart and names the merge. Run it again
+when the merge ends.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what
 changes. A hidden tab gets no changes, and shows "Loading ..." when you show it again. A card in

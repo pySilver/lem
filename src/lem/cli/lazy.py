@@ -4,7 +4,9 @@
 and each verb is a leaf module of its own. A leaf's outcome is printed as the envelope
 (`output.py`): exit 0 done, 1 a refusal, 2 a wrong call (Click's own, on standard error), 3 a
 fault, whose traceback goes to `lem.log` (`lem.kernel.logs`, loaded only on a fault). `help` and
-`version` print text and JSON of their own, with no envelope; `lem` alone is `lem help`.
+`version` print text and JSON of their own, with no envelope; `lem` alone is `lem help`. A usage
+error in a task's session of an older commit than the running build of `main` gets one more line,
+the hand-over (`older_words.py`).
 `lem --repo PATH NOUN ...` runs a command for the folder PATH (`place.py`).
 """
 
@@ -52,7 +54,8 @@ def contained(argv: list[str]) -> int:
 
 
 def clicked(argv: list[str]) -> int:
-    """Parse `argv` and run its command; a wrong call or a help is Click's own."""
+    """Parse `argv` and run its command; a wrong call or a help is Click's own, and a wrong
+    call of a session of an older commit of `main` says the hand-over after it."""
     try:
         with ROOT.make_context("lem", list(argv)) as ctx:
             outcome = ROOT.invoke(ctx)
@@ -60,5 +63,7 @@ def clicked(argv: list[str]) -> int:
         return ended.exit_code
     except click.ClickException as wrong:
         wrong.show()
+        if isinstance(wrong, click.UsageError):
+            importlib.import_module("lem.cli.older_words").said(argv, os.environ)
         return wrong.exit_code
     return output.done(outcome)

@@ -8,8 +8,13 @@ moved base goes into the pull request's text, once: a failed edit keeps the text
 this step stays due. Then the main checkout follows origin's base by a fast-forward only, and a
 checkout that cannot follow is left as it is, with git's words; when that checkout is the
 worktree of a part's feature, the feature's setup waits from then on. Then the task lands.
+
+After the step, outside its lock, a merge of Lem's own repository into `main` on a Mac that runs
+`main` moves Lem's own build of `main` (`app/main_build/after_merge.py`); a move that fails does
+not stop the landing, and its end is in Lem's home folder, never in the merge's `left_behind`.
 """
 
+import os
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -26,8 +31,9 @@ from lem.app.landing import (
     reconcile,
 )
 from lem.app.landing.merge_item import removed
+from lem.app.main_build import after_merge
 from lem.records.landing.merge import MergeAccepted
-from lem.store import tasks
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -117,6 +123,9 @@ def act(context: Context) -> object:
 
 
 def run(folder: Path, slug: str) -> Envelope:
-    """`lem land merged SLUG`."""
+    """`lem land merged SLUG`, then the move of Lem's own build of `main` when this merge
+    moves it."""
     hooks = merge_step.Hooks(admits=merged_beside.admits)
-    return merge_step.landed(folder, slug, "merged", act, hooks)
+    landed = merge_step.landed(folder, slug, "merged", act, hooks)
+    after_merge.followed(places.workspace(folder), slug, os.environ)
+    return landed

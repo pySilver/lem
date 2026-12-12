@@ -70,7 +70,7 @@ def test_the_app_ships_from_the_owners_tap_and_a_mismatch_names_the_part_behind(
 
 def test_the_command_keeps_the_name_lem() -> None:
     project = tomllib.loads(text("pyproject.toml"))
-    assert project["project"]["scripts"]["lem"] == "lem.__main__:main"
+    assert project["project"]["scripts"]["lem"] == "lem.launch:lem"
 
 
 def test_one_lem_for_one_repository_the_plugin_installs_for_the_project() -> None:

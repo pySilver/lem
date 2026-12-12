@@ -5,9 +5,12 @@ then takes the serve lock, reads the port again under it, and acts: a stop goes 
 connection that asked who serves. A server of another install that this one does not replace
 (the release before this one always) is left as it is with every file of the home folder, and
 the outcome says which install serves. A server whose install an update replaced
-(`replaced.stale`) is replaced whatever its release. `LEM_SERVE=off` makes `ensure` start
-nothing, end nothing and write nothing: a test sets it, and a test that starts a server on
-purpose leaves it out for that one call.
+(`replaced.stale`) is replaced whatever its release. A server that refuses its stop while a merge
+of it runs (`halt.WAITS`) is left as it is, and a line in `serve.log` says so: once its merges
+end, it hands its board over by itself when an update replaced its install or the switch no longer
+names it (`handover.py`), and else the next `lem serve ensure` replaces it. `LEM_SERVE=off`
+makes `ensure` start nothing, end nothing and write nothing: a test sets it, and a test that
+starts a server on purpose leaves it out for that one call.
 """
 
 from typing import TYPE_CHECKING
@@ -23,12 +26,14 @@ from lem.board import (
     workspaces,
 )
 from lem.board.facts import Facts, Shown
-from lem.board.halt import stopped
+from lem.board.halt import WAITS, stopped
 from lem.board.replaced import stale
 from lem.kernel import paths
+from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from http.client import HTTPConnection
     from pathlib import Path
 
 NO_START = "off"
@@ -97,7 +102,26 @@ def rebound(
         if stays is not None:
             return stays
         if isinstance(found, Facts) and connection is not None:
-            stopped(connection, port, found)
+            return halted(connection, port, found, home)
+    return None
+
+
+def halted(
+    connection: HTTPConnection, port: int, found: Facts, home: Path
+) -> Shown | None:
+    """Stop the server `found`; while a merge of it runs, it stays: the outcome says so, and
+    so does a line of `serve.log`."""
+    try:
+        stopped(connection, port, found)
+    except Refusal as refusal:
+        if refusal.code != WAITS:
+            raise
+        said = (
+            f"{refusal.why}; it stays as it is until the merge ends, and the next "
+            "`lem serve ensure` or its own hand-over replaces it then"
+        )
+        start.logged(home, f"lem serve ensure: {said}")
+        return shown(found, started=False, said=said)
     return None
 
 
@@ -134,7 +158,10 @@ def managed(
                 workspaces.noted(home, folder)
             return stays
         if isinstance(found, Facts) and connection is not None:
-            stopped(connection, port, found)
+            waits = halted(connection, port, found, home)
+            if waits is not None:
+                workspaces.noted(home, folder)
+                return waits
     facts = start.started(port, home, environ)
     workspaces.noted(home, folder)
     return shown(facts, started=True)

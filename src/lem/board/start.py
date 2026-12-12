@@ -73,6 +73,14 @@ def whole_lines(tail: bytes) -> bytes:
     return rest if newline else b""
 
 
+def logged(home: Path, line: str) -> None:
+    """One line, with its moment, in the server's log of Lem's home folder `home`."""
+    moment = clock.now().isoformat()
+    folders.home_marked(home)
+    with (home / LOG).open("a", encoding="utf-8") as log:
+        log.write(f"{moment} {line}\n")
+
+
 def launched(
     port: int, home: Path, environ: Mapping[str, str]
 ) -> subprocess.Popen[bytes]:

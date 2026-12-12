@@ -84,7 +84,8 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 
 ## A release
 
-A release is one commit on `main` and its tag, on the owner's word: `version` in
+A release is one commit on `main` and its tag, made by hand on the owner's word; no merge makes
+one, and a merge writes no version, no tag and no marketplace entry. In the release, `version` in
 `.claude-plugin/plugin.json` and in the `lem` entry of `.claude-plugin/marketplace.json` is
 `NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is the HTTPS clone URL, so an
 update needs no SSH key for GitHub. The session that makes the release takes each step, in this
@@ -99,11 +100,15 @@ order:
    entry clones its tag, and go on only when it is green. Neither a landing nor a full run runs
    this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
-   `git push --atomic origin main vNUMBER`.
+   `git push --atomic origin main vNUMBER`. Then run `lem use main` on this Mac when `lem use`
+   says that it runs `main`: a push moves no build of `main`, and a merge of Lem or `lem use main`
+   does.
 4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
    `version`, the `sha256` of the tag's archive, and the release's commit in its `build-commit`
    line and in its test. It builds with uv from the release's `uv.lock`. Then `lem version` of the
-   installed app says `NUMBER` and that commit.
+   installed app says `NUMBER` and that commit. On a Mac that runs `main`, `lem version` answers
+   from the build, and `/opt/homebrew/opt/lem/libexec/bin/python -I -m lem version` from the
+   installed app.
 
 A red full run stops the release. A case that failed is a defect: the session finds the merge that
 broke the level, a task repairs it, and the full run on `main` goes again after that task lands. A
@@ -112,7 +117,10 @@ browser level, no Claude Code, or one that can not start, for the journeys level
 plugin), is no defect of a merge: the session puts the machine right with the step the fault names
 and runs the full level again. Only a red that stays after that is a defect.
 
-An update installs that tag, so a merge to `main` reaches no user. A release reads the records of
+An update installs that tag, so a merge to `main` reaches no user of the release. A Mac runs
+`main` once its switch says so (`lem use main`, `docs/main.md`): each merge of Lem on that Mac
+moves Lem's own build of `main` in Lem's home folder, the board server and each new task session
+follow it, and `lem use release` takes the Mac back. A release reads the records of
 the release before; a record that it cannot read, its task's own session repairs
 (`skills/lem/stages/record.md`). The owner's Mac takes each release first, and a newer one
 repairs a bad one. Last, the release publishes the site: run
@@ -193,12 +201,14 @@ To run a clone of Lem in one session, load its folder as the plugin
 claude --plugin-dir /path/to/lem   # for this session only
 ```
 
-The `lem` on that session's `PATH` is still the installed app: put the checkout's `.venv/bin`
-first on the `PATH` to try the app of the clone.
+The `lem` on that session's `PATH` is still the installed app, which starts Lem's own build of
+`main` on a Mac that runs `main`: put the checkout's `.venv/bin` first on the `PATH` to try the
+app of the clone.
 
-When the project has no enabled install of `lem@lem`, `lem session open` adds `--plugin-dir`
-with the app's own data folder. The lead reads the folder for the plan talk's pair from
-`lem session plugin-dir`.
+On a Mac that runs `main`, `lem session open` always adds `--plugin-dir` with the link `current`
+of Lem's own build, and `LEM_PLUGIN_COMMIT=COMMIT` beside `LEM_TASK`. Elsewhere, when the project
+has no enabled install of `lem@lem`, it adds `--plugin-dir` with the app's own data folder. The
+lead reads the folder for the plan talk's pair from `lem session plugin-dir`.
 
 A task session that the clone's `lem session open` opens gets the clone's `skills/lem/SKILL.md`,
 `skills/lem/harness/claude-code.md` and `skills/lem/prompts/session.md` in its system prompt,

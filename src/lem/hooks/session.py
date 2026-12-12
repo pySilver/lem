@@ -13,7 +13,14 @@ a compaction it gives the task's record and handoff (`precompact.restored`).
 
 In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names,
 which the session's Bash tool runs before each command, so that a `lem` of that session checks
-the plugin's version too; and it says, as a `systemMessage` shown to the owner, the version line
+the plugin's version too. Where the plugin is the link `current` of Lem's own build of `main`
+(`switch.py`) and the session has no `LEM_PLUGIN_COMMIT` yet, neither from its launch line nor
+from an earlier start in that file, it appends the commit that link names now: the launch line
+of `lem session open` writes it first, and a launch line that does not go through it (the plan
+talk's pair, the brainstorm's companion) sets it empty. Claude Code keeps that file for the
+session and appends to it at each start (seen in `~/.claude/session-env/`, 2026-12-11), so a
+compaction or a resume never writes a newer commit over the one the session started on. And it
+says, as a `systemMessage` shown to the owner, the version line
 and the line of another `lem` first on the PATH (`other.py`). Claude Code's hooks reference, read
 2026-11-25: a SessionStart hook's plain stdout is context for Claude, and `systemMessage` of its
 JSON is a warning shown to the user.
@@ -21,7 +28,7 @@ JSON is a warning shown to the user.
 
 import time
 
-from lem.hooks import other, precompact, raw, where
+from lem.hooks import other, precompact, raw, switch, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -39,7 +46,7 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
     owner beside it when there are any."""
     plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
     if plugin:
-        keep_root(environ.get("CLAUDE_ENV_FILE", ""), plugin)
+        keep_root(environ.get("CLAUDE_ENV_FILE", ""), plugin, environ)
     another = other.other_lem(environ, other.own_command())
     lines = [line for line in (behind, another) if line]
     said = "" if behind else recorded(environ)
@@ -113,8 +120,35 @@ def frame(encoded: bytes) -> bytes:
     return b"".join((b"\n", encoded, b"\n"))
 
 
-def keep_root(target: str, plugin: str) -> None:
-    """Append `export LEM_PLUGIN_ROOT='PLUGIN'` to the file `target`, when one is named."""
-    if target:
-        quoted = plugin.replace("'", r"'\''")
-        raw.append(target, f"export LEM_PLUGIN_ROOT='{quoted}'\n".encode())
+def keep_root(target: str, plugin: str, environ: Mapping[str, str]) -> None:
+    """Append `export LEM_PLUGIN_ROOT='PLUGIN'` to the file `target`, when one is named, and in
+    the same write the commit of a build of `main` the session has no word of yet."""
+    if not target:
+        return
+    lines = [exported("LEM_PLUGIN_ROOT", plugin)]
+    commit = started_on(target, plugin, environ)
+    if commit is not None:
+        lines.append(exported(switch.STARTED, commit))
+    raw.append(target, "".join(lines).encode())
+
+
+def started_on(target: str, plugin: str, environ: Mapping[str, str]) -> str | None:
+    """The commit of the build of `main` that the plugin's folder `plugin` is, by the real path
+    of the link `current` at this hook, when the session has no `LEM_PLUGIN_COMMIT` yet: none
+    in `environ` and none exported into the file `target` before; None for any other plugin,
+    and for a session that has one."""
+    if environ.get(switch.STARTED, "").strip():
+        return None
+    try:
+        before = raw.read_bytes(target)
+    except OSError:
+        before = b""
+    if f"export {switch.STARTED}=".encode() in before:
+        return None
+    return switch.build_of(plugin, environ)
+
+
+def exported(name: str, said: str) -> str:
+    """The line `export NAME='SAID'` for sh, with each quote of `said` kept."""
+    quoted = said.replace("'", r"'\''")
+    return f"export {name}='{quoted}'\n"

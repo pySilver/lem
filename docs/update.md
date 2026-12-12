@@ -22,19 +22,23 @@ update removes or changes its files. This occurs when:
 - An upgrade of a uv tool writes a new release into the server's folder.
 
 The server starts `lem serve ensure` of the installed Lem. If it finds no installed Lem, it
-writes the cause in `serve.log` and continues to serve what it can.
+writes the cause in `serve.log` and continues to serve what it can. The server also gives its
+board to the install that the switch of [Run main](main.md) names. In each case, the server first
+waits until its merges end.
 
 - **The app and the plugin must have the same release.** When they differ, a command of Lem stops with
-  one line that names the part that is behind. `lem doctor`, `lem help`, `lem version` and
-  `lem uninstall` still answer. The commands of the hand-over of a live task also answer (see
-  [A live task at an update](#a-live-task-at-an-update)).
+  one line that names the part that is behind. `lem doctor`, `lem help`, `lem version`,
+  `lem uninstall` and `lem use` still answer. The commands of the hand-over of a live task also answer (see
+  [A live task at an update](#a-live-task-at-an-update)). On a Mac that
+  [runs main](main.md), no command stops for this.
 - **Auto-update** of the plugin is off by default. To turn it on, type `/plugin`, open
   **Marketplaces**, select `lem`, and turn on auto-update. Then update the app too.
 - **A live session keeps its old plugin loaded.** If the app has a different release, Lem refuses
   task commands in that session. A task session then hands its task over to a new session. In
   another session, start a new session with the matching plugin.
 - **Your release**: `lem version` gives it. `claude plugin list` shows the plugin's, on the
-  `Version` line of `lem@lem`.
+  `Version` line of `lem@lem`. The `runs` key of `lem version` says `release`, or `main` after
+  [`lem use main`](main.md).
 - **A release older than a teammate's**: git does not share `.lem/state/`, so your tasks stay
   yours. When the teammate's release adds a key to `.lem/settings.toml`, your Lem stops at each
   command and names the key. Update, and Lem goes on.
@@ -43,7 +47,8 @@ writes the cause in `serve.log` and continues to serve what it can.
 
 A task session that runs during an update keeps the plugin of the old release. Its next `lem`
 command stops. The message tells the agent of that session what to do, so you do not restart
-the session. The agent does these steps:
+the session. On a Mac that runs main, a merge stops no session
+([A live task at a merge](main.md#a-live-task-at-a-merge)). The agent does these steps:
 
 1. It waits until its agents and its test runs stop.
 2. It commits the work that is complete.

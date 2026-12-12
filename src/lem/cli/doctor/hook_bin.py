@@ -11,10 +11,11 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.adapters import claude_installs
+from lem.adapters import claude_installs, main_plugin
 from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.hook_modules import hook_modules_row
 from lem.cli.doctor.row import REQUIRED, Row
+from lem.hooks import switch
 from lem.hooks.other import same
 from lem.kernel import paths
 
@@ -39,10 +40,15 @@ def lem_for(
 
 
 def plugin_folder(look: Look, root: Path | None) -> Path:
-    """The plugin Claude Code has for the repository `root` (None: outside one): the folder of
-    Lem's install for `root`, else for the user, when the settings leave it on and the folder
-    is there; else the app's own files, which have the plugin's shape and which a task's
-    session then loads."""
+    """The plugin Claude Code has for the repository `root` (None: outside one): on a Mac that
+    runs Lem's own build of `main`, its link `current`, which a task's session loads whatever
+    the project installs (`main_plugin`); else the folder of Lem's install for `root`, else for
+    the user, when the settings leave it on and the folder is there; else the app's own files,
+    which have the plugin's shape and which a task's session then loads."""
+    home = switch.home(look.environ)
+    main = main_plugin.of_main(Path(home)) if home else None
+    if main is not None:
+        return main.folder
     real = str(root.resolve()) if root else None
     mine = lem_for(real, claude_installs.installs(look.home))
     if mine is None or not mine.folder:

@@ -404,7 +404,7 @@ def test_lem_version_prints_root_version_and_commit_as_json(
     code, out, err = called(capsys, "version")
     assert (code, err) == (0, "")
     said = json.loads(out)
-    assert list(said) == ["root", "version", "commit"]
+    assert list(said) == ["root", "version", "commit", "runs", "moved"]
     assert said["root"] == str(ROOT)
     manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
     assert said["version"] == manifest["version"]

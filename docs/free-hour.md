@@ -14,9 +14,11 @@ session of another repository never edits Lem (`skills/lem/stages/learn.md`).
 
 Every repository installs Lem as a plugin from the newest release tag of this repository: the
 `lem` entry of `.claude-plugin/marketplace.json` names it as its `ref`, and an update takes it when
-the `version` changed. A commit on `main` reaches no project until a release is cut from it, and a
-release is one push of a commit and its tag, on the owner's word (`AGENTS.md`, "A release"). The
-hour makes none. A session that loads this clone with
+the `version` changed. A commit on `main` reaches no project until a release is cut from it,
+except on a Mac that runs `main` (`lem use main`, `docs/main.md`): there each merge of Lem that
+lands on that Mac reaches its app, its board and each task session opened after it, in every
+project. A release is one push of a commit and its tag, on the owner's word (`AGENTS.md`, "A
+release"). The hour makes none. A session that loads this clone with
 `claude --plugin-dir` reads the files of the main checkout as they are saved. So a change of a
 branch in the main checkout changes the running Lem of that session too.
 

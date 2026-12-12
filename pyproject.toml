@@ -41,8 +41,8 @@ dependencies = [
 ]
 
 [project.scripts]
-lem = "lem.__main__:main"
-lem-hook = "lem.hooks.main:main"
+lem = "lem.launch:lem"
+lem-hook = "lem.launch:hook"
 
 [dependency-groups]
 dev = [
