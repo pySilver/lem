@@ -4,12 +4,14 @@ the tip he approved, proposed before, onto origin's base as it is now is the tre
 
 `propose` asks it for his approval only where its answer can count: his approval on record is of
 the tip proposed before (`carry.approved_tip`), the tip now is another commit, and it holds
-origin's base. Elsewhere it is False, and git is not asked. The step `explainer` asks the same
-test (`onto`) of the tip proposed before, whoever acts, for whether its page stands for the tip
-now (`explainer_stands.py`).
-The tip proposed before is a commit git has: origin's task branch holds it until this proposal
-replaces it, and after a push that a forge error cut, the branch's reflog does; a missing one is
-git's fault (`Unanswered`), which stops the step with nothing written.
+origin's base. Elsewhere it is False, and git is not asked. For `propose`, the tip proposed
+before is a commit git has: origin's task branch holds it until this proposal replaces it, and
+after a push that a forge error cut, the branch's reflog does; a missing one is git's fault
+(`Unanswered`), which stops the step with nothing written.
+
+The step `explainer` asks the same test (`onto`) of the tip proposed before, whoever acts, for
+whether its page stands for the tip now (`explainer_stands.py`); a tip proposed before that git
+no longer has gives False there, and a new page.
 """
 
 from typing import TYPE_CHECKING
