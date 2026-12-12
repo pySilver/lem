@@ -2071,6 +2071,76 @@
             }
           ]
         },
+        "round": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--run": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--profile": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--lenses": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--workdir": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--tasks-dir": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--output": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--log": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--here": {
+              "aliases": [],
+              "value": false,
+              "required": false,
+              "hidden": true
+            },
+            "--attempt": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "hidden": true
+            },
+            "--environment": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "hidden": true
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "stop": {
           "options": {
             "--help": {

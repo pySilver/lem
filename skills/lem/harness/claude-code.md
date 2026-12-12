@@ -127,7 +127,8 @@ and the mailbox.
 
 The `Bash` tool with `run_in_background`, on the plain command as the stage gives it: `lem land
 run SLUG` for a landing's start, base and checks, `lem land checks SLUG` for checks the session
-runs by itself, `lem session wait SLUG --until STATE,...` for the end of another session's work (it looks
+runs by itself, `lem land round SLUG ...` for a review round (`claude-code/review-tool.md`, with
+`agst` before it when `agst` is on the `PATH`), `lem session wait SLUG --until STATE,...` for the end of another session's work (it looks
 every 10 seconds, a guess; it also ends when that task's session is gone from agterm's tree, with
 `"gone": true`, its `session`, the task's `status` and a `say` that names `lem session open SLUG
 --why dead`; with `--companion ID` it ends too when that companion is gone, with `"gone": true`

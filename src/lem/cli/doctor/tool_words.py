@@ -63,6 +63,16 @@ REVMUX = Tool(
     program="revmux",
     cask=f"{APPS}revmux",
 )
+# The oldest revmux that sends its progress bar to the task's row in agterm's sidebar while a
+# review round runs: 0.5.0 (umputun/revmux#72). `revmux --version` printed
+# `revmux v0.5.0-2496893-20261211T200604` on 2026-12-12.
+REVMUX_OLDEST = (0, 5, 0)
+REVMUX_OLDEST_TEXT = "0.5.0"
+REVMUX_TOO_OLD = (
+    "an older revmux sends no progress bar, so the task's row in agterm's sidebar shows no "
+    "bar while a review round runs: the owner updates revmux "
+    f"(`brew upgrade --cask {APPS}revmux`)"
+)
 AGTERM = Tool(
     name="agterm",
     need=REQUIRED,

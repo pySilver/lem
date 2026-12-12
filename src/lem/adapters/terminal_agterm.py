@@ -8,7 +8,8 @@ session's making and its record. Its command
 runs in the owner's login shell, so that his PATH finds the agent. A workspace not named is
 agterm's own choice: the use case names one (`app/sessions/placing.py`). A page is shown as a
 companion of the session or in its overlay, never by selecting it; only the owner's own act
-selects a session; a page the owner answers in the overlay is `agterm_pages`'s.
+selects a session; a page the owner answers in the overlay is `agterm_pages`'s, and a program
+opened hidden in it `agterm_programs`'s.
 """
 
 import json
@@ -16,7 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.adapters.agterm_ctl import TOOL, login_line, said
-from lem.adapters.agterm_pages import AgtermPages
+from lem.adapters.agterm_programs import AgtermPrograms
 from lem.adapters.agterm_sessions import SESSION, TARGET
 from lem.ports.faults import Unanswered
 
@@ -40,7 +41,7 @@ LOCAL_SCHEME = "file:"
 CALLERS = ("AGTERM_SESSION_ID", "AGT_SESSION_ID")
 
 
-class AgtermTerminal(AgtermPages):
+class AgtermTerminal(AgtermPrograms):
     """The whole port, and the looks beside it."""
 
     def open(self, opening: Opening) -> str:

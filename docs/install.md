@@ -31,6 +31,9 @@ when you type `install`.
   puts the picture of the explainer page on each pull request. Lem's tests used 2.101.0 on
   2026-12-07.
 - [revmux](https://github.com/umputun/revmux) for review rounds.
+  Release 0.5.0 or newer is necessary. It is the first release that shows its progress bar on the
+  row of the task in the sidebar of agterm while a round runs. `lem doctor` fails for an older
+  release and names the command that updates it.
 - [revmux skill](https://github.com/umputun/revmux#agent-skills) for agents that run reviews.
 - [mailbox-chat](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) for agent messages and session wake-ups.
 - [mailbox-chat skill](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) from the same recipe.
