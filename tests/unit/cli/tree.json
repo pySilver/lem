@@ -2049,6 +2049,23 @@
             }
           ]
         },
+        "early": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "read": {
           "options": {
             "--help": {
@@ -2480,6 +2497,11 @@
               "aliases": [
                 "-h"
               ],
+              "value": false,
+              "required": false
+            },
+            "--record": {
+              "aliases": [],
               "value": false,
               "required": false
             }
