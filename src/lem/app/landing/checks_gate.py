@@ -10,13 +10,17 @@ it until the run ends (`freed`), except while it lends the place during a wait f
 lock (`checks_lend.py`); a take that finds the count full again, since a lend ended after the
 look, leaves the run waiting for a place. It is in the line from its first look to its start, by
 its own locked file (`checks_queue.py`), and leaves it in a `finally` when its wait ends in any
-other way. The count is read again at each look, every `LOOK` seconds, so that a run that waits
-takes the developer's new count, or starts at once when he set it to 0. A run inside a run that
-holds a place neither waits nor takes one. Each change of why it waits, and each five minutes of
-the same, is told to the gate's teller (`checks_tellers.py`): a landing's checks (`landing`) tell
-the task's journal, with the load at that look, which the wait records and which decides
-nothing; a test run of a task's agent, and the run of `lem criteria red`, is a `Gate` with `test`
-and the teller `checks_tellers.Spoken`, and tells its agent on standard error.
+other way. A run that waits pauses up to `LOOK` seconds after a look, in steps of `TICK`, and
+looks again at the first step after which a sign of its kind changed (`checks_signs.py`): a
+place of its kind can have freed, or a run before it can have left the line; so it starts within
+about a second of the free, and within `LOOK` seconds when it misses it. The count is read again
+at each look, so that a run that waits takes the developer's new count, or starts at once when
+he set it to 0. A run inside a run that holds a place neither waits nor takes one. Each change of
+why it waits, and each five minutes of the same, is told to the gate's teller
+(`checks_tellers.py`): a landing's checks (`landing`) tell the task's journal, with the load at
+that look, which the wait records and which decides nothing; a test run of a task's agent, and
+the run of `lem criteria red`, is a `Gate` with `test` and the teller `checks_tellers.Spoken`, and
+tells its agent on standard error.
 """
 
 import contextlib
@@ -28,6 +32,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import (
     checks_place,
     checks_queue,
+    checks_signs,
     checks_tellers,
     checks_wanted,
 )
@@ -41,9 +46,12 @@ if TYPE_CHECKING:
 
     from lem.store import places
 
-# How often a run that waits looks again, and after how long the same wait is told again, in
-# seconds.
+# The longest pause of a run that waits between two looks, its step, after which it reads the
+# signs of its kind, and after how long the same wait is told again, in seconds. The step is a
+# guess (the plan of test-run-starts-when-place-frees, 2026-12-12): it leaves 0.75 s of a second
+# for the look and for the looks of the runs before it.
 LOOK = 15.0
+TICK = 0.25
 SAY = 300.0
 LINE = "load.line"
 LOCK = "load.lock"
@@ -58,7 +66,7 @@ def load_now() -> float:
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Gauges:
     """What the gate reads of the machine: its load average, which a wait records, the clock in
-    seconds of the epoch, and the pause between two looks. A test gives its own."""
+    seconds of the epoch, and one step of the pause between two looks. A test gives its own."""
 
     load: Callable[[], float] = load_now
     clock: Callable[[], float] = time.time
@@ -119,8 +127,8 @@ class Gate:
     def looked(self, home: Path) -> checks_line.Look:
         """One look under the hold of `load.lock`, with the count in force at that moment,
         where a start takes its place; a take that finds the count full makes it a wait for a
-        place. A wait is told, and paused until the next look. With no count the run starts at
-        once."""
+        place. A wait notes the signs of its kind under the same hold, is told, and is paused
+        until the next look (`paused`). With no count the run starts at once."""
         with locks.held(home / LOCK):
             slots = slots_of(home)
             if not slots:
@@ -132,11 +140,12 @@ class Gate:
                     found = found.full(
                         checks_place.held_of(home, slots, test=self.test)
                     )
-        if found.look.go:
+            signs = None if found.look.go else noted(self, home)
+        if signs is None:
             found.admitted()
         else:
             self.tell(found.wait(self.gauges.load(), slots), found.position)
-            self.gauges.sleep(LOOK)
+            paused(self.gauges.sleep, signs)
         return found.look
 
     def joined(self, home: Path) -> checks_queue.Own:
@@ -167,6 +176,26 @@ class Gate:
             return
         self.said = (key, now)
         self.teller.told(wait, position, now)
+
+
+def noted(gate: Gate, home: Path) -> checks_signs.Signs:
+    """The signs of the kind of the run of `gate`, noted at the end of its look under the hold
+    of `load.lock`, so that a free between the look and the pause is not missed."""
+    return checks_signs.noted(home, home / LINE, test=gate.test)
+
+
+def paused(sleep: Callable[[float], None], signs: checks_signs.Signs) -> None:
+    """The pause of a run that waits, in steps of `TICK` through `sleep`: it ends at the first
+    step after which a sign of the run's kind changed since its look (`signs`), and at the
+    latest when the steps add up to `LOOK`, the last one the rest. The time is the sum of the
+    steps, not the clock's."""
+    left = LOOK
+    while left > 0:
+        step = min(TICK, left)
+        sleep(step)
+        left -= step
+        if signs.changed():
+            return
 
 
 def seen(gate: Gate, home: Path, slots: int) -> checks_wanted.Seen:
