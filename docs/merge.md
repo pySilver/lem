@@ -76,8 +76,9 @@ GitHub refuses your merge, "merge" in the session merges that commit.
 If the base moves and the merge is yours, your rows and your Inbox question stay, and no merge
 agent reads the change again. Lem always rebases an approved task on a moved base, and runs the
 checks again before the merge. If the merge was the merge agent's, a fresh merge agent reads the
-change on the new base. If the read names a gap that a builder closes, the board server wakes the
-task's session one time. If the merge agent called you for a commit, the merge of that commit
+change on the new base. If the read names a gap, a builder closes it. When the base moves before
+the builder starts, the board server wakes the task's session one time for the gap, and not while
+a builder works on the task. If the merge agent called you for a commit, the merge of that commit
 stays yours.
 
 After a rebase or conflict, approval stands if a review covers the change. It also stands if git's

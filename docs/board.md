@@ -35,12 +35,23 @@ changes that are not committed, or one in use. It also does not remove a
 not remove. The task then waits for you in "Waits for you", with the reason and the path of the
 worktree. For a probe, the reason names the probe and what keeps it: each program in it, by its
 process ID and its name, or the words of git. The server tries again by itself every few minutes,
-and the row goes when the cleanup ends. A step of an open pull request, or of a cleanup, can be
-due while the task's session does no work. After 45 minutes, the task waits for you with
-the name of the step. This needs a live session whose work Lem can read. The task gets this row
-only when it has no other row. Lem sends the session no wake for it. With the Inbox on, the row goes there as
-a note.
-It never types into a session. `/lem serve restart` stops it and starts it again at the same
+and the row goes when the cleanup ends.
+
+A step of an open pull request can be due for the task's session, for example the checks again
+on a moved base after your approval. When that step is free to run, the server sends the session
+the message `lem: <task> refused`. It sends it one time for a step, a commit of the pull request
+and a commit of the base, also after a restart of the server. A step is free to run only when the task has no hold, no builder, merge
+agent or merge of the server works on it, and Lem sees no work of the session at that time. The
+server does not rebase a branch and does not
+run the checks: the session does these steps. While its checks run, the session sets no timer. It
+waits for the end of the checks and for the message of the server.
+
+A step of an open pull request, or of a cleanup, can stay due while the task's session does no
+work, also after the message. After 45 minutes, the task waits for you with the name of the step.
+This needs a live session whose work Lem can read. The task gets this row only when it has no
+other row. With the Inbox on, the row goes there as a note.
+
+The server never types into a session. `/lem serve restart` stops it and starts it again at the same
 address. While the server runs a merge, Lem refuses the restart and names the merge. Run it again
 when the merge ends.
 
