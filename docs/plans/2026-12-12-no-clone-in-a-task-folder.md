@@ -7,19 +7,26 @@ careful: yes, by the owner's word before the plan, and `lem probe remove` and `l
 Size: full, because it adds a `lem` command, a refusal of `lem session next` and a rule in the standing texts of every session.
 
 1. A session that needs a second copy of the repository makes it with `lem probe add`, as a worktree under `.lem/worktrees/`, and never as a clone in a task's folder: for the landing of new-suite-from-the-merged-list, `lem probe add new-suite-from-the-merged-list --at a46b792c1` prints the path `.lem/worktrees/new-suite-from-the-merged-list.probe-1`, checked out at a46b792c1, and `.lem/state/tasks/new-suite-from-the-merged-list/` gets no folder with `.git`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_probe_add_makes_a_detached_worktree_beside_the_tasks_at_the_commit_named` in `tests/contract/test_probes.py`
 2. A probe's name is one that no task can have, and a probe changes nothing of any task while it stands.
    1. The task export-notes has its worktree at `.lem/worktrees/export-notes`.
    2. Its session runs `lem probe add export-notes`, which makes `.lem/worktrees/export-notes.probe-1`.
    3. `lem session list` and the board still show export-notes in the phase it had.
    4. `lem criteria red export-notes` removes its `export-notes.red-*` worktrees and leaves `export-notes.probe-1`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_uninstall_keeps_the_probe_of_an_open_task` in `tests/contract/test_probes.py`
 3. `lem probe remove SLUG` removes each probe of that task, and nothing else: with `export-notes.probe-1`, `export-notes.probe-2` and `gift-note.probe-1` under `.lem/worktrees/`, `lem probe remove export-notes` removes the first two, and the worktree `export-notes`, the branch of export-notes and `gift-note.probe-1` stay.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_probe_remove_takes_each_probe_of_its_task_and_nothing_else` in `tests/contract/test_probes.py`
 4. A task's phase never ends with a probe of its own still there: while `.lem/worktrees/export-notes.probe-1` stands, `lem session next export-notes` refuses, and its fix is `lem probe remove export-notes`; `lem land clean export-notes` removes the task's probes with its worktree.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_hand_over_probe.py` in `tests/unit/sessions/test_hand_over_probe.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_land_clean_removes_the_tasks_probes_with_its_worktree` in `tests/contract/test_probes.py`
 5. When a probe cannot be removed, the owner sees it at once in the session, never as a line in a handoff.
    1. A test server that the probe started still holds `.lem/worktrees/export-notes.probe-1`.
    2. `lem probe remove export-notes` refuses, and names `export-notes.probe-1` and why it stays.
    3. The session stops the server, the way it started it, and runs `lem probe remove export-notes` again.
    4. When the probe still stays, the session marks itself as waiting and says in one line what holds it. Its phase does not end.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_probe_remove_keeps_a_probe_a_process_runs_in_and_names_it` in `tests/contract/test_probes.py`
 6. The standing texts of every session and agent say where a probe's things go and that the probe leaves nothing behind: the copy of the repository through `lem probe`; each process or container stopped the way it was started; each scratch file gone; the outputs that a later step needs kept in the task directory, as today. `prompts/session.md` says it beside its rule on the task directory, and `prompts/investigator.md` keeps its "leave no scratch file, process or container behind" in the same words.
+   - no test: a text for agents (the standing texts and the three briefs); it reaches the topic "A builder or a lead works outside its brief" through rule 1's exception for a probe of the agent's own, and its test is a real task, as AGENTS.md says for a change of a stage file
 
 ## How it works
 
