@@ -5,7 +5,11 @@ design's part 3, "Prose and artifacts"): its markdown, its logs, its records and
 
 A folder is listed in one walk of `os.scandir`, which tells a folder from a file with no `stat`,
 and each file is stated once: `is_file()` and then `stat()` on each path made 7,548 `stat` calls
-for 3,275 files (the owner's board of 50 tasks, measured 2026-12-01)."""
+for 3,275 files (the owner's board of 50 tasks, measured 2026-12-01).
+
+A folder in it that holds `.git` is a copy of a repository that an agent cloned into the task's
+folder, and no document of the task: the walk leaves it out. One such clone held 27,178 of a
+folder's 27,330 files, and its panel took 6 to 22 s to open (the owner's board, 2026-12-12)."""
 
 import contextlib
 import os
@@ -33,6 +37,9 @@ UNSHOWN = frozenset((kinds.BINARY, kinds.IMAGE))
 # review tool's log can be megabytes. A guess, not a measurement (`artifacts.CAP` on `main`).
 CAP = 300_000
 
+# The entry that makes a folder of the walk a copy of a repository, which the walk leaves out.
+CHECKOUT = ".git"
+
 # A folder of the walk, and the path in the task's folder that its files' paths begin with.
 type Room = tuple[str, str]
 
@@ -40,7 +47,7 @@ type Room = tuple[str, str]
 def listed(folder: Path) -> tuple[Stat, ...]:
     """Every regular file under the task's folder, a link to one too, with its size and time,
     by its path in it, in order; none when the folder is not there. A link to a folder is not
-    followed."""
+    followed, and a folder in it that holds `.git` is not listed."""
     found: list[Stat] = []
     rooms: list[Room] = [(str(folder), "")]
     while rooms:
@@ -52,10 +59,13 @@ def room(path: str, prefix: str, rooms: list[Room]) -> Iterator[Stat | None]:
     """The documents of one folder of the walk, each stated once (None for one that is no
     regular file); each folder in it goes on `rooms`. A folder or an entry that does not read
     is left out (one whose type takes an `lstat` that a folder with no search access refuses),
-    as `Path.rglob` and `is_file()` left it out."""
+    as `Path.rglob` and `is_file()` left it out, and so is a folder below the task's that holds
+    `.git`, with all in it."""
     try:
         entries = list(os.scandir(path))
     except OSError:
+        return
+    if prefix and any(entry.name == CHECKOUT for entry in entries):
         return
     for entry in entries:
         name = f"{prefix}{entry.name}"
