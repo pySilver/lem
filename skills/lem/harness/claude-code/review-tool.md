@@ -61,10 +61,12 @@ its agents find their programs and keys as in that shell. Its stdout goes into O
 stderr into LOG and onto the overlay's screen: the owner who opens the overlay
 (`agtermctl session overlay show`, or agterm's own key) reads revmux's log lines as they come.
 When revmux has ended, the round's end goes into `OUTPUT.exit` and the overlay closes, and the
-bar goes with it. When agterm does not open the overlay (the session already shows one, another
-Mac presents it, agterm refuses the open, or the shell has no `AGTERM_SESSION_ID`), the command
-runs the round itself as before, with no terminal and no bar, its stderr into LOG only. Each run
-of the command leaves one empty `OUTPUT.run-ATTEMPT` beside OUTPUT; leave it there.
+bar goes with it. When agterm does not open the overlay (agterm does not answer the read of its
+tree, the session already shows an overlay, another Mac presents it, agterm refuses the open, the
+shell has no `AGTERM_SESSION_ID`, or the `lem` that runs the command is not there to run), the
+command runs the round itself as before, with no terminal and no bar, its stderr into LOG only.
+Each round that runs in the overlay leaves one empty `OUTPUT.run-ATTEMPT` beside OUTPUT; leave it
+there.
 (`src/lem/cli/land/round.py` and a live run with a stand-in for revmux in agterm 0.46.1,
 2026-12-12.)
 The command's result is its one JSON document, in the output file of the background task. Exit 0
