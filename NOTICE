@@ -147,7 +147,7 @@ owner's own and unpublished, so no license applies to it.
 
 ## The second look of the merge page
 
-The part "What changed since your last look" of the merge page (`skills/lem/prompts/landing.md`,
+The part "What changed since your last look" of the merge page (`skills/lem/prompts/landing-explainer.md`,
 "The explainer page") takes one idea from
 [sadensmol/skills](https://github.com/sadensmol/skills), its `skills/review/references/diff.md`,
 "Changes since the last review": a second look starts from what changed since the last one, in one
