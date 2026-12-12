@@ -31,7 +31,14 @@ flowchart TD
   D -->|"no"| F["The words of main stay, and the report names the cut"]
 ```
 
-The check of criterion 4 is a script in the task directory, `check.py`, from the `check` of the test's `shorter-texts/judge.py`: for a pair of files it lists each backtick span, fenced block, date, quote of 12 characters or more and heading of the first that is not in the second. Task 1 writes it; each task runs it on its files, and each item it lists is either named as a removed repeat in that file's `cuts.md` or goes back. Its output for each file goes into the builder's report.
+The check of criterion 4 is a script in the task directory, `check.py`. The `check` of the test's `shorter-texts/judge.py` is not enough: it asks only whether an item is somewhere in the new text, so a sentence cut from a rule, a number changed beside a kept date, or one of two copies of a command passes it (the plan talk, question 2). `check.py` takes three files of one text, the base's (the worktree's file before the task), the Opus version and the new one, and prints three lists and a last line:
+
+- **items, by count**: each backtick span, line of a fenced block, date, number (each run of digits, with the word before and after it), quote of 12 characters or more and heading, counted in the base and in the new text; each item with a lower count in the new text is listed with both counts;
+- **sentences gone**: each sentence of the base (split at `.`, `:` or `;` before a space or a line end, whitespace made one space) that the new text does not hold word for word;
+- **sentences new**: each sentence of the new text that neither the base nor the Opus version holds, which is the builder's own prose (a conflict's hunk, a repair);
+- the last line: `check.py NAME: N items lower, N sentences gone, N sentences new, N not accounted`.
+
+The builder accounts for each entry of the first two lists in its report, by one of: the number of a cut of that file's `cuts.md` whose "where the file still says it" holds in the new text, a repair of the README's table, or a hunk it read again (criterion 3). An entry with none of these goes back into the text, and the script runs again until `not accounted` is 0. A cut's own words are the blind test's: its reader read each against the original rule by rule (`shorter-texts/README.md`, "What ran"), so a sentence that a cut accounts for stands on that read. The third list is what no reader read: the builder names it in its report, and the review reads it as a claim.
 
 ## Tasks
 
