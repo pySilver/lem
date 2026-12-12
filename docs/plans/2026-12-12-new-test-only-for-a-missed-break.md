@@ -55,15 +55,17 @@ flowchart TD
 1. The tester makes a throwaway copy of the branch in the task directory:
    `git -C WORKTREE worktree add --detach TASK_DIR/break-copy HEAD`, then each command of
    `checks.setup`.
-2. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
-   still loads.
-3. It runs the tests of the changed files and of their direct callers there, through `lem fence`.
+2. It runs the tests of the changed files and of their direct callers in the copy, through
+   `lem fence`, and they pass there.
+3. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
+   still loads, and runs the same tests again.
 4. `test_a_criterion_the_build_changed_is_not_green_with_its_reason` fails on an assertion about
    the green verdict. The branch changes no line of that test.
 5. Criterion 2's line is `- no test: caught by test_a_criterion_the_build_changed_is_not_green_with_its_reason in `tests/unit/landing/test_green.py`, run with `COMMAND``.
 6. The break is kept as `TASK_DIR/breaks/criterion-2.patch`, and the copy is removed.
-7. The review makes its own copy at the tip, applies the patch, runs COMMAND and reads what it
-   printed. The test fails on that assertion: the line stands.
+7. The review makes its own copy at the tip and runs COMMAND there: it passes. It applies the
+   patch, runs COMMAND again and reads what it printed. The test fails on that assertion: the line
+   stands.
 
 **One failure.** The test passes on the replayed break, or fails only on an import error. The
 review writes a must-fix that names criterion 2 and the test. The landing's builder that fixes
@@ -120,6 +122,10 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
    loadable. A failure that is no assertion about the criterion's behavior (an import, a name or a
    syntax error, a fixture, a setup step) is no catch: rule 1's bar. NAME is a test on the base
    whose lines the branch does not change (Astra's obstacle at `agents/lem-tester.md:93-96`).
+   A catch is a test that passes in the copy at the tip before the break and fails after it: the
+   tester runs the tests of decision 5 in the copy once before the break, and the review runs NAME
+   in its copy once before it applies the patch. A test that fails at the tip already (a journey
+   the landing does not run, `tests/levels.py`) shows no catch (plan talk, question 2).
 5. **Which tests run on the break**: the tests of the changed files and of their direct callers,
    as every builder runs them (`agents/lem-builder.md`, rule 4), named in the report (direction
    O2a). A break that those tests miss gets a new test, as today; the whole suite is not run.
