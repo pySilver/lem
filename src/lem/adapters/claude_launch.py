@@ -3,7 +3,8 @@
 
 The line is the plugin's folder of the session it came from, emptied, `LEM_TASK=SLUG`, which the
 `session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir` when the
-project loads no installed plugin, and the first prompt, `Read BRIEF and follow it.`. Each word is
+project loads no installed plugin, the file of the standing texts with its two flags (below), and
+the first prompt, `Read BRIEF and follow it.`. Each word is
 quoted for sh, zsh and fish alike: bare when it needs no quote, in double quotes when it holds
 nothing those read inside them, so that the usual line stays readable in agterm's tree.
 

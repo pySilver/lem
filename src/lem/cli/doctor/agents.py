@@ -171,7 +171,9 @@ def agent_row(look: Look, found: tuple[Path, ...], agent: Agent) -> Row:
 def claude_dated(look: Look, row: Row) -> Row:
     """`row` of a Claude Code found, failed when its release is older than the first that takes
     the flags of a task's launch line, or names none, with the update line as its fix. It names
-    no cask, since `brew install` of an installed cask updates nothing."""
+    no cask, so the report's `brew install --cask` line leaves it out: the update line covers
+    the cask and the native install alike, where that line would put a second Claude Code
+    beside a native one."""
     refused = claude_launch.floor_refusal(look.environ)
     if refused is None:
         return row
