@@ -6,7 +6,7 @@ reasoning (`land.cmd_read` on `main`, its output with no record). The brief is p
 `prompts/feature-review.md` says (`review_feature.py`). The base's backlog items and those of
 other open tasks' branches go beside it, in `reviews/lists-DIGEST.json`, which the brief names:
 the agent reads the brief whole, and it needs these lists only for the `open` of a should or of a
-defect outside the change (`prompts/review.md`, step 6); 65 briefs held 2,620,491 characters of
+defect outside the change (`prompts/review.md`, step 5); 65 briefs held 2,620,491 characters of
 them (four-token-cuts-with-no-trial, `token-report/report.md`, 2026-12-11).
 """
 
