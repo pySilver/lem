@@ -10,14 +10,15 @@ newest word on the split kept it one pull request is refused first, before its f
 (`model/task/split_records.py`, `kept_whole`). Once no other task holds a part's slug,
 `feature/NAME` is cut from origin's base in the feature's worktree, with that plan on it, and
 pushed (`split_branch.py`). Under the workspace's claim lock, the checks of the file and the
-parts run again on the records as they are then (the check of the owner's word does not run again), and the feature is written `queued` after every
-part first, with the headings on its own criteria, then each part's record: a run cut off
-between them leaves the feature waiting for a task with no record, which holds it `queued`
-(`model/task/behind.py`), and the split run again makes only the parts that are missing. Last,
-the owner's directions, the scout's report and the investigation of the feature go into each
-part's folder that lacks them (`split_files.py`), also on a run again, and the split's file
-stays in the feature's folder as its `criteria.md`. The parts that are `shaping` start now,
-each in a session of its own; the others wait for the part before them.
+parts run again on the records as they are then (the check of the owner's word does not run
+again), and the feature is written `queued` after every part first, with the headings on its
+own criteria, then each part's record: a run cut off between them leaves the feature waiting
+for a task with no record, which holds it `queued` (`model/task/behind.py`), and the split run
+again makes only the parts that are missing. Last, the owner's directions, the scout's report
+and the investigation of the feature go into each part's folder that lacks them
+(`split_files.py`), also on a run again, and the split's file stays in the feature's folder as
+its `criteria.md`. The parts that are `shaping` start now, each in a session of its own; the
+others wait for the part before them.
 """
 
 from functools import partial
