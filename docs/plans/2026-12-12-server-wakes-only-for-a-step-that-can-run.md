@@ -52,7 +52,7 @@ After:
 
 1. The same gap builder works on `c3`; the base moves to `d4`.
 2. The due step is the gap's `wait`, a rest: nobody takes it, and the server sends nothing.
-3. The builder ends. When the record then gives the session a step on `c3` and `d4`, and no turn of the session runs, the server sends one wake, and never a second one for `c3` and `d4`.
+3. The builder ends. With a commit, its session already took `lem land start` in its own turn, and the task is in `landing`; with none, the merge is the owner's. When the record gives the session a step on `c3` and `d4` (the owner's careful word after the proposal asks a new round), and no turn of the session runs, the server sends one wake, and never a second one for `c3` and `d4`.
 
 ## How it holds the load
 
@@ -78,4 +78,4 @@ Four to five open landing tasks in one repository, one look every 20 seconds. Th
 
 - A real wake in a live agterm session: the unit level shows the duty's wake through the test terminal of `tests/unit/board/duties/world.py`; the landing's journeys of the checks run it end to end.
 - How many timer lines the owner stops typing: the source's counts are Astra's unmeasured estimates, and only the next days of real tasks show it.
-- Criterion 2's step 4 needs a record whose due step is the session's on `c3` and `d4` after the gap builder's span ends; the tester builds that record from the rule of `due.py`, and the plan talk checks that such a record exists.
+- Criterion 2's step 4 in its common paths: a gap builder that committed moves the task to `landing` with `lem land start` before its span ends (`skills/lem/stages/land-again.md`, step 7), where the session takes its round in its own turn and the merge duty does not look; one that committed nothing makes the merge the owner's (`merge_gap.session_step`, `merge_gap` docstring), which gets no wake by criterion 2. The record of step 4 whose due step is the session's on `c3` and `d4` once the span ends is the owner's careful word after the proposal (`careful_words.after_proposal`), which makes `due.gap` give way to the new round `start` (`due.ROUND`): while the builder's span is open, no wake (criterion 2, step 3); after its end, one wake for `c3` and `d4` and no second one. The tester builds that record (plan talk, question 7).
