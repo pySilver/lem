@@ -150,6 +150,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   no pick of his stands in for that yes. (2026-12-02, 2026-12-05, 2026-12-07)
 - **After his answer to a breaker changes a criterion, he approves it on one small page: that
   criterion before and after, and one Yes or No.** (2026-12-06)
+- **The criteria's explainer tells what the task builds and why, with each criterion a step of
+  that story; in `criteria.md`, an if-then criterion has its flowchart and a complex one its step
+  story.** "Most complex criteria deserves rubber duck step-by-step stories with flow charts to make
+  sure there is no ambiguoty or misinterpretation"; "criteria is natual building block of the whole
+  story". Where each goes is his pick: "In criteria.md, the story in the explainer". (2026-12-11,
+  2026-12-12)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
 - **When the personas flag a criterion and give a rewrite that keeps its rule, the rewrite is
   taken.** His criteria page shows the rewrite marked as changed, with the original one line under
@@ -279,6 +285,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   taken for him and what is still open, with the files in one closed fold.** A code finding reaches
   him as what a person would meet, and the merge agent stays his reader of the code; on a second
   look, what changed since his last look comes first. (2026-12-08)
+- **His merge page is formatting first: the verdict, green or not green with its reasons, the
+  checks, each criterion with its proof, each decision, Today and After, and what is open.**
+  "Merge report is easier to read when nicely formatted but its probably mostly formatting heavy
+  and less media heavy." A flowchart only when the change alters the steps of a run, a screenshot
+  only when a person sees the change; "the merge report" is his pick "The pull request's page".
+  (2026-12-11, 2026-12-12)
 - **A merge page that asks him to merge ends with "Check your read", an optional quiz of one to
   three questions in a closed fold, each answer in a fold of its own, which Lem never records and
   never waits on.** The merge agent writes them in its review: each question asks what the title
@@ -356,11 +368,18 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The board sends no push to his phone: the Plannotator Inbox does.** "I see no point in having
   Web Push there. Plannotator Inbox sends pushes already." (2026-12-05)
 - **A page that needs his read is a short, beautiful explainer with charts, made with
-  plannotator-visual-explainer at each approval and each pull request, and kept in the task with
-  its Markdown for agents inside.** "Walls of text are boring and causes blind accepts"; "Every
-  stage where my approval is needed - I want visual explaination to be used". The board lists a
-  task's explainers, shows one "comfortably expanded to a whole board" and copies its path.
-  (2026-12-05, 2026-12-06, 2026-12-07)
+  plannotator-visual-explainer at the criteria, a changed criterion, a breaker and each pull
+  request, and nowhere else unless he asks, and kept in the task with its Markdown for agents
+  inside.** "Walls of text are boring and causes blind accepts"; "Every stage where my approval is
+  needed - I want visual explaination to be used". The board lists a task's explainers, shows one
+  "comfortably expanded to a whole board" and copies its path. (2026-12-05, 2026-12-06,
+  2026-12-07, 2026-12-11)
+- **A question page goes with no explainer: the interview's, the brainstorm's and each question in
+  his Inbox; he asks for one when he wants it.** "Let's drop explainers from question pages. During
+  the interview I can always ask for explainer myself. Same for brainstorm." His pick "Every
+  question page" takes in the questions after his yes. (2026-12-11, 2026-12-12)
+- **A plan he asked to read waits with no explainer.** "No explainer for plan then. This type of
+  document is kinda weird to visualize." (2026-12-11)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
 - **A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with

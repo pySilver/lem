@@ -177,11 +177,24 @@ a first try, and no setting changes them.
 
 ### The explainer page
 
-Each page, and each question in your Inbox that is more than a line, comes with an explainer page.
-A breaker, a plan to read and a pull request also come with one. The explainer page is a short HTML
-page: the decision first, one case in steps, charts, and the reasons in closed folds. The page of a
-pull request has [its own order](#a-merge-that-is-yours). The task makes it with the
-plannotator-visual-explainer skill before it asks you.
+The criteria come with an explainer page. A criterion that your help on a
+[breaker](#the-circuit-breaker) changed also comes with one when its question is a page. A breaker
+and a pull request come with one too. The explainer page is a short HTML page: the decision first,
+one case in steps, charts, and the reasons in closed folds. The page of a pull request has
+[its own order](#a-merge-that-is-yours). The task makes it with the plannotator-visual-explainer
+skill before it asks you.
+
+A page of questions, the ways of a brainstorm, a
+[question after your yes](#a-question-after-your-yes) and a [plan to read](#a-plan-to-read) come
+with no explainer page. To get one, write "explain this" on
+the page, under "Other" or in the box of the answer. You can also type it in the session or in
+your reply in the thread. Lem does not record these words as your answer. Use only short words such
+as "explain this" or "what does this mean": a longer sentence is an answer. The session makes the
+page, and asks the questions that you did not answer again, with the page.
+
+The explainer page of the criteria starts with what the task builds and why. Each criterion is a
+step of that story. In `criteria.md`, a criterion with branches has its flowchart under it, and a
+criterion with more than one condition has its case in numbered steps.
 
 When you can see the result of the criteria, their explainer page shows a sketch of it. Such a
 result is a page, a layout, or the text that a command shows. A sketch shows data that is not
@@ -196,8 +209,8 @@ a test, and the pictures of the real product. When the task cannot make a pictur
 that line proves nothing. Some criteria need a check that the evidence cannot do, such as a look at
 a page on a phone. The merge agent then names that check and who can do it.
 
-Under its title, the question shows one line: "Explainer:", the link to the page on the board, and
-the path of the file. On the criteria at the Mac, the review shows the page itself before the
+When a question comes with an explainer page, it shows one line under its title: "Explainer:", the
+link to the page on the board, and the path of the file. On the criteria at the Mac, the review shows the page itself before the
 criteria, and the link opens the board on this computer. In
 the Inbox, also for a page of a talk, the link uses the [Tailscale address](phone.md#set-it-up-one-time) of the board, and the message attaches
 the page. While the door of the board is closed, the line shows only the path.
@@ -206,9 +219,10 @@ At its end, the page has a Markdown copy for agents in a closed fold. Lem keeps 
 folder of the task, also after [`state.keep_days`](settings.md#state). The Overview of the task on
 the [board](board.md#the-views) lists the pages.
 
-When the skill is not installed, the task does not ask you. Its session tells you in one line to
-run `lem doctor`, which gives the command that installs the skill. A breaker, a plan to read or a
-pull request then blocks the task. After the install, type "go on" in the session of the task.
+When the skill is not installed, the task does not ask for your yes to the criteria or to a
+changed criterion. Its session tells you in one line to run `lem doctor`, which gives the command
+that installs the skill. A breaker or a pull request then blocks the task. After the install, type
+"go on" in the session of the task.
 
 ### Your yes to the criteria
 
@@ -384,7 +398,9 @@ request to start a new task.
 
 When your help changes a criterion, Lem asks you one question where you gave your help. For
 example: "Before: The row shows the owner. After: The row shows the owner's name. Yes or No?"
-Only a bare Yes or No answers it. With No, the criterion gets its text before again, and Lem asks
+Only a bare Yes or No answers it. When the criterion has a chart, or its text before or after
+holds a table, a picture or a chart, the question is a page: the chart or the texts show under it,
+and it comes with an [explainer page](#the-explainer-page). With No, the criterion gets its text before again, and Lem asks
 you what it must say. An autonomous task asks this question too, because the change is yours. Until
 you answer, only the work that needs that criterion waits.
 
@@ -424,11 +440,15 @@ Answer in its thread in the Inbox, or type your answer in the session of the tas
 ## A plan to read
 
 After `/lem <request>, plan only`, or after "Stop after the plan" in the interview, the plan comes
-to the thread of the task in your Inbox as one message. It starts with the line of its
-[explainer page](#the-explainer-page). Then the first paragraph of a short summary by the lead tells what the plan builds. Then come **Build** and
-**Drop**, and the rest of the summary. It gives the number of tasks, if the plan gets the full
-review, and a chart where the plan branches. The message attaches the plan and the explainer page.
-Answer in the thread, or type "build it" in the session of the task.
+to the thread of the task in your Inbox as one message. It starts with the first paragraph of a
+short summary by the lead, which tells what the plan builds. Then come **Build** and **Drop**, and
+the rest of the summary. It gives the number of tasks, if the plan gets the full review, and a
+chart where the plan branches. The message attaches the plan. Answer in the thread, or type "build
+it" in the session of the task.
+
+A plan to read comes with no explainer page. When you ask for one in the thread, the session
+answers there and attaches the page. When you ask in the session, it gives you the path of the
+page. The board shows the page on the Overview of the task.
 
 <img src="assets/screens/plan-message.png" alt="A plan in the Inbox: Build and Drop first, the summary with its chart, and closed folds" width="430" height="1315">
 
@@ -447,10 +467,22 @@ look. For example: "The explainer page opens with what changed since your last l
 when the question comes without its page. When your earlier Merge did not go through, the next line
 tells you this, and why.
 
-The explainer page of a merge shows no code. First come each acceptance criterion and what proves
-it. Then come each decision that was taken for you, and what is still open. What keeps the pull
-request from green is first, then the notes. A finding tells what a person sees, not the code. Then
-come the files, in a closed fold. The merge agent reads the code for you.
+The explainer page of a merge shows no code, and it has more text than pictures. Its parts come
+in this order:
+
+1. The verdict: "Green.", or "Not green:" and each reason on a line of its own.
+2. The checks in one line, such as "Checks: 6 commands passed".
+3. Each acceptance criterion and what proves it.
+4. Each decision: the decisions that were taken for you, the decisions that you took, and the
+   decisions in the notes of the build.
+5. Today and After: the story of your request, as the change built it.
+6. What is still open: first what keeps the pull request from green, then the notes. A finding
+   tells what a person sees, not the code.
+7. The files, in a closed fold.
+
+A flowchart comes only when the change alters the steps of a run. A picture of the product comes
+only when a person sees the change. Lem keeps no page that does not have the verdict, each reason,
+the checks line and each decision that was taken for you. The merge agent reads the code for you.
 
 When Lem asks you to merge the change yourself, the explainer page can end with a closed section,
 "Check your read". It has one to three questions about the change. Each question is about a thing
