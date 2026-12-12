@@ -10,12 +10,20 @@ Size: full, because the start rule of every test run Lem starts changes, with it
    1. This Mac has 1 place in each count.
    2. The landing of task A runs its checks, and a builder of task B runs `lem fence`: both run at the same time.
    3. The landing of task C waits, and starts when A's checks end.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py::test_criterion_1_with_no_count_a_landing_and_a_test_run_go_at_once_and_the_next_landing_waits` in `tests/unit/landing/test_two_counts.py`
 2. The load of the Mac decides no start: at a load of 55, a run whose place is free and whose turn it is starts at once, and a run that waits says it waits for a place or for its turn, never for the load.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py::test_criterion_2_at_a_load_of_55_a_free_place_starts_at_once_and_a_wait_never_names_the_load` in `tests/unit/landing/test_two_counts.py`
 3. Landings start with no spacing: the landing of task C starts when A frees the place, also when A started less than 60 seconds before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py::test_criterion_3_a_landing_starts_when_the_place_frees_less_than_a_minute_after_the_last_start` in `tests/unit/landing/test_two_counts.py`
 4. A Mac whose `machine.toml` names no `[load] slots` has 1 place in each count, and a Mac whose file says `slots = 3` has 3 places in each.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_load.py::test_with_no_file_every_value_is_lems_default` in `tests/unit/settings/test_load.py`
 5. A `machine.toml` that still says `[load] start = 40` loads with no error and changes no start, and `lem settings show` and `lem doctor` name the count of places and no gate that waits for the load.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_command.py::test_a_machine_file_that_still_names_a_start_loads_and_show_and_the_rows_name_the_count` in `tests/unit/settings/doctor/test_command.py`
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_fence_team_file.py::test_a_machine_that_counts_no_places_holds_no_call_at_a_load_above_its_old_start` in `tests/hooks/test_fence_team_file.py`
 6. The board and the records keep reading across the release: a wait that the release before wrote with the reason `load` still shows on the board of this release, and the release before still reads each wait this release writes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py::test_criterion_6_an_old_wait_for_the_load_shows_and_the_release_before_reads_each_new_wait tests/unit/landing/test_lent_place.py::test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back_first` in `tests/unit/landing/test_two_counts.py` `tests/unit/landing/test_lent_place.py`
 7. The ruling in `docs/rulings/rulings.md` on landings in parallel says that a counted place decides when checks and a task's test runs start, and that the load does not, with the day 2026-12-12.
+   - no test: a sentence of `docs/rulings/rulings.md`; no test can hold a ruling's words, and the guard `tests/unit/guides/test_rulings.py::test_the_load_gate_holds_a_tasks_test_runs_by_the_ruling_of_2026_11_30` keeps passing on the new bullet.
 
 ## How it works
 
