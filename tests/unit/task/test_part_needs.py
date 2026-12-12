@@ -4,7 +4,7 @@ only (criteria 1 and 3), a mark that names no part above its heading is refused 
 record (criterion 4), the mark is no word of the part's ask (criterion 5), a marked heading in
 the owner's own approval is his order and a heading a lead gave or an approval without him is
 not (criterion 8), and a split run again over parts made before reads the wait that a newer
-approval of his adds (criterion 1).
+approval of his adds, and its fix keeps his order (criterion 8).
 
 Each case calls the rules of the split with the criteria as the owner's page holds them, parsed
 as `lem task split` parses its file, and checks the parts and the records they give."""
@@ -214,7 +214,8 @@ def test_a_marked_heading_is_his_order_only_in_his_own_approval() -> None:
     ]
 
 
-# Criterion 1, a split run again: a newer approval that adds a mark reaches a part made before
+# Criterion 8, a split run again: a newer approval of his that adds a mark reaches a part made
+# before, and the read its fix gives keeps his order
 
 
 def test_a_split_again_refuses_a_made_part_that_lacks_the_wait_of_his_newer_approval() -> (
@@ -237,8 +238,11 @@ def test_a_split_again_refuses_a_made_part_that_lacks_the_wait_of_his_newer_appr
     with pytest.raises(Refusal) as refused:
         part_criteria.stale(made, now)
     found = refused.value
+    ordered = parts.parts_of(FEATURE, newer)[2]
+    order = part_carry.order_of(now, ordered)
     assert (
         found.code,
         "android-saved-list" in found.why,
         "ios-save-button" in found.fix,
-    ) == ("split-moved", True, True)
+        order is not None and order in found.fix,
+    ) == ("split-moved", True, True, True)
