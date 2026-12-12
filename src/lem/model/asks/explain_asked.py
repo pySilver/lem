@@ -8,7 +8,9 @@ text box of a question in words. Such words are read before any answer: the take
 answer for that question, which still waits, keeps the Inbox reply that carried them as read on
 it (`Question.late`), so no later read gives them again, and gives the question in its result as
 one that asks for an explainer (`Took.explain`). The session then makes the page, closes the ask
-and puts its open questions again with it.
+and puts its open questions again with it. The ask of a change of his (`Ask.change`), which only
+`lem decisions criterion` writes, is never read so: a close and a put again would withdraw the
+change's ask, so his words there stay words, read as any words.
 
 The words that count are the one list below, a guess: Lem's own words "explain" and "explainer",
 and everyday ones that ask what a page means. They are compared whole, in small letters, with
@@ -118,6 +120,18 @@ def fresh(question: Question, request: Request) -> bool:
 def given(question: Question, request: Request) -> tuple[Request, ...]:
     """`request` as a take gives it: once, while it is `fresh`; none after."""
     return (request,) if fresh(question, request) else ()
+
+
+def given_on(ask: Ask, requests: tuple[Request, ...]) -> tuple[Request, ...]:
+    """Each of `requests` that is `fresh` on its question of `ask`, the ask the take writes:
+    a page's read keeps every request, since a moved page is read against the ask it showed,
+    whose questions the move closed, and the take judges each on the question it writes."""
+    by_number = {one.number: one for one in ask.questions}
+    return tuple(
+        one
+        for one in requests
+        if one.number in by_number and fresh(by_number[one.number], one)
+    )
 
 
 def marked(question: Question, requests: tuple[Request, ...]) -> Question:

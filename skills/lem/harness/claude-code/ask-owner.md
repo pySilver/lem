@@ -162,7 +162,10 @@ page as above, `--kind interview` for the interview's and `--kind question` for 
 close the ask (`lem ask close SLUG ID --why "asked again with its explainer"`), and put the
 questions he has not answered again, in one ask, with `--explainer NAME`. An ask that names an
 explainer is a page, also when one question in words is left, so it goes where a page goes, and
-the board shows the explainer on its Explainers card.
+the board shows the explainer on its Explainers card. A changed criterion's Yes or No, and Lem's
+question after his No, are never closed for it: only `lem decisions criterion` writes such an
+ask. There his words come in `unread`; answer them where he wrote them, with the change's
+explainer when it has one, and the ask still waits.
 
 Plannotator opens no review with a file over 2 MiB (2,097,152 bytes opens, one byte more is
 refused; Plannotator 0.29.29, task visual-pages-for-criteria-and-questions, 2026-12-11), so `lem
@@ -274,8 +277,9 @@ For a question that waits, read his words:
 - They name one option plainly ("the second one" of A, B and C is B): run the line with that
   option's label in place of his words or `LABEL`, and say where he answered, in one line, that
   you took B from his words. Under "Other", his words that name no option are his answer: run the
-  line as it is. His words that ask for an explainer never come here: the take gives
-  them in `took.explain` ("The explainer").
+  line as it is. His words that ask for an explainer come here only on a changed criterion's Yes
+  or No and Lem's question after his No; elsewhere the take gives them in `took.explain` ("The
+  explainer").
 - They name no option: ask him once which option he means. From the Inbox (a talk's page too):
   put a new ask (`lem ask put`) that holds the same choice block, his words quoted above it. His
   pick there is `lem ask took SLUG --inbox REPLY_ID` on the new ask; then take the same label for

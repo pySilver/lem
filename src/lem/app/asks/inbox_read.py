@@ -16,7 +16,9 @@ dropped with no word, and said once (`docs/plans/2026-12-04-answered-reply-clear
 the answer has no fault of form (`model/asks/bare_answer.py`): only a bare Yes or No answers it.
 His words that ask for an explainer of the page, under `Other` or in a question's text box, are
 read before all of that: no answer and no fault, but a request for an explainer of a question that
-waits, given once (`model/asks/explain_asked.py`).
+waits, given once (`model/asks/explain_asked.py`). On the ask of a change of his they are words
+like any other: that ask is never closed and put again, since only `lem decisions criterion`
+writes it.
 """
 
 from functools import reduce
@@ -108,8 +110,8 @@ def read_said(
 ) -> InboxRead:
     """What the answer `said` that the reply `reply` sent gives `question`: his request for an
     explainer, read first (`explain_asked.py`), a fault, or a pick; with `bare`, as `read_one`
-    says."""
-    request = explain_asked.requested(question, said, reply)
+    says, and no request for an explainer."""
+    request = None if bare else explain_asked.requested(question, said, reply)
     if request is not None:
         return InboxRead(explain=explain_asked.given(question, request))
     fault = unread.unread_of(question, said, reply)

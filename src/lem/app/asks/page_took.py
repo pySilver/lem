@@ -93,7 +93,9 @@ def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> To
         waiting=page_end.waiting(done.ask),
         notes=notes_of(read.notes, page=page),
         unread=tuple(one.told(slug, ask, paged=True) for one in read.worded),
-        explain=explain_asked.keys_of(ask, read.explain),
+        explain=explain_asked.keys_of(
+            ask, explain_asked.given_on(done.ask, read.explain)
+        ),
     )
 
 

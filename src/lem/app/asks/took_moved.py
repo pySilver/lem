@@ -87,10 +87,10 @@ def unread_of(slug: str, given: Given, read: page_read.PageRead) -> tuple[str, .
 
 def explained_of(given: Given, read: page_read.PageRead) -> tuple[str, ...]:
     """Each question of the moved ask that carries the page's, by its key `ASK/N`, whose answer
-    on the page asks for an explainer (`model/asks/explain_asked.py`)."""
+    on the page asks for an explainer (`model/asks/explain_asked.py`) while it waits."""
     target, asked, _ = given
     requests = moved_page.redirected(target, asked.ask, read.explain)
-    return explain_asked.keys_of(target.id, requests)
+    return explain_asked.keys_of(target.id, explain_asked.given_on(target, requests))
 
 
 def took(folder: Path, slug: str, given: Given, plannotator: Plannotator) -> Took:

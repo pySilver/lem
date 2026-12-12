@@ -13,20 +13,29 @@ import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import criteria_ask, criteria_put, explained, page_start, took_inbox
+from lem.app.asks import (
+    criteria_ask,
+    criteria_put,
+    explained,
+    moving,
+    page_start,
+    took_inbox,
+)
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
 from lem.app.decisions import criterion
 from lem.app.decisions.writing import updated
+from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.asks import explaining
 from lem.model.decisions.criterion import Asked
+from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.asks import Ask
 from lem.records.decisions import Breaker, Taken
 from lem.store import places
-from unit.asks import world
+from unit.asks import pages, world
 from unit.criteria import world as criteria_world
 from unit.criteria.world import FULL
 
@@ -118,6 +127,31 @@ def test_criterion_5_his_explain_this_in_the_inbox_records_no_answer_and_asks_fo
     again = took_inbox.took(checkout, world.SLUG, None, fake)
     assert (again.recorded, again.explain) == ((), ())
     assert world.ask_of(checkout).questions[-1].state == "open"
+
+
+def test_criterion_5_his_explain_this_on_a_page_the_move_took_asks_for_the_page(
+    checkout: Path, tmp_path: Path
+) -> None:
+    """Review 1, must-fix 1: the talk's page at the Mac printed "Explain this." under Other on
+    its first question just before a move took its questions to the Inbox. The take reads it on
+    the moved question that carries the page's: no answer, no words left unread, and that
+    question's key in `took.explain`."""
+    fake = pages.pages()
+    tree = pages.tree()
+    mac = pages.mac_of(fake, tree, tmp_path)
+    path = world.ask_file(tmp_path / "session", world.TWO_ASK)
+    ask = world.session_page(checkout, path)
+    asked = world.answer(1, ask.questions[0].prompt, "Answer: Other: Explain this.")
+    fake.rounds = 1
+    fake.annotate_ends["page"] = Annotated(feedback=world.feedback(asked))
+    state = (checkout / places.STATE, world.SLUG)
+    tree.then = lambda: moving.sent(fake, state, clock.now())
+    paged = pages.shown(checkout, ask.id, mac)
+    (moved,) = [one for one in world.read(checkout).task.asks if one.moved_from]
+    assert moved.questions[0].state == "open"
+    assert paged.took is not None
+    assert paged.took.unread == ()
+    assert paged.took.explain == (f"{moved.id}/1",)
 
 
 # ---- the criteria's page with no explainer is stopped, as before ----
@@ -291,6 +325,44 @@ def test_criterion_3_a_change_of_a_charted_criterion_needs_its_explainer(
     stored = (world.folder_of(charted, slug) / ask.path).read_text(encoding="utf-8")
     assert CHART.splitlines()[1].strip() in stored
     assert fake.messages == []
+
+
+def test_criterion_5_his_explain_this_on_a_changed_criterion_is_words_and_keeps_its_ask(
+    charted: Path,
+) -> None:
+    """Review 1, must-fix 2: Lem asks his Yes or No on breaker 1's change of criterion 2 in his
+    Inbox, and he writes "Explain this." in the answer's box with no pick. No request for an
+    explainer: his words come back for the session's read, so the session never closes the
+    change's ask, which still waits."""
+    fake = FakePlannotator(session=world.SESSION)
+    slug = criteria_world.SLUG
+    change = Asked(
+        how="changed",
+        number=2,
+        was=WAS,
+        now=NOW,
+        why="the owner's help on breaker 1",
+        decision=HELP,
+    )
+    asking = Asking(claude=world.SESSION, explainer=world.explainer(charted, slug))
+    done = criterion.recorded(charted, slug, change, (asking, fake))
+    ask = next(
+        one for one in criteria_world.read(charted).task.asks if one.id == done.ask
+    )
+    assert (ask.place, ask.change is not None) == ("inbox", True)
+    assert ask.receipt is not None
+    (question,) = ask.questions
+    answers = {
+        f"{ask.receipt.message_id}/{question.key}": ThreadAnswer(text="Explain this.")
+    }
+    reply = fake.owner_answers(ask.receipt.thread_id, answers, "")
+    took = took_inbox.took(charted, slug, reply, fake)
+    assert len(took.unread) == 1
+    assert took.explain == ()
+    now = next(
+        one for one in criteria_world.read(charted).task.asks if one.id == ask.id
+    )
+    assert now.questions[0].state == "open"
 
 
 # ---- the two-release rule: an ask of the release before names no explainer ----
