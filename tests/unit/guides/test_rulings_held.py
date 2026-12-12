@@ -1,7 +1,9 @@
-"""Two of the owner's rulings on what Lem is, each held by the place that says it: the package
-keeps the command `lem`, and release, last-tag and another person's review stay off the core, on
-the backlog's list of add-ons."""
+"""Three of the owner's rulings on what Lem is, each held by the place that says it: the package
+keeps the command `lem`, release, last-tag and another person's review stay off the core, on
+the backlog's list of add-ons, and each seat can run on its own agent while agterm and Claude
+Code stay the default."""
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -18,9 +20,31 @@ def flat(path: str) -> str:
     return " ".join(text(path).split())
 
 
+def tool_groups(guide: str) -> dict[str, str]:
+    """The tool lists under What you need, by heading."""
+    needs = guide.split("## What you need\n", 1)[1]
+    tools = needs.split("\n## ", 1)[0]
+    groups = re.split(r"^### (.+)\n", tools, flags=re.MULTILINE)
+    assert groups[1::2] == ["Required", "Recommended", "Optional"]
+    return dict(zip(groups[1::2], groups[2::2], strict=True))
+
+
 def test_the_command_keeps_the_name_lem() -> None:
     project = tomllib.loads(text("pyproject.toml"))
     assert project["project"]["scripts"]["lem"] == "lem.launch:lem"
+
+
+def test_claude_code_and_agterm_first_and_codex_for_reviews() -> None:
+    harness = {path.name for path in (SKILLS / "lem/harness").iterdir()}
+    assert harness == {
+        "README.md",
+        "claude-code.md",
+        "claude-code",
+        "codex.md",
+    }
+    groups = tool_groups(text("docs/install.md"))
+    assert "[Codex](https://github.com/openai/codex)" in groups["Recommended"]
+    assert "Lem needs [agterm](https://agterm.com)" in text("docs/index.md")
 
 
 def bullet(path: str, head: str) -> str:

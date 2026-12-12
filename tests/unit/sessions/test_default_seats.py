@@ -8,12 +8,14 @@ from typing import TYPE_CHECKING, cast, get_args
 
 import pytest
 
-from lem.adapters import codex_plugins, harness_claude, harness_codex
+from fakes.repo import run_git
+from lem.adapters import claude_texts, codex_plugins, harness_claude, harness_codex
 from lem.app.harnesses import Harnesses
 from lem.app.sessions import seating
 from lem.cli.doctor import active
 from lem.cli.doctor.machine_parts import MACHINE_PARTS
 from lem.cli.doctor.tool_parts import TOOL_PARTS
+from lem.kernel import paths
 from lem.ports.harness import Seat
 from lem.ports.place import Place
 from lem.settings.places import DEFAULT
@@ -33,9 +35,11 @@ ROLES = tuple(
 
 
 def checkout_of(tmp_path: Path) -> Path:
-    """A main checkout with Lem's folder and no settings file."""
+    """A main checkout with Lem's folder and no settings file: a real, empty repository on
+    `main`, since the reader of the team's file asks git for the base's committed file."""
     checkout = tmp_path / "repo"
-    (checkout / ".git").mkdir(parents=True)
+    checkout.mkdir(parents=True)
+    run_git(checkout, "init", "--quiet", "--initial-branch=main")
     (checkout / ".lem").mkdir()
     return checkout
 
@@ -58,6 +62,7 @@ def test_the_session_of_a_project_that_sets_no_seat_has_the_launch_line_of_main(
     place = Place(checkout=checkout, home=home, environ={"HOME": str(tmp_path)})
     seat = seating.seat_of("session", checkout, home).selected()
     line = Harnesses(place).launch(seat, str(brief), checkout, None)
+    texts = claude_texts.file_of(paths.root(), home)
     assert shlex.split(line) == [
         "LEM_PLUGIN_ROOT=",
         "CLAUDE_PLUGIN_ROOT=",
@@ -67,6 +72,9 @@ def test_the_session_of_a_project_that_sets_no_seat_has_the_launch_line_of_main(
         "opus",
         "--effort",
         "high",
+        "--append-system-prompt-file",
+        str(texts),
+        "--exclude-dynamic-system-prompt-sections",
         f"Read {brief} and follow it.",
     ]
 

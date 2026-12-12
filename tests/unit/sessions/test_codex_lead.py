@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from lem.adapters import codex_launch, codex_plugins
+from lem.adapters import claude_texts, codex_launch, codex_plugins
 from lem.app.harnesses import Harnesses
 from lem.app.sessions import opening, pair_seat
 from lem.kernel import paths
@@ -106,11 +106,13 @@ def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
     tmp_path: Path,
 ) -> None:
     """This repository's own seat, `claude/opus:high`, written in the team's file: the line
-    `main` gives at dd9f70f6d, word for word, and a Claude defender gets no line of Lem's."""
+    `main` gives at dd5640d6e (Lem 0.4.31), word for word, with its file of the standing texts,
+    and a Claude defender gets no line of Lem's."""
     here = lead_of(
         tmp_path, 'session = "claude/opus:high"\nplanner = "claude/opus:high"'
     )
     brief = here.folder(SLUG) / "session.md"
+    texts = claude_texts.file_of(paths.root(), tmp_path / "home")
     assert opened(here) == [
         "LEM_PLUGIN_ROOT=",
         "CLAUDE_PLUGIN_ROOT=",
@@ -122,6 +124,9 @@ def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
         "high",
         "--plugin-dir",
         str(paths.root()),
+        "--append-system-prompt-file",
+        str(texts),
+        "--exclude-dynamic-system-prompt-sections",
         f"Read {brief} and follow it.",
     ]
     assert pair_seat.planner_seat(here, SLUG).command is None

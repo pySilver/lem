@@ -30,6 +30,8 @@ if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
 CODEX_SEAT = "codex/gpt-6.2-sol:high"
+# The Codex seat `lem init` writes for a Codex reviewer on `main` at dd5640d6e (Lem 0.4.31).
+INIT_CODEX_SEAT = "codex/gpt-6.3-astra:high"
 JOBS = ("session", "planner", "builder", "tester", "writer", "reviewer", "merger")
 # The rows of a task's session on Claude Code, and of Claude Code itself.
 CLAUDE_ROWS = frozenset(
@@ -123,7 +125,7 @@ def test_with_no_seat_named_and_no_claude_the_claude_row_gives_the_codex_seats_t
     assert (claude.found, claude.need) == (False, "required")
     assert claude.line is not None
     for job in JOBS:
-        assert f"lem settings set seats.{job} {CODEX_SEAT} --home" in claude.line
+        assert f"lem settings set seats.{job} {INIT_CODEX_SEAT} --home" in claude.line
 
 
 def test_each_part_a_codex_lead_lacks_is_a_row_whose_line_gets_it_and_lem_writes_no_codex_file(

@@ -29,7 +29,7 @@ from hooks.claude_code import (
     stand_in,
     workspace,
 )
-from lem.hooks import claims
+from lem.hooks import claims, versions
 from lem.kernel import folders
 from lem.records.corrections import Correction
 
@@ -308,6 +308,19 @@ def test_a_machine_file_main_would_refuse_says_no(tmp_path: Path) -> None:
     assert not (tmp_path / "repo" / ".lem" / "state" / "corrections-waiting").exists()
 
 
+def codex_plugin(folder: Path) -> Path:
+    """Lem's plugin as Codex loads it: this checkout's hooks, and a Codex manifest of the app's
+    own version, so that no release of the app's manifest alone stops the hook."""
+    folder.mkdir()
+    (folder / "hooks").symlink_to(ROOT / "hooks")
+    manifest = json.loads((ROOT / versions.CODEX_MANIFEST).read_text())
+    manifest["version"] = versions.version_of(str(ROOT))
+    path = folder / versions.CODEX_MANIFEST
+    path.parent.mkdir()
+    path.write_text(json.dumps(manifest))
+    return folder
+
+
 def test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read(
     tmp_path: Path,
 ) -> None:
@@ -334,7 +347,7 @@ def test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read(
         input=json.dumps(event).encode(),
         env=claude_environ(
             {
-                "PLUGIN_ROOT": str(ROOT),
+                "PLUGIN_ROOT": str(codex_plugin(tmp_path / "plugin")),
                 "LEM_HOOK_BIN": str(hook),
                 "XDG_CONFIG_HOME": yes_home(tmp_path / "config"),
             }
