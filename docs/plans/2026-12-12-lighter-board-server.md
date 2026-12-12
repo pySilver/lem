@@ -67,6 +67,35 @@ At about 450 task folders and 36 live sessions, the signs read no longer reads e
 
 Tasks 2 to 4 are built in the order of task 1's short profile, the costliest first. When the profile after reads 360 s or more in the hour, the lead gives the largest cost left to one more builder, in a task of its own, before the landing; when no cut that keeps today's times reaches it, that is the breaker (no option keeps the criteria he approved).
 
+## Plan talk
+
+Who argued the plan, 2026-12-12: the reviewer, Codex `gpt-6.3-astra` at effort high (seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml` on `origin/main`; its pane's status line showed "GPT 6.3 Astra high"), the one reviewer that sat; the defender, Claude Code, Opus 5.5 at effort high (its pane's status line). Two model families. The turns are in `talk-turns.md` in the task directory: 7 messages, 11 questions, no question 1 (both paragraphs of the say-back agreed with the criteria and the code).
+
+The list, as the reviewer gave it:
+
+2. **What keeps the measured server from the owner's Inbox and his page processes?** Settled: the plannotator stand-in, and no owed effect and no page pid in the copy (2b86c707d). Settled by the two, not checked by the review.
+3. **What makes the 36 live sessions of both hours?** Settled: each copy counts its own transcripts, and the kit counts distinct sessions each minute and voids an hour under 36 (fed308973). Settled by the two, not checked by the review.
+4. **A first prompt that lands after the map's read.** Settled: the map keeps a transcript's task by that transcript's own stamp (72d5f1261, dfce93bcc). Settled by the two, not checked by the review.
+5. **Which record changes the duties see between duties.** Settled: the records are checked by stamp before each duty, for every caller, with the merge duty's refusal of an unread record (e1213e24f). Settled by the two, not checked by the review.
+6. **One look at agterm for the tick hides a later duty's act.** Settled: no look is shared between duties or kept, and one tree call serves each look (1b15a686e). Settled by the two, not checked by the review.
+7. **Where decision 3 finds a lock around a wake.** Settled: decision 3 names each act's own check as the code makes it (0c0e85ac5); the cleanup's fresh read is the record read under the step lock (`merge_step.ran`). Settled by the two, not checked by the review.
+8. **A settings commit that reaches only origin's base by a fetch.** Repaired (38be2c4bd), then held: a design choice. The plan: origin's copy of the base joins the one `tips` mapping that both the settings' inputs and the board's version read (`kept.Tick.kept`), and task 5 times the case. The reviewer: when the default's file names another base, the settings read two branches (`settings/base.py` `followed`), and origin's copy of the default is not in the repair; and the change now reaches the topic "Lem reads a project's settings wrong", so criterion 3 owes a test by rule 2 of `agents/lem-tester.md`. Step 5 of `stages/plan.md` takes it.
+9. **What proves criterion 3 at the card.** Settled: each timing stops at the value a headless Chromium tab shows, ten times a case (b25d2c6ff). Settled by the two, not checked by the review.
+10. **What gives criterion 2 its shares.** Repaired (9c7702634), then held: a design choice. The plan: each step and duty by the CPU time of its worker thread, each child by its own rusage at its reap; the event loop's row is the one tab's cost, since the world has one tab and a port of its own. The reviewer: the event loop also runs every loop's timer, dispatch and completion (`board/life.py` `lived`, `board/turns.py` `kept_up`) with no tab at all, and the stream's `page.seen` runs in a worker, so that row is no cost of a tab. Step 5 of `stages/plan.md` takes it.
+11. **Which assertion of criteria 5 and 6 fails on the base for its criterion's reason.** Repaired (ad2617256), then held: a design choice. The plan: each test calls the unit the change adds, so it fails on the base on that import (rule 1 of `agents/lem-tester.md`). The reviewer: `skills/lem/prompts/review.md`, line 246, "A test of a unit the base has proves its criterion only by a wrong result there, never by a missing name", and criteria 5 and 6 name behavior the base has. Step 5 of `stages/plan.md` takes it.
+12. **Which calls the cost model counts.** Repaired (cdd0fbc0f), then held: a design choice. The plan: the table counts each look of the duties and reads `ioreg` on demand; the conflict duty reads `wakes.after_end` before `waking.carried`, which costs no look for a task whose wake is on record. The reviewer: an Inbox reply's wake to a live session, marked after the end (`addons/inbox/delivery.py`, `replies.py`, `log.reached`), can land during `waking.carried`; today's later `after_end` sees it and sends no merged wake, the new order sends one. Step 5 of `stages/plan.md` takes it.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the plannotator stand-in and the copy with no owed effect and no page pid (question 2): on decision 4, which rests on `board/duties/runner.py` and criterion 1; layer over decision 4, closed;
+- each copy's own transcripts, the count of distinct sessions and the void hour (question 3): on decision 4 and criterion 1.1; layer over decision 4, closed;
+- the transcript's own stamp in the map (question 4), the stamp check of the records before each duty (question 5), no shared look and one tree call (question 6): on decision 2, which rests on criterion 6 and the one failure of `task.md`; at the cause;
+- origin's base tip in the tips (question 8), the Chromium tab (question 9), the thread and child split (question 10), the tests on the added units (question 11), the conflict duty's order (question 12): at the cause; 8, 10, 11 and 12 held a second time.
+
+No question was raised after the first turn, and no addition was refused.
+
+What changed in the plan: task 1 (questions 2, 3, 10), task 2 (question 4), task 3 (questions 5, 6, 12), task 4 (questions 6, 8), task 5 (questions 8, 9), decision 3 (question 7), the table and the load's paragraph (questions 4, 5, 6, 12), the test lines of criteria 5 and 6 (question 11).
+
 ## Decisions
 
 1. **No period changes.** The duties stay at 20 s, the watch at 1 s with its live facts at 2 s, the Inbox look at 10 s and a stream at 0.5 s. It rests on the owner's "The same times" for the duties' effects and his "yes, but aim to nearly realtime" for the board (`directions.md`): the cut is in the cost of each run.
