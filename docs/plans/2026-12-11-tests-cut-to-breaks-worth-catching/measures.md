@@ -117,7 +117,7 @@ All nine levels: 923 collected cases and 296.94 s of `real`, the sums of the tab
 `release`: 921 cases.
 
 After this measure the branch was rebased onto 86534c506 (decision 31), then onto 2d18132a2
-(decision 32), then onto 788fb5050 (decision 33), then onto 21a8bf27f (decision 34), and last
+(decision 32), then onto 788fb5050 (decision 33), then onto 21a8bf27f (decision 34), then
 onto b9f2ebcc8 (decision 35), and last onto 66cc3a848 (decision 36), with no new run of its
 levels, and review 2 brought back 3 tests: its tip holds 654 functions, the 654 lines `kept` of
 the record.
