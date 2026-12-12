@@ -9,8 +9,10 @@ is an API error and whether it is an interrupt. A file that does not read gives 
 no moment and no limit.
 
 Each answer depends on the file's bytes alone, so it is kept while the file's stamp (inode, size,
-modification time) stays, and read again when Claude Code appends to it (`Kept`). The process
-of a transcript is no file's, and its signs read it fresh (`claude_signs`).
+modification time) stays, and read again when Claude Code appends to it (`Kept`). A read that
+fails is kept by nothing and read again at the next call: a session that waits for the plan limit
+writes nothing, and one failed read kept under its stamp would hide the limit while it waits. The
+process of a transcript is no file's, and its signs read it fresh (`claude_signs`).
 """
 
 import threading
@@ -92,21 +94,26 @@ def newest_first(path: Path) -> Generator[Iterator[claude_transcript.Entry]]:
 class Kept[Answer]:
     """What `read` gave for each file, with the file's stamp (inode, size and modification
     time) taken before that read, for every thread of the process: the same stamp is the same
-    bytes, so the same answer. At `LIMIT` files the whole is dropped and read again."""
+    bytes, so the same answer. A read that raises `OSError` gives `failed`, and is kept by
+    nothing. At `LIMIT` files the whole is dropped and read again."""
 
     read: Callable[[Path], Answer]
+    failed: Answer
     held: dict[Path, tuple[Stamp, Answer]] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def of(self, path: Path) -> Answer:
         """What `read` gives for the file at `path` now: kept while its stamp stays, else
-        read again; a file with no stamp is read, and kept by nothing."""
+        read again; a file with no stamp, or one that does not read, is kept by nothing."""
         stamp = stamped(path)
         with self.lock:
             kept = self.held.get(path)
         if stamp is not None and kept is not None and kept[0] == stamp:
             return kept[1]
-        found = self.read(path)
+        try:
+            found = self.read(path)
+        except OSError:
+            return self.failed
         if stamp is None:
             return found
         with self.lock:
@@ -130,21 +137,17 @@ def file_turn(path: Path) -> Newest:
 
 
 def read_sign(path: Path) -> datetime | None:
-    """The newest sign of the transcript at `path`, read now from its end."""
-    try:
-        with newest_first(path) as records:
-            return claude_turns.newest_sign(records)
-    except OSError:
-        return None
+    """The newest sign of the transcript at `path`, read now from its end; `OSError` when it
+    does not read."""
+    with newest_first(path) as records:
+        return claude_turns.newest_sign(records)
 
 
 def read_turn(path: Path) -> Newest:
-    """The newest turn of the transcript at `path`, read now from its end."""
-    try:
-        with newest_first(path) as records:
-            return newest_turn(records)
-    except OSError:
-        return Newest()
+    """The newest turn of the transcript at `path`, read now from its end; `OSError` when it
+    does not read."""
+    with newest_first(path) as records:
+        return newest_turn(records)
 
 
 def newest_turn(records: Iterable[claude_transcript.Entry]) -> Newest:
@@ -164,5 +167,5 @@ def newest_turn(records: Iterable[claude_transcript.Entry]) -> Newest:
     )
 
 
-SIGNS = Kept(read_sign)
-TURNS = Kept(read_turn)
+SIGNS = Kept(read_sign, failed=None)
+TURNS = Kept(read_turn, failed=Newest())
