@@ -1,9 +1,11 @@
 """`lem land next`: the due step of the landing, and why.
 
-    lem land next SLUG
+    lem land next SLUG [--record]
 
 The step `land-merge` owns it. When the merge waits for the owner's word, it reads the tip of
-the merge question his Inbox holds now from the board's server's record (`inbox_read.py`).
+the merge question his Inbox holds now from the board's server's record (`inbox_read.py`). With
+`--record` it says where the landing stands from the task's record alone, with no fetch, no git
+and no call to the forge (`app/landing/next_record.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -12,6 +14,7 @@ import click
 import msgspec
 
 from lem.app.landing import next as due
+from lem.app.landing import next_record
 from lem.board.views import inbox_read
 from lem.cli import place
 from lem.store import places
@@ -24,11 +27,15 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     """The words of `lem land next`."""
 
     slug: str
+    record: bool = False
 
 
 def run(call: Call) -> Envelope:
-    """Say the due step of the landing, and why."""
+    """Say the due step of the landing, and why; with `--record`, where it stands from its
+    record alone."""
     folder = place.folder()
+    if call.record:
+        return next_record.status_now(folder, call.slug)
     return due.due_now(
         folder, call.slug, inbox_tip(places.workspace(folder), call.slug)
     )
@@ -49,6 +56,14 @@ COMMAND = click.Command(
     "next",
     params=[
         click.Argument(["slug"]),
+        click.Option(
+            ["--record"],
+            is_flag=True,
+            help=(
+                "Say where the landing stands from the task's record alone, with no fetch, no "
+                "git and no call to GitHub, in words for the owner."
+            ),
+        ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help="The due step of the landing, and why.",

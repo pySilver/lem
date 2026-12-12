@@ -27,6 +27,8 @@ from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.model.landing.world import Due, World
     from lem.records.record import Record
 
@@ -81,13 +83,22 @@ def holding(record: Record, world: World) -> CheckEnd | None:
     the commands (the criteria's words or tests, the bar, read in about a second) holds nothing:
     the command takes the step again and gives the refusal of now. A red run that the session
     judged the base's (the block "the base is red" after it) holds nothing either."""
+    return held_on(record, world.tip, world.items_from)
+
+
+def held_on(
+    record: Record, tip: str | None, joined: Callable[[str], bool]
+) -> CheckEnd | None:
+    """The newest end of the checks when it holds the task on the tip `tip`, or on a tip that
+    `joined` says only the items `file` committed lead from, by the rule of `holding`; the
+    world gives both there, and `lem land next SLUG --record` the newest tip on record."""
     ends = [entry for entry in record.journal if isinstance(entry, CheckEnd)]
     end = ends[-1] if ends else None
     if end is None or not held_by(record, end):
         return None
     if end.tip is None:
         return end if end.outcome == STOP and not begun(record, end) else None
-    here = end.tip == world.tip or world.items_from(end.tip)
+    here = end.tip == tip or joined(end.tip)
     return end if here else None
 
 

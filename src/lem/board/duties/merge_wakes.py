@@ -9,15 +9,15 @@ task's record: only a step whose actor is the session gets a wake, and a rest (`
 no actor, so the gap's `wait` while its builder works, the wait behind the front, the server's
 merge and the owner's merge or answer get none. A step that is the session's is free when:
 
-- no hold stands on the task, no builder span of the task is open (`Task.spans`), and this server
-  runs no merge of it;
+- no hold stands on the task, no builder span of the task is open (`model/landing/jobs.py`), and
+  this server runs no merge of it;
 - the forge does not call it conflicting, which is the conflict duty's wake;
 - the refusal of the proposed tip on record, if any, is not one that the conflict duty wakes once
   after the refusal (`conflict.answered_by_session`, with no approval of the owner's that stands):
   that wake names no head and no base, so `wakes.for_base` could not count it here;
 - the newest start of the merge agent on the proposed tip and the base as it is now
-  (`dispatches.current`) has a settled read on record that names it (`mergeread.settled`), or
-  there is none: a refused first reply names it too, and the agent starts again on the same brief;
+  (`jobs.dispatched`) has a settled read on record that names it (`mergeread.settled`), or there
+  is none: a refused first reply names it too, and the agent starts again on the same brief;
 - for the merge agent's read (`merge-review`), the base is at rest for the task: no task but
   itself holds the front of the merge line, this server runs no merge, and no other open task has
   a merge call on its way to the forge (an intent on record, or a call the forge's queue took). A
@@ -37,13 +37,7 @@ from typing import TYPE_CHECKING
 from lem.app.owner import forge, merge_look
 from lem.app.sessions import waking
 from lem.board.duties import conflict, wakes
-from lem.model.landing import (
-    dispatches,
-    merge_approval,
-    merge_recheck,
-    mergeread,
-    taker,
-)
+from lem.model.landing import jobs, merge_approval, merge_recheck, taker
 from lem.model.owner import due
 
 if TYPE_CHECKING:
@@ -54,8 +48,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 WHY = "refused"
-# The span of a builder of the task, which is a job of the task while it is open.
-BUILDER = "builder"
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -109,7 +101,7 @@ def owed(record: Record, line: Line, running: frozenset[str]) -> waking.Aim | No
     proposed = record.landing.proposed if record.landing else None
     if proposed is None or basis.base is None:
         return None
-    if busy(record, line, running) or dispatched(record, basis.base):
+    if busy(record, line, running) or jobs.dispatched(record, basis.base):
         return None
     step = own_step(record, basis)
     if step is None or unrested(step, line, record.task.slug, running):
@@ -123,15 +115,9 @@ def busy(record: Record, line: Line, running: frozenset[str]) -> bool:
     task is at work, this server runs its merge, the forge calls it conflicting, or its refusal
     on record is the conflict duty's to wake."""
     task = record.task
-    if task.hold is not None or building(record) or task.slug in running:
+    if task.hold is not None or jobs.building(record) or task.slug in running:
         return True
     return forge.conflicts(line.look, record) or woken_by_conflict(record)
-
-
-def building(record: Record) -> bool:
-    """Whether a builder span of the task is open: a builder of the task is at work."""
-    named = (span for span in record.task.spans if span.name == BUILDER)
-    return any(span.end is None for span in named)
 
 
 def unrested(step: Due, line: Line, slug: str, running: frozenset[str]) -> bool:
@@ -148,20 +134,6 @@ def woken_by_conflict(record: Record) -> bool:
     if not conflict.answered_by_session(record):
         return False
     return merge_approval.stands(record).standing is None
-
-
-def dispatched(record: Record, base: str) -> bool:
-    """Whether a merge agent started on the proposed tip and `base` has not answered: its
-    newest start there has no settled read on record that names it."""
-    landing = record.landing
-    proposed = landing.proposed if landing else None
-    if landing is None or proposed is None:
-        return False
-    start = dispatches.current(landing, proposed.tip, base)
-    if start is None:
-        return False
-    answers = (read for read in landing.reads if read.dispatch == start.number)
-    return not any(mergeread.settled(read) for read in answers)
 
 
 def own_step(record: Record, basis: MergeBasis) -> Due | None:
