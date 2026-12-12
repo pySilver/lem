@@ -10,6 +10,7 @@ from lem.ports.faults import Unanswered
 from lem.settings.base_copy import FETCHED
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
 
     from lem.app.sessions.here import Here
@@ -53,8 +54,16 @@ class Snapshot:
         return ""
 
 
-def capture(here: Here, loaded: Loaded, read: Survey, *, demo: bool) -> Snapshot:
-    """Ask the terminal and git only for facts that a workspace page can display."""
+def capture(
+    here: Here,
+    loaded: Loaded,
+    read: Survey,
+    *,
+    demo: bool,
+    fetched: Mapping[str, str] | None = None,
+) -> Snapshot:
+    """Ask the terminal and git only for facts that a workspace page can display; `fetched`,
+    origin's copies of branches by name as the tick's tips read them, saves their reads."""
     at = clock.now()
     listed, unknown = sessions.sessions_of(here, at, read.readable, demo=demo)
     branch = loaded.settings.branch
@@ -66,7 +75,7 @@ def capture(here: Here, loaded: Loaded, read: Survey, *, demo: bool) -> Snapshot
         listed=None if unknown else listed,
         unknown=unknown,
         bases=merge_bases.gathered(
-            here, branch, read.readable, own_land=loaded.own_land
+            here, branch, read.readable, own_land=loaded.own_land, fetched=fetched
         ),
     )
 
@@ -99,3 +108,12 @@ def tips_of(here: Here, base: str | None) -> Tipped:
     read = sorted({name for name in (found.default, base) if name in fetched})
     copies = {f"{FETCHED}{name}": fetched[name] for name in read}
     return {**found.local, **copies}, None
+
+
+def fetched_in(tips: Mapping[str, str]) -> dict[str, str]:
+    """Origin's copies among the tips of `tips_of`, by the branch's name."""
+    return {
+        name.removeprefix(FETCHED): sha
+        for name, sha in tips.items()
+        if name.startswith(FETCHED)
+    }

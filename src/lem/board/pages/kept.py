@@ -89,7 +89,7 @@ class Tick:
         stamps = watched.look(self.here.where.state, self.home, revision=acts).version
         tips, problem = snapshot.tips_of(self.here, base_of(self.before))
         inputs = inputs_of(self.here.where.checkout, self.home, tips)
-        found = self.found(self.settings(inputs), stamps)
+        found = self.found(self.settings(inputs), stamps, tips)
         return Kept(
             found=found,
             tips=tips,
@@ -119,7 +119,9 @@ class Tick:
         checkout, git = self.here.where.checkout, self.here.ports.git
         return for_views(checkout, self.home, self.environ, git)
 
-    def found(self, settings: Loaded, files: str) -> snapshot.Snapshot:
+    def found(
+        self, settings: Loaded, files: str, tips: Mapping[str, str]
+    ) -> snapshot.Snapshot:
         """The records, read again when a stamp moved, with the live facts of their interval:
         only the records whose `task.json` moved are parsed again (`survey.Parsed`), so a
         write to another watched file, as a session's line in its `sessions.jsonl`, parses
@@ -131,8 +133,13 @@ class Tick:
             before.found.read if before and unmoved else self.parsed.records(state)
         )
         if before is None or self.live_due():
-            demo = (state / gather.DEMO).is_file()
-            return snapshot.capture(self.here, settings, records, demo=demo)
+            return snapshot.capture(
+                self.here,
+                settings,
+                records,
+                demo=(state / gather.DEMO).is_file(),
+                fetched=snapshot.fetched_in(tips),
+            )
         return snapshot.with_files(before.found, settings, records)
 
     def branches(

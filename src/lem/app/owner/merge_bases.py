@@ -15,6 +15,8 @@ from lem.model.landing import (
 from lem.model.owner.looks import MergeBasis
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.app.sessions.here import Here
     from lem.records.record import Record
     from lem.settings.team import Branch
@@ -57,9 +59,12 @@ def gathered(
     records: tuple[Record, ...],
     *,
     own_land: bool = False,
+    fetched: Mapping[str, str] | None = None,
 ) -> Bases:
     """Read each needed destination once for merge reviews and standing approvals, with the
-    branch settings and `own_land` of `settings.load.Loaded`."""
+    branch settings and `own_land` of `settings.load.Loaded`; `fetched`, origin's copy of a
+    branch by its name as a read of this moment gave it, saves the read of that branch."""
+    known = fetched or {}
     if branch is None:
         return Bases()
     refs = {
@@ -76,7 +81,7 @@ def gathered(
     return Bases(
         settings=branch,
         own_land=own_land,
-        refs={ref: read_base(here, ref) for ref in refs if ref},
+        refs={ref: read_base(here, ref, known.get(ref)) for ref in refs if ref},
         features=frozenset(features),
         front=merge_front.front(records),
     )
@@ -92,10 +97,11 @@ def needs_base(record: Record) -> bool:
     )
 
 
-def read_base(here: Here, ref: str) -> Head:
-    """Origin's last fetched commit, read now, and its tree, read once for each commit."""
+def read_base(here: Here, ref: str, known: str | None = None) -> Head:
+    """Origin's last fetched commit, read now unless `known` gives it, and its tree, read once
+    for each commit."""
     checkout, git = here.where.checkout, here.ports.git
-    head = git.remote_head(checkout, ref)
+    head = known or git.remote_head(checkout, ref)
     if head is None:
         return None, None
     return head, TREES.of(here, head)
