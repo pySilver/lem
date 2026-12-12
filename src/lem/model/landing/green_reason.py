@@ -19,6 +19,10 @@ The kinds, each the rule that gives it, and its subject:
   does not show the change's absence, or its branch output shows that it did not run), or gave
   no verdict on (`green_proof.reasons`); its criterion's number, with its command among its
   facts.
+- `dropped`: a criterion's test that Lem named as broken by the base whose command is no
+  longer on its criterion's test lines, save one the newest review named out of reach
+  (`green_checks.dropped`); its criterion's number, with
+  its command among its facts.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
 - `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):
   the key names the review, not each must-fix it keeps (`Reviewed.must`), so a must-fix is told
@@ -48,6 +52,7 @@ type Kind = Literal[
     "lowered",
     "untested",
     "base-failure",
+    "dropped",
     "unreviewed",
     "uncovered",
     "must-fix",

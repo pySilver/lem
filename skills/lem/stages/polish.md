@@ -28,10 +28,14 @@ no` of a defect it calls over the bar gets a new `worth: later` item beside it t
 was started from, `item` in `polish.json`, which it removes. It changes no behavior. Then `lem land polish SLUG --done` checks what it committed, its check of the criteria in a place of
 the machine after the gate's wait, as the checks take one (step 4 of `stages/land.md`): it
 refuses a worktree with changes nobody committed (`dirty`), a branch that no longer holds the tip
-the pass started at (`rewritten`), a change of a criterion's test file or of the plan (`frozen`),
-and tests of the criteria that no longer pass on the branch and fail on the base commit
-(`criteria`); a refusal goes back to a builder with the same job and the refusal's `why` and
-`fix`. Otherwise it keeps the pass on the task's record, with its run of the criteria's tests, which `checks` takes in place of its own while that run's
+the pass started at (`rewritten`), a change of a criterion's test file or of the plan other than
+the repair of a test the base broke (`frozen`), tests of the criteria that no longer pass on the
+branch and fail on the base commit (`criteria`), and tests of the criteria that fail at the tip
+the pass started at too, which the base broke and not the pass (`base-broke`). A `base-broke` goes
+to the repair builder of step 4 of `stages/land-repair.md`, and not to a builder of the pass; so
+does a `criteria` or a `frozen` of a `--done` after that builder's repair of a named test, inside
+the same count of two builders, since a builder of the pass may not change a criterion's test. Any
+other refusal goes back to a builder with the same job and the refusal's `why` and `fix`. Otherwise it keeps the pass on the task's record, with its run of the criteria's tests, which `checks` takes in place of its own while that run's
 inputs stay the same (step 4 of `stages/land.md`), and the checks of the pull request's details say how many
 commits it made and how many items it filed. The pass
 runs once for a task, here, and never after each task of a plan; a builder of a later job of this

@@ -4,10 +4,11 @@ A part of `landing.md`, which you read first: its rules hold for this job too.
 
 The brief gives what the machine checks printed: the commands of the checks that failed with the files
 that hold their output, or the criterion whose test does not hold it, or the criterion whose words
-differ from the approved ones. No check is ever edited to pass, and no expectation of an existing test,
-no snapshot and no threshold is changed to make one pass: what the test expects is what the
-change must do. When you find that an existing test itself is wrong, change nothing of it: stop,
-and say in your reply which test, what it expects and why that is wrong.
+differ from the approved ones, or the criteria's tests that the base broke. No check is ever
+edited to pass, and no expectation of an existing test, no snapshot and no threshold is changed
+to make one pass: what the test expects is what the change must do. When you find that an existing test itself is wrong, change nothing of it: stop,
+and say in your reply which test, what it expects and why that is wrong. The one exception is a
+criterion's test that Lem named as broken by the base, below.
 
 - *A command of the checks.* Read its output file. Run the command on the base branch too, in a way that
   leaves the worktree as it was. A command of `checks.serial` (`lem --repo WORKTREE settings show`)
@@ -29,6 +30,15 @@ and say in your reply which test, what it expects and why that is wrong.
   in `criteria.md` in the task directory on the fast track, with the files of the test only. When
   that rule gives it none, delete the test and put `- no test: REASON` in the place of its line.
   The next checks take the new line into the record themselves.
+- *A criterion's test that the base broke* (`base-broke`). The brief names each such test by its
+  criterion and its command, with the base commit. Repair only the named tests, so that each one
+  tests its criterion again on the new base: keep every expectation of the change, and change
+  what the base made wrong (a fixture, a setup, a path). When a part must move into another file,
+  add that file to the test line of that criterion in the plan, and change nothing else of the
+  plan. Change no test that Lem did not name. Your reply gives the diff of each named test. A
+  `criteria` or a `frozen` of `lem land polish SLUG --done` after a repair of a named test is a
+  part of this same job: the named test no longer fails on the base, or a repair changed a file
+  that Lem did not open. Repair the named tests again, by the rules of this bullet.
 - *A criterion's words* that are not the approved ones (`criteria-differ`). Put each back, word for
   word, to the text that `lem --repo WORKTREE decisions changes SLUG` gives, in the plan or in
   `criteria.md`, and change no other line. A criterion that must say something else is the

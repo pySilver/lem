@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import plan
-from lem.model.landing import checks_red, merge_approval_given
+from lem.model.landing import checks_red, merge_approval_given, polish
 from lem.records.journal.landing import CheckEnd
 from lem.records.journal.merge import LandAgain
 from lem.records.landing.merge import Refused
@@ -21,8 +21,9 @@ RECHECK = "landing"
 # (`red`): a round that held one is no recheck that ended green.
 FAILED = frozenset(("red", "refused"))
 # The codes of a refused run that fail a recheck as a red one does: the criteria's check after
-# the commands, and a criterion reworded with no record, which the checks refuse before them.
-CRITERIA_CODES = frozenset((checks_red.CODE, plan.CODE))
+# the commands, a test of the criteria the base broke, which the landing's repair builder
+# repairs, and a criterion reworded with no record, which the checks refuse before them.
+CRITERIA_CODES = frozenset((checks_red.CODE, polish.BASE_BROKE, plan.CODE))
 
 
 def moved(landing: Landing | None, base: str) -> bool:

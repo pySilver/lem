@@ -183,7 +183,10 @@ turns true, say its `say` once.
      SLUG` runs them, unless a passed run on record has the same five inputs, which the pull
      request then names. A criterion whose tests do not hold is refused (`criteria`); for a
      test that passes on the base too, the refusal names the files of the test lines that the
-     branch changed and laid over the base.
+     branch changed and laid over the base. After a rebase onto a new base that came after the
+     polish pass, or after a pass with no commit, a test that fails at the pass's end too is
+     the base's: the run is refused `base-broke`, which goes to the repair builder of step 4
+     of `stages/land-repair.md`.
 
    No step of the checks reads the bar. The review finds each place where the change lowers it,
    in any file and any language, with the reason the builder gave (the plan's `## The bar`, or on
