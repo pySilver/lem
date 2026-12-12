@@ -10,9 +10,10 @@ The three inputs: the blob of `main:.lem/settings.toml` gone from `.git/objects`
 
 Which base's file counts (task 2; criterion 1): the base is origin's default branch, never one
 a branch's own file names; its file is the newer of the local branch and origin's copy, the
-local one when it has commits of its own; with no default of origin, where another branch holds
-the team's file, `lem settings show` refuses as `settings-base` with the command that records
-the default; and a branch that deletes the file still reads the file of `main`.
+local one when it has commits of its own, and origin's in a clone of the branch alone; with no
+default of origin, where another branch holds the team's file, `lem settings show` refuses as
+`settings-base` with the command that records the default; and a branch that deletes the file
+still reads the file of `main`.
 """
 
 from typing import TYPE_CHECKING
@@ -196,6 +197,17 @@ def test_with_no_default_of_origin_the_branchs_own_base_is_refused(
     found = refusal(lem("settings", "show", cwd=repo.checkout))
     assert found["code"] == "settings-base"
     assert SET_HEAD in found["fix"]
+
+
+def test_a_clone_of_the_branch_alone_reads_the_file_of_origins_main(
+    tmp_path: Path,
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", {TEAM: topics(TOPIC).encode()})
+    on_fix(repo, {TEAM: own_base("fix/x").encode()})
+    run_git(repo.checkout, "push", "--quiet", "origin", "fix/x")
+    clone = tmp_path / "clone"
+    run_git(tmp_path, "clone", "--quiet", "-b", "fix/x", str(repo.origin), str(clone))
+    assert topics_read(clone) == [TOPIC]
 
 
 def test_the_newer_copy_of_main_counts_and_the_local_one_when_it_has_commits_of_its_own(

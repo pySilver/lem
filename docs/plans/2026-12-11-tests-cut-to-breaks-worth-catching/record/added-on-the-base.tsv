@@ -2,7 +2,7 @@ tests/contract/test_review_trim.py::test_the_review_covers_the_commit_that_only_
 tests/contract/test_team_settings_base.py::test_a_bad_value_of_origins_copy_is_fixed_by_a_commit_on_main	kept: topic 10, a bad value of origin's newer file is refused, never read around
 tests/contract/test_team_settings_base.py::test_a_checked_out_branch_that_deletes_the_file_still_reads_mains	kept: topic 10, a branch that deletes the team's file still reads main's
 tests/contract/test_team_settings_base.py::test_a_clean_checkout_of_an_old_main_reads_origins_copy_and_says_so	kept: topic 10, a clean checkout of an old main reads origin's newer file
-tests/contract/test_team_settings_base.py::test_a_clone_of_the_branch_alone_reads_the_file_of_origins_main	removed: the team's file read from origin's main in a clone of one branch, no topic
+tests/contract/test_team_settings_base.py::test_a_clone_of_the_branch_alone_reads_the_file_of_origins_main	kept: topic 10, a clone of the branch alone, with no local main, reads the topics from the file of origin's main, never none (review 2, must-fix 3)
 tests/contract/test_team_settings_base.py::test_a_landing_stops_on_the_same_fault_and_runs_no_command_of_the_branch	kept: topic 10, a read of the base's file git cannot answer stops the landing before a command of the branch runs
 tests/contract/test_team_settings_base.py::test_doctor_checks_the_codex_reviewers_mailbox_while_the_branch_deletes_the_file	removed: a row of the doctor for the Codex reviewer's mailbox, no topic
 tests/contract/test_team_settings_base.py::test_once_origin_names_its_default_the_file_of_main_counts_with_refs_in_a_reftable	removed: the team's file of main read with its refs in a reftable, no topic
