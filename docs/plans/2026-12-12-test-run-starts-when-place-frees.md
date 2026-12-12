@@ -11,16 +11,24 @@ Size: full, because it changes the wait of every run at the gate, a landing's ch
    2. Builder B's `lem fence` waits behind it.
    3. A's test ends at 10:00:06.0 and frees the place.
    4. B's test starts before 10:00:07.0.
+   - no test: the change only ends a waiting run's pause sooner; the look under load.lock still decides every start, so no check result, review, record, setting or merge changes, and no topic or compatibility rule is reached; the builder's wake measurement (measure/wake.py, "end") shows the time
 2. The same holds for every wait at the gate: `lem fence`, `lem serial`, a landing's checks and the polish check. Task feat-a's landing checks wait behind task fix-b's; fix-b's checks end at 10:00:00, and feat-a's checks start before 10:00:01.
+   - no test: lem fence, lem serial, a landing's checks and the polish check share the one pause of Gate.looked; a start sooner changes the time of a check, not its result, its record or the merge, so no topic is reached
 3. A run that waits behind another waiting run starts less than one second after its turn comes and a place is free.
    1. `load.slots = 2`: runs A and D hold the two places, and B, then C, wait in the line.
    2. A ends at 10:00:00, and B starts before 10:00:01.
    3. D ends at 10:00:05, and C starts before 10:00:06.
+   - no test: a run behind a waiting run looks again when the run before it leaves the line, a sign of the timing only; who starts is still checks_line.look under load.lock, so no topic is reached; the builder's measure/wake.py "behind" shows the time
 4. A place that a killed run frees starts the next run less than one second later too. Builder A's `lem fence` is killed with `kill -9` at 10:00:00 while it holds the place, and no "free" line is written; builder B's waiting run starts before 10:00:01.
+   - no test: the end of a killed holder's process is one more sign that ends the pause; the place is freed by the system as today and the look decides the start, so no topic is reached; the builder's measure/wake.py "kill" shows the time
 5. The free place goes to the waiting runs in the same order as today, and no waiting run passes a run before it. B joined the line at 10:00:00 and C at 10:00:03, both test runs; A frees the place, B starts and C waits.
+   - no test: the order is checks_line.order under load.lock, which the change does not touch; a test run's look no longer reads the task records, whose mark wanted only a landing's order reads; the order reaches no check result, record or merge, so no topic
 6. No run waits longer than today: when a run misses the free, it still looks again within 15 seconds and starts then. A run waits behind A, A frees the place at 10:00:00 and the run misses it; it starts before 10:00:15.
+   - no test: the bound is today's LOOK of 15 s, kept as the sum of the steps in checks_gate.paused; a later start delays a run and changes no result, record or merge, so no topic
 7. A waiting run still stops as today. Builder B's agent ends while B's `lem fence` waits: B's run ends within 15 seconds and writes that the test did not run. A TERM to B's waiting run ends its wait at once.
+   - no test: the stop is today's path (fence_run.Watched raises InterruptedError and writes GONE_LINE; a TERM ends the process), now called after each 0.25 s step; when a wait stops changes no check result, record or merge, so no topic
 8. A run of the release before (Lem 0.4.30) and a run of this release share the places, and neither takes a place the other holds. The 0.4.30 run holds the place and this release's run waits: it starts less than one second after the old run ends. This release's run holds the place and the 0.4.30 run waits: it starts at its own next look, within 15 seconds.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py` in `tests/unit/landing/test_two_counts.py`
 
 ## How it works
 
