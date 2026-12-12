@@ -14,16 +14,24 @@ On macOS the children of a process are the kernel's list of the processes whose 
 of every process on the machine to find them, which took 35 ms of CPU for each call with 1,175
 processes on the owner's Mac (2026-12-12, task lighter-board-server), and a list of 36 sessions
 makes 36 calls. Elsewhere psutil's `children` stays.
+
+A process file is read again only when its stamp moved (inode, size, change time): a list of
+36 sessions reads the process files of the folder once for each of its transcripts, and a
+file that did not change gives the pid and the session it gave. The table is read at each read.
 """
 
 import contextlib
 import ctypes
 import sys
+import threading
 from ctypes.util import find_library
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, Self
 
 import msgspec
 import psutil
+
+from lem.store.survey import Stamp, stamped
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -140,8 +148,50 @@ def pids_of(transcript: Path, claude: str) -> frozenset[int]:
     files: Iterable[Path] = (
         sorted((folder / "sessions").glob("*.json")) if folder else ()
     )
-    found = (ProcessFile.read(path) for path in files)
+    found = FILES.read(tuple(files))
     return frozenset(each.pid for each in found if each and each.session == claude)
+
+
+@dataclass
+class Files:
+    """Each process file as it was last read, by its path, with the stamp it had before that
+    read, for every thread of the process."""
+
+    held: dict[Path, tuple[Stamp, ProcessFile | None]] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def read(self, paths: tuple[Path, ...]) -> tuple[ProcessFile | None, ...]:
+        """The process files at `paths`, each read again when its stamp moved; the files
+        kept of their folders that are gone are forgotten."""
+        found = tuple(map(self.one, paths))
+        named = set(paths)
+        folders = {path.parent for path in paths}
+        with self.lock:
+            gone = [
+                path
+                for path in self.held
+                if path.parent in folders and path not in named
+            ]
+            for path in gone:
+                self.held.pop(path)
+        return found
+
+    def one(self, path: Path) -> ProcessFile | None:
+        """The process file at `path`, kept while its stamp stays."""
+        stamp = stamped(path)
+        with self.lock:
+            kept = self.held.get(path)
+        if stamp is not None and kept is not None and kept[0] == stamp:
+            return kept[1]
+        read = ProcessFile.read(path)
+        with self.lock:
+            self.held.pop(path, None)
+            if stamp is not None:
+                self.held[path] = (stamp, read)
+        return read
+
+
+FILES = Files()
 
 
 def children(table: Table, pids: frozenset[int]) -> tuple[str, ...] | None:
