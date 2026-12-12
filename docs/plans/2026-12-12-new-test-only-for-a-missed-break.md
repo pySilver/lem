@@ -60,8 +60,7 @@ flowchart TD
 **After**
 
 1. The tester makes a throwaway copy of the branch in the task directory:
-   `git -C WORKTREE worktree add --detach TASK_DIR/break-copy HEAD`, then each command of
-   `checks.setup`.
+   `git clone --quiet WORKTREE TASK_DIR/break-copy`, then each command of `checks.setup`.
 2. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
    still loads, and runs the tests of the changed files and of their direct callers there,
    through `lem fence` (or `lem serial` for a test of `checks.serial`, decision 5).
@@ -158,9 +157,12 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    is the must-fix of criterion 4 (plan talk, question 10).
 2. **The patch**: `TASK_DIR/breaks/criterion-N.patch`, the `git diff` of the break in the copy
    against the tip the tester saw. The review reads it by its criterion's number.
-3. **The copy**: a `git worktree add --detach` of the tip into the task directory, set up by the
+3. **The copy**: a clone of the worktree's tip into the task directory, set up by the
    commands of `checks.setup` from `lem --repo WORKTREE settings show`, and removed with
-   `git worktree remove --force` after the runs. The setup matters: a project whose package is
+   `rm -rf` after the runs. A clone, and no linked worktree: the reach hook refuses each
+   `worktree` command but `list` in a task's session (`src/lem/hooks/reach_refs.py`, `WHOLE`), and
+   a clone is a repository of its own, outside the task's repository for its git rule
+   (`src/lem/hooks/reach_place.py`, `kind_of`; review 1, must-fix 1). The setup matters: a project whose package is
    installed from the worktree (Lem's own editable `.venv`) would run the worktree's code, not the
    copy's, with no setup in the copy. The landing's check of the criteria makes its worktrees the
    same way (`src/lem/app/landing/checks_red_run.py:235`, `checks.setup` in each).

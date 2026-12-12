@@ -95,13 +95,14 @@ and a builder of the landing that writes a test read them here, by this part's n
    Such a criterion gets a new test only for a break that no test on the base catches. Every writer
    of a test reads this here, and takes these steps before the test:
    - *The copy.* Break the code in a throwaway copy of the branch, never in the task's worktree,
-     which builders share: `git -C WORKTREE worktree add --detach TASK_DIR/break-copy HEAD`, then
-     each command of `checks.setup` in `lem --repo WORKTREE settings show`, run in the copy, so
-     that its tests run the copy's code. The copy holds the committed tip only, and one copy
-     serves each criterion of your run. The copy and the patches below are the one exception to
-     "Work only in the worktree" (rule 1 of the builder's file) for each writer that takes the
-     break. After the runs, remove the copy with `git -C WORKTREE worktree remove --force
-     TASK_DIR/break-copy`.
+     which builders share: `git clone --quiet WORKTREE TASK_DIR/break-copy`, then each command of
+     `checks.setup` in `lem --repo WORKTREE settings show`, run in the copy, so that its tests run
+     the copy's code. The copy is a clone, a repository of its own, and no worktree: Lem's guard
+     refuses `git worktree` in a task's session, and lets git change a clone. The copy holds the
+     committed tip only, and one copy serves each criterion of your run. The copy and the patches
+     below are the one exception to "Work only in the worktree" (rule 1 of the builder's file) for
+     each writer that takes the break. After the runs, remove the copy with
+     `rm -rf TASK_DIR/break-copy`.
    - *The break.* In the copy, delete the lines that the criterion's change adds or changes against
      the base commit, BASE_COMMIT (`git -C WORKTREE merge-base origin/BASE HEAD`, BASE the branch
      the task lands on), and keep the code loadable: a block that the deletion leaves with no
