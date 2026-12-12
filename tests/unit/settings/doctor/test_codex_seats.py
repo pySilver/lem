@@ -4,7 +4,11 @@ with the line that gets it, and a part a stand-in covers (criteria 8 and 9 of th
 
 Each machine is a test's own: a stand-in `codex` that answers `--version`, `plugin list
 --json` and, for the skill rows, its app-server's `skills/list`, a stand-in for Codex's list of
-its hooks, and a home of the test's own. No case reads or writes the owner's Codex."""
+its hooks, and a home of the test's own. No case reads or writes the owner's Codex.
+
+The two cases of criterion 8 import nothing the release before lacks, so that each starts on the
+base and fails there on what the Claude row says: the modules this change adds are imported by
+the cases and helpers that use them."""
 
 import json
 import subprocess
@@ -14,8 +18,6 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from lem.adapters.codex_plugins import Discovered
-from lem.cli.doctor import active
 from lem.cli.doctor.machine_parts import MACHINE_PARTS
 from lem.cli.doctor.rows import gathered
 from lem.cli.doctor.tool_parts import TOOL_PARTS
@@ -27,13 +29,15 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
     from pathlib import Path
 
+    from lem.adapters.codex_plugins import Discovered
     from lem.cli.doctor.look import Look
 
 CODEX_SEAT = "codex/gpt-6.2-sol:high"
 # The Codex seat `lem init` writes for a Codex reviewer on `main` at dd5640d6e (Lem 0.4.31).
 INIT_CODEX_SEAT = "codex/gpt-6.3-astra:high"
 JOBS = ("session", "planner", "builder", "tester", "writer", "reviewer", "merger")
-# The rows of a task's session on Claude Code, and of Claude Code itself.
+# The rows of a task's session on Claude Code, and of Claude Code itself: the last eight are
+# `active.CLAUDE_SESSION`, written out so that the module imports on the base.
 CLAUDE_ROWS = frozenset(
     (
         "claude",
@@ -41,16 +45,24 @@ CLAUDE_ROWS = frozenset(
         "lem-tester agent",
         "lem-writer agent",
         "plannotator@plannotator plugin",
-        *active.CLAUDE_SESSION,
+        "permission mode",
+        "lem plugin scope",
+        "correction hook",
+        "hook modules",
+        "reads of Lem's files",
+        "installed Lem",
+        "Lem's versions",
+        "hooks/run finds lem-hook",
     )
 )
 MAILBOX_HOOK = "mailbox-chat.py codex-hook"
 RELEASE = versions.version_of(str(paths.root()))
-EVENTS = tuple(
-    json.loads((paths.root() / "hooks" / "codex.json").read_text(encoding="utf-8"))[
-        "hooks"
-    ]
-)
+
+
+def events() -> tuple[str, ...]:
+    """The events of Lem's hooks for Codex, as `hooks/codex.json` names them."""
+    path = paths.root() / "hooks" / "codex.json"
+    return tuple(json.loads(path.read_text(encoding="utf-8"))["hooks"])
 
 
 def codex_on(stage: Stage, plugins: Sequence[Mapping[str, object]]) -> Path:
@@ -78,6 +90,8 @@ def seated(stage: Stage, seats: Mapping[str, object]) -> Path:
 def hooks(*listed: tuple[str, str, str, bool]) -> Discovered:
     """Codex's list of hooks: each one's plugin, event, trust and whether it is on, with the
     command that Lem's or the mailbox recipe's hook runs."""
+    from lem.adapters.codex_plugins import Discovered
+
     entries = [
         {
             "command": "/bin/sh run session-start" if plugin else MAILBOX_HOOK,
@@ -148,7 +162,7 @@ def test_each_part_a_codex_lead_lacks_is_a_row_whose_line_gets_it_and_lem_writes
     }
     plugin_rows = {
         "Lem for Codex",
-        *(f"Lem for Codex: {event} hook" for event in EVENTS),
+        *(f"Lem for Codex: {event} hook" for event in events()),
     }
     copied = {
         "lem rule for Codex",
@@ -204,16 +218,17 @@ def test_a_hook_of_lems_plugin_counts_only_trusted_and_on(
     }
     codex_on(stage, [plugin])
     checkout = seated(stage, {"session": CODEX_SEAT})
+    codex_events = events()
     listed = hooks(
         *(
             ("lem@lem", event[:1].lower() + event[1:], trust, enabled)
-            for event in EVENTS
+            for event in codex_events
         )
     )
     rows = gathered(looking(stage, checkout, listed))
     assert named(rows, "Lem for Codex").found is True
-    found = [named(rows, f"Lem for Codex: {event} hook") for event in EVENTS]
-    assert [row.found for row in found] == [runs] * len(EVENTS)
+    found = [named(rows, f"Lem for Codex: {event} hook") for event in codex_events]
+    assert [row.found for row in found] == [runs] * len(codex_events)
     assert all("/hooks" in (row.without_it or "") for row in found)
 
 
@@ -228,6 +243,8 @@ def test_a_hook_of_lems_plugin_counts_only_trusted_and_on(
 def test_a_codex_builder_needs_the_rule_always_and_the_program_unless_a_stand_in_can_start(
     tmp_path: Path, *, fallback: str | bool, programs: tuple[str, ...], need: str
 ) -> None:
+    from lem.cli.doctor import active
+
     stage = Stage(tmp_path)
     for program in programs:
         stage.tool(program)
