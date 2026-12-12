@@ -31,7 +31,14 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    and otherwise its line is `- no test: REASON`, why it reaches none. An investigator's test with no
    criterion to hold you delete in a commit of its own (rule 10 there), which lowers no bar. A
    change that keeps behavior (a rename, a version bump, a refactor) says `- no test: the change
-   keeps behavior; the suite holds it`. The checks run the whole suite one time before the pull
+   keeps behavior; the suite holds it`. Rule 2's break first, in one line: a criterion that gets
+   a test gets a new one only for a break that no test on the base catches, so after the change's
+   commit (step 6) and before its line (step 8), break the change's lines in a throwaway copy of
+   the tip, `TASK_DIR/break-copy`, and run the tests of your files and their callers there, as
+   rule 2 says; a test on the base that fails on the break makes the line `- no test: caught by
+   NAME in `FILE`, run with `COMMAND``, with the patch kept in `TASK_DIR/breaks/`, and no test,
+   and with no catch the new test is a commit of its own after the change's, once step 4's whole
+   check passed on it again. The checks run the whole suite one time before the pull
    request, and that is the proof; you do not run it.
 4. **Check** the tests of your files and of their direct callers, and the formatter, linter and
    type checker the project's `AGENTS.md` names. Run each test command as `lem fence -- COMMAND`

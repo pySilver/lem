@@ -57,7 +57,10 @@ numbered steps under its sentence and before its tests; one with branches may ca
 `mermaid` block under it, and a chart of several criteria goes under `## How it works`, after
 the section. A test names its command and its files, each in backticks. A criterion gets a test
 only when it reaches one of the project's topics (`flow.topics`) or a compatibility rule that the
-project's `AGENTS.md` names; every other criterion says `- no test: REASON`. The criteria the
+project's `AGENTS.md` names, and a new test only for a break that no test on the base catches: when
+a test on the base fails on the criterion's code broken in a throwaway copy, the criterion says
+`- no test: caught by NAME in `FILE`, run with `COMMAND``, and the review runs NAME on that break
+again. Every other criterion says `- no test: REASON`. The criteria the
 owner approves have no test lines: the lead adds them in the plan. The criteria of an interview
 end with one `## The load`, after `## How it works` when there is one: how many, how fast it
 grows and what must still hold at that size, or `No load: REASON`. `approve` refuses them

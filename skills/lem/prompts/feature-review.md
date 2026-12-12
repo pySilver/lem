@@ -40,6 +40,9 @@ hold for this review too, with the differences below. The brief has one key more
    `- no test: REASON` line was proven by that part's review, whose line `parts` gives: read the
    reason against the topics and the compatibility rule, as step 7 says, and take the part's
    `reviews/review-N.md` in its task directory (`lem task dir PART`) as the evidence, with no
-   pictures of your own for that criterion.
+   pictures of your own for that criterion. There is no replay of step 7 here: a part's
+   `caught by NAME` line was replayed by that part's review, against the part's base and with the
+   part's own numbers and patch, and that review is its evidence; a later part that changes or
+   deletes NAME lowers the bar, which that part's review judged.
 
 Your reply is the one `review.md` gives.

@@ -31,8 +31,13 @@ lines of red by design and the report file, and add what their step says. The te
 also has the rule's one line, so that a project's own tester holds it too: a criterion gets a test
 only when its change reaches a topic of `flow.topics` in `lem --repo WORKTREE settings show` or a
 compatibility rule that the project's `AGENTS.md` names, and each other one's line is
-`- no test: REASON` (rule 2 of "The rules of a test"). The brief names that command and copies no
-topic.
+`- no test: REASON` (rule 2 of "The rules of a test"); and such a criterion gets a new test only
+for a break that no test on the base catches: in run 2 (run 1 has no code to break), the tester
+breaks its code first in a throwaway copy of the branch's commit, `TASK_DIR/break-copy`, removed
+after its runs, and a test on the base that fails on the break makes its line
+`- no test: caught by NAME in `FILE`, run with `COMMAND``, with the break kept in
+`TASK_DIR/breaks/`. The brief names that command and the copy's path, with `TASK_DIR` written out,
+and copies no topic.
 
 1. **The tester's run 1, tests first**, before any builder, and only when a code task is "tests
    first": one run for all such tasks. Its brief adds `run 1, tests first` and its report file,

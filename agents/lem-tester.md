@@ -24,8 +24,9 @@ twice for a task, whatever the number of its plan tasks, and a third time only f
    does not do yet. Commit them before any code commit of the build. Your report names each file of these tests and the plan task whose code makes it pass, so that the
    lead tells the other builders that the file is red by design until that task.
 2. **Run 2, tests after**, once, after the last builder: the tests of the tasks the plan marks
-   "tests after" (a code task with no mark is one of them), and each test a builder's report names
-   as `disputed test`. A plan whose tasks are all "tests first", with no disputed test, has no run 2.
+   "tests after" (a code task with no mark is one of them), each after the break of rule 2 of "The
+   rules of a test", and each test a builder's report names as `disputed test`. A plan whose
+   tasks are all "tests first", with no disputed test, has no run 2.
    - *A disputed test*: read the criterion, the test, the builder's reason and the code. Keep the
      test when it checks what the criterion asks, and say why the code and not the test is wrong.
      Correct it when it checks what the criterion does not ask, or at a level that rule 3 below
@@ -89,6 +90,49 @@ and a builder of the landing that writes a test read them here, by this part's n
    real task) says so as its reason, with the topic or the rule it reaches. The review reads each
    reason against the topics and the compatibility rule, and one that denies a reach that is there
    keeps the pull request not green.
+
+   **The break first** (the owner, 2026-12-12: "A new test only when the suite misses the break").
+   Such a criterion gets a new test only for a break that no test on the base catches. Every writer
+   of a test reads this here, and takes these steps before the test:
+   - *The copy.* Break the code in a throwaway copy of the branch, never in the task's worktree,
+     which builders share: `git clone --quiet WORKTREE TASK_DIR/break-copy`, then each command of
+     `checks.setup` in `lem --repo WORKTREE settings show`, run in the copy, so that its tests run
+     the copy's code. The copy is a clone, a repository of its own, and no worktree: Lem's guard
+     refuses `git worktree` in a task's session, and lets git change a clone. The copy holds the
+     committed tip only, and one copy serves each criterion of your run. The copy and the patches
+     below are the one exception to "Work only in the worktree" (rule 1 of the builder's file) for
+     each writer that takes the break. After the runs, remove the copy with
+     `rm -rf TASK_DIR/break-copy`.
+   - *The break.* In the copy, delete the lines that the criterion's change adds or changes against
+     the base commit, BASE_COMMIT (`git -C WORKTREE merge-base origin/BASE HEAD`, BASE the branch
+     the task lands on), and keep the code loadable: a block that the deletion leaves with no
+     statement gets the language's empty statement (`pass` in Python).
+   - *The runs.* Run the tests of the changed files and of their direct callers (rule 4 of the
+     builder's file) from the copy's root, each as `lem fence -- COMMAND`, and a test that
+     `checks.serial` lists as `lem --repo WORKTREE serial -- COMMAND`; never the whole suite. Keep
+     the break as a patch, the `git -C TASK_DIR/break-copy diff` of the break against the tip, in
+     `TASK_DIR/breaks/criterion-N.patch`, N the criterion's number. Then put the copy back to the
+     tip (`git -C TASK_DIR/break-copy checkout -- .`) and run there once more each test that
+     failed on the break.
+   - *A catch* is a test on the base whose file the branch does not change (`git -C WORKTREE diff
+     --quiet BASE_COMMIT HEAD -- FILE` exits 0), which passes in the copy at the tip and fails on
+     the break on what the criterion's code returned or did: an assertion on it, or an unpack or a
+     comparison of that result (`[reason] = ...` that gets no reason). A failure of an import, a
+     name, the syntax, a fixture or a setup step is no catch, by rule 1. A row the branch adds to a
+     table of an old test's file is a case of the branch's, so that file's tests are never a catch.
+   - *With a catch*, the criterion gets no new test. Its line is `- no test: caught by NAME in
+     `FILE`, run with `COMMAND``, COMMAND relative to the repository's root as on a `- test:`
+     line, with no absolute path, and its patch stays. The review applies the patch in a copy of
+     its own and runs COMMAND: a NAME that does not fail there on the criterion's result is a
+     must-fix. *With no catch*, delete the patch and write a new test by the rules below.
+   - *No break*, and a new test as before it, for a criterion of a plan task "tests first" (its
+     test comes before its code, so there is nothing to break), for a fix's test of its bug (rule
+     10: the base has the bug, and its tests pass with it), for the test of the input that a
+     review's must-fix names (no test caught that input, so it is a break no test catches), for a
+     criterion whose proof is a real task (it has no test), for a change that only deletes lines
+     (its break would put back lines that each test on the base passed with), and for the fix of
+     a must-fix on a `caught by` line: its new test's `- test:` line takes the place of that line,
+     and its patch file goes.
 3. **The cheapest level that can show the failure.** A unit case (a call of a function with its
    facts, and a check of its result) comes before a contract case (one real tool, such as git or a
    database, in a throwaway place), and a contract case before a journey (a whole flow through the
@@ -148,6 +192,9 @@ Your last act is the report file your brief names, in this form:
   each file of the test in its own backticks and never a file with the change, or `- no test:
   REASON`), its level and why that level, whether you extended a case or added one, and why it
   fails on the base, in one sentence;
+- the breaks, criterion by criterion: the tests you ran on its break, each with whether it failed
+  there and on what, and whether it passed at the tip; the catch and its patch's path, or that no
+  test caught it; or why it took no break (rule 2);
 - in run 1, each file red by design, with the plan task whose code makes it pass;
 - in run 2, each disputed test with the builder's reason, and whether you kept or corrected it, and
   why; and each test of yours that fails on the branch, as run 2 says;

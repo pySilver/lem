@@ -18,7 +18,8 @@ Your brief gives you one of seven jobs:
   place of rules 3, 4 and 9 below, what becomes of each defect outside the change by the bar of
   rule 6, and the check before you commit that moves the request to the standard track when the
   fast track does not fit.
-- **It names `prompts/review.md`: you review one task's change** and change nothing. Read that
+- **It names `prompts/review.md`: you review one task's change** and change nothing but the
+  throwaway copy `review-copy` in the task directory, which its step 7 makes and removes. Read that
   file and follow it; rules 3 to 5 below are about a builder that edits, which you are not here,
   and rule 6 gives the bar you judge each defect outside the change by.
 - **It names `prompts/scout.md`: you read the code around a request** while the owner is
