@@ -51,7 +51,7 @@ def held(found: raw.Event, environ: Mapping[str, str]) -> str:
     if slots <= 0 and (start <= 0 or load < start):
         return ""
     offer = offer_of(found, environ)
-    return denied(load, start, slots, offer) if offer else ""
+    return denied(slots, offer) if offer else ""
 
 
 def levels_of(environ: Mapping[str, str]) -> tuple[float, int]:
@@ -118,21 +118,16 @@ def tests_of(text: bytes | None) -> object:
     return checks.get("tests", []) if isinstance(checks, dict) else []
 
 
-def denied(load: float, start: float, slots: int, offer: str) -> str:
+def denied(slots: int, offer: str) -> str:
     """Claude Code's deny of the call, whose reason the agent reads: the line to run instead,
-    and what it waits for."""
+    and that it waits for a place of the test runs, never for the load."""
     import json
 
-    if slots > 0:
-        held = f"Lem counts the test runs of this machine ({slots} at one time)"
-        waits = "for a place"
-    else:
-        above = "above" if load > start else "at"
-        held = f"The load is {load:g}, {above} {start:g}"
-        waits = f"until the load is below {start:g}"
+    counted = f" ({slots} at one time)" if slots > 0 else ""
     reason = (
-        f"{held}, so a test run of a task's agent goes through `lem fence -- `: run "
-        f"`{offer}`. It waits {waits}, behind no landing, then gives the test's own "
+        f"Lem counts the test runs of this machine{counted}, so a test run of a task's agent "
+        f"goes through `lem fence -- `: run `{offer}`. It waits for a place of the test runs, "
+        "behind no landing, then gives the test's own "
         "output and exit code; past 30 minutes Lem stops the test, and the exit is 124. "
         "When it may wait, run it as a background command and work on "
         "meanwhile; a stop of the background command ends the wait."

@@ -38,6 +38,9 @@ SERIAL = MappingProxyType(
         "end": "the checks waited for the tests that run one at a time, and run them",
     }
 )
+# When a run that waits starts, in the words after "they start": the place and the turn decide,
+# never the load.
+FREE = "when a place is free"
 # The words of a wait behind another run: the first in the line is a landing and this run a
 # test run (a wait of the release before), the first is one another task waits for and this run
 # is not, its wait began earlier, or the two began at one moment.
@@ -52,14 +55,15 @@ BEHIND_WHY = MappingProxyType(
 
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """Why a run waits at the gate: the load and the start number (0, no gate), the machine's
-    places when it counts them, how many are held when the run waits for one, or the first in
-    the line, its repository when not this one, and why it goes first, or, for a landing that
-    waits for its turn to start, the task that started last and the whole seconds until the next
-    start; `unread` names each repository whose state did not read at this look."""
+    """Why a run waits at the gate: for a place of its kind, with the machine's places and how
+    many are held, or for its turn behind the first in the line, its repository when not this
+    one, and why it goes first; `unread` names each repository whose state did not read at this
+    look. `load` is the load at the look, which the journal keeps and no word of the wait names:
+    the load decides no start. `after` and `starts_in` are a landing's wait of the release before
+    for its turn to start, a minute after the last start, which `checks_waits.shown` reads from
+    the journal and the gate makes no more."""
 
     load: float
-    start: float
     places: int | None = None
     held: int | None = None
     behind: str | None = None
@@ -69,58 +73,31 @@ class Wait(Frozen, frozen=True, kw_only=True):
     after: str | None = None
     starts_in: int | None = None
 
-    def starts(self) -> str:
-        """When the run starts, in the words after "they start": once a place is free, below
-        the start number, or both."""
-        below = f"below {self.start:g}"
-        if self.places is None:
-            return below
-        free = "when a place is free"
-        return f"{free} and the load is {below}" if self.start else free
-
     def taken(self) -> str:
         """The places held, in the words after "wait for a place: "."""
         return f"{self.held} of {self.places} are held"
 
     def said(self, slug: str) -> str:
-        """The line of the wait, for the owner and the board, before what did not read."""
+        """The line of the wait, for the owner and the board, before what did not read: a place
+        or a turn, never the load."""
         if self.behind:
             other = self.behind
             if self.behind_repo:
                 other = f"{self.behind} of {Path(self.behind_repo).name}"
             words = BEHIND_WHY[self.why or "first"]
-            return f"{slug}: the checks wait behind {other}, {words}; they start {self.starts()}"
-        if self.after:
-            return f"{slug}: {self.turn()}"
-        if self.held is None:
             return (
-                f"{slug}: the checks wait for the load: {self.load:g}, they start below "
-                f"{self.start:g}"
+                f"{slug}: the checks wait for their turn behind {other}, {words}; they start "
+                f"after it, {FREE}"
             )
-        return f"{slug}: the checks wait for a place: {self.taken()}; they start {self.starts()}"
-
-    def turn(self) -> str:
-        """The wait of a landing for its turn to start, in the words after its task's name."""
-        words = (
-            f"the checks wait for their turn to start; {self.after} started less than a minute "
-            "ago"
-        )
-        if self.starts_in is None:
-            return words
-        return f"{words}, and the next start is in {self.starts_in} s"
+        if self.held is not None:
+            return f"{slug}: the checks wait for a place: {self.taken()}; they start {FREE}"
+        return f"{slug}: the checks wait for their turn; they start {FREE}"
 
     def level(self) -> str:
         """What a test run waits for, as its agent reads it: one of the test runs that hold
-        their places to end, the load against the start number, or its turn."""
-        load, start = f"{self.load:g}", f"{self.start:g}"
+        their places to end, or its turn."""
         if self.held is not None:
             return self.counted()
-        if self.start and self.load > self.start:
-            return f"the load is {load}, above {start}"
-        if self.start and self.load == self.start:
-            return f"the load is {load}, not below {start}"
-        if self.start:
-            return f"the load is {load}, below {start}"
         return "waits for its turn"
 
     def counted(self) -> str:

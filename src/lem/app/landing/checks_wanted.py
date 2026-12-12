@@ -87,11 +87,10 @@ class Seen(Frozen, frozen=True, kw_only=True):
     def wait(self, load: float, slots: int) -> checks_said.Wait:
         """Why the run waits, from this look, with the load now, which the wait records and
         which decides nothing, and the places of its kind when the machine counts them
-        (`slots`). Its start number is 0, no gate: the place and the turn decide."""
+        (`slots`): the place and the turn decide."""
         look = self.look
         return checks_said.Wait(
             load=load,
-            start=0,
             places=slots or None,
             held=look.held,
             behind=look.behind,

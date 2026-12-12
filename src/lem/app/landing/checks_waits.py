@@ -36,19 +36,15 @@ def noted(state: Path, slug: str, entry: CheckWait) -> None:
 def wait_of(
     wait: checks_said.Wait, slug: str, position: int, now: float, *, run: str | None
 ) -> CheckWait:
-    """The facts and words of one wait, tied to the run that wrote it; a wait for a place has
-    the reason "load", and a wait for the turn to start the reason "after", the words of the
-    release before (`CheckWait`)."""
-    reason: Literal["load", "behind", "after"] = "load"
-    if wait.behind:
-        reason = "behind"
-    elif wait.after:
-        reason = "after"
+    """The facts and words of one wait, tied to the run that wrote it, in the form of the release
+    before (`CheckWait`): a wait behind another run has the reason "behind", and a wait for a
+    place the reason "load", with the load now and the start number 0, which that release reads
+    as a wait for a free place. The load decides nothing; the record keeps it."""
     return CheckWait(
         at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
-        reason=reason,
+        reason="behind" if wait.behind else "load",
         load=wait.load,
-        start_below=wait.start,
+        start_below=0,
         behind=wait.behind,
         position=position,
         behind_repo=wait.behind_repo,
@@ -58,8 +54,6 @@ def wait_of(
         run=run,
         places=wait.places,
         held=wait.held,
-        after=wait.after,
-        starts_in=wait.starts_in,
     )
 
 
@@ -71,8 +65,8 @@ def serial_of(
     run: str | None,
 ) -> CheckWait:
     """The wait of the running checks for the serial lock (`edge` "wait"), or its end, tied to
-    the run; with the load now, the start number 0 that no gate reads, and the reason "load",
-    which the release before reads."""
+    the run; with the load now, the start number 0 and the reason "load", the form the release
+    before reads."""
     said = checks_said.SERIAL[edge]
     return CheckWait(
         at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
@@ -86,12 +80,12 @@ def serial_of(
 
 
 def shown(entry: CheckWait) -> Waited | None:
-    """The status shape of a journal wait with all its facts."""
+    """The status shape of a journal wait with all its facts, a wait of the release before too:
+    one for the load or for a landing's turn to start keeps the words it was written with."""
     if entry.load is None or entry.start_below is None or entry.say is None:
         return None
     wait = checks_said.Wait(
         load=entry.load,
-        start=entry.start_below,
         places=entry.places,
         held=entry.held,
         behind=entry.behind,
