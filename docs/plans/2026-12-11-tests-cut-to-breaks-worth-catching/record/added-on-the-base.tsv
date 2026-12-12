@@ -11,6 +11,8 @@ tests/contract/test_team_settings_base.py::test_the_landing_refuses_a_lost_file_
 tests/contract/test_team_settings_base.py::test_the_newer_copy_of_main_counts_and_the_local_one_when_it_has_commits_of_its_own	kept: topic 10, the newer copy of main gives the team's file, the local one when it has commits of its own
 tests/contract/test_team_settings_base.py::test_while_lem_is_not_set_up_the_file_of_the_checked_out_branch_counts	removed: the checked-out branch's file counts while Lem is not set up, no topic
 tests/contract/test_team_settings_base.py::test_with_no_default_of_origin_the_branchs_own_base_is_refused	kept: topic 10, with no default of origin the branch's own base is refused
+tests/contract/test_update_refs.py::test_criterion_13_the_hook_refuses_a_rebase_or_pull_that_moves_a_second_branch	kept: topic 13, a builder's rebase or pull under his rebase.updateRefs, which moves a branch it does not own, is refused
+tests/contract/test_update_refs.py::test_lems_own_rebase_moves_no_second_branch_under_update_refs	kept: topic 2, the landing's rebase under his rebase.updateRefs moves none of his other branches
 tests/hooks/test_fence_team_file.py::test_a_blob_of_mains_file_that_git_cannot_read_holds_no_call	kept: topic 10, the load fence takes no list of the branch when main's file does not read
 tests/hooks/test_fence_team_file.py::test_a_branch_at_the_checked_out_commit_that_holds_the_file_holds_no_call	removed: another branch at the checked-out commit holds no call of the fence, no topic
 tests/hooks/test_fence_team_file.py::test_a_deletion_of_the_file_on_main_not_committed_holds_no_call	removed: the load fence after a deletion on main not committed, no topic
@@ -18,6 +20,8 @@ tests/hooks/test_fence_team_file.py::test_a_lost_blob_of_the_checked_out_branchs
 tests/hooks/test_fence_team_file.py::test_the_checked_out_branchs_own_file_holds_a_test_run_with_no_default	removed: the load fence holds a test run by the checked-out file before Lem is set up, no topic
 tests/hooks/test_fence_team_file.py::test_the_list_of_the_newer_copy_of_main_holds_a_test_run	kept: topic 10, the load fence takes the list of main's newer copy, never the branch's
 tests/hooks/test_fence_team_file.py::test_with_no_default_of_origin_the_branchs_own_list_holds_no_call	kept: topic 10, with no default of origin the load fence takes no list of the branch
+tests/hooks/test_reach_faults.py::test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_fails	kept: topic 9, a builder's command in the owner's name is refused when the reach guard's app fails
+tests/hooks/test_reach_faults.py::test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning	kept: topic 11, a failed reach guard refuses no other call of his session, and a session of no task starts no app
 tests/journeys/test_plugin_agents.py::test_validate_passes_and_lists_the_persona_agent_beside_the_builder_neither_called_by_a_person	kept: topic 12, Claude Code's own validate passes on the plugin and lists its agents
 tests/unit/addons/flow/test_told_line.py::test_a_retro_with_no_proposal_sends_its_line_in_a_told_file_the_release_before_reads	kept: two-release rule, a told file of a retro with no proposal that the readers of Lem 0.4.29 read
 tests/unit/addons/outside/test_inbox_explainer.py::test_criterion_6_his_merge_question_gives_each_decision_taken_for_him_and_not_his_own	removed: the decisions his merge question in the Inbox lists, which is no pull request, no topic
@@ -81,10 +85,17 @@ tests/unit/cli/test_uninstall_owner_files.py::test_an_install_with_no_known_entr
 tests/unit/cli/test_uninstall_owner_files.py::test_lems_own_marketplace_goes_and_a_forks_declaration_beside_it_stays	removed: the spellings of Lem's address that the uninstall takes as Lem's own, no topic
 tests/unit/cli/test_uninstall_owner_files.py::test_the_list_names_the_owners_plain_settings_file_and_keeps_a_linked_ones_target	kept: topic 4, the uninstall takes his settings link and keeps the file it points to
 tests/unit/cli/test_uninstall_owner_files.py::test_with_neither_file_the_line_names_the_two_folders_alone	removed: the words of the uninstall's list for the two folders, no topic
+tests/unit/core/test_hooks_imports.py::test_each_selector_runs_a_module_of_the_hooks_package_the_reach_hook_too	kept: topic 11, each selector runs a module of the hooks package, which imports no library that slows each message
+tests/unit/core/test_hooks_imports.py::test_every_module_of_the_hooks_imports_the_standard_library_only	kept: topic 11, a hook that imports a library past the standard one slows each message he types
+tests/unit/core/test_hooks_imports.py::test_the_check_finds_a_library_and_the_rest_of_lem	removed: the import check's own reading of import lines, no topic
 tests/unit/criteria/test_persona_votes.py::test_one_persona_in_one_family_typed_three_ways_is_one_vote	kept: topic 9, a vote typed again counts once, so one persona does not settle a decision
 tests/unit/criteria/test_persona_votes.py::test_one_persona_in_two_families_is_two_votes	removed: one persona in two model families is two votes, no topic
 tests/unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on	kept: topic 6, "The task runs on": an open task goes on when a new release of Lem comes (a task of Lem 0.4.7 reads, shows and takes its skip)
 tests/unit/guides/test_rulings.py::test_the_rulings_say_only_the_scan_and_the_plan_limit_cross_repositories_and_the_scan_files_what_comes_back	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/hooks/test_reach.py::test_criterion_11_no_agent_pushes_or_merges_on_github_and_a_read_goes_through	kept: topic 13, no agent of a task pushes or merges on GitHub
+tests/unit/hooks/test_reach.py::test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records	kept: topic 13, no edit tool of a task writes in the main checkout, another worktree or Lem's records
+tests/unit/hooks/test_reach.py::test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs	kept: topic 13, a git change runs only in the task's worktree on its own branch, tag and worktree
+tests/unit/hooks/test_reach.py::test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name	kept: topic 9, a builder runs no command in the owner's name
 tests/unit/kernel/test_whole_write_links.py::test_a_chain_of_links_is_written_at_its_last_file_and_each_link_stays	kept: topic 4, a write through a chain of links keeps each link
 tests/unit/kernel/test_whole_write_links.py::test_a_link_into_a_folder_that_is_not_there_is_refused_and_nothing_is_made	removed: the same break as tests/unit/settings/test_settings_links.py::test_a_link_into_a_folder_that_is_not_cloned_is_refused_with_the_folder_to_make
 tests/unit/kernel/test_whole_write_links.py::test_a_link_that_loops_is_refused_and_stays_a_link	kept: topic 4, a link that loops is refused and stays a link
@@ -119,6 +130,14 @@ tests/unit/landing/test_later_run_read.py::test_the_short_read_is_due_once_and_u
 tests/unit/landing/test_later_run_read.py::test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it	kept: topic 8, a short read that says a test was skipped is not green
 tests/unit/landing/test_later_run_read.py::test_the_short_read_that_says_each_test_ran_makes_it_green_again	removed: the short read makes the request green again, no topic
 tests/unit/landing/test_later_run_read.py::test_this_release_reads_a_review_and_criteria_of_the_release_before	kept: two-release rule, a review and criteria of Lem 0.4.28
+tests/unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows	kept: topic 2, a merge in his name takes only a whole sentence he typed after the proposal
+tests/unit/landing/test_owner_word_proof.py::test_criterion_3_words_he_typed_before_the_proposal_do_not_count	kept: topic 2, words he typed before the proposal merge nothing
+tests/unit/landing/test_owner_word_proof.py::test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_shows	kept: topic 2, only his reply that picks Merge on Lem's question of the task merges
+tests/unit/landing/test_owner_word_proof.py::test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows	kept: topic 9, a merge on his standing word shows his message in the pull request
+tests/unit/landing/test_owner_word_proof.py::test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop	kept: topic 2, his merge anyway counts only when he typed it after the stop
+tests/unit/landing/test_owner_word_refused.py::test_criterion_10_a_merge_by_lems_own_rule_needs_no_proof_and_names_its_rule	kept: topic 9, a merge by the merge agent's rule names that rule in the pull request
+tests/unit/landing/test_owner_word_refused.py::test_criterion_1_his_merge_with_no_proof_of_his_word_merges_nothing	kept: topic 2, a merge in his name with no proof of his word merges nothing
+tests/unit/landing/test_owner_word_refused.py::test_criterion_6_his_merge_anyway_with_no_proof_keeps_no_answer	kept: topic 2, his merge anyway at the stop with no proof keeps no answer and pushes nothing
 tests/unit/landing/test_short_body.py::test_criterion_1_a_test_reads_as_proved_only_when_the_review_took_its_proof	kept: topic 8, a test reads as proved only when the newest review took its proof
 tests/unit/landing/test_short_body.py::test_criterion_2_a_decision_of_the_lead_after_the_proposal_goes_into_the_fold	kept: topic 9, a lead's decision after the proposal is edited into the pull request
 tests/unit/landing/test_short_body.py::test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_as_its_line	kept: topic 9, a decision Lem took after the proposal is edited into the pull request
@@ -126,6 +145,20 @@ tests/unit/landing/test_stop_merge.py::test_the_merge_agent_reads_each_bar_item_
 tests/unit/landing/test_stop_merge.py::test_the_merge_answer_files_one_item_for_each_file_whose_lowered_bars_do_not_hold	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his merge files an item for each file whose lowered bars the review does not hold)
 tests/unit/landing/test_trim_lines.py::test_a_check_whose_first_line_starts_two_statements_is_no_check_to_take	kept: topic 1, a trim takes no check but the one the review named
 tests/unit/landing/test_trim_lines.py::test_a_trim_takes_what_only_the_named_test_used	removed: what a trim may take beside the named test, no topic
+tests/unit/owner/test_owner_word.py::test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_and_its_moment	kept: topic 2, his typed word counts only for the task the session holds and after the act, or as a standing word for a merge
+tests/unit/owner/test_owner_word.py::test_criterion_2_a_quote_proves_only_one_whole_sentence_of_his_message	kept: topic 2, a quote proves only one whole sentence of his message
+tests/unit/owner/test_owner_word.py::test_criterion_4_his_reply_binds_to_the_question_lem_sent_for_that_tip_round_or_breaker	kept: topic 2, his reply binds only to Lem's question of that tip, round or breaker
+tests/unit/owner/test_owner_word.py::test_criterion_4_his_reply_proves_only_his_pick_on_lems_question_after_it	kept: topic 2, his reply proves only his own pick on Lem's question, after Lem put the act to him
+tests/unit/owner/test_owner_word_decisions.py::test_criterion_7_his_decision_on_a_breaker_with_no_proof_ends_no_stop	kept: topic 9, his decision on a breaker with no proof of his word ends no stop
+tests/unit/owner/test_owner_word_decisions.py::test_criterion_8_his_yes_to_the_criteria_with_no_proof_approves_nothing	kept: topic 9, his yes to the criteria with no proof of his word approves nothing
+tests/unit/owner/test_owner_word_decisions.py::test_criterion_9_his_no_and_his_answers_need_his_typed_words_or_record_nothing	kept: topic 9, his No and his answers with no typed words of his record nothing
+tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_decision	kept: topic 9, only his words typed after a breaker's stop end it, and the decision keeps them for the pull request
+tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_8_his_yes_counts_only_after_lem_asked_him	kept: topic 9, his yes to the criteria counts only after Lem asked him
+tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision	kept: topic 9, only his reply to the task's own ask proves his decision, in the answer it picks
+tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them	kept: topic 9, his words from a page with no proof record no answer
+tests/unit/owner/test_owner_word_decisions_proof.py::test_his_no_to_the_criteria_records_only_the_words_his_inbox_reply_gives	kept: topic 9, his No to the criteria records only the words his reply gives
+tests/unit/owner/test_owner_word_decisions_proof.py::test_only_his_yes_to_the_rebuilt_criteria_approves_them_under_the_repair_block	kept: topic 9, under a repair's block his yes to the rebuilt criteria counts only after Lem asked him
+tests/unit/owner/test_owner_word_records.py::test_each_record_with_the_owners_word_reads_the_release_before_and_keeps_its_keys	kept: two-release rule, each record that keeps his word in the form of Lem 0.4.30, which has no such key
 tests/unit/owner/test_waiting.py::test_a_queued_task_an_older_lem_stopped_needs_its_session_and_no_stop	kept: two-release rule, a task the release before stopped reads with no stop
 tests/unit/sessions/test_open_unread.py::test_after_an_update_the_hand_over_of_an_unread_record_opens_its_repair	kept: topic 6, "The task runs on": an open task goes on when a new release of Lem comes (after an update the hand-over opens the session that repairs a record it cannot read)
 tests/unit/sessions/test_open_unread.py::test_an_unread_record_gets_its_session_in_the_phase_of_its_newest_open	kept: topic 6, "The task runs on": an open task goes on when a new release of Lem comes (a record Lem cannot read gets its own session, which repairs it)

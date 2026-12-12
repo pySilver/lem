@@ -45,19 +45,6 @@ def test_every_module_of_the_hooks_imports_the_standard_library_only() -> None:
         assert outside(module.read_text(), package) == [], module
 
 
-def test_the_check_finds_a_library_and_the_rest_of_lem() -> None:
-    source = (
-        "import json, msgspec\n"
-        "from lem.kernel import errors\n"
-        "from .. import store\n"
-        "from . import serve\n"
-        "from .session import start\n"
-        "from lem.hooks import raw\n"
-        "import os.path\n"
-    )
-    assert outside(source, "lem.hooks") == ["msgspec", "lem.kernel", "lem"]
-
-
 def test_each_selector_runs_a_module_of_the_hooks_package_the_reach_hook_too() -> None:
     named = dict(main.SELECTORS)
     assert REACH in named, named
