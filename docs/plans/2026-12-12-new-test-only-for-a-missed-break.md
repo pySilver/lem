@@ -56,7 +56,7 @@ flowchart TD
    `git -C WORKTREE worktree add --detach TASK_DIR/break-copy HEAD`, then each command of
    `checks.setup`.
 2. It runs the tests of the changed files and of their direct callers in the copy, through
-   `lem fence`, and they pass there.
+   `lem fence` (or `lem serial` for a test of `checks.serial`, decision 5), and they pass there.
 3. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
    still loads, and runs the same tests again.
 4. `test_a_criterion_the_build_changed_is_not_green_with_its_reason` fails on an assertion about
@@ -174,6 +174,12 @@ must-fixes writes the new test with no second break, and its `- test:` line take
 5. **Which tests run on the break**: the tests of the changed files and of their direct callers,
    as every builder runs them (`agents/lem-builder.md`, rule 4), named in the report (direction
    O2a). A break that those tests miss gets a new test, as today; the whole suite is not run.
+   The writer and the review run each test from the copy's root as `lem fence -- COMMAND`, and a
+   test that `checks.serial` lists as `lem --repo WORKTREE serial -- COMMAND`, which takes the
+   repository's one serial lock and its place itself, as the check of the criteria does
+   (`src/lem/app/landing/checks_red_run.py`, `Run.test`) and step 4 of `small.md` says. The
+   review's step names it too, since the builder's rule 4 is not one of its rules (plan talk,
+   question 11).
 6. **A patch that no longer applies** (a repair, a rebase): the review
    breaks the criterion's lines again at the tip in its own copy and runs NAME on that break,
    never a pass and never a must-fix for the patch alone (direction O6a).
