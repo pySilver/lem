@@ -8,6 +8,7 @@ NOUNS = (
     ("decisions", "lem.cli.decisions.verbs"),
     ("land", "lem.cli.land.verbs"),
     ("session", "lem.cli.session.verbs"),
+    ("probe", "lem.cli.probe.verbs"),
     ("seat", "lem.cli.seat.verbs"),
     ("waiting", "lem.cli.waiting.command"),
     ("board", "lem.cli.board.command"),
