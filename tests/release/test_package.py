@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[2]
 INSTALL_UV = "curl -LsSf https://astral.sh/uv/install.sh | sh"
 # The plugin's files beside its skills and agents.
 PLUGIN_FILES = (".claude-plugin/plugin.json", "hooks/hooks.json", "hooks/run")
-COMMANDS = {"lem": "lem.__main__:main", "lem-hook": "lem.hooks.main:main"}
+# The two commands the wheel installs and their targets, written here and never read from
+# pyproject.toml, the file the wheel is built from: a move of an entry point edits both.
+COMMANDS = {"lem": "lem.launch:lem", "lem-hook": "lem.launch:hook"}
 
 
 def built(folder: Path) -> tuple[Path, Path]:
