@@ -14,7 +14,7 @@ Objective analysis of a statement by running two agents with opposing goals in p
 
 ### Step 1: Launch Parallel Agents
 
-**CRITICAL: Both Task tool calls MUST be in a single message for true parallel execution.** Do NOT use run_in_background. Do NOT launch sequentially. Foreground agents in the same message run in parallel and block until both complete.
+**CRITICAL: Both Task tool calls (`subagent_type: "general-purpose"`, `model: "opus"`) MUST be in a single message for true parallel execution.** Do NOT use run_in_background. Do NOT launch sequentially. Foreground agents in the same message run in parallel and block until both complete.
 
 **Agent 1 (Thesis)** — find all POSITIVE evidence:
 - what works well, improvements, correct patterns
@@ -49,8 +49,9 @@ After both agents complete, synthesize findings into an objective conclusion:
 
 A lead's level 3 of a decision in doubt (`stages/ladder.md` in the `lem` skill), when the
 personas split. The statement is "OPTION is the right pick for DECISION", with the option the
-personas voted for most. Step 1 only, read-only, and the two agents answer in this form, which
-the lead reads: the thesis lists what holds the option, each with its file and line; the
+personas voted for most. Step 1 only, with the same two agents
+(`subagent_type: "general-purpose"`, `model: "opus"`), read-only, and the two agents answer in
+this form, which the lead reads: the thesis lists what holds the option, each with its file and line; the
 antithesis ends with the line `no break`, or names each break with its file and line, a break
 being a criterion or a direction the option breaks, a ruling of the owner's it contradicts, or a
 reason it cannot be built. A cost or a risk is no break: the personas weighed those. No
