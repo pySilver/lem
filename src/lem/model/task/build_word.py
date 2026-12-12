@@ -10,10 +10,30 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.model.task import move_write
+from lem.records.journal.task import StateNoted
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.record import Record
+
+LINE = "the owner's build of the plan"
+
+
+def by_owner(record: Record) -> bool:
+    """Whether the task is `building` since the owner's build of its plan: its journal holds
+    his build's move (`lem task build`) after its newest move to `planned`, so that a line of
+    a hold put on and lifted since does not hide it."""
+    if record.task.status != "building":
+        return False
+    moves = (
+        entry for entry in reversed(record.journal) if isinstance(entry, StateNoted)
+    )
+    for entry in moves:
+        if entry.line == LINE:
+            return True
+        if entry.status == "planned":
+            return False
+    return False
 
 
 def built(record: Record, *, line: str, now: Moment) -> Record:

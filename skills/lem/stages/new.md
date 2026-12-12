@@ -5,8 +5,9 @@ session of its own. `<what>` is the owner's words, a ticket or a backlog item. T
 it in only opens the task ("Open the task"), and goes on with its own work. The task's own session
 reads the request and chooses its path ("The request"), and carries the fast track to its merge
 ("The fast track"). Each other path is a file of its own beside this one, and the step that
-chooses the path names it. An ask that says "as a feature", "in parts" or "part of NAME", and a
-task that `lem task show SLUG` gives `part_of` or `parts`, also read `stages/feature.md`.
+chooses the path names it. An ask that says "as a feature", "in parts" or "part of NAME", a task
+whose criteria have part headings (the interview's or a lead's proposal of parts, or his words),
+and a task that `lem task show SLUG` gives `part_of` or `parts`, also read `stages/feature.md`.
 
 ## Open the task
 

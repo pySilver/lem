@@ -322,14 +322,24 @@ that runs without him puts none (`stages/interview.md`, "Without him"); one that
 release before outside a talk waits in the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
 The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
-is not his and its source, Lem's line on notes and his note after his No (page only), Yes and No;
-the read's or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
-criteria change SLUG --pairs` marked in place; your cards; then closed folds of `directions.md`,
-the panel's `criteria-read.md` and the grilling. Your part is `--cards FILE`, Markdown with no `:::`
-line: a `### Criterion N: DOUBT` card for each criterion the read names (`--flagged-on`,
-`--split-on`) and a `### Obstacle K: PLACE` card, K from 1, for each obstacle of a grilling of this
-text, each with a `Lem's read:` line and its options coded (`3b`, `O1b`); Lem adds its own line
-under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
+is not his and its source, Lem's proposal of the parts when the criteria have part headings
+("This is large: three parts, each its own pull request into one branch", which Lem writes from
+the headings), Lem's line on notes and his note after his No (page only), Yes and No; the read's
+or the skip's line, and the code check's line under it; `criteria.md` whole as the Inbox draws
+it, each pair of `lem criteria change SLUG --pairs` marked in place; "Left out / taken as
+given"; your cards; then closed folds of `directions.md`, the panel's `criteria-read.md` and the
+grilling, whose fold "What the code check found" keeps every obstacle. Your part is `--cards
+FILE`, Markdown with no `:::` line: when a grilling read this text, one `Code check:` line
+(`Code check: Reachable as written`, or the obstacles that stop a criterion, each by its place
+and the criterion, as `stages/interview.md`, step 6, gives), else none, since Lem then writes
+`Code check: none of this text (WHY)` itself; a `## Left out / taken as given` section, one item
+to a line with its reason, or none when nothing was left out or taken as given; a
+`### Criterion N: DOUBT` card for each criterion the read names (`--flagged-on`, `--split-on`);
+and a `### Obstacle K: PLACE stops criterion N` card, K from 1, for each pair of a place and a
+criterion the line names and for no other, each card with a `Lem's read:` line and its options
+coded (`3b`, `O1b`); Lem adds its own line under each. `put` refuses a missing line or card, a
+card for a pair the line does not name, a line or card when no grilling read this text, or a
+card's bad form (`criteria-cards`), a card over 80
 words, other text over 150 (unmeasured estimates, 2026-12-06) or a fold that never closes
 (`ask-words`), and a `:::` line or a missing picture
 (`cards-markdown`). Any line the Inbox still reads

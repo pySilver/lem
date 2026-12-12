@@ -5,36 +5,24 @@ While the newest read of this text flagged a criterion or the families split
 (`criteria_above.doubted`), the ask needs the session's card for each criterion the read names by
 its number (`flagged_on`, `split_on`); a read of the release before, with no numbers, needs as
 many criterion cards as it flagged, and one that only split needs none (the plan's decision 23).
-While the grilling read this text, the ask needs a card for each obstacle it found, matched by
-its place. A missing card refuses the ask before anything is written.
+The code check's line and its obstacle cards are `verdict_needs.py`'s: while the grilling read
+this text, a card for each obstacle that the line names as stopping a criterion, matched by its
+place and that criterion (`docs/plans/2026-12-09-lem-proposes-the-split.md`, criterion 9). A
+missing card refuses the ask before anything is written.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.asks import verdict_needs
 from lem.model.asks.criteria_above import doubted
 from lem.model.asks.criteria_cards import CODE
 from lem.model.asks.read_words import numbers_of
 
 if TYPE_CHECKING:
+    from lem.model.asks.code_grilled import Grilled
     from lem.model.asks.criteria_cards import Cards
-    from lem.records.grilling import Grilling
     from lem.records.task import Task
-
-# The places in the code of the obstacles of a grilling.
-type Places = tuple[str, ...]
-# A code mark of Markdown, which a card's title may put round a place.
-MARK = "`"
-
-
-def places_of(grilling: Grilling | None) -> Places:
-    """The place of each obstacle the grilling found, once each, in its order."""
-    if grilling is None:
-        return ()
-    places = (
-        obstacle.place for grill in grilling.grills for obstacle in grill.obstacles
-    )
-    return tuple(dict.fromkeys(places))
 
 
 def fix_of(slug: str, card: str) -> str:
@@ -71,33 +59,11 @@ def criteria_refused(task: Task, cards: Cards | None) -> Refusal | None:
     return None
 
 
-def named_in(place: str, cards: Cards | None) -> bool:
-    """Whether an obstacle card of `cards` names `place` in its title, code marks left out."""
-    found = cards.cards if cards else ()
-    obstacles = [card for card in found if card.kind == "obstacle"]
-    titles = [card.title.replace(MARK, "") for card in obstacles]
-    bare = place.replace(MARK, "").strip()
-    return any(bare in title for title in titles)
-
-
-def obstacles_refused(slug: str, cards: Cards | None, places: Places) -> Refusal | None:
-    """An obstacle of `places` with no card whose place names it, or None."""
-    missing = [place for place in places if not named_in(place, cards)]
-    if not missing:
-        return None
-    place = missing[0]
-    return Refusal(
-        CODE,
-        f"the code check found an obstacle of {slug} at {place}, and the cards have no card "
-        "for it",
-        fix_of(slug, f"### Obstacle K: {place}"),
-    )
-
-
-def refused(task: Task, cards: Cards | None, places: Places) -> Refusal | None:
+def refused(task: Task, cards: Cards | None, grilled: Grilled) -> Refusal | None:
     """Why the criteria's ask of `task` may not go with the cards `cards`: a doubted criterion
-    or an obstacle of `places` with no card; or None."""
+    with no card, or the code check's line and its obstacle cards against the grilling
+    `grilled`; or None."""
     refusal = criteria_refused(task, cards)
     if refusal is not None:
         return refusal
-    return obstacles_refused(task.slug, cards, places)
+    return verdict_needs.refused(task.slug, cards, grilled)

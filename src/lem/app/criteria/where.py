@@ -4,12 +4,15 @@ its worktree, and its plan in the worktree.
 The plan is in the settings' `paths.plans` of the task's worktree, named as `paths.plan_file`
 says (`docs/plans/YYYY-MM-DD-SLUG.md` by default), the newest day's when there are several, or,
 for a task resumed from a dropped one, the plan of the nearest task it came from that has one,
-which its branch holds until its lead writes one of its own (`plans.found` on `main`).
+which its branch holds until its lead writes one of its own (`plans.found` on `main`). A feature
+in parts has its end's plan only, named apart (`app/tasks/plans.py`, `named_as`), never the plan
+of the whole its branch holds.
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from lem.app.tasks import plans as plan_names
 from lem.app.tasks import release, where
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
@@ -90,7 +93,7 @@ def own_plan(folder: Path, slug: str, pattern: str) -> Path | None:
 
 def plan_of(here: Here, record: Record) -> Path | None:
     """The task's plan in its worktree, or the plan of the nearest task it came from that has
-    one; None when there is none."""
+    one, or, for a feature in parts, its end's plan; None when there is none."""
     paths = settings_of(here.workspace.checkout).settings.paths
     folder = here.worktree / paths.plans
     chain = [record.task.slug]
@@ -98,7 +101,10 @@ def plan_of(here: Here, record: Record) -> Path | None:
     while came is not None and came not in chain:
         chain.append(came)
         came = tasks.read(here.workspace.state, came).task.resumed_from
-    found = (own_plan(folder, slug, paths.plan_file) for slug in chain)
+    found = (
+        own_plan(folder, slug, paths.plan_file)
+        for slug in plan_names.named_as(here.workspace.state, record, chain)
+    )
     return next((plan for plan in found if plan is not None), None)
 
 

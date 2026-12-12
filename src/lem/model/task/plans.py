@@ -2,7 +2,9 @@
 
 `[paths] plan_file` is a pattern of the tokens `YYYY`, `MM` and `DD`, the day the plan was
 written, and `<slug>`, the task's. A task resumed from another works on a branch cut from the old
-one's tip, so its plan is the old task's file until its lead writes one of its own name.
+one's tip, so its plan is the old task's file until its lead writes one of its own name. A
+feature in parts names its end's plan apart (`end_of`): the plan of the whole that a plan-only
+feature took into its split stays on `feature/NAME` as the parts' map, and is never the end's.
 """
 
 import re
@@ -29,6 +31,9 @@ TOKENS = MappingProxyType(
 TOKEN = re.compile(r"YYYY|MM|DD|<slug>")
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 DAY_KEYS = ("Y", "M", "D")
+# What the end of a feature adds to the feature's slug in the name of its plan: a slug never
+# holds two hyphens in a row, so no task's own plan takes that name.
+END = "--end"
 
 type Slugs = tuple[str, ...]
 
@@ -57,6 +62,11 @@ def name(pattern: str, slug: str, day: date) -> str:
     year, month, of_month = day.isoformat().split("-")
     named = pattern.replace(SLUG, slug).replace("YYYY", year)
     return named.replace("MM", month).replace("DD", of_month)
+
+
+def end_of(slug: str) -> str:
+    """What stands for `<slug>` in the name of the plan of the end of the feature `slug`."""
+    return f"{slug}{END}"
 
 
 def newest(names: Iterable[str], pattern: str, slugs: Iterable[str]) -> str | None:

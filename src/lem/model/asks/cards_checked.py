@@ -1,6 +1,7 @@
 """The checks of the session's cards (`criteria_cards.py`; criteria 2, 3 and 6 of
 `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): each card has a `Lem's read:`
-line, the obstacle cards are numbered 1, 2, 3 in order, and Lem counts what the owner reads
+line, the obstacle cards are numbered 1, 2, 3 in order, each titled `PLACE stops criterion N`, the
+code check's line has its form (`code_check.py`), and Lem counts what the owner reads
 (`words_read.counted`): a card over `CARD` words, or the other text over `CARDS_OTHER`, is
 refused with its count. A closed fold of a card counts nothing, and a fold left open in a card or
 in the other text is refused (`words_read.balanced`): Lem places each card apart, with its own
@@ -10,7 +11,7 @@ line under it.
 import re
 
 from lem.kernel.errors import Refusal
-from lem.model.asks import words_read
+from lem.model.asks import code_check, words_read
 from lem.model.asks.criteria_cards import CODE, FORM, Cards, cards_of
 
 READ = re.compile(r"^[*_]*Lem['’]s read:", re.IGNORECASE)
@@ -64,10 +65,30 @@ def form_fault(cards: Cards, path: str) -> Refusal | None:
     return Refusal(CODE, said, FORM)
 
 
+def check_fault(cards: Cards, path: str) -> Refusal | None:
+    """An obstacle card whose title names no place and criterion it stops, or a code check
+    line of neither form; or None."""
+    for card in cards.cards:
+        if card.kind == "obstacle" and code_check.card_pair(card.title) is None:
+            said = f"{path}: {card.named()} is titled {card.title!r}, not PLACE stops criterion N"
+            return Refusal(CODE, said, code_check.FORM)
+    if cards.verdict is None or code_check.verdict_of(cards.verdict) is not None:
+        return None
+    return Refusal(
+        CODE,
+        f"{path}: the line {cards.verdict!r} has no form of a Code check: line",
+        code_check.FORM,
+    )
+
+
 def checked(text: str, path: str) -> Cards:
     """The cards of the file `path`, read and checked: their form, then their counts."""
     cards = cards_of(text, path)
-    refusal = form_fault(cards, path) or counted_fault(cards, path)
+    refusal = (
+        form_fault(cards, path)
+        or check_fault(cards, path)
+        or counted_fault(cards, path)
+    )
     if refusal is not None:
         raise refusal
     return cards
