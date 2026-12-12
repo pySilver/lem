@@ -95,10 +95,11 @@ order:
    A landing runs the fast levels and the task's own case files of journeys and browser. This
    run and the night's run those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too. A release that moves `BEFORE`, the release before in
-   `tests/unit/store/before.py`, takes the three files of
-   `tests/unit/store/records/` again from the tag of the new `BEFORE`, as the docstring of
-   `tests/unit/store/test_release_pair.py` says.
+   `NUMBER` too. Then run `.venv/bin/python -I -B tests/unit/store/move_before.py PREVIOUS`,
+   where `PREVIOUS` is the number of the last published release (`0.4.30` for the release
+   `0.4.31`): it sets `BEFORE` in `tests/unit/store/before.py` to `PREVIOUS` and writes the three
+   files of `tests/unit/store/records/` again with the code of the tag `vPREVIOUS`, and the
+   release's commit takes those four files with the version.
    Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
    and the running release say the plugin's version, the marketplace entry clones its tag,
    and `BEFORE` names the previous release tag; and, with `uv build`, that the sdist and the
