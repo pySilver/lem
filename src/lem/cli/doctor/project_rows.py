@@ -1,7 +1,7 @@
 """The rows about the repository the check runs in, which never fail the check: the permission
 mode a builder meets there, Lem's plugin when it is installed for the user and so loads in every
-repository, and the project's test commands, which the load fence holds while the machine is
-loaded.
+repository, and the project's test commands, which the load fence holds for a place of the test
+runs on a machine that counts them.
 
 Lem assumes that Claude Code runs in auto mode (the owner, 2026-11-18: "we assume that automode is
 used in codex and claude code"). `bypassPermissions` and `auto` take effect from the user's
@@ -133,11 +133,11 @@ def fence_rows(look: Look) -> tuple[Row, ...]:
             used_for=(
                 "the load fence: a Bash command of a task's agent that starts with one of "
                 "these goes through `lem fence -- COMMAND`, which waits for a place of the "
-                "test runs (load.slots), and for its load below load.start"
+                "test runs (load.slots) and its turn"
             ),
             without_it=(
-                "a test run of a task's agent takes no place, and starts beside the landings' "
-                "checks at any load. "
+                "a test run of a task's agent takes no place, and starts beside every other "
+                "test run. "
                 f"The owner adds `tests` under [checks] in {TEAM}: the start of each command "
                 "that runs the tests, without the words that pick a part of the suite, as "
                 '"uv run pytest" for the check `uv run pytest tests` or "go test" for '

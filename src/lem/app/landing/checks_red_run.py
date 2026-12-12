@@ -12,23 +12,37 @@ and they are written once it ended (`checks_criteria.red`). On the branch, the w
 kept at once when it fails there, and the refusal names that file, since with only its exit
 nobody could read why it failed. What a command of `checks.setup` printed is kept there too when
 it fails, and its refusal names that file.
+
+The run of `lem criteria red` alone holds a place of the test runs for the run of its tests
+(`placed`, with the `Gate` that command gives), and has the time limit of a test run that an
+agent starts (`checks_group.LIMIT`, the owner's rule of 2026-12-10): one limit over the whole
+run, from its place's take to its end, each command of `checks.setup`, each git and each test of
+both sides among them (`ends`). At the limit the command that runs has its group stopped, no
+further command starts, and the run is refused in words that say so, so that no test reads as
+proved; its worktrees go as after a stop (`checks_red_places.kept`), and its place is freed. The
+check of the polish pass and of a landing runs inside the landing's place and has no limit.
 """
 
 import os
+import subprocess
 import sys
-from contextlib import ExitStack
+import time
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
 
 from lem.adapters.git_cli_shell import GIT, own
-from lem.app.landing import checks_red_words
+from lem.app.landing import checks_group, checks_red_words, fence_run
 from lem.kernel import errors, procs
 from lem.model.landing import checks_red
 from lem.records.red import Inputs, Red, RedTest, SetupRun, WithoutTest
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    from lem.app.landing import checks_gate
     from lem.records.base import Moment
 
 # How long a command gets after its term and after its kill, in seconds, and how long the serial
@@ -47,27 +61,90 @@ type Setups = tuple[SetupRun, ...]
 type Ends = tuple[checks_red_words.End, ...]
 
 
+def past() -> errors.Refusal:
+    """The refusal of a run past its time limit (`checks_group.LIMIT`)."""
+    span = checks_group.span_of(checks_group.LIMIT)
+    return errors.Refusal(
+        CODE,
+        f"the check ran past its time limit of {span}, so Lem stopped the command that ran "
+        "and started no other",
+        "find the test or the command of checks.setup that does not end, then run lem "
+        "criteria red again",
+    )
+
+
+def left_of(ends: float | None) -> float | None:
+    """The seconds left until the run's limit ends at `ends` (`time.monotonic`), None for no
+    limit; refused when none is left, so that no further command starts."""
+    if ends is None:
+        return None
+    left = ends - time.monotonic()
+    if left <= 0:
+        raise past()
+    return left
+
+
+@contextmanager
+def placed(gate: checks_gate.Gate | None) -> Generator[float | None]:
+    """The run's place of the test runs, when `gate` is given (`lem criteria red` alone): wait
+    at the gate, hold the place to the run's end however it ends, and give the moment its limit
+    ends (`time.monotonic`), `checks_group.LIMIT` after the take; None, no limit, with no gate,
+    and under Lem's own checks or inside a run that holds a place (`fence_run.limit_of`)."""
+    if gate is None:
+        yield None
+        return
+    with ExitStack() as freeing:
+        freeing.callback(gate.freed)
+        gate.passed()
+        limit = fence_run.limit_of(os.environ)
+        yield None if limit is None else time.monotonic() + limit
+
+
+def git_failed(args: tuple[str, ...], words: str) -> errors.Refusal:
+    """The refusal of a git of the run that failed with `args`, in its `words`."""
+    named = " ".join(args[:2])
+    return errors.Refusal(
+        CODE,
+        f"git {named} failed: {words}",
+        "the owner reads git's words, puts the repository right, and runs the check again",
+    )
+
+
+class Stop(msgspec.Struct, frozen=True, kw_only=True):
+    """How a command of the run is stopped: the seconds its group has after the term, and the
+    moment the run's limit ends (`time.monotonic`), None for no limit."""
+
+    grace: float = GRACE
+    ends: float | None = None
+
+
 def exit_of(
     argv: list[str],
     where: Path,
     output: procs.Output,
     env: procs.Environment,
-    grace: float,
+    stop: Stop,
 ) -> int:
     """Run one command in a group of its own, its output to `output` or nowhere, and give its
-    exit; the group is stopped after it, and when the run is cut off while it runs."""
+    exit; the group is stopped after it, when the run is cut off while it runs, and when the
+    run's limit ends (`left_of`), which refuses the run (`past`)."""
+    left = left_of(stop.ends)
     with ExitStack() as stack:
         sink = output or stack.enter_context(Path(os.devnull).open("wb"))
         proc = procs.start_group(argv, where, env, sink)
-        stack.callback(procs.stop_group, proc, grace, GRACE, whole_group=False)
-        return proc.wait()
+        stack.callback(procs.stop_group, proc, stop.grace, GRACE, whole_group=False)
+        try:
+            return proc.wait(timeout=left)
+        except subprocess.TimeoutExpired:
+            raise past() from None
 
 
-def set_up(command: str, place: Path, kept: Path) -> int:
+def set_up(command: str, place: Path, kept: Path, ends: float | None) -> int:
     """Run one command of `checks.setup` in a fresh worktree, and give its exit; what it printed
     is kept whole in `kept` when it fails, and nowhere when it succeeds."""
     with checks_red_words.printed() as output:
-        code = exit_of([SHELL, "-c", command], place, output, os.environ, GRACE)
+        argv = [SHELL, "-c", command]
+        code = exit_of(argv, place, output, os.environ, Stop(ends=ends))
         if code:
             checks_red_words.whole(kept, output)
     return code
@@ -141,8 +218,9 @@ class Heard(msgspec.Struct, frozen=True, kw_only=True):
 class Run(msgspec.Struct, frozen=True, kw_only=True):
     """What one run needs: the main checkout, the task's folder, its five inputs, each test as
     its outcome will name it, the criteria without one, their digest, the files laid over the
-    base, the files the branch changed, and for each test the file that keeps what it printed
-    when it fails on the branch (`checks_red_words.kept_files`)."""
+    base, the files the branch changed, for each test the file that keeps what it printed
+    when it fails on the branch (`checks_red_words.kept_files`), and the moment the run's limit
+    ends (`time.monotonic`, `placed`), None for no limit."""
 
     checkout: Path
     folder: Path
@@ -153,30 +231,27 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
     laid: tuple[str, ...]
     changed: tuple[str, ...]
     kept: tuple[Path, ...]
+    ends: float | None = None
 
     def git(self, where: Path, *args: str) -> None:
         """A git that may run a hook, in a group of its own; what it says goes to a file, never
         a pipe, and a failure is refused in its words."""
         with checks_red_words.printed() as output:
             argv = [GIT, "-C", str(where), *args]
-            code = exit_of(argv, where, output, own(os.environ), GRACE)
+            stop = Stop(ends=self.ends)
+            code = exit_of(argv, where, output, own(os.environ), stop)
             output.seek(0)
             words = output.read().decode(errors="replace").strip()
         if code:
-            named = " ".join(args[:2])
-            raise errors.Refusal(
-                CODE,
-                f"git {named} failed: {words}",
-                "the owner reads git's words, puts the repository right, and runs the check "
-                "again",
-            )
+            raise git_failed(args, words)
 
     def test(self, command: str, where: Path, output: procs.Output) -> int:
         """Run one test through a shell, as the checks run, its output to `output`; a test of a
         suite that needs the machine to itself runs under the serial lock, through `lem
         serial`."""
         if not checks_red.Command(command).needs_serial(self.found.serial):
-            return exit_of([SHELL, "-c", command], where, output, os.environ, GRACE)
+            argv = [SHELL, "-c", command]
+            return exit_of(argv, where, output, os.environ, Stop(ends=self.ends))
         repo = str(self.checkout)
         argv = [
             sys.executable,
@@ -189,7 +264,8 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
             "--",
             command,
         ]
-        return exit_of(argv, where, output, os.environ, SERIAL_GRACE)
+        stop = Stop(grace=SERIAL_GRACE, ends=self.ends)
+        return exit_of(argv, where, output, os.environ, stop)
 
     def tried(
         self, side: str, place: Path, index: int
@@ -213,7 +289,7 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
         no test could run there, and the refusal names the file that keeps what it printed."""
         kept = checks_red_words.setup_file(self.folder, side)
         for command in self.found.setup:
-            code = set_up(command, place, kept)
+            code = set_up(command, place, kept, self.ends)
             setups.append(SetupRun(on=side, command=command, exit=code))
             if code:
                 fresh = (

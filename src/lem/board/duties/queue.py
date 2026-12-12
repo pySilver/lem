@@ -1,9 +1,10 @@
 """A duty of the board server: the turn of a task queued after others, once each of them landed
 or was answered (`open … queue` and `wake … queue` of `serve.duties` on `main`), and while no
-run waits in the machine's load line.
+run waits in the machine's load line, the line of the runs that wait for their turn and a place
+(`load.line` of the gate, `app/landing/checks_gate.py`).
 
 A turn, an open or a wake alike, waits while a run of any repository, a landing's checks or a
-test run, waits in the load line (`checks_queue.waits`): the line is read again just before each
+test run, waits in that line (`checks_queue.waits`): the line is read again just before each
 turn, and a run that waits ends the tick's turns, so a run that joined during the open of one
 queued task holds the turn of the next. A run whose process ended is no entry, and a run that
 lives holds the turn; a test run that an agent started ends at its time limit of 30 minutes

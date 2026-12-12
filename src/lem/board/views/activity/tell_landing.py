@@ -37,9 +37,9 @@ def not_green(entry: NotGreen) -> Told:
 
 
 def check_wait(entry: CheckWait) -> Told:
-    """A wait of the checks: for the tests that run one at a time, behind another run, for a
-    place, for their turn to start, or for the load; or the end of the wait for the tests that
-    run one at a time."""
+    """A wait of the checks: for the tests that run one at a time, behind another run, or for a
+    place, or, as the release before wrote it, for their turn to start or for the load; or the
+    end of the wait for the tests that run one at a time."""
     if entry.serial == "end":
         said = "for the tests that run one at a time, and run them"
         return Told(QUIET, CLOCK, "The checks waited", said)
@@ -47,7 +47,8 @@ def check_wait(entry: CheckWait) -> Told:
 
 
 def waits_for(entry: CheckWait) -> str:
-    """What the checks wait for, in the words after "The checks wait"."""
+    """What the checks wait for, in the words after "The checks wait"; the turn to start and the
+    load are words of a wait of the release before, which no wait of this release reaches."""
     if entry.serial == "wait":
         return "for the tests that run one at a time"
     if entry.held is not None:

@@ -6,13 +6,14 @@ in the line. Each kind has its own count of places (`load.slots` each, `Room`) a
 the runs of its own kind (`ours`), so a test run is never behind a landing, nor a landing behind
 a test run. Within a kind, a run another open task waits for (`wanted`) goes first, then the run
 whose wait began first, then by the task and the repository, so that every run reads the same
-first. A run starts when it is first of its kind, a place of its kind is free, and the load is
-under the start number. With a nonzero start number, a landing also waits until a minute after the
-last landing started (`checks_spacing.py`). A run holds its place until it ends or lends it while
-it waits for the serial lock (`app/landing/checks_lend.py`); a test run that an agent started
-ends at its time limit of 30 minutes (`app/landing/checks_group.py`). If the wait is killed,
-the returned place can put the count over its limit. The gate admits no new run while the count
-is at or above its limit.
+first. A run starts when it is first of its kind and a place of its kind is free: its place and
+its turn alone decide, and the machine's load decides no start. A run holds its place until it
+ends or lends it while it waits for the serial lock (`app/landing/checks_lend.py`); a test run
+that an agent started ends at its time limit of 30 minutes (`app/landing/checks_group.py`). A
+stop that Lem makes ends the holder's command with the wait, so the count is one over only for
+the seconds its holder takes to end; a kill of the waiting process alone, from outside Lem, keeps
+it one over until the holder's command ends. The gate admits no new run while the count is at or
+above its limit.
 """
 
 from typing import Literal
@@ -21,8 +22,6 @@ from lem.model.landing.checks_said import Behind
 from lem.records.base import Frozen
 
 type Line = tuple[Entry, ...]
-# The load average now and the start number under which a run starts; 0 is no gate.
-type Levels = tuple[float, float]
 
 
 class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -48,19 +47,15 @@ class Room(Frozen, frozen=True, kw_only=True):
 
 
 class Look(Frozen, frozen=True, kw_only=True):
-    """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line, for
-    a `place`, with how many are held, for the `load`, or for its turn to start, `after` the
-    landing that started last, with the seconds `left` until the next start
-    (`checks_spacing.py`)."""
+    """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line, or
+    for a `place`, with how many are held."""
 
     go: bool
-    reason: Literal["behind", "place", "load", "after"] | None = None
+    reason: Literal["behind", "place"] | None = None
     behind: str | None = None
     behind_repo: str | None = None
     why: Behind | None = None
     held: int | None = None
-    after: str | None = None
-    left: float | None = None
 
 
 def ours(line: Line, own: Entry) -> Line:
@@ -91,12 +86,11 @@ def why(first: Entry, own: Entry) -> Behind:
     return "longer" if first.since < own.since else "first"
 
 
-def look(line: Line, own: Entry, levels: Levels, room: Room | None) -> Look:
-    """One look of the run `own` at the line (the other runs that wait, `own` among them), the
-    load and the start number (`levels`) and the places of its kind (`room`, None when the
-    machine counts none): behind the first of its kind; for a place while every one of its kind
-    is held; for the load while it is at or above a start number; else it starts, and the caller
-    takes its place under the same lock."""
+def look(line: Line, own: Entry, room: Room | None) -> Look:
+    """One look of the run `own` at the line (the other runs that wait, `own` among them) and
+    the places of its kind (`room`, None when the machine counts none): behind the first of its
+    kind; for a place while every one of its kind is held; else it starts, and the caller takes
+    its place under the same lock."""
     first = ours(line, own)[0]
     if first != own:
         other = None if first.repo == own.repo else first.repo
@@ -109,7 +103,4 @@ def look(line: Line, own: Entry, levels: Levels, room: Room | None) -> Look:
         )
     if room is not None and room.held >= room.places:
         return Look(go=False, reason="place", held=room.held)
-    load, start = levels
-    if start and load >= start:
-        return Look(go=False, reason="load")
     return Look(go=True)

@@ -4,8 +4,8 @@
 
 Every `lem` runs in this process through the tree (`lem.cli.lazy.main`), with the skeleton's
 ports, but where a stop needs a process of its own: then a runner script binds the same ports
-in a child, and the test ends it in a `finally`. The machine has no load gate, so that
-no case waits at the gate (`tests/journeys/conftest.py`).
+in a child, and the test ends it in a `finally`. The machine has 2 places of each kind, so that
+no case waits at the gate it does not test (`tests/journeys/conftest.py`).
 """
 
 import os
@@ -34,6 +34,7 @@ from journeys.test_skeleton import (
 from lem.app.landing import (
     checks_criteria,
     checks_gate,
+    checks_place,
     checks_red_places,
     checks_verdict,
     frame,
@@ -41,7 +42,9 @@ from lem.app.landing import (
 )
 from lem.board.views.activity import tell_checks
 from lem.cli import lazy
+from lem.kernel import folders, locks
 from lem.model.criteria import digest, read
+from lem.model.landing import checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -60,6 +63,13 @@ TESTS = Path(__file__).resolve().parents[2]
 REACH = 60.0
 
 
+def machine(slots: int) -> Path:
+    """This machine's count of places of each kind, in the test's own home, which it gives."""
+    home = folders.home_for_writing(os.environ)
+    (home / "machine.toml").write_text(f"[load]\nslots = {slots}\n")
+    return home
+
+
 def settings(world: World, commands: str, serial: str = "[]") -> None:
     """The main checkout's checks, as the main checkout's file says them now."""
     path = world.checkout / ".lem" / "settings.toml"
@@ -71,8 +81,8 @@ def settings(world: World, commands: str, serial: str = "[]") -> None:
 def world(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> World:
-    """The skeleton's task, up to the step `checks`, on a machine with no load gate
-    (`tests/journeys/conftest.py`)."""
+    """The skeleton's task, up to the step `checks`, on a machine with 2 places of each kind
+    (`tests/journeys/conftest.py`); a case that tests the gate sets its own count."""
     made_world = made(tmp_path, monkeypatch)
     upto(capsys, made_world, "checks")
     return made_world
@@ -318,6 +328,32 @@ def reached(look: object, what: str) -> None:
             return
         time.sleep(0.2)
     raise AssertionError(f"the child did not reach {what} in {REACH:g} s")
+
+
+def test_status_says_a_run_waits_for_a_place_while_the_one_landings_place_is_held(
+    world: World, capsys: pytest.CaptureFixture[str], child: Children
+) -> None:
+    # The one landings' place is held by a run of no process of this case, so the checks wait
+    # for a place (docs/plans/2026-12-12-fewer-test-runs-at-once.md, task 1). Main's 86534c506
+    # gave this check to a case that criterion 21 deleted; the check alone stays (decision 35).
+    places_folder = machine(1) / checks_place.FOLDER
+    places_folder.mkdir(exist_ok=True)
+    with locks.held(places_folder / f"1{checks_place.LOCK}"):
+        proc = running(world, child)
+
+        def waits() -> bool:
+            found = checks(capsys, world, "--status")["result"]
+            return bool(found["running"] and found.get("waits"))
+
+        reached(waits, "the gate")
+        status = checks(capsys, world, "--status")["result"]
+        wait = status["waits"]["wait"]
+        assert (wait["held"], wait["places"]) == (1, 1), status
+        assert status["waits"]["say"] == (
+            f"{SLUG}: the checks wait for a place: 1 of 1 are held; they start {checks_said.FREE}"
+        )
+        checks(capsys, world, "--stop")
+        proc.communicate(timeout=REACH)
 
 
 def test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped(

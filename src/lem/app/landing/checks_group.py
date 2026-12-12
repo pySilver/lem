@@ -60,12 +60,17 @@ def trapped() -> Generator[None]:
             signal.signal(sign, action)
 
 
+def span_of(limit: float) -> str:
+    """A time limit in the words a person reads: `30 minutes`, or `2.5 seconds` when it is no
+    whole number of minutes."""
+    minutes, rest = divmod(limit, MINUTE)
+    return f"{limit:g} seconds" if rest else f"{minutes:g} minutes"
+
+
 def limit_line(name: str, limit: float) -> str:
     """What a run stopped at its limit says, as its agent reads it; `name` is the command's,
     `lem fence` or `lem serial`."""
-    minutes, rest = divmod(limit, MINUTE)
-    span = f"{limit:g} seconds" if rest else f"{minutes:g} minutes"
-    return f"{name}: the test ran past its time limit of {span}, so Lem stopped it"
+    return f"{name}: the test ran past its time limit of {span_of(limit)}, so Lem stopped it"
 
 
 def halted(

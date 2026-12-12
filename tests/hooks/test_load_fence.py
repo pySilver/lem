@@ -1,8 +1,7 @@
 """The load fence of the `reach` hook, called in this process: a test run of a task's agent is held, with the line
-that runs it through `lem fence -- `, on a machine that counts the places of its test runs or at a
-load at or above `[load] start`; any other call, and any call on a machine file that does not read
-or whose `load`, `start` or `slots` is of a kind the app refuses, runs as it is: the reach hook
-prints `{}` for it. The line it offers puts `lem fence -- ` before each test run of the agent's line.
+that runs it through `lem fence -- `, on a machine that counts the places of its test runs; any
+other call, and any call on a machine file that does not read or whose `load` or `slots` is of a
+kind the app refuses, runs as it is: the reach hook prints `{}` for it. The line it offers puts `lem fence -- ` before each test run of the agent's line.
 """
 
 import json
@@ -112,36 +111,6 @@ def test_a_machine_file_the_app_refuses_holds_no_call(
         main.main()
     assert stopped.value.code == 0
     assert json.loads(capsys.readouterr().out) == {}
-
-
-@pytest.mark.parametrize(
-    ("start", "load", "held"),
-    [
-        pytest.param(40, 40.0, True, id="at-start"),
-        pytest.param(40, 52.5, True, id="above-start"),
-        pytest.param(40, 39.9, False, id="below-start"),
-        pytest.param(0, 99.0, False, id="no-start"),
-    ],
-)
-def test_on_a_machine_that_counts_no_places_the_load_holds_a_test_run(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    *,
-    start: int,
-    load: float,
-    held: bool,
-) -> None:
-    repo = checkout(tmp_path / "repo")
-    text = f"[load]\nslots = 0\nstart = {start}\n"
-    environ = machine(tmp_path / "config", text)
-    monkeypatch.setattr(load_fence, "load_now", lambda: load)
-    said = load_fence.held(bash(repo), environ)
-    if not held:
-        assert said == ""
-        return
-    reason = reason_of(said)
-    assert OFFERED in reason
-    assert f"{load:g}" in reason
 
 
 @pytest.mark.parametrize(

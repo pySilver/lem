@@ -28,6 +28,7 @@ from lem.store import places, tasks
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.app.landing import checks_gate
     from lem.records.base import Moment
     from lem.records.record import Record
 
@@ -147,18 +148,39 @@ def with_red(record: Record, *, made: Red, ran: Record, now: Moment) -> Record:
     return msgspec.structs.replace(record, task=task)
 
 
-def red(workspace: places.Workspace, record: Record, now: Moment) -> Red:
+def tested(
+    workspace: places.Workspace,
+    run: checks_red_run.Run,
+    slug: str,
+    gate: checks_gate.Gate | None,
+) -> checks_red_run.Heard:
+    """Run the tests of `run` on both sides under the task's check lock and, with `gate`, in a
+    place of the test runs and within the time limit of a test run (`checks_red_run.placed`)."""
+    with (
+        checks_red_places.ready(workspace, slug) as both,
+        checks_red_run.placed(gate) as ends,
+    ):
+        return msgspec.structs.replace(run, ends=ends).outcomes(both)
+
+
+def red(
+    workspace: places.Workspace,
+    record: Record,
+    now: Moment,
+    gate: checks_gate.Gate | None = None,
+) -> Red:
     """Run the check, write it on the task's record, and give it. A run with no test holds with
-    no worktree; one with tests runs under the task's check lock. The end of what each test
-    printed on each side is written once the run ended and its worktrees were removed, just
-    before the record: a run that was stopped or refused on the way writes none, so the files
-    beside a record are those of its own run (`checks_red_words.py`)."""
+    no worktree and takes no place; one with tests runs under the task's check lock and, with
+    the `gate` that only `lem criteria red` gives, in a place of the test runs and within the
+    time limit of a test run (`checks_red_run.placed`). The end of what each test printed on
+    each side is written once the run ended and its worktrees were removed, just before the
+    record: a run that was stopped or refused on the way writes none, so the files beside a
+    record are those of its own run (`checks_red_words.py`)."""
     slug = record.task.slug
     run = prepared(workspace, record)
     made = run.red(now, (), ())
     if run.tests:
-        with checks_red_places.ready(workspace, slug) as both:
-            heard = run.outcomes(both)
+        heard = tested(workspace, run, slug, gate)
         heard.write(run.folder)
         made = run.red(now, heard.tests, heard.setups)
     tasks.update(

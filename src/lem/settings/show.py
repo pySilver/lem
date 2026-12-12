@@ -1,6 +1,7 @@
 """What `lem settings show` prints: every value in force with the file it comes from, each seat
 read into its parts, the experts and whether each can answer on this machine, the places Lem
-reads, and the load now against the gate of the landing's checks.
+reads, the load now and the cores, and the count of places of each kind of test run, which with
+its turn alone decides when one starts (`app/landing/checks_gate.py`).
 
 `settings` is None where Lem is not set up: the machine's numbers and the load still show.
 """
@@ -25,14 +26,13 @@ if TYPE_CHECKING:
 
 
 class LoadNow(Frozen, frozen=True, kw_only=True):
-    """The load average now, the cores, the threshold under which the checks start (0, no
-    gate), and the gate: `open`, `closed` with the number the checks wait for, or None where
-    the machine took the gate away."""
+    """The load average now and the cores, which decide no start, and `places`: how many
+    landings, and as many test runs again, go at one time on this machine (`load.slots`; 0, no
+    count)."""
 
     now: float
     cores: int | None
-    start: float
-    gate: str | None = None
+    places: int
 
 
 class Shown(msgspec.Struct, frozen=True, kw_only=True):
@@ -50,16 +50,9 @@ class Shown(msgspec.Struct, frozen=True, kw_only=True):
 
 
 def load_now(given: Load) -> LoadNow:
-    """The load average now against the machine's gate."""
+    """The load average now, the cores, and the machine's count of places."""
     now = round(os.getloadavg()[0], 1)
-    gate = None
-    if given.start:
-        gate = (
-            "open"
-            if now < given.start
-            else f"closed: the checks wait for a load below {given.start:g}"
-        )
-    return LoadNow(now=now, cores=os.cpu_count(), start=given.start, gate=gate)
+    return LoadNow(now=now, cores=os.cpu_count(), places=given.slots)
 
 
 def shown(checkout: Path | None, environ: Mapping[str, str]) -> Shown:
