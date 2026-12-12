@@ -12,8 +12,11 @@ Size: full, because the card, the task panel's header, the read of the session l
    3. Lem sets the next try to 15:25, and the card says "next try 15:25".
    4. At 15:25 Lem sends the wake message, and it stays in the session's mailbox.
    5. The card says "wake unread", where today it says "waits for the plan limit since 15:10, wake unread in session export-notes-in-order" and runs past a card 390 pixels wide.
+   - no test: the chip reaches no topic of `flow.topics` and changes no file's layout; the pictures media/card-wake-unread-before-390.png, media/card-wake-unread-after-390.png, media/card-next-try-before-390.png and media/card-next-try-after-390.png of the task directory and the review prove it.
 2. The task panel's header still shows the full wait sentence with the session's name, and at phone widths 375, 390 and 430 that sentence wraps onto more lines inside the header without cutting a word or running past the edge; at 390, the header of export-notes-in-order shows "waits for the plan limit since 15:10, wake unread in session export-notes-in-order" on two lines.
+   - no test: a style rule of the header reaches no topic of `flow.topics`; the pictures media/head-wake-unread-before-375.png to media/head-wake-unread-after-430.png of the task directory (cut by an ellipsis on the base, two lines on the branch at 375, 390 and 430) and the review prove it.
 3. A session waiting for the plan limit shows "wake unread" on its card, and the full wait sentence in its header, whichever agterm window it runs in: when export-notes-in-order waits in a window other than the board's with its wake message unread, its card says "wake unread" (today it wrongly says "next try 15:55") and its header says "waits for the plan limit since 15:10, wake unread in session export-notes-in-order".
+   - no test: the read of a mailbox reaches no topic of `flow.topics` and changes no file's layout; the hand check with the unit level's fake terminal in reports/02-read-in-any-window.md of the task directory (another window with the line unread: False on the base, True on the branch) and the review prove it.
 
 ## How it works
 
