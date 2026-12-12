@@ -14,6 +14,7 @@ checkout or the owner's linked worktree on the base, and none otherwise.
 """
 
 import dataclasses
+import html
 import io
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
@@ -27,6 +28,7 @@ from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app.landing import (
     explainer_end,
+    explainer_held,
     explainer_made,
     explainer_page,
     explainer_round,
@@ -63,8 +65,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 NOW = clock.now()
-PAGE = "<!DOCTYPE html>\n<html><body><main>The change</main></body></html>\n"
-MARKDOWN = "# The change of fix-the-login\n"
+PAGE = "<!DOCTYPE html>\n<html><body><main>The change{0}</main></body></html>\n"
+MARKDOWN = "# The change of fix-the-login\n{0}"
 PROTECTED = replace(RULES, protected=("stable",))
 # A part's base is its feature's branch, which the owner may protect too.
 FEATURE = "feature/report-notes"
@@ -104,14 +106,18 @@ def seen_of(
 
 
 def drafted(
-    folder: Path, tip: str = TIP, picture: bytes = b""
+    folder: Path, tip: str = TIP, picture: bytes = b"", lines: tuple[str, ...] = ()
 ) -> explainer_made.Drafts:
-    """The builder's three drafts of the page of `tip`, where the command names them."""
+    """The builder's three drafts of the page of `tip`, where the command names them, each
+    with `lines` copied in, the lines Lem gives the page that `--made` holds."""
     found = explainer_made.drafts_of(folder, tip)
     assert found.picture is not None
     found.page.parent.mkdir(parents=True, exist_ok=True)
-    found.page.write_text(PAGE, encoding="utf-8")
-    found.markdown.write_text(MARKDOWN, encoding="utf-8")
+    shown = "".join(f"<p>{html.escape(line)}</p>" for line in lines)
+    found.page.write_text(PAGE.format(shown), encoding="utf-8")
+    found.markdown.write_text(
+        MARKDOWN.format("".join(f"\n{line}\n" for line in lines)), encoding="utf-8"
+    )
     found.picture.write_bytes(picture or png())
     return found
 
@@ -144,8 +150,11 @@ def landed_on(tmp_path: Path) -> tuple[ModelGit, frame.Context]:
     path = where.worktree(space, record.task.slug)
     git.worktree_add(space.checkout, path, BRANCH, "main")
     seen = seen_of(space, tip=tip)
+    # The page holds the verdict of a green proposal and the checks line, which `--made` holds.
+    lines = explainer_held.held_lines(seen.record, ())
+    drafts = drafted(seen.folder, tip, lines=lines)
     explainer_end.ended(
-        seen, explainer_page.Ended(tip=tip, drafts=drafted(seen.folder, tip)), 1
+        seen, explainer_page.Ended(tip=tip, drafts=drafts), 1, lambda: ()
     )
     forge = LocalForge(remote=git)
     found = world(base=base, base_in_tip=True, tip=tip, local=tip)
