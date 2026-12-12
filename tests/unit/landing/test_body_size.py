@@ -22,6 +22,7 @@ each review's sentence is an unmeasured estimate.
 
 import re
 from dataclasses import dataclass
+from dataclasses import replace as replace_frame
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -46,9 +47,11 @@ from lem.app.landing import (
 from lem.app.landing import propose as land_propose
 from lem.app.landing.propose_picture import Picture
 from lem.app.landing.pull_identity import seen
+from lem.kernel import release
 from lem.kernel.errors import Refusal
 from lem.model.landing.propose_facts import Facts
 from lem.model.task import merge_mark
+from lem.records.holds import Blocked
 from lem.records.landing.propose import Proposed
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Finding, Named
@@ -61,7 +64,6 @@ from unit.landing.worlds import (
     MOMENT,
     PREPARED,
     REVIEWED,
-    SEEN,
     TIP,
     task,
     world,
@@ -73,6 +75,10 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 LIMIT = 65_536
+# The form of the hold of a release (the owner's O17a): the first words of its `why`.
+HOLD_FORM = re.compile(r"waits for a release of Lem after (\d+(?:\.\d+)*): ")
+# The release that refused an edit, in the refusal's fix.
+RUNNING = "0.4.29"
 TITLE = "test: the suite cut to the breaks worth catching"
 # The builder's reason and the review's sentence: unmeasured estimates of their length.
 REASON = "the owner ruled the suite cut to the breaks worth catching."
@@ -186,6 +192,37 @@ def numbers(said: str) -> set[int]:
     return {int(one.replace(",", "")) for one in re.findall(r"\d[\d,]*\d|\d", said)}
 
 
+def release_waited(record: Record) -> str | None:
+    """The release that the task's hold of a release waits to be passed, read from the hold's
+    form, a `Blocked` whose `why` opens with `waits for a release of Lem after VERSION:`, which
+    Lem 0.4.29 reads as any block (the owner's O17a); None for another hold or none."""
+    hold = record.task.hold
+    if not isinstance(hold, Blocked):
+        return None
+    found = HOLD_FORM.match(hold.why)
+    return None if found is None else found[1]
+
+
+def opened_with(
+    tmp_path: Path, made: Record, text: str
+) -> tuple[frame.Context, LocalForge]:
+    """The open task `made` on record, its pull request on the forge with `text`, the context
+    of the merge's edit of that text, and the forge."""
+    git = ModelGit.init(tmp_path, {"README.md": b"readme\n"})
+    git.remote[BRANCH] = TIP
+    forge = LocalForge(remote=git)
+    pull = forge.open_pull(BRANCH, "main", "Fix", text)
+    space = workspace(tmp_path)
+    record = tasks.create(space.state, made)
+    context = frame.Context(
+        ports=fake_ports(git, forge),
+        workspace=space,
+        record=record,
+        world=facing(pull=seen(pull)),
+    )
+    return context, forge
+
+
 def test_a_body_of_1667_held_bars_opens_and_the_merge_agent_reads_each_file_in_the_details(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -248,7 +285,9 @@ def test_a_body_over_the_limit_is_refused_before_the_push_and_the_send(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # far more decisions than any task had (54 at most, in the plan of
-    # pull-request-text-fits-github-limit), each a line of the body
+    # pull-request-text-fits-github-limit), each a line of the body; they are the record's,
+    # Lem's own lines, so the body is over the limit with no line of the build's notes
+    # (criterion 1 of `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`)
     decisions = tuple(
         taken(
             number,
@@ -261,18 +300,25 @@ def test_a_body_over_the_limit_is_refused_before_the_push_and_the_send(
     made = cut(300, 300)
     made = replace(made, task=replace(made.task, decisions=decisions))
     run = proposing(tmp_path, made, monkeypatch)
+    state, slug = run.context.workspace.state, run.context.record.task.slug
     for _ in range(2):
+        # each run reads the record as it stands, as the step does under its lock
+        context = replace_frame(run.context, record=tasks.read(state, slug))
         with pytest.raises(Refusal) as refused:
-            land_propose.act(run.context, title=TITLE, notes="notes.md")
+            land_propose.act(context, title=TITLE, notes="notes.md")
         # the body's size, the limit, and its largest part: the decisions' fold
-        size = len(run.bodies[-1])
+        size = max(map(len, run.bodies))
         assert size > LIMIT
+        assert refused.value.code == "size"
         assert {size, LIMIT} <= numbers(refused.value.why)
         assert pr_folds.WITHOUT in refused.value.why
         # nothing went to GitHub, and the push was not recorded
         assert (run.forge.pulls, run.forge.bodies) == ({}, {})
-        kept = tasks.read(run.context.workspace.state, run.context.record.task.slug)
+        kept = tasks.read(state, slug)
         assert (kept.landing or Landing()).pushed is None
+        # the task waits for a release after the one that refused, its status kept
+        assert release_waited(kept) == release.running()
+        assert kept.task.status == made.task.status
 
 
 def test_the_merge_s_edit_of_a_text_over_the_limit_is_refused_before_the_send(
@@ -338,10 +384,47 @@ def test_the_merge_s_edit_refused_over_the_limit_leaves_its_text_waiting(
     )
     with pytest.raises(Refusal):
         merge_text.edited(context, record)
-    kept = tasks.read(space.state, record.task.slug).landing or Landing()
+    after = tasks.read(space.state, record.task.slug)
+    kept = after.landing or Landing()
     assert kept.proposed is not None
     assert kept.proposed.text_waits is not None
     assert forge.edits == []
+    # the text on GitHub is the owner's to cut: no hold, as before criterion 3 of
+    # `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`
+    assert after.task.hold is None
+
+
+def test_the_merge_s_edit_over_the_limit_by_lem_s_own_lines_holds_the_task_for_a_release(
+    tmp_path: Path,
+) -> None:
+    # criterion 3 of `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`: the text on
+    # GitHub is short, and the lines the merge's edit needs, each decision taken for the owner,
+    # are over the limit by themselves, so no cut of his makes the body fit
+    decisions = tuple(
+        taken(
+            number,
+            f"Which module holds rule {number:04d} of the export, and which case guards it",
+            "a module of its own beside the export",
+            "lead",
+        )
+        for number in range(1, 701)
+    )
+    made = opened()
+    made = replace(made, task=replace(made.task, decisions=decisions))
+    context, forge = opened_with(tmp_path, made, "**Green.**\n")
+    with pytest.raises(Refusal) as refused:
+        merge_text.edited(context, context.record)
+    assert refused.value.code == "text"
+    assert LIMIT in numbers(refused.value.why)
+    after = tasks.read(context.workspace.state, made.task.slug)
+    # nothing went to GitHub, the text waits, and the task waits for a release after the one
+    # that refused, its status kept
+    assert forge.edits == []
+    proposed = (after.landing or Landing()).proposed
+    assert proposed is not None
+    assert proposed.text_waits is not None
+    assert release_waited(after) == release.running()
+    assert after.task.status == "open"
 
 
 def test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_merge() -> (
@@ -353,36 +436,52 @@ def test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_m
         for one in range(1300)
     )
     short = "**Green.**\n"
-    lines = "\n- a line of the merge" * 4000
+    line = "- a line of the merge"
+    lines = f"\n{line}" * 4000
     open_task, merged_task = opened(), opened(merged=MERGED)
     slug = open_task.task.slug
-    # (the record, the text on GitHub, the edit's body, who cuts in the why, the next step);
-    # before the merge too the owner cuts on GitHub: no proposal is due on an open pull request
+    # (the record, the edit's body, the lines the merge needs, whether they alone are over
+    # the limit, what the why names, what the fix names); before the merge too the owner cuts
+    # on GitHub: no proposal is due on an open pull request. The merge's lines alone over the
+    # limit are Lem's own: the task waits for a release after the one that refused
+    # (`merge_text.fits`, criterion 3 of `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`)
     rows = (
         (
             open_task,
-            long,
             f"{long}\n- a line",
-            "the owner shortens the text on GitHub",
+            ("- a line",),
+            False,
+            pr_size.THEIRS,
             f"lem land next {slug}",
         ),
         (
             merged_task,
-            long,
             f"{long}\n- a line",
-            "the owner",
+            ("- a line",),
+            False,
+            pr_size.THEIRS,
             f"lem land merged {slug}",
         ),
-        (open_task, short, f"{short}{lines}", pr_size.MERGE, "the owner"),
+        (
+            open_task,
+            f"{short}{lines}",
+            (line,) * 4000,
+            True,
+            pr_size.MERGE,
+            f"lem land next {slug}",
+        ),
     )
-    for record, given, body, why_names, fix_names in rows:
-        with pytest.raises(Refusal) as refused:
-            merge_text.fits(record, (replace(SEEN, body=given), body))
-        assert refused.value.code == "text"
-        assert {len(body), LIMIT} <= numbers(refused.value.why)
-        assert why_names in refused.value.why
-        assert fix_names in refused.value.fix
+    for record, body, wanted, ours, why_names, fix_names in rows:
+        parts = pr_size.edited(body, wanted)
+        assert pr_size.lem_over(parts) is ours
+        running = RUNNING if ours else None
+        refused = merge_text.refusal_of(record, (body, parts), running)
+        assert refused.code == "text"
+        assert {len(body), LIMIT} <= numbers(refused.why)
+        assert why_names in refused.why
+        assert fix_names in refused.fix
+        assert (RUNNING in refused.fix) is ours
         # never the same reply again, which gives the same body and the same refusal, nor a
         # proposal, which is not due while the pull request is open or after its merge
-        assert "merge-review" not in refused.value.fix
-        assert "lem land propose" not in refused.value.fix
+        assert "merge-review" not in refused.fix
+        assert "lem land propose" not in refused.fix
