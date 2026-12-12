@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/addons/cast/person.py:named
 added: 2026-12-12
 ---
@@ -13,5 +13,3 @@ on a machine whose `~/.codex/config.toml` sets `model = "gpt-6.3-astra"`, Astra 
 `seller.sol.md`. The file's name then names a model that did not answer.
 
 Seen outside the change by the builder of task shipped-codex-seats-on-astra-6-3 (2026-12-12); the base commit has it.
-
-Decided against: only a reader of the answer files meets the name, and no result changes with it
