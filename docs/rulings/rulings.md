@@ -277,6 +277,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   taken for him and what is still open, with the files in one closed fold.** A code finding reaches
   him as what a person would meet, and the merge agent stays his reader of the code; on a second
   look, what changed since his last look comes first. (2026-12-08)
+- **A merge page that asks him to merge ends with "Check your read", an optional quiz of one to
+  three questions in a closed fold, each answer in a fold of its own, which Lem never records and
+  never waits on.** The merge agent writes them in its review: each question asks what the title
+  does not say, and each answer says what the change does for a person, with no path or name of
+  code. A merge the merge agent makes, and a change with nothing to ask, get none. (2026-12-07,
+  2026-12-08)
 - **A larger feature is a branch of its own, kept in sync with the base: Lem proposes the parts of a
   large ask, his yes runs them, and each part lands there by its own pull request and ticks its box
   on the issue or the ticket.** "its NOT MY JOB how to handle the development. It's for Lem to

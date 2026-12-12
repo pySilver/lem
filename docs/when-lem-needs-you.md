@@ -449,8 +449,17 @@ tells you this, and why.
 
 The explainer page of a merge shows no code. First come each acceptance criterion and what proves
 it. Then come each decision that was taken for you, and what is still open. What keeps the pull
-request from green is first, then the notes. A finding tells what a person sees, not the code. The
-files are in a closed fold at the end. The merge agent reads the code for you.
+request from green is first, then the notes. A finding tells what a person sees, not the code. Then
+come the files, in a closed fold. The merge agent reads the code for you.
+
+When Lem asks you to merge the change yourself, the explainer page can end with a closed section,
+"Check your read". It has one to three questions about the change. Each question is about a thing
+that the title does not tell: another place that the change has an effect on, a case that it does
+not do, or an unusual input. Each answer is in a closed fold of its own, and tells in plain words
+what the change does for a person. The merge agent writes the questions with its review. You do not
+have to open the section. Lem records nothing that you do in it, and the merge does not wait for
+it. When the merge agent merges the change itself, or has no question to ask, the page has no such
+section.
 
 When Lem asks you again about a new commit, the page starts with "What changed since your last
 look". Each reason for a change has one short section with its commit. A reason is a finding of the
