@@ -15,12 +15,14 @@ that runs with `already: true`. It writes `session.md` into the task directory a
 agterm's own words:
 
 ```bash
-agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude --append-system-prompt-file FILE --exclude-dynamic-system-prompt-sections \"Read TASK_DIR/session.md and follow it.\"'"
+agtermctl session new --after LAST --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude --append-system-prompt-file FILE --exclude-dynamic-system-prompt-sections \"Read TASK_DIR/session.md and follow it.\"'" --json
 ```
 
-then `agtermctl session move --to bottom`, and never `agtermctl session select`: the task's session
-goes after the last session of its workspace, so the one the owner keeps first stays first, and it
-never takes the focus, and only the owner's own act selects it. `DIR` is the
+and never `agtermctl session select`. `LAST` is the last session of the task's workspace in
+`agtermctl tree`, and `--workspace WS` takes the place of `--after LAST` when the workspace has
+none (`adapters/terminal_agterm.py`, `AgtermTerminal.place_of`): the task's session goes after
+the last session of its workspace, so the one the owner keeps first stays first, and it never
+takes the focus, and only the owner's own act selects it. `DIR` is the
 main checkout, also for a task with a worktree, which the session reaches by its path
 (`owner-steps.md`, "A folder's trust"). A trial on 2026-11-21 (agterm 0.41.1 serving and 0.43.0
 installed, Claude Code 2.1.330) showed:
