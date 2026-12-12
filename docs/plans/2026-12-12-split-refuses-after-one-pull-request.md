@@ -38,6 +38,66 @@ Size: full, because the guard reaches one of the project's topics, a decision th
    unit case of `word_reply.replied_word` (or `asked_reply`) with his Yes and the note "One pull
    request" fails on the base with the refusal `owner-word-reply`.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra at high, as its pane's status line showed (the seat
+  `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`); one reviewer sat, with no stand-in.
+  Another family than the defender's.
+- the defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+The say-back agreed with the criteria and with the code, so there was no question 1. Four turns:
+the reviewer's list, the defender's repairs, the reviewer's answers, the defender's close.
+
+The list, as the reviewer gave it:
+
+2. **The note "One pull request" in the Inbox puts no decision on record.** `word_reply.picks_of`
+   and `asked_reply.picks` read `selected`, `other` and `text` of his answer, never its `note`, so
+   `lem decisions log --by owner --chose "one pull request" --reply ID` is refused, and the guard
+   has nothing to read. Repaired in 2450a24dc with task 2 (a sentence of his note proves a decision
+   on no breaker). The reviewer held it, `layer over` the decision to read the log (task.md, Ask:
+   "A guard needs no new key"): task 2 names the decision's act by kind `question`, which
+   `asked.question` and `lem ask took` (`reads=True`) make too, so a note "No." over a picked Yes
+   would prove "No" for `ask took`, against the task's own limit; task 2's command lacks `--why`;
+   and an `asked_reply` test alone misses the mismatch. The defender checked it and had no
+   refutation. **A design choice**: the kept decision (task 2 as the talk left it) against the
+   decision reversed (no task 2: the guard holds from his typed word only). The ladder's pick is
+   under "Decisions in doubt" below.
+3. **The log's order is not his order.** A session may log his earlier word after a later one
+   (`owner_word.act_of`, `ANY_TIME`). Repaired in 6342a57c1: newest by `proof.at`, else the
+   decision's `at`, a tie by id. Settled, `closed, at the cause` (`word_typed.newest` and
+   `word_reply.replied_word` keep the message's time; `Taken.proof` may be absent on an older
+   record): settled by the two, not checked by the review.
+4. **Another refusal comes before the guard.** `planned` calls `part_criteria.stale` and
+   `parts.parts_of` before `splittable`, so a file with two headings of one slug is refused for
+   its headings and not with his decision. Repaired in 2fd46bc5f: the guard is the first check of
+   `planned`, and `split.split` runs it before `texts.sheet_at`. Settled, `closed, at the cause`:
+   settled by the two, not checked by the review.
+5. **Criterion 2's test.** Repaired in d991407b0 with `- no test` for criterion 2, since its
+   cases split on the base. The reviewer held it: criterion 2 in reverse time (his "one pull
+   request" at 12:00 logged as decision 3, his earlier two parts at 11:00 logged as decision 9)
+   is refused by the guard and split on the base, so a test of it fails there for its own reason;
+   and the repair gave criterion 1 two tests (tasks 1 and 2) against rule 2 of "The rules of a
+   test" ("Such a criterion gets one test"). The defender checked it and had no refutation.
+   **A design choice**: the kept line (criterion 2 untested, criterion 1 tested in tasks 1 and 2)
+   against the reversed one (criterion 2's reverse-time test, one test for criterion 1). The
+   ladder's pick is under "Decisions in doubt" below.
+
+Each mechanism a repair added: task 2's proof of a decision by his note sits on the decision to
+read the decision log with no new key, which rests on the owner's ask (task.md: "A guard needs no
+new key"); the reviewer's word: `layer over` that decision, and it held. The ordering by
+`proof.at` (question 3) and the guard's place (question 4) changed decisions 3 and 4 of the plan,
+each `closed, at the cause`.
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan: task 1 orders his decisions by the moment of his word (question 3), runs
+first in `planned` and in `split.split` before the file, with `app/tasks/split.py` among its files
+(question 4), and tests criterion 1 first, criterion 2 with `- no test` (question 5); task 2 is
+new (question 2); the decisions on the newest word and on the guard's place say so, a decision
+on the note's proof is new, and "What it will not verify" names the page's path.
+
 ## Decisions
 
 - The guard reads the task's decisions, and adds no key to the record: `pr_feature.split_decision` already finds the decision by its `what` "the split", as the ask said. It rests on `stages/feature.md` and `stages/interview.md`, which log his note as `--by owner --what "the split" --chose "one pull request"`.
