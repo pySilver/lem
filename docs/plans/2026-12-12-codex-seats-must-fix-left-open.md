@@ -71,3 +71,7 @@ The ladder after the talk (`stages/plan.md`, step 5), both settled at its first 
 - Question 4, decision 2 of the task's log: **B**, the tester's read and break cover the `--reply` path and `lem ask took --inbox` (`took_inbox`, `criteria_took`, `answer_yes.taken`, `inbox_thread.named`). The gate judged it cheap: B holds all of A for one more read and one break. Written into task 5. The reviewer's last message, sent before it read the close, showed that his Yes to the criteria with no note takes that second path.
 
 What the ladder changed in the plan: task 3 (the repairs of `reported` and `seat_reply`, and the backlog item they remove); task 5 (the second reply path and its break).
+
+## The bar
+
+- tests/unit/settings/doctor/test_command.py: `test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git` no longer compares the refusal's whole `why` with a sentence; it checks the refusal's code, `doctor`, and the one value its `why` must carry, the failing row `git`. Task 4 changes the words of that sentence ("lacks" to "does not meet", question 7 of the plan talk), and a message for a person is checked by its code or its one value, never by its words (rule 5 of "The rules of a test").
