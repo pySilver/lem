@@ -144,8 +144,8 @@ findings = true
 )
 # The reviewer's seat for each answer to "does the machine have Codex": two model families
 # disagree more usefully than one family twice (the owner, 2026-11-18).
-REVIEWERS = (("yes", "codex/gpt-6.2-sol:high"), ("no", "claude/opus:high"))
-EXPERTS = ("claude/fable:high", "codex/gpt-6.2-astra:high")
+REVIEWERS = (("yes", "codex/gpt-6.3-astra:high"), ("no", "claude/opus:high"))
+EXPERTS = ("claude/fable:high", "codex/gpt-6.3-astra:high")
 
 
 def reviewer_of(codex: str) -> str:

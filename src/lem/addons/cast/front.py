@@ -11,7 +11,7 @@ from lem.settings import seats
 if TYPE_CHECKING:
     from pathlib import Path
 
-SEATS_LINE = 'seats: ["claude/opus:high", "codex/gpt-6.2-sol:high"]'
+SEATS_LINE = 'seats: ["claude/opus:high", "codex/gpt-6.3-astra:high"]'
 DEFAULT = (seats.split("claude/opus"), seats.split("codex"))
 PERSONA_RULE = msgspec.structs.replace(seats.rule("experts"), whole=False)
 
