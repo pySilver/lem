@@ -10,13 +10,17 @@ Size: full, because the ask holds two rules, the package check and the command t
    1. `pyproject.toml` installs `lem = lem.launch:lem` and `lem-hook = lem.launch:hook`.
    2. The maintaining session sets the version to 0.4.31 and runs `.venv/bin/python -I -B tests --level release`.
    3. The case of `tests/release/test_package.py` passes; today it fails, since it expects `lem.__main__:main` and `lem.hooks.main:main`.
+   - no test: its change is the expectation of the release level's own case, tests/release/test_package.py; pyproject.toml on the base already installs lem.launch:lem and lem.launch:hook, so the corrected case passes on the base too and proves nothing there (src/lem/model/landing/checks_red.py:problem_of); its proof is the release level of the run on the copy at 0.4.31 (task.md, "Done when"), whose last line the report gives
 2. On main with the version set to 0.4.31, `.venv/bin/python -I -B tests/unit/store/move_before.py 0.4.30` sets `BEFORE` to 0.4.30 and rewrites the three files of `tests/unit/store/records/` with the code of the tag `v0.4.30`, changes no other file and leaves no worktree, branch or checkout behind, and the unit and release levels are green after it.
    1. `BEFORE` in `tests/unit/store/before.py` is 0.4.29, and the tag `v0.4.30` exists.
    2. The session runs the command with 0.4.30.
    3. `before.py` says 0.4.30; `before-rich.json` and `before-leaving.json` say `release` and `went_on` 0.4.30, written by the `encode` of the tag; `before-shape.json` says `release` 0.4.30 and holds the shape of the tag's `Record`.
    4. `git status` shows those four files changed and no other.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_move_before.py::test_the_command_writes_the_files_with_the_code_of_the_tag_and_moves_before` in `tests/contract/test_move_before.py`
 3. Run with a version that has no tag, such as 0.4.99, the command exits with an error whose message names `v0.4.99` and gives the exact command that fetches the tags, and it leaves `before.py` and the three saved record files unchanged.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_move_before.py::test_a_release_with_no_tag_stops_with_the_fetch_and_changes_no_file` in `tests/contract/test_move_before.py`
 4. Step 2 of "A release" in `AGENTS.md` shows the full command, `.venv/bin/python -I -B tests/unit/store/move_before.py PREVIOUS`, where PREVIOUS is the number of the last published release (for example 0.4.30), says to run it after the version change and before the release checks, and no longer asks anyone to copy the files by hand.
+   - no test: a sentence of step 2 of "A release" in `AGENTS.md`, a document for the maintaining session that no test holds; it reaches no topic of `flow.topics`, and a release that skips the step it names fails C087 of `tests/unit/store/test_release_before.py` and the check of `BEFORE` in `placed` and `snapshot` of `tests/unit/store/test_release_pair.py`
 
 ## Tasks
 

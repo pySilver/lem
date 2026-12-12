@@ -90,7 +90,7 @@ def placed(tmp_path: Path, name: str) -> Path:
     release = json.loads(body)["release"]
     assert release == BEFORE, (
         f"records/{name} is a record of {release}, and BEFORE is {BEFORE}: "
-        "take it again from the tag of BEFORE"
+        f"run .venv/bin/python -I -B tests/unit/store/move_before.py {BEFORE}"
     )
     state = state_of(tmp_path)
     folder = state / "tasks" / SLUG
@@ -146,7 +146,7 @@ def snapshot() -> Shape:
     taken = json.loads((RECORDS / "before-shape.json").read_bytes())
     assert taken["release"] == BEFORE, (
         f"records/before-shape.json was taken at {taken['release']}, and BEFORE is {BEFORE}: "
-        "take it again from the tag of BEFORE"
+        f"run .venv/bin/python -I -B tests/unit/store/move_before.py {BEFORE}"
     )
     return cast("Shape", taken["shape"])
 
