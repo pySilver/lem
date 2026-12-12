@@ -134,10 +134,11 @@ def test_a_brief_symlink_cannot_send_another_tasks_words(tmp_path: Path) -> None
 
 
 def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> None:
-    """Criterion 4.2: no `--safe-mode`, which turns off CLAUDE.md, skills, plugins and hooks, and
-    no `--restricted`, which ignores the user's, the project's and the local settings, where the
-    developer's plugins and hooks are on. Each flag is one that `claude --help` of Claude Code
-    2.1.345 lists (read 2026-12-11)."""
+    """Criterion 4.2: no `--safe-mode`, which turns off CLAUDE.md, skills, plugins and hooks, no
+    `--restricted`, which ignores the user's, the project's and the local settings, where the
+    developer's plugins and hooks are on, and no `--tools`, whose list of built-in tools leaves out
+    the `Skill` tool that loads a skill (review 1, must-fix 7). Each flag is one that `claude
+    --help` of Claude Code 2.1.346 lists (read 2026-12-12)."""
     seat = Seat(agent="claude", model="opus", effort="high")
     builder = seat_command.claude(seat, seat_command.Access(reach=REACH))
     assert builder == [
@@ -148,8 +149,6 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
         "--strict-mcp-config",
         "--permission-prompts",
         "none",
-        "--tools",
-        "Read,Glob,Grep,Edit,Write,Bash",
         "--permission-mode",
         "acceptEdits",
         "--settings",

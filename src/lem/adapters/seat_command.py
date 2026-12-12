@@ -113,16 +113,15 @@ def claude(seat: Seat, access: Access) -> list[str]:
 def claude_reach(access: Access) -> list[str]:
     """A reader runs restricted: its file tools stay inside its working directory. A worker
     runs with neither `--restricted` nor `--safe-mode`, which turn off the user's and the
-    project's settings, or CLAUDE.md, skills, plugins and hooks, so that it keeps the owner's
-    rules; its shell runs in Claude Code's sandbox, which writes its worktree and the shared git
-    folder of a linked worktree, and the task's folder that `--add-dir` adds (Claude Code's
-    sandboxing docs, read 2026-12-11)."""
+    project's settings, or CLAUDE.md, skills, plugins and hooks, and with no `--tools`, whose
+    list would leave out the `Skill` tool and a plugin's agents: it keeps Claude Code's default
+    tools, as a builder of the Agent tool does, and the owner's rules. Its shell runs in Claude
+    Code's sandbox, which writes its worktree and the shared git folder of a linked worktree, and
+    the task's folder that `--add-dir` adds (Claude Code's sandboxing docs, read 2026-12-11)."""
     if access.reach is None:
         return ["--restricted", *CLAUDE_COMMON, "--tools", "Read,Glob,Grep"]
     return [
         *CLAUDE_COMMON,
-        "--tools",
-        "Read,Glob,Grep,Edit,Write,Bash",
         "--permission-mode",
         "acceptEdits",
         "--settings",
