@@ -15,7 +15,7 @@ import os
 import sys
 from typing import TYPE_CHECKING
 
-from lem.app.landing import round_claim, round_pipe, round_runner
+from lem.app.landing import round_claim, round_pipe, round_runner, round_wait
 from lem.app.landing.round_records import End, exit_of, run_of, written
 
 if TYPE_CHECKING:
@@ -28,8 +28,8 @@ if TYPE_CHECKING:
 # the overlay's values, whatever the command's terminal was.
 TERMINAL = ("TERM", "COLORTERM", "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "TERMINFO")
 # How long the runner waits for the command's environment after its claim, in seconds: the
-# command's own bound on the runner's start (`round_wait.START`), a guess.
-BOUND = 30.0
+# command's own bound on the runner's start, a guess.
+BOUND = round_wait.START
 
 type Environ = Mapping[str, str]
 
