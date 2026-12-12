@@ -115,8 +115,8 @@ All nine levels: 923 collected cases and 296.94 s of `real`, the sums of the tab
 `release`: 921 cases.
 
 After this measure the branch was rebased onto 86534c506 (decision 31), then onto 2d18132a2
-(decision 32), then onto 788fb5050 (decision 33), with no new run of its levels: its tip holds 644
-functions, the 644 lines `kept` of the record.
+(decision 32), then onto 788fb5050 (decision 33), with no new run of its levels, and review 2
+brought back 3 tests: its tip holds 647 functions, the 647 lines `kept` of the record.
 
 The fence starts a run when the load of the last minute is below the gate of 40, and each level of
 the branch started so (13.41 to 35.42). Other tasks of the machine ran their own tests, and the
@@ -139,4 +139,4 @@ branch's times are slower for it by an amount these runs do not tell. The bases 
 | all nine | 2,602 | 2,787 | 923 | 551.63 | 849.09 | 296.94 |
 
 Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,892 on 788fb5050, 626 on the branch at
-139fd938e, 644 on its tip after the rebase onto 788fb5050.
+139fd938e, 647 on its tip after the rebase onto 788fb5050 and the fixes of review 2.
