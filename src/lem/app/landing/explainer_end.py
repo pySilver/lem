@@ -7,19 +7,22 @@
 Both take the tip of the worktree and the landing's round only. `--made` refuses drafts that leave
 out the verdict, a line of its reasons, the checks line or a decision taken for the owner, with
 each one and the draft that lacks it, before any write (`explainer_held.py`); it writes the page
-whole, then its picture, then the end that says made, so the row holds only once all three are
-there. The end names the owner's last look the page opens with (`Page.since`), from the same last
+whole, then its picture, then the lines and the notes the page was made from
+(`explainer_kept.py`), then the end that says made, so the row holds only once each is there.
+The end names the owner's last look the page opens with (`Page.since`), from the same last
 look the builder was given, which his Inbox merge question names in its first line
-(`addons/inbox/second_look.py`). The command reads what keeps the request from green
-(`explainer_open.py`) only when it names the builder, for the lines Lem gives it, and when
-`--made` checks drafts, for the verdict they must hold.
+(`addons/inbox/second_look.py`), and why the page of the tip proposed before did not stand after
+a clean rebase (`Page.fresh`), as the rule asked again before any write says
+(`explainer_stands.py`). The command reads what keeps the request from green
+(`explainer_open.py`) once, and only when it names the builder or copies a page that stands, for
+the lines Lem gives a page, and when `--made` checks drafts and asks the rule again.
 The first `--missing` leaves the row due, and the session starts the builder once more; a second
 `--missing` for the same tip and round since the last block, or one while the skill is not where
 Claude Code reads it, holds the task blocked with the builder's why
 (`model/landing/explainer_block.py`), as a builder that ends twice with no report does.
 """
 
-from functools import partial
+from functools import cache, partial
 from typing import TYPE_CHECKING
 
 from lem.app.landing import (
@@ -31,6 +34,8 @@ from lem.app.landing import (
     explainer_round,
     explainer_told,
 )
+from lem.app.landing.explainer_kept import kept_at_made
+from lem.app.landing.explainer_stands import asked, fresh
 from lem.kernel.errors import Refusal
 from lem.model.landing import explainer, explainer_block
 from lem.store import guard, tasks
@@ -90,6 +95,12 @@ def blocked(seen: explainer_round.Seen, made: Page) -> None:
     tasks.update(seen.state, record.task.slug, change, record.revision)
 
 
+def lines_now(seen: explainer_round.Seen, not_green: explainer_given.Open) -> str:
+    """The lines Lem gives a page builder now, with what keeps the request from green read by
+    `not_green`."""
+    return explainer_given.text_of(seen.record, seen.one_lab, not_green())
+
+
 def opened(seen: explainer_round.Seen) -> str | None:
     """The owner's last look the page of the tip opens with, by the name of its folder: the one
     `lem land explainer` gives the builder (`explainer_since.py`); None on a first look and when
@@ -105,26 +116,44 @@ def ended(
     given: Ended,
     given_round: int | None,
     not_green: explainer_given.Open,
+    stands: explainer_round.Stands = explainer_round.unasked,
 ) -> Page:
-    """Write the builder's end of the page of `given.tip` in the landing's round: the page and
-    its picture whole before the end that says made; for a give-up, the end, then the block when
-    it is the second for that tip and round since the last block, or when no builder can make
-    the page; refused for drafts that leave out the verdict with the reasons `not_green` reads,
-    the checks line or a decision taken for the owner, before any write."""
+    """Write the builder's end of the page of `given.tip` in the landing's round (`recorded`);
+    for a give-up, the end, then the block when it is the second for that tip and round since
+    the last block, or when no builder can make the page; refused for drafts that leave out the
+    verdict with the reasons `not_green` reads, the checks line or a decision taken for the
+    owner, before any write."""
     refused = pinned(seen, given, given_round) or explainer_held.lacking(
         seen.record, seen.one_lab, given.drafts, not_green
     )
     if refused is not None:
         raise refused
     before = explainer_files.page_of(seen.folder, given.tip, seen.now)
-    if given.drafts is not None:
-        explainer_made.made(seen.folder, given.tip, given.drafts)
-    made = given.record(seen.now, explainer_round.landing_round(seen), opened(seen))
+    made = recorded(seen, given, not_green, stands)
     explainer_files.written(seen.folder, made)
     twice = again(seen.record, before, made)
     if not made.made and (twice or not seen.skill):
         blocked(seen, made)
     return made
+
+
+def recorded(
+    seen: explainer_round.Seen,
+    given: Ended,
+    not_green: explainer_given.Open,
+    stands: explainer_round.Stands,
+) -> Page:
+    """The end of `given` to write: for a page made, why the page proposed before did not stand
+    after a clean rebase, as `stands` says before any write, then the page and its picture whole
+    and the lines and the notes it was made from (`explainer_kept.py`), each before the end that
+    says made; for a give-up, the end alone."""
+    landing_round = explainer_round.landing_round(seen)
+    if given.drafts is None:
+        return given.record(seen.now, landing_round, opened(seen))
+    cause = fresh(stands(partial(lines_now, seen, not_green)))
+    explainer_made.made(seen.folder, given.tip, given.drafts)
+    kept_at_made(seen.folder, given.tip, landing_round)
+    return given.record(seen.now, landing_round, opened(seen), cause)
 
 
 def run(
@@ -136,10 +165,11 @@ def run(
     """`lem land explainer SLUG` while the landing prepares, and with `--tip` the builder's
     end."""
     seen = explainer_round.seen_of(workspace, record)
-    unmet = partial(explainer_open.reasons, workspace, record, seen.now)
+    unmet = cache(partial(explainer_open.reasons, workspace, record, seen.now))
+    stands = partial(asked, workspace, seen)
     if given is None:
-        return explainer_round.owed_envelope(seen, unmet)
+        return explainer_round.owed_envelope(seen, unmet, stands)
     guard.writable(workspace.state)
-    made = ended(seen, given, given_round, unmet)
+    made = ended(seen, given, given_round, unmet, stands)
     slug = record.task.slug
     return explainer_told.round_envelope(slug, made, tasks.read(workspace.state, slug))

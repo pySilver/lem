@@ -82,15 +82,24 @@ def his_merge(
         return merge(capsys, task, "--typed", SAID)
 
 
-def rechecked(capsys: pytest.CaptureFixture[str], task: World, base: str) -> None:
+def rechecked(
+    capsys: pytest.CaptureFixture[str], task: World, base: str, *, stands: bool
+) -> None:
     """The task's round on the moved base, from the step after `start` to its merge on his
-    standing approval, and the merge's bookkeeping."""
+    standing approval, and the merge's bookkeeping. The step `explainer` copies the page of the
+    tip proposed before with no builder when it `stands` for the rebased tip (the base moved in
+    a file the change does not touch), and names a builder when it does not (the first task's
+    merge brought the same edit of the README, so the second's change no longer holds it)."""
+    before = tip(task)
     for verb, step in JOURNEY:
         if verb == "merge":
             break
         if verb is not None and due(capsys, task) == verb:
             envelope = step(capsys, task)
             assert envelope["ok"], envelope
+            if verb == "explainer":
+                stood = envelope["result"].get("stood")
+                assert stood == (before if stands else None), envelope
     found = task.record()["landing"]
     assert (found["checked"]["outcome"], found["checked"]["base"]) == ("passed", base)
     assert due(capsys, task) == "merge"
@@ -128,7 +137,7 @@ def test_two_approved_tasks_on_a_moved_base_merge_one_at_a_time_in_the_order_of_
     assert second.record()["landing"].get("intent") is None
     assert not first.forge.merge_calls
     assert first.repo.head_of("main") == moved
-    rechecked(capsys, first, moved)
+    rechecked(capsys, first, moved, stands=True)
     numbers = {
         task.slug: task.record()["landing"]["pull"]["number"]
         for task in (first, second)
@@ -139,7 +148,7 @@ def test_two_approved_tasks_on_a_moved_base_merge_one_at_a_time_in_the_order_of_
     assert after_first != moved
     assert due(capsys, second) == "start"
     assert lem(capsys, second.checkout, "land", "start", second.slug)["ok"]
-    rechecked(capsys, second, after_first)
+    rechecked(capsys, second, after_first, stands=False)
     merged = [number for number, _ in first.forge.merge_calls]
     assert merged == [numbers[FIRST], numbers[second.slug]]
     for task in (first, second):
