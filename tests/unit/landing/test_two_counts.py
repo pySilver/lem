@@ -6,13 +6,12 @@ task 2 among them, read in the types of the release before, 0.4.27, with each ke
 (criterion 5).
 
 The gate of `docs/plans/2026-12-12-fewer-test-runs-at-once.md`, tasks 1 and 2: a run starts by
-its place and its turn alone, with 1 place of each kind on a machine whose file names no count
-(criterion 1), at any load, and a run that waits says a place or a turn and never the load
-(criterion 2); a landing starts when the place frees, with no minute between two landings' starts
-(criterion 3); and the board reads a wait the release before wrote, while the release before
-reads each wait this release writes (criterion 6). Each run of those cases waits in the line
-with a process id of its own, on a clock and a load the case sets, and looks once at a time
-(`Gate.looked`), so no case waits on the real clock.
+its place and its turn alone, at any load, and a run that waits says a place or a turn and never
+the load (criterion 2); a landing starts when the place frees, with no minute between two
+landings' starts (criterion 3); and the board reads a wait the release before wrote, while the
+release before reads each wait this release writes (criterion 6). Each run of those cases waits
+in the line with a process id of its own, on a clock and a load the case sets, and looks once at
+a time (`Gate.looked`), so no case waits on the real clock.
 
 The wake of `docs/plans/2026-12-12-test-run-starts-when-place-frees.md`, criterion 8: a run of
 the release before, 0.4.30, holds the one test place in a process of its own, and a run of this
@@ -52,7 +51,7 @@ if TYPE_CHECKING:
 GIFT = "gift-note"
 EXPORT = "export-notes"
 RECEIPT = "receipt-pdf"
-# The tasks of the stories of criteria 1 to 3.
+# The tasks of the stories of criteria 2, 3 and 6.
 TASK_A = "task-a"
 TASK_B = "task-b"
 TASK_C = "task-c"
@@ -415,37 +414,6 @@ def test_a_queue_file_and_a_log_line_of_the_release_before_read_in_this_one() ->
     assert json.loads(msgspec.json.encode(read)) == old_line
 
 
-# The gate of 2026-12-12, criterion 1: a machine whose file names no count has 1 place of each
-# kind. The landing of task A runs its checks and a builder of task B runs `lem fence`, both at
-# once; the landing of task C, two minutes later, waits for the one landings' place, and starts
-# when A's checks end.
-
-
-def test_criterion_1_with_no_count_a_landing_and_a_test_run_go_at_once_and_the_next_landing_waits(
-    machine: Machine,
-) -> None:
-    machine.settings(None)
-    landing_a = machine.waiting(TASK_A, test=False)
-    builder_b = machine.waiting(TASK_B, test=True)
-    assert machine.looks(landing_a)
-    assert machine.looks(builder_b)
-    machine.now += 120
-    landing_c = machine.waiting(TASK_C, test=False)
-    assert not machine.looks(landing_c)
-    assert (heard(landing_c).last().held, heard(landing_c).last().places) == (1, 1)
-    landing_a.freed()
-    assert machine.looks(landing_c)
-    assert builder_b.place is not None
-    takes = [line for line in map(json.loads, machine.lines()) if line["act"] == "take"]
-    assert [
-        (one["kind"], one["task"], one["held"], one["places"]) for one in takes
-    ] == [
-        ("landing", TASK_A, 1, 1),
-        ("test", TASK_B, 1, 1),
-        ("landing", TASK_C, 1, 1),
-    ]
-
-
 # Criterion 2: at a load of 55, on a machine whose file still says `start = 40`, a run whose place
 # is free and whose turn it is starts at once; a run that waits says it waits for a place or for
 # its turn, in the owner's line and in its agent's, and never names the load.
@@ -500,24 +468,6 @@ def test_criterion_3_a_landing_starts_when_the_place_frees_less_than_a_minute_af
     landing_a.freed()
     assert machine.looks(landing_c)
     assert landing_c.place is not None
-
-
-# A landing behind a first that waits for a place waits behind it (question 7 of the talk of
-# 2026-12-08's plan; moved from test_spacing.py by question 7 of the talk of 2026-12-12's).
-
-
-def test_a_landing_behind_a_first_that_waits_for_a_place_says_it_waits_behind_it(
-    machine: Machine,
-) -> None:
-    machine.settings("[load]\nstart = 40\nslots = 1\n")
-    assert machine.looks(machine.waiting(GIFT, test=False))
-    machine.now += 70
-    first = machine.waiting(EXPORT, test=False)
-    behind = machine.waiting(RECEIPT, test=False)
-    assert not machine.looks(first)
-    assert not machine.looks(behind)
-    assert heard(first).last().held == 1
-    assert heard(behind).last().behind == EXPORT
 
 
 # Criterion 6: a journal wait of the release before, 0.4.30, read on this release's board, and

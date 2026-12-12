@@ -125,13 +125,13 @@ tests/unit/landing/test_merge_fold.py::test_a_later_decision_takes_the_place_of_
 tests/unit/landing/test_merge_fold.py::test_a_none_inside_an_earlier_decisions_story_stays	removed: where a decision goes in the fold's text, no topic
 tests/unit/landing/test_places.py::test_a_child_is_inside_a_held_place_of_its_parent_and_of_no_other	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_child_with_close_fds_and_a_worker_two_levels_down_hold_no_second_place	removed: a detail of the counted places, no topic
-tests/unit/landing/test_places.py::test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (a killed holder frees its place at once)
+tests/unit/landing/test_places.py::test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start; the load does not (a killed holder frees its place at once)
 tests/unit/landing/test_places.py::test_a_landings_serial_command_runs_in_the_landings_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_lem_serial_and_a_lem_fence_inside_each_other_hold_one_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_take_counts_the_test_runs_of_the_repository_that_hold_no_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_test_run_is_behind_no_landing_that_waits_longer_for_its_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_each_line_holds_the_count_in_force_at_its_moment	removed: a detail of the counted places, no topic
-tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (two places start two runs, and the third when one ends)
+tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start; the load does not (two places start two runs, and the third when one ends)
 tests/unit/landing/test_places.py::test_two_test_runs_start_while_two_landings_run_and_a_third_says_why_it_waits	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_with_no_count_a_run_takes_no_place_and_writes_no_line	removed: a detail of the counted places, no topic
 tests/unit/landing/test_proof_why.py::test_the_review_s_why_stands_under_the_test_it_judged	kept: topic 8, the review's verdict on each proof stands under its test
@@ -273,14 +273,6 @@ tests/unit/landing/test_should_items.py::test_a_should_that_is_not_over_or_not_c
 tests/unit/landing/test_should_items.py::test_file_gives_the_should_an_item_worth_later_seen_in_the_change	removed: the filing of a should over the bar, no topic
 tests/unit/landing/test_should_items.py::test_file_takes_shoulds_from_the_latest_answered_change_review	removed: the filing of a should over the bar, no topic
 tests/unit/landing/test_should_items.py::test_the_pull_request_names_the_should_s_item_and_never_lists_it_as_seen	removed: the filing of a should over the bar, no topic
-tests/unit/landing/test_spacing.py::test_a_landing_behind_a_first_that_waits_for_a_place_says_it_waits_behind_it	removed: a detail of the spacing of the landings' starts, no topic
-tests/unit/landing/test_spacing.py::test_a_landing_that_comes_10_minutes_after_the_last_start_waits_for_no_gap	removed: a detail of the spacing of the landings' starts, no topic
-tests/unit/landing/test_spacing.py::test_a_landing_that_waits_for_its_turn_alone_starts_when_the_gap_ends	removed: a detail of the spacing of the landings' starts, no topic
-tests/unit/landing/test_spacing.py::test_a_landings_start_writes_its_moment_also_when_the_machine_counts_no_places	removed: a detail of the spacing of the landings' starts, no topic
-tests/unit/landing/test_spacing.py::test_a_test_run_starts_with_no_gap_and_spaces_no_landing	removed: a detail of the spacing of the landings' starts, no topic
-tests/unit/landing/test_spacing.py::test_a_turn_with_other_seconds_is_the_same_wait_and_after_another_start_a_new_one	removed: a detail of the spacing of the landings' starts, no topic
-tests/unit/landing/test_spacing.py::test_a_wait_for_the_turn_is_told_on_the_board_and_reads_in_the_release_before	kept: two-release rule, a record of Lem 0.4.27
-tests/unit/landing/test_spacing.py::test_three_landings_that_wait_at_a_load_of_4_start_a_minute_apart	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (landings start a minute apart with load.start above 0)
 tests/unit/landing/test_start.py::test_a_branch_that_brings_the_first_checks_can_start	removed: a branch that brings the first checks starts, no topic
 tests/unit/landing/test_start.py::test_a_changed_test_of_the_criteria_or_definition_of_the_checks_names_it	removed: the line that names what started a round, no topic
 tests/unit/landing/test_start.py::test_a_moved_base_alone_says_the_base_moved_and_a_conflict_keeps_its_line	removed: the line that names what started a round, no topic
@@ -387,12 +379,12 @@ tests/unit/landing/test_test_run_limit.py::test_a_landings_serial_step_runs_past
 tests/unit/landing/test_test_run_limit.py::test_a_queued_task_waits_behind_hung_runs_no_longer_than_their_limit	removed: a detail of the time limit of a test run, no topic
 tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place	kept: topic 6, A test run that an agent starts gets a time limit of 30 minutes, "as a test level", then it ends, counts as failed and frees its place (the run stops every process and frees its place)
 tests/unit/landing/test_test_run_limit.py::test_a_serial_past_its_limit_says_so_with_its_name_and_exits_with_124	removed: a detail of the time limit of a test run, no topic
-tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (a landing takes a landing's place while the test runs hold theirs)
+tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start; the load does not (a landing takes a landing's place while the test runs hold theirs)
 tests/unit/landing/test_two_counts.py::test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_queue_file_and_a_log_line_of_the_release_before_read_in_this_one	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_queue_file_of_either_kind_reads_in_the_release_before_with_each_key	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_behind_no_run	removed: a detail of the two counts of places, no topic
-tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (the test runs have a count of their own beside the landings')
+tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start; the load does not (the test runs have a count of their own beside the landings')
 tests/unit/landing/test_two_counts.py::test_a_test_runs_place_is_out_of_the_sight_of_the_release_before	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_wait_for_a_place_after_the_count_went_down_names_both_numbers	removed: a detail of the two counts of places, no topic
 tests/unit/landing/test_two_counts.py::test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key	kept: two-release rule, a record of Lem 0.4.27

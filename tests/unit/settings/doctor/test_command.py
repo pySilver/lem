@@ -1,5 +1,6 @@
 """`lem doctor` as the owner runs it: its envelope on a machine whose mailbox has no waiter and on
-one that lacks git."""
+one that lacks git; and its rows and `lem settings show` on a machine whose `machine.toml` still
+names the `load.start` of the release before."""
 
 import os
 import re
