@@ -304,10 +304,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   Only the exact key `--auto` on `/lem new` makes a task autonomous, and a night's task is one:
   "Not "in the middle of execution" not at any point." Its session decides ordinary questions.
   "for night task we expect user to do a PR review manually". (2026-12-07)
-- **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
-  session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
-  `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
-  2026-12-01)
+- **Each task lives in a session of its own from its build to its merge, and there is no Lem
+  session; its shape runs where he typed `/lem new` or in a new session, by his answer to one
+  question.** (2026-11-19, 2026-11-20, 2026-12-01, 2026-12-11)
 - **Lem sets no number for a session's compaction: the agent compacts it at its own number.**
   "Lets not be smarter than model providers here". (2026-12-07)
 - **A step that destroys something while the build runs waits for him, also in an autonomous

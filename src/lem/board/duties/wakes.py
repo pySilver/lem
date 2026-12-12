@@ -12,7 +12,7 @@ no retry's wait.
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import log, waking
-from lem.app.sessions.acts import Open, Wake
+from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.terminal import Unreadable
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from collections.abc import Collection
     from datetime import datetime
 
-    from lem.app.sessions.acts import WakeWhy
+    from lem.app.sessions.acts import Act, WakeWhy
     from lem.board.duties.context import Duty
 
 # The problem of the board that the look at the sessions leaves.
@@ -44,15 +44,37 @@ def known(duty: Duty) -> bool:
     return True
 
 
-def since(duty: Duty, slug: str, moment: datetime, whys: Collection[str] = ()) -> bool:
+def since(
+    duty: Duty,
+    slug: str,
+    moment: datetime,
+    whys: Collection[str] = (),
+    *,
+    unclosed: bool = False,
+) -> bool:
     """Whether a session of the task was woken or opened at `moment` or after, for one of
-    `whys` when they are named. A wake for a record written after the tick began is on record
-    at the record's moment (an aim with `since`, `waking.Aim.at`), so it counts here at the
-    next tick."""
+    `whys` when they are named; with `unclosed`, a wake that a close of the woken session
+    follows on record counts not, as the session it reached let the task go. A wake for a
+    record written after the tick began is on record at the record's moment (an aim with
+    `since`, `waking.Aim.at`), so it counts here at the next tick."""
     acts = log.read(duty.here.folder(slug))
-    reached = [act for act in acts if isinstance(act, Open | Wake)]
+    reached = [
+        act
+        for at, act in enumerate(acts)
+        if isinstance(act, Open)
+        or (isinstance(act, Wake) and not (unclosed and closed_after(acts, at)))
+    ]
     later = [act for act in reached if act.at >= moment]
     return any(not whys or act.why in whys for act in later)
+
+
+def closed_after(acts: tuple[Act, ...], at: int) -> bool:
+    """Whether a close of the session the act at `at` names follows it on record."""
+    session = acts[at].session
+    return any(
+        isinstance(act, Close) and log.same(act.session, session)
+        for act in acts[at + 1 :]
+    )
 
 
 def for_head(duty: Duty, slug: str, why: WakeWhy, head: str) -> bool:

@@ -2,15 +2,18 @@
 
 A session Lem opens never takes the focus: only `select`, the owner's act, changes the selected
 session. `unreadable` makes the list unreadable, as an agterm that does not answer. A line told
-waits in the session's mailbox until a test marks it `read`; a session's foreground is its
-opening's command until a test sets another; `caller` is the session the command runs in. A page
-shown in a session's overlay is listed there by its page id (`overlaid`) until it closes; a test
-closes it as the owner does by taking it off that list, and `presenting` names the sessions
-another Mac presents. `panes` are the sessions of the command's window; `elsewhere` holds the
+waits in the mailbox of the session's pane it went to (`sent`) until a test marks it `read`; a
+session's foreground is its opening's command until a test sets another, and the program of its
+split pane on the right is the one a test sets in `splits`, else a shell's; a pane's stable
+token is in the pane `slots` names; `caller` is the session the command runs in. A page shown in
+a session's overlay is listed there by its page id (`overlaid`) until it closes; a test closes
+it as the owner does by taking it off that list, and `presenting` names the sessions another Mac
+presents. `panes` are the sessions of the command's window; `elsewhere` holds the
 programs of the sessions of this Mac's other windows, which only `everywhere` reads.
 """
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
@@ -19,6 +22,11 @@ from msgspec.structs import replace
 from lem.ports import terminal_pages
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Foreground, Mark, Opening, Pane, ShowMode, Unreadable
+
+if TYPE_CHECKING:
+    # Only for the types: a criterion's test laid over a base whose port has no `Side` still
+    # imports this fake.
+    from lem.ports.terminal import Side
 
 
 @dataclass
@@ -41,6 +49,11 @@ class FakeTerminal:
     elsewhere: dict[str, Foreground] = field(default_factory=dict)
     # The load of a page in an overlay by its page id: `loaded` unless the test sets another.
     loads: dict[str, terminal_pages.Load] = field(default_factory=dict)
+    # Each line told, with the pane of the session it went to.
+    sent: list[tuple[str, str, Side]] = field(default_factory=list)
+    splits: dict[str, Foreground] = field(default_factory=dict)
+    # The pane each stable pane token is in now, which a test moves as agterm does at a swap.
+    slots: dict[str, Side] = field(default_factory=dict)
 
     def known(self, session: str) -> Pane:
         """The session `session`, or the fault agtermctl gives for one that is gone."""
@@ -71,18 +84,21 @@ class FakeTerminal:
         del self.panes[session]
         self.closed.append(session)
 
-    def tell(self, session: str, line: str) -> None:
-        """A line to the session, in the command's window or in another (`elsewhere`)."""
+    def tell(self, session: str, line: str, side: Side = "left") -> None:
+        """A line to the session's pane `side`, in the command's window or in another
+        (`elsewhere`)."""
         if session not in self.elsewhere:
             self.known(session)
         self.told.append((session, line))
+        self.sent.append((session, line, side))
 
-    def waiting(self, session: str, line: str) -> bool:
-        """Whether the line still waits in the session's mailbox, in any window."""
+    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+        """Whether the line still waits in the mailbox of the session's pane `side`, in any
+        window."""
         if session not in self.elsewhere:
             self.known(session)
         told = (session, line)
-        return told in self.told and told not in self.read
+        return (session, line, side) in self.sent and told not in self.read
 
     def mark(self, session: str, status: Mark) -> None:
         self.known(session)
@@ -100,13 +116,18 @@ class FakeTerminal:
         for name, pane in self.panes.items():
             self.panes[name] = replace(pane, selected=name == session)
 
-    def foregrounds(self) -> dict[str, Foreground]:
+    def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
+        if side == "right":
+            return {session: self.splits.get(session, ()) for session in self.panes}
         return {session: self.grounds.get(session) for session in self.panes}
 
     def everywhere(self) -> dict[str, Foreground] | Unreadable:
         if self.unreadable is not None:
             return Unreadable(why=self.unreadable)
         return {**self.foregrounds(), **self.elsewhere}
+
+    def slot(self, session: str, pane: str) -> Side | None:
+        return self.slots.get(pane) if session in self.panes else None
 
     def here(self) -> str | None:
         return self.caller

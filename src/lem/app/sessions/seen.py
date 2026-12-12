@@ -1,44 +1,58 @@
 """What the terminal shows of the sessions now, read once for a command: each session by its id
 in capitals, the program in its main pane, and whether a session still carries its task (an
-agent runs in it, the terminal does not know yet, or it opened under a minute ago:
-`agents.live`)."""
+agent runs in the pane its open names, the terminal does not know yet, or it opened under a
+minute ago: `agents.live`). The programs of the split panes on the right are read only when an
+open names that pane, as only the owner's own session of a here shape can. The pane an open names
+is the one its stable token is in now (`side_of`): agterm moves a terminal from the right to the
+left when the left one's shell exits, and both ways at a swap."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents
 from lem.kernel.errors import Refusal
-from lem.ports.terminal import Pane, Unreadable
+from lem.ports.terminal import LEFT, Pane, Unreadable
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
 
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
-    from lem.ports.terminal import Foreground, Terminal
+    from lem.ports.terminal import Foreground, Side, Terminal
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Seen:
-    """The terminal's sessions and their main panes' programs, by id in capitals."""
+    """The terminal's sessions and their main panes' programs, by id in capitals, and the
+    terminal, which gives a split pane's program when one is asked for."""
 
     panes: dict[str, Pane]
     grounds: dict[str, Foreground]
+    terminal: Terminal | None = None
 
     def pane(self, session: str) -> Pane | None:
         """The session `session`, when the terminal lists it."""
         return self.panes.get(session.upper())
 
-    def ground(self, session: str) -> Foreground:
-        """The program in the session's main pane, None when it is not known."""
-        return self.grounds.get(session.upper())
+    def ground(self, session: str, side: Side = "left") -> Foreground:
+        """The program in the session's pane `side`, None when it is not known."""
+        if side == "left":
+            return self.grounds.get(session.upper())
+        if self.terminal is None:
+            return None
+        return grounds_of(self.terminal, side).get(session.upper())
+
+    def side(self, opened: Open) -> Side:
+        """The pane of the session `opened` its task's agent runs in now (`side_of`)."""
+        return opened.pane if self.terminal is None else side_of(self.terminal, opened)
 
     def carries(self, opened: Open | None, now: datetime) -> Pane | None:
         """The pane of the session `opened` while it still carries its task, else None."""
         pane = self.pane(opened.session) if opened else None
         if opened is None or pane is None:
             return None
-        ground = self.ground(opened.session)
+        ground = self.ground(opened.session, self.side(opened))
         alive = agents.live(ground, listed=True, opened=opened.at, now=now)
         return pane if alive else None
 
@@ -67,17 +81,44 @@ def panes_of(terminal: Terminal) -> dict[str, Pane]:
     return {pane.id.upper(): pane for pane in panes}
 
 
+def side_of(terminal: Terminal, opened: Open | None) -> Side:
+    """The pane of the session `opened` that its task's agent runs in now: the pane that holds
+    the open's stable token, when the open names one and a pane of the session holds it, else
+    the pane the open names; the left pane for no open."""
+    if opened is None:
+        return LEFT
+    if opened.pane_id is None:
+        return opened.pane
+    found = terminal.slot(opened.session, opened.pane_id)
+    return opened.pane if found is None else found
+
+
+def program_of(
+    terminal: Terminal, grounds: Mapping[str, Foreground], opened: Open
+) -> Foreground:
+    """The program in the pane of the session `opened` that its task's agent runs in now
+    (`side_of`): its main pane's from `grounds`, the main panes' programs by session id in
+    capitals; its split pane's from the terminal, in the command's window."""
+    key = opened.session.upper()
+    side = side_of(terminal, opened)
+    if side == LEFT:
+        return grounds.get(key)
+    return grounds_of(terminal, side).get(key)
+
+
 def listed(here: Here) -> dict[str, Pane]:
     """The terminal's sessions by id in capitals; refused when the terminal cannot say."""
     return panes_of(here.ports.terminal)
 
 
-def grounds_of(terminal: Terminal) -> dict[str, Foreground]:
-    """The program in each session's main pane, by the session's id in capitals."""
-    found = terminal.foregrounds()
+def grounds_of(terminal: Terminal, side: Side = "left") -> dict[str, Foreground]:
+    """The program in each session's pane `side`, the main pane unless named, by the
+    session's id in capitals."""
+    found = terminal.foregrounds(side)
     return {key.upper(): words for key, words in found.items()}
 
 
 def look(here: Here) -> Seen:
     """The terminal's sessions and their programs, now."""
-    return Seen(panes=listed(here), grounds=grounds_of(here.ports.terminal))
+    terminal = here.ports.terminal
+    return Seen(panes=listed(here), grounds=grounds_of(terminal), terminal=terminal)

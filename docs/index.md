@@ -44,6 +44,8 @@ Two examples. They are illustrations, not the output of a run.
 
 ```text
 you  /lem the footer says Terms, not Terms and Conditions
+lem  Shape footer-says-terms here or in a new session? (here/new)
+you  here
 lem  docs: "the footer says Terms". Fast track: one builder, the checks, one read,
      then the pull request. One question to you comes before the builder starts:
      go, the standard track, or careful. Wrong read? Say so here.
@@ -54,6 +56,8 @@ lem  The pull request is open. Green. The merge agent found nothing for you, and
 
 ```text
 you  /lem the export holds the gift note of an order
+lem  Shape export-holds-gift-note here or in a new session? (here/new)
+you  here
 lem  feat: "an export holds the gift note". Standard track: an interview here now,
      then acceptance criteria for your yes.
 lem  Careful? Lem's guess: no
@@ -107,7 +111,7 @@ Lem merges a safe green change, and you merge the others.
 
 | You type | What happens |
 | --- | --- |
-| `/lem <request>`, in any session | Lem opens a task in a session of its own, and the task tells you its type and track |
+| `/lem <request>`, in any session | Lem opens a task and asks one line: the shape runs in this session or in a new session. Then the task tells you its type and track |
 | `/lem` | the list of what waits for you: one line for each thing, with the task, what waits, and the session, Inbox thread or pull request where you answer it |
 | `/lem new <request> --auto` | a task that runs without you up to its pull request. The merge is yours |
 | `/lem <request>, plan only` | a standard-track task that stops after its plan. "build it" in its session builds it |

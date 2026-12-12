@@ -118,7 +118,11 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    repository's task transcripts, the `transcript` of each line of
    `.lem/state/tasks/SLUG/sessions.jsonl`, each modified since FROM: narrow searches only, for the
    words of a correction, a step's name or a task's slug, never a whole read, and a hit counts only
-   when its record's `timestamp` is since FROM. When nothing of an ended task happened for
+   when its record's `timestamp` is since FROM. A line whose `pane`, its agterm session, is the
+   `session` of an open with `why: here` in the task's `session-acts.jsonl` is the owner's own
+   transcript, with his work before and after the shape: a hit there counts only within the shape,
+   from that open's `at` to the close of the same session on record, or to now while there is none.
+   When nothing of an ended task happened for
    `state.keep_days` days, `lem prune` folds its journal into one summary entry, which holds none of
    those entries (only the newest proposal's green and reasons), and removes every file but its
    record, sessions, ask, ticket, explainer pages, `criteria.md` and `merge-review.md`: no

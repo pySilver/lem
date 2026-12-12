@@ -2,8 +2,9 @@
 give the one that still carries it.
 
 Under the task's own lock (`session.lock` in its folder), so that a click and a duty of the board
-never open two. When the task's newest session still carries it (`seen.Seen.carries`: listed, with
-an agent in its main pane, or opened under a minute ago), that one is given with `already`; a
+never open two. When the session that carries the task (`log.carrier`) still lives
+(`seen.Seen.carries`: listed, with an agent in the pane its open names, or opened under a minute
+ago), that one is given with `already`, and the owner's own session after its here shape never; a
 session whose agent ended leaves a shell, and the new one opens beside it. Otherwise the brief
 (`session.md`) is written, and the session opens in the main checkout, whose Claude Code setup
 (the plugin, the folder's trust, its settings) is the developer's: the agent works in the task's
@@ -84,8 +85,9 @@ def opened_held(
 def already(
     here: Here, slug: str, phase: Phase, replacing: str | None, now: datetime
 ) -> Opened | None:
-    """The task's newest session while it still carries the task, but the one `replacing`."""
-    newest = log.newest_open(log.read(here.folder(slug)))
+    """The session that carries the task (`log.carrier`) while it still lives, but the one
+    `replacing`."""
+    newest = log.carrier(log.read(here.folder(slug)))
     if newest is None or log.same(newest.session, replacing):
         return None
     pane = seen.look(here).carries(newest, now)

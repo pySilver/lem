@@ -5,11 +5,20 @@ step.
 
 ## One session at a time
 
-`/lem` and a request opens the task in an agterm session of its own. A picture that you paste
-with the request goes to the task too, in `.lem/state/tasks/<task>/media/`. A task has one session
-of its own at a time. On the standard track, Lem opens a new session for each phase: the shape
-with you, the build, the landing. The fast track is one session to its merge. Say "hand off" for a
-fresh session at any time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
+`/lem` and a request opens the task, and Lem asks one line in your session, for example "Shape
+footer-says-terms here or in a new session? (here/new)". On `here`, the shape runs in the session where you typed the request. On `new`, the shape runs in
+an agterm session of its own. When the model of your session is not the model of the seat
+`seats.session`, the line tells you to switch with `/model` first. Lem asks no line for `--auto`,
+for the night, or in the session of a task: the task opens in a new session. A picture that you
+paste with the request goes to the task too, in `.lem/state/tasks/<task>/media/`.
+
+A task has one session at a time. On the standard track, Lem opens a new session for each phase:
+the shape with you, the build, the landing. After a shape `here`, the next phase opens in a new
+session, and your session keeps its name and stays open. If you close your session before the
+shape ends, the task has no session: click its row on the board, and Lem opens a new session that
+continues from the task's files. The fast track is one session to its merge; after a shape `here`,
+its builder and its landing run in one new session. Say "hand off" for a fresh session at any
+time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
 
 ## The first line
 
@@ -274,8 +283,9 @@ landing. When the lock and a place are free, it takes both before the landings t
 
 A command of a task's agent that starts with an entry of
 [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
-place. `lem criteria red` also takes a test run's place while it runs the tests of the
-criteria. Other commands, and tests in your own sessions, start at once.
+place. This is also true in your own session while the shape of a task runs there (`here`).
+`lem criteria red` also takes a test run's place while it runs the tests of the criteria. Other
+commands, and tests in your other sessions, start at once.
 
 The board starts a queued task only when no Lem checks or test runs wait on your Mac.
 This includes all projects. A run waits for a free place or for its turn.

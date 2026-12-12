@@ -19,7 +19,10 @@ while its session's agent runs.
    - `checkouts`: each repository it reads, with its `name` and `path`, its `since` (where the
      last scan of it stopped; null for its first scan, which reads all that its state folder
      keeps), `until` (this run's moment), its `transcripts` (each `path`, its `task` and its
-     `claude` id, the transcripts of its task sessions changed since `since`) and its
+     `claude` id, the transcripts of its task sessions changed since `since`; the transcript of
+     the owner's own session that shaped a task `here` holds his own work before and after the
+     shape, so it comes once for each task it shaped, with its own `since`, the shape's start,
+     and its own `until`, the shape's end, which it leaves out while the shape runs) and its
      `undecided` proposals of the kind `scan`, of any run, which wait for a reviewer;
    - `gone`: each repository of the list it cannot read, with `why` (its folder is gone, its
      state folder does not read);
@@ -39,7 +42,8 @@ while its session's agent runs.
    Narrow searches only, for the words of a correction, a step's name, an error's words, a
    review's finding or a task's slug, never a whole read, and a hit counts only when its
    record's `timestamp` is at or after its repository's `since` (any, when it is null) and before
-   `until`. To name a cause's place, read the file that owns the step in that repository: its
+   `until`, and, in a transcript with its own `since`, also at or after that `since` and before
+   its own `until` (any, when it has none). To name a cause's place, read the file that owns the step in that repository: its
    rule file, its `AGENTS.md`, its lessons file; write none. A repository you could not read
    whole (a transcript that does not open, a search that failed) goes into `unread` with why:
    it keeps its `since`, and the next scan reads it again.

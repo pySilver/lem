@@ -1,15 +1,15 @@
 """What the board's one act does (`session.py` is its address): go to a task's session, and open
 one first when none carries it.
 
-At the Mac the task's newest session is selected in agterm (`Terminal.select`, the owner's act
-only). When no session carries the task, one opens first, with no focus, at the end of its
-workspace of agterm, and is then selected: `lem session open SLUG --why dead` when the task had one
-and `--why owner` when it never did; while a stop that the guard logged stands as the task's row
-reads it (`guard_look.stop_stands`), a fresh one beside the stopped one (`restarting.py`). A stop
-that work cleared is no stop: the click goes to the session that works again. Through the tailnet
-door the phone has no agterm: only the session a task lacks opens, at the Mac. An open that
-happened is put in the task's journal as his act (`OwnerAct(act="session")`), from where he
-clicked; a click that found the task's session running opened nothing and writes nothing. A
+At the Mac the session that carries the task (`log.carrier`) is selected in agterm
+(`Terminal.select`, the owner's act only). When no session carries the task, one opens first, with
+no focus, at the end of its workspace of agterm, and is then selected: `lem session open SLUG --why
+dead` when the task had one and `--why owner` when it never did; while a stop that the guard logged
+stands as the task's row reads it (`guard_look.stop_stands`), a fresh one beside the stopped one
+(`restarting.py`). A stop that work cleared is no stop: the click goes to the session that works
+again. Through the tailnet door the phone has no agterm: only the session a task lacks opens, at the
+Mac. An open that happened is put in the task's journal as his act (`OwnerAct(act="session")`), from
+where he clicked; a click that found the task's session running opened nothing and writes nothing. A
 select that agterm refused is a refusal that says what did happen.
 """
 
@@ -42,10 +42,10 @@ RUNS = "The task’s session runs."
 
 
 def carried(bound: Here, slug: str, now: datetime) -> str | None:
-    """The task's newest session while it carries the task and no stop of the guard stands
-    over it, as Lem keeps its id; else None."""
+    """The session that carries the task (`log.carrier`) while it lives and no stop of the
+    guard stands over it, as Lem keeps its id; else None."""
     acts = log.read(bound.folder(slug))
-    newest = log.newest_open(acts)
+    newest = log.carrier(acts)
     if newest is None or guard_look.stop_stands(bound, slug, acts):
         return None
     return newest.session if seen.look(bound).carries(newest, now) else None
@@ -67,11 +67,12 @@ def fresh(bound: Here, slug: str, now: datetime, *, before: bool) -> str | None:
 def opened(bound: Here, slug: str, now: datetime, via: Via) -> str | None:
     """Open the session the task needs, put his act in its journal, and say so; None when an
     open of the same moment, from another page, opened it first, or when the guard's look
-    under the task's lock found that the stopped session works again."""
+    under the task's lock found that the stopped session works again. A task that had a session
+    opens one `--why dead`, also when the owner's own session of its here shape let it go."""
     acts = log.read(bound.folder(slug))
-    newest = log.newest_open(acts)
+    carrying = log.carrier(acts)
     said = None
-    if newest is not None and guard_look.stop_stands(bound, slug, acts):
+    if carrying is not None and guard_look.stop_stands(bound, slug, acts):
         try:
             said = restarting.beside(bound, slug, now)
         except Refusal as refusal:
@@ -79,7 +80,7 @@ def opened(bound: Here, slug: str, now: datetime, via: Via) -> str | None:
                 raise
             return None
     if said is None:
-        said = fresh(bound, slug, now, before=newest is not None)
+        said = fresh(bound, slug, now, before=log.newest_open(acts) is not None)
     if said is None:
         return None
     entry = OwnerAct(at=now, act=ACT, via=via)
@@ -101,7 +102,7 @@ def gone_to(bound: Here, slug: str, via: Via, now: datetime) -> str:
     said = opened(bound, slug, now, via)
     if via == "door":
         return said or AT_THE_MAC
-    newest = log.newest_open(log.read(bound.folder(slug)))
+    newest = log.carrier(log.read(bound.folder(slug)))
     if newest is None:
         return said or RUNS
     return selected(bound, newest.session, said)

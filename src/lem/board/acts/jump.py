@@ -1,6 +1,6 @@
-"""A task's session as the board names it, for a jump to it: the session Lem opened last for a task
-of the workspace, which `peers/origin.py` tells a joined board, and the JSON answer of a jump, which
-the open of a session (`session.py`) and the jump to a joined machine's session
+"""A task's session as the board names it, for a jump to it: the session that carries a task of the
+workspace (`log.carrier`), which `peers/origin.py` tells a joined board, and the JSON answer of a
+jump, which the open of a session (`session.py`) and the jump to a joined machine's session
 (`peers/jump.py`) give: `{"done": true, "said": ...}` or `{"done": false, "said": ...}`, which the
 page shows beside what was clicked. Through the tailnet door there is no jump, as the phone is
 not this Mac.
@@ -29,8 +29,8 @@ def answered(said: str, status: HTTPStatus, *, done: bool) -> JSONResponse:
 
 
 def named(space: places.Workspace, session: str) -> str | None:
-    """The session Lem opened last for a task of the workspace that `session` names, as Lem
-    keeps its id, or None; a session no readable task names is refused while a record does
+    """The session that carries a task of the workspace and that `session` names, as Lem keeps
+    its id, or None; a session no readable task names is refused while a record does
     not read, since that task may be the one (decision 30)."""
     records, unread = survey.records(space.state)
     kept = opened_last(space, records, session)
@@ -42,8 +42,9 @@ def named(space: places.Workspace, session: str) -> str | None:
 def opened_last(
     space: places.Workspace, records: tuple[Record, ...], session: str
 ) -> str | None:
-    """The session of `records` whose newest open `session` names, as Lem keeps its id."""
+    """The session of `records` that carries its task (`log.carrier`) and that `session`
+    names, as Lem keeps its id: the owner's own session after its here shape is no task's."""
     folders = (places.task_folder(space.state, record.task.slug) for record in records)
-    opens = (log.newest_open(log.read(folder)) for folder in folders)
+    opens = (log.carrier(log.read(folder)) for folder in folders)
     ids = (one.session for one in opens if one is not None)
     return next((kept for kept in ids if log.same(kept, session)), None)

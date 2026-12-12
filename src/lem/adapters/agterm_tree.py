@@ -22,7 +22,10 @@ import msgspec
 from lem.adapters.agterm_ctl import TOOL
 from lem.adapters.agterm_overlays import Presenters, Shown
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import Foreground, Pane
+from lem.ports.terminal import LEFT, Foreground, Pane, Side
+
+# The panes of a session a task's agent runs in; agterm's scratch pane and overlays are none.
+SIDES: tuple[Side, ...] = (LEFT, "right")
 
 
 class Surface(msgspec.Struct, frozen=True, kw_only=True):
@@ -50,6 +53,11 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
     overlay: bool = False
     hidden_overlays: tuple[str, ...] = msgspec.field(default=(), name="hiddenOverlays")
     pane_overlays: tuple[str, ...] = msgspec.field(default=(), name="paneOverlays")
+    # The program of the split pane on the right, as `foreground` is the main pane's (agterm's
+    # reference, "tree", read on 2026-12-11).
+    split_foreground: tuple[str, ...] | None = msgspec.field(
+        default=None, name="splitForeground"
+    )
 
     def pane(self) -> Pane:
         """The session as the port gives it."""
@@ -61,16 +69,26 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
             selected=self.active,
         )
 
-    def ground(self) -> Foreground:
-        """The program in the main pane; empty for a shell, None while it is not drawn."""
-        if self.foreground:
-            return self.foreground
+    def ground(self, side: Side = "left") -> Foreground:
+        """The program in the pane `side`, the main pane (`foreground`) or the split one
+        (`splitForeground`); empty for a shell or a split that is not there, None while the
+        session is not drawn."""
+        shown = self.foreground if side == "left" else self.split_foreground
+        if shown:
+            return shown
         return None if self.realized is False else ()
 
-    def left(self) -> str:
-        """The id of the left pane, which a message reaches, else `left`."""
-        lefts = [one.pane for one in self.surfaces if one.kind == "left"]
-        return next((pane for pane in lefts if pane), "left")
+    def surface(self, side: Side = "left") -> str:
+        """The id of the pane `side`, whose mailbox a message reaches, else the side's name."""
+        found = [one.pane for one in self.surfaces if one.kind == side]
+        return next((pane for pane in found if pane), side)
+
+    def slot(self, pane: str) -> Side | None:
+        """The pane, left or right, whose stable token (`paneID`) is `pane` now: the token
+        follows its terminal through a swap and a promotion, the side does not (agterm's
+        reference, "tree", read on 2026-12-11); None when no left or right pane holds it."""
+        held = {one.kind for one in self.surfaces if one.pane == pane}
+        return next((side for side in SIDES if side in held), None)
 
 
 class Space(msgspec.Struct, frozen=True, kw_only=True):

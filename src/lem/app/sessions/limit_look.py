@@ -1,16 +1,19 @@
 """The board server's look at the panes that wait for the plan limit, in every workspace on its
 list (`app/sessions/limit_step.py`), and the look at one pane once more just before its line.
 
-A pane is a task's newest session that lives in any open window of this Mac's own sessions, as
-`Terminal.everywhere` reads them, in any status of the task. Its newest turn comes from the
-task's transcripts whose Claude Code session started in that pane, read from their ends
+A pane is the session that carries a task (`log.carrier`: never a here session of the owner's
+that the shape let go) and lives in any open window of this Mac's own sessions, as
+`Terminal.everywhere` reads them, in any status of the task; it lives by the program in the pane
+its open names (`seen.side_of`), the left one unless it is the owner's own session of a here
+shape, whose split pane on the right is read in the command's window. Its newest turn comes from
+the task's transcripts whose Claude Code session started in that session, read from their ends
 (`signs.combined`); the map from a transcript to its task is made once for each workspace with
 such a pane (`Harness.transcripts_by_task`), never once for each task. The look gives each pane
 of the record, and each other pane whose newest turn is the 429: a pane of the record whose
-session no longer carries its task, or is no longer its task's newest, is gone, and so is one of
-a checkout that left the list; one of a checkout on the list whose ports did not bind is not
-looked at, and stays as it is. For a pane whose turn ended well after its own try, it reads the
-model of the newest reply after that try in its own transcripts.
+session no longer carries its task is gone, and so is one of a checkout that left the list; one
+of a checkout on the list whose ports did not bind is not looked at, and stays as it is. For a
+pane whose turn ended well after its own try, it reads the model of the newest reply after that
+try in its own transcripts.
 """
 
 from dataclasses import dataclass
@@ -31,7 +34,7 @@ if TYPE_CHECKING:
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
     from lem.ports.harness import Transcript
-    from lem.ports.terminal import Foreground
+    from lem.ports.terminal import Foreground, Terminal
     from lem.records.base import Moment
     from lem.store.plan_limit import Wait, Waiting
 
@@ -43,9 +46,9 @@ ANY = frozenset((None,))
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Space:
-    """A workspace at this look: its ports, each task's newest session that lives by the task's
-    slug, the programs of the sessions of every window, and its transcripts by task, read once
-    and only when a session lives."""
+    """A workspace at this look: its ports, each task's session that carries it and lives by
+    the task's slug, the programs of the main panes of the sessions of every window, and its
+    transcripts by task, read once and only when a session lives."""
 
     here: Here
     live: Mapping[str, Open]
@@ -89,7 +92,7 @@ class Space:
         newest try in the record's panes `held`."""
         read = self.read(slug, opened.session)
         state = state_of(read)
-        ground = self.grounds.get(opened.session.upper())
+        ground = seen.program_of(self.here.ports.terminal, self.grounds, opened)
         tried = tried_of(held.get(self.key(slug, opened)))
         return Looked(
             checkout=self.checkout,
@@ -103,11 +106,11 @@ class Space:
         )
 
     def still(self, pane: Waiting) -> bool:
-        """Whether the pane is still its task's newest session, and still at its 429, another
+        """Whether the pane's session still carries its task, and is still at its 429, another
         API error or an interrupt, by the record of the task's sessions and its signs read
         now."""
-        newest = log.newest_open(log.read(self.here.folder(pane.task)))
-        if newest is None or not log.same(newest.session, pane.session):
+        carrier = log.carrier(log.read(self.here.folder(pane.task)))
+        if carrier is None or not log.same(carrier.session, pane.session):
             return False
         return state_of(self.read(pane.task, pane.session)) in TRIABLE
 
@@ -150,28 +153,33 @@ def everywhere(heres: tuple[Here, ...]) -> Grounds:
 
 
 def spaced(here: Here, grounds: Grounds, now: datetime) -> Space:
-    """The workspace with each task's newest session that lives, and its transcripts by task
-    when one does."""
-    opens = newest_opens(here)
-    live = {slug: one for slug, one in opens if carries(grounds, one, now)}
+    """The workspace with each task's session that carries it and lives, and its transcripts
+    by task when one does."""
+    opens = carriers(here)
+    live = {
+        slug: one
+        for slug, one in opens
+        if carries(here.ports.terminal, grounds, one, now)
+    }
     found = here.ports.harness.transcripts_by_task() if live else {}
     return Space(here=here, live=live, grounds=grounds, transcripts=found)
 
 
-def newest_opens(here: Here) -> Iterator[tuple[str, Open]]:
-    """Each task's newest session that Lem opened, with the task's slug."""
+def carriers(here: Here) -> Iterator[tuple[str, Open]]:
+    """Each task's session that carries it now (`log.carrier`), with the task's slug."""
     for path in task_file.paths(here.where.state):
-        newest = log.newest_open(log.read(path.parent))
-        if newest is not None:
-            yield path.parent.name, newest
+        carrier = log.carrier(log.read(path.parent))
+        if carrier is not None:
+            yield path.parent.name, carrier
 
 
-def carries(grounds: Grounds, opened: Open, now: datetime) -> bool:
-    """Whether the session `opened` lives in any window and still carries its task."""
-    key = opened.session.upper()
-    ground = grounds.get(key)
-    alive = agents.live(ground, listed=True, opened=opened.at, now=now)
-    return key in grounds and alive
+def carries(terminal: Terminal, grounds: Grounds, opened: Open, now: datetime) -> bool:
+    """Whether the session `opened` lives in any window and still carries its task, by the
+    program in the pane its open names (`seen.program_of`)."""
+    if opened.session.upper() not in grounds:
+        return False
+    ground = seen.program_of(terminal, grounds, opened)
+    return agents.live(ground, listed=True, opened=opened.at, now=now)
 
 
 def looked_in(space: Space, wait: Wait) -> tuple[Looked, ...]:

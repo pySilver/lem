@@ -10,6 +10,12 @@ next change of phase or of its end is the one that closes it. A close for a hand
 before any record, while no session of the task opened after the one it closes and the task does
 not wait in the queue: a refused `lem session next` would leave the task with nobody on it
 (`taken_on.py`).
+
+The owner's own session, which a here open (`acts.HERE`) took for a task's shape, is never closed
+and never waited for: its close is put on record at once, whatever its `why` and
+`when_unselected`, the terminal keeps it, the outcome says it stays (`kept`), and the file of Lem's
+home that let the hooks look for the task (`here/AGTERM_SESSION_ID`) goes. From then on it carries
+the task no more (`log.carrier`).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -27,6 +33,9 @@ if TYPE_CHECKING:
     from lem.app.sessions.here import Here
 
 type Why = Literal["handoff", "ended", "owner"]
+# The folder of Lem's home that holds an empty file named by the agterm id of each session that
+# shapes a task here, which `lem session open SLUG --why here` writes.
+HERE_FILES = "here"
 
 
 class Closing(Frozen, frozen=True, kw_only=True):
@@ -39,10 +48,17 @@ class Closing(Frozen, frozen=True, kw_only=True):
     when_unselected: bool = False
     every: float
 
-    def outcome(self, session: str, *, closed: bool, woken: bool = False) -> Closed:
+    def outcome(
+        self, session: str, *, closed: bool, woken: bool = False, kept: bool = False
+    ) -> Closed:
         """The close's outcome for `session`."""
         return Closed(
-            task=self.slug, session=session, why=self.why, closed=closed, woken=woken
+            task=self.slug,
+            session=session,
+            why=self.why,
+            closed=closed,
+            woken=woken,
+            kept=kept,
         )
 
     def refuse_or_wait(
@@ -62,14 +78,16 @@ class Closing(Frozen, frozen=True, kw_only=True):
 
 
 class Closed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """The session, why, whether Lem closed it (false: the terminal had it no more, or it was
-    woken), and whether a wake kept it open."""
+    """The session, why, whether Lem closed it (false: the terminal had it no more, it was
+    woken, or it is the owner's own), whether a wake kept it open, and whether it stays open
+    as the owner's own session (`kept`)."""
 
     task: str
     session: str
     why: Why
     closed: bool
     woken: bool = False
+    kept: bool = False
 
 
 def close_session(
@@ -84,6 +102,8 @@ def close_session(
     session = chosen(closing, acts)
     if closing.why == "handoff":
         taken_on.checked(here, closing.slug, acts, session)
+    if log.opened_here(acts, session):
+        return released(here, closing, session, clock)
     wakes = woken(folder, session)
     closed = None
     while closed is None:
@@ -111,6 +131,27 @@ def once(
         return False
     here.ports.terminal.close(session, when_unselected=True)
     return None if session.upper() in seen.listed(here) else True
+
+
+def released(
+    here: Here, closing: Closing, session: str, clock: Callable[[], datetime]
+) -> Closed:
+    """Let the owner's own session go: its close on record, the terminal untouched, and the
+    file of Lem's home for it removed."""
+    noted(here.folder(closing.slug), session, closing.why, clock)
+    if here.home is not None:
+        unmarked(here.home / HERE_FILES, session)
+    return closing.outcome(session, closed=False, kept=True)
+
+
+def unmarked(folder: Path, session: str) -> None:
+    """Remove the file named by the session's id from `folder`, in no regard to case."""
+    try:
+        named = [path for path in folder.iterdir() if log.same(path.name, session)]
+    except FileNotFoundError:
+        return
+    for path in named:
+        path.unlink(missing_ok=True)
 
 
 def woken(folder: Path, session: str) -> int:

@@ -1,5 +1,5 @@
 """The sessions of agterm for the `Terminal` port on agterm (`terminal_agterm`): the list, a close,
-a line, a mark, a name, and what the tree says of each session's main pane and mailbox. Each reads
+a line, a mark, a name, and what the tree says of each session's panes and mailbox. Each reads
 the window of the command, but `everywhere`, which reads every open window of this Mac's own
 sessions (agterm's `window list --json` and `tree --json --window ID`), and a line and the read of
 a mailbox (`tell`, `waiting`), which find a session the command's window does not hold in every
@@ -17,7 +17,7 @@ from lem.adapters.agterm_group_forms import Windows
 from lem.adapters.agterm_reply import decoded
 from lem.adapters.agterm_tree import Node, nodes_of
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import Foreground, Mark, Pane, Unreadable
+from lem.ports.terminal import Foreground, Mark, Pane, Side, Unreadable
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -38,7 +38,7 @@ GLYPHS = (
 
 
 class AgtermSessions:
-    """The sessions: list, close, its mark."""
+    """The sessions: list, close, its mark, its name."""
 
     def __init__(self, environ: Mapping[str, str]) -> None:
         """Keep the environment the command started with: its PATH, socket and window."""
@@ -78,15 +78,21 @@ class AgtermSessions:
         glyph = dict(GLYPHS)[status]
         said(self.environ, SESSION, "status", glyph, TARGET, target)
 
+    def rename(self, session: str, name: str) -> None:
+        """Name the session `name` in agterm's sidebar."""
+        target = self.node(session).id
+        said(self.environ, SESSION, "rename", name, TARGET, target)
+
 
 class AgtermLooks(AgtermSessions):
-    """What the tree says of each session beside the port's list: the program in its main
-    pane, a line to it and a line still in its mailbox, found in any window, and its name."""
+    """What the tree says of each session beside the port's list: the program in a pane of it
+    (the main one unless named), the pane that holds a stable token now, a line to a pane of it
+    and a line still in a pane's mailbox, found in any window."""
 
-    def foregrounds(self) -> dict[str, Foreground]:
-        """Each session's foreground: the words of the program in its main pane, empty for
+    def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
+        """Each session's foreground: the words of the program in its pane `side`, empty for
         a shell that holds it, None while agterm has not drawn the pane."""
-        return {node.id: node.ground() for node in self.nodes()}
+        return {node.id: node.ground(side) for node in self.nodes()}
 
     def windowed(self) -> tuple[Node, ...]:
         """Every session of every open window of this Mac's own sessions, a window that
@@ -125,24 +131,27 @@ class AgtermLooks(AgtermSessions):
             raise Unanswered(TOOL, f"no session {session} in any window")
         return known
 
-    def tell(self, session: str, line: str) -> None:
-        """Send `line` to the left pane of the session, in any window, as mail that waits for
-        its turn's end."""
+    def tell(self, session: str, line: str, side: Side = "left") -> None:
+        """Send `line` to the session's pane `side`, in any window, as mail that waits for its
+        turn's end."""
         target = self.anywhere(session).id
-        pane = f"{target}:left"
+        pane = f"{target}:{side}"
         said(self.environ, "msg", "send", line, "--to", pane, window=False)
 
-    def waiting(self, session: str, line: str) -> bool:
-        """Whether `line` still waits in the mailbox of the left pane of the session, in any
+    def slot(self, session: str, pane: str) -> Side | None:
+        """The pane of the session `session` that holds the stable token `pane` now; None
+        when none of its panes does, and for a session agterm does not list."""
+        wanted = session.upper()
+        found = (node for node in self.nodes() if node.id.upper() == wanted)
+        node = next(found, None)
+        return None if node is None else node.slot(pane)
+
+    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+        """Whether `line` still waits in the mailbox of the session's pane `side`, in any
         window: `msg read`, which removes nothing."""
         node = self.anywhere(session)
-        pane = f"{node.id}:{node.left()}"
+        pane = f"{node.id}:{node.surface(side)}"
         printed = said(
             self.environ, "msg", "read", "--as", pane, "--json", window=False
         )
         return line in printed
-
-    def rename(self, session: str, name: str) -> None:
-        """Name the session `name` in agterm's sidebar."""
-        target = self.node(session).id
-        said(self.environ, SESSION, "rename", name, TARGET, target)

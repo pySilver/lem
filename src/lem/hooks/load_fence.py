@@ -2,13 +2,15 @@
 
 The `reach` hook runs it in its own process before each Bash call that its rule lets through
 (`PreToolUse`), in a task's session and in its subagents alike. It holds a call only in a task's
-session (`LEM_TASK`; `hooks/run` starts no Python without it), only when a part of the command
-starts with an entry of `[checks] tests` (`test_runs`) of the team's file that counts for the
-main checkout, never the task's branch (`team_file`), and only on a machine that counts the
-places of its test runs (`[load] slots` of Lem's home `machine.toml`, 1 when it names none, the
-gate's `LOAD_SLOTS`), since the count holds only while each test run takes a place. With
-`slots = 0` no count holds the test runs, and a call reads no team's file and no git. The
-machine's load decides nothing here: the hook reads no load average and no `[load] start`.
+session: `LEM_TASK`, or the owner's own session while a task's shape runs there
+(`where.task_folder`), which `hooks/run` knows by the file of a here shape in Lem's home; it
+starts no Python without one of them. And it holds one only when a part of the command starts
+with an entry of `[checks] tests` (`test_runs`) of the team's file that counts for the main
+checkout, never the task's branch (`team_file`), and only on a machine that counts the places of
+its test runs (`[load] slots` of Lem's home `machine.toml`, 1 when it names none, the gate's
+`LOAD_SLOTS`), since the count holds only while each test run takes a place. With `slots = 0`
+no count holds the test runs, and a call reads no team's file and no git. The machine's load
+decides nothing here: the hook reads no load average and no `[load] start`.
 
 On a machine that counts, each Bash call of a task's agent in a repository that uses Lem reads
 the team's file with git, by the rules of `lem settings show` (`team_file`), in the runs that
@@ -39,13 +41,24 @@ def held(found: raw.Event, environ: Mapping[str, str]) -> str:
     """Claude Code's deny of the call of the event `found` when it is a test run of a task's
     agent on a machine that counts its places, with the line that waits; nothing for any other
     call."""
-    if where.slug_of(environ) is None:
+    if not where.may_carry(environ):
         return ""
     slots = slots_of(environ)
     if slots <= 0:
         return ""
     offer = offer_of(found, environ)
-    return denied(slots, offer) if offer else ""
+    if offer is None or not shaping(found, environ):
+        return ""
+    return denied(slots, offer)
+
+
+def shaping(found: raw.Event, environ: Mapping[str, str]) -> bool:
+    """Whether the call is of a task's session: `LEM_TASK`, or a here shape that the acts files
+    give for this session and pane, read only for a call the fence would hold. A file of a here
+    shape left behind holds nothing."""
+    if where.slug_of(environ) is not None:
+        return True
+    return where.task_folder(found, environ) is not None
 
 
 def slots_of(environ: Mapping[str, str]) -> int:

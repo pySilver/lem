@@ -17,7 +17,7 @@ def claude_of(here: Here, look: Look) -> str | None:
         return None
     slug = look.record.task.slug
     folder = here.folder(slug)
-    opened = log.newest_open(log.read(folder))
+    opened = log.carrier(log.read(folder))
     since = opened.at if opened else look.session.since
     lines = reversed(sessions.read(folder))
     return next(

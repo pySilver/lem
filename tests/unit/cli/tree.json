@@ -2506,6 +2506,23 @@
       },
       "positionals": [],
       "subcommands": {
+        "place": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "open": {
           "options": {
             "--help": {
@@ -2531,7 +2548,8 @@
                 "night",
                 "owner",
                 "stopped",
-                "record"
+                "record",
+                "here"
               ],
               "default": "owner"
             },

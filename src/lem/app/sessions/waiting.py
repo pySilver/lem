@@ -73,9 +73,9 @@ def marked(kind: str) -> bytes:
 
 
 def gone_session(here: Here, slug: str, now: datetime) -> str | None:
-    """The task's newest session when it no longer carries the task; None while it does,
-    while none is on record, or when the terminal did not answer."""
-    newest = log.newest_open(log.read(here.folder(slug)))
+    """The session that carries the task (`log.carrier`) when it no longer lives; None while
+    it does, while none is on record, or when the terminal did not answer."""
+    newest = log.carrier(log.read(here.folder(slug)))
     if newest is None:
         return None
     try:

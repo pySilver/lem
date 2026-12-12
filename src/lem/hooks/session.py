@@ -9,7 +9,10 @@ that two writers never mix their bytes. The line says what the hook saw: the Cla
 (`AGTERM_SESSION_ID`). A hook never writes `task.json` and never waits on a lock. Under the
 tests it appends no line to a task folder outside the run's root (`hooks.fence`, through
 `where.task_folder`). After
-a compaction it gives the task's record and handoff (`precompact.restored`).
+a compaction it gives the task's record and handoff (`precompact.restored`). The owner's own
+session, while a task's shape runs there, is that task's session too: it has no `LEM_TASK`, and
+`where.task_folder` finds its task by its agterm session and pane (`hooks.here`), so its
+`/clear`, compaction and resume go on record as a task's session's do.
 
 In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names,
 which the session's Bash tool runs before each command, so that a `lem` of that session checks
@@ -73,7 +76,7 @@ def recorded(environ: Mapping[str, str]) -> str:
     compaction once its line is on record; nothing for a session that is no task's, for an
     input that is no SessionStart event, or when the folder does not take the line. A session
     that is no task's reads no event, and does not pay for `json`."""
-    if where.slug_of(environ) is None:
+    if not where.may_carry(environ):
         return ""
     found = raw.event()
     try:

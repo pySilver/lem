@@ -163,3 +163,4 @@ that tells him this one is dropped names each such task as one that waits for hi
 SLUG now" or `/lem drop SLUG`: in `lem waiting`, take each `after_dropped` entry whose `after`
 list contains the slug of the task just dropped. Last, the task's session closes: typed there, as its
 last act (`prompts/session.md`, "The end"); typed elsewhere, `lem session close SLUG --why owner`.
+A session where the shape ran on his `here` stays open: its close lets the task go.

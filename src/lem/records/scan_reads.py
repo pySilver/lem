@@ -25,11 +25,16 @@ class Spot(Frozen, frozen=True, kw_only=True):
 
 class Transcript(Frozen, frozen=True, kw_only=True):
     """A transcript of a task session, changed since the checkout's `since`: its path, its
-    task, and its Claude Code session id."""
+    task, and its Claude Code session id; for the owner's own session that shaped the task
+    here, the part of it the scan reads, from `since` to `until` (null while the shape runs),
+    since his own work before and after the shape is in the same file. Lem 0.4.29 reads past
+    the two keys."""
 
     path: str
     task: Slug
     claude: str
+    since: Moment | None = None
+    until: Moment | None = None
 
 
 class Checkout(Frozen, frozen=True, kw_only=True, omit_defaults=False):

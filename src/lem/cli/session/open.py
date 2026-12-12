@@ -8,15 +8,18 @@ first line, which the caller runs in the background. `--why stopped` is the guar
 beside a stopped session, or the owner's open over a logged stop (`app/sessions/guard_steps.py`).
 A task whose record this Lem cannot read gets its own session to repair it, in the phase of its
 newest open (`app/sessions/opening_unread.py`); the refusal of such a record names `--why
-record`.
+record`. `--why here` takes the owner's own session, where he typed `/lem new` and answered
+`here`, as the task's session for its shape: it launches nothing, and its line tells the session
+to read the brief and follow it (`app/sessions/opening_here.py`).
 """
 
+import os
 from typing import TYPE_CHECKING, Literal
 
 import click
 import msgspec
 
-from lem.app.sessions import guard_steps, here, opening_unread
+from lem.app.sessions import guard_steps, here, opening_here, opening_unread
 from lem.cli import place
 from lem.cli.words import choice
 from lem.kernel import clock
@@ -38,6 +41,7 @@ type Why = Literal[
     "owner",
     "stopped",
     "record",
+    "here",
 ]
 
 
@@ -64,10 +68,18 @@ def run(call: Call) -> Envelope:
             bound, call.slug, "restart", call.session, clock.now()
         )
         return here.enveloped(acted, acted.say)
+    if call.why == "here":
+        return taken_here(bound, call.slug)
     made = opening_unread.opened(bound, call.slug, call.why, clock.now())
     waits = call.why == "new" and not made.already
     then = f"lem session wait {call.slug} --first-line" if waits else None
     return here.enveloped(made, made.said(), then)
+
+
+def taken_here(bound: here.Here, slug: str) -> Envelope:
+    """Take the caller's session as the task's session for its shape."""
+    taken = opening_here.opened_here(bound, slug, os.environ, clock.now())
+    return here.enveloped(taken, taken.said())
 
 
 COMMAND = click.Command(

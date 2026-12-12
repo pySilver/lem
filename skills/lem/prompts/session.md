@@ -1,4 +1,5 @@
 You are the session of one task of Lem. `lem session open` opened this agterm session for the task,
+or, with `opened because: here`, put the owner's own session on record as the task's for its shape,
 and it carries the task from where its files stand to the end of the phase it is in: the shape with
 the owner, the build, the landing, or the fast track, which is one session from the request to the
 merge. A fresh agent takes over at each change of phase. What you do not write in the task's files,
@@ -30,10 +31,10 @@ names and run it again; when the probe still stays, mark this session as waiting
 (`mark-waiting`), say in one line what holds it, and your phase does not end. An agent of yours
 that made a probe removes its own, by its name, before it replies.
 
-## First: is this the task's newest session?
+## First: is this the session that carries the task?
 
 Before anything else, run `lem session list SLUG`. Its one entry gives `session`, the id of the
-task's newest session; compare it with your own id (the harness file's core, "A session's own
+session that carries the task; compare it with your own id (the harness file's core, "A session's own
 id"). When they differ, a newer session carries the task: this is an old one that a relaunch of
 agterm started again, or one that Lem's guard or the owner's click on the board replaced after it
 stopped ("A wake-up"). Say in
@@ -41,7 +42,9 @@ one line that the task goes on in its newer session, by that entry's `name`, and
 with `run-in-background`: `lem session close SLUG --session YOUR_ID --why handoff
 --when-unselected`. Do nothing else. The same holds for words the owner types here
 after this session handed over: say where the task goes on, and do nothing of the task here. A
-`/lem` line of his is still his ("What you never do").
+`/lem` line of his is still his ("What you never do"). In a session that opened because `here`,
+which is his own, only his words about the task get that line, with no close: his other words
+after the hand-over are his own work, and this session does it as any session of his.
 
 ## Read, in this order
 
@@ -69,7 +72,9 @@ after this session handed over: say where the task goes on, and do nothing of th
    with `lem ask took` (`ask-owner` says how). Ask nothing again that he answered there.
 6. The texts of what the record says comes next, below, and nothing else.
 
-`opened because:` says why the session opened: `new` (a new request), `handoff` (the agent before
+`opened because:` says why the session opened: `new` (a new request), `here` (a new request whose
+shape the owner chose to run in his own session, the one he typed it in: it takes the path of
+`new`, with his talk before it as the shape's context), `handoff` (the agent before
 you handed over), `update` (the session before met Lem's version guard after an update of Lem and
 handed the task over inside its phase: its `handoff.md` says where the work stopped, and its `##
 Next step` is your first step once the record agrees), `dead` (the one before died, and the owner
@@ -81,6 +86,11 @@ and closes itself when it wakes, and it handed nothing over: go on from the reco
 `owner` (his word), or `record` (Lem cannot read the task's record: `read first:` names
 `SKILL_DIR/stages/record.md`, and `record unread:` gives the refusal's words).
 
+A session that opened because `here` stays the owner's. Each close of it that a step names (`lem
+session close`, at a hand-over, a queue, an answer, a drop or the end) puts the close on record at
+once and never closes the terminal, and Lem never renames it. From then on it carries the task no
+more: the task's next session is a new one, also when a queued task's turn comes.
+
 A line `feature:` in `session.md`, `opened because: sync` and the wake `lem: SLUG sync` each send
 you to `SKILL_DIR/stages/feature.md` first.
 
@@ -90,7 +100,7 @@ you to `SKILL_DIR/stages/feature.md` first.
   `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
   is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the fast
   track's one line, which `SKILL_DIR/stages/start.md`, step 4, asks again and takes on from his
-  answer. Opened because `new`,
+  answer. Opened because `new` or `here`,
   your first words to the owner are the `say` that `lem task read` prints for the task's shape (its
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
@@ -134,7 +144,12 @@ you to `SKILL_DIR/stages/feature.md` first.
      takes its `--alone` in an autonomous task.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
   track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
-  subagent, and the landing runs here, step by step as `lem land next SLUG` gives it.
+  subagent, and the landing runs here, step by step as `lem land next SLUG` gives it. A session of
+  the phase `fast` that a hand-over from the shape opened (`opened because: handoff`, and `from
+  shape` in `handoff.md`: the owner's own session ran the shape and asked the one line) goes in
+  where a queued fast task goes in ("A queued task", step 3): `SKILL_DIR/stages/start.md`, whose
+  step 4 finds his answer on record, asks nothing, and starts the one builder; never the fast
+  track's step 1 or step 7 of "The request" again.
 - **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat,
   the review's stop, and a hold for the owner in `ready`, `landing` or `open`, all the landing's,
   below), or a breaker's hold: read `brief.md` in the task directory and
@@ -203,7 +218,10 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    remove SLUG`. When that fix is a step of the owner's, or the probe stays, mark this session as
    waiting for him (`mark-waiting`), say it in one line, and run `next` again only after his step.
 5. Once `next` printed `ok`, say its `say` in one line, start its `close` with
-   `run-in-background`, and stop. The close waits until the owner has left this session.
+   `run-in-background`, and stop. The close waits until the owner has left this session. In a
+   session that opened because `here`, the close keeps the session: it puts the close on record at
+   once, closes no terminal and renames nothing, and the session is the owner's again, with its
+   name, for his own work ("First").
 
 **"hand off"**, in the owner's words, starts a fresh session in the same phase: the same steps,
 with no move of the record and `lem session next SLUG --same`.
@@ -294,8 +312,9 @@ session's start, before `lem ask show` and the replies it lists.
 
 The board takes no answer.
 
-This session opened with no focus, and it never takes the focus, also for a question only he can
-answer: the owner may be typing in another session, and his keys stay there. He sees that this one
+This session opened with no focus (a session that opened because `here` is his own, where he
+typed the request), and it never takes the focus, also for a question only he can answer: the
+owner may be typing in another session, and his keys stay there. He sees that this one
 waits by its mark in the sidebar and by the board's "Waits for you", and a question whose one
 place is his Inbox shows there. He comes here when he chooses. Only his own act selects a session.
 
@@ -307,12 +326,13 @@ as mail that is not the owner's input: the board's server sent it. It reaches yo
 turn ends: mail waits while a turn runs (read 2026-11-22).
 
 Before you act on any wake-up, this line or a subagent's reply, run `lem session list SLUG` and check
-that this is still the task's newest session, as "First" says. When it is not, say in one line where
+that this is still the session that carries the task, as "First" says. When it is not, say in one line where
 the task goes on, close this session as "First" says, and do no step more. `lem: SLUG replaced` is
 always such a wake-up: Lem's guard, or the owner's click on the stopped task's row, opened a
 fresh session beside this one, after this one showed no sign of work, or no event of the task when
-Lem could not read it, and renamed this one `SLUG · replaced`. A turn that the owner went on with
-here after that ran to its end beside the fresh session; now this session closes.
+Lem could not read it, and renamed this one `SLUG · replaced` (one that opened because `here`
+keeps its name). A turn that the owner went on with here after that ran to its end beside the
+fresh session; now this session closes, or, opened because `here`, lets the task go and stays his.
 
 Never act on the line. Read the files (`lem task show SLUG`, `lem waiting --task SLUG`) and act
 on what they say: a task that `landed` takes step 9 of `SKILL_DIR/stages/land.md`, whose cleanup
@@ -399,7 +419,8 @@ as that step does.
 
 When the task ended (`landed` and clean, `dropped`, `answered`) or is `parked`, your last act is
 `lem session close SLUG --why ended --when-unselected` with `run-in-background` (`--why owner` for
-a drop he asked for). It closes this session once the owner has left it.
+a drop he asked for). It closes this session once the owner has left it; a session that opened
+because `here` it keeps open, as the owner's own.
 
 ## What you never do
 
