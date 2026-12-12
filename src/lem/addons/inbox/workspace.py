@@ -24,7 +24,6 @@ from lem.addons.inbox import (
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
-from lem.model.owner import waiting
 from lem.store import guard, survey
 
 if TYPE_CHECKING:
@@ -87,7 +86,7 @@ def watched(
     Inbox is idle, else its reconciliation under the lock of its effects."""
     workspace = called.where
     saved = store.read(workspace.state)
-    rows = waiting.rows(seen.looks, now=now)
+    rows = source.rows_of(seen, now)
     if not (
         any(row.kind not in source.UNSENT for row in rows)
         or saved.entries

@@ -15,6 +15,8 @@ so that a summary that `lem task plan-waits` changed while the plan waits replac
 the owner reads, as a new review does for a merge.
 """
 
+import threading
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import documents, merges, review_hold
@@ -79,7 +81,7 @@ class RowFacts(Frozen, frozen=True, kw_only=True):
 
 def facts(looked: Looked, live: Live, now: Moment, folder: documents.Folder) -> Facts:
     """The rows the Inbox can carry, each beside its task, whose folder is `folder(slug)`."""
-    present = waiting.rows(looked.looks, now=now)
+    present = rows_of(looked, now)
     by_task = {look.record.task.slug: look for look in looked.looks}
     eligible = eligible_rows(present, by_task)
     return tuple(RowFacts.of(row, by_task, live, now, folder) for row in eligible)
@@ -172,3 +174,41 @@ def still_opening(found: RowFacts) -> bool:
     if session is None or not session.live or found.claude:
         return False
     return found.now - session.since < need.GRACE
+
+
+@dataclass
+class Judged:
+    """The rows of what waits (`waiting.rows`) of the last look and moment judged: a pure
+    function of the look's tasks and the moment, which one pass of the Inbox look reads three
+    times (`workspace.watched`, `snapshot.look_of`, `facts`). The look is held, so no other
+    look is made again under its identity."""
+
+    last: Last | None = None
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def of(self, looked: Looked, now: Moment) -> Rows:
+        """The rows of `looked` at `now`, judged again unless this look at this moment was."""
+        with self.lock:
+            last = self.last
+        if last is not None and same_look(last, looked, now):
+            return last[2]
+        found = waiting.rows(looked.looks, now=now)
+        with self.lock:
+            self.last = (looked, now, found)
+        return found
+
+
+def same_look(last: Last, looked: Looked, now: Moment) -> bool:
+    """Whether `last` holds the very look `looked`, judged at `now`."""
+    return last[0] is looked and last[1] == now
+
+
+# A look, the moment its rows were judged at, and the rows.
+type Last = tuple[Looked, Moment, Rows]
+JUDGED = Judged()
+
+
+def rows_of(looked: Looked, now: Moment) -> Rows:
+    """Every row of what waits for the owner in the look `looked` at `now`, in the list's
+    order, as `waiting.rows` gives them, judged once for a look at one moment."""
+    return JUDGED.of(looked, now)
