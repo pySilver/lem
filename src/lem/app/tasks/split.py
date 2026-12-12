@@ -9,8 +9,8 @@ at the owner's build of a plan of the whole (`model/task/split_when.py`). A task
 newest word on the split kept it one pull request is refused first, before its file is read
 (`model/task/split_records.py`, `kept_whole`). Once no other task holds a part's slug,
 `feature/NAME` is cut from origin's base in the feature's worktree, with that plan on it, and
-pushed (`split_branch.py`). Under the workspace's claim lock, the checks
-run again on the records as they are then, and the feature is written `queued` after every
+pushed (`split_branch.py`). Under the workspace's claim lock, the checks of the file and the
+parts run again on the records as they are then (the check of the owner's word does not run again), and the feature is written `queued` after every
 part first, with the headings on its own criteria, then each part's record: a run cut off
 between them leaves the feature waiting for a task with no record, which holds it `queued`
 (`model/task/behind.py`), and the split run again makes only the parts that are missing. Last,

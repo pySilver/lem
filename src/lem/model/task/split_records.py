@@ -9,8 +9,9 @@ finds the records it made, and makes only what is missing.
 
 A feature is split before its build (`split_when.py`), and its queue writes the headings of the
 split on its own criteria in the same write (`part_groups.py`). A task whose owner's newest word
-on the split chose one pull request is never split (`split_word.py`), and that check comes before
-every other, so that each attempt after his word is refused with his decision.
+on the split chose one pull request is never split (`split_word.py`, `kept_whole` here):
+`app/tasks/split.py` runs that check before every other, before the split's file is read, so
+that each attempt after his word is refused with his decision. `planned` does not run it.
 """
 
 from typing import TYPE_CHECKING

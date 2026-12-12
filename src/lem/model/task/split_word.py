@@ -8,7 +8,7 @@ His newest word is the newest by its moment, the time he typed it or replied in 
 (`app/decisions/owner_word.py`, `ANY_TIME`): the log's order is not his order. A decision with no
 proof, a record of the release before, goes by its own `at`, and two of the same moment by their
 id. A lead's or Lem's decision on the split never counts as his: the lead logs its own split
-before it runs `lem task split` (`stages/feature.md`, "The split").
+before it runs `lem task split` (`stages/feature.md`, "The lead's split").
 """
 
 from typing import TYPE_CHECKING
