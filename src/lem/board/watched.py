@@ -8,8 +8,6 @@ time, and a folder made again is a new inode. The names, and the paths made of t
 again only then; every file is stamped at every read.
 """
 
-import contextlib
-import hashlib
 import re
 import stat
 import threading
@@ -18,16 +16,15 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.settings import places
+from lem.kernel.stamps import digest
+from lem.settings.views_kept import files_of
 
 if TYPE_CHECKING:
-    import os
     from collections.abc import Callable, Iterable
     from pathlib import Path
 
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-DIGITS = 16
 # The files of the state folder, then each task folder's, that the board's version reads.
 SHARED = ("demo", "forge.json", "inbox.json")
 TASK_FILES = ("task.json", "sessions.jsonl", "session-acts.jsonl")
@@ -36,13 +33,8 @@ BACKLOG = "backlog"
 NOTES = ".md"
 # The list of workspaces.
 HOME = ("workspaces.json",)
-# The files git keeps that name the branch the main checkout is on and origin's default branch,
-# which say whose copy of the team's settings counts (`settings/base.py`).
-GIT_HEADS = ("HEAD", "refs/remotes/origin/HEAD")
 # The entry that makes a folder in a task's folder a copy of a repository, which no stamp reads.
 CHECKOUT = ".git"
-
-type Stamp = tuple[str, int, int, int]
 
 
 class ViewStamp(msgspec.Struct, frozen=True):
@@ -64,25 +56,6 @@ class ViewStamp(msgspec.Struct, frozen=True):
         return ViewStamp(version=version, watched=self.watched)
 
 
-def stamped(path: Path) -> Stamp | None:
-    """A file's name, inode, size and change time, through a link: a whole write
-    (`files.write_whole`) writes at a link's target, so the stamp of the link itself would not
-    move. A link whose target is gone or cannot be reached is stamped as the link."""
-    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
-        facts = followed(path)
-        return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
-    return None
-
-
-def followed(path: Path) -> os.stat_result:
-    """The facts of `path` through a link, or of the link itself when its target is gone or
-    cannot be reached (a loop of links)."""
-    try:
-        return path.stat()
-    except OSError:
-        return path.lstat()
-
-
 def files(state: Path, home: Path) -> Iterable[Path]:
     """The files shared by the pages of this workspace: each task folder's `task.json`,
     `sessions.jsonl` and `session-acts.jsonl`, the state folder's shared files and backlog
@@ -94,7 +67,7 @@ def files(state: Path, home: Path) -> Iterable[Path]:
     yield from LISTINGS.paths(state / BACKLOG, notes)
     for name in HOME:
         yield home / name
-    yield from settings_files(state.parent.parent, home)
+    yield from files_of(state.parent.parent, home)
     yield from LISTINGS.paths(state.parent.parent / "docs" / BACKLOG, notes)
 
 
@@ -160,17 +133,6 @@ def entries(folder: Path) -> tuple[str, ...]:
         return ()
 
 
-def settings_files(checkout: Path, home: Path) -> Iterable[Path]:
-    """The files the settings' load reads (`settings/base.py`, `settings/reading.py`): the
-    branch the main checkout is on, origin's default branch, and the four settings files."""
-    for name in GIT_HEADS:
-        yield checkout / ".git" / name
-    yield checkout / places.TEAM
-    yield checkout / places.LOCAL
-    yield places.path_of(places.Scope.home, home)
-    yield places.path_of(places.Scope.machine, home)
-
-
 def task_files(state: Path, slug: str | None) -> Iterable[Path]:
     """The additional files watched when a task is open."""
     if slug and SLUG.fullmatch(slug):
@@ -188,13 +150,6 @@ def documents(folder: Path) -> Iterable[Path]:
             rooms.clear()
             continue
         yield from (top / name for name in (*rooms, *names))
-
-
-def digest(paths: Iterable[Path], revision: str = "") -> str:
-    """A version of the files and the results of the owner's acts."""
-    found = sorted(filter(None, map(stamped, paths)))
-    shown = repr((found, revision))
-    return hashlib.sha256(shown.encode()).hexdigest()[:DIGITS]
 
 
 def look(

@@ -7,12 +7,11 @@ A tick reads what is cheap every time: the stamps of the watched files (`watched
 server's results of the owner's acts (`live.py`), every local branch's tip and origin's copy of
 each branch the settings read in one `git for-each-ref`, and `forge.json` at the wall clock,
 for the pull requests a missed look starves (`missed.py`). The rest is read again only when its
-inputs moved: the records whose `task.json` moved when a stamp moved; the settings when a
-branch tip, origin's copy of origin's default branch or of the base its file names,
-`.git/HEAD`, origin's default branch or a settings file moved, since the team's file counts as
-the newer copy of the base branch has it (`settings/base.py`, `settings/base_copy.py`); a task's
-branch facts when its tip or the base's tip moved; the terminal's sessions and the merge bases
-once in `REFRESH_SECONDS`.
+inputs moved: the records whose `task.json` moved when a stamp moved; the settings when an
+input of their load moved, by the keeper the Inbox look and the merge duty share
+(`settings/views_kept.py`), with this tick's read of the tips; a task's branch facts when its
+tip or the base's tip moved; the terminal's sessions and the merge bases once in
+`REFRESH_SECONDS`.
 """
 
 from dataclasses import dataclass, field
@@ -21,7 +20,7 @@ from typing import TYPE_CHECKING
 from lem.board import watched
 from lem.board.pages import missed, snapshot
 from lem.board.views import branch, gather, world
-from lem.settings.board import for_views
+from lem.settings import views_kept
 from lem.store import places, survey, tasks
 
 if TYPE_CHECKING:
@@ -43,15 +42,13 @@ type Facts = tuple[str, branch.Branched]
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Kept:
     """One workspace's board: its snapshot, every local branch's tip, each task's branch facts
-    with the tips they were read at, the digest of the watched files with the acts' results and
-    the digest of the settings' inputs, the version, when the live facts were read, and why the
-    branches did not read."""
+    with the tips they were read at, the digest of the watched files with the acts' results,
+    the version, when the live facts were read, and why the branches did not read."""
 
     found: snapshot.Snapshot
     tips: Mapping[str, str]
     branches: Mapping[str, Facts]
     files: str
-    inputs: str
     version: str
     live_at: float
     problem: str | None = None
@@ -87,20 +84,19 @@ class Tick:
         stamps and the tips are read before what they stand for, so a write between the two
         leaves the board's version older than its contents, and its pages owe a refresh."""
         stamps = watched.look(self.here.where.state, self.home, revision=acts).version
-        tips, problem = snapshot.tips_of(self.here, base_of(self.before))
-        inputs = inputs_of(self.here.where.checkout, self.home, tips)
-        found = self.found(self.settings(inputs), stamps, tips)
+        tipped = snapshot.tips_of(self.here, base_of(self.before))
+        tips = tipped.tips
+        found = self.found(self.settings(tipped), stamps, tips)
         return Kept(
             found=found,
             tips=tips,
             branches=self.branches(found, tips),
             files=stamps,
-            inputs=inputs,
             version=version_of(
                 found, tips, stamps, missed.starved(self.here.where.state, found)
             ),
             live_at=self.now if self.live_due() else self.live_at(),
-            problem=problem,
+            problem=tipped.problem,
         )
 
     def live_due(self) -> bool:
@@ -112,12 +108,11 @@ class Tick:
         """When the live facts kept were read."""
         return self.before.live_at if self.before else self.now
 
-    def settings(self, inputs: str) -> Loaded:
-        """The settings kept, or read again when one of their inputs moved."""
-        if self.before is not None and self.before.inputs == inputs:
-            return self.before.found.loaded
+    def settings(self, tipped: snapshot.Tipped) -> Loaded:
+        """The settings kept, or read again when one of their inputs moved
+        (`settings/views_kept.py`), with the tick's one read of every branch's tip."""
         checkout, git = self.here.where.checkout, self.here.ports.git
-        return for_views(checkout, self.home, self.environ, git)
+        return views_kept.loaded(checkout, self.home, self.environ, git, tipped.found)
 
     def found(
         self, settings: Loaded, files: str, tips: Mapping[str, str]
@@ -184,14 +179,6 @@ def recorded(state: Path, slug: str) -> bool:
     """Whether `state` holds a record of the task `slug`; a name that is no task's has none."""
     named = places.SLUG.fullmatch(slug) is not None
     return named and (places.task_folder(state, slug) / tasks.RECORD).is_file()
-
-
-def inputs_of(checkout: Path, home: Path, tips: Mapping[str, str]) -> str:
-    """The digest of what the settings' load reads: every local branch's tip, origin's copy of
-    each branch it reads (`snapshot.tips_of`), and the stamps of the files it reads."""
-    return watched.digest(
-        watched.settings_files(checkout, home), repr(sorted(tips.items()))
-    )
 
 
 def version_of(

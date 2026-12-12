@@ -1,0 +1,45 @@
+"""The stamp of a file and the digest of many: what proves a fact read from files unchanged while
+the files stay (the board's version, the settings kept by `settings/views_kept.py`).
+
+A stamp is the file's name, inode, size and modification time, read through a link: a whole
+write (`files.write_whole`) writes at a link's target and replaces the file by a rename, which
+gives it a new inode, so the stamp of the link itself would not move.
+"""
+
+import contextlib
+import hashlib
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import os
+    from collections.abc import Iterable
+    from pathlib import Path
+
+DIGITS = 16
+
+type Stamp = tuple[str, int, int, int]
+
+
+def stamped(path: Path) -> Stamp | None:
+    """A file's name, inode, size and change time, through a link. A link whose target is gone
+    or cannot be reached is stamped as the link; a path that is not there stamps as nothing."""
+    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
+        facts = followed(path)
+        return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
+    return None
+
+
+def followed(path: Path) -> os.stat_result:
+    """The facts of `path` through a link, or of the link itself when its target is gone or
+    cannot be reached (a loop of links)."""
+    try:
+        return path.stat()
+    except OSError:
+        return path.lstat()
+
+
+def digest(paths: Iterable[Path], revision: str = "") -> str:
+    """A version of the files `paths` and of the words `revision` beside them."""
+    found = sorted(filter(None, map(stamped, paths)))
+    shown = repr((found, revision))
+    return hashlib.sha256(shown.encode()).hexdigest()[:DIGITS]

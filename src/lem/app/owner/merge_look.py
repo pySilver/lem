@@ -7,6 +7,7 @@ from lem.app.owner import merge_bases, read_order
 from lem.kernel import paths
 from lem.model.owner import due
 from lem.model.owner.looks import Look, MergeBasis
+from lem.settings import views_kept
 from lem.settings.board import for_views
 
 if TYPE_CHECKING:
@@ -30,14 +31,17 @@ def bases_of(here: Here, records: tuple[Record, ...]) -> merge_bases.Bases:
 
 
 def branch_of(here: Here) -> Branch:
-    """The board's branch settings, with peer settings left to their reader."""
-    return loaded_of(here).settings.branch
+    """The board's branch settings, with peer settings left to their reader, read now: the
+    server's merge reads them for its act (`board/duties/merge_run.py`)."""
+    home = here.home or paths.home(os.environ)
+    return for_views(here.where.checkout, home, os.environ).settings.branch
 
 
 def loaded_of(here: Here) -> Loaded:
-    """The board's settings, with peer settings left to their reader."""
+    """The board's settings, with peer settings left to their reader, kept while every input
+    of their load stays (`settings/views_kept.py`)."""
     home = here.home or paths.home(os.environ)
-    return for_views(here.where.checkout, home, os.environ)
+    return views_kept.loaded(here.where.checkout, home, os.environ)
 
 
 def look(record: Record, basis: MergeBasis) -> Look:

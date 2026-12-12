@@ -14,13 +14,20 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.app.sessions.here import Here
+    from lem.ports.git_refs import Tips
     from lem.settings.effective import Effective
     from lem.settings.load import Loaded
     from lem.store.survey import Survey
 
 
-# The tips by name, and why none read when git did not say.
-type Tipped = tuple[dict[str, str], str | None]
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Tipped:
+    """The tips a board reads by name (`tips_of`), git's read of every branch they come from
+    (None when git did not say), and why none read."""
+
+    tips: dict[str, str]
+    found: Tips | None = None
+    problem: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -96,18 +103,21 @@ def with_files(found: Snapshot, loaded: Loaded, read: Survey) -> Snapshot:
 def tips_of(here: Here, base: str | None) -> Tipped:
     """Every local branch's tip by its name, and by its full ref origin's copy of each branch
     the settings read (`settings/base.py`): origin's default branch and the base `base` that
-    its file names. All in one read; none, and why, when git did not say. Origin's copies are
-    there so that a commit of the team's file that a fetch brings to origin's copy alone moves
-    the tips, which the settings' load reads (`base_copy.newest`)."""
+    its file names. All in one read, which the settings' keeper takes too
+    (`settings/views_kept.py`); none, and why, when git did not say. Origin's copies are there
+    so that a commit of the team's file that a fetch brings to origin's copy alone moves the
+    board's version, as it moves the settings the board reads (`base_copy.newest`)."""
     checkout = here.where.checkout
     try:
         found = here.ports.git.branch_tips(checkout)
     except Unanswered as error:
-        return {}, f"The branches of {checkout} did not read: {error}"
+        return Tipped(
+            tips={}, problem=f"The branches of {checkout} did not read: {error}"
+        )
     fetched = found.fetched
     read = sorted({name for name in (found.default, base) if name in fetched})
     copies = {f"{FETCHED}{name}": fetched[name] for name in read}
-    return {**found.local, **copies}, None
+    return Tipped(tips={**found.local, **copies}, found=found)
 
 
 def fetched_in(tips: Mapping[str, str]) -> dict[str, str]:
