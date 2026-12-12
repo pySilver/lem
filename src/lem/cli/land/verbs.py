@@ -10,6 +10,7 @@ VERBS = (
     ("alike", "lem.cli.land.alike"),
     ("checks", "lem.cli.land.checks"),
     ("read", "lem.cli.land.read"),
+    ("round", "lem.cli.land.round"),
     ("stop", "lem.cli.land.stop"),
     ("answer", "lem.cli.land.answer"),
     ("file", "lem.cli.land.file"),
