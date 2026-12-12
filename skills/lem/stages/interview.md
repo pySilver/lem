@@ -428,7 +428,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    way b"), then `--unchanged`. `3b` changes criterion 3 (second and
    third parts). His note "One pull request" on criteria with part headings, with his Approve or
    Yes, is his yes and a direction: write it into `directions.md`, log it as `stages/feature.md`
-   says (`lem decisions log SLUG --by owner --what "the split" ...`), and no part is made.
+   says (`lem decisions log SLUG --by owner --what "the split" ...`), and no part is made. His
+   note that orders parts ("the Android list after the iOS button") changes that part's heading
+   mark, `(after ios-save-button)` (`stages/feature.md`, "The criteria in groups"): it is his No
+   and a change (first to third parts, `lem criteria change SLUG --file ...`), never a direction
+   with `--unchanged`.
    **His note on the attached file.** A note he puts on a line of the copy of `criteria.md` that
    the Inbox's question of the criteria attaches is his note on the criteria, read by the same
    rule; its words, with the line of `criteria.md` it names, are HIS NOTE below. His "also cover
@@ -560,8 +564,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the end of step 7. Nothing refuses it because he wrote the request himself, said No to the
    criteria or changed them before. Criteria in groups for parts take Lem's proposal with this
    approval: log it as a decision of Lem's, `lem decisions log SLUG --by lem --what "the split"
-   --chose "three parts: PART-A, PART-B, PART-C" --why "WHY"`, which the feature's pull request
-   lists, then "The split" of `stages/feature.md`. Each part's pull request into `feature/SLUG`
+   --chose "three parts: PART-A (independent), PART-B (after PART-A), PART-C (after PART-A)"
+   --why "WHY"`, each part with its need as its heading's mark gives it, which the feature's pull
+   request lists, then "The split" of `stages/feature.md`. Each part's pull request into `feature/SLUG`
    waits for his merge as any task without him does, and only he merges `feature/SLUG` into the
    base.
 

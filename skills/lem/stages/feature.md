@@ -40,23 +40,24 @@ read of step 8 of "The request" with `--track full --then interview --wait inter
 ## The criteria in groups
 
 At step 4 of the interview, or as the lead of a complete request writes them, write the criteria
-in one group for each part, in the order the parts are built, and one group for what only the
-whole feature meets, when a criterion does. The numbers run on across the groups:
+in one group for each part, in the order in which a part takes a free place, each after every
+part it names, and one group for what only the whole feature meets, when a criterion does. The
+numbers run on across the groups:
 
 ```
 ## Acceptance criteria
 
 Size: full, because the server and both apps save an item, in three parts.
 
-### save-endpoint: the server saves an item and returns it
+### save-endpoint: the server saves an item and returns it (independent)
 
 1. A saved item comes back from the server: item 17 saved by Ania is in her list.
 
-### ios-save-button: the iOS app saves the item it shows
+### ios-save-button: the iOS app saves the item it shows (after save-endpoint)
 
 2. The iOS app saves the item on its screen: a tap on Save adds item 17 to her list.
 
-### android-saved-list: the Android app lists the saved items (independent)
+### android-saved-list: the Android app lists the saved items (after save-endpoint)
 
 3. The Android app lists her saved items: item 17 is in the list after a refresh.
 
@@ -65,10 +66,25 @@ Size: full, because the server and both apps save an item, in three parts.
 4. An item saved on the iOS app shows on the Android app: item 17 shows on both.
 ```
 
-- A part's heading is `### SLUG: WHAT IT DOES`. The slug follows step 2 of "The request" and is
-  free: no task has it. The words are the part's ask.
-- Each part waits for the part before it. A heading that ends in `(independent)` waits for none
-  and starts at once.
+- A part's heading is `### SLUG: WHAT IT DOES (NEED)`. The slug follows step 2 of "The request"
+  and is free: no task has it. The words before the mark are the part's ask.
+- Each heading you write ends in its need: `(after SLUG)` for the part whose result it needs,
+  `(after SLUG-A, SLUG-B)` for two, and `(independent)` for none. A part waits only for the parts
+  its mark names, until each lands in `feature/NAME`; a part with `(independent)` starts at the
+  split. A part names only parts whose headings come above its own: the split refuses a name
+  below it, one that is no part of the split, and the part's own, with the heading, the name and
+  the fix. The order of the headings only says which waiting part gets its turn first when
+  several are ready. A heading with no mark, which only criteria approved before the marks hold,
+  waits for the heading directly above it, and the first heading for none.
+- An order the owner gives in his own words ("the Android list after the iOS button") is a mark,
+  `(after ios-save-button)` in that part's heading, also when the part needs nothing of the other.
+  A mark in criteria of his yes is his order: no read lifts the part's wait, only his word does
+  (`stages/start.md`, "His word to build"), and only his new yes to criteria without the mark
+  removes the mark. His note that orders parts after you put the criteria to him is a change of a
+  heading (`stages/interview.md`, step 6).
+- When Lem splits with no yes of his to the headings (the lead's split, a feature that runs
+  without him), its decision of the split names each part and its need ("The split"), and the
+  feature's pull request lists it.
 - `### The whole feature` holds what only the joined parts meet, and is left out when each
   criterion belongs to a part. The tester of the end writes its tests ("The end").
 - A part is one pull request a reviewer reads in one sitting (a guess, not a measurement). A part
@@ -77,9 +93,9 @@ Size: full, because the server and both apps save an item, in three parts.
 At step 5, show each group under its heading. The personas read the whole set once.
 
 At step 6, the criteria's ask shows each group under its heading, as `criteria.md` has them. Say
-in the conversation before it the order of the parts and the parts that start at once, and that
-his note "One pull request" builds them as one. His yes approves the criteria and the split
-together:
+in the conversation before it, by their marks, the parts that start at once and the parts that
+wait, each with the part it waits for, and that his note "One pull request" builds them as one.
+His yes approves the criteria and the split together:
 
 - **His yes**, on the page or typed here (in his Inbox when the criteria went there): step 7, and then "The split", in the place of
   `stages/start.md`. A task whose record holds `plan_only` (his "plan only") is the one
@@ -97,6 +113,14 @@ together:
   is "One pull request".
 
 ## The split
+
+When the newest approval is not his yes (`by` in `lem criteria approved NAME` is not `owner`: the
+lead's `--read` or `--alone` of `stages/plan.md`, step 1, or a feature that runs without him) and
+`lem decisions list NAME` holds no decision on "the split", log one first, `--by lead` as a lead
+and `--by lem` otherwise, whose `--chose` names each part and its need: `lem decisions log NAME
+--by lead --what "the split" --chose "three parts: save-endpoint (independent), ios-save-button
+(after save-endpoint), android-saved-list (after save-endpoint)" --why "WHY"`. The feature's pull
+request lists it.
 
 ```bash
 lem task split NAME --file TASK_DIR/criteria.md
@@ -116,8 +140,10 @@ NAME, then the split`. A split that was cut off makes only what is missing when 
 
 1. Write `branch:` and `worktree:` of NAME's `brief.md` again, with `branch` and `worktree` of the
    result: the lead of the end works there.
-2. For each slug in `starts`, `open-task-session`: `lem session open PART --why new`. The other
-   parts wait for the part before them, and the board's server opens each at its turn.
+2. For each slug in `starts`, `open-task-session`: `lem session open PART --why new`. These are
+   the parts with `(independent)` and the first heading. Each other part waits for the parts its
+   mark names, and the board's server opens it at its turn once they landed in `feature/NAME`,
+   in the order of the headings when several are ready.
 3. The tick ("The ticks").
 4. Say in one line the parts, which start now and which wait. Then write `handoff.md`, and close
    this session as step 7 of "The request" says: `lem session close NAME --why handoff --when-unselected` with
@@ -134,12 +160,17 @@ its plan of the whole, and not before (`stages/plan.md`, step 3).
 
 1. Write the split's file, `TASK_DIR/criteria-split.md`: his approval (`lem criteria approved
    NAME`), each criterion's number, sentence and case word for word, with a heading of "The
-   criteria in groups" over each group. The split refuses a file that changes a word, and names
-   that criterion: write the groups again with his exact words.
+   criteria in groups" over each group, its mark naming the part's need. The split refuses a file
+   that changes a word, and names that criterion: write the groups again with his exact words.
+   The file keeps his numbers in their order, and a part names only a part above it, so a group
+   that needs a group below it cannot be its own part: put the two groups, with each group
+   between them, in one part. When that leaves fewer than two parts, the plan stays whole
+   (`stages/plan.md`, step 2, "When it cannot").
 2. Log the split with its reason, which the feature's pull request lists: `lem decisions log
-   NAME --by lead --what "the split" --chose "two parts: PART-A, PART-B" --why "WHY"`, the why
-   with the count of tasks ("the plan needs eleven tasks; criteria 1 to 4 and 5 to 9 are two
-   outcomes").
+   NAME --by lead --what "the split" --chose "two parts: PART-A (independent), PART-B (after
+   PART-A)" --why "WHY"`, the `--chose` with each part and its need as its heading's mark gives
+   it, the why with the count of tasks ("the plan needs eleven tasks; criteria 1 to 4 and 5 to 9
+   are two outcomes").
 3. Remove the plan file you began, when you committed none: each part's lead writes its own.
    Then `lem task split NAME --file TASK_DIR/criteria-split.md`, and its fix when it refuses
    your worktree's branch. End your span, `lem task span NAME lead end`.
