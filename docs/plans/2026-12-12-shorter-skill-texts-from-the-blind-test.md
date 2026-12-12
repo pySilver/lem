@@ -1,0 +1,57 @@
+# Shorter skill texts from the blind test
+
+careful: yes, because the topic "A change bends a ruling of the owner: a ruling in docs/rulings/rulings.md is reopened only by asking him" is in reach: each of the 18 texts holds rules that carry his rulings, and a cut that drops or changes one sentence bends that ruling without his word.
+
+## Acceptance criteria
+
+Size: full, because the change cuts 18 texts that agents read in every task, and each cut has to be read against the base's text, which moved since the test's snapshot.
+
+1. Each of the 18 texts the test chose gets its shortened version's cuts, applied to the text as it is on `main` today; for example, `agents/lem-builder.md` says "Each but the first names a prompt: read that file and follow it." once before its list of jobs, instead of repeating "Read that file and follow it" in each job.
+2. Wherever the blind test's reader found that a shorter version lost or changed a rule and wrote down the fix, the fix is in the new text; for example, rule 13 of `agents/lem-builder.md` still ends "the review finds each lowered bar, and one whose reason it does not hold makes the pull request not green."
+3. Where main changed a sentence after the blind test ran, the new text keeps main's words, and the pull request lists each cut that hit such a sentence and what was done with it; for example, the command table that now lives in `skills/lem/commands.md` does not come back into `skills/lem/SKILL.md`, and `commands.md` is unchanged.
+   1. Commit 0ad4b8840 moved the command table out of `skills/lem/SKILL.md` into `skills/lem/commands.md`.
+   2. The Opus version of `skills/lem/SKILL.md` still holds that table, with cuts in it.
+   3. After the change, `skills/lem/SKILL.md` holds no command table, and `skills/lem/commands.md` is as `main` has it.
+4. A check script compares each old text with its new one and finds every rule, command, path, sourced number, quote and heading still there, except repeats listed as removed in that text's list of cuts; the pull request names the script and shows its last line for each file, and `lem ask show SLUG` is still in `skills/lem/prompts/session.md`.
+5. `skills/lem-panel/references/messages.md` is the same as on `main`: the test kept its original, since its Opus version saved 63 words.
+6. Each line of `tests/unit/texts/word_limits.toml` for a replaced text goes down to the text's new count where that count is under the line, and stays where the count is over it, and `total` is the sum of the lines: `skills/lem/harness/claude-code/review-tool.md` has 791 words and a line of 791 on `main`, and its line is its new count after the change.
+
+## How it works
+
+The test's result is in the task directory, folder `shorter-texts/`: for each text `NAME/original.md` (the text at 925079bba), `NAME/new.md` (the Opus version), `NAME/cuts.md` (its list of cuts) and `NAME/verdict.md` (the Fable reader's result, with its repairs). `README.md` there has the table of the 19 texts and the repair of each.
+
+A version is no copy over its file: `main` moved 15 commits since 925079bba, and 18 of the 19 files changed. A three-way merge applies the cuts: `git merge-file -p BASE ORIGINAL NEW`, with BASE the file of the worktree, ORIGINAL the snapshot and NEW the Opus version. A probe in the task directory (`probe/`, 2026-12-12) ran it on the 18 files: 6 merged with no conflict and 12 had 1 to 6 conflicting hunks, 43 in all. A conflict is a place where `main` and the cut both changed the same lines; there the builder reads the cut in `cuts.md` against the sentence of `main`, keeps the words of `main`, and applies the cut only where its reason still holds in them.
+
+```mermaid
+flowchart TD
+  A["A hunk of the merge"] --> B{"Did main change these lines after 925079bba?"}
+  B -->|"no"| C["The cut goes in as the Opus version has it"]
+  B -->|"yes"| D{"Does the reason of the cut still hold in the words of main?"}
+  D -->|"yes"| E["The cut goes in, on the words of main"]
+  D -->|"no"| F["The words of main stay, and the report names the cut"]
+```
+
+The check of criterion 4 is a script in the task directory, `check.py`, from the `check` of the test's `shorter-texts/judge.py`: for a pair of files it lists each backtick span, fenced block, date, quote of 12 characters or more and heading of the first that is not in the second. Task 1 writes it; each task runs it on its files, and each item it lists is either named as a removed repeat in that file's `cuts.md` or goes back. Its output for each file goes into the builder's report.
+
+## Tasks
+
+1. **The check script and the six texts that merge with no conflict.** Serves criteria 1, 2, 4. Files: `check.py` in the task directory (no file of the repository), `skills/lem/stages/land-repair.md`, `skills/lem/prompts/merge.md`, `skills/lem-panel/SKILL.md` (with its two repairs), `skills/lem/harness/claude-code/review-tool.md`, `skills/lem/stages/start.md`, `skills/lem/prompts/writing.md`. Tests after: a change of a stage file has no test (`AGENTS.md`, "Checks"); the check script is its proof.
+2. **The texts of a task session's system prompt.** Serves criteria 1 to 4. Files: `skills/lem/SKILL.md`, `skills/lem/prompts/session.md` (its repair), `skills/lem/harness/claude-code.md`. Starts after task 1. Tests after: as task 1.
+3. **The shape's texts.** Serves criteria 1 to 4. Files: `skills/lem/stages/new.md` (two repairs), `skills/lem/stages/interview.md` (two repairs), `skills/lem/harness/claude-code/ask-owner.md`. Starts after task 1, beside tasks 2, 4 and 5. Tests after: as task 1.
+4. **The landing's texts.** Serves criteria 1 to 4. Files: `skills/lem/stages/land.md` (its repair), `skills/lem/stages/land-owner.md` (its repair), `skills/lem/prompts/review.md`. Starts after task 1, beside tasks 2, 3 and 5. Tests after: as task 1.
+5. **The build's texts.** Serves criteria 1 to 4. Files: `skills/lem/stages/plan.md`, `skills/lem/stages/build.md` (its repair), `agents/lem-builder.md` (its repair). Starts after task 1, beside tasks 2, 3 and 4. Tests after: as task 1.
+6. **The word limits.** Serves criteria 5 and 6. Files: `tests/unit/texts/word_limits.toml`: each replaced text's line goes down to its new count where that is under the line, and `total` becomes the sum of all lines. Starts after tasks 1 to 5. It also checks that `skills/lem-panel/references/messages.md` has no change on the branch. Tests after: the existing `tests/unit/texts/test_word_counts.py` holds the table against the tree.
+
+## Decisions
+
+- The cuts go in by a three-way merge, with the Opus version as the other side, and not by hand edits from `cuts.md`: the merge applies every cut whose lines `main` did not touch exactly as the reader judged it, and stops at each place `main` moved. The 43 conflicting hunks are the cuts that criterion 3 asks to read again.
+- The optional repairs of the README's table (harness: "read once per session"; start: the fast track's quoted line; merge: one optional reason) are taken where the line they restore is still in the base, since each restores a sentence the reader found weakened, at a cost of a few words. land-repair's "reflow one paragraph" is taken.
+- The repairs that the README's table names as "port 56ce8a5b8" are no repair here: the base holds that commit, and the merge keeps its words.
+- A line of `word_limits.toml` goes down only: 16 of the 17 texts with a line are over their line on `main` and stay over it after the cuts, so their lines stay; a line goes up only on the owner's word (`docs/rulings/rulings.md`, "The plan, the build and the tests"). `skills/lem-panel/SKILL.md` has no line, since the table covers `skills/lem/` and `agents/`.
+- `total` becomes the sum of the lines after the change, as criterion 6 says. On `main` it is 115,260 and the lines add up to 125,144 (`bc`, 2026-12-12), so this raises it. The owner approved criterion 6 as written in the Inbox on 2026-12-12, after the criteria's explainer told him that its sentence raises `total` (options 6a and 6b, no pick): that approval is his word for the raise, and the commit of task 6 says so.
+- No documentation task: no page of `docs/` quotes these texts, and criterion 4 keeps their headings, which other texts cite. The landing's polish pass checks for a document made false.
+
+## Not verified
+
+- That an agent that reads a shorter text acts the same: the blind test's reader judged each rule by its words, and no task ran on the new texts before the merge. A change to a stage file has its test in a real task (`AGENTS.md`, "Checks").
+- The saving in the plan limit: about 0.5% to 0.8% of a week, an unmeasured estimate (the test's README).
