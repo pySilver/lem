@@ -126,7 +126,7 @@ class Landing(Frozen, frozen=True, kw_only=True):
     nothing clears either (a key Lem 0.4.27 reads past too); `base_broken` keeps each
     criterion's test that Lem named as broken by the base and not by the polish pass, whose
     files the repair builder may change, and which the pull request lists; no new round and no
-    start over clears it, since the branch still holds each repair (a key Lem 0.4.29 reads
+    start over clears it, since the branch still holds each repair (a key Lem 0.4.30 reads
     past; none in a record of that release)."""
 
     round: int = 1
