@@ -4,7 +4,8 @@ questions 1, 7 and 8 of its talk): the body holds a few lines for each, the crit
 command, the base commit and each file with the lines its diff adds and removes, as one of the
 body's parts; the details hold the diff of its files from the base in a fold; a task with no named
 test has no such part; and a named test whose command left its criterion's test lines makes the
-request not green."""
+request not green, save one the newest review named out of reach, which the landing deletes (the
+owner's ruling "A test only for a break worth catching")."""
 
 import re
 from typing import TYPE_CHECKING
@@ -15,6 +16,7 @@ from lem.app.landing import pr_repaired, pr_text
 from lem.model.landing import green, repaired
 from lem.model.landing.propose_facts import Facts
 from lem.records.criterion import CriterionTest
+from lem.records.landing.review import OutOfReach
 from lem.records.landing.start import BaseBroken
 from unit.landing.broke import REFERENCE
 from unit.landing.proposals import FULL_NOTES, TESTED, full, with_landing
@@ -121,3 +123,14 @@ def test_a_named_test_whose_command_left_its_line_is_not_green() -> None:
     assert reason.text is not None
     assert "criterion 1" in reason.text
     assert "sh tests/old.sh" in reason.text
+
+
+def test_a_named_test_the_review_named_out_of_reach_stays_green_once_deleted() -> None:
+    record = named("sh tests/old.sh")
+    landing = record.landing
+    assert landing is not None
+    reach = OutOfReach(criterion=1, path="tests/t.sh", test="test_t")
+    last = replace(landing.reviews[-1], out_of_reach=(reach,))
+    reviews = (*landing.reviews[:-1], last)
+    trimmed = replace(record, landing=replace(landing, reviews=reviews))
+    assert green.found(trimmed, ()) == ()

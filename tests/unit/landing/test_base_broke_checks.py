@@ -1,8 +1,8 @@
 """A criterion's test that a base move breaks after the polish pass ended is named in the checks
 (criterion 7 of `docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`, task 2, and
 questions 2, 3 and 5 of its talk): the checks run a red test again at the pass's end only after a
-rebase that moved the branch in the second the pass ended or later, or after a pass that made no
-commit (decision 12 of the task's record); a run with a test green at the pass's end keeps the
+rebase or a builder's resolution of a conflict that moved the branch in the second the pass ended
+or later, or after a pass that made no commit (decision 12 of the task's record); a run with a test green at the pass's end keeps the
 check's own refusal over all its red tests and still names the base's (decision 17); and a
 recheck of an approved task that the checks refuse `base-broke` fails as a red one does."""
 
@@ -16,7 +16,7 @@ from lem.model.landing import base_broken, checks_red, merge_recheck
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.propose import Standing
 from lem.records.landing.record import Landing
-from lem.records.landing.start import Based, PassRun, Polished
+from lem.records.landing.start import Based, PassRun, Polished, Resolution
 from unit.landing.broke import (
     REFERENCE,
     SEATS,
@@ -41,6 +41,9 @@ DONE = Polished(
     at=MOMENT,
 )
 MOVED = Based(tip=TIP, base=BASE, before=AFTER, carried=False, at=MOMENT)
+# A base step that took a builder's resolution of a conflict: it records the tip as it found it.
+TOOK = replace(MOVED, before=TIP)
+RESOLVED = Resolution(files=("README.md",), before=AFTER, after=TIP, base=BASE)
 # Each landing after the pass, and the commit the checks run a red test again at, or None.
 LANDINGS = {
     "a-rebase-in-the-second-the-pass-ended": (
@@ -64,6 +67,22 @@ LANDINGS = {
         None,
     ),
     "no-rebase-after-a-pass-with-commits": (Landing(polished=DONE), None),
+    "a-resolution-of-a-conflict-after-the-pass": (
+        Landing(polished=DONE, based=TOOK, resolution=RESOLVED),
+        AFTER,
+    ),
+    "a-resolution-that-waits": (
+        Landing(polished=DONE, based=TOOK, resolution=replace(RESOLVED, after=AFTER)),
+        None,
+    ),
+    "a-resolution-before-the-pass-ended": (
+        Landing(
+            polished=DONE,
+            based=replace(TOOK, tip=AFTER, before=AFTER),
+            resolution=replace(RESOLVED, before=OTHER, after=REFERENCE),
+        ),
+        None,
+    ),
     "a-pass-not-done": (
         Landing(polished=replace(DONE, after=None, run=None), based=MOVED),
         None,

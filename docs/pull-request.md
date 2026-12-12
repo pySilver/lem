@@ -72,7 +72,8 @@ A pull request is not green when one of these is true:
   because the change is absent. For example, the test stopped before it ran, because a
   helper file was not there. Or the test was skipped on the branch;
 - the base broke a criterion's test, and the test line of its criterion does not hold its
-  command;
+  command. When the review found that this test can affect
+  [no topic](flow.md#the-checks-and-the-review), the landing deletes it, and this reason does not apply;
 - a criterion changed during the build. You can clear this reason if you approve the revised
   criteria. Lem also omits this reason for a change you make through a breaker, after you answer
   Yes or No to that change;

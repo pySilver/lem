@@ -9,7 +9,8 @@ so that no rebase and no resolution of a conflict cuts a part of it.
 
 One fact of it makes the request not green (`green_checks.dropped`): a named test whose command
 is no longer on its criterion's test lines, since a repair builder may change those lines after
-the polish pass and the request's green is the one place a dropped proof shows.
+the polish pass and the request's green is the one place a dropped proof shows; save a test the
+newest review named out of reach, which the landing deletes.
 """
 
 import re

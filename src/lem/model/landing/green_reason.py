@@ -20,7 +20,8 @@ The kinds, each the rule that gives it, and its subject:
   no verdict on (`green_proof.reasons`); its criterion's number, with its command among its
   facts.
 - `dropped`: a criterion's test that Lem named as broken by the base whose command is no
-  longer on its criterion's test lines (`green_checks.dropped`); its criterion's number, with
+  longer on its criterion's test lines, save one the newest review named out of reach
+  (`green_checks.dropped`); its criterion's number, with
   its command among its facts.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
 - `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):
