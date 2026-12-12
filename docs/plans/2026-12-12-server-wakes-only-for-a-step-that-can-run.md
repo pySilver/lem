@@ -65,6 +65,60 @@ Four to five open landing tasks in one repository, one look every 20 seconds. Th
 3. **The stage texts** (criteria 6, 7 and the session's part of 8; no mark: a stage text has no test). `skills/lem/stages/land.md`: the line "run `lem land checks SLUG --status` at each of your turns" goes whole, its `overdue` part too: only a look while the run holds the lock computes `overdue` (`checks_watch.watched`; `status` gives false once the lock is free, and the run's end message, `fixed_said.new_line`, names none), so no reader is left at the end of the run. The owner still reads it where he asks: the answer of `lem land next SLUG --record` during a run carries the `overdue` and its `say` of `checks_watch.status` (Task 2) (plan talk, question 12); the session waits for the end of the background command it started and for the server's wake, and sets no timer. `skills/lem/stages/land-owner.md`: the server sends the `refused` wake of a recheck once for a tip and base, only when no recheck and no gap repair of that tip runs and no turn of the session runs. `skills/lem/prompts/session.md`, "A wake-up": after the check that this session still carries the task (`lem session list SLUG`, which stays), the read of a `refused` wake in a landing is one call, `lem land next SLUG --record`, in place of `lem task show SLUG` and `lem waiting --task SLUG`; when its `job` names work in progress (a builder, the checks, a merge agent), the session says no line to the owner and ends its turn; when it names none, it takes the due step the answer names, and a red end of the checks with no job is the repair (plan talk, question 8); and the owner's "where is SLUG?" in a landing is answered from `lem land next SLUG --record` in plain words, with no `lem land next` and no fetch. `skills/lem/SKILL.md`: the paragraph of the server and the paragraph of who takes a landing's due step say that the server wakes an open task's session once for its own free step, and that the row after 45 minutes stays for a step that still did not move. Files: `skills/lem/stages/land.md`, `skills/lem/stages/land-owner.md`, `skills/lem/prompts/session.md`, `skills/lem/SKILL.md`.
 4. **The documentation** (writer; last). The pages of `docs/` that say how the server wakes a task's session, what "Waits for you" shows for an open task whose session did not start its step, and how a session waits during its checks (`docs/board.md` and each other page a grep for `wake`, `Waits for you`, `--status` and `stopped` finds): the open task's own step gets one wake from the server, the row after 45 minutes stays, and `lem land next SLUG --record` answers where a task stands. Each page stays in ASD-STE100, and a changed page is looked at on the built site at the widths `AGENTS.md` names.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, GPT 6.3 Astra at high effort as its pane's status line showed (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`). Another family than the defender's.
+- Defender: Claude Code, Opus 5.5 at high effort as its pane's status line showed.
+
+The talk had 4 turns and 11 questions (2 to 12). The say-back agreed with the criteria and the code, so it had no question 1. No question was raised after the first turn. No addition was refused. Each settled position below was settled by the two and not checked by the review.
+
+The questions, as the reviewer numbered them:
+
+2. **Settled** (a216800ed). The merge duty judged the front from the open tasks only (`merge.looked` passed only them to `bases_of`), so a second approval behind a recheck in `landing` read `start`. `looked` now passes every record. At the cause: the input of decision 2. Settled by the two, not checked by the review.
+3. **Design choice** (087dbd262 kept). The repair stops every merge-duty wake while a refusal of the proposed tip is on record, except the recheck of an approval that stands. That is a layer over decision 1, and decision 1 cites Lem's decision 13. Positions:
+   - Kept (the plan): today's test of `merge_wakes.reads` and `gaps`, so a refusal that `conflict.refused` wakes gets no second wake.
+   - Other side (reviewer): narrow the test to a refusal that `conflict.refused` wakes (`conflict.answered_by_session`, with no approval that stands). With the plan's test, the following gets no wake from either duty: GitHub refuses the owner's merge for a rule, then his careful word comes, and the turn stops before `start`.
+   - The ladder's pick: see "The ladder's picks".
+4. **Settled** (2cfa2032b). `merge_bases.needs_base` takes each open task with a proposal, so a first proposal, or one whose read was lost, gets its base and its `merge-review` wake. At the cause. Settled by the two, not checked by the review.
+5. **Settled** (03c98e5fa). "At rest" is now judged for each task, so the task that holds the front gets the wake for its own read. Today's code never wakes it. At the cause. Settled by the two, not checked by the review.
+6. **Design choice** (6df134073 kept). The repair changed decision 3, at the cause: a merge agent whose dispatch has no read is a job. Positions:
+   - Kept (the plan): no read on record names the dispatch.
+   - Other side (reviewer): no *settled* read names it. A refused first reply is on record and names the dispatch (`app/landing/mergeread.act`). The agent then starts again on the same brief (`ask-merger.md`), and the plan's test would let a wake start a duplicate.
+   - Refuted part: the reviewer also said that a moved base misses the agent of the old base. A moved base is a new brief, so that is no duplicate.
+7. **Settled** (754bca464). The record for step 4 of criterion 2 is the owner's careful word after the proposal (`careful_words.after_proposal`). The common paths give no wake: a builder's commit moves the task to `landing`, and no commit makes the merge the owner's. Settled by the two, not checked by the review.
+8. **Design choice** (add2e9887 kept). The repair, at the cause: `--record` names the active job, and a late wake is that one read. Positions:
+   - Kept (the plan): the job is a builder span, the run of the checks or a merge agent. A red end of the checks is the repair.
+   - Other side (reviewer): the job is any step that holds the task's step lock. During a recheck, `fixed_run.took` holds the base lock through `base.act` and setup, and `checks_watch.status` then gives `step=base` and `running=false`. A red end counts only for the tip it ran on, because `fixed.holding` releases it on a new tip.
+9. **Settled**, by the defender's refutation. Criterion 3 says "as today". A red recheck wakes the session at the end of its own background command (`skills/lem/harness/claude-code.md`, "run-in-background"). A conflict wakes it by `conflict.conflicted`, once for each proposal. Settled by the two, not checked by the review.
+10. **Design choice** (06da89576 kept). The repair, at the cause: the basis is a base whose tree is on record, and a newer base from a wake gives the session as the actor. Positions:
+    - Kept (the plan): that rule; a landing that prepares names `start`, `base` or `checks`.
+    - Other side (reviewer): the actor of a wake can be out of date. Example: a gap wake on `d4`, then the builder ends with no commit, and the merge becomes the owner's. So the answer takes the step and actor only from the known basis, and names the newer base. `phases.PREPARING` also holds review, filing and proposal.
+11. **Design choice** (4227b7167 kept). The repair changed decision 6, at the cause: the time is the last look of the task's own pull request. Positions:
+    - Kept (the plan): no `Seen` gives "Lem has not looked at its pull request yet".
+    - Other side (reviewer): an absent `Seen` does not prove that. `forge.read` gives an empty look on a damaged file, `forge_open.watched` leaves out a parked landing, and `forge_look.written` drops the old `Seen` of a task it does not list. So the answer gives the workspace's last look and makes no claim about this pull request.
+12. **Settled** (07eb80d54). The line of `land.md` goes whole, with its `overdue` part, because `checks_watch.watched` computes `overdue` only during a run. The answer of `--record` carries it during a run. At the cause. Settled by the two, not checked by the review.
+
+Mechanisms that the repairs added:
+
+- The refusal test of question 3: a layer over decision 1 (cite: Lem's decision 13, and the existing `merge_wakes.refused`).
+- The merge agent as a job, question 6: at the cause (decision 3).
+- `job` and the overdue line in `--record`, questions 8 and 12: at the cause.
+
+Decisions that two questions named: decision 3, the job of a task, by questions 6 and 8.
+
+What changed in the plan, by task:
+
+- Task 1: `looked` passes every record (question 2); `needs_base` takes a proposal (question 4); "at rest" is judged for each task (question 5); the refusal test (question 3); a merge agent that has not answered is a job (question 6).
+- Task 2: `job` and the last checks' end (question 8); a basis with a known tree (question 10); the task's own last look (question 11); `overdue` during a run (question 12).
+- Task 3: the wake-up read is one call (question 8); the line of `land.md` goes whole (question 12).
+- "How it works" and "What it will not verify": the chart's tests, and the record of step 4 of criterion 2 (questions 3, 5, 6 and 7).
+
+### The ladder's picks
+
+Pending: the five design choices climb the ladder (`stages/plan.md`, step 5).
+
 ## Decisions of the plan
 
 - **One why for every wake of an open task's own step**: `refused`, as today's three wakes of `merge_wakes.py`, whose answer with no refusal on record is `lem land next SLUG`. It rests on Lem's decision 13 (the line keeps its name, since 0.4.31 drops a wake act whose reason it cannot decode, `src/lem/app/sessions/log.py`). So the key of criterion 1 is the tip and the base: two steps on one tip and one base get one wake, which is the ask's "no second wake for the same tip and base".
