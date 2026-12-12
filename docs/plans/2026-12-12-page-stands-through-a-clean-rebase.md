@@ -87,7 +87,12 @@ Mechanisms the repairs added:
 - the comparison of `diff_stat` (question 6): a layer over "the same is the exact merge tree", which cites the ask and criterion 1; closed;
 - the first-look rule (question 5): at the cause, on the ruling "A page with no code"; went to the ladder.
 
-No question was raised after the first turn. No addition was refused.
+No question was raised in the talk after the first turn. Two came from the brief checks of the ladder's panels after the talk, each **raised, not argued**, for the review before the pull request:
+
+- **His Merge is a decision he took, and the lines hold it.** `explainer_given.his_lines` puts each decision of the record `by: owner` under `## Each decision the owner took`, and his Merge of a tip is one (decision 16 of `merge-explainer-check-your-read`, the merge of 0b2b5913d). So after his Merge the lines differ, and by task 1 the page of the old tip never stands: the cause is "other lines" (`HIS`). The rounds the ask counts after a clean rebase that follow his Merge get a new page, as today. Place: task 1, `explainer_given.text_of`.
+- **A page tells facts that are not in the lines and that a rebase changes.** The real pages of PR 343 (`explainer-draft/0b2b5913d….md` against `872e659e0….md`) differ in the link to the whole diff (from the old base), in the line on other open tasks that touch the same files, and in the test counts the page tells (2,747 of 2,747 against 883 of 883), while `checks_line` gives "Checks: 1 command passed" for both. A page that stands keeps the old ones. Place: task 1 and `prompts/landing-explainer.md`, step 1.
+
+No addition was refused.
 
 What changed in the plan: task 1 takes the kept lines and notes, the diff counts and his last look, and names the part of the lines that differs (questions 2, 4, 5, 6, 8); task 2 keeps the copies at `--made`, passes the cause to the page record, and names the journeys it meets (questions 2, 4, 8, 9); task 3 says which picture comment it edits and the test doubles it extends (questions 7, 9); "What it will not verify" names the notes of a page of 0.4.31 (question 4).
 
