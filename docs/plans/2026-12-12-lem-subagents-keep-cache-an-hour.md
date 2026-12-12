@@ -11,6 +11,7 @@ Size: full, because the request came complete and takes the standard track with 
    2. Its lead starts a builder, and the builder runs `lem fence -- TEST`.
    3. The test run waits 14 minutes for a place at the gate.
    4. The builder's next request reads its cache: the cache entries of its requests are 1-hour entries in its transcript (`ephemeral_1h_input_tokens`), not 5-minute entries.
+   - no test: the change reaches no topic of flow.topics and no compatibility rule; the probe of task 1 (reports/01-agent-files.md) shows it once
 
 ## How it works
 
