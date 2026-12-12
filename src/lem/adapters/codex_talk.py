@@ -1,6 +1,9 @@
-"""The owner's conversation in the exact current Codex CLI thread, before or during a task."""
+"""The owner's conversation in the exact current Codex CLI thread, before or during a task, and
+the messages he typed there, the proof of his typed word on a command in his name
+(`own_turns`)."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -17,6 +20,7 @@ from lem.adapters import (
 )
 from lem.hooks import codex_transcript
 from lem.kernel.errors import Refusal
+from lem.ports.said import Said
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -119,3 +123,23 @@ def talk(environ: Mapping[str, str]) -> tuple[claude_talk.Turn, ...]:
             "the owner repeats the request as a new message in the same open Codex session",
         )
     return tuple(reader.turns)
+
+
+def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
+    """Each message the owner typed in the Codex CLI thread this command runs in, a turn he
+    opened or a text he typed into a running one, in order, read as `talk` reads them: Lem's
+    launch brief, a turn the mailbox recipe queued and a text of unknown origin are none of his
+    (`app/owner/word_typed.py`). Refused when the command runs in no thread whose rollout Lem
+    can read."""
+    turns = talk(environ)
+    thread = str(UUID(environ["CODEX_THREAD_ID"]))
+    return tuple(
+        Said(
+            channel="typed",
+            at=datetime.fromisoformat(turn.at),
+            text=turn.text,
+            session=thread,
+        )
+        for turn in turns
+        if turn.who == "owner" and turn.at
+    )
