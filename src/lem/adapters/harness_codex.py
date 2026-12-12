@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.ports.place import Place
+    from lem.records.sessions import SessionLine
 
 
 AGENT = codex_launch.AGENT
@@ -69,21 +70,6 @@ class CodexHarness:
                     )
         return tuple(found.values())
 
-    def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
-        """The Codex transcripts that count for each task, by the rule of `transcripts`, in
-        one pass of every `sessions.jsonl`. A task with no transcript is not in it."""
-        seen: set[str] = set()
-        found: dict[str, list[Transcript]] = {}
-        for line in sessions.logged(self.place.checkout / places.STATE, AGENT):
-            if line.transcript in seen:
-                continue
-            seen.add(line.transcript)
-            named = codex_messages.task_named(Path(line.transcript))
-            found.setdefault(named or line.task, []).append(
-                Transcript(path=line.transcript, claude=line.claude, agent=AGENT)
-            )
-        return {task: tuple(paths) for task, paths in found.items()}
-
     def signs(self, transcript: Transcript) -> Signs:
         """The latest signs of the native session."""
         return codex_rollout.signs(Path(transcript.path))
@@ -114,6 +100,27 @@ class CodexHarnessLooks(CodexHarness):
         """The release of the enabled Codex plugin in the target checkout."""
         folder = codex_plugins.installed(self.place.checkout, self.place.environ)
         return codex_plugins.version(folder)
+
+    def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
+        """The Codex transcripts that count for each task of the workspace (`by_task`)."""
+        return by_task(self.place.checkout / places.STATE)
+
+
+def by_task(state: Path) -> dict[str, tuple[Transcript, ...]]:
+    """The Codex transcripts of each task of the workspace whose state folder is `state`, in
+    one pass of every `sessions.jsonl`: each transcript once, for the task its launch prompt
+    names, else for the task of its first line. A task with no transcript is not in it."""
+    first: dict[str, SessionLine] = {}
+    for line in sessions.logged(state, AGENT):
+        first.setdefault(line.transcript, line)
+    found: dict[str, tuple[Transcript, ...]] = {}
+    for one in first.values():
+        task = codex_messages.task_named(Path(one.transcript)) or one.task
+        found[task] = (
+            *found.get(task, ()),
+            Transcript(path=one.transcript, claude=one.claude, agent=AGENT),
+        )
+    return found
 
 
 def bind(place: Place) -> CodexHarnessLooks:
