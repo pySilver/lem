@@ -100,6 +100,9 @@ REVIEW = {
     "careful_why": "one word of the README reaches nothing that must never go wrong",
 }
 SUBJECT = "docs: the README says receive"
+# A decision of the build's notes, under their `## Decisions` heading: the body of the pull
+# request holds it, as well as the details.
+DECIDED = "- the README keeps its one sentence: no reader asked for a second one"
 # The review agent's sentence on a test whose failure on the base shows the change is absent.
 SHOWN = "its assertion fails on the base, where the change is absent"
 # The acts of the ports, after each of which a process may be killed before its record.
@@ -244,11 +247,38 @@ class World:
     def record(self) -> Envelope:
         return json.loads((self.task_folder / "task.json").read_text())
 
+    def details(self) -> str:
+        """The text of the proposal's details, the file the record's proposal names (as
+        `merge_facts.texts_of` finds it); a record that names none fails here."""
+        named = self.record()["landing"]["proposed"].get("details")
+        assert named, "the record's proposal names no details file"
+        return (self.task_folder / named).read_text()
+
     def written(self, name: str, body: object) -> str:
         """A file the agent writes for a command, outside the repository."""
         path = self.folder / name
         path.write_text(body if isinstance(body, str) else json.dumps(body))
         return str(path)
+
+
+def under(text: str, heading: str) -> list[str]:
+    """The lines of `text` under `heading`, up to the next heading or fold mark; a text
+    without that heading fails here."""
+    lines = text.splitlines()
+    assert heading in lines, f"no {heading!r} in the text"
+    after = lines[lines.index(heading) + 1 :]
+    end = next(
+        (at for at, line in enumerate(after) if line.startswith(("#", "<"))),
+        len(after),
+    )
+    return after[:end]
+
+
+def brief_facts(world: World, shown: Envelope) -> Envelope:
+    """The facts of the merge agent's brief that `shown`, the envelope of `brief`, names:
+    the one JSON block of the brief's file."""
+    said = (world.task_folder / shown["result"]["brief"]).read_text()
+    return json.loads(said.split("```json\n", 1)[1].split("\n```", 1)[0])
 
 
 def made(folder: Path, monkeypatch: pytest.MonkeyPatch) -> World:
@@ -553,13 +583,13 @@ def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
     assert after["next"]["do"] == "done"
     assert_landed(world)
     named = world.record()["landing"]["proposed"]["text"]
-    text = (world.task_folder / named).read_text()
-    assert text.startswith("**Green.**")
-    assert "   - no test: the change keeps behavior; the suite holds it" in text
+    assert (world.task_folder / named).read_text().startswith("**Green.**")
+    details = world.details().splitlines()
+    assert "   - no test: the change keeps behavior; the suite holds it" in details
     assert (
         "- `README.md`: the README has no heading; cheap: a heading changes nothing a "
         "reader of one line needs"
-    ) in text
+    ) in details
 
 
 # Each act of the plain path, by its name and its count among the acts of that name; the second
@@ -753,11 +783,10 @@ def test_a_cut_after_the_pull_requests_edit_adopts_it_and_edits_it_no_more(
     with pytest.raises(Killed):
         proposal(capsys, world)
     capsys.readouterr()
+    # The second proposal adds a decision, which the body holds, so the pull request's edit
+    # runs and the cut comes after it.
     world.acts.cut = ("update_pull", 1)
-    notes = world.written(
-        "notes.md",
-        "- `README.md`: written again after the stop; under: one line says it\n",
-    )
+    notes = world.written("notes.md", f"## Decisions\n\n{DECIDED}\n")
     words = ("--title", SUBJECT, "--notes", notes)
     with pytest.raises(Killed):
         command("land", "propose", "SLUG", *words)(capsys, world)
@@ -765,7 +794,22 @@ def test_a_cut_after_the_pull_requests_edit_adopts_it_and_edits_it_no_more(
     assert command("land", "propose", "SLUG", *words)(capsys, world)["ok"] is True
     assert world.acts.counted()["update_pull"] == 1
     assert world.acts.counted()["open_pull"] == 1
-    assert "written again after the stop" in world.forge.bodies[1]
+    assert DECIDED in world.forge.bodies[1].splitlines()
+    # Criterion 2: the record names the newest try's details, which hold the decision, and
+    # no earlier try's file holds it; the merge agent's brief names that newest file.
+    newest = world.record()["landing"]["proposed"]["details"]
+    tries = sorted(found.name for found in world.task_folder.glob("pr-details-*.md"))
+    assert len(tries) == 2
+    assert newest in tries
+    assert DECIDED in world.details().splitlines()
+    earlier = [name for name in tries if name != newest]
+    assert all(
+        DECIDED not in (world.task_folder / name).read_text() for name in earlier
+    )
+    shown = brief(capsys, world)
+    assert shown["ok"] is True, shown
+    facts = brief_facts(world, shown)
+    assert facts["files"]["pull_request_details"] == str(world.task_folder / newest)
 
 
 def test_a_step_lock_of_a_process_that_died_is_free_and_of_one_alive_is_held(
