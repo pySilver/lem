@@ -1,13 +1,15 @@
 """The typed pages of the server, drawn from the board it keeps of each workspace.
 
 A whole page draws its view, its panel and its switcher; a request of the task frame
-(`Turbo-Frame: task`) draws the panel alone, as `fragment.html` shows nothing else, so it asks
-no peer and counts no workspace.
+(`Turbo-Frame: task`, a click on a card) draws the task frame alone (`TaskFrame`, what
+`fragment.html` shows): no frame of the board, no view and no switcher, so it asks no peer and
+counts no workspace.
 """
 
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs
 
+from lem.board import prefs
 from lem.board.pages import joined, live, spaces, workspace
 from lem.board.views import pages
 from lem.board.views.backlog.wanted import wanted
@@ -17,7 +19,8 @@ from lem.kernel import clock
 if TYPE_CHECKING:
     from starlette.requests import Request
 
-    from lem.board.inputs.page import Page
+    from lem.board.inputs.page import Page, TaskFrame
+    from lem.board.inputs.parts import Note
     from lem.board.inputs.switcher import Switcher, Workspaces
     from lem.board.views.world import World
     from lem.store.places import Workspace
@@ -27,33 +30,48 @@ FRAME = "task"
 
 def inputs(
     request: Request, space: Workspace | None, version: str
-) -> Page | Workspaces:
+) -> Page | TaskFrame | Workspaces:
     """Draw the route from the workspace's kept board, at the version its stamp read."""
     if space is None:
-        state = request.app.state
-        return spaces.index(
-            joined.combined(request, joined.local_rows(request)),
-            state.facts.host,
-            now=clock.now(),
-            problem=joined.peer_problem(request),
-        )
+        return index(request)
     found = workspace.for_page(request, space)
     drawn = workspace.read(request, found, version)
-    switcher = None if framed(request, drawn) else switcher_of(request, drawn)
-    query = request.query_params
-    return pages.page(
-        joined.with_addons(request, drawn),
-        wanted(parse_qs(str(query))),
-        live.note_of(space.checkout, drawn.viewer.task),
-        retention(found.found.settings.state.keep_days),
-        switcher=switcher,
+    note = live.note_of(space.checkout, drawn.viewer.task)
+    kept = retention(found.found.settings.state.keep_days)
+    if framed(request):
+        return pages.task_frame(drawn, note, kept)
+    return whole(request, drawn, note, kept)
+
+
+def index(request: Request) -> Workspaces:
+    """The index of the workspaces, this computer's and the joined ones'."""
+    state = request.app.state
+    return spaces.index(
+        joined.combined(request, joined.local_rows(request)),
+        state.facts.host,
+        now=clock.now(),
+        problem=joined.peer_problem(request),
     )
 
 
-def framed(request: Request, drawn: World) -> bool:
-    """Whether the request draws the task frame alone, as `render.page` does."""
+def whole(
+    request: Request, drawn: World, note: Note | None, kept: opened.Retention
+) -> Page:
+    """A whole page: its view, its panel and its switcher."""
+    return pages.page(
+        joined.with_addons(request, drawn),
+        wanted(parse_qs(str(request.query_params))),
+        note,
+        kept,
+        switcher=switcher_of(request, drawn),
+    )
+
+
+def framed(request: Request) -> bool:
+    """Whether the request draws the task frame alone: a request of the frame, from a page
+    that is not the native task page, which is the panel whole (`Page`)."""
     frame = request.headers.get("turbo-frame") == FRAME
-    return frame and not drawn.viewer.native
+    return frame and not prefs.asker_of(request).native
 
 
 def switcher_of(request: Request, drawn: World) -> Switcher | None:
