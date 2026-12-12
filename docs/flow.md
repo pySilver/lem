@@ -243,15 +243,18 @@ seconds. The load of your computer does not decide when a run starts. With `load
 zero, Lem counts no places, and each run starts at once.
 
 A landing holds its place until its checks end. A test run that an agent starts holds its
-place until it ends or until its time limit of 30 minutes. At the limit, Lem stops the run and
-each process that it started. The run fails with exit 124, and its place is free. A test run in
+place until it ends or until its time limit of 30 minutes. At the limit, Lem stops the run, and
+its place is free. A `lem fence` run then stops each process that it started and fails with
+exit 124. A `lem criteria red` run starts no other command and gives a refusal with exit 1, and
+no test of that run proves its criterion. A test run in
 Lem's own checks has no limit of its own. A test run and a landing can wait for the same serial
 lock. If a landing holds a place when it waits for that lock, it lends the place to the next
 landing. When the lock and a place are free, it takes both before the landings that wait.
 
 A command of a task's agent that starts with an entry of
 [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
-place. Other commands, and tests in your own sessions, start at once.
+place. `lem criteria red` also takes a test run's place while it runs the tests of the
+criteria. Other commands, and tests in your own sessions, start at once.
 
 The board starts a queued task only when no Lem checks or test runs wait on your Mac.
 This includes all projects. A run waits for a free place or for its turn.
