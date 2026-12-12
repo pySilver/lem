@@ -11,7 +11,7 @@ no retry's wait.
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import log, seen, waking
+from lem.app.sessions import log, seen, signs, waking
 from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.terminal import Unreadable
@@ -117,6 +117,26 @@ def for_base(duty: Duty, slug: str, aim: waking.Aim) -> bool:
     )
     named = {(act.why, act.head, act.base) for act in woken}
     return (aim.why, aim.head, aim.base) in named
+
+
+def turning(duty: Duty, slug: str) -> bool:
+    """Whether a turn of the session that carries the task runs now, by its signs as `lem
+    session list` reads them: the terminal's sessions, then the task's own transcripts of that
+    session (`signs.read_signs`). False with no session that carries the task, and while the
+    terminal or the signs cannot say, so that a wake held for a turn never rests on signs Lem
+    cannot read. The merge duty asks it only of a task whose wake is owed and not on record."""
+    here = duty.here
+    opened = log.carrier(log.kept(here.folder(slug)))
+    if opened is None:
+        return False
+    try:
+        shown = seen.look(here)
+    except seen.Unlisted:
+        return False
+    if shown.carries(opened, duty.now) is None:
+        return False
+    read = signs.read_signs(here, slug, opened.session)
+    return read.signs and read.turn == "runs"
 
 
 def after_end(duty: Duty, slug: str) -> bool:

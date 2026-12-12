@@ -98,6 +98,7 @@ class Evidence:
             tip=world.tip or "",
             tree=world.tree or "",
             base=world.base,
+            base_tree=world.base_tree,
             inputs=checks.inputs(world.rules, plan),
             criteria_digest=task.criteria.digest,
             own_checks=world.rules.own_checks,

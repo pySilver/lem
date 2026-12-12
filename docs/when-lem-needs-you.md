@@ -38,8 +38,10 @@ at other times:
   ([The plan limit](board.md#the-plan-limit)). While a session waits, the server opens no fresh
   session for any task. A click on a row still opens one.
 - A step of an open pull request, or of the cleanup after a merge, can be due with no work on
-  it in the session. After 45 minutes, the task waits for you with the name of the
-  step, when it has no other row. With the Inbox on, the row goes there as a note. Go to the
+  it in the session. For a step of an open pull request that is free to run, the board server
+  first sends the session one message ([The server](board.md#the-server)). When the step still
+  does not move, after 45 minutes the task waits for you with the name of the step, when it has no
+  other row. With the Inbox on, the row goes there as a note. Go to the
   session from the row, and tell it to go on.
 - A task is blocked when a tool or the computer fails, or when its session cannot repair a record
   that a new release cannot read ([A task of an older release](update.md#a-task-of-an-older-release)).

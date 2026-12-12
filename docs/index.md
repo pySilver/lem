@@ -116,6 +116,7 @@ Lem merges a safe green change, and you merge the others.
 | `/lem new <request> --auto` | a task that runs without you up to its pull request. The merge is yours |
 | `/lem <request>, plan only` | a standard-track task that stops after its plan. "build it" in its session builds it |
 | `/lem land <task>` | you merge an open pull request yourself |
+| `where is <task>?`, in the session of a task in its landing | the session tells you the state of the task, if something blocks it, the next step and who does it, and when the server looked last. It reads only the record of the task, with `lem land next <task> --record`: no fetch, no git and no call to GitHub |
 | `/lem drop [task]` | you stop a task that you do not want |
 | `/lem resume [task]` | you go back to a task that you dropped |
 | `/lem hold-merge [task]`, or "I review this one" | you merge that task after the merge review, also when Lem merges the other tasks |

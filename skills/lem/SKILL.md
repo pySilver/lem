@@ -94,6 +94,10 @@ landed task itself, one at a time, with no session (not for a task with a ticket
 part of one; a worktree with changes of its own, or in use, stays, as the task's row of "Waits for
 you", and the server tries again until it can); after that cleanup it wakes a live session of the
 task for its own part. It also wakes a task's session for a pull request that became conflicting.
+It wakes an open task's session for its own step only when that step can run: no hold, no
+builder, merge agent or merge of the server's at work on the task, and no turn of the session
+that runs; then it sends `lem: SLUG refused` once for that tip and base, and never again for the
+same pair. It never rebases a branch and runs no checks: those stay the session's steps.
 It gives a queued task its turn when the tasks it waits for landed or were answered, or in an
 autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
 test runs Lem started, of any repository, wait on this machine for a place or for their turn,
@@ -135,9 +139,10 @@ parked task's step is nobody's. The server's forge look covers a `landing` task 
 request on record too (not a parked one). In `open`, and in `landed` while the worktree is there,
 which the guard does not watch: when the due step is the session's own, the task has no other row
 (each other row comes first), and its live session's signs read and show no work for 45 minutes,
-"Waits for you" shows the step as one its session did not start. Lem sends the session no wake for
-it; with the Inbox on, the row goes to the owner's Inbox as a note. The row goes when the step moves
-or a sign shows.
+"Waits for you" shows the step as one its session did not start. In `open` the server's one wake
+for that step comes first (above), and the row stays for a step that still did not move 45 minutes
+later; in `landed` Lem sends the session no wake for it. With the Inbox on, the row goes to the
+owner's Inbox as a note. The row goes when the step moves or a sign shows.
 
 Every task on the standard track starts with an interview or a complete request, and then a lead,
 also one the owner calls careful in the ask: there is no talk before there is a plan. The plan says

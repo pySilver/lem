@@ -66,9 +66,9 @@ def gathered(
     own_land: bool = False,
     fetched: Mapping[str, str] | None = None,
 ) -> Bases:
-    """Read each needed destination once for merge reviews and standing approvals, with the
-    branch settings and `own_land` of `settings.load.Loaded`; `fetched`, origin's copy of a
-    branch by its name as a read of this moment gave it, saves the read of that branch."""
+    """Read each needed destination once for proposals, merge reviews and standing approvals,
+    with the branch settings and `own_land` of `settings.load.Loaded`; `fetched`, origin's copy
+    of a branch by its name as a read of this moment gave it, saves the read of that branch."""
     known = fetched or {}
     if branch is None:
         return Bases()
@@ -93,12 +93,14 @@ def gathered(
 
 
 def needs_base(record: Record) -> bool:
-    """An open task with a merge review or an approval reads its destination."""
+    """An open task with a proposal, a merge review or an approval reads its destination: a
+    first proposal with no read yet, or one whose read was lost, needs its base for the merge
+    agent's read that is its session's step."""
     landing = record.landing
     return bool(
         record.task.status == "open"
         and landing
-        and (landing.reads or merge_approval_given.given(landing))
+        and (landing.proposed or landing.reads or merge_approval_given.given(landing))
     )
 
 

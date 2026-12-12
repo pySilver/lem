@@ -16,10 +16,11 @@ While a task holds the front of the merge line (`model/landing/merge_front.py`: 
 run on the moved base or open after it ended green, else the oldest approval that still waits in
 the line), the server starts no merge of another task, and it wakes the session of that task
 alone for its run of the checks on the moved base; when it merges or leaves the front, the next
-approval holds it, and the next tick wakes its session. While the base is at rest, it wakes the
-session of each task whose merge waits for the merge agent's read of the base as it is now
-after a read that said merge; at any time, the session of each task whose gap a builder closes
-was kept through a move of the base (`merge_wakes.py`).
+approval holds it, and the next tick wakes its session. Beside that, it wakes the session of
+each open task whose due step is its session's and free to run, once for its tip and base
+(`merge_wakes.py`): no hold, no builder of the task at work, no merge agent of the tip on the
+base as it is now that has not answered, and, for the merge agent's read, a base at rest for
+that task.
 """
 
 from typing import TYPE_CHECKING
@@ -58,14 +59,16 @@ def tried(duty: Duty, line: merge_wakes.Line) -> tuple[Record, ...]:
 
 def looked(duty: Duty) -> merge_wakes.Line:
     """The open tasks, the task that holds the front of the merge line, read from every
-    task's record (`merge_front.front`), the forge's last look, and each task's base."""
+    task's record (`merge_front.front`), the forge's last look, and each task's base, whose
+    basis judges the front from every task's record too, so that a task in its run on the
+    moved base holds it for the open ones."""
     every = duty.every()
     opened = tuple(record for record in every if record.task.status == "open")
     return merge_wakes.Line(
         opened=opened,
         holder=merge_front.front(every),
         look=forge_look.current(duty),
-        bases=merge_look.bases_of(duty.here, opened),
+        bases=merge_look.bases_of(duty.here, every),
     )
 
 
