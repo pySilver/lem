@@ -195,8 +195,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    just above its block, when the choice changes the steps of a run; a sketch marked "Sketch, not
    the product" when he sees the result ("Where does the export put the gift note?" shows the CSV
    header of each option, and no chart, since a column's place changes no run). Put every
-   question that is ready on that one page, never one page per question, after you make its
-   explainer with `load-skill` of plannotator-visual-explainer, as `ask-owner` says (`--kind
+   question that is ready on that one page, never one page per question, with no explainer: he
+   asks for one when he wants it, and `ask-owner` says how you make it then (`--kind
    interview`). The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria and
    his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
@@ -250,9 +250,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 4. **The criteria**, when the scout's report is in and not before. Write them from his words, the
    directions, the project's profile and the report, in the form `lem criteria show --help` shows: the
    `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
-   a business rule in plain language with one concrete example, with real names and values, and
-   a case or a chart where `prompts/writing.md`, "In the acceptance criteria", asks for one. No
-   test lines: the lead adds those. After them, and after `## How it works` when there is one,
+   a business rule in plain language with one concrete example, with real names and values. Each
+   criterion with branches, an if-then rule, gets its flowchart under it, and each with more than
+   one condition its numbered case, in the places `prompts/writing.md`, "In the acceptance
+   criteria", gives: a set holds as many charts as it has such criteria, since he reads a chart
+   more surely than the rule in words (his ruling of 2026-12-11). No test lines: the lead adds
+   those. After them, and after `## How it works` when there is one,
    comes `## The load`, once: his numbers in one to three lines, or `No load: REASON`; a number
    a test can check cheaply is a criterion's example too. `lem criteria approve` checks only that
    the part is there, in that place, and is not a bare `No load`, and keeps it in his approval
@@ -353,7 +356,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    - *Otherwise*, when the read is in or skipped and each agent of the grilling is closed
      (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
      criteria's ask, which Lem writes itself; its page takes your explainer first (`--kind
-     criteria`). While the task runs with him it is one page over
+     criteria`). The explainer opens with the story of what the task builds and why, from the
+     `## Outcome` and `## Why` of `task.md`, and its Today and After name each criterion as a
+     step of that story ("The export gets the gift note of each order, because the shop prints
+     it on the packing slip", then criteria 1 to 3 in its steps), with each criterion's chart and
+     case of `criteria.md` beside its step. While the task runs with him it is one page over
      this session, and nothing goes to his Inbox until he is away from the Mac. Lem writes it
      decision first: the question, Yes or No, with Lem's proposal of the parts on top when the
      criteria have part headings; the read's line in plain words, or the skip's line, and the

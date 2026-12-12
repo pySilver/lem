@@ -143,21 +143,34 @@ Why: step 3, the shop reads both notes together.
 :::
 ````
 
-**The explainer.** Before you put a page that reaches him, the criteria's too, make its
-explainer with `load-skill` of plannotator-visual-explainer: the decision first, one story in
-steps, charts, the reasoning folded, then its Markdown version. Keep it with `lem task explainer
+**The explainer.** A page that asks his approval comes with an explainer: the criteria's page
+(`stages/interview.md`, step 6, says what it tells), and a changed criterion's page
+(`stages/breaker.md`, "His decision"). A question page goes with none: the interview's, the
+brainstorm's ways, a choice, and every ask past his yes (his ruling of 2026-12-11). Make one
+with `load-skill` of plannotator-visual-explainer: the decision first, one story in steps,
+charts, the reasoning folded, then its Markdown version. Keep it with `lem task explainer
 SLUG --kind interview|criteria|question --page HTML --markdown MD`, and put the ask with
 `--explainer NAME`, the name it prints. Lem puts "Explainer:", its link and path, under the
 title, and attaches it in the Inbox. Each question still holds its whole context. Without
-it a page is refused (`explainer-missing`): when the skill is missing, say so in one line with
-`lem doctor`, and wait. Plannotator opens no review with a file over 2 MiB (2,097,152 bytes opens,
-one byte more is refused; Plannotator 0.29.29, task visual-pages-for-criteria-and-questions,
-2026-12-11), so `lem task explainer` refuses a criteria explainer past it, with its size: make it
-smaller (fewer or smaller pictures) and keep it again. When its file is gone as a page opens,
-`lem ask page` refuses it (`explainer-missing`), its `why` naming the file. Run its fix as it gives
-it (close the ask, make the explainer again, keep it, put the ask again with the new name) and
-open the new page; name the missing file to him, in one line with `lem doctor`, only when you
-cannot make it.
+it an approval's page is refused (`explainer-missing`): when the skill is missing, say so in one
+line with `lem doctor`, and wait.
+
+When he asks for an explainer of a question page ("explain this"), typed here, in a reply of the
+thread or on the page itself, make it. His words on the page answer nothing: the take records no
+answer for that question, which still waits, and gives its key `ASK/N` in `took.explain`. Make the
+page as above, `--kind interview` for the interview's and `--kind question` for another, keep it,
+close the ask (`lem ask close SLUG ID --why "asked again with its explainer"`), and put the
+questions he has not answered again, in one ask, with `--explainer NAME`. An ask that names an
+explainer is a page, also when one question in words is left, so it goes where a page goes, and
+the board shows the explainer on its Explainers card.
+
+Plannotator opens no review with a file over 2 MiB (2,097,152 bytes opens, one byte more is
+refused; Plannotator 0.29.29, task visual-pages-for-criteria-and-questions, 2026-12-11), so `lem
+task explainer` refuses a criteria explainer past it, with its size: make it smaller (fewer or
+smaller pictures) and keep it again. When its file is gone as a page opens, `lem ask page` refuses
+it (`explainer-missing`), its `why` naming the file. Run its fix as it gives it (close the ask,
+make the explainer again, keep it, put the ask again with the new name) and open the new page;
+name the missing file to him, in one line with `lem doctor`, only when you cannot make it.
 
 Past its title, and a line's question and options, an ask holds 100 words at most for its frame
 (its text before its first question, the "Explainer:" line Lem adds too, and after its last) and
@@ -261,7 +274,8 @@ For a question that waits, read his words:
 - They name one option plainly ("the second one" of A, B and C is B): run the line with that
   option's label in place of his words or `LABEL`, and say where he answered, in one line, that
   you took B from his words. Under "Other", his words that name no option are his answer: run the
-  line as it is.
+  line as it is. His words that ask for an explainer never come here: the take gives
+  them in `took.explain` ("The explainer").
 - They name no option: ask him once which option he means. From the Inbox (a talk's page too):
   put a new ask (`lem ask put`) that holds the same choice block, his words quoted above it. His
   pick there is `lem ask took SLUG --inbox REPLY_ID` on the new ask; then take the same label for

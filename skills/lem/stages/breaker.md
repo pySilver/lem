@@ -88,8 +88,10 @@ there would, and the server withdraws the question in the Inbox at its next look
   record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, and
   `--typed` when he typed his help here. The same write asks his Yes or No on it, here or in his
-  Inbox thread: a line, or a page when the criterion holds a picture, a table or a chart, which
-  takes `--explainer NAME` of a `--kind question` page made as above. Its `say` is your line;
+  Inbox thread: a line, or a page when the criterion has a chart on record, or its text before or
+  after the change holds a picture, a table or a drawn fence. That page asks his approval, so it
+  takes `--explainer NAME` of a `--kind question` page made as above, and Lem refuses it without
+  one (`explainer-missing`). Its `say` is your line;
   until he answers, the pull request is not green and no other change of that criterion is
   recorded (`criterion-asked`). His No records it back;
   Lem asks him there what it should say, also alone: never word it; only its work waits. Record
