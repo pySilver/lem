@@ -533,6 +533,7 @@ task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
+request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it
 refused: for the explainer page only, when step 6 names it
 probe: a second copy of the repository only through `lem probe add SLUG`, removed by its name with `lem probe remove SLUG --probe NAME` before the reply, with each process, container and scratch file of it

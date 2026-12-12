@@ -27,8 +27,8 @@ class Owed(Frozen, frozen=True, kw_only=True):
     picture), and its inputs: the merge agent's review of a read that calls the owner, or for a
     proposal the landing's round, the base its checks ran on, the round's review or the line that
     says it gave no usable answer, the criteria, the report, the notes of the pull request, the
-    file of the lines Lem gives the page (`lines`: each criterion with what proves it, each
-    decision taken for the owner and what keeps the request from green, `explainer_given.py`),
+    file of the lines Lem gives the page (`lines`: the verdict, the checks, each criterion with
+    what proves it, each decision and what keeps the request from green, `explainer_given.py`),
     and the owner's last look the page opens with (`since`, None on a first look:
     `model/landing/last_look.py`); and the pull request."""
 
