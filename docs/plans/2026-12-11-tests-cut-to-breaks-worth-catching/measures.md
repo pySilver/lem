@@ -4,10 +4,12 @@ Criterion 10 of `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching.md`: t
 `def test_*` functions, and the collected cases and the time of each level, for the base and the
 branch, by the same commands.
 
-The task has two bases. Its first, 2c698fcc4, is the one criterion 10 names ("the base has 1,667
-functions"); the branch was rebased onto 20d124433 (Lem 0.4.29), the base it merges onto, which
-holds 1,813 functions and which the record reads (criterion 1). Both are measured, by the same
-commands, and so is the branch (decision 27).
+The task has had three bases. Its first, 2c698fcc4, is the one criterion 10 names ("the base has
+1,667 functions"); the branch was rebased onto 20d124433 (Lem 0.4.29), which holds 1,813
+functions, and then onto 1d26d3571 (Lem 0.4.30), the base it merges onto, which holds 1,828
+functions and which the record reads (criterion 1). The first two are measured by the same
+commands, and so is the branch (decision 27); of 1d26d3571 only the functions are counted, with
+no run of its levels (decision 28).
 
 ## The commands
 
@@ -81,48 +83,56 @@ of functions read that clone's `tests/` with `inventory.py list FOLDER`; it is t
 All nine levels: 2,787 collected cases and 849.09 s of `real`, the sums of the table. Without
 `release`: 2,785 cases.
 
+## The base the branch merges onto, 1d26d3571
+
+Counted on 2026-12-12 with `inventory.py list FOLDER` on a copy of its `tests/` (`git archive
+1d26d3571 tests`); it is the count of `inventory.tsv`. Its levels did not run (decision 28).
+
+**Test functions: 1,828.**
+
 ## The branch
 
-Measured on 2026-12-12, the first level started after 01:00 UTC and the last done by 02:06 UTC,
-in the task's worktree at 6933162c8. The commits after it change only `measures.md`, `breaks.md`
-and the plan's criteria lines, which no level reads as a test.
+Measured on 2026-12-12, the first level started after 02:39 UTC and the last done by 02:51 UTC,
+in the task's worktree at 23a2588ba, after `uv sync --locked` gave its `.venv` the Lem 0.4.30 of
+the checkout. The commits after it change only `measures.md` and the plan's criteria lines, which
+no level reads as a test.
 
-**Test functions: 580**, the 580 lines `kept` of the record.
+**Test functions: 589**, the 589 lines `kept` of the record.
 
 | Level | Load at start (1, 5, 15 min) | Collected | Passed | Skipped | Failed | `real` (s) | Result |
 |---|---|---:|---:|---:|---:|---:|---|
-| gates | 39.30 42.29 43.43 | 8 | 8 | 0 | 0 | 21.71 | passed |
-| unit | 35.22 42.32 43.48 | 666 | 666 | 0 | 0 | 40.61 | passed |
-| model | 39.45 44.54 44.65 | 35 | 35 | 0 | 0 | 13.16 | passed |
-| histories | 34.10 41.86 43.86 | 18 | 18 | 0 | 0 | 0.98 | passed |
-| contract | 37.69 60.93 58.62 | 18 | 18 | 0 | 0 | 51.34 | passed |
-| journeys | 29.22 66.27 67.85 | 77 | 77 | 0 | 0 | 189.16 | passed |
-| hooks | 31.72 46.72 58.47 | 17 | 17 | 0 | 0 | 10.57 | passed |
-| browser | 30.53 39.66 51.92 | 7 | 7 | 0 | 0 | 25.58 | passed |
-| release | 24.54 31.81 46.19 | 2 | 2 | 0 | 0 | 3.58 | passed |
+| gates | 34.15 31.04 33.30 | 8 | 8 | 0 | 0 | 26.05 | passed |
+| unit | 33.77 31.56 33.40 | 676 | 676 | 0 | 0 | 34.95 | passed |
+| model | 35.16 35.38 34.80 | 35 | 35 | 0 | 0 | 14.79 | passed |
+| histories | 32.69 34.60 34.53 | 18 | 18 | 0 | 0 | 1.95 | passed |
+| contract | 32.69 34.60 34.53 | 18 | 18 | 0 | 0 | 18.04 | passed |
+| journeys | 32.20 34.38 34.45 | 78 | 78 | 0 | 0 | 220.51 | passed |
+| hooks | 38.74 40.82 37.37 | 17 | 17 | 0 | 0 | 8.67 | passed |
+| browser | 25.07 37.00 36.13 | 7 | 7 | 0 | 0 | 16.79 | passed |
+| release | 15.25 31.95 34.29 | 2 | 2 | 0 | 0 | 0.89 | passed |
 
-All nine levels: 848 collected cases and 356.69 s of `real`, the sums of the table. Without
-`release`: 846 cases.
+All nine levels: 859 collected cases and 342.64 s of `real`, the sums of the table. Without
+`release`: 857 cases.
 
 The fence starts a run when the load of the last minute is below the gate of 40, and each level of
-the branch started so (24.54 to 39.45). The averages of 5 and 15 minutes were above 40 for most of
-them: other tasks of the machine ran their own tests, and the branch's times are slower for it by
-an amount these runs do not tell. The bases ran at 6.49 to 36.76. The counts do not depend on the
+the branch started so (15.25 to 38.74); the average of 5 minutes was 40.82 at the start of hooks.
+Other tasks of the machine ran their own tests, and the branch's times are slower for it by an
+amount these runs do not tell. The bases ran at 6.49 to 36.76. The counts do not depend on the
 load.
 
 ## Bases and branch
 
 | Level | Cases, 2c698fcc4 | Cases, 20d124433 | Cases, branch | `real` (s), 2c698fcc4 | `real` (s), 20d124433 | `real` (s), branch |
 |---|---:|---:|---:|---:|---:|---:|
-| gates | 8 | 8 | 8 | 33.70 | 30.46 | 21.71 |
-| unit | 2,271 | 2,430 | 666 | 94.46 | 161.07 | 40.61 |
-| model | 59 | 59 | 35 | 17.45 | 23.83 | 13.16 |
-| histories | 34 | 34 | 18 | 1.89 | 2.32 | 0.98 |
-| contract | 45 | 64 | 18 | 21.58 | 42.27 | 51.34 |
-| journeys | 134 | 134 | 77 | 300.92 | 500.82 | 189.16 |
-| hooks | 19 | 26 | 17 | 10.63 | 12.78 | 10.57 |
-| browser | 30 | 30 | 7 | 70.26 | 74.85 | 25.58 |
-| release | 2 | 2 | 2 | 0.74 | 0.69 | 3.58 |
-| all nine | 2,602 | 2,787 | 848 | 551.63 | 849.09 | 356.69 |
+| gates | 8 | 8 | 8 | 33.70 | 30.46 | 26.05 |
+| unit | 2,271 | 2,430 | 676 | 94.46 | 161.07 | 34.95 |
+| model | 59 | 59 | 35 | 17.45 | 23.83 | 14.79 |
+| histories | 34 | 34 | 18 | 1.89 | 2.32 | 1.95 |
+| contract | 45 | 64 | 18 | 21.58 | 42.27 | 18.04 |
+| journeys | 134 | 134 | 78 | 300.92 | 500.82 | 220.51 |
+| hooks | 19 | 26 | 17 | 10.63 | 12.78 | 8.67 |
+| browser | 30 | 30 | 7 | 70.26 | 74.85 | 16.79 |
+| release | 2 | 2 | 2 | 0.74 | 0.69 | 0.89 |
+| all nine | 2,602 | 2,787 | 859 | 551.63 | 849.09 | 342.64 |
 
-Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 580 on the branch.
+Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,828 on 1d26d3571, 589 on the branch.
