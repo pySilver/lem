@@ -348,8 +348,9 @@ already, worktree and branch (`lem land next SLUG` says `done`):
 A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`. A `refused` wake of a
 task in its landing is read with one call, `lem land next SLUG --record`, in place of
 `lem task show SLUG` and `lem waiting --task SLUG`: it reads the task's record alone, with no fetch.
-The server sends that wake only for a step of yours that can run, but the wake may reach you after
-the step started (in one landing, the recheck started 23 seconds after the server sent its wake and
+The server's merge duty sends that wake only for a step of yours that can run, and its conflict
+duty once after a refused merge that you answer; either wake may reach you after the step started
+(in one landing, the recheck started 23 seconds after the server sent its wake and
 about 44 seconds before the session read it: a review of Lem's own task sessions, 2026-12-12).
 When its `job` names work in progress (a builder, any step that holds the task's step lock, a merge
 agent), say no line to the owner and end your turn: that work's end, or the server, wakes you
@@ -357,8 +358,9 @@ again. When it names none, take the due step it names; when it says that the bas
 base its step was read on, run `lem land next SLUG`, which names the step on the base as it is
 now, and take that one. A red end of the checks that holds the
 task, with no job, is no work in progress but a step of yours: its repair, by the repair builder of
-`SKILL_DIR/stages/land-repair.md`. A merge refused on record (`merge_refused` in
-`lem waiting --task SLUG`, read only then) takes the refusals of step 8 of
+`SKILL_DIR/stages/land-repair.md`; an end the owner stopped waits for his next word. When it says
+`conflict`, the pull request takes `SKILL_DIR/stages/conflict.md`. A merge refused on record
+(`refused` in its answer, with its `source`, `kind` and `line`) takes the refusals of step 8 of
 `SKILL_DIR/stages/land.md`: the merge agent's merge that GitHub or Lem's rules refused, or the
 owner's that Lem refused because the base moved (`kind: base`), after which the task rebases and
 runs the checks while his approval stands, at the front of the merge line
