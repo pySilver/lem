@@ -63,7 +63,9 @@ flowchart TD
      worktree when it is there, else origin's base of the task (`bases.chosen`). Then it runs
      `checks.setup` in the probe, with its log in the task folder as `probe-N-setup.log`, never
      over `setup.log` (`src/lem/app/tasks/setup.py` takes the log's name). A setup that fails
-     refuses, says that the probe stays, and its fix is `lem probe remove SLUG`. The result
+     refuses, says that the probe stays, and its fix is `lem probe remove SLUG --probe NAME` with
+     that probe's name: two builders of one task can each hold a probe, and a fix of the whole
+     task would remove the other's scratch (question 4 of the talk). The result
      prints `path` (absolute), `name`, `commit`, and the setup's commands with their exits.
    - `lem probe remove SLUG [--probe NAME]`: each `SLUG.probe-N` of the task, or the one named
      (a name that is no probe of this task is refused). For each probe: first a look, with psutil
@@ -71,15 +73,17 @@ flowchart TD
      one or more refuses for that probe, with its name, each process's pid and the name of its
      program (psutil's `name()`), never its arguments: a test server can take a token as an
      argument, and the refusal's words reach the server's log and the record (`said_of` in
-     `src/lem/board/duties/seams.py`; `SKILL.md`, "No secret goes into a file"); and the fix "stop each process the way it was started, then run lem probe remove SLUG again";
-     nothing of that probe is removed. With none, `git worktree remove --force PATH` (one force:
+     `src/lem/board/duties/seams.py`; `SKILL.md`, "No secret goes into a file"); and the fix "stop each process the way it was started, then run
+     lem probe remove SLUG --probe NAME again", with that probe's name, whichever form the call
+     had; nothing of that probe is removed. With none, `git worktree remove --force PATH` (one force:
      what is in a probe is scratch by the rule of criterion 6), which removes git's entry of that
      worktree with it. No `git worktree prune`: it acts on every worktree of the repository, and
      one whose folder is on a volume that is not mounted would lose its entry and its index
      (`src/lem/adapters/git_cli_worktrees.py`, its docstring), against criterion 3. A probe
      git does not remove (a locked one, an error) is refused with its name and git's words; no
      `shutil.rmtree`, no second `--force`. Every other probe is still tried, and the refusal names
-     each probe that stays. The result names each probe removed. No probe at all is no refusal:
+     each probe that stays, each with its own fix by `--probe NAME`: no fix that a refusal prints
+     names the whole task. The result names each probe removed. No probe at all is no refusal:
      the result says none stood.
    - Nothing else changes for a probe: `lem criteria red` globs `SLUG.red-*` only
      (`checks_red_places.py`), `Here.worktree` and the board read `.lem/worktrees/SLUG` by its
