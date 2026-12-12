@@ -278,11 +278,13 @@ agent before it runs. The hook refuses these acts, and tells the agent what to d
 - `git stash`, because all worktrees share one stash;
 - a rebase that also moves your other branches: `--update-refs`, or `rebase.updateRefs` in your
   git settings without `--no-update-refs`;
-- a command in your name from an agent that builds the task, also with your words.
+- a command in your name from an agent that the session starts, also with your words. This
+  includes a builder, a tester, a writer and an agent that your project defines. Only the session
+  runs a command in your name.
 
 Lem does not check your own commands, or a session that holds no task. The hook does not check a
 file that a shell command writes, such as `sed -i` or `cat >`. When the hook fails, it still
-refuses a command in your name from a builder, and lets each other act continue with a warning to
-you and to the agent. When Claude Code stops the hook at its time limit of 5 seconds, the act
-continues with no warning. This is the one case where the hook does not refuse a command in
-your name from a builder.
+refuses a command in your name from an agent that the session starts. It lets each other act
+continue with a warning to you and to the agent. When Claude Code stops the hook at its time limit
+of 5 seconds, the act continues with no warning. This is the one case where the hook does not
+refuse a command in your name from an agent that the session starts.

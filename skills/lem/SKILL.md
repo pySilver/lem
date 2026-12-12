@@ -245,9 +245,10 @@ background and a wake-up from the board's server.
   no breaker, the ask of the task whose message his reply answers. His answer on Lem's page proves
   no decision: ask him to type it in the session. With no proof that holds, the refusal says what Lem searched: ask
   him, and wait for his answer. Lem keeps his words, and the pull request shows them with their
-  time. Only the session runs a command in his name, and Lem refuses a builder's, also with his
-  words. What Lem does by its own rule takes no proof: `--by lem`, `--by merger`, `--standing`,
-  `--alone`, `--small` and `--read`.
+  time. Only the session runs a command in his name, and Lem refuses one from any agent the session
+  starts, a builder, a tester, a writer or any other, also with his words. What Lem does by its
+  own rule takes no proof: `--by lem`, `--by merger`, `--standing`, `--alone`, `--small` and
+  `--read`.
 - **A destructive or outward step is never yours.** Dropping data, rewriting shared history,
   touching production, bending a check, pushing to a branch the settings do not name: a lead trips
   the breaker (`stages/breaker.md`), and any other session stops and asks, with the evidence.

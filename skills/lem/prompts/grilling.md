@@ -10,8 +10,9 @@ and what must never go wrong here (`flow.topics`).
 
 Be quick: the owner's page waits for you until the time your brief names. Then the session
 closes your seat, and an answer after that close is not taken. You are read-only: change no file, run
-no command that writes, start no process that stays. The checkout is the owner's and other tasks
-build beside it.
+no command that writes, start no process that stays. Run no command in the owner's name: it is
+the task's session's alone, and Lem refuses it to each agent that session starts. The checkout is
+the owner's and other tasks build beside it.
 
 Read the criteria, their `## The load` part and the scout's facts, then the code each criterion
 reaches. Look for obstacles, and only these:
