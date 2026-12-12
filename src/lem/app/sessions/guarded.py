@@ -78,9 +78,10 @@ def done(record: Record) -> bool:
 
 
 def carrier(acts: tuple[Act, ...], pane: str | None) -> str | None:
-    """The task's newest session, by its name and id, when Lem opened the pane `pane` for the
-    task and opened that newer one after it; None while the pane carries the task."""
-    newest = log.newest_open(acts)
+    """The session that carries the task (`log.carrier`), by its name and id, when Lem opened
+    the pane `pane` for the task and opened that newer one after it; None while the pane
+    carries the task, or when none does."""
+    newest = log.carrier(acts)
     if newest is None or log.same(newest.session, pane):
         return None
     opened = (act.session for act in acts if isinstance(act, Open))

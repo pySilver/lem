@@ -14,7 +14,7 @@ import msgspec
 
 from lem.kernel import files
 from lem.kernel.errors import Refusal
-from lem.model.landing import checks_red, moved_base
+from lem.model.landing import checks_red, moved_base, polish
 from lem.model.landing.feature import NO_POLISH
 from lem.model.landing.world import Due, Held, Rules, World
 from lem.records.landing.record import Landing
@@ -64,14 +64,31 @@ def polished(record: Record, world: World) -> Held | Due:
             f"this landing: `lem land polish {slug}` starts it",
         )
     if done.after is None:
-        since = done.before[:SHORT]
+        return unfinished(record, done.before)
+    after = done.after[:SHORT]
+    return Held(why=f"the polish pass is done at {after}")
+
+
+def unfinished(record: Record, before: str) -> Due:
+    """The polish pass that started at `before` and is not done: after its builder, or, when
+    its `--done` named tests the base broke, after the landing's repair builder, whose repair
+    `--done` checks (`polish.current`)."""
+    since, slug = before[:SHORT], record.task.slug
+    named = polish.current(record)
+    if not named:
         return Due(
             step=POLISH,
             why=f"the polish pass started at {since} and is not done: after its builder, "
             f"`lem land polish {slug} --done` checks what it did",
         )
-    after = done.after[:SHORT]
-    return Held(why=f"the polish pass is done at {after}")
+    tests = (f"criterion {one.criterion}, `{one.command}`" for one in named)
+    listed = ", ".join(tests)
+    return Due(
+        step=POLISH,
+        why=f"the polish pass started at {since} and is not done, and the base broke the "
+        f"tests its `--done` named ({listed}): after the landing's repair builder, "
+        f"`lem land polish {slug} --done` checks the repair",
+    )
 
 
 def holds(record: Record, world: World) -> Held | Due:

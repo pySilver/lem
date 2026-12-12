@@ -62,7 +62,8 @@ the session. On a Mac that runs main, a merge stops no session
 Lem then opens a new session for the same phase of the task. The new session loads the new
 plugin. It reads the task record and `handoff.md`, and it continues from the step that the
 handoff names. The old session closes when you are not in it. If it gets more work after that,
-it only tells you where the task continues.
+it only tells you where the task continues. When the shape ran `here`, the old session is your own
+session: it does not close, it keeps its name, and it does your other work.
 
 A question of the release before that you did not answer is asked again. The new session writes
 it again in its one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a

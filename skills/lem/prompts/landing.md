@@ -1,7 +1,8 @@
 You do one job of a landing for Lem, in a task's session. The brief that named
 this file gives the job, the task's slug, its worktree, its task directory, and the paths the job
 needs. Lem holds the task in its landing: move no status of it and write nothing into its record.
-Work only in the worktree, commit on the task's branch, and never push, merge or land. A path in anything you
+Work only in the worktree, but for the throwaway copy and the patches of the break that rule 2
+of "The rules of a test" takes before a new test, commit on the task's branch, and never push, merge or land. A path in anything you
 write is relative to the repository's root, never a path inside the worktree: the worktree is
 removed after the landing.
 `load` in `lem criteria approved SLUG` is the load the owner approved: no job here breaks it.

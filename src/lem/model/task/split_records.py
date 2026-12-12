@@ -8,7 +8,10 @@ The feature's `then` is `lead`, so its turn starts its end and not a second inte
 finds the records it made, and makes only what is missing.
 
 A feature is split before its build (`split_when.py`), and its queue writes the headings of the
-split on its own criteria in the same write (`part_groups.py`).
+split on its own criteria in the same write (`part_groups.py`). A task whose owner's newest word
+on the split chose one pull request is never split (`split_word.py`, `kept_whole` here):
+`app/tasks/split.py` runs that check before every other, before the split's file is read, so
+that each attempt after his word is refused with his decision. `planned` does not run it.
 """
 
 from typing import TYPE_CHECKING
@@ -16,7 +19,15 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import holds, part_criteria, part_groups, parts, split_when, table
+from lem.model.task import (
+    holds,
+    part_criteria,
+    part_groups,
+    parts,
+    split_when,
+    split_word,
+    table,
+)
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
@@ -36,6 +47,23 @@ def done(task: Task, slugs: tuple[str, ...]) -> bool:
     then = task.shape.then if task.shape else None
     waits = all(slug in task.after for slug in slugs)
     return task.status == QUEUED and then == LEAD and waits
+
+
+def kept_whole(task: Task) -> None:
+    """Refuse the split of a task whose owner's newest word on the split kept it one pull
+    request: only his newer word on the split lifts it."""
+    found = split_word.kept_whole(task)
+    if found is None:
+        return
+    chose = found.chose.strip()
+    raise Refusal(
+        CODE,
+        f"the owner chose one pull request for {task.slug} in decision {found.id} "
+        f'("{chose}" on the split), so it is not split',
+        "only the owner's newer word on the split lifts this: his decision on "
+        f'"{split_word.THE_SPLIT}" that names the parts, logged for {task.slug} with --by '
+        "owner and its proof",
+    )
 
 
 def splittable(record: Record, slugs: tuple[str, ...]) -> Refusal | None:

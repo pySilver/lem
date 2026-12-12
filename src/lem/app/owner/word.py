@@ -53,9 +53,14 @@ class Act(Frozen, frozen=True, kw_only=True):
     proposal or a later refusal or intent of a merge, the stop, the breaker, the newest ask),
     the act in a refusal's words (`the merge of fix-the-login at 4f2a91c`), the option of
     Lem's question that the act carries out (`Merge`; None where any answer of his is the
-    act's), and whether a reply of his own words with no pick proves the session's reading of
+    act's), whether a reply of his own words with no pick proves the session's reading of
     them as that option (`reads`: his answer to a talk's question, which `ask-owner` lets the
-    session read from his words)."""
+    session read from his words), and whether a whole sentence of the note on his answer
+    proves the option beside his picks (`note_proves`: only his decision on no breaker,
+    `lem decisions log --by owner`, whose act `decisions.owner_word.act_of` marks, so that his
+    Yes to the criteria with the note "One pull request" proves his decision on the split;
+    `docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 2). The mark is the
+    call's own value, and no record keeps it."""
 
     task: Slug
     kind: Kind
@@ -65,6 +70,7 @@ class Act(Frozen, frozen=True, kw_only=True):
     reads: bool = False
     # The words a criteria change attributes to the owner in his Inbox reply.
     note: str | None = None
+    note_proves: bool = False
 
 
 class Given(Frozen, frozen=True, kw_only=True):

@@ -212,7 +212,7 @@ class Judgment(Evidence):
         self.early = found
         red, taken = found
         self.evidence(PASSED, criteria=checks_judge.criteria_of(red, taken))
-        refusal = checks_judge.criteria_refusal(red)
+        refusal = checks_judge.criteria_refusal(self.context, red)
         if refusal is None:
             return None
         return self.refused(refusal, "the check of the criteria did not pass")

@@ -1,11 +1,12 @@
-"""`lem session list`: each task's newest session, or one task's.
+"""`lem session list`: the session that carries each task, or one task's.
 
     lem session list [SLUG]
 
-Each task's newest session that Lem opened, with the phase its task is in now, whether agterm
-still has it, and its signs of work (`app/sessions/listing.py`). With `SLUG`, the row of that task
-alone, read for that task only; refused when no task has that name, or when Lem opened no session
-for it.
+The session that carries each task (`log.carrier`: its newest open, but not the owner's own
+session once its here shape let it go), with the phase its task is in now, whether agterm still
+has it, and its signs of work (`app/sessions/listing.py`). With `SLUG`, the row of that task
+alone, read for that task only; refused when no task has that name, or when no session carries
+it.
 """
 
 import click
@@ -23,7 +24,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> tuple[listing.Listed, ...]:
-    """Each task's newest session, or the one task's."""
+    """The session that carries each task, or the one task's."""
     bound = here.bound(place.folder())
     if call.slug is None:
         return listing.list_sessions(bound, clock.now())
@@ -36,5 +37,5 @@ COMMAND = click.Command(
         click.Argument(["slug"], required=False),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="Each task's newest session, or with SLUG that task's alone.",
+    help="The session that carries each task, or with SLUG that task's alone.",
 )

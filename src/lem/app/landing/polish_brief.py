@@ -15,6 +15,7 @@ from lem.store import reviewer_items
 if TYPE_CHECKING:
     from lem.app.landing import frame
     from lem.records.landing.start import Polished
+    from lem.records.record import Record
 
 SHORT = 9
 
@@ -67,6 +68,19 @@ def tracked(named: str | None) -> str | None:
     return named
 
 
+def contract(record: Record) -> tuple[str, ...]:
+    """What the pass may not change, as its builder reads it: each file of a criterion's test,
+    sorted, and the plan. A test Lem named as broken by the base stays in it: the landing's
+    repair builder repairs it, not the pass (decision 18 of the task
+    base-broken-criteria-tests-get-repaired). The check of `--done` lets that repair through
+    (`polish.frozen`)."""
+    files = tuple(sorted(polish.contract_of(record)))
+    plan = record.task.plan
+    if plan is None:
+        return files
+    return (*files, plan.path)
+
+
 def brief_of(context: frame.Context, kept: Polished) -> Brief:
     """The brief of the pass that started at `kept.before`."""
     task, before = context.record.task, kept.before
@@ -84,6 +98,6 @@ def brief_of(context: frame.Context, kept: Polished) -> Brief:
         outside=present(context, "outside.md"),
         backlog=polish.BACKLOG,
         started_from=tracked(task.backlog_item),
-        frozen=polish.frozen(context.record),
+        frozen=contract(context.record),
         load=load_part.approved(task),
     )

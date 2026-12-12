@@ -143,9 +143,12 @@ def precondition(
             f"criterion {untested[0]} names no test and no reason for none: a criterion gets "
             "a test only when it reaches one of the project's topics (`flow.topics` in "
             "`.lem/settings.toml` of the main checkout) or a compatibility rule that the "
-            "project's `AGENTS.md` names, and every other criterion says why it has none",
-            f"add one line under it in {held_in}: `- test: `COMMAND` in `FILE`` when it "
-            "reaches a topic or that rule, else `- no test: REASON`, the reason why it "
+            "project's `AGENTS.md` names, and a new test only for a break that no test on "
+            "the base catches; every other criterion says why it has none",
+            f"add one line under it in {held_in}: when it reaches a topic or that rule, "
+            "`- no test: caught by NAME in `FILE`, run with `COMMAND`` when NAME, a test on "
+            "the base, fails on its code broken in a throwaway copy of the branch, else "
+            "`- test: `COMMAND` in `FILE``; otherwise `- no test: REASON`, the reason why it "
             "reaches neither, or why no test can hold it",
         )
     if dirty:

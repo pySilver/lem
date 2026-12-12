@@ -52,8 +52,8 @@ TRIABLE = frozenset(("limit", "failed", "interrupted"))
 class Looked(Frozen, frozen=True, kw_only=True):
     """A pane as the server's look found it now: its checkout, task and session; its newest
     turn; for the 429, its moment (None when its time does not read) and the model it names;
-    whether Claude Code runs in its main pane; and, for a turn that ended after its own try,
-    the model of the newest reply after that try (None when none reads)."""
+    whether Claude Code runs in the pane its open names; and, for a turn that ended after its
+    own try, the model of the newest reply after that try (None when none reads)."""
 
     checkout: str
     task: str

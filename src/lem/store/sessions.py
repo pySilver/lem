@@ -1,16 +1,19 @@
 """`tasks/SLUG/sessions.jsonl`: the sessions of a task, one framed line each (the design's
 part 3).
 
-The `session-start` hook is the one writer (`lem.hooks.session`): it appends a line end, the
-JSON and a line end in one `os.write` on a file opened to append, so that two writers never mix
-their bytes and a line cut off by a crash ends at the next writer's frame. The reader here splits
-at the line end alone and skips an empty line, a damaged one, and one of another form.
+The `session-start` hook writes a line for each start of a task's session (`lem.hooks.session`),
+and `lem session open SLUG --why here` one for the owner's own session, which started before the
+task (`append`). Each appends a line end, the JSON and a line end in one `os.write` on a file
+opened to append, so that two writers never mix their bytes and a line cut off by a crash ends at
+the next writer's frame. The reader here splits at the line end alone and skips an empty line, a
+damaged one, and one of another form.
 """
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.kernel import files
 from lem.records.sessions import VERSION, SessionLine
 from lem.store import guard
 
@@ -38,3 +41,10 @@ def read(folder: Path) -> tuple[SessionLine, ...]:
         return ()
     lines = (decoded(raw) for raw in body.split(b"\n") if raw.strip())
     return tuple(line for line in lines if line is not None)
+
+
+def append(folder: Path, line: SessionLine) -> None:
+    """Append the session `line` to the task folder's sessions, as one framed line; refused in a
+    state folder of the Lem before."""
+    guard.writable(folder.parents[1])
+    files.append_frame(folder / SESSIONS, msgspec.json.encode(line))

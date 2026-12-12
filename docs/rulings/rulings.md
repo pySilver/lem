@@ -165,11 +165,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-12-08, 2026-12-10)
 - **"A test only for a break worth catching": in every project, a criterion gets a test only when
   its change reaches one of the project's topics or a compatibility rule its `AGENTS.md` names (in
-  Lem, the two-release rule), and each other criterion says `- no test: REASON`.**
+  Lem, the two-release rule), and a new test only for a break that no test on the base catches;
+  such a criterion whose break a test on the base catches says `- no test: caught by NAME ...`,
+  which the review replays on the kept break, and each other criterion says `- no test: REASON`.**
   "This should be a rule from now on". The review proves that criterion; a fix's test of its bug
   takes the same rule; a new test out of reach is a finding the repair deletes, still green. Each
   level of Lem's own suite prints its time against a budget, and one over it fails nothing.
-  (2026-12-11)
+  (2026-12-11, 2026-12-12)
 - **On the standard track a writer, `lem-writer`, writes the documents, and a builder writes
   none.** "a writer on the standard track when the change reaches the docs": the plan's
   documentation task, last, goes to it, by the project's own docs rules; the fast track's one
@@ -302,10 +304,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   Only the exact key `--auto` on `/lem new` makes a task autonomous, and a night's task is one:
   "Not "in the middle of execution" not at any point." Its session decides ordinary questions.
   "for night task we expect user to do a PR review manually". (2026-12-07)
-- **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
-  session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
-  `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
-  2026-12-01)
+- **Each task lives in a session of its own from its build to its merge, and there is no Lem
+  session; its shape runs where he typed `/lem new` or in a new session, by his answer to one
+  question.** (2026-11-19, 2026-11-20, 2026-12-01, 2026-12-11)
 - **Lem sets no number for a session's compaction: the agent compacts it at its own number.**
   "Lets not be smarter than model providers here". (2026-12-07)
 - **A step that destroys something while the build runs waits for him, also in an autonomous

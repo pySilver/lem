@@ -5,10 +5,9 @@ first wake or reply that comes from his inbox (`inbox-reply`).
 
 ## ask-owner
 
-**Outside a task's session** (onboarding, a helper, a session of no task) there is no task and no
-thread: ask in the conversation. A yes to your guess or a value he types is one line; options are
-a numbered list, the recommended one first with its reason. The rest of this part is a task's
-session.
+**Outside a task's session** (onboarding, a helper, a session of no task), ask in the
+conversation. A yes to your guess or a value he types is one line; options are a numbered list,
+the recommended one first with its reason. The rest of this part is a task's session.
 
 **An ask.** Each question of a task is written once, as one Markdown file in Plannotator's own form
 (`plannotator inbox --help`, "Asking the reviewer questions"), and put with `lem ask put SLUG
@@ -19,8 +18,7 @@ session.
   (several picks) or `:::question-text` (his words) at the start of its line, with its question as
   its first line, and closed by a `:::` line; a sample of a block goes in a fence of backticks,
   since the Inbox reads one in a `~~~` fence as a block, and no line that is `:::` alone stands
-  inside a question block, also inside a fence: the Inbox ends the block at that line and shows
-  a text box in place of the options;
+  inside a question block, also inside a fence;
 - in a choice block, two options or more, each `- [ ] LABEL`, and one line `Recommended: LABEL`,
   your guess, whose option stands first among them; its reason goes on a line `Why: ...`; a choice
   of a page holds more ("A choice on a page", below);
@@ -28,14 +26,13 @@ session.
   an interview are one ask, never three.
 
 Keep the file in the task directory (`lem task dir SLUG`). A picture, `![ALT](PATH)` with a path
-relative to the file or absolute, is copied with it, so the Inbox and every page show it later.
-`lem ask put` checks the file and refuses it with each part it lacks, writing nothing
-(`ask-markdown`); a block the Inbox would read from another line or to another line than Lem is
-such a part, named by its line. Write what it names again (a sample with no `:::` line in the
-block, a `:::note` closed by a `:::` of its own) and put the ask again: nothing went out, so he
-sees only the fixed question. Else it copies it to `ask/ID/question.md` of the task's folder,
-records it with its place, and puts it there. Its `result` gives `ask` (the ask's id), `kind`,
-`thread` (the thread's link, empty for a line of a talk) and `say`.
+relative to the file or absolute, is copied with it. `lem ask put` checks the file and refuses it
+with each part it lacks, writing nothing (`ask-markdown`); a block the Inbox would read from
+another line or to another line than Lem is such a part, named by its line. Write what it names
+again (a sample with no `:::` line in the block, a `:::note` closed by a `:::` of its own) and put
+the ask again. Else it copies it to `ask/ID/question.md` of the task's folder, records it with its
+place, and puts it there. Its `result` gives `ask` (the ask's id), `kind`, `thread` (the thread's
+link, empty for a line of a talk) and `say`.
 
 **Its one place.** A question of a task waits in one place, and the moment decides it: Lem reads
 it in the write that records the ask, and no later word moves it.
@@ -49,45 +46,42 @@ it in the write that records the ask, and no later word moves it.
   session, and shows there alone over this session ("The page at the Mac", below). Its `say` is
   one line, the thread's link and `lem ask page SLUG ID`, with none of its questions: say it as it
   is, run that command, and never ask its questions in the terminal too. It is an ask of the
-  Inbox for every other rule below (its refusals, his answers, its withdrawal), except that it needs
-  no `Agreed:` and no `Holds up:` or `Stopped:` ("Past his yes"). With no Inbox that runs, `put`
-  refuses it (`plannotator-no-inbox`) and writes nothing; its why says the Inbox is off and its fix how he
-  starts it: say both in one line, mark the session as waiting, and put the ask again once he says
-  the Inbox runs.
-- **Every other ask**: past his yes, a fact or a step of his. It goes to the
-  task's thread in his Inbox alone, as this session, and no page opens at the Mac (`lem ask page`
-  refuses it, `ask-in-inbox`). Its `say` is one line: the questions, the thread's link, and "or type your answer
-  here". Say it as it is, and ask nothing more. With no Inbox that runs it refuses
-  (`plannotator-no-inbox`) and writes nothing: say its `why` and its fix, `lem doctor`, in one
-  line, mark the session as waiting, and put the ask again once he says the Inbox runs. When the
-  Inbox reads another number of questions in the message than the ask holds, `put` refuses with
-  `ask-keys`, since his answers there cannot be bound: run the `lem ask close` its fix gives, which
-  withdraws the whole message, and put the ask again. Every send checks the blocks again, the send
-  by `lem ask show` and by the board's server of an Inbox ask on record with no receipt too: one
-  the Inbox would read on other lines is refused with `ask-blocks` and stays on record unsent. Run
-  its fix, `lem ask close SLUG ASK --why "asked again"`, and put a fixed ask.
-- **The one exception**: his words typed in this session answer an Inbox question of the task, as
-  "His answer" below says, and the command withdraws the question in the Inbox.
+  Inbox for every other rule below (its refusals, his answers, its withdrawal). With no Inbox that
+  runs, `put` refuses it (`plannotator-no-inbox`) and writes nothing: say its `why` (the Inbox is
+  off) and its fix (how he starts it) in one line, mark the session as waiting, and put the ask
+  again once he says the Inbox runs.
+- **Every other ask**: past his yes, a fact or a step of his. It goes to the task's thread in his
+  Inbox alone, as this session, and no page opens at the Mac (`lem ask page` refuses it,
+  `ask-in-inbox`). Its `say`, whatever its kind, is one line: the questions, the thread's link,
+  and "or type your answer here". Say it as it is, and ask nothing more. With no Inbox that runs
+  it refuses (`plannotator-no-inbox`) and writes nothing: say its `why` and its fix, `lem doctor`,
+  in one line, mark the session as waiting, and put the ask again once he says the Inbox runs.
+  When the Inbox reads another number of questions in the message than the ask holds, `put`
+  refuses with `ask-keys`: run the `lem ask close` its fix gives, and put the ask again. Every
+  send checks the blocks again, the send by `lem ask show` and by the board's server of an Inbox
+  ask on record with no receipt too: one the Inbox would read on other lines is refused with
+  `ask-blocks` and stays on record unsent. Run its fix,
+  `lem ask close SLUG ASK --why "asked again"`, and put a fixed ask.
+- **The one exception**: his words typed in this session answer an Inbox question of the task too
+  ("His answer", below).
 - **A move.** When the Mac had no input for 10 minutes, or its screen stayed locked for 1 minute
   (the owner's plan of 2026-12-07, Slack's defaults, a first try), and no other Mac shows this
-  session, Lem's board server moves the lines and the criteria that wait in this session once to
-  the task's thread in his Inbox: one moved ask, one message for the task. A talk's page is there
-  already: the move never carries it, and its thread stays over this session. The moved ask's
-  receipt withdraws its questions here, closes the criteria's page over this session, and wakes
-  you with `lem: SLUG inbox`. The page's `say`, and the moved ask's
-  `say` in `lem ask show`, is one line: "The questions moved to your Inbox while you were away:
-  LINK. You may type your answer here too." Say it once, whichever of the two brings it first.
-  Nothing moves back: `lem ask page` refuses the moved ask and each ask whose questions it took
-  (`ask-in-inbox`, with the line in its fix), and `lem ask put` refuses a new question of the talk
-  while the moved ones wait (`moved-waits`): wait for his answers, then put it. His answers go as
-  for an Inbox ask, with the moved ask's keys; words typed for a question it took are refused
-  `ask-moved`, whose fix names the key that carries it.
+  session, Lem's board server moves the lines and the criteria that wait in this session once to the
+  task's thread in his Inbox: one moved ask, one message for the task. The move never carries a
+  talk's page, whose thread stays over this session. The moved ask's receipt withdraws its questions
+  here, closes the criteria's page over this session, and wakes you with `lem: SLUG inbox`. The
+  page's `say`, and the moved ask's `say` in `lem ask show`, is one line: "The questions moved to
+  your Inbox while you were away: LINK. You may type your answer here too." Say it once, whichever
+  of the two brings it first. Nothing moves back: `lem ask page` refuses the moved ask and each ask
+  whose questions it took (`ask-in-inbox`, with the line in its fix), and `lem ask put` refuses a
+  new question of the talk while the moved ones wait (`moved-waits`): wait for his answers, then put
+  it. His answers go as for an Inbox ask, with the moved ask's keys; words typed for a question it
+  took are refused `ask-moved`, whose fix names the key that carries it.
 
 **In an autonomous task** (`autonomous` is true in `lem task show SLUG`: the key `--auto` or the
-scheduled night opened it, and it runs without him to a pull request whose merge is his), ask him
-nothing. `lem ask put` refuses every ask with `autonomous` and writes nothing:
-decide the question from the project's settings and notes, and log it as its fix says, `lem
-decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/interview.md`.
+scheduled night opened it), ask him nothing. `lem ask put` refuses every ask with `autonomous` and
+writes nothing: decide the question from the project's settings and notes, and log it as its fix
+says, `lem decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/interview.md`.
 
 **A line or a page.** Lem tells the kind from the file, never from your word:
 
@@ -97,25 +91,21 @@ decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/intervi
   it is: the question alone. He types his answer here.
 - **A page** is every other file: more than one block, an option with what it would cause, any
   options but a bare Yes and No, a picture or a chart. So a yes whose options say what each would
-  cause is a page; for a line, write the bare form. In a talk it goes to the task's thread in his
-  Inbox, which shows over this session (below).
+  cause is a page; for a line, write the bare form.
 
-A line holds none of the parts below: "Fast track?" with a bare Yes and No is all he reads, with
-no context, no story and no chart.
+A line holds none of the parts below: "Fast track?" with a bare Yes and No is all he reads.
 
 **A choice on a page.** Each `:::question` or `:::question-multi` of a page whose options are not
-a bare `Yes` and `No` holds, in the message itself, what he needs to pick, so that he picks with
-the whole picture on one screen:
+a bare `Yes` and `No` holds, in the message itself, what he needs to pick:
 
 - after its question, its context in a line or two: what is decided, and why now;
 - a story of one run, two numbered steps or more at the block's own indent, with real names and
   values, ending where the options part;
-- each option `- [ ] LABEL — pro: ...; cost: ...`, its pro and its cost on its own line, which the
-  Inbox shows beside the label he clicks;
+- each option `- [ ] LABEL — pro: ...; cost: ...`, its pro and its cost on its own line, beside
+  the label he clicks;
 - `Recommended: LABEL` and `Why: ...`, the step or the fact that decides your guess;
 - a flowchart when the choice changes the steps of a run: a fenced `mermaid` block at the file's
-  top level, just above its block, never inside a block or a fold, since the Inbox draws a chart
-  only at a message's top level; it counts to that question;
+  top level, just above its block, never inside a block or a fold;
 - a sketch when he sees the result (a page, a layout, a file's columns, a command's output): a
   short fenced block inside the block, after the story, with made-up data and the line "Sketch,
   not the product" (`prompts/writing.md`, "A sketch"). A choice of column order changes no run:
@@ -124,8 +114,8 @@ the whole picture on one screen:
 `lem ask put` refuses a block that lacks one of the first four, by its number and what it lacks
 (`question 2: no pros and cons`), and writes nothing: add that part and put the ask again. Keep
 each step and each option's line short: a story of four steps and two options fits a question's
-120 words only so (the sample below counts 119; the first draft of that question, with no
-sketch, counted 169: task visual-pages-for-criteria-and-questions, 2026-12-11).
+120 words only so (the sample below counts 119, its first draft with no sketch 169: task
+visual-pages-for-criteria-and-questions, 2026-12-11).
 
 ````
 :::question
@@ -160,16 +150,14 @@ SLUG --kind interview|criteria|question --page HTML --markdown MD`, and put the 
 `--explainer NAME`, the name it prints. Lem puts "Explainer:", its link and path, under the
 title, and attaches it in the Inbox. Each question still holds its whole context. Without
 it a page is refused (`explainer-missing`): when the skill is missing, say so in one line with
-`lem doctor`, and wait. The criteria's page opens your explainer first and the criteria after
-it, in one review with one Approve, which is his yes to the criteria ("The page at the Mac").
-Plannotator opens no review with a file over 2 MiB (2,097,152 bytes opens, one byte more is
-refused; Plannotator 0.29.29, task visual-pages-for-criteria-and-questions, 2026-12-11), so `lem
-task explainer` refuses a criteria explainer past it, with its size: make it smaller (fewer or
-smaller pictures) and keep it again.
-When its file is gone as a page opens, no page opens: `lem ask page` refuses it
-(`explainer-missing`), its `why` naming the file. Run its fix as it gives it (close the ask, make
-the explainer again, keep it, put the ask again with the new name) and open the new page; name the
-missing file to him, in one line with `lem doctor`, only when you cannot make it.
+`lem doctor`, and wait. Plannotator opens no review with a file over 2 MiB (2,097,152 bytes opens,
+one byte more is refused; Plannotator 0.29.29, task visual-pages-for-criteria-and-questions,
+2026-12-11), so `lem task explainer` refuses a criteria explainer past it, with its size: make it
+smaller (fewer or smaller pictures) and keep it again. When its file is gone as a page opens,
+`lem ask page` refuses it (`explainer-missing`), its `why` naming the file. Run its fix as it gives
+it (close the ask, make the explainer again, keep it, put the ask again with the new name) and
+open the new page; name the missing file to him, in one line with `lem doctor`, only when you
+cannot make it.
 
 Past its title, and a line's question and options, an ask holds 100 words at most for its frame
 (its text before its first question, the "Explainer:" line Lem adds too, and after its last) and
@@ -179,20 +167,15 @@ A part over its limit refuses it by name (`question 2 has 150 words, 120 at most
 an unclosed fold (`ask-words`): shorten that part, or fold its detail, and put the ask again. The
 criteria's ask keeps its own limits ("The criteria").
 
-An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind; a
-talk's page says its own line ("A talk's page", above).
-
-**Past his yes** (his criteria approved, the task out of its shape) an ask goes to his Inbox, far
-from the task, so a page holds the whole picture, and `lem ask put` refuses one that lacks a
-part: a line `Agreed: ...` with the outcome he approved; a numbered case of two steps or more,
-with real names and values, which may be a block's story; each option with what he would see
-and its pro and cost (`- [ ] LABEL — WHAT HE SEES; pro: ...; cost: ...`); and in each block
-`Holds up: WORK`, the work that waits for this answer while the rest goes on, or `Stopped: WHY`,
-why nothing can go on. Each choice takes the form of "A choice on a page" too: its context, its
-story, `Recommended:` and `Why:`, a flowchart above its block when the choice changes the steps
-of a run, and a sketch when he sees the result. No check can tell where a run branches or what
-he sees: the chart and the sketch are yours to add. A page of a talk needs no `Agreed:` and no
-`Holds up:` or `Stopped:`, also past his yes: he is at the Mac.
+**Past his yes** (his criteria approved, the task out of its shape) a page in his Inbox holds the
+whole picture, and `lem ask put` refuses one that lacks a part: a line `Agreed: ...` with the
+outcome he approved; a numbered case of two steps or more, with real names and values, which may be
+a block's story; each option with what he would see and its pro and cost
+(`- [ ] LABEL — WHAT HE SEES; pro: ...; cost: ...`); and in each block `Holds up: WORK`, the work
+that waits for this answer while the rest goes on, or `Stopped: WHY`, why nothing can go on. Each
+choice takes the form of "A choice on a page" too; no check can tell where a run branches or what he
+sees, so the chart and the sketch are yours to add. A page of a talk needs no `Agreed:` and no
+`Holds up:` or `Stopped:`, also past his yes.
 
 **The page at the Mac.** For a talk's page, and for the criteria's page in a talk, run `lem ask
 page SLUG ID` with `run-in-background`, from this session, and go on with the work that does not
@@ -202,8 +185,7 @@ focus taken, and marks the session as waiting while the page runs. A task shows 
 
 - **A talk's page** is the task's thread alone, at the Inbox's address, or at its tailnet address
   when another Mac presents this session. It opens no `plannotator annotate` page, and it waits
-  while a question of the ask waits: an answer to one of two questions keeps it. His answers come
-  as for any Inbox ask ("His answer", below).
+  while a question of the ask waits: an answer to one of two questions keeps it.
 - **The criteria's page** is one `plannotator annotate` review of two documents: your explainer
   first, then every question of the ask that still waits, with one Approve; when another Mac
   presents this session, it opens there, over the tailnet. A criteria's ask that names no
@@ -220,8 +202,8 @@ Its `result.ended`:
   the questions still wait, in this session or in the thread for a talk's page, and no page of
   that ask opens again by itself. Run `lem ask page SLUG ID --again` only on his word.
 - `withdrawn`: Lem withdrew the questions and closed the page: `lem ask close` of a parked or
-  dropped task, an ask put again over the page, or a move of its questions to his Inbox, whose
-  line is then its `say` ("A move", above).
+  dropped task, an ask put again over the page, or a move of its questions to his Inbox ("A
+  move", above).
 
 A talk's page that cannot show is refused, and nothing is sent again: `thread-not-shown` (the
 Inbox stopped, a presented session whose Inbox has no tailnet address, an address agterm does not
@@ -249,12 +231,12 @@ question of an Inbox ask it answered, and closes a page of the ask that still ru
   each question that waits (for an Inbox ask of more than one question, the number he names).
   `HIS WORDS` are the proof of his word: one whole sentence of a message he typed here after the
   ask reached him, as he typed it, never a part of one or your summary of it;
-- in the Inbox, for an Inbox ask: `lem ask took SLUG --inbox REPLY_ID`. Lem reads each pick from
-  the Inbox's own record of the question.
+- in the Inbox, for an Inbox ask: `lem ask took SLUG --inbox REPLY_ID`.
 
-Lem takes his first answer, wherever he gave it. His words typed here for a question of an ask
-the Inbox took (a moved ask too) read its thread first: when he sent an answer there before, the
-command is refused with `inbox-answer-first`, whose fix holds the line that takes that answer
+His words typed here for a question of an ask the Inbox took (a moved ask too) read its thread
+first. With no Inbox that runs they are refused (`plannotator-no-inbox`) and nothing is recorded:
+take them again once the Inbox runs. When he sent an answer there before, the command is refused
+with `inbox-answer-first`, whose fix holds the line that takes that answer
 (`lem ask took SLUG --inbox REPLY_ID`). Run it, act on that answer, then run the typed line again:
 it records nothing, as below.
 
@@ -266,11 +248,10 @@ nothing: `took` names each in `unread`, his words and the line that takes them, 
 a question that waits, it holds `LABEL` in their place. Its last flag is the proof of his word:
 his reply, or his words that Lem kept on the question from the page.
 
-A question that no longer waits says so in its `why`: "answered before", with the answer on record
-and where it came from, or "withdrawn", no longer asked, with no answer. Run its line as it is:
-read no option from his words, put no new ask, and ask him nothing. For "answered before", say
-once where he answered, in one line, the answer of `before` and where it came from. For
-"withdrawn", say once where he answered that the question is no longer asked, and report no answer.
+A question that no longer waits says so in its `why`, "answered before" or "withdrawn". Run its
+line as it is: read no option from his words, put no new ask, and ask him nothing. Say once where
+he answered, in one line: for "answered before", the answer of `before` and where it came from;
+for "withdrawn", that the question is no longer asked, and report no answer.
 
 For a question that waits, read his words:
 
@@ -282,12 +263,11 @@ For a question that waits, read his words:
   you took B from his words. Under "Other", his words that name no option are his answer: run the
   line as it is.
 - They name no option: ask him once which option he means. From the Inbox (a talk's page too):
-  the Inbox shows his
-  question as sent once he sent his words, so put a new ask (`lem ask put`) that holds the same
-  choice block, his words quoted above it. His pick there is `lem ask took SLUG --inbox REPLY_ID`
-  on the new ask; then take the same label for the first question with the line of `unread`, the
-  reply of his words. From an annotate page the first question still waits in this session: ask
-  in one line here, and put no new ask. Until he answers, `lem ask show` lists each question as waiting.
+  put a new ask (`lem ask put`) that holds the same choice block, his words quoted above it. His
+  pick there is `lem ask took SLUG --inbox REPLY_ID` on the new ask; then take the same label for
+  the first question with the line of `unread`, the reply of his words. From an annotate page: ask
+  in one line here, and put no new ask. Until he answers, `lem ask show` lists each question as
+  waiting.
 
 The reply that carried his words stays unhandled, and `lem ask show` lists it, until a take read
 his words for each question they were for. A take with `--reply` reads the Inbox when the ask has
@@ -296,31 +276,24 @@ it is refused (`plannotator-no-inbox`), so take it again once the Inbox runs.
 
 Act on his pick as on his typed word, by the stage that waits for it. A later answer to a question
 answered or withdrawn before (his pick, or the line of `unread` for his words) records nothing,
-and the first answer stays: `took` gives that
-question in `before`, with its answer on record and where it came from, or with no answer when it
-was withdrawn. For a question a move took to his Inbox, `took.stands` holds one line for each:
-which answer stands, where and when he gave it, and that he changes it by saying so here. Say it
-as it is; his word to change it is a new word of his for the stage that waits. A take of his Inbox
-reply keeps the reply as read for that question, so no later
-take gives it again: act on the answer on record, and say once in its thread, in one line, which
-answer was taken and where, or that the question is no longer asked. The questions that still
-wait (`waiting`) stay in the ask's place: in this session for a line or the criteria of a talk,
-where `lem ask page` opens a page of those alone, or in the Inbox, where a talk's thread stays over
-this session until none waits. When the withdrawal fails (the Inbox stopped), the answer
-stays on record and the
-command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
-His typed words for a question of an ask his Inbox took (a moved ask among them), and his typed
-yes or No to criteria it took, read its thread first: with no Inbox that runs they are refused
-(`plannotator-no-inbox`) and nothing is recorded, so take them again once the Inbox runs.
-Its `why` names each answer Lem could not read (`unread` above), and what no later take gives
-again: each first answer a later answer met (say it as `before` above) and his own words of each
-reply or page the take read (in doubt, ask him once).
+and the first answer stays: `took` gives that question in `before`, with its answer on record and
+where it came from, or with no answer when it was withdrawn. For a question a move took to his
+Inbox, `took.stands` holds one line for each: which answer stands, where and when he gave it, and
+that he changes it by saying so here. Say it as it is; his word to change it is a new word of his
+for the stage that waits. A take of his Inbox reply keeps the reply as read for that question, so
+no later take gives it again: act on the answer on record, and say once in its thread, in one
+line, which answer was taken and where, or that the question is no longer asked. The questions
+that still wait (`waiting`) stay in the ask's place: in this session for a line or the criteria of
+a talk, where `lem ask page` opens a page of those alone, or in the Inbox. When the withdrawal
+fails (the Inbox stopped), the answer stays on record and the command exits 1 with
+`ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again. Its `why` names each
+answer Lem could not read (`unread` above), and what no later take gives again: each first answer
+a later answer met (say it as `before` above) and his own words of each reply or page the take
+read (in doubt, ask him once).
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
-itself, in its one place. In a talk it waits in this session alone, with no copy attached. A task
-that runs without him puts none (`stages/interview.md`, "Without him"); one that a task put on the
-release before outside a talk waits in the task's thread in his
-Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
+itself, in its one place. In a talk it has no copy attached. One that a task put on the release
+before outside a talk waits in the task's thread in his Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
 The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
 is not his and its source, Lem's proposal of the parts when the criteria have part headings
 ("This is large: three parts, each its own pull request into one branch", which Lem writes from
@@ -390,8 +363,9 @@ ID --source typed`, `SENTENCE` and `HIS WORDS` each one whole sentence he typed 
 Each records his answer, its wait and the change of the criteria in one write, closes the
 criteria's page that runs, and withdraws the criteria's question of an Inbox ask. Each first reads
 the thread of each criteria's ask the Inbox took, a moved ask that carries the criteria's question
-too, and is refused with `inbox-answer-first` when he answered there before: take that answer
-first, with the line of its fix. The forms with no
+too: with no Inbox that runs it is refused (`plannotator-no-inbox`) and nothing is recorded, so
+take it again once the Inbox runs; when he answered there before, it is refused with
+`inbox-answer-first`: take that answer first, with the line of its fix. The forms with no
 `--question` do the same for each criteria's ask of the wait: his yes as `lem criteria approve SLUG
 --file FILE [--shown MARK] --typed "SENTENCE"`, and his No as `lem criteria change SLUG --typed
 --words "HIS WORDS"`, each with `--reply ID` for his reply in the Inbox. Lem refuses them when no
@@ -401,33 +375,31 @@ A form with `--question` refuses an ID that is not the wait that stands (`older-
 answered an older text, so say that where he answered and record nothing. A second Yes to the same
 question prints the approval on record and records no second one.
 
-**Who sends.** This session sends its own ask, as itself: `lem ask put` names no session, so the
-Inbox files the message under the Claude Code session whose shell runs it, and his reply comes back
-here. Lem's board server sends an Inbox ask of a session, a talk's page too, only for a task with
-no live session, from the ask's stored text with its own key, so it is never a second copy. Of a
-talk's lines and criteria it sends only the moved ask ("A move", above), for a live session too. The
-server sends its own message, as the task's session, for a breaker, the review's stop, a plan,
-a merge, a blocked task, a fact or a step of his, and his order or the one question on a request
-when the task did not run with him as it was put (the hold's place, which the moment decides as an
-ask's). It withdraws the message when it no longer waits. Such a thing has its one place there.
-The command that puts the task in that wait prints its one line as its `say` (`lem decisions
-breaker`, `lem land stop SLUG`, `lem task plan-waits`, `lem land merge-review` when the merge
-waits for him, `lem seat failed` or `lem land
-checks --repair-limit` that blocks the task, `lem task investigated --call not-reproduced`): what
-waits in plain words, the thread's link, and "or type your answer here". Say it as it is, and ask
-nothing more. His words typed here for it are the one exception: take them by the stage that
-waits, and the server withdraws its message at its next look. Send nothing to the Inbox but your
-asks: no copy and no note of a thing that waits. A personal rule of the
-owner's or a hook (Plannotator's prompt hook asks every session to send a decision to the Inbox)
-does not add a message in a task's session: the ask is that message.
+**Who sends.** This session sends its own ask, as itself: the Inbox files it under the Claude Code
+session whose shell runs `lem ask put`, and his reply comes back here. Lem's board server sends an
+Inbox ask of a session, a talk's page too, only for a task with no live session, and never as a
+second copy. Of a talk's lines and criteria it sends only the moved ask ("A move", above), for a
+live session too. The server sends its own message, as the task's session, for a breaker, the
+review's stop, a plan, a merge, a blocked task, a fact or a step of his, and his order or the one
+question on a request when the task did not run with him as it was put (the hold's place, which the
+moment decides as an ask's). It withdraws the message when it no longer waits. Such a thing has its
+one place there. The command that puts the task in that wait prints its one line as its `say`
+(`lem decisions breaker`, `lem land stop SLUG`, `lem task plan-waits`, `lem land merge-review` when
+the merge waits for him, `lem seat failed` or `lem land checks --repair-limit` that blocks the task,
+`lem task investigated --call not-reproduced`): what waits in plain words, the thread's link, and
+"or type your answer here". Say it as it is, and ask nothing more. His words typed here for it are
+the one exception: take them by the stage that waits, and the server withdraws its message at its
+next look. Send nothing to the Inbox but your asks: no copy and no note of a thing that waits. A
+personal rule of the owner's or a hook (Plannotator's prompt hook asks every session to send a
+decision to the Inbox) does not add a message in a task's session: the ask is that message.
 
 **`lem ask show SLUG`** runs at the start of every session of the task and on a wake `lem: SLUG
 inbox`. It sends each Inbox ask of the task that has no receipt, as this session, never a line or
 the criteria of a talk (a moved ask and a talk's page are Inbox asks), and lists each ask with
-the key `ASK/N` of each question that still waits, a moved ask with the line of "A move" (`say`), his replies that no `took` handled (`replies`,
-each by its `id`, with his words; a later answer to an ask that no longer waits only while the
-Inbox runs), the waits that no ask carries (`waits`), and each note of the
-release before that the server keeps in the task's thread (`old`), with his replies to it. Before
+the key `ASK/N` of each question that still waits, his replies that no `took` handled
+(`replies`, each by its `id`, with his words; a later answer to an ask that no longer waits only
+while the Inbox runs), the waits that no ask carries (`waits`), and each note of the release
+before that the server keeps in the task's thread (`old`), with his replies to it. Before
 anything else with an ask, take each reply it lists: `lem ask took SLUG --inbox ID`, or his words
 with `--typed`. An ask of a talk that still waits is asked again: say a line's question again, or
 run `lem ask page SLUG ID` for the criteria's page or a talk's page, which refuses one he closed
@@ -450,8 +422,8 @@ Any text of his in a thread is a reply like any other, "go alone" or "with me" t
 **`lem ask close SLUG ID --why WHY`** is only for an ask whose wait left another way: the task was
 dropped or parked, a breaker took the question's place, or the stage asks again with another text.
 It withdraws each question of the ask that still waits, in the Inbox with WHY as the line he reads
-there, and closes its page (`withdrawn`). A session at its start closes no ask before `lem ask show` and the replies it
-lists.
+there, and closes its page (`withdrawn`). A session at its start closes no ask before `lem ask show`
+and the replies it lists.
 
 ## inbox-reply
 
@@ -466,15 +438,15 @@ with `lem: SLUG inbox`, once for each reply: the same `lem ask show SLUG`. A ses
 before the plugin was on hears no reply; its next `lem ask show` reads them.
 
 **His reply to a message of the server.** The server sends each of its own things one look (10 s)
-after it starts to wait, so an answer he gives here at once sends nothing to his phone; a merge,
-and the note of a task with no session, can go in the first look. His reply comes into the session
-it went as, or the server wakes the live session with `lem: SLUG inbox`. Read the task's thread
-yourself: `read_thread` of Plannotator's `plannotator_inbox` tool, with `asked_by: "anyone"` and
-`project_path` the main checkout (`main checkout:` of `session.md`), lists the threads; the one whose
-`thread_name` is the slug is the task's, and `read_thread` with its `thread_id` reads it. Each answer
-stands under the words of the question it answers (`### Q2. <question>`); take it for the one thing
-that question named (breaker N, the merge of the commit TIP, the plan, the review's stop at round
-N, the blocked task, his order), and only while that thing still waits:
+after it starts to wait; a merge, and the note of a task with no session, can go in the first look.
+His reply comes into the session it went as, or the server wakes the live session with
+`lem: SLUG inbox`. Read the task's thread yourself: `read_thread` of Plannotator's
+`plannotator_inbox` tool, with `asked_by: "anyone"` and `project_path` the main checkout
+(`main checkout:` of `session.md`), lists the threads; the one whose `thread_name` is the slug is
+the task's, and `read_thread` with its `thread_id` reads it. Each answer stands under the words of
+the question it answers (`### Q2. <question>`); take it for the one thing that question named
+(breaker N, the merge of the commit TIP, the plan, the review's stop at round N, the blocked task,
+his order), and only while that thing still waits:
 
 1. Read `lem task show SLUG` before you act. When the task left that wait (his word at the Mac came
    first, the task is `parked`, a newer state block, another proposal than TIP), act on nothing:

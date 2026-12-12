@@ -4,8 +4,9 @@ the base, Lem's settings as it changes them, the items it adds to the backlog, w
 paths `propose` asks about the tip holds (`in_tip`), the items other open tasks' branches add,
 each keyed `SLUG:PATH` (`elsewhere`, read now, at the proposal), which a notes line and a finding
 held by such an item rely on, where the checks ran (`runs_seen.py`), the explainer pages of
-the task's folder that the text names (`pr_explainers.py`), and for a part of a feature the line
-that names the feature and its other parts (`pr_feature.py`)."""
+the task's folder that the text names (`pr_explainers.py`), for a part of a feature the line
+that names the feature and its other parts (`pr_feature.py`), and the diff of each file of a
+criterion's test the base broke from the base the request lands on (`pr_repaired.py`)."""
 
 from operator import attrgetter
 from pathlib import Path
@@ -18,6 +19,7 @@ from lem.app.landing import (
     jev_items,
     pr_explainers,
     pr_feature,
+    pr_repaired,
     propose_items,
     runs_seen,
 )
@@ -92,6 +94,9 @@ def gathered(context: Context, notes: str) -> Facts:
         explainers=pr_explainers.names(context.folder, commits[1]),
         part=pr_feature.part_line(
             context.workspace.state, context.record.task, context.world.rules.base
+        ),
+        repaired=pr_repaired.diffs(
+            context.ports.git, context.worktree, commits, context.record
         ),
     )
 

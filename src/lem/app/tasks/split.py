@@ -5,17 +5,20 @@ The file must be the feature's newest approval word for word, read by the person
 read skipped (`model/task/part_criteria.py`); its headings give the parts
 (`model/task/parts.py`), also over an approval with none, the lead's split of a flat approval
 (`docs/plans/2026-12-09-lem-proposes-the-split.md`). A feature is split before its build, or
-at the owner's build of a plan of the whole (`model/task/split_when.py`). Once no other task
-holds a part's slug, `feature/NAME` is cut from origin's base in the feature's worktree, with
-that plan on it, and pushed (`split_branch.py`). Under the workspace's claim lock, the checks
-run again on the records as they are then, and the feature is written `queued` after every
-part first, with the headings on its own criteria, then each part's record: a run cut off
-between them leaves the feature waiting for a task with no record, which holds it `queued`
-(`model/task/behind.py`), and the split run again makes only the parts that are missing. Last,
-the owner's directions, the scout's report and the investigation of the feature go into each
-part's folder that lacks them (`split_files.py`), also on a run again, and the split's file
-stays in the feature's folder as its `criteria.md`. The parts that are `shaping` start now,
-each in a session of its own; the others wait for the part before them.
+at the owner's build of a plan of the whole (`model/task/split_when.py`). A task whose owner's
+newest word on the split kept it one pull request is refused first, before its file is read
+(`model/task/split_records.py`, `kept_whole`). Once no other task holds a part's slug,
+`feature/NAME` is cut from origin's base in the feature's worktree, with that plan on it, and
+pushed (`split_branch.py`). Under the workspace's claim lock, the checks of the file and the
+parts run again on the records as they are then (the check of the owner's word does not run
+again), and the feature is written `queued` after every part first, with the headings on its
+own criteria, then each part's record: a run cut off between them leaves the feature waiting
+for a task with no record, which holds it `queued` (`model/task/behind.py`), and the split run
+again makes only the parts that are missing. Last, the owner's directions, the scout's report
+and the investigation of the feature go into each part's folder that lacks them
+(`split_files.py`), also on a run again, and the split's file stays in the feature's folder as
+its `criteria.md`. The parts that are `shaping` start now, each in a session of its own; the
+others wait for the part before them.
 """
 
 from functools import partial
@@ -93,19 +96,21 @@ def written(
     return found, frozenset(part.slug for part in left)
 
 
-def checked(where: places.Workspace, slug: str, sheet: Sheet) -> None:
+def checked(where: places.Workspace, record: Record, sheet: Sheet) -> None:
     """Refuse the split before any branch or record, on the records as they are now."""
-    record = release.checked(where.state, slug)
     every = tasks.every(where.state)
     found = split_records.planned(record, sheet, every)
     split_records.missing(every, found, record.task)
 
 
 def split(folder: Path, slug: str, path: Path) -> Split:
-    """Split the feature `slug` into the parts of the criteria in `path`."""
+    """Split the feature `slug` into the parts of the criteria in `path`; refused first, before
+    the file is read, when the owner's newest word on the split kept it one pull request."""
     where = places.workspace(folder)
+    record = release.checked(where.state, slug)
+    split_records.kept_whole(record.task)
     sheet = texts.sheet_at(path, THE_CRITERIA)
-    checked(where, slug, sheet)
+    checked(where, record, sheet)
     branch = split_branch.branched(where, slug)
     made = split_shown.shown(where, *written(where, slug, sheet))
     split_files.stays(where, slug, path)

@@ -12,10 +12,11 @@ Every hand-over waits while a step of the task holds its step lock (`hand_checks
 probe of the task stands (`hand_checks.no_probe`); a span that is open goes over to the fresh
 session. `update` also refuses while the fresh session
 would load a plugin of another release than this app. The session that leaves is the caller's,
-else the task's newest; it is named `SLUG · handed off`, and the line that closes it once the
-owner has left it is given for the leaving agent to run in the background. When another session
-of the task runs already, which took the task over, it refuses. The open is on record with why it
-opened: `handoff`, or `update`.
+else the task's newest; it is named `SLUG · handed off`, but the owner's own session of a here
+shape keeps its name (`renames.py`), and the line that closes it once the owner has left it is
+given for the leaving agent to run in the background. When another session of the task runs
+already, which took the task over, it refuses. The open is on record with why it opened:
+`handoff`, or `update`.
 
 After an update, a record that this release cannot read (`record-unread`) does not stop the
 hand-over: the phase that ends is that of the newest open in the session log, and the fresh
@@ -27,7 +28,7 @@ from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
-from lem.app.sessions import hand_checks, handoff, log, opening, opening_unread
+from lem.app.sessions import hand_checks, handoff, log, opening, opening_unread, renames
 from lem.app.sessions.phase import Phase, phase_noted
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
@@ -108,8 +109,8 @@ def newest_of(here: Here, slug: str) -> Open:
 
 
 def handed(here: Here, made: opening.Opened, old: str, ended: str) -> Handed:
-    """Name the old session handed off, and give the change; refused when another session of
-    the task took it over."""
+    """Name the old session handed off, but the owner's own, and give the change; refused when
+    another session of the task took it over."""
     slug = made.task
     close = f"lem session close {slug} --session {old} --why handoff --when-unselected"
     if made.already:
@@ -118,7 +119,7 @@ def handed(here: Here, made: opening.Opened, old: str, ended: str) -> Handed:
             f"another session of {slug} runs already, {made.name} ({made.session})",
             f"this one closes with {close}",
         )
-    here.ports.terminal.rename(old, f"{slug} · handed off")
+    renames.renamed(here, slug, old, f"{slug} · handed off")
     return Handed(
         task=slug,
         session=made.session,

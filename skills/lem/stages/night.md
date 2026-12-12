@@ -24,7 +24,8 @@ proposes, read its part below first.
    `worth: yes` first. Take the first one, or N when the job's line is `/lem night N`
    (the scheduled job's line is the owner's): "one a time" (the owner, 2026-12-07).
 3. **One at a time, each without the owner.** In that order, open the next task as "Open the task"
-   of `stages/new.md` does, with no talk and no focus: `lem task
+   of `stages/new.md` does, with no talk, no focus and no line of where the shape runs (no `lem
+   session place`): `lem task
    open SLUG --ask PATH --item PATH --night YYYY-MM-DD` with the item's path and the night's date, and `lem session open SLUG
    --why night`. The mark makes it the night's: it runs without the owner until it ends, and no
    word of his changes that (`stages/correct.md`, "A word to go alone"). Its

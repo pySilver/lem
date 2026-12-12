@@ -1,0 +1,36 @@
+"""`lem session place`: whether `/lem new` asks the owner where the shape runs, and the line.
+
+    lem session place SLUG
+
+The opener runs it before `lem task open`, so it needs no task on record: it gives `asks`, the
+one line "Shape SLUG here or in a new session? (here/new)" or none, whether the line names his
+session's model and the seat's (`switch`), and why his transcript did not read (`unread`)
+(`app/sessions/shape_place.py`).
+"""
+
+import os
+
+import click
+import msgspec
+
+from lem.app.sessions import here, shape_place
+from lem.cli import place
+
+
+class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """The words of `lem session place`."""
+
+    slug: str
+
+
+def run(call: Call) -> shape_place.Placed:
+    """Whether the owner is asked where the shape runs, and the line."""
+    return shape_place.place(here.bound(place.folder()), call.slug, os.environ)
+
+
+COMMAND = click.Command(
+    "place",
+    params=[click.Argument(["slug"])],
+    callback=lambda **given: run(msgspec.convert(given, Call)),
+    help="Whether the owner is asked where the shape of a new task runs, and the line.",
+)

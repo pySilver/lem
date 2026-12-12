@@ -5,7 +5,8 @@ The first word is read past the root's `--repo PATH`. In a session whose
 `session-start` hook named Lem's plugin in `LEM_PLUGIN_ROOT`, every other command refuses with
 the one line that names the half that is behind, when the plugin and this app are two versions
 (the design's part 5), but the few commands of the hand-over after an update. In a task's session
-(`LEM_TASK`), the refusal's fix is that hand-over, step by step (`cli/version_guard.py`). While
+(`LEM_TASK`, or the owner's own session while a task's shape runs there, found as the hooks find
+it), the refusal's fix is that hand-over, step by step (`cli/version_guard.py`). While
 this app is Lem's own build of `main` (`hooks/switch.py`), no command refuses for the versions:
 every plugin a session of this Mac loaded is then of `main` or of the release, and a merge or a
 release commit stops no session (the plan fresh-lem-after-each-merge, decision 5). Then it
@@ -68,6 +69,8 @@ def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
     if not plugin or answers(words_of(argv), environ) or on_main(environ):
         return None
     slug = where.slug_of(environ)
+    if slug is None and versions.behind(plugin, str(paths.root())):
+        slug = here_task(argv, environ)
     then = versions.RESTART if slug is None else GOES_ON
     line = versions.behind(plugin, str(paths.root()), then)
     if line is None or version_guard.carries(
@@ -78,6 +81,13 @@ def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
     if slug is not None:
         fix = version_guard.fix(start_of(argv), slug, environ)
     return Envelope(ok=False, refusal=Refused(code="version", why=line, fix=fix))
+
+
+def here_task(argv: list[str], environ: Mapping[str, str]) -> str | None:
+    """The task whose shape runs in the owner's own session, the session of this command, by
+    its agterm session and pane (`hooks/here.py`); read only on the refusal's path."""
+    checkout = where.checkout_here({"cwd": str(start_of(argv))}, environ)
+    return where.here_slug(checkout, environ) if checkout else None
 
 
 def main() -> None:

@@ -8,10 +8,11 @@ proves it (`ANY_TIME`), also one before the task opened, since `stages/new.md` l
 the order of an ask after the open that follows them. His reply proves only the option he picked
 on Lem's question of the breaker, which `--chose` must name; a pick of Help names no choice and
 ends no stop, and the decision of the talk that follows takes the sentence he typed. On no
-breaker, his reply proves his pick on an ask of the task, since the Inbox took it: the command
-binds the reply to that ask and gives its receipt as the act's moment (`cli/decisions/log.py`,
-`app/owner/asked_reply.py`). Lem does
-not read whether a sentence he typed means `--chose`: the decision keeps his whole message
+breaker, his reply proves his pick on an ask of the task, or a whole sentence of his note on it
+(the act's `note_proves`: his Yes to the criteria with the note "One pull request" proves his
+decision on the split), since the Inbox took it: the command binds the reply to that ask and
+gives its receipt as the act's moment (`cli/decisions/log.py`, `app/owner/asked_reply.py`). Lem
+does not read whether a sentence he typed means `--chose`: the decision keeps his whole message
 beside it (`Taken.proof`), and the pull request's list of decisions shows both.
 """
 
@@ -64,6 +65,7 @@ def act_of(asked: log.Logged, record: Record) -> Act:
             since=ANY_TIME,
             what=f'the owner\'s decision "{asked.chose}" on {slug}',
             pick=asked.chose,
+            note_proves=True,
         )
     return Act(
         task=slug,

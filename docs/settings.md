@@ -256,7 +256,7 @@ each person of the repository who has Lem 0.4.27, until that person [updates](up
 | `seats.reviewer` | `"claude/opus:high"` | the reviewer of the plan talk. `/lem init` writes `"codex/gpt-6.3-astra:high"`, or `"claude/opus:high"` without Codex |
 | `seats.planner` | `"claude/opus:high"` | the planner of the plan talk |
 | `seats.merger` | `"claude/opus:high"` | the merge agent |
-| `seats.session` | `"claude/opus:high"` | the agent of the session of each task |
+| `seats.session` | `"claude/opus:high"` | the agent of the session of each task. A shape that runs `here`, in your own session, uses the model of your session |
 | `seats.experts` | `["claude/fable:high", "codex/gpt-6.3-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab`. The same seats check the acceptance criteria against the code before your yes |
 | `seats.brainstorm` | `"claude/fable:high"` | the agent of the [brainstorm](flow.md#the-brainstorm) before the interview. Only `claude`: Lem refuses another agent, because the brainstorm runs in Claude Code only |
 | `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. As a `claude` seat, it also starts a brainstorm whose seat cannot start. `false` turns it off |

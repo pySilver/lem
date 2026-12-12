@@ -4,6 +4,10 @@ the session's task in its state.
 The main checkout is found as `store.places.workspace` finds it, from the files git keeps
 (`.git`, `gitdir`, `commondir`), with no git started: a task's session runs in the main checkout
 and its builders in the task's worktree, and both reach the one state folder.
+
+The session's task is `LEM_TASK`, which `lem session open` puts on a task's own session; the
+owner's own session, while a task's shape runs there (`lem session open SLUG --why here`), has
+none, and its task is read from the acts files of the state (`hooks.here`).
 """
 
 import os
@@ -84,12 +88,11 @@ def task_folder(found: raw.Event, environ: Mapping[str, str]) -> str | None:
     session that is no task's, whose task has no folder there, whose folder a link puts in
     another place, whose state folder is Lem 0.3's, or, under the tests, whose folder is outside
     the run's root (`hooks.fence`): a hook touches no file of another checkout, nor of the Lem
-    before."""
-    slug = slug_of(environ)
-    if slug is None:
-        return None
-    checkout = checkout_here(found, environ)
-    if checkout is None:
+    before. The task is `LEM_TASK`, else the task whose here shape runs in this session and
+    pane (`here_slug`)."""
+    checkout = checkout_here(found, environ) if may_carry(environ) else None
+    slug = slug_of(environ) or here_slug(checkout, environ) if checkout else None
+    if checkout is None or slug is None:
         return None
     folder = f"{checkout}/{STATE}/tasks/{slug}"
     if not raw.is_folder(folder):
@@ -97,3 +100,22 @@ def task_folder(found: raw.Event, environ: Mapping[str, str]) -> str | None:
     if os.path.realpath(folder) != folder:
         return None
     return folder if fence.inside(folder) else None
+
+
+def may_carry(environ: Mapping[str, str]) -> bool:
+    """Whether the session may be a task's: `LEM_TASK` names one, or Lem's home holds the file
+    of a here shape for its agterm session (`hooks.here`). Only such a session reads a task's
+    files, and only it pays for the module that reads them."""
+    if slug_of(environ) is not None:
+        return True
+    from lem.hooks import here
+
+    return here.marked(environ)
+
+
+def here_slug(checkout: str, environ: Mapping[str, str]) -> str | None:
+    """The task of the checkout's state whose here shape runs in this agterm session and pane,
+    from its acts file; None in a session with no file of a here shape (`hooks.here`)."""
+    from lem.hooks import here
+
+    return here.slug_in(checkout, environ) if here.marked(environ) else None

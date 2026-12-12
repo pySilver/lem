@@ -4,13 +4,15 @@ criterion 5; `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, tas
 
 The body is a short frame (`body`): the decision, green or each reason it is not and what the
 owner does; then the results in at most five lines; then the paths of the task's explainer pages;
-then the line of the issue of a task from one; then, in two closed folds, each decision taken
-without a person and each one the owner took, one line each with who took it and why, with no
-story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
+then the line of the issue of a task from one; then a few lines for each criterion's test the
+base broke and the landing repaired (`pr_repaired.py`); then, in two closed folds, each decision
+taken without a person and each one the owner took, one line each with who took it and why, with
+no story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
 decision, the results and the explainers, then, each in a closed fold, the request in the owner's
-words, a feature's parts with their pull requests and reviews, the criteria with their tests, each
-check with what it returned, each decision with its story, and the agent's notes with what was
-seen outside the change.
+words, each criterion's test the base broke with its diff from the base, a feature's parts with
+their pull requests and reviews, the criteria with their tests, each check with what it
+returned, each decision with its story, and the agent's notes with what was seen outside the
+change.
 
 Each text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
@@ -30,6 +32,7 @@ from lem.app.landing import (
     pr_fast,
     pr_folds,
     pr_head,
+    pr_repaired,
     pr_results,
     pr_standard,
 )
@@ -83,9 +86,11 @@ def outcome(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ..
 
 
 def folds(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
-    """The folds: the request, a feature's parts, and the track's."""
+    """The folds: the request, each criterion's test the base broke with its diff, a
+    feature's parts, and the track's."""
     return (
         pr_criteria.request(record),
+        *pr_repaired.fold(record, facts),
         *((pr_folds.fold(PARTS, facts.parts),) if facts.parts else ()),
         *tracked(record, proposal, facts),
     )
@@ -107,11 +112,13 @@ def decided(record: Record, proposal: Proposal) -> tuple[Block, ...]:
 
 def framed(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
     """The blocks of the body: its decision, its results and its explainers, the line of its
-    issue, then the folds of its decisions."""
+    issue, the lines of each criterion's test the base broke, then the folds of its
+    decisions."""
     return (
         *head(record, proposal, facts),
         *outcome(record, proposal, facts),
         *issued(record),
+        *pr_repaired.block(record, facts),
         *decided(record, proposal),
     )
 
@@ -141,12 +148,16 @@ def printed(blocks: tuple[Block, ...]) -> str:
 def parts(record: Record, proposal: Proposal, facts: Facts) -> tuple[Part, ...]:
     """The parts of the body with their sizes, for the refusal of a body over GitHub's
     limit: the head, with each fold of a pick by time's event it holds; the results, with the
-    explainers and the issue's line; and each fold of the decisions by its name."""
+    explainers and the issue's line; the criteria's tests the base broke, when the task has
+    one; and each fold of the decisions by its name."""
     shown = (*outcome(record, proposal, facts), *issued(record))
     found: list[Part] = [
         (pr_head.PART, len(printed(head(record, proposal, facts)))),
         (OUTCOME, len(printed(shown))),
     ]
+    repairs = pr_repaired.block(record, facts)
+    if repairs:
+        found.append((pr_repaired.PART, len(printed(repairs))))
     found.extend(
         (pr_folds.named(one) or OTHER, len(printed((one,))))
         for one in decided(record, proposal)

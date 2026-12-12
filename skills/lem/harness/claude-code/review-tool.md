@@ -4,37 +4,35 @@ A part of `../claude-code.md`, read at the first round of the review tool, or wh
 
 ## The review tool
 
-The review tool is `revmux:revmux`. It reads the project's lenses, prompts and profile from
-`./.revmux` at the root of the checkout and from no other path, and `revmux init` writes its
-starter set there (config, lenses, prompts). That folder is revmux's own, so it stays there in
-every project, and the settings' `review` path names it; Lem never moves or links it, and
-the learn stage writes a lesson into a lens, the profile or the rejected findings there.
+The review tool is `revmux:revmux`. It reads the project's lenses, prompts and profile only from
+`./.revmux` at the root of the checkout, and `revmux init` writes its starter set there (config,
+lenses, prompts). That folder is revmux's own: it stays there in every
+project, the settings' `review` path names it, Lem never moves or links it, and the learn stage
+writes a lesson into a lens, the profile or the rejected findings there.
 What a profile or a lens is for: `revmux config`, run in the main checkout, prints each
 profile with its `description` and its `roster` (the lenses each of its agents carries), and
-each lens with its `description`. That output is what the review agent of `stages/land.md`
-reads when it routes a review; the same lines head the files `prompts/profiles/NAME.md` and
-`lenses/NAME.md`. In the starter set that `revmux init` writes, the profile for one small
-read is `focused` ("for a small or time-boxed change": two agents), and the full set is the
-profile the config names as its default, `comprehensive`. A project with other profiles says
-in its `AGENTS.md` which one is its small read. A round runs one profile (`--profile NAME`),
-or a set of lenses in the place of a profile's roster (`--lenses a,b`); no run with
-`--lenses` was made here.
-A review before a proposal runs in the main checkout, so that it reads the review folder as
-the project has it and not as the change under review left it, with `--workdir` set to the
-task's worktree and `--tasks-dir` set to the folder `reviews/` of the task directory. So the
-round leaves nothing in the worktree, which the landing needs clean; revmux puts the round in
-`reviews/SLUG/RUN/`, and the review agent puts revmux's output and its log beside it.
-The `revmux:revmux` skill is written for a session with a person: its questions to the user,
-its status lines and its offers after a round are not for a review agent, which prepares the
-round itself, asks nobody and stops after its two files. It runs the round through `lem land
-round`, never through the skill's own line of revmux.
-A round's line, run from the main checkout with `run_in_background`: `agst lem land round SLUG
+each lens with its `description`. The review agent of `stages/land.md` reads that output when it
+routes a review; the same lines head the files `prompts/profiles/NAME.md` and `lenses/NAME.md`.
+In the starter set of `revmux init`, the profile for one small read is `focused` ("for a small or
+time-boxed change": two agents), and the full set is the config's default profile,
+`comprehensive`. A project with other profiles says in its `AGENTS.md` which one is its small
+read. A round runs one profile (`--profile NAME`), or a set of lenses in the place of a profile's
+roster (`--lenses a,b`); no run with `--lenses` was made here.
+A review before a proposal runs in the main checkout, so that it reads the review folder as the
+project has it, not as the change left it, with `--workdir` set to the task's worktree and
+`--tasks-dir` set to the folder `reviews/` of the task directory. So the round leaves nothing in
+the worktree, which the landing needs clean; revmux puts the round in `reviews/SLUG/RUN/`, and the
+review agent puts revmux's output and its log beside it.
+The `revmux:revmux` skill's questions to the user, its status lines and its offers after a round
+are not for a review agent, which prepares the round itself, asks nobody and stops after its two
+files. It runs the round through `lem land round`, never through the skill's own line of revmux.
+A round's line, run with `run_in_background`: `agst lem land round SLUG
 --run 01-initial --profile focused --workdir WORKTREE --tasks-dir TASK_DIR/reviews --output
 OUTPUT --log LOG`, with `--lenses a,b` in the place of `--profile` for a set of lenses (the
 command takes exactly one of the two). The command builds revmux's line from its own options:
 `revmux --task SLUG --run 01-initial --profile focused --workdir WORKTREE --tasks-dir
 TASK_DIR/reviews --no-tui`; both checkouts were clean after that line (revmux v0.2.7,
-2026-11-16). The flag `--config-dir PATH` does not name a project
+2026-11-16). `--config-dir PATH` names no project
 folder: it puts PATH in the place of the user's own config folder (revmux v0.2.7, 2026-11-15).
 A round runs in the background, as step 2 of the skill says, with its line wrapped in `agst`,
 so that the task's session row in agterm shows `active` while the round runs. A background round
@@ -48,7 +46,7 @@ github.com/umputun/agterm, which a developer copies onto his `PATH`; agterm does
 It marks the session in `AGTERM_SESSION_ID`, which the review agent's shell has from the task's
 session, `active` before the command, then `completed --auto-reset` on exit 0 and `blocked
 --auto-reset` on any other; outside agterm it only runs the command. revmux exits 1 when a round
-reports findings (`references/output.md`, `revmux:revmux` 0.5.6), and `blocked` is the mark that
+reports findings (`references/output.md`, `revmux:revmux` 0.5.6), and `blocked`
 says a session waits for the owner (`mark-waiting` in `../claude-code.md`). So `lem land round`
 turns that exit into 0, and only a failed round (revmux's 2 or 3, a revmux not found, or a round
 that ended with no word of its end) ends it with 1 and marks the row `blocked`.

@@ -7,18 +7,22 @@ The reply is read back from the Inbox (`plannotator_messages.Replies`), in the t
 question (`Put`): it is a message of the person's (`author.kind == "person"`), it sent the answer
 of a question block of Lem's message (state `sent`, `sent_reply_id` equal to it, as
 `ports/plannotator_threads.py` reads them), that answer picks the act's option, and the Inbox
-took it after the moment Lem put the act to him. For his No to the criteria with a note
-(`Act.note`), the reply proves the note in place of a pick: a note of his answer, or his reply's
-own text, holds it as a sentence, or his bare No picks No (`criteria_note`). A reply to another
-tip, round, act or task is in another thread or answers another message, and its refusal names
-which.
+took it after the moment Lem put the act to him. For his decision on no breaker
+(`Act.note_proves`), a whole sentence of the note on his answer proves the act's option beside
+his picks, so his Yes to the criteria with the note "One pull request" proves his decision on the
+split (`docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 2); a breaker, a
+merge, the review's stop, `lem ask took` and a talk's question keep their picks alone. For his
+No to the criteria with a note (`Act.note`), the reply proves the note in place of a pick: a
+note of his answer, or his reply's own text, holds it as a sentence, or his bare No picks No
+(`criteria_note`). A reply to another tip, round, act or task is in another thread or answers
+another message, and its refusal names which.
 """
 
 from typing import TYPE_CHECKING, TypeGuard
 
 from lem.kernel.errors import Refusal
 from lem.model.asks import criteria_rule, feedback
-from lem.model.owner.sentences import folded, sentence_of
+from lem.model.owner.sentences import folded, sentence_of, sentences
 from lem.records.owner_word import OwnerWord, shown
 
 if TYPE_CHECKING:
@@ -98,13 +102,16 @@ def taken(answer: ThreadAnswer | None) -> TypeGuard[ThreadAnswer]:
 
 def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
     """The option his answers `sent` pick that the act carries out: the act's own option, or
-    with none named, his one answer. For an act that `reads` his words, a reply that picks no
-    option proves the act's option as the session read it from his words."""
+    with none named, his one answer. For an act whose `note_proves`, a whole sentence of the
+    note on an answer proves the option too, and is the quote as he wrote it. For an act that
+    `reads` his words, a reply that picks no option proves the act's option as the session read
+    it from his words."""
     picks = tuple(pick for answer in sent for pick in picks_of(answer))
     wanted = act.pick
     if wanted is None:
         return "; ".join(picks)
-    found = [pick for pick in picks if folded(pick) == folded(wanted)]
+    said = (*picks, *note_of(sent, proves=act.note_proves))
+    found = [pick for pick in said if folded(pick) == folded(wanted)]
     if found:
         return found[0]
     if act.reads and not any(answer.selected for answer in sent):
@@ -147,6 +154,21 @@ def picks_of(answer: ThreadAnswer) -> tuple[str, ...]:
     """What one answer of his picks or says: the labels he picked, and his own words."""
     said = (*answer.selected, answer.other, answer.text)
     return tuple(words for words in said if words)
+
+
+def note_of(sent: tuple[ThreadAnswer, ...], *, proves: bool) -> tuple[str, ...]:
+    """The whole sentences of the note on each answer of his in `sent`, as he wrote them, when
+    a note `proves` the act's option beside his picks (`Act.note_proves`); none otherwise. A
+    sentence compares as `criteria_note` compares one (`sentence_of`): "One pull request." is
+    the sentence "one pull request", and "Not one pull request" is not."""
+    if not proves:
+        return ()
+    return tuple(
+        sentence
+        for answer in sent
+        if answer.note
+        for sentence in sentences(answer.note)
+    )
 
 
 def refused(act: Act, why: str) -> Refusal:

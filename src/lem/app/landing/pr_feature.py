@@ -3,7 +3,8 @@
 feature's branch it merges into, its place among the parts and the other parts with their status
 (`model/task/feature_parts.py`, `part_said`); for a task whose plan has more than seven tasks and
 no parts, why it stays one pull request, from the decision the lead logs with `--what "the
-split"` (`stages/plan.md`), read from the task's decisions and from no key of its own.
+split"` (`stages/plan.md`), read from the task's decisions (`model/task/split_word.py`) and
+from no key of its own.
 """
 
 from typing import TYPE_CHECKING
@@ -11,7 +12,7 @@ from typing import TYPE_CHECKING
 from lem.app.tasks import parts
 from lem.model.landing.green_words import taken_by
 from lem.model.task.feature_parts import part_said
-from lem.records.decisions import Taken
+from lem.model.task.split_word import split_decision
 from lem.records.record import Record
 
 if TYPE_CHECKING:
@@ -21,9 +22,6 @@ if TYPE_CHECKING:
 
 # The most tasks one plan holds before the lead splits it (`stages/plan.md`, "one to seven").
 SEVEN = 7
-# The `--what` of the lead's decision not to split (`stages/plan.md`), compared with case and
-# the spaces at either end left out, so that "The split" counts too.
-THE_SPLIT = "the split"
 
 
 def part_line(state: Path, task: Task, branch: str) -> str:
@@ -40,14 +38,6 @@ def part_line(state: Path, task: Task, branch: str) -> str:
         )
     records, _ = parts.of(state, found.task)
     return part_said(task, found.task, (one.task for one in records), branch)
-
-
-def split_decision(task: Task) -> Taken | None:
-    """The newest decision of the task on the split, by its `what`."""
-    taken = (one for one in reversed(task.decisions) if isinstance(one, Taken))
-    return next(
-        (one for one in taken if one.what.strip().casefold() == THE_SPLIT), None
-    )
 
 
 def not_split(task: Task, *, has_parts: bool) -> str:

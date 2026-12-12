@@ -25,8 +25,8 @@ type Listed = dict[str, listing.Listed]
 
 
 def demo_open(acts: tuple[Act, ...]) -> Open | None:
-    """The newest session in demo data, while no close of it came after."""
-    newest = log.newest_open(acts)
+    """The session that carries the task in demo data, while no close of it came after."""
+    newest = log.carrier(acts)
     if newest is None:
         return None
     closes = (act for act in acts if isinstance(act, Close))
@@ -49,7 +49,8 @@ def demo_session(record: Record, acts: tuple[Act, ...]) -> Session:
 def sessions_of(
     here: Here, now: datetime, records: tuple[Record, ...], *, demo: bool = False
 ) -> tuple[Listed, str | None]:
-    """Each task's newest session by task, or none and why the terminal could not say."""
+    """The session that carries each task, by task, or none and why the terminal could not
+    say."""
     if demo:
         return {}, None
     try:

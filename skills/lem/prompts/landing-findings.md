@@ -7,7 +7,13 @@ plan. Each finding there was confirmed against the code, and each must-fix names
 fails, the criterion it breaks or the topic it reaches.
 
 1. For each must-fix: write the test that fails on that input when rule 2 of "The rules of a
-   test" in the tester's file gives it one, then the fix. A must-fix you
+   test" in the tester's file gives it one, then the fix. That rule takes the break first for a
+   criterion's test: a criterion whose break a test on the base catches says `- no test: caught
+   by NAME ...` and gets no new test. The test of the input a must-fix names takes no break: no
+   test caught that input, so it gets its new test. A must-fix on a `caught by` line that does
+   not stand is fixed by a new test, with no second break: its `- test:` line takes the place
+   of the `caught by` line, never beside it, and the patch, `breaks/criterion-N.patch` in the
+   task directory, goes. A must-fix you
    find to be wrong, you do not fix and do not drop: say why, with the lines that show it.
    A must-fix that names a lowered bar (a comment that tells a checker to skip a line, a skipped
    or deleted test, a weaker assertion) has no failing input. It is one for each file, and it

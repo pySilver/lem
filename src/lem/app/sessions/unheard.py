@@ -1,18 +1,18 @@
 """Whether the newest wake of a live session went unanswered, and how (`session.unheard_of` on
 `main`).
 
-A wake older than UNANSWERED_AFTER is unanswered when its line still waits in the session's
-mailbox (`waits`), or when the session's signs read and show no turn since the wake: `runs`
-while its newest turn or a shell command of it runs (Claude Code queues a line that comes during
-a turn), `taken` when neither does (a parked Claude Code process takes the line out of its
-mailbox with no turn, merge-leaves-board-lock, 2026-11-22). A turn in the same second as the
-wake counts as after it. The guard's own status message is never one: the guard ends its wait
-with the restart or the stop.
+A wake older than UNANSWERED_AFTER is unanswered when its line still waits in the mailbox of the
+session's pane its open names (`waits`), or when the session's signs read and show no turn since the
+wake: `runs` while its newest turn or a shell command of it runs (Claude Code queues a line that
+comes during a turn), `taken` when neither does (a parked Claude Code process takes the line out of
+its mailbox with no turn, merge-leaves-board-lock, 2026-11-22). A turn in the same second as the
+wake counts as after it. The guard's own status message is never one: the guard ends its wait with
+the restart or the stop.
 """
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.app.sessions import log
+from lem.app.sessions import log, seen
 from lem.app.sessions.acts import Wake
 from lem.records.base import Frozen
 
@@ -49,7 +49,9 @@ def unheard_of(
     if (now - wake.at).total_seconds() < UNANSWERED_AFTER:
         return None
     line = f"lem: {slug} {wake.why}"
-    if here.ports.terminal.waiting(session, line):
+    opened = log.open_of(log.read(here.folder(slug)), session)
+    side = seen.side_of(here.ports.terminal, opened)
+    if here.ports.terminal.waiting(session, line, side):
         return Unheard(why=wake.why, line="waits")
     return taken(wake, signs)
 

@@ -79,3 +79,19 @@ class Polished(Frozen, frozen=True, kw_only=True):
     run: PassRun | None = None
     report: TaskPath | None = None
     at: Moment
+
+
+class BaseBroken(Frozen, frozen=True, kw_only=True):
+    """A criterion's test that Lem named as broken by the base, not by the polish pass: the
+    criterion's number, the test's command and its files as Lem named it, the base of the run
+    that named it (`Inputs.base`), the commit it was red at again (`reference`: the pass's
+    start at `lem land polish --done`, its end in the checks), the tip of that run, and when.
+    The files are those the freeze of `--done` leaves to the repair builder."""
+
+    criterion: int
+    command: str
+    files: tuple[str, ...] = ()
+    base: Sha
+    reference: Sha
+    tip: Sha
+    at: Moment
