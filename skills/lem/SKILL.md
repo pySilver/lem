@@ -96,8 +96,11 @@ It gives a queued task its turn when the tasks it waits for landed or were answe
 autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
 test runs Lem started, of any repository, wait on this machine for a place or for their turn,
 and no task session waits for the plan limit (below). It shows a task whose session is gone as "no session" for the owner.
+When a newer Lem lifted a task's hold of a release (`stages/land.md`, "A hold for the owner"), it
+sends the task's session `lem: SLUG lifted` once, or opens one, in any status of a task that has
+not ended.
 It guards a task in
-`building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
+`building`, `ready` or `landing` that no hold keeps and whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10
 minutes later with still no sign it opens a fresh session beside the old pane, once for one stop,
 and when the fresh one stops too it logs the stop, which "Waits for you" shows as "stopped" (the

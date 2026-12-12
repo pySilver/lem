@@ -3,7 +3,9 @@
 
 Inside an explicit phase the due step is the first whose evidence does not hold. Nothing here
 remembers what the last step did: a step cut off after its effect and before its record is due
-again, and finds its effect in the world.
+again, and finds its effect in the world. A hold of a refusal that only the owner clears
+(`waits_for.py`) comes ahead of every step of a landing that prepares, of an open request and
+of the bookkeeping and the cleanup after the forge's merge: the landing waits on it.
 """
 
 from typing import TYPE_CHECKING
@@ -26,6 +28,7 @@ from lem.model.landing.moved_base import conflict_due, round_due
 from lem.model.landing.review_fix import holds as repair_holds
 from lem.model.landing.review_stop import ahead, stopped
 from lem.model.landing.setup_due import holds as setup_holds
+from lem.model.landing.waits_for import due as held_due
 from lem.model.landing.world import Due, Rule, World
 from lem.records.landing.record import Landing
 
@@ -52,13 +55,17 @@ ENDS = frozenset(("dropped", "answered"))
 
 
 def preparing(record: Record, world: World) -> Due:
-    """The first row of `preparing` whose evidence does not hold; first, a pull request on
+    """The first row of `preparing` whose evidence does not hold; first of all, the wait on a
+    hold of a refusal that only the owner clears (`waits_for.due`); then a pull request on
     record that the forge merged meanwhile (the owner's merge on GitHub while a new round runs
     its checks, `main:land.cmd_merged`), whose bookkeeping comes before any row. A request
     closed meanwhile is refused by `propose`, which names `merged`, taken beside it
     (`app/landing/merged.py: admits`). Then the repair limit, then the stop after review
     rounds that keep leaving a must-fix (`review_stop.ahead`): no fix, round, start or
     proposal is due before the owner's answer."""
+    held = held_due(record)
+    if held is not None:
+        return held
     pull = world.pull
     if (record.landing or Landing()).pull and pull and pull.state == MERGED:
         return Due(step=MERGED, why="the forge shows the pull request merged")
@@ -125,12 +132,13 @@ def proposed_again(record: Record, world: World, landing: Landing) -> Due | None
 
 
 def opened(record: Record, world: World) -> Due:
-    """The due step of an open pull request: what a merge call left, a new round (a conflict
+    """The due step of an open pull request: the wait on a hold of a refusal that only the
+    owner clears (`waits_for.due`), what a merge call left, a new round (a conflict
     for which GitHub refused the merge agent's merge, a pull request that GitHub shows behind
     its base, a tip that moved, a read that says another round), the merge agent's read, then
     the merge."""
     landing = record.landing or Landing()
-    left = pending(record, world, landing)
+    left = held_due(record) or pending(record, world, landing)
     if left is not None:
         return left
     proposed = landing.proposed
@@ -186,10 +194,15 @@ def ended(landing: Landing) -> Due:
 
 
 def after(record: Record) -> Due:
-    """The steps after the forge's merge: its bookkeeping, the cleanup, the end."""
+    """The steps after the forge's merge: its bookkeeping, the cleanup, the end; the wait on a
+    hold of a refusal that only the owner clears (`waits_for.due`) before the bookkeeping and
+    the cleanup."""
     landing = record.landing or Landing()
     if landing.phase == "ended":
         return Due(step="done", why="the landing ended")
+    held = held_due(record)
+    if held is not None:
+        return held
     if record.task.status != "landed":
         return Due(step="merged", why="the forge merged it: its bookkeeping is due")
     return Due(step="clean", why="it landed: its worktree and branch go")

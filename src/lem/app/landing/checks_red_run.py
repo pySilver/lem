@@ -21,6 +21,11 @@ both sides among them (`ends`). At the limit the command that runs has its group
 further command starts, and the run is refused in words that say so, so that no test reads as
 proved; its worktrees go as after a stop (`checks_red_places.kept`), and its place is freed. The
 check of the polish pass and of a landing runs inside the landing's place and has no limit.
+
+A git of the run that fails is refused with a mark of its own beside the code `criteria`
+(`GitFailed`, the owner's O1a): only the owner puts the repository right, so the check holds the
+task for his step (`checks_criteria.red`), while each other refusal of the code stays the
+session's to repair.
 """
 
 import os
@@ -59,6 +64,18 @@ CODE = "criteria"
 type Tests = tuple[RedTest, ...]
 type Setups = tuple[SetupRun, ...]
 type Ends = tuple[checks_red_words.End, ...]
+
+
+class GitFailed(errors.Refusal):
+    """The refusal of a git of the run that failed, which only the owner puts right: its code
+    is `criteria`, as for every refusal of the run, and the class is its mark."""
+
+
+def remade(failure: errors.Refusal, why: str) -> errors.Refusal:
+    """`failure` made again with `why`, its fix, the code of the run, and its mark when it is
+    git's (`GitFailed`), so that a place that says more of it keeps the mark."""
+    kind = GitFailed if isinstance(failure, GitFailed) else errors.Refusal
+    return kind(CODE, why, failure.fix)
 
 
 def past() -> errors.Refusal:
@@ -100,10 +117,11 @@ def placed(gate: checks_gate.Gate | None) -> Generator[float | None]:
         yield None if limit is None else time.monotonic() + limit
 
 
-def git_failed(args: tuple[str, ...], words: str) -> errors.Refusal:
-    """The refusal of a git of the run that failed with `args`, in its `words`."""
+def git_failed(args: tuple[str, ...], words: str) -> GitFailed:
+    """The refusal of a git of the run that failed with `args`, in its `words`, with its mark
+    (`GitFailed`)."""
     named = " ".join(args[:2])
-    return errors.Refusal(
+    return GitFailed(
         CODE,
         f"git {named} failed: {words}",
         "the owner reads git's words, puts the repository right, and runs the check again",

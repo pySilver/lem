@@ -9,9 +9,10 @@ from typing import TYPE_CHECKING
 from lem.board.views import merge_state, rule, telling
 from lem.board.views.panel import held_head, landing_head
 from lem.board.views.panel.leads import lead_of
-from lem.model.landing import careful_words, review_stop
+from lem.model.landing import careful_words, review_stop, waits_for
 from lem.model.owner import merging
 from lem.records.holds import Blocked, Parked, ReleaseHold
+from lem.store import release_wait
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen
@@ -57,7 +58,8 @@ def now_head(seen: Seen, after: tuple[str, ...] = ()) -> str:
 
 def blocked(hold: Blocked) -> str:
     """A block: the base a task of its own repairs, the review's stop that waits for the
-    owner's answer, or a session that stopped."""
+    owner's answer, a hold that waits for a release of Lem or for his step
+    (`model/landing/waits_for.py`), or a session that stopped."""
     if hold.after is not None:
         return "It waits for the base: a task of its own repairs the check that fails there"
     if hold.why.startswith(review_stop.STOPPED):
@@ -65,6 +67,11 @@ def blocked(hold: Blocked) -> str:
             "The review stopped it after rounds that kept leaving a must-fix: it waits for "
             "your answer"
         )
+    version = release_wait.waited(hold)
+    if version is not None:
+        return f"It waits for a release of Lem after {version}"
+    if hold.why.startswith(f"{waits_for.STEP} "):
+        return "It waits for your step"
     return "Its session stopped: it waits for your word"
 
 

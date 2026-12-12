@@ -80,6 +80,10 @@ your Mac [waits for the plan limit](board.md#the-plan-limit). The old session th
 task builds or lands, the server sends it `lem: <task> status` after 45 minutes with no work, and
 the session tries the steps again.
 
+A task that [waits for a release of Lem](when-lem-needs-you.md#three-points) continues when the
+newer release runs. The board server sends its session the message `lem: <task> lifted`, or opens
+a session when none runs. The session does again the step that Lem refused.
+
 ## A task of an older release
 
 An open task continues after an update, also when it began two or more releases back. You do

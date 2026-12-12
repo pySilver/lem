@@ -70,6 +70,22 @@ forced: do what its fix names. A step that was cut off (a session that ended, a 
 is due again: `lem land next SLUG` names it, and it is run again as it was, finding what the run
 before it finished. One step of a task runs at a time: a second is refused `step-held` while the
 first holds the task's step lock.
+**A hold for the owner.** A refusal that only the owner clears puts a hold on the task before it
+refuses, with the task's status kept, in one of two forms, each told by the first words of its
+`why`. "waits for a release of Lem after VERSION:": Lem's own lines make the pull request's body
+too long for GitHub (`size` of `propose`, `text` of the merge's edit, `stages/land-repair.md`).
+"waits for the owner's step:": Lem cannot move the reviews folder (`review-archive` of `start`), or
+a git of the criteria's run failed (`criteria`). While either stands, `lem land next SLUG` names
+`wait` with the hold's why and fix, `lem land start SLUG` refuses with the hold's why, every other
+step waits on it, and Lem's guard sends this session no `lem: SLUG status`; "Waits for you" shows
+the owner's turn, and the board's server sends his Inbox its one message. Mark this session as
+waiting for him (`mark-waiting`), say the refusal's why in one line, once (in a fresh session,
+the `why` of `lem land next SLUG`), and ask nothing more.
+A hold of a release lifts when a newer Lem runs: no move but a drop passes before it, and you run
+no step for it. The board's server then sends `lem: SLUG lifted` (`prompts/session.md`, "A
+wake-up"): run `lem land next SLUG` and take the step it names, the refused one again. A hold of
+the owner's step lifts with his "go on" after his step: run the `lem task move SLUG STATUS --line
+"go on"` that its fix names, which keeps the status, then `lem land next SLUG` and its step.
 A repository whose origin is not on GitHub (`not-github`), or whose origin names a repository that
 GitHub does not know (`unknown-repo`), is refused at the first command that asks GitHub,
 `lem land next SLUG` of a `ready` task among them, with the line that points origin elsewhere:

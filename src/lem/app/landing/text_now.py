@@ -10,6 +10,12 @@ server, at each look at the forge (`board/duties/text.py`), tries the edit again
 read with no fetch of origin: the edit reads the pull request, not the base. A read of the world
 that GitHub or git does not answer is a text that waits too: the record says so before the
 command ends, so the call waits and the retry runs, though no newer text could be built yet.
+
+A task that the hold of a release keeps (`model/landing/waits_for.py`), put when the merge's lines
+alone were over GitHub's limit, is not tried: the same Lem builds the same lines, and each try
+would write a new revision of the record for a refusal known already. Its hold's `why` is the
+answer, and once a newer Lem lifts the hold the next command or the board's retry tries the edit
+again (`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2).
 """
 
 from typing import TYPE_CHECKING
@@ -20,6 +26,7 @@ from lem.app.landing import changes, frame, merge_notes, merge_text
 from lem.app.landing import world as worlds
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.landing import waits_for
 from lem.ports.faults import Unanswered
 from lem.store import tasks
 
@@ -42,10 +49,13 @@ def edited(
 ) -> tuple[str, ...]:
     """Edit the pull request's text of the task `slug` to hold each line it wants now, with the
     ports `ports` (bound to their adapters when None); why its newer text waits, when the edit
-    failed, and nothing when it held the lines or no pull request is on record."""
+    failed or the hold of a release keeps the task, and nothing when it held the lines or no
+    pull request is on record."""
     record = tasks.read(workspace.state, slug)
     if not proposed(record):
         return ()
+    if waits_for.release_of(record.task) is not None:
+        return held_why(record)
     bound = frame.bound(workspace) if ports is None else ports
     try:
         world = worlds.gather(bound, workspace, record, clock.now(), fetch=False)
@@ -60,6 +70,12 @@ def edited(
         return (refusal.why,)
     cleared(context, saved)
     return ()
+
+
+def held_why(record: Record) -> tuple[str, ...]:
+    """The `why` of the hold that keeps the task, as the answer of an edit not tried."""
+    hold = waits_for.held(record.task)
+    return () if hold is None else (hold.why,)
 
 
 def cleared(context: frame.Context, record: Record) -> None:

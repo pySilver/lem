@@ -13,18 +13,18 @@ from lem.app.landing import changes, checks_gate, checks_queue
 from lem.app.landing.merged import CLOSED
 from lem.app.sessions import acts, log, opening
 from lem.app.tasks import shape, start
-from lem.board.duties import conflict, queue
+from lem.board.duties import conflict, queue, runner, seams
 from lem.board.duties.memory import RETRY, Kept
 from lem.board.views import owed
 from lem.board.views.panel.waiting import waits_for
 from lem.board.views.world import Seen
-from lem.kernel import locks
+from lem.kernel import locks, release
 from lem.kernel.errors import Fault, Refusal
 from lem.model.criteria import contract
 from lem.model.landing import merge_texts
 from lem.model.landing.checks_line import Entry
 from lem.model.task.read import Queue
-from lem.records.holds import ReleaseHold
+from lem.records.holds import Blocked, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import Standing
 from lem.records.task import Shape
@@ -47,6 +47,17 @@ if TYPE_CHECKING:
 LATER = MOMENT + timedelta(minutes=5)
 HOUR = MOMENT + timedelta(hours=1)
 OTHER = "d" * 40
+# The board's duty that wakes a task's session after a newer Lem lifted its hold of a release,
+# by the path the server runs it from (`runner.DUTIES`).
+LIFTED = "lem.board.duties.lifted"
+RELEASE_HOLD = Blocked(
+    why=(
+        "waits for a release of Lem after 0.4.29: the body has 71,732 characters, and "
+        "GitHub takes 65,536"
+    ),
+    fix="a release of Lem after 0.4.29, on the owner's word, lifts the hold",
+    since=MOMENT,
+)
 
 
 def wakes(here: Here, slug: str = SLUG) -> list[tuple[str, str | None]]:
@@ -713,3 +724,33 @@ def test_a_feature_queued_after_a_dropped_part_gets_its_turn_once_the_resumed_pa
     ticked(here, Kept(), HOUR)
     assert wakes(here) == [("queue", None)]
     assert not home_of(here).exists()
+
+
+def test_a_newer_lem_lifts_the_hold_of_a_release_and_the_session_is_woken_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # criterion 8 of `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`: the landing of
+    # gift-note holds for a release after 0.4.29, in the hold's form (the owner's O17a)
+    here = here_of(tmp_path, with_caller())
+    made(here, status="landing", hold=RELEASE_HOLD)
+    state = here.where.state
+    # Lem 0.4.29 still runs: the hold stands, and the board wakes nobody
+    monkeypatch.setattr(release, "running", lambda: "0.4.29")
+    assert tasks.read(state, SLUG).task.hold == RELEASE_HOLD
+    seams.failure(LIFTED, duty_of(here, LATER))
+    assert wakes(here) == []
+    # the owner released 0.4.30, which runs: the hold reads gone, its status kept, with one
+    # state entry at the hold's own moment, the same at each read
+    monkeypatch.setattr(release, "running", lambda: "0.4.30")
+    lifted = tasks.read(state, SLUG)
+    assert lifted.task.hold is None
+    assert lifted.task.status == "landing"
+    entry = lifted.journal[-1]
+    assert isinstance(entry, StateNoted)
+    assert (entry.at, entry.status, entry.hold) == (MOMENT, "landing", None)
+    assert tasks.read(state, SLUG) == lifted
+    # the board's server wakes the task's session once, and the next look sends nothing more
+    assert LIFTED in runner.DUTIES
+    for moment in (LATER, HOUR):
+        assert seams.failure(LIFTED, duty_of(here, moment)) is None
+    assert wakes(here) == [("lifted", None)]

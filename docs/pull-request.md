@@ -30,7 +30,9 @@ them. `lem decisions list <task>` gives each decision with its story.
 
 GitHub takes a pull request text of 65,536 characters or fewer. Lem does not send a longer text:
 it gives the size and what to cut. When your own words on GitHub make the text too long, make them
-shorter on GitHub.
+shorter on GitHub. When the lines that Lem writes make it too long, the task
+[waits for a release of Lem](when-lem-needs-you.md#three-points), and continues by itself after
+it.
 
 Before the pull request opens, a builder makes its
 [explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
