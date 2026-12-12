@@ -380,17 +380,17 @@ its `say` once.
    `merge-brief-TIP-BASE-ROUND-N.md` in the task directory, and its `result` names the brief
    (`brief`), the proposed `tip`, the `base` the read is against, its `seat` and its `dispatch`, the
    number N; its `next` starts the merge agent, with the command that writes the reply down. Run
-   again on the same seat, the step gives the same dispatch and brief; a stand-in, a seat the
-   settings changed or a new round is a new dispatch with a brief of its own, and the reply of the
-   dispatch before it is refused (`old-dispatch`). When the base moved by any file since the checks
-   ran, the brief's `moved` holds what moved since then: the commits, the files, and those of them
-   the change touches too; `base` is then origin's base now, and the checks' base otherwise.
-   `ask-merger` with the brief, its dispatch's `seat` (a stand-in while one holds, else
-   `seats.merger`) and its `dispatch`. The agent reads the task's files, its reviews and its diff,
-   and on a moved base what moved, changes nothing, and replies with its review: its verdict first
-   (`Verdict: merge.` or `Verdict: call.`); on a moved base its call on the move second
-   (`Base: safe.` or `Base: another round.`, with one sentence of why) and under it one line for
-   each commit that moved, from the checks' base to the base now, with whether it touches this
+   again on the same seat, the step gives the same dispatch and brief; a
+   stand-in, a seat the settings changed or a new round is a new dispatch with a brief of its own,
+   and the reply of the dispatch before it is refused (`old-dispatch`). When the base moved by any
+   file since the checks ran, the brief's `moved` holds what moved since then: the commits, the
+   files, and those of them the change touches too; `base` is then origin's base now, and the
+   checks' base otherwise. `ask-merger` with the brief, its dispatch's `seat` (a stand-in while one
+   holds, else `seats.merger`) and its `dispatch`. The agent reads the task's files, its reviews and
+   its diff, and on a moved base what moved, changes nothing, and replies with its review: its
+   verdict first (`Verdict: merge.` or `Verdict: call.`); on a moved base its call on the move
+   second (`Base: safe.` or `Base: another round.`, with one sentence of why) and under it one line
+   for each commit that moved, from the checks' base to the base now, with whether it touches this
    change; for a gap a builder can close, a bare `Verdict: call.` and a line `Gap: SENTENCE` after
    it; what was built and why as a story; the results with each criterion whose test asserts less
    than it requires; each decision taken without the owner with why; and the task's time against
