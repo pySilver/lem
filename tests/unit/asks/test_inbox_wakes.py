@@ -29,7 +29,7 @@ from fakes.records import MOMENT
 from lem.addons.inbox import asks as server_asks
 from lem.addons.inbox import client, replies, rules, store
 from lem.addons.inbox.delivery import Delivery
-from lem.addons.inbox.live import claude_of
+from lem.addons.inbox.live import session_of
 from lem.addons.inbox.messages import Door, Payload, Sent
 from lem.addons.inbox.records import Entry, Record, Wait
 from lem.addons.inbox.records import Look as InboxLook
@@ -286,7 +286,7 @@ def reply_to_an_entry(
     live = {
         look.record.task.slug: found
         for look in looks
-        if (found := claude_of(here, look)) is not None
+        if (found := session_of(here, look)) is not None
     }
     assert live == {EXPORT: newest_claude, OTHER: ELSEWHERE}
     wait = Wait(

@@ -74,8 +74,7 @@ Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills a
 - **UserPromptSubmit**: the correction hook (`claude-code/correction-hook.md`). In Codex it reads
   the turn's origin in the rollout: a turn the mailbox recipe queued is Lem's, and only a turn
   typed in the terminal is the owner's.
-- **PreToolUse** on the shell: the reach rule and the load fence (`claude-code/task-session.md`,
-  "The load fence").
+- **PreToolUse** on the shell: the reach rule and the load fence (`claude-code/task-session.md`).
 
 The plugin has no server and no hook that types into a pane. `lem session open` refuses a
 Codex seat while Codex lists no trusted SessionStart hook of `lem@lem` (`codex-plugin-missing`,

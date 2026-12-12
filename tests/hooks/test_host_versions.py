@@ -33,7 +33,7 @@ def test_a_stale_codex_manifest_stops_hooks_and_names_the_codex_repair(
     assert "codex plugin add lem@lem" in said
     assert "claude plugin update" not in said
     for selector, _ in main.SELECTORS:
-        if selector != main.SAYS_BEHIND:
+        if selector not in main.RUN_BEHIND:
             assert main.run(selector, env) == ""
     refusal = entry.refusal(["waiting"], env)
     assert refusal and refusal.refusal and refusal.refusal.code == "version"

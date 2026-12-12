@@ -36,6 +36,16 @@ class Agents:
             )
         return found
 
+    def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
+        """Every transcript that counts for each task, by the rule of `transcripts`, in one
+        pass of each agent: a list of every task's session reads each agent's own. The look at
+        the plan limit keeps Claude Code's alone."""
+        merged: dict[str, tuple[Transcript, ...]] = {}
+        for harness in self.agents.values():
+            for task, found in harness.transcripts_by_task().items():
+                merged[task] = (*merged.get(task, ()), *found)
+        return merged
+
 
 class Harnesses(Agents):
     """Read and launch the selected native harness."""
@@ -53,16 +63,6 @@ class Harnesses(Agents):
         return tuple(
             one for harness in self.agents.values() for one in harness.transcripts(task)
         )
-
-    def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
-        """Every transcript that counts for each task, by the rule of `transcripts`, in one
-        pass of each agent: a list of every task's session reads each agent's own. The look at
-        the plan limit keeps Claude Code's alone."""
-        merged: dict[str, tuple[Transcript, ...]] = {}
-        for harness in self.agents.values():
-            for task, found in harness.transcripts_by_task().items():
-                merged[task] = (*merged.get(task, ()), *found)
-        return merged
 
     def signs(self, transcript: Transcript) -> Signs:
         """Read the signs in their native format."""
