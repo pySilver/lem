@@ -30,19 +30,18 @@ WORKS = "#!/bin/sh\nexit 0\n"
 
 @dataclass(frozen=True)
 class Mac:
-    """Lem's repository, Lem's home folder, the `uv` the move runs, and the environment that
-    names them."""
+    """Lem's repository, Lem's home folder, and the environment that names them and the `uv`
+    the move runs."""
 
     repo: RealRepo
     home: Path
-    uv: Path
     environ: dict[str, str]
 
 
-def mac_of(tmp_path: Path, uv: str = WORKS) -> Mac:
+def mac_of(tmp_path: Path) -> Mac:
     """Lem's repository with one commit of `SKILL.md`, and Lem's own clone of it in Lem's home
     folder, marked as every write of Lem marks it, whose `uv` on the `PATH` is the script
-    `uv`."""
+    `WORKS`."""
     folder = tmp_path.resolve()
     repo = RealRepo.init(folder / "lem", {SKILL: BEFORE})
     config, tools = folder / "config", folder / "tools"
@@ -63,9 +62,9 @@ def mac_of(tmp_path: Path, uv: str = WORKS) -> Mac:
     )
     tools.mkdir()
     command = tools / "uv"
-    command.write_text(uv, encoding="utf-8")
+    command.write_text(WORKS, encoding="utf-8")
     command.chmod(0o755)
-    return Mac(repo=repo, home=home, uv=command, environ=environ)
+    return Mac(repo=repo, home=home, environ=environ)
 
 
 def running_main(mac: Mac) -> None:
