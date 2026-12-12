@@ -1,5 +1,7 @@
-"""A command in the owner's name, which no builder runs: only the task's session runs his word,
-with his typed words or his reply as proof (criterion 14).
+"""A command in the owner's name, which no agent the task's session started runs: only the
+session's own agent runs his word, with his typed words or his reply as proof (criterion 14 of
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, criteria 1 to 4 of
+`docs/plans/2026-12-12-every-agent-held-to-owner-word.md`).
 
 Read two ways. The rule reads a command's words: `lem land merge` and `lem decisions log` with
 `--by owner`, `--typed` or `--reply`; `lem criteria approve` by the owner (none of Lem's own
@@ -9,12 +11,15 @@ answer` and `lem ask took` in any form, since each records his answer (`ask took
 absolute path), wherever it stands in the command, so that a runner before it (`uv run lem`,
 `python -m lem`, `sudo lem`) runs it too, and the noun and the verb are read past Lem's own
 options (`lem --repo PATH land merge`). When the guard fails, `matched` reads the event's text as
-`hooks/run` reads it with `grep`, the same patterns: a builder's `agent_type` with any JSON
-spacing, and `lem` with at most `OPTION_WORDS` words before the noun, then `lem land answer`, `lem
-ask took` or `lem criteria approve` in any form but Lem's own approvals, or `lem land merge`, `lem
-decisions log` or `lem criteria change` with `--by owner`, `--typed` or `--reply`. That match
-cannot tell a command from a quote of it, so on a fault it also refuses a commit message that
-quotes one.
+`hooks/run` reads it with `grep`, the same patterns: the key `"agent_id"` with a value that is not
+empty, with any JSON spacing, which only an agent the session started has; and `lem`, or a quoted
+path that ends in it, with any number of words before the noun (a quoted path with spaces is
+several), then `lem land answer`, `lem ask took` or `lem criteria approve` in any form but Lem's
+own approvals, or `lem land merge`, `lem decisions log` or `lem criteria change` with `--by owner`,
+`--typed` or `--reply`. The key matches only the event's own: a command or a file's text is a JSON
+string, whose quotes JSON writes with a backslash before them, and the inputs of the tools the
+hook holds have no key `agent_id`. That match cannot tell a command from a quote of it, so on a
+fault it also refuses a commit message that quotes one.
 """
 
 import itertools
@@ -24,10 +29,6 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-# The `agent_type` of Lem's builder: the plugin's agent (`lem:lem-builder`, a probe of
-# 2026-12-11 with Claude Code 2.1.345 gave a plugin agent's type as `PLUGIN:NAME`) and a
-# project's own copy of it.
-BUILDERS = frozenset(("lem:lem-builder", "lem-builder"))
 LEM = "lem"
 # Lem's own option before its noun that takes the next word as its value (`cli/place.py`).
 REPO = "--repo"
@@ -48,11 +49,11 @@ LEMS_OWN = frozenset(("--small", "--read", "--alone"))
 PROOFS = ("--typed", "--reply")
 BY = ("--by", "owner")
 BY_JOINED = "--by=owner"
-# The text match of a fault, the same as `hooks/run`'s: the words it reads past between `lem`
-# and the noun (`--repo PATH`, a few more for a later option).
-OPTION_WORDS = 4
-BUILDER_TEXT = re.compile(r'"agent_type"\s*:\s*"(?:lem:)?lem-builder"')
-NOUN_TEXT = rf"(?<![\w-])lem\s+(?:\S+\s+){{0,{OPTION_WORDS}}}"
+# The text match of a fault, the same as `hooks/run`'s: an agent the session started, and `lem`
+# with one closing quote of a quoted path to it (`\\"` in the event's JSON, or `'`) and any
+# words between it and the noun.
+STARTED_TEXT = re.compile(r'"agent_id"\s*:\s*"[^"]')
+NOUN_TEXT = r"(?<![\w-])lem(?:\\?[\"'])?\s+(?:\S+\s+)*"
 ANY_TEXT = re.compile(rf"{NOUN_TEXT}(?:land\s+answer|ask\s+took)")
 APPROVE_TEXT = re.compile(rf"{NOUN_TEXT}criteria\s+approve")
 OWN_TEXT = re.compile(r"--(?:small|read|alone)")
@@ -98,8 +99,9 @@ def by_owner(words: Sequence[str]) -> bool:
 
 
 def matched(text: str) -> bool:
-    """Whether the event's text names a builder and a command in the owner's name."""
-    if not BUILDER_TEXT.search(text):
+    """Whether the event's text names an agent the session started and a command in the
+    owner's name."""
+    if not STARTED_TEXT.search(text):
         return False
     # JSON spells a command's newline, tab and carriage return with a backslash.
     text = re.sub(r"\\[nrt]", " ", text)

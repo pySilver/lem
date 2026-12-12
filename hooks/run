@@ -13,7 +13,7 @@
 # The reach hook always answers. Its event is read once into a variable and given to the app, and
 # the app's output is passed on only when it exited 0 and printed one JSON object. When no app is
 # found, it fails, or it prints anything else, the guard did not run, and this script answers from
-# its copy of the event with the text match of lem.hooks.reach_owner: a builder's command in the
+# its copy of the event with the text match of lem.hooks.reach_owner: a subagent's command in the
 # owner's name is refused, and every other call goes through with a warning.
 case ${1:-} in
   reach) [ -n "${LEM_TASK:-}" ] || exit 0 ;;
@@ -55,8 +55,8 @@ found() {
   printf '%s' "$flat" | grep -Eq -e "$1"
 }
 space='[[:space:]]'
-lem="(^|[^[:alnum:]_-])lem$space+([^[:space:]]+$space+){0,4}"
-if found "\"agent_type\"$space*:$space*\"(lem:)?lem-builder\"" && {
+lem="(^|[^[:alnum:]_-])lem(\\\\?[\"'])?$space+([^[:space:]]+$space+)*"
+if found "\"agent_id\"$space*:$space*\"[^\"]" && {
   found "${lem}(land$space+answer|ask$space+took)" || {
     found "${lem}criteria$space+approve" && ! found "--(small|read|alone)"
   } || {
@@ -64,7 +64,7 @@ if found "\"agent_type\"$space*:$space*\"(lem:)?lem-builder\"" && {
       found "--by[[:space:]=]+owner|--typed|--reply"
   }
 }; then
-  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Lem could not run its guard (the app was not found, failed, or gave no answer), and this call names a builder and a command in the name of the owner, so Lem refused it: a builder never runs his word. When the command is only quoted, as in a commit message, write the message in a file and run git commit -F FILE."}}'
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Lem could not run its guard (the app was not found, failed, or gave no answer), and this call comes from an agent the session started and names a command in the name of the owner, so Lem refused it: only the task session runs his word. When the command is only quoted, as in a commit message, write the message in a file and run git commit -F FILE."}}'
 else
   printf '%s\n' '{"systemMessage":"lem: the reach guard of this task session did not run (the app was not found, failed, or gave no answer).","hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"lem: the reach guard of this task session did not run (the app was not found, failed, or gave no answer). Lem did not check this call. Keep to the worktree and the branch of the task, push nothing, and run no command in the name of the owner."}}'
 fi
