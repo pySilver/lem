@@ -201,7 +201,8 @@ background and a wake-up from the board's server.
 
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   stop, and the pull request when the merge agent calls him; a task on the fast track needs him at
-  its pull request and the review's stop only. He answers each question in its one place
+  its one line before its builder starts (`stages/start.md`, step 4), its pull request and the
+  review's stop only. He answers each question in its one place
   (`ask-owner`): in the task's session while its shape waits for him in a task that runs with
   him (a line or the criteria, until he is away from the Mac and they move once to his inbox; a
   page of questions in its thread in his inbox, shown alone over that session), else in its thread
