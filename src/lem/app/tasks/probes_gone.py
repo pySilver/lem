@@ -98,8 +98,8 @@ def kept(probe: Path, held: Sequence[str]) -> Kept | None:
     """Why `probe` may not go now: a process runs in it, or this command does."""
     if held:
         runs = "runs" if len(held) == 1 else "run"
-        named = LISTED.join(held)
-        return f"{named} {runs} in it, and nothing of it is removed", HELD
+        names = LISTED.join(held)
+        return f"{names} {runs} in it, and nothing of it is removed", HELD
     if Path.cwd().resolve().is_relative_to(probe.resolve()):
         return "this command runs inside it", INSIDE
     return None
@@ -136,9 +136,9 @@ def chosen(
     probes = standing(folder(workspace), slug)
     if only is None:
         return probes
-    named = tuple(probe for probe in probes if probe.name == only)
-    if named:
-        return named
+    picked = tuple(probe for probe in probes if probe.name == only)
+    if picked:
+        return picked
     raise Refusal(
         "no-probe",
         f"{only} is no probe of {slug} that stands",
