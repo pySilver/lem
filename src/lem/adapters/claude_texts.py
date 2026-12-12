@@ -48,8 +48,8 @@ def file_of(root: Path, home: Path) -> Path:
     file has its name."""
     release = release_of(root)
     body = body_of(root, release)
-    named = files.digest(body)[:DIGITS]
-    path = home / FOLDER / f"{release}-{named}.md"
+    digest = files.digest(body)[:DIGITS]
+    path = home / FOLDER / f"{release}-{digest}.md"
     if not path.is_file():
         files.publish(path, body)
     return path
