@@ -59,7 +59,9 @@ SOMEONE = Shape(type="feat", why="a ticket", track="full", someone_else=True)
 NIGHTS = {"night": date(2026, 12, 5), "mode": "alone", "mode_since": MOMENT}
 
 # The interview of criterion 1: three ready questions, each with its options and the session's
-# guess, one with a chart.
+# guess, one with a chart. Each choice that is no bare Yes and No holds its context, a numbered
+# story, each option's pro and cost and the `Why:` of its guess (criteria 4 and 7 of
+# `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`).
 INTERVIEW_ASK = """# The export of notes in order
 
 Three questions before the criteria.
@@ -67,15 +69,21 @@ Three questions before the criteria.
 :::question
 Which export form?
 
+The export writes the notes of one day to disk.
+
 ```mermaid
 flowchart LR
   A["The notes"] --> B["One file"]
 ```
 
-- [ ] A — one file for every note
-- [ ] B — one file for each day
+1. The owner exports the 3 notes of 5 December.
+2. He opens the export to read the second note.
+
+- [ ] A — one file for every note; pro: each note opens alone; cost: 3 files to send
+- [ ] B — one file for each day; pro: one file to send; cost: he scrolls to the note
 
 Recommended: A
+Why: he reads one note at a time.
 :::
 
 :::question
@@ -90,11 +98,17 @@ Recommended: Yes
 :::question-multi
 Which columns does the export keep?
 
-- [ ] Date
-- [ ] Title
-- [ ] Body
+Each column is one field of a note.
+
+1. The owner exports the note "Call the bank" of 5 December.
+2. Its row holds the columns he keeps.
+
+- [ ] Date — pro: the notes sort by day; cost: one more column
+- [ ] Title — pro: he finds a note by its name; cost: one more column
+- [ ] Body — pro: the whole note is in the file; cost: long rows
 
 Recommended: Date and Title
+Why: the rows stay short and still sort by day.
 :::
 """
 # One bare yes or no with the session's guess: a line.
@@ -278,16 +292,24 @@ def show_asks(
     return show.show(checkout, SLUG, inbox, claude)
 
 
-# Criterion 4: a page of two questions, open at the Mac and in the Inbox.
+# Criterion 4: a page of two questions, open at the Mac and in the Inbox. Its choice holds its
+# context, a numbered story, each option's pro and cost and the `Why:` of its guess (criteria 4
+# and 7 of `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`).
 TWO_ASK = """# The export form
 
 :::question
 Which export form, A or B?
 
-- [ ] A — one file for every note
-- [ ] B — one file for each day
+The export writes the notes of one day to disk.
+
+1. The owner exports the 3 notes of 5 December.
+2. He opens the export to read the second note.
+
+- [ ] A — one file for every note; pro: each note opens alone; cost: 3 files to send
+- [ ] B — one file for each day; pro: one file to send; cost: he scrolls to the note
 
 Recommended: A
+Why: he reads one note at a time.
 :::
 
 :::question

@@ -3,11 +3,12 @@
 
 The ask keeps no answer of its own: its answer is the wait's question's. Approve or Yes with no
 note runs `lem criteria approve` with the wait's question and the mark the ask shows; No with no
-note records his No with the words "No, with no note" on the standard track, and on the fast
-track records nothing (the session asks him in the thread what the criterion should say); a note
-is printed for the session's read, which runs one of the two commands; a closed page, or no pick
-and no note, is neither. The session's read of a note, a direction or his No, is its judgment:
-Lem records what the session's command says.
+note records his No with the words "No, with no note" on the standard track, checked against the
+mark the ask shows as his yes is, and on the fast track records nothing (the session asks him in
+the thread what the criterion should say); a note is printed for the session's read, which runs
+one of the two commands, each with that mark; a closed page, or no pick and no note, is neither.
+The session's read of a note, a direction or his No, is its judgment: Lem records what the
+session's command says.
 """
 
 from dataclasses import dataclass
@@ -32,11 +33,12 @@ SAID_NO = "no"
 READ = (
     "the owner {said}; read each note, and say in the thread, in one line, how you read it: "
     "one that names a criterion or the set's scope is the owner's No (lem criteria change "
-    '{slug} --typed --words "HIS NOTE" --question {question} --source {came}); one that only '
-    "gives a direction goes into directions.md, and is his yes only with his Yes, or his "
-    "Approve with no pick of No (lem criteria approve {slug} --shown {shown} --question "
-    "{question} --source {came}); with his No it is his No with that note, then lem criteria "
-    "change {slug} --unchanged; with no pick and no Approve the criteria still wait for his Yes"
+    '{slug} --typed --words "HIS NOTE" --question {question} --source {came} --shown {shown}); '
+    "one that only gives a direction goes into directions.md, and is his yes only with his "
+    "Yes, or his Approve with no pick of No (lem criteria approve {slug} --shown {shown} "
+    "--question {question} --source {came}); with his No it is his No with that note, then "
+    "lem criteria change {slug} --unchanged; with no pick and no Approve the criteria still "
+    "wait for his Yes"
 )
 SAYS = MappingProxyType(
     {
@@ -101,8 +103,9 @@ def yes_taken(
 def no_taken(
     where: Where, wait: CriteriaWait, answer: Answered, came: Source
 ) -> CriteriaTook:
-    """His No with no note, through `lem criteria change --typed` with the wait's question."""
-    given = (wait.question, came)
+    """His No with no note, through `lem criteria change --typed` with the wait's question and
+    the mark the ask shows."""
+    given = (wait.question, came, wait.shown)
     answer_no.taken(
         where.folder, where.slug, criteria_rule.BARE_NO, given, where.plannotator
     )

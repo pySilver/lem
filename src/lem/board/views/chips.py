@@ -1,6 +1,7 @@
 """The chips of a task's card that a developer acts on (`board_pages.card_chips` on `main`): the
-type of the request, who works on it, careful, the breaker that waits, a session it lacks, red
-checks, a review that was not clean, green or not green, and the pull request."""
+type of the request, who works on it, careful, the breaker that waits, a session it lacks, a
+session that waits for the plan limit, red checks, a review that was not clean, green or not
+green, and the pull request."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -13,8 +14,8 @@ from lem.records.holds import BreakerHold
 from lem.records.journal.landing import CarefulMissed
 
 if TYPE_CHECKING:
-    from lem.board.views.world import Seen
-    from lem.model.owner.looks import Row
+    from lem.board.views.world import Clock, Seen
+    from lem.model.owner.looks import Rows
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -50,8 +51,8 @@ BREAKS = MappingProxyType(
 ALERT = "triangle-exclamation"
 
 
-def chips(seen: Seen, rows: tuple[Row, ...]) -> tuple[Chip, ...]:
-    """The card's chips, in their order."""
+def chips(seen: Seen, rows: Rows, at: Clock) -> tuple[Chip, ...]:
+    """The card's chips, in their order, with the times of the board's clock `at`."""
     task = seen.record.task
     found = (
         kind_chip(task),
@@ -59,6 +60,7 @@ def chips(seen: Seen, rows: tuple[Row, ...]) -> tuple[Chip, ...]:
         careful(seen.record),
         breaker_chip(task),
         marks.session(rows),
+        marks.limit(seen.session, at),
         marks.checks(seen.record),
         marks.review(seen.record),
         marks.verdict(seen.record),

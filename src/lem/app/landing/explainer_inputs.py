@@ -1,7 +1,9 @@
 """The inputs of the builder of a proposal's explainer page, none of which needs a pull request
-(`explainer_round.py`): the landing's round, the base its checks ran on, the round's review or the
-line that the review gave no usable answer (`model/landing/review.py`), the criteria (the plan in
-the worktree, or `criteria.md` of the fast track) and the report, each where its file is."""
+(`explainer_round.py`): the landing's round, the base its checks ran on (`checked_base`, which the
+owner's last look reads too, `explainer_since.py`), the round's review or the line that the review
+gave no usable answer (`model/landing/review.py`), the criteria (the plan in the worktree, or
+`criteria.md` of the fast track), the report and the notes of the pull request, which the session
+writes before the page (`stages/land.md`, step 6), each where its file is."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -20,6 +22,7 @@ NO_REVIEW = (
 )
 CRITERIA = "criteria.md"
 REPORT = "report.md"
+NOTES = "notes.md"
 
 
 class Given(Frozen, frozen=True, kw_only=True):
@@ -43,6 +46,17 @@ def criteria_of(given: Given) -> str | None:
     return present(given.folder / CRITERIA)
 
 
+def landing_round(record: Record) -> int:
+    """The landing's round."""
+    return (record.landing or Landing()).round
+
+
+def checked_base(record: Record) -> str | None:
+    """The base the landing's checks ran on, None before they ran."""
+    checked = (record.landing or Landing()).checked
+    return checked.base if checked else None
+
+
 def owed(given: Given, said: Owed) -> Owed:
     """`said` with the builder's inputs of the landing of `given`."""
     landing = given.record.landing or Landing()
@@ -52,9 +66,10 @@ def owed(given: Given, said: Owed) -> Owed:
     return replace(
         said,
         round=landing.round,
-        base=landing.checked.base if landing.checked else None,
+        base=checked_base(given.record),
         review=str(given.folder / review) if review else None,
         review_line=None if answered else NO_REVIEW,
         criteria=criteria_of(given),
         report=present(given.folder / REPORT),
+        notes=present(given.folder / NOTES),
     )

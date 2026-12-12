@@ -1,6 +1,7 @@
 """What Lem did to a task's sessions: an open, a close, a wake, a stop the guard put on record, a
-turn it saw after a status message it sent while it could not read the session, and a wake for the
-owner's word that the terminal did not take, which only Lem 0.4.26 wrote.
+turn it saw after a status message it sent while it could not read the session, a wake for the
+owner's word that the terminal did not take, which only Lem 0.4.26 wrote, and a try of the plan
+limit's wake line.
 
 A stand-in for entries of the task's journal (`main`'s `session.open`, `session.close`,
 `session.wake`, `session.stopped`, `session.worked`), which `records/` does not have yet:
@@ -94,4 +95,17 @@ class Missed(Tagged, tag="missed", frozen=True, kw_only=True):
     said: str
 
 
-type Act = Open | Close | Wake | Stopped | Worked | Missed
+class Tried(Tagged, tag="tried", frozen=True, kw_only=True):
+    """A try of the wake line `lem: SLUG limit` in the task's session, which waited for the plan
+    limit since the moment of its 429 (`limit`, None when that time did not read): written before
+    the line is sent, so that a send agterm refuses, or one held back while the line of an
+    earlier try still waits in the session's mailbox, is still a try on record. It is no work of
+    the session and no open (`app/sessions/limit_step.py`). The reader of Lem 0.4.29 skips a
+    line of this kind and reads every other line of the file."""
+
+    at: Moment
+    session: str
+    limit: Moment | None = None
+
+
+type Act = Open | Close | Wake | Stopped | Worked | Missed | Tried

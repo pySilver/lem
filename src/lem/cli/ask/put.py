@@ -7,9 +7,15 @@ FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking t
 questions"): a first heading of its own, then one question block or more (`:::question`,
 `:::question-multi`, `:::question-text`), each closed by `:::`, with its question as its first
 line, and each choice question with two options or more and one `Recommended:` line, the
-session's guess. Past the owner's yes a page that is no talk's also holds the agreed outcome
-(`Agreed: ...`), a numbered case, what he would see with each option, and `Holds up:` or
-`Stopped:` in each block.
+session's guess. A choice question of a page whose options are not a bare Yes and No also holds,
+inside its block, a line of context after its question, a story of one run in two numbered steps
+or more, each option as `- [ ] LABEL — pro: ...; cost: ...`, and a `Why:` line for its guess; a
+block that lacks one is refused by its number (`question 2: no pros and cons`). Past the owner's
+yes a page that is no talk's also holds the agreed outcome (`Agreed: ...`), a numbered case, what
+he would see with each option, and `Holds up:` or `Stopped:` in each block. Outside its closed
+folds an ask holds 100 words at most for its frame (its text before its first question and after
+its last) and 120 for each question, a chart just above a question counted to it (unmeasured
+estimates).
 
 Lem checks the file, tells its kind from its parts (a line: one bare Yes and No, or one question
 in words, with nothing that draws; a page: every other file), copies it with its pictures to

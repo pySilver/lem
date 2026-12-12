@@ -30,6 +30,8 @@ HOME = ("workspaces.json",)
 # The files git keeps that name the branch the main checkout is on and origin's default branch,
 # which say whose copy of the team's settings counts (`settings/base.py`).
 GIT_HEADS = ("HEAD", "refs/remotes/origin/HEAD")
+# The entry that makes a folder in a task's folder a copy of a repository, which no stamp reads.
+CHECKOUT = ".git"
 
 type Stamp = tuple[str, int, int, int]
 
@@ -88,7 +90,18 @@ def task_files(state: Path, slug: str | None) -> Iterable[Path]:
     if slug and SLUG.fullmatch(slug):
         task = state / "tasks" / slug
         if not task.is_symlink():
-            yield from task.rglob("*")
+            yield from documents(task)
+
+
+def documents(folder: Path) -> Iterable[Path]:
+    """Every path under a task's folder, its folders too, but none in a folder below it that
+    holds `.git`: a copy of a repository an agent cloned there, which the board does not read
+    (`views/folder.py`). A link to a folder is not followed."""
+    for top, rooms, names in folder.walk():
+        if top != folder and CHECKOUT in {*rooms, *names}:
+            rooms.clear()
+            continue
+        yield from (top / name for name in (*rooms, *names))
 
 
 def digest(paths: Iterable[Path], revision: str = "") -> str:

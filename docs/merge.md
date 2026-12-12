@@ -64,8 +64,9 @@ A call shows two rows in "Waits for you": "Read the merge review" and the merge.
 ## Merge it
 
 Use **Merge** on GitHub, or answer the merge question in
-[your Inbox](phone.md#answer-from-the-inbox). The question attaches the review and the explainer
-page, and shows the pictures of the task. Lem records your approval for the commit you see.
+[your Inbox](phone.md#answer-from-the-inbox). The question attaches the review and the
+[explainer page](when-lem-needs-you.md#a-merge-that-is-yours), and shows the pictures of the task.
+Lem records your approval for the commit you see.
 
 You can also type "merge" or `/lem land <task>` in the task's session. Then Lem merges the commit
 of the merge question in your Inbox. Your Inbox may not have the question of the last checked

@@ -18,8 +18,9 @@ if TYPE_CHECKING:
 
 
 def due(line: Timeline, facts: Facts, now: datetime) -> Due | None:
-    """The step due for the task now, or None."""
-    if not facts.working():
+    """The step due for the task now, or None; none while the session's newest turn is the
+    plan limit, whose wait wakes it (`app/sessions/limit_step.py`)."""
+    if not facts.working() or facts.limit:
         return None
     start = clock_start(line)
     since = max(start, facts.sign) if facts.read and facts.sign else start

@@ -1,7 +1,7 @@
 """The ask's file in the task's folder: `ask/ID/question.md`, with each local picture copied
 into `ask/ID/media/` and named there by its absolute path (`model/asks/pictures.py`), and each
-chart of a `<details>` fold moved to the top level, before the folds, where the owner's Inbox
-draws it (`model/asks/fold_charts.py`, criterion 11 of
+chart of a `<details>` fold moved to the top level, before its outermost fold, where the owner's
+Inbox draws it (`model/asks/fold_charts.py`, criterion 11 of
 `docs/plans/2026-12-07-explainer-at-each-approval.md`). The text is stored once in that form, so
 every send of the ask, by the session or by Lem's server, sends the same body under its key.
 
@@ -59,7 +59,7 @@ def copied(found: dict[str, Path], media: Path) -> dict[str, str]:
 
 def stored(text: str, source: Path, folder: Path, ask: Ask) -> str:
     """Write the ask's file once into the task's `folder`, with its pictures copied beside it
-    and each chart of a fold before the folds; the digest of the text as stored."""
+    and each chart of a fold before its outermost fold; the digest of the text as stored."""
     target = folder / ask.path
     fence.inside_test_root(target)
     target.parent.mkdir(parents=True)

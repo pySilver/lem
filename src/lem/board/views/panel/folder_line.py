@@ -3,8 +3,9 @@ on `main`): with no file beside its small record, what stayed and the rule that 
 with `state.keep_days` as the settings give it now; with files beside it, only how many.
 
 The small record is what retention keeps (`store/retention/rules.py`): `task.json`, whose fields
-hold the task's state, its pull request, its ticket and the task it was resumed from, and the
-request, `task.md`, beside it.
+hold the task's state, its pull request, its ticket and the task it was resumed from, and beside
+it the request, `task.md`, the criteria, `criteria.md`, and the merge review, `merge-review.md`,
+each named when the folder holds it.
 """
 
 from typing import TYPE_CHECKING
@@ -16,6 +17,8 @@ if TYPE_CHECKING:
     from lem.board.views.world import Seen
 
 REQUEST = "task.md"
+CRITERIA = "criteria.md"
+REVIEW = "merge-review.md"
 
 
 def files_line(seen: Seen, keep_days: int | None) -> str:
@@ -42,11 +45,14 @@ def files_line(seen: Seen, keep_days: int | None) -> str:
 
 
 def kept_words(seen: Seen) -> list[str]:
-    """What stayed of the small record: its state, its request, its pull request when it had
-    one, its ticket and the task it was resumed from, each from the record but the request."""
+    """What stayed of the small record: its state, its request, its criteria and its merge
+    review when the folder holds them, its pull request when it had one, its ticket and the task
+    it was resumed from, each from the record but the three documents."""
     task, landing = seen.record.task, seen.record.landing
     named = (
         ("its request", REQUEST in seen.files),
+        ("its criteria", CRITERIA in seen.files),
+        ("its merge review", REVIEW in seen.files),
         ("its pull request", landing is not None and landing.pull is not None),
         ("its ticket", task.ticket is not None),
         ("the name of the task it was resumed from", task.resumed_from is not None),

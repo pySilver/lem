@@ -35,16 +35,24 @@ LATER = datetime(2026, 12, 5, 10, 0, tzinfo=UTC)
 # A word of the owner's on a task that Lem 0.4.26 took: "go alone" or "with me".
 type Said = Literal["alone", "with-me"]
 # Criterion 1's interview: the form he answered already, the empty cell with its guess "Yes",
-# and a question in words that has no recommended option.
+# and a question in words that has no recommended option. The choice of the form holds its
+# context, a numbered story, each option's pro and cost and the `Why:` of its guess (criteria 4
+# and 7 of `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`).
 INTERVIEW = """# The export of notes in order
 
 :::question
 Which export form?
 
-- [ ] A — one file for every note
-- [ ] B — one file for each day
+The export writes the notes of one day to disk.
+
+1. The owner exports the 3 notes of 5 December.
+2. He opens the export to read the second note.
+
+- [ ] A — one file for every note; pro: each note opens alone; cost: 3 files to send
+- [ ] B — one file for each day; pro: one file to send; cost: he scrolls to the note
 
 Recommended: A
+Why: he reads one note at a time.
 :::
 
 :::question

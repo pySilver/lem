@@ -553,11 +553,10 @@ def test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip
     proposed = proposal(capsys, world)
     assert proposed["ok"] is True, proposed
     assert proposed["result"]["green"] is True
-    body = world.forge.bodies[1]
-    assert body.startswith("**Green.**")
+    assert world.forge.bodies[1].startswith("**Green.**")
     stale = next(
         line
-        for line in body.splitlines()
+        for line in world.details().splitlines()
         if line.startswith("- `docs/backlog/the-notes-keep-a-stale-link.md`")
     )
     assert stale.endswith("Jev: 0.30")

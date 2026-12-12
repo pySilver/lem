@@ -121,8 +121,8 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    when its record's `timestamp` is since FROM. When nothing of an ended task happened for
    `state.keep_days` days, `lem prune` folds its journal into one summary entry, which holds none of
    those entries (only the newest proposal's green and reasons), and removes every file but its
-   record, sessions, ask and ticket: no `report.md` or `reports/` stays. Count, for each task whose
-   `shape.track` is `full`, the decisions its agents took and the plan did not: the items under each
+   record, sessions, ask, ticket, explainer pages, `criteria.md` and `merge-review.md`: no
+   `report.md` or `reports/` stays. Count, for each task whose `shape.track` is `full`, the decisions its agents took and the plan did not: the items under each
    heading of its `reports/*.md` (the builders', writer's and tester's) that names such decisions, a
    combined heading too. The count is the agents' own word, and a floor: a report written over lost
    its first items. A task with that summary entry counts "reports gone"; another with no

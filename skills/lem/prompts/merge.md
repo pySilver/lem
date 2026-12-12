@@ -70,8 +70,9 @@ is that file.
    does that nobody asked for, a decision taken without him that looks wrong once you see the code.
    A lowered bar that you see in the diff (a comment that tells a checker to skip a line, a test
    that no longer runs, a weaker assertion) and that the review's `bar` list does not name is a
-   reason to call. A sketch in a criteria explainer page ("Sketch, not the product") is what the
-   owner saw before the build, never a picture of the change.
+   reason to call. A sketch in a criteria explainer page or in a choice question of a page
+   ("Sketch, not the product") is what the owner saw before the build, never a picture of the
+   change.
 3. Each criterion's evidence. For each approved criterion with a test, open the test the
    details cite for it and check that the test holds the assertion the criterion requires: the outcome
    its sentence names, with its values, asserted where the change makes it. A test that runs the

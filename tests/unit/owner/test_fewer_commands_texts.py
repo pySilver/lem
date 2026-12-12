@@ -101,10 +101,7 @@ def test_criterion_2_the_interview_asks_careful_and_the_stop_first_with_lems_gue
     None
 ):
     asked = first_questions()
-    careful = (
-        "Careful (a talk on the plan before any code, and the full review before the "
-        "merge)? Lem's guess: no"
-    )
+    careful = "Careful? Lem's guess: no"
     stop = "Stop after the plan for your read, or build? Lem's guess: build"
     assert asked.index(careful) < asked.index(stop)
     assert asked.index("Recommended: Not careful") < asked.index("Recommended: Build")

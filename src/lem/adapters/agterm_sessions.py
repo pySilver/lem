@@ -1,7 +1,9 @@
 """The sessions of agterm for the `Terminal` port on agterm (`terminal_agterm`): the list, a close,
 a line, a mark, a name, and what the tree says of each session's main pane and mailbox. Each reads
 the window of the command, but `everywhere`, which reads every open window of this Mac's own
-sessions (agterm's `window list --json` and `tree --json --window ID`).
+sessions (agterm's `window list --json` and `tree --json --window ID`), and a line and the read of
+a mailbox (`tell`, `waiting`), which find a session the command's window does not hold in every
+such window, so that the board server reaches a task's session in a second window.
 
 A list agterm does not give is `Unreadable`, never an empty list; any other call it refuses is
 `Unanswered`. A session is found by its id in no regard to case, as agterm prints ids in capitals
@@ -36,7 +38,7 @@ GLYPHS = (
 
 
 class AgtermSessions:
-    """The sessions: list, close, a line to one, its mark, its name."""
+    """The sessions: list, close, its mark."""
 
     def __init__(self, environ: Mapping[str, str]) -> None:
         """Keep the environment the command started with: its PATH, socket and window."""
@@ -71,12 +73,6 @@ class AgtermSessions:
             return
         said(self.environ, SESSION, "close", TARGET, node.id, "--undoable")
 
-    def tell(self, session: str, line: str) -> None:
-        """Send `line` to the session's left pane, as mail that waits for its turn's end."""
-        target = self.node(session).id
-        pane = f"{target}:left"
-        said(self.environ, "msg", "send", line, "--to", pane, window=False)
-
     def mark(self, session: str, status: Mark) -> None:
         """Set the session's glyph in agterm's sidebar."""
         target = self.node(session).id
@@ -86,7 +82,7 @@ class AgtermSessions:
 
 class AgtermLooks(AgtermSessions):
     """What the tree says of each session beside the port's list: the program in its main
-    pane, and a line still in its mailbox."""
+    pane, a line to it and a line still in its mailbox, found in any window, and its name."""
 
     def foregrounds(self) -> dict[str, Foreground]:
         """Each session's foreground: the words of the program in its main pane, empty for
@@ -117,10 +113,30 @@ class AgtermLooks(AgtermSessions):
             return Unreadable(why=unanswered.said)
         return {node.id: node.ground() for node in nodes}
 
+    def anywhere(self, session: str) -> Node:
+        """The session `session` in the command's window, else in any open window of this
+        Mac's own sessions; `Unanswered` for one that is in none."""
+        try:
+            return self.node(session)
+        except Unanswered:
+            wanted = session.upper()
+        found = (node for node in self.windowed() if node.id.upper() == wanted)
+        known = next(found, None)
+        if known is None:
+            raise Unanswered(TOOL, f"no session {session} in any window")
+        return known
+
+    def tell(self, session: str, line: str) -> None:
+        """Send `line` to the left pane of the session, in any window, as mail that waits for
+        its turn's end."""
+        target = self.anywhere(session).id
+        pane = f"{target}:left"
+        said(self.environ, "msg", "send", line, "--to", pane, window=False)
+
     def waiting(self, session: str, line: str) -> bool:
-        """Whether `line` still waits in the mailbox of the session's left pane: `msg read`,
-        which removes nothing."""
-        node = self.node(session)
+        """Whether `line` still waits in the mailbox of the left pane of the session, in any
+        window: `msg read`, which removes nothing."""
+        node = self.anywhere(session)
         pane = f"{node.id}:{node.left()}"
         printed = said(
             self.environ, "msg", "read", "--as", pane, "--json", window=False

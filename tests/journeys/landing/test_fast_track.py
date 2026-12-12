@@ -160,6 +160,29 @@ def assert_told_the_proof(world: World, inputs: dict) -> None:
     assert inputs["overlaid"] == [TEST]
 
 
+def assert_told_the_text(world: World, number: int, *, with_item: bool) -> None:
+    """The pull request's body on the forge, and the details the record's proposal names
+    beside it, where the criterion, its test's line and the item are, and no polish."""
+    body = world.forge.bodies[number].splitlines()
+    details = world.details().splitlines()
+    if with_item:
+        heading = details.index("## Filed in the backlog")
+        assert details[heading + 2] == f"- `{ITEM}`: {ITEM_TITLE}"
+    else:
+        # The clean task's limit in main:tests/lem-land-small.sh, now of the part before the
+        # first fold, which the owner reads first (criterion 5 of the plan of 2026-12-07).
+        first_fold = next(
+            at for at, line in enumerate(body) if line.startswith("<details>")
+        )
+        assert first_fold <= 20, body[:first_fold]
+    assert f"1. {CRITERION}" in details
+    assert (
+        f"   - `sh {TEST}`: passes on the branch, fails on the base commit" in details
+    )
+    assert not any("polish" in line for line in body)
+    assert not any(line.startswith("- the polish pass") for line in details)
+
+
 @pytest.mark.parametrize("with_item", [False, True], ids=["clean", "with-item"])
 def test_the_fast_track_checks_its_criterion_once_and_lands(
     tmp_path: Path,
@@ -225,20 +248,7 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
     assert proposed["green"] is True
     pull = proposed["pull"]
     assert pull["url"] == world.forge.url(pull["number"])
-    body = world.forge.bodies[pull["number"]].splitlines()
-    if with_item:
-        heading = body.index("## Filed in the backlog")
-        assert body[heading + 2] == f"- `{ITEM}`: {ITEM_TITLE}"
-    else:
-        # The clean task's limit in main:tests/lem-land-small.sh, now of the part before the
-        # first fold, which the owner reads first (criterion 5 of the plan of 2026-12-07).
-        first_fold = next(
-            at for at, line in enumerate(body) if line.startswith("<details>")
-        )
-        assert first_fold <= 20, body[:first_fold]
-    assert f"1. {CRITERION}" in body
-    assert f"   - `sh {TEST}`: passes on the branch, fails on the base commit" in body
-    assert not any("polish" in line for line in body)
+    assert_told_the_text(world, pull["number"], with_item=with_item)
 
     assert merge_brief(capsys, world)["ok"] is True
     assert reply(capsys, world)["ok"] is True

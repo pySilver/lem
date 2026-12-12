@@ -3,7 +3,8 @@
 say; the guard's stop that stands, only over a task the guard watches whose session still
 lives, since a stopped session that is gone from the terminal is a task with no session
 instead; and whether the board's server gave a queued task its turn, from Lem's acts on its
-sessions."""
+sessions. Since when a session waits for the plan limit, and the next try, come from the session
+list, which reads them from the record of the wait (`listing.waits_of`)."""
 
 from typing import TYPE_CHECKING
 
@@ -91,6 +92,8 @@ def session_of(
         sign=entry.sign,
         shell=entry.shell,
         ended=entry.ended,
+        waits=entry.waits,
+        next_try=entry.next_try,
     )
 
 

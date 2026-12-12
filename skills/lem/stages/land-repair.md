@@ -198,9 +198,9 @@ and one that stays the largest once your notes are short, Lem writes from the ta
 its size is a defect of Lem: tell the owner in one line, with the refusal's why, and wait for his
 word.
 
-An edit of the body after the proposal (the merge review's lines, the line of a decision Lem logs
-later, `lem land merged`) adds its lines to the text GitHub holds, and is refused the same way
-before it is sent: `text`, with a why that gives the size, its larger part (`the text on GitHub`
+An edit of the body after the proposal (the merge review's lines, the line of a decision taken for
+the owner later, `lem land merged`) adds its lines to the text GitHub holds, and is refused the
+same way before it is sent: `text`, with a why that gives the size, its larger part (`the text on GitHub`
 or `the merge's lines`) and what to cut. A decision logged later passes that why on. The text waits
 on record, and the merge agent's call to the owner waits with it. Tell the owner in one line, with
 the refusal's why; do not give the same reply again, which makes the same body and the same

@@ -480,7 +480,9 @@ def test_a_failed_post_fails_the_step(tmp_path: Path) -> None:
 
 def test_the_end_on_record_keeps_the_keys_lem_0_4_26_reads() -> None:
     old = msgspec.json.decode(OLD_PAGE.encode())
-    written = msgspec.json.decode(
-        msgspec.json.encode(Page(tip=TIP, made=True, at=NOW, round=2))
-    )
+    look = "20261208T150000000000Z"
+    keys = {"tip": TIP, "made": True, "at": NOW, "round": 2, "since": look}
+    written = msgspec.json.decode(msgspec.json.encode(msgspec.convert(keys, Page)))
     assert set(old) <= set(written)
+    assert written.get("since") == look
+    assert msgspec.json.decode(OLD_PAGE.encode(), type=Page).since is None

@@ -20,7 +20,9 @@ at other times:
 - On the fast track, one line asks you before the builder starts: go, the standard track, or
   careful ([The fast track](flow.md#the-fast-track)). For a ticket that another person wrote, the
   same line asks your yes to its one criterion.
-- A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`.
+- A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`. It
+  also waits when you keep Lem's guess "Stop after the plan" in the interview. Lem guesses so when
+  your request sets a design ([The standard track](flow.md#the-standard-track)).
   [A plan to read](#a-plan-to-read) tells how you answer.
 - When the session of a task does no work for 45 minutes, the board server sends it the message
   `lem: <task> status`. When the session still does no work 10 minutes later, the server opens
@@ -30,6 +32,11 @@ at other times:
   first, because it can still work. When the fresh session also does no work for 55 minutes, the
   task waits for you as "session stopped". The server opens no second fresh session. A click on
   the row on the board opens a fresh session.
+- When the session of a task stops at the usage limit of your Claude plan, it does not wait for
+  you. The server sends it no `status` message and opens no fresh session. The task waits in its
+  own session, and the server tries it again
+  ([The plan limit](board.md#the-plan-limit)). While a session waits, the server opens no fresh
+  session for any task. A click on a row still opens one.
 - A step of an open pull request, or of the cleanup after a merge, can be due with no work on
   it in the session. After 45 minutes, the task waits for you with the name of the
   step, when it has no other row. With the Inbox on, the row goes there as a note. Go to the
@@ -59,8 +66,8 @@ in one of three forms:
 
 - **A line** in the terminal of the session: a yes or no to the guess of the task, or a value that
   you type. The question of the fast track is a line too.
-- **The criteria** for [your yes](#your-yes-to-the-criteria): one page of Plannotator over the
-  session of the task.
+- **The criteria** for [your yes](#your-yes-to-the-criteria): one review of Plannotator over the
+  session of the task, with their explainer page first and the criteria after it.
 - **A page** of questions: options, a picture, a chart, or more than one question. The task sends
   it to its thread in [your Inbox](phone.md#answer-from-the-inbox), and shows that thread alone
   over the session. The session shows one line with the link to the thread.
@@ -94,6 +101,27 @@ Your reply goes to the session that sent the question, or to the next session of
 session of a task that ended closes before your answer, type `/lem new` with the path of the report
 of the investigation. When the Inbox does not run, a task cannot ask you a question of the Inbox,
 and `lem doctor` tells you what to do.
+
+### A question with options
+
+Each question with options, other than a bare Yes and No, gives what you need to pick in the
+message itself, on a page of a talk and in your Inbox:
+
+1. One or two lines of context: what the question decides, and why now.
+2. A story of one run in numbered steps, with real names and values.
+3. Each option, with its pro and its cost on its own line.
+4. The guess of the task, and why.
+
+When the choice changes the steps of a run, a flowchart stands above the question. When you can
+see the result, such as a page, the columns of a file or the text of a command, a sketch in the
+question shows it, with the words "Sketch, not the product". Lem refuses a page with a question
+that does not have one of the four parts, and the session adds that part before you see the
+page. A line in the terminal has none of these parts.
+
+For example, "Where does the export put the gift note?" tells in four steps how order 1042 goes
+into `orders.csv`. The options "After the notes column" and "Last column" each give a pro and a
+cost. A sketch shows the first line of the file for each option, and the guess names step 3 as
+its reason.
 
 ### When you leave the Mac
 
@@ -133,8 +161,9 @@ a first try, and no setting changes them.
 
 Each page, and each question in your Inbox that is more than a line, comes with an explainer page.
 A breaker, a plan to read and a pull request also come with one. The explainer page is a short HTML
-page: the decision first, one case in steps, charts, and the reasons in closed folds. The task makes
-it with the plannotator-visual-explainer skill before it asks you.
+page: the decision first, one case in steps, charts, and the reasons in closed folds. The page of a
+pull request has [its own order](#a-merge-that-is-yours). The task makes it with the
+plannotator-visual-explainer skill before it asks you.
 
 When you can see the result of the criteria, their explainer page shows a sketch of it. Such a
 result is a page, a layout, or the text that a command shows. A sketch shows data that is not
@@ -142,7 +171,7 @@ real: a drawing of the page, or example lines of the text of the command. It has
 not the product" on it. When the criteria do not set the
 layout, the page shows two sketches, "Sketch A" and "Sketch B". To select one, write its letter,
 such as "B", in your note. When you select none, Lem selects one, and the pull request gives
-its reason.
+its reason. A [question with options](#a-question-with-options) can show a sketch too.
 
 A sketch is never proof that the change works. The proof is the tests of the criteria that have
 a test, and the pictures of the real product. When the task cannot make a picture, the pull request tells why, and
@@ -150,7 +179,8 @@ that line proves nothing. Some criteria need a check that the evidence cannot do
 a page on a phone. The merge agent then names that check and who can do it.
 
 Under its title, the question shows one line: "Explainer:", the link to the page on the board, and
-the path of the file. On the criteria at the Mac, the link opens the board on this computer. In
+the path of the file. On the criteria at the Mac, the review shows the page itself before the
+criteria, and the link opens the board on this computer. In
 the Inbox, also for a page of a talk, the link uses the [Tailscale address](phone.md#set-it-up-one-time) of the board, and the message attaches
 the page. While the door of the board is closed, the line shows only the path.
 
@@ -165,8 +195,9 @@ pull request then blocks the task. After the install, type "go on" in the sessio
 ### Your yes to the criteria
 
 An autonomous task and a task of the night do not ask for your yes. In a talk, the criteria of the
-standard track come to you as one page over the session at the Mac. After the line of the
-[explainer page](#the-explainer-page), the decision is first:
+standard track come to you as one review over the session at the Mac, with two documents. First
+comes their [explainer page](#the-explainer-page). Then come the criteria, with the line of the
+explainer page under their title, and the decision first:
 
 1. The question, with Yes and No, and how Lem reads a note. After your No, your note is there too.
    When the request is not yours, a line tells why, also on the fast track.
@@ -184,7 +215,8 @@ answer No and write its code in your note. "3b" is option b of criterion 3, and 
 of obstacle 1. When you answer Yes, the criteria stay as they are, and the lead chooses the way
 round each obstacle.
 
-Lem reads your answer by one rule:
+The review has one Approve for the two documents, and a note on the explainer page is a note on
+the criteria. Lem reads your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
 - No with no note: this is your No. The session asks you what to change.
@@ -199,12 +231,18 @@ Lem reads your answer by one rule:
 - A page that you close: this is no answer. The criteria wait in the session, or move to your
   Inbox [when you leave the Mac](#when-you-leave-the-mac).
 
+When the file of the explainer page is not there, no review opens. The session makes the page
+again, and then opens the review. When it cannot make the page, it tells you in one line which
+file is missing, and to run `lem doctor`.
+
 ## A question after your yes
 
 A question that a task asks you after your yes to its criteria goes to your Inbox. When it is more
 than a yes or no, it gives what you agreed and what the task found, as one case in numbered steps.
-Then come a chart, each option with what you see after it, the guess of the task, and what waits for
-your answer. Lem refuses a question without these parts. The task continues with the work that does
+Each option tells what you see after it, with its pro and its cost. Then come the guess of the
+task with why, and what waits for your answer. Each choice has the parts of a
+[question with options](#a-question-with-options) too. Lem refuses a question without these parts.
+A chart or a sketch comes when the choice needs one. The task continues with the work that does
 not wait for your answer, and repairs a part that your answer makes wrong.
 
 ## When you do not answer
@@ -358,9 +396,9 @@ Answer in its thread in the Inbox, or type your answer in the session of the tas
 
 ## A plan to read
 
-After `/lem <request>, plan only`, the plan comes to the thread of the task in your Inbox as one
-message. It starts with the line of its [explainer page](#the-explainer-page). Then the first
-paragraph of a short summary by the lead tells what the plan builds. Then come **Build** and
+After `/lem <request>, plan only`, or after "Stop after the plan" in the interview, the plan comes
+to the thread of the task in your Inbox as one message. It starts with the line of its
+[explainer page](#the-explainer-page). Then the first paragraph of a short summary by the lead tells what the plan builds. Then come **Build** and
 **Drop**, and the rest of the summary. It gives the number of tasks, if the plan gets the full
 review, and a chart where the plan branches. The message attaches the plan and the explainer page.
 Answer in the thread, or type "build it" in the session of the task.
@@ -374,7 +412,27 @@ Answer in the thread, or type "build it" in the session of the task.
 After the [merge review](merge.md#the-merge-review), the merge question comes to your Inbox at
 once. It attaches the
 merge agent's review and the explainer page of the pull request, and shows the pictures of the
-task. To read the diff and put notes on its lines, type
+task. Under the question are the options that Lem took for you. Then come the approved criteria
+and the other decisions that were taken for you, each in a closed fold. When Lem asks you again
+about a new commit of the same task, the first line names the day and the short commit of your last
+look. For example: "The explainer page opens with what changed since your last look, on 8 December
+(a1b2c3d)". This line is not there when the commit of your last look is not in the repository, or
+when the question comes without its page. When your earlier Merge did not go through, the next line
+tells you this, and why.
+
+The explainer page of a merge shows no code. First come each acceptance criterion and what proves
+it. Then come each decision that was taken for you, and what is still open. What keeps the pull
+request from green is first, then the notes. A finding tells what a person sees, not the code. The
+files are in a closed fold at the end. The merge agent reads the code for you.
+
+When Lem asks you again about a new commit, the page starts with "What changed since your last
+look". Each reason for a change has one short section with its commit. A reason is a finding of the
+review, a gap that the merge agent found, or a repair of a failed check or a conflict. Then the page
+tells what the base brought in, and gives a link to the whole diff. Your last look is the last merge
+question that went to you with its page. Its commit can go from the repository, for example after a
+force push. Then the page starts with one line that tells this, and shows the full change.
+
+To read the diff and put notes on its lines, type
 `plannotator review PR_URL` in a terminal, with the address of the pull request. A merge that the
 merge agent makes sends you no message. The weekly digest tells you about it.
 

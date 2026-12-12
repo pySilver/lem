@@ -112,7 +112,7 @@ topics = [
 # The reviewer, on the agent "claude" or "codex". Lem's builders build; this one talks the plan of
 # a careful or large task through with its defender, in the other pane of the pair the task's lead
 # opens for the talk. The same family twice is allowed.
-reviewer = "codex/gpt-6.2-sol:high"
+reviewer = "codex/gpt-6.3-astra:high"
 # The defender of a careful or large plan in its talk with the reviewer, in the pair the task's
 # lead opens under the task's session for the talk and closes after it. Only the agent "claude" for
 # now.
@@ -120,7 +120,7 @@ planner = "claude/opus:high"
 # The experts, the last level of the ladder of a decision in doubt, at the same moment and read-only: two
 # model families, so that their agreement is worth more than two of one. Where the machine has one
 # of their agents, that expert answers alone.
-experts = ["claude/fable:high", "codex/gpt-6.2-astra:high"]
+experts = ["claude/fable:high", "codex/gpt-6.3-astra:high"]
 
 # The tracker a task's ask may come from. Leave it out when the project has none. Lem reads a
 # ticket into a task, moves it when its work starts and lands, and comments the landing. The

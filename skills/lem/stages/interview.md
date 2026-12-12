@@ -47,34 +47,93 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 
    ```
    :::question
-   Careful (a talk on the plan before any code, and the full review before the merge)? Lem's guess: no
-   - [ ] Not careful — the plan is built with no talk, and the review is as large as the change needs
-   - [ ] Careful — a talk on the plan before any code, the full review, and the merge as any other
+   Careful? Lem's guess: no
+
+   Careful adds a talk on the plan before any code, and the full review before the merge.
+
+   1. You asked: "the export should show the gift notes".
+   2. The read finds no topic of what must never go wrong.
+
+   - [ ] Not careful — pro: the build starts after the plan, with no talk; cost: the review is only as large as the change needs
+   - [ ] Careful — pro: the plan and the diff get the closest read; cost: the talk and the review add time before the merge (not measured)
+
    Recommended: Not careful
+
    Why: the read names no topic of what must never go wrong
    :::
 
    :::question
    Stop after the plan for your read, or build? Lem's guess: build
-   - [ ] Build — the lead builds after the plan, with no stop
-   - [ ] Stop after the plan — the lead stops at the committed plan for your read
+
+   The lead writes a plan before any code; this sets whether it waits for you there.
+
+   1. You asked: "the export should show the gift notes".
+   2. Your ask says nothing of a read of the plan first.
+
+   - [ ] Build — pro: the lead builds after the plan, with no stop; cost: you see no plan before the code
+   - [ ] Stop after the plan — pro: you read the committed plan before any code; cost: the build waits for your word
+
    Recommended: Build
-   Why: you did not ask for the plan only
+
+   Why: the request sets no design, and you did not ask for the plan only
    :::
 
    :::question
    Brainstorm first, or the interview? Lem's guess: brainstorm first
-   - [ ] Brainstorm first — one more session beside this one, on claude/fable:high, for some minutes of talk on the ways to your result before the questions (a guess, not measured)
-   - [ ] Interview — the questions on the thing as you typed it, here
+
+   A brainstorm shows the ways to your result before the questions narrow it.
+
+   1. You asked: "the export should show the gift notes".
+   2. It names a result and no way to it.
+
+   - [ ] Brainstorm first — pro: you pick a way among several before the questions; cost: one more session beside this one, on claude/fable:high, for some minutes of talk (a guess, not measured)
+   - [ ] Interview — pro: the questions on the thing start here at once; cost: only the way you typed is looked at
+
    Recommended: Brainstorm first
+
    Why: the ask names a result and no way to it
    :::
    ```
 
+   Each block takes the form of a choice on a page (`ask-owner`): its context, a story of his
+   ask in his words and of what makes the guess (the read's topic, his words on the plan, the
+   result and the ways his ask names), a pro and a cost on each option's line, and its `Why:`;
+   `lem ask put` refuses a block that lacks one. Keep the lines short: the samples' blocks count
+   115 to 118 of the 120 words a question holds (2026-12-11).
+
    The careful guess is the read's: "Careful", with its topic in the `Why:` line, when the read
    named one (`shape.careful` in `lem task show SLUG`), else "Not careful". The stop's guess is
-   "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), else
-   "Build", the default. One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
+   "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), or when
+   the request sets a design: it adds product code that later code will copy, a new data model, a
+   new interface, or a first pattern such as a first service layer or a first use of a library in
+   the product (the pattern test of `stages/plan.md`, step 2). A test, a check, a script for the
+   developer alone, or a new column in an export that exists sets none. Else it is "Build". Read
+   the request from his words in the ask, and from the scout's facts only when they came before
+   the first ask, which does not wait for the scout (step 1): a first use of a library is then a
+   guess from his words, and his answer corrects it. The rule is his of 2026-12-11, and nobody
+   measured how often it guesses right on real requests. The `Why:` line names what the request
+   sets, or his "plan only", or for "Build" that the request sets no design and did not ask for
+   the plan only. "keep each customer's addresses in a table of their own" gets
+
+   ```
+   :::question
+   Stop after the plan for your read, or build? Lem's guess: stop after the plan
+
+   The lead writes a plan before any code; this sets whether it waits for you there.
+
+   1. You asked: "keep each customer's addresses in a table of their own".
+   2. That table is a new data model.
+
+   - [ ] Stop after the plan — pro: you read the committed plan before any code; cost: the build waits for your word
+   - [ ] Build — pro: the lead builds after the plan, with no stop; cost: you see no plan before the code
+
+   Recommended: Stop after the plan
+
+   Why: the request sets a new data model, a table of addresses
+   :::
+   ```
+
+   One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
    each; he changes one in the same answer ("careful, and build"). When the record already holds
    his careful word (`owner_careful` in `lem task show SLUG`: his words in the ask, or his "make it
    careful" after the first line), ask no careful question: say in one line "SLUG is careful by
@@ -103,7 +162,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    it ("the export should show the gift notes"), or a way where several are possible, and
    "Interview" when it names the thing to build ("add the column gift_note after notes in
    orders.csv"). The rule is a guess from his words of 2026-12-08, not measured: his answer
-   corrects it. The `Why:` line names what in the ask made the guess. The cost line of "Brainstorm
+   corrects it. The `Why:` line names what in the ask made the guess. The `cost:` of "Brainstorm
    first" names the `seat` that `lem seat show SLUG brainstorm` prints, which a project may set to
    another than Fable, and keeps its time labeled as a guess. Under the guess "Brainstorm first"
    the first ask holds the first questions alone, and no question on the thing: those come after
@@ -131,8 +190,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    which stays one line in the terminal; that is the owner's own exception to the page,
    "something fixed choice, trivial, without additional context". A question that sets two or
    more options side by side, each with what it changes for a person, or that needs a picture or a
-   chart, is a page; put every question that is ready on that one page, never one page per
-   question, after you make its explainer with `load-skill` of plannotator-visual-explainer, as
+   chart, is a page. Each choice on it takes the form `ask-owner` gives ("A choice on a page"): its
+   context, a story of one run in numbered steps with real names and values, a pro and a cost on
+   each option's line, and your guess with its `Why:`; a flowchart at the message's top level,
+   just above its block, when the choice changes the steps of a run; a sketch marked "Sketch, not
+   the product" when he sees the result ("Where does the export put the gift note?" shows the CSV
+   header of each option, and no chart, since a column's place changes no run). Put every
+   question that is ready on that one page, never one page per question, after you make its
+   explainer with `load-skill` of plannotator-visual-explainer, as
    `ask-owner` says (`--kind interview`). The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria
    and his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
@@ -322,6 +387,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
        where a criterion needs them.
      A card has 80 words at most, the other text 150 (unmeasured estimates, 2026-12-06);
      move detail into a closed fold, and close each fold.
+     Each card keeps that form and that limit, and writes its case as numbered steps with real
+     names and values, a pro and a cost for each way, and `Lem's read:` with your pick and why
+     ("3a: the session makes it again, so nothing waits for you").
 
      **The sketch.** When the outcome is something a person sees (a page, a layout, the text a
      command prints), your explainer shows a sketch of it beside its criterion: made-up data
@@ -335,7 +403,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      he has no pick for it, write a `Layout open` line into `directions.md` with that page's labels
      and what they showed (`Layout open: Sketch A, a list; Sketch B, cards; no pick of the owner's`).
      The lead's pick is then a decision by the opening rule of `stages/ladder.md`, logged with its
-     reason. A sketch is never evidence (`prompts/writing.md`, "A sketch").
+     reason. A choice question of a page whose result he sees carries its own sketch, marked
+     the same, inside its block (step 2, and `ask-owner`, "A choice on a page"). A sketch is
+     never evidence (`prompts/writing.md`, "A sketch").
 
    He approves, or changes a criterion, the load, a direction or the set. One rule reads his
    answer, on the page, typed here or in his Inbox (`ask-owner`): his Approve or Yes with no note
@@ -443,7 +513,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    questions: careful takes the read's guess, logged as `--what "whether the task is careful"`
    with `--chose "not careful"`, or with `--chose "careful: TOPIC"` when the read named one, and
    the read stays as it is; the stop takes build, logged as `--what "the stop after the plan"
-   --chose "build"`, since an autonomous task never stops at its plan. The pull request lists both
+   --chose "build"`, whatever step 2 would guess, also for a request that sets a design: it is the
+   one guess such a task does not take, since an autonomous task never stops at its plan (his
+   answer of 2026-12-11). The pull request lists both
    as decisions of Lem's. The third, the brainstorm, is not asked and logs nothing: a brainstorm
    needs his reactions, so a task without him has none. Then end the questions as step 3 says.
 

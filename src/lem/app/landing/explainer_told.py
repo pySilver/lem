@@ -41,6 +41,8 @@ def round_builder(said: Owed) -> Next:
         f"--markdown {quoted(said.markdown)} --picture {quoted(said.picture)}"
     )
     missing = f'{pinned_of(said)} --missing "WHY"'
+    last = said.since
+    since_told = f" {last.told()}" if last else ""
     paths = (
         said.draft,
         said.markdown,
@@ -48,6 +50,9 @@ def round_builder(said: Owed) -> Next:
         said.review,
         said.criteria,
         said.report,
+        said.notes,
+        said.lines,
+        last.page if last else None,
     )
     return Next(
         act="spawn",
@@ -57,12 +62,15 @@ def round_builder(said: Owed) -> Next:
         why=(
             f"a builder makes the explainer page of the proposal of {said.tip} in round "
             f"{said.round}, against the base {said.base}, as {JOB} says, from the review "
-            f"({review_of(said)}), the criteria and the report; it writes the "
+            f"({review_of(said)}), the criteria, the report, the notes and the lines Lem "
+            f"gives the page ({said.lines}), whose decisions taken for the owner both "
+            "drafts hold word for word; it writes the "
             f"page to {said.draft}, its Markdown version to {said.markdown} and its picture "
-            f"to {said.picture} only. When it replies that they are there, run {made}, which "
-            f"keeps the page whole at {said.page} with its picture beside it; when it gives "
-            f"up or ends with no page, run {missing} with its reason: the first give-up leaves "
-            "the page due, and the second holds the task blocked with that reason"
+            f"to {said.picture} only.{since_told} When it replies that they are there, "
+            f"run {made}, which keeps the page whole at {said.page} with its picture beside "
+            f"it; when it gives up or ends with no page, run {missing} with its reason: the "
+            "first give-up leaves the page due, and the second holds the task blocked with "
+            "that reason"
         ),
     )
 

@@ -30,7 +30,7 @@ def head(world: World, seen: Seen, rows: Rows, standing: Standing) -> TaskHead:
         acts=acts.head_acts(world, seen),
         ask=ask,
         facts=facts.facts(world, seen, rows, standing),
-        chips=tags.tags(seen, rows),
+        chips=tags.tags(seen, rows, world.clock),
     )
 
 

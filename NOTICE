@@ -145,6 +145,16 @@ reads the tasks in Lem's state folder instead of the owner's sessions, its folde
 state folder, it commits nothing, and Lem starts it, not a scheduled job. The routine is the
 owner's own and unpublished, so no license applies to it.
 
+## The second look of the merge page
+
+The part "What changed since your last look" of the merge page (`skills/lem/prompts/landing.md`,
+"The explainer page") takes one idea from
+[sadensmol/skills](https://github.com/sadensmol/skills), its `skills/review/references/diff.md`,
+"Changes since the last review": a second look starts from what changed since the last one, in one
+section for each reason. Lem adapts it: the sections come from `git range-diff` across a rebase,
+what the base brought in stands apart, and the page links to the whole diff. That repository shows
+no license on GitHub as of 2026-12-11, so none of its text is used.
+
 ## gate, panel, interview-me and jev
 
 `src/lem/jev.py` is the `jev` command of that repository's `jev` plugin, as of

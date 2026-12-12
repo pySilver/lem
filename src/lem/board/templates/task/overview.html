@@ -1,23 +1,34 @@
+{% import 'parts.html' as p %}
 {% import 'ways.html' as f %}
 {% import 'task/shared.html' as task %}
-{% if tab.images %}<section class="card building card-images" id="images" aria-label="The task’s images"><h2>Images</h2>
-<div{% if tab.images | length > 1 %} class="pair"{% endif %}>{% for image in tab.images %}<a class="pic" href="{{ image.href | address }}" title="Open the picture large"><img src="{{ image.src | address }}" alt="{{ image.alt }}" loading="lazy"></a>{% endfor %}</div>
-</section>{% endif %}
-{% if tab.pruned %}<section class="card building" id="pruned"><h2>Earlier events</h2><p>{{ tab.pruned.events }}</p><p>{{ tab.pruned.kept }}</p><p>{{ tab.pruned.went }}</p><p>{{ tab.pruned.files }}</p>{{ p.href(tab.pruned.artifacts, native, 'card-link') }}</section>{% endif %}
-{% if tab.answered %}<section class="card" id="answered"><b>{{ tab.answered.took }}</b>{% if tab.answered.note %}<p>{{ tab.answered.note | inline | safe }}</p>{% endif %}</section>{% endif %}
-{% if tab.review %}{% set card = tab.review %}
+{% macro review_card(card, native) -%}
 <section class="card building a-{{ 'you' if card.calls else 'ok' }}" id="merge-review" aria-label="The merge review"><header class="card-head"><h2{% if card.why %} title="{{ card.why }}"{% endif %}>{{ card.head }}</h2>{% if card.at %}{{ p.when(card.at) }}{% endif %}</header>
 {{ p.document(card.text) }}{{ p.href(card.artifact, native, 'card-link') }}</section>
-{% endif %}
-{% if tab.parked %}<section class="card building" id="parked-card"><h2>Parked</h2><p>{{ tab.parked.since }}</p><p>{{ tab.parked.why | inline | safe }}</p></section>{% endif %}
-{% if tab.breaker %}{% set card = tab.breaker %}
+{%- endmacro %}
+{% macro breaker_card(card, native) -%}
 <section class="card building a-{{ 'you' if card.waits else 'quiet' }}" id="breaker"><header class="card-head"><h2 title="{{ card.why }}">{{ card.head }}</h2>{{ p.when(card.at) }}</header>
 {% if card.document %}{{ p.document(card.document) }}{% endif %}
 {% if card.missing %}<p>{{ card.missing }}</p>{% endif %}
 {{ p.href(card.artifact, native, 'card-link') }}{% if card.handoff %} {{ p.href(card.handoff, native, 'card-link') }}{% endif %}
 {% if card.where %}<p>{{ card.where | inline | safe }}</p>{% endif %}
 {{ f.ways(card.ways, native) }}
+</section>
+{%- endmacro %}
+{# The Explainers card stands first; only a merge review that calls the owner and a breaker that
+   waits for him stand above it, since they wait for him. #}
+{% if tab.review and tab.review.calls %}{{ review_card(tab.review, native) }}{% endif %}
+{% if tab.breaker and tab.breaker.waits %}{{ breaker_card(tab.breaker, native) }}{% endif %}
+{% if tab.explainers %}<section class="card building" id="explainers" aria-label="The task’s explainer pages"><header class="card-head"><h2>Explainers <em>{{ tab.explainers | length }}</em></h2></header>
+<ul class="ex-list">{% for page in tab.explainers %}<li class="ex-row"><a class="ex-open" href="{{ page.href | address }}" data-turbo="false" title="Open the page over the board">{{ p.icon('globe') }}<span>{{ page.title }}</span></a><span class="ex-for"><span class="tag">{{ page.kind }}</span>{{ p.when(page.at) }}</span></li>{% endfor %}</ul>
 </section>{% endif %}
+{% if tab.images %}<section class="card building card-images" id="images" aria-label="The task’s images"><h2>Images</h2>
+<div{% if tab.images | length > 1 %} class="pair"{% endif %}>{% for image in tab.images %}<a class="pic" href="{{ image.href | address }}" title="Open the picture large"><img src="{{ image.src | address }}" alt="{{ image.alt }}" loading="lazy"></a>{% endfor %}</div>
+</section>{% endif %}
+{% if tab.pruned %}<section class="card building" id="pruned"><h2>Earlier events</h2><p>{{ tab.pruned.events }}</p><p>{{ tab.pruned.kept }}</p><p>{{ tab.pruned.went }}</p><p>{{ tab.pruned.files }}</p>{{ p.href(tab.pruned.artifacts, native, 'card-link') }}</section>{% endif %}
+{% if tab.answered %}<section class="card" id="answered"><b>{{ tab.answered.took }}</b>{% if tab.answered.note %}<p>{{ tab.answered.note | inline | safe }}</p>{% endif %}</section>{% endif %}
+{% if tab.review and not tab.review.calls %}{{ review_card(tab.review, native) }}{% endif %}
+{% if tab.parked %}<section class="card building" id="parked-card"><h2>Parked</h2><p>{{ tab.parked.since }}</p><p>{{ tab.parked.why | inline | safe }}</p></section>{% endif %}
+{% if tab.breaker and not tab.breaker.waits %}{{ breaker_card(tab.breaker, native) }}{% endif %}
 {% if tab.building %}{% set card = tab.building %}
 <section class="card building" id="building" aria-label="What we are building">
 <header class="card-head"><h2>What we are building</h2></header><p>{{ card.goal }}</p>
@@ -31,9 +42,6 @@
 <section class="card verdict a-{{ card.look }}" id="verdict" role="status" aria-label="Green or not green" data-state="{{ card.look }}">{{ p.icon(card.icon) }} <b>{{ card.word }}</b>
 {% if card.text %} {{ card.text | inline | safe }}{% endif %}
 {% if card.reasons %}{{ p.reasons(card.reasons, native) }}{% endif %}
-</section>{% endif %}
-{% if tab.explainers %}<section class="card building" id="explainers" aria-label="The task’s explainer pages"><header class="card-head"><h2>Explainers <em>{{ tab.explainers | length }}</em></h2></header>
-<ul class="ex-list">{% for page in tab.explainers %}<li class="ex-row"><a class="ex-open" href="{{ page.href | address }}" data-turbo="false" title="Open the page over the board">{{ p.icon('globe') }}<span>{{ page.title }}</span></a><span class="ex-for"><span class="tag">{{ page.kind }}</span>{{ p.when(page.at) }}</span></li>{% endfor %}</ul>
 </section>{% endif %}
 {% set now = tab.now %}{% include 'task/now.html' %}
 {% if tab.phases %}{% set phases = tab.phases %}{% include 'task/progress.html' %}{% endif %}

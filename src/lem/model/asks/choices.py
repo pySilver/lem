@@ -3,7 +3,10 @@ and "Decision lines and picture choices", 0.29.17).
 
 A choice is `- [ ] LABEL`, `- [x] LABEL`, or a plain `- LABEL — ![ALT](PATH)` bullet of a picture
 choice, at the block's own indent; its label runs to the first separator the Inbox cuts a label
-at (` — `, ` – `, ` - `), and the rest is its description, as is a line indented under it.
+at (` — `, ` – `, ` - `), and the rest is its description, as is a line indented under it. The
+rest of its own line is kept apart (`said`), since a choice of a page carries its pro and its
+cost there (`model/asks/checks.py`, `form_faults`), and so is whether it is a `- [ ]` choice
+(`boxed`).
 """
 
 import re
@@ -22,27 +25,35 @@ DASHES = " —–-"
 
 
 class Choice(Frozen, frozen=True, kw_only=True):
-    """One choice: its label, and whether it says more than its label (a description, a
-    picture, or a line under it)."""
+    """One choice: its label, whether it says more than its label (a description, a picture,
+    or a line under it), the text of its own line after its label and the separator, and
+    whether it is a `- [ ]` choice rather than a plain bullet of a picture."""
 
     label: str
     described: bool
+    said: str = ""
+    boxed: bool = False
 
 
-def choice_of(text: str) -> Choice:
-    """The choice `text` names: its label, cut at the first separator."""
+def choice_of(text: str, *, boxed: bool = False) -> Choice:
+    """The choice `text` names: its label, cut at the first separator, and the rest of its
+    line; a `- [ ]` choice when `boxed`."""
     cuts = [text.find(one) for one in SEPARATORS if one in text]
     if not cuts:
-        return Choice(label=text.strip(), described="![" in text)
+        return Choice(label=text.strip(), described="![" in text, boxed=boxed)
     cut = min(cuts)
     rest = text[cut:].strip(DASHES)
-    return Choice(label=text[:cut].strip(), described=bool(rest))
+    label = text[:cut].strip()
+    return Choice(label=label, described=bool(rest), said=rest, boxed=boxed)
 
 
 def choice_line(line: str) -> Choice | None:
     """The choice a line at the block's own indent opens, or None."""
-    found = CHOICE.fullmatch(line) or PICTURE_CHOICE.fullmatch(line)
-    return None if found is None else choice_of(found["text"])
+    boxed = CHOICE.fullmatch(line)
+    found = boxed or PICTURE_CHOICE.fullmatch(line)
+    if found is None:
+        return None
+    return choice_of(found["text"], boxed=boxed is not None)
 
 
 def under(line: str) -> bool:

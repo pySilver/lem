@@ -207,7 +207,7 @@ def test_a_reviewer_runs_for_each_repository_with_a_scans_proposal() -> None:
 def test_the_skill_lists_the_scan_and_its_stage() -> None:
     scan = row(SKILL, "`scan`")
     assert scan.endswith("| `stages/scan.md` |")
-    assert "Lem's one read across repositories" in scan
+    assert "Lem's read across repositories" in scan
     head = raw(SKILL).split("---", 2)[1]
     assert "`retro`, `scan` and `init`" in head
     assert '\\"lem scan\\"' in head

@@ -79,11 +79,15 @@ class FakeTerminal:
         self.closed.append(session)
 
     def tell(self, session: str, line: str) -> None:
-        self.known(session)
+        """A line to the session, in the command's window or in another (`elsewhere`)."""
+        if session not in self.elsewhere:
+            self.known(session)
         self.told.append((session, line))
 
     def waiting(self, session: str, line: str) -> bool:
-        self.known(session)
+        """Whether the line still waits in the session's mailbox, in any window."""
+        if session not in self.elsewhere:
+            self.known(session)
         told = (session, line)
         return told in self.told and told not in self.read
 

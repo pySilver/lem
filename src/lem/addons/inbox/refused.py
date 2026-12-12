@@ -6,7 +6,9 @@ message instead of a second question. An Inbox that answers with a refusal of on
 `validation_error` on `attachments[N]`, for a file it cannot read or one that changed while it
 read it, Plannotator 0.29.18, `recordInboxAttachments`) took nothing: the message goes again
 without that file, with its `Missing:` line and the Inbox's words, under a new key (`without`), so
-the question still reaches the owner.
+the question still reaches the owner. A merge question that goes without the explainer page of its
+tip goes without the line that opens it on a second look too, as that line names the page
+(`second_look.py`).
 """
 
 import re
@@ -16,7 +18,9 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import framed
+from lem.addons.inbox import framed, second_look
+from lem.app.landing import explainer_files
+from lem.model.landing import explainer
 
 if TYPE_CHECKING:
     from lem.addons.inbox.messages import Payload
@@ -49,11 +53,29 @@ def without(entry: Entry, why: str) -> Entry | None:
     key = fresh(entry.wait)
     lighter = msgspec.structs.replace(
         sent,
-        body=unattached(sent, index, found["words"]),
+        body=rewritten(entry.wait, sent, index, found["words"]),
         idempotency_key=key,
         attachments=sent.attachments[:index] + sent.attachments[index + 1 :],
     )
     return msgspec.structs.replace(entry, key=key, payload=lighter)
+
+
+def rewritten(wait: Wait, sent: Payload, index: int, words: str) -> str:
+    """The text of `sent` without its attachment `index`, which the Inbox refused with
+    `words`: its `Missing:` line in place of the line that names it, and, for the explainer page
+    of a merge question's tip, without the line that opens the message on a second look."""
+    body = unattached(sent, index, words)
+    if paged(wait, sent.attachments[index]):
+        return second_look.unopened(body)
+    return body
+
+
+def paged(wait: Wait, attached: str) -> bool:
+    """Whether the file at `attached` is the explainer page of the tip of the merge question
+    `wait` (`explainer/TIP/explainer.html` of the task's folder)."""
+    if wait.kind != "merge" or wait.tip is None:
+        return False
+    return attached.endswith(f"/{explainer_files.named(wait.tip, explainer.PAGE)}")
 
 
 def unattached(sent: Payload, index: int, words: str) -> str:

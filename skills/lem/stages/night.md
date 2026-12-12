@@ -35,8 +35,11 @@ proposes, read its part below first.
 4. **Wait until it stops, then the next.** `run-in-background` with `lem session wait SLUG --until
    open,held,blocked,landed,dropped,answered`; its end wakes this session. When it ends with
    `"gone": true`, open its session again once, `lem session open SLUG --why
-   dead`, and wait again; when it is gone a second time, name the task in the report and go on
-   with the next item. The ladder decides each
+   night`, and wait again; when it is gone a second time, name the task in the report and go on
+   with the next item. When a `lem session open` of step 3 or of this step refuses with the code
+   `plan-limit`, a task session on this machine waits for the plan limit, and Lem opens no
+   session by itself until the wait ends: open nothing more, and end with the report, which names
+   the task that got no session. The ladder decides each
    choice, as by day; a breaker (`stages/breaker.md`) holds its task for the morning, and the
    report names its document. Before each next item, read `lem task list` again: with a task
    `building` with no `hold`, open nothing more and end with the report; the night's own task
@@ -50,6 +53,7 @@ proposes, read its part below first.
    - each item left out, with why: decided against, held by another branch, a choice, a topic
      in reach (the topic in his words), or past the night's count;
    - the brake, or the task `building` the night waited for, when one stopped it;
+   - the wait for the plan limit, with the refusal's why, when it stopped the night;
    - for a night that proposes, the names of its proposals, each with its move.
 6. **The end.** `run-in-background` with `lem session close-job`, after the last write of the
    report. It closes the session once the owner is not looking at it. A refusal says

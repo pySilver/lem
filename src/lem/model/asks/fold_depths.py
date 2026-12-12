@@ -1,5 +1,6 @@
-"""How many `<details>` folds stand open around each line of a message, and where its first fold
-opens, for the move of each chart of a fold to the top level (`fold_charts.py`).
+"""How many `<details>` folds stand open around each line of a message, and where the outermost
+fold around a line opens, for the move of each chart of a fold to the top level
+(`fold_charts.py`).
 
 A fold is a `<details>` tag outside a code fence and outside inline code (`fold_words.tags_of`),
 open or closed: the Inbox draws no chart inside either. An end with no fold open closes nothing.
@@ -50,9 +51,7 @@ def depths(lines: list[str], found: tuple[fences.Fence, ...]) -> list[int]:
     return open_at
 
 
-def first_fold(open_at: list[int]) -> int | None:
-    """The line that opens the first fold, of the depths `open_at` of each line; None with no
-    fold."""
-    opened = (row for row, depth in enumerate(open_at) if depth)
-    first = next(opened, None)
-    return None if first is None else first - 1
+def outermost(open_at: list[int], row: int) -> int:
+    """The line that opens the outermost fold around the line `row`, of the depths `open_at` of
+    each line: the last line before `row` that no fold stands around."""
+    return max(line for line in range(row) if not open_at[line])

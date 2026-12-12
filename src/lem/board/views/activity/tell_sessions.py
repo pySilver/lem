@@ -1,13 +1,16 @@
 """The feed's words of Lem's acts on a task's sessions: an open, a close, a wake, a wake the
-terminal did not take, a turn the guard saw, and its stop (`session.open`, `session.close`,
-`session.wake`, `session.worked` and `session.stopped` of `main`'s `SAYS`)."""
+terminal did not take, a turn the guard saw, its stop (`session.open`, `session.close`,
+`session.wake`, `session.worked` and `session.stopped` of `main`'s `SAYS`), and a try of the plan
+limit's wake line, whose words hold whether agterm took the send or refused it: agterm's refusal
+is in the server's log."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.sessions.acts import Close, Missed, Open, Stopped, Wake
+from lem.app.sessions.acts import Close, Missed, Open, Stopped, Tried, Wake
 from lem.board.views.activity import stops
 from lem.board.views.activity.told import LEM, QUIET, SPLIT, Told
+from lem.model.owner.limit_record import EVERY_MINUTES
 from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
@@ -49,6 +52,16 @@ WOKEN = MappingProxyType(
         "sync": "the base moved: the feature takes it in by a merge",
     }
 )
+TRIED = Told(
+    LEM,
+    SPLIT,
+    "Lem tried the plan limit’s wake line in the task’s session",
+    (
+        "the session waits for the plan limit: its next turn shows whether the limit "
+        f"ended, and the board’s server tries again in {EVERY_MINUTES} minutes when it "
+        "did not"
+    ),
+)
 WORKED = Told(
     LEM,
     SPLIT,
@@ -73,7 +86,15 @@ def act(done: Act, line: Timeline) -> Told:
         case Stopped():
             return stops.stopped(done, line)
         case _:
-            return missed(done) if isinstance(done, Missed) else WORKED
+            return quiet(done)
+
+
+def quiet(done: Act) -> Told:
+    """An act that is no open, close, wake or stop: a wake the terminal did not take, a try of
+    the plan limit's wake line, or a turn the guard saw."""
+    if isinstance(done, Missed):
+        return missed(done)
+    return TRIED if isinstance(done, Tried) else WORKED
 
 
 def opened(done: Open) -> Told:

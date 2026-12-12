@@ -1,7 +1,7 @@
-"""The edit of the pull request's text right after a decision of Lem's is written while a pull
-request is on record (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 2 and
-decision 9 of the task): the command that wrote it (`lem decisions log --by lem`) runs
-`merge_text.edited` at once, not at the next edit of the landing.
+"""The edit of the pull request's text right after a decision taken for the owner is written while
+a pull request is on record (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 2 and
+decision 9 of the task): the command that wrote it (`lem decisions log` by any level but the
+owner) runs `merge_text.edited` at once, not at the next edit of the landing.
 
 The text waits on record (`text_waits`) before the forge's call, and a failed edit stays due as
 `merge_text.py` says: the merge agent's call to the owner waits while it does

@@ -19,7 +19,8 @@ if TYPE_CHECKING:
     from lem.records.landing.propose import MergeRead
 
 NAME = "merge-review.md"
-GAP = "The merge review · a builder closes the gap it names"
+LABEL = "The merge review"
+GAP = "a builder closes the gap it names"
 
 
 def review(world: World, seen: Seen) -> Review | None:
@@ -35,7 +36,7 @@ def review(world: World, seen: Seen) -> Review | None:
     asks = asked(seen.merge_look(), again=again is not None)
     return Review(
         calls=asks[0],
-        head=asks[1],
+        head=f"{LABEL} · {asks[1]}",
         why=merge_why.shown(read, record.landing.reads),
         at=written(world, read),
         text=reviewed(world, seen, text),
@@ -44,16 +45,14 @@ def review(world: World, seen: Seen) -> Review | None:
 
 
 def asked(look: Look, *, again: bool) -> tuple[bool, str]:
-    """Whether the review calls the owner, and what it asks for: another round, a builder for
-    the gap it names, the owner, or the merge."""
+    """Whether the review calls the owner, and what it asks for, in the words that follow the
+    card's label: another round, a builder for the gap it names, the owner, or the merge."""
     if again:
-        return False, "The merge review · it needs another round"
+        return False, "it needs another round"
     if merging.gap_of_session(look):
         return False, GAP
     calls = merge_calls.calling(look) is not None
-    return calls, (
-        "The merge review · it calls you" if calls else "The merge review · it merges"
-    )
+    return calls, ("it calls you" if calls else "it merges")
 
 
 def reviewed(world: World, seen: Seen, text: str) -> Document:

@@ -8,6 +8,7 @@ from lem.board.inputs.layout import Viewer
 from lem.board.inputs.text import View
 from lem.board.pages.place import base_of
 from lem.board.views import ask, world
+from lem.board.views.artifacts.addresses import LIST_KEY, LIST_VALUE
 from lem.kernel import clock
 
 if TYPE_CHECKING:
@@ -19,7 +20,8 @@ VIEWS: tuple[View, ...] = get_args(View.__value__)
 
 
 def viewer_of(request: Request) -> Viewer:
-    """The view under the panel and the task, tab and file it opens."""
+    """The view under the panel and the task, tab and file it opens, or the list of all the
+    task's files (`artifacts/addresses.py`, `list_href`)."""
     who = prefs.asker_of(request)
     route = request.state.page_route
     path = request.path_params
@@ -32,6 +34,7 @@ def viewer_of(request: Request) -> Viewer:
         task=path.get("slug"),
         tab="artifacts" if route == "artifact" else route,
         path=file_of(path.get("path")),
+        all_files=request.query_params.get(LIST_KEY) == LIST_VALUE,
         local=who.local,
         relayed=who.relayed,
         door=who.door,

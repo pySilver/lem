@@ -22,10 +22,12 @@ One concrete run, with real names and values, one step to a line, ending in what
 ```
 
 A change is told as two runs of the same input, **Today** and **After**; a choice as one run for
-each option, or one run and a "this or that" of how it ends. A story is required for a task's
-outcome on the standard track, a criterion with more than one condition, a bug's cause, and an
-important decision: one that went past the personas, makes the request not green, or cannot be
-reversed. A rule that one sentence says needs none: "The button says Save".
+each option, or one run and a "this or that" of how it ends. A choice question of a page tells
+one run, two steps or more, up to where its options part, inside its block and in short lines,
+since the question holds 120 words with its options (`ask-owner`, "A choice on a page"). A
+story is required for a task's outcome on the standard track, a criterion with more than one
+condition, a bug's cause, and an important decision: one that went past the personas, makes the
+request not green, or cannot be reversed. A rule that one sentence says needs none: "The button says Save".
 
 **One failure.** A change that can fail where a person sees it adds one failure run to its outcome
 story: what goes wrong, what he sees, what he does next. Never every error: the one that harms him
@@ -104,7 +106,8 @@ a guess until someone looks:
   the other, and say in the caption what differs.
 - **The real thing.** The product as it runs, in the state the acceptance criterion names, started
   the way the project's `AGENTS.md` says. Never a mock, a drawing or an edited picture: the one
-  drawing allowed is a sketch, and only in the criteria's explainer page ("A sketch").
+  drawing allowed is a sketch, and only in the criteria's explainer page or a choice question of
+  a page ("A sketch").
 - **Only what matters.** Crop to the part that changed, or mark it in the caption; a whole screen
   for a change of one line hides it. A narrow screen and a dark theme get a picture of their own
   only when the change touches them. Three pictures for one change at most; more is a gallery
@@ -125,7 +128,9 @@ have), say so in one line with the reason, and never describe it as if you saw i
 A sketch shows the owner, before the build, an outcome he will see: the page or the layout with
 made-up data, or a block of made-up output for the text a command prints, with the words
 "Sketch, not the product" on it. It lives only in the explainer page of a set of criteria, beside
-the criterion it shows (`stages/interview.md`, step 6). A sketch is never evidence of the change:
+the criterion it shows (`stages/interview.md`, step 6), and in a choice question of a page whose
+result he sees, inside its block, one short block of made-up data for each option or for both
+(`ask-owner`, "A choice on a page"). A sketch is never evidence of the change:
 never in `media/`, a report, the pull request or its explainer page. When no screenshot could be
 taken, the line of why (`No picture: REASON`) stands alone, with no sketch in its place.
 
@@ -139,7 +144,9 @@ taken, the line of why (`No picture: REASON`) stands alone, with no sketch in it
 
 ## Where a document goes
 
-The board shows a task's documents in the same sections and order in every project:
+The tab Artifacts opens on the task's page, which shows the `## Outcome` part of `task.md`, or
+`task.md` whole when it has no such heading. Its link "All N files" opens the list of the task's
+documents, in the same sections and order in every project:
 Request, Criteria, Plan, Build, Checks, Review, Pull request, then Working files. A document keeps
 the name its stage gives it: the board finds its section by it. A file you make that no stage
 names is a working file: give it a name that says what it holds.

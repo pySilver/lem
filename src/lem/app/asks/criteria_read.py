@@ -3,17 +3,18 @@
 picked, his notes, and whether he pressed Approve, from the page or from the Inbox.
 
 On the page, his notes are those on the text and the note on his pick; a feedback Lem cannot
-read as answers is one note, whole, for the session's read. In the Inbox, his pick is the
-Inbox's record of the ask's question (`MESSAGE/KEY`), and his notes are the note on it and his
-own words in each reply of his after the ask's message that no `took` handled, in their order:
-a note on the attached copy of the criteria comes back in such a reply.
+read as answers is one note, whole, for the session's read, but a feedback of only the lines
+Plannotator writes for itself is none, so his Approve with no pick and no note is his yes. In the
+Inbox, his pick is the Inbox's record of the ask's question (`MESSAGE/KEY`), and his notes are the
+note on it and his own words in each reply of his after the ask's message that no `took` handled,
+in their order: a note on the attached copy of the criteria comes back in such a reply.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_read, inbox_thread
 from lem.app.asks.took_out import Note, notes_of
-from lem.model.asks import page_end, page_read, unread
+from lem.model.asks import feedback, page_end, page_read, unread
 from lem.ports.plannotator_pages import Approved, Dismissed
 
 if TYPE_CHECKING:
@@ -42,7 +43,7 @@ def of_page(ask: Ask, asked: PageEnd) -> Read:
     end = asked.end
     if isinstance(end, Dismissed):
         return None, (), False
-    text = end.feedback or ""
+    text = feedback.said(end.feedback)
     read = page_read.read_page(text, page_end.keys_of(ask, asked.page), ask)
     if not text or read.faults:
         return None, notes_of((text,), page=asked.page), isinstance(end, Approved)

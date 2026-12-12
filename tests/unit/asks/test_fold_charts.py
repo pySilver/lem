@@ -1,25 +1,25 @@
-"""Each chart of a `<details>` fold moves to the top level, before the first fold
-(`model/asks/fold_charts.py`, criterion 11 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): every other line stays, a fence that never
-closes stays where it is, and a `<details>` in code is no fold."""
+"""Each chart of a `<details>` fold moves to the top level, before the outermost fold that holds
+it (`model/asks/fold_charts.py`, criterion 11 of
+`docs/plans/2026-12-07-explainer-at-each-approval.md` and criterion 7 of
+`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`): every other line stays, a fence
+that never closes stays where it is, and a `<details>` in code is no fold."""
 
 from lem.model.asks.fold_charts import lifted
 
 CHART = '```mermaid\nflowchart TD\n  A["One"] --> B["Two"]\n```'
+SECOND = CHART.replace("Two", "Three")
 
 
-def test_criterion_11_the_charts_of_two_folds_go_before_the_first_fold_in_their_order() -> (
-    None
-):
-    second = CHART.replace("Two", "Three")
+def test_criterion_11_the_chart_of_each_fold_goes_before_its_own_fold() -> None:
     text = (
         "Above.\n"
         f"<details>\n<summary>One</summary>\n\n{CHART}\n\nText one.\n\n</details>\n\n"
-        f"<details>\n<summary>Two</summary>\n\nText two.\n\n{second}\n\n</details>\n"
+        f"<details>\n<summary>Two</summary>\n\nText two.\n\n{SECOND}\n\n</details>\n"
     )
     assert lifted(text) == (
-        f"Above.\n\n{CHART}\n\n{second}\n\n"
+        f"Above.\n\n{CHART}\n\n"
         "<details>\n<summary>One</summary>\n\nText one.\n\n</details>\n\n"
+        f"{SECOND}\n\n"
         "<details>\n<summary>Two</summary>\n\nText two.\n\n</details>\n"
     )
 

@@ -62,6 +62,8 @@ GUESS: <your hypothesis for the answer, with the reasoning that produced it>
 
 Wait for the user to react before asking the next question.
 
+Inside a Lem task, the question reaches the user through `ask-owner`, and its form wins over this one: a yes to your guess, or a value they type, stays one line; a choice between options goes on a page, where each choice holds its context, a story of one run in numbered steps with real names and values, a pro and a cost on each option's line, and your guess as its `Recommended:` line with a `Why:`.
+
 **Why one at a time, not a batch:**
 
 - The user can't react to your hypotheses if you bury them in a list
@@ -203,7 +205,7 @@ This skill produces **intent**. Everything below but the brainstorm consumes it,
 
 ## Red Flags
 
-- Three or more questions in a single message: that's batching, not interviewing
+- Three or more questions in a single message: that's batching, not interviewing (inside a Lem task, the interview stage puts every question that is ready on one page, and that wins)
 - A question without your hypothesis attached: that's surveying, not committing
 - Accepting "whatever you think is best" as a terminal answer
 - Producing an ADR, spec, plan, or task list before the user has explicitly confirmed your restate

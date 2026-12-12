@@ -1,7 +1,10 @@
-"""A decision Lem took after the pull request opened, put into the fold "Decided without a
-person" of its text (`docs/plans/2026-12-07-explainer-at-each-approval.md`, task 5, question 11
-of its plan talk): its line in place of the fold's own `none`, its first row, else before the
-fold's own `</details>`, its line alone, as the body of the proposal holds each decision
+"""A decision taken for the owner after the pull request opened, by Lem or by any level of the
+ladder but his, put into the fold "Decided without a person" of its text
+(`docs/plans/2026-12-07-explainer-at-each-approval.md`, task 5, question 11 of its plan talk; the
+levels but Lem's since decision 14 of
+`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, as the landing's repair climbs the
+ladder after the proposal): its line in place of the fold's own `none`, its first row, else before
+the fold's own `</details>`, its line alone, as the body of the proposal holds each decision
 (`pr_folds.lined`); its story stays in the record, where the merge agent reads it
 (`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1). A `none` inside an
 earlier decision's story, which a body of an earlier release holds, stays, and a tag inside a
@@ -10,13 +13,25 @@ with no such fold, one that Lem 0.4.26 wrote, keeps the rule of the decisions' h
 (`merge_picks.placed`).
 """
 
-from lem.app.landing import pr_folds
+from typing import TYPE_CHECKING
+
+from lem.app.landing import pr_decisions, pr_folds
 from lem.model.asks import fold_depths
 from lem.model.criteria import fences
+
+if TYPE_CHECKING:
+    from lem.model.decisions.experts import OneLab
+    from lem.records.record import Record
 
 OPENING = pr_folds.opening(pr_folds.WITHOUT)
 # The place of the fold's own `none`, after its opening and a blank line (`pr_folds.fold`).
 FIRST = 2
+
+
+def lines(record: Record, one_lab: OneLab) -> tuple[str, ...]:
+    """The line of each decision taken for the owner, as the fold holds it, with `one_lab`, the
+    `branch.one_lab` of the proposal on record (`merge_picks.one_lab_of`)."""
+    return pr_decisions.taken_lines(record.task, one_lab)
 
 
 def close_of(rows: list[str], start: int) -> int:

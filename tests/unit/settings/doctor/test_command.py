@@ -39,7 +39,8 @@ OWN = ("CRONN_", "JEV_", "AGTERM_", "CLAUDE_", "LEM_PLUGIN_ROOT", "LEM_HOOK_BIN"
 
 def furnished(stage: Stage) -> Stage:
     """Every tool, Plannotator with its Inbox, every skill in the home, Lem's plugin for the user
-    (its manifest and its hooks, as the app has them, and its builder, tester and writer), and
+    (its manifest and its hooks, as the app has them, and its builder, tester, writer and persona
+    agent), and
     Plannotator's plugin."""
     for name in TOOLS:
         stage.tool(name)

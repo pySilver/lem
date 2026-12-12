@@ -66,7 +66,10 @@ reads your answer first and does not ask again. Then the board server takes the 
 
 `lem session next --update` stops while a step of the landing holds the task, for example a check
 run. It also stops when the new session would load a plugin of a different release than the app.
-Then update the part that is behind, as the message tells you.
+Then update the part that is behind, as the message tells you. It also stops while a session on
+your Mac [waits for the plan limit](board.md#the-plan-limit). The old session then stays. When its
+task builds or lands, the server sends it `lem: <task> status` after 45 minutes with no work, and
+the session tries the steps again.
 
 ## A task of an older release
 

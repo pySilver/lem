@@ -1,7 +1,7 @@
 /* The board as one app that fills the window: a sidebar, the views, a task panel docked at the
-   right, and a status line. Nothing scrolls but a column, the sidebar's list, a tab of the panel and
-   the two halves of the artifacts. The look is lem.css's, on Lem's own palette in light and in dark,
-   or in the colors of agterm's theme on a page agterm opens. Color says who acts and is never alone:
+   right, and a status line. Nothing scrolls but a column, the sidebar's list, a tab of the panel,
+   the task's page on the tab Artifacts and the two halves of its list. The look is lem.css's, on
+   Lem's own palette in light and in dark, or in the colors of agterm's theme on a page agterm opens. Color says who acts and is never alone:
    each mark has its word.
 
    The board keeps lem.css's scale and spends its room in the manner of Linear: the 13 px body (14 px
@@ -228,6 +228,10 @@ details.notice { display: block; padding: 0; }
 .tc-line.live i { animation: ping 2s ease-out infinite; color: var(--actor); }
 .tc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .tc-chips:empty { display: none; }
+/* a card cuts no text: a chip wider than the card (the wait for the plan limit) breaks to a second line,
+   and one line keeps a chip's 20 px (22 px on a phone, below) */
+.tc-chips .tag { height: auto; min-height: 20px; line-height: 18px; white-space: normal; overflow-wrap: anywhere; }
+.tc-chips .tag span { overflow: visible; }
 .more { padding: 0 4px; font-size: var(--text-sm); color: var(--faint); text-align: center; }
 /* the page of the older tasks: a row as "Waits for you" draws it, its time at the right */
 .app #older .rows { gap: 8px; }
@@ -588,8 +592,8 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 /* ---- a phone ---- */
 /* Under 700 px the sidebar is a drawer behind a bar at the top, whose count opens it on "Waits for
    you", and a sidebar folded to its rail is the rail there, with the arrow that unfolds it; the kanban shows one column at a time, which a strip of tabs above it names and a swipe
-   changes; a task's panel takes the whole screen with a back control; the artifacts are a list,
-   then the file. Nothing here applies to a wider page. */
+   changes; a task's panel takes the whole screen with a back control; the artifacts are the task's
+   page, then the list, then the file. Nothing here applies to a wider page. */
 .mbar, .ktabs, .scrim, .av-back { display: none; }
 @media (max-width: 700px) {
   .shell, .shell.railed { grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; }
@@ -619,6 +623,7 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .ibtn { width: 40px; height: 40px; }
   .ibtn .ic { font-size: var(--text-xl); }
   .tag { height: 22px; }
+  .tc-chips .tag { min-height: 22px; }
   .ktabs:not([hidden]) { display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border-bottom: 1px solid var(--line); scrollbar-width: none; }
   .ktabs::-webkit-scrollbar { display: none; }
   .ktab { appearance: none; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--r-pill);
@@ -1184,6 +1189,71 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .arts.wide .av-head { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .app .arts.wide .av-title { flex: 1 1 auto; min-width: 0; }
 .app .arts.wide .av-meta { flex-basis: 100%; }
+
+/* the map's way back to the task's page, at the top of the list of its files */
+.app .a-page { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 4px 8px; border-radius: var(--r-sm); font: 600 var(--text-sm)/20px var(--sans); color: var(--dim); text-decoration: none; }
+.app .a-page:hover { color: var(--fg); background: var(--tile-hi); }
+.app .a-page .ic { width: 14px; height: 14px; }
+
+/* the task's page, which the tab Artifacts opens on (task/artifacts_page.html): the look of an
+   explainer page in the board's own scale and palette. The merge review's verdict is a band with the
+   actor's bar (a call in "you", a merge in "done"), its facts a strip of tiles; the ask is a quote,
+   the criteria a numbered list, the explainer pages tiles, and the list of all the files the last
+   line. The page scrolls inside the tab's body, which has no scroll of its own on this tab
+   (.tabbody.arts-panel), and every long word wraps, so that nothing scrolls sideways on a phone. */
+.app .apage { height: 100%; overflow-x: hidden; overflow-y: auto; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 24px; }
+.app .apage > * { flex: none; width: 100%; max-width: 880px; min-width: 0; margin-inline: auto; }
+.app .apage :is(.ap-band, .ap-crit, .ap-name, .ap-moved) code { font: var(--text-sm) var(--mono); padding: 0 4px; border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.app .ap-band { --ink: color-mix(in srgb, var(--actor) 58%, var(--fg)); display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--r-lg); background: var(--tile); border: 1px solid color-mix(in srgb, var(--actor) 35%, var(--line)); box-shadow: inset 3px 0 0 var(--actor); }
+.app .ap-eyebrow { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
+.app .ap-eyebrow b { font-weight: 600; color: var(--ink); }
+.app .ap-eyebrow .card-link { margin-left: auto; font-weight: 500; line-height: 16px; }
+.app .ap-first { margin: 0; font-size: var(--text-lg); line-height: 1.5; overflow-wrap: anywhere; }
+.app .ap-first b { font-weight: 650; color: var(--ink); }
+.app .ap-line { margin: 0; color: var(--dim); overflow-wrap: anywhere; }
+.app .ap-facts { margin: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.app .ap-fact { min-width: 0; padding: 8px 12px; border-radius: var(--r-lg); background: var(--bg); border: 1px solid var(--line); }
+.app .ap-fact dt { margin-bottom: 4px; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
+.app .ap-fact dd { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.app .ap-moved h3 { margin: 0 0 4px; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
+.app .ap-moved ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.app .ap-moved li { overflow-wrap: anywhere; }
+.app .ap-band > .card-link { align-self: flex-start; }
+.app .ap-part { display: flex; flex-direction: column; gap: 12px; }
+.app .ap-part > h2 { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.app .ap-part > h2 em { margin-left: 4px; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--faint); }
+.app .ap-ask { margin: 0; padding: 4px 0 4px 12px; border-left: 1px solid var(--line-strong); font-size: var(--text-lg); line-height: 1.5; color: var(--fg); white-space: pre-line; overflow-wrap: anywhere; }
+.app .ap-missing { margin: 0; color: var(--faint); }
+.app .ap-crit { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.app .ap-crit > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 12px; align-items: start; }
+.app .ap-n { width: 20px; height: 20px; border-radius: var(--r-pill); display: grid; place-items: center; font: 600 var(--text-xs)/1 var(--mono); color: var(--bg); background: var(--accent-ink); }
+.app .ap-c { min-width: 0; }
+.app .ap-c > p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.app .ap-c .chip { vertical-align: baseline; }
+.app .ap-case { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; color: var(--dim); }
+.app .ap-case li { overflow-wrap: anywhere; }
+.app .ap-draft { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.app .ap-draft > :not(.chip) { align-self: stretch; }
+.app .ap-whole { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.app .ap-name { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.app .ap-name > .ic { color: var(--dim); }
+.app .ap-whole pre { margin: 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--card); border: 1px solid var(--line); font: var(--text-sm)/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.app .ap-said { margin: 0; color: var(--dim); }
+.app .ap-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+.app .ap-tile { height: 100%; min-width: 0; display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 8px; padding: 12px; border-radius: var(--r-lg); background: var(--tile); border: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+.app .ap-tile:hover { background: var(--tile-hi); border-color: color-mix(in srgb, var(--accent) 60%, var(--line-strong)); }
+.app .ap-tile > .ic { height: 20px; color: var(--accent-ink); }
+.app .ap-tt { font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
+.app .ap-tk { grid-column: 2; align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--text-sm); color: var(--dim); }
+.app .ap-all { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: var(--r-lg); border: 1px solid var(--line-strong); color: var(--fg); font-weight: 600; text-decoration: none; }
+.app .ap-all > span { flex: 1; min-width: 0; }
+.app .ap-all .ic { color: var(--dim); }
+.app .ap-all:hover { background: var(--tile-hi); border-color: color-mix(in srgb, var(--accent) 60%, var(--line-strong)); }
+@media (max-width: 700px) {
+  .app .apage { padding: 12px 12px 32px; gap: 16px; }
+  .app .a-page, .app .ap-all { min-height: 44px; }
+  .app .a-page { font-size: var(--text-body); }
+}
 
 /* the plan's chart above the criteria */
 .app .how .md { max-width: none; }

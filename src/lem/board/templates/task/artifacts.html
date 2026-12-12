@@ -9,8 +9,10 @@
 {% macro group(name, count) %}
 {{ p.icon('chevron-right', 'ic chev') }}<span class="a-group">{{ name }}{% if count %} <em>{{ count }}</em>{% endif %}</span>
 {% endmacro %}
+{% if tab.page %}{% include 'task/artifacts_page.html' %}{% else %}
 <div class="arts{% if tab.chosen %} show-file{% endif %}{% if tab.wide %} wide{% endif %}" id="arts" data-controller="artifacts" data-artifacts-task-value="{{ panel.slug }}">
 <aside class="arts-side" id="arts-side" data-artifacts-target="side">
+<a class="a-page" id="a-page" href="{{ tab.paged | address }}"{{ p.frame_attrs(native) }}>{{ p.icon('arrow-left') }} The task’s page</a>
 <nav class="a-tree" aria-label="The files of the task">
 {% for section in tab.sections %}<details class="a-grp{% if not section.docs %} none{% endif %}" id="ag-{{ section.key }}" open>
 <summary>{{ group(section.name, section.docs | length) }}</summary><div class="a-list">
@@ -28,7 +30,7 @@
 <div class="arts-view" id="arts-view">
 {% if tab.shown %}{% set shown = tab.shown %}{% set body = shown.body %}
 <header class="av-head">
-{% if tab.chosen %}<a class="btn av-back" href="{{ viewer.base | task_address(panel.slug, 'artifacts', viewer.view) | address }}"{{ p.frame_attrs(native) }}>{{ p.icon('arrow-left') }} The files</a>{% endif %}
+{% if tab.chosen %}<a class="btn av-back" href="{{ tab.files | address }}"{{ p.frame_attrs(native) }}>{{ p.icon('arrow-left') }} The files</a>{% endif %}
 <div class="av-title">{{ p.icon(shown.icon) }}<span>{{ shown.title }}</span>{% if shown.alone %}<a class="av-alone" href="{{ shown.alone | address }}" target="_blank" rel="noopener">Open on its own</a>{% endif %}</div>
 <div class="av-meta"><span>{{ shown.meta }}</span> {{ p.copy(shown.path, 'Copy path') }}</div>
 </header>
@@ -44,3 +46,4 @@
 {% elif tab.empty %}<p class="empty">{{ tab.empty }}</p>{% endif %}
 </div>
 </div>
+{% endif %}

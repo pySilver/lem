@@ -4,8 +4,9 @@ Each message names files by absolute path. Fill `PANEL_DIR`, `PERSONA_FILE` (the
 `person` path that `lem cast` printed: its file without the frontmatter), `PERSONA` (the
 file's stem, or the slug of a question-specific persona), `CAST_LAYER` (the `layer` and
 `source` `lem cast` printed, as "project (checkout)", "project (master at 1a2b3c4d5)", "user" or
-"built-in"), `PROFILE_PATH` (the `result.profile.path` that `lem cast` printed, or "none") and
-the profile field below before sending:
+"built-in"), `PROFILE_PATH` (the `result.profile.path` that `lem cast` printed, or "none"),
+`CODEX_SEATS` (the answer files of `PANEL_DIR/answers/` that a `codex` seat wrote, by name, or
+"none") and the profile field below before sending:
 
 - `PROFILE_READ`: with a profile, "First read PROFILE_PATH whole: it says what the project is, how
   big it is and the rules it works within. Take from it what your person would know or meet; the
@@ -29,8 +30,8 @@ the concrete case that refutes it, or with "brief holds" when you find none.
 
 ## Persona
 
-The prompt of one persona on one seat: a `claude` seat's subagent, or a `codex` seat's `codex
-exec`. The "Criteria read" and "Review" prompts are used the same way.
+The prompt of one persona on one seat: a `claude` seat's persona agent (`lem:lem-persona`), or a
+`codex` seat's `codex exec`. The "Criteria read" and "Review" prompts are used the same way.
 
 ```
 You are one member of a persona panel. PROFILE_READ
@@ -112,7 +113,13 @@ meet it. In this order:
    the panel is unsure there.
 5. What would change the read: the fact that, if true, would move the verdict most.
 6. The cast: CAST_LAYER, "one model family only" if every answer came from one agent (Claude
-   or Codex), and "no project profile" if PROFILE_PATH is "none".
+   or Codex), "no project profile" if PROFILE_PATH is "none", and, if CODEX_SEATS is not
+   "none", the Codex line below.
+
+The answers that a `codex` seat wrote: CODEX_SEATS. The Codex line, word for word: "A `codex` seat
+also had the private Codex instructions of the person who ran the panel (`AGENTS.md` in Codex's
+home folder, `~/.codex/AGENTS.md` unless `CODEX_HOME` names another) when that file exists, since
+Codex has no option to leave that file out."
 
 Reply with "written" when the review is in place.
 ```
@@ -192,7 +199,13 @@ it. In this order:
    practice.md says "not searched", write "practice not searched" and why.
 8. The personas, one line: what they said, naming any split between personas and any split between
    the two answers of one persona, which means the panel is unsure there, that the cast came from
-   CAST_LAYER, and "no project profile" when the project has none.
+   CAST_LAYER, "no project profile" when the project has none, and, if CODEX_SEATS is not
+   "none", the Codex line below.
+
+The answers that a `codex` seat wrote: CODEX_SEATS. The Codex line, word for word: "A `codex` seat
+also had the private Codex instructions of the person who ran the panel (`AGENTS.md` in Codex's
+home folder, `~/.codex/AGENTS.md` unless `CODEX_HOME` names another) when that file exists, since
+Codex has no option to leave that file out."
 
 Reply with "written" when the card is in place.
 ```

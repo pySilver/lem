@@ -11,6 +11,10 @@ A queued task needs one once the board's server gave it its turn (`turned`): bef
 is the server's, which waits for the tasks before it and for an empty load line. A landed or
 dropped task needs one while its worktree is there, since its cleanup is the session's, unless the
 board's server takes it by the rule of who takes a due step (`model/owner/due.py`).
+
+A task whose session waits for the plan limit has no row of its session: no `gone`, no `deaf` and
+no guard's stop. Nothing of it waits for the owner: the session waits in its own pane, and the
+board's server sends it the wake line at a try. The card's chip says the wait instead.
 """
 
 from datetime import timedelta
@@ -47,7 +51,7 @@ QUEUE = "queue"
 def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
     """What the task lacks of its session now, or None."""
     task, session = look.record.task, look.session
-    if session is None or isinstance(task.hold, Parked):
+    if session is None or isinstance(task.hold, Parked) or session.waits is not None:
         return None
     if session.live:
         return DEAF if session.unanswered else None
@@ -89,8 +93,11 @@ def turned(task: Task, reached: Iterable[tuple[str, Moment]]) -> bool:
 
 
 def session_rows(look: Look, tasks: Mapping[str, Task], now: Moment) -> Rows:
-    """The guard's stop that stands, else the session the task lacks."""
+    """The guard's stop that stands, else the session the task lacks; none while its session
+    waits for the plan limit."""
     task, session = look.record.task, look.session
+    if session is not None and session.waits is not None:
+        return ()
     if look.stop is not None:
         return (stopped_row(task.slug, look.stop),)
     lacks = need(look, tasks, now)

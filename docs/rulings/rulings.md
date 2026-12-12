@@ -15,10 +15,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   simple things complicated". (2026-11-16)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
-- **One Lem for one repository, and one scan across the repositories of the Mac.**
-  "lem should work per project and I want it also run a global cross-project (singleton) scan
-  too": `/lem scan` is Lem's one read across repositories, and no other ability crosses them.
-  (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)
+- **One Lem for one repository; across the repositories of the Mac, only the scan and the wait
+  for the plan limit.** "lem should work per project and I want it also run a global cross-project
+  (singleton) scan too". The wait holds the opens of every repository, reads their task sessions,
+  and reads only the time and the model of the newest replies in all Claude Code transcripts.
+  (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07, 2026-12-11)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
@@ -85,9 +86,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   session's). (2026-11-16)
 - **The first line is where he corrects Lem's read of a request, and Lem asks early what is his,
   with its guess.** "This careful can be asked in initial interview with prediction": an interview
-  first asks careful, the stop after the plan (build by default) and a brainstorm first; a fast read
-  asks its track and careful in one line; an autonomous task takes each guess, with no brainstorm.
-  (2026-11-18, 2026-12-07, 2026-12-08)
+  first asks careful, the stop after the plan (stop after the plan when the request sets a design,
+  else build) and a brainstorm first; a fast read asks its track and careful in one line; an
+  autonomous task takes each guess but builds whatever the stop's guess is, with no brainstorm.
+  (2026-11-18, 2026-12-07, 2026-12-08, 2026-12-11)
 - **The two tracks are the fast track and the standard track.** A text for a person says "the fast
   track" and "the standard track"; "size" means files and changed lines only, and "full" means the
   review only. The records keep their words: `Size: small|full`, `--small`, `prompts/small.md`.
@@ -267,6 +269,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30, 2026-12-01)
 - **A merge that is the owner's stays his when origin's base moves: his row and his Inbox question
   stay, and no fresh read of the merge agent runs for it.** (2026-12-03, 2026-12-05)
+- **"A page with no code": his merge page gives each criterion with what proves it, each decision
+  taken for him and what is still open, with the files in one closed fold.** A code finding reaches
+  him as what a person would meet, and the merge agent stays his reader of the code; on a second
+  look, what changed since his last look comes first. (2026-12-08)
 - **A larger feature is a branch of its own, kept in sync with the base, and each step of it lands
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
   feature flags and no other machinery: one pull request takes the branch to the base at the end, so
