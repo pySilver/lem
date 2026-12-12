@@ -101,7 +101,13 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    judges (rule 7). `feature-review.md`, step 4, gets one sentence that says so (plan talk,
    question 6). `skills/lem/prompts/landing-findings.md`, step 1: the
    fix of a must-fix on a `caught by` line is a new test whose `- test:` line takes that line's
-   place, and the patch file goes (decision 8). Serves criterion 4. Files:
+   place, and the patch file goes (decision 8). Step 1 also gets the break's one line, as the
+   tester's brief in `build.md` and step 3 of `small.md` carry it: the landing's builder reads
+   "The rules of a test" in a project's own `lem-tester.md` first (`skills/lem/harness/README.md`,
+   `spawn-builder`), and a copy of that file made before this change has no break, so the one
+   line in Lem's own text holds the rule for it, as it does for the tester (plan talk, question
+   7). The investigator needs no such line: its test of a bug takes no break (decision 7).
+   Serves criterion 4. Files:
    `skills/lem/prompts/review.md`, `skills/lem/prompts/feature-review.md`,
    `skills/lem/prompts/landing-findings.md`.
    Tests after: the same reason as task 1.
