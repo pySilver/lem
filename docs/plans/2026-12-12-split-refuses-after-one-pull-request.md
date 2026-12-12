@@ -19,14 +19,44 @@ Size: full, because the guard reaches one of the project's topics, a decision th
 
 1. The guard: `splittable` in `src/lem/model/task/split_records.py` refuses a task whose newest decision by the owner on "the split" chose "one pull request" (the `what` and the `chose` compared with case and the spaces at either end left out), with the code `split`, a `why` that names his decision's id and his choice, and a `fix` that says only the owner's newer word on the split lifts it. It reads the owner's decisions alone, never the newest decision of any level, since the lead logs its own split (`stages/feature.md`, "The split", step 2) before it runs `lem task split`. The matching of "the split" moves from `src/lem/app/landing/pr_feature.py` to the model layer, so that `split_records.py` can use it under import-linter, and `pr_feature.py` imports it from there with its behavior kept. Serves criteria 1 and 2. Files: `src/lem/model/task/split_records.py`, a small module beside it or `src/lem/model/task/` as fits, `src/lem/app/landing/pr_feature.py`. Tests first: the refusal is a rule of facts that a red unit case states before the code exists.
 
+2. His note proves his decision: `lem decisions log SLUG --by owner --what "the split" --chose
+   "one pull request" --reply ID` on no breaker takes his reply whose answer on the criteria's ask
+   picks Yes with the note "One pull request" (`stages/feature.md`, step 6, "One pull request"),
+   so that the decision the guard reads is on record from his approval in the Inbox. Today the
+   command refuses it: `word_reply.picks_of` reads `selected`, `other` and `text` of his answer
+   and never its `note`, so `word_reply.choice` finds no pick "one pull request", and
+   `asked_reply.picks` finds no ask whose answers pick it. For an act of kind `question` (a
+   decision on no breaker, `owner_word.act_of`), a whole sentence of his answer's note counts as
+   his word beside his picks, compared as `criteria_note` compares a note (`sentence_of`); the
+   proof's `quote` is that sentence and its `message` his whole reply, as now. A breaker's act,
+   a merge, `lem land answer` and `lem ask took` keep their picks alone. Serves criterion 1.
+   The two texts that say a reply proves only his pick say the note too: `skills/lem/SKILL.md`,
+   "His word carries its proof" ("on no breaker, the ask of the task whose message his reply
+   answers"), and the docstring of `src/lem/cli/decisions/log.py`.
+   Files: `src/lem/app/owner/word_reply.py`, `src/lem/app/owner/asked_reply.py`,
+   `skills/lem/SKILL.md`, `src/lem/cli/decisions/log.py`. Tests first: a
+   unit case of `word_reply.replied_word` (or `asked_reply`) with his Yes and the note "One pull
+   request" fails on the base with the refusal `owner-word-reply`.
+
 ## Decisions
 
 - The guard reads the task's decisions, and adds no key to the record: `pr_feature.split_decision` already finds the decision by its `what` "the split", as the ask said. It rests on `stages/feature.md` and `stages/interview.md`, which log his note as `--by owner --what "the split" --chose "one pull request"`.
 - Only a decision with `by: owner` counts. A lead's "one pull request" is the lead's reason for a plan past seven tasks (`stages/plan.md`, step 2), not his word, and a Lem decision of an autonomous task is not his either.
 - His newest decision on the split wins, so a later word of his that names parts lifts the stop. The ask names no such case; his newer word is his word as much as the first, and the decisions log keeps both.
 - The guard runs whatever the task's status, before the check for a split done already: a split run again after his "One pull request" makes nothing.
-- No document is made false: `docs/features.md` step 4 says "no lead splits it later", which the guard now holds in code. No documentation task.
+- His note on the answer proves a decision on no breaker (task 2), so that his Yes with "One
+  pull request" in the Inbox puts the decision on record with no second question to him. It sits
+  on the first decision (the guard reads the decision log, which rests on the ask: "A guard needs
+  no new key"), and reaches the reply proof of `lem decisions log --by owner` on no breaker
+  alone. A note is his own words on the very question Lem sent, as strong as a pick; the
+  criteria's No already takes a note as its proof (`word_reply.criteria_note`).
+- No page of the docs is made false: `docs/features.md` step 4 says "no lead splits it later", which the guard now holds in code. The one text task 2 makes false, the proof's sentence of `skills/lem/SKILL.md`, task 2 changes itself. No documentation task.
 
 ## What it will not verify
 
 - The stage texts that tell a lead not to split after his note stay as they are; no test reads them (a stage file has no test, `AGENTS.md`, "Checks").
+- His Yes with the note on Lem's page of the criteria, at the Mac, proves no decision
+  (`skills/lem/SKILL.md`, "His word carries its proof": "His answer on Lem's page proves no
+  decision: ask him to type it in the session"). There the session asks him to type it before
+  the decision is on record, and the guard holds from that typed line; a page proof of a
+  decision is a new proof path and stays out of this change.
