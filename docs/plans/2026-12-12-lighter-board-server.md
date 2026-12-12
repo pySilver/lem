@@ -18,13 +18,13 @@ Size: full, because the cut reaches several loops of the board server and the du
 4. A card still opens at once: a click on a task's card shows its panel in under 250 ms, as the card plan of 2026-11-29 asks.
    - no test: task 5 times the click on the measured server at the load's size; a timing case would rest on a step under one second.
 5. Each duty of the server acts at the same times as today: a pull request merged on GitHub at 12:00:00 is recorded as landed at the first duty tick after it, as today, and the cleanup of its worktree, the wake of its session and the move of questions to the Inbox while the Mac is away each start at the tick they start today.
-   - test: the tester names the command and the file at the end of the build (tests after tasks 3 and 4)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_same_times.py` in `tests/unit/board/duties/test_same_times.py`
 6. The guard never opens a second session on a task whose session works.
    1. Task `export-notes-in-order` is `building`, and its session runs a shell command.
    2. The guard reads the session's signs at its tick, as fresh as today.
    3. It sends no `status` wake and opens no fresh session for that task.
    4. A session with no sign of work for 45 minutes still gets its `status` wake, and a fresh session 10 minutes later, as today.
-   - test: the tester names the command and the file at the end of the build (tests after task 2)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_guard_fresh_signs.py` in `tests/unit/sessions/test_guard_fresh_signs.py`
 
 ## How it works
 
