@@ -7,7 +7,10 @@ forge's edit; the record keeps citing the text the forge confirmed until the edi
 edit sends the body alone, so that a title the owner gave on the forge since Lem's look stays
 (`main:land.noted`), and the text confirmed is the body the forge gives back, with the owner's
 own words in it, once it holds every line the edit was for. A failed edit, or a body given back
-without a line, leaves the step due, and the step that needs the line tries again.
+without a line, leaves the step due, and the step that needs the line tries again. A body over
+GitHub's limit whose merge's lines alone are over it puts the hold of a release on the task
+(`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, criterion 3): only a newer Lem makes
+those lines shorter, and the board's retry or `lem land merged` is the step again after it.
 
 The merge call edits the text at once after the forge merged (`merged_shown`), so that the line
 of who gave the merge its word is on the merged pull request when the call ends
@@ -22,7 +25,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes, merge_notes, merge_picks, pr_size
-from lem.kernel import files
+from lem.kernel import files, release
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 from lem.records.landing.merge import Merged
@@ -73,13 +76,14 @@ def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record
     waits, and send the body alone to the forge; the body it gives back is the text
     confirmed. A body over GitHub's limit is refused with what to cut, after the text waits on
     record and before it is sent (`pr_size.edit_refusal`), so the merge agent's call to the owner
-    waits as after any failed edit; a failed edit, or a body given back without a line the edit
-    was for, is refused too, and the step stays due."""
+    waits as after any failed edit, and with the hold of a release on the record of the text
+    that waits when the merge's lines alone are over the limit (`fits`); a failed edit, or a
+    body given back without a line the edit was for, is refused too, and the step stays due."""
     pull, body = edit
     named = named_of(record, body)
     files.publish(context.folder / named, body.encode())
     waits = context.write(record, partial(waiting, text=named))
-    fits(record, edit)
+    fits(context, (record, waits), body)
     try:
         given = context.ports.forge.update_pull(pull.number, None, body).body
     except Unanswered as error:
@@ -89,14 +93,37 @@ def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record
     )
 
 
-def fits(record: Record, edit: tuple[PullSeen, str]) -> None:
-    """Refuse the edit's body (`edit`: the pull request and its newer body) when it is over
-    GitHub's limit, with its size, the limit, the larger of the text on GitHub and the merge's
-    lines, and what to cut, never with the same step again, which gives the same body."""
-    pull, body = edit
-    if pr_size.over(body):
-        merged = record.landing is not None and record.landing.merged is not None
-        raise pr_size.edit_refusal(record.task.slug, (pull.body, body), merged=merged)
+def fits(context: Context, records: tuple[Record, Record], body: str) -> None:
+    """Refuse the edit's newer `body` when it is over GitHub's limit, with its size, the limit,
+    the larger of the text on GitHub and the merge's lines (each line `merge_notes.wanted`
+    names, by the record the edit was built from), and what to cut, never with the same step
+    again, which gives the same body. When the merge's lines alone are over the limit, the hold
+    of a release after the one that runs goes first on the record of the text that waits
+    (`records`: the record the edit was built from, then that one), through its revision
+    (`Context.write`), never on the first, whose revision that write made stale; a task that a
+    hold keeps already gets no write."""
+    if not pr_size.over(body):
+        return
+    record, waits = records
+    parts = pr_size.edited(body, merge_notes.wanted_of(context, record))
+    running = release.running() if pr_size.lem_over(parts) else None
+    refused = refusal_of(waits, (body, parts), running)
+    if running is not None:
+        pr_size.held(context, waits, refused, running)
+    raise refused
+
+
+def refusal_of(
+    waits: Record,
+    edit: tuple[str, tuple[pr_size.Part, ...]],
+    running: str | None,
+) -> Refusal:
+    """The refusal of the edit's newer body over GitHub's limit (`edit`: the body and its
+    parts), by whether GitHub merged the pull request; `running` is the release that refused
+    when the merge's lines alone are over the limit."""
+    landing = waits.landing
+    merged = landing is not None and landing.merged is not None
+    return pr_size.edit_refusal(waits.task.slug, *edit, merged=merged, running=running)
 
 
 def held_of(context: Context, record: Record, given: str) -> str:

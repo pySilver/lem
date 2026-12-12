@@ -12,6 +12,12 @@ the revision it read under the record's lock (`frame.Context.write`), so a sessi
 same moment makes one of the two stale, and that one is tried again. Never for a task whose merge
 this server runs: the merge's own steps edit its text. A retry that fails is the board's problem
 until a try holds.
+
+Never for a task that the hold of a release keeps (`model/landing/waits_for.py`), which a try
+puts when the merge's lines alone are over GitHub's limit: the same Lem builds the same lines,
+and the hold is the owner's one row of it, so the problem names no such task. A newer Lem lifts
+the hold at the read of the record, and the next look tries the edit again: the step again after
+the release (`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2).
 """
 
 from typing import TYPE_CHECKING
@@ -20,7 +26,8 @@ from lem.app.landing import text_now
 from lem.app.owner import forge_open
 from lem.board.duties import forge_look
 from lem.kernel.errors import Refusal
-from lem.store import survey
+from lem.model.landing import waits_for
+from lem.store import survey, tasks
 
 if TYPE_CHECKING:
     from lem.board.duties.context import Duty
@@ -32,9 +39,12 @@ MINUTES = forge_open.LOOK_SECONDS // 60
 
 
 def waits(record: Record) -> bool:
-    """Whether the task's pull request is on record with a newer text that waits."""
+    """Whether the task's pull request is on record with a newer text that waits, and no hold
+    of a release keeps the task."""
     landing = record.landing
     proposed = landing.proposed if landing else None
+    if waits_for.release_of(record.task) is not None:
+        return False
     return proposed is not None and proposed.text_waits is not None
 
 
@@ -49,7 +59,7 @@ def tried(duty: Duty, slug: str) -> None:
     """Try the task's edit again, and keep how it ended."""
     left = text_now.edited(duty.here.where, slug, duty.here.ports)
     duty.kept.ended((NAME, slug), duty.now, ran=not left)
-    if left:
+    if left and waits(tasks.read(duty.state, slug)):
         duty.kept.texts[slug] = "; ".join(left)
     else:
         duty.kept.texts.pop(slug, None)
@@ -57,7 +67,7 @@ def tried(duty: Duty, slug: str) -> None:
 
 def waiting_of(duty: Duty) -> set[str]:
     """The tasks whose pull request is on record, in a landing that did not end, with a newer
-    text that waits."""
+    text that waits and no hold of a release."""
     records = survey.records(duty.state).readable
     return {
         record.task.slug

@@ -1,10 +1,18 @@
-"""The board's report of the landing's bookkeeping after a forge result."""
+"""The board's report of the landing's bookkeeping after a forge result.
+
+While the hold of a release keeps a task (`model/landing/waits_for.py`; the edit of the text
+after GitHub's merge found the merge's lines alone over GitHub's limit), `lem land merged` waits
+on it, and each retry fails at its own pace: the hold is the owner's one row of it, so the
+problem names no such task. A newer Lem lifts the hold at the read of the record, and the next
+retry is the step again (`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2).
+"""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import merged
 from lem.board.duties import merge_said
 from lem.kernel.errors import Fault, Refusal
+from lem.model.landing import waits_for
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -84,7 +92,19 @@ def failed(duty: Duty, key: Key, state: str, error: Refusal | Fault) -> None:
         f"{number} {state}: {why}; the board tries it again in a few minutes"
     )
     duty.kept.ended(key, duty.now, ran=False)
+    if released(duty, slug):
+        duty.kept.problems.pop(problem_key(key), None)
+        return
     duty.show(problem_key(key), line)
+
+
+def released(duty: Duty, slug: str) -> bool:
+    """Whether the hold of a release keeps the task; not for a record that does not read."""
+    try:
+        record = tasks.read(duty.state, slug)
+    except Refusal, Fault:
+        return False
+    return waits_for.release_of(record.task) is not None
 
 
 def problem_key(key: Key) -> str:

@@ -3,10 +3,12 @@
 
 The gates come first, each a refusal before anything is written or pushed, then Jev's one read
 of each finding called under the bar, which may stop the step once, then the refusal of a body
-over GitHub's limit (`pr_size.py`); then the body, and the details the merge agent reads
-beside it (`pr_text.details`), are each published at a path of their own, the push carries a
-lease on Lem's last push and is recorded before the forge's call, and the forge's pull request
-is the task's own, edited, or a new one.
+over GitHub's limit (`pr_size.py`), which first puts the hold of a release on the task when the
+body printed with no decisions of the build's notes is over the limit still: Lem's own lines,
+which only a newer Lem makes shorter (`model/landing/waits_for.released`); then the body, and
+the details the merge agent reads beside it (`pr_text.details`), are each published at a path of
+their own, the push carries a lease on Lem's last push and is recorded before the forge's call,
+and the forge's pull request is the task's own, edited, or a new one.
 A run cut off anywhere finds what it did in git and on the forge. A feature's text lists its
 parts (`model/landing/feature_said.py`). The proposal alone asks git whether the tip the owner
 approved merges onto origin's base as the tip now (`propose_onto.py`), which carries his
@@ -31,9 +33,10 @@ from lem.app.landing import (
     propose_seen,
     step,
 )
-from lem.app.landing.pr_size import over, refusal
+from lem.app.landing.pr_folds import parted
+from lem.app.landing.pr_size import LIMIT, held, ours_refusal, over, refusal
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
-from lem.kernel import files
+from lem.kernel import files, release
 from lem.kernel.errors import Refusal
 from lem.model.landing import feature_said, propose
 from lem.model.task import merge_mark
@@ -70,19 +73,51 @@ def written(
         raise proposal
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
     record = merge_mark.autonomous(record, context.world.now)
-    texts = texts_of(record, proposal, facts)
+    texts = texts_of(context, record, (proposal, facts))
     return proposal, texts, with_record(context, record=record)
 
 
 def texts_of(
-    record: Record, proposal: propose.Proposal, facts: Facts
+    context: Context, record: Record, made: tuple[propose.Proposal, Facts]
 ) -> tuple[str, str]:
-    """The pull request's body and the proposal's details, or the refusal of a body over
-    GitHub's limit, which only the body's size decides."""
+    """The pull request's body and the proposal's details (`made`: the proposal and its
+    facts), or the refusal of a body over GitHub's limit, which only the body's size decides
+    (`oversized`)."""
+    proposal, facts = made
     body = pr_text.body(record, proposal, facts)
     if over(body):
-        raise refusal(record.task.slug, body, pr_text.parts(record, proposal, facts))
+        raise oversized(context, record, made, body)
     return body, pr_text.details(record, proposal, facts)
+
+
+def oversized(
+    context: Context,
+    record: Record,
+    made: tuple[propose.Proposal, Facts],
+    body: str,
+) -> Refusal:
+    """The refusal of `body` over GitHub's limit. When the body printed with no decisions of
+    the build's notes (`pr_folds.parted`) is over it still, Lem's own lines make it too long:
+    the hold of a release after the one that runs goes on the task first, through the record's
+    revision under the step's lock, and the refusal says the task waits for it; else the
+    session makes its notes shorter, with no hold."""
+    slug = record.task.slug
+    parts = pr_text.parts(record, *made)
+    own = len(own_of(record, made))
+    if own <= LIMIT:
+        return refusal(slug, body, parts)
+    running = release.running()
+    refused = ours_refusal(slug, body, parts, own=own, running=running)
+    held(context, record, refused, running)
+    return refused
+
+
+def own_of(record: Record, made: tuple[propose.Proposal, Facts]) -> str:
+    """The pull request's body printed with no decisions of the build's notes (`made`: the
+    proposal and its facts): Lem's own lines, which the session cannot make shorter."""
+    proposal, facts = made
+    _, rest = parted(proposal.notes)
+    return pr_text.body(record, msgspec.structs.replace(proposal, notes=rest), facts)
 
 
 def published(context: Context, text: str) -> str:
