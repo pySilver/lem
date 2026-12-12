@@ -226,7 +226,13 @@ owner reads.
   the base too; the refusal names each file of the lines that the branch changed. The `run_without` of
   `lem criteria red` lists the files of the branch that the base run lacked: a file of the test in
   that list belongs on its line, or the test fails on the base without it.
-  Repair what the check names before the task is `ready`, and give its last line here. A test line
+  Repair what the check names before the task is `ready`, and give its last line here. A refusal
+  whose why says that a git of the run failed is no builder's and not yours: only the owner puts
+  the repository right, and the check put the hold of his step on the task, with its status kept.
+  Mark this session as waiting for him (`mark-waiting`), say the refusal's why and fix in one
+  line, and on his "go on" run the `lem task move SLUG STATUS --line "go on"` that its fix
+  names, with the status the task has, which clears the hold; then run `lem criteria red SLUG`
+  again. A test line
   that names a file of the change, or lacks a file of `run_without`, is yours to correct, since you
   write the lines. A test of the tester's that the check refuses because it passes on the base
   commit too or does not start there takes `stages/build-repair.md`, read only then. A project

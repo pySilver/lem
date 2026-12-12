@@ -65,7 +65,7 @@ opened this one), `stopped` (the one before showed no sign of work, or no event 
 status message, and Lem's guard, or the owner's "Open a
 session" on the stopped task, opened this one beside it; its pane stays open as `SLUG · replaced`
 and closes itself when it wakes, and it handed nothing over: go on from the record), `merged`,
-`conflict`, `refused`, `queue` or `sync` (the board's server opened it for that), `night`,
+`conflict`, `refused`, `queue`, `sync` or `lifted` (the board's server opened it for that), `night`,
 `owner` (his word), or `record` (Lem cannot read the task's record: `read first:` names
 `SKILL_DIR/stages/record.md`, and `record unread:` gives the refusal's words).
 
@@ -123,8 +123,9 @@ you to `SKILL_DIR/stages/feature.md` first.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
   track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
   subagent, and the landing runs here, step by step as `lem land next SLUG` gives it.
-- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat or
-  the review's stop, both the landing's, below), or a breaker's hold: read `brief.md` in the task directory and
+- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat,
+  the review's stop, and a hold for the owner in `ready`, `landing` or `open`, all the landing's,
+  below), or a breaker's hold: read `brief.md` in the task directory and
   follow it; it names `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is
   `investigation` takes `SKILL_DIR/stages/investigate.md`, from its step 3 when its
   report is there. A block with `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait
@@ -136,7 +137,9 @@ you to `SKILL_DIR/stages/feature.md` first.
   last text of your turn, and on his "go on" run `lem task repair SLUG --confirmed`
   (`SKILL_DIR/stages/record.md`, "A repair with a loss").
 - **The landing**: `ready`, `landing`, `open`, the review's stop in any status, or a task that
-  ended and whose worktree is still there: `SKILL_DIR/stages/land.md`, for this task only. A
+  ended and whose worktree is still there: `SKILL_DIR/stages/land.md`, for this task only; a hold
+  whose `why` opens with "waits for a release of Lem after" or "waits for the owner's step:" is
+  its "A hold for the owner". A
   block of the merger's seat is the landing's too: the merge agent's seat gave an error, no
   fallback stood in for it, and its pull request stays open. Mark this session as waiting for the
   owner (`mark-waiting`) first, then say the block's `why` in one line, the last text of your
@@ -282,7 +285,7 @@ place is his Inbox shows there. He comes here when he chooses. Only his own act 
 ## A wake-up
 
 A line `lem: SLUG merged`, `lem: SLUG conflict`, `lem: SLUG refused`, `lem: SLUG queue`, `lem:
-SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit` or `lem: SLUG replaced` arrives
+SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit`, `lem: SLUG lifted` or `lem: SLUG replaced` arrives
 as mail that is not the owner's input: the board's server sent it. It reaches you only when your
 turn ends: mail waits while a turn runs (read 2026-11-22).
 
@@ -345,7 +348,11 @@ has no event in those 10 minutes, the owner sees that Lem sees no work and canno
 session, looks at it, and opens a fresh one when it is gone or does no work. `limit` is Lem's
 try after the plan's usage limit ended your last turn: go on from the record with the next step
 that "What comes next" gives, as after any stop; when the limit still holds, the turn ends on it
-again, and the board's server sends the line again later. A
+again, and the board's server sends the line again later. `lifted` is the board's server's
+one wake after a newer Lem lifted the task's hold of a release ("A hold for the owner" of
+`SKILL_DIR/stages/land.md`), in any status of a task that has not ended, `open` too: run
+`lem land next SLUG` and take the step it names, the refused one again; when that step refuses
+again for Lem's own lines, the task holds for a release after this one, and you wait as before. A
 line that the files do not bear out changes nothing.
 
 **His No on record.** His No to the criteria of the standard track, typed in a session, is on
