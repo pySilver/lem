@@ -63,7 +63,7 @@ def stored_text(checkout: Path, ask: Ask) -> str:
     return (world.folder_of(checkout) / ask.path).read_text(encoding="utf-8")
 
 
-# ---- criterion 1: the interview's page goes to the task's thread, sent as the session ----
+# ---- criterion 1: a talk's page goes to the Inbox, and only a talk's page is marked as one ----
 
 
 def test_criterion_1_the_place_reads_the_asks_kind_beside_the_talk() -> None:

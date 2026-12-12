@@ -35,8 +35,7 @@ LOCAL = "http://localhost:50026/"
 
 @dataclass
 class Inbox(pages.Pages):
-    """The owner's Inbox at the address `url` (None when it gives none), and the tailnet
-    address `tailnet`."""
+    """The owner's Inbox at the address `url` (None when it gives none)."""
 
     url: str | None = LOCAL
 
@@ -118,8 +117,8 @@ def test_criterion_2_the_page_is_the_thread_alone_over_the_session(
     assert not marker_of(mac).exists()
 
 
-# Criterion 8: `lem ask page` itself passes that refusal when it runs in no agterm session, never
-# the fix that says the questions in the terminal.
+# Criterion 8: `lem ask page` that runs in no agterm session is refused with the thread's link,
+# where the owner answers, never with the fix that says the questions in the terminal.
 def test_outside_agterm_lem_ask_page_is_refused_with_the_thread_s_link(
     checkout: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -1,4 +1,5 @@
-"""The wakes the board server owes a task's session for a conflict, on the fake terminal."""
+"""The wakes the board server owes a task's session for a conflict and for the end of its
+landing, on the fake terminal."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
