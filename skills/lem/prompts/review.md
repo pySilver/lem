@@ -324,8 +324,12 @@ none of steps 1 to 6 and none of step 7 but the proof:
    criterion's number. Replay each such line once, in every review but the short read of a later
    run (step 1). WORKTREE, TASK_DIR, TIP and RANGE are the worktree, the task directory, `tip`
    and `range` of the brief. An early read runs each command below in its clone, `FOLDER/copy`,
-   in the place of WORKTREE and of `TASK_DIR/review-copy`. It makes no second copy: it runs the
-   setup in its clone once, before the first line, and removes the clone only before its reply.
+   in the place of `TASK_DIR/review-copy`, and in the place of WORKTREE in each `git` command.
+   It keeps WORKTREE as the `--repo` of `lem settings show` and of `lem serial`: the clone is a
+   checkout of its own, so `lem --repo FOLDER/copy serial` would take the clone's lock, not the
+   one the checks of the run hold while the early read runs. It makes no second copy: it runs
+   the setup in its clone once, before the first line, and removes the clone only before its
+   reply.
    - NAME is on the base only when the branch does not change its file:
      `git -C WORKTREE diff --quiet RANGE -- FILE` exits 0.
    - Make the copy once for all such lines: `git clone --quiet WORKTREE TASK_DIR/review-copy`,
