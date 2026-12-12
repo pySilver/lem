@@ -1,0 +1,70 @@
+# After a conflict's repair, the page keeps what the repair did not touch
+
+careful: yes, because a part kept from the page before the repair could still claim a check or a criterion's proof that the repaired change no longer bears out ("A pull request says green when it should not"), or leave out a decision of the repair round ("A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads"), and the page is what the owner reads before he merges.
+
+## Acceptance criteria
+
+Size: full, because the rule touches the landing's explainer step, the brief of the page's builder, the record of a page and the pull request's text.
+
+1. After a builder repairs a conflict of a proposed task, the builder of the new page starts from the old page: Lem names the old page and the parts to make again, the builder makes those parts and a new picture for the new commit, copies each other part of the old page word for word, and adds a part on the repair.
+   1. Pull request 412 is open at commit `aaa111`, with its page: the verdict, the checks line, five criteria with their proofs, the decisions, Today and After, what is still open, and the files.
+   2. Another task lands and changes `src/shop/export.py` and `tests/unit/test_export.py`, files of 412's change.
+   3. The rebase of 412 meets a conflict in those two files; a builder repairs it, and the newest commit is `bbb222`.
+   4. The checks pass on `bbb222`, and Lem's review of the repair finds nothing.
+   5. Lem gives the page's builder the page of `aaa111` and names the parts to make again: the proof of criterion 3, whose test file the repair changed, what is still open, since a review of the repair came after the old page, Today and After, the files, and the part on the repair.
+   6. The page of `bbb222` holds the verdict, the checks line, the other four criteria and the decisions as the page of `aaa111` had them, word for word, with a new picture.
+2. A part of the page is made again when what Lem gives for it differs from what the old page was made from (the verdict, the checks line, a criterion or its proof, a decision Lem or the owner took, a reason it is not green, the pull request's notes, or a review that came after the old page); a criterion's proof is made again also when the repair changed a file of its test; Today and After and the files are always made again; and when the owner looked at an earlier page, the part of what changed since his last look is made again and comes first; so no part the new page keeps tells a check, a proof, a decision or a behavior that the new commit does not bear out.
+   1. The page of `aaa111` says criterion 3: "`pytest tests/unit/test_export.py`: passed".
+   2. The repair of the conflict changes `tests/unit/test_export.py`.
+   3. The proof line of `bbb222` reads word for word the same, since the command and its outcome are the same.
+   4. Lem still names the proof of criterion 3 among the parts to make again, because the repair changed a file of its test.
+3. The new page has a part on the repair: each file the builder's resolution changed, the commits of the base that touched that file since the commit proposed before (by their subjects), and in one or two lines what the resolution kept of the task's change and of the base.
+   1. The resolution of the conflict of 412 changed `src/shop/export.py` and `tests/unit/test_export.py`.
+   2. The base's commit "feat(export): a date column" touched both since `aaa111` was proposed.
+   3. The page of `bbb222` has the part "The repair": each of the two files, that commit, and for `src/shop/export.py` "keeps the task's gift-note column and the base's new date column, in the base's order".
+4. When Lem cannot be sure what the old page was made from (no page was made for the commit proposed before, or Lem kept no trustworthy record of what it tells), or the newest commit came from no repair of a conflict, the builder makes the whole page, as today, and the pull request's text says nothing of a kept page.
+   1. Pull request 340 was opened by Lem 0.4.31 at `ccc333`, which kept no record of what its page tells.
+   2. A builder repairs a conflict; the newest commit is `ddd444`.
+   3. Lem names no old page to the builder, the builder makes the whole page of `ddd444`, and the text of 340 has no line on a kept page.
+5. Near the top of the pull request's text, one line says that the page carries over from the commit proposed before, that a conflict with the base in the files it names was repaired in between, and which parts of the page were made again.
+   1. The text of 412 at `bbb222` says: "The page carries over from `aaa111`: a conflict with the base in `src/shop/export.py` and `tests/unit/test_export.py` was repaired in between, and the proof of criterion 3, what is still open, Today and After and the files were made again."
+6. Lem's merge agent reads the repaired commit exactly when it does today: this change adds no read and drops none.
+   1. Proposed pull request 412, repaired at `bbb222`, gets the read it gets today.
+   2. Pull request 413, whose merge the owner approved and which is not careful, is repaired; it stays the owner's merge with no new read, by his ruling.
+7. The pages and the landing records that Lem 0.4.31 saved still read in this release, and a page and its record that this release makes from an old page read in Lem 0.4.31 as an ordinary page of its own commit.
+
+## How it works
+
+The step `explainer` decides, before it names a builder, what the builder starts from.
+
+```mermaid
+flowchart TD
+  A["The landing needs a page for the newest commit"] --> B{"Does the page of the commit proposed before stand, after a clean rebase?"}
+  B -->|"yes"| S["Lem copies that page, with no builder"]
+  B -->|"no"| C{"Did a builder repair a conflict since that commit was proposed?"}
+  C -->|"no"| W["A builder makes the whole page"]
+  C -->|"yes"| D{"Did Lem keep what the old page was made from?"}
+  D -->|"no"| W
+  D -->|"yes"| K["A builder starts from the old page, makes again the touched parts and adds the part on the repair"]
+  K --> P["The pull request says which parts were made again"]
+```
+
+## Tasks
+
+1. **The rule of the touched parts** (criteria 2 and 4; tests first: the rule takes facts and returns a result, and a red unit case tells the builder what to make). A pure function in `src/lem/model/landing/` (a new module beside `page_stands.py`) that takes the tip proposed before, its page record, the landing's resolution of a conflict (`records/landing/start.Resolution`: its files, its tips before and after), the kept copy of the old page's lines and notes with the first line that names their tip and round (`page_stands.lines_of`, the same trust), the lines and the notes now, the landing's reviews, the criteria with the files of each test (`records/criterion.CriterionTest.files`), and the owner's look the old page and a page now open with (`Page.since`, `explainer_round.Seen.since`); and gives either the parts to make again with the files of the resolution, or the cause why the builder makes the whole page (no page made for the tip proposed before, no resolution since it was proposed, no lines Lem can trust). A part is touched when its heading's text in the lines differs (every part that differs, by the headings of `explainer_given`, not only the first as `page_stands.first_part` gives); the proof of a criterion when a file of its test is a file of the resolution; the notes when they read otherwise (`page_seen.flat`); "what is still open" when a review attempt came after the old page; "what changed since your last look" when a page now opens with a look; Today and After and the files always; and the part on the repair is always added. It reads no git and no file.
+2. **The step `explainer` gives the builder the old page** (criteria 1, 3, 4, 7; tests after: where the facts are gathered decides where the cases go). In `src/lem/app/landing/explainer_round.py` and the module that gathers the facts (as `explainer_stands.py` does for a page that stands): when no page stands and the rule of task 1 gives parts, the brief (`explainer_said.Owed`, `explainer_told.round_builder`) names the old page's Markdown version, the parts to make again, the files of the resolution, the `git range-diff` command from the old change to the new one for those files, and the `git log` command of the base's commits that touched them since the old base (`Proposed.base` to `Resolution.base`). `--made` writes the page record with new keys beside the old ones that name the tip the page started from and the parts made again (`records/landing/explainer.Page`, the two-release rule). `skills/lem/prompts/landing-explainer.md` gets the part "A page after a repair": start from the old page's Markdown version, copy each part the brief does not name word for word, make each named part again from the brief, write the part "The repair" from the two commands (each file with its own one or two lines on what the resolution kept of each side, and the base's commits by their subjects and short hashes), put "What changed since your last look" first when the brief names a look, and take a new picture. A whole page (criterion 4) writes none of the new keys, so the pull request's text tells of no kept page.
+3. **The pull request says it** (criterion 5; tests after: the text's shape decides its case). `src/lem/app/landing/pr_page.py` gives one more line, from the page record of the proposed tip, beside its two lines of a clean rebase: the page carries over from the old tip, a conflict with the base in the files it names was repaired in between, and which parts were made again, in the owner's words (the `PARTS` of that module, and words for a proof, the notes, the review, his last look, Today and After and the files).
+4. **The documents** (writer). `skills/lem/stages/land.md`, the step of the explainer page, and `docs/pull-request.md` where they say what a page after a rebase with a conflict holds.
+
+## Decisions of the plan
+
+- **The touched parts are found by Lem, not judged by the builder.** The lines Lem gives a page builder hold the verdict, the checks line, each criterion with its proof and each decision, word for word (`explainer_given.text_of`), and `--made` keeps a copy beside each page since 419ded4da (`explainer_kept.kept_at_made`). A part whose text is the same in both copies tells the same claim, so a kept part cannot hold a proof or a decision of the old commit. A builder's judgment of what a repair touched would be the one place a stale proof could pass.
+- **Today and After and the files are always made again** (decision 9, the experts): the fold of the files is read from the diff, which a repair changes, and no record ties Today and After to a file, so "when the repair changed a file it tells of" would be the builder's judgment, which the decision above keeps out.
+- **A proof is touched by its test's files too** (decision 9): a proof line holds the command and its outcome and no file (`pr_criteria.py:138`), so a repair of the test's own file leaves it word for word the same.
+- **The merge agent's reads stay as they are** (decision 10, the experts): a proposed task gets the read it gets today, an approved merge of the owner stays his with no new read (his rulings), and a request that is not careful may carry a read past a clean read of the resolution (`model/landing/resolution.py`); this task changes nothing there (criterion 6).
+- **A repair of a red check is out of this task.** The ask names a conflict; a red check's repair changes the change by the builder's own judgment, which the page then tells whole.
+
+## What it will not verify
+
+- The real saving: the review's 689 turns are an unmeasured estimate, and this task measures none.
+- That the builder copies each kept part word for word: the drafts' check of `--made` holds the verdict, the checks line and the decisions taken for the owner word for word (`explainer_held.py`), as today; the other kept parts rest on the builder's prompt.
