@@ -124,7 +124,12 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    starts "A change gets a test only for a break worth catching" says it too. `docs/flow.md`, the
    lines on `- no test:` (about lines 75 to 80, and the review's list at about lines 175 to 215):
    the tester's break and the review's replay. `src/lem/cli/criteria/show.py`: the help text of
-   `lem criteria show`, its sentence "A criterion gets a test only when ...". Serves criterion 7.
+   `lem criteria show`, its sentence "A criterion gets a test only when ...".
+   `src/lem/model/landing/checks_red.py`, `precondition`: the why and the fix of its refusal of a
+   criterion with no line say the narrower rule, that a criterion that reaches a topic or that
+   rule takes `- no test: caught by NAME ...` when a test on the base catches its break, else
+   `- test: ...`; its code `CODE` and the refusal's form stay (plan talk, question 13). No test:
+   a message's words (rule 5). Serves criterion 7.
 
 ## Decisions of the plan
 
