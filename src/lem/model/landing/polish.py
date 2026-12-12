@@ -3,18 +3,30 @@ row 3; `land.cmd_polish` on `main`; `stages/polish.md`).
 
 The pass reads the task's own commits and fixes what they left around them; it changes no
 behavior. What it may not change is the task's contract: the files of the criteria's tests and
-the plan that names them. Its start keeps the tip it starts at, so that a run cut off, or a
-second start, never takes the builder's first commits for the task's own.
+the plan that names them, save the tests Lem named as broken by the base, which the landing's
+repair builder repairs. Its start keeps the tip it starts at, so that a run cut off, or a
+second start, never takes the builder's first commits for the task's own. A red run of the
+criteria at its end is judged by kind (`judged`): a test red at the pass's start too is the
+base's, not the pass's.
 """
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.kernel.errors import Refusal
+from lem.model.landing import checks_red, polish_kinds, polish_plan
 from lem.records.landing.record import Landing
+from lem.records.landing.start import BaseBroken
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from lem.records.base import Moment
     from lem.records.criterion import Criterion
     from lem.records.record import Record
+    from lem.records.red import Red, RedTest
 
 SHORT = 9
 # The backlog's one place in a repository (`land.backlog_of` on `main`).
@@ -36,14 +48,40 @@ def small(record: Record) -> Refusal | None:
     )
 
 
-def frozen(record: Record) -> tuple[str, ...]:
-    """What the pass may not change: each file that holds a criterion's test, and the plan."""
-    tests = record.task.criteria.criteria
-    names = {name for criterion in tests for name in test_files(criterion)}
+def frozen(
+    record: Record, *, start: str | None = None, tip: str | None = None
+) -> tuple[str, ...]:
+    """What the pass may not change: each file that holds a criterion's test, and the plan.
+    A test Lem named as broken by the base leaves out the files its entry keeps; given the
+    plan's texts at the pass's start and at the tip, a plan whose one change is files added to
+    the line of a named test is left out too, with each added file that was no file of a
+    criterion's test at the start (`polish_plan.opened`)."""
     plan = record.task.plan
-    if plan is None:
-        return tuple(sorted(names))
-    return (*sorted(names), plan.path)
+    added = plan_opened(record, start, tip)
+    named = (record.landing or Landing()).base_broken
+    opened = {name for entry in named for name in entry.files}.union(added or ())
+    kept = tuple(sorted(contract_of(record) - opened))
+    if plan is None or added is not None:
+        return kept
+    return (*kept, plan.path)
+
+
+def plan_opened(
+    record: Record, start: str | None, tip: str | None
+) -> tuple[str, ...] | None:
+    """The files a plan whose one change is files added to a named test's line opens; None
+    when the plan stays frozen, or when no texts of it were given."""
+    plan = record.task.plan
+    if plan is None or start is None or tip is None:
+        return None
+    named = (record.landing or Landing()).base_broken
+    return polish_plan.opened(start, tip, named, plan.path)
+
+
+def contract_of(record: Record) -> set[str]:
+    """Each file that holds a test of the task's criteria."""
+    tests = record.task.criteria.criteria
+    return {name for criterion in tests for name in test_files(criterion)}
 
 
 def test_files(criterion: Criterion) -> set[str]:
@@ -114,3 +152,82 @@ def unheld(why: str) -> Refusal:
         "the pass changes no behavior: a builder finds the commit of the pass that broke it "
         "and takes it out, and this step runs again",
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Judged:
+    """A red run judged by kind: the tests Lem names as broken by the base, which go on the
+    landing's record whatever the refusal, and the refusal of the run (None when it holds)."""
+
+    named: tuple[BaseBroken, ...]
+    refusal: Refusal | None
+
+
+def judged(red: Red, again: Sequence[RedTest], *, reference: str, at: Moment) -> Judged:
+    """The run `red` at the tip, with its tests that fail on the branch run again at
+    `reference` (`again`), judged: a run with a test of the pass refuses `unheld`, whose why
+    names the pass's tests, then the base's, then each whose proof failed; with none, a test
+    whose proof failed keeps the check's own refusal over those tests only; a run whose red
+    tests are all the base's refuses `base-broke`."""
+    kinds = polish_kinds.kinds_of(red, again)
+    named = tuple(
+        BaseBroken(
+            criterion=test.criterion,
+            command=test.command,
+            files=test.files,
+            base=red.inputs.base,
+            reference=reference,
+            tip=red.inputs.tip,
+            at=at,
+        )
+        for test in kinds.base
+    )
+    if kinds.passes:
+        return Judged(named=named, refusal=unheld(mixed(kinds, reference)))
+    if kinds.unproved:
+        alone = replace(red, tests=kinds.unproved)
+        return Judged(named=named, refusal=checks_red.failed(alone))
+    if named:
+        return Judged(named=named, refusal=base_broke(named))
+    return Judged(named=named, refusal=checks_red.failed(red))
+
+
+def mixed(kinds: polish_kinds.Kinds, reference: str) -> str:
+    """The why of `unheld` in a run with a test of the pass: each test of the pass with its
+    problem, then each the base broke, then each whose proof failed with its problem."""
+    short = reference[:SHORT]
+    said = [
+        f"criterion {one.criterion}: `{one.command}` {one.problem}"
+        for one in kinds.passes
+    ]
+    said.extend(
+        f"criterion {one.criterion}: `{one.command}` fails at {short} too, so the base "
+        "broke it and not the pass"
+        for one in kinds.base
+    )
+    said.extend(
+        f"criterion {one.criterion}: `{one.command}` {one.problem}"
+        for one in kinds.unproved
+    )
+    return "; ".join(said)
+
+
+def base_broke(named: Sequence[BaseBroken]) -> Refusal:
+    """The tests of the criteria that fail on the branch fail at the commit they ran at again
+    too: the base broke them, and not the polish pass."""
+    listed = "; ".join(broke_line(one) for one in named)
+    return Refusal(
+        "base-broke",
+        "the base broke these tests of the criteria, and not the polish pass: each fails on "
+        f"the branch and at the commit it ran at again too: {listed}",
+        "the landing's repair builder repairs only these tests, so that each tests its "
+        "criterion again on this base, and this step runs again",
+    )
+
+
+def broke_line(one: BaseBroken) -> str:
+    """One test the base broke as `base_broke` names it."""
+    reference = one.reference[:SHORT]
+    base = one.base[:SHORT]
+    test = f"criterion {one.criterion}, `{one.command}`"
+    return f"{test}, fails at {reference} too, on the base {base}"
