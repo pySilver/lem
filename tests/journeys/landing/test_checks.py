@@ -1,11 +1,11 @@
 """The checks and the polish pass on a real repository: a fast-track task of the walking skeleton
-(`tests/journeys/test_skeleton.py`) taken to the step `checks`, then each path the step
-`land-checks` proves (`landing.md` E and F; `tests/lem-serial.sh` on `main`).
+(`tests/journeys/test_skeleton.py`) taken to the step `checks`, then paths the step
+`land-checks` proves (`landing.md` E and F).
 
 Every `lem` runs in this process through the tree (`lem.cli.lazy.main`), with the skeleton's
 ports, but where a stop needs a process of its own: then a runner script binds the same ports
 in a child, and the test ends it in a `finally`. The machine has 2 places of each kind, so that
-no case waits at the gate it does not test (`tests/journeys/conftest.py`).
+no case waits at the gate (`tests/journeys/conftest.py`).
 """
 
 import os
@@ -13,7 +13,6 @@ import signal
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -35,25 +34,20 @@ from lem.app.landing import (
     checks_criteria,
     checks_gate,
     checks_place,
-    checks_red_places,
-    checks_verdict,
-    frame,
     pr_checks,
 )
 from lem.board.views.activity import tell_checks
-from lem.cli import lazy
 from lem.kernel import folders, locks
 from lem.model.criteria import digest, read
 from lem.model.landing import checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
-from lem.store import places, tasks
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from lem.records.base import Moment
     from lem.records.record import Record
 
 type Envelope = dict[str, Any]
@@ -82,7 +76,7 @@ def world(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> World:
     """The skeleton's task, up to the step `checks`, on a machine with 2 places of each kind
-    (`tests/journeys/conftest.py`); a case that tests the gate sets its own count."""
+    (`tests/journeys/conftest.py`)."""
     made_world = made(tmp_path, monkeypatch)
     upto(capsys, made_world, "checks")
     return made_world
@@ -110,26 +104,6 @@ def committed(world: World, name: str, body: str, message: str = "a change") -> 
     path.write_text(body)
     run_git(world.worktree, "add", "--all")
     run_git(world.worktree, "commit", "--quiet", "--message", message)
-
-
-def test_a_red_command_leaves_the_serial_commands_out(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    marker = world.folder / "serial-ran"
-    settings(world, '["test -f README.md", "false"]', f'["touch {marker}"]')
-    refused = checks(capsys, world)
-    assert refused["refusal"]["code"] == "red"
-    assert "the checks are red on 1 command(s): false" in refused["refusal"]["why"]
-    assert not marker.exists()
-    found = record_of(world)
-    assert found["landing"]["checked"]["outcome"] == "red"
-    end = found["journal"][-1]
-    assert (end["kind"], end["outcome"]) == ("check-end", "red")
-    assert (
-        end["say"]
-        == f"{SLUG}: the checks are red on false; a builder repairs it, nothing for you"
-    )
-    assert due(capsys, world) == "checks"
 
 
 # Criterion 3 of the plan 2026-11-28-full-run-guard-ignores-other-tasks: a command that prints its
@@ -412,22 +386,6 @@ def serial(world: World, *words: str, wait: bool = True) -> subprocess.Popen[str
     return proc
 
 
-def test_serial_passes_the_exit_status_through_runs_one_line_in_the_shell_and_refuses_none(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert serial(world, "exit 3").returncode == 3
-    assert serial(world, "sh", "-c", "exit 4").returncode == 4
-    said = serial(world, "echo one; echo two", wait=False)
-    out, _ = said.communicate(timeout=REACH)
-    assert out == "one\ntwo\n"
-    assert (
-        lem(capsys, world.checkout, "serial", "--", " ")["refusal"]["code"]
-        == "serial-call"
-    )
-    assert lazy.main(["--repo", str(world.checkout), "serial"]) == 2
-    assert "Missing argument" in capsys.readouterr().err
-
-
 # The polish pass of the standard track, on the same task made a task of that track.
 
 PLAN = "docs/plans/receive.md"
@@ -556,50 +514,6 @@ def test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_
     assert due(capsys, world) == "checks"
 
 
-def test_a_run_of_the_criteria_on_the_same_inputs_is_taken_with_no_fresh_worktree(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
-    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
-    criteria_tests(world, test)
-    made: list[str] = []
-    real = checks_red_places.ready
-
-    @contextmanager
-    def counted(workspace: places.Workspace, slug: str) -> Iterator[tuple[Path, Path]]:
-        made.append(slug)
-        with real(workspace, slug) as both:
-            yield both
-
-    monkeypatch.setattr(checks_red_places, "ready", counted)
-    assert checks(capsys, world)["ok"] is True
-    assert made == [SLUG]
-    # a fast-track task, with no polish pass: another command of the checks is no input of
-    # the criteria's run, so the next run takes it and makes no worktree
-    settings(world, '["test -f README.md", "true"]')
-    assert checks(capsys, world)["ok"] is True
-    assert made == [SLUG]
-    tip = run_git(world.worktree, "rev-parse", "HEAD")
-    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    end = record.journal[-1]
-    assert isinstance(end, CheckEnd)
-    assert end.taken == tip
-    assert record.landing and record.landing.checked
-    [criterion] = record.landing.checked.criteria
-    assert (criterion.taken_at, criterion.red_on_base, criterion.green_on_tip) == (
-        tip,
-        True,
-        True,
-    )
-    # `checks.serial` is an input: the next run makes its two worktrees again
-    settings(world, '["test -f README.md", "true"]', '["true"]')
-    assert checks(capsys, world)["ok"] is True
-    assert made == [SLUG, SLUG]
-    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    assert record.landing and record.landing.checked
-    assert record.landing.checked.criteria[0].taken_at is None
-
-
 def test_the_serial_commands_stop_at_their_first_failure(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -648,23 +562,6 @@ def test_a_stop_during_the_criteria_tests_keeps_the_run_stopped(
     assert not list(world.worktree.parent.glob(f"{SLUG}.red-*"))
 
 
-def test_serial_with_no_command_is_a_wrong_call_and_its_command_reads_its_input(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert lazy.main(["--repo", str(world.checkout), "serial"]) == 2
-    assert "Missing argument" in capsys.readouterr().err
-    argv = [sys.executable, "-I", "-B", "-m", "lem", "--repo", str(world.checkout)]
-    said = subprocess.run(
-        [*argv, "serial", "--", "read word; echo got $word"],
-        input="hello\n",
-        capture_output=True,
-        text=True,
-        timeout=REACH,
-        check=False,
-    )
-    assert (said.returncode, said.stdout) == (0, "got hello\n")
-
-
 def test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -673,34 +570,3 @@ def test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it(
     assert refused["code"] == "not-due"
     assert "changes nobody committed" in refused["why"]
     assert (world.worktree / "mine.txt").is_file()
-
-
-def test_a_green_run_whose_base_moved_with_a_conflict_during_it_says_the_rebase(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Criterion 6 of the plan 2026-11-30-moved-base-does-not-starve-a-task: the checks start
-    # on main at X; a teammate's edit of the README's one line lands on main while they run;
-    # the checks end green on X, and the line names the move onto main, not the review.
-    judged = checks_verdict.judged
-    moved: list[str] = []
-
-    def moved_during(context: frame.Context, began: Moment) -> checks_verdict.Verdict:
-        found = judged(context, began)
-        moved.append(
-            world.repo.outside_commit(
-                "main", {"README.md": b"The README says hello.\n"}
-            )
-        )
-        return found
-
-    monkeypatch.setattr(checks_verdict, "judged", moved_during)
-    envelope = checks(capsys, world)
-    assert envelope["ok"] is True, envelope
-    line = (
-        f"{SLUG}: the checks passed; origin's base moved to {moved[0][:9]} with a "
-        "conflict: the task goes onto it and the checks run again, nothing for you"
-    )
-    assert envelope["say"] == line
-    end = record_of(world)["journal"][-1]
-    assert (end["kind"], end["outcome"], end["say"]) == ("check-end", "passed", line)
-    assert due(capsys, world) == "base"

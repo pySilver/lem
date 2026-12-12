@@ -5,8 +5,13 @@ A run that does not hold is written to the record and returned; a run that may n
 that was cut off, is refused, and what it started is ended and its worktrees removed first
 (`checks_red_places.py`, `checks_red_run.py`). The settings are the main checkout's, so that a
 branch cannot change what it is judged by.
+
+A git of the run that fails (`checks_red_run.GitFailed`) holds the task for the owner's step,
+with its status kept, before the refusal goes on (`waits_for.stepped`, the owner's O1a and O10a):
+the builder's `lem criteria red`, the polish pass and the landing's checks all run it here.
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -20,7 +25,7 @@ from lem.app.landing import (
 )
 from lem.app.tasks import bases, where
 from lem.kernel import clock, errors, files
-from lem.model.landing import checks, checks_red
+from lem.model.landing import checks, checks_red, waits_for
 from lem.records.red import Failed, Inputs, Red
 from lem.settings.load import team_of
 from lem.store import places, tasks
@@ -30,9 +35,12 @@ if TYPE_CHECKING:
 
     from lem.app.landing import checks_gate
     from lem.records.base import Moment
+    from lem.records.holds import Blocked
     from lem.records.record import Record
 
 CODE = "criteria"
+# The owner's step after a git of the run failed.
+GIT_STEP = "read git's words, put the repository right, then say go on"
 
 
 def worktree_of(workspace: places.Workspace, record: Record) -> Path:
@@ -180,7 +188,10 @@ def red(
     run = prepared(workspace, record)
     made = run.red(now, (), ())
     if run.tests:
-        heard = tested(workspace, run, slug, gate)
+        try:
+            heard = tested(workspace, run, slug, gate)
+        except checks_red_run.GitFailed as failure:
+            raise held(workspace, slug, failure) from None
         heard.write(run.folder)
         made = run.red(now, heard.tests, heard.setups)
     tasks.update(
@@ -190,3 +201,24 @@ def red(
         tasks.read(workspace.state, slug).revision,
     )
     return made
+
+
+def held(
+    workspace: places.Workspace, slug: str, failure: checks_red_run.GitFailed
+) -> checks_red_run.GitFailed:
+    """Hold the task for the owner's step after a git of the run failed, with its status kept,
+    and give the refusal again with the hold's fix, which names his go on; a task that another
+    hold keeps already stays as it is, and its refusal keeps the fix it had."""
+    state, now = workspace.state, clock.now()
+    change = partial(waits_for.stepped, why=failure.why, fix=GIT_STEP, now=now)
+    written = tasks.update(state, slug, change, tasks.read(state, slug).revision)
+    return again(failure, waits_for.step_of(written.task))
+
+
+def again(
+    failure: checks_red_run.GitFailed, hold: Blocked | None
+) -> checks_red_run.GitFailed:
+    """The refusal of a git of the run that failed, with the fix of the task's hold of the
+    owner's step `hold`, or its own with none."""
+    fix = failure.fix if hold is None else hold.fix
+    return checks_red_run.GitFailed(failure.code, failure.why, fix)

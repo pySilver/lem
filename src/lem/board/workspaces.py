@@ -5,8 +5,8 @@ The list is the main checkouts the server shows, as absolute paths in the order 
 command of `lem` run in a repository where Lem is set up puts its main checkout there first
 (`cli/listing.py`), and so do the board's commands. A main checkout with a folder named `.lem`
 among its parent folders stays off: it is a repository of its own inside another repository's
-`.lem/`, such as a task's probe clone under `.lem/state/tasks/SLUG/`, and no workspace of the
-owner's. A worktree resolves to its main checkout before that check, so a task's worktree under
+`.lem/`, such as a clone that a session made under `.lem/state/tasks/SLUG/`, and no workspace of
+the owner's. A worktree resolves to its main checkout before that check, so a task's worktree under
 `.lem/worktrees/` still puts its checkout there. `lem serve add` puts any checkout there by hand
 (`board/editing.py`). The board server takes off the list each path that is no folder at the
 start of each run of its duties (`board/duties/runner.py`), and keeps a folder with no `.lem/`;
@@ -57,8 +57,8 @@ def listed(home: Path) -> tuple[str, ...]:
 
 def noted(home: Path, folder: Path) -> places.Workspace | None:
     """Put the main checkout of the workspace `folder` is in on the list, unless it is there,
-    it has a folder named `.lem` among its parent folders (a probe or a throwaway clone that a
-    task made in its own folder), or its state folder holds example tasks (`lem board --demo`);
+    it has a folder named `.lem` among its parent folders (a throwaway clone that a task made in
+    its own folder), or its state folder holds example tasks (`lem board --demo`);
     `lem serve add` still adds either by hand. None when the folder is in no workspace, which a
     machine's server needs none of. A home folder of Lem 0.3 is refused before any write."""
     try:

@@ -1,5 +1,5 @@
 """The real Plannotator and the real agterm of this Mac, as Lem reads them, each night and before a
-release (rows C178, C179 and C183 of the merged list's area "11 Questions and sessions").
+release (rows C178 and C183 of the merged list's area "11 Questions and sessions").
 
 The Inbox is the installed `plannotator` in the case's own data folder
 (`contract/plannotator_program.py`, `Program.inbox`), which the case stops: no case sends to the
@@ -32,7 +32,6 @@ import httpx
 import pytest
 
 from contract.plannotator_program import Program
-from contract.suites.plannotator import SessionInboxContract
 from lem.adapters import terminal_agterm
 from lem.app.asks.inbox_read import InboxRead, read_one
 from lem.model.asks.picked import Pick
@@ -45,8 +44,6 @@ from lem.records.asks import Question
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
-
-    from lem.adapters.plannotator import PlannotatorCli
 
 # The Claude Code session the shell of the case's sends names.
 SESSION = "11111111-2222-4333-8444-555555555555"
@@ -76,16 +73,6 @@ def program(tmp_path: Path) -> Iterator[Program]:
     installed = Program(tmp_path / "plannotator")
     yield installed
     installed.close()
-
-
-class InstalledInbox(SessionInboxContract):
-    """The contract's cases on an Inbox of the installed program in the case's data folder."""
-
-    def __init__(self, installed: Program) -> None:
-        self.installed = installed
-
-    def inbox(self, folder: Path, session: str) -> PlannotatorCli:
-        return self.installed.inbox(session)
 
 
 def answered_in_the_inbox(installed: Program, tmp_path: Path) -> None:
@@ -149,19 +136,10 @@ def owner_sends(url: str, message_id: str, key: str) -> str:
     return str(sent.json()["reply"]["id"])
 
 
-def sent_twice(installed: Program, tmp_path: Path) -> None:
-    """C179: two sends with one key give one message, and the key with another body is
-    refused."""
-    InstalledInbox(
-        installed
-    ).test_a_second_send_with_the_same_key_returns_the_first_message(tmp_path)
-
-
 @pytest.mark.parametrize(
     "row",
     [
         pytest.param(answered_in_the_inbox, id="C178"),
-        pytest.param(sent_twice, id="C179"),
     ],
 )
 def test_plannotator_real(

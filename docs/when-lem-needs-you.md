@@ -43,6 +43,16 @@ at other times:
   session from the row, and tell it to go on.
 - A task is blocked when a tool or the computer fails, or when its session cannot repair a record
   that a new release cannot read ([A task of an older release](update.md#a-task-of-an-older-release)).
+- A task waits for a release of Lem when the lines that Lem writes make the text of its pull
+  request too long for GitHub. The task does no step until a newer Lem runs on your Mac. Then
+  the board server tells the session of the task, and the session does the step again. To stop
+  the task before that, type `/lem drop <task>`.
+- A task waits for your step when only you can correct a problem: Lem cannot move the reviews
+  folder of the task, or git fails in the check of the criteria. The row tells you the step. Do
+  the step, then type "go on" in the session of the task.
+- While a task waits for a release or for your step, "Waits for you" shows it. With the Inbox on,
+  the board server also sends one message to the thread of the task. The server sends the session
+  no `status` message.
 - A request waits for a task whose result it needs, or that you put before it. When that task is
   dropped, the request waits for you: type `start <task> now` or `/lem drop <task>`. An
   autonomous request does not wait for you: Lem decides from your notes and records the decision.
@@ -89,7 +99,8 @@ Each other question goes only to the thread of the task in
 
 - a question after your yes;
 - a fact for an investigation, or a choice that the report of an investigation gives you;
-- a circuit breaker, the review's stop, a plan to read, a merge that is yours, or a blocked task;
+- a circuit breaker, the review's stop, a plan to read, a merge that is yours, a blocked task, or
+  a task that waits for a release of Lem or for your step;
 - in an autonomous task that was open at an [update](update.md#a-live-task-at-an-update), your
   order that names a task that Lem does not have.
 
@@ -285,6 +296,8 @@ These stops still wait for you.
   task. It stops the task before a step that you cannot undo, or when no option keeps the
   criteria. Its document comes to your Inbox.
 - The computer cannot go on, for example when a tool is missing. The task is blocked.
+- The task waits for a release of Lem, or for your step
+  ([Three points](#three-points)).
 - [The review's stop](#the-reviews-stop) asks you what to do after three rounds with a must-fix.
 - Your words put the task after a task that Lem does not have, such as "after export-notes
   lands". Then no task opens, and the terminal where you typed `/lem new` asks you: "Which task is
@@ -436,8 +449,17 @@ tells you this, and why.
 
 The explainer page of a merge shows no code. First come each acceptance criterion and what proves
 it. Then come each decision that was taken for you, and what is still open. What keeps the pull
-request from green is first, then the notes. A finding tells what a person sees, not the code. The
-files are in a closed fold at the end. The merge agent reads the code for you.
+request from green is first, then the notes. A finding tells what a person sees, not the code. Then
+come the files, in a closed fold. The merge agent reads the code for you.
+
+When Lem asks you to merge the change yourself, the explainer page can end with a closed section,
+"Check your read". It has one to three questions about the change. Each question is about a thing
+that the title does not tell: another place that the change has an effect on, a case that it does
+not do, or an unusual input. Each answer is in a closed fold of its own, and tells in plain words
+what the change does for a person. The merge agent writes the questions with its review. You do not
+have to open the section. Lem records nothing that you do in it, and the merge does not wait for
+it. When the merge agent merges the change itself, or has no question to ask, the page has no such
+section.
 
 When Lem asks you again about a new commit, the page starts with "What changed since your last
 look". Each reason for a change has one short section with its commit. A reason is a finding of the

@@ -1,7 +1,7 @@
 """The merge call, told against the model (`landing.md` E, "Stop or lost reply around the merge
-call", "Forge took the call, not merged yet", "GitHub refuses", "Stale tap"): an intent on
-record is replaced by the merge, the queue or GitHub's refusal, and stays, with the owner asked,
-while only an open request is visible."""
+call", "Forge took the call, not merged yet", "GitHub refuses", "Stale tap"): an intent on record
+is replaced by the merge, the queue or GitHub's refusal, and stays, with the owner asked, while
+only an open request is visible."""
 
 from msgspec.structs import replace
 

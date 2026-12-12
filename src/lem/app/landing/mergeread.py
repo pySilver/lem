@@ -11,7 +11,10 @@ refused (`model/landing/dispatches.py`).
 
 The reply's text goes into the read's own file before the read goes on record, so that a stop
 between the two leaves a file that no read names, and the read is due again; then into
-`merge-review.md`, the newest read's text (`model/landing/merged_read.py`).
+`merge-review.md`, the newest read's text (`model/landing/merged_read.py`). Both files hold the
+reply without its section "Check your read", which the read is decided before and which goes on
+the owner's explainer page of the tip alone, before the read goes on record
+(`merge_questions.py`).
 
 A read after which the merge is the owner's word goes to his Inbox only, by the board's server:
 the command's `say` is then the one line the session shows (`called_line.py`).
@@ -26,13 +29,20 @@ from lem.app.landing import (
     changes,
     following,
     merge_brief,
+    merge_questions,
     merge_step,
     merge_text,
     merge_world,
 )
 from lem.kernel import files
 from lem.kernel.errors import Refusal
-from lem.model.landing import dispatches, merge_asked, merged_read, mergeread
+from lem.model.landing import (
+    dispatches,
+    merge_asked,
+    merged_read,
+    mergeread,
+    read_questions,
+)
 from lem.records.journal.merge import ReadNoted
 
 if TYPE_CHECKING:
@@ -122,6 +132,20 @@ def noted(record: Record, *, read: MergeRead) -> Record:
     return changes.noted(changed, ReadNoted(at=read.at, read=read))
 
 
+def recorded(context: Context, read: MergeRead, text: str | None) -> str:
+    """Write the reply `text` of `read`, decided on the whole reply, into the read's own
+    file without its section "Check your read", put the section's pairs on the owner's page of
+    the tip when the read calls him (`merge_questions.py`), then the read on record; the review
+    as written."""
+    review, pairs = read_questions.parted(text or "")
+    shown = f"No answer of the merge agent: {read.why}.\n" if text is None else review
+    files.write_whole(context.folder / (read.review or REVIEW), shown.encode())
+    record = merge_text.edited(context, context.record)
+    merge_questions.written(context, noted(record, read=read), read, pairs)
+    context.write(record, partial(noted, read=read))
+    return shown
+
+
 def act(
     context: Context, *, reply: str | None, brief: Answered, no_answer: bool
 ) -> merge_brief.Brief | MergeRead:
@@ -135,10 +159,7 @@ def act(
     if isinstance(read, Refusal):
         raise read
     read = merged_read.reviewed(context.record.landing, read)
-    shown = f"No answer of the merge agent: {read.why}.\n" if text is None else text
-    files.write_whole(context.folder / (read.review or REVIEW), shown.encode())
-    record = merge_text.edited(context, context.record)
-    context.write(record, partial(noted, read=read))
+    shown = recorded(context, read, text)
     again = mergeread.again(read)
     if again is not None:
         raise again

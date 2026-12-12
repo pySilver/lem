@@ -22,19 +22,23 @@ update removes or changes its files. This occurs when:
 - An upgrade of a uv tool writes a new release into the server's folder.
 
 The server starts `lem serve ensure` of the installed Lem. If it finds no installed Lem, it
-writes the cause in `serve.log` and continues to serve what it can.
+writes the cause in `serve.log` and continues to serve what it can. The server also gives its
+board to the install that the switch of [Run main](main.md) names. In each case, the server first
+waits until its merges end.
 
 - **The app and the plugin must have the same release.** When they differ, a command of Lem stops with
-  one line that names the part that is behind. `lem doctor`, `lem help`, `lem version` and
-  `lem uninstall` still answer. The commands of the hand-over of a live task also answer (see
-  [A live task at an update](#a-live-task-at-an-update)).
+  one line that names the part that is behind. `lem doctor`, `lem help`, `lem version`,
+  `lem uninstall` and `lem use` still answer. The commands of the hand-over of a live task also answer (see
+  [A live task at an update](#a-live-task-at-an-update)). On a Mac that
+  [runs main](main.md), no command stops for this.
 - **Auto-update** of the plugin is off by default. To turn it on, type `/plugin`, open
   **Marketplaces**, select `lem`, and turn on auto-update. Then update the app too.
 - **A live session keeps its old plugin loaded.** If the app has a different release, Lem refuses
   task commands in that session. A task session then hands its task over to a new session. In
   another session, start a new session with the matching plugin.
 - **Your release**: `lem version` gives it. `claude plugin list` shows the plugin's, on the
-  `Version` line of `lem@lem`.
+  `Version` line of `lem@lem`. The `runs` key of `lem version` says `release`, or `main` after
+  [`lem use main`](main.md).
 - **A release older than a teammate's**: git does not share `.lem/state/`, so your tasks stay
   yours. When the teammate's release adds a key to `.lem/settings.toml`, your Lem stops at each
   command and names the key. Update, and Lem goes on.
@@ -43,13 +47,17 @@ writes the cause in `serve.log` and continues to serve what it can.
 
 A task session that runs during an update keeps the plugin of the old release. Its next `lem`
 command stops. The message tells the agent of that session what to do, so you do not restart
-the session. The agent does these steps:
+the session. On a Mac that runs main, a merge stops no session
+([A live task at a merge](main.md#a-live-task-at-a-merge)). The agent does these steps:
 
 1. It waits until its agents and its test runs stop.
 2. It commits the work that is complete.
 3. It writes `handoff.md` in the task directory.
-4. It runs `lem session next <task> --update`.
-5. It starts the close of its own session in the background, and stops.
+4. If it made a [probe](settings.md#other-files-of-lem), it runs `lem probe remove <task>`. If
+   the command stops, the agent stops what keeps the probe and runs the command again. If the
+   probe still stays, the agent tells you in one line what keeps it, and stops.
+5. It runs `lem session next <task> --update`.
+6. It starts the close of its own session in the background, and stops.
 
 Lem then opens a new session for the same phase of the task. The new session loads the new
 plugin. It reads the task record and `handoff.md`, and it continues from the step that the
@@ -69,11 +77,16 @@ When that session has the instructions of the release before, it does the same s
 opens a new session for the task. When the task has a newer session, the old session only closes.
 
 `lem session next --update` stops while a step of the landing holds the task, for example a check
-run. It also stops when the new session would load a plugin of a different release than the app.
-Then update the part that is behind, as the message tells you. It also stops while a session on
-your Mac [waits for the plan limit](board.md#the-plan-limit). The old session then stays. When its
-task builds or lands, the server sends it `lem: <task> status` after 45 minutes with no work, and
-the session tries the steps again.
+run. It also stops while a probe of the task stays. Then the agent runs `lem probe remove <task>`
+itself, and runs step 5 again. It also stops when the new session would load a plugin of a
+different release than the app. Then update the part that is behind, as the message tells you.
+It also stops while a session on your Mac [waits for the plan limit](board.md#the-plan-limit). The
+old session then stays. When its task builds or lands, the server sends it `lem: <task> status`
+after 45 minutes with no work, and the session tries the steps again.
+
+A task that [waits for a release of Lem](when-lem-needs-you.md#three-points) continues when the
+newer release runs. The board server sends its session the message `lem: <task> lifted`, or opens
+a session when none runs. The session does again the step that Lem refused.
 
 ## A task of an older release
 
@@ -140,7 +153,8 @@ lem uninstall
     - Run `brew uninstall pySilver/tap/lem`.
 
 An open task stops `lem uninstall`. Merge or drop each open task first. With `--force`, Lem
-continues and keeps the worktree, the branch and the `.lem/state/` of each open task.
+continues and keeps the worktree, the [probes](settings.md#other-files-of-lem), the branch and
+the `.lem/state/` of each open task.
 
 `lem uninstall --yes` asks no question and keeps `.lem/state/` and `.lem/worktrees/`. Without a
 terminal, `lem uninstall` stops if you do not add `--yes`.

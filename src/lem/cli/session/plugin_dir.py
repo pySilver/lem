@@ -3,7 +3,8 @@
     lem session plugin-dir
 
 The folder `--plugin-dir` names on a launch line of this Lem, the app's own data, or null when
-the project loads the installed plugin.
+the project loads the installed plugin; on a Mac that runs Lem's own build of `main`, the link
+`current` of that build, whatever the project installs (`adapters/main_plugin.py`).
 """
 
 import os
@@ -23,8 +24,9 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 class Folder(msgspec.Struct, frozen=True, kw_only=True):
-    """The folder `--plugin-dir` names, null where the project loads the installed plugin:
-    the key the plan talk's pair reads (`harness/claude-code/plan-talk.md`)."""
+    """The folder `--plugin-dir` names, null where the project loads the installed plugin and
+    the Mac does not run `main`: the key the plan talk's pair reads
+    (`harness/claude-code/plan-talk.md`)."""
 
     plugin_dir: str | None
 

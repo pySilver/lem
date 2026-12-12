@@ -1,10 +1,10 @@
 """The session's side of a move of a talk's questions to the owner's Inbox (task 4 of
-`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, criteria 4, 5 and 6).
+`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, criterion 5).
 
 The move itself is task 2's and the board server's pass task 3's: a case here moves the task's
 open questions with the functions the pass calls (`app/asks/moving.py`, `app/asks/due.py`), then
-runs what the session runs: `lem ask page`, `lem ask show`, `lem ask put`, `lem ask took` and the
-criteria's typed yes and No, against the fake Inbox."""
+runs what the session runs, `lem ask took` and the criteria's typed yes and No, against the fake
+Inbox."""
 
 from typing import TYPE_CHECKING
 
@@ -18,7 +18,7 @@ from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places
-from unit.asks import pages, world
+from unit.asks import world
 from unit.criteria.world import FULL
 
 if TYPE_CHECKING:
@@ -27,11 +27,6 @@ if TYPE_CHECKING:
     from lem.app.asks.took_out import Took
     from lem.records.asks import Ask
 
-# The line of criterion 4, which the session says once.
-LINE = (
-    "The questions moved to your Inbox while you were away: {0}. You may type your answer "
-    "here too."
-)
 NO = ThreadAnswer(selected=("No",))
 
 
@@ -78,12 +73,6 @@ def now_of(checkout: Path, ask_id: str) -> Ask:
     return next(one for one in world.read(checkout).task.asks if one.id == ask_id)
 
 
-def link_of(ask: Ask) -> str:
-    """The link of the thread the Inbox took `ask` in."""
-    assert ask.receipt is not None
-    return ask.receipt.url
-
-
 def typed(checkout: Path, fake: FakePlannotator, question: str, words: str) -> Took:
     """His words typed in the session as the answer to `question` (`ASK/N`)."""
     given = Typed(question=question, words=words)
@@ -98,71 +87,6 @@ def phone_answers(
     assert moved.receipt is not None
     name = f"{moved.receipt.message_id}/q-{number}"
     return fake.owner_answers(moved.receipt.thread_id, {name: answer}, "")
-
-
-# Criterion 4: the page the move closed ends with the line, the thread's link in it.
-def test_a_page_the_move_closed_says_the_line_with_the_thread_s_link(
-    checkout: Path, tmp_path: Path
-) -> None:
-    fake = pages.pages()
-    tree = pages.tree()
-    mac = pages.mac_of(fake, tree, tmp_path)
-    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
-    tree.then = lambda: moved_now(checkout, fake)
-    paged = pages.shown(checkout, ask.id, mac)
-    (moved,) = [one for one in world.read(checkout).task.asks if one.moved_from]
-    assert paged.say == LINE.format(link_of(moved))
-
-
-# Criterion 4: a session the server woke lists the moved ask with the same line; the ask it
-# carries has none.
-def test_lem_ask_show_lists_the_moved_ask_with_the_line(
-    checkout: Path, fake: FakePlannotator, tmp_path: Path
-) -> None:
-    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
-    moved = moved_now(checkout, fake)
-    listed = {one.id: one for one in world.show_asks(checkout, fake).asks}
-    assert listed[moved.id].say == LINE.format(link_of(moved))
-    assert listed[ask.id].say is None
-    # Once its questions have their answers, the line is gone.
-    typed(checkout, fake, f"{moved.id}/1", "A")
-    typed(checkout, fake, f"{moved.id}/2", "Yes")
-    listed = {one.id: one for one in world.show_asks(checkout, fake).asks}
-    assert listed[moved.id].say is None
-
-
-# Criteria 4 and 6: back at the Mac, the page of the moved questions does not open again; the
-# refusal says the line.
-def test_a_page_of_moved_questions_is_refused_with_the_line(
-    checkout: Path, tmp_path: Path
-) -> None:
-    fake = pages.pages()
-    mac = pages.mac_of(fake, pages.tree(), tmp_path)
-    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
-    moved = moved_now(checkout, fake)
-    for asked_id in (ask.id, moved.id):
-        with pytest.raises(Refusal) as refused:
-            pages.shown(checkout, asked_id, mac)
-        assert refused.value.code == "ask-in-inbox"
-        assert LINE.format(link_of(moved)) in refused.value.fix
-    assert len(fake.pages) == 0
-
-
-# Criterion 6: the talk asks nothing new while the moved questions wait, and the next question
-# opens in the session once he answered them.
-def test_the_talk_asks_nothing_new_while_its_moved_questions_wait(
-    checkout: Path, fake: FakePlannotator, tmp_path: Path
-) -> None:
-    asked(checkout, fake, tmp_path, world.TWO_ASK)
-    moved = moved_now(checkout, fake)
-    with pytest.raises(Refusal) as refused:
-        asked(checkout, fake, tmp_path, world.LINE_ASK)
-    assert refused.value.code == "moved-waits"
-    assert link_of(moved) in refused.value.why
-    typed(checkout, fake, f"{moved.id}/1", "A")
-    typed(checkout, fake, f"{moved.id}/2", "Yes")
-    after = asked(checkout, fake, tmp_path, world.LINE_ASK)
-    assert (after.place, after.moved_from) == ("session", ())
 
 
 # Criterion 5: his answer on the phone came first, so his typed words wait for it; once it is

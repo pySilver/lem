@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 from lem.addons.inbox import documents, merges, review_hold
 from lem.model.asks import place, place_kept
 from lem.model.criteria.waits import WAITING
+from lem.model.landing import waits_for
 from lem.model.owner import need, waiting
 from lem.records.base import Frozen
 from lem.records.holds import OwnerHold
@@ -27,6 +28,7 @@ from lem.records.holds import OwnerHold
 if TYPE_CHECKING:
     from lem.app.owner.looking import Looked
     from lem.model.owner.looks import Rows
+    from lem.records.record import Record
     from lem.records.task import Task
 
 from lem.addons.inbox.records import Wait
@@ -84,13 +86,15 @@ def facts(looked: Looked, live: Live, now: Moment, folder: documents.Folder) -> 
 
 
 def eligible_rows(present: Rows, seen: dict[str, Look]) -> Rows:
-    """The review stop asks in its own right; one session note stands for other waits."""
+    """The review stop asks in its own right, and a hold that waits for a release of Lem or
+    for the owner's step keeps its row as the stop does (`kept`); one session note stands for
+    other waits."""
     session_kinds = {"session", "stopped"}
     missing = {row.task for row in present if row.kind in session_kinds}
     stopped = {
         row.task
         for row in present
-        if row.kind == "blocked" and review_hold.current(seen[row.task].record)
+        if row.kind == "blocked" and kept(seen[row.task].record)
     }
     sent_rows = (row for row in present if row.kind not in UNSENT)
     return tuple(
@@ -102,6 +106,14 @@ def eligible_rows(present: Rows, seen: dict[str, Look]) -> Rows:
             and (row.task not in missing or row.kind in session_kinds)
         )
     )
+
+
+def kept(record: Record) -> bool:
+    """Whether the block of `record` keeps its row in place of the note of a session the
+    task lacks: the review's stop, or a hold that waits for a release of Lem or for the
+    owner's step, whose note then says that no session runs (`note.lacks`)."""
+    held = waits_for.held(record.task) is not None
+    return held or review_hold.current(record) is not None
 
 
 def shaped(row: Row, task: Task) -> bool:

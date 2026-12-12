@@ -13,7 +13,11 @@ sessions (`agtermctl tree --json`, read 2026-12-10), and the stand-in of the tes
 a session's overlay slots are `htmlOverlays`, each with its page id (`id`); a session another Mac
 presents names it in `presenters` (`presenter: true`), and a page opened over it there is listed
 here with `remote: true` (agterm's reference, "tree" and "Remote sessions"; read on the Mac mini's
-tree on 2026-12-04). Keys Lem does not read are read past.
+tree on 2026-12-04). A session's overlay of any kind, a page or a program, shown or hidden, makes
+`overlay` true; a pane's overlay leaves it false and names its pane in `paneOverlays`; a hidden
+overlay names its slot (`session`, or a pane's) in `hiddenOverlays` (read in this Mac's tree with
+agterm 0.46.1 on 2026-12-12, `probe-overlay.md` of the task lem-shows-a-progress-bar). Keys Lem
+does not read are read past.
 """
 
 import msgspec
@@ -46,6 +50,9 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
     remote_session: str | None = msgspec.field(default=None, name="remoteSessionID")
     pages: tuple[Shown, ...] | None = msgspec.field(default=None, name="htmlOverlays")
     presenters: Presenters | None = None
+    overlay: bool = False
+    hidden_overlays: tuple[str, ...] = msgspec.field(default=(), name="hiddenOverlays")
+    pane_overlays: tuple[str, ...] = msgspec.field(default=(), name="paneOverlays")
 
     def pane(self) -> Pane:
         """The session as the port gives it."""

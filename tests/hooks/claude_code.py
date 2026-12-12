@@ -23,7 +23,6 @@ HOOK = Path(sys.prefix) / "bin" / "lem-hook"
 SLUG = "fix-the-login"
 # The PATH of a Claude Code that a GUI app started (the design's part 5): no `lem` on it.
 GUI_PATH = "/usr/bin:/bin"
-BAD_INPUTS = (b"", b"not json", b"[1, 2]", b"\xff\xfe\x00", b'{"cwd": 3, "source": 4}')
 # How long a test waits for a process the hook started on its own, in seconds: a guess, long
 # for a script that writes one line.
 STARTED_WAIT = 10.0

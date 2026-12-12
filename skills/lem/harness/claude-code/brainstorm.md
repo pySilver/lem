@@ -16,16 +16,17 @@ talks with it there.
 
    ```bash
    agtermctl session new --parent "$AGTERM_SESSION_ID" --cwd "MAIN" --name "SLUG · brainstorm" --no-select \
-     --command "LOGIN_SHELL -l -c 'claude --model \"MODEL\" --effort \"EFFORT\" --plugin-dir \"PLUGIN\" \"Read BRIEF and follow it.\"'" --socket "$AGTERM_SOCKET"
+     --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_COMMIT= claude --model \"MODEL\" --effort \"EFFORT\" --plugin-dir \"PLUGIN\" \"Read BRIEF and follow it.\"'" --socket "$AGTERM_SOCKET"
    ```
 
-   `LOGIN_SHELL`, `MAIN` and `PLUGIN`, the quotes of the line and a path that breaks it are as
-   `plan-talk.md` says for the pair, step 1. `MODEL` and `EFFORT` are the `model` and the `effort`
-   that `lem seat show SLUG brainstorm` prints; on the fallback, the parts of its `fallback` line,
-   `claude/MODEL:EFFORT`. The settings refuse a brainstorm seat or a fallback that is not written
-   whole, and a brainstorm seat whose agent is not `claude`, so both parts are there. `BRIEF` is
-   the absolute path of `brainstorm-brief.md` in the task directory. The command prints the new
-   session's id: keep it, since every step below and the stage's wait take it.
+   `LOGIN_SHELL`, `MAIN` and `PLUGIN`, the empty `LEM_PLUGIN_COMMIT=`, the quotes of the line and
+   a path that breaks it are as `plan-talk.md` says for the pair, step 1. `MODEL` and `EFFORT`
+   are the `model` and the `effort` that `lem seat show SLUG brainstorm` prints; on the fallback,
+   the parts of its `fallback` line, `claude/MODEL:EFFORT`. The settings refuse a brainstorm seat
+   or a fallback that is not written whole, and a brainstorm seat whose agent is not `claude`, so
+   both parts are there. `BRIEF` is the absolute path of `brainstorm-brief.md` in the task
+   directory. The command prints the new session's id: keep it, since every step below and the
+   stage's wait take it.
 3. **Read its start**, once its first turn ended or a bound passed:
 
    ```bash

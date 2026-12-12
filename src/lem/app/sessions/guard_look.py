@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents, log, seen, signs
 from lem.app.sessions.acts import Close, Missed, Open, Stopped, Tried, Wake, Worked
-from lem.app.sessions.guard_rule import Event, Facts, Timeline, watched
+from lem.app.sessions.guard_rule import OPEN, Event, Facts, Timeline, watched
 from lem.records.base import Frozen
 from lem.records.journal.task import OwnerAct
 from lem.store import tasks
@@ -14,8 +14,13 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.app.sessions.acts import Act
+    from lem.app.sessions.guard_rule import Kind
     from lem.app.sessions.here import Here
     from lem.records.record import Record
+
+
+# The board's wake after a newer Lem lifted the task's hold of a release.
+LIFTED = "lifted"
 
 
 class Looked(Frozen, frozen=True, kw_only=True):
@@ -81,13 +86,17 @@ def order(event: Event) -> tuple[datetime, bool]:
 
 def event_of(act: Act) -> Event | None:
     """An act on the task's sessions as an event of the timeline; a close, a wake the terminal
-    did not take and a try of the plan limit's wake line are none."""
+    did not take and a try of the plan limit's wake line are none. The board's wake after a
+    newer Lem lifted the task's hold of a release (`lifted`) reads as an open, so that the
+    quiet clock and the stop start again from it, and a status wake before it counts no
+    more."""
     if isinstance(act, Close | Missed | Tried):
         return None
     if isinstance(act, Open):
-        return Event(kind="open", at=act.at, why=act.why)
+        return Event(kind=OPEN, at=act.at, why=act.why)
     if isinstance(act, Wake):
-        return Event(kind="wake", at=act.at, why=act.why, unread=act.unread)
+        kind: Kind = OPEN if act.why == LIFTED else "wake"
+        return Event(kind=kind, at=act.at, why=act.why, unread=act.unread)
     if isinstance(act, Stopped):
         return Event(kind="stopped", at=act.at, unread=act.unread)
     turn = act.turn if isinstance(act, Worked) else None

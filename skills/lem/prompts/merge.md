@@ -288,8 +288,12 @@ has little time.
 A review whose verdict is call, of a change to what a person sees, ends with one line from `try`,
 for the times the owner wants more than the pictures: `Try it: the branch is in WORKTREE, or
 CHECKOUT.`, each value in code marks as the fact gives it (``Try it: the branch is in
-`.lem/worktrees/board-colors`, or `gh pr checkout 41`.``). A review whose verdict is merge has no
-such line.
+`.lem/worktrees/board-colors`, or `gh pr checkout 41`.``). After it, any review whose verdict is
+call may end with `## Check your read`: one to three pairs, a line `Q: QUESTION` and a line
+`A: ANSWER`. Each question asks what the title does not say: a second place the change reaches, a
+case it left out, an input at the edge. Each answer says what the change does for a person, with no
+path or name of code. Nothing to ask, no section. A review whose verdict is merge has neither.
 
 Your reply is the review and nothing else: `lem land merge-review` writes it down as
-`merge-review.md` in the task directory, word for word.
+`merge-review.md` in the task directory, word for word, but for `## Check your read`, which Lem
+takes out and shows on the owner's explainer page alone.

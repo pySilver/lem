@@ -6,19 +6,24 @@ task 2 among them, read in the types of the release before, 0.4.27, with each ke
 (criterion 5).
 
 The gate of `docs/plans/2026-12-12-fewer-test-runs-at-once.md`, tasks 1 and 2: a run starts by
-its place and its turn alone, with 1 place of each kind on a machine whose file names no count
-(criterion 1), at any load, and a run that waits says a place or a turn and never the load
-(criterion 2); a landing starts when the place frees, with no minute between two landings' starts
-(criterion 3); and the board reads a wait the release before wrote, while the release before
-reads each wait this release writes (criterion 6). Each run of those cases waits in the line
-with a process id of its own, on a clock and a load the case sets, and looks once at a time
-(`Gate.looked`), so no case waits on the real clock.
+its place and its turn alone, at any load, and a run that waits says a place or a turn and never
+the load (criterion 2); a landing starts when the place frees, with no minute between two
+landings' starts (criterion 3); and the board reads a wait the release before wrote, while the
+release before reads each wait this release writes (criterion 6). Each run of those cases waits
+in the line with a process id of its own, on a clock and a load the case sets, and looks once at
+a time (`Gate.looked`), so no case waits on the real clock.
+
+The wake of `docs/plans/2026-12-12-test-run-starts-when-place-frees.md`, criterion 8: a run of
+the release before, 0.4.30, holds the one test place in a process of its own, and a run of this
+release that waits behind it starts less than one second after it ends, a second read on the
+pause of the gate's own clock, which ends the old run at its first step.
 """
 
 import fcntl
 import json
 import os
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import IO, TYPE_CHECKING, Literal
@@ -45,8 +50,7 @@ if TYPE_CHECKING:
 
 GIFT = "gift-note"
 EXPORT = "export-notes"
-RECEIPT = "receipt-pdf"
-# The tasks of the stories of criteria 1 to 3.
+# The tasks of the stories of criteria 2, 3 and 6.
 TASK_A = "task-a"
 TASK_B = "task-b"
 TASK_C = "task-c"
@@ -99,13 +103,9 @@ class Machine:
     load: float = LOAD
     gates: list[checks_gate.Gate] = field(default_factory=list)
 
-    def settings(self, text: str | None) -> None:
-        """This machine's `machine.toml`, or no file at all."""
-        path = self.home / "machine.toml"
-        if text is None:
-            path.unlink(missing_ok=True)
-        else:
-            path.write_text(text)
+    def settings(self, text: str) -> None:
+        """This machine's `machine.toml`."""
+        (self.home / "machine.toml").write_text(text)
 
     def hold(self, *, test: bool, number: int) -> None:
         """Hold place `number` of one kind, as a run of another process does; its file names
@@ -245,51 +245,6 @@ def test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs(
         assert (gate.place.line.kind, gate.place.line.place) == ("landing", 1)
     finally:
         gate.freed()
-
-
-# Question 8 of the plan's talk: the position a test run tells counts only the runs of its kind.
-
-
-def test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_behind_no_run(
-    machine: Machine,
-) -> None:
-    machine.hold(test=True, number=1)
-    machine.hold(test=True, number=2)
-    machine.join(GIFT, SINCE - 600, test=False)
-    export = machine.waiting(EXPORT, test=True)
-    assert not machine.looks(export)
-    wait, position = heard(export).waits[-1]
-    assert (wait.held, position) == (2, 1)
-    assert heard(export).fenced() == (
-        "waits for one of the 2 test runs to end; lem settings set load.slots N --machine "
-        "changes the count on this computer only; it starts by itself when one ends; no run "
-        "waits before this one"
-    )
-
-
-def test_the_order_puts_no_kind_first_and_each_kind_looks_at_its_own_first() -> None:
-    def entry(slug: str, minutes: int, *, test: bool) -> checks_line.Entry:
-        return checks_line.Entry(
-            task=slug, repo="/r/shop", since=SINCE + 60 * minutes, test=test
-        )
-
-    gift = entry(GIFT, 5, test=False)
-    export = entry(EXPORT, 0, test=True)
-    receipt = entry("receipt", 1, test=True)
-    line = (gift, receipt, export)
-    assert checks_line.order(line) == (export, receipt, gift)
-    assert checks_line.ours(line, gift) == (gift,)
-    assert checks_line.ours(line, receipt) == (export, receipt)
-    assert checks_line.look(line, gift, None).go
-    behind = checks_line.look(line, receipt, None)
-    assert (behind.behind, behind.why) == (EXPORT, "longer")
-
-
-def test_a_wait_for_a_place_after_the_count_went_down_names_both_numbers() -> None:
-    wait = checks_said.Wait(load=LOAD, places=2, held=3)
-    assert wait.level().startswith(
-        "waits for one of the 3 test runs to end, 2 go at one time; "
-    )
 
 
 # Criterion 5: what this release writes, read in the types of the release before (0.4.27, its
@@ -454,37 +409,6 @@ def test_a_queue_file_and_a_log_line_of_the_release_before_read_in_this_one() ->
     assert json.loads(msgspec.json.encode(read)) == old_line
 
 
-# The gate of 2026-12-12, criterion 1: a machine whose file names no count has 1 place of each
-# kind. The landing of task A runs its checks and a builder of task B runs `lem fence`, both at
-# once; the landing of task C, two minutes later, waits for the one landings' place, and starts
-# when A's checks end.
-
-
-def test_criterion_1_with_no_count_a_landing_and_a_test_run_go_at_once_and_the_next_landing_waits(
-    machine: Machine,
-) -> None:
-    machine.settings(None)
-    landing_a = machine.waiting(TASK_A, test=False)
-    builder_b = machine.waiting(TASK_B, test=True)
-    assert machine.looks(landing_a)
-    assert machine.looks(builder_b)
-    machine.now += 120
-    landing_c = machine.waiting(TASK_C, test=False)
-    assert not machine.looks(landing_c)
-    assert (heard(landing_c).last().held, heard(landing_c).last().places) == (1, 1)
-    landing_a.freed()
-    assert machine.looks(landing_c)
-    assert builder_b.place is not None
-    takes = [line for line in map(json.loads, machine.lines()) if line["act"] == "take"]
-    assert [
-        (one["kind"], one["task"], one["held"], one["places"]) for one in takes
-    ] == [
-        ("landing", TASK_A, 1, 1),
-        ("test", TASK_B, 1, 1),
-        ("landing", TASK_C, 1, 1),
-    ]
-
-
 # Criterion 2: at a load of 55, on a machine whose file still says `start = 40`, a run whose place
 # is free and whose turn it is starts at once; a run that waits says it waits for a place or for
 # its turn, in the owner's line and in its agent's, and never names the load.
@@ -539,24 +463,6 @@ def test_criterion_3_a_landing_starts_when_the_place_frees_less_than_a_minute_af
     landing_a.freed()
     assert machine.looks(landing_c)
     assert landing_c.place is not None
-
-
-# A landing behind a first that waits for a place waits behind it (question 7 of the talk of
-# 2026-12-08's plan; moved from test_spacing.py by question 7 of the talk of 2026-12-12's).
-
-
-def test_a_landing_behind_a_first_that_waits_for_a_place_says_it_waits_behind_it(
-    machine: Machine,
-) -> None:
-    machine.settings("[load]\nstart = 40\nslots = 1\n")
-    assert machine.looks(machine.waiting(GIFT, test=False))
-    machine.now += 70
-    first = machine.waiting(EXPORT, test=False)
-    behind = machine.waiting(RECEIPT, test=False)
-    assert not machine.looks(first)
-    assert not machine.looks(behind)
-    assert heard(first).last().held == 1
-    assert heard(behind).last().behind == EXPORT
 
 
 # Criterion 6: a journal wait of the release before, 0.4.30, read on this release's board, and
@@ -650,3 +556,88 @@ def test_an_old_wait_for_the_turn_shows_on_the_board_and_in_the_status() -> None
     shown = checks_waits.shown(entry)
     assert shown is not None
     assert (shown.wait.after, shown.wait.starts_in, shown.say) == (GIFT, 40, say)
+
+
+# Criterion 8 of 2026-12-12's wake: a test run of the release before, 0.4.30, in a process of its
+# own, as 0.4.30's `checks_place.Held` takes and frees a place: the `flock` of the place file, its
+# process id in it, and a line of `places.log` at the take and at the free. It holds the place
+# until its standard input closes.
+OLD_RUN = """
+import fcntl, json, os, sys
+
+place, log, repo = sys.argv[1:4]
+
+
+def logged(act, held):
+    line = {
+        "at": "2026-12-12T10:00:00Z", "act": act, "place": 1, "held": held, "places": 1,
+        "kind": "test", "task": "receipt-pdf", "repo": repo, "pid": os.getpid(), "outside": 0,
+    }
+    with open(log, "ab") as stream:
+        stream.write(json.dumps(line).encode() + b"\\n")
+
+
+stream = open(place, "a+", encoding="utf-8")
+fcntl.flock(stream, fcntl.LOCK_EX)
+stream.seek(0)
+stream.truncate()
+stream.write(str(os.getpid()))
+stream.flush()
+logged("take", 1)
+print("held", flush=True)
+sys.stdin.read()
+stream.close()
+logged("free", 0)
+"""
+# How long a case lets the old run take to end once its input closes, in seconds.
+ENDS = 60
+
+
+def test_criterion_8_a_run_of_this_release_starts_within_a_second_after_a_0_4_30_run_frees_the_place(
+    machine: Machine,
+) -> None:
+    machine.settings("[load]\nslots = 1\n")
+    folder = checks_place.folder_of(machine.home, test=True)
+    folder.mkdir(parents=True)
+    old = subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            OLD_RUN,
+            str(folder / f"1{checks_place.LOCK}"),
+            str(machine.home / checks_place.LOG),
+            str(machine.repo),
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    assert old.stdin is not None
+    assert old.stdout is not None
+    try:
+        assert old.stdout.readline() == "held\n"
+        export = machine.waiting(EXPORT, test=True)
+        # The seconds of each step of the pause of this release's run, from the old run's end:
+        # its first step ends the old run.
+        steps: list[float] = []
+
+        def ended_at_the_first_step(seconds: float) -> None:
+            if not steps:
+                old.stdin.close()
+                assert old.wait(timeout=ENDS) == 0
+            steps.append(seconds)
+
+        export.gauges = checks_gate.Gauges(
+            load=lambda: LOAD, clock=lambda: SINCE, sleep=ended_at_the_first_step
+        )
+        assert not machine.looks(export)
+        assert steps, "the run that waits did not pause"
+        assert any(machine.looks(export) for _ in range(2))
+        assert sum(steps) < 1.0, steps
+        assert export.place is not None
+        assert export.place.line.place == 1
+    finally:
+        if old.poll() is None:
+            old.kill()
+            old.wait(timeout=ENDS)

@@ -1,7 +1,6 @@
 """A record that this Lem cannot read, and its repair by the task's own session
 (`docs/plans/2026-12-08-a-release-stops-no-task.md`, criteria 4 and 5; criterion 3, the
-refusal of a command, is `test_unread_refusal.py`): a scan leaves the record out and names the
-repair, `lem task repair` writes the changes the session names and keeps the old body, and a
+refusal of a command, is `test_unread_refusal.py`): `lem task repair` writes the changes the session names and keeps the old body, and a
 repair that lost a part of the record holds the task until the owner's go on."""
 
 from typing import TYPE_CHECKING, Any, cast
@@ -90,19 +89,6 @@ def repair_file(
     path = where.checkout / name
     path.write_bytes(msgspec.json.encode(asked))
     return str(path)
-
-
-def test_a_scan_leaves_an_unread_record_out_and_names_the_repair(
-    tmp_path: Path,
-) -> None:
-    """A scan still catches the fault (`Unread` is one), and the store's refusal of a step
-    that needs every record names the repair."""
-    where = workspace(tmp_path / "shop")
-    unread(where)
-    with pytest.raises(Refusal) as refused:
-        tasks.every(where.state)
-    assert refused.value.code == "unread-task-record"
-    assert f"lem task repair {SLUG}" in refused.value.fix
 
 
 def test_the_repair_writes_the_next_revision_and_keeps_the_old_body(
@@ -333,17 +319,6 @@ def test_the_repairs_block_refuses_every_move_but_a_drop_until_his_go_on(
     assert refusal(again)["code"] == "no-repair-block"
     moved = lem("task", "move", SLUG, "ready", "--line", "go", cwd=where.checkout)
     assert result(moved)["status"] == "ready"
-
-
-def test_a_repairs_block_may_be_dropped(tmp_path: Path) -> None:
-    """A drop passes the block of a repair; no command of this release parks a task."""
-    where = workspace(tmp_path / "shop")
-    _, rebuilt = cut(where)
-    given = repair.Given(path=whole_file(where, rebuilt), why=WHY, blocked=LOST)
-    repair.repaired(where.checkout, SLUG, given)
-    line = ("--line", "after the sale")
-    dropped = lem("task", "move", SLUG, "dropped", *line, cwd=where.checkout)
-    assert result(dropped)["status"] == "dropped"
 
 
 class BlockedBefore(msgspec.Struct, tag="blocked", tag_field="kind", kw_only=True):

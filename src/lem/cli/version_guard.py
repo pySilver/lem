@@ -3,15 +3,21 @@ plugin is of another release than the app, and what the refusal tells a task's s
 
 Only the hand-over's commands answer, read by their place in the command: `session next` with its
 flag `--update`, the close of the caller's own pane (`session close --session` with the pane's id,
-so an old pane never closes the fresh one), the check of the handoff and the read of the record.
-None changes a landing. A task's session (`LEM_TASK`) that still carries its task is told the
+so an old pane never closes the fresh one), the check of the handoff and the read of the record;
+and `probe remove` of the session's own task, only while this pane still carries it
+(`carries`), since only the old session knows what its probe holds: a pane that handed the task
+over, a task whose cleanup ran, and a task whose files do not read get the refusal as for any
+other command, so a replaced pane never removes the probe of the pane that took the task over.
+`probe remove` reads no task record, so it answers where this release cannot read it. None
+changes a landing. A task's session (`LEM_TASK`) that still carries its task is told the
 hand-over step by step, with its phase and its exact close, in words that need no stage file: the
 stage files it loaded are the old plugin's; when this release cannot read the task's record, it is
 told that the refusal of `lem task show` is no stop there, and that the fresh session repairs the
 record. One that handed its task over already is told so, and to stop. A task that ended and
 whose cleanup ran already (the board's server cleans a landed task by itself, and wakes a live
 session of it after) gets no hand-over: the session is told to close its own pane and stop. The
-task's files are read only here, on the refusal's path (`app/sessions/guarded.py`).
+task's files are read only here, on the refusal's path (`app/sessions/guarded.py`): for the fix,
+and for `probe remove` alone, whether it answers.
 """
 
 from typing import TYPE_CHECKING
@@ -24,6 +30,10 @@ if TYPE_CHECKING:
 CALLERS = ("AGTERM_SESSION_ID", "AGT_SESSION_ID")
 # The commands of the hand-over that take no condition beside their place.
 READS = (["session", "handoff"], ["task", "show"])
+# The command that answers only in the pane that still carries its task (`carries`).
+PROBE_REMOVE = ("probe", "remove")
+# The option of `probe remove` that takes a value, so that value is no slug.
+PROBE = "--probe"
 LAND = "land"
 CLOSE = "lem session close {slug} --session {pane} --why handoff --when-unselected"
 NEXT_LAND = (
@@ -49,8 +59,12 @@ STEPS = (
     "the commit it left; the fresh session ends it. {next} Under `## Changed files`, one line "
     "for each file not committed yet: a hyphen, its path in backticks, a colon and its "
     "status; then the committed work on one line by its commits, `- the committed work: SHA, "
-    "SHA`; `none` when this session changed no file. 4. Run `lem session next {slug} "
-    "--update`; when it refuses, do what its fix says, then run it again. 5. Run `{close}` in "
+    "SHA`; `none` when this session changed no file. 4. Run `lem probe remove {slug}` when "
+    "this session made a probe; when it refuses, stop what holds the probe the way it was "
+    "started, and run it again; when the probe still stays, say in one line what holds it, "
+    "and stop. Then run `lem session next {slug} --update`; when it refuses, do what its fix "
+    "says, then run it again: a refusal with the code `probe` is yours to fix, not the "
+    "owner's, by `lem probe remove {slug}`. 5. Run `{close}` in "
     "the background, say the `say` of step 4 in one line, and stop."
 )
 UNREAD = (
@@ -87,17 +101,56 @@ def session_named(options: list[str]) -> str | None:
     return None
 
 
+def options_of(words: list[str]) -> list[str]:
+    """The options of the command of `words`: the words after its verb and before a `--`."""
+    options = words[2:]
+    if "--" in options:
+        return options[: options.index("--")]
+    return options
+
+
 def answers(words: list[str], pane: str | None) -> bool:
     """Whether the command of `words`, past `--repo`, is one of the hand-over; its options
     are the words after its verb and before a `--`."""
-    head, options = words[:2], words[2:]
-    if "--" in options:
-        options = options[: options.index("--")]
+    head, options = words[:2], options_of(words)
     if head == ["session", "next"]:
         return "--update" in options
     if head == ["session", "close"]:
         return own_close(options, pane)
     return head in READS
+
+
+def slug_named(options: list[str]) -> str | None:
+    """The slug that `probe remove` names among the words `options`: the first that is no
+    option and no value of `--probe`."""
+    skip = False
+    for word in options:
+        if skip:
+            skip = False
+        elif word == PROBE:
+            skip = True
+        elif not word.startswith("-"):
+            return word
+    return None
+
+
+def carries(
+    words: list[str],
+    start: Path,
+    slug: str | None,
+    environ: Mapping[str, str],
+) -> bool:
+    """Whether `words`, past `--repo`, are `probe remove` of the session's own task `slug`
+    while this pane still carries it; outside a task's session, or for a task whose files do
+    not read, they are not: fail closed."""
+    from lem.app.sessions import guarded
+
+    if slug is None or tuple(words[:2]) != PROBE_REMOVE:
+        return False
+    if slug_named(options_of(words)) != slug:
+        return False
+    found = guarded.seen(start, slug, pane_of(environ))
+    return found is not None and not found.done and found.carried_by is None
 
 
 def own_close(options: list[str], pane: str | None) -> bool:

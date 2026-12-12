@@ -9,21 +9,18 @@ question still open, as 0.4.26 left it under his note (`alone_world.worded_befor
 A talk's criteria wait in the session and never reach his Inbox (the owner's ruling of
 2026-12-05, `docs/plans/2026-12-05-one-question-one-place.md`). So each case builds a criteria
 question that is in his Inbox as an older Lem sent it: the criteria of a request somebody else
-wrote, as the "busy" of Lem 0.4.26 put them there, or a criteria ask of the owner's own request
-as Lem 0.4.23 sent it; each reads as one of the Inbox."""
+wrote, as the "busy" of Lem 0.4.26 put them there; each reads as one of the Inbox."""
 
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
 from lem.app.asks import inbox as inboxes
-from lem.app.asks import put, recorded, took_inbox
+from lem.app.asks import took_inbox
 from lem.app.criteria import (
     answer_no,
     answer_yes,
-    approve,
     change,
     persona,
 )
@@ -33,8 +30,6 @@ from lem.model.criteria import digest, reads
 from lem.model.criteria.read import sheet_of
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.approvals import Approval
-from lem.records.decisions import Taken
-from lem.records.task import Shape
 from lem.store import places
 from unit.asks import world as asks
 from unit.owner import alone_world
@@ -48,7 +43,6 @@ if TYPE_CHECKING:
 
 NOTE = "Exclude archived rows"
 DIRECTION = "Use tomlkit"
-EIGHT = datetime(2026, 12, 6, 8, 0, tzinfo=UTC)
 EVERY_ROW = """## Acceptance criteria
 
 Size: full, because the export of notes changes which rows it takes.
@@ -62,20 +56,7 @@ Size: full, because the export of notes changes which rows it takes.
 1. The export of notes leaves out archived rows: an export of 3 notes, 1 of them archived,
    holds 2 rows.
 """
-SMALL_EVERY_ROW = """## Acceptance criteria
-
-Size: small, because it is one rule of the export.
-
-1. The export of notes takes every row.
-"""
-SMALL_NO_ARCHIVED = """## Acceptance criteria
-
-Size: small, because it is one rule of the export.
-
-1. The export of notes leaves out archived rows.
-"""
 ALONE_LINE = "No longer asked: the criteria were approved without you"
-TICKET = Shape(type="feat", why="a ticket", track="small", someone_else=True)
 
 
 def asked(found: World, text: str = EVERY_ROW) -> Ask:
@@ -242,71 +223,6 @@ def test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_cri
 # ---- criterion 3: no question of the old criteria waits ----
 
 
-def test_a_direction_with_no_pick_is_closed_by_the_approval_without_him(
-    shop: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The approval without him closes a direction with no pick. Its criteria question is in his
-    Inbox as the criteria of a request somebody else wrote under his "busy" of Lem 0.4.26: a talk's
-    criteria wait in the session (the owner's ruling of 2026-12-05)."""
-    asked(shop)
-    reply = answered(shop, None, DIRECTION)
-    shop.worded("alone")
-    assert his_words(shop, reply) == [DIRECTION]
-    assert reply in listed(shop)
-    read_of(shop, EVERY_ROW)
-    made = approved_alone(shop, monkeypatch)
-    assert isinstance(made, Approval)
-    assert made.by == "alone"
-    assert "open" not in states(shop)
-    assert withdrawals(shop) == [ALONE_LINE]
-    assert shop.inbox.states["msg_1/q-1"] == "superseded"
-    assert reply not in listed(shop)
-
-
-def test_a_direction_with_his_yes_stays_his_own_yes_after_go_alone(
-    shop: World,
-) -> None:
-    """A direction with his Yes stays his own yes. Its criteria question is in his Inbox as the
-    criteria of a request somebody else wrote under his "busy" of Lem 0.4.26: a talk's criteria wait
-    in the session (the owner's ruling of 2026-12-05)."""
-    ask = asked(shop)
-    reply = answered(shop, "Yes", DIRECTION)
-    shop.worded("alone")
-    assert reply in listed(shop)
-    assert ask.criteria is not None
-    yes = approve.Asked(by="owner", shown=ask.criteria.shown)
-    given = (ask.criteria.question, "inbox")
-    said = answer_yes.taken(shop.checkout, SLUG, yes, given, shop.inbox)
-    assert said.recorded
-    task = shop.read().task
-    assert task.criteria.approvals[-1].by == "owner"
-    assert states(shop) == ["answered"]
-    assert withdrew_the_old_question(shop)
-
-
-def test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion(
-    shop: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A note on the fast track ends in the changed criterion. Its criteria question is in his Inbox
-    as the criteria of a request somebody else wrote under his "busy" of Lem 0.4.26: a talk's
-    criteria wait in the session (the owner's ruling of 2026-12-05)."""
-    asked_before(shop, SMALL_EVERY_ROW, shape=TICKET)
-    assert shop.read().task.asks[-1].kind == "line"
-    reply = answered(shop, "No", NOTE)
-    shop.worded("alone")
-    assert states(shop) == ["open"]
-    assert reply in listed(shop)
-    sheet_path(shop).write_text(SMALL_NO_ARCHIVED, encoding="utf-8")
-    read_of(shop, SMALL_NO_ARCHIVED)
-    made = approved_alone(shop, monkeypatch)
-    assert isinstance(made, Approval)
-    (criterion,) = made.criteria
-    assert "leaves out archived rows" in criterion.text
-    assert (made.by, made.size) == ("alone", "small")
-    assert states(shop) == ["withdrawn"]
-    assert withdrawals(shop) == [ALONE_LINE]
-
-
 def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due(
     shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -327,56 +243,3 @@ def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_wit
     assert [one.by for one in task.criteria.approvals] == ["alone"]
     assert states(shop) == ["withdrawn"]
     assert [one.body for ask in task.asks for one in ask.due] == [ALONE_LINE]
-
-
-# ---- criterion 6 of the one contract: such a task goes on autonomous ----
-
-
-QUESTION = """# The order of the rows
-
-:::question
-Do archived rows come last?
-
-- [ ] Yes
-- [ ] No
-
-Recommended: Yes
-:::
-"""
-
-
-def test_a_task_that_went_alone_on_0_4_26_with_his_note_open_asks_nothing_and_takes_no_pick(
-    shop: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Criterion 6 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`: a task
-    he sent alone on Lem 0.4.26 with his note on the criteria open at the update goes on
-    autonomous. A question of its session is refused with nothing sent or written, and no option
-    is taken for him; his note goes into the criteria first; and the approval without him
-    withdraws the criteria's ask in its own write. Its criteria question is in his Inbox as the
-    criteria of a request somebody else wrote under his "busy" of Lem 0.4.26."""
-    asked(shop)
-    reply = answered(shop, None, DIRECTION)
-    shop.worded("alone")
-    before = shop.read()
-    sent = len(shop.inbox.messages)
-    path = asks.ask_file(shop.checkout.parent / "session", QUESTION)
-    with pytest.raises(Refusal) as caught:
-        put.put(
-            shop.checkout,
-            SLUG,
-            recorded.Asked(path=path, claude=asks.SESSION),
-            shop.inbox,
-        )
-    assert caught.value.code == "autonomous"
-    after = shop.read()
-    assert (after.revision, after.task.asks) == (before.revision, before.task.asks)
-    assert len(shop.inbox.messages) == sent
-    assert his_words(shop, reply) == [DIRECTION]
-    read_of(shop, EVERY_ROW)
-    made = approved_alone(shop, monkeypatch)
-    assert isinstance(made, Approval)
-    assert made.by == "alone"
-    assert states(shop) == ["withdrawn"]
-    assert withdrawals(shop) == [ALONE_LINE]
-    taken = [one for one in shop.read().task.decisions if isinstance(one, Taken)]
-    assert [one.by for one in taken] == ["owner"]

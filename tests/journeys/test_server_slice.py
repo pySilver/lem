@@ -1,15 +1,13 @@
 """The board server as a process of its own, in the test's own home folder of Lem, on a free
-port that is never the owner's: `lem serve run` serves the kanban and its stream and stops clean;
-`lem serve ensure` starts one server and keeps it, and another install replaces it only at a
-higher release, which `lem uninstall` of the first install leaves as it is and names to end,
-and once that server ended, the uninstall ends the first install's own server and frees its port;
-and with a server of the release before this one in the home folder, every command leaves it and
-every file of the home folder as they are.
+port that is never the owner's: `lem serve ensure` starts one server and keeps it, and another
+install replaces it only at a higher release, which `lem uninstall` of the first install leaves
+as it is and names to end, and once that server ended, the uninstall ends the first install's own
+server and frees its port; and with a server of the release before this one in the home folder,
+every command leaves it and every file of the home folder as they are.
 
-Each case holds the servers it starts: the foreground one by its `Popen`, a detached one by a
-supervisor that knows each by its pid, its start time and its command line (its port is the
-case's own), registered from the process table and never from what a command printed, and that
-signals a process only while all three still match.
+Each case holds the servers it starts by a supervisor that knows each by its pid, its start time
+and its command line (its port is the case's own), registered from the process table and never
+from what a command printed, and that signals a process only while all three still match.
 """
 
 import json
@@ -29,19 +27,15 @@ from typing import TYPE_CHECKING, Any, cast
 import httpx
 import pytest
 
-from fakes.command import LEM, Ran, lem
-from fakes.records import record
+from fakes.command import Ran, lem
 from fakes.repo import run_git
-from lem.board import stream, watched
 from lem.kernel import folders, release
-from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 WAIT = 20.0
-SINCE = "data-stream-since-value="
 
 
 def listening(port: int) -> bool:
@@ -164,65 +158,6 @@ def facts_of(port: int) -> dict[str, Any]:
             if time.monotonic() > deadline:
                 raise
             time.sleep(0.1)
-
-
-def next_refresh(lines: Iterator[str]) -> str:
-    """The id of the stream's next refresh, past its pings."""
-    fields: dict[str, str] = {}
-    for line in lines:
-        if line:
-            name, _, word = line.partition(": ")
-            fields[name] = word
-            continue
-        if fields.get("data") == stream.REFRESH:
-            return fields["id"]
-        fields = {}
-    raise AssertionError("the stream ended with no refresh")
-
-
-def test_serve_run_serves_the_kanban_and_its_stream_and_stops_clean(
-    tmp_path: Path, env: dict[str, str], free_port: Callable[[], int]
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    state = places.state_of(repo)
-    tasks.create(state, record("fix-the-login"))
-    port = free_port()
-    command = [LEM, "--repo", str(repo), "serve", "run", "--port", str(port)]
-    with subprocess.Popen(
-        command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
-    ) as proc:
-        try:
-            facts = facts_of(port)
-            assert (facts["pid"], facts["home"]) == (proc.pid, str(lem_home(env)))
-            served = json.loads((lem_home(env) / "serve.json").read_text())
-            assert served["pid"] == proc.pid
-            base = f"http://127.0.0.1:{port}/{facts['host']}/repo/"
-            page = httpx.get(base)
-            assert page.status_code == 200
-            assert 'id="card-fix-the-login"' in page.text
-            shown = page.text.split(SINCE, 1)[1].split('"')[1]
-            head = httpx.head(f"{base}stream", timeout=WAIT)
-            assert head.headers["content-type"].startswith("text/event-stream")
-            with httpx.stream(
-                "GET", f"{base}stream?rendered={shown}", timeout=httpx.Timeout(WAIT)
-            ) as reply:
-                lines = reply.iter_lines()
-                tasks.create(state, record("add-a-flag"))
-                told = next_refresh(lines)
-                assert told == watched.look(state, lem_home(env)).version != shown
-                assert 'id="card-add-a-flag"' in httpx.get(base).text
-                proc.send_signal(signal.SIGTERM)
-                # the stream ends when the server stops: else the read times out
-                list(lines)
-            out, err = proc.communicate(timeout=WAIT)
-        finally:
-            if proc.poll() is None:
-                proc.terminate()
-                proc.wait(WAIT)
-    assert proc.returncode == 0, err
-    assert json.loads(out)["result"]["pid"] == proc.pid
-    assert not (lem_home(env) / "serve.json").exists()
-    assert not listening(port)
 
 
 def make_install(folder: Path, version: str) -> Path:

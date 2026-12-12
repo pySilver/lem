@@ -1,5 +1,5 @@
-"""The landing page at the site's root, landing/index.html by hand: the install lines of the
-install guide, the way into each page of the docs and no guide text of its own."""
+"""The landing page of the site, at its root, landing/index.html by hand: the install lines of
+the install guide, the way into each page of the docs and no guide text of its own."""
 
 import re
 import tomllib
@@ -18,7 +18,7 @@ INSTALL = (
     "claude plugin install lem@lem --scope project",
 )
 # The landing page holds the pitch, the install and the names of the guides: 190 words on
-# 2026-11-27, 231 on 2026-12-07 with the line that a decision comes first. One paragraph of a guide on it would
+# 2026-11-27, 231 on 2026-12-07 with the line on a decision. One paragraph of a guide on it would
 # take it over this bound.
 LANDING_WORDS = 240
 CONFIG = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))

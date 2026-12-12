@@ -1,6 +1,7 @@
 """Read a task file and name the files that a workspace scan reads. A record of the release
-before is read in the form this release writes where the two differ (`night_form.py`), and the
-release stop of an older Lem is read gone (`old_stop.py`). A body that does not decode as a
+before is read in the form this release writes where the two differ (`night_form.py`), the
+release stop of an older Lem is read gone (`old_stop.py`), and so is a hold that waits for a
+release of Lem older than the one that runs (`release_wait.py`). A body that does not decode as a
 record of this release is the fault `Unread` (`unread.py`), whose fix is the repair by the task's
 own session."""
 
@@ -10,7 +11,7 @@ import msgspec
 
 from lem.kernel.errors import Fault, Refusal
 from lem.records.record import Record
-from lem.store import guard, night_form, old_stop, places, unread
+from lem.store import guard, night_form, old_stop, places, release_wait, unread
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -82,7 +83,7 @@ def read(path: Path, body: bytes | None = None) -> Record:
     named = record.task.slug
     if named != slug or not places.SLUG.fullmatch(slug):
         raise Fault(f"{path} is no task record for {slug}: it names {named}")
-    return old_stop.read(night_form.read(record))
+    return release_wait.read(old_stop.read(night_form.read(record)))
 
 
 def required(path: Path) -> Record:

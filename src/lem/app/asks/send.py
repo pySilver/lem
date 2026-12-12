@@ -4,12 +4,11 @@
 The ask and its idempotency key are on record before the send; the send is its stored text in
 its thread with that key, so a second send of the same ask, by this session, a later one or Lem's
 server, returns the first message (`plannotator inbox --help`, `idempotency_key`; the same holds
-when the two senders differ: a run of 0.29.18 on 2026-12-04, by the case of
-`tests/contract/test_plannotator.py` read at 2b0b24b0c, which no test runs now); the receipt is
-written after it, with the sender and each question's key in the message, onto the ask as the
-record holds it then. A receipt of a send the Inbox returned from before (`replayed`) leaves one
-already on record as it is: that one names the sender of the message. The receipt keeps when the
-ask reached the owner's Inbox, where the weekly digest's count of his waits starts each wait
+when the two senders differ); the receipt is written after
+it, with the sender and each question's key in the message, onto the ask as the record holds it
+then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
+record as it is: that one names the sender of the message. The receipt keeps when the ask reached
+the owner's Inbox, where the weekly digest's count of his waits starts each wait
 (`addons/inbox/waited.py`).
 
 A line or the criteria of a talk wait in the task's session alone (`model/asks/place.py`), and

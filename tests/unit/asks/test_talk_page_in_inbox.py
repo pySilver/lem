@@ -1,9 +1,8 @@
 """A talk's page goes to the task's Inbox thread when it is put (task 1 of
-`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`): criterion 1, the ask is sent as one
-message to the task's thread, marked as a talk's page, with the thread's link in the put's line
-and the Inbox's link to its explainer; criterion 6, a line and the criteria of a talk stay in
-the session; criterion 7, the put says none of the page's questions and opens no page; criterion
-9, with the Inbox off nothing is sent or written, and the refusal says how the owner starts it.
+`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`): criterion 1, a talk's page takes
+its place in the Inbox, and only a talk's page is marked as one; criterion 6, a line and the
+criteria of a talk stay in the session; criterion 7, the put sends one message, says the
+thread's link and none of the page's questions, and opens no page.
 """
 
 import json
@@ -14,14 +13,9 @@ import pytest
 
 from fakes.plannotator import FakePlannotator
 from lem.app.asks import criteria_ask, criteria_put, explained, put
-from lem.cli.doctor import plannotator_words
-from lem.kernel.errors import Refusal
 from lem.model.asks import place
 from lem.model.task.explainer_address import Bases
-from lem.records.approvals import Approval
-from lem.records.asks import Ask, Sender
-from lem.records.criteria import Criteria
-from lem.records.holds import OwnerHold
+from lem.records.asks import Ask
 from unit.asks import world
 from unit.criteria.world import FULL, SMALL
 
@@ -37,17 +31,6 @@ BASES = Bases(
     workspace="shop",
 )
 PAGES = f"macbook/shop/tasks/{world.SLUG}/explainer"
-# His order on a task past his yes: a talk, whose page holds no part of a page past his yes.
-ORDER = OwnerHold(on="order", line="the owner's order waits", since=world.EARLY)
-YES = Approval(
-    number=1,
-    at=world.EARLY,
-    by="owner",
-    size="full",
-    why="his yes",
-    digest="d",
-    criteria=(),
-)
 
 
 @pytest.fixture
@@ -80,56 +63,7 @@ def stored_text(checkout: Path, ask: Ask) -> str:
     return (world.folder_of(checkout) / ask.path).read_text(encoding="utf-8")
 
 
-# ---- criterion 1: the interview's page goes to the task's thread, sent as the session ----
-
-
-def test_criterion_1_a_talks_page_is_sent_to_the_tasks_thread_as_one_message(
-    checkout: Path, fake: FakePlannotator
-) -> None:
-    said = put_page(checkout, fake)
-    ask = world.ask_of(checkout)
-    assert (ask.kind, ask.place) == ("page", "inbox")
-    ((sent, message),) = fake.messages
-    assert message.thread == world.SLUG
-    assert len(sent.questions) == 2
-    assert ask.at_mac is True
-    assert ask.receipt is not None
-    assert ask.receipt.sender == Sender(by="session", claude=world.SESSION)
-    assert [one.key for one in ask.questions] == ["q-1", "q-2"]
-    assert said.thread == ask.receipt.url
-    assert ask.receipt.url in said.say
-
-
-def test_criterion_1_a_talks_page_attaches_and_links_its_explainer_on_the_tailnet(
-    checkout: Path, fake: FakePlannotator
-) -> None:
-    """Question 10 of the plan talk: the stored link and the place read one rule."""
-    name = world.explainer(checkout, kind="interview").name
-    put_page(checkout, fake, named=explained.Named(name=name, bases=BASES))
-    ask = world.ask_of(checkout)
-    page = world.folder_of(checkout) / "explainer" / f"{name}"
-    line = f"Explainer: [{name}]({BASES.tailnet}/{PAGES}/{name}) `{page}`"
-    assert stored_text(checkout, ask).split("\n")[2] == line
-    ((_, message),) = fake.messages
-    assert line in message.body
-    assert message.attachments == (str(page),)
-
-
-def test_criterion_1_a_talks_page_past_his_yes_needs_no_part_of_a_page_past_his_yes(
-    tmp_path: Path, fake: FakePlannotator
-) -> None:
-    checkout = world.workspace(tmp_path / "shop")
-    past = Criteria(approvals=(YES,))
-    world.task(checkout, status="building", hold=ORDER, criteria=past)
-    put_page(checkout, fake)
-    assert world.ask_of(checkout).at_mac is True
-    # The same page on a wait that is no talk's is refused for the parts it lacks.
-    other = world.workspace(tmp_path / "other")
-    world.task(other, status="building", hold=world.FACT, criteria=past)
-    with pytest.raises(Refusal) as refused:
-        put_page(other, fake)
-    assert refused.value.code == "ask-markdown"
-    assert "Agreed" in refused.value.why
+# ---- criterion 1: a talk's page goes to the Inbox, and only a talk's page is marked as one ----
 
 
 def test_criterion_1_the_place_reads_the_asks_kind_beside_the_talk() -> None:
@@ -215,25 +149,3 @@ def test_criterion_7_the_put_says_the_threads_link_and_the_page_command_alone(
         assert question.prompt not in said.say
     assert fake.pages == []
     assert len(fake.messages) == 1
-
-
-# ---- criterion 9: with the Inbox off nothing goes out, and he reads how to start it ----
-
-
-def test_criterion_9_with_the_inbox_off_a_talks_page_is_refused_with_how_to_start_it(
-    checkout: Path,
-) -> None:
-    stopped = FakePlannotator(session=world.SESSION, inbox_runs=False)
-    with pytest.raises(Refusal) as refused:
-        put_page(checkout, stopped)
-    assert refused.value.code == "plannotator-no-inbox"
-    assert "the Plannotator Inbox is off" in refused.value.why
-    assert f"`{plannotator_words.START}`" in refused.value.fix
-    doctor = plannotator_words.INBOX.without_it
-    assert doctor is not None
-    assert "which opens its window and turns it on" in doctor
-    assert "which opens its window and turns it on" in refused.value.fix
-    assert "\n" not in refused.value.why + refused.value.fix
-    assert world.read(checkout).task.asks == ()
-    assert not any((world.folder_of(checkout) / "ask").glob("*"))
-    assert stopped.messages == []

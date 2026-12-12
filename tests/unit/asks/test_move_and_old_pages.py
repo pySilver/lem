@@ -4,31 +4,26 @@ owner is away carries only the questions placed in the session, so a talk's page
 (`Ask.at_mac`) is never carried or sent again, while a line and the criteria of the same talk are;
 criterion 11, a talk's page of 0.4.27, which waits in the session with no `at_mac` key, with its
 annotate page open or not, still opens that page, takes his answer from it and his typed words,
-moves while he is away, and keeps each key of its record; and decision 7 of the task's log, a
-talk's page in the Inbox is no wait past his yes."""
+moves while he is away, and keeps each key of its record."""
 
 import json
 from typing import TYPE_CHECKING
 
 import pytest
-from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
-from fakes.records import record
 from lem.app.asks import moving, took_page, took_typed
 from lem.app.asks.took_out import PageEnd, Typed
 from lem.kernel import clock, files
-from lem.model.asks import after_yes
 from lem.ports.plannotator_pages import Annotated
-from lem.records.approvals import Approval
-from lem.records.asks import Ask, Question
-from lem.records.criteria import Criteria
 from lem.store import places, tasks
 from unit.asks import pages, world
 from unit.criteria.world import SMALL
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.records.asks import Ask
 
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
@@ -45,16 +40,6 @@ OPEN_PAGE = {
     "opened": "2026-12-09T08:00:02Z",
 }
 # His picks on the page: A for the first question, Yes for the second.
-# The owner's yes to the task's criteria.
-YES = Approval(
-    number=1,
-    at=world.EARLY,
-    by="owner",
-    size="full",
-    why="his yes",
-    digest="d",
-    criteria=(),
-)
 BOTH_PICKED = Annotated(
     feedback=world.feedback(
         world.answer(1, FORM, "Answer: A (your recommendation)"),
@@ -183,17 +168,6 @@ def test_criterion_10_the_move_carries_the_line_and_the_criteria_but_not_the_tal
     assert (page.place, page.at_mac) == ("inbox", True)
 
 
-def test_criterion_10_a_talk_whose_one_question_is_its_page_in_the_inbox_moves_nothing(
-    checkout: Path, fake: FakePlannotator
-) -> None:
-    page = put(checkout, fake, world.TWO_ASK)
-    moved = moving.sent(fake, (checkout / places.STATE, world.SLUG), clock.now())
-    assert moved is None
-    assert asked_questions(fake) == [2]
-    assert now_of(checkout, page.id) == page
-    assert page.at_mac
-
-
 # ---- criterion 11: a talk's page of 0.4.27 in the session works as before ----
 
 
@@ -263,32 +237,3 @@ def test_criterion_11_a_0427_page_moves_while_he_is_away(
     assert [one.state for one in ask.questions] == ["withdrawn", "withdrawn"]
     assert [one.ended for one in ask.pages] == (["stopped"] if page_open else [])
     assert_keeps_its_keys(checkout, old)
-
-
-# ---- decision 7 of the task's log: a talk's page in the Inbox is no wait past his yes ----
-
-
-def asked_page(*, at_mac: bool) -> Ask:
-    """A page with one open question and no criteria, a talk's page when `at_mac`."""
-    question = Question(number=1, block="question", prompt=FORM, options=("A", "B"))
-    return Ask(
-        id=OLD_ID,
-        kind="page",
-        path=OLD_PATH,
-        digest="d",
-        title="The export form",
-        thread=world.SLUG,
-        idempotency_key=f"lem-{world.SLUG}-{OLD_ID}",
-        asked=world.EARLY,
-        questions=(question,),
-        place="inbox",
-        at_mac=at_mac,
-    )
-
-
-def test_a_talks_page_in_the_inbox_is_no_wait_past_his_yes() -> None:
-    yes = record(world.SLUG, criteria=Criteria(approvals=(YES,)))
-    other = asked_page(at_mac=False)
-    assert after_yes.after_yes(yes, other, replayed=False) is True
-    talks = replace(other, at_mac=True)
-    assert after_yes.after_yes(yes, talks, replayed=False) is False

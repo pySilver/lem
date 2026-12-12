@@ -8,7 +8,10 @@ the drop. An ended task stays ended. A parked task leaves its park by a resume o
 seat's block by the owner's go on (`lem seat again`) or a drop, the block of a record repaired
 with a loss by his go on (`lem task repair --confirmed`) or a drop, and the stop after review
 rounds that keep leaving a must-fix, with its hold, with none after an update or under another
-hold, by the owner's answer or a drop. Each move of `lem task move`, of his word that starts a
+hold, by the owner's answer or a drop. A hold that waits for a release of Lem refuses every move
+but a drop, and a newer Lem lifts it; a hold that waits for the owner's step lets a task in its
+landing (`landing`, `open`) move to the status it has, which is his go on that clears it
+(`model/landing/waits_for.py`). Each move of `lem task move`, of his word that starts a
 queued task and of `lem task build`, the three ways into a build, is written through
 `move_write.moved`, the one place that checks the holds and the stop for it, under the record's
 lock.
@@ -18,7 +21,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import other_hold, review_run, review_stop
+from lem.model.landing import other_hold, review_run, review_stop, waits_for
 from lem.model.task import queue
 from lem.records.base import Frozen
 from lem.records.holds import Blocked, Parked
@@ -60,8 +63,8 @@ WAKE = "a reply or a message about it that comes now is a stale wake-up: nothing
 
 def held_refusal(task: Task, status: Status) -> Refusal | None:
     """Why the task's hold refuses `status`: a park, a seat that failed, a record repaired with
-    a loss, or the stop after review rounds that keep leaving a must-fix, which waits for the
-    owner's answer."""
+    a loss, a hold that waits for a release of Lem, or the stop after review rounds that keep
+    leaving a must-fix, which waits for the owner's answer."""
     hold, slug = task.hold, task.slug
     if isinstance(hold, Parked) and status != DROPPED:
         return Refusal(
@@ -83,10 +86,31 @@ def held_refusal(task: Task, status: Status) -> Refusal | None:
             "go on lifts that block",
             f"lem task repair {slug} --confirmed on his word; a drop ends it",
         )
+    return owner_refusal(task, status)
+
+
+def owner_refusal(task: Task, status: Status) -> Refusal | None:
+    """Why a hold that only the owner lifts refuses `status`: a hold that waits for a release
+    of Lem, or the stop after review rounds that keep leaving a must-fix; a drop passes."""
+    waits = waits_for.held(task)
+    if status == DROPPED:
+        return None
+    if waits is not None and waits_for.release_of(task) is not None:
+        return release_refusal(task.slug, waits)
     stopped = review_stop.waiting(task)
-    if stopped is not None and status != DROPPED:
-        return stop_refusal(slug, stopped.why, stopped.fix)
+    if stopped is not None:
+        return stop_refusal(task.slug, stopped.why, stopped.fix)
     return None
+
+
+def release_refusal(slug: str, hold: Blocked) -> Refusal:
+    """The refusal of a move while a hold waits for a release of Lem, which only a newer Lem
+    lifts."""
+    return Refusal(
+        "release-wait",
+        f"{slug} {hold.why}, and only a newer Lem lifts that hold",
+        f"{hold.fix}; a drop ends it",
+    )
 
 
 def stop_refusal(slug: str, why: str, fix: str) -> Refusal:
@@ -124,8 +148,12 @@ def unheld_stop(record: Record, status: Status) -> Refusal | None:
 def landing_refusal(
     task: Task, status: Status, start_over: str | None
 ) -> Refusal | None:
-    """Why a move of a task with its landing, or into it, is refused."""
+    """Why a move of a task with its landing, or into it, is refused; a move of a task in its
+    landing to the status it has passes while a hold waits for the owner's step, which that
+    move clears (his go on)."""
     slug, now = task.slug, task.status
+    if status == now and start_over is None and go_on(task):
+        return None
     if status in BY_LAND:
         return Refusal(
             MOVE,
@@ -146,6 +174,12 @@ def landing_refusal(
             "refusal names it",
         )
     return None
+
+
+def go_on(task: Task) -> bool:
+    """Whether a move of the task to the status it has is the owner's go on that clears a hold
+    of his step: the task is in its landing, and such a hold stands."""
+    return task.status in LANDING and waits_for.step_of(task) is not None
 
 
 def refusal(task: Task, status: Status, start_over: str | None) -> Refusal | None:

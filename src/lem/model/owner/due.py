@@ -22,6 +22,7 @@ from lem.model.landing import (
     phases,
     review_stop,
     taker,
+    waits_for,
 )
 from lem.model.landing.world import Due
 from lem.model.owner import merging
@@ -49,13 +50,15 @@ QUEUED = Due(
 
 def due_of(look: Look) -> Due | None:
     """The task's due step from its record and the last look; None for a landing that
-    prepares, whose step only the world names. The stop after review rounds that keep leaving
-    a must-fix comes before the due step of an open request (`opened`)."""
+    prepares, whose step only the world names. The wait on a hold of a refusal that only the
+    owner clears (`waits_for.due`), then the stop after review rounds that keep leaving a
+    must-fix, come before the due step of an open request (`opened`), so that no merge of the
+    owner's or the server's is due beside the hold."""
     record = look.record
     settled = phases.settled(record)
     if settled is not None or record.task.status != "open":
         return settled
-    return review_stop.stopped(record) or opened(look)
+    return waits_for.due(record) or review_stop.stopped(record) or opened(look)
 
 
 def opened(look: Look) -> Due:

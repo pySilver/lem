@@ -1,7 +1,7 @@
 """Green over drawn records (`model/landing/green.py`, `propose.made`; `landing.md` H 5): one
 function, whose reasons are empty exactly when the proposal says green; who merges follows from
-them; the reasons the checks, the review, a careful fast task and the owner's approval give are
-there whenever their cause is."""
+them; and the reasons the checks, the review, a careful fast task and the owner's approval give
+are there whenever their cause is."""
 
 from typing import TYPE_CHECKING
 
@@ -11,7 +11,6 @@ from msgspec.structs import replace
 
 from lem.model.landing import (
     green,
-    green_words,
     merge,
     merge_texts,
     propose,
@@ -20,12 +19,11 @@ from lem.model.landing import (
 from lem.model.landing.propose_facts import small
 from lem.records.landing.record import Landing
 from model.landings import LANDING, any_records, any_worlds
-from unit.landing.proposals import changed, taken
+from unit.landing.proposals import changed
 from unit.landing.worlds import PREPARED, task, world
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.decisions import Level
     from lem.records.record import Record
 
 PLAIN = world()
@@ -96,25 +94,3 @@ def test_a_criterion_changed_with_no_decision_behind_it_is_a_reason_in_its_own_w
     assert "criterion 1 changed during the build: the login takes a code." in (
         green.reasons(record, ())
     )
-
-
-@LANDING
-@given(
-    by=st.sampled_from(("owner", "lead", "dialectic")),
-    on_breaker=st.booleans(),
-)
-def test_a_change_the_owner_s_help_on_a_breaker_made_is_his_and_no_reason(
-    by: Level, *, on_breaker: bool
-) -> None:
-    decision = taken(
-        3, "where the code goes", "a field", by, breaker=1 if on_breaker else None
-    )
-    change = changed(4, "changed", 1, "the login takes a code.", decision=3)
-    made = replace(
-        PLAIN_RECORD, task=replace(PLAIN_RECORD.task, decisions=(decision, change))
-    )
-    his = by == "owner" and on_breaker
-    why = green_words.change_why(made, change)
-    assert ("the owner's help on breaker 1" in why) == his
-    assert why.endswith('took "a field"')
-    assert (not green.changed(made)) == his

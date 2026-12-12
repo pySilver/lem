@@ -54,7 +54,9 @@ it the command runs again.
   track (`stages/land-owner.md`): the repair builder below. For `criteria-differ` the builder puts
   each criterion's words back to the approved ones with each recorded change (`lem decisions
   changes SLUG` gives them) and changes no criterion; a criterion that must change is the owner's,
-  as below;
+  as below. A `criteria` refusal whose why says that a git of the run failed is no builder's: the
+  run put the hold of the owner's step on the task, and its fix names his step and his go on
+  ("A hold for the owner" of `stages/land.md`);
 - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change, "stop
   the checks") says what comes next;
 - a refusal `contract-moved`: the criteria changed while the checks ran, and nothing needs a
@@ -195,21 +197,30 @@ make the refusal. Its why gives the body's size, the limit and the body's larges
 name: `the head`, `the results`, `Decided without a person` or `Decided with the owner`. The same
 record and the same notes make the same body, so the step refuses again until that part is
 shorter. The fold `Decided without a person` holds the lines of the notes' `## Decisions` after the
-record's own: when it is the largest part and those lines are long, they are your notes: say the
-same in fewer words in `notes.md` and run the step again; none of it is a commit. Every other part,
-and one that stays the largest once your notes are short, Lem writes from the task's record, and
-its size is a defect of Lem: tell the owner in one line, with the refusal's why, and wait for his
-word.
+record's own, and the step prints the body once more without them. When that body fits, the
+refusal puts no hold, and its fix says so: they are your notes: say the same in fewer words in
+`notes.md` and run the step again; none of it is a commit. When that body is still over the limit,
+the why says so: Lem's own lines, which it writes from the task's record, make the body too long,
+and only a release of Lem makes them shorter. The step puts the hold of a release on the task
+before it refuses, and its fix says that the task waits for a release of Lem after the one that
+runs: say the refusal's why in one line, once, and wait as "A hold for the owner" of
+`stages/land.md` says.
 
 An edit of the body after the proposal (the merge review's lines, the line of a decision taken for
 the owner later, `lem land merged`) adds its lines to the text GitHub holds, and is refused the
 same way before it is sent: `text`, with a why that gives the size, its larger part (`the text on GitHub`
-or `the merge's lines`) and what to cut. A decision logged later passes that why on. The text waits
-on record, and the merge agent's call to the owner waits with it. Tell the owner in one line, with
-the refusal's why; do not give the same reply again, which makes the same body and the same
-refusal. When the larger part is `the text on GitHub`, the cut is his: he shortens the text on
-GitHub, his own words or a body an earlier release of Lem wrote, since no proposal is due on an
-open pull request or after its merge. The refusal's fix is then the step after his cut: before the
-merge, `lem land next SLUG` and the step it gives; after it, `lem land merged SLUG`. When it is
-`the merge's lines`, they are Lem's own and their size is a defect of Lem: wait for his word, and
-run no step for the edit.
+or `the merge's lines`) and what to cut. The merge's lines are each line the edit needs, those
+GitHub holds already and those it adds, each with its line break; the rest is the text on GitHub.
+A decision logged later passes that why on. The text waits on record, and the merge agent's call
+to the owner waits with it. Do not give the same reply again, which makes the same body and the
+same refusal. When the merge's lines alone fit, the cut is his, whichever part is larger: he
+shortens the text on GitHub, his own words or a body an earlier release of Lem wrote, since no
+proposal is due on an open pull request or after its merge. Tell him in one line, with the
+refusal's why. The refusal's fix is then the step after his cut: before the merge,
+`lem land next SLUG` and the step it gives; after it, `lem land merged SLUG`. When the merge's
+lines alone are over the limit, no cut of his makes the body fit: what to cut says so, the edit
+put the hold of a release on the task before it refused, and you run no step for the edit. Say
+the refusal's why in one line, once, and wait as "A hold for the owner" of `stages/land.md` says.
+After a newer Lem, the board's retry at its look at GitHub makes the edit again, or
+`lem land merged SLUG` after GitHub's merge; a merge read that the refusal cut off is not on
+record, and `lem land next SLUG` names `merge-review` again.

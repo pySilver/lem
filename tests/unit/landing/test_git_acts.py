@@ -14,31 +14,35 @@ checkout or the owner's linked worktree on the base, and none otherwise.
 """
 
 import dataclasses
+import io
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
 from msgspec.structs import replace
+from PIL import Image
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app.landing import (
     explainer_end,
+    explainer_made,
     explainer_page,
+    explainer_round,
     frame,
     merge_world,
     propose,
     propose_push,
 )
 from lem.app.tasks import where
+from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean, invariants
 from lem.model.landing import propose as proposal
 from lem.model.landing.world import Rules
-from lem.store import tasks
+from lem.store import places, tasks
 from unit.landing.proposals import FULL_NOTES
-from unit.landing.test_pull_request_explainer import drafted, seen_of
 from unit.landing.worlds import (
     BRANCH,
     MERGED,
@@ -55,8 +59,12 @@ from unit.task.spaces import workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.base import Moment
     from lem.records.record import Record
 
+NOW = clock.now()
+PAGE = "<!DOCTYPE html>\n<html><body><main>The change</main></body></html>\n"
+MARKDOWN = "# The change of fix-the-login\n"
 PROTECTED = replace(RULES, protected=("stable",))
 # A part's base is its feature's branch, which the owner may protect too.
 FEATURE = "feature/report-notes"
@@ -70,6 +78,42 @@ INVARIANTS = [
     (FEATURE, FEATURE_BASE, "merges", True),
     *[(BRANCH, PROTECTED, does, False) for does in ACTS],
 ]
+
+
+def png() -> bytes:
+    """A small PNG picture, as `take-screenshot` writes one."""
+    kept = io.BytesIO()
+    Image.new("RGB", (8, 4), "white").save(kept, "PNG")
+    return kept.getvalue()
+
+
+def seen_of(
+    space: places.Workspace, *, skill: bool = True, tip: str = TIP, now: Moment = NOW
+) -> explainer_round.Seen:
+    """What `lem land explainer` reads while the landing prepares."""
+    record = tasks.read(space.state, "fix-the-login")
+    return explainer_round.Seen(
+        record=record,
+        state=space.state,
+        folder=places.task_folder(space.state, record.task.slug),
+        worktree=space.checkout / ".lem" / "worktrees" / record.task.slug,
+        tip=tip,
+        skill=skill,
+        now=now,
+    )
+
+
+def drafted(
+    folder: Path, tip: str = TIP, picture: bytes = b""
+) -> explainer_made.Drafts:
+    """The builder's three drafts of the page of `tip`, where the command names them."""
+    found = explainer_made.drafts_of(folder, tip)
+    assert found.picture is not None
+    found.page.parent.mkdir(parents=True, exist_ok=True)
+    found.page.write_text(PAGE, encoding="utf-8")
+    found.markdown.write_text(MARKDOWN, encoding="utf-8")
+    found.picture.write_bytes(picture or png())
+    return found
 
 
 @pytest.mark.parametrize(

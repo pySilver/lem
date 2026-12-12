@@ -7,8 +7,8 @@ own refusal: the landing's `base` (`app/landing/base_setup.py`) and a feature's 
 the checks of its merge (`app/tasks/sync_checks.py`).
 
 Each command runs in the project's own shell line, its output into `setup.log` of the task's
-folder. A command that fails stops the rest; in a new worktree it is refused with its exit, and
-the worktree stays.
+folder; a probe's setup into a log of its own there (`probes.py`). A command that fails stops
+the rest; in a new worktree it is refused with its exit, and the worktree stays.
 """
 
 import os
@@ -45,14 +45,16 @@ def ran(command: str, worktree: Path, log: Path) -> Ran:
     return Ran(command=command, exit=code)
 
 
-def ran_all(commands: Commands, worktree: Path, folder: Path) -> tuple[Ran, ...]:
-    """Run `commands` one by one in `worktree`, the log new in `folder`; the first that fails
-    is the last it runs."""
-    log = folder / LOG
-    log.write_bytes(b"")
+def ran_all(
+    commands: Commands, worktree: Path, folder: Path, *, log: str = LOG
+) -> tuple[Ran, ...]:
+    """Run `commands` one by one in `worktree`, the log `log` new in `folder`; the first that
+    fails is the last it runs."""
+    written = folder / log
+    written.write_bytes(b"")
     done: list[Ran] = []
     for command in commands:
-        one = ran(command, worktree, log)
+        one = ran(command, worktree, written)
         done.append(one)
         if one.exit != 0:
             break

@@ -29,7 +29,7 @@ export default defineConfig([
   ...neostandard(),
   // The board's sources: ES modules for the browser, which esbuild bundles into one classic script.
   {
-    files: ['tools/board-kit/**/*.js', 'tests/unit/board/pages/browser.js'],
+    files: ['tools/board-kit/**/*.js'],
     extends: [neostandard({ env: ['browser'] })],
   },
   {

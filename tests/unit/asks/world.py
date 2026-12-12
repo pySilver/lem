@@ -1,14 +1,14 @@
 """A workspace for the cases of a task's asks: a checkout with Lem set up, a task in it, the
 session's ask files, and the fake Plannotator as its Inbox, all in the case's own folder."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
 from msgspec.structs import replace
 
-from fakes.records import MOMENT, record
+from fakes.records import record
 from lem.app.asks import (
     criteria_ask,
     criteria_draft,
@@ -26,7 +26,6 @@ from lem.app.tasks import explainers as task_explainers
 from lem.kernel import clock
 from lem.model.asks import criteria_text, explaining, kept, kind, made, reading
 from lem.model.criteria.read import sheet_of
-from lem.model.task import explainers
 from lem.records.ask_steps import Page
 from lem.records.asks import Sender
 from lem.records.holds import OwnerHold
@@ -37,6 +36,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from fakes.plannotator import FakePlannotator
+    from lem.model.task import explainers
     from lem.ports.plannotator import Plannotator
     from lem.records.asks import Ask
     from lem.records.record import Record
@@ -55,8 +55,6 @@ FACT = OwnerHold(
 )
 # A request somebody else wrote.
 SOMEONE = Shape(type="feat", why="a ticket", track="full", someone_else=True)
-# The record of a night's task before the autonomous key, with the night's original word.
-NIGHTS = {"night": date(2026, 12, 5), "mode": "alone", "mode_since": MOMENT}
 
 # The interview of criterion 1: three ready questions, each with its options and the session's
 # guess, one with a chart. Each choice that is no bare Yes and No holds its context, a numbered
@@ -186,13 +184,6 @@ def explainer(
     draft = task_explainers.Draft(kind=kind, page=page, markdown=markdown)
     done = task_explainers.placed(checkout / places.STATE, slug, draft, None)
     return explained.Named(name=done.name)
-
-
-def with_explainer(checkout: Path, text: str, name: str = "question-1.html") -> str:
-    """`text` as Lem stores it with the line of the explainer `name` under its title, at no
-    board address."""
-    path = folder_of(checkout) / explainers.relative(name)
-    return explaining.under_title(text, explaining.line_of(name, str(path), None))
 
 
 def is_page(path: Path) -> bool:

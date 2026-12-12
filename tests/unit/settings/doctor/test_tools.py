@@ -1,14 +1,18 @@
 """The rows of the agents and the skills on a machine of stand-ins: no row for agdoc nor a task
 picker, a builder file in the home is not Lem's, and a task's worktree finds the project's own
-builder in the main checkout."""
+builder in the main checkout; and the row of cronn, which is optional, for the night and the
+retro."""
 
+import json
 from typing import TYPE_CHECKING
 
 import pytest
 
 from lem.cli.doctor import agents
 from lem.cli.doctor.browser import CHROME
+from lem.cli.doctor.row import reported
 from lem.cli.doctor.rows import gathered
+from lem.cli.doctor.tools import cronn_row
 from unit.settings.doctor.stage import Stage, script
 
 if TYPE_CHECKING:
@@ -100,3 +104,22 @@ def test_a_tasks_worktree_finds_the_projects_own_builder_in_the_main_checkout(
     )
     assert "claude plugin install lem@lem" in (row.without_it or "")
     assert "setup" not in (row.without_it or "")
+
+
+def test_cronn_is_optional_for_the_night_and_the_retro_and_names_its_formula(
+    stage: Stage,
+) -> None:
+    absent = cronn_row(stage.look())
+    assert (absent.need, absent.found, absent.running) == ("optional", False, False)
+    assert reported((absent,)).ok is True
+    assert "scheduled night and retro" in absent.used_for
+    said = absent.without_it or ""
+    assert "`/lem night`" in said
+    assert "`/lem retro`" in said
+    assert "`brew install umputun/apps/cronn`" in said
+    assert "https://cronn.umputun.dev" in said
+    assert (absent.formula, absent.guide) == (
+        "umputun/apps/cronn",
+        "https://cronn.umputun.dev",
+    )
+    assert "free hour" not in json.dumps([absent.used_for, absent.without_it])

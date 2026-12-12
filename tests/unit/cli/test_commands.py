@@ -117,11 +117,12 @@ def logged_fault(out: str, err: str, log: Path) -> None:
 
 
 def version_only(out: str, err: str, log: Path) -> None:
-    """One JSON object of `root`, `version` and `commit`, with no envelope's key."""
+    """One JSON object of `root`, `version`, `commit`, `runs` and `moved`, with no envelope's
+    key."""
     assert err == ""
     said = json.loads(out)
     assert isinstance(said, dict)
-    assert set(said) == {"root", "version", "commit"}
+    assert set(said) == {"root", "version", "commit", "runs", "moved"}
 
 
 def refuses(call: due.Call) -> object:

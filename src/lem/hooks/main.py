@@ -15,14 +15,15 @@ fault `hooks/run` answers with its own text match and warning. A selector's modu
 imported only when it runs. When the plugin Claude Code loaded (`CLAUDE_PLUGIN_ROOT`) and this app
 are two versions, every selector but `session-start` and `reach` does nothing and says nothing,
 `session-start` says the one line that names the half behind, and `reach` answers as it answers a
-fault of its own guard.
+fault of its own guard; but not while this app is Lem's own build of `main` (`switch.py`), where
+every selector answers whatever the plugin's version, as every command of `lem` does there.
 """
 
 import importlib
 import os
 import sys
 
-from lem.hooks import versions
+from lem.hooks import switch, versions
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -59,13 +60,14 @@ RUN_BEHIND = frozenset((SAYS_BEHIND, "reach"))
 def run(selector: str, environ: Mapping[str, str]) -> str:
     """What the hook `selector` prints: nothing for a selector Lem has not, nothing from an
     app whose own files are not whole (it cannot tell its version), and nothing but the version
-    line when the plugin and the app are two versions."""
+    line when the plugin and the app are two versions, unless the app is a build of `main`."""
     module = dict(SELECTORS).get(selector)
     app = versions.app_root()
     if module is None or app is None:
         return ""
     plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
-    behind = versions.behind(plugin, app) if plugin else None
+    checked = plugin and switch.build_of(app, environ) is None
+    behind = versions.behind(plugin, app) if checked else None
     if behind and selector not in RUN_BEHIND:
         return ""
     return importlib.import_module(module).answer(environ, behind)

@@ -1,7 +1,12 @@
 """The stop of the board server: sent on the one connection that asked who serves, so that it
 reaches the server that answered as this build's server of this home folder and no other (a
 connection the server closed after its answer is no connection to stop on, and nothing is
-sent), and the wait until its port and home claim are free."""
+sent), and the wait until its port and home claim are free.
+
+A server that runs a merge refuses the stop with 409 (`own.stop`): that refusal has its own code,
+`WAITS`, which names the merge and says to run the command again when it ends, so that
+`lem serve ensure` leaves that server as it is (`ensure.py`) and `lem serve restart` says so to
+the owner (the plan fresh-lem-after-each-merge, task 4)."""
 
 import socket
 import time
@@ -19,6 +24,8 @@ if TYPE_CHECKING:
 # How long a stopped server may take to free its port, and how often that is looked at.
 STOP_WAIT = 10.0
 POLL = 0.1
+# The code of a stop that the server refused while a merge of it ran.
+WAITS = "stop-waits"
 
 
 def stopped(connection: HTTPConnection, port: int, facts: Facts) -> None:
@@ -38,10 +45,25 @@ def stopped(connection: HTTPConnection, port: int, facts: Facts) -> None:
             "stop-refused", f"the stop got no answer ({error})", fix
         ) from error
     if reply.status != HTTPStatus.OK:
-        said = reply.body.decode(errors="replace")
-        why = f"the board server (pid {facts.pid}) refused the stop: {said}"
-        raise Refusal("stop-refused", why, fix)
+        raise refusal_of(reply.status, reply.body.decode(errors="replace"), facts)
     gone(port, facts, connection.host)
+
+
+def refusal_of(status: int, said: str, facts: Facts) -> Refusal:
+    """The refusal of a stop that the server answered with `status` and `said`: one of its
+    own while a merge of the server runs (409), else `stop-refused`."""
+    if status == HTTPStatus.CONFLICT:
+        return Refusal(
+            WAITS,
+            f"the board server (pid {facts.pid}) waits for its merge: {said}",
+            "the owner runs this again when the merge ends; a server that the switch no "
+            "longer names hands its board over by itself then",
+        )
+    return Refusal(
+        "stop-refused",
+        f"the board server (pid {facts.pid}) refused the stop: {said}",
+        f"end it with kill {facts.pid}, then run this again",
+    )
 
 
 def free(port: int, host: str) -> bool:

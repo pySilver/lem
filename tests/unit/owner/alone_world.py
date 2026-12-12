@@ -9,14 +9,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Literal
 
-import msgspec
 from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import send
-from lem.kernel import clock
 from lem.model.task import merge_mark
-from lem.records.asks import Sender
 from lem.store import places, tasks
 from unit.asks import world as asks
 from unit.sessions.terminal import with_caller
@@ -136,25 +132,3 @@ def world_of(checkout: Path) -> World:
     here = here_of(checkout, terminal)
     inbox = FakePlannotator(session=asks.SESSION)
     return World(checkout=checkout, here=here, inbox=inbox, terminal=terminal)
-
-
-def sent_as_before(world: World, slug: str = SLUG) -> None:
-    """The newest ask of the task `slug`, a question of its interview, as Lem 0.4.23 sent it:
-    written, then sent to the owner's Inbox. Lem 0.4.27 kept the same put in the session, a talk's
-    place; an ask of 0.4.23, which keeps no place, reads as one of the Inbox, and the send writes
-    its receipt."""
-    state = world.checkout / places.STATE
-    record = world.read(slug)
-    *before, kept = record.task.asks
-    assert kept.place == "session"
-    old = msgspec.structs.replace(kept, place="inbox")
-    tasks.update(
-        state,
-        slug,
-        lambda now: msgspec.structs.replace(
-            now, task=msgspec.structs.replace(now.task, asks=(*before, old))
-        ),
-        record.revision,
-    )
-    sender = Sender(by="session", claude=asks.SESSION)
-    send.sent(world.inbox, (state, slug), old, sender, clock.now())

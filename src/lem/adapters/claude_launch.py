@@ -1,10 +1,11 @@
 """The launch line of a task's session on Claude Code, for the `Harness` port on Claude Code
 (`harness_claude`).
 
-The line is the plugin's folder of the session it came from, emptied, `LEM_TASK=SLUG`, which the
-`session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir` when the
-project loads no installed plugin, the file of the standing texts with its two flags (below), and
-the first prompt, `Read BRIEF and follow it.`. Each word is
+The line is the plugin's folder of the session it came from, emptied; on a Mac that runs Lem's own
+build of `main`, `LEM_PLUGIN_COMMIT=COMMIT`, the build the session starts on; then `LEM_TASK=SLUG`,
+which the `session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir`
+when the project loads no installed plugin or the Mac runs `main`, the file of the standing texts
+with its two flags (below), and the first prompt, `Read BRIEF and follow it.`. Each word is
 quoted for sh, zsh and fish alike: bare when it needs no quote, in double quotes when it holds
 nothing those read inside them, so that the usual line stays readable in agterm's tree.
 
@@ -31,6 +32,7 @@ import shutil
 import subprocess
 from typing import TYPE_CHECKING
 
+from lem.hooks import switch
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
@@ -89,12 +91,18 @@ def shell_word(word: str) -> str:
 
 
 def launch_words(
-    seat: Seat, brief: Path, plugin: Path | None, texts: Path
+    seat: Seat,
+    brief: Path,
+    plugin: Path | None,
+    texts: Path,
+    commit: str | None = None,
 ) -> list[str]:
     """The words of the launch line, before their quotes; `texts` is the file of the
-    standing texts."""
+    standing texts, and `commit` the build of `main` whose link `plugin` names, on a Mac that
+    runs `main`."""
     slug = brief.parent.name
-    words = [*UNSET, f"LEM_TASK={slug}", AGENT]
+    started = () if commit is None else (f"{switch.STARTED}={commit}",)
+    words = [*UNSET, *started, f"LEM_TASK={slug}", AGENT]
     if seat.model:
         words.extend(("--model", seat.model))
     if seat.effort:

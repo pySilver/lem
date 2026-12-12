@@ -47,6 +47,13 @@ What holds for every builder, unless your job says otherwise as above:
    Your shell starts in the main checkout, where the task's session stands: each `git` is
    `git -C WORKTREE`, and a command of the project runs from the worktree. Never touch the
    checkout the worktree came from, another worktree or another branch.
+   The one exception is a probe you made: when your work needs a second copy of the repository,
+   make it with `lem probe add SLUG [--at COMMIT]`, never as a clone or a copy in the task
+   directory or in `/tmp`, and keep each output a later step needs in the task directory. Before
+   you report, stop each process or container you started in it the way you started it, remove
+   each scratch file of it, and remove it by the `name` it printed, `lem probe remove SLUG
+   --probe NAME`. When the removal refuses, stop what it names and run it again; when the probe
+   still stays, your report says so first, with what holds it.
    Another open task your brief names (`another open task changes your files: ...`), or that
    `lem task overlaps` lists when your job runs it, is a fact, not a part of your work: read and
    edit nothing of its worktree or its branch, and change no file your brief does not name to

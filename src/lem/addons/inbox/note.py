@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merges
 from lem.app.sessions.guard_rule import ANSWER_SECONDS
-from lem.model.owner import verbs
+from lem.model.landing import waits_for
+from lem.model.owner import inbox_line, verbs
 from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
@@ -50,6 +51,32 @@ def stopped(found: RowFacts) -> str:
     return "The session stopped. The owner can open a fresh session on the board."
 
 
+def blocked_note(found: RowFacts) -> str:
+    """A block's line or verb; of a hold that waits for a release of Lem or for the owner's
+    step (`model/landing/waits_for.py`), its `why` and its `fix` (`verbs.held_step`), and
+    while no session of the task runs, that none runs and what opens one (`lacks`): the one
+    message of the hold then names both (the owner's O13a)."""
+    row = found.row
+    record = found.look.record
+    said = row.why or verbs.verb(row, record.task, record.landing)
+    lacking = lacks(found)
+    return said if lacking is None else f"{inbox_line.sentence(said)} {lacking}"
+
+
+def lacks(found: RowFacts) -> str | None:
+    """That no session of a task held for a release of Lem or for the owner's step runs, and
+    what opens one; None for another task, or while its session runs."""
+    task = found.look.record.task
+    session = found.look.session
+    if waits_for.held(task) is None or (session is not None and session.live):
+        return None
+    if waits_for.release_of(task) is None:
+        opens = "the owner opens one from the board to say go on"
+    else:
+        opens = "when a newer Lem lifts the hold, the board's server opens one"
+    return f"No session of {task.slug} runs now: {opens}."
+
+
 def merge_note(found: RowFacts) -> str:
     """A refused merge says why; a merge of a pull request that GitHub shows conflicting says
     that its session resolves the conflict (`board/duties/conflict.py` wakes it); any other
@@ -66,4 +93,6 @@ def merge_note(found: RowFacts) -> str:
 
 
 # The kinds of row whose note is their own.
-OWN = MappingProxyType({"stopped": stopped, "merge": merge_note})
+OWN = MappingProxyType(
+    {"stopped": stopped, "merge": merge_note, "blocked": blocked_note}
+)

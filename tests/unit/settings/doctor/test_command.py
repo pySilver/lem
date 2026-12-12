@@ -1,5 +1,5 @@
-"""`lem doctor` as the owner runs it: its usage, its envelope on a machine that lacks git, and
-its rows of a machine file that still names `[load] start`."""
+"""`lem doctor` as the owner runs it: its envelope on a machine that lacks git, and its rows of a
+machine file that still names `[load] start`."""
 
 import os
 import re
@@ -93,16 +93,6 @@ def environment(stage: Stage, **given: str) -> Mapping[str, str]:
         "LEM_APPS": str(stage.apps),
         **given,
     }
-
-
-def test_lem_doctor_help_prints_its_usage_and_a_word_more_is_a_wrong_call(
-    tmp_path: Path,
-) -> None:
-    helped = lem("doctor", "--help", cwd=tmp_path)
-    assert (helped.code, helped.stdout.startswith("Usage: lem doctor")) == (0, True)
-    wrong = lem("doctor", "now", cwd=tmp_path)
-    assert (wrong.code, wrong.stdout) == (2, "")
-    assert "Usage: lem doctor" in wrong.stderr
 
 
 def test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git(

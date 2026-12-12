@@ -1,0 +1,244 @@
+tests/unit/board/duties/test_wakes.py::test_a_conflict_of_an_approval_behind_the_front_is_woken_once_it_holds_the_front	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_conflict_proposed_after_the_tick_began_is_woken_once	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_conflict_wakes_the_session_once_for_each_head	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_crashed_runs_file_holds_no_turn_and_a_live_run_a_day_old_still_does	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_damaged_task_it_does_not_name_leaves_the_queued_turn_and_one_it_names_holds_it	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_feature_queued_after_a_dropped_part_gets_its_turn_once_the_resumed_part_landed	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_live_session_of_a_queued_task_is_woken_once_only_after_the_line_emptied	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_merge_wakes_the_tasks_session_once_while_its_worktree_stays	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_new_proposal_after_a_conflict_is_woken_again_and_another_head_never	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_pruned_forge_close_still_wakes_the_tasks_session	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_queue_open_refusal_stays_visible_until_the_retry_succeeds	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_queue_wake_failure_leaves_other_turns_free_and_clears_when_no_turn_is_owed	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_queued_task_gets_its_turn_once_when_its_tasks_ended	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_queued_task_opens_once_only_after_the_run_in_the_load_line_left	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_queued_task_whose_session_lives_is_woken_and_a_dropped_one_waits	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_read_that_waits_its_bound_for_the_load_lock_gives_no_turn_until_the_lock_goes	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_refusal_before_the_tick_is_woken_once_and_a_new_one_after_that_wake_again	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_refusal_written_after_the_tick_began_is_woken_once	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_refused_merge_wakes_the_session_once_and_githubs_own_refusal_never	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_task_queued_after_the_tick_began_gets_its_turn_once	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_task_queued_again_behind_a_second_task_gets_its_turn_when_that_one_ends	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_a_task_the_forge_closed_is_woken_and_one_dropped_otherwise_is_not	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is	kept: guard of history.md
+tests/unit/board/duties/test_wakes.py::test_an_autonomous_turn_after_a_drop_waits_for_load_and_shows_a_failed_open	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_an_end_wake_counts_when_the_tick_stamp_is_at_or_before_the_end	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_an_end_wake_uses_the_order_of_the_end_and_session_open	removed: a wake order of the board, no topic
+tests/unit/board/duties/test_wakes.py::test_no_queued_task_opens_while_the_terminal_cannot_say_which_sessions_live	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/duties/test_wakes.py::test_the_refusal_of_an_approval_that_stands_is_the_merge_dutys_to_wake	removed: a detail of when the server wakes a task's session, no topic
+tests/unit/board/pages/test_machine_silent.py::test_criterion_1_one_line_over_the_rows_dimmed_with_no_counts	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_criterion_2_the_line_holds_no_text_of_the_http_library	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_criterion_3_a_machine_that_never_answered_says_so_with_no_rows	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_criterion_6_the_menu_says_the_line_for_a_workspace_of_a_machine_down	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_decision_2_the_browsers_clock_moves_the_age_of_the_last_answer	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_decision_5_the_menu_gives_a_machine_that_never_answered_one_item_with_no_link	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_decision_6_the_page_keeps_the_list_while_a_joined_machine_shows	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_machine_silent.py::test_decision_7_a_machine_that_answered_with_no_workspace_shows_the_line_alone	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_queued_count.py::test_criterion_5_a_workspace_with_no_queued_task_says_0_queued	removed: the count of queued tasks on a page, no topic
+tests/unit/board/pages/test_queued_count.py::test_criterion_5_another_workspace_of_the_menu_counts_its_queued_tasks	removed: the count of queued tasks on a page, no topic
+tests/unit/board/pages/test_queued_count.py::test_criterion_5_the_line_counts_the_queued_tasks_between_building_and_checks	removed: the count of queued tasks on a page, no topic
+tests/unit/board/pages/test_queued_count.py::test_criterion_5_the_open_page_counts_each_queued_task_also_one_under_waits	removed: the count of queued tasks on a page, no topic
+tests/unit/board/pages/test_queued_count.py::test_criterion_5_the_open_page_with_no_queued_task_says_0_queued	removed: the count of queued tasks on a page, no topic
+tests/unit/board/pages/test_queued_row_forms.py::test_a_machine_that_does_not_answer_keeps_no_queued_count	removed: the look of a machine that does not answer, no topic
+tests/unit/board/pages/test_queued_row_forms.py::test_criterion_8_an_older_lem_reads_this_lems_rows_with_each_old_key	kept: two-release rule, a record in the form the release before writes
+tests/unit/board/pages/test_queued_row_forms.py::test_criterion_8_an_older_lems_row_says_no_queued_part_where_this_lems_says_0	kept: two-release rule, a record in the form the release before writes
+tests/unit/board/pages/test_queued_row_forms.py::test_criterion_8_the_spaces_header_carries_the_queued_count_beside_the_old_keys	kept: two-release rule, a record in the form the release before writes
+tests/unit/board/service/test_explainer_route.py::test_a_name_that_is_no_explainer_page_there_is_not_found	removed: a detail of the route of an explainer page, no topic
+tests/unit/board/service/test_explainer_route.py::test_criterion_10_the_merge_page_of_lem_0_4_26_opens_from_the_list	removed: a merge page of 0.4.26, older than the release before, no topic
+tests/unit/board/service/test_explainer_route.py::test_criterion_7_the_overview_lists_the_explainers_and_a_click_opens_one_over_the_board	kept: topic 6, A page that needs his read is a short, beautiful explainer with charts, made with plannotator-visual-explainer at each approval and each pull request, and kept in the task with its Markdown for agents inside (the board shows one over the board)
+tests/unit/board/service/test_explainer_route.py::test_the_address_the_questions_link_to_opens_the_view_at_the_mac_and_through_the_door	removed: a detail of the route of an explainer page, no topic
+tests/unit/board/service/test_explainer_route.py::test_the_way_back_opens_the_task_over_the_view_it_came_from	removed: a detail of the route of an explainer page, no topic
+tests/unit/board/views/test_backlog_view.py::test_a_group_the_owner_opened_or_folded_is_drawn_as_he_left_it	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_a_held_item_keeps_its_task_and_gets_the_start_line_too	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_a_page_away_from_the_mac_gives_the_same_lines_to_copy	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_an_empty_backlog_names_the_scan_beside_the_night_and_the_retro	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_an_item_whose_name_has_a_space_or_a_quote_gets_both_lines_to_copy	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_an_old_address_of_the_chip_not_committed_draws_the_whole_backlog	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_each_backlog_item_gives_only_the_lines_its_place_and_holder_allow	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_only_a_reviewer_s_item_says_who_added_it	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_the_afternoon_s_backlog_is_the_reviewer_s_items_then_the_items_by_worth	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_the_backlog_key_counts_all_items_except_those_decided_against	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_the_backlog_summary_leaves_decided_items_to_their_group	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_the_cookie_names_each_group_the_backlog_draws	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off	kept: guard of history.md
+tests/unit/board/views/test_backlog_view.py::test_the_reviewers_items_and_worth_doing_open_first_and_the_others_fold	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_the_search_lists_the_afternoon_s_items_in_the_order_of_the_view	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_backlog_view.py::test_with_no_read_the_view_says_so_and_the_key_counts_nothing	removed: a detail of the backlog view, no topic
+tests/unit/board/views/test_moved_ask_link.py::test_a_moved_ask_the_inbox_has_not_taken_links_nothing	removed: a detail of the link of a moved ask, no topic
+tests/unit/board/views/test_moved_ask_link.py::test_criterion_4_the_panel_links_the_thread_of_the_moved_ask	kept: topic 6, Lem's board is the monitor, and it is a view: one row for each task, and no form and no button answers, starts or merges (a row that waits links to its thread in the Inbox)
+tests/unit/board/views/test_panel_explainers.py::test_a_row_opened_under_a_view_goes_back_to_it	removed: a detail of the list of explainer pages, no topic
+tests/unit/board/views/test_panel_explainers.py::test_a_task_with_no_explainer_page_shows_no_list	removed: a detail of the list of explainer pages, no topic
+tests/unit/board/views/test_panel_explainers.py::test_criterion_10_the_overview_reads_the_title_of_each_page_of_both_forms	removed: a page of 0.4.26, older than the release before, no topic
+tests/unit/board/views/test_panel_explainers.py::test_criterion_7_the_overview_lists_each_explainer_newest_first_with_its_title_and_kind	kept: topic 6, A page that needs his read is a short, beautiful explainer with charts, made with plannotator-visual-explainer at each approval and each pull request, and kept in the task with its Markdown for agents inside (the board lists a task's explainers)
+tests/unit/board/views/test_panel_explainers.py::test_the_address_of_a_row_is_the_one_the_questions_link_to	removed: a detail of the list of explainer pages, no topic
+tests/unit/board/views/test_panel_explainers.py::test_the_title_is_the_pages_own_with_its_entities_read_and_its_spaces_one	removed: a detail of the list of explainer pages, no topic
+tests/unit/board/views/test_queue_failure.py::test_a_failed_start_replaces_the_runs_wait_in_the_task_panel	removed: the panel's line of a failed start, no topic
+tests/unit/board/views/test_queued_wait.py::test_a_parked_queued_task_says_its_park_not_the_runs_wait	removed: the panel's line of a queued task, no topic
+tests/unit/board/views/test_queued_wait.py::test_a_queue_wake_before_the_task_was_queued_again_is_no_turn	removed: the panel's line of a queued task, no topic
+tests/unit/board/views/test_queued_wait.py::test_criterion_1_no_session_row_until_the_server_gave_its_turn	removed: the panel's line of a queued task, no topic
+tests/unit/board/views/test_queued_wait.py::test_criterion_1_the_panel_says_it_starts_when_no_runs_wait_on_this_mac	removed: the panel's line of a queued task, no topic
+tests/unit/board/views/test_queued_wait.py::test_the_panel_names_no_runs_wait_once_the_server_gave_its_turn	removed: the panel's line of a queued task, no topic
+tests/unit/board/views/test_queued_wait.py::test_the_panel_names_the_task_before_it_while_that_one_runs	removed: the panel's line of a queued task, no topic
+tests/unit/board/views/test_review_stop_look.py::test_the_reviews_stop_is_no_notice_and_no_flag_of_a_stopped_task	removed: the look of the review's stop on the board, no topic
+tests/unit/board/views/test_review_stop_look.py::test_the_stops_row_waits_for_the_owner_in_the_look_of_his_question	removed: the look of the review's stop on the board, no topic
+tests/unit/board/views/test_review_stop_words.py::test_criterion_4_the_card_names_the_owners_answer	removed: the words of the review's stop on the board, no topic
+tests/unit/board/views/test_review_stop_words.py::test_criterion_4_the_stopped_task_stands_as_waiting_for_the_owner	removed: the words of the review's stop on the board, no topic
+tests/unit/board/views/test_review_stop_words.py::test_criterion_4_the_stops_row_says_the_owner_answers_it	removed: the words of the review's stop on the board, no topic
+tests/unit/board/views/test_sidebar_queued.py::test_criterion_7_the_sidebar_counts_2_queued_tasks_after_the_building_part	removed: the sidebar's count of queued tasks, no topic
+tests/unit/board/views/test_sidebar_queued.py::test_criterion_7_the_sidebar_leaves_the_queued_part_out_with_none	removed: the sidebar's count of queued tasks, no topic
+tests/unit/board/views/test_time_card_bands.py::test_spans_that_overlap_on_a_lane_each_take_a_band	removed: the bands of the time card, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_10_agdoc_is_no_tool_that_lem_doctor_checks	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_11_hold_merge_keeps_a_merge_his_and_i_review_is_its_old_name	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_1_a_bare_lem_is_one_line_for_each_thing_that_waits	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_2_the_interview_asks_careful_and_the_stop_first_with_lems_guess	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_4_the_fast_track_asks_its_one_line_before_the_builder	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_7_no_page_a_visitor_reads_names_a_command_that_went	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_fewer_commands_docs.py::test_criterion_9_no_page_sets_a_compaction_number	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_guides.py::test_each_example_dialog_says_it_is_an_illustration	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_each_page_of_the_nav_is_a_file_of_docs_and_each_page_of_docs_is_in_the_nav	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_each_picture_has_its_dark_source_and_a_caption_that_says_demo_data	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_git_tracks_the_landing_page_in_landing_and_no_other_hand_kept_page	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_no_guide_carries_the_old_form_mark_or_reports_what_ran	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_pages_yml_builds_with_zensical_and_publishes_only_on_a_start_by_hand	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_publication_rejects_a_trigger_after_a_blank_line	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_the_backlog_asks_for_an_html_report_of_what_lem_learns	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_the_readme_and_the_home_page_name_no_system_and_plannotator_only_where_you_answer	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_the_readme_links_plannotator_and_lems_board_once_each	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_the_readme_points_to_the_site_and_installs_as_the_install_guide_does	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_the_site_is_built_into_site_with_no_web_font_and_no_toggle_of_zensicals	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_the_site_leaves_out_the_maintainers_files_of_docs_and_those_are_there	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_guides.py::test_zensical_is_pinned_to_one_exact_version	removed: a page or a build detail of the docs site, no topic
+tests/unit/guides/test_home.py::test_each_picture_of_the_board_says_its_size_as_half_the_pixels_of_its_files	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_desktop_scene_reserves_room_for_install_on_the_first_screen	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_install_button_copies_the_commands	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_landing_page_links_each_page_of_the_docs_and_holds_no_guide_text	kept: guard of history.md
+tests/unit/guides/test_home.py::test_the_landing_page_loads_the_sites_own_files_the_scheme_script_and_one_that_copies	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_landing_page_says_beside_the_pitch_that_a_decision_comes_first	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_landing_page_says_where_you_answer_look_and_talk_with_two_links	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_landing_pages_install_lines_are_those_of_the_install_guide	kept: guard of history.md
+tests/unit/guides/test_home.py::test_the_light_and_the_dark_palette_differ_and_each_gives_mermaid_its_colors	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_opening_has_the_lead_who_lem_is_for_the_install_lines_and_agterm	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_pictures_of_the_theme_are_links_to_the_files_of_assets	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_scene_stands_over_the_page_in_its_day_and_its_night_file	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_sections_stand_in_order_and_hold_no_pitch_of_the_landing_page	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_sites_style_has_the_six_hues_and_the_palettes_of_lem_css	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_home.py::test_the_tab_icon_is_the_figure_alone_by_day_and_by_night	removed: a detail of the landing page or the site's look, no topic
+tests/unit/guides/test_install.py::test_the_install_guide_gives_the_brew_lines_of_a_machine_with_none_of_the_programs	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_install.py::test_the_install_guide_says_each_tools_tier_as_the_machine_check_has_it	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_install.py::test_the_install_guide_says_what_plannotator_sends_and_how_to_stop_it	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings.py::test_agents_md_is_short	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_agents_md_names_the_list_and_the_history_and_no_ruling_by_link	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_agents_md_says_where_the_docs_live	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_each_bullet_has_its_sentence_in_bold_its_day_and_three_lines_at_most_after_it	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_each_heading_is_a_group_in_its_order_and_the_last_part_closes_the_list	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_each_path_the_list_names_exists	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_each_rule_a_test_holds_names_a_guard_that_exists	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_each_rule_kept_in_one_place_names_a_path_that_exists	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_no_file_names_a_file_the_list_took_the_place_of	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_agreed_paths_of_lem_s_improvements_name_the_scan_s_proposal	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_free_hour_page_makes_no_worktree_and_no_free_hour_branch	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_history_has_its_two_parts_and_names_where_the_full_text_is	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_load_gate_holds_a_tasks_test_runs_by_the_ruling_of_2026_11_30	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_names_docs_free_hour_cites_are_headings_of_agents_md_or_bullets_of_the_list	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_night_here_writes_proposals_and_the_scheduled_retro_takes_no_free_hour	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_plan_has_a_row_for_each_file_the_list_took_the_place_of	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings.py::test_the_rulings_folder_holds_the_list_and_the_history_only	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
+tests/unit/guides/test_rulings_held.py::test_a_shipped_skills_name_follows_lem_as_agents_md_says	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_claude_code_and_agterm_first_and_codex_for_reviews	kept: topic 6, Claude Code and agterm first, and Codex for reviews
+tests/unit/guides/test_rulings_held.py::test_lem_is_an_app_and_its_plugin_installed_in_two_steps	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_lem_is_for_experienced_developers_and_a_change_is_measured_on_a_small_task	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_lem_is_his_one_desk_from_a_request_to_a_merged_pull_request	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_lems_docs_do_not_speak_for_another_tool	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_no_history_and_no_reasons_in_a_text_for_a_reader	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_one_lem_for_one_repository_the_plugin_installs_for_the_project	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten	kept: topic 6, Opinionated (no shipped skill is out of scope, and the set is the ten)
+tests/unit/guides/test_rulings_held.py::test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list	kept: guard of history.md
+tests/unit/guides/test_rulings_held.py::test_the_app_ships_from_the_owners_tap_and_a_mismatch_names_the_part_behind	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_the_brainstorm_is_lems_own_step_before_the_interview	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_the_command_keeps_the_name_lem	kept: guard of history.md
+tests/unit/guides/test_rulings_held.py::test_the_logo_is_the_scene_with_its_night_file_in_the_readme_and_the_home_page	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_the_readme_tells_the_commands_he_types_and_no_job_that_runs_by_itself	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_the_rules_of_a_project_and_another_programs_settings_stay_where_they_are	kept: topic 4, no skill moves his .claude/rules or .revmux
+tests/unit/guides/test_rulings_held.py::test_the_shipped_skills_start_only_for_lem	kept: topic 6, The shipped skills are for the times he steps in (they start only for Lem)
+tests/unit/guides/test_rulings_held.py::test_the_skill_files_keep_their_own_voice_and_the_texts_people_read_say_the_owner	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_the_tests_are_chosen_by_what_can_fail_in_the_loop_of_checks	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_the_texts_assume_a_public_repository	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_rulings_held.py::test_three_commands_are_no_commands_of_his_backlog_is_required_and_webrev_is_not	kept: topic 6, Three more commands are no commands of his, and one recipe of the agterm cookbook becomes required
+tests/unit/guides/test_rulings_held.py::test_what_he_names_in_the_interview_is_a_direction_the_plan_follows	removed: the words of a page of the docs, the README or AGENTS.md, no topic
+tests/unit/guides/test_wemake_limits.py::test_wemake_lets_a_module_hold_fifteen_members_and_twenty_imports	removed: the limits of the style gate's settings, no topic
+tests/unit/guides/test_wemake_limits.py::test_wemake_refuses_a_module_of_sixteen_members_or_twenty_one_imports	removed: the limits of the style gate's settings, no topic
+tests/unit/scan/test_scan_claim.py::test_a_checkout_not_read_whole_keeps_its_since	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_claim_whose_pane_holds_a_shell_is_dead_but_one_that_starts_is_not	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_repository_whose_folder_is_gone_is_not_read_and_the_report_names_it	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_scan_begun_again_in_its_own_session_takes_its_claim_up_again	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_scan_reads_each_repository_from_its_last_scan_or_all_it_keeps	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_scan_runs_only_in_an_agterm_session	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_scan_that_runs_in_another_window_is_not_taken_over	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_second_scan_while_one_runs_says_since_when_and_where_and_writes_nothing	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_takeover_finishes_an_end_that_wrote_one_repository_of_two	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_transcript_logged_twice_is_read_once	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_a_tree_agterm_cannot_give_takes_over_nothing	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_only_the_session_that_holds_the_claim_ends_or_tells_its_run	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_claim.py::test_the_scan_after_a_dead_one_takes_it_over_and_says_so	removed: a detail of the scan's claim, no topic
+tests/unit/scan/test_scan_findings.py::test_a_cause_in_two_repositories_is_one_proposal_where_it_lives	kept: topic 6, The scan across repositories files a finding only when it comes back, as one proposal for its cause, and keeps the rest in its report (two repositories)
+tests/unit/scan/test_scan_findings.py::test_a_copy_of_lem_where_no_task_runs_takes_no_proposal_of_lems_cause	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_finding_of_a_cause_whose_item_is_done_is_filed_again	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_finding_of_a_filed_cause_whose_item_waits_stays_in_the_report	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_finding_that_names_a_held_finding_takes_its_refuted_cause_and_new_fact	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_findings_sessions_are_its_own_then_those_of_the_held_findings_it_names	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_held_finding_named_only_through_another_is_held_no_more_once_it_files	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_held_finding_that_a_second_runs_session_shows_again_is_filed	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_held_name_or_a_session_begin_did_not_print_is_refused	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_refuted_cause_files_again_only_with_a_new_fact	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_a_refuted_causes_new_fact_seen_in_one_task_is_held_until_it_comes_back	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_an_end_again_finishes_its_run_and_an_ended_run_is_refused	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_lems_own_cause_goes_to_the_one_copy_where_its_tasks_run	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_lems_own_cause_with_no_copy_stays_in_the_report_with_an_issue_link	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_lems_own_cause_with_two_copies_names_both_and_files_nothing	removed: a detail of how the scan files a finding, no topic
+tests/unit/scan/test_scan_findings.py::test_two_tasks_of_one_repository_come_back_and_two_sessions_of_one_task_do_not	kept: topic 6, The scan across repositories files a finding only when it comes back, as one proposal for its cause, and keeps the rest in its report (two tasks)
+tests/unit/scan/test_scan_job.py::test_a_scans_job_closes_from_a_folder_in_no_repository	removed: the scan's scheduled job, no topic
+tests/unit/scan/test_scan_job.py::test_a_scans_line_is_a_jobs_line	removed: the scan's scheduled job, no topic
+tests/unit/scan/test_scan_job.py::test_a_session_the_owner_started_stays_open_in_any_folder	removed: the scan's scheduled job, no topic
+tests/unit/scan/test_scan_job.py::test_close_job_outside_a_repository_reads_only_the_terminal	removed: the scan's scheduled job, no topic
+tests/unit/scan/test_scan_job.py::test_the_scans_verbs_put_no_repository_on_the_machines_list	removed: the scan's scheduled job, no topic
+tests/unit/scan/test_scan_job.py::test_uninstall_names_a_cronn_job_that_sends_the_scan	removed: the scan's scheduled job, no topic
+tests/unit/scan/test_scan_report.py::test_a_run_with_no_finding_writes_its_report_and_record	removed: the scan's report, no topic
+tests/unit/scan/test_scan_report.py::test_a_second_run_of_the_day_adds_its_part_under_its_own_time	removed: the scan's report, no topic
+tests/unit/scan/test_scan_report.py::test_the_report_names_each_findings_repositories_sessions_and_proposal	removed: the scan's report, no topic
+tests/unit/scan/test_scan_tell.py::test_a_lost_reply_goes_again_with_the_same_file_and_key	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_a_repository_whose_record_does_not_read_goes_with_why	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_a_run_whose_repository_went_away_goes_with_why	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_a_run_with_a_proposal_that_waits_sends_nothing_until_its_verdict	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_a_run_with_no_proposal_and_a_repository_it_could_not_read_sends_nothing	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_a_run_with_no_proposal_sends_nothing	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_the_file_names_a_repository_the_scan_could_not_read_with_no_proposal	removed: the scan's message to the owner, no topic
+tests/unit/scan/test_scan_tell.py::test_the_owner_gets_one_message_with_each_repository_and_its_proposals	removed: the scan's message to the owner, no topic
+tests/unit/texts/test_retro_texts.py::test_a_channel_the_retro_could_not_read_is_a_proposal_of_its_own	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_an_issue_that_came_back_is_one_proposal_that_names_each_task_and_channel	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_the_docs_and_the_rulings_name_the_channels_and_the_transcripts	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_the_queue_says_where_the_other_channels_reach_the_retro	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_the_queues_question_no_longer_says_a_correction_is_learned_nowhere_else	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_the_records_give_what_the_retro_reads	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_the_retro_proposes_no_second_time_a_cause_a_scan_filed	removed: a sentence of the retro's stage, no topic
+tests/unit/texts/test_retro_texts.py::test_the_retro_reads_each_channel_since_the_last_retro_less_an_hour	kept: topic 6, The retro reads this repository's task transcripts since the last retro, and the owner's words from each channel: typed words, Plannotator notes, Inbox replies and question pages (each channel)
+tests/unit/texts/test_retro_texts.py::test_the_retro_searches_the_task_transcripts_narrowly_by_their_records_time	kept: topic 6, The retro reads this repository's task transcripts since the last retro, and the owner's words from each channel: typed words, Plannotator notes, Inbox replies and question pages (the transcripts)
+tests/unit/texts/test_scan_texts.py::test_a_reviewer_runs_for_each_repository_with_a_scans_proposal	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_each_key_the_stage_says_begin_prints_is_a_key_of_its_claim	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_code_applies_the_limit_and_the_stage_names_what_end_and_tell_give	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_reviewer_keeps_one_cause_in_one_item_and_a_scans_proposals_apart	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_scan_begins_with_lem_scan_begin_and_reads_no_projects_settings	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_scan_reads_each_transcript_begin_printed_narrowly_from_since_to_until	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_scans_texts_name_no_project	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_skill_lists_the_scan_and_its_stage	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_stage_looks_for_what_came_back_and_names_a_filed_cause	kept: topic 6, The scan across repositories files a finding only when it comes back, as one proposal for its cause, and keeps the rest in its report (the stage's words: one proposal for one cause, never one for each repository)
+tests/unit/texts/test_scan_texts.py::test_the_stage_names_its_commands_in_the_order_it_runs_them	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_scan_texts.py::test_the_stages_example_of_lem_scan_end_reads_as_its_form	removed: a sentence of the scan's stage, no topic
+tests/unit/texts/test_word_counts.py::test_a_limit_whose_file_is_gone_is_named	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_a_text_at_two_times_its_limit_passes	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_a_text_one_word_past_two_times_its_limit_names_the_file_its_count_and_its_ceiling	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_a_text_with_no_limit_is_named_and_a_line_over_its_count_is_kept	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_each_text_for_agents_is_within_its_ceiling_and_the_total	kept: topic 6, Each line of `tests/unit/texts/word_limits.toml` is a soft limit: the test fails a text for its length only past two times its line, and the texts together only past two times `total`
+tests/unit/texts/test_word_counts.py::test_texts_at_two_times_the_total_pass	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_texts_one_word_past_two_times_the_total_name_the_sum_and_its_ceiling	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_the_soft_band_has_no_sum_at_or_under_the_total_or_past_its_ceiling	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic
+tests/unit/texts/test_word_counts.py::test_the_soft_band_holds_each_text_over_its_limit_to_its_ceiling_and_the_sum	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic

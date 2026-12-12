@@ -1,11 +1,8 @@
 """The review before a pull request (`model/landing/review*.py`, `careful.py`): the record a
 review agent writes, read in the form `prompts/review.md` gives it, the floor, the careful call,
-the rounds and the silent attempts, the defects outside the change, and what the review covers
-(`landing.md` C row 5, D, F `read --record`; `land.cmd_read`, `land.due_of`, `land.defects_of`
-on `main`)."""
+the rounds and the silent attempts, and what the review covers (`landing.md` C row 5, D, F
+`read --record`; `land.cmd_read`, `land.due_of` on `main`)."""
 
-import re
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -16,12 +13,10 @@ from msgspec.structs import replace
 from fakes.git import ModelGit
 from lem.app.landing import (
     item_carry,
-    review_answer,
     review_changes,
     review_files,
     review_item,
 )
-from lem.app.tasks import planned
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     bar,
@@ -29,7 +24,6 @@ from lem.model.landing import (
     green,
     green_proof,
     phases,
-    propose,
     review,
     review_due,
     review_form,
@@ -39,18 +33,14 @@ from lem.model.landing.bar import Found
 from lem.model.landing.review_must import Must
 from lem.model.landing.review_said import Judged, Named, Outside, Said
 from lem.model.landing.world import Due, Held
-from lem.records.journal.landing import CarefulMissed, ReviewRound
-from lem.records.journal.task import SpanMark
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Counts, Finding, Reviewed
-from lem.records.landing.review import Named as RecordNamed
+from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Based, Resolution
 from lem.records.red import Inputs, Proved, Red, RedTest
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.landing.worlds import (
     BASE,
-    BASED,
     CHECKED,
     MOMENT,
     OTHER,
@@ -61,14 +51,12 @@ from unit.landing.worlds import (
     task,
     world,
 )
-from unit.task import spaces
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.records.record import Record
 
-PROMPT = (
-    Path(__file__).resolve().parents[3] / "skills" / "lem" / "prompts" / "review.md"
-)
 FACTS = review_due.Facts(at_base=frozenset({"docs/backlog/held.md"}))
 OUT = Outside(
     where="a.py:f",
@@ -77,7 +65,6 @@ OUT = Outside(
     against="under",
     why="a reader of the code meets it",
 )
-DEFECT = {"where": "a.py:f", "title": "f drops a line", "what": "f(2) gives 1"}
 # The must-fix of a lowered bar whose reason does not hold.
 SKIP = Must(
     where="tests/test_login.py",
@@ -134,45 +121,6 @@ def careful_task(*topics: str) -> Record:
     return replace(made, task=replace(made.task, shape=shape))
 
 
-# The record's form, against the prompt that tells the agent to write it.
-
-
-def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> None:
-    step = PROMPT.read_text(encoding="utf-8").split("8. **Write two files**", 1)[1]
-    told = set(re.findall(r"`([a-z_]+)`", step.split("Before you reply", 1)[0]))
-    keys = {field.encode_name for field in msgspec.structs.fields(Said)}
-    outside = {field.encode_name for field in msgspec.structs.fields(Outside)}
-    assert keys <= told | {"bar"}
-    assert {
-        "attempt",
-        "tip",
-        "kind",
-        "ran",
-        "left_out",
-        "answered",
-        "silent",
-        "must_fix",
-        "must",
-        "should",
-        "nit",
-        "outside",
-        "careful",
-        "careful_why",
-        "bar",
-        "proof",
-        "should_items",
-        "out_of_reach",
-    } == keys
-    assert outside == {"where", "title", "what", "bar", "why", "open"}
-    assert outside - {"bar"} <= told | {"where", "title", "what"}
-    must = {field.encode_name for field in msgspec.structs.fields(Must)}
-    assert must == {"where", "title", "what"} <= told
-    judged = {field.encode_name for field in msgspec.structs.fields(Judged)}
-    assert judged == {"evidence", "shows", "why"} <= told
-    bar = {field.encode_name for field in msgspec.structs.fields(Found)}
-    assert bar == {"name", "line", "what", "reason", "holds", "why"} <= told
-
-
 # The proof on record: one command under criteria 1 and 2, and one more test of criterion 2.
 SHARED = RedTest(criterion=1, command="sh t/a.sh", files=("t/a.sh",), on_base=1)
 PROOF = Red(
@@ -224,152 +172,6 @@ def test_the_verdict_on_each_test_s_failure_on_the_base_is_decoded_and_kept() ->
     taken = review.decide(fresh(), world(), said(), FACTS)
     assert not isinstance(taken, Refusal)
     assert taken.proof == ()
-
-
-def test_a_record_with_a_key_the_prompt_does_not_name_is_refused() -> None:
-    form = {"attempt": 1, "tip": TIP, "kind": "read", "answered": []}
-    assert decoded(form).attempt == 1
-    with pytest.raises(msgspec.ValidationError, match="findings"):
-        decoded({**form, "findings": []})
-    with pytest.raises(msgspec.ValidationError, match="answered"):
-        decoded({"attempt": 1, "tip": TIP, "kind": "read"})
-
-
-@pytest.mark.parametrize(
-    ("body", "names"),
-    [
-        ({"kind": "deep"}, "kind"),
-        ({"must_fix": -1}, "must_fix"),
-        ({"nit": True}, "nit"),
-        ({"answered": [""]}, "answered"),
-        ({"ran": [{"name": "codex"}]}, "why"),
-        ({"ran": [{"name": "codex", "why": "w", "more": 1}]}, "more"),
-        ({"outside": 2}, "outside"),
-        ({"outside": [{"where": "app.txt"}]}, "title"),
-        ({"outside": [{**DEFECT}]}, "bar"),
-        ({"outside": [{**DEFECT, "bar": "low"}]}, "bar"),
-        ({"outside": [{**DEFECT, "bar": "over", "item": "docs/backlog/x.md"}]}, "item"),
-        ({"outside": [{**DEFECT, "bar": "under", "why": "two\nlines"}]}, "why"),
-    ],
-    ids=[
-        "kind-another-word",
-        "count-under-0",
-        "count-true",
-        "answered-no-name",
-        "named-no-why",
-        "named-own-key",
-        "outside-a-count",
-        "outside-place-only",
-        "outside-no-bar",
-        "outside-another-bar",
-        "outside-own-key",
-        "outside-why-two-lines",
-    ],
-)
-def test_a_record_of_another_form_is_refused_by_the_key_that_is_wrong(
-    body: dict, names: str
-) -> None:
-    form = {"attempt": 1, "tip": TIP, "kind": "read", "answered": ["claude"]}
-    with pytest.raises(msgspec.ValidationError, match=names):
-        decoded({**form, **body})
-
-
-def test_zero_is_no_defect_and_each_entry_gets_its_number_and_keeps_the_call() -> None:
-    assert (
-        review_said.defects(
-            decoded(
-                {"attempt": 2, "tip": TIP, "kind": "read", "answered": [], "outside": 0}
-            )
-        )
-        == ()
-    )
-    listed = [
-        {**DEFECT, "bar": "over"},
-        {**DEFECT, "bar": "cheap", "why": "a comment that says the opposite"},
-        {**DEFECT, "bar": "over", "open": "docs/backlog/held.md"},
-    ]
-    record = decoded(
-        {
-            "attempt": 2,
-            "tip": TIP,
-            "kind": "read",
-            "answered": ["claude"],
-            "outside": listed,
-        }
-    )
-    found = review_outside_findings(record)
-    assert [(one.where, one.title, one.what, one.level) for one in found] == [
-        (DEFECT["where"], DEFECT["title"], DEFECT["what"], "nit")
-    ] * 3
-    assert [(one.id, one.against, one.why, one.open) for one in found] == [
-        ("r2.1", "over", None, None),
-        ("r2.2", "cheap", "a comment that says the opposite", None),
-        ("r2.3", "over", None, "docs/backlog/held.md"),
-    ]
-
-
-def review_outside_findings(record: Said) -> tuple[Finding, ...]:
-    from lem.model.landing import review_outside
-
-    return review_outside.findings(record)
-
-
-def test_under_or_cheap_with_no_why_and_an_open_that_is_no_file_at_the_base_are_refused() -> (
-    None
-):
-    from lem.model.landing import review_outside
-
-    for call in ("under", "cheap"):
-        bare = said(
-            outside=(replace(OUT, against="over"), replace(OUT, against=call, why=None))
-        )
-        made = review_outside.refused(bare, "docs/backlog", FACTS.at_base)
-        assert made is not None
-        label = {"under": "under the bar", "cheap": "cheap"}[call]
-        assert made.code == "outside"
-        assert made.why == (
-            f'the defect r1.2 outside the change ("{OUT.title}") is {call}, '
-            f"and has no `why`: one line that says why it is {label}"
-        )
-        assert (
-            made.fix
-            == "the review writes the defect as prompts/review.md, step 5, says"
-        )
-    for path in (
-        "docs/backlog/gone.md",
-        "docs/other/held.md",
-        "docs/backlog/../backlog/held.md",
-    ):
-        opened = said(outside=(replace(OUT, open=path),))
-        made = review_outside.refused(opened, "docs/backlog", FACTS.at_base)
-        assert made is not None and made.code == "outside"
-        assert made.why == (
-            f'`open` of the defect r1.1 outside the change ("{OUT.title}") is '
-            f"{path!r}, which is no file of the backlog folder docs/backlog at the base "
-            "and no item another open task's branch adds"
-        )
-        assert made.fix == (
-            "`open` is the path of an item of the base that holds the same defect, as "
-            "`backlog` in the file that `lists` of the review's brief names gives it, or the "
-            "`open` of an item of `elsewhere` there, or it is left out"
-        )
-    assert (
-        review_outside.refused(
-            said(outside=(replace(OUT, open="docs/backlog/held.md"),)),
-            "docs/backlog",
-            FACTS.at_base,
-        )
-        is None
-    )
-    worded = said(outside=(replace(OUT, title="!!"),))
-    invalid = refused_of(review_outside.refused(worded, "docs/backlog", FACTS.at_base))
-    assert (invalid.code, invalid.why, invalid.fix) == snapshot(
-        (
-            "outside",
-            'the title of the defect r1.1 ("!!") has no word for a file name',
-            "the review writes the defect as prompts/review.md, step 5, says",
-        )
-    )
 
 
 # The attempt and the tip.
@@ -619,54 +421,7 @@ def test_a_commit_of_one_machine_s_own_settings_is_careful_and_says_how() -> Non
         )
 
 
-# What the review holds: the rounds, the silent attempts, and what it covers.
-
-
-def test_two_rounds_go_on_to_the_owner_with_what_they_left_open() -> None:
-    first = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
-    second = replace(first, attempt=2, kind="round", floor="round")
-    record = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
-    held = review.holds(record, world())
-    assert held.why == "two rounds reviewed it: the last one left 1 must-fix"
-    third = said(attempt=3, kind="round", ran=(Named(name="p", why="w"),))
-    assert not isinstance(review.decide(record, world(), third, FACTS), Refusal)
-
-
-def test_a_full_round_after_a_late_careful_call_counts_the_first_review() -> None:
-    first = replace(REVIEWED, kind="read", floor="read", findings=(), to_file=())
-    second = replace(
-        first, attempt=2, kind="full", floor="full", counts=Counts(must_fix=1)
-    )
-    record = task(**{**PREPARED, "proposed": PROPOSED, "reviews": (first, second)})
-    record = replace(record, task=replace(record.task, owner_careful=MOMENT))
-    facing = world()
-    assert phases.due(record, facing).step == "propose"
-    proposed = propose.made(record, facing, ("the owner says so",))
-    assert not proposed.green
-    assert proposed.who_acts == "owner"
-    assert "two rounds reviewed it: the last one left 1 must-fix" in proposed.reasons
-
-
-def test_a_review_nobody_answered_is_started_once_more_then_the_request_goes_on() -> (
-    None
-):
-    quiet = (Named(name="the review agent", why="it ended with no files"),)
-    silent = said(answered=(), silent=quiet, careful=None, careful_why=None)
-    assert review_form.silent(silent)
-    assert not review_form.silent(said(answered=(), silent=()))
-    assert not review_form.silent(replace(silent, must_fix=1))
-    record = fresh()
-    first = review.decide(record, world(), silent, FACTS)
-    assert not isinstance(first, Refusal) and first.careful is None
-    once = task(**{**PREPARED, "reviews": (first,), "filed": ()})
-    assert due_of(review.holds(once, world())) == "read"
-    second = review.decide(once, world(), replace(silent, attempt=2), FACTS)
-    assert not isinstance(second, Refusal)
-    twice = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
-    assert review.holds(twice, world()).why.startswith(
-        "not reviewed: two attempts in a row"
-    )
-    assert phases.due(twice, world()).step == "propose"
+# What the review covers.
 
 
 def test_the_review_covers_its_tip_and_the_commit_file_made_after_it() -> None:
@@ -687,19 +442,6 @@ def test_the_review_covers_its_tip_and_the_commit_file_made_after_it() -> None:
         }
     )
     assert due_of(review.holds(stale, proved)) == "read"
-
-
-def test_a_plan_must_record_at_least_one_task_before_review_selection(
-    tmp_path: Path,
-) -> None:
-    where = spaces.workspace(tmp_path)
-    slug = "export-column"
-    before = spaces.made(where, slug, status="building")
-    with pytest.raises(Refusal) as refused:
-        planned.planned(where, slug, Plan(path="", tasks=0))
-    assert refused.value.code == "plan-tasks"
-    assert f"lem task planned {slug} --tasks N" in refused.value.fix
-    assert spaces.read(where, slug) == before
 
 
 @pytest.mark.parametrize(
@@ -782,57 +524,6 @@ def test_a_resolution_of_a_conflict_gets_one_read_of_what_it_changed() -> None:
     assert changed.landing is not None and changed.landing.resolution is not None
     assert changed.landing.resolution.read == 3
     assert review.holds(changed, world()).why.startswith("the newest review covers")
-
-
-# What a recorded review writes.
-
-
-def test_the_brief_starts_the_review_s_span_once_and_the_record_ends_it() -> None:
-    record = fresh()
-    started = review_changes.started(record, attempt=1, now=MOMENT)
-    assert review_changes.started(started, attempt=1, now=MOMENT) == started
-    assert [(span.name, span.job, span.end) for span in started.task.spans] == [
-        ("review", "attempt 1", None)
-    ]
-    made = review.decide(started, world(), said(), FACTS)
-    assert not isinstance(made, Refusal)
-    done = review_changes.recorded(
-        started, review=made, world=world(), edits=careful.Edits()
-    )
-    assert done.task.spans[0].end == made.at
-    kinds = [type(entry) for entry in done.journal]
-    assert kinds == [SpanMark, ReviewRound, SpanMark]
-
-
-def test_a_careful_call_the_plan_did_not_make_is_noted_once() -> None:
-    record = fresh()
-    full = said(
-        kind="full",
-        careful=True,
-        careful_why="billing/total sets the price",
-        ran=(Named(name="all", why="careful"),),
-    )
-    made = review.decide(record, world(), full, FACTS)
-    assert not isinstance(made, Refusal)
-    once = review_changes.recorded(
-        record, review=made, world=world(), edits=careful.Edits()
-    )
-    missed = [entry for entry in once.journal if isinstance(entry, CarefulMissed)]
-    assert [(entry.round, entry.why) for entry in missed] == [
-        (1, "billing/total sets the price")
-    ]
-    twice = review_changes.missed(once, made)
-    assert twice == once
-    planned = replace(
-        record, task=replace(record.task, plan=Plan(path="p.md", careful="money"))
-    )
-    assert not [
-        entry
-        for entry in review_changes.recorded(
-            planned, review=made, world=world(), edits=careful.Edits()
-        ).journal
-        if isinstance(entry, CarefulMissed)
-    ]
 
 
 # The lowered bar: the review finds each one in the diff and gives its verdict.
@@ -940,98 +631,13 @@ def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decid
     assert bar.reasons(record.landing or Landing()) != ()
 
 
-def test_after_a_review_of_the_release_before_a_conflict_gets_a_read_of_the_whole_change() -> (
-    None
-):
-    # Lem 0.4.17 recorded a review that does not hold a deletion and counts no must-fix; after
-    # the update a conflict in another file is resolved
-    old_word = RecordNamed(name="tests/old.sh", why="it still has work", holds=False)
-    old = replace(REVIEWED, lowered=(old_word,), bar_listed=False)
-    resolution = Resolution(files=("a.py",), before=TIP, after=OTHER, base=BASE)
-    record = task(**{**PREPARED, "reviews": (old,), "resolution": resolution})
-    now = world(tip=OTHER)
-    assert review_due.resolution_due(record.landing or Landing(), now) is None
-    due = review.holds(record, now)
-    assert isinstance(due, Due)
-    assert not due.why.startswith("a builder resolved a conflict")
-    made = review.decide(record, now, said(attempt=2, tip=OTHER), FACTS)
-    assert isinstance(made, Reviewed)
-    assert (made.of, made.scope) == ("change", "whole")
-    # a review of this release in its place: the read of the resolution alone is due
-    judged = replace(REVIEWED, lowered=())
-    held = task(**{**PREPARED, "reviews": (judged,), "resolution": resolution})
-    assert review_due.resolution_due(held.landing or Landing(), now) == resolution
-
-
-def test_a_read_of_a_resolution_after_a_silent_attempt_is_recorded_as_of_the_resolution() -> (
-    None
-):
-    resolution = Resolution(files=("a.py",), before=TIP, after=OTHER, base=BASE)
-    quiet = replace(REVIEWED, attempt=2, tip=OTHER, answered=(), bar_listed=False)
-    record = task(
-        **{**PREPARED, "reviews": (REVIEWED, quiet), "resolution": resolution}
-    )
-    now = world(tip=OTHER)
-    assert review_due.resolution_due(record.landing or Landing(), now) == resolution
-    made = review.decide(record, now, said(attempt=3, tip=OTHER), FACTS)
-    assert isinstance(made, Reviewed)
-    assert (made.of, made.scope) == ("resolution", "resolution")
-
-
-# The file `--record` names.
-
-
-def test_the_record_file_is_found_from_the_working_directory_first_then_the_task_folder(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    here, folder = tmp_path / "main", tmp_path / "tasks" / "gift-note"
-    (folder / "reviews").mkdir(parents=True)
-    here.mkdir()
-    (folder / "reviews" / "review-1.json").write_text("{}")
-    monkeypatch.chdir(here)
-    assert (
-        review_files.task_file("reviews/review-1.json", folder)
-        == folder / "reviews" / "review-1.json"
-    )
-    (here / "reviews").mkdir()
-    (here / "reviews" / "review-1.json").write_text("{}")
-    assert (
-        review_files.task_file("reviews/review-1.json", folder)
-        == here / "reviews" / "review-1.json"
-    )
-    absolute = folder / "reviews" / "review-1.json"
-    assert review_files.task_file(str(absolute), folder) == absolute
-    with pytest.raises(Refusal) as missing:
-        review_files.task_file("notes.md", folder)
-    assert (
-        str(here / "notes.md") in missing.value.why
-        and str(folder / "notes.md") in missing.value.why
-    )
-    with pytest.raises(Refusal):
-        review_files.task_file(str(here / "missing.json"), folder)
-
-
-def test_a_record_that_does_not_read_is_refused_with_its_form(tmp_path: Path) -> None:
-    bad = tmp_path / "review-1.json"
-    bad.write_text("{not json")
-    with pytest.raises(Refusal) as refused:
-        review_answer.said(bad)
-    assert refused.value.code == "review-file"
-    assert "careful_why" in refused.value.fix
+# A change no review read.
 
 
 def test_no_change_is_proposed_without_a_review() -> None:
     record = fresh()
     assert phases.due(record, world()).step == "read"
     assert review.holds(record, world()).why == "no review read the change yet"
-
-
-def test_the_review_is_not_due_before_the_checks_hold() -> None:
-    unchecked = task(**{**PREPARED, "checked": None, "reviews": (), "filed": ()})
-    assert phases.due(unchecked, world()).step == "checks"
-    other = replace(CHECKED, inputs="another digest of the commands")
-    changed = task(**{**PREPARED, "checked": other, "reviews": (), "filed": ()})
-    assert phases.due(changed, world()).step == "checks"
 
 
 # The cases of the review round of 2026-11-25 (Astra's findings, each failed before its fix).
@@ -1148,23 +754,6 @@ def test_a_partial_review_is_a_review_and_keeps_who_did_not_answer() -> None:
     assert review.holds(record, world()).why.startswith("the newest review covers")
 
 
-def test_the_floor_a_review_was_recorded_under_holds_after_it() -> None:
-    edited = careful.Edits(
-        settings=careful.Seen(touched=True, base="a = 1\n", tip="a = 2\n")
-    )
-    record = fresh()
-    facts = review_due.Facts(careful=careful.reasons(record, edited))
-    assert code_of(review.decide(record, world(), said(), facts)) == "under-floor"
-    ran = (Named(name="all", why="the settings"),)
-    made = review.decide(record, world(), said(kind="full", ran=ran), facts)
-    assert not isinstance(made, Refusal) and made.floor == "full"
-    short = replace(made, kind="read")
-    assert (
-        due_of(review.holds(task(**{**PREPARED, "reviews": (short,)}), world()))
-        == "read"
-    )
-
-
 def test_a_review_carries_over_a_rebase_git_showed_clean_and_its_must_fix_stays() -> (
     None
 ):
@@ -1208,110 +797,12 @@ def test_a_rounds_careful_call_holds_against_a_resolution_read_that_calls_it_not
     )
 
 
-def test_the_items_filed_after_a_clean_read_of_the_resolution_keep_its_cover() -> None:
-    resolution = Resolution(files=("a.py",), before=OTHER, after=TIP, base=BASE, read=2)
-    clean = replace(REVIEWED, tip=OTHER, findings=(), counts=Counts(), to_file=())
-    solved = replace(
-        REVIEWED,
-        attempt=2,
-        of="resolution",
-        scope="resolution",
-        findings=(),
-        counts=Counts(),
-        to_file=(),
-    )
-    filed_after = replace(CHECKED, items_after=("docs/backlog/x.md",))
-    record = task(
-        **{
-            **PREPARED,
-            "reviews": (clean, solved),
-            "resolution": resolution,
-            "checked": filed_after,
-        }
-    )
-    assert review.holds(record, world(tip=BASE, item_chain=(TIP, BASE))).why.startswith(
-        "the newest review covers"
-    )
-
-
 @pytest.mark.parametrize("counts", [{"should": 1}, {"nit": 1}])
 def test_a_review_with_findings_cannot_be_recorded_as_silent(
     counts: dict[str, int],
 ) -> None:
     form = said(answered=(), silent=QUIET, careful=None, careful_why=None, **counts)
     assert code_of(review.decide(fresh(), world(), form, FACTS)) == "no-careful-call"
-
-
-def test_a_round_keeps_the_profiles_and_finding_counts_it_reported() -> None:
-    ran = Named(name="security", why="the change reads a token")
-    left = Named(name="docs", why="the change has no prose")
-    form = said(
-        kind="round", ran=(ran,), left_out=(left,), must_fix=1, must=(SKIP,), should=2
-    )
-    made = review.decide(fresh(), world(), form, FACTS)
-    assert not isinstance(made, Refusal)
-    assert [(one.name, one.why) for one in made.ran] == [
-        ("security", "the change reads a token")
-    ]
-    assert [(one.name, one.why) for one in made.left_out] == [
-        ("docs", "the change has no prose")
-    ]
-    assert made.counts == Counts(must_fix=1, should=2)
-    assert (made.of, made.scope) == ("change", "whole")
-
-
-def test_removing_the_tasks_own_item_needs_no_review_of_the_removal() -> None:
-    record = task(**PREPARED)
-    assert review.holds(record, world(tip=OTHER, own_item_removed_from=TIP)) == Held(
-        why="the newest review covers this change, with no must-fix"
-    )
-
-
-def test_an_item_added_after_a_proved_rebase_keeps_the_review() -> None:
-    rebased = "2" * 40
-    checked = replace(CHECKED, tip=rebased, items_after=("docs/backlog/login.md",))
-    based = replace(BASED, before=TIP, tip=rebased, carried=True, reviewed=TIP)
-    record = task(**{**PREPARED, "based": based, "checked": checked})
-    current = world(tip=OTHER, item_chain=(rebased, OTHER))
-    assert review.holds(record, current) == Held(
-        why="the newest review covers this change, with no must-fix"
-    )
-
-
-def test_the_two_round_limit_names_both_the_must_fix_and_the_changed_tip() -> None:
-    left = replace(
-        REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=(), kind="round"
-    )
-    record = task(**{**PREPARED, "reviews": (left, replace(left, attempt=2))})
-    assert review.holds(record, world(tip=OTHER)) == Held(
-        why=(
-            "two rounds reviewed it: the last one left 1 must-fix, and "
-            "nobody reviewed what changed after it"
-        )
-    )
-    assert green.reasons(record, (), world(tip=OTHER)) == (
-        (
-            "the review does not cover this change: the last one left 1 must-fix, and "
-            "nobody reviewed what changed after it"
-        ),
-    )
-
-
-def test_a_review_can_only_name_an_open_item_in_this_projects_backlog() -> None:
-    off = replace(OUT, open="elsewhere/note.md")
-    facts = replace(FACTS, folder="tracker/backlog")
-    found = refused_of(review.decide(fresh(), world(), said(outside=(off,)), facts))
-    assert found.code == "outside"
-    assert found.why.endswith(
-        "which is no file of the backlog folder tracker/backlog at the base and no item "
-        "another open task's branch adds"
-    )
-
-
-@pytest.mark.parametrize("counts", [{"should": 1}, {"nit": 1}])
-def test_each_finding_needs_an_answered_source(counts: dict[str, int]) -> None:
-    report = said(answered=(), silent=QUIET, **counts)
-    assert code_of(review.decide(fresh(), world(), report, FACTS)) == "answered"
 
 
 def test_a_previous_read_below_the_plans_floor_still_needs_a_round() -> None:

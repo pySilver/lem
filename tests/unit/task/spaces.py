@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING, Any, cast
 
 from fakes.records import record
 from fakes.repo import run_git
-from lem.records.journal.task import StateNoted
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -70,11 +69,3 @@ def said(ran: Ran) -> str:
     found = ran.envelope().get("say")
     assert isinstance(found, str), ran
     return found
-
-
-def last_line(where: places.Workspace, slug: str) -> str | None:
-    """The line of the newest state entry of `slug`'s journal."""
-    entries = [
-        entry for entry in read(where, slug).journal if isinstance(entry, StateNoted)
-    ]
-    return entries[-1].line

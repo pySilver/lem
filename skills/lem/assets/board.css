@@ -370,8 +370,7 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 }
 /* a wider panel keeps the row only where every name and note of it fits, and takes the column
    above at every narrower width: one width for each count of steps (`phases.py`), each the
-   narrowest panel at which that row fits with its widest names and notes (`phase_lines.py`; the
-   rows of six, seven and eight steps are the tasks of `tests/fixtures/board/widest_rows.py`), each
+   narrowest panel at which that row fits with its widest names and notes (`phase_lines.py`), each
    note on one line, with the current step's bold name where it is widest. Measured on 2026-12-08 on a Mac in the suite's Chromium and in
    Playwright's WebKit 27.2, which drew each row within 0.05 px of Chromium. The query reads the
    panel's content box, 1 px under its width (its left border). Each width keeps at least 16 px

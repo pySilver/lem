@@ -12,7 +12,7 @@ from lem.cli.doctor.plannotator_rows import plannotator_rows
 from lem.cli.doctor.plannotator_words import EXPLAINER
 from lem.cli.doctor.row import OPTIONAL, REQUIRED
 from lem.cli.doctor.skills import skill_row
-from lem.cli.doctor.tools import cronn_row, python_row, tool_row
+from lem.cli.doctor.tools import cronn_row, python_row, revmux_row, tool_row
 
 if TYPE_CHECKING:
     from lem.cli.doctor.row import Part
@@ -31,7 +31,7 @@ def skilled(skill: skill_words.Skill) -> Part:
 TOOL_PARTS: tuple[Part, ...] = (
     ("python3", REQUIRED, python_row),
     tooled(tool_words.GIT),
-    tooled(tool_words.REVMUX),
+    (tool_words.REVMUX.name, tool_words.REVMUX.need, revmux_row),
     skilled(skill_words.REVMUX),
     ("agterm", REQUIRED, agents.agterm_rows),
     ("gh", REQUIRED, gh_rows.gh_row),

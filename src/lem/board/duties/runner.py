@@ -3,11 +3,11 @@ each duty of DUTIES in its order, one at a time, never on a request's path (`ser
 on `main`): the look at the forge first, the keeping of the state folder last.
 
 Before the workspaces run, each tick takes off the list each path that is no folder, such as a
-task's probe clone that the task deleted or a checkout on a volume that is not mounted, with one
-line in the server's log for each; the next `lem` command in a checkout that comes back puts it
-on the list again (`board/workspaces.py`). It takes off the line of the list only, never a
-folder, a branch or a worktree, and a folder that is there with no `.lem/` stays, as one may set
-Lem up there again. A failure of that drop is one line in the server's log, and the workspaces
+clone in a task's folder that the task deleted or a checkout on a volume that is not mounted,
+with one line in the server's log for each; the next `lem` command in a checkout that comes back
+puts it on the list again (`board/workspaces.py`). It takes off the line of the list only, never
+a folder, a branch or a worktree, and a folder that is there with no `.lem/` stays, as one may
+set Lem up there again. A failure of that drop is one line in the server's log, and the workspaces
 still run.
 
 Then, once for the tick and before the duties of every workspace, the step of the wait for the
@@ -60,9 +60,11 @@ DUTIES = (
     "lem.board.duties.text",
     "lem.board.duties.clean",
     "lem.board.duties.merge",
+    "lem.board.duties.moved",
     "lem.board.duties.conflict",
     "lem.board.duties.queue",
     "lem.board.duties.sync",
+    "lem.board.duties.lifted",
     "lem.board.duties.guard",
     "lem.board.duties.prune",
 )

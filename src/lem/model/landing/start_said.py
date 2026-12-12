@@ -4,6 +4,7 @@
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.landing import waits_for
 from lem.model.owner import inbox_line
 from lem.records.holds import Blocked
 
@@ -75,11 +76,15 @@ def not_open(record: Record) -> Refusal:
 
 
 def held(record: Record) -> Refusal | None:
-    """The refusal of a task that a hold keeps where it is; the block for want of checks,
+    """The refusal of a task that a hold keeps where it is, with the hold's `why` for a hold of
+    a refusal that only the owner clears (`waits_for.held`); the block for want of checks,
     which `start` set, is no refusal: `start` takes the task back."""
     hold, slug = record.task.hold, record.task.slug
     if hold is None or (isinstance(hold, Blocked) and hold.why == NO_CHECKS):
         return None
+    waits = waits_for.held(record.task)
+    if waits is not None:
+        return Refusal("held", f"{slug} {waits.why}; no landing starts", waits.fix)
     fix = hold.fix if isinstance(hold, Blocked) else f"lem task show {slug} names it"
     kind = hold.__struct_config__.tag
     return Refusal("held", f"{slug} is held ({kind}): no landing starts", fix)

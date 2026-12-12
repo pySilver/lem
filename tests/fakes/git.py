@@ -1,5 +1,4 @@
-"""`ModelGit`: the `Git` port over a repository held in memory, for the model level and the
-contract suite (`tests/contract/suites/git.py`).
+"""`ModelGit`: the `Git` port over a repository held in memory, for the model level.
 
 The commits, the branches, the remote's branches, the ones last fetched and origin's default
 branch live in memory; a worktree's files live on disk, so a test writes a file and commits it

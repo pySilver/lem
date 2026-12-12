@@ -82,7 +82,14 @@ owner's default of Claude Code. When the project has no enabled install of the p
 line adds `--plugin-dir` with the app's own data folder, which has the plugin's shape, so that the
 task's session loads the plugin of the same build as the app. That holds where no Lem is installed: with an older Lem installed for the project, the `lem` on such a session's
 `PATH` is the installed one (lem-scratch, Claude Code 2.1.330, 2026-11-21), so a clone is tried with
-the installed plugin switched off. A launch with `--model` and `--effort` ran (the same day). Not run yet: a relaunch of agterm in its
+the installed plugin switched off. A launch with `--model` and `--effort` ran (the same day).
+On a Mac whose switch in Lem's home folder says `main` (`lem use main`), the line always adds
+`--plugin-dir` with the link `main/current` of Lem's home folder, also where the project enables
+`lem@lem`, and puts `LEM_PLUGIN_COMMIT=COMMIT`, the full commit the link names at the launch,
+beside `LEM_TASK`. Claude Code keeps the link as the plugin's root (Claude Code 2.1.346,
+2026-12-11: a `claude -p --plugin-dir LINK` probe's hook printed the link as
+`CLAUDE_PLUGIN_ROOT`), so the session's hooks follow each later move of the build, while the
+texts it read at its start stay of that commit. Not run yet: a relaunch of agterm in its
 rerun mode, which starts each session's command again: the agent then starts from its first
 message, and `prompts/session.md` reads the state before anything else, so it goes on or stops.
 

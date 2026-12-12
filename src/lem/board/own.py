@@ -4,8 +4,11 @@
 while it was. Only a program on this machine stops the server, on the main listener: the request
 comes from the loopback address and carries no `Origin` and no `Sec-Fetch-Site`, one of which a
 browser adds to each request of a web page, so that no page can stop it; at the door the stop is
-no address (`serve.stop_refusal` on `main`). `GET /api/workspaces` lists the workspaces with their
-counts (`counts.py`).
+no address (`serve.stop_refusal` on `main`). It is the one place each stop that Lem sends passes
+(`lem serve ensure`, `lem serve restart`, `lem use`, `lem uninstall` and the server's own
+hand-over), so it waits for the server's merges: while one runs it refuses the stop with 409 and
+the merge's name, and once it accepts a stop the server starts no merge (`memory.Gate`).
+`GET /api/workspaces` lists the workspaces with their counts (`counts.py`).
 """
 
 from http import HTTPStatus
@@ -16,6 +19,7 @@ import msgspec
 from starlette.responses import PlainTextResponse, Response
 
 from lem.board import listener
+from lem.board.duties.memory import MEMORY
 from lem.board.facts import HEADER, MARK, Facts
 
 if TYPE_CHECKING:
@@ -50,7 +54,7 @@ def stop_refusal(request: Request) -> str | None:
 
 
 async def stop(request: Request) -> Response:
-    """End the server after this answer, when the request may."""
+    """End the server after this answer, when the request may and no merge of it runs."""
     if listener.at_door(request):
         return PlainTextResponse(
             "The door does not stop the server.",
@@ -59,6 +63,9 @@ async def stop(request: Request) -> Response:
     refused = stop_refusal(request)
     if refused is not None:
         return PlainTextResponse(refused, status_code=HTTPStatus.FORBIDDEN)
+    merging = MEMORY.stop_refusal()
+    if merging is not None:
+        return PlainTextResponse(merging, status_code=HTTPStatus.CONFLICT)
     request.app.state.stop()
     return PlainTextResponse("the board server stops")
 

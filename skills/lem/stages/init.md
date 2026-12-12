@@ -233,6 +233,7 @@ here). For a developer in such a mode the rules are an offer of step 6: write
 yet, and no rule taken out and no other key changed:
 
 - `Bash(lem *)`;
+- `Bash(agst lem land round *)`, the review round's line when `agst` is on the `PATH`;
 - `Bash(git worktree add *)`, `Bash(git add *)`, `Bash(git commit *)`, `Bash(git rm *)`, `Bash(git mv *)`;
 - the calls of agterm the harness file makes: `Bash(agtermctl msg send *)`, `Bash(agtermctl session
   overlay open *)`, `Bash(agtermctl session new *)`, `Bash(agtermctl session split *)`,

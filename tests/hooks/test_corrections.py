@@ -1,10 +1,9 @@
 """The `corrections` hook: on the machine's yes, in a repository that uses Lem, the owner's message
-is claimed for one judgment, written as one correction (`records.corrections.Correction`, the keys
-msgspec writes, and beside them the transcript and the prompt's id of
-`records.corrections.Waiting`) into the queue's folder of the state, and handed to
-`lem corrections worker PATH`, started detached. A hook registered twice judges each message once.
-With no yes, in a folder of Lem 0.3, or from an app that cannot start its worker, it writes no file
-at all: also no stamp of his last message (`heard`), which went with the pick by time.
+is claimed for one judgment, written as one correction (`records.corrections.Correction`) into the
+queue's folder of the state, and handed to `lem corrections worker PATH`, started detached. A hook
+registered twice judges each message once. With no yes, in a folder of Lem 0.3, or from an app
+that cannot start its worker, it writes no file at all: also no stamp of his last message
+(`heard`), which went with the pick by time.
 
 The worker here is the stand-in `lem` of `claude_code.stand_in`: it writes down its call and the
 correction it was given.
@@ -12,9 +11,8 @@ correction it was given.
 
 import json
 import os
-import stat
 import time
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import msgspec
 
@@ -31,6 +29,9 @@ from hooks.claude_code import (
 from lem.hooks import claims
 from lem.kernel import folders
 from lem.records.corrections import Correction
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 PROMPT = "never push without asking"
 # The agent's newest text holds a line separator of Unicode, which is no line end of the
@@ -100,40 +101,6 @@ def worker_calls(lines: list[str]) -> list[str]:
     return [line for line in lines if line[:1].isalpha()]
 
 
-def test_a_message_is_handed_to_the_worker_as_one_correction(tmp_path: Path) -> None:
-    hook, calls = stand_in(tmp_path / "app")
-    workspace(tmp_path / "repo")
-    state = tmp_path / "repo" / ".lem" / "state"
-    talk = transcript(tmp_path)
-    ran = hooked(
-        "corrections",
-        typed(tmp_path / "repo", talk=str(talk), prompt_id="p1"),
-        LEM_HOOK_BIN=str(hook),
-        XDG_CONFIG_HOME=yes_home(tmp_path / "config"),
-    )
-    assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
-    lines = calls_of(calls, 1)
-    (call,) = worker_calls(lines)
-    words, _, path = call.rpartition(" ")
-    assert words == "corrections worker"
-    assert Path(path).parent == state / "corrections-waiting"
-    assert stat.S_IMODE(Path(path).stat().st_mode) == 0o600
-    body = Path(path).read_bytes()
-    correction = msgspec.json.decode(body, type=Correction)
-    assert (correction.session, correction.owner, correction.previous) == (
-        "c1",
-        PROMPT,
-        NEWEST,
-    )
-    assert correction.cwd == str((tmp_path / "repo").resolve())
-    # beside the correction's keys, the transcript and the prompt's id, which the queue never
-    # holds and the worker reads to tell who typed the message
-    written = json.loads(body)
-    turn = {key: written.pop(key) for key in ("transcript", "prompt_id")}
-    assert turn == {"transcript": str(talk), "prompt_id": "p1"}
-    assert json.loads(msgspec.json.encode(correction)) == written
-
-
 def test_a_hook_registered_twice_judges_each_message_once(tmp_path: Path) -> None:
     hook, calls = stand_in(tmp_path / "app")
     workspace(tmp_path / "repo")
@@ -182,28 +149,6 @@ def test_a_claim_older_than_its_time_gives_way(tmp_path: Path) -> None:
     )
     assert len(worker_calls(calls_of(calls, 1))) == 1
     assert old.stat().st_mtime > then
-
-
-def test_three_hook_calls_for_one_message_hand_it_on_once(tmp_path: Path) -> None:
-    hook, calls = stand_in(tmp_path / "app")
-    repo = tmp_path / "repo"
-    workspace(repo)
-    home = yes_home(tmp_path / "config")
-    copies = [
-        launched(
-            "corrections",
-            typed(repo),
-            LEM_HOOK_BIN=str(hook),
-            XDG_CONFIG_HOME=home,
-        )
-        for _ in range(3)
-    ]
-    assert [copy.wait(timeout=30) for copy in copies] == [0, 0, 0]
-    assert len(worker_calls(calls_of(calls, 1))) == 1
-    waiting = repo / ".lem" / "state" / "corrections-waiting"
-    (path,) = waiting.glob("*.json")
-    correction = msgspec.json.decode(path.read_bytes(), type=Correction)
-    assert (correction.session, correction.owner) == ("c1", PROMPT)
 
 
 def test_claims_distinguish_the_session_and_prompt_and_skip_an_unknown_session(

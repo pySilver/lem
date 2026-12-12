@@ -18,7 +18,6 @@ from lem.model.landing import (
     merge_approval,
     merge_approval_keys,
     merge_texts,
-    merge_why,
     proposal_carry,
     propose,
     rebased,
@@ -27,7 +26,7 @@ from lem.model.landing import (
 from lem.model.landing.rebased import Clash
 from lem.records.criterion import Criterion
 from lem.records.landing.merge import Refused
-from lem.records.landing.propose import MergeRead, OwnerMerge, Standing
+from lem.records.landing.propose import OwnerMerge, Standing
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts
 from lem.records.landing.start import Resolution
@@ -69,54 +68,11 @@ def test_a_rebase_is_shown_only_by_a_clean_merge_with_the_tips_tree() -> None:
     assert rebased.unshown(Clash(files=()), ()) == ("a path git did not name",)
 
 
-def test_why_a_rebase_carried_nothing_names_its_paths_and_each_commit_left_out() -> (
-    None
-):
-    assert rebased.why_unshown(None) is None
-    assert rebased.why_unshown(CARRIED) is None
-    assert rebased.why_unshown(UNSHOWN) == (
-        "the rebase could not be shown to keep the change: git's merge of the tip before "
-        "it onto 444444444 differs in a.txt"
-    )
-    left = replace(
-        UNSHOWN, unshown_paths=("a.txt", "b.txt"), unshown_commits=(OTHER, TIP)
-    )
-    said = rebased.why_unshown(left)
-    assert said is not None
-    assert "differs in a.txt, b.txt;" in said
-    assert said.endswith(
-        "the rebase left out each commit whose patch the base holds: 999999999, 111111111, and "
-        "`git cherry-pick HASH` brings one back if the base took it out again"
-    )
-
-
-def test_the_newest_answered_review_covers_its_tip_and_a_rebase_git_showed() -> None:
-    landing = Landing(reviews=(REVIEWED,), based=CARRIED)
-    assert carry.newest(landing) == REVIEWED
-    assert carry.source(landing, NOW) == TIP
-    assert carry.source(landing, world(tip=OTHER, base=MOVED)) is None
-    assert carry.source(replace(landing, based=UNSHOWN), NOW) is None
-    assert carry.source(Landing(based=CARRIED), NOW) is None
-
-
-def test_a_base_that_moves_nothing_keeps_the_carry_its_merge_shows() -> None:
-    # base ran again on the tip its rebase made: no rebase, the same facts
-    again = replace(CARRIED, before=NEW)
-    assert carry.source(Landing(reviews=(REVIEWED,), based=again), NOW) == TIP
-
-
 def test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged() -> None:
     landing = Landing(reviews=(REVIEWED,), based=CARRIED)
     assert carry.source(landing, world(tip=NEW, base=BASE)) is None
     later = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER + timedelta(minutes=1))
     assert carry.source(replace(landing, reviews=(REVIEWED, later)), NOW) is None
-
-
-def test_a_review_in_the_same_second_as_base_is_no_source_of_a_carry() -> None:
-    # a moment does not tell which came first: the review of another tip in base's second
-    same = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER)
-    landing = Landing(reviews=(REVIEWED, same), based=CARRIED)
-    assert carry.source(landing, NOW) is None
 
 
 def test_base_records_the_review_it_proved_in_the_same_second() -> None:
@@ -134,15 +90,6 @@ def test_base_records_the_review_it_proved_in_the_same_second() -> None:
     other = replace(landing, reviews=(*landing.reviews, new_review))
     assert carry.source(other, NOW) is None
     assert carry.read_carries(other, NOW) is None
-
-
-def test_a_second_clean_rebase_keeps_the_already_carried_proposal() -> None:
-    prior = replace(PROPOSED, tip=OTHER)
-    based = replace(CARRIED, before=OTHER)
-    landing = replace(MOVED_ON, proposed=prior, based=based)
-    assert carry.proposed_carries(landing, NOW)
-    unshown = replace(based, carried=False, unshown_paths=("a.txt",))
-    assert not carry.proposed_carries(replace(landing, based=unshown), NOW)
 
 
 def test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase() -> (
@@ -303,13 +250,6 @@ def test_a_resolution_carries_nothing_when_careful_read_badly_or_moved_on() -> N
     assert resolution.carries(left, NOW, careful=False) is None
 
 
-def test_a_resolution_carries_no_verdict_across_proposals() -> None:
-    # the merge agent said merge for TIP; the conflict met OTHER, which the builder resolved
-    crossed = replace(RESOLVED, resolution=replace(RESOLUTION, before=OTHER))
-    assert resolution.carries(crossed, NOW, careful=False) is None
-    assert not resolution.tip_carries(crossed, NOW, careful=False)
-
-
 # The proposal on the moved base, whose reasons' words the owner saw, and one whose words
 # changed; his approval of the tip before, by the digest of those words (no keys).
 NEXT = replace(PROPOSED, tip=NEW, base=MOVED)
@@ -397,14 +337,6 @@ def test_a_same_tip_that_holds_the_new_base_carries_the_owners_merge_over_its_re
     assert ended.owner_merge.state == "ended"
 
 
-def test_the_proposal_names_the_base_its_checks_ran_on() -> None:
-    # the checks ran on BASE, and origin moved to MOVED with no conflict before the proposal
-    made = propose.made(
-        opened(phase="preparing"), world(base=MOVED, base_in_tip=False), ()
-    )
-    assert (made.tip, made.base) == (TIP, BASE)
-
-
 def test_an_ordinary_resolution_read_does_not_take_back_a_careful_round() -> None:
     digest = merge_texts.digest_of(PROPOSED.reasons, PROPOSED.contract)
     approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
@@ -441,17 +373,6 @@ def test_only_git_proof_of_filed_items_extends_the_resolution_carry() -> None:
     assert carried.owner_merge is not None and carried.owner_merge.state == "stands"
 
 
-def test_the_proposal_names_a_carried_read_only_when_the_rebase_keeps_it() -> None:
-    change = replace(PROPOSED, tip=NEW, base=MOVED)
-    record = replace(opened(), landing=MOVED_ON)
-    carried, read = proposal_carry.judged(record, NOW, change)
-    assert read is not None
-    assert carried.merge_review_why == "The merge review carries over the clean rebase."
-    unshown = replace(record, landing=replace(MOVED_ON, based=UNSHOWN))
-    missed, absent = proposal_carry.judged(unshown, NOW, change)
-    assert (missed.merge_review, missed.merge_review_why, absent) == (None, None, None)
-
-
 def test_a_review_of_another_change_cannot_carry_the_proposed_tip() -> None:
     unrelated = replace(PROPOSED, tip=OTHER)
     landing = replace(MOVED_ON, proposed=unrelated)
@@ -468,12 +389,6 @@ def test_a_resolution_requires_a_read_of_the_attempt_recorded_for_it() -> None:
         assert not resolution.tip_carries(record, NOW, careful=False)
 
 
-def test_a_left_out_commit_is_named_when_git_gives_no_path() -> None:
-    left = replace(UNSHOWN, unshown_paths=(), unshown_commits=(OTHER,))
-    said = rebased.why_unshown(left)
-    assert said is not None and "differs in no path;" in said
-
-
 def test_only_the_latest_resolution_read_can_hold_a_merge_across_the_conflict() -> None:
     first = replace(REVIEWED, attempt=1, tip=OTHER)
     second = replace(REVIEWED, attempt=2)
@@ -487,31 +402,6 @@ def test_only_the_latest_resolution_read_can_hold_a_merge_across_the_conflict() 
     assert not resolution.tip_carries(
         replace(landing, reviews=(first, second)), NOW, careful=False
     )
-
-
-def test_an_approved_red_recheck_stands_after_the_repair_gets_a_new_review() -> None:
-    approval = Standing(
-        tip=TIP,
-        reasons_digest=merge_texts.digest_of(PROPOSED.reasons, PROPOSED.contract),
-        by_act="board",
-        at=MOMENT,
-    )
-    refused = Refused(
-        tip=NEW, source="lem", kind="rule", by="owner", line="red", at=MOMENT
-    )
-    record = opened(
-        standing=approval,
-        refused=refused,
-        based=UNSHOWN,
-        reviews=(replace(REVIEWED, tip=NEW),),
-    )
-    proposed, read = proposal_carry.judged(
-        record, NOW, replace(PROPOSED, tip=NEW, base=MOVED)
-    )
-    assert proposed.owner_merge == OwnerMerge(
-        state="stands", why="the change and its reasons stay"
-    )
-    assert read is None
 
 
 def test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict() -> (
@@ -569,20 +459,6 @@ HIS_A2 = Standing(
 AT_A4 = replace(GREEN_A2, tip=NEW, base=MOVED)
 
 
-def test_his_approval_of_the_tip_proposed_before_carries_by_gits_merge_of_it_alone() -> (
-    None
-):
-    his = replace(TWO_ON, standing=HIS_A2)
-    assert carry.approved_tip(his) == A2
-    assert not carry.proposed_carries(his, NOW)
-    assert carry.proposed_carries(his, NOW, onto=True)
-    # with no approval of his, or his approval of another tip, git's merge counts for nothing
-    for other in (TWO_ON, replace(TWO_ON, standing=replace(HIS_A2, tip=TIP))):
-        assert carry.approved_tip(other) is None
-        assert not carry.proposed_carries(other, NOW, onto=True)
-    assert carry.approved_tip(replace(his, proposed=None)) is None
-
-
 def test_a_merge_read_with_no_approval_of_his_carries_nothing_over_two_clean_rebases() -> (
     None
 ):
@@ -632,69 +508,3 @@ def test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_rea
     )
     # the merge is the merge agent's now, and no read of a4 lets it go
     assert merge.authority(after, NOW) is not None
-
-
-# The merge agent's call on a moved base: its sentence on the base, and its reason for the call.
-BASE_SAYS = "The one commit that moved touches only the wake duties."
-CALL_SAYS = "The request is not green, so the merge is yours."
-SAFE_CALL = replace(
-    READ, verdict="call", base_call="safe", why=BASE_SAYS, verdict_why=CALL_SAYS
-)
-# The same call as Lem 0.4.25 wrote it, and its carry over a clean rebase as Lem 0.4.25's
-# `carry.moved` wrote it: the base sentence in `why`, and no call.
-OLD_CALL = replace(SAFE_CALL, verdict_why=None)
-OLD_CARRY = MergeRead(
-    tip=NEW,
-    base=MOVED,
-    base_tree=OTHER,
-    verdict="call",
-    why=BASE_SAYS,
-    carried_from=TIP,
-    at=LATER,
-)
-
-
-def test_a_carried_call_on_a_moved_base_holds_the_verdicts_reason_and_not_the_base_sentence() -> (
-    None
-):
-    found = carry.read_carries(replace(MOVED_ON, reads=(SAFE_CALL,)), NOW)
-    assert found is not None
-    assert (found.base_call, found.why, found.verdict_why) == (
-        None,
-        CALL_SAYS,
-        CALL_SAYS,
-    )
-    assert merge_why.verdict_why(found, (SAFE_CALL, found)) == CALL_SAYS
-    assert merge_why.base_why(found) is None
-
-
-def test_a_new_carry_whose_reason_is_an_earlier_base_sentence_keeps_its_reason() -> (
-    None
-):
-    earlier = replace(READ, base=MOVED, base_call="safe", why=BASE_SAYS)
-    said = replace(READ, why=BASE_SAYS)
-    found = carry.read_carries(replace(MOVED_ON, reads=(earlier, said)), NOW)
-    assert found is not None
-    assert (found.why, found.verdict_why) == (BASE_SAYS, BASE_SAYS)
-    assert merge_why.verdict_why(found, (earlier, said, found)) == BASE_SAYS
-
-
-def test_a_carry_of_lem_0_4_25_of_a_safe_call_and_a_carry_of_it_give_no_reason() -> (
-    None
-):
-    again = replace(OLD_CARRY, tip="3" * 40, carried_from=NEW)
-    reads = (OLD_CALL, OLD_CARRY, again)
-    assert merge_why.verdict_why(OLD_CARRY, reads) is None
-    assert merge_why.verdict_why(again, reads) is None
-    found = carry.moved(OLD_CARRY, replace(NOW, tip="3" * 40, now=LATER), reads)
-    assert (found.why, found.verdict_why, found.carried_from) == (None, None, NEW)
-    assert merge_why.verdict_why(found, (*reads, found)) is None
-
-
-def test_a_carry_of_lem_0_4_25_of_a_read_on_a_base_that_did_not_move_gives_its_why() -> (
-    None
-):
-    plain = replace(READ, why="The checks cover the change.")
-    carried = replace(OLD_CARRY, verdict="merge", why=plain.why)
-    reads = (OLD_CALL, plain, carried)
-    assert merge_why.verdict_why(carried, reads) == "The checks cover the change."

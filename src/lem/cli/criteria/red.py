@@ -4,8 +4,9 @@
 
 The run is written to the task's record and printed. A run that does not hold is refused in the
 words of its first test with a problem, as `criteria.main` on `main` exits 1 for it. A term, an
-interrupt or a hangup while it runs ends its tests and removes its worktrees, then refuses. The step
-`land-checks` owns it.
+interrupt or a hangup while it runs ends its tests and removes its worktrees, then refuses. A git
+of the run that fails holds the task for the owner's step, with its status kept, then refuses
+(`checks_criteria.red`). The step `land-checks` owns it.
 
 A run with tests takes a place of the test runs for them, both sides, after its wait in the
 machine's line, which it tells on standard error as `lem fence` does (`checks_gate.Gate` with

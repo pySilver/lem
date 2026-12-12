@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 CODE = "plan-limit"
 AUTOMATIC = frozenset(
-    ("queue", "merged", "conflict", "refused", "sync", "night", "update")
+    ("queue", "merged", "conflict", "refused", "sync", "night", "update", "lifted")
 )
 # The age of the record past which the refusal names the server's last look: six looks of 20
 # seconds, a guess.

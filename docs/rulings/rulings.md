@@ -45,7 +45,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-11-17, 2026-11-23)
 - **The app ships as a Homebrew program from his own tap, built with uv from the release's lock
   file, and the plugin keeps its own update.** "maybe a homebrew with uv?". When the two versions
-  differ, Lem stops with one line that names the one that is behind. (2026-11-23, 2026-11-24)
+  differ, Lem stops with one line that names the one that is behind; on a Mac that runs `main`,
+  the two versions never stop a command. (2026-11-23, 2026-11-24, 2026-12-11)
 - **Lem is his way of work in a repository, and its core is the path from a request to a merged
   pull request; he answers in Plannotator and looks at Lem's board.** A helper stays in the core
   when a step of the path uses it, and he can then call that step by hand. (2026-11-17 and
@@ -276,6 +277,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   taken for him and what is still open, with the files in one closed fold.** A code finding reaches
   him as what a person would meet, and the merge agent stays his reader of the code; on a second
   look, what changed since his last look comes first. (2026-12-08)
+- **A merge page that asks him to merge ends with "Check your read", an optional quiz of one to
+  three questions in a closed fold, each answer in a fold of its own, which Lem never records and
+  never waits on.** The merge agent writes them in its review: each question asks what the title
+  does not say, and each answer says what the change does for a person, with no path or name of
+  code. A merge the merge agent makes, and a change with nothing to ask, get none. (2026-12-07,
+  2026-12-08)
 - **A larger feature is a branch of its own, kept in sync with the base: Lem proposes the parts of a
   large ask, his yes runs them, and each part lands there by its own pull request and ticks its box
   on the issue or the ticket.** "its NOT MY JOB how to handle the development. It's for Lem to
@@ -358,8 +365,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with
   made-up data, marked as a sketch, two when the layout is still open, and a sketch is never
   evidence of the change.** His word: "A rule now". (2026-12-07)
-- **A newer install replaces Lem's server at once, with no note of its own:** the report of the
-  session that made the release tells him. (2026-11-27, 2026-12-03)
+- **A newer install replaces Lem's server, and on a Mac with a switch the install the switch
+  names replaces it, once the server's merges end, with no note of its own:** the report of the
+  session that made the release tells him. (2026-11-27, 2026-12-03, 2026-12-11)
 
 ## The settings, the seats and the tracker
 
