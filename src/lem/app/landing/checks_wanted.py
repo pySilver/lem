@@ -1,8 +1,9 @@
 """Which runs of the line another open task waits for (`land.waited_for` and `line_wanted` on
 `main`): a task queued after it, or a task blocked because the base is red, whose `after` names
-the repair it waits for. Read from each repository's records at each look, so that a task
-queued after the entries were made counts at the next look; and the look itself (`gate_look`
-on `main`).
+the repair it waits for. Read from each repository's records at each look of a landing, so
+that a task queued after the entries were made counts at the next look; a test run's look reads
+none, since a task waits only for a landing and a test run looks only at the test runs. And the
+look itself (`gate_look` on `main`).
 """
 
 import sys
@@ -51,6 +52,17 @@ def wanted(
         for entry in line
     )
     return marked, tuple(unread)
+
+
+def marked(
+    line: tuple[checks_line.Entry, ...], own: checks_line.Entry
+) -> tuple[tuple[checks_line.Entry, ...], tuple[str, ...]]:
+    """The line of a look of the run `own`, with what did not read: for a landing, marked by
+    `wanted`; for a test run, as its files hold it, with no task record read, since a task waits
+    only for a landing and a test run looks only at the test runs."""
+    if own.test:
+        return line, ()
+    return wanted(line, own)
 
 
 def read_of(repo: str, own: checks_line.Entry, unread: list[str]) -> frozenset[str]:
@@ -109,8 +121,10 @@ class Seen(Frozen, frozen=True, kw_only=True):
 def seen(folder: Path, own: checks_queue.Own, room: checks_line.Room | None) -> Seen:
     """One look of the run `own`, under the hold of `load.lock`: the line now, read whole, and
     whether it starts, with the places of its kind (`room`, None when the machine counts none);
-    its position counts only the runs of its kind, as the look does."""
-    line, unread = wanted(checks_queue.live(folder, own), own.entry)
+    its position counts only the runs of its kind, as the look does. A landing's look marks the
+    landings another task waits for (`wanted`); a test run's look reads no task record, and the
+    entries stay as their files hold them."""
+    line, unread = marked(checks_queue.live(folder, own), own.entry)
     me = line[-1]
     look = checks_line.look(line, me, room)
     position = checks_line.ours(line, me).index(me) + 1

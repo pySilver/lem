@@ -13,12 +13,18 @@ its place and its turn alone, with 1 place of each kind on a machine whose file 
 reads each wait this release writes (criterion 6). Each run of those cases waits in the line
 with a process id of its own, on a clock and a load the case sets, and looks once at a time
 (`Gate.looked`), so no case waits on the real clock.
+
+The wake of `docs/plans/2026-12-12-test-run-starts-when-place-frees.md`, criterion 8: a run of
+the release before, 0.4.30, holds the one test place in a process of its own, and a run of this
+release that waits behind it starts less than one second after it ends, a second read on the
+pause of the gate's own clock, which ends the old run at its first step.
 """
 
 import fcntl
 import json
 import os
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import IO, TYPE_CHECKING, Literal
@@ -650,3 +656,88 @@ def test_an_old_wait_for_the_turn_shows_on_the_board_and_in_the_status() -> None
     shown = checks_waits.shown(entry)
     assert shown is not None
     assert (shown.wait.after, shown.wait.starts_in, shown.say) == (GIFT, 40, say)
+
+
+# Criterion 8 of 2026-12-12's wake: a test run of the release before, 0.4.30, in a process of its
+# own, as 0.4.30's `checks_place.Held` takes and frees a place: the `flock` of the place file, its
+# process id in it, and a line of `places.log` at the take and at the free. It holds the place
+# until its standard input closes.
+OLD_RUN = """
+import fcntl, json, os, sys
+
+place, log, repo = sys.argv[1:4]
+
+
+def logged(act, held):
+    line = {
+        "at": "2026-12-12T10:00:00Z", "act": act, "place": 1, "held": held, "places": 1,
+        "kind": "test", "task": "receipt-pdf", "repo": repo, "pid": os.getpid(), "outside": 0,
+    }
+    with open(log, "ab") as stream:
+        stream.write(json.dumps(line).encode() + b"\\n")
+
+
+stream = open(place, "a+", encoding="utf-8")
+fcntl.flock(stream, fcntl.LOCK_EX)
+stream.seek(0)
+stream.truncate()
+stream.write(str(os.getpid()))
+stream.flush()
+logged("take", 1)
+print("held", flush=True)
+sys.stdin.read()
+stream.close()
+logged("free", 0)
+"""
+# How long a case lets the old run take to end once its input closes, in seconds.
+ENDS = 60
+
+
+def test_criterion_8_a_run_of_this_release_starts_within_a_second_after_a_0_4_30_run_frees_the_place(
+    machine: Machine,
+) -> None:
+    machine.settings("[load]\nslots = 1\n")
+    folder = checks_place.folder_of(machine.home, test=True)
+    folder.mkdir(parents=True)
+    old = subprocess.Popen(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            OLD_RUN,
+            str(folder / f"1{checks_place.LOCK}"),
+            str(machine.home / checks_place.LOG),
+            str(machine.repo),
+        ],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    assert old.stdin is not None
+    assert old.stdout is not None
+    try:
+        assert old.stdout.readline() == "held\n"
+        export = machine.waiting(EXPORT, test=True)
+        # The seconds of each step of the pause of this release's run, from the old run's end:
+        # its first step ends the old run.
+        steps: list[float] = []
+
+        def ended_at_the_first_step(seconds: float) -> None:
+            if not steps:
+                old.stdin.close()
+                assert old.wait(timeout=ENDS) == 0
+            steps.append(seconds)
+
+        export.gauges = checks_gate.Gauges(
+            load=lambda: LOAD, clock=lambda: SINCE, sleep=ended_at_the_first_step
+        )
+        assert not machine.looks(export)
+        assert steps, "the run that waits did not pause"
+        assert any(machine.looks(export) for _ in range(2))
+        assert sum(steps) < 1.0, steps
+        assert export.place is not None
+        assert export.place.line.place == 1
+    finally:
+        if old.poll() is None:
+            old.kill()
+            old.wait(timeout=ENDS)

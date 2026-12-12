@@ -20,11 +20,12 @@ under a fence lends no place while it waits for the serial lock (`checks_lend.py
 The agent stops the wait with a term to the background command: the run leaves the line and
 exits as the signal says, and no other run waits for it. A stop of the background command may
 end the shell above the run and not the run itself (`harness/claude-code.md`, "run-in-background"),
-so the run keeps the processes above it at its start, and at each look after the first it leaves
-the line when one of them no longer runs, with the exit of a hang-up and one line on standard
-error that says the test did not run: a check of its parent alone misses an outer shell that
-ends while an inner shell, the run's parent, still waits for it. A run started with a shell's
-`&` ends so at its first look after the shell that ran the `&` exits.
+so the run keeps the processes above it at its start, and after each step of its pause between
+two looks (`checks_gate.TICK`) it leaves the line when one of them no longer runs
+(`checks_signs.ended`), with the exit of a hang-up and one line on standard error that says the
+test did not run: a check of its parent alone misses an outer shell that ends while an inner
+shell, the run's parent, still waits for it. A run started with a shell's `&` ends so at the
+first step of its pause after the shell that ran the `&` exits.
 """
 
 import contextlib
@@ -41,6 +42,7 @@ from lem.app.landing import (
     checks_group,
     checks_lender,
     checks_place,
+    checks_signs,
     checks_tellers,
 )
 from lem.kernel import folders, procs
@@ -81,21 +83,10 @@ def slug_of(environ: Mapping[str, str]) -> str:
     return slug if places.SLUG.fullmatch(slug) else NO_TASK
 
 
-def ended(process: psutil.Process) -> bool:
-    """Whether `process` no longer runs: gone, its id taken by a new process, or a zombie. A
-    process this user may not read runs, as far as the run can tell."""
-    try:
-        return not process.is_running() or process.status() == psutil.STATUS_ZOMBIE
-    except psutil.NoSuchProcess:
-        return True
-    except psutil.Error:
-        return False
-
-
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Watched:
-    """The pause between two looks of a run, after which its wait stops, with `GONE_LINE` on
-    standard error, when a process above it no longer runs."""
+    """One step of the pause between two looks of a run, after which its wait stops, with
+    `GONE_LINE` on standard error, when a process above it no longer runs."""
 
     above: tuple[psutil.Process, ...]
     sleep: Callable[[float], None]
@@ -104,7 +95,7 @@ class Watched:
         """Pause, then stop the wait as a hang-up would when a process above is gone, and say
         so."""
         self.sleep(seconds)
-        if any(ended(process) for process in self.above):
+        if any(map(checks_signs.ended, self.above)):
             sys.stderr.write(f"{GONE_LINE}\n")
             sys.stderr.flush()
             raise InterruptedError(GONE)
