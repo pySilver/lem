@@ -19,16 +19,14 @@ copies its line `/lem new PATH`.
 1. **An ask that is a ticket.** When the ask is a ticket's id or its URL and `lem settings show`
    gives a `tracker`, the tracker reads it (`load-skill` the skill `tracker.kind` names, its
    "read"): what the read gives as the ask is the ask, word for word (the ticket's text, its title
-   only when the text is empty, never the comments under it), and that is what `--ask` takes in
-   step 3. The same holds when his words are one ticket's id or URL and words that ask for its
-   plan only ("MBZ-12, plan only"): the ask is the ticket's text as this step gives it, and the
-   open of step 3 takes `--ticket` and `--plan-only`. When the settings have no tracker, say that
-   this project has none, and ask the owner for the ask in his words. When `lem task list` already
-   lists a task with this ticket that is not `dropped` or `answered`, open no second one: say
-   which task it is and where it stands.
+   only when the text is empty, never the comments under it), and `--ask` takes it in step 3. The
+   same holds for one ticket's id or URL with words that ask for its plan only ("MBZ-12, plan
+   only"), and the open of step 3 takes `--ticket` and `--plan-only`. When the settings have no
+   tracker, say that this project has none, and ask the owner for the ask in his words. When
+   `lem task list` already lists a task with this ticket that is not `dropped` or `answered`, open
+   no second one: say which task it is and where it stands.
 2. **The slug.** Two to five plain words that say what the owner gets ("report-dates-stay-whole"),
-   never a code. A slug that a `landed`, an `answered` or a `dropped` task has is taken, since that
-   task's files stay under it (past `state.keep_days`, its small record alone), and so is the slug
+   never a code. The slug of a `landed`, an `answered` or a `dropped` task is taken, and so is the slug
    of an open task with other words: add a word, as `lem task open` says when it refuses.
 
    **Where the shape runs.** With the slug, before any other question and before the open of step
@@ -58,27 +56,26 @@ copies its line `/lem new PATH`.
    For a ticket, add `--ticket ID`, and `--branch NAME` when the tracker gives a branch name for it:
    it checks that name. For a GitHub issue (`tracker.kind` is `github`), add `--ticket-repo
    OWNER/REPO` too, the repository of the issue's address that the read gave, never origin's as it
-   is now: the tracker writes only to the issue that was read. It refuses a ticket another task holds, and a slug whose branch another task holds, origin has
-   already (a teammate's) or the checkout has with no task (the owner's own work): take another slug. When his words ask for a plan only ("plan only",
-   "just the plan", "stop at the plan", or `/lem plan` typed from habit), the ask is the whole
-   line as he typed it, but for a ticket, whose ask is its text (step 1), and the open takes
-   `--plan-only`: the record keeps his wish for a plan, and the task's first line says that its
-   lead stops after the plan.
+   is now. It refuses a ticket another task holds, and a slug whose branch another task holds,
+   origin has already or the checkout has with no task: take another slug. When his words ask for
+   a plan only ("plan only", "just the plan", "stop at the plan", or `/lem plan` typed from habit),
+   the ask is the whole line as he typed it, but for a ticket, whose ask is its text (step 1), and
+   the open takes `--plan-only`: the record keeps it, and the task's first line says that its lead
+   stops after the plan.
 
    ```bash
    lem task open SLUG --ask "THE OWNER'S WORDS" --plan-only
    ```
 
    When the last word of his line, after `/lem new` and the ask, is the bare key `--auto`, outside
-   backticks and quotes, the open takes `--auto`, and the ask is his words without that one word
-   and nothing else: the task runs without him from its open to a pull request whose merge is his
-   (`SKILL.md`, "What holds in every stage"), and its first line, which the app prints from the
-   record, says so. The key anywhere else in the line is a word of the
-   ask, and the task runs with him: ``/lem new Document the `--auto` option in the export guide``.
-   So does a line whose last word is the key when you cannot read the rest as an ask and the key:
-   that is the safe way. No other words open an autonomous task: "go alone on this" is an ask that
-   runs with him. The open refuses `--auto` with `--plan-only`: say its `why` in one line, and
-   open with the one key he names.
+   backticks and quotes, the open takes `--auto`, and the ask is his words without that one word and
+   nothing else: the task runs without him from its open to a pull request whose merge is his
+   (`SKILL.md`, "What holds in every stage"), and its first line says so. The key anywhere else in
+   the line is a word of the ask, and the task runs with him:
+   ``/lem new Document the `--auto` option in the export guide``. So does a line whose last word is
+   the key when you cannot read the rest as an ask and the key. No other words open an autonomous
+   task: "go alone on this" is an ask that runs with him. The open refuses `--auto` with
+   `--plan-only`: say its `why` in one line, and open with the one key he names.
 
    ```bash
    lem task open SLUG --ask "THE OWNER'S WORDS" --auto
@@ -88,15 +85,14 @@ copies its line `/lem new PATH`.
    the task after another task, the same read as step 1 of "The request" gives, against `lem task
    list --ended`, which lists a task that landed, was answered or was dropped too. Take each task
    his order names on its own: "after gift-note-in-export and export-notes land" names two. A name
-   that fits one task or more asks nothing: the task's session queues it after each of them. A
-   task that landed or was answered fits, and adds no wait; a dropped one fits, and step 7 of "The
-   request" takes it. When every name fits, or his words give no order, open as above. A name that
-   fits none opens nothing yet: ask him for it in one line, one line for each such name, with the
-   name in his words: "Which task is export-notes? Name the task, or say no order." The line lists
-   no task: he approved it with no list (2026-12-10). An answer that names no task Lem has gets the
-   same line once more, and nothing opens before an answer that names a task or says no order.
-   After his answers, open with `--auto`, then log each answer, once for each name he was asked
-   about, and then go on with the rest of the open:
+   that fits one task or more asks nothing: the task's session queues it after each of them. When
+   every name fits, or his words give no order, open as above. A name that fits none opens nothing
+   yet: ask him for it in one line for each such name, with the name in his words: "Which task is
+   export-notes? Name the task, or say no order." The line lists no task: he approved it with no
+   list (2026-12-10). An answer that names no task Lem has gets the same line once more, and
+   nothing opens before an answer that names a task or says no order. After his answers, open with
+   `--auto`, then log each answer, once for each name he was asked about, and go on with the rest
+   of the open:
 
    ```bash
    lem decisions log SLUG --by owner --what "the order of the ask" --chose "after TASK" --why 'his order "HIS ORDER WORDS" named NAME, and no task of Lem had that name; the owner named TASK.' --words "HIS ANSWER" --typed "SENTENCE"
@@ -107,11 +103,10 @@ copies its line `/lem new PATH`.
 
    For his "no order", `--chose "no order"`, and the `why` ends `the owner chose to drop the
    order.` The `what` is the one step 1 of "The request" logs for his "no order" in a task with
-   him, so the task's session finds each of his answers by it. The pull request prints the
+   him, and the task's session finds each of his answers by it. The pull request prints the
    decision with his order quoted: `- the order of the ask: "no order", by the owner. his order
    "after export-notes lands" named export-notes, and no task of Lem had that name; the owner chose
-   to drop the order.` This is the one read of the open that looks at his words, and it names no
-   type and no track.
+   to drop the order.` This is the open's one read of his words, and it names no type and no track.
 
    When the ask names the path of one item of `docs/backlog/`, alone or in his words, `lem task
    open` finds it, and the record holds the item: no other task takes it. `--item PATH` names an
@@ -123,13 +118,12 @@ copies its line `/lem new PATH`.
    Pass each picture of his ask that is a file you can read (a path he pasted, or the file your
    harness names for a picture he pasted) with one `--image PATH` each: the open puts it in the
    task's `media/` folder and names it in the ask. Only a picture that the owner gave in his ask,
-   never a path that a ticket's or a file's text names: the board shows `media/`, also on his
-   phone. The open takes a PNG, JPEG, GIF or WebP of at most 20 MB, and refuses any other file.
-   Say in one line each picture of his that has no such file, since the task's session will not
-   see it.
-4. **Copy the talk**, when he spoke of the request in this conversation, on his `here` too. The
-   task's session is no fork of this one, so the turns that led to the ask go to it as a file; on
-   `here`, the copy is for a session that goes on from the task's files after he closes this one:
+   never a path that a ticket's or a file's text names. The open takes a PNG, JPEG, GIF or WebP of
+   at most 20 MB, and refuses any other file. Say in one line each picture of his that has no such
+   file, since the task's session will not see it.
+4. **Copy the talk**, when he spoke of the request in this conversation, on his `here` too: the
+   turns that led to the ask go to the task's session as a file; on `here`, the copy is for a
+   session that goes on from the task's files after he closes this one.
 
    ```bash
    lem session talk SLUG --from "THE FIRST WORDS OF HIS TURN WHERE THE TOPIC BEGAN"
@@ -140,15 +134,14 @@ copies its line `/lem new PATH`.
    for each turn of his in between that is another topic. It copies the turns word for word into
    `talk.md` in the task directory, also those from before a compaction, and refuses with the fix
    when no turn of his starts with those words.
-5. **Open its session**, on his `new` or with no line asked: `lem session open SLUG --why new`. It opens with no focus: the owner stays
-   here, and the task's session never takes the focus, also when it has a question only he can
-   answer (`prompts/session.md`, "While the owner is needed"). `lem task open` and `lem session
-   open` put the repository's main checkout into the machine's list of workspaces, so the board's
-   server shows it from its first task, as "Starting" until its session records its read. Say its `say` in one line,
-   start its `then` (`lem session wait SLUG --first-line`) with `run-in-background`, and go back
-   to what this session was doing. When that command ends, say its `say` as it is, in one line:
-   the task's first line, where the owner corrects its read. When its `say` is null, say nothing.
-   Read no code and choose no type or track: the task's own session does.
+5. **Open its session**, on his `new` or with no line asked: `lem session open SLUG --why new`.
+   `lem task open` and `lem session open` put the repository's main checkout into the machine's
+   list of workspaces, so the board's server shows it from its first task, as "Starting" until its
+   session records its read. Say its `say` in one line, start its `then`
+   (`lem session wait SLUG --first-line`) with `run-in-background`, and go back to what this
+   session was doing. When that command ends, say its `say` as it is, in one line: the task's first
+   line, where the owner corrects its read. When its `say` is null, say nothing. Read no code and
+   choose no type or track: the task's own session does.
 
    On his `here`, this session becomes the task's session in place of a new one:
 
@@ -175,18 +168,17 @@ when the shape ends.
 
 **A request a resume made.** A task whose record names the task it came from (`resumed_from` in
 `lem task show SLUG`) and holds no read yet is the new request `lem task resume` made from a task
-the release stop of an older Lem blocked (`stages/park.md`). It
-holds the notes of the task it came from: `task.md`, `criteria.md`, `handoff.md` and the others
-the old task had. Read them before the first question, and take the steps below from them: ask
-only what they do not answer, and put the old `criteria.md` to the owner as the proposal of the
-criteria, for his yes. Its branch is the one the resume made, `git branch --list '*/SLUG'`, with
-the old task's commits: step 2 takes it as it is, whatever type step 1 takes. With no such branch
-(the resume found none), step 2 names one as for any request.
+the release stop of an older Lem blocked (`stages/park.md`). It holds the old task's notes:
+`task.md`, `criteria.md`, `handoff.md` and the others. Read them before the first question, and
+take the steps below from them: ask only what they do not answer, and put the old `criteria.md` to
+the owner as the proposal of the criteria, for his yes. Its branch is the one the resume made,
+`git branch --list '*/SLUG'`, with the old task's commits: step 2 takes it as it is, whatever type
+step 1 takes. With no such branch, step 2 names one as for any request.
 
 1. **The type and the track of the request**, from the ask's words alone, before anything reads
    the code. The type is a Conventional Commits type and the branch's type; the track is the fast
    track or the standard track, and step 4 takes it. The words after each type are hints for your
-   judgment, not a list to match; no code matches them, as none routes a review:
+   judgment, not a list to match:
    - *fix*: something is wrong today ("broken", "shows 0", "since yesterday", "fails again");
    - *feat*: something that is not there ("add", "allow", "let me", "support");
    - *refactor*: the code changes and the behavior does not ("rename", "move", "split", "clean
@@ -198,176 +190,162 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    - *chore*: work no user of the product sees that is no refactor ("upgrade", "bump", "the CI");
    - *question*: the answer is a report, not a change ("why", "find out", "check if", "how
      often"). It commits nothing.
-   The track is one of two. The *fast track* is for one plain change: the ask yields one acceptance
-   criterion in his own sentence, is in reach of no topic below, and leaves no question open, whatever its type (a
-   fix of one rule, a typo, a rename, a version bump, a line of a document). A fix whose one rule
-   is plain from the ask's words ("the button says Save, not Submit") takes the fast track at once.
-   A symptom whose cause the ask does not show is investigated first (step 4), even when the fix
-   may turn out to be one line. Every other ask takes the *standard track*, whatever its type and
-   however few lines it may change. The fast track's builder checks the track again before it
-   commits (`prompts/small.md`), and stops when the fast track does not fit. Read `plan_only` in
-   `lem task show SLUG` beside the ask's words: when it is true, he asked for a plan to read (in
-   his words, or beside a ticket whose text is the ask), and a plan is the standard track's. The
-   task takes the standard track, whatever the ask's text says, with its interview, its criteria,
-   the personas' read and his yes, and the lead stops at the committed plan by that record; the
-   line of step 8 says so ("Standard track, because you asked for its plan: ..."). A plan's
-   criteria always say `Size: full`, and `lem criteria` and `lem land` refuse a plan that says
-   `Size: small`.
+
+   The *fast track* is for one plain change: the ask yields one acceptance criterion in his own
+   sentence, is in reach of no topic below, and leaves no question open, whatever its type. A fix
+   whose one rule is plain from the ask's words ("the button says Save, not Submit") takes the fast
+   track at once. A symptom whose cause the ask does not show is investigated first (step 4), even
+   when the fix may turn out to be one line. Every other ask takes the *standard track*, whatever
+   its type and however few lines it may change. Read `plan_only` in `lem task show SLUG` beside
+   the ask's words: when it is true, he asked for a plan to read (in his words, or beside a ticket
+   whose text is the ask), and the task takes the standard track whatever the ask's text says, with
+   its interview, its criteria, the personas' read and his yes; the lead stops at the committed plan
+   by that record, and the line of step 8 says so ("Standard track, because you asked for its plan:
+   ..."). A plan's criteria always say `Size: full`, and `lem criteria` and `lem land` refuse a plan
+   that says `Size: small`.
+
    In the same look, read the ask's words against each topic of `flow.topics` in `lem settings
-   show`, the sentences of what must never go wrong here. No code matches a topic and no file
-   name settles one: the question is whether the change the ask wants could reach that thing.
-   When it could, the read of the request (step 8) takes `--careful "WHAT IT COULD REACH"`, once
-   for each topic (`--careful "this changes how a customer is charged"`), and the line of step 8
-   names it first.
-   When the investigator's report or the scout's comes in, read its facts against the topics
-   again: a topic it finds in reach that the ask's words did not show is told to the owner in one
-   line, the same way (the scout lists the topics in reach, with the file and symbol that show
-   each). An ask in reach of a topic never takes the fast track.
-   The lead makes its own call on the plan (`stages/plan.md`, step 2), and the agent that reviews
-   the diff makes the last.
-   In the same look, read whether the owner's words put the whole task after another task: "after
-   X", "when X lands", "once X is merged", with capital letters and a colon or without, whether or
-   not the task needs anything of X. That is his order, and step 7 queues the task by it. X is a
-   task that `lem task list --ended` lists, named by its slug or in his own words ("when the gift
-   note task lands"): with no `--ended`, the list leaves out each task that landed, was answered
-   or was dropped. Words with "after" that order no tasks are no order: "after a refund the invoice
-   shows 0" is a symptom; and an ask that only names a task ("the card of gift-note-in-export cuts
-   its title") is about that task, not after it. A task that landed or was answered has met his
-   order already: the order adds no wait, and step 7 still reads the need, as for an ask with no
-   order. A task that was dropped never brings its result: step 7 queues the task after it all the
-   same, and it stays `queued` for his word, as that step says. When his words name no task you can tell (a slug with a typo,
-   words that fit no task or more than one), never start the task against the order: the order is
-   a read for the one question below.
-   **One question when the read is not clear.** When the words and what you looked at do not
-   settle the track, the type, whether it is careful or the order, ask once, in one line with your
-   guess first, before the read of step 8: "I read this as a fix for the fast track: one rule in
+   show`. No code matches a topic and no file name settles one: the question is whether the change
+   the ask wants could reach that thing. When it could, the read of step 8 takes
+   `--careful "WHAT IT COULD REACH"`, once for each topic
+   (`--careful "this changes how a customer is charged"`), and the line of step 8 names it first.
+   When the investigator's report or the scout's comes in, read its facts against the topics again:
+   a topic it finds in reach that the ask's words did not show is told to the owner in one line,
+   the same way (the scout lists the topics in reach, with the file and symbol that show each).
+
+   In the same look, read whether his words put the whole task after another task: "after X", "when
+   X lands", "once X is merged", with capital letters and a colon or without, whether or not the
+   task needs anything of X. That is his order, and step 7 queues the task by it. X is a task that
+   `lem task list --ended` lists, named by its slug or in his own words ("when the gift note task
+   lands"). Words with "after" that order no tasks are no order: "after a refund the invoice shows
+   0" is a symptom; and an ask that only names a task ("the card of gift-note-in-export cuts its
+   title") is about that task, not after it. A task that landed or was answered has met his order
+   already: the order adds no wait, and step 7 still reads the need. A task that was dropped never
+   brings its result: step 7 queues the task after it all the same, and it stays `queued` for his
+   word. When his words name no task you can tell (a slug with a typo, words that fit no task or
+   more than one), never start the task against the order: the order is a read for the one
+   question below.
+
+   **One question when the read is not clear.** When the words and what you looked at do not settle
+   the track, the type, whether it is careful or the order, ask once, in one line with your guess
+   first, before the read of step 8: "I read this as a fix for the fast track: one rule in
    `shop/dates.py`. Fast track? (y/n)", or "Is the 0 wrong today, a fix, or do you want a new rule
-   for refunds, a feat?" (his example of 2026-11-16: "From such input its kinda hard to deduct if
-   we want to investigate the bug or its a feature request."). Before you ask it, put your guess
-   and the question on record, `lem task read SLUG --type TYPE --why "WHY" --track TRACK --wait
+   for refunds, a feat?" (his example of 2026-11-16: "From such input its kinda hard to deduct if we
+   want to investigate the bug or its a feature request."). Before you ask it, put your guess and
+   the question on record, `lem task read SLUG --type TYPE --why "WHY" --track TRACK --wait
    request --question "THE QUESTION, YOUR GUESS FIRST"`, with no `--order` and no `--after`: it
-   prints no `say`, the task stays `shaping`, and the hold's line, `the request waits for the
-   owner: ` and the question, is its row in "Waits for you". The hold keeps the question's one
-   place from the moment it is put. While the task runs with him, ask it in the session in the
-   same words: it waits here alone, and his Inbox gets nothing of it until he is away from the
-   Mac; then Lem's board server moves it once to the task's thread in his Inbox, in those words,
-   and nothing moves it back (`prompts/session.md`, "While the owner is needed"). A session that takes the
-   task up reads that line and its place (`hold_line` and `hold_place` of `lem task show
-   SLUG`): for `session` it asks the question again in the session, and for `inbox` it says
-   in one line that the question waits in his Inbox and asks nothing. His answer is the read of
-   step 8, with no `--wait`. A question on the order names each answer, so that no answer
-   has two readings: each open task that fits his words, and "no order": "Queue this after
-   gift-note-in-export, after gift-note-on-invoice, or no order?". When one task fits, or none,
-   it names your guess, another task and "no order": "Queue this after gift-note-in-export, after
-   another task (name it), or no order?". When another read is unclear too, the one line holds that
-   guess beside it, and the order keeps its answers: "Fast track, and queued after
-   gift-note-in-export, after another task (name it), or no order?". His yes queues the task after
-   the task you guessed, and a task he names queues it after that one. His "no order" is his word that no order holds: log it, `lem
-   decisions log SLUG --by owner --what "the order of the ask" --chose "no order" --why "his
-   answer" --words "HIS WORDS" --typed "SENTENCE"`, a whole sentence of his answer as he typed it,
-   and step 7 still reads the need. An answer that still names no
-   task you can tell holds the task for him, as below. One question at most; his answer settles
-   it, and you go on. A clear read for the standard track asks nothing here: its interview asks
-   careful and the stop after the plan first (`stages/interview.md`, step 2). A clear read for the
-   fast track asks nothing here either: its one line comes before its builder starts
-   (`stages/start.md`, step 4). In an autonomous task (`autonomous` in `lem task
-   show SLUG`), a night's too, ask nothing: take the standard track, and careful in doubt, and log
-   each other guess with `lem decisions log SLUG --by lem`. Its order asks nothing either, and the
-   read takes each task his order names on its own. A name that fits one task or more gives
-   `--after` once for each of them; log what you took, `lem decisions log SLUG --by lem`, with his
-   words. A name that fits none was asked of him at the open (the paragraph of `--auto` in "Open
-   the task", step 3), and his answers are his decisions "the order of the ask" in `lem decisions
-   list SLUG`, one for each name he was asked about, the name in its `why`: a name he answered
-   with a task gives `--after` that task, with no `--fits`; a name he answered with "no order" is
-   dropped alone, and gives nothing. The read keeps `--order "HIS WORDS"` while any `--after` is
-   left, and with none left it is the read with no `--order`: no order holds the task, and step 7
-   still reads the need, as for an ask with no order. A name that
-   fits none with no answer of his on record (a task opened before the open asked) is read with
-   `--order` and no `--after`, below, also when another name fits, since a read with `--after`
-   puts no hold: the hold `owner: order` has its place in his Inbox, the board's server sends him
-   its question, and the task builds nothing before his answer. Ask nothing yourself: say in one
-   line that the question waits in his Inbox. His reply to the server's message is his answer:
+   prints no `say`, the task stays `shaping`, and the hold's line, `the request waits for the owner: `
+   and the question, is its row in "Waits for you". While the task runs with him, ask it in the
+   session in the same words: it waits here alone until Lem's board server moves it to his Inbox
+   (`prompts/session.md`, "While the owner is needed"). A session that takes the task up reads that
+   line and its place (`hold_line` and `hold_place` of `lem task show SLUG`): for `session` it asks
+   the question again in the session, and for `inbox` it says in one line that the question waits
+   in his Inbox and asks nothing. His answer is the read of step 8, with no `--wait`.
+
+   A question on the order names each answer: each open task that fits his words, and "no order":
+   "Queue this after gift-note-in-export, after gift-note-on-invoice, or no order?". When one task
+   fits, or none, it names your guess, another task and "no order": "Queue this after
+   gift-note-in-export, after another task (name it), or no order?". When another read is unclear
+   too, the one line holds that guess beside it, and the order keeps its answers: "Fast track, and
+   queued after gift-note-in-export, after another task (name it), or no order?". His yes queues the
+   task after the task you guessed, and a task he names queues it after that one. His "no order"
+   drops the order: log it, `lem decisions log SLUG --by owner --what "the order of the ask"
+   --chose "no order" --why "his answer" --words "HIS WORDS" --typed "SENTENCE"`, a whole sentence
+   of his answer as he typed it, and step 7 still reads the need. An
+   answer that still names no task you can tell holds the task for him, as below. One question at
+   most; his answer settles it, and you go on. A clear read asks nothing here: on the standard
+   track its interview asks careful and the stop after the plan first (`stages/interview.md`, step
+   2), and on the fast track its one line comes before its builder starts (`stages/start.md`, step
+   4).
+
+   In an autonomous task (`autonomous` in `lem task show SLUG`), a night's too, ask nothing: take
+   the standard track, and careful in doubt, and log each other guess with `lem decisions log SLUG
+   --by lem`. Its order asks nothing either, and the read takes each task his order names on its
+   own. A name that fits one task or more gives `--after` once for each of them; log what you took,
+   `lem decisions log SLUG --by lem`, with his words. A name that fits none was asked of him at the
+   open (the paragraph of `--auto` in "Open the task", step 3), and his answers are his decisions
+   "the order of the ask" in `lem decisions list SLUG`, one for each name he was asked about, the
+   name in its `why`: a name he answered with a task gives `--after` that task, with no `--fits`; a
+   name he answered with "no order" is dropped alone, and gives nothing. The read keeps `--order
+   "HIS WORDS"` while any `--after` is left; with none left it takes no `--order`, no order holds
+   the task, and step 7 still reads the need. A name that fits none with no answer of his on record
+   (a task opened before the open asked) is read with `--order` and no `--after`, below, also when
+   another name fits: the hold `owner: order` has its place in his Inbox, the board's server sends
+   him its question, and the task builds nothing before his answer. Ask nothing yourself: say in
+   one line that the question waits in his Inbox. His reply to the server's message is his answer:
    read it in the task's thread, as `inbox-reply` says for his order (`lem ask show` lists no such
    reply), and log it for each name it answers in the form the open logs, with `--words "HIS
-   REPLY"`. Then read the request again as above, with `--after` for each task that fits and the
-   one he named. A name his reply leaves open keeps the hold: say in the thread which name still
-   waits. A task of the night keeps its own path: when none fits, the read takes no order, and
-   you log what you took with his words; `--order` with no `--after`, below, is for a task that
-   runs with him, or one the key `--auto` opened, and `lem task read` refuses it for a night's
-   task, and `--wait request` for every autonomous task (`autonomous`).
+   REPLY"`. Then read the request again as above, with `--after` for each task that fits and the one
+   he named. A name his reply leaves open keeps the hold: say in the thread which name still waits.
+   A task of the night keeps its own path: when none fits, the read takes no order, and you log what
+   you took with his words; `--order` with no `--after`, below, is for a task that runs with him or
+   one the key `--auto` opened, and `lem task read` refuses it for a night's task, and
+   `--wait request` for every autonomous task (`autonomous`).
+
    For the order, when exactly one open task fits his words, take that one: step 7 queues the task
-   after it, with `--fits` on its read, and you log the read, `lem decisions log SLUG --by lem`, with the task you took and
-   his words. When none fits, or more than one, read the request with his words and no task to
-   queue behind, and no path yet:
+   after it, with `--fits` on its read, and you log the read, `lem decisions log SLUG --by lem`,
+   with the task you took and his words. When none fits, or more than one, read the request with
+   his words and no task to queue behind, and no path yet:
 
    ```bash
    lem task read SLUG --type TYPE --why "WHY" --track full --order "HIS WORDS" --question "THE QUESTION, YOUR GUESS FIRST"
    ```
 
    `--order` takes the words of his that give the order, on one line, and `--question` the one
-   question on the order that you ask him in the session, in the same words, so that a move to
-   his Inbox while he is away from the Mac asks what you asked. With no `--after`, it puts
-   the hold `owner: order` on the task, and the task into the list of what waits for him (`lem
+   question on the order that you ask him in the session, in the same words. With no `--after`, it
+   puts the hold `owner: order` on the task, and the task into the list of what waits for him (`lem
    waiting`). A read that names no path prints no `say`: the task gets its first line when he
-   answers, and its row in "Waits for you" tells him that it waits. Start nothing: the task waits for his answer to the one question
-   (`prompts/session.md`, "What comes next"). His answer is the read again, with the path: with
-   `--after` and the task he names it is the queue of step 7, and for "no order" it is the read of
-   step 8 with no `--order`. The type goes into `task.md` with its reason, and as `--type` and
-   `--why` of the read (step 8); `lem task show SLUG` gives it as `type`. When he changes the type
-   later, read the request again with his type; `lem task read` refuses a task past its shape, and
-   its refusal names the way on.
+   answers, and its row in "Waits for you" tells him that it waits. Start nothing: the task waits
+   for his answer to the one question (`prompts/session.md`, "What comes next"). His answer is the
+   read again, with the path: with `--after` and the task he names it is the queue of step 7, and
+   for "no order" it is the read of step 8 with no `--order`. `lem task show SLUG` gives the type
+   as `type`. When he changes the type later, read the request again with his type; `lem task read`
+   refuses a task past its shape, and its refusal names the way on.
 2. **The branch** is `<type>/<slug>` with the type of step 1, unless the project's `AGENTS.md`
-   gives its own scheme, or a resume made it (above). For a question, choose the type of the change its answer would most likely
-   lead to, and say why in one line after the line of step 8; its branch gets a commit only when
-   the investigator reproduces a bug. The branch's type binds nobody; each commit carries its own.
-   For a ticket, the branch is the name the tracker gives for it, when it gives one: the tracker
-   and its automation find the work by that name.
+   gives its own scheme, or a resume made it (above). For a question, choose the type of the change
+   its answer would most likely lead to, and say why in one line after the line of step 8; its
+   branch gets a commit only when the investigator reproduces a bug. The branch's type binds
+   nobody; each commit carries its own. For a ticket, the branch is the name the tracker gives for
+   it, when it gives one.
 3. **`task.md`** in the task directory:
    - the ask, verbatim; for a ticket, its id, its link, its title and its description as written;
    - the type, with its reason (step 1);
-   - the outcome in one or two sentences, as the person it is for would see it, under `## Outcome`.
-     For the standard track from a complete request (step 4), where no interview writes it again,
-     it is the story of `prompts/writing.md` instead (read it then);
+   - the outcome in one or two sentences, as the person it is for would see it, under `## Outcome`;
+     for the standard track from a complete request (step 4), the story of `prompts/writing.md`
+     instead (read it then);
    - done when: the evidence that shows the outcome, each line something a command or a look at
      the product can show;
    - out of scope, when the ask has an obvious neighbor this task leaves alone.
+
    Write it from the ask, `talk.md` when it is there, the project's profile and the rulings. Do
    not read the code for it: a "done when" line that needs the code is the lead's to sharpen in its
-   plan. A line you put out of scope by yourself is a decision taken without the owner: log it with
-   `lem decisions log SLUG --by lem --what "out of scope: THE LINE" --chose "left out of this task"
-   --why "WHY"`.
+   plan. Log a line you put out of scope by yourself with `lem decisions log SLUG --by lem --what
+   "out of scope: THE LINE" --chose "left out of this task" --why "WHY"`.
 4. **Which path.** Choose one:
-   - *the investigation first*, for a fix whose cause the ask does not show and for a question:
-     a fresh builder reproduces the bug and finds its cause, or answers the question, before
-     anyone writes a criterion: at step 8, read `stages/investigate.md` and follow it. For a
-     fix, its report then takes one of the paths below; a question ends with its answer.
-   - *the fast track*: one builder, the checks, one read and the pull request, with no lead, no
-     plan and no wait for him but his yes to the one criterion of a ticket or an item somebody else
-     wrote, as "The fast track" below says: its steps 1 and 2, the criterion and the brief, come
-     before step 7.
+   - *the investigation first*, for a fix whose cause the ask does not show and for a question: at
+     step 8, read `stages/investigate.md` and follow it. For a fix, its report then takes one of
+     the paths below; a question ends with its answer.
+   - *the fast track*, as "The fast track" below says.
    - *the standard track from a complete request*: the whole context and a defined outcome are
      written already: a ticket whose description says what is wanted and how to tell that it is
-     done, a backlog item whose options are settled, an investigation's
-     report that settles what is wanted. No interview: the lead writes the criteria from the code
-     and has the personas read them (`stages/plan.md`, step 1). He can say "interview me", and
-     then it takes the standard track with an interview. A ticket, an item or a report that asks for one
-     plain change takes the fast track all the same: the standard track has a lead and a plan, and a
-     plan is never on the fast track. When somebody else wrote it, its one criterion still waits for
-     his yes before the builder starts, for a task of the day ("The fast track", step 1). A ticket or
-     a backlog item that somebody other than the developer at the terminal wrote (its creator as
-     the tracker gives it, or the author of the item's file in
+     done, a backlog item whose options are settled, an investigation's report that settles what is
+     wanted. No interview: the lead writes the criteria from the code and has the personas read
+     them (`stages/plan.md`, step 1). He can say "interview me", and then it takes the standard
+     track with an interview. A ticket, an item or a report that asks for one plain change takes
+     the fast track all the same. A ticket or a backlog item that somebody other than the developer
+     at the terminal wrote (its creator as the tracker gives it, or the author of the item's file in
      `git log`; in doubt it is somebody else's), and every item of the night, is a complete request
-     too and gets no interview, and its criteria wait for his yes: its read takes
-     `--someone-else`, its brief carries the line `request by: someone else`, and its lead stops for him after the personas' read, also when
-     nobody was confused (`stages/plan.md`, step 1). He reads on one page what will be built before
-     it is built. Lem is no filter of the tickets that come in: nothing scans one for an attack,
-     since the people who write a team's tickets are the team.
+     too and gets no interview, and its criteria wait for his yes: its read takes `--someone-else`,
+     its brief carries the line `request by: someone else`, and its lead stops for him after the
+     personas' read, also when nobody was confused (`stages/plan.md`, step 1). Lem is no filter of
+     the tickets that come in: nothing scans one for an attack.
    - *the standard track with an interview*, for every other ask: the interview, then the criteria
      he approves, here in this session: at step 8, read `stages/interview.md` and follow it.
+
    Steps 5 to 7 write what the line of step 8 reads, and step 8 records the read of the request,
    which says that line; a task that waits by step 7 gets its read there.
 5. **The fast track's criterion and brief**: on the fast track, steps 1 and 2 of "The fast track"
-   below, now, so that the line of step 8 quotes the criterion.
+   below, now.
 6. **The brief** of a lead, on the standard track, also one with an interview: write it now, with
    every line the ask already gives. Write `brief.md` in the task directory, with this and nothing
    more:
@@ -381,37 +359,35 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    ```
 
    For a complete request that somebody else wrote, and for a task of the night, add the line
-   `request by: someone else`. The brief says nothing about the code, so it cannot say anything
-   wrong about it. Its first line, as the first line of every brief a stage writes, names the
-   standing text by its place in the plugin and never by a folder: the plugin's folder changes with
-   each update, and the `lem` on the reader's PATH is the Lem loaded when it starts. The ask is in
-   `task.md`, in the owner's words. The brief is a file because a task may wait in the queue or
-   get a second lead, and each start has to find the same answers. The brief has no line for a
-   stop after the plan: the record's `plan_only`, which the open of a plan only writes, is what
-   keeps a plan from being built (`stages/plan.md`, step 3). His build clears it. A brief of an older open that still says `stop after the plan:
-   yes` stops nothing by itself: that open wrote `plan_only` too. When the
-   owner called the task careful in the ask, log his words as `stages/correct.md` says. The lead
-   still writes the plan: it reads `owner_careful` on the task's record as a yes
-   (`stages/plan.md`, step 2), and the plan talk needs a plan to talk about.
+   `request by: someone else`. Its first line, as the first line of every brief a stage writes,
+   names the standing text by its place in the plugin and never by a folder. The brief has no line
+   for a stop after the plan: the record's `plan_only`, which the open of a plan only writes and his
+   build clears, keeps a plan from being built (`stages/plan.md`, step 3). A brief of an older open
+   that still says `stop after the plan: yes` stops nothing by itself: that open wrote `plan_only`
+   too. When the owner called the task careful in the ask, log his words as `stages/correct.md`
+   says. The lead still writes the plan: it reads `owner_careful` on the task's record as a yes
+   (`stages/plan.md`, step 2).
 7. **Does it wait for another task?** In two cases, and in no other:
    - *his order*, as step 1 read it, while the task he named has not landed or been answered;
    - *a need*: the later ask needs what the earlier one changes, while the earlier one has not
      ended (not landed, answered or dropped): it names the earlier one's result, or it makes no
      sense before that result exists.
+
    His order queues the task here, on every track. A need is asked here before the fast track's
    builder, an investigator or the lead of a complete request. On the standard track with an
-   interview, the interview and his yes come first, for a task of the day, and `stages/start.md` asks
-   the need after them (step 1). The scout and the criteria then read a base without the earlier
-   task's result: a criterion that the result makes false is a change of the criteria, and the pull
-   request is not green for it.
-   Then queue the later one: the read of step 8 with `--after SLUG` of the earlier one, which
-   moves it to `queued`. For his order, add `--order "HIS WORDS"`, the words of his that give the
-   order as he typed them, on one line (a line break becomes a space); the record keeps them. For
-   a need, put what the task needs from the earlier one in one line of `handoff.md`. The read
-   carries the type of step 1, each `--careful` topic of step 1, and the path that step 8 takes
-   when the wait ends: `--then interview`, `--then fast` or `--then lead`, or `--then
-   investigation` for an investigation that comes first (step 4). It is the first read that names
-   the task's path, also after the hold of step 1: say its `say` as step 8 says.
+   interview, the interview and his yes come first, for a task of the day, and `stages/start.md`
+   asks the need after them (step 1). The scout and the criteria then read a base without the
+   earlier task's result: a criterion that the result makes false is a change of the criteria, and
+   the pull request is not green for it.
+
+   Then queue the later one: the read of step 8 with `--after SLUG` of the earlier one, which moves
+   it to `queued`. For his order, add `--order "HIS WORDS"`, the words of his that give the order
+   as he typed them, on one line (a line break becomes a space). For a need, put what the task
+   needs from the earlier one in one line of `handoff.md`. The read carries the type of step 1,
+   each `--careful` topic of step 1, and the path that step 8 takes when the wait ends:
+   `--then interview`, `--then fast` or `--then lead`, or `--then investigation` for an
+   investigation that comes first (step 4). It is the first read that names the task's path, also
+   after the hold of step 1: say its `say` as step 8 says.
 
    ```bash
    lem task read SLUG --type feat --why "WHY" --track full --then interview --order "After gift-note-in-export" --after gift-note-in-export
@@ -419,37 +395,38 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
 
    Write `handoff.md` (`prompts/session.md`, "A change of phase"), and close this session, `lem
    session close SLUG --why handoff --when-unselected` with `run-in-background`. When that task is
-   `landed` or `answered` and no checks or test runs wait on this machine, the board's server
-   opens the task's session, or wakes it when it still runs, and the session goes on where it
-   stopped (`prompts/session.md`, "What comes next"), so it builds on what the earlier one
-   changed. When that task is dropped and this task runs with the owner, the result it waited for
-   never comes: it stays `queued`, no session opens for it, and the owner says whether it starts
-   without that result or is dropped too. Its row of "Waits for you" names his two words, "start
-   SLUG now" and `/lem drop SLUG`, which he types in any Lem session of this repository. `lem
-   task may-start SLUG` refuses it, and names his word. On his word (his "start it", too, where the
-   talk is about this task), run `lem task start SLUG --words "HIS WORDS"`, with his words as he
-   typed them: it records them and takes the task out of the queue. Then the task goes on as
-   `stages/start.md`, "His word to build", says. On his `/lem drop SLUG`, drop it
-   (`stages/correct.md`, "drop"). A dropped task is no task to queue behind again: what a task
-   started past it still needs is planned inside it. In an autonomous task (`autonomous` in `lem
-   task show SLUG`), a night's too, a dropped task asks him nothing and gives him no row: once no
-   task it waits for still runs and no checks or test runs wait on this machine, the board's
-   server opens or wakes its session, and `lem task may-start SLUG` refuses it with
-   `after-dropped-decide`. Decide from the project's settings and
-   notes, and log the decision first, `lem decisions log SLUG --by lem`, since a dropped task
-   takes no decision. Then, when its work goes on without that result, read the request again
-   with no `--after` for it: a feature keeps its parts, and a dropped part holds it no more. When
-   it does not, drop it (`stages/correct.md`, "drop"). Apart from that decision on a dropped
-   task, only his word removes his order before that task lands or is answered: his
-   "start SLUG now" (`stages/start.md`, "His word to build"). Two asks that only name the same
-   thing (the same screen, the same file, the same function) each start on their own.
-   Do not read the code to find an overlap the asks do not show;
-   the landing settles that one, as a conflict at its rebase (`stages/land-repair.md`, step 2).
+   `landed` or `answered` and no checks or test runs wait on this machine, the board's server opens
+   the task's session, or wakes it when it still runs, and the session goes on where it stopped
+   (`prompts/session.md`, "What comes next").
+
+   When that task is dropped and this task runs with the owner, it stays `queued`, no session opens
+   for it, and the owner says whether it starts without that result or is dropped too. Its row of
+   "Waits for you" names his two words, "start SLUG now" and `/lem drop SLUG`, which he types in
+   any Lem session of this repository; `lem task may-start SLUG` refuses it, and names his word. On
+   his word (his "start it", too, where the talk is about this task), run
+   `lem task start SLUG --words "HIS WORDS"`, with his words as he typed them: it records them and
+   takes the task out of the queue, and the task goes on as `stages/start.md`, "His word to build",
+   says. On his `/lem drop SLUG`, drop it (`stages/correct.md`, "drop"). A dropped task is no task
+   to queue behind again: what a task started past it still needs is planned inside it.
+
+   In an autonomous task (`autonomous` in `lem task show SLUG`), a night's too, a dropped task asks
+   him nothing and gives him no row: once no task it waits for still runs and no checks or test
+   runs wait on this machine, the board's server opens or wakes its session, and `lem task
+   may-start SLUG` refuses it with `after-dropped-decide`. Decide from the project's settings and
+   notes, and log the decision first, `lem decisions log SLUG --by lem`. Then, when its work goes
+   on without that result, read the request again with no `--after` for it: a feature keeps its
+   parts, and a dropped part holds it no more. When it does not, drop it (`stages/correct.md`,
+   "drop").
+
+   Apart from that decision on a dropped task, only his word removes his order before that task
+   lands or is answered: his "start SLUG now" (`stages/start.md`, "His word to build"). Two asks
+   that only name the same thing (the same screen, the same file, the same function) each start on
+   their own. Do not read the code to find an overlap the asks do not show; the landing settles
+   that one, as a conflict at its rebase (`stages/land-repair.md`, step 2).
 8. **The read of the request, and the line.** The read names the task's path (`--then`) and
    carries the type of step 1, its reason, the track, and each `--careful` topic of step 1 when a
    topic is in reach. After the hold of an order that named no task (step 1), it is the read after
-   his answer that names the path.
-   The path's first step records it, before anyone starts:
+   his answer that names the path. The path's first step records it, before anyone starts:
    - with an interview, here, then `stages/interview.md`; `--wait interview` puts the hold `owner:
      interview` on the task:
 
@@ -469,14 +446,13 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      lem task worktree SLUG
      ```
 
-     For a ticket or an item somebody else wrote, in a task of the day, the read is the wait for his
-     yes of "The fast track", step 1, and the move to `building` comes after his yes;
+     For a ticket or an item somebody else wrote, in a task of the day, the read is the wait for
+     his yes of "The fast track", step 1, and the move to `building` comes after his yes;
    - the standard track from a complete request: the read with `--track full --then lead`, then
      steps 1 to 3 of `stages/start.md`. This session is the lead: then follow `brief.md`; nothing
-     is handed over, since nothing was said yet that the lead would lose. A session that opened
-     because `here` is the owner's own, and is no lead: after the move of step 3 it hands the task
-     to a lead in a new session, as `prompts/session.md` says under "A change of phase", with `lem
-     session next SLUG`, from `shape`;
+     is handed over. A session that opened because `here` is the owner's own, and is no lead: after
+     the move of step 3 it hands the task to a lead in a new session, as `prompts/session.md` says
+     under "A change of phase", with `lem session next SLUG`, from `shape`;
    - a task that waits: the queue of step 7. When its wait ends, its session takes the path of its
      `then` here (`prompts/session.md`, "What comes next"), and prints no `say` for it again.
 
@@ -485,27 +461,26 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    `task.md` (else the ask) in his words, the branch of the brief or of the worktree, the track with
    its steps, what he must do, and the careful topic first. **Say the `say` as it is, as your
    first words to him in this session** (after the one question of step 1, when the read needed
-   it), and no more. No scout, investigator or builder starts before it is said: the branch, the
-   track and a careful topic are in no other line, and it is where he corrects your read. On the
-   fast track it reads `docs: "the README says receive, not recieve". Branch
+   it), and no more. No scout, investigator or builder starts before it is said. On the fast track
+   it reads `docs: "the README says receive, not recieve". Branch
    docs/readme-receive-typo. Fast track: one builder, the checks, one read, then the pull request.
    One question to you comes before the builder starts: go, the standard track, or careful. Wrong
    read? Say so here.` In another session, its last words name the
-   task: `Wrong read? Say so, and name readme-receive-typo.` A task that waits by
-   his order says so on every track, in place of the one question on the fast track, before
-   the steps of its track, which run when the wait ends: `feat: "the export keeps the notes in
-   their order". Branch feat/export-notes-in-order. It waits for gift-note-in-export, as you said;
-   "start export-notes-in-order now" starts it before that. Then the standard track: an interview
-   here, then acceptance criteria for your yes. After that it runs to the pull request without you.
-   Wrong read? Say so here.` His words that correct it ("make it careful", "take the standard
-   track") are `stages/correct.md`, said back in one line. A task that waits by a need says `It waits for gift-note-in-export, and
-   starts when that task lands or is answered.` in the same place. The first line of a task held
-   for his order comes with his answer, one time. A read that prints no `say` for a task of the
-   day, other than that hold, names no path: look at its options again. A decision you took for
-   him at step 3 is a second line, in your words.
-   Nothing repeats the first line later: the next thing he hears is a question of the interview,
-   the criteria, or the pull request; the board shows it on the task's Overview until its next
-   move. A task of the night gets no `say` and tells nobody: the night's report names it.
+   task: `Wrong read? Say so, and name readme-receive-typo.` A task that waits by his order says so
+   on every track, in place of the one question on the fast track, before the steps of its track,
+   which run when the wait ends: `feat: "the export keeps the notes in their order". Branch
+   feat/export-notes-in-order. It waits for gift-note-in-export, as you said; "start
+   export-notes-in-order now" starts it before
+   that. Then the standard track: an interview here, then acceptance criteria for your yes. After
+   that it runs to the pull request without you. Wrong read? Say so here.` His words that correct
+   it ("make it careful", "take the standard track") are `stages/correct.md`, said back in one
+   line. A task that waits by a need says `It waits for gift-note-in-export, and starts when that task lands or is answered.` in
+   the same place. A read that prints no `say` for a task of the day, other than the hold of his
+   order, names no path: look at its options again. A decision you took for him at step 3 is a
+   second line, in your words. Nothing repeats the first line later: the next thing he hears is a
+   question of the interview, the criteria, or the pull request; the board shows it on the task's
+   Overview until its next move. A task of the night gets no `say` and tells nobody: the night's
+   report names it.
 
 ## The fast track
 
@@ -513,29 +488,26 @@ One criterion, his own sentence made exact, nothing careful and no question open
 it, the landing checks it and one read reviews it, and it waits for nothing but a task that step 7
 puts it after, his answer to its one line before its builder starts (`stages/start.md`, step 4),
 and, for a ticket or an item somebody else wrote, his yes to that criterion, which the same line
-asks. It stays
-in this session from the request to the merge, with no fresh agent at a phase: a fresh session
-starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20), which a typo must not pay three times. A shape that runs in the owner's own
-session (his `here`) is the one exception: that session asks the one line, then hands the task to
-a session of the phase `fast` (`stages/start.md`, step 4), which carries it to the merge. A task that step 7 queues closes this session
-there once he leaves it; when the wait ends, the board's server opens a session for it, or wakes
-this one when it still runs, and that session takes it on at its builder (`prompts/session.md`, "A
-queued task").
+asks. It stays in this session from the request to the merge, with no fresh agent at a phase. A
+shape that runs in the owner's own session (his `here`) is the one exception: that session asks
+the one line, then hands the task to a session of the phase `fast` (`stages/start.md`, step 4),
+which carries it to the merge. A task that step 7 queues closes this session there, and the
+session that takes it on when the wait ends starts at its builder (`prompts/session.md`, "A queued
+task").
 
 1. **The criterion.** Write it to `criteria.md` in the task directory, in the form `lem criteria
    --help` shows, with `Size: small, because ...` and the one criterion. Before approval, check it
-   against the owner's ask and name in it every case he names for that rule. If the ask has a second
-   rule, take the standard track. To approve the criterion in his name:
+   against the owner's ask and name in it every case he names for that rule. If the ask has a
+   second rule, take the standard track. To approve the criterion in his name:
 
    ```bash
    lem criteria approve SLUG --small
    ```
 
-   With `--small` the file is that `criteria.md`, and the command needs no `--file`.
-   It stays there and is never committed: the fast track has no plan, and its builder adds the
-   test line under the criterion in that file. An approval in his name is only ever a task's first
-   contract: `lem criteria approve` refuses it once any approval exists. The personas do not read it; the pull
-   request says so.
+   With `--small` the file is that `criteria.md`, and the command needs no `--file`. It stays there
+   and is never committed: its builder adds the test line under the criterion in that file. An
+   approval in his name is only ever a task's first contract: `lem criteria approve` refuses it once
+   any approval exists. The personas do not read it; the pull request says so.
    A request that is not his own sentence, a task of the night (`night` in `lem task show SLUG`),
    a ticket or an item somebody else wrote, or a task the key `--auto` opened (`autonomous` in
    `lem task show SLUG`), gets no approval in his name: write the brief of step 2 first, with the
@@ -543,47 +515,41 @@ queued task").
    `--small` for such a task, `--alone` for his own request on the night's path, and `--alone` for
    a task that runs with him (`with-owner`):
    - *A ticket or an item somebody else wrote*, in a task that runs with him: its criterion waits
-     for his yes before its builder starts: nobody at the terminal read that request. Its read, at step 8
-     of "The request", is this wait: `--wait criteria` puts the hold `owner: criteria` on the task.
+     for his yes before its builder starts. Its read, at step 8 of "The request", is this wait:
+     `--wait criteria` puts the hold `owner: criteria` on the task.
 
      ```bash
      lem task read SLUG --type fix --why "WHY" --track small --then fast --wait criteria
      ```
 
-     Say its `say`, which tells him that the criterion waits for his yes. Then show him the
-     criterion as `criteria.md` has it, its case with it, and put it to him through `ask-owner`,
-     as the criteria's ask: for the fast track's one criterion it is a line, "Approve the criteria
-     of SLUG?", with a bare Yes and No, and nothing goes to his Inbox until he is away from the
-     Mac (`prompts/session.md`, "While the owner is needed"). Say the fast track's one
-     line with it, so that one answer settles both: "Approve the criteria of SLUG? Fast track, not
-     careful. (y / n / careful)". His "y" is his yes and his answer to the line; his "careful" is
-     his yes and his careful word; each is logged as `stages/start.md`, step 4, says, which then
-     asks nothing more. His "n" is his No, below. A yes to one criterion he
-     can read above it is a fixed choice with no other context, so it stays in the conversation,
-     as a yes to a guess does in the interview (`stages/interview.md`, step 2). The board shows
-     the same wait in "Waits for you". His yes, typed here, is his approval,
-     recorded as `ask-owner` says, and the pull request is green for it. After his approval,
-     `stages/start.md`: it starts the one builder. His words on what the criterion should say,
-     with his No, are a change of his: they go into
-     `criteria.md` in his words, the read with `--wait criteria` is given again, and the criterion is put to him again as a new ask, so
-     that he is asked his yes to the new text. Such a change is never his yes, also when the same
-     reply says "Yes". His No with no words asks him what the criterion should say, where the
-     criterion waits.
+     Say its `say`. Then show him the criterion as `criteria.md` has it, its case with it, and put
+     it to him through `ask-owner`, as the criteria's ask: for the fast track's one criterion it is
+     a line, "Approve the criteria of SLUG?", with a bare Yes and No. Say the fast track's one line
+     with it: "Approve the criteria of SLUG? Fast track, not careful. (y / n / careful)". His "y" is
+     his yes and his answer to the line; his "careful" is his yes and his careful word; each is
+     logged as `stages/start.md`, step 4, says, which then asks nothing more. His "n" is his No,
+     below. A yes to one criterion he can read above it stays in the conversation, as a yes to a
+     guess does in the interview (`stages/interview.md`, step 2). His yes, typed here, is his
+     approval, recorded as `ask-owner` says, and the pull request is green for it. After his
+     approval, `stages/start.md`: it starts the one builder. His words on what the criterion should
+     say, with his No, are a change of his: they go into `criteria.md` in his words, the read with
+     `--wait criteria` is given again, and the criterion is put to him again as a new ask. Such a
+     change is never his yes, also when the same reply says "Yes". His No with no words asks him
+     what the criterion should say, where the criterion waits.
      His "standard", or a change that makes it more than one plain change, takes the standard
      track (`stages/correct.md`, "His word for the standard track").
    - *A task on the night's path* (the night opened it): `lem criteria approve SLUG --file
      TASK_DIR/criteria.md --alone`, and its builder starts with no wait. Its pull request is then
-     not green, since he did not approve the criterion, and the merge agent calls him.
+     not green, and the merge agent calls him.
    - *Any other autonomous task* (the key opened it, or it went alone on the release before): his
-     note on the criterion, which only a task of the release before can hold in his Inbox, goes into
-     `criteria.md` first, as step 1 of "Without him" in `stages/interview.md` says; then the
-     personas read its one
-     criterion, as `stages/interview.md` step 5 runs the read,
-     with its record, and never a skip; a criterion they flag is settled as "Without him" of that
-     file says, and a pick that changes its text takes the read again. Then `lem criteria approve
-     SLUG --file TASK_DIR/criteria.md --alone`, never `--small`, and its builder starts with no
-     wait. `--alone` refuses criteria that the newest read did not read (`not-read`). Its pull
-     request is not green, and its merge is his.
+     note on the criterion, which only a task of the release before can hold in his Inbox, goes
+     into `criteria.md` first, as step 1 of "Without him" in `stages/interview.md` says; then the
+     personas read its one criterion, as `stages/interview.md` step 5 runs the read, with its
+     record, and never a skip; a criterion they flag is settled as "Without him" of that file says,
+     and a pick that changes its text takes the read again. Then `lem criteria approve SLUG --file
+     TASK_DIR/criteria.md --alone`, never `--small`, and its builder starts with no wait. `--alone`
+     refuses criteria that the newest read did not read (`not-read`). Its pull request is not
+     green, and its merge is his.
 2. **The brief**, `brief.md` in the task directory, with this and nothing more:
 
    ```
@@ -596,38 +562,31 @@ queued task").
 
    For a ticket or an item somebody else wrote, add `request by: someone else`, as step 6 of "The
    request" says. For a task whose record holds an item of `docs/backlog/` (`backlog_item` in `lem
-   task show SLUG`), add `item: PATH`, with that path; a reviewer's item under
-   `.lem/state/backlog/` is no file of the branch, and Lem removes it after the merge. Steps 1 and
-   2 come at step 5 of "The request". Then
-   its steps 7 and 8: its
-   builder starts as `stages/start.md` says, after the move to `building`; the read of step 8
-   printed the first line. There is no lead: the one builder is the fresh builder of the one task, as the owner's rule on a fresh
-   builder for each task has it.
-3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of seven lines at most, and you write `report.md`
-   in the task directory from it word for word, but for its line of pictures: each picture it
-   names goes in as a paragraph of its own, its link and its caption under it
-   (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line), so that
-   the board draws a `-before`/`-after` pair side by side and the merge agent finds it. A `No
-   picture:` line stays as the builder wrote it. Its state says what follows:
+   task show SLUG`), add `item: PATH`, with that path; a reviewer's item under `.lem/state/backlog/` is no file of the
+   branch, and Lem removes it after the merge. Steps 1 and 2 come at step 5 of "The request", then
+   its steps 7 and 8: its builder starts as `stages/start.md` says, after the move to `building`.
+3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of seven lines
+   at most, and you write `report.md` in the task directory from it word for word, but for its line
+   of pictures: each picture it names goes in as a paragraph of its own, its link and its caption
+   under it (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
+   `No picture:` line stays as the builder wrote it. Its state says what follows:
    - `ready`: the landing, `stages/land.md`, here in this session, with the fast track's steps
-     there, up to its pull request with no question on the way: the push and the pull request of
-     `lem land propose` are the owner's standing word in the settings he approved, not a step to
-     ask about;
-   - `shaping` with the line `the criteria wait for the owner: the small change is a full change`
-     (a line the record keeps in these words, and the board says as "the task takes the standard
-     track"): its builder found a topic in reach, a second rule, a decision the criterion does not
-     settle, or more than one plain change. Tell him in one line that it takes the
-     standard track and why, from the report. Read the request again for the standard track, with
-     the type, its reason and the careful topics of the read before (`lem task show SLUG`) and a
-     topic the builder found; the read keeps who wrote the request:
+     there, up to its pull request with no question on the way;
+   - `shaping` with the line `the criteria wait for the owner: the small change is a full change`:
+     its builder found a topic in reach, a second rule, a decision the criterion does not settle,
+     or more than one plain change. Tell him in one line that it takes the standard track and why,
+     from the report. Read the request again for the standard track, with the type, its reason and
+     the careful topics of the read before (`lem task show SLUG`) and a topic the builder found;
+     the read keeps who wrote the request:
 
      ```bash
      lem task read SLUG --type TYPE --why "WHY" --track full --then interview --wait interview
      ```
 
      Write the lead's brief of step 6 of "The request" over the fast track's, then take
-     `stages/interview.md` here: it reads the builder's `report.md` as the scout's report,
-     and its commits stay on the branch for the lead. His approval of the criteria on the
-     standard track replaces the fast track's. So does an approval with `--alone` of a night's
-     task, or of another autonomous task after the personas' read of the grown criteria, also
-     over a fast-track approval that was `--alone` itself: both stay in the record, and the pull request is not green for it.
+     `stages/interview.md` here: it reads the builder's `report.md` as the scout's report, and its
+     commits stay on the branch for the lead. His approval of the criteria on the standard track
+     replaces the fast track's. So does an approval with `--alone` of a night's task, or of another
+     autonomous task after the personas' read of the grown criteria, also over a fast-track
+     approval that was `--alone` itself: both stay in the record, and the pull request is not green
+     for it.
