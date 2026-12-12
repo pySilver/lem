@@ -5,8 +5,9 @@ by the stamps of the files they were read from, for the `Harness` port on Claude
 The rule is the design's part 3: every task's `sessions.jsonl`, each transcript once, counted
 for the task its first prompt names, else for the task of its line (`claude_transcript`). Each
 read stamps every `sessions.jsonl` and every transcript their lines name (inode, size and
-modification time) and reads again only what moved: the lines of a `sessions.jsonl` whose stamp
-moved, and the first prompt of a transcript whose stamp moved. The hook logs a transcript before
+modification time) and reads again only what moved: the task folders when the stamp of their
+folder `tasks/` moved, the lines of a `sessions.jsonl` whose stamp moved, and the first prompt
+of a transcript whose stamp moved. The hook logs a transcript before
 its first prompt is there, and a prompt that lands after a read moves the transcript's stamp, so
 the next read finds the task it names, a fork logged under another task too. A file is stamped
 before it is read: a write between the two moves the stamp again, and the next read reads it.
@@ -27,9 +28,10 @@ from typing import TYPE_CHECKING
 from lem.adapters import claude_transcript
 from lem.ports.harness import Transcript
 from lem.store import guard, places, sessions
+from lem.store.survey import FolderStamp, folder_stamp
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterable, Mapping
 
     from lem.records.sessions import SessionLine
 
@@ -42,6 +44,8 @@ type ByTask = dict[str, tuple[Transcript, ...]]
 # that a read that stamps every file makes no path again.
 type FileKept = tuple[Path, Stamp, Lines]
 type NameKept = tuple[Path, Stamp, str | None]
+# The names of the task folders with the stamp of their folder `tasks/`.
+type Listing = tuple[FolderStamp, list[str]]
 
 
 def stamp_of(path: Path) -> Stamp:
@@ -53,15 +57,22 @@ def stamp_of(path: Path) -> Stamp:
     return found.st_ino, found.st_size, found.st_mtime_ns
 
 
-def task_names(state: Path) -> list[str]:
-    """The name of every task folder of the state folder, in order; refused for the state of
-    the Lem before."""
+def task_names(state: Path, kept: Listing | None) -> Listing | None:
+    """The name of every task folder of the state folder, in order, with the stamp of its
+    folder `tasks/`: `kept` while that stamp stays, else listed again (an entry made, removed or
+    renamed in it moves its modification time, a change of who may read it its change time,
+    and a folder made again is a new inode); none when `tasks/` is no folder. The stamp is
+    read before the list, so an entry made between the two moves it again. Refused for the
+    state of the Lem before, which is read at every call."""
     folder = state / "tasks"
-    if not folder.is_dir():
-        return []
+    stamp = folder_stamp(folder)
+    if stamp is None:
+        return None
     guard.readable(state)
+    if kept is not None and kept[0] == stamp:
+        return kept
     named = (path.name for path in folder.iterdir())
-    return sorted(name for name in named if places.SLUG.fullmatch(name))
+    return stamp, sorted(name for name in named if places.SLUG.fullmatch(name))
 
 
 def file_now(state: Path, slug: str, before: Mapping[str, FileKept]) -> FileKept:
@@ -114,11 +125,13 @@ def counted(lines: Lines, named: Mapping[str, NameKept]) -> ByTask:
 
 @dataclass
 class Kept:
-    """One workspace's map: each `sessions.jsonl` with its stamp and lines, every line by the
-    time it started, each transcript with its stamp and the task its first prompt names, and
-    the transcripts of each task they give."""
+    """One workspace's map: each `sessions.jsonl` with its stamp and lines, the names of the
+    task folders with the stamp of `tasks/`, every line by the time it started, each transcript
+    with its stamp and the task its first prompt names, and the transcripts of each task they
+    give."""
 
     files: dict[str, FileKept] = field(default_factory=dict)
+    listing: Listing | None = None
     lines: Lines = ()
     named: dict[str, NameKept] = field(default_factory=dict)
     by_task: ByTask = field(default_factory=dict)
@@ -137,7 +150,9 @@ class Kept:
     def lines_read(self, state: Path) -> bool:
         """Read again each `sessions.jsonl` whose stamp moved; whether any line moved."""
         before = self.files
-        self.files = files_now(state, before)
+        self.listing = task_names(state, self.listing)
+        names = self.listing[1] if self.listing else []
+        self.files = files_now(state, names, before)
         if stamps(before) == stamps(self.files):
             return False
         every = (line for kept in self.files.values() for line in kept[2])
@@ -156,10 +171,12 @@ class Kept:
         )
 
 
-def files_now(state: Path, before: Mapping[str, FileKept]) -> dict[str, FileKept]:
-    """The `sessions.jsonl` of every task folder of the state folder, each kept from `before`
-    while its stamp stays."""
-    return {slug: file_now(state, slug, before) for slug in task_names(state)}
+def files_now(
+    state: Path, names: Iterable[str], before: Mapping[str, FileKept]
+) -> dict[str, FileKept]:
+    """The `sessions.jsonl` of each task folder `names` of the state folder, each kept from
+    `before` while its stamp stays."""
+    return {slug: file_now(state, slug, before) for slug in names}
 
 
 def stamps(files: Mapping[str, FileKept]) -> list[tuple[str, Stamp]]:
