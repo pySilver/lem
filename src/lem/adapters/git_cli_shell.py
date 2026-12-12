@@ -1,5 +1,6 @@
 """How the `git` adapter runs git: one process for each call, in the folder named, with nothing
-on its standard input and the environment of the call (`Place.environ`).
+on its standard input and the environment of the call (`Place.environ`), started by
+`posix_spawn` (`hooks/spawn.py`).
 
 A call that git answers with an exit code the caller reads goes through `tried`; one that must
 succeed goes through `said`, and a failure there raises `Unanswered` with git's own words.
@@ -9,6 +10,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from lem.hooks import spawn
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
@@ -34,14 +36,12 @@ class Shell:
     def tried(self, where: Path, *args: str) -> subprocess.CompletedProcess[str]:
         """`git -C WHERE ARGS`, whatever its exit code."""
         try:
-            return subprocess.run(
-                [GIT, "-C", str(where), *args],
-                capture_output=True,
+            return spawn.run(
+                (GIT, "-C", str(where), *args),
+                environ=own(self.environ),
+                given=None,
                 text=True,
-                env=own(self.environ),
-                stdin=subprocess.DEVNULL,
                 timeout=TIMEOUT,
-                check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
             raise Unanswered(GIT, str(error)) from error
@@ -72,13 +72,12 @@ class Shell:
         """`git -C WHERE ARGS` with its output as git wrote it, whatever its exit code: for a
         read in which a path may hold a byte that is not UTF-8."""
         try:
-            return subprocess.run(
-                [GIT, "-C", str(where), *args],
-                capture_output=True,
-                env=own(self.environ),
-                stdin=subprocess.DEVNULL,
+            return spawn.run(
+                (GIT, "-C", str(where), *args),
+                environ=own(self.environ),
+                given=None,
+                text=False,
                 timeout=TIMEOUT,
-                check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
             raise Unanswered(GIT, str(error)) from error
