@@ -14,12 +14,24 @@ are a fault until a take read that reply for that question (`Question.late`), so
 dropped with no word, and said once (`docs/plans/2026-12-04-answered-reply-clears.md`, criteria
 1 and 3). On the ask of a change of his, a pick that carries his words is such a fault too, once
 the answer has no fault of form (`model/asks/bare_answer.py`): only a bare Yes or No answers it.
+His words that ask for an explainer of the page, under `Other` or in a question's text box, are
+read before all of that: no answer and no fault, but a request for an explainer of a question that
+waits, given once (`model/asks/explain_asked.py`). On the ask of a change of his they are words
+like any other: that ask is never closed and put again, since only `lem decisions criterion`
+writes it.
 """
 
 from functools import reduce
 from typing import TYPE_CHECKING
 
-from lem.model.asks import answer_lines, bare_answer, feedback, picked, unread
+from lem.model.asks import (
+    answer_lines,
+    bare_answer,
+    explain_asked,
+    feedback,
+    picked,
+    unread,
+)
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -35,16 +47,20 @@ SENT = "sent"
 
 
 class InboxRead(Frozen, frozen=True, kw_only=True):
-    """What the Inbox holds of an ask's answers: each answer Lem read, and each it could not,
-    with the reply that carried it."""
+    """What the Inbox holds of an ask's answers: each answer Lem read, each it could not, and
+    each request of his for an explainer, with the reply that carried it."""
 
     picks: tuple[picked.Pick, ...] = ()
     faults: tuple[unread.Unread, ...] = ()
+    explain: tuple[explain_asked.Request, ...] = ()
 
     def plus(self, other: InboxRead) -> InboxRead:
         """This read, then `other`."""
-        picks = (*self.picks, *other.picks)
-        return InboxRead(picks=picks, faults=(*self.faults, *other.faults))
+        return InboxRead(
+            picks=(*self.picks, *other.picks),
+            faults=(*self.faults, *other.faults),
+            explain=(*self.explain, *other.explain),
+        )
 
     def dated(self, taken_at: picked.Dates) -> picked.Picks:
         """Each pick with the moment the Inbox took the reply that sent it, as `taken_at` gives
@@ -80,13 +96,24 @@ def sent(message: ThreadMessage, question: Question) -> ThreadQuestion | None:
 def read_one(
     question: Question, message: ThreadMessage, *, bare: bool = False
 ) -> InboxRead:
-    """The answer the Inbox holds for `question` of the ask whose message is `message`; with
-    `bare`, a question of the ask of a change of his, which takes a bare Yes or No."""
+    """The answer the Inbox holds for `question` of the ask whose message is `message`, or his
+    request for an explainer; with `bare`, a question of the ask of a change of his, which
+    takes a bare Yes or No."""
     found = sent(message, question)
     if found is None or found.answer is None:
         return InboxRead()
-    said = said_of(found.answer)
-    reply = found.sent_reply_id
+    return read_said(question, said_of(found.answer), found.sent_reply_id, bare=bare)
+
+
+def read_said(
+    question: Question, said: answer_lines.Said, reply: str | None, *, bare: bool
+) -> InboxRead:
+    """What the answer `said` that the reply `reply` sent gives `question`: his request for an
+    explainer, read first (`explain_asked.py`), a fault, or a pick; with `bare`, as `read_one`
+    says, and no request for an explainer."""
+    request = None if bare else explain_asked.requested(question, said, reply)
+    if request is not None:
+        return InboxRead(explain=explain_asked.given(question, request))
     fault = unread.unread_of(question, said, reply)
     if fault is None and bare:
         fault = bare_answer.worded(question, said, reply)

@@ -44,8 +44,8 @@ when you type `install`.
 - [plannotator@plannotator plugin](https://plannotator.ai/inbox/) of Claude Code, to bring your
   reply in the Inbox back into the session of a task.
 - [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
-  for the explainer page of each approval and of each pull request. Without it, a task stops
-  before each page that needs it.
+  for the explainer pages of the criteria, a changed criterion, a breaker and each pull request.
+  Without it, a task stops before each page that needs it.
 - [A browser](https://www.google.com/chrome/) for the picture of each pull request's explainer:
   Google Chrome or Chromium in `/Applications`, or Playwright's Chromium in
   `~/Library/Caches/ms-playwright`. `lem doctor` names the browser that it finds. Without one, a

@@ -6,8 +6,8 @@ so that a page of a retry that no command took never goes with a stop.
 The message opens with the line an ask carries too (`model/asks/explaining.py`): "Explainer:", the
 page's board address under the workspace's address on the tailnet, and its absolute path; with the
 door closed, the path alone. The page is attached; a page the Inbox would refuse gets its
-`Missing:` line under that line, and the question goes all the same. A stop of the release before
-names no page, and its message goes as that release sent it.
+`Missing:` line under that line, and the question goes all the same. A plan's wait put with no
+page, and a stop of the release before, name no page, and the message goes with none.
 """
 
 from typing import TYPE_CHECKING

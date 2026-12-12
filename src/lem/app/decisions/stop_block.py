@@ -27,7 +27,7 @@ def paged(here: Here, record: Record, name: str | None) -> str | Blocked:
     """The page `name` of the breaker of the task of `record`; or the block, written, when no
     page is named and the skill is not installed."""
     space = here.workspace
-    page = stop_page.decided(here.folder, space.checkout, record.task, "breaker", name)
+    page = stop_page.breaker(here.folder, space.checkout, record.task, name)
     guard.writable(space.state)
     if isinstance(page, Blocked):
         change = partial(blocked, hold=page)

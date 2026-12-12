@@ -47,9 +47,10 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   words and its options, and the guess of the task first. A question with options other than a
   bare Yes and No also gives its context, a story in steps, the pro and the cost of each option,
   and why the task guesses its option
-  ([A question with options](when-lem-needs-you.md#a-question-with-options)). A question that is more than a line
-  opens with the line of its [explainer page](when-lem-needs-you.md#the-explainer-page), and the
-  message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question.
+  ([A question with options](when-lem-needs-you.md#a-question-with-options)). A question that comes with an
+  [explainer page](when-lem-needs-you.md#the-explainer-page) opens with the line of that page, and
+  the message attaches the page. A question has one only when it asks for your yes to a criterion,
+  or when you asked for one. More questions of one moment are one message. When no session runs the task, the board server sends the question.
 - The board server moves the lines and the criteria of a talk to the Inbox
   [when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac): one message for each
   task. Nothing moves back.
@@ -59,8 +60,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 - The board server sends the other things that wait for you. These are a breaker, the review's
   stop, a plan to read, a block, a fact for an investigation and a step of yours. It also sends
   the order of an [autonomous task](when-lem-needs-you.md#an-autonomous-task) that names a task
-  that Lem does not have. The message of a breaker or a plan to read opens with the line of its explainer
-  page, and attaches the page.
+  that Lem does not have. The message of a breaker opens with the line of its explainer page, and attaches
+  the page. A plan to read comes with no explainer page.
   The server sends each 10 to 20 seconds after it starts to wait. An answer
   in the session before then sends nothing to your phone. The note of a task with no session can
   go at once. A merge goes at once, with the explainer page of its pull request.

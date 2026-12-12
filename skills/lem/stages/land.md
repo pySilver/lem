@@ -287,15 +287,17 @@ its `say` once.
 6. **`explainer`, then `propose`.** First write the notes, a file of the task directory,
    `notes.md`, as below: the page's builder reads them. When `lem land next SLUG` names
    `explainer`, run `lem land explainer SLUG`, which writes the lines Lem gives the page
-   (`explainer-draft/TIP-lines.md`: each criterion with what proves it, each decision taken for the
-   owner, and what keeps the request from green), and `spawn-builder` as its `next` says, with the
-   brief at the end of this file, the job "the explainer page" and its `paths`. When its `why`
-   names the owner's last look, add the line `last look:` to the brief, with the sentence of the
-   `why` that starts "The owner's last look", word for word. When the builder replies, run the
-   `--made` command, else `--missing "WHY"` with its reason. A second give-up blocks the task: say
-   its line and wait. A refusal `explainer-decisions` of `--made` names each decision a draft
-   leaves out: start the builder once more, with the line `refused:` and that refusal's why and
-   fix; when its drafts are refused again, run `--missing` with the refusal's why.
+   (`explainer-draft/TIP-lines.md`: the verdict, the checks, each criterion with what proves it,
+   each decision taken for the owner and each he took, and what keeps the request from green), and
+   `spawn-builder` as its `next` says, with the brief at the end of this file, the job "the
+   explainer page" and its `paths`. When its `why` names the owner's last look, add the line `last
+   look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word
+   for word. When the builder replies, run the `--made` command, else `--missing "WHY"` with its
+   reason. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
+   or `explainer-decisions` of `--made` names each line of the verdict, the checks or a decision
+   that a draft leaves out: start the builder once more, with the line `refused:` and that
+   refusal's why and fix; when its drafts are refused again, run `--missing` with the refusal's
+   why.
    Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. Pass the
    notes' full path with `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's
    full path. Write them from `report.md` and the file of the newest review of the change that a
@@ -533,6 +535,7 @@ task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
+request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it
 refused: for the explainer page only, when step 6 names it
 probe: a second copy of the repository only through `lem probe add SLUG`, removed by its name with `lem probe remove SLUG --probe NAME` before the reply, with each process, container and scratch file of it

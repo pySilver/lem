@@ -6,8 +6,9 @@ The page is read against its own list of keys, as any page is (`page_took.py`), 
 are written on the moved ask's questions that carry the page's, from the page at the Mac, with
 what they owe: their withdrawal in the Inbox, which runs at once. His own words on the page with
 no pick are left for the session, as any page leaves them (`page_took.py`), with the line that
-takes them on the moved ask's question that carries the page's. A moved question he answered
-before, in the Inbox, records nothing again and says the answer on record.
+takes them on the moved ask's question that carries the page's, and so are his words that ask
+for an explainer of the page, as that question's key (`model/asks/explain_asked.py`). A moved
+question he answered before, in the Inbox, records nothing again and says the answer on record.
 """
 
 from functools import partial
@@ -17,7 +18,13 @@ from lem.app.asks import page_took, stored, taking
 from lem.app.asks.took_out import Took, notes_of
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import moved_page, page_end, page_read, shown_prompts
+from lem.model.asks import (
+    explain_asked,
+    moved_page,
+    page_end,
+    page_read,
+    shown_prompts,
+)
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -78,6 +85,14 @@ def unread_of(slug: str, given: Given, read: page_read.PageRead) -> tuple[str, .
     return tuple(one.told(slug, target.id, paged=True) for one in worded)
 
 
+def explained_of(given: Given, read: page_read.PageRead) -> tuple[str, ...]:
+    """Each question of the moved ask that carries the page's, by its key `ASK/N`, whose answer
+    on the page asks for an explainer (`model/asks/explain_asked.py`) while it waits."""
+    target, asked, _ = given
+    requests = moved_page.redirected(target, asked.ask, read.explain)
+    return explain_asked.keys_of(target.id, explain_asked.given_on(target, requests))
+
+
 def took(folder: Path, slug: str, given: Given, plannotator: Plannotator) -> Took:
     """Take the feedback of the page `given` names as his answers to the questions of the
     moved ask that carries the page's, with his words it left for the session, and run what
@@ -91,5 +106,6 @@ def took(folder: Path, slug: str, given: Given, plannotator: Plannotator) -> Too
         waiting=page_end.waiting(done.ask),
         notes=notes_of(read.notes, page=given[1].page),
         unread=unread_of(slug, given, read),
+        explain=explained_of(given, read),
     )
     return taking.settled(*where, plannotator, said)

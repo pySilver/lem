@@ -9,8 +9,9 @@ talk puts no new ask, `moved_line.py`); a page of a talk goes to the Inbox, mark
 task that runs without the owner, a night's too, puts no ask: the place refuses it before the write
 and in it (`place.placed`).
 
-A page placed in the session or the Inbox carries its explainer, and the write refuses one that
-lacks it (`explaining.py`).
+An ordinary ask goes with no explainer, or with the one it names, and the write refuses one that
+names a page whose file is not there; the criteria's ask, which asks the owner's approval, is
+refused also when its page names none (`explaining.py`).
 
 The criteria's ask is refused in its write for every such task
 (`model/criteria/alone_approval.py`). A night's criteria keep their own approval rule
@@ -40,11 +41,11 @@ class Placed(Frozen, frozen=True, kw_only=True):
 def placed(record: Record, ask: Ask, *, found: bool) -> tuple[Record, Placed]:
     """The record with `ask` kept in its place as the task stands in this write: the session
     for a line of a talk, the Inbox otherwise, with its explainer attached there, and marked as
-    a talk's page (`at_mac`) for a page of a talk. Refused when it lacks its explainer, or names
-    one whose file is not there (`found` False; `explaining.py`)."""
+    a talk's page (`at_mac`) for a page of a talk. It needs no explainer, and is refused when it
+    names one whose file is not there (`found` False; `explaining.py`)."""
     task = record.task
     where = place.placed(task, ask.kind)
-    ask = explaining.placed_in(ask, task.slug, where, found=found)
+    ask = explaining.placed_in(ask, task.slug, where, found=found, approval=False)
     ask = replace(ask, at_mac=place.at_mac(task, ask.kind))
     return kept.kept(record, ask), Placed(ask=ask)
 
@@ -60,7 +61,7 @@ def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:
         raise refusal
-    explaining.checked(ask, task.slug, found=found)
+    explaining.checked(ask, task.slug, found=found, approval=True)
     if place.talk(task):
         moved_away = moved_line.asked_anew(task)
         if moved_away is not None:

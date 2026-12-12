@@ -244,21 +244,24 @@ met his order: go on.
    on Lem 0.4.26, since `lem task open` now refuses `--plan-only` with `--auto` or a night: it
    logs nothing and keeps its stop. A task that runs with the owner and had no interview logs
    nothing here.
-   When `plan_only` is true, take the plan's decisions through step 5 first, then make its page
-   with `load-skill` of plannotator-visual-explainer, the parts he is likeliest to change first
-   (the data model, an interface, what a user sees) and the mechanical tasks last; keep it with
-   `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`, and run
-   `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the name it
-   printed, FILE your summary of the plan (what it builds, its number of tasks, whether it gets
-   the full review, a chart where it branches). Its first paragraph is the case in plain words,
-   what the plan builds, in prose with no heading, chart, table or fold. The task stays
-   `planned`, held for the owner with the line `the owner reads the plan`. The plan to read has
-   one place, the task's thread in his Inbox: the server's message there opens with the line of
-   the page and your summary's first paragraph, then Build and Drop, then the rest of your
-   summary, the plan attached. The command's `say` is your one line: the plan that waits, the
-   thread's link, and that he may type his answer here; say it, and ask nothing more. With the
-   skill missing, run it without `--explainer`: it blocks the task, and its `say` names
-   `lem doctor`.
+   When `plan_only` is true, take the plan's decisions through step 5 first, then run `lem
+   --repo WORKTREE task plan-waits SLUG --summary FILE`, with no explainer page (his ruling of
+   2026-12-11: "No explainer for plan then"), FILE your summary of the plan (what it builds, its
+   number of tasks, whether it gets the full review, a chart where it branches), which tells the
+   parts he is likeliest to change first (the data model, an interface, what a user sees) and the
+   mechanical tasks last. Its first paragraph is the case in plain words, what the plan builds, in
+   prose with no heading, chart, table or fold. The task stays `planned`, held for the owner with
+   the line `the owner reads the plan`. The plan to read has one place, the task's thread in his
+   Inbox: the server's message there opens with your summary's first paragraph, then Build and
+   Drop, then the rest of your summary, the plan attached. The command's `say` is your one line:
+   the plan that waits, the thread's link, and that he may type his answer here; say it, and ask
+   nothing more. When he asks for a page of the plan, make it with `load-skill` of
+   plannotator-visual-explainer and keep it with `lem --repo WORKTREE task explainer SLUG --kind
+   plan --page HTML --markdown MD`, which shows it on the board's Explainers card. The wait takes
+   no page later, and its message stays as it went. Typed here, he gets the page's path in one
+   line; replied in the thread, answer there (`inbox-reply`) with the page's file of the task
+   directory attached, and the link that command printed as `tailnet` only when it printed one,
+   never its local `board` link, which his phone does not open.
    Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
    "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the

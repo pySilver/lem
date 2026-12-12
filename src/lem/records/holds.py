@@ -30,8 +30,8 @@ class OwnerHold(Tagged, tag="owner", frozen=True, kw_only=True):
     where the ask that carries it was kept (`model/asks/place_kept.py`). A hold of the release
     before, with no key, keeps its message in the Inbox. `explainer` is the name of the page of a
     plan to read that `lem task plan-waits` accepted, in the task's `explainer/` folder
-    (`model/task/stop_pages.py`), a key beside the old ones: a hold of the release before names
-    none, and its message goes as that release sent it."""
+    (`model/task/stop_pages.py`), a key beside the old ones: a plan's wait put with no page, and
+    a hold of the release before, name none, and the message goes with no page."""
 
     on: OwnerWait
     line: str

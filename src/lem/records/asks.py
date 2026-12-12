@@ -55,8 +55,10 @@ class Question(Frozen, frozen=True, kw_only=True):
     """One question block of an ask: its number in the file (1 for the first block), its
     block, its prompt, its option labels and the session's guess (`recommended`, as its
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
-    state, its first answer, and the Inbox replies that answered it after it was answered or
-    withdrawn and that a take read (`late`), so that no later read gives them again;
+    state, its first answer, and the Inbox replies that a take read for it with no answer to
+    record (`late`): those that answered it after it was answered or withdrawn, and those that
+    asked for an explainer of its page (`model/asks/explain_asked.py`), so that no later read
+    gives them again;
     `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
     for the pick Lem took in his place, which nothing writes now; and the moment Lem
     withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends

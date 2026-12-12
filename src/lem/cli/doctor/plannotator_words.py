@@ -4,16 +4,16 @@ and the skill `plannotator-visual-explainer`.
 Plannotator and its Inbox are required (the owner's ruling of 2026-12-03); the tailnet address is
 recommended, since a question goes to the Inbox with none and only the owner's phone needs it
 (criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`); the skill is required,
-since the explainer page of each approval and of each pull request is made with it (the owner,
-2026-12-07: "thats hard requirement for now, not optional"). The fixes of the program, the Inbox
-and the skill name the same commands as `docs/install.md`: the install line of Plannotator's own
-install script, `plannotator update`, a bare `plannotator inbox`, which opens the Inbox's window
-and turns it on (`plannotator inbox --help`, 0.29.17), and the one line that installs the skill
-for Claude Code. The fix of the tailnet address names the Inbox's own switch,
-`plannotator inbox --tailscale`. An Inbox whose address agterm does not load (plain http to a host
-that is not local, as `plannotator.localhost` from `urlHost` in the owner's Plannotator config)
-still takes every question, so its row says so with the fix in words (`BLOCKED`), and fails
-nothing: Lem changes no file of Plannotator's.
+since the explainer pages of the criteria, a changed criterion, a breaker and each pull request
+are made with it (the owner, 2026-12-07: "thats hard requirement for now, not optional"). The
+fixes of the program, the Inbox and the skill name the same commands as `docs/install.md`: the
+install line of Plannotator's own install script, `plannotator update`, a bare `plannotator
+inbox`, which opens the Inbox's window and turns it on (`plannotator inbox --help`, 0.29.17), and
+the one line that installs the skill for Claude Code. The fix of the tailnet address names the
+Inbox's own switch, `plannotator inbox --tailscale`. An Inbox whose address agterm does not load
+(plain http to a host that is not local, as `plannotator.localhost` from `urlHost` in the owner's
+Plannotator config) still takes every question, so its row says so with the fix in words
+(`BLOCKED`), and fails nothing: Lem changes no file of Plannotator's.
 """
 
 from lem.adapters.claude_skill import EXPLAINER
@@ -101,7 +101,10 @@ EXPLAINER = Row(
     need=REQUIRED,
     found=False,
     detail=None,
-    used_for="the explainer page of each approval and of each pull request",
+    used_for=(
+        "the explainer pages of the criteria, a changed criterion, a breaker and each pull "
+        "request"
+    ),
     without_it=None,
     guide=(
         "https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/"

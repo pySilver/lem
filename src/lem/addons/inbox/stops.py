@@ -40,8 +40,8 @@ def current(found: RowFacts) -> Breaker | None:
 
 def explainer_of(found: RowFacts, kind: str) -> str | None:
     """The explainer page that the stop of `found` accepted: the breaker's that holds, or the
-    plan's that waits (`model/task/stop_pages.py`); None for another kind, and for a stop of
-    the release before, which names none."""
+    plan's that waits (`model/task/stop_pages.py`); None for another kind, and for a stop that
+    names none: a plan's wait put with no page, or a stop of the release before."""
     if kind == "breaker":
         decision = current(found)
         return None if decision is None else decision.explainer

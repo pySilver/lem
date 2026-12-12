@@ -32,9 +32,10 @@ nothing is written.
 `--replaces` names an open card question of the release before that this ask asks again.
 
 `--explainer NAME` is the explainer page the task's session made for the ask and kept with
-`lem task explainer`, by the name that command printed. A page that reaches the owner, in a talk
-or in the Inbox, is refused without one (`explainer-missing`), and so is an ask that names a page
-whose file is not there; a line needs none.
+`lem task explainer`, by the name that command printed. Only an approval needs one: the criteria's
+page of the standard track is refused without it (`explainer-missing`). An ask of `--file` needs
+none, and goes as a page when it names one, whatever its file holds. An ask that names a page whose
+file is not there is refused (`explainer-missing`).
 The stored question holds one line under its title, "Explainer:" with the board's link (its address
 at the Mac for an ask in the session, on the tailnet for the Inbox) and the page's absolute path; an
 ask of the Inbox attaches the page.
@@ -156,8 +157,8 @@ COMMAND = click.Command(
         click.Option(
             ["--explainer"],
             help=(
-                "the explainer page of the ask, the name lem task explainer printed; a page "
-                "that reaches the owner needs one"
+                "the explainer page of the ask, the name lem task explainer printed; the "
+                "criteria's page needs one, and an ask of --file that names one is a page"
             ),
         ),
         click.Option(

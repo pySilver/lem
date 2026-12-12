@@ -1,10 +1,10 @@
-"""`lem task explainer`: the explainer page of an approval, kept in the task, and the Markdown
-version of a page of the task, read back for an agent.
+"""`lem task explainer`: the explainer page of an approval, or of a page the owner asked one for,
+kept in the task, and the Markdown version of a page of the task, read back for an agent.
 
     lem task explainer SLUG --kind KIND --page HTML --markdown MD
     lem task explainer SLUG --read NAME
 
-KIND is the approval the page is for: interview, criteria, question, breaker or plan. The task's
+KIND is the page it explains: interview, criteria, question, breaker or plan. The task's
 session or its lead runs it once the skill plannotator-visual-explainer made the page and its
 Markdown version: Lem folds the Markdown into the page and writes it whole as
 `explainer/KIND-N.html` (`app/tasks/explainers.py`), then says its name, its absolute path and
@@ -75,7 +75,7 @@ COMMAND = click.Command(
         click.Option(
             ["--kind"],
             type=click.Choice(KINDS),
-            help="the approval the page is for",
+            help="the page it explains: interview, criteria, question, breaker or plan",
         ),
         click.Option(
             ["--page"],
@@ -96,8 +96,8 @@ COMMAND = click.Command(
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
-        "The explainer page of an approval the owner gives: its Markdown version goes inside "
-        "it, and Lem keeps it in the task as explainer/KIND-N.html. With --read, the Markdown "
-        "version of a page of the task, for an agent."
+        "The explainer page of an approval, or of a page the owner asked one for: its Markdown "
+        "version goes inside it, and Lem keeps it in the task as explainer/KIND-N.html. With "
+        "--read, the Markdown version of a page of the task, for an agent."
     ),
 )

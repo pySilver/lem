@@ -15,14 +15,26 @@ page, an option the question does not have) leaves the whole page unread: every 
 waits, and the faults say what Lem could not read. A skip, a note with no pick, and the list
 "Unanswered" answer nothing. On the ask of a change of his, which takes a bare Yes or No
 (`bare_answer.py`), his words beside his pick, or a note with no pick, are a fault of words too,
-read only when the answer has no other fault.
+read only when the answer has no other fault. His words that ask for an explainer of the page,
+with no pick or under `Other:`, are read before all of that: no answer and no fault, and that
+question stays open as one that asks for an explainer (`explain_asked.py`); the take that writes
+the question gives it while it waits (`explain_asked.given_on`). On the ask of a change of his
+they are words like any other: that ask is never closed and put again, since only `lem decisions
+criterion` writes it.
 """
 
 import re
 from functools import reduce
 from typing import TYPE_CHECKING
 
-from lem.model.asks import answer_lines, bare_answer, feedback, picked, unread
+from lem.model.asks import (
+    answer_lines,
+    bare_answer,
+    explain_asked,
+    feedback,
+    picked,
+    unread,
+)
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -41,12 +53,14 @@ type Headed = tuple[str, Lines]
 
 class PageRead(Frozen, frozen=True, kw_only=True):
     """What a page's feedback answers: each answer Lem read, his notes for the session's read,
-    each fault, and the faults of his words among them, which keep only their question open."""
+    each fault, the faults of his words among them, which keep only their question open, and
+    each request of his for an explainer, which keeps its question open too."""
 
     picks: tuple[picked.Pick, ...] = ()
     notes: tuple[str, ...] = ()
     faults: tuple[str, ...] = ()
     worded: tuple[unread.Unread, ...] = ()
+    explain: tuple[explain_asked.Request, ...] = ()
 
     def plus(self, other: PageRead) -> PageRead:
         """This read, then `other`."""
@@ -55,6 +69,7 @@ class PageRead(Frozen, frozen=True, kw_only=True):
             notes=(*self.notes, *other.notes),
             faults=(*self.faults, *other.faults),
             worded=(*self.worded, *other.worded),
+            explain=(*self.explain, *other.explain),
         )
 
     def unread_whole(self) -> bool:
@@ -110,6 +125,9 @@ def answer_to(question: Question, lines: Lines, *, bare: bool = False) -> PageRe
     """What the lines under `question`'s heading answer; with `bare`, a question of the ask of
     a change of his, which takes a bare Yes or No."""
     said = answer_lines.said_of(lines)
+    request = None if bare else explain_asked.requested(question, said)
+    if request is not None:
+        return PageRead(explain=(request,))
     fault = unread.unread_of(question, said)
     if fault is None and bare:
         fault = bare_answer.worded(question, said)
