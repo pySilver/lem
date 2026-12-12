@@ -52,8 +52,10 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 ### The plan limit
 
 When a task session stops at the usage limit of your Claude plan, the task stays in that session.
-The card and the header of the task show "waits for the plan limit since 15:10, next try 15:25".
-This is not a row of "Waits for you", and the Inbox gets no note.
+The card of the task shows "next try 15:25". The header of the task and the hover of the card's
+chip show the whole line: "waits for the plan limit since 15:10, next try 15:25". When the
+next try is not known yet, the card shows "waits for the plan limit". This is not a row of
+"Waits for you", and the Inbox gets no note.
 
 While a session waits, Lem opens no session by itself, for a task of any repository on your Mac.
 A queued task, a wake of a task with no session, a fresh session after a stop, a new session after
@@ -67,10 +69,11 @@ session. The message wakes a session only with the `StopFailure` hook of the
 [mailbox chat](install.md#the-stopfailure-hook).
 
 While a message waits unread in the mailbox of a session, the server sends that session no second
-message. The card and the header of the task then show "waits for the plan limit since 15:10, wake
-unread in session gift-note" in place of the next try. Look at the session gift-note in agterm.
-The task gets no row in "Waits for you" and no note in the Inbox for this, on purpose, also when
-the message stays unread for hours. When the message leaves the mailbox, the card and the header
+message. The card of the task then shows "wake unread" in place of the next try. The header and
+the hover of the card's chip show "waits for the plan limit since 15:10, wake unread in session
+gift-note". Look at the session gift-note in agterm. The session can be in any agterm window of
+your Mac. The task gets no row in "Waits for you" and no note in the Inbox for this, on purpose,
+also when the message stays unread for hours. When the message leaves the mailbox, the card and the header
 show the next try again.
 
 ## The views
