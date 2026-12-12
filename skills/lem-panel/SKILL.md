@@ -65,7 +65,7 @@ each seat written as the settings write one (`agent/model:effort`):
 
 ```
 ---
-seats: ["claude/opus:high", "codex/gpt-6.2-sol:high"]
+seats: ["claude/opus:high", "codex/gpt-6.3-astra:high"]
 ---
 ```
 

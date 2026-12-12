@@ -17,7 +17,7 @@ import msgspec
 from lem.settings.table import Table, Words
 
 SEAT = "claude/opus:high"
-EXPERTS = ("claude/fable:high", "codex/gpt-6.2-astra:high")
+EXPERTS = ("claude/fable:high", "codex/gpt-6.3-astra:high")
 BRAINSTORM = "claude/fable:high"
 KEEP_DAYS = 30
 
@@ -35,7 +35,7 @@ class Seats(Table, frozen=True, kw_only=True):
     reviewer: Annotated[
         Words,
         msgspec.Meta(
-            description='seats.reviewer: a whole seat, as "codex/gpt-6.2-sol:high"'
+            description='seats.reviewer: a whole seat, as "codex/gpt-6.3-astra:high"'
         ),
     ] = SEAT
     planner: Annotated[

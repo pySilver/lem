@@ -53,11 +53,11 @@ def test_init_writes_lems_places_the_base_the_merge_agent_and_whole_seats(
         "history": "squash",
         "protected": [],
     }
-    assert written["seats"]["reviewer"] == "codex/gpt-6.2-sol:high"
+    assert written["seats"]["reviewer"] == "codex/gpt-6.3-astra:high"
     assert written["seats"]["planner"] == "claude/opus:high"
     assert written["seats"]["experts"] == [
         "claude/fable:high",
-        "codex/gpt-6.2-astra:high",
+        "codex/gpt-6.3-astra:high",
     ]
     assert written["flow"] == {"topics": []}
     ignore = (repo.checkout / ".lem" / ".gitignore").read_text().splitlines()
@@ -65,7 +65,7 @@ def test_init_writes_lems_places_the_base_the_merge_agent_and_whole_seats(
     assert ran.result() == {
         "settings": str(repo.checkout / ".lem" / "settings.toml"),
         "base": "main",
-        "reviewer": "codex/gpt-6.2-sol:high",
+        "reviewer": "codex/gpt-6.3-astra:high",
         "ignore": str(repo.checkout / ".lem" / ".gitignore"),
     }
 

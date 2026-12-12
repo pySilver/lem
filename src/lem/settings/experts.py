@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from lem.settings.shared import Seats
 
 CLAUDE = "claude"
-# A word of a model's name that holds a letter: `gpt-6.2-astra` gives `gpt` and `astra`.
+# A word of a model's name that holds a letter: `gpt-6.3-astra` gives `gpt` and `astra`.
 WORD = re.compile(r"[a-z0-9]*[a-z][a-z0-9]*")
 
 
