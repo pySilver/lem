@@ -116,7 +116,7 @@ def approved(record: Record) -> Moment | None:
     if not holds(record):
         return None
     standing = merge_approval.stands(record).standing
-    return standing.at if standing is not None else None
+    return None if standing is None else standing.at
 
 
 def resumes(record: Record, world: World) -> Due | None:
