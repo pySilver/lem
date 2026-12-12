@@ -14,23 +14,23 @@ Size: full, because the rule touches the landing's explainer step, the pull requ
    5. The checks run on `bbb222` and pass.
    6. Lem moves pull request 340 to `bbb222`: no agent makes a page, and no new picture is taken.
    7. The pull request has one picture comment, with the same picture and a text that says it was made for `aaa111` and holds for `bbb222`.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`, `tests/unit/landing/page_facts.py`, `tests/unit/landing/page_landing.py`
 2. Near the top of the pull request text, one line says the page was made for `aaa111` and still holds for `bbb222`, because moving the change onto the new `main` had no conflict and left every file the same as replaying `aaa111` gives, and the pull request's list of check results names `bbb222` and each check that passed on it.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands_pull.py` in `tests/unit/landing/test_page_stands_pull.py`, `tests/unit/landing/page_landing.py`
 3. When the rebase had a conflict, or its files are not exactly those of before, an agent makes a new page and picture for the new commit, and Lem does not update the pull request until they exist, then replaces the old picture comment with the new one, as today.
    1. Pull request 341 is open at commit `ccc333`, with its page.
    2. `main` moves, and the rebase onto it has a conflict that an agent fixes; the newest commit is now `ddd444`.
    3. Replaying `ccc333` onto the new `main` has a conflict, or its files are not exactly the files of `ddd444`.
    4. An agent makes a new page and picture for `ddd444`; then Lem moves pull request 341 to `ddd444`, and its one picture comment is now the picture of `ddd444`.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands_rebase.py` in `tests/unit/landing/test_page_stands_rebase.py`, `tests/unit/landing/page_facts.py`, `tests/unit/landing/page_landing.py`
 4. A clean rebase that leaves every file the same still gets a new page when something on the old page would now read differently (the verdict, a reason it is not green, the checks line, a criterion's proof, a decision, or a result of Lem's review that came after the page), or when Lem kept no copy of what the old page tells (Lem 0.4.31 keeps one; an older release may not), and the pull request text says in one line which of these made the new page.
    1. Pull request 342 is open at `eee555`; its page says "Checks: 6 commands passed".
    2. Another task lands and adds a seventh check command to the base's settings.
    3. The rebase is clean and gives `fff666` with the same files; 7 commands pass on it.
    4. Lem makes a new page and picture for `fff666`, which say 7 commands, and the text of pull request 342 says that the page is new because the checks line changed.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands_fresh.py` in `tests/unit/landing/test_page_stands_fresh.py`, `tests/unit/landing/page_facts.py`, `tests/unit/landing/page_landing.py`
 5. A page carries over to a new commit the same way whether Lem 0.4.31 or this release made it: after an update from 0.4.31, the page 0.4.31 made for `aaa111` holds for `bbb222`, and after going back to 0.4.31 with pull request 340 open at `bbb222`, 0.4.31 shows the page of `aaa111` as the page of pull request 340, with no new page and no error.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_stands.py` in `tests/unit/landing/test_page_stands.py`, `tests/unit/landing/page_facts.py`, `tests/unit/landing/page_landing.py`
 
 ## How it works
 
