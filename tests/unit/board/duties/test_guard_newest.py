@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     import pytest
 
     from lem.app.sessions.here import Here
+    from lem.ports.terminal import Side
 
 QUIET = MOMENT + timedelta(minutes=45)
 
@@ -41,8 +42,8 @@ class Telling(LookingTerminal):
 
     events: list[str] = field(default_factory=list)
 
-    def tell(self, session: str, line: str) -> None:
-        super().tell(session, line)
+    def tell(self, session: str, line: str, side: Side = "left") -> None:
+        super().tell(session, line, side)
         self.events.append("tell")
 
 

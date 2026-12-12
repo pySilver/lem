@@ -3,6 +3,7 @@ merged list of the new suite. Each case reads the keys of what the code gives (a
 a flag, a reason's kind and subject, a file of the record), never its words."""
 
 from typing import TYPE_CHECKING, NamedTuple
+from unittest.mock import Mock
 
 import pytest
 from msgspec.structs import replace
@@ -13,6 +14,7 @@ from lem.app.landing import (
     checks_judge,
     checks_red_places,
     checks_red_run,
+    frame,
 )
 from lem.app.tasks import bases
 from lem.kernel.errors import Refusal
@@ -180,7 +182,10 @@ def test_proof(
         )
         red = run.red(MOMENT, (ran(run, case),), ())
         [test] = red.tests
-        refusal = checks_judge.criteria_refusal(red)
+        context = frame.Context(
+            ports=Mock(), workspace=workspace, record=record, world=world()
+        )
+        refusal = checks_judge.criteria_refusal(context, red)
         [shown] = checks_judge.criteria_of(red, None)
         seen = Seen(
             start=None,

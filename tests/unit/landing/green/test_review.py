@@ -5,11 +5,19 @@ must hold comes from the record or from the module's own function or constant.""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING, NamedTuple
+from unittest.mock import Mock
 
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import checks_judge, pr_criteria, pr_decisions, pr_head, pr_text
+from lem.app.landing import (
+    checks_judge,
+    frame,
+    pr_criteria,
+    pr_decisions,
+    pr_head,
+    pr_text,
+)
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     base,
@@ -508,9 +516,13 @@ def run_of(on_branch: int, on_base: int) -> Record:
         inputs=Inputs(tip=TIP, base=BASE),
         tests=(test,),
     )
-    refused = checks_judge.criteria_refusal(red) is not None
+    record = full()
+    context = frame.Context(
+        ports=Mock(), workspace=Mock(), record=record, world=world()
+    )
+    refused = checks_judge.criteria_refusal(context, red) is not None
     return checked(
-        full(),
+        record,
         outcome="refused" if refused else "passed",
         criteria=checks_judge.criteria_of(red, None),
     )
