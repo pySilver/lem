@@ -25,7 +25,10 @@ each from what they would see, and the user gets a card instead of a list of num
 The project's profile (`.lem/profile.md`) says what the project is: the product, who uses it and
 where, its scale, the rules every answer works within, the tools and versions it runs, what a
 newcomer gets wrong, and the teams to compare with. Every persona reads it before its own file, and
-so do the practice scout and the moderator.
+so do the practice scout and the moderator. Without it a persona judges a fifty-million-item
+catalog as if it held a thousand, and a shopper persona in a fashion catalog took a drawing for a
+normal product photo, which the owner answered with "There is no such thing in FASHION as
+ILLUSTRATION" (mybaze gate log, 2026-11).
 
 Each project writes its own from `references/profile-template.md`; no other profile stands in for
 it. `lem cast` prints its path in `result.profile.path`, from the checkout or, as for the cast
