@@ -235,10 +235,11 @@ def refusal_of(
 def again(
     workspace: places.Workspace, record: Record, tests: Tests, reference: str
 ) -> Tests:
-    """Run `tests` again on the branch at the commit `reference`, against the base of that
-    commit, in a fresh worktree as a run makes it, with `checks.setup` first, and give each
-    with its exit there as `on_branch` and no other outcome. Only the branch side runs: what
-    names a test as broken by the base is its exit at `reference`. It writes nothing of the
+    """Run `tests` again on the branch at the commit `reference`, in a fresh worktree as a run
+    makes it, with `checks.setup` first, and give each with its exit there as `on_branch` and
+    no other outcome. Only the branch side runs, so the task's base among the run's inputs
+    (`inputs`) is never checked out: what names a test as broken by the base is its exit at
+    `reference`. It writes nothing of the
     record, so that the run at the tip stays the newest run and the evidence of the review;
     what a test printed when it failed there, and a command of `checks.setup` that failed,
     are kept under `again/` of the task's folder, never in a file the run at the tip keeps

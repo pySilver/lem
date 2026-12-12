@@ -7,10 +7,10 @@ the reason, and the review said of each test of the criteria that its failure on
 the change's absence, and each test of the criteria that the base broke is still on its line;
 a review with at least one source left no must-fix; no criterion changed during the build, but
 by the owner's help on a breaker whose Yes or No is on record, and by a change and the change
-back of his No; nothing of the owner's was decided without him by the
-dialectic, by experts that did not settle it by `branch.one_lab` or by no level, and no criteria
-were approved without him; the checks were the main checkout's own; no read of the criteria
-went unanswered twice; a task on the fast track is not careful.
+back of his No; nothing of the owner's was decided without him by the dialectic, by experts
+that did not settle it by `branch.one_lab` or by no level, and no criteria were approved
+without him; the checks were the main checkout's own; no read of the criteria went unanswered
+twice; a task on the fast track is not careful.
 """
 
 from types import MappingProxyType
