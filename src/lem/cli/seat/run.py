@@ -166,7 +166,7 @@ def reported(
     before = state_of(report)
     reply = start()
     after = state_of(report)
-    written = after is not None and after != before and after[1]
+    written = after is not None and after != before and after[1] > 0
     if report is not None and not written:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(reply.text, encoding="utf-8")

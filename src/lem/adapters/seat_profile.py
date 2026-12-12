@@ -91,8 +91,8 @@ def reach_of(tree: Path, task: Path, environ: Mapping[str, str]) -> Reach:
         )
     return Reach(
         worktree=str(tree.resolve()),
-        git_dir=str(Path(git_dir).resolve()),
-        common=str(Path(common).resolve()),
+        git_dir=resolved(git_dir),
+        common=resolved(common),
         ref=ref,
         task=str(task.resolve()),
     )
