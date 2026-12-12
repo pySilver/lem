@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
+from fakes.owner_turns import heard
 from fakes.ports import fake_ports
 from fakes.records import MOMENT
 from lem.app.landing import frame
@@ -68,14 +69,17 @@ class Lost:
 
 
 def acted(shop: Shop, asked: Asked) -> object:
-    """`merge.act` for `asked` on the record and the world as they are now."""
+    """`merge.act` for `asked` on the record and the world as they are now, with his typed word
+    as the check of a merge in the owner's name (`fakes.owner_turns.heard`)."""
     ports = fake_ports(shop.git, shop.forge)
     record = shop.record
     world = gather(ports, shop.space, record, MOMENT, fetch=False)
     context = frame.Context(
         ports=ports, workspace=shop.space, record=record, world=world
     )
-    return merge_app.act(context, asked=asked, say=lambda line: None)
+    return merge_app.act(
+        context, asked=asked, say=lambda line: None, hear=heard
+    )
 
 
 def his_word(shop: Shop, checked: str) -> Asked:
