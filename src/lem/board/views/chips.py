@@ -60,7 +60,7 @@ def chips(seen: Seen, rows: Rows, at: Clock) -> tuple[Chip, ...]:
         careful(seen.record),
         breaker_chip(task),
         marks.session(rows),
-        marks.limit(seen.session, at),
+        marks.next_step(seen.session, at),
         marks.checks(seen.record),
         marks.review(seen.record),
         marks.verdict(seen.record),

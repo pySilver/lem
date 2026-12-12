@@ -3,9 +3,11 @@ a session it lacks or that stopped, a session that waits for the plan limit, red
 that left a must-fix before any proposal, and green or not green.
 
 The wait for the plan limit is Lem's, not the owner's: its chip says it in the board's clock time
-with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it. While the
-wake line of the wait waits unread in the session's mailbox, the chip names the session in place
-of the next try, which sends no line then, and its hover says to look at that session in agterm."""
+with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it. The card's
+chip says only what comes next: "wake unread" while the wake line of the wait waits unread in the
+session's mailbox, else the next try, else that it waits. The header's chip, and the hover of
+both, say the whole line: since when, then the session that holds the wake line unread in place
+of the next try, which sends no line then; and the hover says to look at that session in agterm."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -64,6 +66,10 @@ SESSIONS = MappingProxyType(
     }
 )
 
+# The words of the wait, which start its whole line and are the card's chip before a next try.
+WAITS = "waits for the plan limit"
+# The card's chip while the wake line waits unread in the session's mailbox.
+WAKE_UNREAD = "wake unread"
 # The hover of the chip of a session that waits for the plan limit.
 LIMIT = (
     "The task’s session stopped on the plan’s usage limit and waits in its own pane. Every "
@@ -87,22 +93,56 @@ def session(rows: tuple[Row, ...]) -> Chip | None:
 
 
 def limit(session: Session | None, at: Clock) -> Chip | None:
-    """The wait of the task's session for the plan limit: since when, and the next try, in the
-    board's clock time at `at`, or in place of the next try the session whose mailbox holds the
-    wake line unread; None when it does not wait. The hover repeats the words, which a narrow
-    card cuts, before what the wait is."""
-    if session is None or session.waits is None:
+    """The header's chip of the wait of the task's session for the plan limit: its whole line in
+    the board's clock time at `at`, since when, then the next try or in its place the session
+    whose mailbox holds the wake line unread; None when it does not wait. The hover repeats the
+    line before what the wait is."""
+    if session is None:
+        return None
+    line = wait_line(session, at)
+    return None if line is None else limit_chip(line, line, session)
+
+
+def next_step(session: Session | None, at: Clock) -> Chip | None:
+    """The card's chip of the wait for the plan limit: only what comes next, "wake unread", the
+    next try, or that it waits, so that a narrow card holds it; None when it does not wait. Its
+    hover keeps the whole line, with the session's name, before what the wait is."""
+    if session is None:
+        return None
+    line = wait_line(session, at)
+    return None if line is None else limit_chip(step_of(session, at), line, session)
+
+
+def wait_line(session: Session, at: Clock) -> str | None:
+    """`waits for the plan limit since 15:10`, then `, wake unread in session NAME` or `, next
+    try 15:25`; None when the session does not wait."""
+    if session.waits is None:
         return None
     since = clock.stamp(session.waits, at.now, at.zone)
-    label = f"waits for the plan limit since {since}"
-    hover = LIMIT
+    line = f"{WAITS} since {since}"
     if session.wake_unread_in is not None:
-        label = f"{label}, wake unread in session {session.wake_unread_in}"
-        hover = unread_hover(session.wake_unread_in)
-    elif session.next_try is not None:
-        tried = clock.stamp(session.next_try, at.now, at.zone)
-        label = f"{label}, next try {tried}"
-    title = f"{label}\n{hover}"
+        return f"{line}, wake unread in session {session.wake_unread_in}"
+    if session.next_try is not None:
+        return f"{line}, {step_of(session, at)}"
+    return line
+
+
+def step_of(session: Session, at: Clock) -> str:
+    """What comes next in the wait: `wake unread`, `next try 15:25`, or that it waits."""
+    if session.wake_unread_in is not None:
+        return WAKE_UNREAD
+    if session.next_try is None:
+        return WAITS
+    tried = clock.stamp(session.next_try, at.now, at.zone)
+    return f"next try {tried}"
+
+
+def limit_chip(label: str, line: str, session: Session) -> Chip:
+    """The chip of the wait: `label` on it, and in its hover the whole `line`, then what the wait
+    is and, while the wake line waits unread, where it waits."""
+    unread_in = session.wake_unread_in
+    hover = LIMIT if unread_in is None else unread_hover(unread_in)
+    title = f"{line}\n{hover}"
     return Chip(label=label, icon="clock", look="lem", title=title)
 
 
