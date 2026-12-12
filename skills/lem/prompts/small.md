@@ -46,7 +46,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    denies a test command without it. A test that the settings' `checks.serial` lists
    (`lem --repo WORKTREE settings show`), or that belongs to such a suite, two tasks cannot run at
    the same time: run it through `lem --repo WORKTREE serial -- COMMAND`, which takes its place
-   itself, never bare.
+   itself, never bare. When your brief has a line `check: ...`, run that check too, on the change
+   as you commit it, and fix what it finds.
 5. **Does the fast track still fit?** Read `flow.topics` in `lem --repo WORKTREE settings show`, the sentences of
    what must never go wrong here. Stop when the change could reach one (in doubt, it could), needs
    a second rule or a decision the criterion does not settle, or grew beyond one plain change.
@@ -102,7 +103,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
      picture: REASON` with the reason of step 2, or `no picture: nothing on a screen changed`;
    - the test and that it failed before the change, or the `no test:` line;
    - each case you removed, with its reason, or `none`;
-   - the checks you ran, each with the exact last line of its output;
+   - the checks you ran, each with the exact last line of its output, and the brief's `check:`
+     line, when it has one, with what you did and what you found;
    - what you saw outside the change, as three short lists on the one line: fixed (the file, the
      commit, what was wrong), seen, not filed (the place and the open item, with its task for an
      item of another open task's branch), and filed (the item's path and its `worth`), each `none`
