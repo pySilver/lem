@@ -7,6 +7,7 @@ The words of each wait of his own hold are `held.py`'s.
 from typing import TYPE_CHECKING
 
 from lem.board.views.panel import held
+from lem.model.landing import waits_for
 from lem.records.holds import Blocked, BreakerHold, OwnerHold
 
 if TYPE_CHECKING:
@@ -29,19 +30,44 @@ def answer(task: Task, after: tuple[str, ...] = ()) -> str:
 
 
 def going(task: Task) -> str:
-    """Where he answers a task no stop, drop or breaker holds: the merge, his own wait, the
-    plan, his block, or the task's session."""
+    """Where he answers a task no stop, drop or breaker holds: a hold that waits for a release
+    of Lem or for his step, the merge, his own wait, the plan, his block, or the task's
+    session."""
     hold = task.hold
-    if task.status == "open":
+    if task.status == "open" and waits_for.held(task) is None:
         return MERGE
     if isinstance(hold, OwnerHold):
         return PLAN if hold.on == "plan" else held.answer(task, hold)
     if task.status == "planned":
         return PLAN
     if isinstance(hold, Blocked) and hold.after is None:
-        return blocked(task.slug, hold.why)
+        return blocked_where(task, hold)
     return (
         f"Tell the task’s session to build it, or type /lem drop {task.slug} to end it."
+    )
+
+
+def blocked_where(task: Task, hold: Blocked) -> str:
+    """Where he answers a block: his turn of a hold that waits for a release of Lem or for
+    his step, or a session that stopped."""
+    if waits_for.held(task) is not None:
+        return turn(task)
+    return blocked(task.slug, hold.why)
+
+
+def turn(task: Task) -> str:
+    """Where he answers a hold that waits for a release of Lem (`model/landing/waits_for.py`):
+    nowhere, as the release lifts it and the board's server wakes the task's session; or for
+    his step: in the task's session, after the step. The row's verb says the step."""
+    drop = f"/lem drop {task.slug}"
+    if waits_for.release_of(task) is not None:
+        return (
+            "Nothing to answer until the release lifts the hold. To end the task instead, "
+            f"type {drop} in the task’s session."
+        )
+    return (
+        "In the task’s session, after the step: say go on there, or type "
+        f"{drop} to end the task."
     )
 
 

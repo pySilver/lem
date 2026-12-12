@@ -8,13 +8,14 @@ board's views'.
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.landing import review_stop
+from lem.model.landing import review_stop, waits_for
 from lem.model.owner import merging
 from lem.records.holds import OwnerHold
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.owner.looks import Row
+    from lem.records.holds import Blocked
     from lem.records.task import Task
 
 OLDER_RELEASE = "It began on an older release of Lem"
@@ -42,11 +43,8 @@ CLEANS = MappingProxyType(
 
 def verb(row: Row, task: Task, landing: Landing | None) -> str:
     """The row's verb."""
-    plain = PLAIN.get(row.kind)
-    if row.kind == "blocked" and row.why is not None:
-        plain = capital(row.why)
-    if row.kind == "blocked" and review_stop.waiting(task) is not None:
-        plain = REVIEW_STOP
+    blocked = row.kind == "blocked"
+    plain = blocked_verb(row, task) if blocked else PLAIN.get(row.kind)
     if row.say is not None:
         return OLDER_RELEASE
     if plain is not None:
@@ -115,6 +113,24 @@ def refused_verb(row: Row, landing: Landing) -> str | None:
     if refused.source == "lem":
         return "The merge did not go through"
     return "GitHub refused the merge"
+
+
+def blocked_verb(row: Row, task: Task) -> str:
+    """The verb of a block: the owner's answer to the review's stop, his step of a hold that
+    waits for a release of Lem or for his own step, the row's own line, or a session that
+    stopped."""
+    if review_stop.waiting(task) is not None:
+        return REVIEW_STOP
+    held = waits_for.held(task)
+    if held is not None:
+        return held_step(held)
+    return PLAIN["blocked"] if row.why is None else capital(row.why)
+
+
+def held_step(hold: Blocked) -> str:
+    """The owner's step of a hold that waits for a release of Lem or for his own step
+    (`model/landing/waits_for.py`), as the stop's own words: the hold's `why`, then its `fix`."""
+    return f"{capital(hold.why)}; {hold.fix}"
 
 
 def held_line(task: Task) -> str:

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 from lem.board.inputs.text import Look
 from lem.board.views import rule, stopped
 from lem.model.criteria import grilling
-from lem.model.landing import review_stop
+from lem.model.landing import review_stop, waits_for
 from lem.model.owner import merging, turns
 from lem.records.base import Frozen, Moment
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
@@ -23,6 +23,7 @@ from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHo
 if TYPE_CHECKING:
     from lem.board.views.world import Seen
     from lem.model.owner.looks import Row
+    from lem.records.task import Task
 
 type Column = Literal["you", "build", "checks", "done", "parked"]
 
@@ -115,12 +116,19 @@ def said_of(seen: Seen, *, mine: bool) -> rule.Said:
     return rule.HELD if mine else turn_said(seen)
 
 
+def turn_of(task: Task) -> bool:
+    """Whether the task's block is the owner's turn: the review's stop, or a hold that waits
+    for a release of Lem or for his step."""
+    return (review_stop.waiting(task) or waits_for.held(task)) is not None
+
+
 def status_said(seen: Seen) -> rule.Said:
-    """The words of the task's status: a block, the merge's wait of an open task, an
-    investigation, or the status's own."""
+    """The words of the task's status: a block (his turn for the review's stop and for a hold
+    that waits for a release of Lem or for his step, `model/landing/waits_for.py`), the merge's
+    wait of an open task, an investigation, or the status's own."""
     task = seen.record.task
     if isinstance(task.hold, Blocked) and task.status not in rule.ENDED:
-        return rule.HELD if review_stop.waiting(task) else rule.BLOCKED
+        return rule.HELD if turn_of(task) else rule.BLOCKED
     end = stopped.ended(seen.record)
     if end is not None:
         return stopped.ENDS[end.outcome]

@@ -10,15 +10,17 @@ where the write of their hold or ask kept the question (`model/asks/place_kept.p
 reads it): a wait of the shape in the task's session, a fact or any other question past his yes in
 the Inbox; a merge review and a merge at the pull request's address; a task with no session or
 a stopped one by the command that opens one; a task queued after dropped ones and a block by the
-words their entries carry. The lines of what Lem cannot see (a task record that does not read,
-the sessions, the forge) follow the rows, and with no row the first line says whether the list is
-whole.
+words their entries carry, but a hold that waits for a release of Lem or for the owner's step,
+whose verb says its fix already, by the task's session (`held_where`). The lines of what Lem
+cannot see (a task record that does not read, the sessions, the forge) follow the rows, and with
+no row the first line says whether the list is whole.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.owner import briefs, stacks
 from lem.model.asks import place_kept
+from lem.model.landing import waits_for
 from lem.model.owner import inbox_line, waiting
 
 if TYPE_CHECKING:
@@ -82,7 +84,19 @@ def where_of(row: Row, look: Look, link: Link | None) -> str:
         landing = look.record.landing
         pull = landing.pull if landing else None
         return f"At {pull.url}." if pull else in_session(slug)
+    if kind == "blocked" and waits_for.held(look.record.task) is not None:
+        return held_where(slug, look)
     return by_entry(row, look)
+
+
+def held_where(slug: str, look: Look) -> str:
+    """Where the owner acts on a hold that waits for a release of Lem or for his own step,
+    whose verb already says the step and its fix (`verbs.held_step`): the release lifts the
+    hold with no act in the session, which waits until then; his go on goes to the task's
+    session."""
+    if waits_for.release_of(look.record.task) is not None:
+        return f"The session of {slug} waits until then."
+    return in_session(slug)
 
 
 def by_entry(row: Row, look: Look) -> str:

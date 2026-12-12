@@ -9,7 +9,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.app.sessions.acts import Open
-from lem.model.landing import review_stop
+from lem.model.landing import review_stop, waits_for
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from lem.model.owner.looks import Row
 
 ALERT = "triangle-exclamation"
+USER = "user"
 PAGE = "file-lines"
 IN_STATE = "in this state"
 PROPOSED = "since it was proposed"
@@ -37,7 +38,7 @@ YOURS = MappingProxyType(
     {
         "breaker": Said(YOU, ALERT, "since the build stopped"),
         "criteria": Said(YOU, PAGE, IN_STATE),
-        "held": Said(YOU, "user", IN_STATE),
+        "held": Said(YOU, USER, IN_STATE),
         "plan": Said(YOU, PAGE, IN_STATE),
         "review": Said(YOU, PAGE, "since the merge agent wrote it"),
     }
@@ -67,15 +68,21 @@ def said(seen: Seen, row: Row) -> Said:
     if row.kind == "after_dropped":
         after = " and ".join(row.after)
         verb = "were" if len(row.after) > 1 else "was"
-        return Said(YOU, "user", f"since {after} {verb} dropped")
+        return Said(YOU, USER, f"since {after} {verb} dropped")
     return merge_said(seen, row)
 
 
 def blocked_said(seen: Seen, row: Row) -> Said:
-    """A block: the review's stop waits for the owner's answer, in the look of his question;
-    any other block is a fault."""
-    if review_stop.waiting(seen.record.task) is not None:
-        return Said(YOU, "user", "since the review stopped it")
+    """A block: the review's stop waits for the owner's answer, and a hold that waits for a
+    release of Lem or for his own step (`model/landing/waits_for.py`) for his turn, each in the
+    look of his question; any other block is a fault."""
+    task = seen.record.task
+    if review_stop.waiting(task) is not None:
+        return Said(YOU, USER, "since the review stopped it")
+    if waits_for.release_of(task) is not None:
+        return Said(YOU, USER, "since it waits for a release of Lem")
+    if waits_for.step_of(task) is not None:
+        return Said(YOU, USER, "since it waits for your step")
     note = "since Lem stopped it" if row.say else "since it stopped"
     return Said(BAD, ALERT, note)
 
