@@ -90,6 +90,6 @@ Each task runs one round at a time (`prompts/review.md`, step 4), so each task's
 
 ## What it will not verify
 
-- The drawn bar in the sidebar: the checks read agterm's tree (`progress` with `pane: overlay`, `probe-bar.md`), not the pixels. The review takes the tree's read in one live round as the proof of criteria 1 to 3.
+- The drawn bar in the sidebar: the checks read agterm's tree (`progress` with `pane: overlay`, `probe-bar.md`), not the pixels. The review takes one live round of `lem land round` as the proof of criteria 1 to 3: for criteria 1 and 2, the tree's `progress` of the session during the round and after it; for criterion 3, the tree's `hiddenOverlays` and its selected session, unchanged by the open, then the owner's act done once by the review (`agtermctl session overlay show`), two reads of the shown overlay's screen (`agtermctl session overlay text --target ID`, agterm 0.46.1) at least 10 seconds apart, the second with lines of `LOG` that the first did not hold, and `agtermctl session overlay hide` after them (question 10 of the plan talk). A screen read, not a picture: `take-screenshot` has no way checked for a terminal.
 - The overlay's flash at its open on a session that is on screen (the obstacle O1a): the owner took it.
 - revmux's own bar: its percent (16%, 50%) is revmux's, which this change only lets through.
