@@ -32,8 +32,8 @@ if TYPE_CHECKING:
 class Patience:
     """How long a read of the line by another than a run waits for `load.lock`, and the pause
     between two tries, in seconds. The 5 seconds are an unmeasured estimate: several looks of
-    the gate, which each read the records of a few repositories, and each holder holds the lock
-    for one look or one free of a place."""
+    the gate, a landing's each reading the records of a few repositories and a test run's none,
+    and each holder holds the lock for one look or one free of a place."""
 
     bound: float = 5.0
     pause: float = 0.1
