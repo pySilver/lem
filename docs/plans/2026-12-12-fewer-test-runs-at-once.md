@@ -108,3 +108,14 @@ The builder of task 3 files both, in `docs/backlog/`, by rule 6 of its standing 
 
 - The queue duty (`src/lem/board/duties/queue.py`) starts a queued task only when no run waits, and with places held 114 and 105 minutes of about 125 a queued task may wait for hours (O2a).
 - Test runs outside the count (`src/lem/app/landing/checks_outside.py`): a test behind `bash -c`, a script or `make test` takes no place (O3a).
+
+## The bar
+
+- tests/unit/landing/test_spacing.py: the case `test_three_landings_that_wait_at_a_load_of_4_start_a_minute_apart` goes with the spacing of the landings' starts (task 1); criterion 3's case `tests/unit/landing/test_two_counts.py::test_criterion_3_a_landing_starts_when_the_place_frees_less_than_a_minute_after_the_last_start` holds the rule that replaces it, a landing that starts when the place frees.
+- tests/unit/landing/test_spacing.py: the case `test_a_landing_that_waits_for_its_turn_alone_starts_when_the_gap_ends` goes with the gap it waited for (task 1); no landing waits for a gap, which criterion 3's case holds.
+- tests/unit/landing/test_spacing.py: the case `test_a_landing_that_comes_10_minutes_after_the_last_start_waits_for_no_gap` goes with the gap (task 1); criterion 3's case holds a start 10 seconds after the last one.
+- tests/unit/landing/test_spacing.py: the case `test_a_test_run_starts_with_no_gap_and_spaces_no_landing` goes with the gap (task 1); no run of either kind is spaced, which criteria 1 and 3's cases of `test_two_counts.py` hold.
+- tests/unit/landing/test_spacing.py: the case `test_a_landings_start_writes_its_moment_also_when_the_machine_counts_no_places` goes with the write of `load.last`, which nothing reads now (task 1, "Decisions of the plan").
+- tests/unit/landing/test_spacing.py: the case `test_a_landing_behind_a_first_that_waits_for_a_place_says_it_waits_behind_it` moves to `tests/unit/landing/test_two_counts.py` under the same name, without its assertion that the wait names no `after`, since no wait for a turn after a start exists now (task 1, question 7 of the plan talk).
+- tests/unit/landing/test_spacing.py: the case `test_a_wait_for_the_turn_is_told_on_the_board_and_reads_in_the_release_before` becomes `tests/unit/landing/test_two_counts.py::test_an_old_wait_for_the_turn_shows_on_the_board_and_in_the_status`, which reads a wait of 0.4.30 with the reason "after" on the board's two lines and in `shown`; its write of such a wait by `wait_of` and that write's read in the types of the release before go, since this release writes no wait for a turn after a start (task 2).
+- tests/unit/landing/test_spacing.py: the case `test_a_turn_with_other_seconds_is_the_same_wait_and_after_another_start_a_new_one` goes: this release tells no wait for a turn after a start, so no two such waits are told apart (tasks 1 and 2).

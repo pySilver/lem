@@ -1,10 +1,10 @@
-"""Each journey has a home folder of Lem of its own, with the load gate taken away.
+"""Each journey has a home folder of Lem of its own, with the gate taken away.
 
 The entry gives each pytest process one home (`tests/conftest.py`). The gate keeps the machine's
 line and its places there (`app/landing/checks_gate.py`), so one journey could wait behind
 another on the same worker. Each journey starts with a home of its own whose `machine.toml` sets
-`[load] start = 0`; its places are its own. A journey that tests the gate sets its own number
-there (`tests/journeys/landing/test_checks.py`, `machine`).
+`[load] slots = 0`: the machine counts no places, so no run waits at the gate. A journey that
+tests the gate sets its own count there (`tests/journeys/landing/test_checks.py`, `machine`).
 
 Each journey's Claude Code loads the skill plannotator-visual-explainer from its own folder
 (`CLAUDE_CONFIG_DIR`), as on a machine that `lem doctor` finds whole, so that the step
@@ -24,13 +24,13 @@ from lem.kernel import fence, folders
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-NO_GATE = "[load]\nstart = 0\n"
+NO_GATE = "[load]\nslots = 0\n"
 SKILL = Path("skills") / "plannotator-visual-explainer" / "SKILL.md"
 
 
 @pytest.fixture(autouse=True)
 def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A home folder of Lem for this journey alone, whose machine has no load gate."""
+    """A home folder of Lem for this journey alone, whose machine counts no places."""
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "own-config"))
     home = folders.home_for_writing({"XDG_CONFIG_HOME": str(tmp_path / "own-config")})
     (home / "machine.toml").write_text(NO_GATE)

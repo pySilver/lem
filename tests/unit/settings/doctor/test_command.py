@@ -2,19 +2,23 @@
 requires and on one that lacks git."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from fakes.command import lem
 from lem.cli.doctor.browser import CHROME
 from lem.cli.doctor.rows import gathered
 from lem.kernel import paths
-from unit.settings.doctor.stage import Stage, script
+from lem.settings import show
+from lem.settings.load import settings_of
+from unit.settings.doctor.stage import Stage, names, script
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -40,6 +44,9 @@ SKILLS = (
     "mailbox-chat",
     "plannotator-visual-explainer",
 )
+# The line of the machine's count of places, and the one of the load number that sets no start.
+LOAD_SLOTS = "lem settings set load.slots N --machine"
+LOAD_START = "lem settings set load.start"
 # What a call must not take from the environment of the test's own shell.
 OWN = ("CRONN_", "JEV_", "AGTERM_", "CLAUDE_", "LEM_PLUGIN_ROOT", "LEM_HOOK_BIN")
 
@@ -165,12 +172,13 @@ def test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_
     assert not [name for name in names if name.startswith(("ask", "lem-ask"))]
 
 
-@pytest.mark.parametrize("word", ["lem settings set load.start", "lem serve ensure"])
+@pytest.mark.parametrize("word", ["lem settings set load.slots", "lem serve ensure"])
 def test_the_rows_name_the_commands_of_this_lem(tmp_path: Path, word: str) -> None:
     stage = furnished(Stage(tmp_path))
     said = str(gathered(stage.look()))
     assert word in said
     for old in (
+        "lem settings set load.start",
         "lem project load",
         "lem project handoff",
         "serve --ensure",
@@ -178,6 +186,27 @@ def test_the_rows_name_the_commands_of_this_lem(tmp_path: Path, word: str) -> No
         "lem serve push-test",
     ):
         assert old not in said
+
+
+def test_a_machine_file_that_still_names_a_start_loads_and_show_and_the_rows_name_the_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Criterion 5 of docs/plans/2026-12-12-fewer-test-runs-at-once.md, at a load of 55.
+    monkeypatch.setattr(os, "getloadavg", lambda: (55.0, 0.0, 0.0))
+    stage = furnished(Stage(tmp_path))
+    stage.write("config/lem/machine.toml", "[load]\nstart = 40\nslots = 3\n")
+    look = stage.look()
+    assert settings_of(None, look.environ).settings.load.slots == 3
+    load = msgspec.to_builtins(show.shown(None, look.environ).load)
+    assert load.get("gate") is None, load
+    assert load["places"] == 3
+    rows = gathered(look)
+    assert "load gate" not in names(rows)
+    assert f"{LOAD_START} N --machine" not in [row.line for row in rows]
+    [counted] = [row for row in rows if row.line == LOAD_SLOTS]
+    detail = (counted.detail or "").replace(str(stage.root), "")
+    assert re.search(r"\b3\b", detail), detail
+    assert not re.search(r"\b40\b", detail), detail
 
 
 def test_the_leaf_loads_no_heavy_library_and_no_other_noun() -> None:

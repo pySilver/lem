@@ -153,7 +153,7 @@ def test_browser_level_lends_its_landing_place_and_returns_first(
     (home / "machine.toml").write_text("[load]\nstart = 40\nslots = 2\n")
     spots = home / "places"
     landing_c = gate("receipt", repo, 1000.0)
-    # D looks after the minute between landing starts.
+    # D joins the line after C.
     landing_d = gate("refund", repo, 1061.0)
 
     with ExitStack() as cleanup:
