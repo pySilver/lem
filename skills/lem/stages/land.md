@@ -209,7 +209,8 @@ its `say` once.
      (`early` of its brief) only when it is of the run that passed, on that run's tip and base,
      for the review that is due; else the review reads the whole change. Nothing waits for the early page: mark
      its end at its reply, and `lem land explainer` (step 6) gives its draft to the page's builder
-     only when `done` holds the id of the run that passed.
+     only when `done` holds the id of the run that passed. When the line of a later run comes
+     before that reply, end its span then, and mark no end at its later reply.
    - Any other end, red, refused or stopped (the owner's stop too): end both early spans that are
      open at once, and act on the end as the bullets below say, with no wait for either agent.
      Their work counts for nothing, also when the same tip runs again, since each run brings its

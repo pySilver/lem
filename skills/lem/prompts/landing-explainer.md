@@ -89,10 +89,12 @@ and a builder finishes the page from the draft after the review, as above.
 1. Load the skill as step 1 says, and read the request, the criteria and the diff of `range` in
    the worktree.
 2. Write the page and its Markdown version into `draft` and nowhere else, never under
-   `explainer-draft/`: Today and After, and the files, as step 1 gives them, with a flowchart only
-   where step 1 asks for one. Each other part of step 1 is its heading with nothing under it: the
+   `explainer-draft/`: Today and After, and the files, as step 1 gives them, with a flowchart and
+   a screenshot of the product from the task's `media/` (or the line `No picture: REASON`) only
+   where step 1 asks for them. Each other part of step 1 is its heading with nothing under it: the
    draft holds no verdict, no checks line, no proof of a criterion, no decision and nothing of what
-   is open, since only Lem's lines after the review give those. Take no picture.
+   is open, since only Lem's lines after the review give those. Take no picture of the page (step
+   3): it shows the verdict.
 3. Last, write `done` with the run's id and nothing else: Lem names the draft to the builder of
    the page only when `done` holds the id of the run that passed. A run that ended red leaves your
    draft unread, and nothing waits for it.
