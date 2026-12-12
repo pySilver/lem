@@ -1,6 +1,6 @@
-"""The plugin and the app of two versions: every hook but `session-start` does nothing, and
-`session-start` says the one line that names the half behind, records no session, and gives no
-task's context (`main.run`, `versions.behind`).
+"""The plugin and the app of two versions: every hook but `session-start` and `reach` does
+nothing, both of those two get the one line that names the half behind, and `session-start` says
+it, records no session, and gives no task's context (`main.run`, `versions.behind`).
 
 Each case writes the two manifests in `tmp_path`; the cases of `main.run` stand in
 `versions.app_root` for the app's folder, and the cases of `versions.behind` name both folders.
@@ -81,10 +81,12 @@ def test_on_two_versions_only_session_start_runs_and_it_gets_the_line(
     said = {selector: main.run(selector, environ) for selector, _ in main.SELECTORS}
     line = versions.behind(str(plugin), str(app))
     names_behind(line, "plugin", {"plugin": plugin, "app": app})
-    assert calls == [("session-start", line)]
+    runs = ("session-start", "reach")
+    assert calls == [
+        (selector, line) for selector, _ in main.SELECTORS if selector in runs
+    ]
     assert said == {
-        selector: SAID if selector == "session-start" else ""
-        for selector, _ in main.SELECTORS
+        selector: SAID if selector in runs else "" for selector, _ in main.SELECTORS
     }
     calls.clear()
     manifests(tmp_path, version("0.4.2"), version("0.4.2"))
