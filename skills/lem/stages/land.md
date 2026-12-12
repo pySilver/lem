@@ -332,11 +332,20 @@ its `say` once.
    `notes.md`, as below: the page's builder reads them. When `lem land next SLUG` names
    `explainer`, run `lem land explainer SLUG`, which writes the lines Lem gives the page
    (`explainer-draft/TIP-lines.md`: the verdict, the checks, each criterion with what proves it,
-   each decision taken for the owner and each he took, and what keeps the request from green), and
-   `spawn-builder` as its `next` says, with the brief at the end of this file, the job "the
-   explainer page" and its `paths`; on the fast track they name the early page's draft when its
-   `done` holds the id of the run that passed, and the builder finishes the page from it. When its `why` names the owner's last look, add the line `last
-   look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word
+   each decision taken for the owner and each he took, and what keeps the request from green).
+   After a clean rebase, the page and the picture of another tip proposed before may stand for the
+   tip now: git merges that tip onto origin's base with no conflict into exactly the files of the tip,
+   the change's diff from its base has the same paths and line counts, no review attempt came
+   after that page, the lines and the notes it was made from (kept beside it) are the lines and
+   the notes now, and neither that page nor a page of the tip now opens with the owner's last
+   look. Then the step copies them under the tip as a page made in the landing's round, names no
+   builder, says for which tip the page was made, and its `next` is `lem land next SLUG`: say its
+   `say` and go on to `propose`. Else `spawn-builder` as its `next` says, with the brief at the
+   end of this file, the job "the explainer page" and its `paths`; on the fast track they name the
+   early page's draft when its `done` holds the id of the run that passed, and the builder
+   finishes the page from it. `--made` keeps in the page record why the page proposed before did
+   not stand, for the pull request's text. When its `why` names the owner's last look, add the
+   line `last look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word
    for word. When the builder replies, run the `--made` command, else `--missing "WHY"` with its
    reason. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
    or `explainer-decisions` of `--made` names each line of the verdict, the checks or a decision
@@ -397,8 +406,10 @@ its `say` once.
 
    The step writes the text of the pull request (its `result.text`, a file of the task directory),
    a short frame: an autonomous task's line comes first when it has one. Then come green or not
-   green with each reason it is not green and what the owner does, the results, the explainer
-   pages, and one line for each decision of the record (`lem decisions list SLUG`) and of your
+   green with each reason it is not green and what the owner does; after a clean rebase, one line
+   that the merge page stands (the tip it was made for and the tip it holds for) or why a new page
+   came; the results, whose checks line names the tip the checks ran on; the explainer pages, and
+   one line for each decision of the record (`lem decisions list SLUG`) and of your
    notes' `## Decisions`, with who took it and why. Beside it, the step writes the details
    (`pr-details-ROUND-DIGEST.md` in the task directory), which the merge agent reads: the same
    head, results and explainer pages, then the request in the owner's words, the criteria with
