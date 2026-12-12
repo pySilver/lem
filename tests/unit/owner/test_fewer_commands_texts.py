@@ -34,11 +34,12 @@ def between(name: str, start: str, end: str) -> str:
     return whole[first : whole.index(end, first)]
 
 
-def table_rows() -> list[str]:
-    """The rows of the subcommands' table of `SKILL.md`."""
+def table_rows(name: str = "commands.md") -> list[str]:
+    """The rows of the tables of `name`: the subcommands' table of `commands.md`, or the tables
+    of the states and holds of `SKILL.md`."""
     return [
         line
-        for line in (SKILL / "SKILL.md").read_text(encoding="utf-8").splitlines()
+        for line in (SKILL / name).read_text(encoding="utf-8").splitlines()
         if line.startswith("| ")
     ]
 
@@ -74,7 +75,11 @@ def test_criterion_1_a_bare_lem_says_the_lines_of_lem_waiting_and_none_of_its_ow
     assert '"Nothing waits for you."' in bare
     (listed,) = [line for line in table_rows() if line.startswith("| bare `/lem`")]
     assert "writes nothing of its own" in listed
-    assert not [line for line in table_rows() if line.startswith("| `status <task>`")]
+    assert not [
+        line
+        for line in (*table_rows("SKILL.md"), *table_rows())
+        if line.startswith("| `status <task>`")
+    ]
 
 
 def test_criterion_1_the_fast_tracks_one_line_waits_on_record_so_a_bare_lem_lists_it() -> (
@@ -163,7 +168,7 @@ def test_criterion_6_the_first_line_names_no_command_and_his_words_make_it_caref
     assert "Wrong read? /lem" not in request
     assert "Wrong read? Say so here." in request
     assert "Wrong read? Say so, and name readme-receive-typo." in request
-    his = between("SKILL.md", "**His careful word.**", "**The standard track.**")
+    his = between("commands.md", "**His careful word.**", "**The standard track.**")
     assert '"make it careful"' in his
     assert "The session says so back in one line." in his
     careful = between("stages/correct.md", "## His careful word", "## hold-merge")
@@ -178,10 +183,12 @@ def test_criterion_7_no_text_for_agents_names_a_command_he_no_longer_learns() ->
         if GONE.search(path.read_text(encoding="utf-8"))
     ]
     assert named == []
-    heads = [line.split("|")[1].strip() for line in table_rows()]
+    heads = [
+        line.split("|")[1].strip() for line in (*table_rows("SKILL.md"), *table_rows())
+    ]
     for gone in ("`be-careful`", "`park`", "`status <task>`"):
         assert not [head for head in heads if head.startswith(gone)], gone
-    skill = text("SKILL.md")
+    skill = text("SKILL.md") + " " + text("commands.md")
     for part in (
         "**A ticket to see.**",
         "**A seat.**",
@@ -189,7 +196,7 @@ def test_criterion_7_no_text_for_agents_names_a_command_he_no_longer_learns() ->
         "**The server's stop.**",
     ):
         assert part not in skill, part
-    aside = between("SKILL.md", "**A task set aside.**", "### When his words")
+    aside = between("commands.md", "**A task set aside.**", "### When his words")
     assert "/lem drop gift-note-in-export ends it." in aside
 
 
@@ -204,7 +211,9 @@ def test_criterion_8_a_parked_task_resumes_and_a_breaker_offers_help_and_drop() 
     assert '"The answers to breaker N are its options and drop."' in breaker
     callout = text("templates/breaker.md")
     assert "Help with the choice below, or `/lem drop SLUG`." in callout
-    (held,) = [line for line in table_rows() if line.startswith("| `breaker`")]
+    (held,) = [
+        line for line in table_rows("SKILL.md") if line.startswith("| `breaker`")
+    ]
     assert "his help or his drop" in held
 
 
@@ -218,5 +227,5 @@ def test_criterion_11_hold_merge_is_the_word_and_i_review_still_reaches_it() -> 
         for path in agents_texts()
         if "i-review" in path.read_text(encoding="utf-8")
     }
-    assert old_word == {"skills/lem/SKILL.md", "skills/lem/stages/correct.md"}
+    assert old_word == {"skills/lem/commands.md", "skills/lem/stages/correct.md"}
     assert '(`stages/correct.md`, "hold-merge")' in text("stages/land-owner.md")

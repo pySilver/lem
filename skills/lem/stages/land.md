@@ -532,11 +532,13 @@ starts with it, or `blocked`, by `start` for want of checks or by the review's s
 
 
 The brief for each builder of this stage is these lines and nothing more. Its standing text is
-`prompts/landing.md`, so that you do not say a step again in your own words:
+`prompts/landing.md`, the rules of every job, and the job's own file beside it, so that you do
+not say a step again in your own words:
 
 ```
-Read `skills/lem/prompts/landing.md` in the folder that `lem version` prints as `root`, and do the job named here; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
+Read `skills/lem/prompts/landing.md`, then the job's file below, both in the folder that `lem version` prints as `root`, and do the job named here; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
 job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap | the explainer page
+job's file: `skills/lem/prompts/landing-NAME.md`, with the NAME of the job above, in its order: conflict | polish | check | findings | item | gap | explainer
 task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
@@ -546,7 +548,7 @@ refused: for the explainer page only, when step 6 names it
 ```
 
 Such a builder moves no status of the task, because the task stays in its landing, and its reply
-is what `prompts/landing.md` asks for. As it starts, mark its job for the board, `lem task span
+is what the job's file asks for. As it starts, mark its job for the board, `lem task span
 SLUG builder start --job "JOB"` with the job of its brief, and when it replies, `lem task span
 SLUG builder end --job "JOB"` with the same job. The polish pass is the one builder job whose span
 `lem land polish` marks itself, as

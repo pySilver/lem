@@ -3,7 +3,7 @@
 Read when the owner goes back to a task, `/lem resume [task]`, or says the same in plain words
 ("let's go back to the gift note"). Which task: as `stages/correct.md` says under "Which task", and
 a dropped task with a breaker is the guess. Lem sets no task aside: his words to park one get the
-one line of `SKILL.md`, "What his plain words reach". A task parked with a release before this one
+one line of `commands.md`, "What his plain words reach". A task parked with a release before this one
 still holds the hold `parked`, waits for nobody, gets no lead, and comes back here.
 
 ## resume

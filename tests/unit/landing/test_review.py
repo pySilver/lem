@@ -350,8 +350,8 @@ def test_under_or_cheap_with_no_why_and_an_open_that_is_no_file_at_the_base_are_
         )
         assert made.fix == (
             "`open` is the path of an item of the base that holds the same defect, as "
-            "`backlog` in what `lem land read` printed gives it, or the `open` of an item of "
-            "`elsewhere` there, or it is left out"
+            "`backlog` in the file that `lists` of the review's brief names gives it, or the "
+            "`open` of an item of `elsewhere` there, or it is left out"
         )
     assert (
         review_outside.refused(

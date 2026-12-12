@@ -2,9 +2,10 @@
 ran.
 
 With no file the step asks Jev about each item the branch adds with `worth: no`, which may stop
-it (`app/landing/jev_items.py`), then publishes the brief (`app/landing/review_brief.py`),
-starts the review's span, and names next the command that takes the agent's record. With
-`--record FILE` it reads the agent's JSON, in the form `prompts/review.md` gives
+it (`app/landing/jev_items.py`), then publishes the brief and the backlog's lists beside it
+(`app/landing/review_brief.py`), starts the review's span, and names next the command that
+takes the agent's record. With `--record FILE` it reads the agent's JSON, in the form
+`prompts/review.md` gives
 (`model.landing.review_said.Said`), and records it for the attempt and the tip now, or refuses
 it with what is wrong. A feature's review follows `prompts/feature-review.md`, which its brief
 names. When that record makes the stop after review rounds that keep leaving a must-fix, its
@@ -82,7 +83,7 @@ def briefed(context: frame.Context) -> Briefed:
         tip=brief.tip,
         floor=brief.floor,
         floor_why=brief.floor_why,
-        path=review_brief.published(context, brief),
+        path=review_brief.published(context, brief, found),
         record=brief.record,
         brief=brief,
     )
