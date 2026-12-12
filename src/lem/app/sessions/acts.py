@@ -14,6 +14,9 @@ from typing import Literal
 from lem.records.base import Moment, Tagged
 
 type CloseWhy = Literal["handoff", "ended", "owner"]
+# `lifted` is the board's wake after a newer Lem lifted a task's hold of a release
+# (`board/duties/lifted.py`): the reader of Lem 0.4.29 does not decode a wake of that why and
+# skips its line (`log.read`), as it skips any line it cannot decode.
 type WakeWhy = Literal[
     "merged",
     "conflict",
@@ -24,6 +27,7 @@ type WakeWhy = Literal[
     "inbox",
     "status",
     "replaced",
+    "lifted",
 ]
 
 
