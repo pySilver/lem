@@ -12,7 +12,9 @@ session reads no diff and lands no other task.
 
 A task on the fast track lands by seven steps and no more: `start`, `base`, `checks`, the review at
 its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
-once, in the checks. Its pull request is short: green or not green, the acceptance criterion, the
+once, in the checks. The review's read of the change and the draft of the page start with each run
+of the checks, and once the run passed the review only judges what its tests printed (step 4,
+"The early work"). Its pull request is short: green or not green, the acceptance criterion, the
 checks, the read, and at its end what was seen outside the change: the items filed, the cheap
 defects fixed on the way, and the others seen and not filed (those an open item holds, and a
 review's cheap ones that nobody fixed). Its criterion is `criteria.md` in the task directory, which
@@ -179,12 +181,51 @@ its `say` once.
    request is not green (step 6) only for a lowered bar whose reason the review does not hold, on
    either track.
 
+   **The early work**, on the fast track only. Once a run's refusals before the gate passed, its
+   checks' step tells this session the line `lem: SLUG early` (`prompts/session.md`, "A
+   wake-up"), whichever command started the run. Run `lem land early SLUG`. While that run holds
+   the task's lock, it publishes two briefs in the run's own folder, `early/RUN/` of the task
+   directory, RUN being the run's id (`run` of its result), and its `next` starts two agents at
+   once:
+   - the early read: `spawn-builder` with the one line of the review agent of step 5, and under it
+     the task's slug, its worktree, its task directory and the path of the early read's brief
+     (`early/RUN/read-DIGEST.json`). It reads the change by `prompts/review.md` while the checks
+     run, in a clone of its own, and writes its answer at `early/RUN/review.json`;
+   - the early page: `spawn-builder` with the brief at the end of this file, the job "the early
+     page", and as its path the early page's brief (`early/RUN/page-DIGEST.json`). It drafts the
+     page into `early/RUN/draft/`, and writes `done` there last.
+
+   As each starts, mark it, `lem task span SLUG builder start --job "the early read"` and `--job
+   "the early page"`, and keep the run's id: each agent names it in its reply. Neither takes a
+   step of the landing, holds a lock or moves the task. A refusal of `lem land early` is no
+   failure, and you say nothing of it: the standard track has no early work (`standard-track`),
+   and with no run on the lock (`no-checks`) or a landing past the checks (`not-checks`) the run
+   ended before you took the line; the review then reads the whole change after the checks, as it
+   does when no line came. How the run ends decides what the early work is worth:
+   - An early agent replies while the checks still run: mark its end (`lem task span SLUG builder
+     end --job "JOB"`) and wait for the checks.
+   - The checks passed: when an early read of this run still runs, wait for its reply and mark
+     its end; then take step 5. `lem land read SLUG` gives the review the early read's answer
+     (`early` of its brief) only when it is of the run that passed, on that run's tip and base,
+     for the review that is due; else the review reads the whole change. Nothing waits for the early page: mark
+     its end at its reply, and `lem land explainer` (step 6) gives its draft to the page's builder
+     only when `done` holds the id of the run that passed.
+   - Any other end, red, refused or stopped (the owner's stop too): end both early spans that are
+     open at once, and act on the end as the bullets below say, with no wait for either agent.
+     Their work counts for nothing, also when the same tip runs again, since each run brings its
+     own by its own line. A later reply of an agent of that run (its run's id is in the reply) is
+     no step: mark no end for it, and leave its folder as it is.
+
    Act by how the run ended, as `refused` of its result gives it:
    - none, with `read`, `file`, `explainer` or `propose` due: that step, step 5, or, for a task brought onto
      the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
      passed run counts when origin's base moved during it or after it with no conflict (step 2);
    - any other end, and "stop the checks" in the owner's words: read `stages/land-repair.md`
-     now and follow it.
+     now and follow it. A repair builder's commit runs the checks again through `lem land run
+     SLUG`. A red run whose cause only the owner can remove (a tool the machine lacks, as the
+     repair builder's reply names it) runs again on the same tip after his repair with `lem land
+     checks SLUG`, with `run-in-background`: `lem land run` takes no `checks` on a tip whose last
+     run was red until a new commit of the task (`held`).
 5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
    that covers the change as it is now, with no must-fix left, makes `next` name the step after
    it; so do two rounds used, and two attempts in a row that nobody answered: the request then
@@ -205,7 +246,9 @@ its `say` once.
      an input. It reads the diff and what each profile and lens of the review tool says it is for,
      and writes one reason for each one it runs and each one it leaves out: a change of
      documentation gets no security or architecture check, and nobody decides that by a list of
-     paths. It runs the review, confirms each finding against the code, writes
+     paths. When the brief's `early` names the early read's answer (step 4, "The early work"),
+     the agent takes that read's careful call, route and findings, and only judges each test of
+     the proof against what the run printed. It runs the review, confirms each finding against the code, writes
      `reviews/review-N.md` and the record at the brief's `record` (`reviews/review-N.json`), naming
      the brief's `tip`, and replies with their paths. It records nothing: when it replies, you run
      `lem land read SLUG --record reviews/review-N.json` (a relative path the working directory
@@ -290,7 +333,8 @@ its `say` once.
    (`explainer-draft/TIP-lines.md`: the verdict, the checks, each criterion with what proves it,
    each decision taken for the owner and each he took, and what keeps the request from green), and
    `spawn-builder` as its `next` says, with the brief at the end of this file, the job "the
-   explainer page" and its `paths`. When its `why` names the owner's last look, add the line `last
+   explainer page" and its `paths`; on the fast track they name the early page's draft when its
+   `done` holds the id of the run that passed, and the builder finishes the page from it. When its `why` names the owner's last look, add the line `last
    look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word
    for word. When the builder replies, run the `--made` command, else `--missing "WHY"` with its
    reason. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
@@ -529,8 +573,8 @@ The brief for each builder of this stage is these lines and nothing more. Its st
 
 ```
 Read `skills/lem/prompts/landing.md`, then the job's file below, both in the folder that `lem version` prints as `root`, and do the job named here; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
-job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap | the explainer page
-job's file: `skills/lem/prompts/landing-NAME.md`, with the NAME of the job above, in its order: conflict | polish | check | findings | item | gap | explainer
+job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap | the explainer page | the early page
+job's file: `skills/lem/prompts/landing-NAME.md`, with the NAME of the job above, in its order: conflict | polish | check | findings | item | gap | explainer | explainer
 task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
@@ -547,4 +591,6 @@ its brief, and when it replies, `lem task span SLUG builder end --job "JOB"` wit
 polish pass is the one builder job whose span `lem land polish` marks itself, as `checks` and
 `read` mark the span of the checks and of a review that is due. The close of a gap takes only the
 end: `lem land gap` marks its start, and when its builder committed, the end comes after
-`lem land start` (`stages/land-again.md`).
+`lem land start` (`stages/land-again.md`). The early read, whose brief is the review's, and the
+early page take the spans of the jobs "the early read" and "the early page", which a run's end
+that voids them ends at once (step 4, "The early work").

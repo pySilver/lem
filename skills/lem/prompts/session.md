@@ -312,9 +312,10 @@ own act selects a session.
 ## A wake-up
 
 A line `lem: SLUG merged`, `lem: SLUG conflict`, `lem: SLUG refused`, `lem: SLUG queue`, `lem:
-SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit`, `lem: SLUG lifted` or `lem: SLUG replaced` arrives
-as mail that is not the owner's input: the board's server sent it. It reaches you only when your
-turn ends: mail waits while a turn runs (read 2026-11-22).
+SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit`, `lem: SLUG lifted`, `lem: SLUG replaced` or `lem: SLUG early` arrives
+as mail that is not the owner's input: the board's server sent it, or for `early` the checks' step
+of the task's own landing. It reaches you only when your turn ends: mail waits while a turn runs
+(read 2026-11-22).
 
 Before you act on any wake-up, this line or a subagent's reply, run `lem session list SLUG` and check
 that this is still the session that carries the task. When it is not, do as "First" says, and no
@@ -378,7 +379,10 @@ line again later. `lifted` is the board's server's one wake after a newer Lem li
 hold of a release ("A hold for the owner" of `SKILL_DIR/stages/land.md`), in any status of a task
 that has not ended, `open` too: run `lem land next SLUG` and take the step it names, the refused
 one again; when that step refuses again for Lem's own lines, the task holds for a release after
-this one, and you wait as before. A line that the files do not bear out changes nothing.
+this one, and you wait as before. `early` says that a run of the checks of a task on the fast
+track began: run `lem land early SLUG`, which reads the files itself, and take its `next` as "The
+early work" of step 4 of `SKILL_DIR/stages/land.md` says; its refusal is no failure, and you say
+nothing of it. A line that the files do not bear out changes nothing.
 
 **His No on record.** His No to the criteria of the standard track, typed in a session, is on
 record before a word of the new text (`SKILL_DIR/stages/interview.md`, step 6, its first part).
