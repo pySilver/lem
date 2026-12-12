@@ -6,9 +6,10 @@ The file is the feature's approved criteria, word for word, with a `### SLUG: WO
 each part, and `### The whole feature` when a criterion needs the parts joined. Over criteria the
 owner approved with no headings, the file gives them, and from the first run on the feature's
 record holds them. `feature/NAME` is cut from origin's base and pushed, and
-each part is a task of its own that waits for the part before it, unless its heading ends in
-`(independent)`; NAME waits for all of them (`app/tasks/split.py`). A split run again makes only
-what is missing.
+each part is a task of its own: a heading that ends in `(after SLUG)` waits for the parts it
+names, each with its heading above; one that ends in `(independent)` waits for none; one with no
+mark waits for the heading above it, and the first for none. NAME waits for all of them
+(`app/tasks/split.py`, `model/task/parts.py`). A split run again makes only what is missing.
 """
 
 from pathlib import Path

@@ -6,16 +6,21 @@ personas read it or the read was skipped. What a part then takes of it is
 
 The headings the file must give, and the parts made before are read against, are
 `part_groups.py`'s: the approval's, else those a split before wrote on the feature's record,
-else the file's own.
+else the file's own. A part made before is read against its heading's wait too: a part's digest
+holds no heading (`part_carry.numbered`), so a newer approval that only adds a mark to a part
+made `shaping` would pass, and the part would start before the part his newer approval puts it
+after; a split run again refuses it, with the read that queues it
+(`docs/plans/2026-12-12-split-names-what-each-part-needs.md`, task 1).
 """
 
+import shlex
 from itertools import zip_longest
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest
 from lem.model.landing import propose_criteria
-from lem.model.task import carried, part_groups
+from lem.model.task import carried, part_carry, part_groups, parts
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
@@ -119,15 +124,86 @@ def other_than(every: tuple[Record, ...], feature: Task, newest: Approval) -> li
     return found
 
 
+def headed_parts(feature: Task, newest: Approval) -> dict[str, parts.Part]:
+    """The parts of `newest` under the headings `part_groups.grouping` gives, by slug; none
+    when no headings are on record."""
+    groups = part_groups.grouping(feature, newest)
+    if groups is None:
+        return {}
+    criteria = part_groups.regrouped(newest.criteria, groups)
+    return {part.slug: part for part in parts.parts_of(feature.slug, criteria)}
+
+
+def unwaited(
+    every: tuple[Record, ...], feature: Task, newest: Approval
+) -> list[tuple[Task, parts.Part]]:
+    """Each part of `feature` made before whose `after` lacks a part that its heading in
+    `newest` makes it wait for, with that heading's part (`headed_parts`)."""
+    wanted = headed_parts(feature, newest)
+    found: list[tuple[Task, parts.Part]] = []
+    for record in every:
+        task = record.task
+        part = wanted.get(task.slug)
+        if task.part_of != feature.slug or part is None:
+            continue
+        if not set(part.after) <= set(task.after):
+            found.append((task, part))
+    return found
+
+
+def shape_words(task: Task) -> str:
+    """The words of a read again of `task` that keep its read on record: its type, why, its
+    careful topics and what comes next (`lead` for a part), which a read with no `--then`
+    would drop."""
+    shape = task.shape
+    if shape is None:
+        return "--type TYPE --why WHY --track full --then lead"
+    topics = map(shlex.quote, shape.careful)
+    careful = "".join(f" --careful {topic}" for topic in topics)
+    then = shape.then or "lead"
+    words = f"--type {shape.type} --why {shlex.quote(shape.why)} --track full"
+    return f"{words}{careful} --then {then}"
+
+
+def read_line(feature: Task, pair: tuple[Task, parts.Part]) -> str:
+    """The read that queues the part's task after each part its heading waits for, the two
+    of `pair`, with the owner's order when his approval gave the heading's mark."""
+    task, part = pair
+    after = " ".join(f"--after {slug}" for slug in part.after)
+    line = f"lem task read {task.slug} {shape_words(task)} {after}"
+    order = part_carry.order_of(feature, part)
+    return line if order is None else f"{line} --order {shlex.quote(order)}"
+
+
+def unqueued(every: tuple[Record, ...], feature: Task, newest: Approval) -> None:
+    """Refuse a split again over a part made before that does not wait for a part its heading
+    in the owner's newest approval names: the part would start before it."""
+    found = unwaited(every, feature, newest)
+    if not found:
+        return
+    names = ", ".join(pair[0].slug for pair in found)
+    reads = "; ".join(read_line(feature, pair) for pair in found)
+    raise Refusal(
+        "split-moved",
+        f"{names} took the criteria of {feature.slug} at the split, and the heading of each "
+        f"in the owner's newest approval of them, {newest.number}, makes it wait for a part "
+        "it does not wait for: a split runs once",
+        f"queue each part after the parts its heading names: {reads}; then run the split "
+        "again",
+    )
+
+
 def stale(every: tuple[Record, ...], feature: Task) -> None:
-    """Refuse a split again over parts that took another approval than the feature's newest:
-    a change after the split goes into each part, never into a part made again."""
+    """Refuse a split again over parts that took another approval than the feature's newest,
+    or that do not wait for a part their heading in it names (`unqueued`): a change after the
+    split goes into each part, never into a part made again."""
     approvals = feature.criteria.approvals
     if not approvals:
         return
     newest = approvals[-1]
     names = ", ".join(sorted(other_than(every, feature, newest)))
     if not names:
+        unqueued(every, feature, newest)
         return
     raise Refusal(
         "split-moved",

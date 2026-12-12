@@ -355,7 +355,10 @@ in the Inbox:
   One that names a criterion or the set's scope is his No, also in doubt: `lem criteria change
   SLUG --typed --words "HIS NOTE" --question ID --source page|inbox --shown MARK`, MARK the mark
   of the text his page showed, as `took`'s line prints it (typed here: `--source typed`, with no
-  `--shown`), with the proof of its source (below), then the stage's change. One that only gives
+  `--shown`), with the proof of its source (below), then the stage's change. One that orders
+  parts ("the Android list after the iOS button") changes that part's heading mark, so it is his
+  No and a change (`lem criteria change SLUG --file ...`), never a direction with `--unchanged`.
+  One that only gives
   a direction goes into `directions.md` in his words, and then: with his Yes, or his Approve with
   no pick of No, it is his yes, `lem criteria approve SLUG --shown MARK --question ID --source
   page|inbox|typed`, with the proof of its source; with his No it is his No with that note (the

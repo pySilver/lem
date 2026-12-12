@@ -9,6 +9,11 @@ breaker_task`). So the landing of a part finds a read on record
 (`app/landing/pr_unread.py`), and needs no second read and no second yes. A read of other texts
 than the approved ones keeps its own mark, so a part shows the change that read missed, as its
 feature would. The skip of the read goes with his approval in the same way.
+
+A part also takes the owner's order from its heading when his own approval gave the heading a
+mark that names parts (`order_of`; `docs/plans/2026-12-12-split-names-what-each-part-needs.md`,
+criterion 8): the part's record and the check of a split run again (`part_criteria.py`) read it
+from here.
 """
 
 from typing import TYPE_CHECKING
@@ -89,3 +94,19 @@ def marks(
         part.slug: digest.of_texts(approval.size, numbered(part.criteria))
         for part in found
     }
+
+
+def order_of(feature: Task, part: parts.Part) -> str | None:
+    """The owner's order a part takes from its heading, or None: only a heading whose mark
+    names parts, in his own newest approval of the feature (`by` `owner`, and the heading among
+    that approval's own criteria, not a heading a lead gave over his approval of flat
+    criteria). An approval without him (`read`, `alone`, `lem`) and a heading with no mark give
+    none."""
+    approvals = feature.criteria.approvals
+    if not part.marked or not approvals:
+        return None
+    newest = approvals[-1]
+    headings = {criterion.part for criterion in newest.criteria}
+    if newest.by != "owner" or part.heading not in headings:
+        return None
+    return f"the yes of the owner to the heading “{part.heading}”, approval {newest.number}"

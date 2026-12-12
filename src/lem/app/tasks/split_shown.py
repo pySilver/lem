@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 
 class Made(Frozen, frozen=True, kw_only=True):
-    """One part of the split: its slug, its status, the part it waits for, and whether this
+    """One part of the split: its slug, its status, the parts it waits for, and whether this
     call made its record."""
 
     slug: str

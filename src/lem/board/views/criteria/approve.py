@@ -56,7 +56,7 @@ def card(world: World, seen: Seen, took: str | None = None) -> Approve:
         label="Approve the criterion" if asking.fast(task) else "Approve the criteria",
         head="The criteria wait for your yes",
         read=reading.read_line(task),
-        change=None if text is None else change_of(task),
+        change=None if text is None else change_of(task, text),
         criteria=written(world, seen, text),
         took=took,
         words=words_of(text, took=took, talk=place_kept.in_session(task)),

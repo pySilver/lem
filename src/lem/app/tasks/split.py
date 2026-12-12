@@ -2,12 +2,12 @@
 approved (`docs/plans/2026-11-27-a-feature-in-parts.md`, step 36b).
 
 The file must be the feature's newest approval word for word, read by the personas or with the
-read skipped (`model/task/part_criteria.py`); its headings give the parts
-(`model/task/parts.py`), also over an approval with none, the lead's split of a flat approval
-(`docs/plans/2026-12-09-lem-proposes-the-split.md`). A feature is split before its build, or
-at the owner's build of a plan of the whole (`model/task/split_when.py`). A task whose owner's
-newest word on the split kept it one pull request is refused first, before its file is read
-(`model/task/split_records.py`, `kept_whole`). Once no other task holds a part's slug,
+read skipped (`model/task/part_criteria.py`); its headings give the parts and what each part
+waits for (`model/task/parts.py`), also over an approval with none, the lead's split of a flat
+approval (`docs/plans/2026-12-09-lem-proposes-the-split.md`). A feature is split before its
+build, or at the owner's build of a plan of the whole (`model/task/split_when.py`). A task whose
+owner's newest word on the split kept it one pull request is refused first, before its file is
+read (`model/task/split_records.py`, `kept_whole`). Once no other task holds a part's slug,
 `feature/NAME` is cut from origin's base in the feature's worktree, with that plan on it, and
 pushed (`split_branch.py`). Under the workspace's claim lock, the checks of the file and the
 parts run again on the records as they are then (the check of the owner's word does not run
@@ -18,7 +18,8 @@ again makes only the parts that are missing. Last, the owner's directions, the s
 and the investigation of the feature go into each part's folder that lacks them
 (`split_files.py`), also on a run again, and the split's file stays in the feature's folder as
 its `criteria.md`. The parts that are `shaping` start now, each in a session of its own; the
-others wait for the part before them.
+others wait for the parts their headings' marks name, `(after SLUG)`, or for the part before
+them when a heading has no mark (`model/task/parts.py`).
 """
 
 from functools import partial
