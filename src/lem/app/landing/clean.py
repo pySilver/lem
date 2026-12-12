@@ -2,6 +2,10 @@
 allows, and the landing ends. A dropped or answered task's result names the backlog items its
 branch adds that never landed (`app/landing/clean_items.py`), read before the branch can go.
 
+The task's probes (`app/tasks/probes.py`) go first, by the removal of `lem probe remove`
+(`app/tasks/probes_gone.py`): a probe that stays refuses the clean with that removal's refusal,
+nothing else is removed, and the cleanup stays due.
+
 Each removal is read from the world again on a run after a stop, so what went already is not
 removed twice; a deletion that did not happen (the branch or the forge's copy moved since) keeps
 the cleanup due (`main:land.drop_forge_copy`).
@@ -17,6 +21,7 @@ from lem.app.landing import (
     merge_step,
     merge_world,
 )
+from lem.app.tasks import probes_gone
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
 from lem.model.landing.clean_items import Outcome, given
@@ -102,7 +107,7 @@ def place_facts(context: Context, found: clean.Facts) -> clean.Facts:
 
 def act(context: Context, by: Cleaner = "session") -> Outcome:
     """Name the backlog items an ended task's branch adds that never landed, while the branch
-    is there; remove what may go, and end the landing."""
+    is there; remove the task's probes, then what may go, and end the landing."""
     sweep = clean.decide(context.record, context.world, facts_of(context))
     if isinstance(sweep, Refusal):
         raise sweep
@@ -110,6 +115,7 @@ def act(context: Context, by: Cleaner = "session") -> Outcome:
     lost = clean_items.read(
         context.ports.git, checkout, context.record, context.world, sweep
     )
+    probes_gone.cleared(context.workspace, context.record.task.slug)
     cleaned = swept(context, sweep, by)
     context.write(context.record, partial(ended, cleaned=cleaned))
     return given(cleaned, lost)
