@@ -1,7 +1,8 @@
 """The workspace a page draws, from the board the server keeps of it (`observations.py`): its
 records, settings, sessions and merge bases as kept, every other task's branch as kept, and the
-branch of the task the page opens read at the request, from one read of its tip: the one its
-stamp read (`stamps.py`), so that the page's token names the commit it shows."""
+branch of the task the page opens at one read of its tip: the one its stamp read (`stamps.py`),
+so that the page's token names the commit it shows. Its facts are the board's when the board
+read them at that commit, else read at the request."""
 
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -63,13 +64,16 @@ def asking(request: Request, board: Kept, version: str) -> Ask:
 
 
 def branches(request: Request, board: Kept, wanted: Ask) -> dict[str, branch.Branched]:
-    """Every other task's branch as kept, and the opened task's at the tip its stamp read;
-    without that read, the draw reads the tip itself (`gather.branch_of`)."""
+    """Every other task's branch as kept, and the opened task's at the tip its stamp read: as
+    kept when the board read it at that commit, else read now; without that read, the draw
+    reads the tip itself (`gather.branch_of`)."""
     others = board.others(wanted.viewer.task)
     read: stamps.Tip | None = getattr(request.state, "tip", None)
     if read is None or read.slug != wanted.viewer.task:
         return others
-    here = board.found.here
-    checkout = here.where.checkout
-    facts = branch.at_tip(here.ports.git, checkout, read.sha, wanted.place)
+    facts = board.at_tip(read.slug, read.sha) if read.sha else None
+    if facts is None:
+        here = board.found.here
+        checkout = here.where.checkout
+        facts = branch.at_tip(here.ports.git, checkout, read.sha, wanted.place)
     return {**others, read.slug: facts}
