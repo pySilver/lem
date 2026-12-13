@@ -6,9 +6,10 @@ criteria 3 and 4).
 The records are written by the app's own add, verdict and review, as part 1's case writes them
 (`test_repository_review.py`); the pick by `review_keep.kept` and `review_keep.dropped`, under the
 records' lock as their caller holds it, with the `MESSAGE/KEY` of the question he answered
-(decision 3). That a later judge refutes a dropped change found again is the judge's read of rule
-1 of `prompts/proposals.md`, which no unit case runs: this case shows the record that rule reads,
-the drop that `lem proposals list` gives, and that the next review asks no dropped finding.
+(decision 3), his note and the review's day in one `review_keep.Answer`. That a later judge
+refutes a dropped change found again is the judge's read of rule 1 of `prompts/proposals.md`,
+which no unit case runs: this case shows the record that rule reads, the drop that `lem proposals
+list` gives, and that the next review asks no dropped finding.
 """
 
 import datetime as dt
@@ -84,9 +85,11 @@ def test_his_keep_writes_one_item_for_that_finding_alone_and_starts_no_task(
     keys = reviewed_on_monday(lem, "retro", (TWO_MESSAGES, "Wait for the port"))
     kept, other = (one.name for one in review_findings.open_of(lem.state))
     note = "after the export task lands"
+    monday_keep = review_keep.Answer(pick=keys[0], review=MON, note=note)
+    other_pick = review_keep.Answer(pick="msg_9/q-1", review=TUE)
 
     with reviewer_items.held(lem.state):
-        why = review_keep.kept(lem.state, kept, note, MON, TUE, pick=keys[0])
+        why = review_keep.kept(lem.state, kept, monday_keep, TUE)
 
     item = reviewer_items.file_of(lem.state, passed_path(lem, kept))
     assert why is None
@@ -101,7 +104,7 @@ def test_his_keep_writes_one_item_for_that_finding_alone_and_starts_no_task(
     written = item.read_bytes()
 
     with reviewer_items.held(lem.state):
-        again = review_keep.kept(lem.state, kept, note, MON, TUE, pick=keys[0])
+        again = review_keep.kept(lem.state, kept, monday_keep, TUE)
 
     assert again is None
     assert backlog(lem) == [item]
@@ -111,7 +114,7 @@ def test_his_keep_writes_one_item_for_that_finding_alone_and_starts_no_task(
     # writes the item that is missing.
     item.unlink()
     with reviewer_items.held(lem.state):
-        finished = review_keep.kept(lem.state, kept, note, MON, TUE, pick=keys[0])
+        finished = review_keep.kept(lem.state, kept, monday_keep, TUE)
 
     assert finished is None
     assert backlog(lem) == [item]
@@ -119,7 +122,7 @@ def test_his_keep_writes_one_item_for_that_finding_alone_and_starts_no_task(
 
     # A pick of another question on the same finding is no write, and says why.
     with reviewer_items.held(lem.state):
-        refused = review_keep.kept(lem.state, kept, None, TUE, TUE, pick="msg_9/q-1")
+        refused = review_keep.kept(lem.state, kept, other_pick, TUE)
 
     assert isinstance(refused, str)
     assert refused
@@ -139,7 +142,12 @@ def test_his_drop_records_his_no_and_no_review_asks_that_finding_again(
     note = "the file moved in the reshape, and the night reads the new one"
 
     with reviewer_items.held(lem.state):
-        why = review_keep.dropped(lem.state, gone, note, MON, TUE, pick=keys[0])
+        why = review_keep.dropped(
+            lem.state,
+            gone,
+            review_keep.Answer(pick=keys[0], review=MON, note=note),
+            TUE,
+        )
 
     assert why is None
     (drop,) = listing.listed(lem.state).dropped
