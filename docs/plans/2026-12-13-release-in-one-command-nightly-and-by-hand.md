@@ -66,11 +66,36 @@ flowchart TD
    (criterion 1, up to its step 4). Each step is one named entry, run in order, its output kept;
    the first red stops the run, prints `red at: NAME` and the output's last lines, and exits 1
    (criterion 2). Before the push, and at a push that origin refuses, a red moves the checkout
-   back: `git restore` of the tracked files the script changed, a reset of `main` to the commit
-   it started on when the script made a commit, the deletion of its local tag, and `uv sync
-   --locked` again once the files are back, so the `.venv` says the old version; it never pushes
-   to undo, and it touches no untracked file. The start checks of criterion 4 are what make that
-   reset safe. The no-release line says `no release: no new commit since vPREVIOUS`
+   back, and moves back only what the script made (question 3 of the plan talk): a file the
+   script wrote goes back to its bytes before the script only while it still holds the bytes the
+   script wrote, and one that changed since is left as it is and named in the red's lines; `main`
+   is reset to the commit it started on only while `HEAD` is the release commit the script made,
+   else the red names `HEAD` and resets nothing; the local tag is deleted only while it names
+   that release commit; and `uv sync --locked` runs again once the files are back, so the `.venv`
+   says the old version. It never pushes to undo, and it touches no untracked file. The start
+   checks of criterion 4 make the start clean; the byte and commit checks keep an edit or a
+   commit that came during the run.
+   **The commit that passed the full run is the commit that is released** (question 2): the
+   script keeps the commit it started on, and after the full run, before the commit and before
+   the push it checks that `HEAD` is still that commit (then the release commit on it); a `HEAD`
+   that moved, as the board server's `lem land merged` moves the main checkout after a merge
+   (`src/lem/app/landing/merged.py:followed`), is red at `main moved during the release`, with
+   the restore above.
+   **The last release is origin's** (question 8): the last tag is the greatest `vX.Y.Z` that
+   `git ls-remote --tags origin` lists, never a local tag alone; a local tag of the new number
+   that origin does not hold refuses the start, with `git tag -d vNUMBER` as its fix.
+   **A push whose answer is lost** (question 5): when `git push --atomic` exits non-zero, the
+   script reads origin with `git ls-remote origin refs/heads/main refs/tags/vNUMBER`. When both
+   name the release commit, the push went through: the release is pushed, and the script goes
+   on to the steps after the push. When neither does, origin refused it: the restore above. When
+   `ls-remote` fails too, or origin holds one ref and not the other, the script restores nothing,
+   prints `red at: the push; origin's state is unknown` with the two refs to look at, and exits 1.
+   **The repository is named, never taken from the environment** (question 4): each git and gh
+   call runs with an environment that has no `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
+   `GIT_INDEX_FILE`, `GH_REPO` and `GH_HOST`, as `src/lem/adapters/forge_gh_shell.py:cleaned` and
+   `tests/unit/store/move_before.py:git` drop them, and each gh call names its repository with
+   `--repo` (`pySilver/lem`, or `pySilver/homebrew-tap` for the tap's clone).
+   The no-release line says `no release: no new commit since vPREVIOUS`
    (criterion 3); `--full-run-green` takes a short or a full hash and compares what it names with
    `HEAD` (criterion 5).
    Each command runs in the checkout that holds the script (`Path(__file__).parents[1]`), with
@@ -91,7 +116,16 @@ flowchart TD
    owner finishes by hand, and the tag's version against the version the tap's formula still
    says; at a red of the tap it also prints the `sha256` and the release commit it computed, so
    the owner can make the formula's edit by hand (the gap both experts named on criterion 8,
-   decision 9); it removes its clone of the tap and undoes nothing else (criterion 8). The
+   decision 9); it removes its clone of the tap and undoes nothing else (criterion 8).
+   **Each owed command is whole at any red** (question 9): the changelog's file is written before
+   the push, at `/tmp/lem-release-vNUMBER-notes.md`, kept after a red and removed after a green
+   release, so the owed `gh release create` names a file that is there. The formula's version is
+   the one the script read in its clone of the tap; a red before the clone says `the tap's
+   formula: not read`, never a guessed version. A `sha256` not yet computed is given as its
+   command (`curl -sL URL | shasum -a 256`). **A tap push whose answer is lost** (question 5):
+   when the push of the tap exits non-zero, the script reads the tap's `main` with
+   `git ls-remote`; when it names the script's commit, the tap step is green.
+   The
    changelog's groups come in a fixed order, `feat`, `fix`, `perf`, `refactor`, `docs`, `test`,
    `chore`, then each other type by name, then `other`, and a group with no subject is left out
    (criterion 7). The builder shows the two pure
@@ -122,7 +156,11 @@ flowchart TD
    beside it, since the list's other night bullets speak of any repository, where a night opens
    a pull request (decision 11). The bullet "A release publishes the site" takes the night's
    case: the night's release starts the build, and its look waits for the owner.
-   `AGENTS.md`, "Layout": one line for `scripts/`. Serves criterion 9.
+   `AGENTS.md`, "Layout": one line for `scripts/`. Two more texts say "by hand" (question 10):
+   `docs/main.md` ("Lem's maintainer makes each release by hand") says nightly and by hand, and,
+   as a page of the docs, is looked at on the built site at the widths of `AGENTS.md`; the
+   comment of `.github/workflows/pages.yml` ("Started by hand only") names the release script
+   as its other start. Serves criterion 9.
 
 ## Decisions
 
@@ -139,14 +177,27 @@ flowchart TD
 - **Every commit counts, a `docs` commit too.** The ask's "no merge since the last tag" counts
   the work since the tag, and a `docs` commit changes the site and the plugin's skill texts that
   a release carries; the only commit left out is `chore(release)`.
-- **The night's red reaches the owner through the job.** The script prints its lines to standard
-  output; the night's job sends its last lines to the owner's Inbox, as it does for the full run.
-  The report gives the job's one line.
+- **The night's result reaches the owner through the job.** The script prints its lines to
+  standard output; the night's job sends its last lines to the owner's Inbox on every exit of the
+  script, green (the release, with the look at the site still owed) and red, as it does for the
+  full run (question 7). The report gives the job's change, in as few lines as it needs:
+  - before its full run, the job fetches `origin main` with `--tags --prune-tags --force`, so its
+    clone holds origin's tags and no tag a killed run left (question 6: today its clone's newest
+    tag is `v0.4.3`, and its full run of 2026-12-13 was red at the cases that read `v0.4.30` and
+    `v0.4.31`, `~/.cache/lem-full-on-main/last-run.log`);
+  - it puts its clone on `main` at the tip it tested (`git checkout --force -B main TIP`), since
+    the script runs only on `main`;
+  - after a green full run, it runs the script with `--full-run-green TIP` and a time limit of
+    its own of 90 minutes, not the 1200 seconds of the job's `run`: the six fast levels alone
+    took 1329 seconds in that log (the sum of their times, not a release's measurement);
+  - it writes `last-green` for the full run as today, and the script's red is in the Inbox
+    message; the next night with no new tip does nothing, and the owner finishes by hand.
 - **One last line.** The script's last line names the release, the steps it took, the places
   that say the new version and the look at the site still owed, in that order (criteria 1 and 6;
   the developer persona's second read asked which came last).
-- **The script moves back what it did, and only that.** It starts only on a clean `main` at
-  `origin/main`, so its restore after a red touches no file and no commit of the owner's.
+- **The script moves back what it did, and only that** (criterion 2). It starts only on a clean
+  `main` at `origin/main`, and its restore checks each file's bytes and the commit at `HEAD`
+  before it moves them (task 1), so an edit or a commit that came during the run stays.
 - **No resume after the push.** A red after the push names each owed step with its command; a
   second run then finds no new commit since the new tag and makes no release, so the owed steps
   are taken by hand, as the red's lines say. A resume option would be a second path for a rare red: unpriced, left out.
@@ -157,8 +208,8 @@ flowchart TD
 - **The tap in a temporary clone.** Homebrew's own tap folder stays as Homebrew keeps it; the
   clone goes at the step's end.
 - **The night's clone is on a detached `HEAD`.** The job checks out `origin/main` detached; the
-  one line the report gives the job puts the clone on `main` at that commit before it runs the
-  script, so the script keeps one rule: on `main`.
+  job's change in the report puts the clone on `main` at that commit before it runs the script,
+  so the script keeps one rule: on `main`.
 
 ## What it will not verify
 
