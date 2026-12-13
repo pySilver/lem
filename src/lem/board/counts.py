@@ -1,6 +1,7 @@
 """The workspaces of the machine's list as `GET /api/workspaces` gives them: each one's name, path
-and address, how many tasks wait for the owner, how many build, how many are queued and how many
-are in their checks and review (`Workspace.count` and `Machine.listing` on `main`).
+and address, how many tasks and lines of an open wait for the owner, how many tasks build, how
+many are queued and how many are in their checks and review (`Workspace.count` and
+`Machine.listing` on `main`).
 
 What waits is the board's "Waits for you": its rows grouped by task (`waiting.stacks`), and each
 line of an open that waits with no task (`Looked.lines`). A
