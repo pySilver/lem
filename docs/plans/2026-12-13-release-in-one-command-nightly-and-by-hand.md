@@ -204,7 +204,10 @@ flowchart TD
     its own of 90 minutes, not the 1200 seconds of the job's `run`: the six fast levels alone
     took 1329 seconds in that log (the sum of their times, not a release's measurement);
   - it writes `last-green` for the full run as today, and the script's red is in the Inbox
-    message; the next night with no new tip does nothing, and the owner finishes by hand.
+    message; the next night with no new tip does nothing, and the owner finishes by hand;
+  - a `--dry` run of the job runs no script: today only its `send` reads `--dry`, so its new
+    call of the script would make a real release in a dry run (raised after the plan talk's
+    list, not argued).
 - **One last line.** The script's last line names the release, the steps it took, the places
   that say the new version and the look at the site still owed, in that order (criteria 1 and 6;
   the developer persona's second read asked which came last).
