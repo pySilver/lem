@@ -66,20 +66,25 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
 
 
 class CommandEnd(Frozen, frozen=True, kw_only=True):
-    """One command's end in a check run: its name, whether it passed, its last line, and the
-    file of its whole output in the task's folder, which an end written before Lem kept it
-    does not have."""
+    """One command's end in a check run: its name, whether it passed, its last line, the file
+    of its whole output in the task's folder, which an end written before Lem kept it does not
+    have, and its exit, which an end of Lem 0.4.32 or before does not have."""
 
     name: str
     passed: bool
     last: str
     output: TaskPath | None = None
+    exit: int | None = None
 
 
 class CheckEnd(Tagged, tag="check-end", frozen=True, kw_only=True):
     """The checks ended: the outcome, the line for the owner, each command, how long the run
-    took, the tip it ran on, and the commit of the run of the criteria's tests on record that it
-    took (`gate.end` on `main`)."""
+    took, the tip it ran on, the commit of the run of the criteria's tests on record that it
+    took (`gate.end` on `main`), what the checks refused in the owner's words
+    (`Verdict.refused`), and the run id of the checks' step lock that the run held, the one
+    `Checked.run` holds, by which the run on record is this end's
+    (`model/landing/checks_result.py`). An end of Lem 0.4.32 or before has neither of the two
+    last."""
 
     at: Moment
     outcome: Literal["passed", "red", "refused", "stopped"]
@@ -88,6 +93,8 @@ class CheckEnd(Tagged, tag="check-end", frozen=True, kw_only=True):
     seconds: int | None = None
     tip: Sha | None = None
     taken: Sha | None = None
+    refused: str | None = None
+    run: str | None = None
 
 
 class MergeWait(Tagged, tag="merge-wait", frozen=True, kw_only=True):

@@ -1,15 +1,14 @@
-"""The card of the review on the tab Checks and review (`board_task.checks_tab` on `main`): each
-round with who answered, who was silent and why, the profiles it ran and left out and the commit
-it read; then the proposal, green with what green means or not green with its reasons."""
+"""The review on the tab Checks and review (`board_task.checks_tab` on `main`), which the
+overview folds (`checks/glance.py`): each round with who answered, who was silent and why, the
+profiles it ran and left out and the commit it read; then the proposal, green with what green
+means or not green with how many reasons."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.clock import stamp
 from lem.board.inputs.names import plural
 from lem.board.inputs.parts import Row
-from lem.board.inputs.task.checks import Proposal
 from lem.board.views import rounds
-from lem.board.views.reasons import reasons
 from lem.model.landing import green
 
 if TYPE_CHECKING:
@@ -66,43 +65,28 @@ def rows(world: World, rounds: tuple[Reviewed, ...]) -> tuple[Row, ...]:
     return tuple(round_row(world, one, at) for at, one in numbered)
 
 
-def said_of(reviews: tuple[Reviewed, ...]) -> str | None:
-    """The card's line: how many rounds, a read of a conflict's resolution, and a read of a
-    later run's output."""
-    if not reviews:
-        return None
-    count = sum(1 for review in reviews if review.of != "resolution")
-    parts = [plural(count, "round")]
-    if any(map(of_resolution, reviews)):
-        parts.append("a read of a resolution")
-    if any(review.later_run is not None for review in reviews):
-        parts.append("a read of a later run’s output")
-    return " · ".join(parts)
-
-
-def of_resolution(review: Reviewed) -> bool:
-    """Whether the read is of a conflict's resolution, not the short read of a later run's
-    output, which is kept as one too."""
-    return review.of == "resolution" and review.later_run is None
-
-
-def proposal(world: World, record: Record) -> Proposal | None:
-    """The proposal: green with what green means, or not green with its reasons."""
+def proposal(world: World, record: Record) -> Row | None:
+    """The proposal as a row: green with what green means, or not green with how many reasons,
+    which the overview shows in view (`checks/glance.py`)."""
     proposed = record.landing.proposed if record.landing else None
     if proposed is None:
         return None
     time = stamp(proposed.at, world.clock.now, world.clock.zone)
     if proposed.green:
-        return Proposal(
-            look="done", icon="check", said="Proposed: green", green=GREEN, time=time
+        return Row(
+            id="proposed",
+            look="done",
+            icon="check",
+            head="Proposed: green",
+            subs=(GREEN,),
+            time=time,
         )
     count = len(proposed.reasons)
     said = f"Proposed: not green, for {plural(count, 'reason')}" if count else None
-    listed = reasons(record, "pr", world.viewer.view, world.viewer.base)
-    return Proposal(
+    return Row(
+        id="proposed",
         look="you",
         icon="triangle-exclamation",
-        said=said or "Proposed: not green",
-        reasons=listed,
+        head=said or "Proposed: not green",
         time=time,
     )

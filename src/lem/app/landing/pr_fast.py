@@ -15,6 +15,7 @@ from lem.app.landing import (
     pr_reviews,
 )
 from lem.app.landing.pr_criteria import NO_REASON, criterion_lines
+from lem.model.landing import checks_result
 from lem.model.landing.green_words import reason
 from lem.records.landing.record import Landing
 
@@ -68,13 +69,13 @@ def criterion(record: Record) -> Block:
 
 
 def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
-    """The fast track's checks: each command, the cause, the bar, each review, each
-    stand-in and the careful call."""
+    """The fast track's checks: each command of the newest run, the cause, the bar, each
+    review, each stand-in and the careful call."""
     landing = record.landing or Landing()
     reviews = pr_reviews.lines(landing, pr_notes.fixed(proposal.notes), full=False)
     closing = pr_closing.lines(record, facts, proposal.careful, full=False)
     return (
-        *pr_checks.commands(landing.checked),
+        *pr_checks.commands(checks_result.of(record)),
         *pr_checks.cause(record, before=False),
         *pr_checks.lowered_lines(landing),
         *reviews,

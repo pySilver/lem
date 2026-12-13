@@ -3,23 +3,26 @@
 does, by who merges the proposal (`Proposed.who_acts`), and the line on the merge page after a
 clean rebase or a builder's repair of a conflict (`pr_page.py`), then at most five lines of
 results, each the short form of a line the fold of the checks of the proposal's details holds whole
-(`pr_text.details`): the checks on the tip they ran on, by their last word, or by each command's
-name when each of more than one passed; the criteria's tests, the newest review, the bar and the
-size. The bar's line counts its places: the reason of each one the review does not hold is at the
-head already (`pr_head.verdict`)."""
+(`pr_text.details`): the checks, by the result of their newest run and the tip it ran on
+(`model/landing/checks_result.py`), with the reason of a refusal and each failed command with its
+exit, else the command that passed or each command's name when more than one did, and under it
+the last line of each failed command, else of the last command, whole in a closed fold
+(`model/landing/checks_fold.py`, `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`,
+criteria 5 and 9); the criteria's tests, the newest review, the bar and the size. The bar's line
+counts its places: the reason of each one the review does not hold is at the head already
+(`pr_head.verdict`)."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_checks, pr_front, pr_notes, pr_page, pr_reviews, pr_tests
 from lem.app.landing.pr_inputs import Block
-from lem.model.landing import bar
+from lem.model.landing import bar, checks_fold, checks_result
 from lem.model.landing.propose_runs import SHORT
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
     from lem.model.landing.propose import Proposal
-    from lem.records.landing.checks import Checked, Outcome
     from lem.records.landing.explainer import Page
     from lem.records.record import Record
 
@@ -35,10 +38,9 @@ LEAD = "**Results:**"
 NO_CHECKS = "- the checks: none is on record"
 NO_REVIEW = "- the review: none is on record"
 LOWERED = "- the bar is lowered in {0}"
-ON = "on `{0}`"
-ONE = "- the check {0}, {1}"
-PASSED = "- the checks {0}: {1} commands passed, {2}; the last: {3}"
-MANY = "- the checks {0}: {1} commands; the last: {2}"
+ON = " on `{0}`"
+PASSED = "{0} commands passed, {1}"
+RAN = "{0} commands ran, {1}"
 
 
 def owner_does(proposal: Proposal) -> Block:
@@ -58,32 +60,41 @@ def decision_end(proposal: Proposal, page: Page | None) -> tuple[Block, ...]:
     return (owner_does(proposal), *pr_page.block_of(page))
 
 
-def checks_line(checked: Checked | None) -> str:
-    """The checks on the tip they ran on: the one command with what it returned; when each of
-    more passed, each command by its name and what the last returned; else how many ran and
-    the last."""
-    if checked is None or not checked.outcomes:
-        return NO_CHECKS
-    outcomes = checked.outcomes
-    on = ON.format(checked.tip[:SHORT])
-    last = pr_checks.command_line(outcomes[-1]).removeprefix("- ")
-    if len(outcomes) == 1:
-        return ONE.format(on, last.removeprefix("check, "))
-    count = len(outcomes)
-    if all(found.passed for found in outcomes):
-        names = names_of(outcomes)
-        return PASSED.format(on, count, names, said_of(outcomes[-1]))
-    return MANY.format(on, count, last)
+def checks_line(newest: checks_result.RunResult | None) -> Lines:
+    """The checks by the result of their newest run, on the tip it ran on, with the reason of
+    a refusal and what its commands gave (`ran_words`); then, in the line's list item, the last
+    line of each failed command, else of the last command, each whole in a closed fold."""
+    if newest is None:
+        return (NO_CHECKS,)
+    head = checks_result.HEADS[newest.outcome].replace("The ", "the ", 1)
+    tip = ON.format(newest.tip[:SHORT]) if newest.tip else ""
+    parts = (newest.reason, ran_words(newest))
+    line = checks_fold.sentence(f"- {head}{tip}", parts)
+    shown = newest.failed or newest.commands[-1:]
+    return (line, *checks_fold.folds(shown))
 
 
-def names_of(outcomes: tuple[Outcome, ...]) -> str:
-    """Each command of `outcomes` by its name, in the order they ran."""
-    return ", ".join(f"`{found.command}`" for found in outcomes)
+def ran_words(newest: checks_result.RunResult) -> str:
+    """What the commands of the run `newest` gave: each failed one with its exit, after how
+    many ran when more than one did; else the one that passed, or how many passed and each by
+    its name."""
+    commands = newest.commands
+    if not commands:
+        return ""
+    failed = newest.failed
+    if failed:
+        listed = checks_fold.failures(failed)
+        if len(commands) == 1:
+            return listed
+        return RAN.format(len(commands), listed)
+    if len(commands) == 1:
+        return f"`{commands[0].command}` passed"
+    return PASSED.format(len(commands), names_of(commands))
 
 
-def said_of(outcome: Outcome) -> str:
-    """What the command of `outcome` returned last, or its exit when it printed nothing."""
-    return outcome.last or f"exit {outcome.exit}"
+def names_of(commands: tuple[checks_result.Ran, ...]) -> str:
+    """Each command of `commands` by its name, in the order they ran."""
+    return ", ".join(f"`{found.command}`" for found in commands)
 
 
 def review_line(landing: Landing, fixed: str) -> str:
@@ -104,11 +115,12 @@ def bar_line(landing: Landing) -> str:
 
 
 def block(record: Record, proposal: Proposal) -> Block:
-    """The results, at most five lines under their lead."""
+    """The results, at most five lines under their lead, and the folds of the checks' last
+    lines in the list item of the checks."""
     landing = record.landing or Landing()
     fixed = pr_notes.fixed(proposal.notes)
     shown: Lines = (
-        checks_line(landing.checked),
+        *checks_line(checks_result.of(record)),
         pr_tests.criteria_line(record),
         review_line(landing, fixed),
         bar_line(landing),

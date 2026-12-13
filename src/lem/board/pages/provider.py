@@ -38,7 +38,7 @@ def inputs(
     found = workspace.for_page(request, space)
     alone = framed(request)
     drawn = workspace.read(request, found, version, alone=alone)
-    note = live.note_of(space.checkout, drawn.viewer.task)
+    note = live.note_of(space.checkout, drawn)
     kept = retention(found.found.settings.state.keep_days)
     if alone:
         return pages.task_frame(drawn, note, kept)

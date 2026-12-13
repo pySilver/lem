@@ -8,6 +8,7 @@ in a child, and the test ends it in a `finally`. The machine has 2 places of eac
 no case waits at the gate (`tests/journeys/conftest.py`).
 """
 
+import html
 import os
 import signal
 import subprocess
@@ -39,7 +40,7 @@ from lem.app.landing import (
 from lem.board.views.activity import tell_checks
 from lem.kernel import folders, locks
 from lem.model.criteria import digest, read
-from lem.model.landing import checks_said
+from lem.model.landing import checks_result, checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -142,11 +143,21 @@ def test_a_red_line_after_the_totals_reaches_the_record_the_refusal_status_and_t
             "passed": False,
             "last": RED_LINE,
             "output": outcome["output"],
+            "exit": 1,
         }
     ]
     record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    assert pr_checks.commands(record.landing.checked if record.landing else None) == (
-        f"- check, `{RED_AFTER_TOTALS}`: {RED_LINE}",
+    summary = html.escape(f"The last line of {RED_AFTER_TOTALS}", quote=False)
+    assert pr_checks.commands(checks_result.of(record)) == (
+        f"- check, `{RED_AFTER_TOTALS}`: failed with exit 1",
+        "",
+        f"  <details><summary>{summary}</summary>",
+        "",
+        "  ```",
+        f"  {RED_LINE}",
+        "  ```",
+        "",
+        "  </details>",
     )
     end = record.journal[-1]
     assert isinstance(end, CheckEnd)

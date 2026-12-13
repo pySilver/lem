@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_checks, pr_read, pr_unread
 from lem.model.criteria import grill_lines
+from lem.model.landing import checks_result
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -82,12 +83,14 @@ def grilled(record: Record) -> Lines:
 
 
 def first(record: Record) -> Lines:
-    """The checks before the bar: each command, the criteria's tests, the polish pass, the
-    personas' read and what changed after it, the scout, the grilling, and the cause."""
+    """The checks before the bar: each command of the newest run, the criteria's tests, the
+    polish pass, the personas' read and what changed after it, the scout, the grilling, and the
+    cause."""
     landing = record.landing or Landing()
     tests = (criteria_line(record), polish_line(landing))
     read = (pr_read.read_line(record), *pr_unread.unread(record))
     read += scout(record)
     read += grilled(record)
     cause = pr_checks.cause(record, before=True)
-    return (*pr_checks.commands(landing.checked), *tests, *read, *cause)
+    ran = pr_checks.commands(checks_result.of(record))
+    return (*ran, *tests, *read, *cause)

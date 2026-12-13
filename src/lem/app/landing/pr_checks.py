@@ -1,16 +1,19 @@
 """The checks in the proposal's details (`pr_text.details`, `main:land.pr_text`,
-`criteria_check_line`, `polished`): each command with what it returned, the check of the
-criteria, the polish pass, the cause a bug's investigation found, the bar as the review judged it
-(`model/landing/bar.py`), and the size of the change."""
+`criteria_check_line`, `polished`): each command of the newest run of the checks
+(`model/landing/checks_result.py`) with what it gave and its last line whole in a closed fold
+(`model/landing/checks_fold.py`), the check of the criteria, the polish pass, the cause a bug's
+investigation found, the bar as the review judged it (`model/landing/bar.py`), and the size of the
+change."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.landing import bar, green_words
+from lem.model.landing import bar, checks_fold, green_words
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
-    from lem.records.landing.checks import Checked, Outcome
+    from lem.model.landing.checks_result import Ran, RunResult
+    from lem.records.landing.checks import Checked
     from lem.records.landing.record import Landing
     from lem.records.record import Record
 
@@ -22,16 +25,19 @@ VERDICTS = MappingProxyType(
 )
 
 
-def command_line(outcome: Outcome) -> str:
-    """A command with what it returned last, or its exit when it printed nothing."""
-    serial = " (serial, under the lock)" if outcome.serial else ""
-    said = outcome.last or f"exit {outcome.exit}"
-    return f"- check, `{outcome.command}`{serial}: {said}"
+def command_line(ran: Ran) -> Lines:
+    """A command with what it gave, passed or failed with its exit, then its last line whole in
+    a closed fold of its list item when it printed one."""
+    serial = " (serial, under the lock)" if ran.serial else ""
+    said = checks_fold.said(ran)
+    line = f"- check, `{ran.command}`{serial}: {said}"
+    return (line, *checks_fold.folds((ran,)))
 
 
-def commands(checked: Checked | None) -> Lines:
-    """Each command of the checks, in the order they ran."""
-    return tuple(map(command_line, checked.outcomes if checked else ()))
+def commands(newest: RunResult | None) -> Lines:
+    """Each command of the run `newest`, in the order they ran."""
+    ran = newest.commands if newest else ()
+    return tuple(line for one in ran for line in command_line(one))
 
 
 def cause(record: Record, *, before: bool) -> Lines:

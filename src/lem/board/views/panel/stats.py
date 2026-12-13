@@ -1,6 +1,7 @@
 """The numbers of a task's progress card (`board_task.progress` on `main`): who works on it, its
 last commit, how long it is open, its checks, its newest review, and its decisions."""
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock
@@ -10,14 +11,28 @@ from lem.board.views import rounds
 from lem.board.views.panel.common import closed, stamp
 from lem.board.views.panel.decided import decisions
 from lem.board.views.panel.leads import lead_of
+from lem.model.landing import checks_result
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from lem.board.inputs.text import Look
     from lem.board.views.world import Seen, World
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
 NONE = "–"
 REPORT = "none: it ended with a report"
+CHECKS = "Checks"
+# The value and the look of the Checks stat, by the result of the newest run.
+CHECK_LOOKS: Mapping[str, tuple[str, Look]] = MappingProxyType(
+    {
+        "passed": ("green", "ok"),
+        "red": ("red", "bad"),
+        "refused": ("refused", "bad"),
+        "stopped": ("stopped", "lem"),
+    }
+)
 
 
 def stats(world: World, seen: Seen) -> tuple[Stat, ...]:
@@ -70,18 +85,25 @@ def open_for(world: World, record: Record) -> Stat:
 
 
 def checks(record: Record) -> Stat:
-    """The last run of its checks: green or red, and how many commands."""
-    checked = record.landing.checked if record.landing else None
-    outcomes = checked.outcomes if checked else ()
-    if not outcomes:
+    """The newest run of its checks by its result (`checks_result.of`): green, red, refused with
+    its reason, or stopped, and how many commands ran."""
+    found = checks_result.of(record)
+    if found is None:
         answered = record.task.status == "answered"
         said = REPORT if answered else "they run before the pull request"
-        return Stat(label="Checks", shown=NONE, said=said)
-    red = any(not one.passed for one in outcomes)
-    said = f"{plural(len(outcomes), 'command')} in the last run"
-    if red:
-        return Stat(label="Checks", shown="red", said=said, look="bad")
-    return Stat(label="Checks", shown="green", said=said, look="ok")
+        return Stat(label=CHECKS, shown=NONE, said=said)
+    shown, look = CHECK_LOOKS[found.outcome]
+    return Stat(label=CHECKS, shown=shown, said=under_checks(found), look=look)
+
+
+def under_checks(run: checks_result.RunResult) -> str:
+    """What the Checks stat says under its value: a refused run's reason, a stop before the
+    first command, or how many commands ran."""
+    if run.reason:
+        return run.reason
+    if run.outcome == "stopped" and not run.commands:
+        return "stopped before the first command"
+    return f"{plural(len(run.commands), 'command')} in the last run"
 
 
 def review(record: Record) -> Stat:
