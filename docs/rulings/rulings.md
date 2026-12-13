@@ -432,7 +432,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   of demo data says so in its caption. (2026-11-14)
 - **The README and the docs do not report what ran.** No "proven", no "not run yet", no date of a
   run in a text for a reader; the README shows the interaction in a short form or a small flowchart,
-  and links to no run. (2026-11-17, 2026-11-18)
+  and links to no run. The landing page may add Lem's own pull requests: "telling the story how
+  lem builds lem is also cool, we can mix it". (2026-11-17, 2026-11-18, 2026-12-13)
 - **No history and no reasons in a text for a reader.** `README.md` and `docs/` say what is, never
   what was or why it changed. The rulings list and its history keep days and his words, for the
   agents that change Lem: that reading is the session's, and open to him. (2026-11-17)
