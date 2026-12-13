@@ -69,9 +69,10 @@ other words after the hand-over are his own work, and this session does it as an
 `opened because:` says why the session opened: `new` (a new request), `here` (a new request whose
 shape the owner chose to run in his own session, the one he typed it in: it takes the path of
 `new`, with his talk before it as the shape's context), `handoff` (the agent before
-you handed over), `update` (an older Lem's session handed the task over inside its phase after an
-update of Lem, which no release does now: the `## Next step` of its `handoff.md` is your first step
-once the record agrees), `dead` (the one before died, and the owner opened this one), `stopped`
+you handed over), `update` (an update of Lem removed the plugin folder or the `lem-hook` that the
+session before ran its hooks from, `lem` refused its work with `plugin-gone`, and it handed the task
+over inside its phase: the `## Next step` of its `handoff.md` is your first step once the record
+agrees), `dead` (the one before died, and the owner opened this one), `stopped`
 (the one before showed no sign of work after Lem's status message, as `status` of "A wake-up"
 says, and Lem's guard, or the owner's "Open a session" on the stopped task, opened this one beside
 it; its pane stays open as `SLUG · replaced` and closes itself when it wakes, and it handed nothing
@@ -210,7 +211,9 @@ comes), `ready` (the landing comes). Hand it on, in this order:
 with no move of the record and `lem session next SLUG --same`.
 
 **A new release of Lem.** An update of Lem stops no task: this session keeps its task in its
-phase, with the texts it read, and never hands it over for an update. When `lem version` gives
+phase, with the texts it read, and hands it over for an update only when a `lem` command refuses
+with `plugin-gone`. The update then removed the plugin folder or the `lem-hook` this session runs
+its hooks from, so none of them runs, and the refusal's fix gives the steps of the hand-over. When `lem version` gives
 another `version` or `root` than those texts name, read each other file of Lem under the `root`
 that `lem version` prints (`SKILL_DIR` is its `skills/lem`). The fresh agent of the next phase
 takes the new release's texts. Two lines of `lem` come from a release, each after the command
@@ -308,7 +311,7 @@ own act selects a session.
 ## A wake-up
 
 A line `lem: SLUG merged`, `lem: SLUG conflict`, `lem: SLUG refused`, `lem: SLUG queue`, `lem:
-SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit`, `lem: SLUG lifted`, `lem: SLUG replaced` or `lem: SLUG early` arrives
+SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit`, `lem: SLUG lifted`, `lem: SLUG update`, `lem: SLUG replaced` or `lem: SLUG early` arrives
 as mail that is not the owner's input: the board's server sent it, or for `early` the checks' step
 of the task's own landing. It reaches you only when your turn ends: mail waits while a turn runs
 (read 2026-11-22).
@@ -398,7 +401,11 @@ In the landing, run `lem land next SLUG` and take the step it names, the refused
 that step refuses again for Lem's own lines, the task holds for a release after this one, and you
 wait as before. In `shaping`, `building` or `planned`, where `lem land next` names no step, take
 again the command that the old app refused, and go on from there; a session that opened because
-`lifted` goes on from the record, as "What comes next" says. `early` says that a run of the
+`lifted` goes on from the record, as "What comes next" says. `update` is the board's server's one
+wake after the wait for the plan limit ended that refused this session's hand-over (`lem session
+next` refused with `plan-limit`, after `lem` refused its work with `plugin-gone`): take the steps of
+that refusal's fix again, which any `lem` command for the task's work gives, `lem session list
+SLUG` too. `early` says that a run of the
 checks of a task on the fast track began: run `lem land early SLUG`, which reads the files
 itself, and take its `next` as "The early work" of step 4 of `SKILL_DIR/stages/land.md` says; its
 refusal is no failure, and you say nothing of it. A line that the files do not bear out changes nothing.
