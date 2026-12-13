@@ -9,7 +9,7 @@ Size: full, because the landing page gets new sections with their figures, and `
 1. The landing page's headline is "Come back to a reviewed pull request.", and under the install lines its sections come in this order: "Leave routine decisions to Lem", "Who checks the work", "Lem builds Lem", "Run several changes at once", "What waits for you", "The docs", then the footer.
    1. A visitor opens https://pysilver.github.io/lem/.
    2. The headline says "Come back to a reviewed pull request."
-   3. Under the install lines, the line "All 1,740 tests passed on this pull request. Lem still said not green." links to the section "Lem builds Lem".
+   3. Under the install lines, the line "1,740 tests passed on one of Lem’s own pull requests, and Lem still said not green. Here’s why." links to the section "Lem builds Lem".
    4. In that section, a click or a tap on "What the reviewers caught" opens the case of pySilver/lem#355, and a second one closes it.
    - no test: the copy and the order of a hand-written page, which the look of criterion 2 shows; no topic and no compatibility rule is reached.
 2. At the widths 375, 390, 430, 768 and 1440 pixels, in the light and in the dark theme, every part of the page reads clearly, the large picture at the top never covers the header, every figure follows the chosen theme, and no text runs out of its box.
