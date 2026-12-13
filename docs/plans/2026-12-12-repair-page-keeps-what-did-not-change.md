@@ -88,3 +88,40 @@ flowchart TD
 
 - The real saving: the review's 689 turns are an unmeasured estimate, and this task measures none.
 - That the builder copies each kept part word for word: the drafts' check of `--made` holds the verdict, the checks line and the decisions taken for the owner word for word (`explainer_held.py`), as today; the other kept parts rest on the builder's prompt.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, gpt-6.3-astra at high, as its pane's status line showed ("GPT 6.3 Astra high"), on the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; another family than the defender's;
+- the defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+The say-back agreed with the criteria and with the code (`page_stands.py`, `explainer_kept.py`, `explainer_held.py`), so there is no question 1. Four turns, ten questions, all repaired in c3803e048; eight settled, two closed as design choices.
+
+The list, as the reviewer gave it:
+
+2. **The repair's files.** `Resolution.files` holds only git's stops (the first stop and the conflicts of the merge of the tip before onto the base, `base_after.resolved_files`), and misses a stop of a later commit that cancels out at the tip. Repaired: the repair's files also take each path that both the change and the base touched since the old proposal. Held again, at the cause: the overlap names a path git merged cleanly as a conflict in the pull request's line (criterion 5); the exclusion of Lem's rebuilds reads `Landing.rebuilt`, which keeps the rebuilds of every round, where `pr_rebuilt.by_lem` reads `Based.rebuilt` of the move whose tip is `Resolution.after`; and a reverse case (an edit and its restore across two commits, both net diffs without the path), which the defender refuted: the path is then the base's at the tip now, and a proof line is Lem's line from the checks on the tip now (`pr_criteria.proof_lines`). A design choice: the decision of the ladder is under "Decisions of the plan" (question 2).
+3. **A feature's merge.** A feature's branch merges its base, and its conflict writes no `Resolution` (`base_merge.merged_in`). Repaired with a decision line that gives the whole page. Held again, at the cause: the line names "a part of a feature", but a part rebases onto the feature branch (`parts.of` skips a task with `part_of`, `base.py:decide`), and only the feature itself merges its base. A design choice: the decision of the ladder is under "Decisions of the plan" (question 3).
+4. **A commit after the repair.** Settled: the rule takes the tip now and gives parts only when it is `Resolution.after` or item-only history joins them, and when `Resolution.before` is the tip proposed before (`resolution.tip_carries`, `item_carry.chain`); settled by the two, not checked by the review.
+5. **The trust of the notes.** Settled: only a page's own kept copy is trusted, never the drafts of Lem 0.4.31, and a copy only when its first page has its own kept copy (`explainer_kept.copied` carries `Page.first()`); settled by the two, not checked by the review.
+6. **"Check your read".** Settled: the builder never copies the old page's pairs (`read_questions.revised`); settled by the two, not checked by the review.
+7. **One heading for every criterion.** Settled: the criteria part splits into one block per criterion by its unindented first line `N. ` (`pr_criteria.criterion_lines`); settled by the two, not checked by the review.
+8. **The notes' decisions.** Settled: notes that read otherwise touch "Each decision" and "What is still open" (`landing-explainer.md`, step 1); settled by the two, not checked by the review.
+9. **Lem's rebuilds.** Settled, same decision as 2: the files Lem rebuilt leave the repair's files, and a resolution of rebuilt files only gives the whole page; its source of the rebuilds is part of the design choice of question 2.
+10. **The early draft after a repair.** Settled: the early draft serves only the named parts it may give; each other part comes from the old page; settled by the two, not checked by the review.
+11. **The files of the pull request's line.** Settled: the page record keeps the repair's files beside the old keys, and task 3 reads them (`pr_results.decision_end`); settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- question 4, a guard on the tip now: sits on the decision "task 1 takes the proposed tip and the resolution", which rested on the planner's choice and which it changed, with the cite `model/landing/resolution.tip_carries`; at the cause.
+- question 5, a guard on the trust of a kept page: sits on "the same trust as `page_stands.lines_of`", the planner's choice, which it changed, resting on criterion 4; at the cause.
+- question 9, an exclusion of Lem's rebuilds: sits on "the repair's files are `Resolution.files`", the decision of question 2.
+
+Raised after the first turn: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task:
+
+- Task 1: the causes of a whole page (questions 4, 5, 9), the repair's files (questions 2, 9), and each page part with when it is touched (questions 7, 8).
+- Task 2: the page record keeps the repair's files (question 11); "Check your read" is never copied (question 6); the early draft serves only the named parts (question 10).
+- Task 3: the files of the line come from the page record (question 11).
+- Decisions of the plan: a feature's merge makes the whole page (question 3); the trust of a kept page is stricter than that of a page that stands (question 5).
