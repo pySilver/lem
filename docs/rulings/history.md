@@ -179,7 +179,7 @@ bullet.
 - **The texts assume a public repository.** `README.md` ("Install": no step for access);
   `docs/install.md` ("Install"). (2026-11-17)
 - **The README says a plugin that works closely with agterm, and names no operating system.**
-  `README.md` (its opening); `docs/index.md` (its opening). (2026-11-18)
+  `README.md` (its Install section); `docs/index.md` (its opening). (2026-11-18)
 - **Each label of a chart is quoted.** `AGENTS.md` ("Documentation describes the current state");
   `skills/lem/prompts/writing.md` ("The flowchart") for a task's documents. (2026-11-19)
 - **The texts people read say "the owner".** `AGENTS.md` ("The app is Python 3.14 on the

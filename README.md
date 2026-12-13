@@ -7,26 +7,35 @@
 
 # Lem
 
-Type a request in plain words, and get a pull request whose first line says green or not green.
+Type a request in plain words, and get a pull request that says green or not green.
 
 For a developer who works alone, and for a team on Linear or GitHub Issues.
 
-Lem is a plugin for Claude Code that works closely with the [agterm](https://agterm.com) terminal:
-each task gets its own agterm session and its own worktree. Agents plan, build, test and review
-the change. A fresh merge agent reviews each pull request. Lem merges a safe green change. You
-merge the others. [The merge](https://pysilver.github.io/lem/docs/merge/) tells which change is
-safe. Codex can also run each agent of a task in place of Claude Code, as
-[Settings](https://pysilver.github.io/lem/docs/settings/) tells.
+Each task gets its own terminal session and its own Git worktree. Agents plan, build, test and
+review the change. With `/lem new <request> --auto`, a task runs without you up to its pull
+request. Lem then makes each decision from the settings and notes of your project, and the pull
+request lists each decision.
 
-[Plannotator](https://plannotator.ai) is where you answer,
-[Lem's board](https://pysilver.github.io/lem/docs/board/) is where you look, and the terminal is
-where you talk.
+A fresh merge agent reviews each pull request. You merge each task that ran without you. For the
+other tasks, Lem merges a safe green change when your settings let it, and you merge the others.
+[The merge](https://pysilver.github.io/lem/docs/merge/) tells which change is safe.
+
+Each job of a task can run on its own agent and model, as
+[Settings](https://pysilver.github.io/lem/docs/settings/#seats) tells. For example, one model family
+can build the change, and a different family can do the merge review.
+
+[Lem's board](https://pysilver.github.io/lem/docs/board/) shows the tasks that wait for you. You
+can answer questions and approve a merge in
+[your Inbox](https://pysilver.github.io/lem/docs/phone/#answer-from-the-inbox), also on your phone.
 
 **The documentation is on the site: [pysilver.github.io/lem](https://pysilver.github.io/lem/).**
 
 ## Install
 
-Install the app one time on your computer, then the plugin at the root of your repository:
+Lem is a plugin that works closely with [agterm](https://agterm.com), and it needs a repository on
+GitHub and the tools of [Install](https://pysilver.github.io/lem/docs/install/).
+
+Install the app one time. Then install the plugin for Claude Code at the root of your repository:
 
 ```bash
 brew install pySilver/tap/lem
@@ -34,8 +43,11 @@ claude plugin marketplace add pySilver/lem --scope project
 claude plugin install lem@lem --scope project
 ```
 
-Then start Claude Code in agterm there, and type `/lem init`. Lem needs agterm and the tools of
-[Install](https://pysilver.github.io/lem/docs/install/), and your repository must be on GitHub.
+For Codex, do the steps of [Set up Codex](https://pysilver.github.io/lem/docs/install/#set-up-codex)
+after the first command.
+
+Then start Claude Code or Codex at the root of your repository. Type `/lem init` in Claude Code, or
+`$lem init` in Codex.
 
 ## Guides
 
