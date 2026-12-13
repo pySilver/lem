@@ -517,7 +517,8 @@ merge agent makes sends you no message. The weekly digest tells you about it.
 
 ## What Lem tells you
 
-Three messages in your Inbox ask you nothing:
+Lem sends three messages to your Inbox outside a task. The weekly digest and the proposals of
+the scan ask you nothing. The review asks you Keep or Drop:
 
 - **The weekly digest.** On Monday at 08:00 local time, or when it next starts, the board server
   of each computer sends one message for each repository. It lists each task that merged on that
@@ -529,17 +530,17 @@ Three messages in your Inbox ask you nothing:
 
     A week with no merge and no such wait sends nothing.
 
-- **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one
-    message for each night and retro whose proposals all have a verdict. The message attaches a
-    file: each proposal, the verdict of the reviewer agent, and the Backlog item that the proposal
-    became. A note on the lines of a proposal goes to the item of that proposal on the board, and
-    the next retro reads it. A note starts no task and drops no item. The message of a retro also
-    gives one line: the decisions that the agents of the build took and the plan did not, from
-    their reports, for each task of the standard track:
+- **The review.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
+    or none to the [review](night.md#the-review) of the repository, in its one thread. The review
+    asks Keep or Drop on the open findings of the night and the retro with the highest harm, 5 or
+    fewer. It attaches a page that explains them. A new review replaces the old review. When no
+    finding is open, Lem withdraws the questions of the review. A message also attaches the
+    record of each run for agents. It gives one line of each retro run: the decisions that the
+    agents of the build took and the plan did not, for each task of the standard track:
 
     > builder decisions the plan did not take: 23 in 9 tasks (gift-note-in-export 3, ...)
 
-    A retro with no new proposal sends a message with this line only.
+    When the findings to ask do not change, this line goes alone, with no question.
 
 - **The proposals of the scan.** Each run of [the scan](scan.md) that filed proposals sends one
     message when all its proposals have a verdict. Its file lists each repository with its
@@ -568,9 +569,9 @@ wait comes first.
 
 A task is on the list only while it waits for you: not while its session works on your answer.
 A careful change that the merge agent merged is in **Done**, and its Overview shows the review of
-the merge agent. What the [night and the retro](night.md) and [the scan](scan.md) propose waits
-in the board's [**Backlog**](board.md#the-reviewers-items), and [a message](#what-lem-tells-you)
-tells you about it.
+the merge agent. What the [night and the retro](night.md) propose waits in
+[the review](night.md#the-review) in your Inbox, and [a message](#what-lem-tells-you) tells you
+what [the scan](scan.md) proposes.
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
 thing. Click a row to go to the session of its task, or to the session that asks a line of
