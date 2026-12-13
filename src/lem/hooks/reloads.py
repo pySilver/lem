@@ -20,13 +20,17 @@ and give the record's own line once, as a `systemMessage`, when it is still `pen
 
 The text is the module's, from the record: the app writes no copy of it. A hook reads it, so it is
 written with the standard library only. A file that does not read, of another form, or whose
-line is no line of Lem's, says nothing.
+line is no line of Lem's, says nothing. No read or write of a try raises out of this module (it
+catches the failures `main.FAILURES` names): a record that holds anything odd (a nesting too deep
+to read, an `at` too large for the clock, a text that does not encode) says nothing, and a write
+that fails leaves no file beside the record, so that a hook's own work never stops on a try.
 """
 
 import os
 import time
 
 from lem.hooks import fence, marker, raw, versions
+from lem.hooks.main import FAILURES
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -48,8 +52,16 @@ LINE_MOST = 300
 
 
 def folder_of(environ: Mapping[str, str]) -> str | None:
-    """The folder of the tries in Lem's home when it is there; None otherwise, and in Codex,
-    which has no module."""
+    """The folder of the tries in Lem's home when it is there; None otherwise, in Codex, which
+    has no module, and when the folder cannot be looked at."""
+    try:
+        return tries_of(environ)
+    except FAILURES:
+        return None
+
+
+def tries_of(environ: Mapping[str, str]) -> str | None:
+    """The folder of the tries in Lem's home when it is there; None otherwise, and in Codex."""
     if environ.get("LEM_AGENT") == "codex":
         return None
     home = marker.home_of(environ)
@@ -64,8 +76,19 @@ def line_of(
 ) -> str | None:
     """The line of the try of the session of the event `found` when its reload did not take,
     marked so in the record first, so that it is said once; None for any other session,
-    record or time, and where Lem's home holds no try."""
-    folder = folder_of(environ)
+    record or time, where Lem's home holds no try, and for a try that fails to read or to be
+    marked in any way."""
+    try:
+        return untaken(found, environ, at_start=at_start)
+    except FAILURES:
+        return None
+
+
+def untaken(
+    found: raw.Event, environ: Mapping[str, str], *, at_start: bool
+) -> str | None:
+    """The work of `line_of`, which may raise on an odd record."""
+    folder = tries_of(environ)
     session = raw.text(found, "session_id")
     if folder is None or not session or not set(session) <= SESSION_LETTERS:
         return None
@@ -91,12 +114,13 @@ def message(found: raw.Event, environ: Mapping[str, str]) -> str:
 
 
 def read(path: str) -> dict[str, object] | None:
-    """The record in the file `path`; None when it does not read or is no object."""
+    """The record in the file `path`; None when it does not read (a nesting too deep for the
+    reader is a RecursionError) or is no object."""
     import json
 
     try:
         record = json.loads(raw.read_bytes(path))
-    except OSError, ValueError:
+    except OSError, ValueError, RecursionError:
         return None
     return record if isinstance(record, dict) else None
 
@@ -104,7 +128,8 @@ def read(path: str) -> dict[str, object] | None:
 def due(
     record: dict[str, object], environ: Mapping[str, str], *, at_start: bool
 ) -> str | None:
-    """The record's line when its try is pending and due now; None otherwise."""
+    """The record's line when its try is pending and due now; None otherwise. An `at` too
+    large for a float raises OverflowError, which `line_of` catches."""
     line = record.get("line")
     target = record.get("target")
     at = record.get("at")
@@ -129,9 +154,10 @@ def said_by_lem(line: str) -> bool:
 
 def marked(path: str, record: dict[str, object]) -> bool:
     """Write `record`, marked `did_not_take` by the app, over the file `path` in one step,
-    through a file beside it; False when the folder does not take it, or when the tests'
-    fence keeps the hook out of it. `pathlib` is imported here, by the one hook in a session
-    that marks a try."""
+    through a file beside it; False when the folder does not take it, when the record does not
+    encode (a lone surrogate), or when the tests' fence keeps the hook out of it, and the file
+    beside it is gone then. `pathlib` is imported here, by the one hook in a session that marks
+    a try."""
     import json
     from pathlib import Path
 
@@ -141,7 +167,7 @@ def marked(path: str, record: dict[str, object]) -> bool:
     closed = {**record, "status": DID_NOT_TAKE, "by": "app"}
     try:
         beside.write_text(json.dumps(closed, ensure_ascii=False), encoding="utf-8")
-    except OSError:
+    except FAILURES:
         beside.unlink(missing_ok=True)
         return False
     return swapped(beside, Path(path))
