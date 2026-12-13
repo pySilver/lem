@@ -13,8 +13,11 @@ Size: full, because the refusal's fix decides whether an agent removes a worktre
    4. Lem refuses with `no-probe`: no probe of that name exists.
    5. The fix tells B to check the name `lem probe add export-notes` printed to it, and that a probe it removed already needs no second removal.
    6. `export-notes.probe-1` of A still exists.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_probe_refusal.py` in `tests/unit/task/test_probe_refusal.py`
 2. The session keeps its cleanup of all the task's probes: `lem probe remove export-notes` with no `--probe` removes `export-notes.probe-1` and `export-notes.probe-2`, and the worktree `export-notes`, its branch and `gift-note.probe-1` stay.
+   - no test: the change keeps behavior; the suite holds it
 3. The pull request that carries this fix also deletes the backlog item `docs/backlog/the-refusal-of-a-named-probe-that-does-not-stand-tells-the-agent-to-remove.md`.
+   - no test: the deletion of a backlog item, a document that no code of the change reads; it reaches no topic
 
 ## Tasks
 
