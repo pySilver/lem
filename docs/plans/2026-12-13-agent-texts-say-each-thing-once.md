@@ -139,8 +139,10 @@ tasks 4 and 5 fill this part.
   `src/lem/model/task/split_when.py::before_build` refuses the split (question 2 of the talk).
 
 - The places that name `stages/plan.md`, step 1 (`stages/new.md:335,342`, `stages/build.md:22`,
-  `stages/feature.md:27,118`, `stages/start.md:98`, and the refusals of `lem land propose` in
-  `src/lem/land.py`) and those that name "His No on record" (`prompts/session.md:56`,
+  `stages/feature.md:27,118`, `stages/start.md:98`, the refusals of `lem land propose` in
+  `src/lem/model/landing/propose_criteria.py::INTERVIEW` and
+  `src/lem/model/landing/propose_doubts.py::elsewhere`, and those of `lem criteria` in
+  `src/lem/model/criteria/clear.py` and `src/lem/model/criteria/skip.py`) and those that name "His No on record" (`prompts/session.md:56`,
   `src/lem/app/tasks/shown_answer.py:2`) stay as they are: step 1 and the heading stay, and each
   sends its reader on to the new file.
 
