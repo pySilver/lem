@@ -71,7 +71,7 @@ def what_of(numbers: tuple[int, ...], lines: tuple[str, ...]) -> str:
     return RUNS
 
 
-def title_of(stem: told_files.Stem, what: str = PROPOSALS) -> str:
+def title_of(stem: told_files.Stem, what: str) -> str:
     """The title of the told file: whose `what` (`PROPOSALS`, `COUNTED` or `RUNS`), their day,
     and the send after the first."""
     whose = WHOSE[stem.kind]
