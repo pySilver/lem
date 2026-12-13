@@ -98,7 +98,9 @@ It wakes an open task's session for its own step only when that step can run: no
 builder, merge agent or merge of the server's at work on the task, and no turn of the session
 that runs; then it sends `lem: SLUG refused` once for that tip and base, and never again for the
 same pair. It never rebases a branch and runs no checks: those stay the session's steps.
-It shows a task whose session is gone as "no session" for the owner.
+It gives a queued task its turn when the tasks it waits for landed (the queue's turn), and its
+guard sends a task session that shows no sign of work `lem: SLUG status`, then opens a fresh
+session beside it. It shows a task whose session is gone as "no session" for the owner.
 When a newer Lem lifted a task's hold of a release (`stages/land.md`, "A hold for the owner"), it
 sends the task's session `lem: SLUG lifted` once, or opens one, in any status of a task that has
 not ended.

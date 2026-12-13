@@ -286,7 +286,8 @@ last run that passed.
      open task's branch adds, holds already; when Jev names an item for any of them, it writes
      nothing and refuses (`jev-same`) with each such defect and its items. Read each item named,
      then run the step again with `--same rN.M=PATH` (`--same rN.M=SLUG:PATH` for an item the
-     refusal names with its task) for a defect that item holds (no file is written for it) or
+     refusal names with its task) for a defect that item holds (no file is written for it, but for an over defect whose
+     item says `worth: no`, which gets a new item, `worth: later`, that names the old one) or
      `--new rN.M` for a defect of its own, one for each defect named. With no key or no answer,
      nothing is named. Then, before its one commit, the step asks the Jev model once about each
      item it would write with `worth: no`. An item Jev reads as over the bar is written

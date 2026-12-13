@@ -40,7 +40,8 @@ of `stages/land.md`.
 When the owner says to land several tasks, run their `merge` steps one after another, in the order
 he named them, or else the oldest proposal first.
 
-**The front of the merge line.**
+**The front of the merge line.** Of the tasks whose owner's approval stands and waits in the line,
+one holds the front, which `lem land next SLUG` names; a task with no approval of his never holds it.
 While one holds it, the board's server starts no merge of another task and wakes only the session of
 the task at the front, and every `lem land merge` of another task, the merge agent's, the server's
 and the owner's, is refused `front` under the merge lock, with the holder in its why. An approved task behind the front starts no run of its own:
