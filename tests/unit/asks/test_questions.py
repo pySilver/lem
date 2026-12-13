@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from lem.model.asks.answering import Taken
     from lem.records.asks import Ask
 
 FORM = "Which export form, A or B?"
@@ -285,6 +286,73 @@ def test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one(
         [(first, note)] if note else []
     )
     assert approvals(checkout) == approved
+
+
+# One question of the export's form, which the page at the Mac answers first.
+ONE_FORM = "Which export form?"
+ONE_FORM_ASK = f"""# The export form
+
+:::question
+{ONE_FORM}
+
+The export writes the notes of one day to disk.
+
+1. The owner exports the 3 notes of 5 December.
+2. He opens the export to read the second note.
+
+- [ ] A — one file for every note; pro: each note opens alone; cost: 3 files to send
+- [ ] B — one file for each day; pro: one file to send; cost: he scrolls to the note
+
+Recommended: A
+Why: he reads one note at a time.
+:::
+"""
+# The owner's own words in his late Inbox answer, beside his pick B.
+DROP = "and drop the empty rows too"
+
+
+def said(taken: Taken) -> tuple[str, str | None, str | None]:
+    """A question as a take says it: its key, the words of its answer on record and their
+    source."""
+    answer = taken.answer
+    if answer is None:
+        return (taken.question, None, None)
+    return (taken.question, answer.words, answer.source)
+
+
+def test_his_words_in_a_late_inbox_answer_reach_the_session_once(
+    tmp_path: Path,
+) -> None:
+    """Criterion 1 of `docs/plans/2026-12-13-a-late-inbox-answer-delivers-its-note-once.md`:
+    after his pick A on the page, while the Inbox is stopped and the withdrawal of the question
+    stays due, his Inbox reply that picks B and says DROP gives A from the page in `before`,
+    records nothing, and gives DROP once as the take's note. A second take of that reply, and
+    the take of his plain "thanks" after it, give no note."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    fake = FakePlannotator(session=world.SESSION)
+    ask = asked(checkout, fake, ONE_FORM_ASK)
+    assert ask.receipt is not None
+    world.opened(checkout, ask)
+    fake.inbox_runs = False
+    feedback = world.feedback(world.answer(1, ONE_FORM, "Answer: A"))
+    page = PageEnd(ask=ask.id, page=1, end=Approved(feedback=feedback))
+    with pytest.raises(Refusal) as refused:
+        took_page.took(checkout, world.SLUG, page, fake)
+    assert refused.value.code == "ask-effect-due"
+    fake.inbox_runs = True
+    thread = ask.receipt.thread_id
+    picked = {f"{ask.receipt.message_id}/q-1": ThreadAnswer(selected=("B",))}
+    late = fake.owner_answers(thread, picked, DROP)
+    took = took_inbox.took(checkout, world.SLUG, late, fake)
+    assert [said(one) for one in took.before] == [(f"{ask.id}/1", "A", "page")]
+    assert took.recorded == ()
+    assert [(one.reply, one.words) for one in took.notes] == [(late, DROP)]
+    again = took_inbox.took(checkout, world.SLUG, late, fake)
+    assert again.notes == ()
+    assert late not in [one.id for one in world.show_asks(checkout, fake).replies]
+    thanks = fake.owner_reply(thread, "thanks")
+    assert took_inbox.took(checkout, world.SLUG, thanks, fake).notes == ()
 
 
 @pytest.mark.parametrize(
