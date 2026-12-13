@@ -48,8 +48,19 @@ twice for a task, whatever the number of its plan tasks, and a third time only f
    tests, and run no check of the criteria: the lead runs it. A check that refuses a test after
    this run stops the task.
 
-Your standing rules are rules 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 and 13 of the builder's file, and the
-paragraphs after its rule 14; read them there, since this file copies none. The builder's file is
+Your standing rules are rules 1, 2, 5, 6, 7, 8, 10, 11, 12 and 13 of the builder's file, and the
+paragraphs after its rule 14, which you read there, since this file copies none; and your own rule
+4 in place of the builder's:
+
+4. **Check what your steps name.** Run the tests your steps name: your own test files, and on a
+   break the tests of the changed code and of its direct callers, as "The break first" says. Run
+   the formatter, linter and type checker the project's `AGENTS.md` names on your own files alone.
+   Run no other test, no whole test folder or level, and no full gates: the landing runs the full
+   checks. For every test you run, in run 1, in the break first and in the repair run: run each
+   test as `lem fence -- COMMAND`; it may wait, so run it in the background while other work is
+   left. A `checks.serial` test runs through your brief's `lem serial` line.
+
+The builder's file is
 `.claude/agents/lem-builder.md` in the main checkout when the project has its own, else
 `agents/lem-builder.md` in the folder that `lem version` prints as `root`: the harness starts the
 builder from that same file. You change no file of the application and no document: a sentence

@@ -25,8 +25,10 @@ under it. Before each item it files, it runs `lem land alike SLUG` and reads the
 hold the same defect; an item that `alike` names from another open task's branch is an open item
 too, a line of "Seen, not filed" with its path and that task's slug; an item that says `worth:
 no` of a defect it calls over the bar gets a new `worth: later` item beside it that names it. And the item the task
-was started from, `item` in `polish.json`, which it removes. It changes no behavior. Then `lem land polish SLUG --done` checks what it committed, its check of the criteria in a place of
-the machine after the gate's wait, as the checks take one (step 4 of `stages/land.md`): it
+was started from, `item` in `polish.json`, which it removes. It changes no behavior. Then `lem land polish SLUG --done` checks what it committed. Its check of the criteria takes a place
+of the machine after the gate's wait, as the checks take one (step 4 of `stages/land.md`), only
+when the criteria name a test; with none, it waits for no place, and still checks the criteria
+against the plan and records that they held with no test run. It
 refuses a worktree with changes nobody committed (`dirty`), a branch that no longer holds the tip
 the pass started at (`rewritten`), a change of a criterion's test file or of the plan other than
 the repair of a test the base broke (`frozen`), tests of the criteria that no longer pass on the

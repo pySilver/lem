@@ -49,11 +49,17 @@ it touches, and look for these in the lines the change wrote or that sit next to
 
 Commit each kind on its own (`docs:` for comments and documents, `refactor:` or `chore:` for the
 code of the task's own commits), never in one commit with another kind. You change no behavior: a criterion's test file and
-the plan stay as they are, and when a fix would change what a test sees, it is not on the list. Run
-the tests of the criteria (each `- test:` command of the plan) before your first commit and after your
-last, and the tests, the formatter and the linter of the files you touched, as the project's
-`AGENTS.md` names them. After you, `lem land polish SLUG --done` runs the tests of the criteria in
-fresh worktrees and refuses a pass that changed a frozen file.
+the plan stay as they are, and when a fix would change what a test sees, it is not on the list.
+
+Your checks are these, in place of rule 4 of your standing rules. Run the tests of the criteria
+(each `- test:` command of the plan) before your first commit and after your last. Otherwise check
+only the files you changed: the tests of that code and of its direct callers, and the formatter,
+linter and type checker the project's `AGENTS.md` names, on those files alone. Never run a whole
+test folder, a level or the full checks, also where `AGENTS.md` asks a builder for one: the
+landing's checks run them after you. Run each test as `lem fence -- COMMAND`; it may wait, so run
+it in the background while other work is left. A `checks.serial` test runs through `lem --repo
+WORKTREE serial -- COMMAND`, never bare. After you, `lem land polish SLUG --done` runs the tests of
+the criteria in fresh worktrees and refuses a pass that changed a frozen file.
 
 Last, bring `report.md` up to what you did: the documents and comments you corrected, the
 leftovers you took out and the task's item you removed, then the defects outside the task in three
