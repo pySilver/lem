@@ -504,6 +504,12 @@ tells what the base brought in, and gives a link to the whole diff. Your last lo
 question that went to you with its page. Its commit can go from the repository, for example after a
 force push. Then the page starts with one line that tells this, and shows the full change.
 
+After a builder repaired a conflict with the base, the page usually has the part "The repair". It
+comes before the verdict, and after "What changed since your last look" when the page has that
+part. The builder copies each part that the repair did not touch from the page of the commit
+before.
+[The pull request](pull-request.md#what-it-says) tells which parts the builder made again.
+
 To read the diff and put notes on its lines, type
 `plannotator review PR_URL` in a terminal, with the address of the pull request. A merge that the
 merge agent makes sends you no message. The weekly digest tells you about it.
