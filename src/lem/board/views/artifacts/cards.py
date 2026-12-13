@@ -1,8 +1,8 @@
-"""The explainer pages on the Artifacts page, as cards, from the rows of the Overview's list
-(`panel/explainers.py`, `explainers_of`), newest first. The pull request's pages, one for each tip
-the merge agent read, fold to the newest one, and every other page is a card of its own (the
-plan's first decision). A card opens its page over the whole board, as a row of the Overview
-does.
+"""The explainer pages on the Artifacts page, as cards, from the rows of `explainers_of`
+(`panel/explainers.py`), each at the time its file changed, newest first. The pull request's
+pages, one for each tip the merge agent read, fold to the newest one, and every other page is a
+card of its own (the plan's first decision). A card opens its page over the whole board, as a
+row of the Overview does.
 """
 
 from typing import TYPE_CHECKING
