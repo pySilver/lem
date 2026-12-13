@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from lem import __main__ as entry
 from lem.hooks import main, versions
+from lem.kernel import paths
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -37,7 +38,7 @@ def test_a_codex_plugin_of_another_version_stops_no_hook_and_only_an_older_app_s
 ) -> None:
     app, plugin = folders(tmp_path, "1.0")
     monkeypatch.setattr(versions, "app_root", lambda: str(app))
-    monkeypatch.setattr(entry.paths, "root", lambda: app)
+    monkeypatch.setattr(paths, "root", lambda: app)
     env = {
         "LEM_AGENT": "codex",
         "PLUGIN_ROOT": str(plugin),
@@ -75,7 +76,7 @@ def test_a_codex_plugin_of_another_version_stops_no_hook_and_only_an_older_app_s
 def test_each_command_answers_whatever_the_two_versions(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(entry.paths, "root", lambda: tmp_path / "app")
+    monkeypatch.setattr(paths, "root", lambda: tmp_path / "app")
     for agent, manifest in (
         ("claude", versions.MANIFEST),
         ("codex", versions.CODEX_MANIFEST),
