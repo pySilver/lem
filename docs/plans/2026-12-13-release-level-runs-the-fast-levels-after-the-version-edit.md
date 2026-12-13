@@ -12,9 +12,9 @@ Size: full, because an autonomous task takes the standard track; the change is o
    3. The release checks pass, and gates, unit, model and histories pass.
    4. Two contract cases look for the git tag of the new version, `v0.4.33`, which step 3 makes later, and fail.
    5. The run prints a line for each level that ran, does not run hooks, ends with a last line that names each failed case and that hooks did not run, and exits 1.
-   - no test: it reaches no topic of `flow.topics` and no form of a record, since the release level runs by hand before a release and in no landing or full run; the builder shows the run in its report
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_release_runs_the_fast_levels.py` in `tests/unit/core/test_release_runs_the_fast_levels.py`
 2. When a release check fails, no fast level runs: when the session set the version to 0.4.33 and forgot `uv sync --locked`, so the installed package still says 0.4.32, the release level fails, its last line names the failed release check and says that gates, unit, model, histories, contract and hooks did not run, and it exits 1.
-   - no test: it reaches no topic of `flow.topics` and no form of a record; the builder shows the run in its report
+   - no test: a red release check already exits 1 and stops the release before step 3, and the fast levels it skips only add minutes, so no pull request, landing, record or release-before check reads the difference; the builder shows the run in its report
 3. The release checks themselves stay as they are: the installed package and the running release say the plugin's version, the marketplace entry clones its tag, `BEFORE` names the previous release tag, and the built sdist and wheel carry the plugin's files and install `lem` and `lem-hook`.
    - no test: the change keeps behavior; the suite holds it
 4. Step 2 of "A release" in `AGENTS.md`, the release level's line in the block of "Checks" in `AGENTS.md`, and the docstrings of `tests/levels.py` and `tests/__main__.py` say that the release level runs its own checks and then the six fast levels, and that a landing (the checks before a pull request merges) and a full run (each night and before a release) still do not run it.
@@ -45,8 +45,9 @@ flowchart TD
    level after the stop), with exit 1 when a level failed. `--level release PATHS` runs only
    those files of `tests/release/`, as today. Make the docstrings of `tests/levels.py` (the module
    docstring and the comment of `RELEASE`) and of `tests/__main__.py` say it. Serves criteria 1
-   to 4 (4 for the docstrings). Tests after: no criterion takes a test, so the builder shows the
-   two runs of criteria 1 and 2 in a scratch copy and in its report, and commits no such case.
+   to 4 (4 for the docstrings). Tests after, because the shape of the entry's code decides where
+   the case of criterion 1 belongs; the builder shows the two runs of criteria 1 and 2 in a
+   scratch copy and in its report.
    Files: `tests/__main__.py`, `tests/levels.py`. The shared rule: the release level's own
    checks, `tests/release/test_version.py` and `tests/release/test_package.py`, do not change.
 2. Documentation, by the writer: step 2 of "A release" in `AGENTS.md` says only the four release
