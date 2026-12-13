@@ -2,9 +2,10 @@
 `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`): the owner's decisions, the holds and
 their end, the changes of a criterion, the failed or refused runs of the checks and the newest
 run, each new round of the landing with its cause (the checks run again), a run that the checks
-ran again after in the same round, whose line says why (`model/landing/checks_next.py`: origin's
-base moved, so the branch goes onto it), and the end of the task. Every other event goes in the
-tab's fold.
+ran again after in the same round with its cause (its own line, which says why, such as
+`model/landing/checks_next.py`: origin's base moved, so the branch goes onto it; or the round of
+the review between, whose must-fix a builder repaired), and the end of the task. Every other
+event goes in the tab's fold.
 
 The feed's sources (`activity/happenings.py`, `journal_told.py`) keep the output the Activity
 shows. This module reads the task's journal beside them and marks each row they give an entry by
@@ -60,7 +61,8 @@ class Mark(NamedTuple):
 class Journal(NamedTuple):
     """The facts of the journal a row's mark needs: the record, whether a merge is on record,
     the newest end of the checks, the places of the runs the checks ran again after in the same
-    round (`again`), and whether the newest move so far was a hold."""
+    round and of the review rounds between, their cause (`again`), and whether the newest move
+    so far was a hold."""
 
     record: Record
     merged: bool
@@ -72,6 +74,8 @@ class Journal(NamedTuple):
 # A row of an entry, by its moment and its words, as `happenings.by_entry` gives it.
 type Key = tuple[datetime, Told]
 type Marks = dict[Key, deque[Mark]]
+# The place of a run that the checks ran again after, and the place of the run after it.
+type Again = tuple[int, int]
 
 
 def marks_of(record: Record) -> Marks:
@@ -98,18 +102,41 @@ def every(record: Record) -> Iterator[tuple[Key, Mark]]:
 
 def ran_again(journal: tuple[Entry, ...]) -> frozenset[int]:
     """The places of the runs of the checks that did not fail and that another run followed in
-    the same round: no new round of the landing (`LandAgain`) and no round of the review between
-    them. Such a run's line says why the checks ran again, as the step due after it
-    (`checks_next.line`), such as origin's base that moved under it."""
+    the same round, with no new round of the landing (`LandAgain`) between them, and of each
+    round of the review between such a run and the next: the cause. A run's line says why the
+    checks ran again when nothing came between, as the step due after it (`checks_next.line`),
+    such as origin's base that moved under it; a round of the review between them is the review
+    whose must-fix a builder repaired before the checks ran again, which in the preparing phase
+    writes no `LandAgain` (`model/landing/begin.py`, `begun`)."""
+    spans = again_spans(journal)
+    runs = frozenset(start for start, _ in spans)
+    return runs | frozenset(reviews_between(journal, spans))
+
+
+def again_spans(journal: tuple[Entry, ...]) -> tuple[Again, ...]:
+    """The place of each run of the checks that did not fail and that another run followed
+    with no new round of the landing between, with the place of that next run."""
     marked = [
         (place, entry)
         for place, entry in enumerate(journal)
-        if isinstance(entry, CheckEnd | LandAgain | ReviewRound)
+        if isinstance(entry, CheckEnd | LandAgain)
     ]
-    return frozenset(
-        place
-        for (place, entry), (_, after) in pairwise(marked)
+    return tuple(
+        (place, later)
+        for (place, entry), (later, after) in pairwise(marked)
         if isinstance(after, CheckEnd) and passed_or_stopped(entry)
+    )
+
+
+def reviews_between(
+    journal: tuple[Entry, ...], spans: tuple[Again, ...]
+) -> Iterator[int]:
+    """The places of the rounds of the review inside each span of `spans`."""
+    return (
+        between
+        for start, end in spans
+        for between in range(start + 1, end)
+        if isinstance(journal[between], ReviewRound)
     )
 
 
@@ -145,6 +172,8 @@ def explains(entry: Entry, place: int, journal: Journal) -> bool:
                 or entry is journal.newest
                 or place in journal.again
             )
+        case ReviewRound():
+            found = place in journal.again
         case _:
             found = isinstance(entry, LandAgain | MergeNoted)
     return found
