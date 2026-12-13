@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING
 
 from lem.board.inputs.layout import Head, Phonebar, Topbar
 from lem.board.inputs.names import title_of
-from lem.board.views.frame import counted
 
 if TYPE_CHECKING:
+    from lem.board.views.frame import counted
     from lem.board.views.world import World
 
 DEMO = "DEMO · "
@@ -66,7 +66,7 @@ def phonebar(world: World, counts: counted.Counted) -> Phonebar:
     """The bar at the top of a phone."""
     workspace = world.viewer.workspace
     title = f"{workspace} · demo data" if world.demo else workspace
-    said = counted.tasks_said(counts.waits)
+    said = counts.said()
     return Phonebar(
         title=title,
         waits=counts.waits,

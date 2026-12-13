@@ -1,5 +1,6 @@
-"""The view Waits for you, `/HOST/WORKSPACE/waits`: one row for each thing the owner does, a
-task's two things or more in one stack, the most pressing first; then the tasks he parked.
+"""The view Waits for you, `/HOST/WORKSPACE/waits`: one row for each line of an open that waits
+for the owner with no task, oldest first; then one row for each thing he does, a task's two
+things or more in one stack, the most pressing first; then the tasks he parked.
 
 The reasons a pull request is not green, which the merge row, the Overview, and Checks and review
 each list, are `Reasons`.
@@ -54,6 +55,26 @@ class Wait(Input, frozen=True, kw_only=True):
     inbox: Link | None = None
 
 
+class LineRow(Input, frozen=True, kw_only=True):
+    """A line of an open that waits for the owner with no task: its id and key (`SESSION.PANE`,
+    the agterm session that asks it and the pane's token), its kind (`ask`, `place` or
+    `order`), its look and icon, its request and short words (`plan-limit-chip-fits-the-card:
+    here or new?`), the line as the session asked it, since when, the session it waits in
+    (`Waits in session NAME at the Mac`), and the click that brings that session up (at the
+    Mac only; none through the tailnet door)."""
+
+    id: Plain
+    key: Plain
+    kind: Plain
+    look: Look
+    icon: Icon
+    said: Plain
+    line: Plain
+    since: When
+    where: Plain
+    go: Go | None = None
+
+
 class Stack(Input, frozen=True, kw_only=True):
     """The things of one task, in the place of its first: its slug and id, the look and icon
     of the first, its title, how many (`2 things`), the first's verb and the task's status's
@@ -85,7 +106,9 @@ class Parked(Input, frozen=True, kw_only=True):
 
 
 class Waits(Input, frozen=True, kw_only=True):
-    """The view: the stacks, the most pressing first, and the parked tasks."""
+    """The view: the lines of an open, oldest first, the stacks, the most pressing first, and
+    the parked tasks."""
 
+    lines: tuple[LineRow, ...] = ()
     stacks: tuple[Stack, ...] = ()
     parked: tuple[Parked, ...] = ()

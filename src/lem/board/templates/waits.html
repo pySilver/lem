@@ -14,10 +14,24 @@
 <div class="wr-where"><b>Where you answer:</b> {{ wait.where | inline | safe }}{% if wait.inbox %} {{ p.href(wait.inbox, native, 'inbox-link') }}{% endif %}</div>
 </div></article>
 {% endmacro %}
+{# a line of an open that waits with no task: no card, no task's panel; at the Mac its verb brings up the session that asks #}
+{% macro line_row(line) %}
+<article class="wrow lrow a-{{ line.look }}" id="{{ line.id }}" data-part data-line="{{ line.key }}" data-line-kind="{{ line.kind }}">
+<span class="fi">{{ p.icon(line.icon) }}</span><div class="wr-main">
+<div class="wr-top">
+{% if line.go %}<a class="wr-verb" href="#{{ line.id }}" data-action="agterm#go" data-agterm-to-param="{{ line.go.to | address }}" title="{{ line.go.label }}">{{ line.said }}</a>{% else %}<span class="wr-verb">{{ line.said }}</span>{% endif %}
+{{ p.when(line.since, 'wr-time') }}
+</div>
+<div class="wr-what">{{ line.line }}</div>
+<div class="wr-where">{{ line.where }}</div>
+</div></article>
+{% endmacro %}
 <div class="view scroll waits-view" id="waits-view" data-part>
 {{ p.note(board.note) }}
-{% if view.stacks %}<h2 class="lane-head" id="waits-now" title="The most pressing first">Now <em>{{ view.stacks | length }}</em></h2>{% endif %}
+{% if view.stacks or view.lines %}<h2 class="lane-head" id="waits-now" title="The lines of an open first, oldest first; then the most pressing first">Now <em>{{ (view.lines | length) + (view.stacks | length) }}</em></h2>{% endif %}
 <div class="waits-list" id="waits-list" data-part data-controller="cursor" data-cursor-item-value="article.wrow, details.wstack" data-cursor-link-value="a.wr-verb, summary.wst-head" data-cursor-pick-value="a.wr-verb, a.wr-task, summary.wst-head" data-action="keydown@window->cursor#key click->cursor#pick">
+{% for line in view.lines %}{{ line_row(line) }}
+{% endfor %}
 {% for stack in view.stacks %}
 {% if stack.waits | length == 1 %}{{ wait_row(stack.waits[0], stack.slug) }}
 {% else %}
@@ -28,9 +42,10 @@
 <div class="wst-first">{{ stack.first | inline | safe }}<span class="wr-state"> · {{ stack.state }}</span></div></div>
 </summary><div class="wst-rows">{% for wait in stack.waits %}{{ wait_row(wait, stack.slug) }}{% endfor %}</div></details>
 {% endif %}
-{% else %}
-<div class="wait-none">{{ p.icon('circle-check') }}<div><b>Nothing waits for you.</b> A breaker, criteria to approve, a plan to read, a pull request to merge or a task with no session shows here when it comes.</div></div>
 {% endfor %}
+{% if not view.stacks and not view.lines %}
+<div class="wait-none">{{ p.icon('circle-check') }}<div><b>Nothing waits for you.</b> A breaker, criteria to approve, a plan to read, a pull request to merge, a task with no session or a line of an open shows here when it comes.</div></div>
+{% endif %}
 </div>
 {% if view.parked %}
 <section class="bl-group a-quiet recessive" id="parked" aria-label="Parked">
