@@ -28,12 +28,12 @@ place, or the task runs without the owner and its session decides (`behind.py`).
 does not read holds only the turn of a task queued after it; the workspace page names it
 (decision 30).
 
-The owed turns of a look go in the order of the task folders, by slug, but the owed parts of one
-feature: they take the places of that feature's owed parts in the order of
-`feature_parts.parts_of`, the order of the feature's `after`, which the split writes in the order
-of the part headings, then a part added later by when it opened. So when one landing frees two
-parts, the part whose heading comes first gets its turn first, and a run that waits in the load
-line holds the turn of the second.
+Which queued task's turn came, and the order of the owed turns of a look, the order rule decides
+(`model/landing/order.py`): the order of the task folders, by slug, but the owed parts of one
+feature, which take the places of that feature's owed parts in the order of its part headings.
+So when one landing frees two parts, the part whose heading comes first gets its turn first, and
+a run that waits in the load line holds the turn of the second. This duty keeps the wakes, the
+read of the load line and the board's problems.
 """
 
 from typing import TYPE_CHECKING
@@ -42,7 +42,7 @@ from lem.app.landing import checks_gate, checks_queue
 from lem.app.sessions import limit_hold, waking
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault
-from lem.model.task import behind, feature_parts
+from lem.model.landing import order
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -61,47 +61,17 @@ PATIENCE = checks_queue.Patience()
 
 def tick(duty: Duty, patience: checks_queue.Patience = PATIENCE) -> None:
     """Give its turn to each queued task whose tasks before it ended, while no run waits in
-    the machine's load line. A tick that gives each turn it owes, or owes none, leaves no
-    problem `LINE` on the board."""
+    the machine's load line, in the order the rule gives the turns (`order.decide`). A tick that
+    gives each turn it owes, or owes none, leaves no problem `LINE` on the board."""
     records = duty.records().readable
-    owed = in_turn([record for record in records if turn(record, records)], records)
+    by_slug = {record.task.slug: record for record in records}
+    turns = order.decide(order.Facts(queued=records)).of("turn")
+    owed = [by_slug[slug] for slug in turns]
     forgotten(duty, owed)
     if owed and not wakes.known(duty):
         return
     if all(given(duty, record.task, patience) for record in owed):
         duty.kept.problems.pop(LINE, None)
-
-
-def in_turn(owed: list[Record], every: tuple[Record, ...]) -> list[Record]:
-    """The owed turns `owed` in the order they are given: each in its place, but the owed parts
-    of one feature, which take the places of that feature's owed parts in the order of
-    `feature_parts.parts_of`. A part whose feature's record does not read keeps its place."""
-    tasks = {record.task.slug: record.task for record in every}
-    ordered = list(owed)
-    for slug in dict.fromkeys(record.task.part_of for record in owed):
-        feature = tasks.get(slug) if slug else None
-        if feature is not None:
-            placed(ordered, feature)
-    return ordered
-
-
-def placed(ordered: list[Record], feature: Task) -> None:
-    """Put the owed parts of `feature` in `ordered` in the order of `feature_parts.parts_of`,
-    each in one of the places its parts hold, and leave every other record where it is."""
-    places = places_of(ordered, feature)
-    records = {ordered[index].task.slug: ordered[index] for index in places}
-    parts = feature_parts.parts_of(feature, (one.task for one in records.values()))
-    for index, part in zip(places, parts, strict=True):
-        ordered[index] = records[part.slug]
-
-
-def places_of(ordered: list[Record], feature: Task) -> list[int]:
-    """The places in `ordered` of the records of the parts of `feature`."""
-    return [
-        index
-        for index, record in enumerate(ordered)
-        if record.task.part_of == feature.slug
-    ]
 
 
 def given(duty: Duty, task: Task, patience: checks_queue.Patience) -> bool:
@@ -156,10 +126,9 @@ def clear(duty: Duty, patience: checks_queue.Patience) -> bool:
 
 
 def turn(record: Record, every: tuple[Record, ...]) -> bool:
-    """Whether the queued task's turn came: it has no hold, and each task it is queued after
-    ended or was replaced. An autonomous session can also open to decide a dropped task
-    (`behind.session_refusal`)."""
-    task = record.task
-    if task.status != "queued" or task.hold is not None or not task.after:
-        return False
-    return behind.session_refusal(task, every) is None
+    """Whether the queued task's turn came, as the rule says (`order.decide`): it has no hold,
+    and each task it is queued after ended or was replaced. An autonomous session can also open
+    to decide a dropped task (`behind.session_refusal`)."""
+    known = any(one is record for one in every)
+    facts = order.Facts(queued=every if known else (*every, record))
+    return record.task.slug in order.decide(facts).of("turn")

@@ -23,9 +23,10 @@ authority, and gives the front to the next one until a run begins again.
 Of the tasks that hold it, one in its run on the moved base comes first
 (`merge_recheck.rechecks`): a task in its `landing`, or open after the round that its authority
 began on a moved base ended green, so that the run keeps the front until the task merges or
-leaves the line; the oldest first authority comes next (`front`). A task whose conflict a
-builder repairs gives up the front, and comes back before each task approved after it, once the
-task in its run at that moment is done.
+leaves the line; the oldest first authority comes next. The order rule ranks them
+(`order.decide`, which `front` asks), and tells whether a task waits behind the one at the front.
+A task whose conflict a builder repairs gives up the front, and comes back before each task
+approved after it, once the task in its run at that moment is done.
 
 While a task holds the front, no other task merges through Lem (`front_refusal.refusal`), and a
 task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,
@@ -43,6 +44,7 @@ from lem.model.landing import (
     front_refusal,
     front_stop,
     merge_recheck,
+    order,
     review_run,
 )
 from lem.model.landing.world import Due
@@ -125,23 +127,26 @@ def holds(record: Record, *, land: front_authority.Land = None) -> bool:
 
 
 def front(records: Iterable[Record], *, land: front_authority.Land) -> Slug | None:
-    """The task that holds the front of the merge line: of those whose authority may hold it,
-    one in its run on the moved base (`merge_recheck.rechecks`), and then the oldest first
-    authority; None when none may. An older authority that comes back from its builder's fix
-    takes the front only when the task of that run has merged or left the line."""
-    lined: list[tuple[Record, front_authority.Authority]] = []
-    for record in records:
-        found = approved(record, land)
-        if found is not None:
-            lined.append((record, found))
-    lined.sort(
-        key=lambda pair: (
-            not merge_recheck.rechecks(pair[0], pair[1].since),
-            pair[1].at,
-            pair[0].task.slug,
-        )
-    )
-    return lined[0][0].task.slug if lined else None
+    """The task that holds the front of the merge line, as the order rule ranks those whose
+    authority may hold it (`order.decide`): one in its run on the moved base
+    (`merge_recheck.rechecks`), and then the oldest first authority; None when none may. An
+    older authority that comes back from its builder's fix takes the front only when the task
+    of that run has merged or left the line."""
+    found = (lined(record, land) for record in records)
+    placed = tuple(one for one in found if one is not None)
+    held = order.decide(order.Facts(lined=placed)).of("front")
+    return held[0] if held else None
+
+
+def lined(record: Record, land: front_authority.Land) -> order.Lined | None:
+    """This task's place in the merge line as the order rule takes it: its slug, the moment of
+    its first authority and whether it is in its run on the moved base; None for a task whose
+    authority may not hold the front."""
+    found = approved(record, land)
+    if found is None:
+        return None
+    moved = merge_recheck.rechecks(record, found.since)
+    return order.Lined(slug=record.task.slug, at=found.at, moved=moved)
 
 
 def approved(
@@ -169,8 +174,9 @@ def resumes(record: Record, world: World) -> Due | None:
     (`front_authority.of`), read with no look, since the review's cover of the change on the
     moved base is judged at the proposal after its round; an approval on record that does not
     stand now leaves the merge to the owner. Its why names that authority (`RESUMES` or
-    `RESUMES_READ`). While another task holds the front, the task waits, and its run on the
-    moved base starts when it holds the front."""
+    `RESUMES_READ`). While another task holds the front, which the order rule tells
+    (`order.held_back`), the task waits, and its run on the moved base starts when it holds the
+    front."""
     landing = record.landing
     if landing is None or not merge_recheck.moved(landing, world.base):
         return None
@@ -178,7 +184,7 @@ def resumes(record: Record, world: World) -> Due | None:
     if found is None:
         return None
     holder = world.front
-    if holder is None or holder == record.task.slug:
+    if not order.held_back(record.task.slug, holder):
         return RESUMES if found.by == "owner" else RESUMES_READ
     why = (
         f"{holder} holds the front of the merge line: this task's run of the checks on the "
