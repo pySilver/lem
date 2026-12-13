@@ -1,8 +1,0 @@
----
-worth: later
-where: src/lem/hooks/session.py:keep_root
-added: 2026-12-13
----
-# After a reload of an installed plugin, a session's lem still reads the plugin it started on
-
-A Claude Code session of a project with an install of `lem@lem` starts on plugin 0.4.34, whose install folder is `~/.claude/plugins/cache/lem/lem/0.4.34`; the `session-start` hook writes `export LEM_PLUGIN_ROOT=.../0.4.34` into `CLAUDE_ENV_FILE`. The owner updates the plugin to 0.4.35 and the app stays 0.4.34. Lem's hooks module runs `/reload-plugins lem`, and the session loads 0.4.35's texts. A reload fires no SessionStart command hook, and the start's export in `CLAUDE_ENV_FILE` wins over the module's `$.env.set` (the live probe of the task live-sessions-take-a-new-release-without-a-stop, `.lem/state/tasks/live-sessions-take-a-new-release-without-a-stop/reports/04-plugin-module-reloads.md`, steps 5 and 6, and the comment of `begin` in `hooks/mod/reload.ts`), so `LEM_PLUGIN_ROOT` in the session's shell still names the 0.4.34 folder. A 0.4.35 text then calls a command that only 0.4.35 has: Click's usage error comes alone, with no line "Lem's app 0.4.34 is behind Lem's plugin 0.4.35" (`src/lem/cli/older_app.py` reads the plugin's version from `LEM_PLUGIN_ROOT`, which says 0.4.34), and `lem task wait-app SLUG` refuses with `app-not-behind` (`src/lem/app/tasks/wait_app.py`, `behind`). The session has no word of the owner's `brew upgrade pySilver/tap/lem` and no row in Waits for you, which criterion 9 of that task promises. A session opened with `--plugin-dir` through Homebrew's `opt` link does not meet it, since the link's path is the same before and after.
