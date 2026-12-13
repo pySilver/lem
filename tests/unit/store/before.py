@@ -6,7 +6,9 @@ The code of Lem names no release before since no release stops a task (the owner
 release") with `.venv/bin/python -I -B tests/unit/store/move_before.py RELEASE`, which also takes
 the three files of `records/` again with the code of the tag `vRELEASE`; C087 of
 `test_release_before.py` fails when a release forgets to, and C084, X024 and C085 of
-`test_release_pair.py` and X027 of `tests/contract/test_settings_source.py` read the tag it names.
+`test_release_pair.py`, X027 of `tests/contract/test_settings_source.py`, and, through
+`before_tree.py`, the cases of `tests/contract/test_open_line_read_by_release.py` and
+`tests/contract/test_split_read_by_release.py` read the tag it names.
 """
 
 BEFORE = "0.4.31"
