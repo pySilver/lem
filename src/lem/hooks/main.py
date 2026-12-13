@@ -3,7 +3,7 @@
     corrections      UserPromptSubmit: the owner's message for the correction queue
     serve            SessionStart (startup, resume): the board server's start, detached
     session-start    SessionStart (every source): the task's session on record, the plugin's
-                     folder for the session's commands, the version line, the other `lem`,
+                     folder for the session's commands, the older app's line, the other `lem`,
                      and the lines of an open that a new conversation of the pane takes off
     precompact       PreCompact: the form of a task's compaction summary
     stop             Stop, async: the waiting mark of an open page
@@ -13,12 +13,12 @@
 `hooks/run` starts it with the hook's event on stdin, and passes its output on only when it
 exited 0: a hook that fails never fails the session, and says nothing but for `reach`, whose
 fault `hooks/run` answers with its own text match and warning. A selector's module is
-imported only when it runs. When the plugin the agent loaded (`CLAUDE_PLUGIN_ROOT` in Claude
-Code, `PLUGIN_ROOT` in Codex, whose hooks set `LEM_AGENT=codex`) and this app are two versions,
-every selector but `session-start` and `reach` does nothing and says nothing, `session-start`
-says the one line that names the half behind, and `reach` answers as it answers a fault of its
-own guard; but not while this app is Lem's own build of `main` (`switch.py`), where every
-selector answers whatever the plugin's version, as every command of `lem` does there.
+imported only when it runs. Every selector runs its own work whatever the version of the plugin
+the agent loaded (`CLAUDE_PLUGIN_ROOT` in Claude Code, `PLUGIN_ROOT` in Codex, whose hooks set
+`LEM_AGENT=codex`), as on Lem's own build of `main` (`switch.py`): a new release stops no live
+session (the plan live-sessions-take-a-new-release-without-a-stop, task 1). Only `session-start`
+reads the versions, and says the older app's line (`versions.older_app`) when this app is behind
+the plugin and is no build of `main`.
 """
 
 import importlib
@@ -52,36 +52,33 @@ FAILURES = (
     TypeError,
     ValueError,
 )
-# The one selector that runs, and says so, when the plugin and the app are two versions.
+# The one selector that reads the versions, and says the older app's line.
 SAYS_BEHIND = "session-start"
-# The selectors that run when the plugin and the app are two versions: `session-start`, and
-# `reach`, which answers every call it holds (`hooks/reach.py`).
-RUN_BEHIND = frozenset((SAYS_BEHIND, "reach"))
 
 
 def run(selector: str, environ: Mapping[str, str]) -> str:
     """What the hook `selector` prints: nothing for a selector Lem has not, nothing from an
-    app whose own files are not whole (it cannot tell its version), and nothing but the version
-    line when the plugin and the app are two versions, unless the app is a build of `main`."""
+    app whose own files are not whole (it cannot tell its version), else the selector's own
+    answer, whatever the versions; `session-start` is given the older app's line, when this
+    app is behind the plugin and is no build of `main`."""
     module = dict(SELECTORS).get(selector)
     app = versions.app_root()
     if module is None or app is None:
         return ""
-    checked = switch.build_of(app, environ) is None
-    behind = version_notice(app, environ) if checked else None
-    if behind and selector not in RUN_BEHIND:
-        return ""
+    behind = None
+    if selector == SAYS_BEHIND and switch.build_of(app, environ) is None:
+        behind = version_notice(app, environ)
     return importlib.import_module(module).answer(environ, behind)
 
 
 def version_notice(app: str, environ: Mapping[str, str]) -> str | None:
-    """The line when the plugin of the session's agent and the app are two versions: Claude
+    """The older app's line when the app is behind the plugin of the session's agent: Claude
     Code names its plugin `CLAUDE_PLUGIN_ROOT`, Codex `PLUGIN_ROOT`, and a launch line of Lem's
-    `LEM_PLUGIN_ROOT`."""
+    `LEM_PLUGIN_ROOT`; None for a plugin of the app's release or an older one."""
     agent = environ.get("LEM_AGENT", "claude")
     key = "PLUGIN_ROOT" if agent == "codex" else "CLAUDE_PLUGIN_ROOT"
     plugin = environ.get(key) or environ.get("LEM_PLUGIN_ROOT", "")
-    return versions.behind(plugin, app, agent=agent) if plugin else None
+    return versions.older_app(plugin, app, agent=agent) if plugin else None
 
 
 def main() -> None:

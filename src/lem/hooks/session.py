@@ -2,9 +2,10 @@
 the session's commands.
 
 A task's session has `LEM_TASK=SLUG` from its launch line (`lem session open`). For it, the hook
-appends one framed line to `tasks/SLUG/sessions.jsonl` (the design's part 3): a line end, the JSON
-of `records.sessions.SessionLine` and a line end, in one write on a file opened to append, so
-that two writers never mix their bytes. The line says what the hook saw: the Claude Code session
+appends, whatever the versions of the plugin and the app, one framed line to
+`tasks/SLUG/sessions.jsonl` (the design's part 3): a line end, the JSON of
+`records.sessions.SessionLine` and a line end, in one write on a file opened to append, so that
+two writers never mix their bytes. The line says what the hook saw: the Claude Code session
 (`session_id`), its transcript (`transcript_path`), the source, and the agterm session it runs in
 (`AGTERM_SESSION_ID`); the agent, `codex` where Codex's hooks set `LEM_AGENT`, else `claude`;
 and the seat a Codex lead's launch line names in `LEM_SEAT`, which the criteria read on the
@@ -21,21 +22,23 @@ In every session whose agterm pane holds a line of an open that waits, a start o
 conversation than the one that asked it takes the line off (`open_lines`): a `/clear`, or the
 agent started again in that pane, asks none of it.
 
-In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names,
-which the session's Bash tool runs before each command, so that a `lem` of that session checks
-the plugin's version too. Where the plugin is the link `current` of Lem's own build of `main`
-(`switch.py`) and the session has no `LEM_PLUGIN_COMMIT` yet, neither from its launch line nor
-from an earlier start in that file, it appends the commit that link names now: the launch line
-of `lem session open` writes it first, and a launch line that does not go through it (the plan
-talk's pair, the brainstorm's companion) sets it empty. Claude Code keeps that file for the
-session and appends to it at each start (seen in `~/.claude/session-env/`, 2026-12-11), so a
-compaction or a resume never writes a newer commit over the one the session started on. And it
-says, as a `systemMessage` shown to the owner, the version line
-and the line of another `lem` first on the PATH (`other.py`): the hook's own PATH in Claude Code,
-whose Bash tool inherits it, and in Codex the PATH Codex's shell tool gives the agent
-(`codex_path.py`), with no line when that PATH cannot be known. Claude Code's hooks reference, read
-2026-11-25: a SessionStart hook's plain stdout is context for Claude, and `systemMessage` of its
-JSON is a warning shown to the user.
+In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names, which
+the session's Bash tool runs before each command, so that a `lem` of that session knows the plugin
+it loaded (for the older app's line after a usage error, `cli/older_app.py`). Where the plugin is
+the link `current` of Lem's own build of `main` (`switch.py`) and the session has no
+`LEM_PLUGIN_COMMIT` yet, neither from its launch line nor from an earlier start in that file, it
+appends the commit that link names now: the launch line of `lem session open` writes it first, and
+a launch line that does not go through it (the plan talk's pair, the brainstorm's companion) sets
+it empty. Claude Code keeps that file for the session and appends to it at each start (seen in
+`~/.claude/session-env/`, 2026-12-11), so a compaction or a resume never writes a newer commit over
+the one the session started on. And it says, as a `systemMessage` shown to the owner, the older
+app's line when this app is behind the plugin (`versions.older_app`, given by `main.run`; a plugin
+behind the app says nothing, since the session goes on and takes the new release at a reload or at
+its next phase), and the line of another `lem` first on the PATH (`other.py`): the hook's own PATH
+in Claude Code, whose Bash tool inherits it, and in Codex the PATH Codex's shell tool gives the
+agent (`codex_path.py`), with no line when that PATH cannot be known. Claude Code's hooks
+reference, read 2026-11-25: a SessionStart hook's plain stdout is context for Claude, and
+`systemMessage` of its JSON is a warning shown to the user.
 """
 
 import os
@@ -63,17 +66,16 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
     seen = agent_environ(environ)
     another = None if seen is None else other.other_lem(seen, other.own_command())
     lines = [line for line in (behind, another) if line]
-    said = started(environ, behind=bool(behind))
+    said = started(environ)
     return shown(lines, said) if lines else said
 
 
-def started(environ: Mapping[str, str], *, behind: bool) -> str:
+def started(environ: Mapping[str, str]) -> str:
     """Take off the lines of an open of the pane when a new conversation starts there
-    (`open_lines`), and put a task's session on record when the app is not `behind` the
-    plugin; the task's context it gives. The event is read only for a pane that holds a line
-    or a session that may be a task's."""
+    (`open_lines`), and put a task's session on record; the task's context it gives. The
+    event is read only for a pane that holds a line or a session that may be a task's."""
     pane_file = open_lines.file_of(environ)
-    carries = not behind and where.may_carry(environ)
+    carries = where.may_carry(environ)
     found = raw.event() if pane_file or carries else {}
     if pane_file:
         open_lines.taken_off(pane_file, found, environ)
