@@ -240,19 +240,7 @@ last run that passed.
      review agent, a fresh one: `spawn-builder` with one line,
      ``Read `skills/lem/prompts/review.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.``,
      and under it the task's slug, its worktree, its task directory and the path of the brief.
-     That agent changes nothing. It first reads the diff against each of the project's topics
-     (`topics` of the brief's `inputs`, the main checkout's) and makes the careful call: `careful`
-     with one line of why in its record. Then it chooses what the change gets, within the floor:
-     one read for a short and simple change, its own or the review tool's smallest, a round with
-     the profiles that fit for every other one, and the project's full set for a careful request
-     and for one it calls careful itself. The fast track's change is chosen for the same way, with
-     no lean to one read: its criterion file may hold a `## Review hint`, which the agent reads as
-     an input. It reads the diff and what each profile and lens of the review tool says it is for,
-     and writes one reason for each one it runs and each one it leaves out: a change of
-     documentation gets no security or architecture check, and nobody decides that by a list of
-     paths. When the brief's `early` names the early read's answer (step 4, "The early work"),
-     the agent takes that read's careful call, route and findings, and only judges each test of
-     the proof against what the run printed. It runs the review, confirms each finding against the code, writes
+     That agent changes nothing. It runs the review, confirms each finding against the code, writes
      `reviews/review-N.md` and the record at the brief's `record` (`reviews/review-N.json`), naming
      the brief's `tip`, and replies with their paths. It records nothing: when it replies, you run
      `lem land read SLUG --record reviews/review-N.json` (a relative path the working directory
