@@ -1,8 +1,9 @@
 """`lem land read`: the brief of the review that is due, or the record of the review an agent
 ran.
 
-With no file the step asks Jev about each item the branch adds with `worth: no`, which may stop
-it (`app/landing/jev_items.py`), then publishes the brief and the backlog's lists beside it
+With no file the step asks Jev about each item the branch adds with `worth: no` and each line
+of the report's `## Seen, not filed` that carries `under:`, which may stop it
+(`app/landing/jev_items.py`), then publishes the brief and the backlog's lists beside it
 (`app/landing/review_brief.py`), starts the review's span, and names next the command that
 takes the agent's record. With `--record FILE` it reads the agent's JSON, in the form
 `prompts/review.md` gives
@@ -69,7 +70,8 @@ def known(context: frame.Context) -> tuple[review_facts.Gathered, review_due.Fac
 
 def briefed(context: frame.Context) -> Briefed:
     """Publish the brief of the review that is due, and start its span, after Jev's read of
-    each item the branch adds with `worth: no` (`jev_items.py`)."""
+    each item the branch adds with `worth: no` and each line of the report called under the
+    bar (`jev_items.py`)."""
     context = jev_items.asked(context, propose_seen.span(context))
     found, facts = known(context)
     topics = team_of(context.workspace.checkout).flow.topics

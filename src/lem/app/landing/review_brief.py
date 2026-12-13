@@ -64,12 +64,14 @@ class Lists(Frozen, frozen=True, kw_only=True):
 class Inputs(Frozen, frozen=True, kw_only=True):
     """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
     request, the plan or the criterion's file, the range and the worktree, the topics, the
-    items the branch adds, the path of the file of the base's items and of those other open
-    tasks' branches add (`lists`, null when both are empty), each path the change deleted or
-    moved (`gone`), the review tool's folder, the load the owner approved (`load_part.py`), read
-    as a criterion, and each test of the proof on record with the files laid over the base that
-    the branch changed (`review_proof.py`). No list of the lowered bar: the reviewer finds each
-    one in the diff (`prompts/review.md`, step 7)."""
+    items the branch adds, the lines of the report's `## Seen, not filed` that carry `under:`
+    (`seen`: a defect a builder or the polish pass saw and gave no item), the path of the file
+    of the base's items and of those other open tasks' branches add (`lists`, null when both
+    are empty), each path the change deleted or moved (`gone`), the review tool's folder, the
+    load the owner approved (`load_part.py`), read as a criterion, and each test of the proof
+    on record with the files laid over the base that the branch changed (`review_proof.py`).
+    No list of the lowered bar: the reviewer finds each one in the diff (`prompts/review.md`,
+    step 7)."""
 
     ask: str
     request: str | None = None
@@ -79,6 +81,7 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     worktree: str
     topics: tuple[str, ...] = ()
     filed: tuple[review_facts.Seen, ...] = ()
+    seen: tuple[str, ...] = ()
     lists: str | None = None
     gone: tuple[Gone, ...] = ()
     review: str = REVIEW_TOOL
@@ -152,6 +155,7 @@ def inputs(
         worktree=str(context.worktree),
         topics=topics,
         filed=found.filed,
+        seen=found.seen,
         lists=str(folder / lists[0]) if lists else None,
         gone=found.gone,
         load=approvals[-1].load if approvals else None,
