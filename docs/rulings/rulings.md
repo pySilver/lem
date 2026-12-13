@@ -414,6 +414,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The Done column shows the newest ended tasks, and one setting says how long an ended task's
   files stay.** "keep `last N` done items"; one machine may set its own number in its
   `.lem/settings.local.toml`, not in `machine.toml`. (2026-11-21, 2026-12-05)
+- **A task's folder keeps a file only when a later step of Lem reads it.** "Artifacts in general
+  should be thinner unless its proven value for other Agents and processes". (2026-12-13)
 - **`[tracker]` has one key**, `kind`: the team comes from the ticket's id, the agent reads the
   team's statuses by their type, and a connection that fails points to Linear's MCP help page.
   (2026-11-18, 2026-11-19)

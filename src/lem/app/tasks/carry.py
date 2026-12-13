@@ -5,7 +5,9 @@ document, the breaker's pictures, the explainer pages of the task's approvals an
 brief with the new task's own lines. The merge pages under `explainer/TIP/` stay with the old
 landing.
 
-Every file is read whole before anything is written, so a file that does not read makes nothing.
+The names of what it reads are `model/task/resume_reads.py`'s, which the list of the files a
+dropped task keeps reads too (`model/retention/permitted.py`). Every file is read whole before
+anything is written, so a file that does not read makes nothing.
 The records the landing reads (criteria, decisions, the plan talk, the investigation) are fields
 of the task's record now, which the resume copies; the landing's own files stay with the old task.
 """
@@ -14,25 +16,10 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from lem.app.tasks import explainers
 from lem.kernel.errors import Refusal
+from lem.model.task.resume_reads import BREAKERS, BRIEF, MEDIA, NOTES
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-NOTES = (
-    "task.md",
-    "talk.md",
-    "directions.md",
-    "interview-notes.md",
-    "scout.md",
-    "investigation.md",
-    "outside.md",
-    "criteria.md",
-    "criteria-read.md",
-    "handoff.md",
-)
-BREAKERS = "breaker-*.md"
-MEDIA = "media"
-BRIEF = "brief.md"
 
 
 class Taken(NamedTuple):

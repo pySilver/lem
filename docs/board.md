@@ -164,6 +164,11 @@ the task, and no agent runs for it. From top to bottom, the page shows:
 5. The link **All N files**, as "All 153 files", which opens the list of all the files of the
    task.
 
+One hour after the cleanup of an ended task, the task keeps only the files that a later step of Lem
+reads ([`[state]`](settings.md#state)), and the list shows only those files. The log of a check
+that passed goes. The tab **Checks and review** then shows that check with its result and its
+last line, and with no link.
+
 A part that the task does not have yet is one line, as "No merge review yet". Before your yes,
 the text of `criteria.md` shows under "No criteria yet", with the mark "not approved". When the
 board cannot read the parts of a file, the page shows the full text of the file and its name.

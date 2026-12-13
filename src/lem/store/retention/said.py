@@ -1,5 +1,7 @@
 """The owner's line of one run of retention, and the server's log line of its hourly run
-(`project.cmd_prune` and `serve.prune_line` on `main`)."""
+(`project.cmd_prune` and `serve.prune_line` on `main`): what the fold of the old tasks and the
+removal of the old folders did, then the counts of the tasks, files and bytes of the cut of the
+young ended tasks."""
 
 from typing import TYPE_CHECKING
 
@@ -24,14 +26,28 @@ def said(run: Pruned) -> str:
         f"{day}, so that each keeps only its small record (its record, its sessions, its "
         f"request and the aside of a park), {replace} the {run.entries} journal entries of "
         f"{len(run.summarized)} such tasks with one summary each, and {verb} "
-        f"{len(run.folders)} old folders and copies, {size:.1f} MB"
+        f"{len(run.folders)} old folders and copies, {size:.1f} MB{cut_said(run)}"
+    )
+
+
+def cut_said(run: Pruned) -> str:
+    """What the cut of the young ended tasks did, or would do; nothing when it cut nothing."""
+    cut = run.cut
+    if not cut.files:
+        return ""
+    verb = "would remove" if run.dry_run else "removed"
+    size = cut.bytes / MEGABYTE
+    return (
+        f"; {verb} {cut.files} files of {len(cut.tasks)} ended tasks quiet for an hour, so "
+        f"that each keeps only the files a later step reads, {size:.1f} MB"
     )
 
 
 def quiet(run: Pruned) -> bool:
     """Whether the run removed, folded, skipped and failed nothing: the server logs no line
     for it. A file removed counts when it was empty too."""
-    counts = (run.files, run.bytes, run.entries)
+    cut = run.cut
+    counts = (run.files, run.bytes, run.entries, cut.files, cut.bytes)
     lists = (run.folders, run.skipped, run.failed)
     return not any(counts) and not any(lists)
 

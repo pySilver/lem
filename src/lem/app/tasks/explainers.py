@@ -20,7 +20,7 @@ from lem.app.tasks import explainer_draft
 from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.model.landing.explainer import FOLDER
-from lem.model.task import explainer_address, explainers
+from lem.model.task import explainer_address, explainers, resume_reads
 from lem.records.base import Frozen
 from lem.store import guard, places, tasks
 
@@ -129,6 +129,12 @@ def read(state: Path, slug: str, name: str) -> Read:
 
 def pages_of(folder: Path) -> list[Path]:
     """The pages of the approvals and stops of the task whose folder is `folder`
-    (`explainer/KIND-N.html`), by their names; no page of a merge (`explainer/TIP/`)."""
+    (`explainer/KIND-N.html`), by their names; no page of a merge (`explainer/TIP/`). The rule
+    of a page is `resume_reads.approval_page`, which the list of the files a dropped task keeps
+    reads too."""
     found = (folder / FOLDER).glob(f"*{explainers.SUFFIX}")
-    return sorted(path for path in found if explainers.parsed(path.name) is not None)
+    return sorted(
+        path
+        for path in found
+        if resume_reads.approval_page(explainers.relative(path.name))
+    )
