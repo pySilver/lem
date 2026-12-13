@@ -28,7 +28,9 @@ Size: full, because the change reaches `lem land file`, the review's read, the r
 ```mermaid
 flowchart TD
   A["A defect outside the change"] --> B{"An open item holds it?"}
-  B -->|"yes"| C["A line under Seen, not filed that names the item"]
+  B -->|"yes"| R{"The call is over and the item says worth: no?"}
+  R -->|"yes"| F
+  R -->|"no"| C["The open item's line under its own heading, as today"]
   B -->|"no"| D{"The call"}
   D -->|"cheap"| E["Fixed on the way, or a line"]
   D -->|"over"| F["A worth: later item"]
