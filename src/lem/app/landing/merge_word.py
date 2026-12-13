@@ -17,7 +17,9 @@ from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     counted_read,
+    front_refusal,
     merge,
+    merge_approval,
     merge_front,
     merge_gap,
     merge_recheck,
@@ -90,12 +92,16 @@ def admits(asked: Asked, context: Context, due: world.Due) -> bool:
     approval that stands (`front_kept.py`).
 
     The locked merge records a moved base and the session takes the new round. His word on an
-    approval that waits behind the front of the merge line is refused with the task at the
-    front and the approval that stands (`behind`).
+    approval of his that waits behind the front of the merge line is refused with the task at
+    the front and the approval that stands (`stood`); his word on a task that the merge agent's
+    read holds in the line behind the front is taken as his word beside the front's wait
+    (`behind`), so that the front's refusal under the merge lock keeps it as his approval.
     """
     if due == merge.front_wait(context.record, context.world):
         return True
-    behind(asked, context, due)
+    if behind(asked, context, due):
+        stood(context)
+        return True
     if due.step == "start" and merge_recheck.moved(
         context.record.landing, context.world.base
     ):
@@ -117,15 +123,26 @@ def building(context: Context, due: world.Due) -> bool:
     )
 
 
-def behind(asked: Asked, context: Context, due: world.Due) -> None:
-    """Refuse the owner's word on an approved task that waits behind the front of the merge
-    line for its run on the moved base: his approval stands and keeps its place, so his word
-    changes nothing, and the refusal names the task at the front."""
+def behind(asked: Asked, context: Context, due: world.Due) -> bool:
+    """Whether the owner's own word is for a task whose authority (his approval that stands,
+    or the merge agent's read that says merge) waits behind the front of the merge line for
+    its run on the moved base: the due step is that wait (`merge_front.resumes`)."""
     if not merge_standing.word(asked) or due.step != "wait":
-        return
+        return False
     record, seen = context.record, context.world
-    if due != merge_front.resumes(record, seen) or not merge_front.waits(record):
+    if due != merge_front.resumes(record, seen):
+        return False
+    return merge_front.waits(record, land=seen.rules.land)
+
+
+def stood(context: Context) -> None:
+    """Refuse the owner's word on a task whose approval of his stands and waits behind the
+    front of the merge line: it keeps its place, so his word changes nothing, and the refusal
+    names the task at the front. Nothing is refused for a task the merge agent's read holds in
+    the line, whose approval Lem has not recorded."""
+    record, seen = context.record, context.world
+    if merge_approval.stands(record).standing is None:
         return
-    refused = merge_front.refusal(record, seen, stands=True)
+    refused = front_refusal.refusal(record, seen, stands=True)
     if refused is not None:
         raise refused

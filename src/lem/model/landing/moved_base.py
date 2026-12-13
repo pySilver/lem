@@ -9,8 +9,11 @@ the proposed tip asked for, which only a run on the new base answers; and one Gi
 a conflict started (`Started.conflicting`), whose tip goes onto the base GitHub merges onto, so
 that GitHub's merge cannot conflict with it again. A pull request that GitHub shows behind its
 base, which a rule of the base branch does not let merge, goes onto the new base too, whatever
-run covers its tip (`behind`). A tip that `base` put on the new base and
-that holds it is the same change as the proposal of that tip on the base its checks ran on.
+run covers its tip (`behind`). A round of a task whose proposed tip the merge agent's newest
+read cleared for merge keeps the strict rule as one the owner's approval started does: that
+read holds the front of the merge line too, and its run is on the new base before its merge. A
+tip that `base` put on the new base and that holds it is the same change as the proposal of that
+tip on the base its checks ran on.
 """
 
 from typing import TYPE_CHECKING
@@ -44,6 +47,16 @@ def strict(landing: Landing) -> str | None:
     if approved and not merge_recheck.repair(landing):
         return (
             "the owner's approval stands, and its run is on origin's base as it is now"
+        )
+    read = mergeread.latest(landing)
+    if (
+        read is not None
+        and read.verdict == "merge"
+        and not merge_recheck.repair(landing)
+    ):
+        return (
+            "the merge agent's read of the proposed tip says merge, and its run is on "
+            "origin's base as it is now"
         )
     if mergeread.another_round(landing) is not None:
         return (

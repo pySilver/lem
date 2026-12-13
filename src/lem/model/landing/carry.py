@@ -13,14 +13,15 @@ review's: git's merge of that tip onto origin's base as it is now is clean and i
 tip now, which holds that base (`onto`, which only `propose` asks git, in
 `app/landing/propose_onto.py`). It judges one clean rebase and many alike, a builder's
 resolution whose tree is that merge too, and never keeps a tip whose tree differs. It counts
-only while his approval on record is of the tip proposed before (`approved_tip`), so a read with
-no approval of his carries as before; the read carries by it only while his approval still
-stands after the new proposal (`proposal_carry.judged`).
+only while his approval on record is of the tip proposed before, or the merge agent's newest
+read of that tip says merge (`approved_tip`), so that the read that cleared the front of the
+merge line carries to the rebased tip with no second read; the read carries by it only while no
+approval of his ended at the new proposal (`proposal_carry.judged`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_why, moved_base
+from lem.model.landing import merge_why, mergeread, moved_base
 from lem.records.landing.propose import MergeRead
 
 if TYPE_CHECKING:
@@ -54,13 +55,55 @@ def source(landing: Landing, target: World | Proposed) -> Sha | None:
     return review.tip if reviewed == review.tip else None
 
 
-def approved_tip(landing: Landing) -> Sha | None:
-    """The tip proposed before, while his approval on record is of it: the one tip whose merge
-    onto origin's base as it is now can carry his approval (`onto`); else None."""
-    proposed, approval = landing.proposed, landing.standing
-    if proposed is None or approval is None or approval.tip != proposed.tip:
+# The kinds of the reasons a proposal is not green that say that no review covered its tip.
+UNCOVERED = frozenset(("uncovered", "unreviewed"))
+
+
+def proposal_covered(landing: Landing) -> Reviewed | None:
+    """The newest answered review of the change, when the proposal on record judged that it
+    covered the proposed tip: it came no later than the proposal, and the proposal keeps the
+    keys of its reasons (`Proposed.reason_keys`, None before Lem 0.4.10) with none that says
+    the review does not cover the tip. It lasts past a rebase's record, which a conflict's
+    resolution replaces with a `Based` that carried nothing, so that a review that a clean
+    rebase carried onto the proposed tip still covers the tip a conflict then met; else None."""
+    review, proposed = newest(landing), landing.proposed
+    if review is None or proposed is None or proposed.reason_keys is None:
         return None
-    return proposed.tip
+    if review.at > proposed.at:
+        return None
+    if any(key.kind in UNCOVERED for key in proposed.reason_keys):
+        return None
+    return review
+
+
+def covers_before(landing: Landing, before: Sha) -> bool:
+    """Whether the newest answered review of the change covers `before`, the tip a conflict
+    met: it read that tip, or the proposal of that tip judged that it covered it
+    (`proposal_covered`)."""
+    review = newest(landing)
+    if review is None:
+        return False
+    if review.tip == before:
+        return True
+    proposed = landing.proposed
+    return (
+        proposed is not None
+        and proposed.tip == before
+        and proposal_covered(landing) is not None
+    )
+
+
+def approved_tip(landing: Landing) -> Sha | None:
+    """The tip proposed before, while his approval on record is of it, or while the merge
+    agent's newest read of it says merge (`mergeread.latest`): the one tip whose merge onto
+    origin's base as it is now can carry his approval or that read (`onto`); else None."""
+    proposed, approval = landing.proposed, landing.standing
+    if proposed is None:
+        return None
+    if approval is not None and approval.tip == proposed.tip:
+        return proposed.tip
+    read = mergeread.latest(landing)
+    return proposed.tip if read is not None and read.verdict == "merge" else None
 
 
 def proposed_carries(landing: Landing, world: World, *, onto: bool = False) -> bool:

@@ -10,12 +10,14 @@ merge call is queued on the forge. `relands`: the task's session, once the owner
 came after a proposal made without it and no merge call is queued on the forge, after GitHub
 refused the merge agent's merge of the tip for a conflict (`model/landing/conflict_kept.py`),
 once a read of the tip said that the moved base needs another round, while the owner's merge
-stands on a moved base and the task holds the front of the merge line, or while a read names a
+stands on a moved base, or the merge agent's read that says merge holds the task's place in the
+merge line on a moved base (`front_authority.py`), or while a read names a
 gap a builder closes, or that builder works, in a careful change, when nothing but its call
 makes the owner merge (`merge_gap.py`).
-`front`: the task at the front of the merge line, while the owner's approval of this task
-stands and waits behind it, with its base moved or a read that counts for its tip
-(`model/landing/merge_front.py`, `merge_behind.py`). `owner`: an open task with no proposal,
+`front`: the task at the front of the merge line, while the authority of this task (the
+owner's approval that stands, or the merge agent's read that says merge) waits behind it, with
+its base moved or a read that counts for its tip (`model/landing/merge_front.py`,
+`merge_behind.py`). `owner`: an open task with no proposal,
 any other refusal by GitHub, a refusal by Lem's rules, a read that calls him, and a read that
 came after Lem's refusal for the base and gave no verdict. A merge intent with no outcome on
 record asks the owner to check GitHub. A parked task waits for no new merge.
@@ -33,6 +35,7 @@ from lem.model.landing import (
     merge_recheck,
     mergeread,
 )
+from lem.model.landing.front_authority import of as authority_of
 from lem.model.landing.kept_read import counts
 from lem.model.owner import merge_behind
 from lem.records.holds import Parked
@@ -83,7 +86,8 @@ def proposed_wait(look: Look, landing: Landing) -> Wait:
     read of the tip, or the gap it names."""
     base = look.basis.base
     stands = merge_approval.stands(look.record).standing is not None
-    restands = bool(base and merge_recheck.moved(landing, base) and stands)
+    lined = authority_of(look.record, look.basis.land) is not None
+    restands = bool(base and merge_recheck.moved(landing, base) and lined)
     if restands or mergeread.another_round(landing) is not None:
         return RELANDS
     read = counted(look)
@@ -103,7 +107,7 @@ def refused_wait(look: Look, landing: Landing, refused: Refused) -> Wait:
     if refused.source != "lem" or refused.kind != "base":
         return RELANDS if conflict_kept.conflicting(refused) else OWNER
     base = look.basis.base
-    if merge_approval.stands(look.record).standing is not None and base:
+    if authority_of(look.record, look.basis.land) is not None and base:
         return (
             RELANDS
             if merge_recheck.moved(landing, base)

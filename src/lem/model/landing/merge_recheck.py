@@ -4,13 +4,14 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import plan
-from lem.model.landing import checks_red, merge_approval_given, polish
+from lem.model.landing import checks_red, front_stop, merge_approval_given, polish
 from lem.records.journal.landing import CheckEnd
 from lem.records.journal.merge import LandAgain
 from lem.records.landing.merge import Refused
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
+    from lem.records.base import Moment
     from lem.records.landing.checks import Checked
     from lem.records.landing.record import Landing
     from lem.records.record import Record
@@ -85,15 +86,20 @@ def red(
     )
 
 
-def rechecks(record: Record) -> bool:
-    """Whether this approved task is in its run on the moved base, or open after it: in its
-    `landing`, or open after a round that began after the owner's approval and held no failed
-    run. The repaired task's round held its red run, so its fix ranks by its approval alone."""
+def rechecks(record: Record, since: Moment | None = None) -> bool:
+    """Whether this task, whose authority holds its place in the line since `since` (the
+    owner's approval on record when no moment is given), is in its run on the moved base, or
+    open after it: in its `landing`, or open after a round that began after that moment and
+    held no failed run and no stop line of the server's run that takes the task out of the
+    front (`front_stop.held_in`). The repaired task's round held its red run or its stop, so
+    its fix ranks by its authority alone."""
     landing = record.landing
     if record.task.status == RECHECK:
         return True
-    standing = merge_approval_given.given(landing) if landing else None
-    if landing is None or standing is None:
+    if since is None and landing is not None:
+        standing = merge_approval_given.given(landing)
+        since = None if standing is None else standing.at
+    if landing is None or since is None:
         return False
     began = next(
         (
@@ -103,9 +109,10 @@ def rechecks(record: Record) -> bool:
         ),
         None,
     )
-    if began is None or began <= standing.at:
+    if began is None or began <= since:
         return False
-    return not any(
+    failed = any(
         isinstance(entry, CheckEnd) and entry.at >= began and entry.outcome in FAILED
         for entry in record.journal
     )
+    return not failed and not front_stop.held_in(record, began)

@@ -47,7 +47,8 @@ def clean(review: Reviewed | None) -> bool:
 def tip_carries(landing: Landing, world: World, *, careful: bool) -> bool:
     """Whether the tip proposed before carries onto the tip now through a builder's
     resolution: it met that tip, only filed items can follow it on its base, its one read
-    was clean, the review before left no must-fix, and the request is not careful
+    was clean, the review before covered the tip it met (it read it, or covered it at its
+    proposal: `carry.covers_before`) and left no must-fix, and the request is not careful
     (`land.tip_carry` and `land.filed_on` on `main`)."""
     resolution, proposed = landing.resolution, landing.proposed
     if careful or resolution is None or proposed is None:
@@ -63,7 +64,7 @@ def tip_carries(landing: Landing, world: World, *, careful: bool) -> bool:
     return (
         read.tip == resolution.after
         and clean(read)
-        and prior.tip == resolution.before
+        and carry.covers_before(landing, resolution.before)
         and not prior.counts.must_fix
     )
 

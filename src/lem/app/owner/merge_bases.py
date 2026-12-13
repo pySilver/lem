@@ -20,13 +20,15 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from lem.app.sessions.here import Here
+    from lem.model.landing.front_authority import Land
     from lem.records.base import Slug
     from lem.records.record import Record
     from lem.settings.team import Branch
 
 type Head = tuple[str | None, str | None]
-# A list of records the front was judged of, and the front it gave.
-type Judged = tuple[tuple[Record, ...], Slug | None]
+# A list of records the front was judged of, who lands as it was judged with, and the front it
+# gave.
+type Judged = tuple[tuple[Record, ...], Land, Slug | None]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -40,6 +42,11 @@ class Bases:
     refs: dict[str, Head] = field(default_factory=dict)
     features: frozenset[str] = frozenset()
     front: str | None = None
+
+    @property
+    def land(self) -> Land:
+        """Who lands (`branch.land`) as the settings in force give it; None with no settings."""
+        return None if self.settings is None else self.settings.land
 
     def for_task(self, record: Record) -> MergeBasis:
         """The recorded destination of this task, or the workspace default."""
@@ -88,7 +95,7 @@ def gathered(
         own_land=own_land,
         refs={ref: read_base(here, ref, known.get(ref)) for ref in refs if ref},
         features=frozenset(features),
-        front=FRONTS.of(records),
+        front=FRONTS.of(records, branch.land),
     )
 
 
@@ -136,26 +143,35 @@ TREES = Trees()
 @dataclass
 class Fronts:
     """The front of the merge line (`merge_front.front`) of the last records each loop judged,
-    kept while every record is the same object: a record is frozen, and the board's reads of
-    the records keep each one while its file's stamp stays (`survey.Parsed`), so the same
-    objects are the same records, and the front is a function of the records alone. The
-    tuples are held, so no object of them is made again under the same identity."""
+    kept while every record is the same object and who lands (`branch.land`) is the same: a
+    record is frozen, and the board's reads of the records keep each one while its file's stamp
+    stays (`survey.Parsed`), so the same objects are the same records, and the front is a
+    function of the records and that setting alone, so that a `branch.land` changed to `owner`
+    takes a task the merge agent cleared out of the line at the next look. The tuples are
+    held, so no object of them is made again under the same identity."""
 
     judged: list[Judged] = field(default_factory=list)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
-    def of(self, records: tuple[Record, ...]) -> Slug | None:
-        """The front of `records`, judged again unless these records were judged."""
+    def of(self, records: tuple[Record, ...], land: Land) -> Slug | None:
+        """The front of `records` with who lands as `land`, judged again unless these records
+        were judged with it."""
         with self.lock:
             judged = tuple(self.judged)
-        for held, front in judged:
-            if same(held, records):
-                return front
-        found = merge_front.front(records)
+        kept = next((one for one in judged if judged_of(one, records, land)), None)
+        if kept is not None:
+            return kept[2]
+        found = merge_front.front(records, land=land)
         with self.lock:
             older = self.judged[1 - FRONTS_KEPT :]
-            self.judged = [*older, (records, found)]
+            self.judged = [*older, (records, land, found)]
         return found
+
+
+def judged_of(judged: Judged, records: tuple[Record, ...], land: Land) -> bool:
+    """Whether `judged` is the front of `records` with who lands as `land`."""
+    held, landed, _ = judged
+    return landed == land and same(held, records)
 
 
 def same(kept: tuple[Record, ...], records: tuple[Record, ...]) -> bool:

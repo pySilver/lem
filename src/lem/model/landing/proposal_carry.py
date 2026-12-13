@@ -4,9 +4,13 @@
 (`app/landing/propose_onto.py`): whether git's merge of the tip the owner approved, proposed
 before, onto origin's base as it is now is the tree of the tip now (`carry.proposed_carries`).
 It carries his approval over a clean rebase that no review's carry reaches, and the merge
-agent's read with it only while his approval still stands after the new proposal: where the
-same proposal ends it (a change of the criteria, a new reason), the merge is the merge agent's,
-and its read carries by the review's proofs alone.
+agent's read with it, also a read that says merge with no approval of his, which holds the front
+of the merge line (`carry.approved_tip`); a read beside his approval carries by it only while
+his approval still stands after the new proposal: where the same proposal ends it (a change of
+the criteria, a new reason), the merge is the merge agent's, and its read carries by the
+review's proofs alone. After a stop of the server's run of the front that took the task out of
+the line (a red run, a changed tree), a repair that a review covers carries his approval and
+the merge agent's read that says merge to the repaired tip (`repaired`, `stop_read`).
 """
 
 from typing import TYPE_CHECKING
@@ -23,6 +27,7 @@ from lem.model.landing import (
     resolution,
     review,
 )
+from lem.model.landing.front_stop import out as stop_out
 from lem.model.landing.stop_grant import granted
 from lem.records.landing.record import Landing
 
@@ -33,8 +38,10 @@ if TYPE_CHECKING:
 
 
 def repaired(record: Record, landing: Landing, world: World) -> bool:
-    """A builder's repair after red checks needs an answered review of the repaired change."""
-    if not merge_recheck.repair(landing):
+    """A builder's repair after red checks, or after a stop of the server's run of the front
+    that took the task out of the line (`front_stop.out`: a red run, a changed tree), needs an
+    answered review of the repaired change."""
+    if not merge_recheck.repair(landing) and stop_out(record) is None:
         return False
     resolution, proposed = landing.resolution, landing.proposed
     if (
@@ -47,13 +54,29 @@ def repaired(record: Record, landing: Landing, world: World) -> bool:
 
 
 def carried_read(
-    landing: Landing, world: World, proposed: Proposed, *, conflict: bool, onto: bool
+    record: Record, world: World, proposed: Proposed, *, conflict: bool, onto: bool
 ) -> MergeRead | None:
-    """The usable read over the resolution (`resolution.carries`) or the clean rebase, `onto`
-    among its proofs (`carry.read_carries`)."""
-    if not conflict:
-        return carry.read_carries(landing, world, onto=onto)
-    return resolution.carries(landing, world, careful=careful(landing, proposed))
+    """The usable read over the resolution (`resolution.carries`), the clean rebase, `onto`
+    among its proofs (`carry.read_carries`), or a repair that a review covers after a stop of
+    the server's run of the front (`stop_read`)."""
+    landing = record.landing or Landing()
+    if conflict:
+        return resolution.carries(landing, world, careful=careful(landing, proposed))
+    return carry.read_carries(landing, world, onto=onto) or stop_read(record, world)
+
+
+def stop_read(record: Record, world: World) -> MergeRead | None:
+    """The merge agent's read that says merge, carried onto the repaired tip after a stop of
+    the server's run of the front took the task out of the line (`front_stop.out`) and a
+    review covers the repair (`repaired`), so that the task comes back by the moment of its
+    first read; None otherwise."""
+    landing = record.landing or Landing()
+    read = carry.latest(landing)
+    if read is None or read.verdict != "merge":
+        return None
+    if stop_out(record) is None or not repaired(record, landing, world):
+        return None
+    return carry.moved(read, world, landing.reads)
 
 
 def careful(landing: Landing, proposed: Proposed) -> bool:
@@ -109,11 +132,11 @@ def judged(
         heard=merge_approval_keys.heard(record),
     )
     read = carried_read(
-        landing,
+        record,
         world,
         proposed,
         conflict=resolved_carry,
-        onto=onto and judgment is not None and judgment.state == "stands",
+        onto=onto and (judgment is None or judgment.state == "stands"),
     )
     if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
         read = None  # branch.one_lab changed: a fresh read judges who merges

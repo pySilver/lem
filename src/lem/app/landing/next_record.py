@@ -144,12 +144,13 @@ def stepped(
 
 def opened(state: Path, record: Record, known: on_record.Known | None) -> Due:
     """The due step of an open pull request with who takes it, by the board's rule over the
-    basis `known` and the front of every task's record."""
+    basis `known` and the front of every task's record, which reads no settings: who lands
+    is each proposal's own view (`land=None`, as `merge.authority` reads it)."""
     basis = MergeBasis(
         base=None if known is None else known.base,
         tree=None if known is None else known.tree,
         feature=clean_taken.facts(state, record).feature,
-        front=merge_front.front(survey.records(state).readable),
+        front=merge_front.front(survey.records(state).readable, land=None),
     )
     look = merge_look.look(record, basis)
     found = due.due_of(look) or due.WAITS

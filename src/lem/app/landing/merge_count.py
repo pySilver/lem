@@ -27,13 +27,14 @@ type Say = Callable[[str], None]
 
 
 def eligible(record: Record, look: forge.Look, basis: merge_look.MergeBasis) -> bool:
-    """Whether an approval is still in the merge line."""
+    """Whether an authority (the owner's approval, or the merge agent's read that says merge)
+    is still in the merge line."""
     if (
         isinstance(record.task.hold, Parked | ReleaseHold)
         or phases.settled(record) is not None
     ):
         return False
-    if merge_front.waits(record):
+    if merge_front.waits(record, land=basis.land):
         return True
     approved = merge_look.server_merges(record, basis)
     return approved and not forge.conflicts(look, record)

@@ -22,12 +22,13 @@ with no world cannot know gives no key there:
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_reason, review_due, stop_merged
+from lem.model.landing import front_stop, green_reason, review_due, stop_merged
 from lem.model.landing.review import STALE, must_fix, newest, unmet
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
+    from lem.records.base import Moment
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
@@ -49,7 +50,8 @@ def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ..
     nobody answered (`main:land.due_of`), or the must-fix and the coverage of the newest."""
     landing = record.landing or Landing()
     last = newest(landing)
-    if review_due.silent_run(landing) >= SILENT_REVIEWS:
+    stop = front_stop.since(record)
+    if review_due.silent_run(landing, stop) >= SILENT_REVIEWS:
         return (green_reason.made(UNREVIEWED, SILENT, facts=("silent",)),)
     if last is None:
         return (
@@ -57,11 +59,11 @@ def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ..
         )
     coverage = uncovered(record, last, world)
     worded = any(reason.text for reason in coverage)
-    return fixes(landing, last, worded=worded) + coverage
+    return fixes(landing, last, worded=worded, stop=stop) + coverage
 
 
 def fixes(
-    landing: Landing, last: Reviewed, *, worded: bool
+    landing: Landing, last: Reviewed, *, worded: bool, stop: Moment | None = None
 ) -> tuple[green_reason.Reason, ...]:
     """The must-fix the newest review left, the last of two rounds after the gap round and the
     owner's newest repair at the stop (`review_due.counted`) or not; with no words when the
@@ -69,7 +71,7 @@ def fixes(
     count = must_fix(last)
     if not count:
         return ()
-    rounds = len(review_due.counted(landing)) >= ROUNDS
+    rounds = len(review_due.counted(landing, stop)) >= ROUNDS
     text = f"the review left {count} must-fix"
     if rounds:
         text = f"two rounds reviewed it: the last one left {count} must-fix"
