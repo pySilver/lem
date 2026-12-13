@@ -4,7 +4,8 @@ of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decisions
 It takes the open findings of the kinds `night` and `retro` (`told_plan.TOLD`, the kinds the retro
 tells), by the judge's harm, highest first, then the older pass, then the proposal's name in the
 order of its day, its kind and its number. A finding of the kind `scan` stays `open` in
-`review/findings.json`, and the home review of Lem's home folder asks it, never this one. The
+`review/findings.json`, and no review asks it yet: the home review of Lem's home folder is to ask
+it (decision 4 of that plan), never this one. The
 order reads nothing that moves with no new fact, so the same open findings give the same 5, and a
 choice that names the findings the current review asks sends nothing (`same`). The 5 is the
 owner's number from his interview of 2026-12-13; the order is the session's guess.

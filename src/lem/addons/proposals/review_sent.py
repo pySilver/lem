@@ -13,8 +13,11 @@ thread's name starts a new thread, while `reply_to` still reaches it").
 
 A review moves `chosen` (`lem proposals review` wrote its findings), `pending` (its body and keys
 written before the send), `sent` (the Inbox took it), then `replaced` (a newer review went) or
-`withdrawn` (a withdrawal went); a `chosen` one that no tell sent is `set aside` when it is chosen
-again or every finding of it was decided. A `count` or a `withdraw` goes only from `pending` to
+`withdrawn` (a withdrawal went); a `chosen` one that no tell sent is `set aside` when another
+review is chosen in its place (other findings, or another day), when `lem proposals review` finds
+something else due or a tell writes a count or a withdrawal, or when every finding of it was
+decided before its send; chosen again with the same findings on the same day, it stays as it is
+(`chosen`). A `count` or a `withdraw` goes only from `pending` to
 `sent`. A `pending` entry is sent again as it is, its message rebuilt from the entry alone
 (`message_of`), so a send whose reply was lost comes back under the same key with the same body.
 

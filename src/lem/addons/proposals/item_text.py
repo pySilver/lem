@@ -2,8 +2,10 @@
 `project.item_text` and `refuted_item_text` on `main`).
 
 Its head (python-frontmatter writes it) holds `worth`, `where`, `added` and `proposals`, the
-names of the proposals in it, by which a drop finds their records. The passed proposals of one
-area are one item, `worth: later`; a refuted proposal is an item of its own, `worth: no`, whose
+names of the proposals in it, by which a drop finds their records. A verdict writes no item for a
+pass: `passed_text` is the item of one area's passes, `worth: later`, as a release before this one
+wrote it at the verdict, and only a test writes it now. A refuted proposal is an item of its own,
+`worth: no`, whose
 last line is `Decided against: REASON`, so that a later agent who meets the same change finds it
 decided.
 """
