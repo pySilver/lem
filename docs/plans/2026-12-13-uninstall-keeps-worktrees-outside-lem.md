@@ -7,13 +7,17 @@ careful: yes, because the change reaches the topic "Lem changes a developer's re
 Size: full, because the change takes a repository-wide git step out of `lem uninstall`, which reaches what the owner says must never go wrong, and an autonomous task takes the standard track.
 
 1. With the answer `all`, `lem uninstall` runs one `git worktree remove` for each folder under `.lem/worktrees/` of a task that has ended, leaves that task's branch as it is, and never runs `git worktree prune`: a repository whose `.lem/worktrees/` holds `the-ended-task` gets one `git worktree remove` of that folder, its branch `fix/the-ended-task` stays, and no prune runs.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_uninstall_guards.py::test_all_removes_each_ended_worktree_by_itself_and_keeps_its_branch` in `tests/unit/cli/test_uninstall_guards.py`
 2. With the answer `all`, when `.lem/worktrees/` is empty, or under `--force` holds only the folders of open tasks, `lem uninstall` runs neither `git worktree remove` nor `git worktree prune`: a repository with an empty `.lem/worktrees/` gets neither, and one that holds only `the-open-task` gets neither.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_uninstall_guards.py::test_all_runs_no_git_worktree_step_when_no_lem_worktree_may_go` in `tests/unit/cli/test_uninstall_guards.py`
 3. When `lem uninstall --force` runs and the owner answers `all` while `the-open-task` is open, it runs no `git worktree remove` on `the-open-task` or on `the-open-task.probe-1`, the extra copy that task made beside its own worktree, and the report names both as kept.
+   - no test: the change keeps the open-task guard as it is, so a test of it passes on the base too; the suite holds it with `test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed[open]` in `tests/unit/cli/test_uninstall_guards.py` and `test_uninstall_keeps_the_probe_of_an_open_task` in `tests/contract/test_probes.py`
 4. If the developer has his own worktree outside Lem's folder on a disk that is not plugged in, then after `lem uninstall` with the answer `all` and plugging the disk in again, `git worktree list` still shows that worktree and the changes he had staged in it are still staged.
    1. The developer has a worktree at `/Volumes/Ext/shop-feature` with one staged file, and the disk is not connected.
    2. He runs `lem uninstall` and answers `all`.
    3. Lem removes its own worktrees of ended tasks, each with `git worktree remove`.
    4. He connects the disk again: `git worktree list` still shows `/Volumes/Ext/shop-feature`, and the file is still staged there.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_uninstall_all_keeps_a_worktree_outside_lem_whose_disk_is_away` in `tests/contract/test_probes.py`
 
 ## How it works
 
