@@ -79,7 +79,14 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
    Criteria 1, 2, 3. Tests after: the word-count test only, which holds no rule of the text.
 2. The move of report part 5: `skills/lem/stages/plan.md` step 1's procedure for criteria with no
    approval to `skills/lem/stages/plan-criteria.md`, with its row in
-   `tests/unit/texts/word_limits.toml`. Criteria 4, 7. Tests after: the same reason.
+   `tests/unit/texts/word_limits.toml`. One sentence of that block stays in `stages/plan.md`:
+   "After the approval (his yes, `--read` or `--alone` below), with no "One pull request" of his
+   on record and no `plan_only` (step 2), commit no plan: remove the plan file you began, and run
+   "The split" of `stages/feature.md` with that file, whose tick puts Lem's comment of the parts on
+   a ticket", as a bullet of its own after the line that sends a lead with no approved criteria to
+   the new file, so that every lead reads it. In it only the words the move makes wrong change:
+   "below" names `stages/plan-criteria.md`, and "that file" names `criteria.md` in the task
+   directory. Criteria 4, 7. Tests after: the same reason.
 3. The move of report part 6: the section "His No on record" of `skills/lem/prompts/session.md`
    to `skills/lem/stages/criteria-note.md`, with its row. Criteria 5, 7. Tests after: the same
    reason.
@@ -110,6 +117,13 @@ tasks 4 and 5 fill this part.
 - The moved texts change no word, but for a path inside them that the move makes wrong (a
   `SKILL_DIR` path, "this file", "step 3 of 'Read, in this order'"), which names the same place
   from the new file.
+- The split after a lead's approval stays in `stages/plan.md` (task 2): it runs after an
+  approval, so it is no part of the procedure for a first approval that criterion 4 moves, and a
+  lead with approved criteria must read it. A lead that stopped after `lem criteria approve SLUG
+  --read` (or `--alone`, or his yes on a doubt) and before the split resumes with approved
+  criteria (`src/lem/app/criteria/marks.py::approved`), never opens `stages/plan-criteria.md`, and
+  would commit a plan of the whole; once `lem task planned` records it,
+  `src/lem/model/task/split_when.py::before_build` refuses the split (question 2 of the talk).
 
 - The places that name `stages/plan.md`, step 1 (`stages/new.md:335,342`, `stages/build.md:22`,
   `stages/feature.md:27,118`, `stages/start.md:98`, and the refusals of `lem land propose` in
