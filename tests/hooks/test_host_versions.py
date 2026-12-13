@@ -106,16 +106,18 @@ def test_a_codex_plugin_of_another_version_stops_no_hook_and_only_an_older_app_s
         assert calls == [selector for selector, _ in main.SELECTORS]
 
 
-def work(other: Path) -> tuple[list[str], ...]:
-    """Commands of the task's work, a hand-over of another task or of another repository
-    `other`, and the close of another pane, a repeated `--session` too."""
+# Commands of the task's work.
+WORK = (
+    ["waiting"],
+    ["task", "move", SLUG, "building"],
+    ["task", "repair", SLUG, "--file", "f", "--why", "w"],
+)
+
+
+def foreign(other: Path) -> tuple[list[str], ...]:
+    """The close of another pane, a repeated `--session` too, and a hand-over of another task
+    or of another repository `other`."""
     return (
-        ["waiting"],
-        ["task", "move", SLUG, "building"],
-        ["task", "repair", SLUG, "--file", "f", "--why", "w"],
-        ["probe", "remove", "other"],
-        ["session", "next", "other", "--same"],
-        ["--repo", str(other), "probe", "remove", SLUG],
         ["session", "close", SLUG, "--session", "another", "--why", "handoff"],
         ["session", "close", SLUG, "--why", "handoff"],
         [
@@ -128,6 +130,9 @@ def work(other: Path) -> tuple[list[str], ...]:
             "--why",
             "handoff",
         ],
+        ["probe", "remove", "other"],
+        ["session", "next", "other", "--same"],
+        ["--repo", str(other), "probe", "remove", SLUG],
     )
 
 
@@ -168,7 +173,7 @@ def test_each_command_answers_whatever_the_two_versions_until_the_plugin_folder_
         }
         for number in ("1", "3"):
             plugin.write_text(json.dumps({"version": number}))
-            for words in (*HANDING, *work(other)):
+            for words in (*HANDING, *WORK, *foreign(other)):
                 assert entry.refusal(words, env) is None, (agent, number, words)
         newer = versions.behind(
             str(plugin.parents[1]), str(app.parents[1]), agent=agent
@@ -180,8 +185,23 @@ def test_each_command_answers_whatever_the_two_versions_until_the_plugin_folder_
         )
         assert damaged and str(plugin) in damaged
         shutil.rmtree(plugin.parents[1])
-        assert_cut_off(env, str(plugin.parents[1]), other)
+        assert_cut_off(env, str(plugin.parents[1]))
         assert entry.refusal(["waiting"], {**env, "LEM_TASK": ""}) is None
+
+
+def test_the_old_session_closes_no_other_pane_and_hands_over_no_other_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Once the plugin folder is gone, the old session closes only its own pane and hands
+    over only its own task in its own repository: so it can never close the fresh session."""
+    other = tmp_path / "other"
+    other.mkdir()
+    keg = str(tmp_path / "keg" / "0.4.32")
+    env = {**project_of(tmp_path, monkeypatch), "LEM_PLUGIN_ROOT": keg}
+    for words in foreign(other):
+        assert_refused(words, env, keg)
+    own = ["session", "close", SLUG, "--session", PANE, "--why", "handoff"]
+    assert entry.refusal(own, env) is None
 
 
 def test_a_codex_task_session_whose_lem_hook_is_gone_refuses_its_work(
@@ -195,7 +215,7 @@ def test_a_codex_task_session_whose_lem_hook_is_gone_refuses_its_work(
         "LEM_PLUGIN_ROOT": str(plugin),
         "LEM_HOOK_BIN": str(hook),
     }
-    assert_cut_off(env, str(hook), tmp_path)
+    assert_cut_off(env, str(hook))
     hook.parent.mkdir()
     hook.write_text("#!/bin/sh\n")
     hook.chmod(0o755)
@@ -218,7 +238,7 @@ def test_a_reloaded_plugin_folder_that_is_gone_cuts_off_a_session_whose_start_fo
     tries.mkdir(parents=True)
     record = {"session": "a1b2c3", "status": "loaded", "root": str(gone)}
     (tries / "a1b2c3.json").write_text(json.dumps(record))
-    assert_cut_off(env, str(gone), tmp_path)
+    assert_cut_off(env, str(gone))
     record["root"] = str(plugin)
     (tries / "a1b2c3.json").write_text(json.dumps(record))
     assert entry.refusal(["waiting"], env) is None
@@ -256,17 +276,22 @@ def test_a_session_that_handed_its_task_over_gets_no_steps_and_closes_itself(
     assert entry.refusal(own, env) is None
 
 
-def assert_cut_off(env: dict[str, str], gone: str, other: Path) -> None:
+def assert_cut_off(env: dict[str, str], gone: str) -> None:
     """In the session of `env`, whose `gone` an update removed, each command of the task's
-    work refuses with the cause, that the task's work is kept, and the hand-over, and each
-    command of the hand-over answers."""
+    work refuses, and each command of the hand-over answers."""
     for words in HANDING:
         assert entry.refusal(words, env) is None, words
-    for words in work(other):
-        refused = entry.refusal(words, env)
-        assert refused is not None, words
-        assert refused.refusal is not None
-        assert refused.refusal.code == GONE, words
-        assert gone in refused.refusal.why
-        assert "kept" in refused.refusal.why
-        assert NEXT in refused.refusal.fix
+    for words in WORK:
+        assert_refused(words, env, gone)
+
+
+def assert_refused(words: list[str], env: dict[str, str], gone: str) -> None:
+    """The command `words` refuses in the session of `env`, whose `gone` an update removed,
+    with the cause, that the task's work is kept, and the hand-over."""
+    refused = entry.refusal(words, env)
+    assert refused is not None, words
+    assert refused.refusal is not None
+    assert refused.refusal.code == GONE, words
+    assert gone in refused.refusal.why
+    assert "kept" in refused.refusal.why
+    assert NEXT in refused.refusal.fix
