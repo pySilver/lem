@@ -6,11 +6,12 @@ a colon allowed (`load-probe/sample2.py:40`). The path takes one of three forms:
 document's own task (`load-probe/`), under the state folder's tasks
 (`.lem/state/tasks/SLUG/ask/q1/question.md`, absolute too), or with the slug of a task of the
 state folder as its first part (`SLUG/ask/q1/question.md`), since an answer may cite another
-task's files. A path names something only with a folder in it: a bare name (`task.json`, a slug
-alone) is a word of the text, as Astra's measured rule of proof took it (`research/astra-3.md`,
-D1, "Proof", 2026-12-13). A glob, a web address, a path of another place of the disk and a whole
-task's folder name no proof, and neither does a check log: whether a log stays is its command's
-outcome (`permitted.py`, criterion 2 of the plan
+task's files. A bare name (`choice-2.md`, `./mac-mini-probe.txt`) is placed in the document's own
+task, where it keeps a file of that name at the folder's top and nothing else (`permitted.kept`):
+a word of the text that names no such file keeps nothing, and a slug alone names no proof. A
+glob, a web address, a path of another place of the disk and a whole task's folder name no
+proof, and neither does a check log: whether a log stays is its command's outcome
+(`permitted.py`, criterion 2 of the plan
 `docs/plans/2026-12-13-landed-task-keeps-only-what-a-step-reads.md`).
 """
 
@@ -51,8 +52,8 @@ def stripped(raw: str) -> str:
 
 
 def a_path(path: str) -> bool:
-    """Whether `path` is a path with a folder in it, and no glob, space or home's sign."""
-    return "/" in path and NOT_A_PATH.search(path) is None
+    """Whether `path` is a path or a bare name, with no glob, space or home's sign."""
+    return bool(path) and NOT_A_PATH.search(path) is None
 
 
 def placed(path: str, slug: str, slugs: Slugs) -> Pair | None:

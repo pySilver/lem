@@ -7,14 +7,17 @@ be thinner unless its proven value for other Agents and processes".
 Each pattern below names its reader. The list has two parts, and the status chooses only the
 second. The common part holds for every ended status: the record, the sessions and the locks,
 the texts a later step reads, the reviews and their results, the log of each command that failed
-in any run, the explainer pages, the owner's pictures, each ask that still waits for its send,
-and the proof a kept document of any task names (`named_proof`, `proof.py`). A dropped task adds
+in any run (and each log the record does not place, once a failed command on record names no
+log), the explainer pages, the owner's pictures, each ask whose questions still wait or that
+waits for its send, and the proof a kept document of any task names (`named_proof`,
+`proof.py`). A dropped task adds
 what a resume reads (`model/task/resume_reads.py`), its brief too. A landed or answered task adds
 nothing: its brief has no later reader.
 
 The rule takes paths only: it reads no file. `kept(record, files, named)` takes the task's
 record, each path of its folder (relative, in POSIX form), and the paths of its folder that a
-kept document names; a named folder keeps each file under it, and a named file inside an ask's
+kept document names; a bare name keeps the file of that name at the folder's top, a named
+folder keeps each file under it, and a named file inside an ask's
 folder (`ask/ID/`) keeps that whole folder, since the ask's answer is beside its text
 (`ask/ID/page-N/answer.json`). The cut that applies the rule, and when, is `app/retention/`'s.
 """
@@ -78,10 +81,11 @@ def named_proof(text: str, slug: str, slugs: proof.Slugs) -> frozenset[proof.Pai
 
 def kept(record: Record, files: Iterable[str], named: frozenset[str]) -> frozenset[str]:
     """The paths of `files` that the task of `record` keeps, `named` being the paths of its
-    folder that a kept document of any task names."""
+    folder that a kept document of any task names: a bare name keeps only a file of that name at
+    the folder's top, and a path with a folder in it keeps what `folder_of` gives."""
     listed = frozenset(files)
-    exact = named_by_record(record, listed)
-    whole = record_files.ask_folders(record) | frozenset(map(folder_of, named))
+    exact = named_by_record(record, listed) | named_files(named, listed)
+    whole = record_files.ask_folders(record) | named_folders(named)
     dropped = record.task.status == "dropped"
     return frozenset(
         path
@@ -96,6 +100,7 @@ def named_by_record(record: Record, files: frozenset[str]) -> frozenset[str]:
     picture his request names."""
     return (
         record_files.failed_logs(record)
+        | record_files.unplaced_logs(record, files)
         | record_files.followed_review(record)
         | record_files.breaker_files(record)
         | record_files.report_of(record)
@@ -103,6 +108,16 @@ def named_by_record(record: Record, files: frozenset[str]) -> frozenset[str]:
         | media.paired(files, media.BOARD)
         | record_files.requested(record, files)
     )
+
+
+def named_files(named: frozenset[str], files: frozenset[str]) -> frozenset[str]:
+    """The files of `files` at the folder's top that a bare name of `named` names."""
+    return frozenset(path for path in named if at_top(path)) & files
+
+
+def named_folders(named: frozenset[str]) -> frozenset[str]:
+    """What each path of `named` with a folder in it keeps whole (`folder_of`)."""
+    return frozenset(folder_of(path) for path in named if not at_top(path))
 
 
 def by_name(path: str, *, dropped: bool) -> bool:
@@ -123,7 +138,12 @@ def common(path: str) -> bool:
 
 def lock_file(path: str) -> bool:
     """Whether `path` of a task's folder is a lock file at its top."""
-    return "/" not in path and path.endswith(LOCK)
+    return at_top(path) and path.endswith(LOCK)
+
+
+def at_top(path: str) -> bool:
+    """Whether `path` of a task's folder names a thing at its top, with no folder in it."""
+    return "/" not in path
 
 
 def folder_of(path: str) -> str:

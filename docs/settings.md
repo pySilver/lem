@@ -306,10 +306,13 @@ or act of its session and each new file write in its folder starts the hour agai
 
 - `task.json`, `task.md`, `criteria.md`, `session.md`, `report.md`, `merge-review.md`, its notes,
   its handoff, the reports of its agents, its answer, and its reviews with their results.
-- The log of each check that failed in a run. The log of a check that passed goes.
+- The log of each check that failed in a run. The log of a check that passed goes. When the
+  record of a check that failed does not name its log, the task keeps each log that the record
+  does not name.
 - Its explainer pages, the documents of its safety stops, your pictures with a before and an
   after, and each picture that your request names.
-- Each question for your Inbox that did not get to the Inbox.
+- Each question that waits for your answer, and each question for your Inbox that did not get to
+  the Inbox.
 - Each file or folder that the report, the merge review or the answer of any task names.
 
 A dropped task also keeps all that `/lem resume` reads: its notes, its pages, its pictures and its

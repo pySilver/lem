@@ -22,6 +22,7 @@ from msgspec.structs import replace
 from fakes.records import MOMENT, record
 from lem.app.tasks import carry
 from lem.model.retention import permitted
+from lem.records.asks import Ask, Question, Receipt, Sender
 from lem.records.decisions import Breaker
 from lem.records.journal.landing import CheckEnd, CommandEnd
 from lem.records.landing.checks import Checked, Outcome
@@ -31,6 +32,7 @@ from lem.records.landing.record import Landing
 from lem.records.work import Investigation
 
 if TYPE_CHECKING:
+    from lem.records.asks import Place, State
     from lem.records.record import Record
     from lem.records.task import Status
 
@@ -440,3 +442,128 @@ def test_an_answer_keeps_its_report_and_every_file_it_names_as_proof() -> None:
         f"missing {sorted(CITED_KEPT - other)}, kept too {sorted(other - CITED_KEPT)}"
     )
     assert alone == frozenset(("task.json",))
+
+
+def test_an_answer_keeps_a_file_at_the_top_it_names_by_its_name_alone() -> None:
+    """Criterion 5: a file at the folder's top that an answer names by its name alone, or as
+    `./NAME`, is proof and stays; a file it does not name goes, and a bare word that names no
+    file at the top keeps nothing."""
+    slug = UX
+    report = """# Investigation: the question page
+
+The ask `choice-2.md` offers it as the recommended option. The fault is on record
+(`./mac-mini-probe.txt`). The scan reads `rusage.py` and `checks`.
+"""
+    files = frozenset(
+        (
+            "task.json",
+            "investigation.md",
+            "choice-2.md",
+            "mac-mini-probe.txt",
+            "choice.md",
+            "load-probe/rusage.py",
+            "checks/r1-1-0b7e4d2c9a61.log",
+        )
+    )
+    made = answered_record()
+    answered = replace(made, task=replace(made.task, slug=slug))
+
+    found = permitted.kept(answered, files, proof_of(slug, (slug, report)))
+
+    assert found == frozenset(
+        ("task.json", "investigation.md", "choice-2.md", "mac-mini-probe.txt")
+    ), f"kept {sorted(found)}"
+
+
+def an_ask(number: int, place: Place, state: State, *, taken: bool) -> Ask:
+    """The ask `ask/qN-20261210T215813Z/question.md` waiting in `place`, its one question in
+    `state`, and taken by the Inbox when `taken`."""
+    receipt = Receipt(
+        message_id=f"m{number}",
+        thread_id="t1",
+        url="http://localhost:19432/inbox#thread=t1",
+        at=MOMENT,
+        sender=Sender(by="session"),
+    )
+    question = Question(number=1, block="question", prompt="Which page?", state=state)
+    return Ask(
+        id=f"q{number}",
+        kind="page",
+        path=f"ask/q{number}-20261210T215813Z/question.md",
+        digest="d" * 64,
+        title="Which page?",
+        thread="t1",
+        idempotency_key=f"k{number}",
+        asked=MOMENT,
+        questions=(question,),
+        receipt=receipt if taken else None,
+        place=place,
+    )
+
+
+def test_an_ask_whose_question_still_waits_keeps_its_folder() -> None:
+    """Criterion 1: an ask the Inbox took whose question still waits keeps its folder whole,
+    its pictures in `media/` too, since the owner's Inbox shows them by their paths; so does an
+    ask that waits in the session; an answered ask's folder goes."""
+    asks = (
+        an_ask(1, "inbox", "open", taken=True),
+        an_ask(2, "session", "open", taken=False),
+        an_ask(3, "inbox", "answered", taken=True),
+    )
+    made = answered_record()
+    waiting = replace(made, task=replace(made.task, asks=asks))
+    kept_files = frozenset(
+        (
+            "task.json",
+            "ask/q1-20261210T215813Z/question.md",
+            "ask/q1-20261210T215813Z/media/image-1.png",
+            "ask/q2-20261210T215813Z/question.md",
+        )
+    )
+    gone = frozenset(
+        (
+            "ask/q3-20261210T215813Z/question.md",
+            "ask/q3-20261210T215813Z/media/image-1.png",
+        )
+    )
+
+    found = permitted.kept(waiting, kept_files | gone, frozenset())
+
+    assert found == kept_files, (
+        f"missing {sorted(kept_files - found)}, kept too {sorted(found - kept_files)}"
+    )
+
+
+def test_a_failed_command_with_no_log_keeps_each_log_the_record_cannot_place() -> None:
+    """Criterion 2: a check end written before Lem kept a command's log names a failed command
+    with no log, so each log of `checks/` that no command on record names stays; the log a
+    passed command names goes."""
+    passed_log = "checks/r2-1-e6c1ed3630a9.log"
+    unplaced = frozenset(
+        ("checks/r1-1-3c9d1e2f4a5b.log", "checks/r1-2-5a1f0c9e7b32.log")
+    )
+    journal = (
+        CheckEnd(
+            at=MOMENT,
+            outcome="red",
+            say="red",
+            commands=(
+                CommandEnd(name="bash tests/all.sh", passed=False, last="failed"),
+            ),
+        ),
+        CheckEnd(
+            at=MOMENT,
+            outcome="passed",
+            say="passed",
+            commands=(
+                CommandEnd(name=SUITE, passed=True, last="passed", output=passed_log),
+            ),
+        ),
+    )
+    made = ended("board-answered-question-closes", "landed")
+    old = replace(made, journal=journal)
+
+    found = permitted.kept(old, unplaced | {"task.json", passed_log}, frozenset())
+
+    assert unplaced <= found, f"a failed run's log goes: {sorted(unplaced - found)}"
+    assert passed_log not in found
