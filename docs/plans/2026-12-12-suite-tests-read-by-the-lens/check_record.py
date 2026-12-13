@@ -2,6 +2,9 @@
 
 `inventory.tsv` beside this file holds the 191 test functions that the suite's commit 887ac9dae
 added to `tests/`, and `before.tsv` the 700 of its parent, the tests this read does not judge.
+`after.tsv` holds the tests that a later merge of `main` added to a file of the suite and that the
+owner asked the read to judge too (decision 20 of the task); the check reads them as it reads the
+lines of `inventory.tsv`.
 Both are lists of `inventory.py list` of the lens task's folder,
 `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/`, which this check loads by its path
 and does not copy.
@@ -22,11 +25,11 @@ in one of the forms of the plan's chart. A `kept:` verdict may carry more words 
   parentheses of their own as long as they close.
 
 It names each problem on a line of its own and exits 1: a test of `inventory.tsv` with no line
-or with two; a line that is no id and verdict, or whose id `inventory.tsv` does not hold; a
+or with two; a line that is no id and verdict, or whose id neither list holds; a
 verdict of no form above, or that names a level or a topic that does not exist; a TEST of a
 `the same break as` that is neither kept nor a test of `before.tsv` on the branch; a kept test
 that the branch's `tests/` does not hold, or a removed one that it still holds. It reads only the
-ids of `inventory.tsv`: a test that the branch holds and the list does not (one that a later merge
+ids of the two lists: a test that the branch holds and neither list does (one that a later merge
 adds to `main`) is no concern of the read. The branch's tests are read by the AST walk of
 `inventory.py`. With no problem it prints the counts of each form and exits 0. Run from the
 checkout's root: `.venv/bin/python -I -B PATH/check_record.py`.
@@ -48,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LENS = HERE.parent / "2026-12-11-tests-cut-to-breaks-worth-catching"
 INVENTORY = HERE / "inventory.tsv"
+AFTER = HERE / "after.tsv"
 BEFORE = HERE / "before.tsv"
 RECORD = HERE / "record"
 SETTINGS = ROOT / ".lem" / "settings.toml"
@@ -248,7 +252,9 @@ def line_problems(line: Line, inventory: set[str], known: Known) -> list[str]:
     """Each problem of one record line: its id, its form, and its test on the branch."""
     problems: list[str] = []
     if line.test not in inventory:
-        problems.append(f"{line.where}: {line.test} is no line of inventory.tsv")
+        problems.append(
+            f"{line.where}: {line.test} is no line of inventory.tsv or after.tsv"
+        )
     why = form_problem(line.verdict, known)
     if why is not None:
         problems.append(f"{line.where}: {why}")
@@ -285,7 +291,7 @@ def tally(lines: list[Line]) -> Counter[str]:
 
 def main() -> int:
     """Print each problem of the record and exit 1, or its counts and exit 0."""
-    inventory = listed(INVENTORY)
+    inventory = listed(INVENTORY) + listed(AFTER)
     lines, problems = record_lines(RECORD) if RECORD.is_dir() else ([], [])
     topics = len(tomllib.loads(SETTINGS.read_text(encoding="utf-8"))["flow"]["topics"])
     known = Known(

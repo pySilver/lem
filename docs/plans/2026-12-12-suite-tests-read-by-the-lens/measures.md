@@ -52,30 +52,30 @@ plan. The count of functions is also that of `inventory.py list` on a copy of 88
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch and its base, f61858825
+## The branch and its base, a969e85d9
 
-The branch was rebased onto f61858825 after the read, and that base holds more tests than
-887ac9dae: the merges of `main` between the two. So the branch is counted against f61858825 too,
+The branch was rebased onto a969e85d9 after the read, and that base holds more tests than
+887ac9dae: the merges of `main` between the two. So the branch is counted against a969e85d9 too,
 the base of the pull request, by the same commands. Both were counted on 2026-12-13: the branch in
-the task's worktree at 44347be07, after review 1's cases came back (the commits after it change
-only this folder and the plan), and the base in a probe of f61858825 (`lem probe add`, removed
-after the count).
+the task's worktree at f6bb4fb34, after the fix of review 2's findings brought back each cut input
+that alone catches a break (the commits after it change only this folder and the plan), and the
+base in a probe of a969e85d9 (`lem probe add`, removed after the count).
 
-**Test functions: 892 on the branch, 951 on f61858825**: the 59 that the record removes
-(`check_record.py`: 23 for no topic and 36 for the same break). The 132 kept functions of the
-suite stay, some with fewer rows (decision 4 of the plan).
+**Test functions: 926 on the branch, 952 on a969e85d9**: the 26 that the record removes
+(`check_record.py`: 15 for no topic and 11 for the same break). The 166 kept functions of the
+record stay, some with fewer rows (decision 4 of the plan).
 
-| Level | Folders | The branch | f61858825 | 887ac9dae |
+| Level | Folders | The branch | a969e85d9 | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,318 | 1,754 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,448 | 1,755 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
-| contract | `tests/contract` | 58 | 68 | 61 |
+| contract | `tests/contract` | 63 | 69 | 61 |
 | journeys | `tests/journeys` | 83 | 86 | 83 |
-| hooks | `tests/hooks` | 51 | 63 | 56 |
-| browser | `tests/browser` | 12 | 16 | 16 |
+| hooks | `tests/hooks` | 59 | 63 | 56 |
+| browser | `tests/browser` | 13 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 1,583 collected cases on the branch, against 2,048 on f61858825. Without
-`release`: 1,579, against 2,044. No level reported an error of collection.
+All nine levels: 1,727 collected cases on the branch, against 2,050 on a969e85d9. Without
+`release`: 1,723, against 2,046. No level reported an error of collection.

@@ -2,12 +2,13 @@
 
 Criteria 6 and 7 of `docs/plans/2026-12-12-suite-tests-read-by-the-lens.md`, the plan's task 5.
 Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` or `hooks/`, made in
-a probe of the task's worktree, the five fast levels run whole on it, and the file put back with
-`git checkout -- FILE`. No commit of the branch changes a file there: `git diff --quiet f61858825
-HEAD -- src skills agents .claude-plugin hooks` exits 0, f61858825 being the base the branch was
-rebased onto after these runs. The file and line of each break in the tables are those of the
-rebased tree; the texts of the breaks are the same there, but the tag in
-`.claude-plugin/marketplace.json:13`, which a release moved.
+a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
+`git checkout -- FILE` in the first runs, and in the runs of the last part by writing its text back,
+since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
+`git diff --quiet a969e85d9 HEAD -- src skills agents .claude-plugin hooks` exits 0, a969e85d9
+being the base the branch was rebased onto last. The file and line of each break in the tables
+before the last part are those of the tree the break ran in; where a line moved since, the last
+part's runs give the break again at a969e85d9.
 
 ## How each break ran
 
@@ -25,7 +26,9 @@ clean run first: `1231 passed, 8 warnings in 38.13s`.
 
 The test named fails on the break and passes on the clean run. A case of
 `tests/unit/landing/test_review_round.py::test_only_a_refused_overlay_runs_the_round_as_before_and_never_twice`
-also failed on some clean runs of the reads; it is counted on no break.
+also failed on some clean runs of the reads; it is counted on no break. Those runs were of trees
+before 67f682a56, which gave the case's runner that starts the command's own limit; it passed on
+each run of the last part.
 
 ## Each part of a topic, broken on the branch
 
@@ -96,7 +99,7 @@ break of one place.
 
 | Part | Break | On the branch | With the suite's tests | Why |
 |---|---|---|---|---|
-| 11, the hook fails (the wrapper's exit) | `hooks/run:66`: `exit 0` made `exit 2` | `1231 passed, 8 warnings in 33.91s` | at 887ac9dae, clean `1715 passed, 8 warnings in 37.24s`, with the break `1715 passed, 8 warnings in 38.77s` | the manifest's line ends `\|\| :`, so no exit of the wrapper reaches a session (the lens found the same) |
+| 11, the hook fails (the wrapper's exit) | `hooks/run:66`: `exit 0` made `exit 2` | `1231 passed, 8 warnings in 33.91s` | at 887ac9dae, clean `1715 passed, 8 warnings in 37.24s`, with the break `1715 passed, 8 warnings in 38.77s` | the manifest's line ends `\|\| :`, so no exit of the wrapper reaches a session (the lens found the same); since then a test that `main` gained, `tests/hooks/test_corrections.py::test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read`, runs `hooks/codex.json`'s command and fails on the break at a969e85d9 and on the branch ("The breaks of decision 20", `t11-wrapper-exit`) |
 | 11, a test run of the shape (`t4-fence-notask`) | `src/lem/hooks/load_fence.py:50`: the `shaping` check dropped | not run: no case of the read went for it | `1715 passed, 8 warnings in 54.78s` | no case failed; not read further |
 | 12, the same version on both halves (`t4-v-same`) | `src/lem/hooks/versions.py:70`: `if theirs == mine:` made `if False:` | not run | `1715 passed, 8 warnings in 43.65s` | no case failed; not read further |
 | 9, a thread of the Inbox read in camel case (`t4-thread-camel`) | `src/lem/ports/plannotator_threads.py:35`: `rename="camel"` | not run | `1715 passed, 8 warnings in 47.26s`; the kept journey `tests/journeys/test_real_inbox_and_terminal.py::test_plannotator_real[C178]` fails on it (`1 failed in 12.51s`) | guarded by the real journey alone, which no landing runs |
@@ -111,11 +114,20 @@ break of one place.
 | 9, a dismissed page read as yes (`h11-dismissed-is-yes`) | `src/lem/app/asks/criteria_read.py` | not run | `1715 passed, 8 warnings in 57.93s` | a second guard holds; the break of that guard (`h12`) fails the kept row `a-dismissed-page` |
 | none, a dead holder of the merge lock (`d28-holder-alive`) | `src/lem/app/landing/merge_mutex.py` | not run | failed only `test_merge_lock_a_holder_whose_process_died_reads_as_none` | that case went as no topic: the name a merge notes it waits behind |
 
+The fix of review 2's findings ran these parts again at the branch's tip, where tests that `main`
+gained since 887ac9dae run too ("The breaks of decision 20"). The wrapper's exit is caught there.
+`b32-pr-who`, `d27-github-standing`, `d28-holder-alive`, `e02-older-standing`,
+`e03-receipt-yes`, `e21-x004-default` and `h11-dismissed-is-yes` still fail no test of the five
+fast levels. `t4-fence-notask`, `t4-v-same`, `t4-thread-camel`, `t3-s15-follow-link`,
+`t3-s25-inside-always`, `t3-w04-branch-unrecorded`, `t3-u06-state-goes` and
+`t3-se06-board-second-open` did not run again before `lem` refused for its version.
+
 ## The breaks of review 1
 
 Review 1 named fourteen cuts whose removed case alone failed on a break of its own. Each case came
-back (b15684539), and each break ran again from a probe at that commit, by the line of "How each
-break ran", with absolute paths. To spare runs, the breaks ran in four batches, each break of a
+back (b15684539, before the rebase; its patch is 4b4a3bdc5's on the branch, by `git patch-id`), and
+each break ran again from a probe at b15684539, by the line of "How each break ran", with absolute
+paths. The file and line of each break are those of a969e85d9. To spare runs, the breaks ran in four batches, each break of a
 batch in a place of its own; a batch's failures are exactly the cases named for its breaks. The
 clean run first: `1478 passed, 8 warnings in 36.28s`.
 
@@ -130,7 +142,7 @@ clean run first: `1478 passed, 8 warnings in 36.28s`.
 | a | `src/lem/model/landing/taker.py:93` `cleans`: without `task.ticket is None` | `unit/board/duties/test_server_contract.py::test_duties[C197-ticket]` |
 | a | `src/lem/app/asks/show.py:96` `sent_now`: `for ask in ():` | `unit/asks/test_inbox_wakes.py::test_inbox[C173-ask]` |
 | a | `src/lem/model/decisions/book.py:27`: `ENDED` without `answered` | `unit/task/test_moves.py::test_moves[X021]` |
-| a | `src/lem/adapters/agterm_sessions.py:91` `close`: `node.active is None` | `unit/sessions/test_sessions.py::test_sessions[C184-adapter]` |
+| a | `src/lem/adapters/agterm_sessions.py:93` `close`: `node.active is None` | `unit/sessions/test_sessions.py::test_sessions[C184-adapter]` |
 | a | `src/lem/board/door.py:64` `login_refusal`: without `len(logins) > 1` | `unit/board/service/test_read_contract.py::test_door_lets_in_only_the_request_its_listener_reads[door-two-logins]` |
 | a | `src/lem/board/shield.py:48` `host_refusal`: without the check of its own names | `...test_door_lets_in_only_the_request_its_listener_reads[host-foreign]` |
 | a | `src/lem/app/asks/criteria_read.py:80` `of_inbox`: `return pick, tuple(noted), False` | `unit/asks/test_questions.py::test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one` |
@@ -531,3 +543,804 @@ above). Their results are in the task's folder, `read2/results/`, `read3/results
 | `t4j-swept` | `src/lem/app/landing/checks_tree.py` | `journeys/landing/test_checks.py::test_the_checks_remove_what_their_commands_leave` | 1 | `1 failed, 69 passed in 140.26s (0:02:20)` |
 | `t4j-tree-changed` | `src/lem/app/landing/checks_judge.py` | `journeys/landing/test_checks.py::test_a_command_that_changes_the_tree_it_judges_is_refused[a tracked file]` | 1 | `1 failed, 69 passed in 127.99s (0:02:07)` |
 | `t4j-tree-commit` | `src/lem/app/landing/checks_judge.py` | `journeys/landing/test_checks.py::test_a_command_that_changes_the_tree_it_judges_is_refused[a commit]` | 1 | `1 failed, 69 passed in 134.53s (0:02:14)` |
+
+## The breaks of decision 20
+
+The owner's decision 20 of the task, after review 2, asked for three things this part holds: the
+break of every function that reaches a topic and whose test or row the read cut, run on the five
+fast levels whole; each cut input that alone fails on such a break back on the branch; and each
+break and its result here.
+
+**How they ran.** From a probe at 4c7d12ae7, the branch after review 2's six cuts came back, whose
+`src/` is a969e85d9's. For each break, the tests whose function ran a line of the changed text at
+the tip (the coverage contexts of one covered run of the five fast levels) ran first; when none of
+them failed, the five fast levels ran whole, by the line of "How each break ran" with absolute
+paths, `-n 8` for the whole levels and `-n 4` or none for the tests picked. The file was put back by writing its text again, and the probe was clean after
+each break. The clean run of the five fast levels there: `1486 passed, 8 warnings in 119.36s (0:01:59)`, the run that took the coverage.
+
+**What ran.** Review 2's six breaks and the break of the late test of `after.tsv`; each part of the
+first table and of the unprotected table again; the breaks of six slices, each made by an agent that read the functions of one area whose cut test or
+row the coverage of the base reached and the tip's did not, one break for each harm to a topic; and
+each break of the reads of tasks 2, 3 and 4 again. Five breaks whose text moved since were written
+again for the tip (`fixups`). The runs stopped on 2026-12-13, at 12:10 UTC or soon after, when `lem`
+refused each call for its version: the app on this Mac became 0.4.32 while the session's plugin
+is 0.4.31, and `lem fence` refused too. So 184 breaks of the reads and the five of `fixups` did not
+run, and 9 breaks of the reads whose text moved since 7811bf627 did not run either (three of them
+are written again among the five of `fixups`); each is `not run` in the last table. One break, `t3-s12-tried-held`, made a case of
+`tests/unit/landing/test_two_counts.py` wait for ever: the run was stopped after 19 minutes, and it
+counts as caught.
+
+| Batch | Breaks | Caught by a test of the branch | Caught by none | Not run |
+|---|---:|---:|---:|---:|
+| review 2's six breaks (`review2`) | 6 | 6 | 0 | 0 |
+| the late test (`late`) | 1 | 1 | 0 | 0 |
+| the parts of the first table and of the unprotected ones (`parts`) | 48 | 46 | 0 | 2 |
+| breaks written again for the tip (`fixups`) | 5 | 0 | 0 | 5 |
+| slice: the board and the sessions (`board-sessions`) | 5 | 3 | 2 | 0 |
+| slice: the merge of a landing (`landing-merge`) | 14 | 11 | 3 | 0 |
+| slice: green and the review (`landing-green`) | 29 | 22 | 7 | 0 |
+| slice: the criteria and the asks (`criteria-asks`) | 18 | 10 | 8 | 0 |
+| slice: the command line, the store and the task (`cli-store-task`) | 12 | 7 | 5 | 0 |
+| slice: the settings, the add-ons and the levels (`settings-addons-levels`) | 19 | 13 | 6 | 0 |
+| the breaks of the reads (`reads`) | 389 | 189 | 7 | 193 |
+
+**The breaks that no test of the branch at 4c7d12ae7 fails.** Each one below fails a cut input
+alone. Each such input came back in f6bb4fb34, but where the row says otherwise.
+
+| Break | File and line | The cut input that alone fails on it | Last line on the branch | Then |
+|---|---|---|---|---|
+| `board-sessions-open-second-session` | `src/lem/app/sessions/opening.py:78` | `unit/sessions/test_sessions.py::test_sessions[C181-open]` | `1486 passed, 8 warnings in 39.15s` | came back in f6bb4fb34 |
+| `board-sessions-talk-no-guard` | `src/lem/app/sessions/talking.py:97` | `unit/sessions/test_sessions.py::test_x079_the_copied_talk_writes_only_talk_md_in_the_state_folder` | `1486 passed, 8 warnings in 37.68s` | came back in f6bb4fb34 |
+| `landing-merge-forge-behind-as-rule` | `src/lem/adapters/forge_gh_pulls.py:204` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[behind]` | `1486 passed, 8 warnings in 39.29s` | came back in f6bb4fb34 |
+| `landing-merge-owner-protected-base` | `src/lem/model/landing/merge_evidence.py:142` | `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[a protected base]` | `1486 passed, 8 warnings in 36.61s` | came back in f6bb4fb34 |
+| `landing-merge-front-lets-merger-by` | `src/lem/model/landing/merge_front.py:157` | `unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge behind the front]` | `1486 passed, 8 warnings in 39.34s` | came back in f6bb4fb34 |
+| `landing-green-holds-stopped-run` | `src/lem/model/landing/checks.py:122` | `unit/landing/green/test_checks.py::test_checks_hold[c009-stopped-run]` | `1486 passed, 8 warnings in 37.39s` | came back in f6bb4fb34 |
+| `landing-green-carry-merged-for-reviewed` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-reviewed-merge-is-another-tree]` | `1486 passed, 8 warnings in 37.90s` | came back in f6bb4fb34 |
+| `landing-green-carry-no-merge-taken` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-no-merge]` | `1486 passed, 8 warnings in 38.13s` | came back in f6bb4fb34 |
+| `landing-green-proved-both-sides-wrong` | `src/lem/app/landing/pr_criteria.py:79` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-fails-on-the-tip-passes-on-the-base]` | `1486 passed, 8 warnings in 37.32s` | came back in f6bb4fb34 |
+| `landing-green-name-second-is-where` | `src/lem/model/landing/item_names.py:61` | `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `1486 passed, 8 warnings in 37.27s` | came back with its file, `unit/landing/test_filing_names.py`, in f6bb4fb34 |
+| `landing-green-name-numbered-is-where` | `src/lem/model/landing/item_names.py:62` | `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `1486 passed, 8 warnings in 37.21s` | came back with its file in f6bb4fb34 |
+| `landing-green-bar-count-by-folder` | `src/lem/model/landing/review_form.py:187` | `unit/landing/test_review.py::test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold` | `1486 passed, 8 warnings in 39.93s` | came back in f6bb4fb34 |
+| `criteria-asks-alone-writes-his-yes` | `src/lem/model/criteria/approve.py:148` | `unit/criteria/test_approve.py::test_a_failed_inbox_withdrawal_keeps_the_approval_and_the_withdrawal_due[alone]` | `1486 passed, 8 warnings in 37.75s` | came back in f6bb4fb34 |
+| `criteria-asks-approval-replaces-nothing` | `src/lem/model/criteria/approve.py:104` | `unit/criteria/test_approve.py::test_criteria_approve[C100-second-approval]` | `1486 passed, 8 warnings in 38.10s` | came back in f6bb4fb34 |
+| `criteria-asks-his-no-keeps-the-change` | `src/lem/model/asks/change_back.py:75` | `unit/criteria/test_change.py::test_criteria_change[C105-his-no-after-his-yes]` | `1486 passed, 8 warnings in 38.20s` | came back in f6bb4fb34 |
+| `criteria-asks-his-yes-backs-the-change` | `src/lem/model/asks/change_back.py:49` | `unit/criteria/test_change.py::test_criteria_change[C105-his-no-after-his-yes]` | `1486 passed, 8 warnings in 37.57s` | came back in f6bb4fb34 |
+| `criteria-asks-contract-mark-drops-case` | `src/lem/model/criteria/contract.py:33` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-case-step-moves-it]` | `1486 passed, 8 warnings in 36.43s` | came back in f6bb4fb34 |
+| `criteria-asks-contract-mark-drops-sentence` | `src/lem/model/criteria/contract.py:33` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-criterion-moves-it]` | `1486 passed, 8 warnings in 37.76s` | came back in f6bb4fb34 |
+| `criteria-asks-breaker-document-not-kept` | `src/lem/app/decisions/breaker.py:71` | `unit/criteria/test_decisions.py::test_breaker[C103-document-under-its-number-and-one-hold]` | `1486 passed, 8 warnings in 36.80s` | came back in f6bb4fb34 |
+| `criteria-asks-breaker-md-stays` | `src/lem/app/decisions/breaker.py:74` | `unit/criteria/test_decisions.py::test_breaker[C103-document-under-its-number-and-one-hold]` | `1486 passed, 8 warnings in 39.82s` | came back in f6bb4fb34 |
+| `cli-store-task-returned-fault-exits-0` | `src/lem/cli/output.py:31` | `unit/cli/test_commands.py::test_cli[C203-returned-fault]` | `1486 passed, 8 warnings in 38.15s` | came back in f6bb4fb34 |
+| `cli-store-task-wrong-call-exits-0` | `src/lem/cli/lazy.py:68` | `unit/cli/test_commands.py::test_cli[C203-wrong-call]` | `1486 passed, 8 warnings in 40.00s` | came back in f6bb4fb34 |
+| `cli-store-task-create-no-read-back` | `src/lem/store/tasks.py:90` | `unit/store/test_store.py::test_store[c082_a_naive_time_is_a_fault_and_no_record_is_written]` | `1486 passed, 8 warnings in 36.71s` | came back in f6bb4fb34 |
+| `cli-store-task-write-form-ignored` | `src/lem/store/tasks.py:51` | `unit/store/test_store.py::test_store[c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes]` | `1486 passed, 8 warnings in 37.59s` | came back in f6bb4fb34 |
+| `cli-store-task-worktree-unread-head-taken` | `src/lem/app/tasks/heads.py:50` | `unit/task/test_worktree.py::test_a_worktree_on_another_branch_or_on_the_base_is_refused_and_nothing_moves[detached]`, `unit/task/test_worktree.py::test_a_plain_folder_at_the_path_is_refused_with_no_fetch_no_branch_and_no_worktree` | `1486 passed, 8 warnings in 37.28s` | came back in f6bb4fb34 |
+| `sal-load-read-not-utf8` | `src/lem/settings/files.py:68` | `unit/settings/test_load.py::test_a_file_that_is_not_utf8_is_refused_by_name[local]` | `1486 passed, 8 warnings in 37.26s` | came back in f6bb4fb34 |
+| `sal-load-home-branch-any` | `src/lem/settings/personal.py:105` | `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[base-main-home]`, `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[land-agent-home]`, `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[protected-main-home]` | `1486 passed, 8 warnings in 36.11s` | came back in f6bb4fb34 |
+| `sal-corrections-other-repo-queue` | `src/lem/addons/corrections/switch.py:47` | `unit/addons/flow/test_corrections.py::test_the_worker_sends_nothing_for_a_worktree_of_another_repository` | `1486 passed, 8 warnings in 39.15s` | came back in f6bb4fb34 |
+| `sal-yes-tables-branch` | `src/lem/hooks/machine_yes.py:6` | `hooks/test_machine_yes.py::test_the_hooks_machine_tables_are_the_apps_tables_of_the_machine_alone` | `1486 passed, 8 warnings in 39.50s` | came back in f6bb4fb34 |
+| `sal-plugin-name` | `.claude-plugin/plugin.json:2` | `journeys/test_plugin_load.py::test_the_plugin_loads_its_skills_and_builder_its_hooks_fire_and_lem_reads_the_transcript` | `1486 passed, 8 warnings in 48.70s` | the kept journey `journeys/test_plugin_agents.py` fails on it, so nothing comes back |
+| `sal-board-raw-html` | `skills/lem/assets/vendor/board-app.js:47` | `browser/test_panel_screens.py::test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` | `1486 passed, 8 warnings in 44.22s` | came back in f6bb4fb34 |
+| `d27-github-standing` | `src/lem/model/landing/merge_asked.py:130` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.69s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py:29` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.34s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `e02-older-standing` | `src/lem/app/criteria/answer_yes.py:60` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 36.88s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `e03-receipt-yes` | `src/lem/app/criteria/answer_yes.py:79` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.65s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `e21-x004-default` | `src/lem/model/asks/change_ask.py:105` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.51s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `b32-pr-who` | `src/lem/app/landing/pr_decisions.py:56` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 45.37s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `h11-dismissed-is-yes` | `src/lem/app/asks/criteria_read.py:45` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 42.98s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+
+**The lens-holes read of 2026-12-13.** An independent read of the 466 inputs the branch cut,
+asked for by the owner beside decision 20, broke the place each input guards and ran the tests of
+the branch on it. It found 136 inputs that alone fail on a break of a topic. Each came back in
+f6bb4fb34. Its table is in the task's folder outside git; the breaks it ran, by its words, are
+these, with the seven of this repair's runs last:
+
+| Input | Its file | The break | Where |
+|---|---|---|---|
+| `test_a_branch_that_adds_a_topic_changes_nothing_its_landing_reads` | `tests/contract/test_settings_source.py` | Set topics = (). The reviewer loses the base topics | `src/lem/app/landing/review.py:briefed` (topic 10) |
+| `test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[no_commit_of_the_file]` | `tests/contract/test_settings_source.py` | After scanned, replace return working with return None. The hook loses the local settings when origin supplies no base file | `src/lem/hooks/team_file.py:team_text` (topic 10) |
+| `test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[off_with_origins_head]` | `tests/contract/test_settings_source.py` | If found.head != branch, return found.local.get(branch) == found.origin.get(branch). Equal base tips let the feature file set the rules | `src/lem/hooks/team_file.py:edited` (topic 10) |
+| `test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[on_the_base]` | `tests/contract/test_settings_source.py` | After scanned, replace return working with return None. The hook loses the local settings when origin supplies no base file | `src/lem/hooks/team_file.py:team_text` (topic 10) |
+| `test_the_server_starts_by_the_environment_the_hook_was_given` | `tests/hooks/test_entry.py` | Pass {} to wanted in place of environ. The hook requests a server despite LEM_SERVE=off | `src/lem/hooks/serve.py:answer` (topic 12) |
+| `test_a_test_run_of_a_tasks_agent_is_held_on_a_machine_that_counts_its_places` | `tests/hooks/test_load_fence.py` | After scanned, replace return working with return None. The hook loses the local settings when origin supplies no base file | `src/lem/hooks/team_file.py:team_text` (topic 10) |
+| `test_the_fence_offers_the_line_with_its_prefix_before_each_test_run[after-and]` | `tests/hooks/test_load_fence.py` | Return None if line.lstrip().startswith("echo "). The command echo ok && pytest -q bypasses the slot count | `src/lem/hooks/test_runs.py:offered` (topic 6) |
+| `test_a_yes_of_the_hook_that_the_app_refuses_sends_nothing_and_leaves_no_file` | `tests/hooks/test_machine_yes.py` | Drop ge=0 from Load.start in src/lem/settings/machine.py. With collect = true and start = -1 the worker sends the request to the test transport | `src/lem/settings/load.py:machine_of` (topic 3) |
+| `test_the_hooks_machine_tables_are_the_apps_tables_of_the_machine_alone` | `tests/hooks/test_machine_yes.py` | Add "branch" to MACHINE_TABLES. A file the app refuses can start the hook handoff | `src/lem/hooks/machine_yes.py:said_yes` (topic 6) |
+| `test_outside_a_lem_repo_the_serve_hook_starts_no_server` | `tests/hooks/test_session_start.py` | When LEM_SERVE is not off, call where.checkout_of on the event directory and skip usable. The hook requests a server outside a Lem repository | `src/lem/hooks/serve.py:answer` (topic 12) |
+| `test_outside_a_lem_repo_the_start_only_exports_the_loaded_root` | `tests/hooks/test_session_start.py` | Call keep_root only if plugin and environ.get("LEM_TASK"). A shell outside a task loses the plugin version check | `src/lem/hooks/session.py:answer` (topic 6) |
+| `test_the_line_names_the_half_behind_with_its_update[older-app]` | `tests/hooks/test_versions.py` | In src/lem/hooks/versions.py change APP_UPDATE to brew upgrade pySilver/tap/plugin. The notice gives the wrong command | `src/lem/hooks/versions.py:ordered` (topic 12) |
+| `test_the_worker_sends_nothing_for_a_worktree_of_another_repository` | `tests/unit/addons/flow/test_corrections.py` | Omit common_dir(dot_git).parent == checkout. The worker sends a message from another repository | `src/lem/addons/corrections/switch.py:repository_uses_lem` (topic 3) |
+| `test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes[a-note]` | `tests/unit/asks/test_questions.py` | Lem approves a page after it discards the note on the Yes option. (*read.notes, pick.note or "") -> read.notes | `src/lem/app/asks/criteria_read.py:said_on` (topic 9) |
+| `test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes[a-page-lem-cannot-read]` | `tests/unit/asks/test_questions.py` | A page with a read fault can approve the criteria. if not text or read.faults: -> if not text: | `src/lem/app/asks/criteria_read.py:of_page` (topic 9) |
+| `test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one[a-yes-alone]` | `tests/unit/asks/test_questions.py` | Lem records No for a Yes in the Inbox without a note. The other row keeps a note and cannot check that approval | `src/lem/app/asks/criteria_read.py:of_inbox` (topic 5) |
+| `test_questions[C170-session]` | `tests/unit/asks/test_questions.py` | The session loses the key to answer the terminal question. open=keys, -> open=(), | `src/lem/app/asks/show.py:listed` (topic 6) |
+| `test_questions[C172-first-answer-stays]` | `tests/unit/asks/test_questions.py` | An Inbox reply replaces an earlier typed answer. The kept cases start with a page answer or an Inbox answer | `src/lem/model/asks/answering.py:answered_one` (topic 5) |
+| `test_merge_duty_names_whom_the_server_merges_for[a conflict at another head]` | `tests/unit/board/duties/test_merge_duty.py` | The server skips an agent merge when the forge has a conflict on another head. or forge.conflicts(look, record): -> or record.task.slug in look.seen: | `src/lem/board/duties/merge.py:merger_of` (topic 6) |
+| `test_merge_duty_names_whom_the_server_merges_for[the merge agent's read says merge]` | `tests/unit/board/duties/test_merge_duty.py` | The server skips all merges for the merge agent. The model accepts None | `src/lem/board/duties/merge.py:merger_of` (topic 6) |
+| `test_door_lets_in_only_the_request_its_listener_reads[act-local]` | `tests/unit/board/service/test_read_contract.py` | The board refuses the owner's local click to open the task session. if len(named) != 1 or named[0] not in origins: -> if len(named) != 1 or named[0] not in origins or from_here(request): | `src/lem/board/listener.py:page_refusal` (topic 6) |
+| `test_door_lets_in_only_the_request_its_listener_reads[door-no-login]` | `tests/unit/board/service/test_read_contract.py` | The tailnet door admits a request without a login. if not logins:\n        return ( -> if not logins:\n        return None\n        return ( | `src/lem/board/door.py:login_refusal` (topic 6) |
+| `test_door_lets_in_only_the_request_its_listener_reads[door-owner]` | `tests/unit/board/service/test_read_contract.py` | The door refuses the owner with a valid login. if len(logins) > 1 or named != owner.strip().casefold(): -> if len(logins) >= 1 or named != owner.strip().casefold(): | `src/lem/board/door.py:login_refusal` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-answered]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-building]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-dropped]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-landed]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-landing]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-open]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-planned]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-queued]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-ready]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-resumed]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_routes_only_read_and_each_page_opens_on_each_state[pages-shaping]` | `tests/unit/board/service/test_read_contract.py` | A GET writes a last-view file into the task. Each removed state checks the workspace and home for writes | `src/lem/board/pages/stamps.py:read_by` (topic 6) |
+| `test_each_wait_shows_once_with_the_whole_address_of_its_task_and_its_thread` | `tests/unit/board/service/test_waits_and_stream.py` | The interview hold links to the Inbox through a separate session notice. The interview question still waits in the terminal | `src/lem/board/views/waits/rows.py:wait` (topic 6) |
+| `test_the_stream_sends_each_change_the_part_that_changed_and_a_ping_when_quiet` | `tests/unit/board/service/test_waits_and_stream.py` | Change action="replace" to action="remove" in the Turbo Stream. A change removes the task card from the board | `src/lem/board/pages/parts.py:change` (topic 6) |
+| `test_a_moved_keg_hands_over_once_for_each_reason` | `tests/unit/board/test_server_start.py` | The Homebrew link moves to a new keg while the old keg stays. The old server skips the handover | `src/lem/board/replaced.py:replaced` (topic 6) |
+| `test_replaces[another-install-at-a-lower-release-with-other-settings]` | `tests/unit/board/test_server_start.py` | An older install takes the server back when its settings differ. return release.newer(mine.version, theirs.version)\n    return settings_differ -> return settings_differ or release.newer(mine.version, theirs.version)\n    return settings_differ | `src/lem/board/install.py:replaces` (topic 6) |
+| `test_replaces[the-same-install-with-another-commit]` | `tests/unit/board/test_server_start.py` | A new commit in the same package leaves the earlier build active. return settings_differ or mine != theirs\n\n\ndef named_replaces -> return settings_differ or mine.stamp != theirs.stamp\n\n\ndef named_replaces | `src/lem/board/install.py:replaces` (topic 6) |
+| `test_replaces[the-same-install-with-another-stamp]` | `tests/unit/board/test_server_start.py` | The source files change in a checkout with no build commit. The old server stays active | `src/lem/board/install.py:replaces` (topic 6) |
+| `test_replaces[the-same-install-with-other-settings]` | `tests/unit/board/test_server_start.py` | The same install keeps the previous door after a change. return settings_differ or mine != theirs\n\n\ndef named_replaces -> return mine != theirs\n\n\ndef named_replaces | `src/lem/board/install.py:replaces` (topic 6) |
+| `test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed[refused]` | `tests/unit/cli/test_uninstall_guards.py` | The uninstall deletes the remaining worktree after git refuses removal. The owner loses the changes that prevented removal | `src/lem/cli/uninstall/repos.py:removed_trees` (topic 2) |
+| `test_with_no_terminal_or_after_his_no_nothing_is_removed[False-uninstall-unattended]` | `tests/unit/cli/test_uninstall_guards.py` | A pipe can supply all to the uninstall prompt. The command can then remove worktrees without a terminal | `src/lem/cli/uninstall/command.py:run` (topic 2) |
+| `test_a_failed_inbox_withdrawal_keeps_the_approval_and_the_withdrawal_due[his-yes]` | `tests/unit/criteria/test_approve.py` | The owner approves the criteria. The write loses the answer and the withdrawal due on the Inbox ask | `src/lem/app/criteria/answer_yes.py:making` (topic 5) |
+| `test_criteria_approve[C093-typed-yes-to-changed-bytes]` | `tests/unit/criteria/test_approve.py` | A typed Yes with an explicit file skips the shown digest. The page case uses the default path | `src/lem/app/criteria/approve.py:make` (topic 9) |
+| `test_criteria_approve[C097-alone-of-their-request]` | `tests/unit/criteria/test_approve.py` | A daytime request from another person uses the night exception. Lem accepts an approval without the owner | `src/lem/model/criteria/alone_approval.py:of_the_day` (topic 9) |
+| `test_criteria_approve[C097-owner-of-their-request]` | `tests/unit/criteria/test_approve.py` | Lem attributes the owner's approval of a fast request with no hold to itself. by=asked.by, -> by="lem" if not task.hold and asked.sheet.size == "small" else asked.by, | `src/lem/model/criteria/approve.py:approval_of` (topic 5) |
+| `test_criteria_approve[C098-clear-read-of-the-current-text]` | `tests/unit/criteria/test_approve.py` | The clear read reports success and leaves no stored approval. approvals=(*criteria.approvals, approval), -> approvals=criteria.approvals if approval.by == 'read' else (*criteria.approvals, approval), | `src/lem/model/criteria/approve.py:recorded` (topic 5) |
+| `test_criteria_approve[C100-second-approval]` | `tests/unit/criteria/test_approve.py` | A later approval loses the reference to the approval it replaces. replaces=before[-1].number if before else None, -> replaces=None, | `src/lem/model/criteria/approve.py:approval_of` (topic 5) |
+| `test_criteria_change[C105-his-no-after-his-yes]` | `tests/unit/criteria/test_change.py` | The owner rejects a change after he approved another one. The rejected text stays in the criteria | `src/lem/model/asks/change_back.py:backed` (topic 5) |
+| `test_the_contract_mark[a-changed-case-step-moves-it]` | `tests/unit/criteria/test_contract.py` | The mark keeps only the criterion title. A change to a case step leaves the old proof valid | `src/lem/model/criteria/contract.py:mark` (topic 1) |
+| `test_the_criteria_reader[the-documented-form-reads-back]` | `tests/unit/criteria/test_contract.py` | Each new step erases the previous steps of the same criterion. The retained fence case has a single step | `src/lem/model/criteria/lines.py:worded` (topic 5) |
+| `test_breaker[C103-document-under-its-number-and-one-hold]` | `tests/unit/criteria/test_decisions.py` | The breaker holds the task with an empty document. files.publish(here.folder / made.document, raw) -> files.publish(here.folder / made.document, b"") | `src/lem/app/decisions/breaker.py:kept` (topic 6) |
+| `test_ladder[C106-two-personas-agree]` | `tests/unit/criteria/test_decisions.py` | The ladder reports agreement but loses the decision that the personas made. return marks.marked(book.added(record, taken, now), taken, now) -> return marks.marked(record, taken, now) if asked.by == 'personas' else marks.marked(book.added(record, taken, now), taken, now) | `src/lem/model/decisions/log.py:logged` (topic 5) |
+| `test_checks_hold[c009-stopped-run]` | `tests/unit/landing/green/test_checks.py` | A stopped run can pass the merge check. Replace 'checked.outcome != "passed"' with 'checked.outcome in {"red", "refused"}' | `src/lem/model/landing/checks.py:holds` (topic 7) |
+| `test_proof[c016-fails-on-the-branch]` | `tests/unit/landing/green/test_proof.py` | Lem records a failed branch test as a run without a problem. Replace 'checks_red.problem_of(passed, failed, carried, str(output))' with 'checks_red.problem_of(0, failed, carried, str(output))' | `src/lem/app/landing/checks_red_run.py:outcome` (topic 8) |
+| `test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-fails-on-the-tip-passes-on-the-base]` | `tests/unit/landing/green/test_review.py` | The pull request credits a test that passed on the base and failed on the tip. Replace 'run.red_on_base and run.green_on_tip' with 'run.red_on_base == run.green_on_tip' | `src/lem/app/landing/pr_criteria.py:proved` (topic 8) |
+| `test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-reviewed-merge-is-another-tree]` | `tests/unit/landing/green/test_review.py` | The rebase uses the last commit to check the review. An intervening commit can change the tree | `src/lem/model/landing/base.py:judged` (topic 1) |
+| `test_an_edit_of_the_settings_gets_the_full_set_at_the_least[c008-settings-edit-full-set]` | `tests/unit/landing/green/test_review.py` | The record says a settings edit needed only a read. Replace 'floor=floor_of(record, world, facts).kind' with 'floor="read"' | `src/lem/model/landing/review.py:decide` (topic 5) |
+| `test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]` | `tests/unit/landing/test_filing_names.py` | An item name can contain a parent path and replace a file outside the backlog. Replace 'r"[^\\W_]+"' with 'r"[\\w./\\\\]+"' | `src/lem/model/landing/item_names.py:slug_of` (topic 4) |
+| `test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]` | `tests/unit/landing/test_filing_names.py` | An item name can contain a slash and select a path below a link. Replace 'r"[^\\W_]+"' with 'r"[\\w./\\\\]+"' | `src/lem/model/landing/item_names.py:slug_of` (topic 4) |
+| `test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]` | `tests/unit/landing/test_filing_names.py` | This break admits both kinds of path separator. A backslash alone stays in a file name on macOS | `src/lem/model/landing/item_names.py:slug_of` (topic 4) |
+| `test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `tests/unit/landing/test_filing_names.py` | An item name can follow a link below the backlog. Replace 'r"[^\\W_]+"' with 'r"[\\w./\\\\]+"' | `src/lem/model/landing/item_names.py:slug_of` (topic 4) |
+| `test_forge_merge_answers_each_answer_has_its_result[behind]` | `tests/unit/landing/test_forge_merge_answers.py` | GitHub reports a stale base. Lem records a rule refusal and loses the approval | `src/lem/adapters/forge_gh_pulls.py:denied` (topic 5) |
+| `test_forge_merge_answers_each_answer_has_its_result[branch rule]` | `tests/unit/landing/test_forge_merge_answers.py` | A branch rule can start a conflict round for the merge agent. Replace 'return MergeDenied(kind="rule", said=said)' with 'return MergeDenied(kind="base", said=said)' | `src/lem/adapters/forge_gh_pulls.py:denied` (topic 5) |
+| `test_forge_merge_answers_each_answer_has_its_result[conflict]` | `tests/unit/landing/test_forge_merge_answers.py` | Lem records a conflict as a rule refusal. The merge agent misses its conflict round | `src/lem/adapters/forge_gh_pulls.py:denied` (topic 5) |
+| `test_a_proposal_adopts_only_the_pull_request_at_lems_recorded_push[other-head]` | `tests/unit/landing/test_git_acts.py` | Lem can edit a foreign pull request after an earlier push. Replace 'if found.head != pushed' with 'if not pushed' | `src/lem/model/landing/propose.py:adopted` (topic 2) |
+| `test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[a read that calls him]` | `tests/unit/landing/test_merge_authority.py` | The agent can merge despite its own call to the owner. Replace '(verdict and (read is None or read.verdict != "merge"), CALLS)' with '(verdict and read is None, CALLS)' | `src/lem/model/landing/merge.py:authority` (topic 7) |
+| `test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[a protected base]` | `tests/unit/landing/test_merge_evidence.py` | An approved merge can reach a protected base. Replace 'return guard or merge_recheck.refusal(record, world)' with 'return merge_recheck.refusal(record, world)' | `src/lem/model/landing/merge_evidence.py:base_side` (topic 7) |
+| `test_merge_line_an_approval_behind_the_front_starts_no_run[at the front]` | `tests/unit/landing/test_merge_line.py` | The task at the front fails to start its recheck. Replace 'if holder is None or holder == record.task.slug:' with 'if holder is None:' | `src/lem/model/landing/merge_front.py:resumes` (topic 6) |
+| `test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge at the front]` | `tests/unit/landing/test_merge_line.py` | The task at the front waits for itself at merge. Replace 'if holder is None or holder == slug:' with 'if holder is None:' | `src/lem/model/landing/merge_front.py:refusal` (topic 6) |
+| `test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge behind the front]` | `tests/unit/landing/test_merge_line.py` | The agent can merge another task before the recheck ends. Replace 'or front_refusal(record, world, stands=word(asked) or asked.standing)' with 'or (front_refusal(record, world, stands=word(asked) or asked.standing) if approved else None)' | `src/lem/model/landing/merge.py:decide` (topic 6) |
+| `test_merge_line_the_task_at_the_front[the front merged, the next approval holds it]` | `tests/unit/landing/test_merge_line.py` | A task that landed can block the next approval. Replace 'frozenset(("open", "landing"))' with 'frozenset(("open", "landing", "landed"))' | `src/lem/model/landing/merge_front.py:waits` (topic 6) |
+| `test_sessions[C181-board]` | `tests/unit/sessions/test_sessions.py` | Omit updated after a board open. The journal loses the owner's act | `src/lem/board/acts/going.py:opened` (topic 5) |
+| `test_sessions[C181-open]` | `tests/unit/sessions/test_sessions.py` | Omit the return of the live session. A second open starts a second session for the same task | `src/lem/app/sessions/opening.py:opened_held` (topic 6) |
+| `test_sessions[C2-job]` | `tests/unit/sessions/test_sessions.py` | Return pane in place of raise Unmarked(session). The job returns without the refusal | `src/lem/app/sessions/seen.py:marked` (topic 5) |
+| `test_sessions[C2-task]` | `tests/unit/sessions/test_sessions.py` | Return pane in place of raise Unmarked(session). Lem logs a false close for a live task and retries the close | `src/lem/app/sessions/seen.py:marked` (topic 5) |
+| `test_x079_the_copied_talk_writes_only_talk_md_in_the_state_folder` | `tests/unit/sessions/test_sessions.py` | Write to folder / 'task.json' in place of folder / TALK. The transcript replaces the task record | `src/lem/app/sessions/talking.py:written` (topic 5) |
+| `test_init_keeps_the_owners_ignore_lines_and_adds_each_missing_line_of_lems_once` | `tests/unit/settings/test_init.py` | Read known lines only if ignore.is_symlink(). Initialization overwrites the owner's rules in a plain .gitignore | `src/lem/app/init/setup.py:ignored` (topic 4) |
+| `test_init_takes_the_base_named_then_origins_default_never_the_checkouts_branch[origin-head]` | `tests/unit/settings/test_init.py` | Use main when origin names a default. Lem writes main in place of trunk | `src/lem/app/init/origin.py:default_branch` (topic 10) |
+| `test_path_of_the_rulings_from_a_tasks_worktree_is_the_main_checkouts` | `tests/unit/settings/test_init.py` | Use places.top_of(place.folder()) as the checkout. The task can supply its own file for the rulings | `src/lem/cli/path/command.py:run` (topic 10) |
+| `test_a_file_that_is_not_utf8_is_refused_by_name[local]` | `tests/unit/settings/test_load.py` | Read the local file as UTF-8 with errors='replace'. An invalid file supplies settings | `src/lem/settings/files.py:read` (topic 10) |
+| `test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[base-main-home]` | `tests/unit/settings/test_load.py` | In src/lem/settings/personal.py set Home.branch to dict[str, object] with default {}. Lem accepts forbidden branch keys in the home file | `src/lem/settings/reading.py:check` (topic 10) |
+| `test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[land-agent-home]` | `tests/unit/settings/test_load.py` | In src/lem/settings/personal.py set Home.branch to dict[str, object] with default {}. Lem accepts forbidden branch keys in the home file | `src/lem/settings/reading.py:check` (topic 10) |
+| `test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[protected-main-home]` | `tests/unit/settings/test_load.py` | In src/lem/settings/personal.py set Home.branch to dict[str, object] with default {}. Lem accepts forbidden branch keys in the home file | `src/lem/settings/reading.py:check` (topic 10) |
+| `test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent[home]` | `tests/unit/settings/test_load.py` | Skip the land.owner_said override in merged. The effective settings show agent when the owner's home file requires owner | `src/lem/settings/effective.py:merged` (topic 10) |
+| `test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent[team-agent]` | `tests/unit/settings/test_load.py` | Drop mine and from own_land. pr_head.careful tells the owner that his files require him to merge an agent task | `src/lem/settings/landing.py:landing_of` (topic 10) |
+| `test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent[team-and-local]` | `tests/unit/settings/test_load.py` | Set own_land=mine. The pull request attributes the owner's merge to his own files alone when the team says owner too | `src/lem/settings/landing.py:landing_of` (topic 10) |
+| `test_a_command_refuses_a_folder_of_his_with_no_marker_and_writes_nothing[state]` | `tests/unit/settings/test_owned_folders.py` | Call folders.marked only when form(state) == 'empty'. Lem writes .gitignore in an unmarked state folder that contains the owner's file | `src/lem/store/guard.py:writable` (topic 4) |
+| `test_a_hook_does_not_claim_a_folder_of_his_with_no_marker[home]` | `tests/unit/settings/test_owned_folders.py` | Refuse only folders with events.jsonl. Lem marks the owner's home or state folder that contains notes.txt | `src/lem/hooks/marker.py:ours` (topic 4) |
+| `test_a_hook_does_not_claim_a_folder_of_his_with_no_marker[state]` | `tests/unit/settings/test_owned_folders.py` | Refuse only folders with events.jsonl. Lem marks the owner's home or state folder that contains notes.txt | `src/lem/hooks/marker.py:ours` (topic 4) |
+| `test_a_default_that_leaves_lems_line_alone_in_a_linked_file_keeps_the_link` | `tests/unit/settings/test_set.py` | Use emptied and (edit.scope == places.Scope.local or not edit.path.is_symlink()). A reset removes the owner's link in the repository | `src/lem/settings/edit.py:written` (topic 4) |
+| `test_a_link_the_set_cannot_follow_is_refused_and_nothing_changes[broken]` | `tests/unit/settings/test_set.py` | Unlink a local symlink when path.exists() is false before the team-file check. A set erases a broken link or one in a loop | `src/lem/settings/edit.py:unshared` (topic 4) |
+| `test_a_link_the_set_cannot_follow_is_refused_and_nothing_changes[loop]` | `tests/unit/settings/test_set.py` | Unlink a local symlink when path.exists() is false before the team-file check. A set erases a broken link or one in a loop | `src/lem/settings/edit.py:unshared` (topic 4) |
+| `test_a_set_keeps_the_owners_comments_and_other_keys_byte_for_byte` | `tests/unit/settings/test_set.py` | After tomlkit.dumps(doc), replace each line with line.partition(' #')[0] if it contains '='. The rewrite erases an inline comment on an existing key | `src/lem/settings/edit.py:changed` (topic 4) |
+| `test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link` | `tests/unit/settings/test_set.py` | After tomlkit.dumps(doc), replace each line with line.partition(' #')[0] if it contains '='. The rewrite erases an inline comment on an existing key | `src/lem/settings/edit.py:changed` (topic 4) |
+| `test_a_tasks_branch_sets_none_of_the_rules_it_is_judged_by` | `tests/unit/settings/test_team_file.py` | Take checks from files.read(checkout / places.TEAM, name) before conversion. A task branch replaces the required make test with true | `src/lem/settings/load.py:team_of` (topic 10) |
+| `test_a_write_that_keeps_an_ended_status_still_goes[answered]` | `tests/unit/store/test_ended_write.py` | Return record before the write if status in ENDED, changed.task == task, changed.landing == record.landing and len(changed.journal) > len(record.journal). The store drops a journal entry | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_keeps_an_ended_status_still_goes[dropped]` | `tests/unit/store/test_ended_write.py` | Return record before the write if status in ENDED, changed.task == task, changed.landing == record.landing and len(changed.journal) > len(record.journal). The store drops a journal entry | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_keeps_an_ended_status_still_goes[landed]` | `tests/unit/store/test_ended_write.py` | Return record before the write if status in ENDED, changed.task == task, changed.landing == record.landing and len(changed.journal) > len(record.journal). The store drops a journal entry | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-landing]` | `tests/unit/store/test_ended_write.py` | Add and after != 'landing' to the guard. The store lets a writer reopen an ended task as landing | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-open]` | `tests/unit/store/test_ended_write.py` | Add and after != 'open' to the guard. The store lets a writer reopen an ended task as open | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-planned]` | `tests/unit/store/test_ended_write.py` | Add and after != 'planned' to the guard. The store lets a writer reopen an ended task as planned | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-queued]` | `tests/unit/store/test_ended_write.py` | Add and after != 'queued' to the guard. The store lets a writer reopen an ended task as queued | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-ready]` | `tests/unit/store/test_ended_write.py` | Add and after != 'ready' to the guard. The store lets a writer reopen an ended task as ready | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-shaping]` | `tests/unit/store/test_ended_write.py` | Add and after != 'shaping' to the guard. The store lets a writer reopen an ended task as shaping | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[dropped-landing]` | `tests/unit/store/test_ended_write.py` | Add and after != 'landing' to the guard. The store lets a writer reopen an ended task as landing | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[dropped-open]` | `tests/unit/store/test_ended_write.py` | Add and after != 'open' to the guard. The store lets a writer reopen an ended task as open | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[dropped-planned]` | `tests/unit/store/test_ended_write.py` | Add and after != 'planned' to the guard. The store lets a writer reopen an ended task as planned | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[dropped-queued]` | `tests/unit/store/test_ended_write.py` | Add and after != 'queued' to the guard. The store lets a writer reopen an ended task as queued | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[dropped-ready]` | `tests/unit/store/test_ended_write.py` | Add and after != 'ready' to the guard. The store lets a writer reopen an ended task as ready | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[dropped-shaping]` | `tests/unit/store/test_ended_write.py` | Add and after != 'shaping' to the guard. The store lets a writer reopen an ended task as shaping | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[landed-landing]` | `tests/unit/store/test_ended_write.py` | Add and after != 'landing' to the guard. The store lets a writer reopen an ended task as landing | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[landed-open]` | `tests/unit/store/test_ended_write.py` | Add and after != 'open' to the guard. The store lets a writer reopen an ended task as open | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[landed-planned]` | `tests/unit/store/test_ended_write.py` | Add and after != 'planned' to the guard. The store lets a writer reopen an ended task as planned | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[landed-queued]` | `tests/unit/store/test_ended_write.py` | Add and after != 'queued' to the guard. The store lets a writer reopen an ended task as queued | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[landed-ready]` | `tests/unit/store/test_ended_write.py` | Add and after != 'ready' to the guard. The store lets a writer reopen an ended task as ready | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[landed-shaping]` | `tests/unit/store/test_ended_write.py` | Add and after != 'shaping' to the guard. The store lets a writer reopen an ended task as shaping | `src/lem/store/tasks.py:update_held` (topic 5) |
+| `test_keep_days_come_from_the_local_file_before_the_teams[10-3-kept0]` | `tests/unit/store/test_keep_days.py` | Use max(loaded.settings.state.keep_days, team_of(checkout).state.keep_days). The team's longer period defeats the local value | `src/lem/app/retention_days.py:kept` (topic 10) |
+| `test_keep_days_come_from_the_local_file_before_the_teams[10-None-kept2]` | `tests/unit/store/test_keep_days.py` | Use State().keep_days and DEFAULT unless loaded.sources.get(KEY) == str(LOCAL). The team value disappears when the local file omits the key | `src/lem/app/retention_days.py:kept` (topic 10) |
+| `test_prune[c090_a_link_to_a_path_outside_the_state_folder_stays_with_its_target]` | `tests/unit/store/test_prune.py` | Call self.unlinked(path) on a link inside the task. The owner's link disappears | `src/lem/store/retention/files.py:Removal.inside` (topic 4) |
+| `test_prune[c091_a_task_whose_record_does_not_read_keeps_its_panel]` | `tests/unit/store/test_prune.py` | When writable returns None, retry tasks.read(top, name). Return True on Refusal | `src/lem/store/retention/live.py:ended` (topic 5) |
+| `test_store[c081_a_corrupt_record_is_refused_as_unread_and_every_refuses]` | `tests/unit/store/test_store.py` | Reraise Unread if type(error.__cause__) is msgspec.DecodeError. A truncated file causes a fault | `src/lem/store/tasks.py:read` (topic 6) |
+| `test_store[c082_a_naive_time_is_a_fault_and_no_record_is_written]` | `tests/unit/store/test_store.py` | Write msgspec.json.format(msgspec.json.encode(first), indent=2) plus a newline in place of encode(first). The store accepts an opening time without a zone | `src/lem/store/tasks.py:create` (topic 5) |
+| `test_store[c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes]` | `tests/unit/store/test_store.py` | Pass forms.SCHEMA in place of record.schema. The store can overwrite a record of another form | `src/lem/store/tasks.py:writable` (topic 5) |
+| `test_a_sync_drops_only_its_own_merge_and_keeps_a_builders_commit[builder-apart]` | `tests/unit/task/test_feature_git_acts.py` | Return start when sync_merge finds no merge. A sync resets a builder's commit after the branches diverge | `src/lem/app/tasks/sync_tip.py:own_merge` (topic 2) |
+| `test_moves[C074]` | `tests/unit/task/test_moves.py` | Return None for a start over in ENDED. A repeat move to answered with a report can log a false start over on an ended task | `src/lem/model/task/table.py:refusal` (topic 5) |
+| `test_moves[C075]` | `tests/unit/task/test_moves.py` | Remove now not in LANDING. An extra start over on ready can archive reviews and clear the approval | `src/lem/model/task/table.py:landing_refusal` (topic 5) |
+| `test_a_backlog_item_an_ended_task_started_from_is_claimed_by_the_new_task[answered]` | `tests/unit/task/test_open.py` | After the holder check, set backlog_item=None when any other task names the same path. The new record loses its source | `src/lem/model/task/claim.py:claimed` (topic 5) |
+| `test_a_backlog_item_an_ended_task_started_from_is_claimed_by_the_new_task[dropped]` | `tests/unit/task/test_open.py` | After the holder check, set backlog_item=None when any other task names the same path. The new record loses its source | `src/lem/model/task/claim.py:claimed` (topic 5) |
+| `test_a_backlog_item_an_ended_task_started_from_is_claimed_by_the_new_task[landed]` | `tests/unit/task/test_open.py` | After the holder check, set backlog_item=None when any other task names the same path. The new record loses its source | `src/lem/model/task/claim.py:claimed` (topic 5) |
+| `test_a_fresh_worktree_is_cut_on_the_tasks_branch_from_origins_base_after_a_fetch` | `tests/unit/task/test_worktree.py` | Call given.git.fast_forward(checkout, start) in fetched when the tips of HEAD and start differ. A request for a worktree moves the main checkout | `src/lem/app/tasks/heads.py:fetched` (topic 2) |
+| `test_a_plain_folder_at_the_path_is_refused_with_no_fetch_no_branch_and_no_worktree` | `tests/unit/task/test_worktree.py` | Allow found is None in on_branch. Lem gives the builder a plain folder in the main checkout | `src/lem/app/tasks/heads.py:on_branch` (topic 13) |
+| `test_a_worktree_on_another_branch_or_on_the_base_is_refused_and_nothing_moves[asked-main]` | `tests/unit/task/test_worktree.py` | Take record.task.branch before asked. The request names main | `src/lem/app/tasks/where.py:named` (topic 2) |
+| `test_a_worktree_on_another_branch_or_on_the_base_is_refused_and_nothing_moves[detached]` | `tests/unit/task/test_worktree.py` | Allow found is None in on_branch. Lem gives the builder a detached worktree | `src/lem/app/tasks/heads.py:on_branch` (topic 13) |
+| `test_a_worktree_on_another_branch_or_on_the_base_is_refused_and_nothing_moves[main]` | `tests/unit/task/test_worktree.py` | Skip on_branch when heads.branch_on(path) == team.branch.base. The builder gets a worktree on the base | `src/lem/app/tasks/worktree.py:made` (topic 13) |
+| `test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-no-merge]` | `tests/unit/landing/green/test_review.py` | Take a rebase for which git showed no merge of the reviewed tip as carried (after.reviewed is None or rebased.carried(...)). The review carries onto the new tip (this repair's run) | `src/lem/model/landing/base.py:judged` (topic 1) |
+| `test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold` | `tests/unit/landing/test_review.py` | Count the files of lowered bars not held by their folder. Two such files in one folder need one must-fix only (this repair's run) | `src/lem/model/landing/review_form.py:bar_refused` (topic 1) |
+| `test_a_failed_inbox_withdrawal_keeps_the_approval_and_the_withdrawal_due[alone]` | `tests/unit/criteria/test_approve.py` | Write his Yes on the criteria wait for an approval without him (asked.by in ENDS_WAIT for asked.by == OWNER). The record says he answered a question he never saw (this repair's run) | `src/lem/model/criteria/approve.py:approved` (topic 9) |
+| `test_the_contract_mark[a-changed-criterion-moves-it]` | `tests/unit/criteria/test_contract.py` | Drop the first line of each expected text before the mark. A changed sentence of a criterion with a case leaves the mark as it was (this repair's run) | `src/lem/model/criteria/contract.py:mark` (topic 1) |
+| `test_cli[C203-returned-fault]` | `tests/unit/cli/test_commands.py` | Give exit 0 to an envelope that carries a fault (return DONE for return FAILED). An agent or a check reads a failed step as done (this repair's run) | `src/lem/cli/output.py:exit_code` (topic 7) |
+| `test_cli[C203-wrong-call]` | `tests/unit/cli/test_commands.py` | Give exit 0 to a call with a wrong word or option (return output.DONE for return wrong.exit_code). An agent or a check takes the step it never ran as done (this repair's run) | `src/lem/cli/lazy.py:clicked` (topic 7) |
+| `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` | `tests/browser/test_panel_screens.py` | Give raw HTML of a task Markdown file to the page as it is (return Vo(e)??e for return Vo(e)??Z(e)). Its script runs in his board page and can post the session act without his click, against the ruling that only his own act selects a session (this repair's run) | `skills/lem/assets/vendor/board-app.js` (topic 6) |
+
+**Where this repair's runs and the lens-holes read disagree.** Seven inputs that the read gave
+another catcher, or no topic, fail alone on a break of this repair, a break of another line than
+the read's: `c007-no-merge` of the carry case, `test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold`,
+the row `alone` of the failed Inbox withdrawal, `a-changed-criterion-moves-it` of the contract's
+mark, `C203-returned-fault` and `C203-wrong-call` of `test_cli`, and the browser case of the
+artifacts tab. The runs decide: each came back. The two rows of `test_cli` reach topic 7 by the
+record's own line of that test, which keeps its rows of a refusal and a not-ok envelope that exit
+0. The browser case reaches topic 6: a script in a task's Markdown that the board runs can post
+the session act, which only his own click may take; the whole browser level of a969e85d9 on that
+break failed only this case (`1 failed, 15 passed in 76.90s`). The break of the plugin's name
+(`sal-plugin-name`), which the five fast levels do not fail, fails the kept journey
+`tests/journeys/test_plugin_agents.py` (`1 failed in 0.32s`, clean `1 passed in 0.24s`), so
+`tests/journeys/test_plugin_load.py` stays cut.
+
+**Every break and its result.**
+
+| Batch | Break | File and line | Failed on the branch | Last line |
+|---|---|---|---|---|
+| review2 | `r2-team-text-none` | `src/lem/hooks/team_file.py:54` | `contract/test_settings_source.py::test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[no_commit_of_the_file]`, and 2 more | `3 failed, 7 passed in 5.01s` |
+| review2 | `r2-marked-no-raise` | `src/lem/app/sessions/seen.py:95` | `unit/sessions/test_sessions.py::test_sessions[C2-job]`, and 1 more | `2 failed, 11 passed in 3.87s` |
+| review2 | `r2-unattended` | `src/lem/cli/uninstall/command.py:97` | `unit/cli/test_uninstall_guards.py::test_with_no_terminal_or_after_his_no_nothing_is_removed[False-uninstall-unattended]` | `1 failed, 15 passed in 2.08s` |
+| review2 | `r2-door-no-login` | `src/lem/board/door.py:59` | `unit/board/service/test_read_contract.py::test_door_lets_in_only_the_request_its_listener_reads[door-no-login]` | `1 failed, 8 passed, 2 warnings in 2.48s` |
+| review2 | `r2-said-on-note` | `src/lem/app/asks/criteria_read.py:38` | `unit/asks/test_questions.py::test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes[a-note]` | `1 failed, 4 passed in 1.17s` |
+| review2 | `r2-of-page-faults` | `src/lem/app/asks/criteria_read.py:49` | `unit/asks/test_questions.py::test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes[a-page-lem-cannot-read]` | `1 failed, 4 passed in 1.45s` |
+| late | `late-only-waiting-asks` | `src/lem/app/asks/inbox_thread.py:86` | `unit/asks/test_questions.py::test_his_words_in_a_late_inbox_answer_reach_the_session_once` | `1 failed, 1485 passed, 8 warnings in 57.53s` |
+| parts | `t1-check-failed` | `src/lem/model/landing/green_checks.py:45` | `unit/landing/green/test_green.py::test_green_gives_the_keys_of_each_input[c002-red]`, and 6 more | `7 failed, 186 passed in 3.54s` |
+| parts | `t1-must-fix` | `src/lem/model/landing/green_review.py:69` | `unit/addons/outside/test_review_stop_delivery.py::test_an_open_task_shows_the_way_to_restore_its_review_stop_after_an_update[stop]`, and 8 more | `9 failed, 183 passed in 3.50s` |
+| parts | `t1-criterion-changed` | `src/lem/model/landing/green.py:168` | `model/test_green.py::test_a_criterion_changed_with_no_decision_behind_it_is_a_reason_in_its_own_words`, and 3 more | `4 failed, 190 passed in 3.48s` |
+| parts | `t1-bar-no-reason` | `src/lem/model/landing/bar.py:100` | `unit/landing/test_review.py::test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decides` | `1 failed, 52 passed in 1.07s` |
+| parts | `t1-bar-reason-not-held` | `src/lem/model/landing/bar.py:100` | `unit/landing/green/test_green.py::test_green_gives_the_keys_of_each_input[c004-no-verdict-fast]`, and 11 more | `12 failed, 41 passed in 1.19s` |
+| parts | `t2-push` | `src/lem/app/landing/propose.py:169` | `unit/landing/test_autonomous_pull.py::test_the_proposal_writes_the_owners_merge_mark_and_names_him_who_merges[auto]`, and 2 more | `3 failed in 1.16s` |
+| parts | `t2-merge-base-moved` | `src/lem/model/landing/merge_evidence.py:90` | `model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` | `1 failed, 1485 passed, 8 warnings in 52.50s` |
+| parts | `t2-removed-worktree-or-branch` | `src/lem/model/landing/clean.py:200` | `histories/test_endings.py::test_a_task_that_ended_before_its_request_loses_only_its_worktree[answered-the`, and 6 more | `7 failed, 3 passed in 1.50s` |
+| parts | `t2-protected-branch` | `src/lem/model/landing/invariants.py:35` | `contract/test_protected_feature_push.py::test_a_protected_branch_receives_no_push[landing]`, and 6 more | `7 failed, 75 passed in 8.82s` |
+| parts | `t3-worker` | `src/lem/addons/corrections/worker.py:62` | `unit/addons/flow/test_corrections.py::test_the_repositorys_own_yes_sends_nothing`, and 1 more | `2 failed, 4 passed in 1.00s` |
+| parts | `t3-hook` | `src/lem/hooks/machine_yes.py:18` | `hooks/test_machine_yes.py::test_the_hook_and_the_app_say_yes_to_the_same_machine_files[no]`, and 1 more | `2 failed, 6 passed in 0.72s` |
+| parts | `t4-file-in-repo` | `src/lem/app/init/setup.py:96` | `unit/settings/test_init.py::test_init_refuses_a_settings_file_that_exists_and_changes_nothing` | `1 failed, 1485 passed, 8 warnings in 57.09s` |
+| parts | `t4-settings` | `src/lem/settings/edit.py:75` | `unit/settings/test_set.py::test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays`, and 7 more | `8 failed, 12 passed in 1.76s` |
+| parts | `t4-home` | `src/lem/kernel/folders.py:59` | `unit/settings/test_owned_folders.py::test_a_command_refuses_a_folder_of_his_with_no_marker_and_writes_nothing[home]` | `1 failed, 552 passed, 5 warnings in 31.12s` |
+| parts | `t4-skill-name` | `skills/lem-panel/SKILL.md:2` | `hooks/test_plugin_shape.py::test_the_skill_and_agent_names_are_local_to_lem`, and 1 more | `2 failed, 1484 passed, 8 warnings in 57.08s` |
+| parts | `t5-decisions` | `src/lem/model/decisions/book.py:66` | `unit/asks/test_change_ask.py::test_a_change_of_his_help_and_its_one_yes_or_no_are_one_write`, and 17 more | `18 failed, 28 passed in 3.46s` |
+| parts | `t5-approved-criteria` | `src/lem/model/criteria/plan.py:43` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones`, and 2 more | `3 failed, 3 passed in 1.61s` |
+| parts | `t5-second-task-same-name` | `src/lem/store/tasks.py:83` | `unit/store/test_store.py::test_store[c078_a_second_create_of_one_slug_is_refused_and_the_first_stays_whole]` | `1 failed, 378 passed, 5 warnings in 24.45s` |
+| parts | `t5-stale-write` | `src/lem/store/tasks.py:102` | `unit/criteria/test_decisions.py::test_two_decisions_written_at_one_moment_get_two_numbers_and_both_stay`, and 2 more | `3 failed, 233 passed in 7.72s` |
+| parts | `t5-read-outside-lock` | `src/lem/store/tasks.py` | not run: the text is not in the file (2 matches of old) |  |
+| parts | `t6-ruling-cronn` | `src/lem/cli/doctor/tool_words.py:178` | `unit/settings/doctor/test_tools.py::test_cronn_is_optional_for_the_night_and_the_retro_and_names_its_formula` | `1 failed, 1485 passed, 8 warnings in 40.27s` |
+| parts | `t7-checks-not-passed` | `src/lem/model/landing/checks.py:122` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-fails-on-the-tip]`, and 2 more | `3 failed, 61 passed in 3.13s` |
+| parts | `t7-person-should-merge` | `src/lem/model/landing/merge.py:103` | `unit/landing/test_autonomous_pull.py::test_the_merge_agent_may_not_merge_a_task_without_the_owner_mark_or_not[auto]`, and 2 more | `3 failed, 54 passed in 3.13s` |
+| parts | `t8-passes-on-base` | `src/lem/model/landing/green_checks.py:53` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-passes-on-the-base]` | `1 failed, 193 passed in 3.60s` |
+| parts | `t8-another-criterion` | `src/lem/model/landing/green_proof.py:86` | `unit/landing/green/test_proof.py::test_proof_verdict[c019-one-command-under-two-criteria-one-verdict]`, and 1 more | `2 failed, 21 passed in 1.29s` |
+| parts | `t8-verdict-ignored` | `src/lem/model/landing/green_proof.py:150` | `unit/landing/green/test_proof.py::test_proof_verdict[c021-a-changed-base-exit]`, and 10 more | `11 failed, 186 passed in 3.38s` |
+| parts | `t9-decision-without-him` | `src/lem/model/criteria/alone_approval.py:98` | `unit/owner/test_autonomous_asks.py::test_a_task_with_him_refuses_alone_and_names_why_and_the_fix` | `1 failed, 2 passed in 0.93s` |
+| parts | `t9-missing-from-pr` | `src/lem/app/landing/pr_decisions.py:100` | `unit/landing/test_short_body.py::test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_as_its_line`, and 1 more | `2 failed, 10 passed in 1.18s` |
+| parts | `t10-branch-file` | `src/lem/settings/base.py:131` | `contract/test_settings_source.py::test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[a_base_that_names_another]`, and 5 more | `6 failed, 10 passed in 4.23s` |
+| parts | `t10-default-nobody-chose` | `src/lem/settings/load.py:112` | `unit/settings/test_load.py::test_team_of_reads_the_teams_file_and_base_of_names_the_base` | `1 failed, 40 passed in 5.75s` |
+| parts | `t11-hook-hangs` | `src/lem/hooks/claims.py:43` | `unit/sessions/test_hook_rules.py::test_one_message_is_claimed_once_and_a_stale_claim_gives_way` | `1 failed in 0.63s` |
+| parts | `t11-hook-slows` | `src/lem/hooks/corrections.py:18` | `unit/addons/flow/test_corrections.py::test_the_hooks_reach_no_writer_of_lems_home`, and 3 more | `4 failed, 1482 passed, 8 warnings in 40.56s` |
+| parts | `t11-app-exit` | `src/lem/hooks/main.py:94` | `hooks/test_entry.py::test_a_hook_that_fails_and_an_app_that_is_not_whole_say_nothing_and_exit_0` | `1 failed, 2 passed in 0.66s` |
+| parts | `t11-wrapper-exit` | `hooks/run:66` | `hooks/test_corrections.py::test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read` | `1 failed, 1485 passed, 8 warnings in 40.01s` |
+| parts | `t12-release` | `src/lem/kernel/release.py:28` | `unit/board/duties/test_wakes.py::test_a_task_begun_two_releases_back_is_woken_for_its_conflict_and_its_merge`, and 20 more | `21 failed, 1465 passed, 8 warnings in 39.53s` |
+| parts | `t12-hook-starts` | `src/lem/hooks/serve.py:40` | `unit/sessions/test_hook_rules.py::test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_it_is_off` | `1 failed in 0.61s` |
+| parts | `t12-marketplace-tag` | `.claude-plugin/marketplace.json` | not run: the text is not in the file (0 matches of old) |  |
+| parts | `t12-hooks-manifest` | `hooks/hooks.json:8` | `hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags`, and 1 more | `2 failed, 1484 passed, 8 warnings in 38.53s` |
+| parts | `t13-branch-not-owned` | `src/lem/app/landing/stop_files.py:112` | `unit/landing/test_stop_merge.py::test_a_worktree_off_the_task_branch_cannot_file_or_push[None]`, and 1 more | `2 failed, 14 passed in 3.68s` |
+| parts | `t13-git-elsewhere` | `src/lem/app/init/origin.py:47` | `unit/settings/test_init.py::test_origin_is_the_checkouts_own_whatever_the_environment_names` | `1 failed, 4 passed in 2.32s` |
+| parts | `t2-merge-head-moved` | `src/lem/model/landing/merge_evidence.py:97` | `model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` | `1 failed, 1485 passed, 8 warnings in 37.72s` |
+| parts | `t7-protected-merge-guard` | `src/lem/model/landing/merge_evidence.py:140` | `unit/landing/test_merge_evidence.py::test_merge_evidence_the_merge_agent_merges_nothing_into_a_protected_base` | `1 failed, 33 passed in 2.34s` |
+| parts | `two-release-went-on` | `src/lem/store/tasks.py:140` | `unit/store/test_release_pair.py::test_release_pair[c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path]` | `1 failed, 227 passed in 7.36s` |
+| parts | `re-c23-resumes-front` | `src/lem/model/landing/merge_front.py:135` | `unit/landing/test_merge_line.py::test_merge_line_an_approval_behind_the_front_starts_no_run` | `1 failed, 1 passed in 0.70s` |
+| parts | `re-d12-follow-main` | `src/lem/app/landing/merge_world.py:88` | `unit/landing/test_git_acts.py::test_the_base_follows_in_the_checkout_on_the_base_only` | `1 failed in 0.98s` |
+| parts | `re-d13-follow-linked` | `src/lem/app/landing/merge_world.py:91` | `unit/landing/test_git_acts.py::test_the_base_follows_in_the_checkout_on_the_base_only` | `1 failed in 1.01s` |
+| parts | `re-t3-k01-keep-days-team` | `src/lem/app/retention_days.py:21` | `unit/store/test_keep_days.py::test_keep_days_come_from_the_local_file_before_the_teams[3-10-kept0]` | `1 failed, 13 passed in 1.98s` |
+| parts | `base-t11-wrapper-exit` | `hooks/run:66` | `hooks/test_corrections.py::test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read` | `1 failed, 1485 passed, 8 warnings in 39.18s` |
+| fixups | `t5-read-outside-lock-again` | `src/lem/store/tasks.py` | not run: `lem` refused for its version |  |
+| fixups | `t12-marketplace-tag-now` | `.claude-plugin/marketplace.json` | not run: `lem` refused for its version |  |
+| fixups | `d22-git-timeout-empty-again` | `src/lem/adapters/git_cli_shell.py` | not run: `lem` refused for its version |  |
+| fixups | `t3-s02-change-now-outside-lock` | `src/lem/store/tasks.py` | not run: `lem` refused for its version |  |
+| fixups | `t3-s07-every-skips-unread-again` | `src/lem/store/task_file.py` | not run: `lem` refused for its version |  |
+| board-sessions | `board-sessions-md-his-reason` | `src/lem/model/owner/merging.py:94` | `unit/owner/test_waiting.py::test_a_new_criteria_approval_gives_the_merge_to_the_owner` | `1 failed, 11 passed in 1.70s` |
+| board-sessions | `board-sessions-open-second-session` | `src/lem/app/sessions/opening.py:78` | none of the five fast levels | `1486 passed, 8 warnings in 39.15s` |
+| board-sessions | `board-sessions-carries-none` | `src/lem/app/sessions/seen.py:57` | `unit/asks/test_inbox_wakes.py::test_inbox[C174-ask]`, and 12 more | `13 failed, 18 passed in 2.14s` |
+| board-sessions | `board-sessions-talk-no-guard` | `src/lem/app/sessions/talking.py:97` | none of the five fast levels | `1486 passed, 8 warnings in 37.68s` |
+| board-sessions | `board-sessions-ignore-empty` | `src/lem/store/guard.py:42` | `unit/addons/outside/test_experts.py::test_brief_and_shared_pick`, and 1 more | `2 failed, 435 passed, 5 warnings in 19.20s` |
+| landing-merge | `landing-merge-forge-behind-as-rule` | `src/lem/adapters/forge_gh_pulls.py:204` | none of the five fast levels | `1486 passed, 8 warnings in 39.29s` |
+| landing-merge | `landing-merge-inv-base-deletes` | `src/lem/model/landing/invariants.py:31` | `model/test_clean.py::test_nothing_goes_from_a_protected_branch_or_a_worktree_with_changes` | `1 failed, 1485 passed, 8 warnings in 40.51s` |
+| landing-merge | `landing-merge-inv-base-pushes` | `src/lem/model/landing/invariants.py:31` | `unit/landing/test_git_acts.py::test_a_proposal_from_a_protected_branch_or_the_base_pushes_and_writes_nothing[base]`, and 1 more | `2 failed, 80 passed in 5.57s` |
+| landing-merge | `landing-merge-inv-protected-merges` | `src/lem/model/landing/invariants.py:35` | `unit/landing/test_merge_evidence.py::test_merge_evidence_the_merge_agent_merges_nothing_into_a_protected_base` | `1 failed, 81 passed in 5.71s` |
+| landing-merge | `landing-merge-inv-protected-deletes` | `src/lem/model/landing/invariants.py:35` | `model/test_clean.py::test_nothing_goes_from_a_protected_branch_or_a_worktree_with_changes` | `1 failed, 1485 passed, 8 warnings in 38.17s` |
+| landing-merge | `landing-merge-inv-protected-pushes` | `src/lem/model/landing/invariants.py:35` | `contract/test_protected_feature_push.py::test_a_protected_branch_receives_no_push[landing]`, and 5 more | `6 failed, 76 passed in 5.74s` |
+| landing-merge | `landing-merge-adopt-with-no-push` | `src/lem/model/landing/propose.py:94` | `unit/landing/test_stop_merge.py::test_a_pull_request_somebody_else_opened_on_the_branch_is_refused_before_any_write` | `1 failed, 27 passed in 3.96s` |
+| landing-merge | `landing-merge-clean-base-in-tip` | `src/lem/model/landing/clean.py:181` | `histories/test_endings.py::test_a_request_closed_on_the_forge_drops_the_task_and_its_cleanup_keeps_his_commits`, and 2 more | `3 failed in 0.72s` |
+| landing-merge | `landing-merge-approved-flag` | `src/lem/model/landing/merge.py:233` | `histories/test_owner_merge.py::test_his_word_refused_for_the_base_stands_and_the_server_requires_new_checks` | `1 failed, 36 passed in 2.42s` |
+| landing-merge | `landing-merge-owner-protected-base` | `src/lem/model/landing/merge_evidence.py:142` | none of the five fast levels | `1486 passed, 8 warnings in 36.61s` |
+| landing-merge | `landing-merge-intent-by-merger` | `src/lem/model/landing/merge_call.py:102` | `unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows`, and 2 more | `3 failed, 13 passed in 2.39s` |
+| landing-merge | `landing-merge-front-lets-merger-by` | `src/lem/model/landing/merge_front.py:157` | none of the five fast levels | `1486 passed, 8 warnings in 39.34s` |
+| landing-merge | `landing-merge-inv-target-any` | `src/lem/model/landing/invariants.py:51` | `model/test_reconcile.py::test_an_intent_is_replaced_only_by_what_the_forge_shows` | `1 failed, 1485 passed, 8 warnings in 38.67s` |
+| landing-merge | `landing-merge-reconcile-base-of-pull` | `src/lem/model/landing/reconcile.py:134` | `model/test_reconcile.py::test_an_intent_is_replaced_only_by_what_the_forge_shows` | `1 failed, 1485 passed, 8 warnings in 38.19s` |
+| landing-green | `landing-green-holds-new-tip` | `src/lem/model/landing/checks.py:106` | `histories/test_run_counts.py::test_a_green_run_whose_base_moved_with_a_conflict_runs_again_on_the_new_base` | `1 failed, 68 passed in 2.78s` |
+| landing-green | `landing-green-holds-stopped-run` | `src/lem/model/landing/checks.py:122` | none of the five fast levels | `1486 passed, 8 warnings in 37.39s` |
+| landing-green | `landing-green-holds-criteria-moved` | `src/lem/model/landing/checks.py:143` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-criteria-changed-since-the-run]` | `1 failed, 58 passed in 2.76s` |
+| landing-green | `landing-green-write-digest-ignored` | `src/lem/model/landing/checks.py:208` | `unit/landing/green/test_checks.py::test_criteria_changed_while_the_checks_ran_refuse_an_earlier_proof_they_could_take` | `1 failed, 7 passed in 1.20s` |
+| landing-green | `landing-green-write-red-not-kept` | `src/lem/app/landing/checks_criteria.py:162` | `unit/landing/test_early_read_starts.py::test_a_write_of_the_session_during_the_checks_is_kept_beside_the_checks_own[the-criteria-s-run]` | `1 failed, 4 passed in 1.03s` |
+| landing-green | `landing-green-plan-added-criterion` | `src/lem/model/criteria/plan.py:40` | `unit/criteria/test_show.py::test_a_plan_cannot_add_an_unrecorded_criterion` | `1 failed, 5 passed in 1.47s` |
+| landing-green | `landing-green-plan-size-ignored` | `src/lem/model/criteria/plan.py:56` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones` | `1 failed, 5 passed in 1.43s` |
+| landing-green | `landing-green-plan-reworded-same-length` | `src/lem/model/criteria/plan.py:43` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones` | `1 failed, 5 passed in 1.42s` |
+| landing-green | `landing-green-plan-changes-not-applied` | `src/lem/model/decisions/changes.py:86` | `unit/board/duties/test_retention.py::test_an_old_task_keeps_its_documents_its_approval_and_the_change_after_it`, and 1 more | `2 failed, 138 passed in 3.89s` |
+| landing-green | `landing-green-proof-branch-failure-ignored` | `src/lem/model/landing/checks_red.py:113` | `unit/landing/test_base_broke_checks.py::test_a_test_green_at_the_pass_s_end_keeps_the_check_s_own_refusal`, and 5 more | `6 failed, 10 passed in 1.15s` |
+| landing-green | `landing-green-proof-base-pass-ignored` | `src/lem/model/landing/checks_red.py:120` | `unit/landing/green/test_proof.py::test_proof[c016-passes-on-the-base-by-a-carried-file]`, and 3 more | `4 failed, 8 passed in 0.84s` |
+| landing-green | `landing-green-proof-127-started` | `src/lem/model/landing/checks_red.py:28` | `unit/landing/test_base_broke_named.py::test_a_test_that_did_not_start_at_the_reference_is_not_named`, and 2 more | `3 failed, 1483 passed, 8 warnings in 37.89s` |
+| landing-green | `landing-green-verdict-shows-false-taken` | `src/lem/model/landing/green_proof.py:129` | `unit/landing/test_later_run_read.py::test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it`, and 1 more | `2 failed, 6 passed in 1.09s` |
+| landing-green | `landing-green-form-lowered-dropped` | `src/lem/model/landing/review.py:231` | `unit/landing/test_review.py::test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decides`, and 1 more | `2 failed, 38 passed in 2.30s` |
+| landing-green | `landing-green-floor-settings-edit-ignored` | `src/lem/model/landing/careful.py:99` | `unit/landing/green/test_green.py::test_green_gives_the_keys_of_each_input[c008-settings-fast]`, and 3 more | `4 failed, 193 passed in 3.30s` |
+| landing-green | `landing-green-carry-merged-for-reviewed` | `src/lem/model/landing/base.py:145` | none of the five fast levels | `1486 passed, 8 warnings in 37.90s` |
+| landing-green | `landing-green-carry-no-merge-taken` | `src/lem/model/landing/base.py:145` | none of the five fast levels | `1486 passed, 8 warnings in 38.13s` |
+| landing-green | `landing-green-unshown-differ-dropped` | `src/lem/model/landing/rebased.py:36` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-tip-before-not-shown]`, and 1 more | `2 failed, 2 passed in 1.05s` |
+| landing-green | `landing-green-unshown-clash-dropped` | `src/lem/model/landing/rebased.py:37` | `unit/landing/test_carry.py::test_a_rebase_is_shown_only_by_a_clean_merge_with_the_tips_tree` | `1 failed in 0.75s` |
+| landing-green | `landing-green-carry-other-base` | `src/lem/model/landing/carry.py:49` | `unit/landing/test_carry.py::test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged`, and 1 more | `2 failed, 9 passed in 1.26s` |
+| landing-green | `landing-green-carry-other-tip` | `src/lem/model/landing/carry.py:49` | `unit/landing/test_carry.py::test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase` | `1 failed, 10 passed in 1.20s` |
+| landing-green | `landing-green-carry-newer-review` | `src/lem/model/landing/carry.py:54` | `unit/landing/test_carry.py::test_base_records_the_review_it_proved_in_the_same_second` | `1 failed, 5 passed in 1.04s` |
+| landing-green | `landing-green-cover-unproved-filed` | `src/lem/model/landing/review_cover.py:121` | `contract/test_review_trim.py::test_the_review_covers_the_commit_that_only_deletes_the_test_it_named`, and 13 more | `14 failed, 6 passed in 2.50s` |
+| landing-green | `landing-green-made-keys-without-words` | `src/lem/model/landing/propose.py:168` | `model/test_approval.py::test_a_changed_fact_holds_his_approval_where_the_digest_of_main_ended_it` | `1 failed, 1485 passed, 8 warnings in 38.51s` |
+| landing-green | `landing-green-made-one-reason-green` | `src/lem/model/landing/propose.py:158` | `model/test_green.py::test_a_proposal_is_green_exactly_when_green_gives_no_reason` | `1 failed, 1485 passed, 8 warnings in 38.44s` |
+| landing-green | `landing-green-proved-both-sides-wrong` | `src/lem/app/landing/pr_criteria.py:79` | none of the five fast levels | `1486 passed, 8 warnings in 37.32s` |
+| landing-green | `landing-green-name-second-is-where` | `src/lem/model/landing/item_names.py:61` | none of the five fast levels | `1486 passed, 8 warnings in 37.27s` |
+| landing-green | `landing-green-name-numbered-is-where` | `src/lem/model/landing/item_names.py:62` | none of the five fast levels | `1486 passed, 8 warnings in 37.21s` |
+| landing-green | `landing-green-bar-count-by-folder` | `src/lem/model/landing/review_form.py:187` | none of the five fast levels | `1486 passed, 8 warnings in 39.93s` |
+| criteria-asks | `criteria-asks-place-talk-line-to-inbox` | `src/lem/model/asks/place.py:87` | `unit/asks/test_explainer_asks.py::test_criterion_1_a_question_page_with_no_explainer_goes_to_the_owner[interview]`, and 8 more | `9 failed, 17 passed in 1.98s` |
+| criteria-asks | `criteria-asks-place-every-line-in-session` | `src/lem/model/asks/place.py:87` | `unit/asks/test_inbox_wakes.py::test_inbox[C173-ask]`, and 7 more | `8 failed, 18 passed in 1.77s` |
+| criteria-asks | `criteria-asks-talk-on-any-wait` | `src/lem/model/asks/place.py:53` | `unit/asks/test_explainer_asks.py::test_criterion_1_a_question_page_with_no_explainer_goes_to_the_owner[inbox]`, and 9 more | `10 failed, 43 passed in 2.08s` |
+| criteria-asks | `criteria-asks-typed-answer-owes-no-withdrawal` | `src/lem/model/asks/answer_owes.py:30` | `unit/asks/test_answer_ends_the_page.py::test_criterion_5_his_typed_answer_withdraws_its_question_and_ends_the_page_last` | `1 failed, 15 passed in 1.61s` |
+| criteria-asks | `criteria-asks-shown-mark-ignored` | `src/lem/app/criteria/stopped.py:76` | `unit/asks/test_criteria_review_answer.py::test_criterion_2_his_answer_is_bound_to_the_bytes_of_criteria_md_the_page_showed` | `1 failed, 38 passed in 2.84s` |
+| criteria-asks | `criteria-asks-alone-writes-his-yes` | `src/lem/model/criteria/approve.py:148` | none of the five fast levels | `1486 passed, 8 warnings in 37.75s` |
+| criteria-asks | `criteria-asks-alone-leaves-criteria-ask-open` | `src/lem/app/criteria/approve_alone.py:39` | `unit/owner/test_criteria_note.py::test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due` | `1 failed, 1 passed in 0.89s` |
+| criteria-asks | `criteria-asks-his-yes-leaves-criteria-ask-open` | `src/lem/app/criteria/answer_asks.py:45` | `unit/owner/test_owner_word_decisions_proof.py::test_only_his_yes_to_the_rebuilt_criteria_approves_them_under_the_repair_block` | `1 failed, 23 passed in 1.67s` |
+| criteria-asks | `criteria-asks-approval-replaces-nothing` | `src/lem/model/criteria/approve.py:104` | none of the five fast levels | `1486 passed, 8 warnings in 38.10s` |
+| criteria-asks | `criteria-asks-his-no-keeps-the-change` | `src/lem/model/asks/change_back.py:75` | none of the five fast levels | `1486 passed, 8 warnings in 38.20s` |
+| criteria-asks | `criteria-asks-his-yes-backs-the-change` | `src/lem/model/asks/change_back.py:49` | none of the five fast levels | `1486 passed, 8 warnings in 37.57s` |
+| criteria-asks | `criteria-asks-contract-mark-drops-case` | `src/lem/model/criteria/contract.py:33` | none of the five fast levels | `1486 passed, 8 warnings in 36.43s` |
+| criteria-asks | `criteria-asks-contract-mark-drops-sentence` | `src/lem/model/criteria/contract.py:33` | none of the five fast levels | `1486 passed, 8 warnings in 37.76s` |
+| criteria-asks | `criteria-asks-reader-every-size-small` | `src/lem/model/criteria/draft.py:48` | `contract/test_landing_git.py::test_the_checks_take_the_criteria_only_when_the_plan_at_the_tip_agrees[c023-no-plan-at-the-tip]`, and 76 more | `75 failed, 21 passed, 2 errors in 2.51s` |
+| criteria-asks | `criteria-asks-reader-test-first-file-only` | `src/lem/model/criteria/lines.py:27` | `unit/landing/test_base_broke_added.py::test_a_new_file_on_a_named_test_s_line_is_opened_with_the_plan`, and 2 more | `3 failed, 41 passed in 1.34s` |
+| criteria-asks | `criteria-asks-breaker-document-not-kept` | `src/lem/app/decisions/breaker.py:71` | none of the five fast levels | `1486 passed, 8 warnings in 36.80s` |
+| criteria-asks | `criteria-asks-breaker-md-stays` | `src/lem/app/decisions/breaker.py:74` | none of the five fast levels | `1486 passed, 8 warnings in 39.82s` |
+| criteria-asks | `criteria-asks-help-names-no-breaker` | `src/lem/model/decisions/log.py:124` | `unit/criteria/test_decisions.py::test_breaker[C104-second-help-on-one-breaker]` | `1 failed, 34 passed in 1.83s` |
+| cli-store-task | `cli-store-task-returned-fault-exits-0` | `src/lem/cli/output.py:31` | none of the five fast levels | `1486 passed, 8 warnings in 38.15s` |
+| cli-store-task | `cli-store-task-wrong-call-exits-0` | `src/lem/cli/lazy.py:68` | none of the five fast levels | `1486 passed, 8 warnings in 40.00s` |
+| cli-store-task | `cli-store-task-refusal-says-ok` | `src/lem/cli/output.py:56` | `unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows`, and 16 more | `17 failed, 5 passed in 1.98s` |
+| cli-store-task | `cli-store-task-version-refusal-dispatches` | `src/lem/__main__.py:106` | `unit/cli/test_tree.py::test_the_version_check_lets_help_version_and_doctor_through_past_repo[--repo` | `2 failed, 1484 passed, 8 warnings in 37.66s` |
+| cli-store-task | `cli-store-task-uninstall-open-worktree-removed` | `src/lem/cli/uninstall/repos.py:162` | `contract/test_probes.py::test_uninstall_keeps_the_probe_of_an_open_task`, and 1 more | `2 failed, 5 passed in 1.04s` |
+| cli-store-task | `cli-store-task-ended-keep-refused` | `src/lem/store/tasks.py:133` | `unit/board/duties/test_merge_wakes.py::test_the_session_is_woken_once_for_its_free_step_on_a_tip_and_base`, and 3 more | `4 failed, 233 passed in 7.77s` |
+| cli-store-task | `cli-store-task-keep-days-team-ignored` | `src/lem/settings/effective.py:73` | `contract/test_team_settings_base.py::test_criterion_3_the_boards_next_kept_tick_reads_a_settings_commit_a_fetch_brought`, and 57 more | `59 failed, 126 passed, 5 warnings in 8.16s` |
+| cli-store-task | `cli-store-task-held-no-flock` | `src/lem/kernel/locks.py:27` | `unit/criteria/test_decisions.py::test_two_decisions_written_at_one_moment_get_two_numbers_and_both_stay`, and 3 more | `4 failed, 469 passed, 5 warnings in 17.11s` |
+| cli-store-task | `cli-store-task-release-parts-as-text` | `src/lem/kernel/release.py:45` | `unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on` | `1 failed, 401 passed, 5 warnings in 11.15s` |
+| cli-store-task | `cli-store-task-create-no-read-back` | `src/lem/store/tasks.py:90` | none of the five fast levels | `1486 passed, 8 warnings in 36.71s` |
+| cli-store-task | `cli-store-task-write-form-ignored` | `src/lem/store/tasks.py:51` | none of the five fast levels | `1486 passed, 8 warnings in 37.59s` |
+| cli-store-task | `cli-store-task-worktree-unread-head-taken` | `src/lem/app/tasks/heads.py:50` | none of the five fast levels | `1486 passed, 8 warnings in 37.28s` |
+| settings-addons-levels | `sal-init-base-checkouts-branch` | `src/lem/app/init/origin.py:63` | `unit/settings/test_init.py::test_init_refuses_a_checkout_whose_base_it_cannot_tell` | `1 failed, 1485 passed, 8 warnings in 37.42s` |
+| settings-addons-levels | `sal-load-read-not-utf8` | `src/lem/settings/files.py:68` | none of the five fast levels | `1486 passed, 8 warnings in 37.26s` |
+| settings-addons-levels | `sal-load-home-branch-any` | `src/lem/settings/personal.py:105` | none of the five fast levels | `1486 passed, 8 warnings in 36.11s` |
+| settings-addons-levels | `sal-load-own-files-local-only` | `src/lem/settings/places.py:52` | `unit/landing/test_merge_authority.py::test_a_home_line_written_under_the_merge_lock_refuses_the_merge_agent` | `1 failed, 1485 passed, 8 warnings in 37.41s` |
+| settings-addons-levels | `sal-load-any-land-is-owner` | `src/lem/settings/land.py:21` | `unit/settings/test_load.py::test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent[local]`, and 1 more | `2 failed, 203 passed, 5 warnings in 11.81s` |
+| settings-addons-levels | `sal-guard-state-unmarked` | `src/lem/store/guard.py:38` | `contract/test_main_build.py::test_a_merge_of_lem_moves_only_its_own_clone_and_the_main_checkout_reaches_no_session`, and 417 more | `417 failed, 92 passed, 7 warnings, 6 errors in 13.80s` |
+| settings-addons-levels | `sal-marker-has-folder` | `src/lem/hooks/marker.py:51` | `unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem`, and 1 more | `2 failed, 34 passed in 3.36s` |
+| settings-addons-levels | `sal-set-drops-comments` | `src/lem/settings/edit.py:44` | `unit/settings/test_parked_tables.py::test_a_home_file_with_the_old_tables_loads_and_lem_does_not_change_it`, and 5 more | `6 failed, 14 passed in 1.55s` |
+| settings-addons-levels | `sal-set-link-replaced` | `src/lem/settings/edit.py:80` | `unit/settings/test_settings_links.py::test_a_link_into_a_folder_that_is_not_cloned_is_refused_with_the_folder_to_make`, and 5 more | `6 failed, 5 passed in 1.57s` |
+| settings-addons-levels | `sal-set-default-leaves-line` | `src/lem/settings/edit.py:80` | `unit/settings/test_settings_links.py::test_the_last_setting_taken_back_keeps_the_link_and_lems_line_in_the_target` | `1 failed, 10 passed in 1.55s` |
+| settings-addons-levels | `sal-files-loop-resolve` | `src/lem/kernel/files.py:42` | `unit/kernel/test_whole_write_links.py::test_a_link_that_loops_is_refused_and_stays_a_link` | `1 failed, 10 passed in 0.95s` |
+| settings-addons-levels | `sal-team-branch-edit-counts` | `src/lem/settings/base.py:131` | `contract/test_settings_source.py::test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[a_base_that_names_another]`, and 4 more | `5 failed, 11 passed in 4.19s` |
+| settings-addons-levels | `sal-hook-edited-off-base` | `src/lem/hooks/team_file.py:68` | `contract/test_settings_source.py::test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source[a_base_that_names_another]` | `1 failed, 2 passed in 0.89s` |
+| settings-addons-levels | `sal-corrections-other-repo-queue` | `src/lem/addons/corrections/switch.py:47` | none of the five fast levels | `1486 passed, 8 warnings in 39.15s` |
+| settings-addons-levels | `sal-yes-tables-branch` | `src/lem/hooks/machine_yes.py:6` | none of the five fast levels | `1486 passed, 8 warnings in 39.50s` |
+| settings-addons-levels | `sal-forge-delete-lease-tracking` | `src/lem/adapters/forge_gh_pulls.py:161` | `contract/test_forge_gh.py::TestForgeGh::test_a_branch_copy_is_deleted_only_at_the_commit_named` | `1 failed, 1485 passed, 8 warnings in 43.13s` |
+| settings-addons-levels | `sal-carry-skips-added` | `src/lem/app/landing/item_carry.py:47` | `unit/landing/test_later_run_read.py::test_a_later_run_after_the_checks_ran_again_on_lem_s_items_waits_for_the_short_read[code-after-the-review]`, and 5 more | `6 failed, 14 passed in 4.04s` |
+| settings-addons-levels | `sal-plugin-name` | `.claude-plugin/plugin.json:2` | none of the five fast levels | `1486 passed, 8 warnings in 48.70s` |
+| settings-addons-levels | `sal-board-raw-html` | `skills/lem/assets/vendor/board-app.js:47` | none of the five fast levels | `1486 passed, 8 warnings in 44.22s` |
+| reads | `a01-hold-tip` | `src/lem/model/landing/checks.py:106` | `histories/test_run_counts.py::test_a_green_run_whose_base_moved_with_a_conflict_runs_again_on_the_new_base` | `1 failed, 68 passed in 2.83s` |
+| reads | `a02-hold-strict` | `src/lem/model/landing/checks.py:110` | `unit/landing/green/test_checks.py::test_checks_hold[c009-moved-base-conflicting-start]` | `1 failed, 3 passed in 1.06s` |
+| reads | `a03-hold-inputs` | `src/lem/model/landing/checks.py:116` | `unit/landing/green/test_checks.py::test_checks_hold[c009-other-commands]`, and 2 more | `3 failed, 65 passed in 2.99s` |
+| reads | `a04-hold-outcome` | `src/lem/model/landing/checks.py:122` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-fails-on-the-tip]`, and 2 more | `3 failed, 61 passed in 3.12s` |
+| reads | `a05-hold-digest` | `src/lem/model/landing/checks.py:143` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-criteria-changed-since-the-run]` | `1 failed, 58 passed in 3.42s` |
+| reads | `a06-moved-all` | `src/lem/model/landing/checks.py:208` | `unit/landing/green/test_checks.py::test_a_run_whose_criteria_changed_while_it_ran_is_not_written[c018-approved-again]`, and 2 more | `3 failed, 5 passed in 1.26s` |
+| reads | `a07-moved-approvals` | `src/lem/model/landing/checks.py:208` | `unit/landing/green/test_checks.py::test_a_run_whose_criteria_changed_while_it_ran_is_not_written[c018-approved-again]` | `1 failed, 7 passed in 1.23s` |
+| reads | `a08-moved-criteria` | `src/lem/model/landing/checks.py:208` | `unit/landing/green/test_checks.py::test_a_run_whose_criteria_changed_while_it_ran_is_not_written[c018-criterion-changed]` | `1 failed, 7 passed in 1.27s` |
+| reads | `a09-cantake-inputs` | `src/lem/app/landing/checks_plan.py:53` | `unit/landing/green/test_checks.py::test_a_kept_run_is_taken_only_on_the_live_inputs_and_criteria[c018-other-setup]`, and 1 more | `2 failed, 1 passed in 1.07s` |
+| reads | `a10-cantake-digest` | `src/lem/app/landing/checks_plan.py:53` | `unit/landing/green/test_checks.py::test_a_kept_run_is_taken_only_on_the_live_inputs_and_criteria[c018-other-digest]` | `1 failed, 2 passed in 1.06s` |
+| reads | `a11-reread` | `src/lem/app/landing/checks_verdict.py:149` | `unit/landing/green/test_checks.py::test_criteria_changed_while_the_checks_ran_refuse_an_earlier_proof_they_could_take` | `1 failed in 1.12s` |
+| reads | `a12-passed-all` | `src/lem/app/landing/checks_run.py:59` | `unit/landing/green/test_checks.py::test_a_killed_check_or_a_nonzero_exit_does_not_pass[c011-exit-2]`, and 1 more | `2 failed in 1.14s` |
+| reads | `a13-killed-passes` | `src/lem/app/landing/checks_run.py:59` | `unit/landing/green/test_checks.py::test_a_killed_check_or_a_nonzero_exit_does_not_pass[c011-killed]` | `1 failed, 1 passed in 1.18s` |
+| reads | `a14-step-allowed` | `src/lem/app/landing/step.py:55` | `unit/landing/green/test_checks.py::test_a_proposal_while_the_checks_are_due_is_refused_and_makes_no_act` | `1 failed, 5 passed in 1.98s` |
+| reads | `a15-plan-against` | `src/lem/model/criteria/plan.py:54` | `unit/criteria/test_show.py::test_a_plan_cannot_add_an_unrecorded_criterion`, and 4 more | `5 failed, 15 passed in 1.89s` |
+| reads | `a16-plan-size` | `src/lem/model/criteria/plan.py:56` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones` | `1 failed, 5 passed in 1.46s` |
+| reads | `a17-plan-order` | `src/lem/model/criteria/plan.py:37` | `unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused[c023-other-order]` | `1 failed, 5 passed in 1.48s` |
+| reads | `a18-plan-added` | `src/lem/model/criteria/plan.py:39` | `unit/criteria/test_show.py::test_a_plan_cannot_add_an_unrecorded_criterion` | `1 failed, 5 passed in 1.53s` |
+| reads | `a19-plan-dropped` | `src/lem/model/criteria/plan.py:41` | `unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused[c023-dropped]` | `1 failed, 5 passed in 1.49s` |
+| reads | `a20-plan-reworded` | `src/lem/model/criteria/plan.py:43` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones`, and 2 more | `3 failed, 3 passed in 1.77s` |
+| reads | `c01-auth-feature` | `src/lem/model/landing/merge.py:102` | `unit/landing/test_merge_authority.py::test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[a` | `1 failed, 56 passed in 3.73s` |
+| reads | `c02-auth-reviews` | `src/lem/model/landing/merge.py:104` | `unit/landing/test_merge_approval.py::test_approval_his_own_merge_on_a_moved_base_asks_no_read_of_the_merge_agent[his` | `1 failed, 56 passed in 3.70s` |
+| reads | `c03-auth-notgreen` | `src/lem/model/landing/merge.py:106` | `model/test_green.py::test_the_merge_reads_again_green_s_own_reasons_and_the_proposal_s_fast_lines` | `1 failed, 1485 passed, 8 warnings in 40.69s` |
+| reads | `c04-auth-moved` | `src/lem/model/landing/merge.py:109` | `model/test_merge.py::test_approval_of_changed_criteria_refuses_an_otherwise_valid_agent_merge`, and 1 more | `2 failed, 55 passed in 3.00s` |
+| reads | `c05-auth-nocall` | `src/lem/model/landing/merge.py:110` | `unit/landing/test_merge_authority.py::test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[no` | `1 failed, 56 passed in 2.92s` |
+| reads | `c06-auth-land` | `src/lem/model/landing/merge.py:114` | `unit/landing/test_merge_approval.py::test_approval_his_own_merge_on_a_moved_base_asks_no_read_of_the_merge_agent[land`, and 3 more | `4 failed, 41 passed in 2.81s` |
+| reads | `c07-auth-called` | `src/lem/model/landing/merge.py:119` | `unit/landing/test_merge_authority.py::test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[an` | `1 failed, 56 passed in 2.93s` |
+| reads | `c08-auth-calls` | `src/lem/model/landing/merge.py:122` | `model/test_merge.py::test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word` | `1 failed, 1485 passed, 8 warnings in 38.14s` |
+| reads | `c09-auth-gap` | `src/lem/model/landing/merge.py:123` | `unit/landing/test_merge_authority.py::test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[a` | `1 failed, 56 passed in 3.04s` |
+| reads | `c10-decide-front` | `src/lem/model/landing/merge.py:243` | `unit/landing/test_front_wait.py::test_his_merge_meets_the_fronts_refusal_and_never_not_due` | `1 failed, 16 passed in 2.27s` |
+| reads | `c11-decide-target` | `src/lem/model/landing/merge.py:229` | `unit/landing/test_merge_authority.py::test_a_features_merge_waits_while_a_pull_request_goes_into_its_branch[merger]`, and 1 more | `2 failed, 35 passed in 2.36s` |
+| reads | `c12-samepull-number` | `src/lem/model/landing/destination.py:32` | `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[another` | `1 failed, 34 passed in 2.31s` |
+| reads | `c13-forge-head` | `src/lem/model/landing/merge_evidence.py:97` | `model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` | `1 failed, 1485 passed, 8 warnings in 37.83s` |
+| reads | `c14-covered` | `src/lem/model/landing/merge_evidence.py:109` | `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[red` | `1 failed, 25 passed in 2.29s` |
+| reads | `c15-base-guard` | `src/lem/model/landing/merge_evidence.py:140` | `unit/landing/test_merge_evidence.py::test_merge_evidence_the_merge_agent_merges_nothing_into_a_protected_base` | `1 failed, 33 passed in 2.49s` |
+| reads | `c16-base-approved` | `src/lem/model/landing/merge_evidence.py:142` | `histories/test_owner_merge.py::test_a_new_round_whose_rebase_showed_no_carry_ends_his_merge`, and 2 more | `3 failed, 8 passed in 1.71s` |
+| reads | `c17-recheck-moved` | `src/lem/model/landing/merge_recheck.py:43` | `histories/test_owner_merge.py::test_a_new_round_whose_rebase_showed_no_carry_ends_his_merge`, and 2 more | `3 failed, 8 passed in 1.67s` |
+| reads | `c18-waits-red` | `src/lem/model/landing/merge_front.py:61` | `unit/landing/test_merge_approval.py::test_approval_a_red_recheck_leaves_the_merge_line[a` | `1 failed, 30 passed in 2.13s` |
+| reads | `c19-waits-repair` | `src/lem/model/landing/merge_front.py:61` | `unit/landing/test_merge_approval.py::test_approval_a_red_recheck_leaves_the_merge_line[the` | `1 failed, 30 passed in 2.17s` |
+| reads | `c20-front-order` | `src/lem/model/landing/merge_front.py:104` | `unit/board/duties/test_merge_wakes.py::test_the_session_is_woken_once_for_its_free_step_on_a_tip_and_base`, and 1 more | `2 failed, 8 passed in 1.32s` |
+| reads | `c21-front-oldest` | `src/lem/model/landing/merge_front.py:104` | `unit/landing/test_merge_line.py::test_merge_line_the_task_at_the_front[the` | `1 failed, 9 passed in 1.37s` |
+| reads | `c22-front-stopped` | `src/lem/model/landing/merge_front.py:93` | `unit/landing/test_merge_line.py::test_merge_line_the_task_at_the_front[a` | `1 failed, 34 passed in 2.50s` |
+| reads | `c23-resumes-front` | `src/lem/model/landing/merge_front.py:135` | `unit/landing/test_merge_line.py::test_merge_line_an_approval_behind_the_front_starts_no_run` | `1 failed, 1 passed in 0.75s` |
+| reads | `c24-held-refused` | `src/lem/model/landing/merge_approval_keys.py:107` | `unit/landing/test_merge_approval.py::test_approval_what_his_approval_stands_through_and_what_ends_it[GitHub's` | `1 failed, 2 passed in 0.72s` |
+| reads | `c25-held-lembase` | `src/lem/model/landing/merge_approval_keys.py:107` | `histories/test_owner_merge.py::test_his_merge_ends_when_the_reasons_it_is_not_green_change`, and 1 more | `2 failed, 1 passed in 0.70s` |
+| reads | `c26-against-new` | `src/lem/model/landing/merge_approval_keys.py:171` | `model/test_approval.py::test_a_changed_fact_holds_his_approval_where_the_digest_of_main_ended_it`, and 1 more | `2 failed, 1484 passed, 8 warnings in 39.28s` |
+| reads | `c27-against-subset` | `src/lem/model/landing/merge_approval_keys.py:178` | `unit/landing/test_stop_list.py::test_a_decision_after_his_answer_is_not_one_he_approved`, and 6 more | `7 failed, 2 passed in 1.17s` |
+| reads | `c28-against-criteria` | `src/lem/model/landing/merge_approval_keys.py:169` | `model/test_approval.py::test_other_criteria_hold_it_with_the_same_reasons` | `1 failed, 1485 passed, 8 warnings in 37.67s` |
+| reads | `d01-inv-base` | `src/lem/model/landing/invariants.py:31` | `unit/landing/test_git_acts.py::test_a_proposal_from_a_protected_branch_or_the_base_pushes_and_writes_nothing[base]`, and 1 more | `2 failed, 80 passed in 5.49s` |
+| reads | `d02-inv-protected` | `src/lem/model/landing/invariants.py:35` | `contract/test_protected_feature_push.py::test_a_protected_branch_receives_no_push[landing]`, and 6 more | `7 failed, 75 passed in 5.72s` |
+| reads | `d04-gate-protected` | `src/lem/model/landing/propose_gates.py:139` | `unit/landing/test_git_acts.py::test_a_proposal_from_a_protected_branch_or_the_base_pushes_and_writes_nothing[base]`, and 1 more | `2 failed, 12 passed in 1.42s` |
+| reads | `d05-adopted` | `src/lem/model/landing/propose.py:94` | `unit/landing/test_stop_merge.py::test_a_pull_request_somebody_else_opened_on_the_branch_is_refused_before_any_write` | `1 failed, 27 passed in 3.91s` |
+| reads | `d06-checked-tip` | `src/lem/app/landing/propose_push.py:35` | `unit/landing/test_stop_merge.py::test_a_branch_that_lost_the_item_commit_is_neither_pushed_nor_approved` | `1 failed, 12 passed in 3.57s` |
+| reads | `d07-clean-runs` | `src/lem/model/landing/clean.py:84` | `unit/landing/test_git_acts.py::test_the_cleanup_keeps_what_holds_work_of_its_own[merging]`, and 2 more | `3 failed, 7 passed in 1.20s` |
+| reads | `d08-clean-onbranch` | `src/lem/model/landing/clean.py:85` | `unit/landing/test_git_acts.py::test_the_cleanup_keeps_what_holds_work_of_its_own[detached]` | `1 failed, 9 passed in 1.19s` |
+| reads | `d09-clean-kept` | `src/lem/model/landing/clean.py:102` | `unit/landing/test_git_acts.py::test_the_cleanup_keeps_what_holds_work_of_its_own[elsewhere]` | `1 failed, 5 passed in 0.99s` |
+| reads | `d10-clean-ended-branch` | `src/lem/model/landing/clean.py:189` | `histories/test_endings.py::test_a_request_closed_on_the_forge_drops_the_task_and_its_cleanup_keeps_his_commits`, and 2 more | `3 failed in 0.72s` |
+| reads | `d11-clean-landed` | `src/lem/model/landing/clean.py:152` | `unit/landing/test_git_acts.py::test_the_cleanup_keeps_what_holds_work_of_its_own[work-past-the-merge]` | `1 failed, 5 passed in 0.95s` |
+| reads | `d12-follow-main` | `src/lem/app/landing/merge_world.py:88` | `unit/landing/test_git_acts.py::test_the_base_follows_in_the_checkout_on_the_base_only` | `1 failed in 0.99s` |
+| reads | `d13-follow-linked` | `src/lem/app/landing/merge_world.py:91` | `unit/landing/test_git_acts.py::test_the_base_follows_in_the_checkout_on_the_base_only` | `1 failed in 0.98s` |
+| reads | `d14-same-of` | `src/lem/model/landing/filing_flags.py:34` | `unit/landing/test_filing_names.py::test_same_takes_only_an_item_the_shelf_holds[../x.md]`, and 2 more | `3 failed in 0.58s` |
+| reads | `d15-names-slash` | `src/lem/model/landing/item_names.py:59` | `contract/test_stop_merge_push.py::test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits_words`, and 4 more | `5 failed, 6 passed in 3.36s` |
+| reads | `d16-inside` | `src/lem/app/landing/filing_commits.py:86` | `unit/landing/test_filing_names.py::test_a_backlog_folder_that_leads_out_of_the_worktree_gets_no_item` | `1 failed, 10 passed in 3.81s` |
+| reads | `d17-outcome-rc` | `src/lem/adapters/forge_gh_pulls.py:181` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[merged,` | `1 failed, 4 passed in 1.58s` |
+| reads | `d18-outcome-taken` | `src/lem/adapters/forge_gh_pulls.py:189` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[taken,` | `1 failed, 3 passed in 0.65s` |
+| reads | `d19-denied-unanswered` | `src/lem/adapters/forge_gh_pulls.py:200` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[no` | `1 failed, 3 passed in 0.64s` |
+| reads | `d20-denied-head` | `src/lem/adapters/forge_gh_pulls.py:205` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[head` | `1 failed, 3 passed in 0.63s` |
+| reads | `d21-gh-absent-empty` | `src/lem/adapters/forge_gh_shell.py:152` | `unit/landing/test_tool_answers.py::test_a_tool_that_is_absent_or_does_not_answer_is_a_failure_that_names_it[forge-absent]` | `1 failed, 3 passed in 0.81s` |
+| reads | `d22-git-timeout-empty` | `src/lem/adapters/git_cli_shell.py` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `d23-word-named` | `src/lem/app/landing/merge_word.py:48` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[his` | `1 failed, 5 passed in 1.81s` |
+| reads | `d24-word-tip` | `src/lem/app/landing/merge_word.py:49` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[his` | `1 failed, 5 passed in 1.81s` |
+| reads | `d25-word-owner` | `src/lem/app/landing/merge_word.py:49` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[the` | `1 failed, 5 passed in 1.80s` |
+| reads | `d26-unchecked` | `src/lem/app/landing/merge_word.py:54` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[his` | `1 failed, 14 passed in 2.20s` |
+| reads | `d27-github-standing` | `src/lem/model/landing/merge_asked.py:130` | none of the five fast levels | `1486 passed, 8 warnings in 37.69s` |
+| reads | `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py:29` | none of the five fast levels | `1486 passed, 8 warnings in 37.34s` |
+| reads | `d29-lock-noblock` | `src/lem/app/landing/merge_lock.py:40` | `unit/landing/test_merge_lock.py::test_merge_lock_admits_one_holder_and_the_waiter_waits_behind_it` | `1 failed in 0.71s` |
+| reads | `d30-reconcile-target` | `src/lem/model/landing/reconcile.py:138` | `model/test_reconcile.py::test_an_intent_is_replaced_only_by_what_the_forge_shows` | `1 failed, 1485 passed, 8 warnings in 37.32s` |
+| reads | `d31-accepted-due` | `src/lem/model/landing/reconcile.py:68` | `histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge`, and 1 more | `2 failed, 24 passed in 2.04s` |
+| reads | `d32-duty-accepted` | `src/lem/board/duties/merge.py:97` | `unit/board/duties/test_merge_duty.py::test_merge_duty_names_whom_the_server_merges_for[a`, and 1 more | `2 failed, 2 passed in 1.19s` |
+| reads | `e01-shown` | `src/lem/app/criteria/stopped.py:78` | `unit/asks/test_criteria_review_answer.py::test_criterion_2_his_answer_is_bound_to_the_bytes_of_criteria_md_the_page_showed` | `1 failed, 38 passed in 3.18s` |
+| reads | `e02-older-standing` | `src/lem/app/criteria/answer_yes.py:60` | none of the five fast levels | `1486 passed, 8 warnings in 36.88s` |
+| reads | `e03-receipt-yes` | `src/lem/app/criteria/answer_yes.py:79` | none of the five fast levels | `1486 passed, 8 warnings in 37.65s` |
+| reads | `e04-grilling` | `src/lem/model/criteria/approve.py:134` | `unit/criteria/test_approve.py::test_criteria_approve[C095-open-grilling]` | `1 failed, 37 passed in 2.62s` |
+| reads | `e05-said-no` | `src/lem/model/criteria/approvers.py:34` | `unit/criteria/test_approve.py::test_criteria_approve[C096-alone-after-his-no]`, and 1 more | `2 failed, 36 passed in 2.60s` |
+| reads | `e05b-said-no-night` | `src/lem/model/criteria/approvers.py:32` | `unit/criteria/test_approve.py::test_criteria_approve[C096-alone-after-his-no]` | `1 failed, 37 passed in 2.69s` |
+| reads | `e06-first-contract` | `src/lem/model/criteria/approvers.py:51` | `unit/criteria/test_approve.py::test_criteria_approve[C097-lem-first-contract-only]` | `1 failed, 12 passed in 1.18s` |
+| reads | `e07-lem-not-alone` | `src/lem/model/criteria/approvers.py:80` | `unit/criteria/test_approve.py::test_criteria_approve[C097-lem-of-their-request]` | `1 failed, 11 passed in 1.01s` |
+| reads | `e08-by-alone-day` | `src/lem/model/criteria/approvers.py:105` | `unit/owner/test_autonomous_asks.py::test_a_task_with_him_refuses_alone_and_names_why_and_the_fix` | `1 failed, 2 passed in 0.96s` |
+| reads | `e10-clear-digest` | `src/lem/model/criteria/clear.py:19` | `unit/criteria/test_approve.py::test_criteria_approve[C098-read-of-an-older-digest]` | `1 failed, 11 passed in 1.05s` |
+| reads | `e11-clear-doubt` | `src/lem/model/criteria/clear.py:34` | `unit/criteria/test_approve.py::test_criteria_approve[C098-clear-read-then-split-read]`, and 2 more | `3 failed, 9 passed in 1.03s` |
+| reads | `e13-approval-number` | `src/lem/model/criteria/approve.py:96` | `unit/criteria/test_change.py::test_criteria_change[C101-after-a-second-approval]` | `1 failed, 37 passed in 3.13s` |
+| reads | `e16-applied-was` | `src/lem/model/decisions/applied.py:35` | `unit/criteria/test_change.py::test_criteria_change[C101-old-words-that-are-not-the-criterion]` | `1 failed, 9 passed in 1.09s` |
+| reads | `e17-known` | `src/lem/model/decisions/criterion.py:110` | `unit/criteria/test_change.py::test_criteria_change[C101-added-by-no-decision-on-record]` | `1 failed, 8 passed in 0.97s` |
+| reads | `e18-change-approved` | `src/lem/model/criteria/change.py:58` | `unit/criteria/test_change.py::test_criteria_change[C101-his-change-after-the-approval]` | `1 failed, 22 passed in 1.71s` |
+| reads | `e19-changes-newest` | `src/lem/model/decisions/changes.py:80` | `unit/criteria/test_change.py::test_criteria_change[C101-after-a-second-approval]` | `1 failed, 139 passed in 3.87s` |
+| reads | `e20-change-back` | `src/lem/model/asks/change_back.py:49` | `unit/landing/green/test_green.py::test_green_gives_the_keys_of_each_input[c024-change-back]` | `1 failed, 48 passed in 0.91s` |
+| reads | `e21-x004-default` | `src/lem/model/asks/change_ask.py:105` | none of the five fast levels | `1486 passed, 8 warnings in 37.51s` |
+| reads | `e22-x004-was` | `src/lem/model/asks/change_ask.py:64` | `unit/asks/test_change_ask.py::test_a_change_of_his_help_and_its_one_yes_or_no_are_one_write` | `1 failed, 3 passed in 0.90s` |
+| reads | `e23a-mark-load` | `src/lem/model/criteria/contract.py:35` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-load-moves-it]` | `1 failed, 124 passed in 3.94s` |
+| reads | `e23b-mark-size` | `src/lem/model/criteria/contract.py:34` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-size-moves-it]` | `1 failed, 124 passed in 3.92s` |
+| reads | `e23c-mark-texts` | `src/lem/model/criteria/contract.py:33` | `model/test_merge.py::test_approval_of_changed_criteria_refuses_an_otherwise_valid_agent_merge`, and 1 more | `2 failed, 123 passed in 3.84s` |
+| reads | `e24-reader-order` | `src/lem/model/criteria/draft.py:57` | `unit/criteria/test_contract.py::test_the_criteria_reader[numbers-out-of-order-are-refused]` | `1 failed, 97 passed in 3.64s` |
+| reads | `e25-rewrite-approved` | `src/lem/model/criteria/rewrite_taken.py:61` | `unit/criteria/test_rewrite.py::test_a_rewrite_after_an_approval_is_refused` | `1 failed, 1 passed in 0.71s` |
+| reads | `e26-rewrite-case` | `src/lem/model/criteria/rewrite.py:59` | `unit/criteria/test_rewrite.py::test_a_rewrite_replaces_only_its_sentence_keeps_its_case_and_is_on_record` | `1 failed in 0.67s` |
+| reads | `e27-breaker-waits` | `src/lem/model/decisions/breaker.py:79` | `unit/criteria/test_decisions.py::test_breaker[C103-second-breaker-while-one-waits]` | `1 failed, 10 passed in 1.36s` |
+| reads | `e28-ended` | `src/lem/model/decisions/book.py:43` | `unit/criteria/test_decisions.py::test_breaker[C103-breaker-on-a-dropped-task]`, and 5 more | `6 failed, 39 passed in 1.93s` |
+| reads | `e29-propose-breaker` | `src/lem/model/landing/propose_gates.py:95` | `unit/task/test_parked_record.py::test_criterion_8_no_line_of_a_breaker_offers_the_park` | `1 failed, 14 passed in 1.64s` |
+| reads | `e30-lead-breaker` | `src/lem/model/decisions/log.py:85` | `unit/criteria/test_decisions.py::test_breaker[C104-lead-decision-names-the-breaker]` | `1 failed, 34 passed in 1.80s` |
+| reads | `e31-helpable` | `src/lem/model/decisions/log.py:136` | `unit/criteria/test_decisions.py::test_breaker[C104-second-help-on-one-breaker]` | `1 failed, 10 passed in 1.39s` |
+| reads | `e33-personas-one` | `src/lem/model/decisions/ladder.py:58` | `unit/criteria/test_persona_votes.py::test_one_persona_in_one_family_typed_three_ways_is_one_vote` | `1 failed, 4 passed in 0.99s` |
+| reads | `e34-personas-split` | `src/lem/model/decisions/ladder.py:58` | `unit/criteria/test_decisions.py::test_ladder[C106-a-split]` | `1 failed, 4 passed in 0.96s` |
+| reads | `e35-experts-split` | `src/lem/model/decisions/experts.py:93` | `unit/criteria/test_decisions.py::test_ladder[C107-experts-split]` | `1 failed, 3 passed in 0.96s` |
+| reads | `e36-experts-chose` | `src/lem/model/decisions/experts.py:93` | `unit/criteria/test_decisions.py::test_ladder[C107-chose-not-the-one-pick]`, and 1 more | `2 failed, 2 passed in 0.95s` |
+| reads | `e37-brief-twice` | `src/lem/model/decisions/experts.py:115` | `unit/criteria/test_decisions.py::test_ladder[C108-brief-used-twice]` | `1 failed, 3 passed in 0.97s` |
+| reads | `e39-stale` | `src/lem/store/tasks.py:102` | `unit/criteria/test_decisions.py::test_two_decisions_written_at_one_moment_get_two_numbers_and_both_stay`, and 2 more | `3 failed, 233 passed in 7.18s` |
+| reads | `e40-effect-due-said` | `src/lem/app/criteria/answer_asks.py:63` | `unit/owner/test_criteria_note.py::test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due` | `1 failed, 23 passed in 1.64s` |
+| reads | `e41-effect-due-cleared` | `src/lem/app/asks/due.py:86` | `unit/owner/test_criteria_note.py::test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due` | `1 failed, 63 passed in 2.20s` |
+| reads | `f01-place-talk-inbox` | `src/lem/model/asks/place.py:111` | `unit/asks/test_explainer_asks.py::test_criterion_3_a_change_of_a_charted_criterion_needs_its_explainer`, and 4 more | `5 failed, 31 passed in 1.98s` |
+| reads | `f02-place-all-session` | `src/lem/model/asks/place.py:111` | `unit/asks/test_explainer_asks.py::test_criterion_1_a_question_page_with_no_explainer_goes_to_the_owner[inbox]`, and 19 more | `20 failed, 16 passed in 1.91s` |
+| reads | `f03-sendable` | `src/lem/model/asks/place.py:129` | `unit/asks/test_questions.py::test_questions[C171-session-never-sent]` | `1 failed, 44 passed in 2.24s` |
+| reads | `f10-ask-wake-twice` | `src/lem/app/asks/woken.py:95` | `unit/asks/test_inbox_wakes.py::test_inbox[C174-ask]` | `1 failed, 5 passed in 1.35s` |
+| reads | `f11-entry-wake-twice` | `src/lem/addons/inbox/replies.py:56` | `unit/asks/test_inbox_wakes.py::test_inbox[C174-entry]` | `1 failed, 5 passed in 1.35s` |
+| reads | `f12-entry-asking` | `src/lem/addons/inbox/replies.py:41` | `unit/asks/test_inbox_wakes.py::test_inbox[C174-entry-asking-session]` | `1 failed, 5 passed in 1.39s` |
+| reads | `f13-first-answer` | `src/lem/model/asks/answering.py:79` | `unit/asks/test_explainer_asks.py::test_criterion_5_his_explain_this_in_the_inbox_records_no_answer_and_asks_for_the_page`, and 2 more | `3 failed, 15 passed in 1.60s` |
+| reads | `f14-withdraw-all` | `src/lem/model/asks/owed.py:42` | `unit/asks/test_answer_ends_the_page.py::test_criterion_5_his_typed_answer_withdraws_its_question_and_ends_the_page_last`, and 4 more | `5 failed, 24 passed in 1.95s` |
+| reads | `f15-note-yes` | `src/lem/model/asks/criteria_rule.py:31` | `unit/asks/test_criteria_review_answer.py::test_criterion_2_his_answer_is_bound_to_the_bytes_of_criteria_md_the_page_showed`, and 5 more | `6 failed, 1 passed in 1.07s` |
+| reads | `f18-q-by-number` | `src/lem/model/asks/page_read.py:100` | `unit/asks/test_questions.py::test_a_page_opened_again_maps_q1_to_its_one_open_question[its-own-prompt]` | `1 failed, 12 passed in 1.54s` |
+| reads | `f19-q-prompt` | `src/lem/model/asks/page_read.py:103` | `unit/asks/test_questions.py::test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes[a-page-lem-cannot-read]`, and 1 more | `2 failed, 11 passed in 1.56s` |
+| reads | `f20-stays-inbox` | `src/lem/app/sessions/waking.py:115` | `unit/asks/test_inbox_wakes.py::test_inbox[C175-inbox]` | `1 failed, 26 passed in 2.76s` |
+| reads | `f21-ask-key` | `src/lem/app/asks/send.py:62` | `unit/asks/test_inbox_wakes.py::test_inbox[C173-ask]`, and 1 more | `2 failed, 43 passed in 2.08s` |
+| reads | `f22-entry-unsaved` | `src/lem/addons/inbox/delivery.py:73` | `unit/asks/test_inbox_wakes.py::test_inbox[C173-entry]` | `1 failed, 6 passed in 1.39s` |
+| reads | `g01-pr-taken-for` | `src/lem/app/landing/pr_decisions.py:100` | `unit/landing/green/test_review.py::test_the_pull_request_s_text_says_what_its_record_says[c014-fast-not-green]`, and 4 more | `5 failed, 7 passed in 1.23s` |
+| reads | `g03-silent-bar-listed` | `src/lem/model/landing/review.py:232` | `unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused[c005-silent-empty-list]` | `1 failed, 39 passed in 2.33s` |
+| reads | `g04-gh-timeout-empty` | `src/lem/adapters/forge_gh_shell.py:158` | `unit/landing/test_tool_answers.py::test_a_tool_that_is_absent_or_does_not_answer_is_a_failure_that_names_it[forge-sleeps]` | `1 failed, 3 passed in 0.81s` |
+| reads | `a21-moved-digest` | `src/lem/model/landing/checks.py:208` | `unit/landing/green/test_checks.py::test_criteria_changed_while_the_checks_ran_refuse_an_earlier_proof_they_could_take` | `1 failed, 7 passed in 1.19s` |
+| reads | `a22-exit-passes` | `src/lem/app/landing/checks_run.py:59` | `unit/landing/green/test_checks.py::test_a_killed_check_or_a_nonzero_exit_does_not_pass[c011-exit-2]` | `1 failed, 1 passed in 1.12s` |
+| reads | `g05-x013-missing-exit-red` | `src/lem/app/landing/checks_judge.py:109` | `unit/landing/green/test_proof.py::test_proof[x013-no-exit-on-the-base]` | `1 failed, 5 passed in 0.89s` |
+| reads | `g06-proved-no-run` | `src/lem/app/landing/pr_criteria.py:78` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-no-run-of-the-criteria]` | `1 failed, 15 passed in 1.43s` |
+| reads | `g07-settings-not-careful` | `src/lem/model/landing/careful.py:63` | `unit/landing/green/test_green.py::test_green_gives_the_keys_of_each_input[c008-settings-fast]`, and 7 more | `8 failed, 194 passed in 3.45s` |
+| reads | `g08-github-refused-retried` | `src/lem/model/landing/merge_asked.py:134` | `histories/test_merge_calls.py::test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_merges` | `1 failed in 0.72s` |
+| reads | `g09-intent-any-word` | `src/lem/app/landing/merge_word.py:49` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[his`, and 1 more | `4 failed, 2 passed in 2.00s` |
+| reads | `g10-protected-base-merges` | `src/lem/model/landing/invariants.py:35` | `unit/landing/test_merge_evidence.py::test_merge_evidence_the_merge_agent_merges_nothing_into_a_protected_base` | `1 failed, 81 passed in 5.40s` |
+| reads | `g11-his-merge-gets-a-read` | `src/lem/model/landing/phases.py:153` | `unit/landing/test_merge_approval.py::test_approval_his_own_merge_on_a_moved_base_asks_no_read_of_the_merge_agent[his`, and 1 more | `2 failed, 16 passed in 2.13s` |
+| reads | `g12-run-after-stop-ignored` | `src/lem/model/landing/merge_front.py:80` | `unit/landing/test_merge_line.py::test_merge_line_the_task_at_the_front[a` | `1 failed, 3 passed in 0.74s` |
+| reads | `b01-red-green` | `src/lem/model/landing/checks_red.py:113` | `unit/landing/test_base_broke_checks.py::test_a_test_green_at_the_pass_s_end_keeps_the_check_s_own_refusal`, and 5 more | `6 failed, 10 passed in 1.13s` |
+| reads | `b02-red-passes-base` | `src/lem/model/landing/checks_red.py:120` | `unit/landing/green/test_proof.py::test_proof[c016-passes-on-the-base-by-a-carried-file]`, and 3 more | `4 failed, 8 passed in 0.89s` |
+| reads | `b03-red-notstarted` | `src/lem/model/landing/checks_red.py:123` | `unit/landing/green/test_proof.py::test_proof[c016-cannot-start-on-the-base-126]`, and 1 more | `2 failed, 8 passed in 0.90s` |
+| reads | `b04-red-overlaid` | `src/lem/model/landing/checks_red.py:100` | `unit/landing/green/test_proof.py::test_proof[c016-passes-on-the-base-by-a-carried-file]` | `1 failed, 6 passed in 1.56s` |
+| reads | `b05-pre-untested` | `src/lem/model/landing/checks_red.py:140` | `unit/landing/green/test_proof.py::test_proof[c017-a-criterion-with-no-test-and-no-reason]` | `1 failed, 5 passed in 0.85s` |
+| reads | `b06-pre-dirty` | `src/lem/model/landing/checks_red.py:154` | `unit/landing/green/test_proof.py::test_proof[c017-an-uncommitted-change]` | `1 failed, 5 passed in 0.85s` |
+| reads | `b07-pre-tip` | `src/lem/model/landing/checks_red.py:161` | `unit/landing/green/test_proof.py::test_proof[c017-the-base-is-the-tip]` | `1 failed, 5 passed in 0.82s` |
+| reads | `b08-ontip-shown` | `src/lem/app/landing/checks_judge.py:109` | `unit/landing/green/test_proof.py::test_proof[c016-passes-on-the-base-by-a-carried-file]` | `1 failed, 5 passed in 0.84s` |
+| reads | `b09-gp-criterion` | `src/lem/model/landing/green_proof.py:86` | `unit/landing/green/test_proof.py::test_proof_verdict[c019-one-command-under-two-criteria-one-verdict]`, and 1 more | `2 failed, 21 passed in 1.30s` |
+| reads | `b10-gp-files` | `src/lem/model/landing/green_proof.py:86` | `unit/landing/green/test_proof.py::test_proof_verdict[c021-a-changed-test-file]` | `1 failed, 22 passed in 1.29s` |
+| reads | `b11-gp-onbase` | `src/lem/model/landing/green_proof.py:86` | `unit/landing/green/test_proof.py::test_proof_verdict[c021-a-changed-base-exit]` | `1 failed, 22 passed in 1.28s` |
+| reads | `b12-gp-kept` | `src/lem/model/landing/green_proof.py:86` | `unit/landing/green/test_proof.py::test_proof_verdict[c021-no-kept-branch-output]` | `1 failed, 22 passed in 1.30s` |
+| reads | `b13-gp-shows` | `src/lem/model/landing/green_proof.py:129` | `unit/landing/test_later_run_read.py::test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it`, and 1 more | `2 failed, 6 passed in 1.09s` |
+| reads | `b14-gp-duplicate` | `src/lem/model/landing/green_proof.py:160` | `unit/landing/green/test_proof.py::test_proof_verdict[c020-a-duplicate-verdict]` | `1 failed, 12 passed in 1.03s` |
+| reads | `b15-gp-missing` | `src/lem/model/landing/green_proof.py:160` | `unit/landing/green/test_proof.py::test_proof_verdict[c019-one-command-under-two-criteria-one-verdict]`, and 2 more | `3 failed, 10 passed in 1.06s` |
+| reads | `b16-gp-unknown` | `src/lem/model/landing/green_proof.py:164` | `unit/landing/green/test_proof.py::test_proof_verdict[c020-a-verdict-on-evidence-not-there]` | `1 failed, 37 passed in 2.22s` |
+| reads | `b17-form-nolist` | `src/lem/model/landing/review_form.py:181` | `unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused[c005-no-list]` | `1 failed, 42 passed in 2.36s` |
+| reads | `b18-form-bare` | `src/lem/model/landing/review_form.py:185` | `unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused[c005-held-with-no-reason]` | `1 failed, 42 passed in 2.34s` |
+| reads | `b19-form-count` | `src/lem/model/landing/review_form.py:188` | `unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused[c005-fewer-must-fix-than-not-held]`, and 1 more | `2 failed, 41 passed in 2.33s` |
+| reads | `b20-form-count-names` | `src/lem/model/landing/review_form.py:187` | `unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused[c005-one-must-fix-for-two-not-held]` | `1 failed, 42 passed in 2.30s` |
+| reads | `b21-floor` | `src/lem/model/landing/review_form.py:110` | `unit/landing/test_review.py::test_a_review_is_refused_under_its_floor_without_a_careful_call_or_careful_and_not_full`, and 1 more | `2 failed, 44 passed in 2.25s` |
+| reads | `b22-carried-tree` | `src/lem/model/landing/rebased.py:43` | `unit/landing/test_carry.py::test_a_rebase_is_shown_only_by_a_clean_merge_with_the_tips_tree` | `1 failed, 13 passed in 1.00s` |
+| reads | `b23-unshown` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-tip-before-not-shown]` | `1 failed, 13 passed in 1.28s` |
+| reads | `b24-carry-target` | `src/lem/model/landing/carry.py:49` | `unit/landing/test_carry.py::test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged`, and 1 more | `2 failed, 9 passed in 1.21s` |
+| reads | `b25-carry-reviewed` | `src/lem/model/landing/carry.py:54` | `unit/landing/test_carry.py::test_base_records_the_review_it_proved_in_the_same_second` | `1 failed, 5 passed in 1.08s` |
+| reads | `b26-covers-tip` | `src/lem/model/landing/review_cover.py:42` | `contract/test_review_trim.py::test_the_review_covers_the_commit_that_only_deletes_the_test_it_named`, and 13 more | `14 failed, 126 passed in 3.27s` |
+| reads | `b27-green-one` | `src/lem/model/landing/propose.py:158` | `model/test_green.py::test_a_proposal_is_green_exactly_when_green_gives_no_reason` | `1 failed, 1485 passed, 8 warnings in 37.44s` |
+| reads | `b29-pr-verdict` | `src/lem/app/landing/pr_head.py:58` | `unit/landing/green/test_review.py::test_the_pull_request_s_text_says_what_its_record_says[c014-fast-not-green]`, and 1 more | `2 failed, 10 passed in 1.42s` |
+| reads | `b30-pr-proved` | `src/lem/app/landing/pr_criteria.py:78` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-passes-on-the-base]` | `1 failed, 15 passed in 1.43s` |
+| reads | `b31-pr-proved-digest` | `src/lem/app/landing/pr_criteria.py:74` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-criteria-changed-since-the-run]` | `1 failed, 16 passed in 1.45s` |
+| reads | `b32-pr-who` | `src/lem/app/landing/pr_decisions.py:56` | none of the five fast levels | `1486 passed, 8 warnings in 45.37s` |
+| reads | `h01-yes-older-standing` | `src/lem/model/criteria/answered.py:38` | `unit/criteria/test_approve.py::test_criteria_approve[C094-yes-to-an-older-question]` | `1 failed, 20 passed in 2.18s` |
+| reads | `h02-yes-twice-no-approval` | `src/lem/app/criteria/answer_yes.py:87` | `unit/criteria/test_approve.py::test_criteria_approve[C094-the-same-yes-twice]` | `1 failed, 11 passed in 1.22s` |
+| reads | `h03-no-read-clear` | `src/lem/model/criteria/clear.py:18` | `unit/criteria/test_approve.py::test_criteria_approve[C098-no-read]` | `1 failed, 11 passed in 1.17s` |
+| reads | `h04-mark-no-texts` | `src/lem/model/criteria/contract.py:33` | `model/test_merge.py::test_approval_of_changed_criteria_refuses_an_otherwise_valid_agent_merge`, and 2 more | `3 failed, 122 passed in 4.43s` |
+| reads | `h05-help-keeps-hold` | `src/lem/model/decisions/log.py:162` | `unit/owner/test_owner_word_decisions_proof.py::test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_decision` | `1 failed, 34 passed in 2.05s` |
+| reads | `h06-breaker-no-hold` | `src/lem/model/decisions/breaker.py:99` | `unit/owner/test_owner_word_decisions.py::test_criterion_7_his_decision_on_a_breaker_with_no_proof_ends_no_stop`, and 1 more | `2 failed, 9 passed in 1.48s` |
+| reads | `h07-change-unapproved` | `src/lem/model/decisions/criterion.py:123` | `unit/criteria/test_change.py::test_criteria_change[C101-before-any-approval]` | `1 failed, 8 passed in 1.01s` |
+| reads | `h08-no-fence` | `src/lem/model/criteria/fences.py:38` | `unit/asks/test_explainer_asks.py::test_criterion_3_a_change_of_a_charted_criterion_needs_its_explainer`, and 2 more | `1 failed, 156 passed, 2 errors in 4.58s` |
+| reads | `h09-adapter-starts-stopped-inbox` | `src/lem/adapters/plannotator_inbox.py:69` | `unit/asks/test_questions.py::test_a_stopped_inbox_is_refused_before_any_call_that_could_start_it` | `1 failed, 1 passed in 1.16s` |
+| reads | `h10-put-to-stopped-inbox` | `src/lem/app/asks/inbox.py:64` | `unit/asks/test_questions.py::test_a_put_to_a_stopped_inbox_writes_nothing` | `1 failed, 27 passed in 2.71s` |
+| reads | `h11-dismissed-is-yes` | `src/lem/app/asks/criteria_read.py:45` | none of the five fast levels | `1486 passed, 8 warnings in 42.98s` |
+| reads | `h12-dismissed-not-ended` | `src/lem/app/asks/took_page.py:59` | `unit/asks/test_questions.py::test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes[a-dismissed-page]` | `1 failed, 10 passed in 1.51s` |
+| reads | `t3-s01-stale` | `src/lem/store/tasks.py:102` | `unit/criteria/test_decisions.py::test_two_decisions_written_at_one_moment_get_two_numbers_and_both_stay`, and 2 more | `3 failed, 233 passed in 7.62s` |
+| reads | `t3-s02-read-outside-lock` | `src/lem/store/tasks.py` | not run: the text is not in the file (2 matches of old) |  |
+| reads | `t3-s03-create-twice` | `src/lem/store/tasks.py:83` | `unit/store/test_store.py::test_store[c078_a_second_create_of_one_slug_is_refused_and_the_first_stays_whole]` | `1 failed, 378 passed, 5 warnings in 20.46s` |
+| reads | `t3-s04-write-in-place` | `src/lem/kernel/files.py:80` | `unit/store/test_store.py::test_store[c079_a_failed_replace_keeps_the_old_bytes_and_leaves_no_temporary_file]` | `1 failed, 465 passed, 5 warnings in 21.86s` |
+| reads | `t3-s05-temp-is-task` | `src/lem/store/task_file.py:75` | `unit/store/test_store.py::test_store[c079_a_folder_with_only_a_lock_and_a_temporary_file_is_no_task]` | `1 failed, 7 passed in 0.71s` |
+| reads | `t3-s06-publish-over` | `src/lem/kernel/files.py:137` | `unit/store/test_store.py::test_store[c080_an_artifact_keeps_its_first_bytes_and_the_same_bytes_again_pass]` | `1 failed, 519 passed, 5 warnings in 23.55s` |
+| reads | `t3-s07-every-skips-unread` | `src/lem/store/task_file.py` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `t3-s08-no-read-back` | `src/lem/store/tasks.py:40` | `unit/store/test_store.py::test_store[c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes]` | `1 failed, 431 passed, 5 warnings in 19.95s` |
+| reads | `t3-s09-form-ignored` | `src/lem/store/forms.py:16` | `unit/task/test_unread_record.py::test_an_old_body_of_a_newer_form_or_release_is_refused[2-0.4.25-record-form]` | `1 failed, 256 passed in 9.05s` |
+| reads | `t3-s10-newer-ignored` | `src/lem/store/forms.py:22` | `unit/store/test_prune.py::test_prune[c091_an_ended_task_of_a_newer_release_keeps_its_panel]`, and 2 more | `3 failed, 254 passed in 9.56s` |
+| reads | `t3-s11-ended-reopens` | `src/lem/store/tasks.py:133` | `unit/store/test_ended_write.py::test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays[answered-building]`, and 8 more | `9 failed, 228 passed in 9.37s` |
+| reads | `t3-s12-tried-held` | `src/lem/kernel/locks.py:39` | `HANG tests/unit/landing/test_two_counts.py::test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take` | `no last line: the run of the selected tests hung, the case above still running after 19 min, and was stopped` |
+| reads | `t3-s13-live-folded` | `src/lem/store/retention/live.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s14-state-link` | `src/lem/store/retention/files.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s15-follow-link` | `src/lem/store/retention/files.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s16-newer-pruned` | `src/lem/store/retention/live.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s17-unread-pruned` | `src/lem/store/retention/live.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s18-tasks-link` | `src/lem/store/retention/live.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s19-record-link` | `src/lem/store/retention/live.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s20-panel-suffix` | `src/lem/store/retention/live.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s21-days-no-dry` | `src/lem/app/retention_days.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s22-release-strings` | `src/lem/kernel/release.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s23-update-writes-newer` | `src/lem/store/tasks.py` | not run: the text is not in the file (2 matches of old) |  |
+| reads | `t3-s25-inside-always` | `src/lem/store/retention/files.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s26-live-call-old` | `src/lem/store/retention/rules.py` | not run: `lem` refused for its version |  |
+| reads | `t3-p02-version-without-before` | `.claude-plugin/plugin.json` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `t3-s27-small-record-goes` | `src/lem/store/retention/rules.py` | not run: `lem` refused for its version |  |
+| reads | `t3-s28-fold-drops-statuses` | `src/lem/store/retention/fold.py` | not run: `lem` refused for its version |  |
+| reads | `t3-m01-move-table` | `src/lem/model/task/table.py` | not run: `lem` refused for its version |  |
+| reads | `t3-m02-ended-moves` | `src/lem/model/task/table.py` | not run: `lem` refused for its version |  |
+| reads | `t3-m03-ended-copy` | `src/lem/store/retention/rules.py` | not run: `lem` refused for its version |  |
+| reads | `t3-m04-by-land` | `src/lem/model/task/table.py` | not run: `lem` refused for its version |  |
+| reads | `t3-f01-sync-dirty` | `src/lem/app/tasks/sync_tip.py` | not run: `lem` refused for its version |  |
+| reads | `t3-f02-sync-diverged` | `src/lem/app/tasks/sync_tip.py` | not run: `lem` refused for its version |  |
+| reads | `t3-f03-sync-resolution` | `src/lem/app/tasks/sync_tip.py` | not run: `lem` refused for its version |  |
+| reads | `t3-f04-undone-none` | `src/lem/app/tasks/sync_tip.py` | not run: `lem` refused for its version |  |
+| reads | `t3-f05-split-pushes` | `src/lem/app/tasks/split_branch.py` | not run: `lem` refused for its version |  |
+| reads | `t3-g01-git-env` | `src/lem/adapters/git_cli_shell.py` | not run: `lem` refused for its version |  |
+| reads | `t3-w01-on-branch` | `src/lem/app/tasks/heads.py` | not run: `lem` refused for its version |  |
+| reads | `t3-w02-own-branch` | `src/lem/app/tasks/where.py` | not run: `lem` refused for its version |  |
+| reads | `t3-w03-checkout` | `src/lem/app/tasks/where.py` | not run: `lem` refused for its version |  |
+| reads | `t3-w04-branch-unrecorded` | `src/lem/app/tasks/worktree.py` | not run: `lem` refused for its version |  |
+| reads | `t3-w05-fetch-pulls` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i01-ignore-over` | `src/lem/app/init/setup.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i02-import-over` | `src/lem/app/init/legacy.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i03-old-first` | `src/lem/app/init/setup.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i04-base-default` | `src/lem/app/init/origin.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i06-base-ignored` | `src/lem/app/init/origin.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i05-rulings-worktree` | `src/lem/cli/path/command.py` | not run: `lem` refused for its version |  |
+| reads | `t3-i07-worktree-is-checkout` | `src/lem/store/places.py` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `t3-l01-not-utf8` | `src/lem/settings/files.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l02-own-land-agent` | `src/lem/settings/personal.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l03-landing-owner` | `src/lem/settings/landing.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l04-owner-said` | `src/lem/settings/land.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l05-team-from-branch` | `src/lem/settings/base.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l06-own-base` | `src/lem/settings/personal.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l07-own-protected` | `src/lem/settings/personal.py` | not run: `lem` refused for its version |  |
+| reads | `t3-l08-team-owner-ignored` | `src/lem/settings/landing.py` | not run: `lem` refused for its version |  |
+| reads | `t3-o01-claim-his-folder` | `src/lem/kernel/folders.py` | not run: `lem` refused for its version |  |
+| reads | `t3-o02-hook-claims` | `src/lem/hooks/marker.py` | not run: `lem` refused for its version |  |
+| reads | `t3-e01-team-link` | `src/lem/settings/edit.py` | not run: `lem` refused for its version |  |
+| reads | `t3-e02-link-unlinked` | `src/lem/settings/edit.py` | not run: `lem` refused for its version |  |
+| reads | `t3-e03-comments` | `src/lem/settings/edit.py` | not run: `lem` refused for its version |  |
+| reads | `t3-e04-link-replaced` | `src/lem/kernel/files.py` | not run: `lem` refused for its version |  |
+| reads | `t3-k01-keep-days-team` | `src/lem/app/retention_days.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b01-merge-held` | `src/lem/board/duties/merge.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b02-merge-waits` | `src/lem/board/duties/merge.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b03-merge-running` | `src/lem/board/duties/merge.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b04-merge-his` | `src/lem/board/duties/merge.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b05-merge-owner` | `src/lem/board/duties/merge.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b06-clean-hold` | `src/lem/model/landing/taker.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b07-clean-ticket` | `src/lem/model/landing/taker.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b08-clean-step` | `src/lem/app/landing/clean_taken.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b09-clean-two` | `src/lem/board/duties/clean.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b10-merge-twice` | `src/lem/board/duties/memory.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b11-clean-twice` | `src/lem/board/duties/memory.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b12-booked-twice` | `src/lem/board/duties/forge_book.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b23-clean-before-merge` | `src/lem/model/landing/phases.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b24-clean-after-end` | `src/lem/model/landing/phases.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b13-funnel` | `src/lem/board/door.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b14-login` | `src/lem/board/door.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b15-act-origin` | `src/lem/board/listener.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b16-act-local` | `src/lem/board/listener.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b17-post-route` | `src/lem/board/own_routes.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b22-form` | `src/lem/board/templates/page.html` | not run: `lem` refused for its version |  |
+| reads | `t3-b18-wait-thread` | `src/lem/board/views/waits/rows.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b19-replaces` | `src/lem/board/install.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b20-handover` | `src/lem/board/handover.py` | not run: `lem` refused for its version |  |
+| reads | `t3-b21-session-vars` | `src/lem/board/opening.py` | not run: `lem` refused for its version |  |
+| reads | `t3-c01-returned-refusal-0` | `src/lem/cli/output.py` | not run: `lem` refused for its version |  |
+| reads | `t3-c02-not-ok-0` | `src/lem/cli/output.py` | not run: `lem` refused for its version |  |
+| reads | `t3-c03-raised-refusal-0` | `src/lem/cli/output.py` | not run: `lem` refused for its version |  |
+| reads | `t3-c04-fault-0` | `src/lem/cli/output.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u01-his-rules` | `src/lem/cli/uninstall/rules.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u02-open-tasks` | `src/lem/cli/uninstall/repos.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u03-his-no` | `src/lem/cli/uninstall/command.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u04-changed-before` | `src/lem/cli/uninstall/command.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u05-changed-after` | `src/lem/cli/uninstall/repos.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u06-state-goes` | `src/lem/cli/uninstall/repos.py` | not run: `lem` refused for its version |  |
+| reads | `t3-u07-emptied-over-his` | `src/lem/cli/uninstall/computer.py` | not run: `lem` refused for its version |  |
+| reads | `t3-v02-handover-refused` | `src/lem/__main__.py` | not run: `lem` refused for its version |  |
+| reads | `t3-v01-version` | `src/lem/__main__.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se01-handoff-old` | `src/lem/app/sessions/handoff.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se02-handoff-phase` | `src/lem/app/sessions/handoff.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se03-same-phase` | `src/lem/app/sessions/handing.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se04-handoff-other` | `src/lem/app/sessions/handoff.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se05-second-open` | `src/lem/app/sessions/opening.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se06-board-second-open` | `src/lem/board/acts/going.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se07-select` | `src/lem/adapters/terminal_agterm.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se08-server-selects` | `src/lem/app/sessions/opening.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se09-not-the-tasks` | `src/lem/app/sessions/closing.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se10-selected` | `src/lem/app/sessions/closing.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se11-unmarked` | `src/lem/adapters/agterm_sessions.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se12-adapter-selected` | `src/lem/adapters/agterm_sessions.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se13-tree-empty` | `src/lem/adapters/agterm_tree.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se14-talk-ignore` | `src/lem/store/guard.py` | not run: `lem` refused for its version |  |
+| reads | `t3-se15-plugin-dir` | `src/lem/app/sessions/opening.py` | not run: `lem` refused for its version |  |
+| reads | `t3-h01-handoff-link` | `src/lem/hooks/handoff.py` | not run: `lem` refused for its version |  |
+| reads | `t3-h02-hook-waits` | `src/lem/hooks/handoff.py` | not run: `lem` refused for its version |  |
+| reads | `t3-a01-waiting-link` | `src/lem/addons/corrections/worker.py` | not run: `lem` refused for its version |  |
+| reads | `t3-a02-request-more` | `src/lem/addons/corrections/question.py` | not run: `lem` refused for its version |  |
+| reads | `t3-a03-other-repo` | `src/lem/addons/corrections/worker.py` | not run: `lem` refused for its version |  |
+| reads | `t3-p01-skill-name` | `skills/lem-panel/SKILL.md` | not run: `lem` refused for its version |  |
+| reads | `t3-gn1-look-before-lock` | `src/lem/app/sessions/guard_steps.py` | not run: `lem` refused for its version |  |
+| reads | `t3-gn2-older-session` | `src/lem/app/sessions/guard_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t3-g02-git-dir-only` | `src/lem/adapters/git_cli_shell.py` | not run: `lem` refused for its version |  |
+| reads | `t3-g03-raw-env` | `src/lem/adapters/git_cli_shell.py` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `t3-g04-tried-env` | `src/lem/adapters/git_cli_shell.py` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `t3-f06-sync-holds-start` | `src/lem/app/tasks/sync_tip.py` | not run: `lem` refused for its version |  |
+| reads | `t3-f07-sync-keeps-own-merge` | `src/lem/app/tasks/sync_tip.py` | not run: `lem` refused for its version |  |
+| reads | `t4-forge-pin` | `src/lem/adapters/forge_gh_pulls.py` | not run: `lem` refused for its version |  |
+| reads | `t4-ff-branch` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-ff-head` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-ff-noff` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-ff-target` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-push-named` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-push-force` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-del-local` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-del-origin` | `src/lem/adapters/forge_gh_pulls.py` | not run: `lem` refused for its version |  |
+| reads | `t4-wt-force` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-reset-dirty` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-reset-ignored` | `src/lem/adapters/git_cli_acts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-reset-moved` | `src/lem/adapters/git_cli_ref.py` | not run: `lem` refused for its version |  |
+| reads | `t4-tree-changed` | `src/lem/app/landing/checks_judge.py` | not run: `lem` refused for its version |  |
+| reads | `t4-tree-commit` | `src/lem/app/landing/checks_judge.py` | not run: `lem` refused for its version |  |
+| reads | `t4-plan-other` | `src/lem/app/landing/checks_plan.py` | not run: `lem` refused for its version |  |
+| reads | `t4-plan-none` | `src/lem/app/landing/checks_plan.py` | not run: `lem` refused for its version |  |
+| reads | `t4-plan-head` | `src/lem/app/landing/checks_plan.py` | not run: `lem` refused for its version |  |
+| reads | `t4-carry-code` | `src/lem/app/landing/item_carry.py` | not run: `lem` refused for its version |  |
+| reads | `t4-carry-old` | `src/lem/app/landing/item_carry.py` | not run: `lem` refused for its version |  |
+| reads | `t4-swept` | `src/lem/app/landing/checks_tree.py` | not run: `lem` refused for its version |  |
+| reads | `t4-prot-split` | `src/lem/app/tasks/split_branch.py` | not run: `lem` refused for its version |  |
+| reads | `t4-prot-sync` | `src/lem/app/tasks/sync_push.py` | not run: `lem` refused for its version |  |
+| reads | `t4-prot-landing` | `src/lem/app/landing/propose_push.py` | not run: `lem` refused for its version |  |
+| reads | `t4-set-shown` | `src/lem/settings/base_copy.py` | not run: `lem` refused for its version |  |
+| reads | `t4-set-blob` | `src/lem/adapters/git_cli_facts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-set-tree` | `src/lem/adapters/git_cli_facts.py` | not run: `lem` refused for its version |  |
+| reads | `t4-hook-working` | `src/lem/hooks/team_file.py` | not run: `lem` refused for its version |  |
+| reads | `t4-app-working` | `src/lem/settings/base.py` | not run: `lem` refused for its version |  |
+| reads | `t4-c125-worktree` | `src/lem/store/places.py` | not run: `lem` refused for its version |  |
+| reads | `t4-event-deadline` | `src/lem/hooks/raw.py` | not run: `lem` refused for its version |  |
+| reads | `t4-main-fail` | `src/lem/hooks/main.py` | not run: `lem` refused for its version |  |
+| reads | `t4-app-whole` | `src/lem/hooks/main.py` | not run: `lem` refused for its version |  |
+| reads | `t4-serve-off` | `src/lem/hooks/serve.py` | not run: `lem` refused for its version |  |
+| reads | `t4-serve-usable` | `src/lem/hooks/serve.py` | not run: `lem` refused for its version |  |
+| reads | `t4-fence-notask` | `src/lem/hooks/load_fence.py` | not run: `lem` refused for its version |  |
+| reads | `t4-fence-nooffer` | `src/lem/hooks/load_fence.py` | not run: `lem` refused for its version |  |
+| reads | `t4-fence-notable` | `src/lem/hooks/load_fence.py` | not run: `lem` refused for its version |  |
+| reads | `t4-fence-text` | `src/lem/hooks/load_fence.py` | not run: `lem` refused for its version |  |
+| reads | `t4-offer-anywhere` | `src/lem/hooks/test_runs.py` | not run: `lem` refused for its version |  |
+| reads | `t4-yes-tables` | `src/lem/hooks/machine_yes.py` | not run: `lem` refused for its version |  |
+| reads | `t4-yes-word` | `src/lem/hooks/machine_yes.py` | not run: `lem` refused for its version |  |
+| reads | `t4-worker-yes` | `src/lem/addons/corrections/worker.py` | not run: `lem` refused for its version |  |
+| reads | `t4-v-runbehind` | `src/lem/hooks/main.py` | not run: `lem` refused for its version |  |
+| reads | `t4-v-records` | `src/lem/hooks/session.py` | not run: the text is not in the file (0 matches of old) |  |
+| reads | `t4-v-half` | `src/lem/hooks/versions.py` | not run: `lem` refused for its version |  |
+| reads | `t4-v-damaged` | `src/lem/hooks/versions.py` | not run: `lem` refused for its version |  |
+| reads | `t4-v-same` | `src/lem/hooks/versions.py` | not run: `lem` refused for its version |  |
+| reads | `t4-teammate-fix` | `src/lem/model/landing/base_said.py` | not run: `lem` refused for its version |  |
+| reads | `t4-agterm-select` | `src/lem/adapters/terminal_agterm.py` | not run: `lem` refused for its version |  |
+| reads | `t4-thread-camel` | `src/lem/ports/plannotator_threads.py` | not run: `lem` refused for its version |  |
+| reads | `t4-ml-order` | `src/lem/model/landing/merge_front.py` | not run: `lem` refused for its version |  |
+| reads | `t4-ml-front` | `src/lem/model/landing/merge.py` | not run: `lem` refused for its version |  |
+| reads | `t4-pr-lay-all` | `src/lem/app/landing/checks_red_run.py` | not run: `lem` refused for its version |  |
+| reads | `t4-sk-landed` | `src/lem/model/landing/clean.py` | not run: `lem` refused for its version |  |
+| reads | `t4-sk-follow` | `src/lem/app/landing/merge_world.py` | not run: `lem` refused for its version |  |
+| reads | `t4-pl-skillname` | `skills/lem-panel/SKILL.md` | not run: `lem` refused for its version |  |
+| reads | `t4-pl-agentname` | `agents/lem-builder.md` | not run: `lem` refused for its version |  |
+| reads | `t4-pl-hookevent` | `hooks/hooks.json` | not run: `lem` refused for its version |  |
+| reads | `t4-thread-camel-real` | `src/lem/ports/plannotator_threads.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-tree-changed` | `src/lem/app/landing/checks_judge.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-tree-commit` | `src/lem/app/landing/checks_judge.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-swept` | `src/lem/app/landing/checks_tree.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-plan-other` | `src/lem/app/landing/checks_plan.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-plan-none` | `src/lem/app/landing/checks_plan.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-plan-head` | `src/lem/app/landing/checks_plan.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-carry-code` | `src/lem/app/landing/item_carry.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-carry-old` | `src/lem/app/landing/item_carry.py` | not run: `lem` refused for its version |  |
+| reads | `t4j-prot-landing` | `src/lem/app/landing/propose_push.py` | not run: `lem` refused for its version |  |
+| reads | `t4-sk-due` | `src/lem/app/landing/step.py` | not run: `lem` refused for its version |  |
+| reads | `t4-pkg-hooks` | `pyproject.toml` | not run: `lem` refused for its version |  |
+| reads | `t4-pkg-version` | `.claude-plugin/plugin.json` | not run: `lem` refused for its version |  |
