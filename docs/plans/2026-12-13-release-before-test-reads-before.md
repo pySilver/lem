@@ -7,11 +7,14 @@ careful: yes, because "A pull request says green when it should not: ... or the 
 Size: full, because two guards of the two-release rule change which release they read and what one of them accepts.
 
 1. The two checks that an older Lem still reads what main writes (the one for a `/lem new` that waits before its task exists, and the one for a split task) take the older release from `BEFORE`, never from the plugin's version, so on main right after the 0.4.32 release commit they both run Lem 0.4.31, and the waiting-`/lem new` check goes green again.
+   - no test: the change is these two contract cases; laid over the base they carry it whole, and the landing's contract level runs both (both pass at BEFORE 0.4.31; on the base the open-line case fails, since it reads v0.4.32)
 2. The check that an older Lem reads a workspace with a waiting request the same way it reads a plain one passes whether or not that older Lem knows about waiting requests: the only difference it accepts is the request's own row, and everything else must match (the task export-notes, its stage "shaping", and no record it can't read).
    1. Today `BEFORE` is 0.4.31, which knows no line: the look of the workspace with S's line and the look of the plain workspace are the same.
    2. The release 0.4.33 moves `BEFORE` to 0.4.32, which shows S's line as a row of what waits.
    3. The case still passes: both workspaces show the task export-notes, in `shaping`, with nothing unread, and the lined one shows S's line in addition.
+   - no test: the change is the open-line contract case itself; laid over the base it carries the change whole; its rule for the line's row passed with BEFORE set to 0.4.32 in a probe, and that run showed S's one row
 3. The two cases still fail when the release before reads a record wrong: when the release before's look of the lined workspace loses the row of export-notes, or its survey gives a record as unread, the case of an open's line fails.
+   - no test: the change is the open-line contract case itself; laid over the base it carries the change whole; in a probe it failed when the release before's look lost export-notes' row or gave a record as unread, at both 0.4.31 and 0.4.32
 
 ## Tasks
 
