@@ -1418,8 +1418,9 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 
 .brand .mark img { display: block; width: 100%; height: 100%; }
 
-/* A task's explainer pages. On its Overview, one row for each page, newest first: its title as the link, and at its right
-   what it is for and when it was written; on a phone the two go under the title. The view of one page takes the whole
+/* A task's explainer pages. On its Overview, the one current page, then the others in a closed fold "Earlier pages",
+   newest first: each row has its title as the link, and at its right its label ("last proposal"), what it is for, its
+   round, when it was made and its commit; on a phone they go under the title. The view of one page takes the whole
    window: a bar with the way back, the title and the copy of the page's path, then the page in its sandboxed frame. */
 .ex-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ex-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 32px; padding: 4px 0; border-top: 1px solid var(--line); }
@@ -1427,7 +1428,16 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .ex-open { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 240px; color: var(--fg); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .ex-open:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .ex-open .ic { flex: none; color: var(--dim); }
-.ex-for { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--dim); font-variant-numeric: tabular-nums; }
+.ex-for { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--text-sm); color: var(--dim); font-variant-numeric: tabular-nums; }
+.ex-for .ex-label { background: transparent; border: 1px dashed var(--line-strong); color: var(--fg); }
+.ex-commit { color: var(--dim); }
+.app .ex-earlier { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 4px; }
+.app .ex-earlier > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px 4px 0; border-radius: var(--r-sm); cursor: pointer; font-size: var(--text-sm); color: var(--dim); }
+.app .ex-earlier > summary::-webkit-details-marker { display: none; }
+.app .ex-earlier > summary:hover { color: var(--fg); }
+.app .ex-earlier > summary .chev { flex: none; font-size: var(--text-xs); transition: transform .15s; }
+.app .ex-earlier[open] > summary .chev { transform: rotate(90deg); }
+.app .ex-earlier:not([open]) > .ex-list { display: none; }
 .app.explainer-view { display: flex; flex-direction: column; height: 100dvh; }
 .ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--side); }
 .ex-back { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 40ch; }
@@ -1440,6 +1450,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 @media (max-width: 700px) {
   .ex-row { padding: 4px 0 8px; }
   .ex-open { min-height: 40px; }
+  .app .ex-earlier > summary { min-height: 44px; }
   .ex-bar { padding: 8px 12px; }
   .ex-back { max-width: 100%; }
   .ex-back, .ex-acts .btn { min-height: 40px; }
