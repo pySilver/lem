@@ -62,9 +62,9 @@ oldest kept session. `lem uninstall` also removes it, with all of `~/.config/lem
    does not ask a finding of the scan.
 4. The scan sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each run whose
    proposals all have a verdict. The message attaches a file with each repository, its
-   proposals, their verdicts and their items. A repository that the scan cannot read, for
-   example because its folder is gone, is in the file with the reason. A run with no proposal
-   sends nothing.
+   proposals, their verdicts and the item of each refuted proposal. A repository that the scan
+   cannot read, for example because its folder is gone, is in the file with the reason. A run
+   with no proposal sends nothing.
 
 A run starts the agent of its session and one reviewer for each such repository. Lem has no
 measurement of how long a run takes.

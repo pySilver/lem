@@ -544,7 +544,8 @@ the scan ask you nothing. The review asks you Keep or Drop:
 
 - **The proposals of the scan.** Each run of [the scan](scan.md) that filed proposals sends one
     message when all its proposals have a verdict. Its file lists each repository with its
-    proposals, their verdicts and their items. A note on this file does not go to the item.
+    proposals, their verdicts and the item of each refuted proposal. A note on this file does
+    not go to the item.
 
 ## What waits for you
 
