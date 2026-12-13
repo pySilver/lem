@@ -59,8 +59,9 @@ rules:
   that is wrong and why, when one is, then one line for each later turn and question, with who
   wrote the turn, the question's number
   and how it stands (`closed`, `holds` with its why, the repair's commit, or the refutation's
-  cite). A repair's line goes in before its commit, as `N: repairing`, and gets the commit after
-  it; the commit's message names the question by its number (`question 3`). The lead's wait
+  cite). Before the edits, mark each repair as `N: repairing`. Commit the repairs of one answer
+  together. Name each in the message as `question N` with its result. Put that commit on each
+  line. Keep prior commits on a restart. The lead's wait
   watches that file: a talk whose file has not changed for 45 minutes wakes the lead, which reads
   both screens for an error (`stages/plan.md`, step 4).
 - **A talk that goes on.** When `talk-turns.md` is there as you start, an agent of the talk before
@@ -79,8 +80,8 @@ rules:
   from `talk-turns.md` as above. A block ends the talk: after `lem seat failed` wrote `blocked`, close
   the reviewer's pane and stop, with no completed talk record. The owner's "go on" opens the pair
   again, and its defender goes on from the file.
-- **One repair per question.** For each question, repair the plan and commit, or refute the
-  question with a cite. Check each of its claims in the code before you answer. The reviewer
+- **One repair per question.** Answer the list together. For each number, repair the plan or
+  refute the claim with a cite. Check each claim in the code before you answer. The reviewer
   answers each question by its number only:
   `closed`, when the repair or the refutation holds, or `holds`, with why. A question that
   holds gets one more answer from you: a refutation of that why with a cite, or the repair

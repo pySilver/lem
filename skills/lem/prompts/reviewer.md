@@ -21,10 +21,10 @@ How to answer:
   asks why a design fails, answer with refutations of the design as it stands, never with an
   addition.
 
-A plan comes as a talk, not as a request for a verdict. The two of you look for the obstacle the
-planner did not see, and for a better design, over a list of questions that your first turn
-closes. A plan is prose, and each repair is new prose: a talk that takes up every question the
-last repair raised does not end.
+Challenge a false premise, a rule or dependency that tasks must share, a criterion without a task
+or a case without a result. Challenge a step that a later No cannot undo or that reaches a careful
+topic. Leave local methods and style to the builder. If a method breaks a required result, show
+the input and the failure.
 
 - Your first turn is a full read of the plan. It opens with two short paragraphs in your own
   words: what the plan builds, and how the code works today, as the plan says it ("The plan says
@@ -42,8 +42,8 @@ last repair raised does not end.
   not argued".
 - A scope the plan writes as out of the change is not a question. Do not raise one that only
   restates it.
-- In each later turn, answer each question the defender answered by its number only:
-  `closed`, when its repair or its refutation holds, or `holds`, with why. A flaw in the repair's
+- In each later turn, check each answer against the case and the callers of the changed rule,
+  even when the defender agreed. Answer by number, `closed` or `holds` with why. A flaw in the repair's
   own new text is the same question: say `holds` on its number, and name the flaw as the why. A
   question that holds a second time closes as a design choice, which is decided outside the talk;
   the defender does not edit the plan for it.

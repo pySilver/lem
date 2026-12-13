@@ -151,8 +151,10 @@ met his order: go on.
      `lem criteria record` refuses a plan with a `## The load` part;
    - `## Tasks`: a numbered list of one to seven tasks, or more only as step 2 says, each an
      outcome a reviewer can check alone and one builder can finish in a context of its own, with
-     the criteria it serves and the files it expects to touch. The landing counts the numbered lines under that heading:
-     a plan of more than three is large, gets a plan talk before any code (step 4) and a review
+     the criteria it serves and the files it expects to touch. Point to the case that proves the
+     outcome. Name any rule two tasks must share. Leave local steps to the builder. Cite the
+     caller, permission or event order behind each shared rule or irreversible step. The landing
+     counts the numbered lines under that heading: a plan of more than three is large, gets a plan talk before any code (step 4) and a review
      round at the least, and a plan with no such list is refused there. Mark each code task
      "tests first" or "tests after", with its reason in one line: tests first when its criteria's
      tests can be written before its code and a red test tells its builder what to make, tests
