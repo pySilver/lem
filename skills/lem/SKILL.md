@@ -73,8 +73,8 @@ writes `handoff.md` and runs `lem session next`, which opens the next session an
 one once the owner left it, but never the owner's own session of a `here` shape. An update of
 Lem stops no live session whose hooks still run: it keeps its task in its phase with the texts it
 started with, and the next phase's fresh agent takes the new release's texts (`prompts/session.md`,
-"A new release of Lem"). A session whose plugin folder or `lem-hook` the update removed runs no
-hook, so `lem` refuses its work with `plugin-gone`, and it hands its task to a fresh session of the
+"A new release of Lem"). A session whose plugin folder or `lem-hook` the update removed has no
+hook that reaches Lem's app, so `lem` refuses its work with `plugin-gone`, and it hands its task to a fresh session of the
 same phase. The fast track is one session from the request to the merge, or after a `here` shape
 one session from the owner's answer to its line to the merge, since a
 fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20).

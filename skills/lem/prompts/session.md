@@ -213,7 +213,7 @@ with no move of the record and `lem session next SLUG --same`.
 **A new release of Lem.** An update of Lem stops no task: this session keeps its task in its
 phase, with the texts it read, and hands it over for an update only when a `lem` command refuses
 with `plugin-gone`. The update then removed the plugin folder or the `lem-hook` this session runs
-its hooks from, so none of them runs, and the refusal's fix gives the steps of the hand-over. When `lem version` gives
+its hooks from, so none of them reaches Lem's app, and the refusal's fix gives the steps of the hand-over. When `lem version` gives
 another `version` or `root` than those texts name, read each other file of Lem under the `root`
 that `lem version` prints (`SKILL_DIR` is its `skills/lem`). The fresh agent of the next phase
 takes the new release's texts. Two lines of `lem` come from a release, each after the command

@@ -70,8 +70,11 @@ Lem 0.4.32 and older opened some task sessions with a part in the folder of thei
 - A Codex task session. It keeps its plugin, but its hooks run the program `lem-hook` from the
   folder of the app.
 
-After the update, no hook of Lem runs in such a session. Its next `lem` command for the task
-stops with the code `plugin-gone`. Only the commands that give the task to a new session continue.
+After the update, no hook of such a session can start the app of Lem. In a Claude Code session,
+no hook of Lem runs. In a Codex session, the reach guard only refuses a command in your name from
+a subagent, and it lets all other calls continue with a warning. The next `lem` command of the
+session for the task stops with the code `plugin-gone`. Only the commands that show Lem or the
+task, remove Lem, change which Lem this Mac runs, or give the task to a new session continue.
 The session gives its task to a new session of the same phase, whose hooks run, and closes. The
 work of the task stays, and you do nothing. When a session
 [waits for the plan limit](board.md#the-plan-limit), the new session opens after that wait.

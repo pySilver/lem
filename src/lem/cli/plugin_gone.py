@@ -42,7 +42,8 @@ CODE = "plugin-gone"
 NO_PANE = "ID"
 WHY = (
     "{path}, which the hooks of this session run, is gone: an update of Lem removed it, so no "
-    "hook of this session runs any more, the reach guard too. The task's work is kept: its "
+    "hook of this session reaches Lem's app any more, and its reach guard does not run. The "
+    "task's work is kept: its "
     "record, its worktree and its commits stay as they are, and a fresh session of the same "
     "phase takes {slug} on"
 )
