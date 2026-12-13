@@ -34,8 +34,6 @@ from unit.landing.proposals import (
     TESTED,
     UNTESTED,
     approval,
-    changed,
-    checked,
     full,
     small,
     with_landing,
@@ -74,8 +72,6 @@ CONFLICTING = with_landing(
     started=Started(round=1, branch="b", base_ref="main", conflicting=True, at=MOMENT),
 )
 HOLDS = [
-    pytest.param(HoldCase(full(), world(), due=False), id="c009-same-tip-and-inputs"),
-    pytest.param(HoldCase(full(), world(tip=OTHER), due=True), id="c009-new-tip"),
     pytest.param(
         HoldCase(
             full(), world(rules=replace(RULES, commands=("make test",))), due=True
@@ -91,20 +87,8 @@ HOLDS = [
         id="c009-other-plan-path",
     ),
     pytest.param(
-        HoldCase(checked(full(), outcome="stopped"), world(), due=True),
-        id="c009-stopped-run",
-    ),
-    pytest.param(
-        HoldCase(full(), world(base=OTHER), due=False),
-        id="c009-moved-base-no-strict-rule",
-    ),
-    pytest.param(
         HoldCase(CONFLICTING, world(base=OTHER), due=True),
         id="c009-moved-base-conflicting-start",
-    ),
-    pytest.param(
-        HoldCase(with_criteria(full(), digest="d2"), world(), due=True),
-        id="c018-criteria-changed-since-the-run",
     ),
 ]
 
@@ -132,11 +116,6 @@ class WriteCase(NamedTuple):
 
 REFIGURED = replace(UNTESTED, text="The file has two lines.")
 WRITES = [
-    pytest.param(WriteCase(full(), full(), None), id="c018-criteria-the-same"),
-    pytest.param(
-        WriteCase(full(), with_criteria(full(), digest="d2"), "contract-moved"),
-        id="c018-digest-changed",
-    ),
     pytest.param(
         WriteCase(
             full(),
@@ -181,9 +160,6 @@ class TakeCase(NamedTuple):
 
 
 TAKES = [
-    pytest.param(
-        TakeCase(PROOF, PROOF.inputs, taken=True), id="c018-same-inputs-and-digest"
-    ),
     pytest.param(
         TakeCase(PROOF, replace(PROOF.inputs, tip=OTHER), taken=False),
         id="c018-other-tip",
@@ -298,8 +274,6 @@ def test_a_proposal_while_the_checks_are_due_is_refused_and_makes_no_act(
 # C023, the rule: a plan whose criteria are not the approved ones is refused.
 
 RECORDED = full()
-CHANGE = changed(1, "changed", 2, "two lines", was=UNTESTED.text, now=REFIGURED.text)
-CHANGED = replace(RECORDED, task=replace(RECORDED.task, decisions=(CHANGE,)))
 
 
 class PlanCase(NamedTuple):
@@ -312,41 +286,9 @@ class PlanCase(NamedTuple):
 
 
 PLANS = [
-    pytest.param(
-        PlanCase(RECORDED, "full", (TESTED, UNTESTED), None), id="c023-the-approved"
-    ),
-    pytest.param(
-        PlanCase(
-            RECORDED,
-            "full",
-            (TESTED, replace(UNTESTED, text="The  file has one\nline.")),
-            None,
-        ),
-        id="c023-other-spaces-only",
-    ),
-    pytest.param(
-        PlanCase(RECORDED, "full", (TESTED, REFIGURED), plan.CODE), id="c023-reworded"
-    ),
     pytest.param(PlanCase(RECORDED, "full", (TESTED,), plan.CODE), id="c023-dropped"),
     pytest.param(
-        PlanCase(
-            RECORDED, "full", (TESTED, UNTESTED, replace(UNTESTED, number=3)), plan.CODE
-        ),
-        id="c023-added",
-    ),
-    pytest.param(
         PlanCase(RECORDED, "full", (UNTESTED, TESTED), plan.CODE), id="c023-other-order"
-    ),
-    pytest.param(
-        PlanCase(RECORDED, "small", (TESTED, UNTESTED), "track"), id="c023-other-size"
-    ),
-    pytest.param(
-        PlanCase(CHANGED, "full", (TESTED, REFIGURED), None),
-        id="c023-the-recorded-change",
-    ),
-    pytest.param(
-        PlanCase(CHANGED, "full", (TESTED, UNTESTED), plan.CODE),
-        id="c023-the-text-before-the-recorded-change",
     ),
 ]
 

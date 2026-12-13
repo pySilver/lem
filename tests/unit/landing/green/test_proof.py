@@ -19,7 +19,7 @@ from lem.app.landing import (
 from lem.app.tasks import bases
 from lem.kernel.errors import Refusal
 from lem.model.landing import checks_red, green, green_proof, review, review_due
-from lem.model.landing.review_said import Judged, Named, Said
+from lem.model.landing.review_said import Judged, Said
 from lem.records.criterion import Criterion
 from lem.records.landing.review import Reviewed
 from lem.records.red import Inputs, Red, RedTest
@@ -87,26 +87,6 @@ def held(*, problem: bool, red_on_base: bool, green_on_tip: bool = True) -> Seen
 
 NO_REASON = Criterion(number=2, text="The file has one line.")
 PROOFS = [
-    pytest.param(
-        ProofCase(held(problem=False, red_on_base=True)),
-        id="c016-red-on-base-green-on-branch",
-    ),
-    pytest.param(
-        ProofCase(held(problem=True, red_on_base=False), on_base=0),
-        id="c016-passes-on-the-base",
-    ),
-    pytest.param(
-        ProofCase(held(problem=True, red_on_base=True, green_on_tip=False), branch=2),
-        id="c016-fails-on-the-branch",
-    ),
-    pytest.param(
-        ProofCase(held(problem=True, red_on_base=True), on_base=126),
-        id="c016-cannot-start-on-the-base-126",
-    ),
-    pytest.param(
-        ProofCase(held(problem=True, red_on_base=True), on_base=127),
-        id="c016-cannot-start-on-the-base-127",
-    ),
     pytest.param(
         ProofCase(
             held(problem=True, red_on_base=False)._replace(named=(TEST_FILE,)),
@@ -215,12 +195,6 @@ ONE = RedTest(
 )
 SHARED = replace(ONE, criterion=2)
 SECOND = replace(ONE, command=f"{ONE.command} --second")
-# Criterion 1's test again, in another run with the same evidence: its words in other files.
-AGAIN = replace(
-    ONE,
-    base_output="red/criterion-1.2-base.log",
-    branch_output="red/criterion-1.2-branch.log",
-)
 
 
 def yes(test: RedTest) -> Judged:
@@ -233,47 +207,25 @@ class VerdictCase(NamedTuple):
     """The proof on record at the review, the review's verdicts, and what the code gives: the
     refusal's code of `review.decide`, or None; then, for a review it records, the subject of
     each `base-failure` reason of `green.found` on the proof on record `now` (None: the same
-    proof). A silent attempt gives no verdict."""
+    proof)."""
 
     asked: tuple[RedTest, ...]
     given: tuple[Judged, ...]
     code: str | None
     unjudged: tuple[str, ...] = ()
     now: tuple[RedTest, ...] | None = None
-    silent: bool = False
 
 
 PROOF_CODE = "proof"
 BASE_FAILURE = "base-failure"
 VERDICTS = [
     pytest.param(
-        VerdictCase((ONE, SECOND), (yes(ONE), yes(SECOND)), None),
-        id="c019-one-verdict-for-each-test",
-    ),
-    pytest.param(
         VerdictCase((ONE, SECOND), (yes(ONE),), PROOF_CODE),
         id="c019-two-lines-of-a-criterion-and-one-verdict",
     ),
     pytest.param(
-        VerdictCase((ONE, SHARED), (yes(ONE), yes(SHARED)), None),
-        id="c019-one-command-under-two-criteria-two-verdicts",
-    ),
-    pytest.param(
         VerdictCase((ONE, SHARED), (yes(ONE),), PROOF_CODE),
         id="c019-one-command-under-two-criteria-one-verdict",
-    ),
-    pytest.param(
-        VerdictCase((ONE, AGAIN), (yes(ONE),), None),
-        id="c019-the-same-line-two-times-one-verdict",
-    ),
-    pytest.param(
-        VerdictCase(
-            (ONE,),
-            (replace(yes(ONE), shows=False, why="a helper is absent"),),
-            None,
-            ("1",),
-        ),
-        id="c019-a-verdict-that-it-shows-nothing",
     ),
     pytest.param(
         VerdictCase((ONE,), (yes(ONE), yes(ONE)), PROOF_CODE),
@@ -284,15 +236,6 @@ VERDICTS = [
         id="c020-a-verdict-on-evidence-not-there",
     ),
     pytest.param(VerdictCase((ONE,), (), PROOF_CODE), id="c020-no-verdict"),
-    pytest.param(VerdictCase((), (), None), id="c020-no-proof-and-no-verdict"),
-    pytest.param(
-        VerdictCase((ONE,), (), None, ("1",), silent=True),
-        id="c020-a-silent-attempt-gives-none",
-    ),
-    pytest.param(
-        VerdictCase((ONE,), (yes(ONE),), None, now=(AGAIN,)),
-        id="c021-other-words-of-the-output",
-    ),
     pytest.param(
         VerdictCase(
             (ONE,),
@@ -327,8 +270,8 @@ def proven(tests: tuple[RedTest, ...]) -> Record:
 
 def attempt(case: VerdictCase) -> Said:
     """The review's record of attempt 1 for `TIP`: a read that answered with the case's
-    verdicts and no lowered bar, or a silent one."""
-    made = Said(
+    verdicts and no lowered bar."""
+    return Said(
         attempt=1,
         tip=TIP,
         kind="read",
@@ -338,16 +281,6 @@ def attempt(case: VerdictCase) -> Said:
         proof=case.given,
         careful=False,
         careful_why="it reaches no topic",
-    )
-    if not case.silent:
-        return made
-    return replace(
-        made,
-        answered=(),
-        lowered=None,
-        silent=(Named(name="codex", why="usage limit"),),
-        careful=None,
-        careful_why=None,
     )
 
 

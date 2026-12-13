@@ -1,13 +1,13 @@
-"""Where a question of a task goes, once, and what reads as the owner's answer: the rows C170,
-C171 with X033, C172, C176, C177 and X081 of the merged list's area "11 Questions and sessions"
+"""Where a question of a task goes, once, and what reads as the owner's answer: the rows C171,
+C176, C177 and X081 of the merged list's area "11 Questions and sessions"
 (`docs/plans/2026-12-10-suite-questions-and-sessions.md`, task 1).
 
-The table test `questions` holds one row of each rule of a question's place and its send: in a
-talk it waits in the task's session and nothing sends it; otherwise it goes to the task's Inbox
-thread once, by its key; his answer typed in the session withdraws that one question in the
-Inbox; and his first answer stays. The
-fake counts each call of its `send` (`FakePlannotator.sends`), since a second send of the same
-key gives back the first message and `messages` alone cannot tell the two apart."""
+The table test `questions` holds the rows of a question's send that no other test catches: an
+Inbox question goes to the task's thread once, by its key, and a question of a talk is sent by
+no path. The place of a question, the withdrawal of a typed answer and the first answer that
+stays are held by the other tests of `tests/unit/asks`. The fake counts each call of its `send`
+(`FakePlannotator.sends`), since a second send of the same key gives back the first message and
+`messages` alone cannot tell the two apart."""
 
 from typing import TYPE_CHECKING
 
@@ -46,9 +46,6 @@ if TYPE_CHECKING:
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
 LINE = "Keep the empty cell for a missing note?"
-CRITERIA = f"Approve the criteria of {world.SLUG}?"
-# The owner's note on the criteria that names a criterion: his No, by the session's read.
-SCOPE = "criterion 2 must also cover empty rows"
 # The receipt `inbox call send_message` prints, so that a call made in spite of a stopped Inbox
 # reads as a send, not as a fault of its output.
 RECEIPT = (
@@ -66,36 +63,6 @@ def asked(checkout: Path, fake: FakePlannotator, text: str) -> Ask:
 def withdrawals(fake: FakePlannotator) -> list[Message]:
     """Each message of the Inbox that withdraws questions."""
     return [message for _, message in fake.messages if message.supersedes]
-
-
-def in_a_talk(tmp_path: Path, fake: FakePlannotator) -> None:
-    """C170: in a talk (the interview) the question waits in the task's session: nothing is
-    sent, it is on record in the session's place, and the session's `lem ask show` gives it as
-    waiting."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.task(checkout)
-    said = world.put_ask(
-        checkout, fake, world.ask_file(tmp_path / "session", world.LINE_ASK)
-    )
-    ask = world.ask_of(checkout)
-    assert (ask.place, ask.receipt, said.say) == ("session", None, LINE)
-    shown = world.show_asks(checkout, fake)
-    assert [(one.id, one.open) for one in shown.asks] == [(ask.id, (f"{ask.id}/1",))]
-    assert shown.sent == ()
-    assert fake.sends == []
-
-
-def in_the_inbox(tmp_path: Path, fake: FakePlannotator) -> None:
-    """C170: past a talk (a wait on one more fact) the question goes to the task's Inbox
-    thread alone, in one message."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.inbox_task(checkout)
-    asked(checkout, fake, world.LINE_ASK)
-    ask = world.ask_of(checkout)
-    assert ask.place == "inbox"
-    assert ask.receipt is not None
-    assert [message.thread for message in fake.sends] == [world.SLUG]
-    assert len(fake.messages) == 1
 
 
 def sent_once(tmp_path: Path, fake: FakePlannotator) -> None:
@@ -124,42 +91,9 @@ def never_sent(tmp_path: Path, fake: FakePlannotator) -> None:
     assert fake.sends == []
 
 
-def typed_withdraws(tmp_path: Path, fake: FakePlannotator) -> None:
-    """X033: his answer to question 1 typed in the session withdraws question 1 alone in the
-    Inbox, by `MESSAGE/KEY`; question 2 stays open there."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.inbox_task(checkout)
-    ask = asked(checkout, fake, world.TWO_ASK)
-    typed = Typed(question=f"{ask.id}/1", words="A")
-    took_typed.took(checkout, world.SLUG, typed, fake)
-    assert [message.supersedes for message in withdrawals(fake)] == [("msg_1/q-1",)]
-    assert fake.states == {"msg_1/q-1": "superseded", "msg_1/q-2": "open"}
-
-
-def first_answer_stays(tmp_path: Path, fake: FakePlannotator) -> None:
-    """C172: his answer typed in the session stays with its source when a later reply of his
-    in the Inbox says another option: the reply records nothing."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.inbox_task(checkout)
-    ask = asked(checkout, fake, world.TWO_ASK)
-    typed = Typed(question=f"{ask.id}/1", words="A")
-    took_typed.took(checkout, world.SLUG, typed, fake)
-    reply = fake.owner_reply("msg_1", "B")
-    late = Typed(question=f"{ask.id}/1", words="B", reply=reply)
-    took = took_typed.took(checkout, world.SLUG, late, fake)
-    assert took.recorded == ()
-    answer = world.ask_of(checkout).questions[0].answer
-    assert answer is not None
-    assert (answer.words, answer.source) == ("A", "typed")
-
-
 ROWS: tuple[tuple[str, Callable[[Path, FakePlannotator], None]], ...] = (
-    ("C170-session", in_a_talk),
-    ("C170-inbox", in_the_inbox),
     ("C171-sent-once", sent_once),
     ("C171-session-never-sent", never_sent),
-    ("X033-typed-withdraws", typed_withdraws),
-    ("C172-first-answer-stays", first_answer_stays),
 )
 
 
@@ -212,16 +146,6 @@ def test_a_put_to_a_stopped_inbox_writes_nothing(tmp_path: Path) -> None:
     assert stopped.sends == []
 
 
-def criteria_page(answer: str, note: str | None = None) -> str:
-    """The criteria's page as the owner answered it: his pick, and his note on it."""
-    lines = [f"Answer: {answer}", *((f"Note: {note}",) if note else ())]
-    return world.feedback(world.answer(1, CRITERIA, *lines))
-
-
-# A page Lem cannot read: a Yes under a heading whose prompt is no question of the page.
-UNREAD = world.feedback(world.answer(1, "Approve the plan?", "Answer: Yes"))
-
-
 def approvals(checkout: Path) -> tuple[int, ...]:
     """The numbers of the criteria's approvals on record."""
     return tuple(one.number for one in world.read(checkout).task.criteria.approvals)
@@ -230,22 +154,15 @@ def approvals(checkout: Path) -> tuple[int, ...]:
 @pytest.mark.parametrize(
     ("end", "reading"),
     [
-        pytest.param(
-            Approved(feedback=criteria_page("Yes", SCOPE)), "note", id="a-note"
-        ),
         pytest.param(Dismissed(), None, id="a-dismissed-page"),
-        pytest.param(
-            Approved(feedback=UNREAD),
-            "note",
-            id="a-page-lem-cannot-read",
-        ),
     ],
 )
 def test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes(
     tmp_path: Path, end: AnnotateEnd, reading: str | None
 ) -> None:
-    """C177: on the criteria's page of a talk, his Yes and his Approve with a note, his close
-    with no answer, and a page Lem cannot read approve nothing, and the criteria still wait."""
+    """C177: on the criteria's page of a talk, his close with no answer approves nothing, and
+    the criteria still wait. His note and a page Lem cannot read are held by
+    `test_criteria_review_answer.py` and `test_a_page_opened_again_maps_q1_to_its_one_open_question`."""
     checkout = world.workspace(tmp_path / "shop")
     world.criteria_task(checkout, FULL)
     fake = FakePlannotator(session=world.SESSION)
@@ -258,34 +175,6 @@ def test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes(
     assert (took.criteria.reading if took.criteria else None) == reading
     assert approvals(checkout) == ()
     assert [one.state for one in world.ask_of(checkout).questions] == ["open"]
-
-
-@pytest.mark.parametrize(
-    ("note", "reading", "approved"),
-    [
-        pytest.param(SCOPE, "note", (), id="a-note-then-a-yes"),
-        pytest.param(None, "yes", (1,), id="a-yes-alone"),
-    ],
-)
-def test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one(
-    tmp_path: Path, note: str | None, reading: str, approved: tuple[int, ...]
-) -> None:
-    """C177, partial: in the Inbox, his note in a reply, then his Yes sent on the criteria's
-    question, approves nothing and keeps the note; the same Yes alone approves."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.criteria_task(checkout, FULL, shape=world.SOMEONE)
-    fake = FakePlannotator(session=world.SESSION)
-    world.past_criteria_ask(checkout, fake, world.criteria_named(checkout))
-    first = fake.owner_reply("msg_1", note) if note else None
-    yes = {"msg_1/q-1": ThreadAnswer(selected=("Yes",))}
-    second = fake.owner_answers("msg_1", yes, "Answered 1 question.")
-    took = took_inbox.took(checkout, world.SLUG, second, fake)
-    assert took.criteria is not None
-    assert took.criteria.reading == reading
-    assert [(one.reply, one.words) for one in took.notes] == (
-        [(first, note)] if note else []
-    )
-    assert approvals(checkout) == approved
 
 
 # One question of the export's form, which the page at the Mac answers first.

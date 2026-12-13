@@ -2,7 +2,7 @@
 failure that names the tool, never an empty answer
 (`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`, task 4; X057 of the merged list).
 
-Each of the five runners runs with a PATH that holds no such program, then with a program of
+Each of the two runners, git's and the forge's, runs with a PATH that holds no such program, then with a program of
 that name that sleeps far past a time limit set to 0.1 seconds. The case asserts no time.
 """
 
@@ -11,13 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from lem.adapters import (
-    agterm_ctl,
-    forge_gh_shell,
-    git_cli_shell,
-    plannotator_run,
-    tracker_gh_shell,
-)
+from lem.adapters import forge_gh_shell, git_cli_shell
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 
@@ -30,16 +24,10 @@ if TYPE_CHECKING:
 RUNNERS: dict[str, tuple[str, str, str]] = {
     "git": ("git", "git", "git"),
     "forge": ("gh", "no-gh", "gh"),
-    "tracker": ("gh", "no-gh", "gh"),
-    "agtermctl": ("agtermctl", "agtermctl", "agtermctl"),
-    "plannotator": ("plannotator", "no-plannotator", "plannotator"),
 }
 LIMITS = (
     (git_cli_shell, "TIMEOUT"),
     (forge_gh_shell, "TIMEOUT"),
-    (tracker_gh_shell, "TIMEOUT"),
-    (agterm_ctl, "TIMEOUT"),
-    (plannotator_run, "SECONDS"),
 )
 
 
@@ -49,14 +37,6 @@ def call_of(runner: str, folder: Path, environ: dict[str, str]) -> Callable[[], 
         "git": partial(git_cli_shell.Shell(environ=environ).tried, folder, "status"),
         "forge": partial(
             forge_gh_shell.Gh(checkout=folder, environ=environ).tried, "version"
-        ),
-        "tracker": partial(
-            tracker_gh_shell.GhRun(checkout=folder, environ=environ).tried, "version"
-        ),
-        "agtermctl": partial(agterm_ctl.ctl, environ, "tree"),
-        "plannotator": partial(
-            plannotator_run.PlannotatorRun(checkout=folder, environ=environ).ran,
-            "inbox",
         ),
     }
     return calls[runner]

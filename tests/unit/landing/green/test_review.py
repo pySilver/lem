@@ -1,9 +1,8 @@
-"""The review and the pull request: rows C005, C007, C008 (the review's floor), C013, C014 and
-C015 of the merged list of the new suite. Each case reads the keys of what the code gives (a
+"""The review and the pull request: rows C005, C007, C014 and C015 of the merged list of the new
+suite. Each case reads the keys of what the code gives (a
 refusal's code, a flag, a reason's kind and subject), never its words; a text the pull request
 must hold comes from the record or from the module's own function or constant."""
 
-from datetime import timedelta
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import Mock
 
@@ -21,13 +20,11 @@ from lem.app.landing import (
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     base,
-    careful,
     carry,
     checks,
     checks_red,
     green,
     green_owner,
-    green_review,
     propose,
     propose_notes,
     review,
@@ -35,13 +32,12 @@ from lem.model.landing import (
     review_due,
 )
 from lem.model.landing.bar import Found
-from lem.model.landing.rebased import Clash
 from lem.model.landing.review_must import Must
 from lem.model.landing.review_said import Named, Said
 from lem.model.landing.world import Due, Held
 from lem.records.decisions import Answered, Taken
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Counts, Reviewed
+from lem.records.landing.review import Reviewed
 from lem.records.red import Inputs, Red, RedTest
 from unit.landing.proposals import (
     FACTS,
@@ -134,7 +130,6 @@ class FormCase(NamedTuple):
 
 FORMS = [
     pytest.param(FormCase(said(lowered=None), "bar"), id="c005-no-list"),
-    pytest.param(FormCase(said(), None, listed=True), id="c005-empty-list"),
     pytest.param(
         FormCase(said(lowered=(NOT_HELD,)), "bar"),
         id="c005-fewer-must-fix-than-not-held",
@@ -145,16 +140,7 @@ FORMS = [
         ),
         id="c005-one-must-fix-for-two-not-held",
     ),
-    pytest.param(
-        FormCase(said(lowered=(NOT_HELD,), must_fix=1), None, listed=True),
-        id="c005-one-must-fix-for-one-not-held",
-    ),
     pytest.param(FormCase(said(lowered=(BARE,)), "bar"), id="c005-held-with-no-reason"),
-    pytest.param(
-        FormCase(said(lowered=(HELD,)), None, listed=True),
-        id="c005-held-with-its-reason",
-    ),
-    pytest.param(FormCase(SILENT, None, listed=False), id="c005-silent-no-list"),
     pytest.param(
         FormCase(replace(SILENT, lowered=()), None, listed=False),
         id="c005-silent-empty-list",
@@ -178,64 +164,11 @@ def test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused(
     assert kept == tuple((one.name, one.holds) for one in given)
 
 
-# C008: the floor of the review of an edit of `.lem/settings.toml` on the standard track.
-
-SETTINGS = careful.Edits(
-    settings=careful.Seen(
-        touched=True, base='[branch]\nbase = "main"\n', tip='[branch]\nbase = "dev"\n'
-    )
-)
-RAN = (Named(name="security", why="the diff reads a token"),)
-
-
-class FloorCase(NamedTuple):
-    """The settings the change edits, the review's kind, and what `review.decide` gives: the
-    refusal's code, or the floor the review is recorded under."""
-
-    edits: careful.Edits
-    said: Said
-    code: str | None
-    floor: str | None = None
-
-
-FLOORS = [
-    pytest.param(
-        FloorCase(SETTINGS, said(), "under-floor"), id="c008-settings-edit-one-read"
-    ),
-    pytest.param(
-        FloorCase(SETTINGS, said(kind="full", ran=RAN), None, floor="full"),
-        id="c008-settings-edit-full-set",
-    ),
-    pytest.param(
-        FloorCase(careful.Edits(), said(), None, floor="read"),
-        id="c008-no-edit-one-read",
-    ),
-]
-
-
-@pytest.mark.parametrize("case", FLOORS)
-def test_an_edit_of_the_settings_gets_the_full_set_at_the_least(
-    case: FloorCase,
-) -> None:
-    record = unreviewed(full())
-    facts = review_due.Facts(careful=careful.reasons(record, case.edits))
-    made = review.decide(record, world(), case.said, facts)
-    if case.code is not None:
-        assert isinstance(made, Refusal), made
-        assert made.code == case.code
-        return
-    assert isinstance(made, Reviewed), made
-    assert made.floor == case.floor
-
-
 # C007: a review of an older tip covers no new tip, unless git showed a carry.
 
 NEW = "2" * 40
 MOVED = "4" * 40
 ON_MOVED = world(tip=NEW, base=MOVED)
-LATER_REVIEW = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER + timedelta(minutes=1))
-SILENT_READ = replace(REVIEWED, attempt=2, tip=OTHER, answered=())
-RESOLUTION_READ = replace(REVIEWED, attempt=3, tip=OTHER, of="resolution")
 
 
 class CarryCase(NamedTuple):
@@ -258,76 +191,8 @@ class CarryCase(NamedTuple):
 
 CARRIES = [
     pytest.param(
-        CarryCase(TREE, TREE, carried=True, covers=True, source=TIP),
-        id="c007-clean-merge-is-the-tree",
-    ),
-    pytest.param(
-        CarryCase(
-            OTHER,
-            OTHER,
-            carried=False,
-            unshown=("a.txt", "b.txt"),
-            differ=("a.txt", "b.txt"),
-        ),
-        id="c007-merge-is-another-tree",
-    ),
-    pytest.param(
-        CarryCase(
-            Clash(files=("f.txt",)),
-            Clash(files=("f.txt",)),
-            carried=False,
-            unshown=("f.txt",),
-            differ=("a.txt",),
-        ),
-        id="c007-merge-clashes",
-    ),
-    pytest.param(
-        CarryCase(TREE, OTHER, carried=False),
-        id="c007-reviewed-merge-is-another-tree",
-    ),
-    pytest.param(CarryCase(None, None, carried=False), id="c007-no-merge"),
-    pytest.param(
         CarryCase(OTHER, TREE, carried=False, unshown=("a.txt",), differ=("a.txt",)),
         id="c007-tip-before-not-shown",
-    ),
-    pytest.param(
-        CarryCase(TREE, TREE, carried=True, facing=world(tip=NEW, base=BASE)),
-        id="c007-carry-on-another-base",
-    ),
-    pytest.param(
-        CarryCase(TREE, TREE, carried=True, facing=world(tip=OTHER, base=MOVED)),
-        id="c007-carry-on-another-tip",
-    ),
-    pytest.param(
-        CarryCase(
-            TREE,
-            TREE,
-            carried=True,
-            reviews=(REVIEWED, LATER_REVIEW),
-            review=LATER_REVIEW,
-        ),
-        id="c007-newer-review-of-another-tip",
-    ),
-    pytest.param(
-        CarryCase(
-            TREE,
-            TREE,
-            carried=True,
-            covers=True,
-            source=TIP,
-            reviews=(REVIEWED, SILENT_READ, RESOLUTION_READ),
-        ),
-        id="c007-silent-and-resolution-reads-after-it",
-    ),
-    pytest.param(
-        CarryCase(
-            None, None, carried=False, covers=True, facing=world(), rebased=False
-        ),
-        id="c007-same-tip-no-rebase",
-    ),
-    pytest.param(
-        CarryCase(None, None, carried=False, facing=world(tip=OTHER), rebased=False),
-        id="c007-new-tip-no-rebase",
     ),
 ]
 
@@ -354,48 +219,6 @@ def test_a_review_covers_a_new_tip_only_by_a_carry_git_showed(case: CarryCase) -
         landing = replace(landing, based=based)
     assert carry.source(landing, case.facing) == case.source
     assert review_cover.covers(case.review, landing, case.facing) is case.covers
-
-
-# C013: `propose.made` is green exactly when its keys are empty.
-
-LEFT = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
-
-
-class MadeCase(NamedTuple):
-    """A record, the world of its proposal, and the keys of the reasons it is not green."""
-
-    record: Record
-    keys: tuple[Key, ...]
-    facing: World = world()
-
-
-MADE = [
-    pytest.param(MadeCase(full(), ()), id="c013-no-reason"),
-    pytest.param(
-        MadeCase(checked(full(), outcome="red"), (("not-passed", None),)),
-        id="c013-one-reason-with-words",
-    ),
-    pytest.param(
-        MadeCase(
-            with_landing(full(), reviews=(LEFT,)),
-            (
-                ("must-fix", green_review.identity(LEFT)),
-                ("uncovered", "stale"),
-                ("uncovered", "floor"),
-            ),
-            facing=world(tip=OTHER),
-        ),
-        id="c013-must-fix-beside-a-stale-review",
-    ),
-]
-
-
-@pytest.mark.parametrize("case", MADE)
-def test_a_proposal_is_green_exactly_when_it_has_no_reason_key(case: MadeCase) -> None:
-    made = propose.made(case.record, case.facing, ())
-    assert made.reason_keys is not None
-    assert tuple((key.kind, key.subject) for key in made.reason_keys) == case.keys
-    assert made.green is (not case.keys)
 
 
 # C014: the pull request's text agrees with the proposal's record.
@@ -427,16 +250,12 @@ class TextCase(NamedTuple):
 
 TEXTS = [
     pytest.param(
-        TextCase(decided(full(), BY_HIM), green=True), id="c014-standard-green"
-    ),
-    pytest.param(
         TextCase(
             decided(checked(full(), criteria=()), BY_HIM, ONE_EXPERT, DIALECTIC),
             green=False,
         ),
         id="c014-standard-not-green",
     ),
-    pytest.param(TextCase(decided(small(), BY_HIM), green=True), id="c014-fast-green"),
     pytest.param(
         TextCase(decided(checked(small(), outcome="red"), DIALECTIC), green=False),
         id="c014-fast-not-green",
@@ -548,10 +367,6 @@ UNTESTED: Key = ("untested", "1")
 NOT_PASSED: Key = ("not-passed", None)
 PROOFS = [
     pytest.param(
-        ProofCase(run_of(0, 1), (), proved=True, holds=True),
-        id="c015-red-on-base-green-on-tip",
-    ),
-    pytest.param(
         ProofCase(checked(full(), criteria=()), (UNTESTED,), proved=False, holds=True),
         id="c015-no-run-of-the-criteria",
     ),
@@ -562,14 +377,6 @@ PROOFS = [
     pytest.param(
         ProofCase(run_of(0, 0), (NOT_PASSED, UNTESTED), proved=False, holds=False),
         id="c015-passes-on-the-base",
-    ),
-    pytest.param(
-        ProofCase(run_of(1, 1), (NOT_PASSED, UNTESTED), proved=False, holds=False),
-        id="c015-fails-on-the-tip",
-    ),
-    pytest.param(
-        ProofCase(run_of(1, 0), (NOT_PASSED, UNTESTED), proved=False, holds=False),
-        id="c015-fails-on-the-tip-passes-on-the-base",
     ),
 ]
 

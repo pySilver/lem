@@ -3,18 +3,18 @@ whose receipt is lost, the rows C173, C174 and C175 of the area "11 Questions an
 (`docs/plans/2026-12-10-suite-questions-and-sessions.md`, task 2).
 
 A question reaches his Inbox by two paths, the task's ask (`app/asks/send.py`) and the server's
-own entries (`addons/inbox/delivery.py`), so C173 and C174 have a row on each (decision 4 of the
-plan): a row on one path alone leaves the other free to send twice or to wake twice. The fake
-Plannotator counts each call of its `send` (`FakePlannotator.sends`), and the server's Inbox is
-`httpx.MockTransport` behind `tests/fakes/inbox.py`, whose handler here counts its calls. The
-wakes reach the fake terminal of a task's session (`unit.sessions.terminal`), which keeps each
+own entries (`addons/inbox/delivery.py`), so C174 has a row on each (decision 4 of the plan): a
+row on one path alone leaves the other free to wake twice. C173's lost receipt has its row on
+the server's entries; on the ask's path, `test_questions.py`'s `C171-sent-once` holds the same
+key. The fake Plannotator counts each call of its `send` (`FakePlannotator.sends`), and the
+server's Inbox is `httpx.MockTransport` behind `tests/fakes/inbox.py`, whose handler here counts
+its calls. The wakes reach the fake terminal of a task's session (`unit.sessions.terminal`), which keeps each
 line told and each session opened.
 """
 
 import json
 import math
 from contextlib import contextmanager
-from dataclasses import dataclass
 from datetime import timedelta
 from functools import partial
 from typing import TYPE_CHECKING
@@ -35,7 +35,6 @@ from lem.addons.inbox.records import Entry, Record, Wait
 from lem.addons.inbox.records import Look as InboxLook
 from lem.app.asks import put, recorded, show
 from lem.app.sessions import opening, waking
-from lem.kernel.errors import Refusal
 from lem.model.owner.looks import Look, Session
 from lem.records.sessions import SessionLine
 from lem.store import guard, tasks
@@ -49,8 +48,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.sessions.here import Here
-    from lem.ports.plannotator_inbox import Message
-    from lem.ports.plannotator_inbox import Sent as InboxSent
 
 EXPORT = world.SLUG
 OTHER = "gift-note"
@@ -93,48 +90,6 @@ def line_put(checkout: Path, slug: str, inbox: FakePlannotator) -> None:
     path = world.ask_file(checkout.parent / "session" / slug, world.LINE_ASK)
     asked = recorded.Asked(path=path, claude=world.SESSION)
     assert isinstance(put.put(checkout, slug, asked, inbox), put.Put)
-
-
-@dataclass
-class LosingPlannotator(FakePlannotator):
-    """The fake Inbox, whose first `send` posts the message and then loses its receipt."""
-
-    lost: int = 1
-
-    def send(self, message: Message) -> InboxSent:
-        sent = super().send(message)
-        if len(self.sends) <= self.lost:
-            raise Refusal(
-                "plannotator-inbox-call",
-                "plannotator inbox call send_message gave no receipt",
-                "read Plannotator's words",
-            )
-        return sent
-
-
-def lost_receipt_of_an_ask(tmp_path: Path) -> None:
-    """C173, the task's ask: the Inbox took the message and its receipt was lost. The ask stays
-    on record with its stored text and its key and no receipt; the next `lem ask show` sends it
-    again with the same key and the same payload, the Inbox holds one message, and the ask has
-    that message's receipt."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.inbox_task(checkout)
-    fake = LosingPlannotator(session=world.SESSION)
-    path = world.ask_file(tmp_path / "session", world.LINE_ASK)
-    with pytest.raises(Refusal):
-        put.put(checkout, EXPORT, recorded.Asked(path=path, claude=world.SESSION), fake)
-    ask = world.ask_of(checkout)
-    assert ask.receipt is None
-    assert ask.idempotency_key == f"lem-{EXPORT}-{ask.id}"
-    assert (world.folder_of(checkout) / ask.path).is_file()
-    world.show_asks(checkout, fake)
-    assert len(fake.sends) == 2
-    assert fake.sends[0] == fake.sends[1]
-    assert fake.sends[1].idempotency_key == ask.idempotency_key
-    assert len(fake.messages) == 1
-    receipt = world.ask_of(checkout).receipt
-    assert receipt is not None
-    assert receipt.message_id == fake.messages[0][0].message_id
 
 
 def lost_receipt_of_an_entry(tmp_path: Path) -> None:
@@ -358,14 +313,6 @@ def no_session(tmp_path: Path) -> tuple[Here, LookingTerminal, FakePlannotator, 
     return here, terminal, fake, reply
 
 
-def ordinary_wake_opens_a_session(tmp_path: Path) -> None:
-    """C175: an ordinary wake (`status`) of a task with no live session opens one."""
-    here, terminal, _, _ = no_session(tmp_path)
-    woken = waking.wake(here, EXPORT, "status", None, LATER)
-    assert (woken.opened, woken.woke) == (True, False)
-    assert [one.name for one in terminal.openings] == [EXPORT]
-
-
 def inbox_wake_opens_none(tmp_path: Path) -> None:
     """C175: an Inbox wake of the same task opens no session, and leaves the owner's reply
     unread by Lem for the next session: no session took or was woken for it, and the next
@@ -381,12 +328,10 @@ def inbox_wake_opens_none(tmp_path: Path) -> None:
 
 
 ROWS: tuple[tuple[str, Row], ...] = (
-    ("C173-ask", lost_receipt_of_an_ask),
     ("C173-entry", lost_receipt_of_an_entry),
     ("C174-ask", reply_wakes_the_asks_task),
     ("C174-entry", reply_wakes_the_entrys_task),
     ("C174-entry-asking-session", reply_to_the_asking_session_wakes_nothing),
-    ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )
 

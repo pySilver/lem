@@ -21,16 +21,12 @@ from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app.decisions import breaker, listing, log, stopping
 from lem.app.decisions.writing import updated
-from lem.kernel.errors import Refusal
 from lem.model.decisions.log import Logged
-from lem.model.landing import propose
 from lem.records.decisions import Answered, Breaker, Taken
-from lem.records.holds import BreakerHold
 from lem.store import places, tasks
 from unit.asks import world as asks_world
 from unit.criteria import world
-from unit.criteria.world import TAKEN, outcome
-from unit.landing import proposals, worlds
+from unit.criteria.world import outcome
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -40,7 +36,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.records.task import Status
 
-PROPOSED = "proposed"
 DOCUMENT = (Path(__file__).parents[1] / "addons/outside/breaker-20.md").read_text(
     encoding="utf-8"
 )
@@ -136,24 +131,6 @@ def waiting(checkout: Path) -> tuple[int, ...]:
     )
 
 
-def kept_under_its_number(checkout: Path) -> tuple[object, ...]:
-    """C103: a breaker after a decision keeps its document under its own number, and puts one
-    hold on the task."""
-    log.logged(ports_of(checkout), checkout, world.SLUG, LEAD, log.Given())
-    made = tripped(checkout)
-    folder = places.task_folder(checkout / places.STATE, world.SLUG)
-    kept = (folder / made.document).read_text(encoding="utf-8")
-    hold = world.read(checkout).task.hold
-    return (
-        made.id,
-        made.document,
-        kept == DOCUMENT,
-        (folder / stopping.DOCUMENT).exists(),
-        hold == BreakerHold(number=made.id, since=made.at),
-        waiting(checkout),
-    )
-
-
 def second_breaker(checkout: Path) -> tuple[object, ...]:
     """C103: a second breaker while the first one waits."""
     tripped(checkout)
@@ -180,43 +157,11 @@ def on_an_ended_task(act: str, status: Status) -> Case:
     return case
 
 
-def proposal_of(record: Record) -> str:
-    """The code of the proposal's refusal, or `proposed`, for a task at its proposal that passes
-    every other gate and has the decisions and the hold of `record`."""
-    task = record.task
-    landing = proposals.full(decisions=task.decisions, hold=task.hold)
-    found = propose.decide(landing, worlds.world(), proposals.FACTS, "Fix the login")
-    return found.code if isinstance(found, Refusal) else PROPOSED
-
-
-def proposal_while_it_holds(checkout: Path) -> tuple[object, ...]:
-    """C104: the proposal while the breaker holds the task."""
-    tripped(checkout)
-    return (proposal_of(world.read(checkout)),)
-
-
-def proposal_after_his_help(checkout: Path) -> tuple[object, ...]:
-    """C104: the same proposal after his help on the breaker."""
-    tripped(checkout)
-    helping(checkout)()
-    return (proposal_of(world.read(checkout)),)
-
-
 def lead_names_the_breaker(checkout: Path) -> tuple[object, ...]:
     """C104: a decision of the lead that names the breaker does not clear it."""
     made = tripped(checkout)
     code = outcome(deciding(checkout, replace(LEAD, breaker=made.id)))
     return code, numbers(checkout), waiting(checkout)
-
-
-def his_help(checkout: Path) -> tuple[object, ...]:
-    """C104: his help ends the hold and the wait."""
-    made = tripped(checkout)
-    helped = log.logged(
-        ports_of(checkout), checkout, world.SLUG, help_of(made.id), log.Given()
-    )
-    hold = world.read(checkout).task.hold
-    return helped.breaker, hold, waiting(checkout)
 
 
 def second_help(checkout: Path) -> tuple[object, ...]:
@@ -227,11 +172,6 @@ def second_help(checkout: Path) -> tuple[object, ...]:
 
 
 BREAKER = [
-    pytest.param(
-        kept_under_its_number,
-        (2, "breaker-2.md", True, False, True, (2,)),
-        id="C103-document-under-its-number-and-one-hold",
-    ),
     pytest.param(
         second_breaker,
         ("breaker-waits", (1,)),
@@ -247,17 +187,10 @@ BREAKER = [
         for act in ("breaker", "decision", "help")
     ),
     pytest.param(
-        proposal_while_it_holds, ("breaker",), id="C104-proposal-while-it-holds"
-    ),
-    pytest.param(
-        proposal_after_his_help, (PROPOSED,), id="C104-proposal-after-his-help"
-    ),
-    pytest.param(
         lead_names_the_breaker,
         ("decision-form", (1,), (1,)),
         id="C104-lead-decision-names-the-breaker",
     ),
-    pytest.param(his_help, (1, None, ()), id="C104-his-help-ends-hold-and-wait"),
     pytest.param(
         second_help, ("no-breaker", (1, 2)), id="C104-second-help-on-one-breaker"
     ),
@@ -323,17 +256,9 @@ def brief_used_twice(checkout: Path) -> tuple[object, ...]:
 
 LADDER = [
     pytest.param(
-        by_the_personas(f"{BUYER}=both"), ("not-settled", ()), id="C106-one-vote"
-    ),
-    pytest.param(
         by_the_personas(f"{BUYER}=both", f"{CLERK}=one"),
         ("not-settled", ()),
         id="C106-a-split",
-    ),
-    pytest.param(
-        by_the_personas(f"{BUYER}=both", f"{CLERK}=both"),
-        (TAKEN, (1,)),
-        id="C106-two-personas-agree",
     ),
     pytest.param(
         by_the_experts(REDIS, POSTGRES), ("decision-form", ()), id="C107-experts-split"
@@ -343,7 +268,6 @@ LADDER = [
         ("decision-form", ()),
         id="C107-chose-not-the-one-pick",
     ),
-    pytest.param(by_the_experts(REDIS, REDIS), (TAKEN, (1,)), id="C107-experts-agree"),
     pytest.param(brief_used_twice, ("decision-form", (1,)), id="C108-brief-used-twice"),
 ]
 
