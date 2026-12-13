@@ -1,19 +1,9 @@
-"""Whether the tree takes a command line of Lem, and where the texts of Lem give one.
+"""Whether the tree takes a command line of Lem.
 
 `verdict` reads one `lem NOUN ...` line against the shape of the tree (`shapes.py`), and
 `parsing.py` parses a complete line with Click itself, so that a required option it leaves out
 is an old line too. `tests/journeys/test_skeleton.py` reads through both the next command that
-each envelope of a landing names. The scan of the texts for their lines (`texts`, `prose`,
-`spans`, `marked`: the code spans of `skills/**/*.md`, `agents/*.md`, `docs/**/*.md` but
-`docs/plans/` and `docs/backlog/`, and README.md) has no caller: no test reads the texts of Lem
-for their command lines or for the mark below.
-
-Where a command line is:
-
-- a code span whose text starts with `lem` and a word after it; a span may run over a line
-  break, never over an empty line (`lem land` at the end of a line and `merge-review SLUG
-  --no-answer` on the next are one call);
-- a code span inside a span of two backticks.
+each envelope of a landing names.
 
 How a line is read:
 
@@ -42,28 +32,12 @@ How a line is read:
   about.
 - `lem jev` and `lem cast` put their default verb before a first word that is no verb
   (`lem jev /tmp/question.json`); `--` ends the options (`lem serial -- CMD`).
-
-A text whose lines the tree does not all take yet carries the mark `<!-- lem: old form -->` as
-its first line, or as the first line after its front matter, which must stay first for Claude
-Code to read a skill. The step that rewrites the text removes the mark.
 """
 
 import re
 import shlex
 from dataclasses import dataclass
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-# The texts that give command lines to agents and people.
-TEXTS = ("skills/**/*.md", "agents/*.md", "docs/**/*.md", "README.md", "site/*.html")
-# The folders of `docs/` whose texts give no command line to follow.
-APART = ("docs/plans", "docs/backlog")
-MARK = "<!-- lem: old form -->"
-CALL = re.compile(r"lem\s+\S")
-# A code span, over line breaks but not over an empty line (the paragraph is cut at them
-# first).
-SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
-CODE = re.compile(r"<code[^>]*>(.*?)</code>", re.DOTALL)
 PLACEHOLDER = re.compile(r"[^a-z]*[A-Z][^a-z]*|<[^<>\s]+>")
 # a placeholder in angle brackets, which is no redirection
 ANGLE = re.compile(r"<[^<>\s]+>")
@@ -91,64 +65,6 @@ class Word:
     text: str
     # inside `[...]`: the line is right without it too
     optional: bool
-
-
-def is_call(text: str) -> bool:
-    return CALL.match(text) is not None
-
-
-def spans(text: str, path: str, first: int) -> list[Line]:
-    """The command lines in the code spans of TEXT, which starts at line FIRST, and in the
-    spans a span of two backticks quotes."""
-    found = []
-    for match in SPAN.finditer(text):
-        said = " ".join(match.group(2).split())
-        number = first + text.count("\n", 0, match.start())
-        if is_call(said):
-            found.append(Line(path, number, said, span=True))
-        elif len(match.group(1)) > 1:
-            found += spans(match.group(2), path, number)
-    return found
-
-
-def prose(lines: list[tuple[int, str]], path: str) -> list[Line]:
-    """The command lines in the code spans of prose LINES, cut at each empty line."""
-    found: list[Line] = []
-    block: list[tuple[int, str]] = []
-    for number, line in [*lines, (0, "")]:
-        if line.strip():
-            block.append((number, line))
-            continue
-        if block:
-            found += spans("\n".join(text for _, text in block), path, block[0][0])
-        block = []
-    return found
-
-
-def texts() -> list[Path]:
-    found: set[Path] = set()
-    for pattern in TEXTS:
-        found.update(path for path in ROOT.glob(pattern) if path.is_file())
-    apart = [ROOT / folder for folder in APART]
-    return sorted(
-        path for path in found if not any(path.is_relative_to(at) for at in apart)
-    )
-
-
-def mark_line(text: str) -> int:
-    """The index of the line where the old-form mark stands: the first, or the first after
-    the front matter."""
-    rows = text.split("\n")
-    if rows[0] == "---" and "---" in rows[1:]:
-        return rows.index("---", 1) + 1
-    return 0
-
-
-def marked(text: str) -> bool:
-    """Whether TEXT carries the old-form mark in its place."""
-    rows = text.split("\n")
-    at = mark_line(text)
-    return at < len(rows) and rows[at] == MARK
 
 
 def closing(text: str, index: int) -> int:

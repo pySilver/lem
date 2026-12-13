@@ -10,8 +10,6 @@ if TYPE_CHECKING:
 WAIT = 15000
 RECEIPT = "refund-line-on-receipt"
 STOCK = "stock-on-product-page"
-GIFT = "gift-note-in-export"
-ROUNDING = "refund-rounding"
 # A page is settled when each text the board draws in the browser is drawn: every markdown block,
 # every chart.
 SETTLED = """() => document.fonts.status === 'loaded' &&

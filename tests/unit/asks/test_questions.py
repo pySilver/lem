@@ -45,7 +45,6 @@ if TYPE_CHECKING:
 
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
-LINE = "Keep the empty cell for a missing note?"
 # The receipt `inbox call send_message` prints, so that a call made in spite of a stopped Inbox
 # reads as a send, not as a fault of its output.
 RECEIPT = (
@@ -58,11 +57,6 @@ def asked(checkout: Path, fake: FakePlannotator, text: str) -> Ask:
     """`lem ask put` of the session with `text`: the ask as the record holds it after."""
     world.put_ask(checkout, fake, world.ask_file(checkout.parent / "session", text))
     return world.ask_of(checkout)
-
-
-def withdrawals(fake: FakePlannotator) -> list[Message]:
-    """Each message of the Inbox that withdraws questions."""
-    return [message for _, message in fake.messages if message.supersedes]
 
 
 def sent_once(tmp_path: Path, fake: FakePlannotator) -> None:
