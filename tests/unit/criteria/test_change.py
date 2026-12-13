@@ -1,5 +1,5 @@
-"""A change of the criteria after their approval, one case for each input of its rules (C101 of
-the merged list of 2026-12-08, part 2, key `criteria-change`).
+"""A change of the criteria after their approval, one case for each input of its rules that no
+other test catches (C101 of the merged list of 2026-12-08, part 2, key `criteria-change`).
 
 Each case gives what the record holds after the change: the refusal's code, or `taken`, and the
 criteria as they stand, compared with the texts the record itself holds."""

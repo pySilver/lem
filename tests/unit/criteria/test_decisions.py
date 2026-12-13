@@ -1,11 +1,10 @@
 """The breaker, the ladder's counts and the decision number, one case for each input of their
-rules (C103 to C109 of the merged list of 2026-12-08, part 2, keys `breaker` and `ladder`, and
-C109 alone).
+rules that no other test catches (C103 to C109 of the merged list of 2026-12-08, part 2, keys
+`breaker` and `ladder`, and C109 alone).
 
 Each case trips a breaker or logs a decision through the command's own function
 (`breaker.tripped`, `log.logged`), and gives what the record holds after it: the refusal's code,
-or `taken`, and the decisions, holds and waits as they stand. The proposal's wait is read through
-`propose.decide`, with a landing record that passes every other gate.
+or `taken`, and the decisions, holds and waits as they stand.
 """
 
 import threading
