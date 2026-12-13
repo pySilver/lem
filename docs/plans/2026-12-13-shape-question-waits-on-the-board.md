@@ -92,7 +92,7 @@ since it may still wait, and names no session.
 
 The row is no task's row: it has its own kind beside the task rows, so that no reader of a task's
 row (the pushes, the Inbox, the stacks, the task's header) gets a row with no task. At the Mac
-its click selects S and opens nothing; through the tailnet door it has no click and no Inbox link,
+its click selects S, in whichever window S is, and opens nothing (question 4 of the plan talk); through the tailnet door it has no click and no Inbox link,
 and reads "Waits in session NAME at the Mac", NAME as agterm names S.
 
 ## Tasks
@@ -134,8 +134,16 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    `frame/waiting.py`, `frame/bars.py`, `frame/views.py`, `frame/keys.py`,
    `src/lem/board/views/waits/view.py`, `src/lem/board/inputs/waits.py` and the templates
    (the rows of lines first, oldest first, before the task stacks; no task column, no card),
-   and the click: `src/lem/board/acts/jump.py` (`named` also finds the session of a line of the
-   workspace) and the route that selects it; through the door the row has no click. The browser
+   and the click: a route of its own in `src/lem/board/acts/routes.py`,
+   `POST /{host}/{workspace}/lines/{session}/session`, beside the task's, whose endpoint answers
+   as `session.py` does (`jump.answered`): it refuses through the door (`jump.DOOR`) and a
+   session that holds no line of the workspace, found in `lines/` and not in the task records
+   (`jump.NONE`'s words), opens nothing, writes no journal, and selects S; and the port's
+   `select` (`src/lem/adapters/terminal_agterm.py`) finds the session in the command's window,
+   else in any open window of this Mac (`AgtermLooks.anywhere`), and names its window to agterm
+   (`agtermctl session select --target ID --window WINDOW`), so that S in a second window is
+   selected, as `tell` already reaches it there. A task row's click takes the same `select`.
+   Through the door the row has no click. The browser
    case of the Waits for you screen in `tests/browser/test_board_screens.py` is the one case to
    edit, as AGENTS.md says of a change of a main screen.
 4. **The documents.** Criterion 7. The writer's task. Files and what the change makes false in
