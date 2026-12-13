@@ -1,16 +1,20 @@
-"""The items a verdict will write, planned in full before anything is written: one item for each
-area that passed, under the title the reviewer gives it, and one `worth: no` item for each
-refuted proposal.
+"""What a verdict will write, planned in full before anything is written: each pass with the path
+its kept item will get, the review's findings with each pass `open` and each finding the judge
+found fixed closed, and one `worth: no` item for each refuted proposal.
 
-The proposals an item names identify its file after a cut-off between the item write and
-the record write. A retry that passes a refuted proposal removes its refuted item.
+A pass writes no item: the owner's Keep writes it at the path the pass names,
+`proposal-KIND-DAY-N.md` or the next free name (`item_files.free_name`; the plan of 2026-12-13,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 1 and 2). Each pass takes its own
+path, so two passes of one area never share one. The proposal a refuted item names identifies its
+file after a cut-off between the item write and the record write. A retry that passes a refuted
+proposal removes its refuted item.
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.addons.proposals import heads, item_files, item_text, judging
-from lem.addons.proposals.judgment import Against, ItemMade
+from lem.addons.proposals import heads, item_files, item_text, judging, review_findings
+from lem.addons.proposals.judgment import Against, PassMade
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -20,16 +24,28 @@ if TYPE_CHECKING:
 
 
 type Left = dict[str, list[Path]]
+type Closed = tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Reviewed:
+    """The open findings the judge found fixed, each name with its reason, and the review's
+    findings to write, with each pass `open` and each of those closed."""
+
+    closed: Closed
+    findings: review_findings.Findings
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Plan:
-    """Every verdict checked, the records read, the items to write with their texts, and the
-    refuted items a verdict that passes their proposal removes."""
+    """Every verdict checked, the records read, the passes, the review's findings, the refuted
+    items to write with their texts, and the refuted items a verdict that passes their proposal
+    removes."""
 
     judged: tuple[judging.Judged, ...]
     records: verdicts.Records
-    made: tuple[tuple[ItemMade, str], ...]
+    passes: tuple[PassMade, ...]
+    review: Reviewed
     against: tuple[tuple[Against, str], ...]
     left: Left
 
@@ -37,58 +53,57 @@ class Plan:
 def planned(
     folder: Path, state: Path, given: verdicts.VerdictsGiven, today: dt.date
 ) -> Plan:
-    """The plan of the verdicts `given`, read against the records of `state` and the items
-    of `folder`; refused at the first verdict that does not hold."""
+    """The plan of the verdicts `given`, read against the records and the review's findings
+    of `state` and the items of `folder`; refused at the first verdict that does not hold."""
     every, records = judging.judged_all(state, given)
     taken = item_files.taken_names(folder)
-    existing = item_files.backlog_heads(folder)
-    left = heads.refuted_items(existing)
+    passes = passed_items(every, taken)
+    left = heads.refuted_items(item_files.backlog_heads(folder))
     return Plan(
         judged=every,
         records=records,
-        made=passed_items(
-            every, given.titles, today, taken, heads.passed_names(existing)
-        ),
+        passes=passes,
+        review=reviewed(state, given, passes, today),
         against=refuted_items(every, today, left, taken),
         left=left,
     )
 
 
 def passed_items(
-    every: tuple[judging.Judged, ...],
-    titles: dict[str, str],
-    today: dt.date,
-    taken: set[str],
-    existing: dict[frozenset[str], str],
-) -> tuple[tuple[ItemMade, str], ...]:
-    """The item of each area that passed, with its text."""
-    areas = judging.areas_of(every)
-    named = judging.titled(areas, titles)
+    every: tuple[judging.Judged, ...], taken: set[str]
+) -> tuple[PassMade, ...]:
+    """Each pass, with the path its item will get, a name not taken."""
     return tuple(
-        passed_item(
-            area,
-            named[area],
-            today,
-            entries,
-            existing.get(frozenset(name for name, _ in entries))
-            or item_files.free_name(item_files.slug_of(named[area]), taken),
+        PassMade(
+            proposal=one.name,
+            area=one.said,
+            item_path=item_files.recorded(
+                item_files.free_name(item_files.stem_of(one.named), taken)
+            ),
+            harm=one.harm,
+            why=one.why,
         )
-        for area, entries in areas.items()
+        for one in every
+        if one.word == "passed"
     )
 
 
-def passed_item(
-    area: str,
-    title: str,
+def reviewed(
+    state: Path,
+    given: verdicts.VerdictsGiven,
+    passes: tuple[PassMade, ...],
     today: dt.date,
-    entries: list[item_text.Entry],
-    filename: str,
-) -> tuple[ItemMade, str]:
-    """The item of one area that passed, at the chosen path, and its text."""
-    path = item_files.recorded(filename)
-    proposals = tuple(named for named, _ in entries)
-    text = item_text.passed_text(title, area, today, entries)
-    return ItemMade(area=area, title=title, path=path, proposals=proposals), text
+) -> Reviewed:
+    """The findings of `fixed`, checked against the review's findings of `state` as they are
+    before this verdict, and those findings with each pass `open` and each of `fixed`
+    closed."""
+    found = review_findings.read(state)
+    closed = judging.closed_all(state, given, found)
+    for made in passes:
+        found = review_findings.passed(found, made.proposal, made.harm, made.why, today)
+    for name, reason in closed:
+        found = review_findings.fixed(found, name, reason, today)
+    return Reviewed(closed=closed, findings=found)
 
 
 def refuted_items(

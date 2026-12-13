@@ -6,7 +6,9 @@ A morning whose reviewer did not finish is read on the next one: a proposal with
 listed whatever its day. The newest run of the retro is the moment the next retro reads from; a
 scan's run is in a record of its own kind, so it does not move it. A refuted or a passed
 proposal carries the owner's notes on it that its item keeps (`note_items.py`), and a refuted one
-whose item is gone those of `refuted_notes.py`, which the retro reads.
+whose item is gone those of `refuted_notes.py`, which the retro reads. A passed proposal carries
+its review state, harm and why from `review/findings.json` (`review_findings.py`), so the judge
+reads which passes are open; a pass an earlier release wrote has none there, and none here.
 """
 
 from itertools import chain
@@ -14,7 +16,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import days, names, notes_listed
+from lem.addons.proposals import days, names, notes_listed, review_findings
 from lem.addons.proposals.listed import DroppedOne, Listed, Newest, Read
 
 if TYPE_CHECKING:
@@ -32,9 +34,9 @@ def listed(state: Path) -> Read:
     """Every proposal of the state folder's records, by its verdict, and the newest runs."""
     records = days.every(state)
     refuted = notes_listed.refuted_items(state)
-    judged_all = (judged_of(state, found, refuted) for found in records)
-    every = tuple(chain.from_iterable(judged_all))
-    lists = grouped(every)
+    findings = review_findings.read(state)
+    judged_all = (judged_of(state, found, refuted, findings) for found in records)
+    lists = grouped(tuple(chain.from_iterable(judged_all)))
     return Read(
         undecided=lists["undecided"],
         refuted=lists["refuted"],
@@ -53,13 +55,16 @@ def grouped(every: tuple[Judged, ...]) -> Lists:
 
 
 def judged_of(
-    state: Path, found: days.Found, refuted: notes_listed.RefutedItems
+    state: Path,
+    found: days.Found,
+    refuted: notes_listed.RefutedItems,
+    findings: review_findings.Findings,
 ) -> tuple[tuple[str, Listed], ...]:
     """Each proposal of one record, with its group; `refuted` gives the item of each refuted
-    proposal."""
+    proposal, and `findings` the review's finding of each pass."""
     kind, path, record = found
     return tuple(
-        judged(state, record, base_of(kind, path, record, proposal), refuted)
+        judged(state, record, base_of(kind, path, record, proposal), refuted, findings)
         for proposal in record.proposals
     )
 
@@ -76,9 +81,10 @@ def judged(
     record: DayRecord,
     one: Listed,
     refuted_items: notes_listed.RefutedItems,
+    findings: review_findings.Findings,
 ) -> tuple[str, Listed]:
     """The proposal's group and the proposal with its verdict and drop, when it has them: a
-    drop first, then a refute, then a pass."""
+    drop first, then a refute, then a pass with its finding, when `findings` holds one."""
     number = one.number
     dropped = next((entry for entry in record.dropped if entry.number == number), None)
     if dropped is not None:
@@ -94,7 +100,7 @@ def judged(
     passed = next((entry for entry in record.passed if entry.number == number), None)
     if passed is None:
         return "undecided", one
-    return "passed", notes_listed.passed_one(state, one, passed)
+    return "passed", notes_listed.passed_one(state, one, passed, findings.of(one.name))
 
 
 def newest_runs(records: tuple[days.Found, ...]) -> dict[Kind, Newest | None]:

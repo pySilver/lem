@@ -87,9 +87,10 @@ on 2026-11-22, and the list gets, under `## Invoices`:
 
 ## retro
 
-`/lem retro` changes no file and asks the owner nothing, whether a scheduled job started it or he
-typed it. What it finds is a proposal, a fresh reviewer reads each proposal before he does, and
-what passes reaches him as an item of the board's "Backlog", which he starts as a task or drops.
+`/lem retro` changes no file that git tracks and waits for no answer of the owner, whether a
+scheduled job started it or he typed it. What it finds is a proposal, a fresh reviewer reads each proposal before he does, and
+what passes waits as an open finding for his Keep or Drop in the review of the repository, which
+the retro sends to his Inbox: only his Keep makes it an item of the board's "Backlog".
 
 1. **Since when.** `lem proposals list` gives, as `newest.retro.at`, the time of the
    newest run of the retro: this one reads what came after it, and with null (the first retro)
@@ -199,23 +200,60 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
 
    It judges each proposal with no verdict, the night's and a scan's too, against the bar of rule 6
    of the builder's standing rules, refutes the weak ones with their reasons, each kept as a `worth:
-   no` item of the state folder's `backlog/`, and writes the rest as items there, one for each area,
-   all through `lem proposals verdict`. Wait for its reply, its report. With no `undecided`
-   proposal, no reviewer starts.
-7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: run `lem proposals
-   tell`. Each record of the night and the retro, of any day, whose proposals all have a verdict
-   sends his Inbox one message, its file holding each proposal not told before with its verdict and
-   item; a file whose send did not go goes again as it is. The newest run's count line goes too,
-   also from a retro with no proposal, once for each run. Its result's `sent` gives each file and
-   its thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
-   yet, or no proposal and no new line). A scan's records are not among them: `lem scan tell` sends
-   them in the scan's own message (`stages/scan.md`). A refusal names each file the Inbox did not
-   take, which the next retro sends again: say its line in the closing report, and go on.
+   no` item of the state folder's `backlog/`, and passes the rest with a harm from 1 to 5 and a
+   line of why, as open findings of the review, with no item. It reads each open finding again on
+   the code and closes the fixed ones, all through `lem proposals verdict`. Wait for its reply, its
+   report. With no `undecided` proposal, no reviewer starts, and an open finding the code fixed
+   waits for the next reviewer that starts.
+7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: the review of the
+   repository has one thread in his Inbox, and a run sends at most one fresh message there. Run
+   `lem proposals review`. Its result's `due` says what the review owes his Inbox, and the run
+   acts on it with one `lem proposals tell` a message:
+   - `nothing`: no message goes. Run no tell.
+   - `review`: the 5 most harmful open findings of the night and the retro, or fewer, are not the
+     ones the review he has asks. Its `findings` give each chosen one with its name, harm, why, move, body, source and
+     `where`. Make the explainer page of those findings with `load-skill` of
+     plannotator-visual-explainer: one page that names each finding by its name (`retro of
+     2026-12-14 #3`), and no other finding. Write it as `review/page-N.html` in the folder `lem
+     path state` prints, N being the `number` of the result's `entry`, and leave it there: a
+     message that goes again reads its page from that path. Then run `lem proposals tell
+     --explainer PATH`. The new review replaces the old one in the thread, asks Keep or Drop on
+     each chosen finding, and carries the page, the told files and the retro's count.
+   - `count`: the choice is the same, and a retro run's count of builder decisions waits. Run
+     `lem proposals tell` with no page: the count goes alone, with no question.
+   - `withdraw`: no finding is open, and the review he has still asks. Run `lem proposals tell`
+     with no page: it withdraws the review's open questions, with the count inside when one
+     waits.
+   - `pending`: a message of an earlier call was written and did not go. Run `lem proposals
+     tell` with no page: it goes again as it is, under the same key, and its result says
+     `again: true`.
+
+   Run `lem proposals review` again only after a tell with `again: true`, or after a tell refused
+   with `review-set-aside` (no chosen finding is open any more), and act on what it prints. A
+   fresh review, count or withdrawal that goes ends this step. So a `pending` review of yesterday
+   goes first, and today's own message goes after it in the same run; but when a fix or a pick
+   closes a finding while the page is made, the finding that would take its place waits for the
+   next retro.
+
+   A tell refused with `review-left-out` names the findings no longer open: make the page again
+   for the rest alone, and run the tell again. A tell refused with `review-explainer-names` names
+   what the page lacks or names too much: make it again as the refusal says. A tell refused with
+   `told-unsent` says that the Inbox did not take the message: it stays `pending`, and the next
+   retro sends it again. Say that line in the closing report, and go on. Any other refusal names
+   its fix: take it once, and when it refuses again, say its line in the closing report and go
+   on.
+
+   Each message carries the told files of the runs not told yet, each the run's record for
+   agents, and links each in its text. The result's `went` gives the kind of message, `asked` the
+   findings it asks, `sent` each told file with the thread's link, and `held` each record that a
+   proposal with no verdict still holds back. A scan's records are not among them: `lem scan
+   tell` sends them in the scan's own message (`stages/scan.md`).
 8. **The closing report**: what the run read, each proposal's name and move, from the reviewer's
-   report each refuted one with its reason and each item with its path and title, and each message
-   that `lem proposals tell` sent or why none went.
+   report each refuted one with its reason, each pass with its harm and why, and each finding it
+   closed as fixed; and each message that `lem proposals tell` sent, with what it asked or
+   carried (the findings by name, the count, the withdrawal, the told files), or why none went.
 9. **The end.** `run-in-background` with `lem session close-job`, after the
-   reviewer's reply and the tell. It closes the session once the owner is not looking at it. A
+   reviewer's reply and step 7. It closes the session once the owner is not looking at it. A
    refusal says that the session is the owner's (no job started its agent for this run) or a task's:
    say its line, and the session stays open. Two answers mean nothing to close, and the run ends:
    exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the refusal

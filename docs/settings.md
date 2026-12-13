@@ -401,11 +401,13 @@ Not in git:
   of the task. A phase of a task does not end while a probe of it stays.
 - `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
-  and no pull request. Four parts of it are for
+  and no pull request. Five parts of it are for
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
-  them: `digest.json`, the week of the last weekly digest; `told/`, each file of proposals that a
-  retro sent, with a record of its message; `notes.json`, the replies whose notes Lem took from
-  these files; `refuted-notes.json`, your notes on a refuted proposal whose item is gone.
+  them: `digest.json`, the week of the last weekly digest; `told/`, the record of each run that a
+  message of the [review](night.md#the-review) attached, with a record of its message; `review/`,
+  the findings of the review (`findings.json`), each of its messages (`sent.json`) and the page of
+  each review (`page-N.html`); `notes.json`, the replies whose notes Lem took from the files of
+  `told/`; `refuted-notes.json`, your notes on a refuted proposal whose item is gone.
 
 In `~/.config/lem/`, for all repositories:
 

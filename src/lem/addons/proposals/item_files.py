@@ -1,17 +1,24 @@
 """The files of the reviewer's items, `backlog/` of the state folder: an item's name, taken from
-its title, the names already there, and the path a record keeps of one."""
+its title or, for a pass, from its proposal's name; the names already taken; and the path a record
+keeps of one.
+
+A pass names the path of its item before the item exists: the owner's Keep writes it there
+(`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 2). So a name that a day record
+gives in a `passed` or a `dropped` entry is taken, whether a file is there or not.
+"""
 
 import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.addons.proposals import heads
+from lem.addons.proposals import days, heads
 from lem.model.task.claim import ENDED
 from lem.store import reviewer_items, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from lem.addons.proposals.names import Named
     from lem.records.task import Task
 
 file_of = reviewer_items.file_of
@@ -20,6 +27,12 @@ file_of = reviewer_items.file_of
 def slug_of(title: str) -> str:
     """The stem of an item's file name: the title's words in lower case, joined by hyphens."""
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
+def stem_of(named: Named) -> str:
+    """The stem of the name of a pass's item: `proposal-KIND-DAY-N`."""
+    day = named.day.isoformat()
+    return f"proposal-{named.kind}-{day}-{named.number}"
 
 
 def free_name(stem: str, taken: set[str]) -> str:
@@ -33,10 +46,20 @@ def free_name(stem: str, taken: set[str]) -> str:
 
 
 def taken_names(folder: Path) -> set[str]:
-    """The names on disk or held by tasks, including items a merge retry can remove."""
+    """The names on disk, held by tasks (including items a merge retry can remove), or given
+    by a day record of the state folder to a pass or a drop."""
     written = {path.name for path in folder.glob("*.md")}
     claimed = {Path(path).name for path, _ in claims_of(folder.parent)}
-    return written | claimed
+    return written | claimed | recorded_names(folder.parent)
+
+
+def recorded_names(state: Path) -> set[str]:
+    """The name of each item that a day record of `state` gives in `passed` or `dropped`."""
+    return {
+        Path(entry.item_path).name
+        for _, _, record in days.every(state)
+        for entry in (*record.passed, *record.dropped)
+    }
 
 
 def backlog_heads(folder: Path) -> dict[Path, heads.Head]:

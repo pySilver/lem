@@ -31,10 +31,13 @@ A thing that came back in two tasks or in two channels is one proposal. When the
 a channel, that channel is a proposal too, so its message to your Inbox tells you. When your
 `AGENTS.md` asks for it, a night also writes proposals.
 
-After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
-proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
-These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git holds
-`docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of these items.
+After each retro, a reviewer agent reads the new proposals. Each refuted proposal becomes an item
+with `worth: no` and its reason. These items wait in the board's
+[**Backlog**](board.md#the-reviewers-items). Git holds `docs/backlog/`, and ignores
+`.lem/state/backlog/`, the folder of these items. A proposal that passes becomes an open
+**finding** of the [review](#the-review), and Lem writes no item for it. The reviewer gives each
+finding a harm from 1 to 5 and one line of why. It also reads each open finding again on the
+code, and closes a finding that the code fixed.
 
 - The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
   **Decided against** chip counts them.
@@ -44,17 +47,36 @@ These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git
   button **Copy drop command** copies on the board. The item goes at once, and no later reviewer passes that proposal again. While a
   task builds the item, Lem refuses the drop and names the task.
 
-Then the retro sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each night
-and retro whose proposals all have a verdict. The message attaches a file with each proposal, its
-verdict and its item. The message of a retro also gives the count of the retro in one line:
+## The review
+
+Each repository has one review, in one thread of [your Inbox](phone.md#answer-from-the-inbox).
+After the reviewer agent, the retro sends one message to this thread, or none. A review asks Keep or Drop on
+the open findings of the night and the retro with the highest harm, 5 or fewer. The other open
+findings wait, and the review does not ask them. The findings of [the scan](scan.md) are not in
+this review.
+
+- When the findings to ask change, a new review goes, and it replaces the old review in the same
+  thread. It attaches a page that explains its findings, by their names.
+- When the findings to ask do not change, no new review goes.
+- When no finding is open, Lem withdraws the questions of the review.
+- When the Inbox did not take a message, the next retro sends it again first.
+
+A message also attaches the record of each run that no message gave yet. This file is for agents:
+each proposal with its verdict, and for a finding its harm and its state in the review. A run that
+proposed nothing has a line in it. The message also gives the count of each retro run that no
+message gave yet, in one line:
 
 > builder decisions the plan did not take: 23 in 9 tasks (gift-note-in-export 3, ...)
 
 A task whose reports Lem removed shows "reports gone" in place of its number, and a task with no
-reports shows "no build". A retro with no new proposal sends a message with this line only. Put a
-note on the lines of a proposal in the file. The board server takes the note, also when the
-session of the retro is closed. The item on the Backlog shows it under "The owner's notes", and the
-next retro reads it. A note starts no task and drops no item.
+reports shows "no build". When the findings to ask do not change, the count goes alone, with no
+question.
+
+You keep or drop a finding on its question in the review, not on the file. A note on the lines of
+a proposal in the file goes to the item of that proposal. The board server reads the notes on a
+file only while the item of a proposal in it waits on the Backlog with `worth: later`. It takes a
+note also when the session of the retro is closed. The item shows it under "The owner's notes", and the next retro reads it. A note starts
+no task and drops no item.
 
 ## The correction queue
 

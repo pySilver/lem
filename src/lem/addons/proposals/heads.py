@@ -71,12 +71,3 @@ def refuted_items(existing: dict[Path, Head]) -> dict[str, list[Path]]:
         if head.worth == "no" and len(head.proposals) == 1:
             found.setdefault(head.proposals[0], []).append(path)
     return found
-
-
-def passed_names(existing: dict[Path, Head]) -> dict[frozenset[str], str]:
-    """Each passed item's filename, by the set of proposals it names."""
-    return {
-        frozenset(head.proposals): path.name
-        for path, head in existing.items()
-        if head.worth == "later" and head.proposals
-    }

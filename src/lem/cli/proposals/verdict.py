@@ -2,8 +2,9 @@
 
     lem proposals verdict --file FILE
 
-The verdicts are a JSON object from the file or from standard input; each passed area becomes
-one item of the state folder's backlog, and each refuted proposal a `worth: no` item
+The verdicts are a JSON object from the file or from standard input; each pass becomes an open
+finding of `review/findings.json` with its harm and why, and no item, each finding named in
+`fixed` is closed, and each refuted proposal becomes a `worth: no` item
 (`addons/proposals/verdicting.py`).
 """
 
@@ -28,7 +29,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Judgment:
-    """Write the reviewer's verdicts, the items first, then the records."""
+    """Write the reviewer's verdicts, the refuted items and the findings first, then the
+    records."""
     state = places.state_of(places.workspace(place.folder()).checkout)
     told = given.read_given(call.path, verdicts.VerdictsGiven, verdicts.FORM)
     return verdicting.judged(state, told, clock.now().date())

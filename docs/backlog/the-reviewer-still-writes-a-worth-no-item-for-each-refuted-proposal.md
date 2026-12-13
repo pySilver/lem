@@ -24,8 +24,8 @@ The step: stop the file in `planning.py` (`refuted_items`, `refuted_item`, `fres
 the readers of the older files (`heads.refuted_items`, `notes_listed.refuted_items`,
 `told_plan.py`), since a state folder still holds the `worth: no` items written before. Change the
 told messages that promise an item for each proposal. For the night's and the retro's sends
-(`addons/proposals/told_text.py`, `HEAD` and `refuted_of`, whose "no item on disk" becomes the
-refuted proposal's normal line; `told_message.py`, `message_of`), a note on a refuted proposal is
+(`addons/proposals/told_text.py`, `refuted_of`, whose "no item on disk" becomes the refuted
+proposal's normal line), a note on a refuted proposal is
 kept with the proposal, and only in a thread Lem reads (`notes_open.opened`). For the scan's
 (`addons/scan/told.py`, `INTRO` and `message_of`), a refuted proposal has no item, with no
 promise of a note, since the scan's notes are never imported (`told_plan.TOLD`, `docs/scan.md`).
