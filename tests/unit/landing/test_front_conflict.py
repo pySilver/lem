@@ -91,19 +91,20 @@ def test_a_careful_requests_approval_does_not_carry_over_a_conflict_after_a_clea
     the front, the server rebased it cleanly into `t2`, then a second move of the base met a
     conflict at `t2`, and the run wrote its stop line. The builder's resolution, read clean by
     the review, ends his approval at the next proposal, so his question goes again; the same
-    round of a request that is not careful keeps it."""
+    round of a request that is not careful keeps it. A request the owner made careful during
+    the repair ("make it careful"), careful only in the new proposal, ends it too."""
     first_rebase = "9" * 40
     met = replace(RESOLUTION, before=first_rebase)
     judged = []
-    for careful in (True, False):
+    for before, now in ((True, True), (False, False), (False, True)):
         record = opened(
             resolution=met,
             reviews=(REVIEWED, RESOLUTION_READ),
             standing=OWNER,
-            proposed=replace(PROPOSED, careful=careful),
+            proposed=replace(PROPOSED, careful=before),
         )
         record = stopped(record, front_stop.CONFLICT, TIP, LATER)
-        made, _ = proposal_carry.judged(record, NOW, replace(NEXT, careful=careful))
+        made, _ = proposal_carry.judged(record, NOW, replace(NEXT, careful=now))
         assert made.owner_merge is not None
         judged.append(made.owner_merge.state)
-    assert judged == ["ended", "stands"]
+    assert judged == ["ended", "stands", "ended"]

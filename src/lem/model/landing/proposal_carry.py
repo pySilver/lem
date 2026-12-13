@@ -38,20 +38,23 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 
-def repaired(record: Record, landing: Landing, world: World) -> bool:
+def repaired(
+    record: Record, landing: Landing, world: World, proposed: Proposed
+) -> bool:
     """A builder's repair after red checks, or after a stop of the server's run of the front
     that took the task out of the line (`front_stop.out`: a red run, a changed tree, a
     conflict), needs an answered review of the repaired change. A resolution of a conflict in
     the round carries by `resolved` alone when it met the tip proposed before, and never for
     a careful request (`resolution.py`), also when it met a tip that a clean rebase of the
-    same round made."""
+    same round made: careful as the new proposal `proposed` says, as `resolved` reads it, so
+    that the owner's careful word during the repair counts."""
     if not merge_recheck.repair(landing) and stop_out(record) is None:
         return False
-    resolution, proposed = landing.resolution, landing.proposed
+    resolution, before = landing.resolution, landing.proposed
     if (
         resolution is not None
-        and proposed is not None
-        and (resolution.before == proposed.tip or careful(landing, proposed))
+        and before is not None
+        and (resolution.before == before.tip or careful(landing, proposed))
     ):
         return False
     return not review.unmet(record, review.newest(landing), world)
@@ -71,19 +74,20 @@ def carried_read(
             careful=careful(landing, proposed),
             base=base_of(record, world),
         )
-    return carry.read_carries(landing, world, onto=onto) or stop_read(record, world)
+    carried = carry.read_carries(landing, world, onto=onto)
+    return carried or stop_read(record, world, proposed)
 
 
-def stop_read(record: Record, world: World) -> MergeRead | None:
-    """The merge agent's read that says merge, carried onto the repaired tip after a stop of
-    the server's run of the front took the task out of the line (`front_stop.out`) and a
-    review covers the repair (`repaired`), so that the task comes back by the moment of its
-    first read; None otherwise."""
+def stop_read(record: Record, world: World, proposed: Proposed) -> MergeRead | None:
+    """The merge agent's read that says merge, carried onto the repaired tip of the new
+    proposal `proposed` after a stop of the server's run of the front took the task out of the
+    line (`front_stop.out`) and a review covers the repair (`repaired`), so that the task comes
+    back by the moment of its first read; None otherwise."""
     landing = record.landing or Landing()
     read = carry.latest(landing)
     if read is None or read.verdict != "merge":
         return None
-    if stop_out(record) is None or not repaired(record, landing, world):
+    if stop_out(record) is None or not repaired(record, landing, world, proposed):
         return None
     return carry.moved(read, world, landing.reads)
 
@@ -116,7 +120,7 @@ def carries(
     return (
         resolved(record, world, proposed)
         or carry.proposed_carries(landing, world, onto=onto)
-        or repaired(record, landing, world)
+        or repaired(record, landing, world, proposed)
     )
 
 
