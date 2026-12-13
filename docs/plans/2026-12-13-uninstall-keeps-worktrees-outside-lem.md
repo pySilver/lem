@@ -43,10 +43,18 @@ flowchart TD
    prune runs, with the reason (a worktree on a disk that is not mounted), and remove the backlog
    item `docs/backlog/uninstall-runs-git-worktree-prune-across-the-whole-repository.md`, whose
    whole work this is. Serves criteria 1 to 4.
-   Files: `src/lem/cli/uninstall/repos.py`, the backlog item; the tests in `tests/unit/cli/test_uninstall_guards.py`
-   and, for criterion 4, a contract case beside the other git cases in `tests/contract/` when the
-   tester finds it worth it. Tests first: the double of the git port records each call, so a red
-   test names the prune call to remove before any code changes.
+   Files: `src/lem/cli/uninstall/repos.py`, the backlog item; the tests of criteria 1 to 3 in
+   `tests/unit/cli/test_uninstall_guards.py`, and for criterion 4 a contract case beside the other
+   git cases in `tests/contract/`. Criterion 4 is a fact only git can show (the entry and the
+   staged change of the developer's worktree), and the double of the git port records calls only,
+   so its test is the contract case, never a unit one (rules 2 and 3 of `agents/lem-tester.md`;
+   `AGENTS.md`, "Checks"). The contract case, in a throwaway repository with the real git adapter:
+   one unlocked worktree outside `.lem/worktrees/` with one staged file, its folder moved aside
+   (the disk not connected), one ended task's worktree under `.lem/worktrees/`, `repos.cleaned`
+   with `remove=True`, then the folder moved back, and `git worktree list` shows the worktree and
+   `git diff --cached --name-only` in it shows the staged file. On the base the prune drops both,
+   so it fails there. Tests first: the double of the git port records each call, so a red test
+   names the prune call to remove before any code changes.
 
 ## Decisions
 
@@ -68,5 +76,6 @@ flowchart TD
 
 ## What it will not verify
 
-- A real disk that is not connected. A contract case can stand in for it with a worktree whose
-  folder is removed after `git worktree add`, which git reads the same way (a missing folder).
+- A real disk that is not connected. The contract case of criterion 4 stands in for it with a
+  worktree whose folder is moved aside after `git worktree add` and a staged change, which git
+  reads the same way (a missing folder), and moved back after the uninstall's step.
