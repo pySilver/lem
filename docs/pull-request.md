@@ -13,7 +13,9 @@ part of a feature names the feature, the branch `feature/NAME` that it merges in
 part with its status. If the plan has more than seven tasks and Lem did not split it, a line there
 says why. After a clean rebase, the last line of this part is "The explainer page stands.",
 with the commit that the page was made for, or "The explainer page is new.", with the reason (see
-below). Then come the results in five lines or fewer. Their checks line names the commit that the
+below). After a builder repaired a conflict with the base, the last line can start with "The page
+carries over from", with the commit before, the files of the conflict and the parts of the page
+that the builder made again. Then come the results in five lines or fewer. Their checks line names the commit that the
 checks ran on, and each check when all passed. Then come the path of each explainer page of the task
 from the root of the repository, and the line `Issue: #42` of a task from a
 [GitHub issue](tickets.md). Then comes the part "Criterion tests the base broke", only when the base
@@ -63,6 +65,32 @@ When that comment is gone, Lem posts the picture again.
 The comment then says that the picture was made for the first commit, and that it holds for the new
 commit. When one of these is false after a clean rebase, a builder makes a new page, and the line
 "The explainer page is new." gives the reason.
+
+After a builder repaired a conflict with the base, the builder of the page starts from the page of
+the commit before. Lem names the parts to make again, and the builder copies each other part word
+for word. Lem names these parts:
+
+- Today and After, and the files, always;
+- the verdict, the checks line, or a criterion with its proof, when its text from Lem changed;
+- the proof of a criterion, when the repair changed a file of its test;
+- the decisions, when they or the notes of the build changed;
+- what is still open, when its reasons or the notes of the build changed, or when a review ran
+  after the page;
+- what changed since your last look, when you got a merge question with a page of an earlier
+  commit. This part comes first.
+
+The page also gets the part "The repair". It gives each file that the repair changed, what the
+repair kept of the change and of the base, and the commits of the base that changed the file. The
+page never copies "Check your read", and it gets a new picture. The pull request then says, for example:
+
+> The page carries over from `aaa111000`: a conflict with the base in `src/shop/export.py` was
+> repaired in between, and the proof of criterion 3, Today and After and the files were made
+> again.
+
+The builder makes the whole page, and the pull request says nothing of the page before, when Lem
+cannot tell what that page tells. For example, Lem kept no copy of the text that the page was made
+from, or a commit that adds no item of the backlog came after the repair. A conflict of a feature,
+which merges its base, also gets the whole page.
 
 If the base moved after the checks, the pull request names the base commit of the checks. After
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It

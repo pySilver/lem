@@ -13,7 +13,10 @@ The end names the owner's last look the page opens with (`Page.since`), from the
 look the builder was given, which his Inbox merge question names in its first line
 (`addons/inbox/second_look.py`), and why the page of the tip proposed before did not stand after
 a clean rebase (`Page.fresh`), as the rule asked again before any write says
-(`explainer_stands.py`). The command reads what keeps the request from green
+(`explainer_stands.py`); and, for a page its builder started from the page of the tip proposed
+before after a builder's repair of a conflict, that tip, the parts and the criteria it made again
+and the conflict files, as the step named them to the builder for this tip and round
+(`explainer_repaired.marked`). The command reads what keeps the request from green
 (`explainer_open.py`) once, and only when a page is owed, for the lines Lem gives a page, and
 when `--made` checks drafts and asks the rule again.
 The first `--missing` leaves the row due, and the session starts the builder once more; a second
@@ -31,6 +34,7 @@ from lem.app.landing import (
     explainer_held,
     explainer_made,
     explainer_open,
+    explainer_repaired,
     explainer_round,
     explainer_told,
 )
@@ -146,14 +150,16 @@ def recorded(
     """The end of `given` to write: for a page made, why the page proposed before did not stand
     after a clean rebase, as `stands` says before any write, then the page and its picture whole
     and the lines and the notes it was made from (`explainer_kept.py`), each before the end that
-    says made; for a give-up, the end alone."""
+    says made, with the old page its builder started from and what it made again
+    (`explainer_repaired.marked`); for a give-up, the end alone."""
     landing_round = explainer_round.landing_round(seen)
     if given.drafts is None:
         return given.record(seen.now, landing_round, opened(seen))
     cause = fresh(stands(partial(lines_now, seen, not_green)))
     explainer_made.made(seen.folder, given.tip, given.drafts)
     kept_at_made(seen.folder, given.tip, landing_round)
-    return given.record(seen.now, landing_round, opened(seen), cause)
+    made = given.record(seen.now, landing_round, opened(seen), cause)
+    return explainer_repaired.marked(seen.folder, made, landing_round)
 
 
 def run(
@@ -168,7 +174,9 @@ def run(
     unmet = cache(partial(explainer_open.reasons, workspace, record, seen.now))
     stands = partial(asked, workspace, seen)
     if given is None:
-        return explainer_round.owed_envelope(seen, unmet, stands)
+        return explainer_round.owed_envelope(
+            seen, unmet, stands, partial(explainer_repaired.briefed, workspace, seen)
+        )
     guard.writable(workspace.state)
     made = ended(seen, given, given_round, unmet, stands)
     slug = record.task.slug

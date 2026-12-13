@@ -52,6 +52,17 @@ def text_of(path: Path) -> str | None:
         return None
 
 
+def own_kept(folder: Path, tip: str, now: Moment) -> bool:
+    """Whether the page of `tip` has its own kept copy of its lines, under a first line that names
+    its tip and its round (`explainer_repaired.py` asks it of the page an old page was first made
+    from)."""
+    page = explainer_files.page_of(folder, tip, now)
+    kept = text_of(lines_path(folder, tip))
+    if page is None or page.round is None or kept is None:
+        return False
+    return kept.partition("\n")[0] == page_stands.first_line(tip, page.round)
+
+
 def notes_now(folder: Path) -> str | None:
     """The notes of the pull request in the task's folder `folder` now, None while none are
     there."""

@@ -17,6 +17,14 @@ part of the lines that differs). Lem 0.4.31 reads past each of them, and reads a
 page of its tip; a record of Lem 0.4.31 has none of them (None), and its page was made by a builder
 for its own tip.
 
+A page a builder made from the page of the tip proposed before, after a builder's repair of a
+conflict (`model/landing/page_kept.py`), names beside those keys the tip of the page it started
+from (`kept_from`), the keys of the parts it made again in the page's order (`remade`), the numbers
+of the criteria it made again (`remade_criteria`) and the conflict files (`conflict`), as the step
+`explainer` named them to its builder (`Kept`, `app/landing/explainer_repaired.py`). A whole page
+has none of them (None). Lem 0.4.31 reads past each of them, and reads the page as a made page of
+its own tip, which it is: its builder made it and its picture for that tip.
+
 His look at a page, `explainer/looks/AT/look.json` beside its copy of the page he got, is a new
 file that Lem 0.4.26 never reads (`model/landing/last_look.py`).
 """
@@ -33,7 +41,9 @@ class Page(Frozen, frozen=True, kw_only=True):
     round of the page it copies, and the tip a builder first made the page for (each None for a
     page a builder made). For a page a builder made after a clean rebase: the cause why the page
     proposed before did not stand, and the heading of the first part of the lines that differs
-    (None otherwise)."""
+    (None otherwise). For a page a builder started from the page of the tip proposed before, after
+    a builder's repair of a conflict: that tip, the parts and the criteria it made again, and the
+    conflict files (each None for a whole page)."""
 
     tip: Sha
     made: bool
@@ -46,11 +56,30 @@ class Page(Frozen, frozen=True, kw_only=True):
     first_tip: Sha | None = None
     fresh: str | None = None
     fresh_part: str | None = None
+    kept_from: Sha | None = None
+    remade: tuple[str, ...] | None = None
+    remade_criteria: tuple[int, ...] | None = None
+    conflict: tuple[str, ...] | None = None
 
     def first(self) -> Sha:
         """The tip the page and its picture were first made for by a builder: its own tip for
         a page a builder made, and for a record of Lem 0.4.31."""
         return self.first_tip or self.tip
+
+
+class Kept(Frozen, frozen=True, kw_only=True):
+    """What the step `explainer` named to the builder of the page of `tip` in the landing's round
+    `round`, when it starts from the page of the tip proposed before (`kept_from`): the keys of the
+    parts to make again in the page's order, the numbers of the criteria to make again, and the
+    conflict files. It is `explainer-draft/TIP-old-page.json` in the task's folder, which only this
+    release reads, and `--made` copies it into the page record (`Page`)."""
+
+    tip: Sha
+    round: int
+    kept_from: Sha
+    remade: tuple[str, ...]
+    criteria: tuple[int, ...]
+    conflict: tuple[str, ...]
 
 
 class Look(Frozen, frozen=True, kw_only=True):

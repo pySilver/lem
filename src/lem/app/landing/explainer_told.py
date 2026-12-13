@@ -1,8 +1,9 @@
 """What `lem land explainer` says while the landing prepares (`explainer_round.py`,
 `explainer_end.py`): the builder of the proposal's page and picture with the commands that write
-its end, the end that blocks when no builder can make the page, the page of the tip proposed
-before that stands for the tip with no builder, and what comes after an end on record: the
-proposal, the builder once more after a first give-up, or the block."""
+its end, and after a builder's repair of a conflict the old page it starts from with the parts it
+makes again (`explainer_repaired.py`), the end that blocks when no builder can make the page, the
+page of the tip proposed before that stands for the tip with no builder, and what comes after an
+end on record: the proposal, the builder once more after a first give-up, or the block."""
 
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,9 @@ from lem.records.holds import Blocked
 if TYPE_CHECKING:
     from lem.records.landing.explainer import Page
     from lem.records.record import Record
+
+# The part of the builder's standing text for a page after a repair of a conflict.
+REPAIRED = 'prompts/landing-explainer.md, "A page after a repair"'
 
 
 def made_line(tip: str, landing_round: int) -> str:
@@ -36,12 +40,40 @@ def review_of(said: Owed) -> str | None:
 
 
 def early_told(said: Owed) -> str:
-    """The sentence on the early page's draft the builder finishes the page from, or none."""
+    """The sentence on the early page's draft the builder finishes the page from, or none; after
+    a repair, the draft gives only the parts to make again that it may give."""
     if said.early is None:
         return ""
+    if said.kept is not None:
+        return (
+            f" The draft made while the checks ran, in {said.early}, gives only the parts to "
+            "make again that its fast track allows: each other part comes from the old page."
+        )
     return (
         f" It starts from the draft made while the checks ran, in {said.early}, and takes "
         "no verdict, checks line or decision from it: Lem's lines give those."
+    )
+
+
+def kept_told(said: Owed) -> str:
+    """The sentence on the old page the builder starts from after a repair of a conflict, or
+    none for a whole page."""
+    if said.kept is None:
+        return ""
+    remake = "; ".join(said.remake)
+    conflict = ", ".join(said.conflict)
+    edited = ", ".join(said.edited)
+    beyond = (
+        f" and on {edited}, which the builder changed beyond the conflict,"
+        if edited
+        else ""
+    )
+    return (
+        f" It starts from the page of {said.kept}, whose Markdown version is {said.kept_page}, "
+        f"as {REPAIRED} says: it makes again only {remake}; it copies each other "
+        'part word for word, but never its "Check your read"; it writes "The repair" on '
+        f"{conflict}{beyond} from `{said.range_diff}` and `{said.base_log}`; and it "
+        "takes a new picture."
     )
 
 
@@ -65,6 +97,7 @@ def round_builder(said: Owed) -> Next:
         said.notes,
         said.lines,
         said.early,
+        said.kept_page,
         last.page if last else None,
     )
     return Next(
@@ -79,11 +112,11 @@ def round_builder(said: Owed) -> Next:
             f"gives the page ({said.lines}), whose verdict, checks line and decisions "
             "taken for the owner both drafts hold word for word; it writes the "
             f"page to {said.draft}, its Markdown version to {said.markdown} and its picture "
-            f"to {said.picture} only.{early_told(said)}{since_told} When it replies that "
-            f"they are there, run {made}, which keeps the page whole at {said.page} with its "
-            f"picture beside it; when it gives up or ends with no page, run {missing} with "
-            "its reason: the first give-up leaves the page due, and the second holds the task "
-            "blocked with that reason"
+            f"to {said.picture} only.{kept_told(said)}{early_told(said)}{since_told} When it "
+            f"replies that they are there, run {made}, which keeps the page whole at "
+            f"{said.page} with its picture beside it; when it gives up or ends with no page, "
+            f"run {missing} with its reason: the first give-up leaves the page due, and the "
+            "second holds the task blocked with that reason"
         ),
     )
 

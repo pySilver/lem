@@ -321,11 +321,21 @@ last run that passed.
    `say` and go on to `propose`. Else `spawn-builder` as its `next` says, with the brief at the
    end of this file, the job "the explainer page" and its `paths`; on the fast track they name the
    early page's draft when its `done` holds the id of the run that passed, and the builder
-   finishes the page from it. `--made` keeps in the page record why the page proposed before did
-   not stand, for the pull request's text. When its `why` names the owner's last look, add the
+   finishes the page from it. After a builder's repair of a conflict since another tip was
+   proposed, on either track, the `paths` can name that tip's page to start from, its Markdown
+   version with no "Check your read", and the `why` then names the parts the repair touched, the
+   conflict files, the files the builder changed beyond them, and the `git range-diff` and
+   `git log` commands the part "The repair" is written from: the builder makes those parts again
+   and copies each other part word for word (`prompts/landing-explainer.md`, "A page after a repair"). The step names that page only when Lem made it with its Markdown
+   version and kept the lines and the notes it was made from, the tip now is the resolution's or
+   follows it by commits of filed items only, and a conflict file is left past Lem's own rebuilds;
+   else the builder makes the whole page. `--made` keeps in the page record why the page proposed
+   before did not stand, and the tip the page started from with the parts it made again and the
+   conflict files, for the pull request's text. When its `why` names the owner's last look, add the
    line `last look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word
-   for word. When the builder replies, run the `--made` command, else `--missing "WHY"` with its
-   reason. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
+   for word. When it names a page to start from, add the line `old page:`, with the sentence that
+   starts "It starts from the page of", word for word. When the builder replies, run the `--made`
+   command, else `--missing "WHY"` with its reason. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
    or `explainer-decisions` of `--made` names each line of the verdict, the checks or a decision
    that a draft leaves out: start the builder once more, with the line `refused:` and that
    refusal's why and fix; when its drafts are refused again, run `--missing` with the refusal's
@@ -392,7 +402,9 @@ last run that passed.
    a short frame: an autonomous task's line comes first when it has one. Then come green or not
    green with each reason it is not green and what the owner does; after a clean rebase, one line
    that the merge page stands (the tip it was made for and the tip it holds for) or why a new page
-   came; the results, whose checks line names the tip the checks ran on; the explainer pages, and
+   came; after a builder's repair of a conflict, one line that the page carries over from the tip
+   proposed before, with the conflict files and the parts made again; the results, whose checks
+   line names the tip the checks ran on; the explainer pages, and
    one line for each decision of the record (`lem decisions list SLUG`) and of your
    notes' `## Decisions`, with who took it and why.
    A careful request says so in the line after green or not green, with each
@@ -568,6 +580,7 @@ task directory: the task directory's absolute path
 paths: what its step gives this job
 request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it
+old page: for the explainer page only, when step 6 names it
 refused: for the explainer page only, when step 6 names it
 probe: a second copy of the repository only through `lem probe add SLUG`, removed by its name with `lem probe remove SLUG --probe NAME` before the reply, with each process, container and scratch file of it
 ```

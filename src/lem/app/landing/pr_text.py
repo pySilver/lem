@@ -3,8 +3,9 @@
 criterion 5; `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
 
 The body is a short frame (`body`): the decision, green or each reason it is not and what the
-owner does, and, after a clean rebase, whether the merge page stood or why a new one came
-(`pr_page.py`, through `pr_results.decision_end`); then the results in at most five lines, the
+owner does, and, after a clean rebase, whether the merge page stood or why a new one came, or,
+after a builder's repair of a conflict, that the page carries over and which parts were made
+again (`pr_page.py`, through `pr_results.decision_end`); then the results in at most five lines, the
 first naming the tip the checks ran on; then the paths of the task's explainer pages; then the
 line of the issue of a task from one; then a few lines for each criterion's test the
 base broke and the landing repaired (`pr_repaired.py`); then, in two closed folds, each decision
