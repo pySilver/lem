@@ -113,12 +113,17 @@ def by_name(path: str, *, dropped: bool) -> bool:
 
 def common(path: str) -> bool:
     """Whether every ended task keeps the file at `path` by its name alone."""
-    if path in COMMON or ("/" not in path and path.endswith(LOCK)):
+    if path in COMMON or lock_file(path):
         return True
     if path.startswith(PAGES):
         return explainers.page_named(path.removeprefix(PAGES))
     patterns = (REPORTS, REVIEWS, REVIEW_JSON)
     return any(pattern.fullmatch(path) for pattern in patterns)
+
+
+def lock_file(path: str) -> bool:
+    """Whether `path` of a task's folder is a lock file at its top."""
+    return "/" not in path and path.endswith(LOCK)
 
 
 def folder_of(path: str) -> str:

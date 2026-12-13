@@ -30,8 +30,6 @@ if TYPE_CHECKING:
     from lem.app.retention.named import Named
     from lem.records.record import Record
 
-LOCKS = ".lock"
-
 
 def cut_of(
     removal: files.Removal,
@@ -114,13 +112,8 @@ def rechecked(
 def written_since(listed: Iterable[listing.Listed], quiet: datetime) -> bool:
     """Whether a file of one listing, but a lock file at the folder's top, was written after
     `quiet`."""
-    written = (one.written for one in listed if not lock_file(one.path))
+    written = (one.written for one in listed if not permitted.lock_file(one.path))
     return any(moment > quiet for moment in written)
-
-
-def lock_file(path: str) -> bool:
-    """Whether `path` of a task's folder is a lock file at its top."""
-    return "/" not in path and path.endswith(LOCKS)
 
 
 def removed(
