@@ -3,9 +3,11 @@ of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decision 
 that says what the file holds, then a line for each run it tells that proposed nothing, and in a
 retro's file the line of builder decisions of each run it tells, each under its own moment, then
 for each proposal its Lem heading, its area, its move, body, source and place, and the judge's
-verdict. A pass carries its harm, the judge's line of why and its state in the owner's review
-(`review_findings.py`), and the path its item gets at his Keep; a pass that the release before
-wrote, which the review does not hold, carries the Backlog item it became, as then.
+verdict. A pass carries its harm, the judge's line of why, the line that says it came back after
+the work from a finding he kept landed when it did (`review_again.py`), and its state in the
+owner's review (`review_findings.py`), with the path its item gets at his Keep; a pass that the
+release before wrote, which the review does not hold, carries the Backlog item it became, as
+then.
 
 Each text that a run or the judge wrote is quoted, `> ` before each of its lines and a blank line
 after it, so that no heading, list or fence of its Markdown is one of the file, and no line of
@@ -14,6 +16,8 @@ Lem's runs on into the quote.
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
+
+import msgspec
 
 from lem.addons.proposals import names, told_files
 from lem.addons.proposals.review_findings import Findings
@@ -49,10 +53,12 @@ RUNS = "runs"
 
 class Known(Frozen, frozen=True, kw_only=True):
     """What the verdicts of a told file read beside its record: the item of each refuted
-    proposal by its name, and the review's findings."""
+    proposal by its name, the review's findings, and the line of each finding that came back,
+    by its name."""
 
     refuted: dict[str, str]
     found: Findings
+    came: dict[str, str] = msgspec.field(default_factory=dict)
 
 
 def quoted(text: str) -> str:
@@ -121,14 +127,17 @@ def state_of(passed: Passed, finding: Finding, dropped: Dropped | None) -> str:
             return f"Review: the owner dropped it on {day}."
 
 
-def passed_of(passed: Passed, finding: Finding, dropped: Dropped | None) -> str:
+def passed_of(
+    passed: Passed, finding: Finding, dropped: Dropped | None, came: str | None = None
+) -> str:
     """The verdict of a pass the review holds: its area, its harm with the judge's line of
-    why, and its state in the review."""
+    why, the line `came` when it came back, and its state in the review."""
     why = quoted(finding.why)
     review = state_of(passed, finding, dropped)
+    back = "" if came is None else f"{came}\n\n"
     return (
         f"Verdict: passed on {passed.day}, in the area `{passed.area}`.\n\n"
-        f"Harm: {finding.harm} of 5, because:\n\n{why}\n\n{review}"
+        f"Harm: {finding.harm} of 5, because:\n\n{why}\n\n{back}{review}"
     )
 
 
@@ -137,10 +146,11 @@ def verdict_of(
     number: int,
     refuted_items: dict[str, str],
     found: Findings | None = None,
+    came: str | None = None,
 ) -> str:
     """The judge's verdict on proposal `number` of `record`: a refute with its item, a pass
-    with its harm and review state when `found` holds its finding, else the item it became,
-    with the owner's drop when he dropped it."""
+    with its harm, the line `came` when it came back, and its review state when `found` holds
+    its finding, else the item it became, with the owner's drop when he dropped it."""
     name = names.name_of(record.kind, record.date, number)
     refuted = next((one for one in record.refuted if one.number == number), None)
     if refuted is not None:
@@ -150,7 +160,7 @@ def verdict_of(
     finding = None if found is None else found.of(name)
     if finding is None:
         return filed_of(passed, dropped)
-    return passed_of(passed, finding, dropped)
+    return passed_of(passed, finding, dropped, came)
 
 
 def section_of(record: DayRecord, proposal: Proposal, known: Known) -> str:
@@ -165,7 +175,9 @@ def section_of(record: DayRecord, proposal: Proposal, known: Known) -> str:
         quoted(proposal.source),
         "Where it would change:",
         quoted(proposal.where),
-        verdict_of(record, proposal.number, known.refuted, known.found),
+        verdict_of(
+            record, proposal.number, known.refuted, known.found, known.came.get(name)
+        ),
     )
     return "\n\n".join(parts)
 

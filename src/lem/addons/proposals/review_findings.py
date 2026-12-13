@@ -7,12 +7,14 @@ the one authority of a pass: this file holds only what the record has no key for
 from 1 to 5, its line of why, the review's state (`open`, `fixed`, `kept` or `dropped`), the day
 of each change, the judge's reason for `fixed`, and for `kept` or `dropped` the `MESSAGE/KEY` of the
 owner's pick that decided it and, for `kept`, the path and the title of the item his Keep wrote,
-which a later line names after the item went (`docs/plans/2026-12-13-review-picks-keep-or-drop.md`,
-decisions 3 and 5). So a finding is open only when its day record
-holds its `passed` entry and no `dropped` one, and this file gives it `open` (`recorded`). A
-verdict writes this file before the day records, so an entry with no pass in its record is one
-whose verdict was cut off: it is read past here, and the next verdict writes it again. A pass that
-the release before wrote has no entry, and no review asks it.
+which a later line names after the item went; and `again`, the name of the kept finding a pass
+came back after once that finding's work landed
+(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decisions 3 and 5, and task 5). So a
+finding is open only when its day record holds its `passed` entry and no `dropped` one, and this
+file gives it `open` (`recorded`). A verdict writes this file before the day records, so an entry
+with no pass in its record is one whose verdict was cut off: it is read past here, and the next
+verdict writes it again. A pass that the release before wrote has no entry, and no review asks
+it.
 
 No reader of the release before opens `review/` (it globs `night/`, `retros/`, `scans/` and
 `told/`), so the structs are not strict: a key a later release adds is read past
@@ -32,6 +34,7 @@ from lem.records.base import Day, Frozen
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.addons.proposals.judgment import PassMade
     from lem.addons.proposals.record import DayRecord, Kind
 
 FOLDER = "review"
@@ -52,8 +55,8 @@ type Written = tuple[str, str]
 class Finding(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One finding: its proposal's name, its review state, the judge's harm and line of why,
     the day of each change of its state (`open` the day of its pass), the judge's reason when
-    it is `fixed`, the `MESSAGE/KEY` of the owner's pick when it is `kept` or `dropped`, and the
-    path and the title of the item his Keep wrote."""
+    it is `fixed`, the `MESSAGE/KEY` of the owner's pick when it is `kept` or `dropped`, the
+    path and the title of the item his Keep wrote, and the kept finding it came back after."""
 
     name: str
     state: State
@@ -64,6 +67,7 @@ class Finding(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     pick: str | None = None
     item_path: str | None = msgspec.field(default=None, name="item")
     title: str | None = None
+    again: str | None = None
 
     @property
     def kind(self) -> Kind | None:
@@ -123,13 +127,20 @@ def changed(found: Findings, one: Finding) -> Findings:
     return Findings(findings=tuple(every))
 
 
-def passed(found: Findings, name: str, harm: int, why: str, day: Day) -> Findings:
-    """`found` with the finding `name` the judge passed on `day`, with its harm and why,
-    `open`; an entry of that name a cut-off verdict left is written again."""
+def passed(found: Findings, made: PassMade, day: Day) -> Findings:
+    """`found` with the finding of the pass `made` the judge passed on `day`, with its harm,
+    its why and the kept finding it came back after, `open`; an entry of that name a cut-off
+    verdict left is written again."""
     opened: dict[State, Day] = {OPEN: day}
-    return changed(
-        found, Finding(name=name, state=OPEN, harm=harm, why=why, days=opened)
+    one = Finding(
+        name=made.proposal,
+        state=OPEN,
+        harm=made.harm,
+        why=made.why,
+        days=opened,
+        again=made.again,
     )
+    return changed(found, one)
 
 
 def fixed(found: Findings, name: str, reason: str, day: Day) -> Findings:

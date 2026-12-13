@@ -2,8 +2,9 @@
 lock (`project.cmd_proposals_verdict` on `main`).
 
 Every verdict is checked before any is written (`planning.py`). A pass writes no item: its entry
-in `review/findings.json` (`review_findings.py`) and its day record's `passed` entry, with the path
-its kept item will get. The refuted items and the review's findings are written before the
+in `review/findings.json` (`review_findings.py`), with the kept finding it came back after when its
+verdict names one (`again`), and its day record's `passed` entry, with the path its kept item will
+get. The refuted items and the review's findings are written before the
 records, so that a cut-off leaves a proposal with no verdict, which the next list gives again, and
 never a verdict with no item or no finding; a refuted proposal's record entry keeps its form, since
 its item names it (the plan of 2026-12-13,

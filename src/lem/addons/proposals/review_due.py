@@ -42,6 +42,7 @@ from lem.addons.proposals import (
     told_plan,
     told_sends,
 )
+from lem.addons.proposals.review_again import came_back_of
 from lem.records.base import Frozen
 from lem.store import reviewer_items
 
@@ -57,7 +58,9 @@ type Due = Literal["pending", "review", "withdraw", "count", "nothing"]
 
 class Text(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One chosen finding with its text: its proposal's name, the judge's harm and line of why,
-    and the proposal's area, move, body, source and place."""
+    the proposal's area, move, body, source and place, and the line that says it came back
+    after the work from a finding the owner kept landed (`review_again.py`), null when it did
+    not come back."""
 
     name: str
     harm: int
@@ -67,6 +70,7 @@ class Text(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     body: str
     source: str
     where: str
+    came_back: str | None = None
 
 
 class Reviewed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -129,17 +133,24 @@ def counts_of(state: Path) -> tuple[str, ...]:
 def texts_of(
     state: Path, choice: tuple[review_findings.Finding, ...]
 ) -> tuple[Text, ...]:
-    """Each finding of `choice` with its proposal's text, from its day record."""
+    """Each finding of `choice` with its proposal's text, from its day record, and the line
+    of each that came back."""
     proposals = {
         names.name_of(kind, record.date, one.number): one
         for kind, _, record in days.every(state, told_plan.TOLD)
         for one in record.proposals
     }
-    return tuple(text_of(one, proposals[one.name]) for one in choice)
+    came = came_back_of(state, choice)
+    return tuple(
+        text_of(one, proposals[one.name], came.get(one.name)) for one in choice
+    )
 
 
-def text_of(finding: review_findings.Finding, proposal: Proposal) -> Text:
-    """The finding `finding` with the text of its proposal `proposal`."""
+def text_of(
+    finding: review_findings.Finding, proposal: Proposal, came_back: str | None = None
+) -> Text:
+    """The finding `finding` with the text of its proposal `proposal`, and the line
+    `came_back` when it came back."""
     return Text(
         name=finding.name,
         harm=finding.harm,
@@ -149,6 +160,7 @@ def text_of(finding: review_findings.Finding, proposal: Proposal) -> Text:
         body=proposal.body,
         source=proposal.source,
         where=proposal.where,
+        came_back=came_back,
     )
 
 

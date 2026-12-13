@@ -82,6 +82,7 @@ def passed_items(
             ),
             harm=one.harm,
             why=one.why,
+            again=one.again,
         )
         for one in every
         if one.word == "passed"
@@ -94,13 +95,14 @@ def reviewed(
     passes: tuple[PassMade, ...],
     today: dt.date,
 ) -> Reviewed:
-    """The findings of `fixed`, checked against the review's findings of `state` as they are
-    before this verdict, and those findings with each pass `open` and each of `fixed`
-    closed."""
+    """The findings of `fixed` and the `again` of each pass, checked against the review's
+    findings of `state` as they are before this verdict, and those findings with each pass
+    `open` and each of `fixed` closed."""
     found = review_findings.read(state)
     closed = judging.closed_all(state, given, found)
+    judging.came_back(state, passes, found)
     for made in passes:
-        found = review_findings.passed(found, made.proposal, made.harm, made.why, today)
+        found = review_findings.passed(found, made, today)
     for name, reason in closed:
         found = review_findings.fixed(found, name, reason, today)
     return Reviewed(closed=closed, findings=found)

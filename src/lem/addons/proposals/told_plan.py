@@ -33,6 +33,7 @@ from lem.addons.proposals import (
     told_sends,
     told_text,
 )
+from lem.addons.proposals.review_again import came_back_of
 from lem.kernel import files
 from lem.records.base import Frozen
 from lem.store import reviewer_items
@@ -190,7 +191,11 @@ def reads_of(state: Path, found: review_findings.Findings | None) -> Reads:
     the caller read them already, else read here."""
     if found is None:
         found = review_findings.read(state)
-    known = told_text.Known(refuted=refuted_paths(state), found=found)
+    known = told_text.Known(
+        refuted=refuted_paths(state),
+        found=found,
+        came=came_back_of(state, found.findings, found),
+    )
     return Reads(state=state, sends=told_sends.sends_of(state), known=known)
 
 
