@@ -98,7 +98,9 @@ def test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_op
     board: Board,
 ) -> None:
     folder = folder_of(board)
-    written(folder / "interview-1.html", "The interview", DAY - timedelta(minutes=50))
+    # An entity of a `<title>` shows decoded.
+    interview = "The interview &amp; its notes"
+    written(folder / "interview-1.html", interview, DAY - timedelta(minutes=50))
     written(folder / "criteria-1.html", "The criteria", DAY - timedelta(minutes=40))
     merge_page(folder, TIP, 1, DAY - timedelta(minutes=30))
     merge_page(folder, LATER, 2, DAY - timedelta(minutes=20))
@@ -112,7 +114,7 @@ def test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_op
     assert fold.one(tag="summary").words().endswith("(3)")
     shown = [one.one(cls="ex-open").words() for one in card.all(cls="ex-row")]
     folded = [one.one(cls="ex-open").words() for one in fold.all(cls="ex-row")]
-    assert shown == ["Round 2", "Round 1", "The criteria", "The interview"]
+    assert shown == ["Round 2", "Round 1", "The criteria", "The interview & its notes"]
     assert folded == shown[1:]
     links = {one.words(): one.attrs for one in card.all(cls="ex-open")}
     href = str(links["The criteria"]["href"])
@@ -135,17 +137,20 @@ def test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_op
 def test_criterion_3_while_a_new_round_has_no_page_yet_the_last_one_shows_as_last_proposal(
     board: Board,
 ) -> None:
-    folder = folder_of(board, status="open", turn=2)
+    # The record as `lem land start` leaves it at round 2's start: the task `landing`.
+    folder = folder_of(board, status="landing", turn=2)
     written(folder / "criteria-1.html", "The criteria", DAY - timedelta(minutes=60))
     merge_page(folder, TIP, 1, DAY - timedelta(minutes=30))
     client = board.main()
     card = card_of(client)
+    current = card.all(cls="ex-row")[0]
+    assert (current.one(cls="ex-open").words(), tags(current)) == (
+        "Round 1",
+        [LAST, "merge"],
+    )
     folded = card.all(tag="details")
     assert len(folded) == 1, "every page in one list, none current"
-    current = [one for one in card.all(cls="ex-row") if one not in folded[0].all()]
-    assert [(one.one(cls="ex-open").words(), tags(one)) for one in current] == [
-        ("Round 1", [LAST, "merge"])
-    ]
+    assert current not in folded[0].all()
     merge_page(folder, LATER, 2, DAY - timedelta(minutes=5))
     card = card_of(client)
     assert tags(titled(card, "Round 2")) == ["merge"]

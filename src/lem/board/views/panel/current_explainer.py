@@ -42,6 +42,8 @@ type Rows = tuple[explainers.Placed, ...]
 LAST = "last proposal"
 CHANGED = "changed criterion"
 PLAN = "plan"
+# The states of a task whose landing runs a round or waits on its proposal.
+LANDING = frozenset(("landing", "open"))
 
 
 def explainers_card(world: World, seen: Seen, *, calls: bool) -> Explainers | None:
@@ -87,10 +89,11 @@ def newest_merge(rows: Rows) -> explainers.Placed | None:
 
 
 def proposing(record: Record, last: explainers.Placed) -> bool:
-    """Whether a new round of the open task's landing runs past the round of its newest merge
-    page `last`, whose page is not made yet."""
+    """Whether a new round of the task's landing runs past the round of its newest merge page
+    `last`, whose page is not made yet: the start of a round writes the task `landing`
+    (`model/landing/begin.py:begun`), and the proposal moves it back to `open`."""
     landing = record.landing
-    if record.task.status != "open" or landing is None or last.round is None:
+    if record.task.status not in LANDING or landing is None or last.round is None:
         return False
     return landing.merged is None and landing.round > last.round
 
