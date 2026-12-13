@@ -7,25 +7,25 @@ careful: yes, because it reaches two topics in the owner's words: "Lem as a plug
 Size: full, because it adds a plugin module to Lem's plugin, takes the version stop out of the app and its hooks, and changes the stage texts, the docs and a ruling.
 
 1. A Claude Code session with Lem's plugin runs the plugin reload once for each newer Lem release, at its first quiet moment, never with `--force`:
-   1. Session A has Lem 0.4.32 loaded, and Lem 0.4.33 is installed.
+   1. Session A has Lem 0.4.33 loaded, and Lem 0.4.34 is installed.
    2. A turn of session A runs, or its prompt box holds text: nothing happens yet.
    3. The turn ends and the prompt box is empty: session A runs `/reload-plugins` once.
-   4. Session A never runs it again for 0.4.33; Lem 0.4.34 later gets its own one try.
+   4. Session A never runs it again for 0.4.34; Lem 0.4.35 later gets its own one try.
 2. A subagent, background agent or background command that session A started before the reload keeps running, and a builder started before the reload still delivers its report to session A once the reload is done.
-3. When the reload of 0.4.33 fails, the session shows one line, 'Lem 0.4.33 is installed, and the reload of this session did not take', with the command that loads it, makes no more tries for 0.4.33, and goes on with the task:
-   1. Session A runs the reload for 0.4.33.
-   2. The reload does not take: another plugin asks for `--force`, or Lem 0.4.33 does not answer from the session after it.
-   3. Session A shows that one line, with the command that loads 0.4.33.
-   4. Session A tries no more for 0.4.33, and its task goes on with its old texts and the new app.
+3. When the reload of 0.4.34 fails, the session shows one line, 'Lem 0.4.34 is installed, and the reload of this session did not take', with the command that loads it, makes no more tries for 0.4.34, and goes on with the task:
+   1. Session A runs the reload for 0.4.34.
+   2. The reload does not take: another plugin asks for `--force`, or Lem 0.4.34 does not answer from the session after it.
+   3. Session A shows that one line, with the command that loads 0.4.34.
+   4. Session A tries no more for 0.4.34, and its task goes on with its old texts and the new app.
 4. A `lem` command of a live session whose plugin is older than the app answers, and refuses no more with the code `version`: task A's lead on plugin 0.4.32 runs `lem task note A ...` on app 0.4.33, the note is written, and the task stays in its phase in the same session.
 5. While the plugin is older than the app, Lem's hooks still all work: a builder that edits the main checkout is still stopped, a correction I type is still queued, and a session that compacts its context still gets its task's record back.
 6. A session keeps working after an upgrade deletes the folder of the old version it was started from, and its commands and checks still answer: session A opened on Lem 0.4.33 with no install of Lem's plugin, Homebrew removes the 0.4.33 folder at the upgrade to 0.4.34, and session A's hooks and `lem` commands still answer. A session that 0.4.32 or an older release opened is out of its reach.
 7. When a session's loaded instructions call a `lem` command or an option that the new release removed, as `lem session next SLUG --update`, the command refuses and names the command or step that replaces it, the session runs that instead, and the task goes on in the same session.
 8. A task record that the new release cannot read is repaired by the live session of its task, with no hand-over: session A runs `lem task repair A` as `stages/record.md` says, and goes on in its phase.
-9. If Lem's app is older than its plugin, only the commands the old app lacks are refused, each with one line, 'Lem's app 0.4.32 is behind Lem's plugin 0.4.33', followed by the exact command to update the app; everything else keeps working; and when the task's session cannot go on without such a command, it waits for the owner as for any step of his, with the session's waiting mark and the task's row in Waits for you, whose line names the update command:
-   1. Session A runs on plugin 0.4.33, and the app is still 0.4.32.
-   2. Its next step runs `lem NEW VERB`, which only 0.4.33 has.
-   3. The command refuses with "Lem's app 0.4.32 is behind Lem's plugin 0.4.33" and `brew upgrade pySilver/tap/lem`.
+9. If Lem's app is older than its plugin, only the commands the old app lacks are refused, each with one line, 'Lem's app 0.4.33 is behind Lem's plugin 0.4.34', followed by the exact command to update the app; everything else keeps working; and when the task's session cannot go on without such a command, it waits for the owner as for any step of his, with the session's waiting mark and the task's row in Waits for you, whose line names the update command:
+   1. Session A runs on plugin 0.4.34, and the app is still 0.4.33.
+   2. Its next step runs `lem NEW VERB`, which only 0.4.34 has.
+   3. The command refuses with "Lem's app 0.4.33 is behind Lem's plugin 0.4.34" and `brew upgrade pySilver/tap/lem`.
    4. Session A shows its waiting mark, and task A's row in Waits for you names `brew upgrade pySilver/tap/lem`.
    5. The owner runs it, and task A goes on in session A with no hand-over.
 10. A fresh agent at the task's next change of phase takes the new release's texts: session A, on the texts of 0.4.32, runs `lem session next A` at `ready`, and the landing's session opens with the texts of 0.4.33 in its system prompt.
@@ -126,7 +126,7 @@ The release that ships this task changes what its own app and plugin do. It cann
 2. The app 0.4.32 keeps its guard (`src/lem/__main__.py`, `refusal`, of the tag `v0.4.32`): while it runs beside a newer plugin, it still refuses with `version`, and its hooks still skip `corrections`. So for this release only, the app is updated before the plugin: `docs/update.md` says so (task 6), and the release's own words to the owner say it. Once the app is of this release, the order no longer matters.
 3. A session that 0.4.32 opened keeps its keg paths (its `--plugin-dir`, its header's root, a Codex session's `LEM_HOOK_BIN`), as criterion 6 says.
 
-The criteria's cases name 0.4.32 and 0.4.33 as an example of two releases; each rule holds from the first release that carries the code of its task. For criteria 1 and 9 that is a change of their examples (the release before is 0.4.33, the one with this task's code, not 0.4.32), taken by the ladder's gate (decision 22, plan talk questions 2 and 3): the rule of each criterion stays as approved, and the pull request is not green for the changed examples (`stages/breaker.md`, "A pick that changes only its example is a criterion change with its record"). The lead records the change of the examples as `stages/build.md`, "A choice in the build", says.
+The criteria's cases name 0.4.32 and 0.4.33 as an example of two releases; each rule holds from the first release that carries the code of its task. For criteria 1 and 9 that is a change of their examples (the release before is 0.4.33, the one with this task's code, not 0.4.32), taken by the ladder's gate (decision 22, plan talk questions 2 and 3): the rule of each criterion stays as approved, and the pull request is not green for the changed examples (`stages/breaker.md`, "A pick that changes only its example is a criterion change with its record"). The lead recorded the change of the examples of criteria 1, 3 and 9 (3 tells the failure of 1's reload) as changes 27, 28 and 29 of the decisions log, each with decision 22: every release number of their cases moves up by one, so 0.4.33 is the release that ships this task.
 
 ## Decisions of the plan
 
