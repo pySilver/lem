@@ -6,8 +6,9 @@ and each verb is a leaf module of its own. A leaf's outcome is printed as the en
 fault, whose traceback goes to `lem.log` (`lem.kernel.logs`, loaded only on a fault). `help` and
 `version` print text and JSON of their own, with no envelope; `lem` alone is `lem help`. A usage
 error in a session whose plugin is newer than this app gets one more line, the older app's line
-(`older_app.py`); one in a task's session of an older commit than the running build of `main`
-gets the hand-over (`older_words.py`).
+(`older_app.py`); one of a command or an option that a release or a merge removed gets the
+step in its place, and one in a task's session of an older commit than the running build of
+`main` the word that the session goes on (`older_words.py`).
 `lem --repo PATH NOUN ...` runs a command for the folder PATH (`place.py`).
 """
 
@@ -57,7 +58,8 @@ def contained(argv: list[str]) -> int:
 def clicked(argv: list[str]) -> int:
     """Parse `argv` and run its command; a wrong call or a help is Click's own, a wrong call
     of a session whose plugin is newer than this app says the older app's line after it, and
-    one of a session of an older commit of `main` the hand-over."""
+    one of a removed word, or of a session of an older commit of `main`, the line of
+    `older_words.py`."""
     try:
         with ROOT.make_context("lem", list(argv)) as ctx:
             outcome = ROOT.invoke(ctx)
