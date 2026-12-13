@@ -81,7 +81,8 @@ again, and says so in `held`. His word to go on is one command, `lem land run SL
 `run-in-background`: it takes the base first when origin's base moved, then the checks; for a
 feature or a part of one, take the steps `lem land next SLUG` names, one by one. A repair's new
 commit runs as usual.
- A check that fails is work, and a builder's. Before you start another builder for the same failure,
+
+A check that fails is work, and a builder's. Before you start another builder for the same failure,
 count the builders that worked on it. If two did, start no third, and take the ladder when an
 approval stands through the run on a moved base. Ask the owner only if a criterion must change or
 the breaker applies. In other landings, run `lem land checks SLUG --repair-limit` to put the block
