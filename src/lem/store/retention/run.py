@@ -1,8 +1,9 @@
-"""One run of retention over a state folder, for `lem prune` and the board server. Keep each old
-ended task to its small record (`old.py`), then remove old expert, panel, nap and cast folders
-(`folders.py`). Panels of tasks that have not ended stay (`live.py`). A dry run says what would
-go, with no file changed. A task whose journal is its summary already is folded no more, and its
-files are removed again only when some are left, so a second run changes nothing.
+"""The store's part of one run of retention over a state folder, which `lem prune` and the board
+server take through `app/retention/run.py`. Keep each old ended task to its small record
+(`old.py`), then remove old expert, panel, nap and cast folders (`folders.py`). Panels of tasks
+that have not ended stay (`live.py`). A dry run says what would go, with no file changed. A task
+whose journal is its summary already is folded no more, and its files are removed again only
+when some are left, so a second run changes nothing.
 
 The run is in parts that its caller may put a step between: `started` refuses a linked state
 folder and gives the run's removals and its first answer, `found_of` reads each task's record

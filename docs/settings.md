@@ -298,10 +298,27 @@ A nap is an optional agent that reads the recent tasks, and leaves a note for th
 ### `[state]`
 
 Lem keeps the files of its work in `.lem/state/`, which git does not see. Each hour, the board
-server removes the old files from it. An ended task with no new activity for `state.keep_days` days
-keeps only a small record. The record holds its state, its request, its approved criteria with
-the changes after your yes, `criteria.md`, its pull request, `merge-review.md`, its explainer
-pages, and the files for its ticket and for `/lem resume`. Its events become one summary event. The
+server removes from it the files that no later step of Lem reads.
+
+A task that landed, was answered or was dropped is an ended task. One hour after its cleanup, an
+ended task keeps only the files that a later step of Lem reads. Each event of the task, each start
+or act of its session and each new file write in its folder starts the hour again. The task keeps:
+
+- `task.json`, `task.md`, `criteria.md`, `session.md`, `report.md`, `merge-review.md`, its notes,
+  its handoff, the reports of its agents, its answer, and its reviews with their results.
+- The log of each check that failed in a run. The log of a check that passed goes.
+- Its explainer pages, the documents of its safety stops, your pictures with a before and an
+  after, and each picture that your request names.
+- Each question for your Inbox that did not get to the Inbox.
+- Each file or folder that the report, the merge review or the answer of any task names.
+
+A dropped task also keeps all that `/lem resume` reads: its notes, its pages, its pictures and its
+brief. All other files go, such as the transcripts of the review agents, the drafts and the
+files of the experts. `task.json` does not change.
+
+An ended task with no new activity for `state.keep_days` days keeps only a small record. The
+record holds its state, its request, its approved criteria with the changes after your yes,
+`criteria.md`, its pull request, its ticket, `merge-review.md` and its explainer pages. Its events become one summary event. The
 board still shows the task in Done and its whole [Artifacts page](board.md#the-views), and its
 Overview tells you what stayed. A retro or a nap then finds no report of the task, and of its
 decisions only the changes to its criteria. `/lem resume` cannot start a dropped task again. Type `/lem` and its request to start
