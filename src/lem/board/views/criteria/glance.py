@@ -2,8 +2,9 @@
 `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`), made from the task's record when the
 board draws the page, in the shared part of the three tabs (`inputs/task/glance.py`):
 
-1. the verdict: a decision that waits for the owner first (a breaker that holds the task, the
-   criteria that wait for his yes); with none, who approved the criteria and how many changed
+1. the verdict: a decision that waits for the owner first (a breaker that holds the task, his
+   Yes or No on a criterion that his help on a breaker changed, `model/asks/change_answer.py`,
+   the criteria that wait for his yes); with none, who approved the criteria and how many changed
    after that approval, and by whom (`You approved 5 criteria; 1 changed after, by the agent`);
 2. the strip: the criteria, their changes after the approval, the decisions taken for the owner
    by the rule of the pull request (`app/landing/pr_decisions.py`, `taken_for`), and the breakers;
@@ -25,8 +26,9 @@ from lem.board.views.criteria import says
 from lem.board.views.criteria.breakers import standing
 from lem.board.views.criteria.flags import flags_of, waiting, whom
 from lem.board.views.criteria.terms import BY_WHOM, criteria_count
+from lem.model.asks import change_answer
 from lem.model.decisions.changes import changes_of
-from lem.records.decisions import Breaker
+from lem.records.decisions import Breaker, CriterionChanged
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import Row
@@ -34,7 +36,6 @@ if TYPE_CHECKING:
     from lem.board.inputs.text import Icon, Look
     from lem.board.views.world import Seen, World
     from lem.records.approvals import Approval
-    from lem.records.decisions import CriterionChanged
 
 ID = "crit-glance"
 # Who approved the criteria, as the verdict says it, by the approval's `by`: the words before and
@@ -92,15 +93,28 @@ def glance_of(
 
 def waits_of(seen: Seen, approve: Approve | None) -> tuple[Look, Icon, str] | None:
     """The verdict of a decision that waits for the owner: the breaker that holds the task,
-    or the criteria's wait for his yes; None with neither."""
+    his Yes or No on a changed criterion, or the criteria's wait for his yes; None with
+    none."""
     breaker = waiting(seen)
     if breaker is not None:
         return YOU, WARN, f"Breaker {breaker.id} waits for you: {breaker.what}"
+    change = answer_waits(seen)
+    if change is not None:
+        said = f"Your Yes or No on criterion {change.criterion} waits: it changed {whom(change)}"
+        return YOU, WARN, said
     if approve is None:
         return None
     if approve.took:
         return "quiet", CHECK, TOOK
     return YOU, PAGE, approve.head
+
+
+def answer_waits(seen: Seen) -> CriterionChanged | None:
+    """The first change of a criterion whose ask of the owner's Yes or No still waits
+    (`change_answer.waits`), the one wait that green counts for it; None with none."""
+    task = seen.record.task
+    changes = (one for one in task.decisions if isinstance(one, CriterionChanged))
+    return next((one for one in changes if change_answer.waits(task, one)), None)
 
 
 def approved_of(seen: Seen) -> tuple[Look, Icon, str]:
