@@ -1,9 +1,11 @@
 """The findings called under the bar that Jev reads before the review: the items the branch
 adds with `worth: no`, as the tip has them, which `propose` also takes as `facts.under`
 (`propose_seen.py`; `docs/plans/2026-12-06-jev-worth-before-the-last-review.md`, task 2,
-criterion 4), and each line under `## Seen, not filed` of the task's report that carries
-`under:`, which a builder or the polish pass gave in place of an item
-(`docs/plans/2026-12-13-under-bar-defects-get-no-file.md`, task 2).
+criterion 4), and each line under a heading "Seen, not filed" of the task's report, at any
+level, that carries `under:`, which a builder or the polish pass gave in place of an item
+(`docs/plans/2026-12-13-under-bar-defects-get-no-file.md`, task 2). The fast track writes that
+heading as `## Seen, not filed`, and a polish pass often as `### Seen, not filed` under a heading
+of its own, so the level does not count.
 
 `lem land read` asks before it publishes the brief, with the reads, the cache and the send rule
 of `propose` (`app/landing/propose_jev.py`). An item or a line that Jev reads as over the bar
@@ -64,22 +66,22 @@ def fenced(slug: str, said: Refusal) -> Refusal:
 
 
 def seen_entries(folder: Path, slug: str) -> tuple[propose_lines.Entry, ...]:
-    """Each entry under `## Seen, not filed` of the task's report that carries `under:`, as
-    its lines; none when the report is not there."""
+    """Each entry under a heading "Seen, not filed" of the task's report, at any level, that
+    carries `under:`, as its lines; none when the report is not there."""
     path = folder / jev_stops.REPORT
     if not path.is_file():
         return ()
-    notes = propose_notes.parsed(path.read_text(encoding="utf-8"))
-    if isinstance(notes, Refusal):
-        raise fenced(slug, notes)
-    parts = (part for part in notes.parts if part.heading == propose_lines.SEEN)
+    title = propose_lines.SEEN.removeprefix(propose_notes.HEADING).strip()
+    parts = propose_notes.titled(path.read_text(encoding="utf-8"), title)
+    if isinstance(parts, Refusal):
+        raise fenced(slug, parts)
     found = (entry for part in parts for entry in propose_lines.entries(part.lines))
     return tuple(entry for entry in found if line_asked(entry) is not None)
 
 
 def seen_lines(context: Context) -> tuple[str, ...]:
-    """The text of each line of the report under `## Seen, not filed` that carries `under:`,
-    as the review is told of it."""
+    """The text of each line of the report under "Seen, not filed" that carries `under:`, as
+    the review is told of it."""
     entries = seen_entries(context.folder, context.record.task.slug)
     return tuple("\n".join(entry).strip() for entry in entries)
 
