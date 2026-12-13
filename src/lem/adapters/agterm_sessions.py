@@ -1,9 +1,10 @@
 """The sessions of agterm for the `Terminal` port on agterm (`terminal_agterm`): the list, a close,
 a line, a mark, a name, and what the tree says of each session's panes and mailbox. Each reads
 the window of the command, but `everywhere` and `held`, which read every open window of this Mac's
-own sessions (agterm's `window list --json` and `tree --json --window ID`), and a line and the
-read of a mailbox (`tell`, `waiting`), which find a session the command's window does not hold in
-every such window, so that the board server reaches a task's session in a second window.
+own sessions (agterm's `window list --json` and `tree --json --window ID`), and a line, the
+read of a mailbox and a select (`tell`, `waiting`, and `located` for `AgtermTerminal.select`),
+which find a session the command's window does not hold in every such window, so that the board
+server reaches a session in a second window.
 
 A list agterm does not give is `Unreadable`, never an empty list; any other call it refuses is
 `Unanswered`. A session is found by its id in no regard to case, as agterm prints ids in capitals
@@ -114,20 +115,24 @@ class AgtermWindows(AgtermMarks):
     program in its main pane, each session with its name and the programs of its panes by their
     stable tokens, and one session found in any window."""
 
-    def windowed(self) -> tuple[Node, ...]:
-        """Every session of every open window of this Mac's own sessions, a window that
-        mirrors another Mac left out. `tree` reads one window only: the one of the command,
-        or the one `--window` names."""
+    def placed(self) -> tuple[tuple[str, Node], ...]:
+        """Every session of every open window of this Mac's own sessions, each with the id of
+        its window, a window that mirrors another Mac left out. `tree` reads one window only:
+        the one of the command, or the one `--window` names."""
         printed = said(self.environ, "window", "list", JSON, window=False)
         listed = decoded(printed, Windows, "window list").found.windows
         return tuple(
-            node
+            (one.id, node)
             for one in listed
             if one.open and one.remote is None
             for node in nodes_of(
                 said(self.environ, *TREE, WINDOW, one.id, window=False)
             )
         )
+
+    def windowed(self) -> tuple[Node, ...]:
+        """Every session of every open window of this Mac's own sessions (`placed`)."""
+        return tuple(node for _, node in self.placed())
 
     def everywhere(self) -> dict[str, Foreground] | Unreadable:
         """The foreground of each session of every open window of this Mac's own sessions;
@@ -151,11 +156,21 @@ class AgtermWindows(AgtermMarks):
     def anywhere(self, session: str) -> Node:
         """The session `session` in the command's window, else in any open window of this
         Mac's own sessions; `Unanswered` for one that is in none."""
+        return self.located(session)[0]
+
+    def located(self, session: str) -> tuple[Node, str | None]:
+        """The session `session` in the command's window, with no window's id, else in any
+        open window of this Mac's own sessions, with the id of its window; `Unanswered` for
+        one that is in none."""
         try:
-            return self.node(session)
+            return self.node(session), None
         except Unanswered:
             wanted = session.upper()
-        found = (node for node in self.windowed() if node.id.upper() == wanted)
+        found = (
+            (node, window)
+            for window, node in self.placed()
+            if node.id.upper() == wanted
+        )
         known = next(found, None)
         if known is None:
             raise Unanswered(TOOL, f"no session {session} in any window")
