@@ -126,7 +126,7 @@ flowchart TD
    the owner can make the formula's edit by hand (the gap both experts named on criterion 8,
    decision 9); it removes its clone of the tap and undoes nothing else (criterion 8).
    **Each owed command is whole at any red** (question 9): the changelog's file is written before
-   the push, at `/tmp/lem-release-vNUMBER-notes.md`, kept after a red and removed after a green
+   the push, as `lem-release-vNUMBER-notes.md` in the system's temporary folder (decision 24), kept after a red and removed after a green
    release, so the owed `gh release create` names a file that is there. The formula's version is
    the one the script read in its clone of the tap; a red before the clone says `the tap's
    formula: not read`, never a guessed version. A `sha256` not yet computed is given as its
