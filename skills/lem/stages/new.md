@@ -570,10 +570,13 @@ task").
    Steps 1 and 2 come at step 5 of "The request", then
    its steps 7 and 8: its builder starts as `stages/start.md` says, after the move to `building`.
 3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of eight lines
-   at most, and you write `report.md` in the task directory from it word for word, but for its line
-   of pictures: each picture it names goes in as a paragraph of its own, its link and its caption
-   under it (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
-   `No picture:` line stays as the builder wrote it. Its state says what follows:
+   at most and a bullet after them for each defect it called under the bar, and you write
+   `report.md` in the task directory from it word for word, but for its line of pictures: each
+   picture it names goes in as a paragraph of its own, its link and its caption under it
+   (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
+   `No picture:` line stays as the builder wrote it. The bullets, each
+   `` - `PLACE`: TITLE; under: REASON ``, go word for word under `## Seen, not filed` at the end
+   of `report.md`, where the review's read asks the Jev model about each. Its state says what follows:
    - `ready`: the landing, `stages/land.md`, here in this session, with the fast track's steps
      there, up to its pull request with no question on the way;
    - `shaping` with the line `the criteria wait for the owner: the small change is a full change`:

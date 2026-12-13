@@ -315,14 +315,18 @@ copies of personas. A persona panel of a task that is not ended stays.
 ### `[jev]`
 
 Lem asks the Jev decision model one time about each defect outside the task that an agent calls
-under the [bar](pull-request.md#what-lem-saw-outside-the-task). For an item that an agent filed,
-Lem asks before the review. For an item that `lem land file` writes, Lem asks before its commit.
-For a line of the notes, and for an item that no step before asked about, Lem asks before the
-pull request. Jev gives a score for whether the defect is over the bar. The line in the details
-of the pull request of each item with `worth: no`, and of each line of the notes, shows the score. When the
-score is high, `lem land file` writes the item with `worth: later`. Before the review, the step
-stops until the agent changes the item or gives the reason in it. Before the pull request, the
-step stops one time, and the agent looks at the defect again. Before an agent files a defect,
+under the [bar](pull-request.md#what-lem-saw-outside-the-task). For a line of the report of a
+builder or of the polish pass, and for an item with `worth: no` that a person filed, Lem asks
+before the review. For a defect that the review calls under the bar, `lem land file` asks before
+its commit. For a line of the notes, and for an item that no step before asked about, Lem asks
+before the pull request. Jev gives a score for whether the defect is over the bar. In the details
+of the pull request, the line of each defect under the bar, of each item with `worth: no` and of
+each line of the notes shows the score. When the score is high, `lem land file` writes an item
+with `worth: later` for the defect. When the score is low, it writes no item. Before the review,
+a line with a high score stops the step one time, and the agent files an item for the defect or
+keeps the line with its reason. An item with a high score stops the step until the agent changes
+the item or gives the reason in it.
+Before the pull request, the step stops one time, and the agent looks at the defect again. Before an agent files a defect,
 Lem also asks which items of the backlog can hold the same defect. Each question sends the place, the title and the text of
 the defect to the provider of the model. The second question also sends the title, the place and
 the first line of each item. Lem sends nothing when your computer has no `JEV_API_KEY`.
@@ -396,11 +400,11 @@ Not in git:
   of the task. A phase of a task does not end while a probe of it stays.
 - `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
-  and no pull request. Three parts of it are for
+  and no pull request. Four parts of it are for
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
   them: `digest.json`, the week of the last weekly digest; `told/`, each file of proposals that a
   retro sent, with a record of its message; `notes.json`, the replies whose notes Lem took from
-  these files.
+  these files; `refuted-notes.json`, your notes on a refuted proposal whose item is gone.
 
 In `~/.config/lem/`, for all repositories:
 

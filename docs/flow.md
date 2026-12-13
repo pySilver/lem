@@ -126,7 +126,8 @@ When the request does not fit, the builder stops, and the standard track starts.
    the tests, and the writer writes the documents. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
 7. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
-   comment, docstring or sentence of a document. It files each other defect in `docs/backlog/`
+   comment, docstring or sentence of a document. It files each defect over the bar in
+   `docs/backlog/`, and writes each defect under the bar as a line with its reason
    ([what Lem saw outside the task](pull-request.md#what-lem-saw-outside-the-task)).
 
 A ticket or a backlog item that already says what you want skips the interview. Say "interview

@@ -130,10 +130,17 @@ contract, damages data or costs money.
   message names the fix. A refactor is never cheap.
 - **Filed in the backlog**: a defect over the bar. It is an item in `docs/backlog/` with
   `worth: later`.
-- **Filed as not worth it**: each other defect, as an item with `worth: no`, so that the next
-  agent finds it decided. Its last line can give the reason (`Decided against: REASON`).
+- **Filed as not worth it**: an item with `worth: no` that a person wrote or asked for. Its last
+  line can give the reason (`Decided against: REASON`). No agent of Lem files an item with
+  `worth: no` for a defect outside the task.
 - **Seen, not filed**: a defect that an open item holds, with the path of that item. Or a line
-  that says why the defect is under the bar, or cheap.
+  that says why the defect is cheap. Or a defect under the bar: one line with its place, its
+  title and the reason after `under:`, and the word of Jev at the end.
+
+An example of a line for a defect under the bar:
+
+> - `src/app/views.py:title`: the tooltip repeats the column name; under: only a reader of the
+>   HTML meets it; Jev: 0.31
 
 **Left open** names each should of the review that the build did not fix: a finding that is
 worth a fix, but no must-fix. Each line names an item, or says why it can wait.
@@ -153,21 +160,29 @@ itself.
 
 Jev also reads one time each defect that an agent calls under the bar:
 
-- An item with `worth: no` that an agent files before the review: Jev reads it before the review
+- A line under "Seen, not filed" in the report of a builder or of the polish pass: Jev reads it
+  before the review starts. When Jev reads it as over the bar, the step stops one time. The agent
+  files an item with `worth: later` for the defect and removes the line from the report, or keeps
+  the line with its reason. The review gets the lines that stay, and files no second finding for
+  such a defect, unless the review finds it over the bar.
+- A defect that the review calls under the bar: `lem land file` gives it to Jev before its commit.
+  When Jev reads it as over the bar, the defect gets an item with `worth: later` in that commit.
+  When Jev reads it as under the bar, or does not read it, the defect gets no item, and its line
+  under "Seen, not filed" shows the word of Jev.
+- An item with `worth: no` that a person filed before the review: Jev reads it before the review
   starts. When Jev reads it as over the bar, the agent looks at it again. The agent changes the
-  item to `worth: later`, or keeps `worth: no` and gives the reason in the item. The review then reads the item as it
-  is.
-- An item that `lem land file` writes after the review: Jev reads it before the commit. When Jev
-  reads it as over the bar, the item gets `worth: later` in that commit.
-- A line of the notes with `under:`: Jev reads it before the pull request. When Jev reads it as
-  over the bar, the agent looks at it again and can change the line in the notes.
+  item to `worth: later`, or keeps `worth: no` and gives the reason in the item. The review then
+  reads the item as it is.
+- A line of the notes with `under:` that no step before asked Jev about: Jev reads it before the
+  pull request. When Jev reads it as over the bar, the agent looks at it again and can change the
+  line in the notes. A line that the notes copy from the report has a score of Jev already.
 - An item with `worth: no` that no step before asked Jev about: Jev reads it before the pull
-  request. An item that an agent commits after the second review is an example. When Jev reads it
-  as over the bar, the step stops one time. The item stays as it is.
+  request. An item that a person commits after the second review is an example. When Jev reads
+  it as over the bar, the step stops one time. The item stays as it is.
 
 So a score of Jev makes no commit after the last review, and the review covers the change that
-the pull request shows. In the details of the pull request, the line of each item with
-`worth: no`, and of each line of the notes, shows the score of Jev.
+the pull request shows. In the details of the pull request, the line of each defect under the
+bar, of each item with `worth: no` and of each line of the notes shows the score of Jev.
 [`[jev]`](settings.md#jev) tells what Jev gets, and how to stop it.
 
 ## The time and the tokens

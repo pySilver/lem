@@ -20,8 +20,9 @@ commits (`prompts/landing-polish.md` has the list): a comment the change made fa
 works and reads badly, a document the change made false, and the defects outside the task that
 `report.md` and the interview's `outside.md` name, each by the bar of rule 6 of the builder's
 standing rules: one line of "Seen, not filed" when an open item names it, fixed in a commit of its
-own when cheap, and otherwise filed in the backlog, `worth: later` over the bar and `worth: no`
-under it. Before each item it files, it runs `lem land alike SLUG` and reads the items that may
+own when cheap, filed in the backlog with `worth: later` over the bar, and under it one line of
+"Seen, not filed" in the form `` - `PLACE`: TITLE; under: REASON ``, which the review's read gives
+the Jev model before the review reads the tip; it files no `worth: no` item. Before each item it files, it runs `lem land alike SLUG` and reads the items that may
 hold the same defect; an item that `alike` names from another open task's branch is an open item
 too, a line of "Seen, not filed" with its path and that task's slug; an item that says `worth:
 no` of a defect it calls over the bar gets a new `worth: later` item beside it that names it. And the item the task

@@ -98,7 +98,8 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    `dropped` are what it does not propose again: a cause the scan across repositories filed gets
    no second proposal here. When the read refuses, say its line, which names the file and the
    fix, and stop with no close, so that the session waits for the owner. The list first takes the
-   owner's notes on the told files back from his Inbox into their items: each `passed` and
+   owner's notes on the told files back from his Inbox into their items, and a note on a refuted
+   proposal whose item is gone into `refuted-notes.json` of the state folder: each `passed` and
    `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
    proposal (a note starts no task and drops no item), and `notes_read.problems` says what did
    not read, a line for the closing report.

@@ -34,10 +34,11 @@ fails, the criterion it breaks or the topic it reaches.
    in a commit of its own: by rule 6 of your standing rules you are the agent at work on the
    branch. Name each in your reply by its number, with the file, the commit and what was wrong, so
    that the pull request's details list it under "Fixed on the way"; the message of each commit names it
-   as rule 6 says. The rest you neither fix nor file: `lem land file` filed an item for each of them
-   after the review, by the review's call, or `worth: later` where Jev read one the review called
-   under the bar as over it, and the pull request's details name under "Seen, not filed" each
-   one that an open item holds. An item of the backlog folder you leave as it is.
+   as rule 6 says. The rest you neither fix nor file: `lem land file` filed a `worth: later` item
+   after the review for each one the review called over the bar, and for each one it called under
+   the bar that Jev read as over it, and the pull request's details name under "Seen, not filed"
+   each one that an open item holds and each other one under the bar, with its reason. An item of
+   the backlog folder you leave as it is.
 4. Change nothing else. The next round reviews what you changed, and it is the last one; a
    trim alone (step 2) gets none.
 5. Hold your own lines to the list of "The polish pass" (`landing-polish.md`), items 1 to 4: the polish pass ran
