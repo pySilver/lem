@@ -12,7 +12,7 @@ Size: full, because the change reaches `lem land file`, the review's read, the r
    3. `lem land file fix-board-tooltip` writes no file in `docs/backlog/` and makes no commit.
    4. The details of the pull request list "`src/lem/board/views/head.py:title`: the tooltip repeats the column name; under: only a reader of the board's HTML meets it; Jev: 0.31" under "Seen, not filed".
 2. A defect that the review calls under the bar and that Jev reads as over the bar is still a `worth: later` item, written before the pull request: in the same run, Jev reads the tooltip defect at 0.88, so `lem land file` writes `docs/backlog/the-tooltip-repeats-the-column-name.md` with `worth: later` in its one commit, the review still covers the tip, and the details list the item under "Filed in the backlog".
-3. With Jev off in the settings, or with no answer from Jev, the defect still gets no file: its line under "Seen, not filed" ends with "Jev: not asked (off in the settings)", or with the reason Jev gave none.
+3. With Jev turned off in the settings, or when Jev gives no answer, the defect still gets no file, and its line under "Seen, not filed" ends with "Jev: not asked (off in the settings)" or with the reason Jev did not answer.
 4. The polish pass and the fast track's builder file no `worth: no` item; a defect they call under the bar is a line of the report under "Seen, not filed", with its place and `under: REASON`, and Jev reads it before the review reads the tip.
    1. The polish pass of task `fix-board-tooltip` sees `src/lem/board/views/panel.py:badge`, "the badge has no title", and calls it `under: only a screen reader meets it`.
    2. It writes that line under `## Seen, not filed` in `report.md` and commits no item.
