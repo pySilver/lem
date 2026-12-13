@@ -25,8 +25,7 @@ from lem.board.inputs.task.glance import Fold
 from lem.board.inputs.task.timeline import Event, Timeline
 from lem.board.views import owed, standing
 from lem.board.views.activity import feed, happenings
-from lem.board.views.checks.commands import word_of
-from lem.board.views.glance import last_line
+from lem.board.views.glance import last_line, word_of
 from lem.board.views.panel import pruned
 from lem.board.views.timeline import card, explains, frame, overview
 

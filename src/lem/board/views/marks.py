@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
+from lem.board.views.glance import short, word_of
 from lem.model.landing import checks_result, green
 from lem.model.owner.limit_record import EVERY_MINUTES
 from lem.model.owner.stalled import QUIET_SECONDS
@@ -31,8 +32,6 @@ ALERT = "triangle-exclamation"
 # The results of a run of the checks that are not a pass and not a stop, which the mark of red
 # checks shows.
 NOT_PASSED = frozenset(("red", "refused"))
-# A commit as a hover names it.
-SHORT = 9
 BAD = "bad"
 # The guard's minutes with no sign of work before a due step that did not start shows.
 QUIET = QUIET_SECONDS // 60
@@ -204,8 +203,7 @@ def hover(run: checks_result.RunResult) -> str:
     last line: one can be thousands of characters long."""
     head = checks_result.HEADS[run.outcome]
     if run.tip:
-        short = run.tip[:SHORT]
-        head = f"{head} on {short}"
+        head = f"{head} on {short(run.tip)}"
     reason = (run.reason,) if run.reason else ()
     return "\n".join((head, *reason, *map(command_line, run.commands)))
 
@@ -213,13 +211,7 @@ def hover(run: checks_result.RunResult) -> str:
 def command_line(ran: checks_result.Ran) -> str:
     """`passed  make test`, `exit 1  make test`, or `failed  make test` for a command whose
     exit the end of the release before did not keep."""
-    if ran.passed:
-        word = "passed"
-    elif ran.exit is None:
-        word = "failed"
-    else:
-        word = f"exit {ran.exit}"
-    return f"{word}  {ran.command}"
+    return f"{word_of(ran)}  {ran.command}"
 
 
 def review(record: Record) -> Chip | None:

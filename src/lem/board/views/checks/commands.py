@@ -13,7 +13,7 @@ from lem.board.inputs.clock import stamp
 from lem.board.inputs.names import plural
 from lem.board.inputs.task.checks import Command
 from lem.board.views.artifacts.addresses import file_link
-from lem.board.views.glance import last_line
+from lem.board.views.glance import last_line, word_of
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import Link
@@ -38,14 +38,6 @@ def command(world: World, seen: Seen, run: RunResult, at: int) -> Command:
         last=last_line(ran.last),
         time=time,
     )
-
-
-def word_of(ran: Ran) -> str:
-    """`passed`, `exit 1`, or `failed` for a command whose exit the end of the release before
-    did not keep."""
-    if ran.passed:
-        return "passed"
-    return "failed" if ran.exit is None else f"exit {ran.exit}"
 
 
 def output(world: World, seen: Seen, ran: Ran) -> Link | None:

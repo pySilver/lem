@@ -19,7 +19,7 @@ from lem.board.inputs.names import plural
 from lem.board.inputs.task.glance import Flag, Fold, Glance, Step
 from lem.board.views import rounds
 from lem.board.views.checks import commands, reviews
-from lem.board.views.glance import short
+from lem.board.views.glance import short, word_of
 from lem.board.views.reasons import reasons
 from lem.model.landing import checks_result
 
@@ -174,7 +174,7 @@ def run_flags(run: checks_result.RunResult | None) -> tuple[Flag, ...]:
 
 def failed_flag(ran: checks_result.Ran) -> Flag:
     """A command that did not pass: the command and its exit."""
-    word = commands.word_of(ran)
+    word = word_of(ran)
     return Flag(said=f"`{ran.command}`: {word}")
 
 
