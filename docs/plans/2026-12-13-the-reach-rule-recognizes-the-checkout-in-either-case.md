@@ -7,14 +7,20 @@ careful: yes, because the change is the guard of the topic "A builder or a lead 
 Size: full, because the one rule of where an agent may write is read in two places, the edit tools and git, and each place gets the same fix.
 
 1. On a volume where letter case does not tell two names apart, an edit tool's write to a file of the main checkout through a path in another case is refused, as with the path in its own case: a builder of the task `gift-note-in-export`, whose main checkout is `/tmp/w/repo`, that writes `/tmp/w/REPO/README.md` is refused with the same reason as for `/tmp/w/repo/README.md`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_an_edit_of_the_main_checkout_in_another_case_is_refused_alike` in `tests/unit/hooks/test_reach.py`
 2. A new file in an existing folder of the main checkout, written through a path in another case, is refused the same way: `/tmp/w/REPO/docs/new-note.md`, where `docs/` exists and `new-note.md` does not, is refused.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_a_new_file_of_the_main_checkout_in_another_case_is_refused` in `tests/unit/hooks/test_reach.py`
 3. On a volume where letter case does not tell two names apart, an edit tool's write of Lem's own records of the task (its `task.json`, its `.jsonl` journals and its `.lock` files) is refused through a path or a file name in another case: `/tmp/w/REPO/.lem/state/tasks/gift-note-in-export/task.json`, `Task.JSON` and `sessions.JSONL` there are refused, and another file of that folder, such as `notes.md`, stays writable, as it is today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_lems_records_of_the_task_in_another_case_are_refused` in `tests/unit/hooks/test_reach.py`
 4. A git command that changes a repository, such as commit, checkout, reset, branch deletion or push, is refused when it points at the main checkout or at another task's worktree through a path in another letter case, the same as when the path is in its own case; a command that only reads, like status, goes through:
    1. `git -C /tmp/w/REPO commit -m x` is refused.
    2. `cd /tmp/w/REPO/.lem/worktrees/invoice-dates && git commit -m x` is refused.
    3. `git -C /tmp/w/REPO status` goes through, since it changes nothing.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_a_git_change_of_another_checkout_in_another_case_is_refused` in `tests/unit/hooks/test_reach.py`
 5. The task's own worktree, named in another case, stays the agent's: a write of `/tmp/w/REPO/.lem/worktrees/gift-note-in-export/src/app.py` goes through, and so does `git -C /tmp/w/REPO/.lem/worktrees/gift-note-in-export commit -m x`.
+   - no test: its break (the task's own worktree, named in another case, still refused as OTHER, or refused by an edit) lets no write through and reaches no topic; the cases of criteria 1 and 4 run the same look on the same fixture and fail on a fault, and the builder checked its two inputs once as the clean pass {}.
 6. On a volume where letter case tells two names apart, `/data/Repo` is a different folder from the checkout at `/data/repo`, so this rule does not stop a write of `/data/Repo/notes.md`.
+   - no test: this Mac's temporary folder does not tell case apart, and a disk image made in a test leaves a mounted volume behind on a failure; it holds by construction (sameness by device and file number names one folder), and its break would refuse more, which reaches no topic.
 
 ## How it works
 
