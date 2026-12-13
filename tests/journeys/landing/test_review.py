@@ -25,6 +25,7 @@ from journeys.test_skeleton import (
     next_step,
     proposal,
     proven,
+    under,
 )
 from lem.app import wiring
 from lem.app.landing import changes, filing_commits
@@ -388,3 +389,106 @@ def test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit(
     assert next_step(capsys, world)["result"]["step"] == "checks"
     assert command("land", "checks", "SLUG")(capsys, world)["ok"] is True
     assert next_step(capsys, world)["result"]["step"] == "read"
+
+
+# The cases of docs/plans/2026-12-13-under-bar-defects-get-no-file.md: a defect under the bar is
+# a line with its reason and Jev's word, and no item.
+
+# The defect of criterion 1, which the review calls under the bar.
+TOOLTIP = {
+    "where": "src/lem/board/views/head.py:title",
+    "title": "the tooltip repeats the column name",
+    "what": "the tooltip of a column says the column's name a second time",
+    "bar": "under",
+    "why": "only a reader of the board's HTML meets it",
+}
+SEEN = "## Seen, not filed"
+# The builder's line of criterion 4, in the one form of a defect under the bar, and its
+# finding as Jev reads it (the text before `under:`).
+BADGE = (
+    "- `src/lem/board/views/panel.py:badge`: the badge has no title; under: only a screen "
+    "reader meets it"
+)
+BADGE_READ = "`src/lem/board/views/panel.py:badge`: the badge has no title"
+
+
+def jev_off(world: World) -> None:
+    """Jev turned off in the settings of the base branch, which `file` reads."""
+    settings = world.checkout / ".lem" / "settings.toml"
+    settings.write_text(settings.read_text() + "\n[jev]\nfindings = false\n")
+    run_git(world.checkout, "commit", "--quiet", "--all", "--message", "chore: no Jev")
+
+
+def seen_in(world: World) -> list[str]:
+    """The lines under "Seen, not filed" of the pull request's details; none when the
+    details have no such part."""
+    details = world.details()
+    if SEEN not in details.splitlines():
+        return []
+    return [line for line in under(details, SEEN) if line.strip()]
+
+
+def filed(world: World, capsys: pytest.CaptureFixture[str]) -> list[str]:
+    """`file` on the review's `TOOLTIP`, and the subjects of the commits after the tip the
+    review read."""
+    reviewed(capsys, world, outside=[TOOLTIP])
+    assert file_step()(capsys, world)["ok"] is True
+    return commits_of(world)
+
+
+def proposed(world: World, capsys: pytest.CaptureFixture[str]) -> list[str]:
+    """The pull request, and the lines under "Seen, not filed" of its details."""
+    assert explained(capsys, world)["ok"] is True
+    assert proposal(capsys, world)["ok"] is True
+    return seen_in(world)
+
+
+def test_a_defect_under_the_bar_jev_reads_under_it_gets_no_file_and_a_line_with_its_score(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto_review(capsys, world)
+    judge_of(world).over[TOOLTIP["title"]] = 0.31
+    assert filed(world, capsys) == []
+    assert list(world.worktree.glob("docs/backlog/*.md")) == []
+    (place,) = world.record()["landing"]["filed"]
+    assert (place["disposition"], place.get("path")) == ("seen", None)
+    (line,) = proposed(world, capsys)
+    assert f"`{TOOLTIP['where']}`" in line
+    assert f"under: {TOOLTIP['why']}" in line
+    assert line.endswith("; Jev: 0.31")
+
+
+def test_a_defect_under_the_bar_with_jev_off_gets_no_file_and_a_line_that_says_why(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto_review(capsys, world)
+    jev_off(world)
+    assert filed(world, capsys) == []
+    assert list(world.worktree.glob("docs/backlog/*.md")) == []
+    (line,) = proposed(world, capsys)
+    assert f"`{TOOLTIP['where']}`" in line
+    assert line.endswith("; Jev: not asked (off in the settings)")
+
+
+def test_a_line_of_the_report_jev_reads_over_the_bar_stops_the_read_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto_review(capsys, world)
+    judge = judge_of(world)
+    judge.over[BADGE_READ] = 0.82
+    report = f"# The fast track's report\n\n{SEEN}\n\n{BADGE}\n"
+    (world.task_folder / "report.md").write_text(report)
+    stopped = lem(capsys, world.checkout, "land", "read", SLUG)
+    assert stopped["ok"] is False
+    assert stopped["refusal"]["code"] == "jev-over"
+    assert "0.82" in stopped["refusal"]["why"]
+    brief(capsys, world)
+    assert recorded(capsys, world)["ok"] is True
+    assert explained(capsys, world)["ok"] is True
+    notes = world.written("notes.md", f"none\n\n{SEEN}\n\n{BADGE}\n")
+    words = ("--title", SUBJECT, "--notes", notes)
+    assert command("land", "propose", "SLUG", *words)(capsys, world)["ok"] is True
+    assert [one.title for one in judge.asked].count(BADGE_READ) == 1

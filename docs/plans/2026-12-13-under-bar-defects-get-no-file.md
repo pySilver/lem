@@ -11,17 +11,24 @@ Size: full, because the change reaches `lem land file`, the review's read, the r
    2. Jev reads it at 0.31.
    3. `lem land file fix-board-tooltip` writes no file in `docs/backlog/` and makes no commit.
    4. The details of the pull request list "`src/lem/board/views/head.py:title`: the tooltip repeats the column name; under: only a reader of the board's HTML meets it; Jev: 0.31" under "Seen, not filed".
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review.py::test_a_defect_under_the_bar_jev_reads_under_it_gets_no_file_and_a_line_with_its_score` in `tests/journeys/landing/test_review.py`
 2. A defect that the review calls under the bar and that Jev reads as over the bar is still a `worth: later` item, written before the pull request: in the same run, Jev reads the tooltip defect at 0.88, so `lem land file` writes `docs/backlog/the-tooltip-repeats-the-column-name.md` with `worth: later` in its one commit, the review still covers the tip, and the details list the item under "Filed in the backlog".
+   - no test: the base already writes a defect Jev reads at 0.7 or more as a `worth: later` item in the round's commit (`filing_jev.over` and `raised` of the base), so a test of it passes on the base too (rules 1 and 5 of "The rules of a test"); it reaches "A pull request says green when it should not", and no test of the base holds it: its break (the lines of `filing_jev.written` and `filing_jev.placed_as` that raise a read over the bar, deleted) failed no test
 3. With Jev turned off in the settings, or when Jev gives no answer, the defect still gets no file, and its line under "Seen, not filed" ends with "Jev: not asked (off in the settings)" or with the reason Jev did not answer.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review.py::test_a_defect_under_the_bar_with_jev_off_gets_no_file_and_a_line_that_says_why` in `tests/journeys/landing/test_review.py`
 4. The polish pass and the fast track's builder file no `worth: no` item; a defect they call under the bar is a line of the report under "Seen, not filed", with its place and `under: REASON`, and Jev reads it before the review reads the tip.
    1. The polish pass of task `fix-board-tooltip` sees `src/lem/board/views/panel.py:badge`, "the badge has no title", and calls it `under: only a screen reader meets it`.
    2. It writes that line under `## Seen, not filed` in `report.md` and commits no item.
    3. `lem land read fix-board-tooltip` asks Jev about the line; Jev reads it at 0.82.
    4. The read stops once and names the line with its score: the agent files a `worth: later` item in a commit, or keeps the line with its reason.
    5. The read runs again, does not ask Jev a second time, and the review reads the tip; `propose` does not ask Jev about the same line again.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review.py::test_a_line_of_the_report_jev_reads_over_the_bar_stops_the_read_once` in `tests/journeys/landing/test_review.py`
 5. An owner's Inbox note on a refuted proposal whose item file is gone is kept outside the backlog, and `lem proposals list` gives it with the notes of that proposal: the retro of 2026-12-20 refuted its proposal "retro of 2026-12-20 #3", no file in `.lem/state/backlog/` holds it, and the owner's note "keep this one for January" on it is kept and listed, never lost as "the item of retro of 2026-12-20 #3 is gone". A note on a refuted proposal whose item file is there is still written into that file, so the release before reads it as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_refuted_notes.py::test_his_note_on_a_refuted_proposal_whose_item_is_gone_is_kept_and_listed` in `tests/unit/addons/flow/test_refuted_notes.py`
 6. The next release stops the reviewer's file for a refuted proposal: this change files that step as a `worth: later` item of `docs/backlog/`, which names the release that has to be out first, so that a note on a report told by the next release still lands in a process of this one.
+   - no test: a `worth: later` item of `docs/backlog/`, text that does not run; it reaches the two-release rule only as the next release's step, and this release changes no code of the reviewer's file (`planning.py` does not change)
 7. The stage texts, the builder's standing rules and the docs pages say the new rule: a defect under the bar is a line with its reason under "Seen, not filed", and no text says that an agent files a `worth: no` item or that an item is "never deleted".
+   - no test: texts for agents and docs pages; they reach "A change bends a ruling of the owner" (the ruling's new words in pull request pySilver/lem#362), and no test can hold them: `AGENTS.md` ("Checks") says the test of a stage file is a real task; the pictures of a changed docs page are the writer's
 
 ## How it works
 
