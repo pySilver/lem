@@ -17,7 +17,7 @@ read's own moment, which is the moment of the carry (`carry.moved`).
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.model.landing import merge, merge_approval, merge_careful, mergeread
+from lem.model.landing import merge_approval, merge_authority, merge_careful, mergeread
 from lem.records.base import Frozen, Moment
 from lem.records.landing.record import Landing
 
@@ -62,7 +62,7 @@ def cleared(record: Record, land: Land) -> Moment | None:
     if read is None or read.verdict != "merge" or refused(landing):
         return None
     known = merge_careful.Known(land=land)
-    if merge.authority(record, verdict=False, known=known) is not None:
+    if merge_authority.authority(record, verdict=False, known=known) is not None:
         return None
     return first(landing.reads, read).at
 

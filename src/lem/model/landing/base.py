@@ -6,15 +6,23 @@ has a commit of its own, origin's task branch holds no commit Lem did not push, 
 in progress. When origin's base moved since, the branch stays where it is while a passed run of
 the checks covers the tip and git's merge of the tip onto the new base has no conflict, outside
 a round that counts a run only on the new base and while GitHub does not show the pull request
-behind its base (`moved_base.py`): a move alone starts no rebase and no run. A tip that does
-not hold origin's base is rebased, the plain rebase a developer runs; what the rebase kept of
-the change, and whether the review carries over it, is judged from git's merge of the tip
-before it onto the base (`rebased.py`, `carry.py`).
+behind its base (`moved_base.py`): a move alone starts no rebase and no run. The round of a
+repair takes origin's base once, and stays where it is after that (`repair_round.py`). A tip
+that does not hold origin's base is rebased, the plain rebase a developer runs; what the rebase
+kept of the change, and whether the review carries over it, is judged from git's merge of the
+tip before it onto the base (`rebased.py`, `carry.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.model.landing import base_empty, base_said, checks, moved_base, rebased
+from lem.model.landing import (
+    base_empty,
+    base_said,
+    checks,
+    moved_base,
+    rebased,
+    repair_round,
+)
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen, Sha
 from lem.records.landing.record import Landing
@@ -108,11 +116,15 @@ def moved(record: Record, world: World) -> str | None:
     shows behind its base (`moved_base.behind`), a conflict with it, or a run of the checks
     that comes anyway, as no passed run covers the tip (the checks' own rule). None while a
     passed run covers the tip and git's merge onto the new base has no conflict: the run
-    counts, and the branch stays where it is."""
+    counts, and the branch stays where it is. None too in the round of a repair once its one
+    look at the newest base is taken (`repair_round.taken`): a later move, conflicting or not,
+    waits for the front's run."""
     landing = record.landing or Landing()
     if landing.based is None:
         return OFF
-    reason = moved_base.strict(landing) or moved_base.behind(world)
+    if repair_round.taken(record):
+        return None
+    reason = moved_base.strict(record, world.rules.land) or moved_base.behind(world)
     if reason is None and world.base_conflict:
         reason = CONFLICT
     if reason is None and isinstance(checks.holds(record, world), Due):

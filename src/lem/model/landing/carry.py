@@ -21,7 +21,7 @@ approval of his ended at the new proposal (`proposal_carry.judged`).
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_why, mergeread, moved_base
+from lem.model.landing import merge_why, mergeread
 from lem.records.landing.propose import MergeRead
 
 if TYPE_CHECKING:
@@ -119,7 +119,7 @@ def proposed_carries(landing: Landing, world: World, *, onto: bool = False) -> b
     if proposed is None:
         return False
     if proposed.tip == world.tip:
-        return proposed.base == world.base or moved_base.put_on(landing, world)
+        return proposed.base == world.base or put_on(landing, world)
     if onto and approved_tip(landing) is not None:
         return True
     reviewed = source(landing, world)
@@ -129,6 +129,19 @@ def proposed_carries(landing: Landing, world: World, *, onto: bool = False) -> b
     from_proposal = based is not None and based.before == proposed.tip
     filed = world.proposal_items_from == reviewed
     return reviewed == proposed.tip or from_proposal or filed
+
+
+def put_on(landing: Landing, world: World) -> bool:
+    """Whether `base` put the tip now on origin's base as it is now, and the tip holds it, so
+    that the tip merges as itself: a base that moved, or went back under the tip, after the last
+    move of `base` is not one it put the tip on. A tip that `base` put on the new base and that
+    holds it is the same change as the proposal of that tip on the base its checks ran on."""
+    based = landing.based
+    return (
+        world.base_in_tip
+        and based is not None
+        and (based.tip, based.base) == (world.tip, world.base)
+    )
 
 
 def latest(landing: Landing) -> MergeRead | None:

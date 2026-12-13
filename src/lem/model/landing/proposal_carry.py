@@ -28,6 +28,7 @@ from lem.model.landing import (
     review,
 )
 from lem.model.landing.front_stop import out as stop_out
+from lem.model.landing.repair_round import base_of
 from lem.model.landing.stop_grant import granted
 from lem.records.landing.record import Landing
 
@@ -61,7 +62,12 @@ def carried_read(
     the server's run of the front (`stop_read`)."""
     landing = record.landing or Landing()
     if conflict:
-        return resolution.carries(landing, world, careful=careful(landing, proposed))
+        return resolution.carries(
+            landing,
+            world,
+            careful=careful(landing, proposed),
+            base=base_of(record, world),
+        )
     return carry.read_carries(landing, world, onto=onto) or stop_read(record, world)
 
 
@@ -84,9 +90,16 @@ def careful(landing: Landing, proposed: Proposed) -> bool:
     return proposed.careful or bool(careful_words.review_reason(landing))
 
 
-def resolved(landing: Landing, world: World, proposed: Proposed) -> bool:
-    """Apply the last whole-change careful call to conflict carry (`land.tip_carry`)."""
-    return resolution.tip_carries(landing, world, careful=careful(landing, proposed))
+def resolved(record: Record, world: World, proposed: Proposed) -> bool:
+    """Apply the last whole-change careful call to conflict carry (`land.tip_carry`), on the
+    base the round judges a resolution on (`repair_round.base_of`)."""
+    landing = record.landing or Landing()
+    return resolution.tip_carries(
+        landing,
+        world,
+        careful=careful(landing, proposed),
+        base=base_of(record, world),
+    )
 
 
 def carries(
@@ -98,7 +111,7 @@ def carries(
     (`repaired`)."""
     landing = record.landing or Landing()
     return (
-        resolved(landing, world, proposed)
+        resolved(record, world, proposed)
         or carry.proposed_carries(landing, world, onto=onto)
         or repaired(record, landing, world)
     )
@@ -124,7 +137,7 @@ def judged(
     first, since the read carries by `onto` only while it still stands. A proposal whose
     approval his answer at the stop grants keeps no judgment of an earlier one."""
     landing = record.landing or Landing()
-    resolved_carry = resolved(landing, world, proposed)
+    resolved_carry = resolved(record, world, proposed)
     judgment = merge_approval.judged(
         landing,
         proposed,
