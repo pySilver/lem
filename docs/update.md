@@ -14,6 +14,11 @@ claude plugin update lem@lem --scope project
 When your app is 0.4.32 or older, keep this order: that app stops the commands of each session
 whose plugin has a different release.
 
+When your Claude Code settings have the `Read` rule of an older `lem doctor`, such as
+`Read(//opt/homebrew/Cellar/lem/**)`, Claude Code asks again for each first read of a file of
+Lem. Put the rule that `lem doctor` gives now, such as `Read(//opt/homebrew/*/lem/**)`, in its
+place.
+
 A new session loads the new plugin and replaces the board server. The board shows no note about
 the update. Update the plugin in each repository: one board server serves them all. `lem doctor`
 shows each one you missed.
@@ -63,10 +68,13 @@ and its result. The agents and the background commands of the session continue, 
 come to the session after the reload. The skill texts in the system prompt of a task session stay
 of the release that opened it. A session that loaded Lem 0.4.32 or older does not reload by itself.
 
-When the reload does not take, Lem does not try that release again in the session. At your first
-message one minute or more after the reload, Lem shows one line: "Lem 0.4.34 is installed, and
-the reload of this session did not take: run /reload-plugins to load it." Type `/reload-plugins`
-to load the new plugin. Until then, the task continues with the old plugin and the new app.
+When the reload does not take, Lem does not try that release again in the session. Lem shows one
+line: "Lem 0.4.34 is installed, and the reload of this session did not take: run /reload-plugins
+to load it." The line comes 30 seconds or less after the reload. When the plugin that the reload
+loaded has no hooks module of Lem that loads, the line comes at your first message one minute or
+more after the reload. When Claude Code asks for `--force`, the line names
+`/reload-plugins --force`. Type the command that the line names to load the new plugin. Until
+then, the task continues with the old plugin and the new app.
 
 A Codex session does not reload, and continues with the plugin that it started with. In Claude
 Code and in Codex, the next phase of the task opens a new session with the texts of the new
