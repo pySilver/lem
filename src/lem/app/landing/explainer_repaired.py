@@ -24,9 +24,11 @@ there; else the builder makes the whole page (`no-page`), and git is not asked. 
   is made again rather than kept on a guess;
 - and, only then too, each path the builder's repair changed beyond git's stops: a path whose
   content at the resolution's tip after differs from the tip proposed before, which the base's
-  diff since the old proposal does not name, less the resolution's files and Lem's rebuilds. A
-  rebase carries such a path unchanged, so a difference is the builder's own edit (a test file it
-  edited so that the checks pass), which `Resolution.files`, git's stops, leaves out;
+  diff since the old proposal does not name, and a path of the base's diff that the change now
+  (the resolution's base to its tip after) touches and the change before did not, less the
+  resolution's files and Lem's rebuilds. A rebase carries the first unchanged and never makes the
+  change touch the second, so each is the builder's own edit (a test file it edited so that the
+  checks pass, the base's own test too), which `Resolution.files`, git's stops, leaves out;
 - and the Markdown version of the old page (`app/tasks/explainer_draft.markdown_in`), with no
   pairs of "Check your read", which are the merge agent's of its read of the old tip
   (`read_questions.markdown_cleared`); a page with none is made whole (`no-markdown`), since the
@@ -60,7 +62,7 @@ from lem.app.landing import (
 from lem.app.landing.explainer_stands import diff_of
 from lem.app.landing.frame import bound
 from lem.app.tasks import explainer_draft
-from lem.model.landing import page_kept, read_questions
+from lem.model.landing import page_kept, read_questions, repair_edits
 from lem.records.base import Frozen
 from lem.records.landing.explainer import Kept, Page
 from lem.records.landing.record import Landing
@@ -263,21 +265,27 @@ def both_of(
 def edited_of(
     git: Git, seen: Seen, proposed: Proposed, facts: page_kept.Facts
 ) -> tuple[str, ...]:
-    """Each path the builder's repair changed beyond git's stops, in the order of git's diff: a
+    """Each path the builder's repair changed beyond git's stops (`repair_edits.builder_edits`): a
     path whose content at the resolution's tip after differs from its content at the tip proposed
-    before, which the base's diff since the old proposal does not name, less the resolution's
-    files and Lem's rebuilds; none when git cannot give one of the two diffs, where `both_of`
-    makes every proof with a test again."""
+    before, which the base's diff since the old proposal does not name, and a path of the base's
+    diff that the change now touches and the change before did not, less the resolution's files
+    and Lem's rebuilds; none when git cannot give one of the four diffs, where `both_of` makes
+    every proof with a test again."""
     resolution = facts.resolution
     if resolution is None:
         return ()
-    base = diff_of(git, seen.worktree, proposed.base, resolution.base)
-    repair = diff_of(git, seen.worktree, proposed.tip, resolution.after)
-    if base is None or repair is None:
+    spans = (
+        (proposed.base, resolution.base),
+        (proposed.tip, resolution.after),
+        (proposed.base, proposed.tip),
+        (resolution.base, resolution.after),
+    )
+    diffs = tuple(diff_of(git, seen.worktree, *span) for span in spans)
+    paths = tuple(diff.paths for diff in diffs if diff is not None)
+    if len(paths) < len(spans):
         return ()
     rebuilt = (one.path for one in facts.rebuilt)
-    known = frozenset((*base.paths, *resolution.files, *rebuilt))
-    return tuple(path for path in repair.paths if path not in known)
+    return repair_edits.builder_edits(paths, frozenset((*resolution.files, *rebuilt)))
 
 
 def drafted(folder: Path, name: str, tip: str) -> Path:

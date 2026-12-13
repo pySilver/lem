@@ -2,7 +2,7 @@
 page, and `--made` keeps what it named in the page record, which Lem 0.4.31 still reads
 (`app/landing/explainer_repaired.py`, `app/landing/explainer_round.py`,
 `app/landing/explainer_end.py`, `records/landing/explainer.Page`,
-`docs/plans/2026-12-12-repair-page-keeps-what-did-not-change.md`, task 2, criteria 1 and 7).
+`docs/plans/2026-12-12-repair-page-keeps-what-did-not-change.md`, task 2, criteria 1, 3 and 7).
 
 The world is criterion 1's case, pull request 412: the base moved from `OLD_BASE` to the commit
 "feat(export): a date column", which touched the export and its test, the change of the old tip
@@ -126,6 +126,34 @@ def edited_in(git: ModelGit) -> Repaired:
             EXPORT: b"date\nrows\ngift\n",
             EXPORT_TEST: b"date\nrows\ngift\n",
             GIFT_TEST: b"gift\n",
+        },
+        (base,),
+        "feat(export): a gift note",
+    )
+    return Repaired(old_base=old_base, old=old, base=base, tip=tip)
+
+
+def base_test_edited_in(git: ModelGit) -> Repaired:
+    """The commits of review 2's case of a builder's own edit of a file the base touched: the base
+    adds the date column in the export and its own test of it, git stops on the export only, and
+    the builder also edits the base's test so that the checks pass."""
+    old_base = git.branches["main"]
+    first = git.objects[old_base].tree
+    old = git.store(
+        first
+        | {EXPORT: b"rows\ngift\n", EXPORT_TEST: b"rows\ngift\n", GIFT_TEST: b"gift\n"},
+        (old_base,),
+        "feat(export): a gift note",
+    )
+    dated = first | {EXPORT: b"date\nrows\n", DATES_TEST: b"date\n"}
+    base = git.store(dated, (old_base,), "feat(export): a date column")
+    tip = git.store(
+        dated
+        | {
+            EXPORT: b"date\nrows\ngift\n",
+            EXPORT_TEST: b"rows\ngift\n",
+            GIFT_TEST: b"gift\n",
+            DATES_TEST: b"date\ngift\n",
         },
         (base,),
         "feat(export): a gift note",
@@ -285,6 +313,23 @@ def test_criterion_2_a_test_file_the_builder_edited_beyond_the_conflict_makes_it
     range_diff = said["range_diff"]
     assert isinstance(range_diff, str)
     assert EXPORT_TEST in range_diff
+
+
+def test_criterion_3_the_repair_names_a_file_of_the_base_the_builder_edited_beyond_the_conflict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Git stopped on the export only, and the builder also edited the base's own test of the
+    # date column: "The repair" is written on both files, while the conflict stays the export.
+    space, commits, seen = repaired_world(
+        tmp_path, monkeypatch, base_test_edited_in, (EXPORT,)
+    )
+    old_page(seen.folder, seen.record, commits.old)
+    said = stepped(space, seen)
+    assert said["conflict"] == [EXPORT]
+    assert said["edited"] == [DATES_TEST]
+    range_diff = said["range_diff"]
+    assert isinstance(range_diff, str)
+    assert DATES_TEST in range_diff
 
 
 def test_criterion_7_a_page_of_lem_0_4_31_reads_and_lem_0_4_31_reads_a_page_kept_now(

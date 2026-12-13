@@ -93,8 +93,8 @@ class Facts(Frozen, frozen=True, kw_only=True):
     after to it (`World.items_from`); the landing's resolution of a conflict (None when there is
     none) and the rebuilds of the move that made it (`Based.rebuilt` of the move whose tip is its
     tip after, never `Landing.rebuilt`); each path that both the change and the base touched since
-    the old proposal, and each path the builder's repair changed beyond git's stops, which the
-    base's diff does not name; whether the page the old page was first made from has its own kept
+    the old proposal, and each path the builder's repair changed beyond git's stops
+    (`repair_edits.py`); whether the page the old page was first made from has its own kept
     copy; the text of the kept copy of the lines the old page was made from, its first line
     (`page_stands.first_line`) and then those lines, or None; the notes the old page was made from
     and `notes.md` now (None where there are none); the lines Lem gives a page builder now
