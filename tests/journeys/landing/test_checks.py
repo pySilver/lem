@@ -9,6 +9,7 @@ no case waits at the gate (`tests/journeys/conftest.py`).
 """
 
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -39,7 +40,7 @@ from lem.app.landing import (
 from lem.board.views.activity import tell_checks
 from lem.kernel import folders, locks
 from lem.model.criteria import digest, read
-from lem.model.landing import checks_said
+from lem.model.landing import checks_result, checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -142,12 +143,17 @@ def test_a_red_line_after_the_totals_reaches_the_record_the_refusal_status_and_t
             "passed": False,
             "last": RED_LINE,
             "output": outcome["output"],
+            "exit": 1,
         }
     ]
     record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    assert pr_checks.commands(record.landing.checked if record.landing else None) == (
-        f"- check, `{RED_AFTER_TOTALS}`: {RED_LINE}",
-    )
+    lines = pr_checks.commands(checks_result.of(record))
+    head = f"- check, `{RED_AFTER_TOTALS}`: "
+    assert lines[0].startswith(head)
+    said = lines[0].removeprefix(head)
+    assert re.search(r"\bexit\D{0,6}1\b", said), "the details give no exit of 1"
+    assert RED_LINE not in said
+    assert RED_LINE in (line.strip() for line in lines[1:])
     end = record.journal[-1]
     assert isinstance(end, CheckEnd)
     [told, _] = tell_checks.ended(end)
