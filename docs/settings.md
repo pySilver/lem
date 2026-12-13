@@ -298,10 +298,31 @@ A nap is an optional agent that reads the recent tasks, and leaves a note for th
 ### `[state]`
 
 Lem keeps the files of its work in `.lem/state/`, which git does not see. Each hour, the board
-server removes the old files from it. An ended task with no new activity for `state.keep_days` days
-keeps only a small record. The record holds its state, its request, its approved criteria with
-the changes after your yes, `criteria.md`, its pull request, `merge-review.md`, its explainer
-pages, and the files for its ticket and for `/lem resume`. Its events become one summary event. The
+server removes from it the files that no later step of Lem reads.
+
+A task that landed, was answered or was dropped is an ended task. One hour after its cleanup, an
+ended task keeps only the files that a later step of Lem reads. Each event of the task, each start
+or act of its session and each new file write in its folder starts the hour again. The task keeps:
+
+- `task.json`, `task.md`, `criteria.md`, `session.md`, `report.md`, `merge-review.md`, its notes,
+  its handoff, the reports of its agents, its answer, and its reviews with their results.
+- The log of each check that failed in a run. The log of a check that passed goes. When the
+  record of a check that failed does not name its log, the task keeps each log that the record
+  does not name.
+- Its explainer pages with the record of each pull request's page, the documents of its safety
+  stops, your pictures with a before and an after, and each picture that your request or a
+  document from this list names.
+- Each question that waits for your answer, and each question for your Inbox that did not get to
+  the Inbox.
+- Each file or folder that the report, the merge review or the answer of any task names.
+
+A dropped task also keeps all that `/lem resume` reads: its notes, its pages, its pictures and its
+brief. All other files go, such as the transcripts of the review agents, the drafts and the
+files of the experts. `task.json` does not change.
+
+An ended task with no new activity for `state.keep_days` days keeps only a small record. The
+record holds its state, its request, its approved criteria with the changes after your yes,
+`criteria.md`, its pull request, its ticket, `merge-review.md` and its explainer pages. Its events become one summary event. The
 board still shows the task in Done and its whole [Artifacts page](board.md#the-views), and its
 Overview tells you what stayed. A retro or a nap then finds no report of the task, and of its
 decisions only the changes to its criteria. `/lem resume` cannot start a dropped task again. Type `/lem` and its request to start
@@ -399,7 +420,8 @@ Not in git:
   of a task, `<task>.probe-N`, that the session of the task or one of its agents makes with
   `lem probe add <task>`. `lem probe remove <task>` removes it, and so does the cleanup at the end
   of the task. A phase of a task does not end while a probe of it stays.
-- `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. The board
+- `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. Each hour,
+  the board server removes the files of an ended task that no later step of Lem reads. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
   and no pull request. Four parts of it are for
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of

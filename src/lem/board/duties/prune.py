@@ -1,22 +1,25 @@
 """A duty of the board server: the hourly keeping of the state folder (`serve.prune_once` on
 `main`): what `lem prune` does, at the server's first tick for the workspace and then each
-SECONDS, with the days of `state.keep_days`. A run that removed, folded, skipped and failed
-nothing says nothing; any other run is one line in the server's log, with each skip and each
-failure.
+SECONDS, with the days of `state.keep_days`: the fold of the old tasks, the cut of the young
+ended tasks to their permitted files, and the removal of the old folders (`app/retention/`). A
+run that removed, folded, skipped and failed nothing says nothing; any other run is one line in
+the server's log, with the tasks, files and bytes of the cut, each skip and each failure.
 """
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from lem.app import retention_days
-from lem.store.retention import run, said
+from lem.app.retention import run
+from lem.store.retention import said
 
 if TYPE_CHECKING:
     from lem.board.duties.context import Duty
 
 # How often the server keeps one workspace's state folder. A guess (2026-11-21): the number it
 # keeps is in days, so an hour late costs nothing, and a run reads the tasks' records and walks
-# the ended tasks' folders, which is quick beside an hour.
+# the ended tasks' folders, which is quick beside an hour. The cut of a young ended task waits
+# for an hour of quiet (`app/retention/run.py`, QUIET), so it comes one to two hours after it.
 HOUR = 3600
 SECONDS = timedelta(seconds=HOUR)
 

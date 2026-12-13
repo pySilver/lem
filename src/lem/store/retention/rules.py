@@ -12,10 +12,16 @@ the owner's words are the record's `ask`), its criteria (`criteria.md`) and its 
 request still open (the owner, 2026-12-07: "Visual explainer documents should be preserved in
 tasks"). Every other file of its folder goes.
 
+A young ended task is cut before that, one hour after its cleanup with nothing new, to its
+permitted files (`model/retention/permitted.py`, which `app/retention/` applies): a longer list
+than this small record, which keeps the reports, the reviews and the failed check logs a later
+step reads. The two cuts stack: the fold of an old task removes what the first cut kept and the
+small record does not.
+
 `task.json` keeps the approved criteria (their size and its reason, the parsed criteria, their
 chart and digest, and the approvals) and each criterion change recorded after an approval, so
 that the criteria the board shows and the contract's mark (`model/criteria/contract.py`) are the
-same before and after the cut.
+same before and after the fold.
 """
 
 from functools import partial
