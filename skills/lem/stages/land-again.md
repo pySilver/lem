@@ -26,8 +26,9 @@ checks, your one line says both.
 A review carries over a rebase only when git's merge of the base and the tip before is clean and is
 the new tip's tree. Otherwise the step goes on and keeps `unshown` on the record, its reason, which
 names the paths and each commit the rebase left out: no review carries over it, `read` asks for a
-read with that reason, and `propose` ends the owner's merge with it, unless git's merge of the tip
-he approved onto the new base is the new tip's tree (`stages/land-owner.md`).
+read because nobody reviewed what changed after it, and `propose` ends the owner's merge with
+`unshown`, unless git's merge of the tip he approved onto the new base is the new tip's tree
+(`stages/land-owner.md`).
 
 ## Step 6
 
