@@ -130,12 +130,26 @@ green with each reason. `Escape` closes the panel.
 
 The card **Explainers** is the first card of the Overview. Only a merge review that calls you and
 a [safety stop](when-lem-needs-you.md#the-circuit-breaker) that waits for you are above it. The
-card lists the [explainer pages](when-lem-needs-you.md#the-explainer-page) of the task, the newest
-first. Each row
-shows the title of the page, what it is for (interview, criteria, question, safety stop, plan or
-merge) and when Lem wrote it. Click a row to show the page over
+card shows one [explainer page](when-lem-needs-you.md#the-explainer-page) of the task, the first
+of these that the task has:
+
+1. The page of a decision that waits for you. It can be the criteria, a changed criterion, a
+   safety stop, a plan to read or
+   [a merge that is yours](when-lem-needs-you.md#a-merge-that-is-yours). When more than one
+   decision waits, the newest of their pages shows.
+2. The page of the commit that merged, after the merge of the task.
+3. The page of the round before, with the label "last proposal", while a new round of the pull
+   request has no page yet.
+4. The newest page.
+
+The other pages of the task are in the closed fold **Earlier pages**, as "Earlier pages (2)", the
+newest first. Each row shows the title of the page, what it is for and when Lem made it. What a
+page is for is one of interview, criteria, changed criterion, question, safety stop, plan and
+merge. The row of a merge page
+also shows its round, as "round 3", and its commit. Click a row to show the page over
 the whole board. Its bar has the way back to the task, **Copy path**, which copies the full path of
-the file, and **Open on its own**.
+the file, and **Open on its own**. Under the story of the page, the closed fold **Markdown for
+agents** holds the text of the page in Markdown, in a large box.
 
 The tab **Artifacts** opens on the page of the task. The board makes this page from the files of
 the task, and no agent runs for it. From top to bottom, the page shows:

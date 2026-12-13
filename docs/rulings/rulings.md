@@ -380,9 +380,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   plannotator-visual-explainer at the criteria, a changed criterion, a breaker and each pull
   request, and nowhere else unless he asks, and kept in the task with its Markdown for agents
   inside.** "Walls of text are boring and causes blind accepts"; "Every stage where my approval is
-  needed - I want visual explaination to be used". The board lists a task's explainers, shows one
-  "comfortably expanded to a whole board" and copies its path. (2026-12-05, 2026-12-06,
-  2026-12-07, 2026-12-11)
+  needed - I want visual explaination to be used". The board shows a task's one current page (a
+  decision's that waits for him, else a landed task's page of its merged commit, else the newest,
+  labeled "last proposal" while a new round runs) and keeps the others in an "Earlier pages" fold;
+  it shows a page "comfortably expanded to a whole board" and copies its path. (2026-12-05,
+  2026-12-06, 2026-12-07, 2026-12-11, 2026-12-13)
 - **A question page goes with no explainer: the interview's, the brainstorm's and each question in
   his Inbox; he asks for one when he wants it.** "Let's drop explainers from question pages. During
   the interview I can always ask for explainer myself. Same for brainstorm." His pick "Every

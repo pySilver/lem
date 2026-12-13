@@ -1,8 +1,10 @@
 """Read what a page reads of a task's folder: the names of every file of the task the page opens
 (`folder_names.py`) and the plan in its worktree; of any other task, none. Then, of those files,
 the bodies the page shows, the title of each explainer page the Overview and the Artifacts page
-list, and the size and time of each file the page shows them of (`wanted_of`); the other files
-stay names. What each view of the tab Artifacts reads, `artifacts/reads.py` says.
+list, the record beside each merge page the Overview lists (`explainer/TIP/explainer.json`, the
+time the page was made and its round), and the size and time of each file the page shows them of
+(`wanted_of`); the other files stay names. What each view of the tab Artifacts reads,
+`artifacts/reads.py` says.
 
 The open task's stamp (`pages/stamps.py`) is `watched`: the stamps of the folders the names come
 from and of each file `wanted_of` names, by the same functions the read takes, so that a file the
@@ -21,10 +23,11 @@ from msgspec.structs import replace
 
 from lem.board.views import explainer_titles, folder, folder_names
 from lem.board.views.artifacts import kinds, listing, pictures, reads, spots
-from lem.board.views.panel import merged, review, stopped
+from lem.board.views.panel import explainers, merged, review, stopped
 from lem.board.views.world import Seen
 from lem.kernel.stamps import stamped
 from lem.model.criteria import waits
+from lem.records.landing.explainer import Page
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -37,25 +40,35 @@ if TYPE_CHECKING:
 
 # The task's files on the map of the tab Artifacts.
 type Entries = tuple[Entry, ...]
+# Paths in the task's folder.
+type Names = tuple[str, ...]
+# The record of each merge page by its path (`Seen.made`).
+type Made = tuple[tuple[str, Page], ...]
 # The entry that makes a folder a git worktree, whose plan the page reads.
 CHECKOUT = ".git"
+# The bytes of a merge page's record read: the records of Lem's own tasks hold 133 at most (`wc -c`
+# of `.lem/state/tasks/*/explainer/*/explainer.json`, 2026-12-13); the rest is a guess with room.
+# A record past it does not read, and its page shows its file's time.
+RECORD_BYTES = 65_536
 
 
 class Wanted(msgspec.Struct, frozen=True, kw_only=True):
     """What a page reads of the files of the task it opens, by their paths in its folder: the
     bodies it shows (`texts`), the explainer pages whose title and facts it shows (`pages`),
-    the file whose size and time it shows (`stated`), and whether it shows the text of the
-    plan in the task's worktree (`plan`)."""
+    the records beside the merge pages whose made time and round it shows (`made`), the file
+    whose size and time it shows (`stated`), and whether it shows the text of the plan in the
+    task's worktree (`plan`)."""
 
     texts: tuple[str, ...] = ()
     pages: tuple[str, ...] = ()
+    made: tuple[str, ...] = ()
     stated: tuple[str, ...] = ()
     plan: bool = False
 
     @property
     def read(self) -> tuple[str, ...]:
         """Every file whose body, first bytes or facts the page reads."""
-        return (*self.texts, *self.pages, *self.stated)
+        return (*self.texts, *self.pages, *self.made, *self.stated)
 
 
 def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
@@ -75,6 +88,7 @@ def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
         prose=folder.prose_of(where, wanted.texts),
         plan_file=plan,
         titles=explainer_titles.titles_at(where, wanted.pages),
+        made=made_at(where, wanted.made),
     )
 
 
@@ -120,12 +134,37 @@ def wanted_of(seen: Seen, viewer: Viewer) -> Wanted:
     entries = mapped(seen, viewer)
     entry = picked(entries, viewer.path)
     shown = entry.path if entry is not None and not entry.first else None
+    pages = explainer_titles.pages_of(seen, viewer)
     return Wanted(
         texts=shown_texts(names_of(seen, viewer, entries)),
-        pages=explainer_titles.pages_of(seen, viewer),
+        pages=pages,
+        made=records_of(seen, viewer, pages),
         stated=(shown,) if shown else (),
         plan=entry is not None and entry.first,
     )
+
+
+def records_of(seen: Seen, viewer: Viewer, pages: Names) -> Names:
+    """The record beside each merge page of `pages` that is in the task's folder, for the
+    Overview, which shows when each page was made; none for any other page."""
+    if viewer.tab != "overview":
+        return ()
+    found = {explainers.record_of(page) for page in pages}
+    return tuple(path for path in seen.files if path in found)
+
+
+def made_at(where: Path, paths: Names) -> Made:
+    """The record of each merge page at `paths` in the folder `where`, by its path; a record
+    that does not read, or does not decode, is left out, as no record."""
+    found: list[tuple[str, Page]] = []
+    for path in paths:
+        body = folder.head_of(where, path, RECORD_BYTES) or b""
+        try:
+            page = msgspec.json.decode(body, type=Page)
+        except msgspec.DecodeError:
+            continue
+        found.append((path, page))
+    return tuple(found)
 
 
 def mapped(seen: Seen, viewer: Viewer) -> Entries:

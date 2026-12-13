@@ -18,8 +18,14 @@
    waits for him stand above it, since they wait for him. #}
 {% if tab.review and tab.review.calls %}{{ review_card(tab.review, native) }}{% endif %}
 {% if tab.breaker and tab.breaker.waits %}{{ breaker_card(tab.breaker, native) }}{% endif %}
-{% if tab.explainers %}<section class="card building" id="explainers" aria-label="The task’s explainer pages"><header class="card-head"><h2>Explainers <em>{{ tab.explainers | length }}</em></h2></header>
-<ul class="ex-list">{% for page in tab.explainers %}<li class="ex-row"><a class="ex-open" href="{{ page.href | address }}" data-turbo="false" title="Open the page over the board">{{ p.icon('globe') }}<span>{{ page.title }}</span></a><span class="ex-for"><span class="tag">{{ page.kind }}</span>{{ p.when(page.at) }}</span></li>{% endfor %}</ul>
+{% macro explainer_row(page, label=none) -%}
+<li class="ex-row"><a class="ex-open" href="{{ page.href | address }}" data-turbo="false" title="Open the page over the board">{{ p.icon('globe') }}<span>{{ page.title }}</span></a><span class="ex-for">{% if label %}<span class="tag ex-label">{{ label }}</span>{% endif %}<span class="tag">{{ page.kind }}</span>{% if page.round %}<span>{{ page.round }}</span>{% endif %}{{ p.when(page.at) }}{% if page.commit %}<code class="ex-commit">{{ page.commit }}</code>{% endif %}</span></li>
+{%- endmacro %}
+{# One current page, then every other page in a closed fold, newest first (current_explainer.py). #}
+{% if tab.explainers %}{% set card = tab.explainers %}<section class="card building" id="explainers" aria-label="The task’s explainer pages"><header class="card-head"><h2>Explainers</h2></header>
+<ul class="ex-list ex-current">{{ explainer_row(card.current, card.label) }}</ul>
+{% if card.earlier %}<details class="ex-earlier" id="ex-earlier"><summary>{{ p.icon('chevron-right', 'ic chev') }}<span>Earlier pages ({{ card.earlier | length }})</span></summary>
+<ul class="ex-list">{% for page in card.earlier %}{{ explainer_row(page) }}{% endfor %}</ul></details>{% endif %}
 </section>{% endif %}
 {% if tab.images %}<section class="card building card-images" id="images" aria-label="The task’s images"><h2>Images</h2>
 <div{% if tab.images | length > 1 %} class="pair"{% endif %}>{% for image in tab.images %}<a class="pic" href="{{ image.href | address }}" title="Open the picture large"><img src="{{ image.src | address }}" alt="{{ image.alt }}" loading="lazy"></a>{% endfor %}</div>
