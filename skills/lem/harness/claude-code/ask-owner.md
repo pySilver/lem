@@ -469,12 +469,15 @@ his order), and only while that thing still waits:
    note as his part of the talk. Each command takes `--reply ID`, the id of his reply, as the
    proof of his word. His pick of a breaker's option is `--chose` with that option's label as he
    picked it; his Help ends no stop, and the decision of the talk that follows takes a sentence he
-   types. His "Merge" is `lem land merge SLUG --by owner --tip TIP --reply ID`, TIP the commit the
-   question named; the command refuses a merge of any other proposal, and nothing is merged that
-   he did not read. His "Not now" leaves the pull request open. His Repair, Merge or Drop at the
-   review's stop is `lem land answer SLUG --round N repair|merge|drop --reply ID`, his label in
-   lower case. An answer that asks something back or thinks aloud is no pick: say in the thread
-   what you read, and wait for his yes there or at the Mac.
+   types. His "Merge" is `lem land merge SLUG --by owner --tip TIP --reply ID` alone, TIP the
+   commit the question named, with no `lem decisions log`, as his typed Merge at the Mac logs none:
+   the merge keeps his reply as the proof of his approval, and a logged decision is a new line of
+   his after the page was made, so the merge page would never stand through a rebase. The command
+   refuses a merge of any other proposal, and nothing is merged that he did not read. His "Not
+   now" leaves the pull request open. His Repair, Merge or Drop at the review's stop is
+   `lem land answer SLUG --round N repair|merge|drop --reply ID`, his label in lower case. An
+   answer that asks something back or thinks aloud is no pick: say in the thread what you read, and
+   wait for his yes there or at the Mac.
 3. Clear the waiting mark (its reverse in `../claude-code.md`), and say in one line here and in one
    line in the thread that his answer came from the Inbox and what it did, before the stage's own
    last act (the close of a parked or dropped task's session).

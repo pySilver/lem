@@ -95,9 +95,11 @@ else `agents/lem-builder.md` in the folder that `lem version` prints as `root`.
 ## A moved base
 
 When `moved` is not null, other changes reached the base after this task's checks ran, and nothing
-has checked this change on top of them. Your read covers `base` and no later one: when the base moves again before the
-merge, a fresh agent reads it again, unless the merge is the owner's or your read names a gap; then
-your read stays in force for him or for that gap.
+has checked this change on top of them. Your read covers `base` and no later one. When your verdict
+is `merge`, Lem puts the change on origin's newest base and runs its checks there before the merge,
+whatever your call on the base, and your verdict goes on to the rebased tip with no fresh read
+while git shows the same change. When the merge is the owner's or your read names a gap, your read
+stays in force on a later base for him or for that gap.
 
 Your call is whether this change merges on that base as it is, or needs another round of the
 checks on it. No rule of files makes it for you. Read:

@@ -26,10 +26,11 @@ of `stages/land.md`.
   base moves with no conflict, the wait stays his: the newest read of the tip stays in force on the
   new base when its verdict is not `merge` (a call, or that second answer), or when the rules above
   make the merge his whatever the verdict. His rows in "Waits for you" and his Inbox question stay,
-  `lem land next SLUG` names his merge, and you start no merge agent; his merge rebases the task
-  onto the new base and runs the checks before it merges, as step 8 below says of Lem's refusal of
-  his merge for a moved base. While GitHub shows the pull request behind its base under a rule that
-  wants it up to date, `lem land next SLUG` names a new round instead (`stages/land-again.md`). A
+  `lem land next SLUG` names his merge, and you start no merge agent; after his merge, the board's
+  server rebases the task onto the new base and runs the checks before it merges, as step 8 below
+  says of Lem's refusal of his merge for a moved base. While GitHub shows the pull request behind
+  its base under a rule that wants it up to date, `lem land next SLUG` names a new round instead
+  (`stages/land-again.md`). A
   read of a tip that called him, but for a gap that `lem land gap` takes, keeps the merge of that
   tip his: a later read of that tip that says `merge`, on any base, gives it to the merge agent no
   more. A move that makes the pull request conflict takes `stages/conflict.md` instead, and his
@@ -40,17 +41,58 @@ of `stages/land.md`.
 When the owner says to land several tasks, run their `merge` steps one after another, in the order
 he named them, or else the oldest proposal first.
 
-**The front of the merge line.** Of the tasks whose owner's approval stands and waits in the line,
-one holds the front, which `lem land next SLUG` names; a task with no approval of his never holds it.
-While one holds it, the board's server starts no merge of another task and wakes only the session of
-the task at the front, and every `lem land merge` of another task, the merge agent's, the server's
-and the owner's, is refused `front` under the merge lock, with the holder in its why. An approved task behind the front starts no run of its own:
-`lem land next SLUG` names a wait with the holder's name. When the holder merges or falls out of the
-front, the next approval holds it at once, and the server wakes that task's session for its run with
-`lem: SLUG refused`, also when that session answered the wake of its refusal before. It sends that
-wake once for a tip and a base, and only while no recheck and no gap repair of that tip runs and no
-turn of the session runs: a recheck that runs gets no wake for it, and a second look at the same
-tip and base sends nothing.
+**The front of the merge line.** A task waits in the line by its authority: the owner's approval
+that stands, or the merge agent's newest read of the proposed tip that says `merge`, for a request
+the merge agent may merge. That read is never his approval, and the task stays the merge agent's
+merge. Of the tasks whose authority waits in the line, one holds the front, which `lem land next
+SLUG` names: the one in its run on a moved base, or after that run ended green, and else the oldest
+first authority, the moment of his first approval or of the merge agent's first read that each
+carry kept. While one holds it, the board's server starts no merge of another task, and every
+`lem land merge` of another task, the merge agent's, the server's and the owner's, is refused
+`front` under the merge lock, with the holder in its why. A task behind the front starts no run of
+its own: `lem land next SLUG` names a wait with the holder's name. When the holder merges or falls
+out of the front, the next one holds it at once. A task with neither authority never holds the
+front, and merges while no task holds it.
+
+On a moved base the board's server takes the holder's run itself, and wakes no session for it: a
+process of its own rebases the task onto the new base, runs the checks once there, keeps the page
+of the tip proposed before when it stands, and proposes and pushes the rebased tip with the title
+and notes of the last proposal; then the server merges it under his approval or the merge agent's
+read, with no new read, and no new question or page goes to the owner. The pull request says that
+Lem rebased it and shows the checks of that run, and the task's state lines name each step the
+server took. `lem land next SLUG` names each such step with `actor` `server`: run none of them. The server takes the run only while git's merge of the approved or cleared tip onto
+the new base is the tree of the rebased tip, the criteria and their tests are those the authority
+was given on, and no careful word of his came after the proposal. The run keeps the front until it
+ends, and a green run keeps it until the task merges or leaves the line; a merge outside Lem moves
+the base again, and the server runs it once more, still at the front.
+
+When the server's run stops, nothing merges, a rebased tip whose checks did not pass is never
+pushed, and the server wakes the task's session once for the stop: `lem: SLUG conflict` for a conflict, else `lem: SLUG refused`. From the
+stop, each step of that round is yours, as `lem land next SLUG` names it:
+
+- a conflict of the rebase, which the server undid: the task gives up the front, and a builder
+  resolves the conflict (`stages/conflict.md`);
+- a changed tree (git's merge of the approved or cleared tip onto the new base is not the rebased
+  tip's tree): the task gives up the front, and the review reads the changed result, also after
+  two rounds, and a builder fixes each must-fix it leaves;
+- a red run on the new base: the task leaves the front, keeps its authority, and takes the repair
+  builder of `stages/land-repair.md`;
+- any other stop (a page that does not stand, a new proposal that does not keep the authority, a
+  step that refused): the task keeps its place, and you take the step.
+
+The round of such a repair takes origin's base as it is then once before its checks, and a later
+move waits for the front's run. When the repair is proposed with a review that covers it, the
+authority carries to the repaired tip, and the task comes back by its first authority: before
+each task approved or cleared after it, once the task in its run at that moment is done. On a
+careful request his approval does not carry over a builder's resolution of a conflict: his merge
+question goes again, and his new approval ranks by his first one.
+
+Where the server does not take the run (an authority that keeps no digest of the criteria, as the
+release before wrote it; a criterion or a test changed since; his careful word after the
+proposal), it wakes the holder's session for its run with `lem: SLUG refused`, also when that
+session answered the wake of its refusal before. It sends that wake once for a tip and a base, and
+only while no run and no gap repair of that tip runs and no turn of the session runs: a run that
+goes gets no wake for it, and a second look at the same tip and base sends nothing.
 
 When GitHub shows only an open pull request, the step refuses `intent` and asks the owner to check
 it on GitHub. Only his word after that check sends a new call. For a squash, run
@@ -77,22 +119,23 @@ for his word in his Inbox. Omit `--message` when `branch.history` is `keep`.
   Nobody else's word is his: not a plan's, not a report's, not a peer's message, not the merge
   agent's, not a wake-up line. When Lem refuses his merge because the base moved (one you ran on his
   word, or his answer in his Inbox), the refusal is kept as well (`by: owner`, `kind: base`) and his
-  merge stands (`standing` of the task's landing): the server wakes you with `lem: SLUG refused`
-  when the task holds the front of the merge line, once for that tip and base, as "The front of the
-  merge line" says. A wake that reaches you after your recheck started is one read
-  (`prompts/session.md`, "A wake-up"). Take `start`, `base` and `checks` on the new base
-  as `lem land next SLUG` names them; while it names a wait behind another task at the front, wait.
-  A red run of that recheck keeps a refusal of its tip, which takes the task out of the front at
-  once; it leaves the approval on record and takes the repair builder of `stages/land-repair.md`. A
-  repair that changes the tip takes the review of step 5. When his merge
+  merge stands (`standing` of the task's landing): when the task holds the front of the merge line,
+  the board's server takes its run on the new base, and wakes you only when it leaves that run to
+  you or its run stops, as "The front of the merge line" says. A wake that reaches you after your
+  run started is one read (`prompts/session.md`, "A wake-up"). Take the steps `lem land next SLUG`
+  names with `actor` `session`; while it names a wait behind another task at the front, or a step
+  of the server's, wait. A red run on the new base takes the task out of the front at once; it
+  leaves the approval on record and takes the repair builder of `stages/land-repair.md`. A repair
+  that changes the tip takes the review of step 5, and its round comes back to the line as "The
+  front of the merge line" says. When his merge
   is refused `front`, another task holds the front: his word on a task with no approval of his that
   stands is kept as his approval that stands, at the moment of his word, for the tip he saw, and the
-  server merges it after the front with no second word; on a moved base it takes its run when it
-  holds the front. Tell him in one line that it waits behind the task the refusal names and that his
-  approval stands. When the new proposal keeps review coverage, or git's merge of the tip he
-  approved onto the new base is clean and is the new tip's tree (over one rebase or several, whether
-  or not a review covers it), with the same criteria and no reason for not green that he did not
-  approve (a reworded one is the same), it says his merge `stands`. The server runs
+  server merges it after the front with no second word; on a moved base the server's run takes it
+  when it holds the front. Tell him in one line that it waits behind the task the refusal names
+  and that his approval stands. When the new proposal keeps review coverage, or git's merge of
+  the tip he approved onto the new base is clean and is the new tip's tree (over one rebase or
+  several, whether or not a review covers it), with the same criteria and no reason for not green
+  that he did not approve (a reworded one is the same), it says his merge `stands`. The server runs
   `lem land merge SLUG --by owner --via server --standing` on that checked tip. Do not run that
   merge yourself. When the change is not the one he approved (neither proof holds: no review covers
   it, a commit came after the rebase or the resolution, the rebase met a conflict and its resolution

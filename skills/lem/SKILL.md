@@ -97,7 +97,9 @@ task for its own part. It also wakes a task's session for a pull request that be
 It wakes an open task's session for its own step only when that step can run: no hold, no
 builder, merge agent or merge of the server's at work on the task, and no turn of the session
 that runs; then it sends `lem: SLUG refused` once for that tip and base, and never again for the
-same pair. It never rebases a branch and runs no checks: those stay the session's steps.
+same pair. It rebases a branch and runs the checks only for the run of the task at the front of
+the merge line on a moved base, in a process of its own (`stages/land-owner.md`); every other
+rebase and run of the checks is the session's.
 It gives a queued task its turn (the queue's turn) when the tasks it waits for landed or were
 answered, or in an autonomous task were dropped, and holds it while checks or test runs Lem
 started wait on this machine for a place or their turn, or a task session waits for the plan
@@ -125,10 +127,11 @@ owner's criteria, 2026-12-11). It never types into a session, decides, or closes
 
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
 board's server takes `merged`, the merge for a read that says merge or the owner's merge that
-stands, and the cleanup it takes; the owner takes the merge that calls him; the task's session
-takes every other step, and the merge while a merge call is on record, which it reconciles; a
-parked task's step is nobody's. The server's forge look covers a `landing` task with a pull
-request on record too (not a parked one). In `open`, and in `landed` while the worktree is there,
+stands, the steps of the front's run on a moved base until that run stops, and the cleanup it
+takes; the owner takes the merge that calls him; the task's session takes every other step, and
+the merge while a merge call is on record, which it reconciles; a parked task's step is nobody's.
+The server's forge look covers a `landing` task with a pull request on record too (not a parked
+one). In `open`, and in `landed` while the worktree is there,
 which the guard does not watch: when the due step is the session's own, the task has no other row
 (each other row comes first), and its live session's signs read and show no work for 45 minutes,
 "Waits for you" shows the step as one its session did not start. In `open` the server's one wake

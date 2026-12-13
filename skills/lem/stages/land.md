@@ -6,9 +6,9 @@ merge, or the owner's, to a clean end and the close of the session. Nothing reac
 without the machine checks and a review by an agent that did not build it. Each task lands in its
 own session, so any number land at the same time, and none waits for another's landing. Three rules
 join them: the checks start only in a free place of the machine's count of landings, at their
-turn (step 4), Lem's own merge calls go one at a time, and the run of the checks of an
-approved task on a moved base holds the front of the merge line (`stages/land-owner.md`). This
-session reads no diff and lands no other task.
+turn (step 4), Lem's own merge calls go one at a time, and the run on a moved base of a task the
+owner approved or the merge agent cleared holds the front of the merge line, and the board's server
+takes it (`stages/land-owner.md`). This session reads no diff and lands no other task.
 
 A task on the fast track lands by seven steps and no more: `start`, `base`, `checks`, the review at
 its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
@@ -77,7 +77,10 @@ not know (`unknown-repo`), is refused at the first command that asks GitHub, `le
 a `ready` task among them, with the line that points origin elsewhere: tell the owner that fix once.
 **`start`, `base` and `checks` are one command: `lem land run SLUG`.** When `lem land next SLUG`
 names one of them, start `lem land run SLUG` with `run-in-background`, one at a time, say nothing,
-and go on with what the owner talks about. Its end wakes you. Say its top-level `say` once, as it is and with no
+and go on with what the owner talks about. Its end wakes you. A step whose `actor` is `server` is
+a step of the board server's run at the front of the merge line (`stages/land-owner.md`): run
+nothing, since the command takes no such step; a stop of that run wakes you. Say its top-level
+`say` once, as it is and with no
 question, when it has one (the line of the checks it ran, or of a block). Its `result` names the
 steps it completed (`ran`), the step `due` now with its `why`, which says after "the session
 takes it" what needs you; when a step ended in a refusal, that refusal as the step gave it
@@ -398,15 +401,17 @@ last run that passed.
    builder's standing rules. A should finding takes the same calls: a missing test is `under:` with
    why a test is not worth it now, or an item.
 
-   The step writes the text of the pull request (its `result.text`, a file of the task directory),
-   a short frame: an autonomous task's line comes first when it has one. Then come green or not
-   green with each reason it is not green and what the owner does; after a clean rebase, one line
-   that the merge page stands (the tip it was made for and the tip it holds for) or why a new page
-   came; after a builder's repair of a conflict, one line that the page carries over from the tip
-   proposed before, with the conflict files and the parts made again; the results, whose checks
-   line names the tip the checks ran on; the explainer pages, and
-   one line for each decision of the record (`lem decisions list SLUG`) and of your
-   notes' `## Decisions`, with who took it and why.
+   The step writes the text of the pull request (its `result.text`, a file of the task directory), a
+   short frame: an autonomous task's line comes first when it has one. Then come green or not green
+   with each reason it is not green; in a proposal of the board server's run at the front of the
+   merge line, the line that Lem rebased it onto the new base with the same change as the commit the
+   owner approved or the merge agent cleared; what the owner does (nothing, when the server merges
+   it under his approval or the merge agent's carried read); after a clean rebase, one line that the
+   merge page stands (the tip it was made for and the tip it holds for) or why a new page came;
+   after a builder's repair of a conflict, one line that the page carries over from the tip proposed
+   before, with the conflict files and the parts made again; the results, whose checks line names
+   the tip the checks ran on; the explainer pages, and one line for each decision of the record
+   (`lem decisions list SLUG`) and of your notes' `## Decisions`, with who took it and why.
    A careful request says so in the line after green or not green, with each
    reason, and the checks of its details hold the careful call with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
@@ -457,14 +462,14 @@ last run that passed.
      minute, and you do not run it. Say its `why` in one line ("the merge agent read it and found
      nothing for you; the board's server merges it"), and wait for the wake-up: `lem: SLUG merged`
      takes step 9, and `lem: SLUG refused` the refusal of step 8. Each `lem` command starts the
-     server when none runs. While another task holds the front of the merge line, that merge is
-     refused `front` and keeps nothing (`stages/land-owner.md`): it waits for the front. When the
-     front's merge moves the base, the read covers the tip on the new base no more, unless the new
-     base has the same tree; once the base is at rest for this task (no other task holds the front,
-     the server runs no merge, and no merge call of another task is open), and no turn of yours
-     runs, the server wakes you with `lem: SLUG refused`, once for that tip and base and with no
-     refusal on record. Run `lem land next SLUG`: `merge-review` is this step again on the
-     new base, and a merge it names is the server's, as above.
+     server when none runs. The read that says merge holds the task's place in the merge line by
+     its moment, and while another task holds the front, that merge is refused `front` and keeps
+     nothing (`stages/land-owner.md`): it waits for the front. When the base moves under it, the
+     board's server takes the task's run on the new base once it holds the front: it rebases the
+     task, runs the checks once, and merges it with no second read while git's merge of the
+     cleared tip onto the new base is the rebased tip's tree. No wake reaches you for that run;
+     one comes when it stops, or when the server leaves the run to you, and then you take the steps
+     `lem land next SLUG` names.
    - It is a wait, with a why that the owner merges it: read `stages/land-owner.md` now and
      follow it.
 

@@ -4,6 +4,13 @@ Read this part when a step of `stages/land.md` from `base` to `propose` stops fo
 it, take the step of `stages/land.md` that `lem land next SLUG` names. Each `spawn-builder` here
 takes the brief at the end of `stages/land.md`, with the job and the paths its paragraph names.
 
+A repair after a run on a moved base stopped (a red run of a task the owner approved, or a stop of
+the board server's run at the front of the merge line for a conflict, a changed tree or a red run,
+`stages/land-owner.md`) takes origin's base as it is then once, before its next run of the checks:
+`base` rebases onto it, and after that one look the round takes no move of the base, conflicting or
+not, and GitHub's `BEHIND` asks none either. The next move waits for the front's run, when the task
+holds the front again.
+
 ## Step 2
 
 A commit on origin's task branch that Lem did not push (a teammate's suggestion on the pull request)
@@ -48,8 +55,9 @@ the owner, and after it the command runs again.
 ## Step 4
 
 - a refusal `red`, `criteria` or `tracked-change` on the standard track, a refusal
-  `criteria-differ` on either track, and a red run of the recheck of an approved task on either
-  track (`stages/land-owner.md`): the repair builder below. For `criteria-differ` the builder puts
+  `criteria-differ` on either track, and a red run on a moved base of a task the owner approved or
+  the merge agent cleared, the board server's or yours, on either track (`stages/land-owner.md`):
+  the repair builder below. For `criteria-differ` the builder puts
   each criterion's words back to the approved ones with each recorded change (`lem decisions
   changes SLUG` gives them) and changes no criterion; a criterion that must change is the owner's,
   as below. A `criteria` refusal whose why says that a git of the run failed is no builder's: the
@@ -73,12 +81,11 @@ again, and says so in `held`. His word to go on is one command, `lem land run SL
 `run-in-background`: it takes the base first when origin's base moved, then the checks; for a
 feature or a part of one, take the steps `lem land next SLUG` names, one by one. A repair's new
 commit runs as usual.
-
-A check that fails is work, and a builder's. Before you start another builder for the same
-failure, count the builders that worked on it. If two did, start no third, and take the ladder
-when an approval stands through the recheck. Ask the owner only if a criterion must change or the
-breaker applies. In other landings, run `lem land checks SLUG --repair-limit` to put the block on
-the board, which sends it to his Inbox. Say its `say` line, ask nothing more, and wait for his
+ A check that fails is work, and a builder's. Before you start another builder for the same failure,
+count the builders that worked on it. If two did, start no third, and take the ladder when an
+approval stands through the run on a moved base. Ask the owner only if a criterion must change or
+the breaker applies. In other landings, run `lem land checks SLUG --repair-limit` to put the block
+on the board, which sends it to his Inbox. Say its `say` line, ask nothing more, and wait for his
 word. On his word, run `lem task move SLUG ready --line "go on"` to lift the block.
 
 With fewer than two builders on that failure, `spawn-builder` with the job "the repair of a failed

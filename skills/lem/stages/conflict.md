@@ -1,8 +1,9 @@
 # A pull request that became conflicting
 
 A part of `stages/land.md`, read only when GitHub calls this task's open pull request conflicting,
-or refuses the merge agent's merge of its proposed tip for a conflict (step 8 of
-`stages/land-again.md`). Each step it names is a step of `stages/land.md`.
+refuses the merge agent's merge of its proposed tip for a conflict (step 8 of
+`stages/land-again.md`), or the board server's run at the front of the merge line met a conflict
+in its rebase (`stages/land-owner.md`). Each step it names is a step of `stages/land.md`.
 
 After another task's merge, GitHub may call this task's pull request conflicting: `conflict` names
 it in `lem waiting --task SLUG`, and the board's server wakes this session (`lem: SLUG conflict`),
@@ -10,7 +11,11 @@ or opens one for it. Bring it onto the base at once, and tell the owner the `why
 first: the settings he approved are his word for this push. A pull request that is not conflicting
 stays as it is: GitHub merges it as it is, and `/lem land` for it meets the moved base at step 8.
 Run `lem land start SLUG --conflicting` first. Then use `lem land next SLUG` to find each step
-that is due.
+that is due. When the server's run met the conflict, it undid its rebase, pushed nothing, and woke
+you with `lem: SLUG conflict`; its round is started already (the task is `landing`), so run no
+`lem land start`: `lem land next SLUG` names `base`, whose refusal names the builder. The task
+gave up the front, and that round's `base` takes origin's base as it is then once
+(`stages/land-repair.md`).
 
 - `base`. A conflict in built files alone is rebuilt by the step with their commands, as step 2
   says (unless the plain rebase left out a commit of the change), and needs no builder. Any other
@@ -29,8 +34,13 @@ that is due.
   merge (the read of the resolution found nothing, and no call makes the request careful), the
   merge review of the tip before carried onto the new one, as `stages/land-again.md` says: start
   no merge agent. When it names `merge-review`, step 7, a fresh merge agent's read of the new tip.
+  When the owner's approval or the merge agent's read held the task's place in the merge line and
+  carried to the new tip, the task comes back by its first authority, before each task approved or
+  cleared after it. On a careful request whose merge was his, his approval does not carry: his
+  merge question goes again (`stages/land-owner.md`), and his new approval ranks by his first.
 
 The server wakes the session once for each head that conflicts. While another task holds the
-front of the merge line, the wake of a task whose owner's approval stands waits until that
-task holds the front, so that its run on the new base takes its turn
-(`stages/land-owner.md`, step 8).
+front of the merge line, the wake of a task whose owner's approval stands, or whose merge agent's
+read says merge, waits until that task holds the front, so that its run on the new base takes its
+turn (`stages/land-owner.md`, step 8). At the front, the server's own run meets the conflict
+first, and its one wake is the conflict's.
