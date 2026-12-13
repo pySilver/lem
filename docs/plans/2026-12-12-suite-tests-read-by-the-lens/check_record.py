@@ -19,6 +19,8 @@ in one of the forms of the plan's chart. A `kept:` verdict may carry more words 
 - `kept: topic N, WHAT`, N a topic of `flow.topics` in `.lem/settings.toml`
 - `removed: WHAT, no topic`
 - `removed: red on the clean branch, CAUSE`
+- `removed: by main in COMMIT, WHAT`: a merge of `main` that the branch was rebased onto took
+  the test out or wrote it again under another name, so the read keeps or cuts nothing of it
 - `removed: the same break as TEST (BREAK)`, with one `; TEST (BREAK)` more for each further
   break of the case: each TEST a test the record keeps, or a test of `before.tsv` that the
   branch's `tests/` still holds, and each BREAK the words of one break, which may hold
@@ -81,6 +83,7 @@ KEPT_FORMS = (
     ("kept: topic", re.compile(r"kept: topic (?P<topic>\d+), \S.*")),
 )
 REMOVED_FORMS = (
+    ("removed: by main", re.compile(r"removed: by main in [0-9a-f]{7,40}, \S.*")),
     ("removed: no topic", re.compile(r"removed: \S.*, no topic")),
     (
         "removed: red on the clean branch",

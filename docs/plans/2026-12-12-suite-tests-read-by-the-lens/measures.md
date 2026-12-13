@@ -52,30 +52,32 @@ plan. The count of functions is also that of `inventory.py list` on a copy of 88
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch and its base, 001a4087b
+## The branch and its base, 9eae02268
 
-The branch was rebased onto 001a4087b after the read, and that base holds more tests than
-887ac9dae: the merges of `main` between the two. So the branch is counted against 001a4087b too,
+The branch was rebased onto 9eae02268 after the read, and that base holds more tests than
+887ac9dae: the merges of `main` between the two. So the branch is counted against 9eae02268 too,
 the base of the pull request, by the same commands. Both were counted on 2026-12-13: the branch in
-the task's worktree at 427e4f198, after the fix of review 1's findings brought back the five cut
-inputs that catch a narrower break (the commits after it change only this folder and the plan),
-and the base in a probe of 001a4087b (`lem probe add`, removed after the count).
+the task's worktree at b9c31bf60, after the row `older-plugin` of
+`tests/hooks/test_versions.py::test_the_line_names_the_half_behind_with_its_update` came back
+(the commits after it change only this folder and the plan), and the base in a probe of
+9eae02268 (`lem probe add`, removed after the count).
 
-**Test functions: 954 on the branch, 978 on 001a4087b**: the 24 that the record removes
-(`check_record.py`: 15 for no topic and 9 for the same break). The 168 kept functions of the
-record stay, some with fewer rows (decision 4 of the plan).
+**Test functions: 968 on the branch, 991 on 9eae02268**: the 23 that the record's read removes
+(`check_record.py`: 15 for no topic and 8 for the same break). The 4 lines `removed: by main in
+9eae02268` are tests that neither side holds. The 165 kept functions of the record stay, some
+with fewer rows (decision 4 of the plan).
 
-| Level | Folders | The branch | 001a4087b | 887ac9dae |
+| Level | Folders | The branch | 9eae02268 | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,497 | 1,799 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,520 | 1,822 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
-| contract | `tests/contract` | 64 | 69 | 61 |
+| contract | `tests/contract` | 65 | 70 | 61 |
 | journeys | `tests/journeys` | 84 | 87 | 83 |
-| hooks | `tests/hooks` | 59 | 63 | 56 |
+| hooks | `tests/hooks` | 62 | 65 | 56 |
 | browser | `tests/browser` | 13 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 1,778 collected cases on the branch, against 2,095 on 001a4087b. Without
-`release`: 1,774, against 2,091. No level reported an error of collection.
+All nine levels: 1,805 collected cases on the branch, against 2,121 on 9eae02268. Without
+`release`: 1,801, against 2,117. No level reported an error of collection.

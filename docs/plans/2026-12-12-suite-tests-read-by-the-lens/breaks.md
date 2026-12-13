@@ -5,7 +5,7 @@ Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` o
 a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
 `git checkout -- FILE` in the first runs, and in the runs of the last two parts by writing its text
 back, since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
-`git diff --quiet 001a4087b HEAD -- src skills agents .claude-plugin hooks` exits 0, 001a4087b
+`git diff --quiet 9eae02268 HEAD -- src skills agents .claude-plugin hooks` exits 0, 9eae02268
 being the base the branch was rebased onto last, the pull request's base. The file and line of each
 break in the tables before "The breaks of decision 20" are those of the tree the break ran in;
 where a line moved since, that part's runs give the break again at a969e85d9.
@@ -1422,3 +1422,30 @@ The breaks of record lines 62 and 64 ran from a probe at fd8ac0e15, the same way
 |---|---|---|---|
 | `r1-front-resumes-holder`: `if holder is None:` for `if holder is None or holder == record.task.slug:` | `src/lem/model/landing/merge_front.py:181` `resumes` | `unit/landing/test_merge_line.py::test_merge_line_an_approval_behind_the_front_starts_no_run[at the front]`, `unit/landing/test_front_cleared.py::test_a_clearance_takes_its_turn_and_its_run_on_the_moved_base`, `unit/landing/test_front_run.py::test_a_step_of_the_fronts_run_is_taken_only_by_its_actor[the start of the open task at the front]` | `3 failed, 1666 passed, 8 warnings in 46.53s` |
 | `r1-front-lined-landed`: `landed` added to `LINED`, which `authority` reads for `waits` | `src/lem/model/landing/merge_front.py:59` | `unit/landing/test_merge_line.py::test_merge_line_the_task_at_the_front[the front merged, the next approval holds it]`, `unit/landing/test_front_cleared.py::test_a_clearance_takes_its_turn_and_its_run_on_the_moved_base` | `2 failed, 1667 passed, 8 warnings in 41.88s` |
+
+## The breaks after the rebase onto 9eae02268
+
+The branch was rebased onto 9eae02268 (feat(sessions): a new release of Lem stops no live task),
+which wrote `tests/unit/cli/test_version_refusal.py` and `tests/hooks/test_versions.py` again:
+two versions of the plugin and the app now refuse no command and stop no hook. Four tests of
+`inventory.tsv` went with it, and their record lines say `removed: by main in 9eae02268` with the
+case main wrote in their place. So the catchers that "The breaks of the reads" names for
+`t3-v01-version`, `t3-v02-handover-refused`, `t4-v-half`, `t4-v-records` and `t4-v-runbehind` are
+no longer on the branch; each of those breaks harms the behavior that 9eae02268 changed on
+purpose, and no case comes back for it.
+
+The two rows of `tests/hooks/test_versions.py::test_the_line_names_the_half_behind_with_its_update`
+that the read cut as the same break as `test_on_two_versions_only_session_start_runs_and_it_gets_the_line`,
+a case 9eae02268 took out, were read again on 2026-12-13. Each row's break ran from a probe at the
+rebased tip b459fa811 (`lem probe add`), on the five fast levels whole, by the line of "How each
+break ran" with absolute paths and `LEM_SERVE=off`, and the file was written back after each. The
+row itself ran from main's copy of the file, beside it in the probe and removed after. The clean
+run first: `1695 passed, 8 warnings in 58.49s`.
+
+| Break | File and line | Failed on the five fast levels | The cut row |
+|---|---|---|---|
+| `rb-plugin-behind-names-app-update`: `{APP_UPDATE}` for `{update}` in the line of a plugin behind | `src/lem/hooks/versions.py:166` `ordered` | none: `1695 passed, 8 warnings in 43.04s` | `[older-plugin]` fails: `1 failed, 2 passed in 0.08s` |
+| `rb-one-version-gets-a-line`: the two returns of None for one version deleted | `src/lem/hooks/versions.py:141` `behind` | `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git`: `1 failed, 1694 passed, 8 warnings in 41.79s` | `[one-version]` fails: `1 failed, 2 passed in 0.07s` |
+
+The row `older-plugin` alone catches its break, so it came back in b9c31bf60. The row
+`one-version` stays cut: a test of `before.tsv` fails on its break.
