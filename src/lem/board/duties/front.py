@@ -24,6 +24,11 @@ of the task at the front of the merge line on a moved base
   `refused`, whose answer with no refusal on record is `lem land next SLUG`, counted since the
   stop line. No wake goes once a proposal came after the stop line, nor while the session's turn
   runs (`wakes.turning`), nor for a parked task.
+- A run that ended with no stop line (a kill, a fault before its lock) in the round the server's
+  start opened: once the duty reaps it and the task's due step is no longer the server's, the
+  duty writes the stop line `REFUSED` itself (`front_end.lost`), so that the round is the
+  session's and the wake above goes once for it, counted since that line also across a restart.
+  While the due step is still the server's, the next run takes it after `memory.RETRY`.
 """
 
 import os
@@ -31,6 +36,7 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+from lem.app.landing import front_end
 from lem.app.owner import merge_look
 from lem.app.sessions import waking
 from lem.board.duties import wakes
@@ -39,7 +45,7 @@ from lem.model.landing import front_round, front_stop, taker
 from lem.model.owner import due
 from lem.records.holds import Parked, ReleaseHold
 from lem.records.journal.task import StateNoted
-from lem.store import front_lock, places
+from lem.store import front_lock, places, tasks
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -57,7 +63,7 @@ def tick(duty: Duty, line: Line) -> None:
     """Forget the runs that ended, wake each session whose run stopped, once, and start the
     run of each task whose due step of the front's run is the server's."""
     every = duty.every()
-    reaped(duty, every)
+    reaped(duty, every, line)
     for record in every:
         stopped(duty, record, line.bases)
     for record in every:
@@ -65,15 +71,33 @@ def tick(duty: Duty, line: Line) -> None:
             started(duty, record)
 
 
-def reaped(duty: Duty, every: tuple[Record, ...]) -> None:
+def reaped(duty: Duty, every: tuple[Record, ...], line: Line) -> None:
     """Forget each run this server started that ended: one that ended with a fault, or that
-    wrote no start line of a round since it began, waits `memory.RETRY`."""
+    wrote no start line of a round since it began, waits `memory.RETRY`; and give back the
+    round of a run that ended with no stop line (`lost`)."""
     fronts = duty.kept.fronts
     for slug, (process, began) in tuple(fronts.items()):
         if process.poll() is not None:
             fronts.pop(slug)
             ran = process.returncode == 0 and began_round(every, slug, began)
             duty.kept.ended(key_of(slug), duty.now, ran=ran)
+            lost(duty, slug, line)
+
+
+def lost(duty: Duty, slug: str, line: Line) -> None:
+    """Write the stop line of a run of the task `slug` that ended with none, in the round the
+    server's start opened, once its due step is no longer the server's and no run holds its
+    lock (`front_end.lost`), so that the wake after a stop (`stopped`) goes once for it; while
+    the step is still the server's, the next run takes it after `memory.RETRY`. The record is
+    read after the run's end, which may have written its own line since the tick read it."""
+    if front_lock.holder(duty.state, slug) is not None:
+        return
+    record = tasks.read(duty.state, slug)
+    if serves(record, line) or not front_end.lost(duty.state, slug):
+        return
+    duty.say(
+        f"lem land run {slug} --front ended with no stop line: the session takes it"
+    )
 
 
 def began_round(every: tuple[Record, ...], slug: str, began: datetime) -> bool:

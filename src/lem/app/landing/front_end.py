@@ -16,7 +16,10 @@
   proposed tip, which the pull request still shows, since nothing was pushed. The board's front
   duty wakes the task's session once for it. A page the run copied before such a stop is removed
   (`explainer_kept.kept`, decision 26), so that the session's `explainer` is due and its builder's
-  page opens with the owner's last look.
+  page opens with the owner's last look;
+- `lost`: the stop line `REFUSED` for a run that ended with none (a kill, a fault before its
+  lock), which the board's front duty writes for a run it reaped once the task's due step is
+  no longer the server's, and the removal of a page copied in that round.
 """
 
 from contextlib import contextmanager
@@ -28,6 +31,7 @@ from lem.app.landing import changes, explainer_files, explainer_kept
 from lem.kernel import clock
 from lem.model.landing import explainer, front_judge, front_round, front_stop
 from lem.records.journal.task import StateNoted
+from lem.records.landing.record import Landing
 from lem.store import front_lock, places, tasks
 
 if TYPE_CHECKING:
@@ -125,13 +129,46 @@ def written(driver: Driver, line: str) -> None:
     the server's start opened with no stop line after it, and remove a page the run copied."""
     state, slug = driver.workspace.state, driver.slug
     record = tasks.read(state, slug)
+    if running(record):
+        stopped_with(state, record, line, driver.copied)
+
+
+def lost(state: Path, slug: str) -> bool:
+    """Write the stop line `REFUSED` for a run of the server that ended with none (a kill, a
+    fault before its lock), when the task `slug` is still in a round the server's start opened
+    with no stop line after it, and remove the page a run copied in that round; whether it
+    wrote the line. The board's front duty calls it for a run it reaped whose task's due step
+    is no longer the server's, so that the round is the session's and its wake goes once."""
+    record = tasks.read(state, slug)
     if not running(record):
-        return
-    head = head_of(record)
+        return False
+    copied = copy_of(places.task_folder(state, slug), record)
+    stopped_with(state, record, front_stop.REFUSED, copied)
+    return True
+
+
+def stopped_with(state: Path, record: Record, line: str, copied: str | None) -> None:
+    """Write the stop line `line` of the task of `record` with the proposed tip as its head,
+    and remove the page copied under `copied`, when one was."""
+    slug, head = record.task.slug, head_of(record)
     change = partial(noted, line=line, now=clock.now(), head=head)
     tasks.applied(state, slug, change)
-    if driver.copied is not None:
-        removed(places.task_folder(state, slug), driver.copied)
+    if copied is not None:
+        removed(places.task_folder(state, slug), copied)
+
+
+def copy_of(folder: Path, record: Record) -> str | None:
+    """The tip whose page a run copied in the round the server's start opened: the rebased tip
+    of the round, while its page record in the task's folder `folder` is a copy of the
+    landing's round written since that start; None otherwise."""
+    landing, began = record.landing or Landing(), front_round.opened(record)
+    based = landing.based
+    if based is None or began is None:
+        return None
+    page = explainer_files.page_of(folder, based.tip, clock.now())
+    if page is None or page.copied_from is None or page.round != landing.round:
+        return None
+    return based.tip if page.at >= began.at else None
 
 
 def head_of(record: Record) -> str | None:
