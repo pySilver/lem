@@ -81,7 +81,7 @@ rules:
   the reviewer's pane and stop, with no completed talk record. The owner's "go on" opens the pair
   again, and its defender goes on from the file.
 - **One repair per question.** Answer the list together. For each number, repair the plan or
-  refute the claim with a cite. Check each of its claims in the code before you answer. The reviewer
+  refute the claim with a cite. Check each claim in the code before you answer. The reviewer
   answers each question by its number only:
   `closed`, when the repair or the refutation holds, or `holds`, with why. A question that
   holds gets one more answer from you: a refutation of that why with a cite, or the repair
