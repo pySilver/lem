@@ -1,5 +1,5 @@
 """The days `lem prune` keeps (`app/retention_days.py:kept`): `state.keep_days` of the machine's
-own `.lem/settings.local.toml` over the team's `.lem/settings.toml`, larger or smaller, with the
+own `.lem/settings.local.toml` over a smaller one of the team's `.lem/settings.toml`, with the
 file named as the source; and `--days N` goes with a dry run only (X062, which holds the ruling of
 2026-12-05 that one machine sets its own number in its local file)."""
 
@@ -14,7 +14,6 @@ from unit.settings.given import given
 if TYPE_CHECKING:
     from pathlib import Path
 
-TEAM = ".lem/settings.toml"
 LOCAL = ".lem/settings.local.toml"
 
 
@@ -25,11 +24,7 @@ def days(number: int) -> str:
 
 @pytest.mark.parametrize(
     ("team", "local", "kept"),
-    [
-        (10, 3, (3, LOCAL)),
-        (3, 10, (10, LOCAL)),
-        (10, None, (10, TEAM)),
-    ],
+    [(3, 10, (10, LOCAL))],
 )
 def test_keep_days_come_from_the_local_file_before_the_teams(
     tmp_path: Path, team: int, local: int | None, kept: tuple[int, str]

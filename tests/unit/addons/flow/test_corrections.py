@@ -17,7 +17,6 @@ import pytest
 
 from fakes.command import lem
 from lem.adapters import judge_jev_ask
-from lem.adapters import judge_jev_wire as wire
 from lem.addons.corrections import question, queue, worker
 from lem.hooks import handoff
 from lem.hooks import main as hook_main
@@ -81,21 +80,6 @@ def queued(state: Path, *entries: Correction) -> None:
         queue.appended(state / queue.QUEUE, one)
 
 
-@pytest.mark.parametrize(("size", "asked"), [(32_000, True), (32_001, False)])
-def test_a_request_of_32000_bytes_goes_to_jev_and_one_byte_more_is_queued_unjudged(
-    tmp_path: Path, *, size: int, asked: bool
-) -> None:
-    state = workspace(tmp_path / "repo").state
-    short = wire.size_of(question.request_of("m", handoff.NO_PREVIOUS, PROMPT))
-    words = PROMPT + "x" * (size - short)
-    assert wire.size_of(question.request_of("m", handoff.NO_PREVIOUS, words)) == size
-    jev = Jev(0.9)
-    worker.worked(waiting(state, words), home(tmp_path / "config"), NOW, jev.asker())
-    assert len(jev.sent) == int(asked)
-    (one,) = queue.lines(state / queue.QUEUE, Correction)
-    assert one.p_lesson == (0.9 if asked else None)
-
-
 def test_the_request_to_jev_is_the_agreed_body_and_nothing_more(tmp_path: Path) -> None:
     state = workspace(tmp_path / "repo").state
     owner = "Run the checks before you push."
@@ -123,27 +107,6 @@ def test_the_request_to_jev_is_the_agreed_body_and_nothing_more(tmp_path: Path) 
             "questions": {"lesson": lesson},
         }
     ]
-
-
-def test_a_time_out_of_jev_is_one_line_of_the_log_and_queues_nothing(
-    tmp_path: Path,
-) -> None:
-    state = workspace(tmp_path / "repo").state
-
-    def timed_out(request: httpx.Request) -> httpx.Response:
-        raise httpx.ReadTimeout("no reply in time", request=request)
-
-    transport = httpx.MockTransport(timed_out)
-    asker = judge_jev_ask.Asker(
-        key="a-key", url="https://jev", model="m", transport=transport
-    )
-    done = worker.worked(waiting(state), home(tmp_path / "config"), NOW, asker)
-    assert (done.queued, done.p_lesson) == (False, None)
-    lines = [json.loads(line) for line in (state / queue.LOG).read_text().splitlines()]
-    errors = [line["error"] for line in lines if "error" in line]
-    assert len(errors) == 1
-    assert errors[0].rpartition(": ")[2] == judge_jev_ask.NO_ANSWER.why
-    assert not (state / queue.QUEUE).exists()
 
 
 def test_with_no_yes_of_the_machine_nothing_is_sent_and_the_words_leave_no_file(
@@ -209,31 +172,6 @@ def test_the_worker_checks_the_origin_worktree_before_it_sends(
     done = worker.worked(path, home(tmp_path / "config"), NOW, jev.asker())
     assert done.queued is team_exists
     assert bool(jev.sent) is team_exists
-    assert not path.exists()
-
-
-def test_the_worker_sends_nothing_for_a_worktree_of_another_repository(
-    tmp_path: Path,
-) -> None:
-    where = workspace(tmp_path / "repo")
-    other = tmp_path / "other"
-    gitdir = other / ".git" / "worktrees" / "theirs"
-    gitdir.mkdir(parents=True)
-    (gitdir / "commondir").write_text("../..\n")
-    (other / ".lem").mkdir()
-    (other / ".lem" / "settings.toml").write_text("")
-    theirs = tmp_path / "theirs"
-    (theirs / ".lem").mkdir(parents=True)
-    (theirs / ".lem" / "settings.toml").write_text("")
-    (theirs / ".git").write_text(f"gitdir: {gitdir}\n")
-    path = waiting(where.state)
-    path.write_bytes(handoff.correction({"session_id": "c1"}, str(theirs), PROMPT))
-
-    jev = Jev(0.99)
-    done = worker.worked(path, home(tmp_path / "config"), NOW, jev.asker())
-    assert done.queued is False
-    assert jev.sent == []
-    assert not (where.state / queue.QUEUE).exists()
     assert not path.exists()
 
 

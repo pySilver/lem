@@ -13,16 +13,18 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 # Each variable, what it names in the second repository, and the read whose answer it changes
-# (each checked by hand, git 2.55.0, 2026-12-11), with that answer in the first.
+# (each checked by hand, git 2.55.0, 2026-12-11), with that answer in the first, and the path of
+# the runner that reads it: each variable once, and each path twice.
 AIMED = (
-    ("GIT_DIR", ".git", ("rev-parse", "--absolute-git-dir"), ".git"),
-    ("GIT_WORK_TREE", ".", ("rev-parse", "--show-toplevel"), "."),
-    ("GIT_COMMON_DIR", ".git", ("rev-parse", "--git-common-dir"), ".git"),
+    ("GIT_DIR", ".git", ("rev-parse", "--absolute-git-dir"), ".git", "said"),
+    ("GIT_WORK_TREE", ".", ("rev-parse", "--show-toplevel"), ".", "output"),
+    ("GIT_COMMON_DIR", ".git", ("rev-parse", "--git-common-dir"), ".git", "said"),
     (
         "GIT_INDEX_FILE",
         ".git/index",
         ("rev-parse", "--git-path", "index"),
         ".git/index",
+        "output",
     ),
 )
 
@@ -34,19 +36,18 @@ def said(shell: Shell, where: Path, args: tuple[str, ...], path: str) -> str:
     return shell.output(where, *args).decode().rstrip("\n")
 
 
-@pytest.mark.parametrize("path", ["said", "output"])
 @pytest.mark.parametrize(
-    ("variable", "named", "args", "answer"),
+    ("variable", "named", "args", "answer", "path"),
     AIMED,
-    ids=[row[0] for row in AIMED],
+    ids=[f"{row[0]}-{row[4]}" for row in AIMED],
 )
 def test_a_variable_that_aims_git_elsewhere_changes_no_answer_in_the_folder_named(
     tmp_path: Path,
-    path: str,
     variable: str,
     named: str,
     args: tuple[str, ...],
     answer: str,
+    path: str,
 ) -> None:
     first, second = tmp_path / "a", tmp_path / "b"
     for repository in (first, second):

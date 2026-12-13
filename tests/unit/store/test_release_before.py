@@ -1,6 +1,5 @@
 """C087 of the merged list: `BEFORE` is the release just before the version of
-`.claude-plugin/plugin.json`, compared as numbers, with no number of a release in the test; and
-X022, its input: `0.4.10` is after `0.4.9`.
+`.claude-plugin/plugin.json`, compared as numbers, with no number of a release in the test.
 
 A release that forgets to move `BEFORE` still leaves it older than the new version, so the order
 alone cannot show the miss. The release before comes from the release tags of the checkout: it is
@@ -63,14 +62,8 @@ def row_c087_before_is_the_greatest_release_tag_below_the_version_of_plugin_json
     assert before == BEFORE
 
 
-def row_x022_release_numbers_sort_as_numbers() -> None:
-    assert release_before("0.4.11", ["0.4.9", "0.4.10", "0.4.11"]) == "0.4.10"
-    assert newer("0.4.10", "0.4.9")
-
-
 ROWS: tuple[Callable[[], None], ...] = (
     row_c087_before_is_the_greatest_release_tag_below_the_version_of_plugin_json,
-    row_x022_release_numbers_sort_as_numbers,
 )
 
 

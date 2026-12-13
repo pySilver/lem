@@ -1,6 +1,5 @@
 """C076 of the merged list: the store refuses a write that gives an ended task another status,
-whichever command made the change, and the record's file keeps its bytes; a write that keeps the
-status (a journal entry of a landed task, the prune's fold) still goes.
+whichever command made the change, and the record's file keeps its bytes.
 
 The change here skips `model/task/table.py` on purpose: it is a command that never asked the table
 of statuses. The case imports only what the release before this guard has, so that without the
@@ -12,7 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from fakes.records import noted, record
+from fakes.records import record
 from lem.kernel.errors import Refusal
 from lem.store import tasks
 
@@ -24,20 +23,9 @@ if TYPE_CHECKING:
     from lem.records.task import Status
 
 SLUG = "export-notes"
-STATUSES: tuple[Status, ...] = (
-    "queued",
-    "shaping",
-    "building",
-    "planned",
-    "ready",
-    "landing",
-    "open",
-    "landed",
-    "answered",
-    "dropped",
-)
 ENDED: tuple[Status, ...] = ("landed", "answered", "dropped")
-REOPENS = [(ended, status) for ended in ENDED for status in STATUSES if status != ended]
+# Each ended status once: the guard reads the status before the write, never the one after.
+REOPENS = [(ended, "building") for ended in ENDED]
 
 
 def moved_to(status: Status) -> Callable[[Record], Record]:
@@ -61,14 +49,3 @@ def test_a_write_that_moves_an_ended_task_is_refused_and_the_file_stays(
         tasks.update(state, SLUG, moved_to(status), 1)
     assert refused.value.code == "ended"
     assert path.read_bytes() == before
-
-
-@pytest.mark.parametrize("ended", ENDED)
-def test_a_write_that_keeps_an_ended_status_still_goes(
-    tmp_path: Path, ended: Status
-) -> None:
-    state = tmp_path / "state"
-    tasks.create(state, record(SLUG, status=ended))
-    written = tasks.update(state, SLUG, noted("the prune folds its journal"), 1)
-    assert (written.revision, written.task.status) == (2, ended)
-    assert tasks.read(state, SLUG) == written

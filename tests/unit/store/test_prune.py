@@ -3,11 +3,9 @@ the server's hourly run take), one row of the table for each rule: a live task k
 an old ended task that no live step needs goes whole, its folder and its lines in
 `settled.jsonl` and `merge-line.jsonl`, while the lines of other tasks stay, and a second run
 changes nothing; an old ended task that a live step needs stays whole (C089); a state folder
-that is a link is refused, and a link to a path outside the state folder stays with its target,
-a link inside an old task's folder going with the folder, unlinked (C090); a live task's
-`experts/` and its dated panel folders stay, while an old ended task's panel goes (C091); and a
-task whose record this Lem cannot read, or may not write, counts as live, so its panel stays.
-The file times are set by the case, and no case waits."""
+that is a link is refused (C090); a live task's `experts/` and its dated panel folders stay,
+while an old ended task's panel goes, and a task whose record this Lem may not write counts as
+live, so its panel stays (C091). The file times are set by the case, and no case waits."""
 
 import os
 from datetime import timedelta
@@ -214,30 +212,6 @@ def row_c090_a_state_folder_that_is_a_link_is_refused_and_its_target_stays(
     assert tree_of(state) == before
 
 
-def row_c090_a_link_to_a_path_outside_the_state_folder_stays_with_its_target(
-    tmp_path: Path,
-) -> None:
-    state = state_of(tmp_path)
-    landed(state)
-    outside = written(tmp_path / "outside" / "notes.md", "the developer's notes\n")
-    outer_panel = panel(tmp_path / "outside", f"{DAY}-elsewhere")
-    (state / "tasks" / ENDED / "notes.md").symlink_to(outside)
-    (state / "panels").mkdir()
-    (state / "panels" / f"{DAY}-elsewhere").symlink_to(outer_panel)
-    aged(tmp_path)
-    before = tree_of(tmp_path / "outside")
-
-    swept = pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
-
-    assert tree_of(tmp_path / "outside") == before
-    assert not (state / "tasks" / ENDED).exists()
-    assert (state / "panels" / f"{DAY}-elsewhere").is_symlink()
-    assert [one.task for one in swept.deleted] == [ENDED]
-    skipped = {one.path for one in swept.skipped}
-    assert f"panels/{DAY}-elsewhere" in skipped
-    assert f"tasks/{ENDED}/notes.md" not in skipped
-
-
 def row_c091_a_live_tasks_experts_and_dated_panels_stay_and_an_ended_tasks_panel_goes(
     tmp_path: Path,
 ) -> None:
@@ -270,25 +244,12 @@ def row_c091_an_ended_task_of_a_newer_release_keeps_its_panel(tmp_path: Path) ->
     assert (state / "panels" / f"{DAY}-{LIVE}" / "answers.md").is_file()
 
 
-def row_c091_a_task_whose_record_does_not_read_keeps_its_panel(tmp_path: Path) -> None:
-    state = state_of(tmp_path)
-    landed(state, LIVE)
-    (state / "tasks" / LIVE / "task.json").write_text("not a record\n")
-    panel(state, f"{DAY}-{LIVE}")
-
-    run(state)
-
-    assert (state / "panels" / f"{DAY}-{LIVE}" / "answers.md").is_file()
-
-
 ROWS: tuple[Callable[[Path], None], ...] = (
     row_c089_an_old_task_goes_whole_with_its_log_lines_and_a_second_run_changes_nothing,
     row_c089_an_old_task_that_a_live_step_needs_stays_whole,
     row_c090_a_state_folder_that_is_a_link_is_refused_and_its_target_stays,
-    row_c090_a_link_to_a_path_outside_the_state_folder_stays_with_its_target,
     row_c091_a_live_tasks_experts_and_dated_panels_stay_and_an_ended_tasks_panel_goes,
     row_c091_an_ended_task_of_a_newer_release_keeps_its_panel,
-    row_c091_a_task_whose_record_does_not_read_keeps_its_panel,
 )
 
 

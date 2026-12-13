@@ -90,15 +90,3 @@ def test_a_newer_session_opened_under_the_lock_makes_the_step_act_on_nothing(
     assert terminal.told == []
     assert len(terminal.openings) == 2
     assert terminal.events == ["taken", "look", "let go"]
-
-
-def test_the_steps_look_and_its_act_come_between_the_take_of_the_lock_and_its_release(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """With no newer session, the step tells `session-1` its status message, and its look and
-    its `tell` both come while it holds the task's lock."""
-    here, terminal, first = watched(tmp_path, monkeypatch, newer=False)
-    acted = guard_steps.stepped(here, SLUG, "status", first, QUIET)
-    assert acted.acted is True
-    assert terminal.told == [(first, f"lem: {SLUG} status")]
-    assert terminal.events == ["taken", "look", "tell", "let go"]

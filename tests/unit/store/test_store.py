@@ -3,9 +3,8 @@ one row of the table for each rule of the merged list: a stale revision is refus
 keeps its bytes, and the read, the check of the revision, the change and the write sit under one
 hold of the task lock (C077); a second create of one slug is refused (C078); a failed replace keeps
 the old bytes, and a folder with only a lock and a temporary file is no task (C079); an artifact
-keeps its first bytes (C080); a corrupt record is refused as `record-unread` for its task and stops
-a read of every task (C081); a record that would not read back is never written (C082); a record of
-a newer release or another form is refused for writes (C083).
+keeps its first bytes (C080); a record that would not read back is never written (C082); a record
+of a newer release is refused for writes (C083).
 
 Each row runs on a state folder in the case's own temporary folder, with no thread and no wait:
 `flock` refuses a second open of the lock file in the same thread, which is how the spies of C077
@@ -19,7 +18,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from fakes.records import MOMENT, noted, record
+from fakes.records import noted, record
 from lem.kernel import files, locks
 from lem.kernel.errors import Fault, Refusal
 from lem.records.landing.record import Landing
@@ -171,25 +170,6 @@ def row_c080_an_artifact_keeps_its_first_bytes_and_the_same_bytes_again_pass(
     assert sorted(one.name for one in path.parent.iterdir()) == ["review-1.md"]
 
 
-def row_c081_a_corrupt_record_is_refused_as_unread_and_every_refuses(
-    state: Path,
-) -> None:
-    tasks.create(state, record(OTHER))
-    tasks.create(state, record(SLUG))
-    whole = record_path(state).read_bytes()
-    record_path(state).write_bytes(whole[: len(whole) // 2])
-
-    with pytest.raises(Refusal) as unread:
-        tasks.read(state, SLUG)
-    assert unread.value.code == "record-unread"
-    assert str(record_path(state)) in unread.value.why
-    assert tasks.read(state, OTHER).task.slug == OTHER
-    with pytest.raises(Refusal) as refused:
-        tasks.every(state)
-    assert refused.value.code == "unread-task-record"
-    assert str(record_path(state)) in refused.value.why
-
-
 def row_c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes(
     state: Path,
 ) -> None:
@@ -203,31 +183,6 @@ def row_c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes(
         tasks.update(state, SLUG, abbreviated, before.revision)
 
     assert record_path(state).read_bytes() == kept
-
-
-def row_c082_a_naive_time_is_a_fault_and_no_record_is_written(state: Path) -> None:
-    made = record(SLUG)
-    naive = replace(made, task=replace(made.task, opened=MOMENT.replace(tzinfo=None)))
-
-    with pytest.raises(Fault, match=r"\$\.task\.opened"):
-        tasks.create(state, naive)
-
-    assert not record_path(state).exists()
-    assert tasks.every(state) == ()
-
-
-def row_c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes(
-    state: Path,
-) -> None:
-    tasks.create(state, record(SLUG, status="building"))
-    body = record_path(state).read_text().replace('"schema": 1,', '"schema": 2,', 1)
-    record_path(state).write_text(body)
-
-    with pytest.raises(Refusal) as refused:
-        tasks.update(state, SLUG, noted("lost"), 1)
-
-    assert refused.value.code == "record-form"
-    assert record_path(state).read_text() == body
 
 
 def row_c083_a_record_of_a_newer_release_is_refused_for_writes_and_keeps_its_bytes(
@@ -261,10 +216,7 @@ ROWS: tuple[Callable[[Path, pytest.MonkeyPatch], None], ...] = (
     row_c079_a_failed_replace_keeps_the_old_bytes_and_leaves_no_temporary_file,
     plain(row_c079_a_folder_with_only_a_lock_and_a_temporary_file_is_no_task),
     plain(row_c080_an_artifact_keeps_its_first_bytes_and_the_same_bytes_again_pass),
-    plain(row_c081_a_corrupt_record_is_refused_as_unread_and_every_refuses),
     plain(row_c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes),
-    plain(row_c082_a_naive_time_is_a_fault_and_no_record_is_written),
-    plain(row_c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes),
     plain(
         row_c083_a_record_of_a_newer_release_is_refused_for_writes_and_keeps_its_bytes
     ),

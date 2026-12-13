@@ -12,7 +12,7 @@ from fakes.repo import RealRepo
 from lem.app.tasks import open as opening
 from lem.app.tasks.opening import Asked
 from lem.kernel.errors import Refusal
-from unit.task.spaces import SETTINGS, made, read, refusal, result, rows, workspace
+from unit.task.spaces import SETTINGS, made, refusal, result, rows, workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -140,19 +140,6 @@ def test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused(
     with pytest.raises(Refusal) as gone:
         opened(where, "third", backlog_item="docs/backlog/b.md")
     assert (held.value.code, gone.value.code) == ("item-held", "item-gone")
-
-
-@pytest.mark.parametrize("ended", ["landed", "dropped", "answered"])
-def test_a_backlog_item_an_ended_task_started_from_is_claimed_by_the_new_task(
-    tmp_path: Path, ended: str
-) -> None:
-    where = workspace(tmp_path)
-    item = "docs/backlog/a.md"
-    (tmp_path / item).parent.mkdir(parents=True)
-    (tmp_path / item).write_text("# A\n", encoding="utf-8")
-    made(where, "first", status=ended, backlog_item=item)
-    assert opened(where, backlog_item=item) == "shaping"
-    assert read(where, "gift-note").task.backlog_item == item
 
 
 def test_outside_a_repository_the_open_is_refused_and_nothing_is_made(

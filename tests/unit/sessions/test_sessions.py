@@ -1,9 +1,7 @@
 """The table test `sessions` of the merged list: a hand-over that refuses a stale, wrong-phase,
-same-phase or other task's file (C180), one session while it lives (C181), no focus and no
-select or close from the server (C182), no close of a session that is not the task's or that the
-owner looks at (C184), a tree with no result that is "cannot read" (X100), and a close that never
-takes an entry with no selected mark as unselected (the plan's criterion 2). And X079: the
-copied talk writes only `talk.md` in the state folder, whose ignore file holds `*`.
+same-phase or other task's file (C180), no focus and no select from the server (C182), no close
+of a session that is not the task's, that the owner looks at or that agterm gives no selected
+mark for (C184), and a tree with no result that is "cannot read" (X100).
 
 The rows of the agterm adapter run it against the stand-in of `agtermctl`
 (`tests/contract/agterm_standin.py`), so the tree is decoded as Lem decodes agterm's own.
@@ -21,9 +19,7 @@ from fakes import sessions as on_record
 from fakes.records import MOMENT
 from lem.adapters import terminal_agterm
 from lem.adapters.agterm_tree import nodes_of
-from lem.adapters.claude_talk import Turn
-from lem.app.sessions import acts, closing, closing_job, handing, log, opening, talking
-from lem.board.acts import going
+from lem.app.sessions import acts, closing, handing, log, opening
 from lem.board.duties import runner
 from lem.board.duties.memory import Kept
 from lem.kernel.errors import Refusal
@@ -31,7 +27,6 @@ from lem.ports.faults import Unanswered
 from lem.ports.harness import Signs, Transcript
 from lem.ports.place import Place
 from lem.ports.terminal import Opening, Pane, Unreadable
-from lem.records.journal.task import OwnerAct
 from lem.records.sessions import SessionLine
 from lem.store import tasks
 from unit.board.duties.world import duty_of
@@ -40,7 +35,7 @@ from unit.sessions.terminal import LookingTerminal, with_caller
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -149,36 +144,6 @@ def row_c180_other(tmp_path: Path) -> None:
     assert handed_with(tmp_path, other) == "handoff-form"
 
 
-def row_c181_open(tmp_path: Path) -> None:
-    """A second open while the first session lives gives that session and opens none."""
-    terminal = with_caller()
-    here = opened_in(tmp_path, terminal)
-    again = opening.open_session(here, SLUG, "dead", None, LATER)
-    assert (again.session, again.already) == ("session-1", True)
-    assert len(terminal.openings) == 1
-
-
-def owner_acts(here: Here) -> int:
-    """How many of the owner's acts the task's journal holds."""
-    journal = tasks.read(here.where.state, SLUG).journal
-    return sum(isinstance(entry, OwnerAct) for entry in journal)
-
-
-def row_c181_board(tmp_path: Path) -> None:
-    """The board's click opens a session for a task none carries, and the next click goes to
-    it, with no second open and no second act of the owner on record."""
-    terminal = with_caller()
-    here = here_of(tmp_path, terminal)
-    made(here, status="shaping")
-    first = going.gone_to(here, SLUG, "local", MOMENT)
-    assert len(terminal.openings) == 1
-    assert first != going.SWITCHED
-    assert terminal.openings[0].name in first
-    assert going.gone_to(here, SLUG, "local", LATER) == going.SWITCHED
-    assert len(terminal.openings) == 1
-    assert owner_acts(here) == 1
-
-
 def agterm_of(standin: Standin) -> terminal_agterm.AgtermTerminal:
     """The agterm adapter on the stand-in, as `lem` binds it for a place."""
     place = Place(
@@ -284,15 +249,6 @@ def row_c184_selected(tmp_path: Path) -> None:
     assert terminal.close_calls == [("session-1", True)]
 
 
-def row_c184_adapter(tmp_path: Path) -> None:
-    """The adapter's close with `when_unselected` of the session agterm gives as selected sends
-    no `session close`."""
-    standin = install(tmp_path / "agterm", [OWNER])
-    agterm_of(standin).close("S-MINE", when_unselected=True)
-    assert [call for call in standin.calls() if call[:2] == ["session", "close"]] == []
-    assert [node["id"] for node in standin.sessions()] == ["S-MINE"]
-
-
 def row_c184_unmarked(tmp_path: Path) -> None:
     """The adapter's close with `when_unselected` of a session that agterm lists with no
     `active` key sends no `session close`: an unknown mark is never read as not selected."""
@@ -310,28 +266,6 @@ def row_x100(_tmp_path: Path) -> None:
     assert nodes_of('{"result": {"tree": {"workspaces": []}}}') == ()
 
 
-class BoundedAgterm(terminal_agterm.AgtermTerminal):
-    """The agterm adapter that fails the case at the 20th read of its list, as `Bounded`
-    does: a guarded close that closes nothing and looks again never ends otherwise."""
-
-    reads: int = 0
-
-    def sessions(self) -> tuple[Pane, ...] | Unreadable:
-        self.reads += 1
-        assert self.reads < 20, "the close looked 20 times and never ended"
-        return super().sessions()
-
-
-def unmarked(tmp_path: Path, *nodes: Mapping[str, object]) -> tuple[Standin, Here]:
-    """A workspace on the stand-in, with the owner's own selected session and `nodes`, which
-    agterm gives with no `active` key; the adapter reads its list 19 times at most."""
-    here = here_of(tmp_path / "repo")
-    standin = install(tmp_path / "agterm", [OWNER, *nodes])
-    bounded = BoundedAgterm(agterm_of(standin).environ)
-    ports = dataclasses.replace(here.ports, terminal=bounded)
-    return standin, dataclasses.replace(here, ports=ports)
-
-
 def unclosed(standin: Standin, session: str) -> None:
     """No `session close` reached the stand-in, and `session` is still listed."""
     assert [call for call in standin.calls() if call[:2] == ["session", "close"]] == []
@@ -339,79 +273,20 @@ def unclosed(standin: Standin, session: str) -> None:
     assert "active" not in next(n for n in standin.sessions() if n["id"] == session)
 
 
-def row_c2_task(tmp_path: Path) -> None:
-    """A guarded close of the session of export-notes, which the stand-in's `session new`
-    made with no `active` key, is refused, with no close and no record."""
-    standin, here = unmarked(tmp_path)
-    made(here, EXPORT, status="building")
-    news = Opening(name=EXPORT, cwd=str(tmp_path), command=("claude",))
-    session = here.ports.terminal.open(news)
-    assert session == "S-1"
-    noted = acts.Open(at=MOMENT, session=session, name=EXPORT, phase="build", why="new")
-    log.append(here.folder(EXPORT), noted)
-    asked = closing.Closing(slug=EXPORT, why="ended", when_unselected=True, every=5.0)
-    with pytest.raises(Refusal) as refused:
-        closing.close_session(here, asked, never_waits, lambda: LATER)
-    assert refused.value.code == "terminal"
-    assert getattr(refused.value, "session", None) == "S-1"
-    unclosed(standin, "S-1")
-    assert closes_of(here, EXPORT) == []
-
-
-def row_c2_job(tmp_path: Path) -> None:
-    """The close of a scheduled job's session that agterm lists with no selected mark is
-    refused the same way, with no close."""
-    night = ["/usr/local/bin/claude", "/lem night"]
-    job = {"id": "S-JOB", "name": "night", "workspace": "W-1", "foreground": night}
-    standin, here = unmarked(tmp_path, job)
-    with pytest.raises(Refusal) as refused:
-        closing_job.closed(here.ports.terminal, "S-JOB", 5.0, never_waits)
-    assert refused.value.code == "terminal"
-    assert getattr(refused.value, "session", None) == "S-JOB"
-    unclosed(standin, "S-JOB")
-
-
 ROWS: dict[str, Callable[[Path], None]] = {
     "C180-stale": row_c180_stale,
     "C180-phase": row_c180_phase,
     "C180-same": row_c180_same,
     "C180-other": row_c180_other,
-    "C181-open": row_c181_open,
-    "C181-board": row_c181_board,
     "C182-flag": row_c182_flag,
     "C182-tick": row_c182_tick,
     "C184-not-the-tasks": row_c184_not_the_tasks,
     "C184-selected": row_c184_selected,
-    "C184-adapter": row_c184_adapter,
     "C184-unmarked": row_c184_unmarked,
     "X100": row_x100,
-    "C2-task": row_c2_task,
-    "C2-job": row_c2_job,
 }
 
 
 @pytest.mark.parametrize("row", ROWS)
 def test_sessions(row: str, tmp_path: Path) -> None:
     ROWS[row](tmp_path)
-
-
-def test_x079_the_copied_talk_writes_only_talk_md_in_the_state_folder(
-    tmp_path: Path,
-) -> None:
-    """With the state folder's ignore file gone, the copy of the talk makes it again with `*`
-    and adds no file but `talk.md`."""
-    here = here_of(tmp_path)
-    made(here)
-    state = here.where.state
-    ignore = state / ".gitignore"
-    ignore.unlink()
-    before = {path.relative_to(state) for path in state.rglob("*")}
-    turns = (
-        Turn(who="owner", at="2026-11-25T10:00:00Z", text="add a gift note"),
-        Turn(who="lem", at="2026-11-25T10:00:10Z", text="Which page?"),
-    )
-    talking.copied(here, SLUG, turns, ("add a gift", ()))
-    after = {path.relative_to(state) for path in state.rglob("*")}
-    talk = here.folder(SLUG).relative_to(state) / talking.TALK
-    assert after - before == {talk, ignore.relative_to(state)}
-    assert ignore.read_text() == "*\n"

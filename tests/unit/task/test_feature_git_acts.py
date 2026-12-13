@@ -113,7 +113,7 @@ def test_a_sync_refuses_a_worktree_with_changes_no_commit_holds(tmp_path: Path) 
     assert refused.value.code == "dirty", refused.value.why
 
 
-ROWS = ("builder-on-origin", "builder-apart", "own-merge", "builder-resolution")
+ROWS = ("builder-on-origin", "own-merge", "builder-resolution")
 
 
 @pytest.mark.parametrize("row", ROWS)

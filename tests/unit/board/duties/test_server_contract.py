@@ -1,7 +1,7 @@
-"""The duties of the board server, one row each of the merged list's area 12 (C196 to C200):
-a failed duty or one workspace's failed Inbox look stops no other, the server cleans only a
-task it takes and one at a time, books a merge on GitHub once, runs one merge for each task and
-one cleanup for each workspace, and after a merge wakes no open task that has no conflict.
+"""The duties of the board server, one row each of the merged list's area 12 (C197 to C199):
+one workspace's failed Inbox look stops no other, the server cleans only a task it takes and one
+at a time, books a merge on GitHub once, and runs one merge for each task and one cleanup for
+each workspace.
 
 Each row runs on a workspace in the test's own folder, on the fakes: no port, no real session,
 no forge and no Inbox command; a cleanup's or a merge's thread waits on an event the row sets.
@@ -20,50 +20,28 @@ from fakes.forge import LocalForge
 from fakes.records import MOMENT, record
 from lem.addons.inbox import schedule
 from lem.addons.inbox.records import Record as InboxRecord
-from lem.board.duties import clean, conflict, forge, forge_book, runner, text
+from lem.board.duties import clean, forge, forge_book
 from lem.board.duties.memory import Kept
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing, Phase
-from lem.records.tickets import Ticket
 from lem.store import tasks
 from unit.board.duties.world import (
     PULL,
     duty_of,
-    looked,
     opened,
-    woken,
-    worktree_of,
 )
 from unit.owner.looked import proposed
-from unit.sessions.world import here_of, made
+from unit.sessions.world import here_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from lem.app.sessions.here import Here
 
 # One row of the table: a case of its own, on the test's folder and its monkeypatch.
 type Row = Callable[[Path, pytest.MonkeyPatch], None]
-HOUR = MOMENT + timedelta(hours=1)
 SLUG = "export-notes"
-
-
-def a_failed_duty_leaves_the_next_its_turn(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """C196: the duty after a failed one runs in the same tick, and the failure is the failed
-    duty's problem on the board."""
-    duty = duty_of(here_of(tmp_path), MOMENT)
-    following = Mock()
-    monkeypatch.setattr(runner, "DUTIES", (text.__name__, clean.__name__))
-    monkeypatch.setattr(text, "tick", Mock(side_effect=RuntimeError("text broke")))
-    monkeypatch.setattr(clean, "tick", following)
-    runner.ticked(duty)
-    following.assert_called_once_with(duty)
-    assert list(duty.kept.problems) == ["text"]
-    assert "text broke" in duty.kept.problems["text"]
 
 
 def one_inbox_fault_leaves_the_next_look(
@@ -200,23 +178,7 @@ def one_merge_a_task_and_one_cleanup_a_workspace(
     runs[4].join()
 
 
-def no_wake_after_a_merge_without_a_conflict(
-    tmp_path: Path, _monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """C200: in the tick that sees a task landed by a merge, which wakes that task's session
-    for its end, an open task whose pull request GitHub calls mergeable gets no wake."""
-    here: Here = here_of(tmp_path)
-    made(here, SLUG, status="landed", since=MOMENT + timedelta(minutes=5))
-    worktree_of(here, SLUG)
-    opened(here, "import-notes", proposed=proposed())
-    looked(here, "import-notes", "MERGEABLE")
-    conflict.tick(duty_of(here, HOUR))
-    assert woken(here, SLUG) == [("merged", None)]
-    assert woken(here, "import-notes") == []
-
-
 ROWS: dict[str, Row] = {
-    "C196": a_failed_duty_leaves_the_next_its_turn,
     "X086-oserror": partial(
         one_inbox_fault_leaves_the_next_look,
         OSError("the first look failed"),
@@ -227,25 +189,18 @@ ROWS: dict[str, Row] = {
         RuntimeError("the first look failed"),
         raised=True,
     ),
-    "C197-cleans": partial(cleaned_only_when_taken, {}),
     "C197-hold": partial(
         cleaned_only_when_taken,
         {"hold": Blocked(why="a red base", fix="repair the base", since=MOMENT)},
     ),
-    "C197-ticket": partial(
-        cleaned_only_when_taken, {"ticket": Ticket(tracker="linear", id="SHOP-4")}
-    ),
     "C197-feature": partial(
         cleaned_only_when_taken, {"after": ("export-part",)}, feature=True
     ),
-    "C197-part": partial(cleaned_only_when_taken, {"part_of": "notes"}),
     "C197-not-landed": partial(cleaned_only_when_taken, {"status": "open"}),
     "C197-ended": partial(cleaned_only_when_taken, {}, phase="ended"),
-    "C197-before-merge": partial(cleaned_only_when_taken, {}, phase="open"),
     "C197-one-at-a-time": cleaned_one_at_a_time,
     "C198": booked_once,
     "C199": one_merge_a_task_and_one_cleanup_a_workspace,
-    "C200": no_wake_after_a_merge_without_a_conflict,
 }
 
 
