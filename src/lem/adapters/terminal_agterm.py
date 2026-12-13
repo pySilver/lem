@@ -91,7 +91,8 @@ class AgtermTerminal(AgtermPrograms):
 
     def select(self, session: str) -> None:
         """Select the session, in the command's window, else in the open window of this Mac
-        that holds it, which the call names: the owner's own act only."""
+        that holds it, which the call names and then raises, since agterm's `session select`
+        only selects the session in its window and raises none: the owner's own act only."""
         node, window = self.located(session)
         if window is None:
             said(self.environ, SESSION, "select", TARGET, node.id)
@@ -106,6 +107,7 @@ class AgtermTerminal(AgtermPrograms):
             window,
             window=False,
         )
+        said(self.environ, "window", "select", window, window=False)
 
     def here(self) -> str | None:
         """The session the command runs in, from its pane's environment; None outside agterm."""
