@@ -124,7 +124,9 @@ as it ends, and stops at the first red one:
    are green, the same command runs the six fast levels on the checkout, as a landing runs them:
    the version edit and `move_before.py` change what those levels read since step 1's full run.
    It stops at the first level that fails, and a red release check runs none of them. Neither a
-   landing nor a full run runs this level.
+   landing nor a full run runs this level. Before the version, and again before
+   `move_before.py`, a change in a tracked file that the script did not write is red: an edit
+   made during the run stays as it is, in no commit.
 3. The commit `chore(release): Lem NUMBER` of the files the script wrote, the tag `vNUMBER`, the
    changelog, and the push of `main` and the tag in one,
    `git push --atomic origin COMMIT:refs/heads/main refs/tags/vNUMBER`, `COMMIT` the release's.

@@ -71,10 +71,13 @@ FORMULA = f"""class Lem < Formula
 end
 """
 # The stubs, each first on `PATH` or in the checkout's `.venv`; each appends its call to
-# `$STUB_CALLS`, and runs in the checkout, where the script starts its commands.
+# `$STUB_CALLS`, and runs in the checkout, where the script starts its commands. The stubs of
+# `uv` and of the `.venv`'s python write `$STUB_EDIT_TEXT` into `$STUB_EDIT` when their call is
+# `$STUB_EDIT_AT`: the owner's edit made during that step.
 STUBS = {
     "uv": """#!/bin/sh
 echo "uv $*" >> "$STUB_CALLS"
+if [ "uv $*" = "${STUB_EDIT_AT:-}" ]; then printf '%s' "$STUB_EDIT_TEXT" > "$STUB_EDIT"; fi
 grep -o '"version": *"[^"]*"' .claude-plugin/plugin.json > .venv/synced
 """,
     "gh": """#!/bin/sh
@@ -92,6 +95,7 @@ printf 'archive of %s\\n' "$4" > "$3"
 }
 PYTHON_STUB = """#!/bin/sh
 echo "python $*" >> "$STUB_CALLS"
+if [ "python $*" = "${STUB_EDIT_AT:-}" ]; then printf '%s' "$STUB_EDIT_TEXT" > "$STUB_EDIT"; fi
 if [ -n "${STUB_RED:-}" ] && [ "$*" = "-I -B tests --level $STUB_RED" ]; then
   echo "stub level $STUB_RED: 1 failed"
   exit 1
@@ -185,8 +189,20 @@ def made(folder: Path, subjects: tuple[str, ...]) -> World:
     return World(checkout, seed, origin, tap, folder / "calls", temporary, stubs)
 
 
+@dataclass(frozen=True)
+class Edit:
+    """The owner's edit of a tracked file, made while the stub of the call `at` runs."""
+
+    at: str = ""
+    path: str = ""
+    text: bytes = b""
+
+
+NO_EDIT = Edit()
+
+
 def released(
-    world: World, *args: str, red: str = "", runs: str = "main"
+    world: World, *args: str, red: str = "", runs: str = "main", edit: Edit = NO_EDIT
 ) -> subprocess.CompletedProcess[str]:
     """The script as the owner runs it, from the checkout's root."""
     env = {
@@ -197,6 +213,9 @@ def released(
         "STUB_TAP": str(world.tap),
         "STUB_RED": red,
         "STUB_RUNS": runs,
+        "STUB_EDIT_AT": edit.at,
+        "STUB_EDIT": edit.path,
+        "STUB_EDIT_TEXT": edit.text.decode(),
     }
     return subprocess.run(
         [sys.executable, "-I", "-B", "scripts/release.py", *args],
@@ -302,6 +321,49 @@ def test_a_red_before_the_push_or_a_refused_push_puts_back_only_what_the_script_
     assert run_git(world.checkout, "status", "--porcelain") == "?? .venv/\n?? amp"
     assert f'"{PREVIOUS}"' in synced(world)
     assert refs(world.origin) == origin
+    assert list(world.temporary.iterdir()) == []
+
+
+OWNERS_PLUGIN = manifests(PREVIOUS)[MANIFESTS[0]].replace(
+    b'"name": "lem",', b'"name": "lem",\n  "description": "the owner\'s edit",'
+)
+
+
+@pytest.mark.parametrize(
+    ("edit", "red_at", "steps"),
+    [
+        (Edit(BEFORE_PUSH[0], MANIFESTS[0], OWNERS_PLUGIN), "the version", 1),
+        (Edit(BEFORE_PUSH[0], MOVED[1], b'{"edited": true}\n'), "the version", 1),
+        (Edit(BEFORE_PUSH[1], MOVED[0], b'BEFORE = "edited"\n'), "move_before", 2),
+    ],
+    ids=[
+        "plugin.json edited during the full run",
+        "a record edited during the full run",
+        "before.py edited during uv sync",
+    ],
+)
+def test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_release(
+    tmp_path: Path, edit: Edit, red_at: str, steps: int
+) -> None:
+    world = made(tmp_path, SUBJECTS)
+    start = run_git(world.checkout, "rev-parse", "HEAD")
+    files = tracked(world)
+    origin = refs(world.origin)
+    ran = released(world, edit=edit)
+    assert ran.returncode == 1, ran.stdout
+    assert f"red at: {red_at}" in ran.stdout
+    assert any(edit.path in line for line in ran.stdout.splitlines()), ran.stdout
+    assert calls(world)[:steps] == BEFORE_PUSH[:steps]
+    assert BEFORE_PUSH[2] not in calls(world)
+    assert run_git(world.checkout, "rev-parse", "HEAD") == start
+    assert run_git(world.checkout, "tag", "--list") == f"v{PREVIOUS}"
+    assert refs(world.origin) == origin
+    assert tracked(world) == {**files, edit.path: edit.text}
+    assert run_git(world.checkout, "status", "--porcelain") == (
+        f" M {edit.path}\n?? .venv/\n?? amp"
+    )
+    if steps > 1:
+        assert f'"{PREVIOUS}"' in synced(world)
     assert list(world.temporary.iterdir()) == []
 
 

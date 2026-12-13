@@ -20,6 +20,7 @@ Size: full, because the script takes an irreversible push and the owner's ruling
    4. The files the script changed are as they were at `v0.4.32`, it runs `uv sync --locked` again so the checkout's installed Lem says 0.4.32, `main` is at the commit it started on, `git tag` holds no `v0.4.33`, and an untracked file stays as it was.
    5. When the red is the push itself (origin's `main` moved meanwhile), the script also removes its local commit and its local tag, with no push of any kind, and origin holds neither.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_a_red_before_the_push_or_a_refused_push_puts_back_only_what_the_script_made` in `tests/contract/test_release_script.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_release` in `tests/contract/test_release_script.py`
 3. With no new commit since the last tag, the script makes no release and says so: when every commit after `v0.4.32` is a `chore(release)` commit, or there is none, it prints `no release: no new commit since v0.4.32`, exits 0, and runs no step, not even the full run; any other commit (a `docs` commit too) counts.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_with_no_new_commit_since_the_last_tag_the_script_makes_no_release` in `tests/contract/test_release_script.py`
 4. The script refuses to start, exits 1 and changes nothing when the checkout is not on `main`, has an uncommitted change in a tracked file (`README.md` edited and not committed), or is not at `origin/main` after a fetch; it names the reason and the fix, and an untracked file (`amp`) does not stop it.
@@ -85,7 +86,10 @@ flowchart TD
    that release commit; and `uv sync --locked` runs again once the files are back, so the `.venv`
    says the old version. It never pushes to undo, and it touches no untracked file. The start
    checks of criterion 4 make the start clean; the byte and commit checks keep an edit or a
-   commit that came during the run. One window stays (decision 17, question 3): an edit of
+   commit that came during the run. After the full run, before the version is written, and again
+   before `move_before.py`, a change in a tracked file the script did not write is red, so an
+   edit nobody committed goes into no release commit and is not written over (review 1,
+   must-fix 1). One window stays (decision 17, question 3): an edit of
    `tests/unit/store/before.py` saved while `move_before.py` waits for its child is lost by
    `move_before.py` itself, as in a release by hand today; the release stays in the checkout that
    criteria 1, 2 and 4 name.

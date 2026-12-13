@@ -18,11 +18,14 @@ says `no release: no new commit since vPREVIOUS`, runs no step and exits 0.
 
 The commit that passed the full run is the commit that is released: after the full run, before
 the commit and before the push, `HEAD` must be the branch `main` at the commit the script started
-on (then at the release commit on it), or the run is red at `main moved during the release`. The
-push names the release commit, not the branch's tip. A push that exits non-zero is read back with
-`git ls-remote`: origin holding both refs at the release commit means the push went through;
-origin holding neither means it refused, and the restore runs; anything else, or a read-back that
-fails too, restores nothing and says that origin's state is unknown.
+on (then at the release commit on it), or the run is red at `main moved during the release`.
+After the full run, before the version is written, and again before `move_before.py`, a change in
+a tracked file the script did not write is red: an edit made during the run stays as it is, and
+goes into no release commit. The push names the release commit, not the branch's tip. A push
+that exits non-zero is read back with `git ls-remote`: origin holding both refs at the release
+commit means the push went through; origin holding neither means it refused, and the restore
+runs; anything else, or a read-back that fails too, restores nothing and says that origin's state
+is unknown.
 
 A red before the push, or a push that origin refused, moves back only what the script made: a
 file it wrote goes back to its bytes before the script only while it still holds the bytes the
@@ -408,10 +411,33 @@ def full_run(release: Release) -> str:
     return ""
 
 
+def unchanged(release: Release) -> None:
+    """Red when a tracked file the script did not write has a change, staged or not: an edit
+    made during the run, which the release commit would take or `move_before.py` write over."""
+    status = git("status", "--porcelain", "--untracked-files=no")
+    passed(status)
+    changed = [
+        line[3:] for line in status.out.splitlines() if line[3:] not in release.written
+    ]
+    if changed:
+        raise Red(
+            [
+                "a change in a tracked file, made during the release: "
+                + ", ".join(changed[:5]),
+                (
+                    "it stays as it is, in no commit: commit it or take it out, then run "
+                    "the script again"
+                ),
+            ],
+        )
+
+
 def version(release: Release) -> str:
     """The new number in the three manifests and the marketplace's `ref`; no file is written
-    when one of them does not hold the fields it should."""
+    when a tracked file changed during the full run, or when a manifest does not hold the
+    fields it should."""
     on_main(release.start)
+    unchanged(release)
     texts: dict[str, tuple[bytes, bytes]] = {}
     for name, (versions, refs) in MANIFESTS.items():
         before = (ROOT / name).read_bytes()
@@ -440,8 +466,10 @@ def sync(_release: Release) -> str:
 
 
 def move_before(release: Release) -> str:
-    """`move_before.py PREVIOUS`; each file it changed is kept as written by the script, green
-    or red, so a red puts it back."""
+    """`move_before.py PREVIOUS`, once no tracked file but the manifests the script wrote has a
+    change; each file it changed is kept as written by the script, green or red, so a red
+    puts it back."""
+    unchanged(release)
     found = {name: (ROOT / name).read_bytes() for name in MOVED}
     try:
         ran = command(
