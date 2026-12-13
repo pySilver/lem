@@ -3,7 +3,8 @@
 tip onto the new base against the new tree, never a record of the rebase; each carry anchored on
 the tip proposed before, as `land.tip_carry` and `land.moved_carry` on `main` anchor it. The
 owner's approval of the tip proposed before carries by git's merge of that tip onto the base now
-too (`onto`), and the merge agent's read with it only while his approval still stands."""
+too (`onto`), and so does the merge agent's read of that tip that says merge, with his approval
+or with none (the front of the merge line, which that read holds too)."""
 
 from datetime import timedelta
 
@@ -459,16 +460,24 @@ HIS_A2 = Standing(
 AT_A4 = replace(GREEN_A2, tip=NEW, base=MOVED)
 
 
-def test_a_merge_read_with_no_approval_of_his_carries_nothing_over_two_clean_rebases() -> (
+def test_a_merge_read_with_no_approval_of_his_carries_over_two_clean_rebases_by_git_alone() -> (
     None
 ):
-    # a green proposal at A2, the merge agent's `merge`, no word of the owner's
+    # a green proposal at A2, the merge agent's `merge`, no word of the owner's: with no proof
+    # that joins A2 to NEW, nothing carries
     record = replace(opened(), landing=TWO_ON)
-    for onto in (False, True):
-        assert carry.read_carries(TWO_ON, NOW, onto=onto) is None
-        proposed, read = proposal_carry.judged(record, NOW, AT_A4, onto=onto)
-        assert read is None
-        assert (proposed.merge_review, proposed.owner_merge) == (None, None)
+    assert carry.read_carries(TWO_ON, NOW, onto=False) is None
+    proposed, read = proposal_carry.judged(record, NOW, AT_A4, onto=False)
+    assert read is None
+    assert (proposed.merge_review, proposed.owner_merge) == (None, None)
+    # git's merge of A2 onto origin's base now is the tree of NEW (`onto`): the read that says
+    # merge carries to NEW, so the cleared task needs no second read on the moved base
+    carried = carry.read_carries(TWO_ON, NOW, onto=True)
+    assert carried is not None
+    assert (carried.tip, carried.carried_from, carried.verdict) == (NEW, A2, "merge")
+    proposed, read = proposal_carry.judged(record, NOW, AT_A4, onto=True)
+    assert read is not None and read.carried_from == A2
+    assert (proposed.merge_review, proposed.owner_merge) == ("carried", None)
 
 
 def test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_read() -> (

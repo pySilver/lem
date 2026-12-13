@@ -12,6 +12,7 @@ from msgspec.structs import replace
 from lem.model.landing import (
     green,
     merge,
+    merge_approval_keys,
     merge_texts,
     propose,
     review,
@@ -80,10 +81,14 @@ def test_the_merge_reads_again_green_s_own_reasons_and_the_proposal_s_fast_lines
     assert now[len(now) - len(plain) :] == plain
     fast = now[: len(now) - len(plain)]
     assert all(reason.startswith("careful on the fast track") for reason in fast)
-    proposed = (record.landing or Landing()).proposed
+    landing = record.landing or Landing()
     reason = merge.authority(record, PLAIN)
+    # while a round runs, its reasons come from its proposal, as for the owner's approval, so
+    # that the merge agent's clearance holds the front through the round's own run
+    running = landing.phase == "preparing"
+    held = bool(merge_approval_keys.now(record, PLAIN)) if running else bool(now)
     if record.task.owner_review is None:
-        assert (reason == merge.NOT_GREEN) == (proposed is None or bool(now))
+        assert (reason == merge.NOT_GREEN) == (landing.proposed is None or held)
 
 
 def test_a_criterion_changed_with_no_decision_behind_it_is_a_reason_in_its_own_words() -> (

@@ -1,8 +1,8 @@
-"""The merge line (`model/landing/merge_front.py`): of the tasks whose approval waits in the
-line, one in its recheck on the moved base holds the front while the run goes on, and then the
-oldest approval; a red run or a stopped run gives the front to the next approval; while a task
-holds the front, every other merge is refused with `front`, and an approved task behind it
-starts no run of its own."""
+"""The merge line (`model/landing/merge_front.py`): of the tasks whose approval, or the merge
+agent's read that says merge, waits in the line, one in its recheck on the moved base holds the
+front while the run goes on, and then the oldest approval; a red run or a stopped run gives the
+front to the next approval; while a task holds the front, every other merge is refused with
+`front`, and an approved task behind it starts no run of its own."""
 
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -112,7 +112,12 @@ FRONTS: dict[str, tuple[tuple[Record, ...], str | None]] = {
         (ran_again(stopped(rechecking())), waiting("task-a", LATER)),
         "task-z",
     ),
-    "no approval": ((named(opened(), "task-z"),), None),
+    # `opened` gives the merge agent's read saying merge, which holds the front by itself
+    # (criterion 2): with no read and no approval, nothing waits in the line
+    "no approval and no read that says merge": (
+        (named(opened(reads=()), "task-z"),),
+        None,
+    ),
 }
 
 

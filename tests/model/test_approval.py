@@ -1,7 +1,8 @@
 """The one rule of the owner's approval of a merge (`merge_approval.stands`) over drawn records:
 a new reason or other criteria hold his approval of a proposal made with the look of now, and so
 does each change of a fact that changes the words main's digest compared; the merge duty, the
-line of approved tasks and the owner's merge wait follow the rule for the same record; and with
+line (where the merge agent's read that says merge holds a place too, never as his approval) and
+the owner's merge wait follow the rule for the same record; and with
 his word that he reviews the task, no reader gives its merge to the merge agent, and an
 approval that did not see that word does not stand."""
 
@@ -16,6 +17,7 @@ from lem.app.owner import forge
 from lem.board.duties import merge as merge_duty
 from lem.model.criteria import contract
 from lem.model.landing import (
+    front_authority,
     merge,
     merge_approval,
     merge_front,
@@ -204,7 +206,11 @@ def test_the_merge_duty_the_line_and_the_owners_wait_follow_the_rule(
 ) -> None:
     standing = merge_approval.stands(record).standing
     if merge_front.waits(record):
-        assert standing is not None
+        # the owner's approval that stands, or the merge agent's read that says merge, holds
+        # the place, and the two are never read as each other
+        found = front_authority.of(record, None)
+        assert found is not None
+        assert (found.by == "owner") == (standing is not None)
     look = Look(record=record, basis=MergeBasis())
     wait = merging.merge_wait(look)
     landing = record.landing or Landing()

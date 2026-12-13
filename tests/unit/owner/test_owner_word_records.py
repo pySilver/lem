@@ -7,7 +7,8 @@ to 3): the decision's `Taken.proof`; the `proof` of `StopAnswer`, `Standing`, `M
 A record of the release before, which has no such key, reads, and writes back each of its keys as
 it was; and the record this release writes, with the key, reads in the release before's form with
 each old key as the new one wrote it. The release before's form is the record's own with that one
-key taken out: the branch changes no other field of these records."""
+key taken out. Each record sets every key it has, also one that a later change added beside it
+(`Standing.criteria_digest`), so that the case sees each key it must keep."""
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -93,6 +94,7 @@ WRITTEN: tuple[tuple[Frozen, str], ...] = (
             review_seen=AT,
             review_count=2,
             proof=WORD,
+            criteria_digest="c1",
         ),
         "proof",
     ),
