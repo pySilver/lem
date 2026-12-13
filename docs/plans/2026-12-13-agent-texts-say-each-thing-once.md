@@ -1,0 +1,123 @@
+# Each rule of Lem's agent texts said once, and read only on its path
+
+careful: yes. The review procedure leaves `stages/land.md` (the owner's topic "The landing lets
+through a change that should not land"), and his No to the criteria and the first approval move to
+files read on demand (his topic "A decision that is the owner's is taken without him"): a sentence
+lost in a move could let either happen.
+
+## Acceptance criteria
+
+Size: full, because the change cuts and moves text in seventeen agent texts, from five parts of a review and thirteen patches written on an older base, and each cut must keep every rule.
+
+1. The landing stage tells the session to start the review agent and to write its record down, and
+   only the review agent's own text says how the review chooses its route: the careful call, the
+   choice within the floor, one reason for each profile run or left out, and the use of an early
+   read's answer.
+   1. A session in step 5 of the landing reads `stages/land.md` and finds no sentence on which
+      profiles a review runs.
+   2. The review agent reads `prompts/review.md` and finds each of those rules there, as today.
+   3. The session still runs `lem land read SLUG --record reviews/review-N.json`, and each
+      refusal of that step (`under-floor`, `no-careful-call`, `careful-not-full`, `attempt`,
+      `bar`, `must`, `proof`, `tip`) is still named in step 5.
+   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+2. The build stage says each rule of a builder's brief once: the line about another open task that
+   changes the same files says no more that it stands beside the line about another builder of the
+   task, and the build stage no more lists the fields of a builder's report, which the builder's
+   standing rules give.
+   1. A lead reads `stages/build.md` step 2 and still finds that a brief names the other builder's
+      paths and the other open tasks that change the same files.
+   2. A lead reads that the builder brings the report's form with it, and reads the report file,
+      never a summary, and writes a refused report into the file word for word.
+   3. A builder reads `agents/lem-builder.md` and finds each field of the report there, as today.
+   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+3. The builder's standing rules name a job of the landing by `prompts/landing.md` alone, which
+   lists each job with its file: a builder whose brief names `prompts/landing.md` and the polish
+   pass reads `landing-polish.md`, as today, and the rules of its writes and its reply stay with
+   that clause.
+   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+4. A lead whose task has approved criteria reads no part of the procedure for a first approval: it
+   lives in `stages/plan-criteria.md`, word for word as `stages/plan.md` has it today, and
+   `stages/plan.md` keeps one line that sends a lead with no approved criteria there.
+   1. Task A had an interview and the owner's yes; its lead runs `lem criteria approved A`, copies
+      the criteria, and never opens `stages/plan-criteria.md`.
+   2. Task B is a complete request with no approved criteria; its lead opens
+      `stages/plan-criteria.md`, writes the criteria, has the personas read them and freezes them
+      with `--read`, or `--alone` in an autonomous task, as today.
+   3. Both leads then run `lem criteria record SLUG`, from `stages/plan.md`.
+   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+5. A task's session reads what to do with the owner's No on record only when `lem task show SLUG`
+   gives `board_answer`: the section "His No on record" lives in `stages/criteria-note.md`, word
+   for word as `prompts/session.md` has it today, and `prompts/session.md` keeps its heading with
+   one line that sends a session with `board_answer` there.
+   1. A session starts with no `board_answer` on the record; its system prompt holds no word of
+      the procedure.
+   2. A session starts after the session before it recorded the owner's "No, one pull request
+      for each part" and stopped; `lem task show SLUG` gives `board_answer`, the session reads
+      `stages/criteria-note.md`, makes the change from his note with no second typed answer, and
+      asks him again, as today.
+   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+6. Each cut of the thirteen patches of the rules-as-code review goes into main's text by its
+   meaning when main's code still holds the rule that the cut text gave; a cut whose rule the code
+   no longer holds, or whose text main changed, stays out, and the report names it with the
+   reason. No agent does anything other than before.
+   1. Patch 01 cuts the list of the fields of `session.md` from `prompts/session.md`; the builder
+      reads that `lem session open` still writes each field, and cuts it.
+   2. Patch 03 applies to an older `stages/land.md`; the builder finds each cut span in main's
+      text, and takes only those whose words and rule are still the same.
+   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+7. Each new text has its row in `tests/unit/texts/word_limits.toml` at its count of words, the
+   word-count test passes, and the texts of `skills/` and `agents/` hold fewer words in all than on
+   the base: the three standing texts of a task session (`skills/lem/SKILL.md`,
+   `skills/lem/harness/claude-code.md`, `skills/lem/prompts/session.md`) hold at least 300 fewer
+   words by `wc -w` than on the base.
+   - no test: the word-count test of `tests/unit/texts/test_word_counts.py` reads each row, and a count of words is no rule
+
+## Tasks
+
+1. The cuts of report parts 2, 3 and 4: `skills/lem/stages/land.md` step 5,
+   `skills/lem/stages/build.md` step 2, `agents/lem-builder.md`'s clause of the landing jobs.
+   Criteria 1, 2, 3. Tests after: the word-count test only, which holds no rule of the text.
+2. The move of report part 5: `skills/lem/stages/plan.md` step 1's procedure for criteria with no
+   approval to `skills/lem/stages/plan-criteria.md`, with its row in
+   `tests/unit/texts/word_limits.toml`. Criteria 4, 7. Tests after: the same reason.
+3. The move of report part 6: the section "His No on record" of `skills/lem/prompts/session.md`
+   to `skills/lem/stages/criteria-note.md`, with its row. Criteria 5, 7. Tests after: the same
+   reason.
+4. The patches of the session's path, by their meaning: 01 (`prompts/session.md`), 02
+   (`stages/new.md`), 04 (`stages/ladder.md`), 06 (`harness/claude-code/task-session.md`), 07
+   (`harness/claude-code/ask-owner.md`), 10 (`SKILL.md`), 18 (`stages/interview.md`). Criterion
+   6. Tests after: the same reason.
+5. The patches of the landing's path, by their meaning: 03 (`stages/land.md`), 11
+   (`stages/land-repair.md`), 12 (`stages/land-again.md`), 13 (`stages/land-owner.md`), 16
+   (`prompts/merge.md`), 19 (`prompts/review.md`). Criterion 6. Tests after: the same reason.
+
+The tasks run one after another, in this order: tasks 1, 3, 4 and 5 edit the same files.
+No documentation task: no page of `docs/` names these sentences (a builder that finds one says so
+in its report, and the plan then takes a documentation task).
+
+## Cuts left out
+
+Each cut of the thirteen patches that stays out, with its reason, one line each. The builders of
+tasks 4 and 5 fill this part.
+
+## Decisions of the plan
+
+- The limits of the texts that shrink stay as they are; only the new texts get rows. The ask names
+  only the rows of the new files, and a lower limit is the owner's word to give.
+- A cut of a patch rests on its header's claim that code holds the rule. The builder checks that
+  claim again on main's code (the function the header names) before each cut; the claims were
+  read at 547037dd3.
+- The moved texts change no word, but for a path inside them that the move makes wrong (a
+  `SKILL_DIR` path, "this file", "step 3 of 'Read, in this order'"), which names the same place
+  from the new file.
+
+- The places that name `stages/plan.md`, step 1 (`stages/new.md:335,342`, `stages/build.md:22`,
+  `stages/feature.md:27,118`, `stages/start.md:98`, and the refusals of `lem land propose` in
+  `src/lem/land.py`) and those that name "His No on record" (`prompts/session.md:56`,
+  `src/lem/app/tasks/shown_answer.py:2`) stay as they are: step 1 and the heading stay, and each
+  sends its reader on to the new file.
+
+## What it will not verify
+
+That an agent of a real task acts the same after the change: a text's test is a real task. The
+review reads each cut against the rule it carried.
