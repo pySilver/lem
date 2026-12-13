@@ -84,14 +84,13 @@ When the brief names an older commit's page to start from, a builder repaired a 
 and Lem named the parts the repair touched. Start from that page's Markdown version:
 
 - Copy each part the brief does not name word for word.
-- Make each named part again, as step 1 says; on the fast track it may come from the early
-  page's draft as "On the fast track" says. A flowchart goes with Today and After: make it again
-  by step 1, never copy it.
+- Make each named part again by step 1, or on the fast track from the early page's draft as "On
+  the fast track" says. A flowchart goes with Today and After: make it again by step 1, never
+  copy it.
 - Write **The repair** after "What changed since your last look", else first: per conflict file,
-  and per file the brief names as changed beyond the conflict, one or two lines on what the
-  resolution kept of the task's change and of the base, from the brief's `git range-diff`; then
-  under each file the base's commits that touched it, by subject and short hash, from its
-  `git log`, which names the files of each commit.
+  and per file the brief names as changed beyond it, one or two lines on what the resolution kept
+  of the task's change and the base, from the brief's `git range-diff`; then under each file the
+  base's commits that touched it, by subject and short hash, from its `git log`.
 - Never copy "Check your read": the merge agent's read of the new commit puts its own.
 - Take a new picture (step 3).
 
