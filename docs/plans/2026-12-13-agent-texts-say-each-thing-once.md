@@ -86,9 +86,11 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
    a ticket", as a bullet of its own after the line that sends a lead with no approved criteria to
    the new file, so that every lead reads it. In it only the words the move makes wrong change:
    "below" names `stages/plan-criteria.md`, and "that file" names `criteria.md` in the task
-   directory. Criteria 4, 7. Tests after: the same reason.
+   directory. The row of `stages/plan.md` goes down to its new count (the decisions' first line).
+   Criteria 4, 7. Tests after: the same reason.
 3. The move of report part 6: the section "His No on record" of `skills/lem/prompts/session.md`
-   to `skills/lem/stages/criteria-note.md`, with its row. Criteria 5, 7. Tests after: the same
+   to `skills/lem/stages/criteria-note.md`, with its row; the row of `prompts/session.md` goes down
+   only when its count falls under it (the decisions' first line). Criteria 5, 7. Tests after: the same
    reason.
 4. The patches of the session's path, by their meaning: 01 (`prompts/session.md`), 02
    (`stages/new.md`), 04 (`stages/ladder.md`), 06 (`harness/claude-code/task-session.md`), 07
@@ -109,8 +111,14 @@ tasks 4 and 5 fill this part.
 
 ## Decisions of the plan
 
-- The limits of the texts that shrink stay as they are; only the new texts get rows. The ask names
-  only the rows of the new files, and a lower limit is the owner's word to give.
+- Each new text gets its row at its count, and the row of each text its words came from
+  (`stages/plan.md` for task 2, `prompts/session.md` for task 3) goes down to that text's count
+  where the count is under the row, and stays where the count is over it: the message of
+  `tests/words.py::findings` for a text with no limit says so, and the owner's word is needed only
+  to raise a row (`docs/rulings/rulings.md`, "The plan, the build and the tests"). `stages/plan.md`
+  (4,975 words, row 4,621) falls under its row after the move; `prompts/session.md` (6,398 words,
+  row 5,021) stays over it. The rows of the texts that only shrink by a cut stay, and so does
+  `total`, as that message says.
 - A cut of a patch rests on code of main that holds the rule the cut text gave. Before each cut
   the builder reads that code: the function the header names when it holds the rule, else the
   code a search of `src/lem` finds for it (the header of patch 03 names `phases.opened`,
