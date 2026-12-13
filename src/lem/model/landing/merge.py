@@ -90,7 +90,7 @@ def due(record: Record, world: World) -> Due:
 
 def front_wait(record: Record, world: World) -> Due | None:
     """The wait of this task's merge while another task holds the front of the merge line, in
-    the words of the merge's refusal for it (`merge_front.refusal`), which name that task and
+    the words of the merge's refusal for it (`front_refusal.refusal`), which name that task and
     say whether the owner's approval stands; None while no other task holds it."""
     standing = merge_approval.stands(record, world).standing is not None
     refused = front_refusal(record, world, stands=standing)

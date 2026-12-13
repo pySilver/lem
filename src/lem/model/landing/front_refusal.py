@@ -1,8 +1,8 @@
 """Why the merge of a task waits for the task at the front of the merge line
 (`merge_front.py`): while another task holds it, no other task merges through Lem, whoever asks.
 
-A module of its own, with no import of the front's rule, so that the merge's rule
-(`merge.py`), which the front's authority reads (`front_authority.py`), can refuse with it.
+A module of its own, which imports none of the front's rule: the merge's rule (`merge.py`) and
+the owner's word on a task behind the front (`app/landing/merge_word.py`) refuse with it.
 """
 
 from typing import TYPE_CHECKING
