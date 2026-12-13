@@ -7,15 +7,22 @@ careful: yes, because the owner called the feature careful on 2026-12-13, and th
 Size: full, because the records of the night, the retro and the scan change form over two releases, a new reader takes his picks from the Inbox, and the scan's message moves, in three parts.
 
 1. A night, a retro or a scan writes its record as a markdown file for agents, and the review's Inbox message links to that file: the retro of lem on 2026-12-14 writes its record, and lem's review message links to it.
+   - no test: the told file is a markdown text for agents, and the review's message links it; this reaches no topic. A told file is no task's record: Lem makes it again from the day record, and that record keeps its form (criterion 7's test holds that). The proof is the first retro of lem after the feature lands.
 2. A repository has one current review, in one Inbox thread: after a night and a retro of lem on the same day, with no answer of his, lem's thread holds one review that waits, not two messages in two threads.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_repository_review.py::test_a_night_and_a_retro_of_one_day_give_one_review_in_one_thread` in `tests/unit/addons/flow/test_repository_review.py`
 3. A review asks at most 5 keep-or-drop questions, one for each finding, chosen by harm among the new findings and the open ones; the others stay in the record, unasked.
    1. On Monday lem's review asks 4 findings, and he does not answer.
    2. On Tuesday the night passes 3 more, and the judge reads Monday's 4 again on the code: 1 is fixed.
    3. Tuesday's review asks the 5 most harmful of the 6 open findings, and the sixth is only in the record.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_repository_review.py::test_the_review_asks_the_5_most_harmful_open_findings_and_the_sixth_stays_unasked` in `tests/unit/addons/flow/test_repository_review.py`
 4. A run whose chosen questions are the same as those of the review he has sends nothing; a run that changes the choice sends one new review, which replaces the old one, and the old one's questions read "Replaced by the review of DATE": on Wednesday the night passes nothing new and the 5 stay the same, so no message comes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_repository_review.py::test_a_new_choice_replaces_the_review_and_the_same_choice_sends_nothing` in `tests/unit/addons/flow/test_repository_review.py`
 5. When the judge leaves no finding open, Lem sends no question and withdraws the open questions of the review; a retro still sends its count of builder decisions: the retro of 2026-12-15 counts 7 builder decisions and passes nothing, so he gets one message with the count and no question.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_repository_review.py::test_with_no_finding_open_the_count_goes_and_withdraws_the_review_s_questions` in `tests/unit/addons/flow/test_repository_review.py`
 6. The run's agent makes the review's explainer with the visual explainer skill, and the review's message carries it: Tuesday's review carries the explainer of Tuesday's run, which names Tuesday's 5 findings.
+   - no test: the explainer is a page that the run's agent makes for the owner with the visual explainer skill (`skills/lem/stages/learn.md` step 7, a stage text whose test is a real retro); the tell's check that the page names each chosen finding guards the words of a page, not a decision or a record, so this reaches no topic.
 7. The release before this change still reads the records of the night, the retro and the scan that the new release writes: the release before reads a day's record of lem that the new release wrote, with no refusal.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py` in `tests/contract/test_review_read_by_release.py`
 
 ## How it works
 
