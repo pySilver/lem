@@ -109,8 +109,9 @@ def explainers_of(world: World, seen: Seen) -> tuple[Explainer, ...]:
 
 
 def order(one: Explainer) -> tuple[Moment, str]:
-    """The key of a row's place, oldest first, which `explainers_of` reverses: when its file
-    changed, then its address."""
+    """The key of a row's place, oldest first, which `explainers_of` and `placed_of` reverse:
+    the row's time (when its file changed; on the Overview, when a merge page's record says it
+    was made), then its address."""
     return one.at.at, one.href
 
 

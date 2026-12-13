@@ -1,5 +1,5 @@
 """A task's explainer pages on the board (task 6 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): a row of the list Explainers on its
+`docs/plans/2026-12-07-explainer-at-each-approval.md`): a row of the card Explainers on its
 Overview, and the view that shows one page over the whole board, at the address the questions and
 the Inbox messages link to (`model/task/explainer_address.py`). The Overview shows one current
 page and folds the others (`docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`)."""
