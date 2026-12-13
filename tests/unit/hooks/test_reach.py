@@ -155,7 +155,9 @@ def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
     `streaming_parser.rs`): a header with spaces or a tab before it names a file outside an
     update hunk, the path keeps a second space after the marker's own, so that it names a file
     under a folder of one space, read from the `cwd`, and a line with a space before `***`
-    inside an update hunk is a context line, which names no file."""
+    inside an update hunk is a context line, which names no file. A move line names a file
+    anywhere in an update hunk, after an `*** End of File` line too, which leaves Codex's move
+    open (review 1, must-fix 1)."""
     made = session(tmp_path, monkeypatch)
     matcher, selector = codex_pre_tool_use()
     assert re.search(matcher, "apply_patch"), matcher
@@ -187,6 +189,13 @@ def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
         ),
         (f" *** Add File:  {tree}/x\n+x", made.main / f" {tree}/x"),
         (f"*** Add File:  {tree}/x\n+x", made.main / f" {tree}/x"),
+        (
+            (
+                f"*** Update File: {tree}/src/a.py\n*** End of File\n"
+                f"*** Move to: {made.main}/setup.cfg\n@@\n-old\n+new"
+            ),
+            made.main / "setup.cfg",
+        ),
     )
     for text, path in refused:
         shown = answered(monkeypatch, made, patch(text, made.main), environ, selector)

@@ -7,11 +7,11 @@ moves to on a line of its own, and each of them meets the rule. The rule reads t
 Codex's parser reads them (`codex-rs/apply-patch/src/streaming_parser.rs`, `process_line` and
 `handle_hunk_headers_and_end_patch`, rust-v0.176.1): the whole line stripped of whitespace outside
 an update hunk, and its end only inside one, where a line with a space before `***` is a context
-line. A file that a shell command writes (`sed -i`, `cat >`) is no edit tool's, and this rule does
-not see it.
+line. Codex takes a move only before an update hunk's first chunk, but the rule reads a move line
+anywhere in the hunk: an `*** End of File` line before any chunk leaves Codex's move open, and a
+move Codex would reject costs nothing to refuse. A file that a shell command writes (`sed -i`,
+`cat >`) is no edit tool's, and this rule does not see it.
 """
-
-from typing import NamedTuple
 
 from lem.hooks import raw, reach_place, where
 
@@ -35,14 +35,6 @@ SPACE = (
 )
 # Lem's own records in a task's folder, which only `lem` writes.
 RECORD_ENDS = (".jsonl", ".lock")
-
-
-class Reading(NamedTuple):
-    """Where Codex's parser stands in a patch: in an update hunk or not, and, in one, whether
-    it is before the hunk's first chunk with no move yet."""
-
-    updating: bool = False
-    movable: bool = False
 
 
 def refusal(found: raw.Event, task: reach_place.Task) -> str | None:
@@ -87,29 +79,27 @@ def patched(text: str) -> tuple[str, ...]:
     """The paths a patch of Codex names, as its parser reads them: a line, split on a newline
     alone, names a file when it starts with one of `HUNK_HEADS` once stripped of whitespace at
     both ends outside an update hunk and at its end only inside one, or with `MOVE_HEAD` inside
-    an update hunk before its first chunk and with no move yet. The path is the rest of that
-    line with nothing more taken off, so a second space after the head stays in it."""
+    an update hunk. The path is the rest of that line with nothing more taken off, so a second
+    space after the head stays in it."""
     named: list[str] = []
-    reading = Reading()
+    updating = False
     for line in text.split("\n"):
-        path, reading = file_line(line, reading)
+        path, updating = file_line(line, updating=updating)
         if path is not None:
             named.append(path)
     return tuple(named)
 
 
-def file_line(line: str, reading: Reading) -> tuple[str | None, Reading]:
-    """The path that one line of a patch names, None when it names none, and where Codex's
-    parser stands after the line."""
-    read = line.rstrip(SPACE) if reading.updating else line.strip(SPACE)
+def file_line(line: str, *, updating: bool) -> tuple[str | None, bool]:
+    """The path that one line of a patch names, None when it names none, and whether Codex's
+    parser stands in an update hunk after the line."""
+    read = line.rstrip(SPACE) if updating else line.strip(SPACE)
     for head in HUNK_HEADS:
         if read.startswith(head):
-            updating = head == UPDATE_HEAD
-            return read.removeprefix(head), Reading(updating=updating, movable=updating)
-    after = Reading(updating=reading.updating)
-    if reading.movable and read.startswith(MOVE_HEAD):
-        return read.removeprefix(MOVE_HEAD), after
-    return None, after
+            return read.removeprefix(head), head == UPDATE_HEAD
+    if updating and read.startswith(MOVE_HEAD):
+        return read.removeprefix(MOVE_HEAD), updating
+    return None, updating
 
 
 def free(path: str, task: reach_place.Task) -> bool:
