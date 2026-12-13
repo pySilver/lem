@@ -48,12 +48,14 @@ CODEX = "codex"
 
 class Needs(msgspec.Struct, frozen=True, kw_only=True):
     """The agent of each job, the jobs whose stand-in can start on this machine, the agents of
-    the experts and the fallback, and the jobs whose seat is Lem's default."""
+    the experts and the fallback, the jobs whose seat is Lem's default, and the agent of the
+    fallback, None when it is off."""
 
     agents: dict[str, str]
     covered: frozenset[str] = frozenset()
     optional: frozenset[str] = frozenset()
     defaults: frozenset[str] = frozenset()
+    fallback: str | None = None
 
     @property
     def session(self) -> str:
@@ -63,10 +65,15 @@ class Needs(msgspec.Struct, frozen=True, kw_only=True):
     def need(self, agent: str, jobs: frozenset[Job] = EVERY_JOB) -> Need | None:
         """Required while one of `jobs` on `agent` has no stand-in, recommended when a
         stand-in covers each, None when none of them is on `agent`."""
-        using = [job for job in jobs if self.agents[job] == agent]
+        using = self.on(agent, jobs)
         if not using:
             return None
         return RECOMMENDED if self.covered.issuperset(using) else REQUIRED
+
+    def on(self, agent: str, jobs: frozenset[Job] = EVERY_JOB) -> tuple[Job, ...]:
+        """The jobs of `jobs` that sit on `agent`, in Lem's order."""
+        listed = (job for job in JOBS if job in jobs)
+        return tuple(job for job in listed if self.agents[job] == agent)
 
     def by_default(self, agent: str) -> tuple[str, ...]:
         """The jobs on `agent` whose seat no file of the settings names, in Lem's order."""
@@ -104,6 +111,7 @@ def needs_of(look: Look, loaded: Loaded) -> Needs:
         defaults=frozenset(
             job for job in JOBS if loaded.sources[f"seats.{job}"] == DEFAULT
         ),
+        fallback=fallback.agent,
     )
 
 

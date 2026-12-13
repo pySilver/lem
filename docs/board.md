@@ -77,7 +77,7 @@ another Claude Code session on your Mac gets a reply from the same model, the se
 message at once. When the turn after the message ends with no error, the server sends the
 message to each other session that waits for that model. Each task then continues in its own
 session. The message wakes a session only with the `StopFailure` hook of the
-[mailbox chat](install.md#the-stopfailure-hook).
+[mailbox chat](install.md#the-claude-code-mailbox-hook).
 
 While a message waits unread in the mailbox of a session, the server sends that session no second
 message. The card of the task then shows "wake unread" in place of the next try. The header and
