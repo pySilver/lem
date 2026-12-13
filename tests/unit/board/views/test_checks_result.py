@@ -1,7 +1,8 @@
 """The green mark of the checks follows the result of the newest run, not each command alone
 (criterion 4 of `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, task 1): the board's
-mark of red checks (`marks.checks`), the checks tag of the panel (`tags.checks_chip`) and its
-Checks stat (`stats.checks`). The newest `CheckEnd` of the journal gives the result; the commands
+mark of red checks (`marks.checks`), the checks tag of the panel (`tags.checks_chip`), its
+Checks stat (`stats.checks`), and the overview of the tab Checks and review (`checks/glance.py`,
+task 2). The newest `CheckEnd` of the journal gives the result; the commands
 of `landing.checked` are its commands only when its `run` is that end's `run`, or, for an end and
 a run of the release before with no run id, when their tip, order and outcome agree.
 
@@ -21,10 +22,13 @@ from fakes.records import MOMENT, record
 from lem.app.landing.checks_kept import end_of
 from lem.app.landing.checks_verdict import Verdict
 from lem.board.views import marks
+from lem.board.views.checks import tab as checks_tab
 from lem.board.views.panel import stats, tags
+from lem.board.views.world import Seen
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.checks import Checked, Outcome
 from lem.records.landing.record import Landing
+from unit.board.views.small import live, world
 from unit.landing import worlds
 
 if TYPE_CHECKING:
@@ -185,7 +189,7 @@ def stat_text(stat: Stat) -> str:
 
 
 @pytest.mark.parametrize("name", ROWS)
-def test_criterion_4_the_result_of_the_newest_run_sets_the_mark_the_tag_and_the_stat(
+def test_criterion_4_the_result_of_the_newest_run_sets_the_mark_the_tag_the_stat_and_the_overview(
     name: str,
 ) -> None:
     row = ROWS[name]
@@ -204,6 +208,15 @@ def test_criterion_4_the_result_of_the_newest_run_sets_the_mark_the_tag_and_the_
     if row.stale:
         shown = chip_text(mark) + chip_text(tag)
         assert COMMAND not in shown, f"{name}: a chip shows the commands of another run"
+    seen = Seen(record=row.record, session=live())
+    glance = getattr(checks_tab.checks(world(seen), seen), "glance", None)
+    assert glance is not None, f"{name}: the tab Checks and review has no overview"
+    assert glance.look != "done", f"{name}: the overview shows the checks green"
+    said = "\n".join((glance.verdict, *(flag.said for flag in glance.flags)))
+    if row.reason is not None:
+        assert row.reason in said, f"{name}: the overview does not give the reason"
+    if row.stale:
+        assert COMMAND not in said, f"{name}: the overview shows another run's command"
 
 
 def test_two_releases_an_end_of_the_release_before_reads_and_its_keys_stay_in_a_new_end() -> (

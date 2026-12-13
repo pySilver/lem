@@ -1,0 +1,192 @@
+"""The overview of the tab Checks and review, and the fold of a command's last line on the board
+(criteria 2 and 9 of `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, tasks 2 and 3).
+
+The overview says the result of the newest run of the checks by the one rule of
+`model/landing/checks_result.py`, with its commit and its length, then the newest round of the
+review, then who merged the change. A command's last line goes into a closed fold on Checks and
+review and on Timeline, and opened, the fold shows the line as the record has it, byte for byte:
+the page escapes it, and no `inline` filter makes markup of it, so that the names the test entry
+gives as over their soft word limit stay whole (the plan's decision "The source line stays").
+
+Each case calls the tab's view with a record, and the fold's case draws the tab's template with
+the board's own Jinja environment; no server, no browser."""
+
+import re
+from datetime import timedelta
+from html.parser import HTMLParser
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from fakes.records import MOMENT, record
+from lem.board.pages import render
+from lem.board.views import rounds
+from lem.board.views.checks import tab as checks_tab
+from lem.board.views.timeline import view as timeline_view
+from lem.board.views.world import Seen
+from lem.records.journal.landing import CheckEnd
+from lem.records.landing.checks import Checked, Outcome
+from lem.records.landing.record import Landing
+from lem.records.work import Span
+from unit.board.views.small import live, world
+from unit.landing import worlds
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from lem.records.record import Record
+
+SLUG = "repair-page-keeps-what-did-not-change"
+TIP = "d432457145c1bfc2cd53b9433afc530bd73fe5c7"
+SHORT = TIP[:9]
+BASE = "5a10fdebc0e1f2a3b4c5d6e7f8091a2b3c4d5e6f"
+MERGE = "c" * 40
+COMMAND = ".venv/bin/python -I -B tests --level landing"
+OUTPUT = "checks/landing-1.txt"
+RUN = "run-3"
+SECONDS = 233
+# The test entry's last line: its totals, then each text over its soft word limit, with a `**`,
+# a `</details>` and a fence of three backticks in it, 3,729 characters long.
+HEAD = "total: collected 1942, passed 1942, skipped 0, failed 0, status **ok**; over the limit: "
+TRAP = 'docs/board.md: 26 words, "</details> then ``` and more ..."'
+FINDING = 'docs/pull-request.md: 26 words, "When the checks find it ..."; '
+LENGTH = 3729
+LAST = (HEAD + TRAP + "; " + FINDING * 80)[:LENGTH]
+# The run's start and its end: its `checks` span, and its `CheckEnd` 233 s later.
+START = MOMENT + timedelta(minutes=10)
+END = START + timedelta(seconds=SECONDS)
+
+
+def at(moment: object) -> str:
+    """A moment as the journal writes it."""
+    return msgspec.json.encode(moment).decode().strip('"')
+
+
+def landed() -> Record:
+    """The landed task: its checks passed on `TIP` in 233 s with the one command whose last line
+    is `LAST`, one round of the review, and the owner's merge."""
+    passed = Outcome(command=COMMAND, exit=0, last=LAST, output=OUTPUT, passed=True)
+    checked = Checked(
+        tip=TIP,
+        tree="e" * 40,
+        base=BASE,
+        inputs="inputs",
+        outcome="passed",
+        outcomes=(passed,),
+        run=RUN,
+        at=START,
+    )
+    end = msgspec.convert(
+        {
+            "kind": "check-end",
+            "at": at(END),
+            "outcome": "passed",
+            "say": f"{SLUG}: the checks passed; nothing for you",
+            "tip": TIP,
+            "seconds": SECONDS,
+            "run": RUN,
+            "commands": [
+                {
+                    "name": COMMAND,
+                    "passed": True,
+                    "last": LAST,
+                    "output": OUTPUT,
+                    "exit": 0,
+                }
+            ],
+        },
+        type=CheckEnd,
+    )
+    merged = replace(worlds.MERGED, by="owner", commit=MERGE, at=END)
+    landing = Landing(
+        checked=checked, reviews=(replace(worlds.REVIEWED, tip=TIP),), merged=merged
+    )
+    span = Span(name="checks", start=START, end=END)
+    made = record(SLUG, status="landed", spans=(span,))
+    return replace(made, landing=landing, journal=(*made.journal, end))
+
+
+def test_criterion_2_the_overview_of_checks_says_the_run_then_the_review_then_the_merge() -> (
+    None
+):
+    """The overview's verdict is the newest run's result on its commit and in its length, and
+    its strip names the checks, then the newest round of the review with its verdict, then who
+    merged the change, in this order."""
+    found = landed()
+    seen = Seen(record=found, session=live())
+    tab = checks_tab.checks(world(seen), seen)
+    glance = getattr(tab, "glance", None)
+    assert glance is not None, "the tab Checks and review opens with no overview"
+    assert glance.look == "done", "the overview of a passed run is not green"
+    assert SHORT in glance.verdict, "the verdict does not name the run's commit"
+    assert re.search(rf"\b{SECONDS}\b", glance.verdict), (
+        "the verdict does not give the run's length"
+    )
+    checks, review, merge = glance.steps
+    assert checks.look == "done"
+    assert found.landing is not None
+    assert review.title == rounds.line(found.landing.reviews[-1])
+    assert MERGE[:9] in (merge.sub or ""), "the last step does not name the merge"
+    assert merge.look == "done"
+
+
+class Folds(HTMLParser):
+    """The text of each `<pre>` of a page that sits in a `<details>` with no `open`, as a
+    browser shows it once the fold opens."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.folds: list[bool] = []
+        self.held: list[str] | None = None
+        self.texts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "details":
+            self.folds.append(all(name != "open" for name, _ in attrs))
+        if tag == "pre" and self.folds and all(self.folds):
+            self.held = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "pre" and self.held is not None:
+            self.texts.append("".join(self.held))
+            self.held = None
+        if tag == "details" and self.folds:
+            self.folds.pop()
+
+    def handle_data(self, data: str) -> None:
+        if self.held is not None:
+            self.held.append(data)
+
+
+def checks_page(seen: Seen) -> tuple[str, object]:
+    """The template and the input of the tab Checks and review."""
+    return "task/checks.html", checks_tab.checks(world(seen), seen)
+
+
+def timeline_page(seen: Seen) -> tuple[str, object]:
+    """The template and the input of the tab Timeline."""
+    return "task/timeline.html", timeline_view.timeline(world(seen), SLUG)
+
+
+@pytest.mark.parametrize(
+    "page", [checks_page, timeline_page], ids=["checks", "timeline"]
+)
+def test_criterion_9_the_fold_of_the_board_opens_on_the_last_line_byte_for_byte(
+    page: Callable[[Seen], tuple[str, object]],
+) -> None:
+    """The tab holds the command's last line in a closed fold, and opened, the fold shows the
+    3,729 characters as the record has them, its `**`, its `</details>` and its backticks as
+    text."""
+    seen = Seen(record=landed(), session=live())
+    name, tab = page(seen)
+    parts = render.ENV.get_template("parts.html").make_module(
+        {"symbols": render.SYMBOLS}
+    )
+    html = render.ENV.get_template(name).render(
+        tab=tab, native=True, symbols=render.SYMBOLS, p=parts
+    )
+    folds = Folds()
+    folds.feed(html)
+    assert LAST in folds.texts, "no closed fold opens on the last line whole"
