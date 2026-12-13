@@ -2,9 +2,10 @@
 on it, the program alone for another job on it, and the program as a recommendation for an
 expert or the fallback.
 
-Lem picks no agent by itself: on a Mac with no `claude`, a job whose seat no file names still
-sits on Claude Code, Lem's default. Its row says so, with the line that names a Codex seat for
-each such job in the developer's own settings, which the owner runs or not.
+Lem picks no agent by itself: on a Mac with no `claude` on the PATH, a job whose seat no file
+names still sits on Claude Code, Lem's default. Its row says so, with the line that names a Codex
+seat for each such job in the developer's own settings, which the owner runs or not. A `claude`
+that is there but too old is no such case: its row says it is too old and gives the update line.
 """
 
 from typing import TYPE_CHECKING
@@ -43,9 +44,11 @@ def by_default(row: Row, jobs: tuple[str, ...]) -> Row:
 
 def session_rows(look: Look) -> tuple[Row, ...]:
     """Claude Code with Lem's agents, for a task's session on it: the part of `main`, whose
-    `claude` names the jobs at Lem's default when it is missing."""
+    `claude` names the jobs at Lem's default when it is not on the PATH. A `claude` on the PATH
+    that is too old keeps the row of `agents.claude_dated`, with its update line and no Codex
+    line: the owner updates the Claude Code he has."""
     first, *rest = agents.claude_rows(look)
-    if first.found:
+    if first.found or look.which(tool_words.CLAUDE.program) is not None:
         return (first, *rest)
     try:
         defaults = seat_needs.needs(look).by_default(seat_needs.CLAUDE)

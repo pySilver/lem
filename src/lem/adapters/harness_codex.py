@@ -35,9 +35,10 @@ class CodexHarness:
         self.place = place
 
     def launch(self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None) -> str:
-        """Ask the installed Codex for the effective hook before opening a task session, and
-        give the lead's line: the task, the agent and the seat for the plugin's hooks, then
-        Lem's one interactive Codex line (`codex_launch`)."""
+        """Ask the installed Codex for the effective SessionStart and PreToolUse `reach` hooks
+        before opening a task session (`codex_plugins.installed`), and give the lead's line:
+        the task, the agent and the seat for the plugin's hooks, then Lem's one interactive
+        Codex line (`codex_launch`)."""
         plugin = codex_plugins.installed(cwd, self.place.environ)
         if plugin_dir and codex_plugins.version(plugin) != versions.version_of(
             str(plugin_dir)

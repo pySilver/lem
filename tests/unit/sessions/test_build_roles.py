@@ -110,24 +110,34 @@ def test_a_scout_reads_in_the_main_checkout_before_the_worktree_on_the_builders_
     assert seat_cli.run(call).text == "read"
 
 
-def test_the_reply_fills_a_report_the_worker_left_unwritten_and_no_other_file(
+def test_the_reply_fills_a_report_the_worker_left_unwritten_in_its_run_and_no_other_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Task 3 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: a run that writes
+    no report gets its fresh reply in the report, also over a reply of a run before, so that
+    the restart of a refused merge reply on the same BRIEF and ANSWER records the new reply and
+    not the first; a report the agent wrote in its own run stays the agent's."""
     here, brief = world(tmp_path, monkeypatch, 'builder="codex/build-model:high"')
-    replies = iter(("the whole report", "a second reply"))
+    report = here.folder(SLUG) / "reports/01-step.md"
+    replies = iter(("the whole report", "a second reply", "a third reply"))
+    writes = iter((None, None, "the report the agent wrote"))
 
     def start(*_: object, **__: object) -> seat_reply.Reply:
+        written = next(writes)
+        if written is not None:
+            report.write_text(written)
         return seat_reply.Reply(text=next(replies), session_id="worker")
 
     monkeypatch.setattr(seat_process, "run", start)
-    report = here.folder(SLUG) / "reports/01-step.md"
     call = seat_cli.Call(
         slug=SLUG, role="builder", brief=str(brief), report=str(report)
     )
     seat_cli.run(call)
     assert report.read_text() == "the whole report"
     seat_cli.run(call)
-    assert report.read_text() == "the whole report"
+    assert report.read_text() == "a second reply"
+    seat_cli.run(call)
+    assert report.read_text() == "the report the agent wrote"
     outside = seat_cli.Call(
         slug=SLUG, role="builder", brief=str(brief), report=str(tmp_path / "README.md")
     )

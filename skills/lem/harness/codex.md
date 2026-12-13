@@ -78,9 +78,9 @@ Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills a
   (`claude-code/task-session.md`).
 
 The plugin has no server and no hook that types into a pane. `lem session open` refuses a
-Codex seat while Codex lists no trusted SessionStart hook of `lem@lem` (`codex-plugin-missing`,
-`codex-hook-untrusted`) or while its version is not the app's (`codex-plugin-mismatch`); each
-refusal names its fix.
+Codex seat while Codex skips Lem's SessionStart or PreToolUse `reach` hook
+(`codex-plugin-missing`, `codex-hook-untrusted`, `codex-reach-hook-off`) or while its version is
+not the app's (`codex-plugin-mismatch`).
 
 ## Lem's lines
 
@@ -119,9 +119,9 @@ SLUG ROLE` prints, the builder's for an investigator and a scout:
 - a Claude worker runs `claude -p` in the worktree with the developer's `CLAUDE.md`, skills,
   plugins and hooks.
 
-The command prints the worker's last text as its reply, and writes the reply into `REPORT` when
-the worker wrote no report. Check the worker's commit in the task's worktree. Give a worker only
-its own step.
+The command prints the worker's last text as its reply, and writes the reply into `REPORT` unless
+the worker wrote it in its run. Check the worker's commit in the task's worktree. Give a worker
+only its own step.
 
 **The landing's review agent** is no worker of `lem seat run`. It runs the review tool, and a
 worker cannot: its write profile turns the network off, and its `codex exec` turns plugins off. It
@@ -196,9 +196,10 @@ lem seat run SLUG merger --brief BRIEF --report ANSWER
 
 `BRIEF` and `ANSWER` being the files that `ask-merger.md` names. It runs the seat that `lem seat
 show SLUG merger` prints, the fallback's after a `lem seat failed`, and writes the agent's reply
-into `ANSWER` when the agent wrote none. An exit 1 with `seat-run` is an error of the agent: read
-its kind in the `why`, as "A seat that failed" above says, and go on as `ask-merger.md` says for
-that error. Any other non-zero exit, or an empty `ANSWER`, is a merge agent that did not answer.
+into `ANSWER` unless the agent wrote it in its run. An exit 1 with `seat-run` is an error of the
+agent: read its kind in the `why`, as "A seat that failed" above says, and go on as
+`ask-merger.md` says for that error. Any other non-zero exit, or an empty `ANSWER`, is a merge
+agent that did not answer.
 
 The criteria read of `lem-panel` runs on this session's family: `lem cast run-dir SLUG` prints it
 (`family` codex, and `seat`, this session's).

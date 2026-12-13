@@ -11,6 +11,7 @@ import pytest
 from lem.adapters import (
     codex_plugins,
     codex_rollout,
+    codex_server,
     codex_start,
     codex_talk,
     codex_tokens,
@@ -36,6 +37,11 @@ ROLLOUT_FIXTURE = (
 )
 FIXTURE_THREAD = "019b0d1e-5a00-7d81-b2f6-0000000000a1"
 STAMP = "2026-12-10T02:00:00Z"
+ROOT = Path(__file__).resolve().parents[3]
+# The refusal of a Codex launch while Codex will skip Lem's PreToolUse hook, the `reach` hook
+# that holds the reach rule and the load fence (task 2 of the plan
+# `2026-12-12-codex-seats-must-fix-left-open`).
+REACH_HOOK_OFF = "codex-reach-hook-off"
 
 
 def record(kind: str, **fields: object) -> str:
@@ -239,6 +245,81 @@ def test_task_launch_keeps_model_effort_task_and_checkout_as_literal_words(
         "model_reasoning_effort=high",
         f"Read {brief} and follow it.",
     ]
+
+
+def listed_hooks(folder: Path, reach: dict[str, object] | None) -> bytes:
+    """Codex's answer to `hooks/list` for the checkout: each hook of Lem's `hooks/codex.json`,
+    by its event as Codex names it and its command, trusted and on, from the plugin in
+    `folder`; the `reach` hook of `preToolUse` with the fields of `reach` over those, or left
+    out when `reach` is None."""
+    manifest = json.loads((ROOT / "hooks" / "codex.json").read_text())["hooks"]
+    found: list[dict[str, object]] = []
+    for event, entries in manifest.items():
+        for entry in entries:
+            for hook in entry["hooks"]:
+                one: dict[str, object] = {
+                    "command": hook["command"],
+                    "eventName": event[0].lower() + event[1:],
+                    "pluginId": "lem@lem",
+                    "enabled": True,
+                    "trustStatus": "trusted",
+                    "sourcePath": str(folder / "hooks" / "codex.json"),
+                }
+                if event == "PreToolUse":
+                    if reach is None:
+                        continue
+                    one.update(reach)
+                found.append(one)
+    return json.dumps({"data": [{"cwd": "/repo", "hooks": found}]}).encode()
+
+
+@pytest.mark.parametrize(
+    "reach",
+    [
+        None,
+        {"enabled": False},
+        {"trustStatus": "untrusted"},
+        {"enabled": False, "trustStatus": "untrusted"},
+    ],
+)
+def test_a_codex_lead_opens_only_with_lems_reach_hook_trusted_and_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reach: dict[str, object] | None
+) -> None:
+    """Criterion 2 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: a Codex lead
+    whose PreToolUse hook Codex will skip runs `apply_patch` with no reach rule, so its launch
+    and its hand-over refuse, with a code of their own that names the hook and the step in
+    `/hooks`, while Lem's `reach` hook of `preToolUse` is absent, off or not trusted; with
+    both hooks trusted and on, the same launch opens."""
+    checkout = tmp_path / "repo"
+    folder = tmp_path / "codex-plugin"
+    (folder / ".codex-plugin").mkdir(parents=True)
+    (folder / ".codex-plugin" / "plugin.json").write_text(
+        json.dumps({"name": "lem", "version": "0.0.1"})
+    )
+    brief = checkout / ".lem/state/tasks/fix-it/session.md"
+    place = Place(checkout=checkout, home=tmp_path, environ={})
+    seat = Seat(agent="codex", model="chosen-model", effort="high")
+    answer = {"now": listed_hooks(folder, {})}
+
+    def query(_cwd: Path, _env: object, method: str, _args: object) -> bytes:
+        assert method == "hooks/list"
+        return answer["now"]
+
+    monkeypatch.setattr(codex_server, "query", query)
+    harness = harness_codex.bind(place)
+    words = shlex.split(harness.launch(seat, str(brief), checkout, None))
+    assert f"LEM_PLUGIN_ROOT={folder}" in words
+    assert harness.plugin_release(folder) == "0.0.1"
+    answer["now"] = listed_hooks(folder, reach)
+    for step in (
+        lambda: harness.launch(seat, str(brief), checkout, None),
+        lambda: harness.plugin_release(folder),
+    ):
+        with pytest.raises(Refusal) as refused:
+            step()
+        assert refused.value.code == REACH_HOOK_OFF, refused.value.code
+        assert "PreToolUse" in f"{refused.value.why} {refused.value.fix}"
+        assert "/hooks" in refused.value.fix
 
 
 @pytest.mark.parametrize(

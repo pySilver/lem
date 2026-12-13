@@ -4,30 +4,32 @@ A part of `../claude-code.md`, read when a landing starts the merge agent.
 
 ## ask-merger
 
-One agent, started as an expert is (`ask-experts`), on the `result.seat` that `lem land merge-review SLUG`
-prints: its `agent`, its `model` and its `effort`, each null when the seat leaves it out, which is
-then the agent's own default, and `seat`, the line as written. `BRIEF` is the path the `next` of
-`lem land merge-review SLUG` names (`paths`), the brief's `result.brief`, named by the proposed tip,
-the base the read is against, the round and the dispatch (`merge-brief-TIP-BASE-ROUND-N.md` in the
-task directory); `ANSWER` is the file beside it whose name says `answer` in the place of `brief`
-(`merge-answer-TIP-BASE-ROUND-N.md`), and `WORKTREE` the task's worktree. Give the agent that `BRIEF` and
-no other: a brief of a later base is another read.
+One agent on the `result.seat` that `lem land merge-review SLUG` prints, whatever its `agent`:
+`seat` is the line as written, which `lem seat show SLUG merger` prints too, the fallback's after
+a `lem seat failed`. `BRIEF` is the path the `next` of `lem land merge-review SLUG` names
+(`paths`), the brief's `result.brief`, named by the proposed tip, the base the read is against,
+the round and the dispatch (`merge-brief-TIP-BASE-ROUND-N.md` in the task directory); `ANSWER` is
+the file beside it whose name says `answer` in the place of `brief`
+(`merge-answer-TIP-BASE-ROUND-N.md`). Give the agent that `BRIEF` and no other: a brief of a later
+base is another read. Start it with the `Bash` tool, `run_in_background`:
 
-- `agent` is `claude`: the `Agent` tool with `subagent_type: "Plan"`, `run_in_background`, `model`
-  the seat's model (left out when it is null, so the session's own model answers), `effort` only when
-  the seat names one, and the prompt `Read BRIEF and follow it. Your reply is the review, and nothing
-  else.` The `Plan` agent has no edit or write tool. Write its reply into `ANSWER` word for word,
-  without the indent Claude Code puts before each line of a subagent's report.
-- `agent` is `codex`: the `Bash` tool with `run_in_background`, on the `codex exec` line of
-  `ask-experts` (`ask-experts.md`), with its quotes, this seat's `-m "MODEL"` only when it names a
-  model and `-c "model_reasoning_effort=EFFORT"` only when it names an effort, and this step's
-  `WORKTREE`, `ANSWER` and `BRIEF`.
+```bash
+lem seat run SLUG merger --brief BRIEF --report ANSWER
+```
 
-**When the merge agent's agent gives an error**, use the kind from `second-opinion.md` (`missing`,
-`login`, `tokens`, `usage-limit`, `model`): an exit of 127, `command not found` in `ANSWER.log`, or the agent's
-own message of no login, no tokens or a usage limit, or a model it does not know, in `ANSWER.log`
-or in the reply. A slow merge agent is no error: wait for it. Such an end is no review: record
-nothing of it with `--file`, and run
+Lem starts the seat's agent, model and effort in the task's worktree, read-only: a Claude merge
+agent gets the file tools and a shell in Claude Code's sandbox, which writes no file of the
+worktree, of its git folder or of the common git folder, so that no `git branch -f` of it moves a
+branch; a Codex one runs in Codex's read-only sandbox. Not a subagent of the `Agent` tool: its
+Bash has no sandbox, and the reach rule lets an agent you start write the task's worktree and move
+the task's branch. The command writes the agent's reply into `ANSWER`, unless the agent wrote that
+file in its run, and prints it as its reply.
+
+**When the merge agent's agent gives an error**, `lem seat run` exits 1 with the code `seat-run`,
+and its `why` holds the agent's own words. Use the kind from `second-opinion.md` (`missing`,
+`login`, `tokens`, `usage-limit`, `model`): `could not start` with no such file, or the agent's own
+message of no login, no tokens or a usage limit, or a model it does not know. A slow merge agent
+is no error: wait for it. Such an end is no review: record nothing of it with `--file`, and run
 
 ```bash
 lem seat failed SLUG merger --seat "LINE" --error KIND --said "ITS WORDS"
@@ -44,7 +46,7 @@ stays open. Mark this session as waiting for the owner (`mark-waiting`) first, t
 in one line, the last text of your turn, and wait for his "go on": then `lem seat again SLUG`,
 `lem land merge-review SLUG`, and start the agent from its dispatch.
 
-Any other non-zero exit, or no answer file, is a merge agent that did not answer: run `lem land
+Any other non-zero exit, or an `ANSWER` that is empty or not there, is a merge agent that did not answer: run `lem land
 merge-review SLUG --no-answer --tip TIP --base BASE --dispatch N`, TIP, BASE and N as below. It counts as a reply
 the step refuses: the first is refused, and the agent starts once more on the same `BRIEF` and
 `ANSWER`; the second end of that brief is recorded as a second refused reply is (below), and its

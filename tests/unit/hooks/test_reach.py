@@ -148,7 +148,16 @@ def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
 ) -> None:
     """A Codex lead, started in the main checkout, edits with `apply_patch`: Lem's Codex hooks
     run the reach rule before it, and each file the patch adds, updates, deletes or moves to
-    meets the rule of a Claude lead's edit tool."""
+    meets the rule of a Claude lead's edit tool.
+
+    Criterion 1 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: the rule reads a
+    patch's file lines as Codex's parser reads them (openai/codex rust-v0.176.1,
+    `streaming_parser.rs`): a header with spaces or a tab before it names a file outside an
+    update hunk, the path keeps a second space after the marker's own, so that it names a file
+    under a folder of one space, read from the `cwd`, and a line with a space before `***`
+    inside an update hunk is a context line, which names no file. A move line names a file
+    anywhere in an update hunk, after an `*** End of File` line too, which leaves Codex's move
+    open (review 1, must-fix 1)."""
     made = session(tmp_path, monkeypatch)
     matcher, selector = codex_pre_tool_use()
     assert re.search(matcher, "apply_patch"), matcher
@@ -172,6 +181,21 @@ def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
             f"*** Add File: {tree}/src/b.py\n+x\n*** Update File: {made.main}/setup.cfg",
             made.main / "setup.cfg",
         ),
+        (f"  *** Add File: {made.main}/x\n+x", made.main / "x"),
+        (f"\t*** Update File: {made.main}/README.md", made.main / "README.md"),
+        (
+            f"*** Add File: {tree}/src/b.py\n+x\n  *** Delete File: {made.main}/setup.cfg",
+            made.main / "setup.cfg",
+        ),
+        (f" *** Add File:  {tree}/x\n+x", made.main / f" {tree}/x"),
+        (f"*** Add File:  {tree}/x\n+x", made.main / f" {tree}/x"),
+        (
+            (
+                f"*** Update File: {tree}/src/a.py\n*** End of File\n"
+                f"*** Move to: {made.main}/setup.cfg\n@@\n-old\n+new"
+            ),
+            made.main / "setup.cfg",
+        ),
     )
     for text, path in refused:
         shown = answered(monkeypatch, made, patch(text, made.main), environ, selector)
@@ -182,6 +206,11 @@ def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
         ("*** Add File: src/b.py\n+x", tree),
         (f"*** Add File: {made.folder}/report.md\n+x", made.main),
         (f"*** Add File: {tmp_path.resolve()}/notes/draft.md\n+x", made.main),
+        (f"  *** Add File: {tree}/src/c.py\n+x", made.main),
+        (
+            f"*** Update File: {tree}/src/export.py\n@@\n *** Add File: README.md\n+y",
+            made.main,
+        ),
     )
     for text, cwd in passed:
         shown = answered(monkeypatch, made, patch(text, cwd), environ, selector)

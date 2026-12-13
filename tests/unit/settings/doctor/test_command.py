@@ -106,10 +106,8 @@ def test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_
     assert found["ok"] is False
     refusal = found["refusal"]
     assert isinstance(refusal, dict)
-    assert (refusal["code"], refusal["why"]) == (
-        "doctor",
-        "this machine lacks what Lem requires: git",
-    )
+    assert refusal["code"] == "doctor"
+    assert str(refusal["why"]).rpartition(": ")[2] == "git"
     result = ran.result()
     assert isinstance(result, dict)
     assert result["ok"] is False

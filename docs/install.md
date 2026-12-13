@@ -41,7 +41,8 @@ when you type `install`.
   thread of a task over its session.
 - [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
 - [plannotator@plannotator plugin](https://plannotator.ai/inbox/) of Claude Code, to bring your
-  reply in the Inbox back into the session of a task.
+  reply in the Inbox back into the session of a task. Lem needs it only when the session of a task
+  runs on Claude Code, the default of [`seats.session`](settings.md#seats).
 - [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
   for the explainer pages of the criteria, a changed criterion, a breaker and each pull request.
   Without it, a task stops before each page that needs it.
@@ -70,8 +71,11 @@ Plannotator sends an anonymous daily ping and daily usage totals from your compu
 [Plannotator's privacy policy](https://plannotator.ai/privacy) tells where to set them.
 
 If `claude plugin list` does not show the plugin `plannotator@plannotator`, add the marketplace
-`backnotprop/plannotator` and install the plugin from it. `lem doctor` fails while the plugin is
-not installed or is off. Do these steps before you start the task sessions.
+`backnotprop/plannotator` and install the plugin from it. When the session of a task runs on
+Claude Code, `lem doctor` fails while the plugin is not installed or is off. Do these steps before
+you start the task sessions. When `seats.session` names Codex, `lem doctor` does not look for the
+plugin. It fails while Codex does not have the tools of the Inbox
+([Set up Codex](#set-up-codex), step 7).
 
 While the Inbox does not run, a task cannot ask you a question of the Inbox. A line or the
 criteria of a talk, at the Mac, need no Inbox. A page of questions of a talk needs it: the page is
@@ -86,8 +90,9 @@ The mailbox chat wakes a task session through its hook in your Claude Code user 
 `~/.claude/settings.json`. Lem needs this hook on the `StopFailure` event too. A turn that ends on
 an error, such as the usage limit of your Claude plan, runs only the `StopFailure` hooks. Without
 this entry, a session that [waits for the plan limit](board.md#the-plan-limit) does not wake.
-`lem doctor` fails until the entry is there, and gives the block to add under `hooks`. Lem does
-not change this file.
+When the session of a task runs on Claude Code, `lem doctor` fails until the entry is there, and
+gives the block to add under `hooks`. When `seats.session` names Codex, `lem doctor` does not read
+this file: it looks only for `mailbox-chat.py` on your `PATH`. Lem does not change this file.
 
 ```json
 {
@@ -192,7 +197,8 @@ its line. Lem changes no file of your Codex settings.
     ```
 
 4. Open `/hooks` in Codex, and trust Lem's three hooks: `SessionStart`, `UserPromptSubmit` and
-   `PreToolUse`. When `/plugins` shows Lem as off, turn it on there.
+   `PreToolUse`. When `/plugins` shows Lem as off, turn it on there. Lem opens no Codex task
+   session while its `SessionStart` or `PreToolUse` hook is off or not trusted.
 5. For a Codex session, planner or reviewer, set up the Codex side of the
    [mailbox-chat recipe](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup):
    its `SessionStart` hook, trusted in `/hooks`, its rule that sends a reply, and the
@@ -206,4 +212,12 @@ its line. Lem changes no file of your Codex settings.
     mkdir -p ~/.agents/skills/backlog && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/backlog-picker/SKILL.md -o ~/.agents/skills/backlog/SKILL.md
     mkdir -p ~/.agents/skills/mailbox-chat && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/two-agent-mailbox-chat/SKILL-codex.md -o ~/.agents/skills/mailbox-chat/SKILL.md
     npx skills add backnotprop/plannotator/apps/skills/extra --global --agent codex --skill plannotator-visual-explainer --yes
+    ```
+
+7. For a Codex session, connect the Plannotator Inbox to Codex, then start a new Codex session.
+   While the Inbox runs and Codex does not have its tools, `lem doctor` gives this line with the
+   full path of `plannotator`:
+
+    ```bash
+    codex mcp add plannotator-inbox -- plannotator inbox mcp
     ```

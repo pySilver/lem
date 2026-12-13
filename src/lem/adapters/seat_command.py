@@ -16,10 +16,12 @@ if TYPE_CHECKING:
 class Access(Frozen, frozen=True, kw_only=True):
     """A one-shot read by default, or a worker with its reach, or a persistent pair seat. A
     reader that runs read-only commands (the merge agent) names its working directory in
-    `shell`, which its shell may read and not write."""
+    `shell`, which its shell may read and not write, and in `git` the worktree's own git folder
+    and the common git folder, which its shell may not write either."""
 
     reach: seat_profile.Reach | None = None
     shell: str | None = None
+    git: tuple[str, ...] = ()
     keep: bool = False
     resume: str | None = None
 
@@ -122,7 +124,7 @@ def claude_reach(access: Access) -> list[str]:
     Code's sandbox, which writes its worktree and the shared git folder of a linked worktree, and
     the task's folder that `--add-dir` adds (Claude Code's sandboxing docs, read 2026-12-11)."""
     if access.reach is None:
-        return ["--restricted", *CLAUDE_COMMON, *claude_reader(access.shell)]
+        return ["--restricted", *CLAUDE_COMMON, *claude_reader(access)]
     return [
         *CLAUDE_COMMON,
         "--permission-mode",
@@ -134,18 +136,20 @@ def claude_reach(access: Access) -> list[str]:
     ]
 
 
-def claude_reader(shell: str | None) -> list[str]:
+def claude_reader(access: Access) -> list[str]:
     """A reader's tools: the file tools, and for a reader with a shell the shell too, in Claude
-    Code's sandbox, which allows each command and writes no file of `shell`; with no
+    Code's sandbox, which allows each command and writes no file of `shell`, of the worktree's
+    own git folder or of the common git folder (`git`), which that sandbox would otherwise write
+    for a linked worktree, so that no `git branch -f` of the reader moves a branch; with no
     `excludedCommands`, its `lem` runs in the sandbox too, as a Codex reader's does."""
-    if shell is None:
+    if access.shell is None:
         return ["--tools", "Read,Glob,Grep"]
     sandbox = {
         "enabled": True,
         "failIfUnavailable": True,
         "allowUnsandboxedCommands": False,
         "autoAllowBashIfSandboxed": True,
-        "filesystem": {"denyWrite": [shell]},
+        "filesystem": {"denyWrite": [access.shell, *access.git]},
     }
     return [
         "--tools",

@@ -6,10 +6,10 @@ Onboarding runs it first, so a repository is never set up for a flow its machine
 Its result is one row per thing it looked for, `ok`, and after the rows the `brew` lines,
 which install each required or recommended program that is absent and that Homebrew ships.
 When a required row is not found the check is refused with exit 1, and the envelope keeps the
-rows beside the refusal: the owner reads what is missing and how to get it in the same rows as
-what is there. A row that is not required never fails it. It answers whatever the versions of
-the plugin and the app (`__main__.UNCHECKED`), and only reads: it starts nothing and writes
-nothing.
+rows beside the refusal: the owner reads what is missing or too old and how to get it in the
+same rows as what is there. A row that is not required never fails it. It answers whatever the
+versions of the plugin and the app (`__main__.UNCHECKED`), and only reads: it starts nothing and
+writes nothing.
 """
 
 import os
@@ -30,11 +30,11 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def refused(report: Report) -> Envelope:
     """The envelope of a check that failed: the rows, and the refusal that names the required
-    rows not found."""
-    missing = ", ".join(row.name for row in failing(report.rows))
+    rows that fail, absent or too old, which each row's detail tells apart."""
+    failed = ", ".join(row.name for row in failing(report.rows))
     said = Refused(
         code="doctor",
-        why=f"this machine lacks what Lem requires: {missing}",
+        why=f"this machine does not meet what Lem requires: {failed}",
         fix=(
             "each of those rows in the result says what Lem uses it for and how to get it "
             "(without_it, guide, line), and the result's brew lines install the absent "

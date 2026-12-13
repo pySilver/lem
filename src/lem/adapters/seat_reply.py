@@ -35,15 +35,24 @@ def completed(text: object, thread: object) -> Reply:
     return Reply(text=text, session_id=session_id)
 
 
+# The words of a failed turn whose error carries no message.
+NO_MESSAGE = "with no message"
+
+
 class Output(Frozen, frozen=True, kw_only=True):
     kind: str = msgspec.field(name="type")
     text: str | None = None
+
+
+class Failure(Frozen, frozen=True, kw_only=True):
+    message: str | None = None
 
 
 class Event(Frozen, frozen=True, kw_only=True):
     kind: str = msgspec.field(name="type")
     thread_id: str | None = None
     output: Output | None = msgspec.field(name="item", default=None)
+    error: Failure | None = None
 
     def message(self) -> str | None:
         """Only a completed agent message can supply final text."""
@@ -55,25 +64,38 @@ class Event(Frozen, frozen=True, kw_only=True):
             return self.output.text
         return None
 
+    def ended(self) -> bool:
+        """Whether this event completes the turn; refused, with the message of Codex's own
+        error, when it fails the turn."""
+        if self.kind == "turn.failed":
+            said = (self.error and self.error.message) or NO_MESSAGE
+            raise refused(f"Codex returned a failed turn: {said}")
+        return self.kind == "turn.completed"
+
 
 class Claude(Frozen, frozen=True, kw_only=True):
     kind: str = msgspec.field(name="type")
     subtype: str
     is_error: bool
     session_id: str
-    text: str = msgspec.field(name="result")
+    text: str = msgspec.field(name="result", default="")
 
 
 def claude(body: bytes) -> Reply:
-    """Only Claude Code's successful result is a final message."""
+    """Only Claude Code's successful result is a final message. An unsuccessful one keeps
+    Claude Code's own words, its result text or else its subtype, so that `lem seat failed`
+    reads a usage limit in them."""
     found = msgspec.json.decode(body, type=Claude)
     if found.kind != "result" or found.subtype != "success" or found.is_error:
-        raise refused("Claude Code returned an unsuccessful turn")
+        said = found.text.strip() or found.subtype
+        raise refused(f"Claude Code returned an unsuccessful turn: {said}")
     return completed(found.text, found.session_id)
 
 
 def codex(body: bytes) -> Reply:
-    """Codex writes diagnostics as items too. Only a completed turn supplies an answer."""
+    """Codex writes diagnostics as items too. Only a completed turn supplies an answer; a
+    failed one keeps the message of Codex's own error, so that `lem seat failed` reads a usage
+    limit in it."""
     thread, text = None, None
     ended = False
     for line in body.splitlines():
@@ -81,10 +103,7 @@ def codex(body: bytes) -> Reply:
         if event.kind == "thread.started":
             thread = event.thread_id
         text = event.message() or text
-        if event.kind == "turn.failed":
-            raise refused("Codex returned a failed turn")
-        if event.kind == "turn.completed":
-            ended = True
+        ended = event.ended() or ended
     if not ended:
         raise refused("Codex returned no completed turn")
     return completed(text, thread)

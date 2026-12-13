@@ -106,8 +106,8 @@ stage names. Lem starts the seat's agent, model and effort with the role's stand
 the brief: a Codex worker writes only in the task's worktree, its git folders and the task
 directory, and commits there by itself; a Claude worker keeps the developer's `CLAUDE.md`,
 skills, plugins and hooks. It prints the agent's last text as the reply, and writes the reply
-into `REPORT` when the agent wrote none. A persona of a lead's read of its criteria stays on the
-`Agent` tool (`lem-panel`). So does the landing's review agent of `stages/land.md`, which is no
+into `REPORT` unless the agent wrote that file in its run. A persona of a lead's read of its
+criteria stays on the `Agent` tool (`lem-panel`). So does the landing's review agent of `stages/land.md`, which is no
 worker of a seat: it starts as above, with `lem-builder` (else `lem:lem-builder`), whatever `lem
 seat show SLUG builder` prints, because it runs the review tool, which a worker of `lem seat run`
 cannot: a Codex worker has no network and no plugins, and a Claude worker's shell runs in a
