@@ -58,6 +58,43 @@ flowchart TD
    so it fails there. Tests first: the double of the git port records each call, so a red test
    names the prune call to remove before any code changes.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model GPT 6.3 Astra, effort high, as its pane's status line showed them
+  (the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; another family than the
+  defender). It sat alone; no stand-in.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The say-back agreed with the criteria and with the code (`src/lem/cli/uninstall/command.py:87`,
+`src/lem/cli/uninstall/repos.py` `removed_trees`), so there was no question 1. The talk had 4
+turns and 3 questions, within its bound of 14.
+
+The list, as the reviewer gave it:
+
+2. **The contract case of criterion 4 was optional** ("when the tester finds it worth it"), while
+   the double of the git port records calls only and cannot show the loss of the staged file.
+   Settled: Tasks now requires the contract case, with real git, a folder moved aside and back,
+   and checks of both the entry and the staged file (commit 5032d9f7f; `AGENTS.md`, "Checks": a
+   fact only git can show is a contract or journey case; rules 2 and 3 of `agents/lem-tester.md`).
+   The reviewer: closed, at the cause. Settled by the two, not checked by the review.
+3. **Node B of the chart said "starts with" an open task's slug**, which would keep `shop-fix`
+   beside an open `shop`; the code compares the whole name up to the first dot. Settled: node B
+   names that rule (commit dca5c2ef9; `repos.py:157-158`). Settled by the two, not checked by the
+   review.
+4. **"How it works" said the prune drops each entry whose folder is missing**, while a locked
+   worktree keeps its entry. Settled: the text says an unlocked one, and that a locked one keeps
+   its entry (commit e47149f01; git-worktree(1), "Details", the `locked` file). Settled by the two,
+   not checked by the review.
+
+No repair added a mechanism. No question was raised after the first turn. No addition was refused.
+
+What changed in the plan: task 1 makes the contract case of criterion 4 required and says its
+steps (question 2); "What it will not verify" says the folder is moved aside and back, in place of
+removed (question 2); the chart's node B (question 3) and the paragraph of "How it works" on the
+prune (question 4) say what the code and git do.
+
 ## Decisions
 
 - No documentation task. `docs/update.md` says "Lem removes each worktree with `git worktree
