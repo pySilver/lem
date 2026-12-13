@@ -416,7 +416,8 @@ Not in git:
   of a task, `<task>.probe-N`, that the session of the task or one of its agents makes with
   `lem probe add <task>`. `lem probe remove <task>` removes it, and so does the cleanup at the end
   of the task. A phase of a task does not end while a probe of it stays.
-- `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. The board
+- `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. Each hour,
+  the board server removes the files of an ended task that no later step of Lem reads. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
   and no pull request. Four parts of it are for
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
