@@ -111,9 +111,14 @@ tasks 4 and 5 fill this part.
 
 - The limits of the texts that shrink stay as they are; only the new texts get rows. The ask names
   only the rows of the new files, and a lower limit is the owner's word to give.
-- A cut of a patch rests on its header's claim that code holds the rule. The builder checks that
-  claim again on main's code (the function the header names) before each cut; the claims were
-  read at 547037dd3.
+- A cut of a patch rests on code of main that holds the rule the cut text gave. Before each cut
+  the builder reads that code: the function the header names when it holds the rule, else the
+  code a search of `src/lem` finds for it (the header of patch 03 names `phases.opened`,
+  `phases.preparing` and `green.found` for the whole file, but the lent place of a serial command
+  that waits for its lock, `stages/land.md`, step 4, is held by
+  `src/lem/app/landing/checks_serial.py::waits`, `checks_lend.py::waited` and `Lend.back`). The
+  report names that code for each cut it took. A cut whose rule the builder finds in no code stays
+  out and goes to "Cuts left out" with that reason. The headers were read at 547037dd3.
 - The moved texts change no word, but for a path inside them that the move makes wrong (a
   `SKILL_DIR` path, "this file", "step 3 of 'Read, in this order'"), which names the same place
   from the new file.
