@@ -17,8 +17,11 @@ Every repository installs Lem as a plugin from the newest release tag of this re
 the `version` changed. A commit on `main` reaches no project until a release is cut from it,
 except on a Mac that runs `main` (`lem use main`, `docs/main.md`): there each merge of Lem that
 lands on that Mac reaches its app, its board and each task session opened after it, in every
-project. A release is one push of a commit and its tag, on the owner's word (`AGENTS.md`, "A
-release"). The hour makes none. A session that loads this clone with
+project. A release is one push of a commit and its tag, made nightly and by hand with
+`scripts/release.py` (`AGENTS.md`, "A release"): by hand on the owner's word, and at night by the
+night's job, a script with no session, once its full run on `main` is green. That release is the
+one push a night makes, with the push of the tap's formula, the GitHub release and the start of
+the site's build that come with it. The hour makes none, and pushes nothing. A session that loads this clone with
 `claude --plugin-dir` reads the files of the main checkout as they are saved. So a change of a
 branch in the main checkout changes the running Lem of that session too.
 

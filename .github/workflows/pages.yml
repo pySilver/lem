@@ -1,7 +1,7 @@
 name: Pages
 
-# Started by hand only (the Actions tab, or `gh workflow run Pages`), after the source of Pages is set
-# to "GitHub Actions". One run makes the whole site in _site/: Zensical, at the version of uv.lock,
+# Started by hand (the Actions tab, or `gh workflow run Pages`) and by the last step of
+# scripts/release.py, after the source of Pages is set to "GitHub Actions". One run makes the whole site in _site/: Zensical, at the version of uv.lock,
 # builds the docs from docs/ into _site/docs/ (zensical.toml), and the landing page of landing/ goes to
 # _site/ itself, with the docs' 404 page for every address that is not there and a page at each old
 # address of a guide (/lem/NAME/, until 2026-11-27) that leads to /lem/docs/NAME/. The landing page takes its
