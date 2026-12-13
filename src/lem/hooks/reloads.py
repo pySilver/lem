@@ -65,8 +65,8 @@ LINE_MOST = 300
 
 
 def folder_of(environ: Mapping[str, str]) -> str | None:
-    """The folder of the tries in Lem's home when it is there; None otherwise, in Codex, which
-    has no module, and when the folder cannot be looked at."""
+    """The folder of the reload records in Lem's home, a try's or a load's, when it is there;
+    None otherwise, in Codex, which has no module, and when the folder cannot be looked at."""
     try:
         return tries_of(environ)
     except FAILURES:
@@ -74,7 +74,8 @@ def folder_of(environ: Mapping[str, str]) -> str | None:
 
 
 def tries_of(environ: Mapping[str, str]) -> str | None:
-    """The folder of the tries in Lem's home when it is there; None otherwise, and in Codex."""
+    """The folder of the reload records in Lem's home, a try's or a load's, when it is there;
+    None otherwise, and in Codex."""
     if environ.get("LEM_AGENT") == "codex":
         return None
     home = marker.home_of(environ)

@@ -26,7 +26,7 @@ In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV
 the session's Bash tool runs before each command, so that a `lem` of that session knows the plugin
 it loaded (for the older app's line after a usage error, `cli/older_app.py`). A reload fires no
 SessionStart, so after one that export still names the start's folder, and that `lem` takes the
-folder the reload loaded from the session's try in Lem's home (`reloads.plugin_now`). Where the
+folder the reload loaded from the session's record in Lem's home (`reloads.plugin_now`). Where the
 plugin is the link `current` of Lem's own build of `main` (`switch.py`) and the session has no
 `LEM_PLUGIN_COMMIT` yet, neither from its launch line nor from an earlier start in that file, it
 appends the commit that link names now: the launch line of `lem session open` writes it first, and
@@ -37,8 +37,8 @@ the one the session started on. And it says, as a `systemMessage` shown to the o
 app's line when this app is behind the plugin (`versions.older_app`, given by `main.run`; a plugin
 behind the app says nothing, since the session goes on and takes the new release at a reload or at
 its next phase), the line of a reload of the plugin that loaded a copy with no module to check in
-(`reloads.py`, read only where Lem's home holds a reload's try), and the line of another `lem`
-first on the PATH (`other.py`): the hook's own PATH
+(`reloads.py`, read only where Lem's home holds the folder of the reload records), and the line
+of another `lem` first on the PATH (`other.py`): the hook's own PATH
 in Claude Code, whose Bash tool inherits it, and in Codex the PATH Codex's shell tool gives the
 agent (`codex_path.py`), with no line when that PATH cannot be known. Claude Code's hooks
 reference, read 2026-11-25: a SessionStart hook's plain stdout is context for Claude, and
@@ -86,7 +86,7 @@ def started(environ: Mapping[str, str], *, read: bool = False) -> Started:
     """Take off the lines of an open of the pane when a new conversation starts there
     (`open_lines`), and put a task's session on record; the event and the task's context it
     gives. The event is read only for a pane that holds a line, a session that may be a
-    task's, or when `read` asks for it (a reload's try in Lem's home)."""
+    task's, or when `read` asks for it (the folder of the reload records in Lem's home)."""
     pane_file = open_lines.file_of(environ)
     carries = where.may_carry(environ)
     found = raw.event() if pane_file or carries or read else {}
