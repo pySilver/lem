@@ -24,7 +24,9 @@ def opened() -> Story:
     return story
 
 
-def test_a_base_that_moved_again_after_the_safe_read_is_refused_and_rebased_again() -> None:
+def test_a_base_that_moved_again_after_the_safe_read_is_refused_and_rebased_again() -> (
+    None
+):
     story = opened()
     story.merge_review(SAFE)
     story.effect(base="8" * 40, base_tree="6" * 40)
