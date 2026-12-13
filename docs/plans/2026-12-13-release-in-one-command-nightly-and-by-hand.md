@@ -63,7 +63,9 @@ flowchart TD
    last tag; the version in the three files and the marketplace `ref`; `uv sync --locked`;
    `.venv/bin/python -I -B tests/unit/store/move_before.py PREVIOUS`; `.venv/bin/python -I -B
    tests --level release`; the commit, the tag and `git push --atomic origin main vNUMBER`
-   (criterion 1, up to its step 4). Each step is one named entry, run in order, its output kept;
+   (criterion 1, up to its step 4). Each step is one named entry, run in order, its output kept,
+   and its line printed with a flush as it ends, as `tests/__main__.py` flushes each level's line,
+   so a child killed at a time limit has given its lines so far (decision 19, question 7);
    the first red stops the run, prints `red at: NAME` and the output's last lines, and exits 1
    (criterion 2). Before the push, and at a push that origin refuses, a red moves the checkout
    back, and moves back only what the script made (question 3 of the plan talk): a file the
@@ -74,13 +76,18 @@ flowchart TD
    that release commit; and `uv sync --locked` runs again once the files are back, so the `.venv`
    says the old version. It never pushes to undo, and it touches no untracked file. The start
    checks of criterion 4 make the start clean; the byte and commit checks keep an edit or a
-   commit that came during the run.
+   commit that came during the run. One window stays (decision 17, question 3): an edit of
+   `tests/unit/store/before.py` saved while `move_before.py` waits for its child is lost by
+   `move_before.py` itself, as in a release by hand today; the release stays in the checkout that
+   criteria 1, 2 and 4 name.
    **The commit that passed the full run is the commit that is released** (question 2): the
    script keeps the commit it started on, and after the full run, before the commit and before
-   the push it checks that `HEAD` is still that commit (then the release commit on it); a `HEAD`
-   that moved, as the board server's `lem land merged` moves the main checkout after a merge
-   (`src/lem/app/landing/merged.py:followed`), is red at `main moved during the release`, with
-   the restore above.
+   the push it checks that `HEAD` is the branch `main` (`git symbolic-ref`) and still that commit
+   (then the release commit on it); a `HEAD` that moved, as the board server's `lem land merged`
+   moves the main checkout after a merge (`src/lem/app/landing/merged.py:followed`), or a switch
+   to another branch at the same commit, whose release commit `git push --atomic origin main
+   vNUMBER` would leave off origin's `main` while it pushes the tag (decision 16), is red at
+   `main moved during the release`, with the restore above.
    **The last release is origin's** (question 8): the last tag is the greatest `vX.Y.Z` that
    `git ls-remote --tags origin` lists, never a local tag alone; a local tag of the new number
    that origin does not hold refuses the start, with `git tag -d vNUMBER` as its fix.
@@ -93,8 +100,9 @@ flowchart TD
    **The repository is named, never taken from the environment** (question 4): each git and gh
    call runs with an environment that has no `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
    `GIT_INDEX_FILE`, `GH_REPO` and `GH_HOST`, as `src/lem/adapters/forge_gh_shell.py:cleaned` and
-   `tests/unit/store/move_before.py:git` drop them, and each gh call names its repository with
-   `--repo` (`pySilver/lem`, or `pySilver/homebrew-tap` for the tap's clone).
+   `tests/unit/store/move_before.py:git` drop them, and each gh call names its repository:
+   `gh release create` and `gh workflow run` with `--repo pySilver/lem`, and `gh repo clone` by
+   its positional argument `pySilver/homebrew-tap`, since it takes no `--repo` (decision 14).
    The no-release line says `no release: no new commit since vPREVIOUS`
    (criterion 3); `--full-run-green` takes a short or a full hash and compares what it names with
    `HEAD` (criterion 5).
@@ -122,9 +130,13 @@ flowchart TD
    release, so the owed `gh release create` names a file that is there. The formula's version is
    the one the script read in its clone of the tap; a red before the clone says `the tap's
    formula: not read`, never a guessed version. A `sha256` not yet computed is given as its
-   command (`curl -sL URL | shasum -a 256`). **A tap push whose answer is lost** (question 5):
+   command, `curl -fsSL -o FILE URL && shasum -a 256 FILE`, which gives no digest when the
+   download fails (decision 20). **A tap push whose answer is lost** (question 5):
    when the push of the tap exits non-zero, the script reads the tap's `main` with
-   `git ls-remote`; when it names the script's commit, the tap step is green.
+   `git ls-remote`; when it names the script's commit, the tap step is green; when it names
+   another commit, the red says the version read in the clone; when the read-back fails too, the
+   red says that the tap's state is unknown, with the read-back command to run, and no version as
+   the tap's (decision 18).
    The
    changelog's groups come in a fixed order, `feat`, `fix`, `perf`, `refactor`, `docs`, `test`,
    `chore`, then each other type by name, then `other`, and a group with no subject is left out
@@ -181,7 +193,8 @@ flowchart TD
   standard output; the night's job sends its last lines to the owner's Inbox on every exit of the
   script, green (the release, with the look at the site still owed) and red, as it does for the
   full run (question 7). The report gives the job's change, in as few lines as it needs:
-  - before its full run, the job fetches `origin main` with `--tags --prune-tags --force`, so its
+  - before its full run, the job fetches `origin main` with `--prune --prune-tags --tags
+    --force` (decision 15: `--prune-tags` acts only with `--prune`, git-fetch(1)), so its
     clone holds origin's tags and no tag a killed run left (question 6: today its clone's newest
     tag is `v0.4.3`, and its full run of 2026-12-13 was red at the cases that read `v0.4.30` and
     `v0.4.31`, `~/.cache/lem-full-on-main/last-run.log`);
@@ -271,6 +284,26 @@ The list, as the reviewer gave it:
 10. **Two more texts say "by hand"** (task 3): `docs/main.md:38` and the comment of
     `.github/workflows/pages.yml`. Repaired in 73c05705d. Closed, at the cause; settled by the
     two, not checked by the review.
+
+The ladder after the talk (`stages/plan.md`, step 5) settled each design choice at its first
+level, the question gate, and the plan takes each pick (`lem decisions list`):
+
+- question 2, decision 16, checkable: the reversed side, the checks also take the branch
+  `main` (a probe: the push of `main` and the tag from another branch at the start commit
+  exited 0 with origin's `main` left behind and the tag on the release commit);
+- question 3, decision 17, cheap: the kept side, with the window inside `move_before.py`'s run
+  named in task 1 (a release by hand today has the same window);
+- question 4, decision 14, checkable: the reversed side, `--repo` for `gh release create` and
+  `gh workflow run`, the positional argument for `gh repo clone` (`gh repo clone --help`);
+- question 5, decision 18, checkable: the reversed side, the tap's state is unknown when its
+  push and its read-back both fail (the plan's own "never a guessed version");
+- question 6, decision 15, checkable: the reversed side, `--prune --prune-tags --tags --force`
+  (git-fetch(1));
+- question 7, decision 19, checkable: the reversed side, each step's line flushed as it ends (a
+  probe: a plain `print` left `late.stdout` `None` at a timeout, a flushed one did not);
+- question 9, decision 20, checkable: neither drafted side; the judge's third option, `curl
+  -fsSL -o FILE URL && shasum -a 256 FILE` (a probe: both piped forms printed the digest of
+  empty input after a failed download, with exit 0).
 
 Each mechanism a repair added, with the decision it sits on and the reviewer's word:
 
