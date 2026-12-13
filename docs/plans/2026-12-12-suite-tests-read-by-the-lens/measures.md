@@ -52,26 +52,30 @@ plan. The count of functions is also that of `inventory.py list` on a copy of 88
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch, 0835ffc99
+## The branch and its base, f61858825
 
-Counted on 2026-12-13 in the task's worktree at 0835ffc99, after the read of tasks 2 to 4 and the
-helpers of task 5; the commits after it change only this folder.
+The branch was rebased onto f61858825 after the read, and that base holds more tests than
+887ac9dae: the merges of `main` between the two. So the branch is counted against f61858825 too,
+the base of the pull request, by the same commands. Both were counted on 2026-12-13: the branch in
+the task's worktree at 44347be07, after review 1's cases came back (the commits after it change
+only this folder and the plan), and the base in a probe of f61858825 (`lem probe add`, removed
+after the count).
 
-**Test functions: 762**: the 826 of the base less the 64 that the record removes
-(`check_record.py`: 23 for no topic and 41 for the same break). The 127 kept functions of the
+**Test functions: 892 on the branch, 951 on f61858825**: the 59 that the record removes
+(`check_record.py`: 23 for no topic and 36 for the same break). The 132 kept functions of the
 suite stay, some with fewer rows (decision 4 of the plan).
 
-| Level | Folders | Collected | The base |
-|---|---|---:|---:|
-| gates | `tests/gates.py` | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,094 | 1,549 |
-| model | `tests/model` | 33 | 33 |
-| histories | `tests/histories` | 16 | 16 |
-| contract | `tests/contract` | 50 | 61 |
-| journeys | `tests/journeys` | 79 | 83 |
-| hooks | `tests/hooks` | 38 | 56 |
-| browser | `tests/browser` | 12 | 16 |
-| release | `tests/release` | 4 | 4 |
+| Level | Folders | The branch | f61858825 | 887ac9dae |
+|---|---|---:|---:|---:|
+| gates | `tests/gates.py` | 8 | 8 | 8 |
+| unit | `tests/unit tests/ledger` | 1,318 | 1,754 | 1,549 |
+| model | `tests/model` | 33 | 33 | 33 |
+| histories | `tests/histories` | 16 | 16 | 16 |
+| contract | `tests/contract` | 58 | 68 | 61 |
+| journeys | `tests/journeys` | 83 | 86 | 83 |
+| hooks | `tests/hooks` | 51 | 63 | 56 |
+| browser | `tests/browser` | 12 | 16 | 16 |
+| release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 1,334 collected cases, against 1,826 on the base. Without `release`: 1,330,
-against 1,822. No level reported an error of collection.
+All nine levels: 1,583 collected cases on the branch, against 2,048 on f61858825. Without
+`release`: 1,579, against 2,044. No level reported an error of collection.
