@@ -22,8 +22,10 @@ of the task at the front of the merge line on a moved base
   (`why="conflict"`, the proposed tip, the proposal's moment and the base), so that the conflict
   duty's count (`wakes.since`) finds it and sends no second wake; any other stop with the reason
   `refused`, whose answer with no refusal on record is `lem land next SLUG`, counted since the
-  stop line. No wake goes once a proposal came after the stop line, nor while the session's turn
-  runs (`wakes.turning`), nor for a parked task.
+  stop line, for the proposed tip and the base, so that the merge duty's wake of an open task
+  whose step the stop gave its session (`merge_wakes.py`, `wakes.for_base`) finds it and sends
+  no second wake. No wake goes once a proposal came after the stop line, nor while the
+  session's turn runs (`wakes.turning`), nor for a parked task.
 - A run that ended with no stop line (a kill, a fault before its lock, a death while the
   server was down) in the round the server's start opened: while this server keeps no child for
   the task, no process holds its run lock, and the task's due step is no longer the server's,
@@ -198,11 +200,11 @@ def owed(record: Record, bases: Bases) -> waking.Aim | None:
         return None
     if proposed.at > line.at:
         return None
+    base = bases.for_task(record).base
     if line.line == front_stop.CONFLICT:
-        base = bases.for_task(record).base
         since = proposed.at
         return waking.Aim(why="conflict", head=proposed.tip, base=base, since=since)
-    return waking.Aim(why=WHY, head=line.head, since=line.at)
+    return waking.Aim(why=WHY, head=line.head, base=base, since=line.at)
 
 
 def waits(record: Record) -> bool:

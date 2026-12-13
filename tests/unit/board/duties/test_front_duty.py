@@ -168,6 +168,26 @@ def test_a_stop_of_the_run_wakes_the_session_once_and_starts_no_run(
     assert runs.started == []
 
 
+def test_a_refused_start_of_the_open_task_wakes_its_session_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 7, a step that refuses: the server's `start` of `export-notes`, open at the
+    front on the moved base `b2`, was refused at 10:45 (a file nobody committed in its
+    worktree), and its stop line gives the start to the session. The front duty and the merge
+    duty both owe that session its wake in one look; it gets one, for the proposed tip and
+    `b2`, and no second one at the next look nor after a restart."""
+    shop = Shop(tmp_path)
+    shop.base("b2")
+    runs = Runs(monkeypatch)
+    stored(shop, stopped(approved_on_a1(), front_stop.REFUSED, TIP, at(10, 45)))
+    once = [(front.WHY, TIP, shop.sha("b2"))]
+    assert shop.look() == once
+    assert shop.look() == once
+    shop.restart()
+    assert shop.look() == once
+    assert runs.started == []
+
+
 def aims(
     woken: list[tuple[str, str | None, str | None]],
 ) -> list[tuple[str, str | None]]:
