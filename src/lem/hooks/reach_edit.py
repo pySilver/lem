@@ -112,8 +112,9 @@ def free(path: str, task: reach_place.Task) -> bool:
 
 def recorded(path: str) -> str | None:
     """Why an edit of `path` in the task's folder is refused: it is one of Lem's own records
-    there; None for any other file."""
-    name = path.rpartition("/")[2]
+    there, its name read with no regard to case (`Task.JSON` is `task.json` on a volume that
+    does not tell case apart); None for any other file."""
+    name = path.rpartition("/")[2].casefold()
     if name != reach_place.RECORD and not name.endswith(RECORD_ENDS):
         return None
     return (
