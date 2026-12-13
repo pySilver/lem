@@ -1,17 +1,23 @@
 """The read of the owner's picks from a repository's review thread: one reply that answers several
 questions saves each pick once, for the finding its question's `MESSAGE/KEY` names; a pick on a
 review that a newer one replaced counts for its own finding and for no other; and no answer writes
-nothing (`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 3, criteria 1, 2 and 5).
+nothing (`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, tasks 3 and 4, criteria 1, 2 and
+5).
 
 The records and the reviews are written by the app's own add, verdict, review and tell on the fake
 Inbox, as part 1's case writes them (`test_repository_review.py`); the owner answers in the fake's
-review thread, and `review_picks.taken` reads his picks, as the board's look, `lem proposals
-review` and the tell after its send call it. Each check reads the records the picks wrote, so a
-read that a later call makes first (the tell's own read after its send) changes none of them.
+review thread. His picks are read where Lem reads them: criterion 1's first read is `lem proposals
+review` before its choice (`review_due.reviewed` with the Inbox), criterion 2's is the tell after
+its send, and each later read is `review_picks.taken`, as the board's look calls it. The last case
+checks the fake itself: a question that a `Replaces:` line names takes no later answer, as in the
+Inbox, which criterion 2's case rests on (task 1).
 """
 
 from typing import TYPE_CHECKING
 
+import pytest
+
+from fakes.plannotator import FakePlannotator
 from lem.addons.proposals import (
     listing,
     review_due,
@@ -21,6 +27,8 @@ from lem.addons.proposals import (
     telling,
 )
 from lem.addons.proposals.listed import DroppedOne
+from lem.kernel.errors import Refusal
+from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import reviewer_items
 from unit.addons.flow.test_repository_review import MON, TUE, WED, Lem, at, monday
@@ -87,13 +95,15 @@ def test_one_reply_saves_keep_on_question_1_and_drop_on_question_3_once(
         thread_of(lem), {asked[0][1]: KEEP, asked[2][1]: DROP}, "Q1 Keep, Q3 Drop"
     )
 
-    taken = review_picks.taken(lem.inbox, lem.state, TUE)
+    # Tuesday's `lem proposals review` reads his picks before it chooses.
+    due = review_due.reviewed(lem.state, lem.checkout, TUE, inbox=lem.inbox)
 
-    assert {(one.finding, one.pick) for one in taken.picks} == {
+    assert {(one.finding, one.pick) for one in due.picks} == {
         (first, "keep"),
         (third, "drop"),
     }
-    assert taken.not_taken == ()
+    assert due.not_taken == ()
+    assert [one.name for one in due.findings] == [second, fourth]
     assert states(lem) == {
         first: "kept",
         second: "open",
@@ -131,13 +141,14 @@ def test_a_pick_on_a_replaced_review_counts_for_its_own_finding_and_no_other(
     # His reply to Monday's message picks Keep on its question 2, after Tuesday's choice and
     # before Tuesday's send replaces Monday's questions.
     lem.inbox.owner_answers(thread_of(lem), {monday_key: KEEP}, "Q2 Keep")
-    assert told_after(lem, TUE, due).went == "review"
+    # Tuesday's tell reads his picks once, after its send.
+    told = told_after(lem, TUE, due)
+
+    assert told.went == "review"
+    assert [(one.finding, one.pick) for one in told.picks] == [(two_messages, "keep")]
     tuesday_asked = questions(lem, 2)
     assert tuesday_asked[3][0] == two_messages
     assert monday_asked[3][0] != two_messages
-
-    review_picks.taken(lem.inbox, lem.state, TUE)
-
     every = set(found) | set(tuesday_found)
     assert states(lem) == {
         name: "kept" if name == two_messages else "open" for name in every
@@ -172,3 +183,37 @@ def test_with_no_answer_two_days_of_reads_write_nothing(tmp_path: Path) -> None:
     assert backlog(lem) == []
     assert states(lem) == dict.fromkeys(found, "open")
     assert dropped(lem) == []
+
+
+def block(prompt: str, replaces: str = "") -> str:
+    """A question block of a review, Keep or Drop, with the line of the ids it replaces."""
+    line = f"\nReplaces: {replaces}" if replaces else ""
+    return f":::question\n{prompt}{line}\n- Keep\n- Drop\n:::\n"
+
+
+def test_the_fake_inbox_lets_no_answer_go_on_a_question_a_replaces_line_names() -> None:
+    fake = FakePlannotator()
+    first = fake.send(
+        Message(thread="review", body=block("Wait?") + block("Retry?") + block("Time?"))
+    )
+    opened, picked, sent = (f"{first.message_id}/{one.key}" for one in first.questions)
+    fake.owner_picks(picked, KEEP)
+    fake.owner_answers(first.thread_id, {sent: DROP}, "Q3 Drop")
+
+    fake.send(
+        Message(thread="review", body=block("Wait?", f"{opened}, {picked}, {sent}"))
+    )
+
+    states = {name: fake.states[name] for name in (opened, picked, sent)}
+    assert states == {opened: "superseded", picked: "superseded", sent: "sent"}
+    fake.owner_answers(first.thread_id, {opened: KEEP, picked: KEEP}, "Q1 Q2 Keep")
+    assert (fake.states[opened], fake.states[picked]) == ("superseded", "superseded")
+    assert opened not in fake.answers
+    assert fake.answers[picked][1] is None
+    messages = len(fake.messages)
+
+    with pytest.raises(Refusal) as refused:
+        fake.send(Message(thread="review", body=block("Name?", "msg_99/q-1")))
+
+    assert refused.value.code == "plannotator-invalid_supersedes"
+    assert len(fake.messages) == messages
