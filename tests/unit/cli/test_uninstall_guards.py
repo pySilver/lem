@@ -1,5 +1,6 @@
 """`lem uninstall` and the owner's files: rows C133 to C137 of area 8 of the merged list
-(`docs/plans/2026-12-10-suite-owners-files.md`, task 3).
+(`docs/plans/2026-12-10-suite-owners-files.md`, task 3), and the git calls of the answer `all`
+(`docs/plans/2026-12-13-uninstall-keeps-worktrees-outside-lem.md`, criteria 1 and 2).
 
 Each case runs in `tmp_path`: Lem's home, Claude Code's folder and cronn's folder are named there
 by the environment, git is a stub of the port, and the board server is never asked.
@@ -9,7 +10,7 @@ import json
 import shutil
 import tempfile
 from typing import TYPE_CHECKING
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import click
 import pytest
@@ -66,6 +67,12 @@ def stub_git() -> Mock:
     git.worktree_remove.side_effect = lambda _root, tree: shutil.rmtree(tree)
     git.said.return_value = ""
     return git
+
+
+def pruned(git: Mock) -> list[object]:
+    """Each recorded call of the git port that prunes: a method named for it, or `prune` among
+    its words, as `git.said(root, "worktree", "prune")` gives it."""
+    return [one for one in git.mock_calls if "prune" in one[0] or "prune" in one.args]
 
 
 def test_only_lems_exact_allow_rules_are_removed(tmp_path: Path) -> None:
@@ -236,3 +243,49 @@ def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
     assert all("branch" not in call.args for call in git.said.call_args_list)
     assert tree.is_dir() == (case != "his file")
     assert trees.is_dir()
+
+
+def test_all_removes_each_ended_worktree_by_itself_and_keeps_its_branch(
+    tmp_path: Path,
+) -> None:
+    """Criterion 1: with `all`, the folder of the ended task goes by one `git worktree remove`,
+    its branch stays, and no prune runs over the repository's other worktrees."""
+    root = tmp_path / "repo"
+    branch = f"fix/{ENDED}"
+    tasks.create(root / places.STATE, record(ENDED, status="dropped", branch=branch))
+    tree = root / ".lem" / "worktrees" / ENDED
+    tree.mkdir(parents=True)
+    git = stub_git()
+    repo = repos.Repo(root=root, open=(), trees=(tree,), branches=(branch,))
+    report = Report()
+    repos.cleaned(git, repo, report, remove=True)
+    assert git.worktree_remove.call_args_list == [call(root, tree)]
+    assert pruned(git) == []
+    git.branch_delete.assert_not_called()
+    assert all("branch" not in one.args for one in git.said.call_args_list)
+    assert any(branch in one for one in report.kept)
+
+
+@pytest.mark.parametrize("held", [(), (OPEN,)], ids=["empty", "open only"])
+def test_all_runs_no_git_worktree_step_when_no_lem_worktree_may_go(
+    tmp_path: Path, held: tuple[str, ...]
+) -> None:
+    """Criterion 2: with `all`, an empty `.lem/worktrees/`, or under `--force` one that holds
+    only the folder of an open task, gets neither `git worktree remove` nor a prune."""
+    root = tmp_path / "repo"
+    for slug in held:
+        tasks.create(root / places.STATE, record(slug))
+    trees = root / ".lem" / "worktrees"
+    trees.mkdir(parents=True)
+    for slug in held:
+        (trees / slug).mkdir()
+    git = stub_git()
+    repo = repos.Repo(
+        root=root,
+        open=held,
+        trees=tuple(trees / slug for slug in held),
+        branches=(),
+    )
+    repos.cleaned(git, repo, Report(), remove=True)
+    git.worktree_remove.assert_not_called()
+    assert pruned(git) == []
