@@ -11,29 +11,38 @@ Size: full, because the cut is a new rule over every ended task's folder, run by
    2. Its folder holds about 180 files: `task.json`, `task.md`, `criteria.md`, `report.md`, `merge-review.md`, three explainer pages, two revmux rounds with their agent transcripts, five check logs, expert folders and pull request drafts.
    3. After the cut, it keeps `task.json`, `task.md`, `criteria.md`, `report.md`, `merge-review.md`, the explainer pages, the reviews' results and its one failed check log: about 20 files.
    4. The revmux agent transcripts, the passed check logs, the drafts and the expert folders are gone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_permitted_files.py::test_a_landed_task_keeps_only_the_files_of_the_list` in `tests/unit/store/test_permitted_files.py`
 2. A check log goes when its command passed, and a check log stays with all its bytes when its command failed in any run.
    1. Run 1 of task `fewer-lem-commands` failed, and its log `checks/r1-1-1dce24037b48.log` has 7,658 lines.
    2. Run 2 passed, with its own log.
    3. After the cut, the log of run 1 is there with its 7,658 lines, and the log of run 2 is gone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_permitted_files.py::test_a_failed_log_stays_and_a_passed_log_goes_also_when_a_report_names_it` in `tests/unit/store/test_permitted_files.py`
 3. The board shows a check whose log is gone with its result and its last line and no link, on the tab Checks and review and on the Timeline, and the page opens with no error.
+   - no test: a view of the board of a check whose log is gone, which reaches no topic; task 3 changed no file, since the board of the base already omits the link (`src/lem/board/views/checks/commands.py`, `output`), and its look on the boards of 0.4.32 and of the branch is in `reports/03-board-with-a-gone-log.md` of the task directory
 4. A dropped task keeps every file that /lem resume reads, so resuming it after the cleanup brings back the same notes, documents, pictures and brief as resuming it before.
    1. Task `gift-note-in-export` was dropped at breaker 2, with `handoff.md`, `breaker-2.md`, `brief.md` and two pictures in `media/`.
    2. The cut runs after its cleanup.
    3. `/lem resume gift-note-in-export` makes a new task with the same notes, breaker document, pictures and brief as it made before the cut.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_permitted_files.py::test_a_dropped_task_keeps_every_file_a_resume_reads` in `tests/unit/store/test_permitted_files.py`
 5. When a task only answered a question, Lem keeps the written answer and every file the answer names as evidence, and deletes the rest of that task's folder.
    1. Task `load-over-forty-on-this-mac` was answered, and its `investigation.md` names the folder `load-probe/` as its measurements.
    2. After the cut, `investigation.md` and every file of `load-probe/` are there, and the other files of the folder are gone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_permitted_files.py::test_an_answer_keeps_its_report_and_every_file_it_names_as_proof` in `tests/unit/store/test_permitted_files.py`
 6. Lem cuts no file of a task while its landing has not ended, or while its session or one of its agents still works on it.
    1. Task `export-notes-in-order` lands at 10:00, and the board's server ends its cleanup at 10:02.
    2. Its session still runs its own part of the cleanup and writes `handoff.md` at 10:20.
    3. At 10:30 the hourly prune finds the task with activity in the last hour, and cuts nothing.
    4. At 11:30 the task has had no activity since 10:20, and the prune cuts it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_young_cut.py::test_a_task_whose_landing_has_not_ended_or_that_had_activity_in_the_hour_keeps_every_file` in `tests/unit/store/test_young_cut.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_young_cut.py::test_a_write_after_the_walk_stops_the_cut_at_that_file` in `tests/unit/store/test_young_cut.py`
 7. The hourly prune gives each task that ended before this change the same cut, and says what it removed; a task that has not ended loses no file.
    1. On the first hourly run after the update, 233 landed tasks are in the state folder, each quiet for more than an hour.
    2. The run cuts each one to its permitted files, and the server's log gives the count of tasks, files and bytes it removed.
    3. Task `one-order-rule-for-the-merge-line-and-the-queue`, which is `ready`, keeps every file.
    4. `lem prune --dry-run` shows the same cut and removes nothing.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_young_cut.py::test_each_quiet_ended_task_keeps_its_permitted_files_and_a_task_not_ended_every_file` in `tests/unit/store/test_young_cut.py`
 8. An older release of Lem still reads the record of a task after the cut: release 0.4.32 opens its `task.json`, and the board of 0.4.32 shows the task.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_young_cut.py::test_the_cut_writes_nothing_into_the_record` in `tests/unit/store/test_young_cut.py`
 
 ## How it works
 
