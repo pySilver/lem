@@ -13,8 +13,10 @@ refuses, with the reason and the fix, a checkout that is not on `main`, has a ch
 file (staged or not; an untracked file does not count), or is not at `origin/main`, ahead or
 behind; a `--full-run-green` commit that is not `HEAD`; and a local tag of the next number that
 origin does not hold. The last release is origin's: the greatest `vX.Y.Z` that
-`git ls-remote --tags origin` lists. With no commit since it but `chore(release)` ones, the script
-says `no release: no new commit since vPREVIOUS`, runs no step and exits 0.
+`git ls-remote --tags origin` lists. With no commit since it but release commits, each one whose
+whole subject is `chore(release): Lem NUMBER` (`RELEASE_SUBJECT`), the script says `no release:
+no new commit since vPREVIOUS`, runs no step and exits 0. Any other subject counts as new work and
+goes into the changelog, a `chore(release)` one with other words too.
 
 The commit that passed the full run is the commit that is released: after the full run, before
 the commit and before the push, `HEAD` must be the branch `main` at the commit the script started
@@ -109,7 +111,8 @@ REF = re.compile(r'("ref"\s*:\s*"v)[^"\n]*(")')
 TAG = re.compile(r"refs/tags/v([0-9]+)\.([0-9]+)\.([0-9]+)")
 PEELED = "^{}"
 MAIN = "refs/heads/main"
-RELEASE_SUBJECT = "chore(release)"
+# The whole subject of a release commit, NUMBER of three numbers; any other subject is new work.
+RELEASE_SUBJECT = re.compile(r"chore\(release\): Lem [0-9]+\.[0-9]+\.[0-9]+")
 # How many of a red step's last lines the red shows.
 TAIL = 20
 LEM_REPO = "pySilver/lem"
@@ -388,7 +391,7 @@ def last_release() -> tuple[str, str]:
 
 
 def new_commits(release: Release) -> int:
-    """How many commits since the last release are not a `chore(release)` commit."""
+    """How many commits since the last release are not a release commit."""
     log = git("log", "--format=%s", f"{release.previous_commit}..HEAD")
     if log.code:
         raise Refused(
@@ -396,7 +399,7 @@ def new_commits(release: Release) -> int:
             "git fetch origin --tags, then run the script again",
         )
     return sum(
-        1 for subject in log.out.splitlines() if not subject.startswith(RELEASE_SUBJECT)
+        1 for subject in log.out.splitlines() if not RELEASE_SUBJECT.fullmatch(subject)
     )
 
 
@@ -533,10 +536,10 @@ def tag(release: Release) -> str:
 def changelog(subjects: list[str]) -> str:
     """The short changelog of these commit subjects: each once, as git prints it, under a
     heading for its type, in the order of `GROUPS`, then each other type by name, then
-    `other` for a subject with no type; no `chore(release)` subject, and no empty group."""
+    `other` for a subject with no type; no release commit's subject, and no empty group."""
     grouped: dict[str, list[str]] = {}
     for subject in dict.fromkeys(subjects):
-        if not subject or subject.startswith(RELEASE_SUBJECT):
+        if not subject or RELEASE_SUBJECT.fullmatch(subject):
             continue
         typed = TYPED.match(subject)
         grouped.setdefault(typed[1] if typed else OTHER, []).append(subject)
