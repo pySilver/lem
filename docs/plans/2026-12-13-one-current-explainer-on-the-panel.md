@@ -137,3 +137,23 @@ first by the time it was made.
   (`addons/inbox/page_look.py`), out of this task by the criteria's page.
 - A new round on the same tip writes over that tip's page on disk (`model/landing/explainer_row.py`);
   the fold then holds one page for that tip, the newest. Today's code, left as it is.
+
+## The bar
+
+- `tests/unit/board/views/test_panel_explainers.py`: the case
+  `test_criterion_7_the_overview_lists_each_explainer_newest_first_with_its_title_and_kind` is now
+  `test_criterion_4_the_overview_shows_the_newest_page_and_folds_the_others_newest_first`: the
+  Overview no longer lists every page, so the case checks the newest page as the current one and
+  the others in the fold, newest first; it keeps every row's title, purpose and address, and the
+  files that are no explainer page, and adds each row's commit.
+- `tests/unit/board/service/test_explainer_route.py`: the case
+  `test_criterion_7_the_overview_lists_the_explainers_and_a_click_opens_one_over_the_board` is now
+  `test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_opens_one`. Its check
+  of the heading "Explainers 3" goes: the heading has no count now, and the case checks the fold's
+  count, "(3)". Its check of each row's purpose moves to
+  `test_criterion_4_the_overview_shows_the_newest_page_and_folds_the_others_newest_first`, which
+  checks the purpose of every kind of page. Its merge page with the record of Lem 0.4.26 (no
+  `round`) becomes one of the current form: 0.4.26 is older than the release before, and the cut of
+  2026-12-11 removed the case of that record for this reason
+  (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`). Its
+  click, view, frame, raw route and "Copy path" checks stay.
