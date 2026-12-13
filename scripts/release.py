@@ -34,16 +34,34 @@ pushes to undo and never touches an untracked file. One window stays: an edit of
 `tests/unit/store/before.py` saved while `move_before.py` waits for its child is lost by
 `move_before.py` itself, as in a release by hand.
 
+The changelog, the body of the GitHub release, is written before the push, to
+`lem-release-vNUMBER-notes.md` in the system's temporary folder: a red before the push removes
+it, a red after the push keeps it, so the owed `gh release create` names a file that is there,
+and a green release removes it.
+
+After the push come the steps that publish the release: `lem use main` when `lem use` says that
+this Mac runs `main`; the tap's formula, edited in a temporary clone of `pySilver/homebrew-tap`
+to the tag's archive, its `sha256` as GitHub serves it and the release commit, committed and
+pushed; the GitHub release; and the start of the site's build. A red there undoes nothing: the
+release is out. It prints `Lem NUMBER is pushed; red at: NAME`, each step still owed with its
+command, and the tag's version against the one the tap's formula still says, as the script read
+it in its clone (`not read` before the clone, and `unknown` when the tap's push and its read-back
+both fail). The last line of a green release names the release, the steps it took, the places
+that say the new version, and the look at the published site that is still owed.
+
 Each command runs in the checkout that holds this file, with its own `.venv/bin/python` and the
-`git`, `uv`, `gh` and `lem` of `PATH`, and with no variable that would aim git, gh or uv at another
-repository or environment. It imports nothing of `lem`, and nothing outside the standard library.
+`git`, `uv`, `gh`, `lem`, `curl` and `shasum` of `PATH`, and with no variable that would aim git,
+gh or uv at another repository or environment. It imports nothing of `lem`, and nothing outside
+the standard library.
 """
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -90,6 +108,31 @@ MAIN = "refs/heads/main"
 RELEASE_SUBJECT = "chore(release)"
 # How many of a red step's last lines the red shows.
 TAIL = 20
+LEM_REPO = "pySilver/lem"
+TAP_REPO = "pySilver/homebrew-tap"
+FORMULA = "Formula/lem.rb"
+ARCHIVE = "https://github.com/pySilver/lem/archive/refs/tags/{tag}.tar.gz"
+# The changelog's groups in their order; each other type follows by name, then `other`.
+GROUPS = ("feat", "fix", "perf", "refactor", "docs", "test", "chore")
+OTHER = "other"
+TYPED = re.compile(r"([A-Za-z][A-Za-z0-9-]*)(\([^)]*\))?!?: ")
+# The fields of the tap's formula that a release changes, each held once: the archive's `url`,
+# the `version`, the archive's `sha256` (two spaces in, so not the `uv` resource's), and the
+# release commit in the `build-commit` line and in the test.
+FORMULA_FIELDS = {
+    "url": re.compile(
+        r'^(  url "https://github\.com/pySilver/lem/archive/refs/tags/v)[^"\n]+(\.tar\.gz")$',
+        re.MULTILINE,
+    ),
+    "version": re.compile(r'^(  version ")[^"\n]+(")$', re.MULTILINE),
+    "sha256": re.compile(r'^(  sha256 ")[0-9a-f]{64}(")$', re.MULTILINE),
+    "build-commit": re.compile(r'(build-commit"\)\.write\(")[0-9a-f]{40}(\\n"\))'),
+    "the test's commit": re.compile(
+        r'(assert_equal ")[0-9a-f]{40}(", said\.fetch\("commit"\))'
+    ),
+}
+FORMULA_VERSION = re.compile(r'^  version "([^"\n]+)"$', re.MULTILINE)
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class Refused(Exception):
@@ -141,19 +184,35 @@ class Release:
     written: dict[str, tuple[bytes, bytes]] = field(default_factory=dict)
     commit: str = ""
     tagged: bool = False
+    noted: bool = False
+    # After the push: the archive's `sha256` once computed, and what the tap's formula says.
+    sha256: str = ""
+    tap_says: str = "not read"
 
     @property
     def tag(self) -> str:
         """The release's tag."""
         return f"v{self.number}"
 
+    @property
+    def notes(self) -> Path:
+        """The changelog's file, the body of the GitHub release."""
+        return Path(tempfile.gettempdir()) / f"lem-release-{self.tag}-notes.md"
+
+    @property
+    def archive(self) -> str:
+        """The URL of the tag's archive, which the tap's formula names."""
+        return ARCHIVE.format(tag=self.tag)
+
 
 @dataclass(frozen=True)
 class Step:
-    """One named step: what it does, returning a note for its line, or raising `Red`."""
+    """One named step: what it does, returning a note for its line, or raising `Red`; after the
+    push, also what the owner runs in its place when it did not run."""
 
     name: str
     act: Callable[[Release], str]
+    owed: Callable[[Release], str] | None = None
 
 
 def cleaned() -> dict[str, str]:
@@ -178,8 +237,20 @@ def command(*words: str) -> Ran:
 
 def git(*args: str) -> Ran:
     """`git -C ROOT ARGS`."""
+    return git_in(ROOT, *args)
+
+
+def git_in(where: Path, *args: str) -> Ran:
+    """`git -C WHERE ARGS`: the checkout, or the clone of the tap."""
+    return apart("git", "-C", str(where), *args)
+
+
+def apart(*words: str) -> Ran:
+    """A command in the checkout, its output and its errors kept apart, for a caller that
+    reads its output."""
     done = subprocess.run(
-        ("git", "-C", str(ROOT), *args),
+        words,
+        cwd=ROOT,
         env=cleaned(),
         capture_output=True,
         text=True,
@@ -430,6 +501,36 @@ def tag(release: Release) -> str:
     return release.tag
 
 
+def changelog(subjects: list[str]) -> str:
+    """The short changelog of these commit subjects: each once, as git prints it, under a
+    heading for its type, in the order of `GROUPS`, then each other type by name, then
+    `other` for a subject with no type; no `chore(release)` subject, and no empty group."""
+    grouped: dict[str, list[str]] = {}
+    for subject in dict.fromkeys(subjects):
+        if not subject or subject.startswith(RELEASE_SUBJECT):
+            continue
+        typed = TYPED.match(subject)
+        grouped.setdefault(typed[1] if typed else OTHER, []).append(subject)
+    others = sorted(name for name in grouped if name not in GROUPS and name != OTHER)
+    order = [*GROUPS, *others, OTHER]
+    parts = [
+        "\n".join((f"## {name}", "", *(f"- {subject}" for subject in grouped[name])))
+        for name in order
+        if name in grouped
+    ]
+    return "\n\n".join(parts) + "\n"
+
+
+def notes(release: Release) -> str:
+    """The changelog of the commits since the last release, written before the push, so an
+    owed `gh release create` after a red names a file that is there."""
+    log = git("log", "--format=%s", f"{release.previous_commit}..{release.commit}")
+    passed(log)
+    release.notes.write_text(changelog(log.out.splitlines()))
+    release.noted = True
+    return str(release.notes)
+
+
 def push(release: Release) -> str:
     """`git push --atomic origin main vNUMBER`, with `main` named by the release commit; a
     push that exits non-zero is read back from origin."""
@@ -483,19 +584,197 @@ BEFORE_PUSH = (
     Step("the release level", release_level),
     Step("the commit", commit),
     Step("the tag", tag),
+    Step("the changelog", notes),
     Step("the push", push),
 )
-# The steps after the push, which publish the pushed release. A red here undoes nothing: the
-# release is out, and the owner finishes the steps it names by hand.
-AFTER_PUSH: tuple[Step, ...] = ()
+
+
+# ---- The steps after the push. A red here undoes nothing: the release is out. ----
+
+
+def lem_use(_release: Release) -> str:
+    """`lem use main` when `lem use` says that this Mac runs `main`; skipped when it says
+    `release`."""
+    asked = apart("lem", "use")
+    passed(asked)
+    try:
+        runs = json.loads(asked.out)["result"]["runs"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise Red([f"lem use gave no result.runs: {error}", *asked.lines]) from error
+    if runs == "release":
+        return "skipped, this Mac runs the release"
+    if runs != "main":
+        raise Red([f"lem use says that this Mac runs {runs!r}, not main or release"])
+    passed(command("lem", "use", "main"))
+    return "this Mac runs main, and its build moved to the release"
+
+
+def formula_version(text: str) -> str:
+    """The version the tap's formula says; `ValueError` when it says none, or more than one."""
+    found = FORMULA_VERSION.findall(text)
+    if len(found) != 1:
+        raise ValueError(f"{FORMULA} holds {len(found)} version lines, not 1")
+    return found[0]
+
+
+def formula_edited(text: str, number: str, sha256: str, commit: str) -> str:
+    """The tap's formula taking the release: the tag's archive in `url`, `version`, the
+    archive's `sha256`, and the release commit in the `build-commit` line and in the test;
+    `ValueError`, naming each field, when a field is not held exactly once."""
+    values = {
+        "url": number,
+        "version": number,
+        "sha256": sha256,
+        "build-commit": commit,
+        "the test's commit": commit,
+    }
+    wrong: list[str] = []
+    for name, pattern in FORMULA_FIELDS.items():
+        text, found = pattern.subn(
+            lambda matched, value=values[name]: f"{matched[1]}{value}{matched[2]}", text
+        )
+        if found != 1:
+            wrong.append(f"{name} {found} times")
+    if wrong:
+        raise ValueError(f"{FORMULA} holds " + ", ".join(wrong) + ", not once each")
+    return text
+
+
+def archive_sha256(release: Release, into: Path) -> str:
+    """The `sha256` of the tag's archive as GitHub serves it after the push."""
+    passed(command("curl", "-fsSL", "-o", str(into), release.archive))
+    summed = command("shasum", "-a", "256", str(into))
+    passed(summed)
+    digest = summed.out.split(" ", 1)[0].strip()
+    if not SHA256.fullmatch(digest):
+        raise Red([f"shasum gave no sha256: {summed.out.strip()}"])
+    return digest
+
+
+def tap(release: Release) -> str:
+    """The tap's formula, edited in a temporary clone of the tap, committed as `lem NUMBER`
+    and pushed to the tap's `main`; the clone goes at the step's end, green or red. A push
+    that exits non-zero is read back from the tap."""
+    with tempfile.TemporaryDirectory(prefix=f"lem-release-{release.tag}-") as place:
+        clone = Path(place) / "homebrew-tap"
+        passed(command("gh", "repo", "clone", TAP_REPO, str(clone)))
+        formula = clone / FORMULA
+        text = formula.read_text()
+        try:
+            release.tap_says = formula_version(text)
+            release.sha256 = archive_sha256(release, Path(place) / "archive.tar.gz")
+            edited = formula_edited(
+                text, release.number, release.sha256, release.commit
+            )
+        except ValueError as error:
+            raise Red([str(error)]) from error
+        formula.write_text(edited)
+        passed(
+            git_in(clone, "commit", "-q", "-m", f"lem {release.number}", "--", FORMULA)
+        )
+        mine = git_in(clone, "rev-parse", "HEAD").out.strip()
+        pushed = git_in(clone, "push", "origin", f"HEAD:{MAIN}")
+        if pushed.code:
+            tap_read_back(release, clone, mine, pushed)
+            release.tap_says = release.number
+            return f"the tap's answer was lost; its main is {mine[:12]}"
+    release.tap_says = release.number
+    return f"{FORMULA} says {release.number}, sha256 {release.sha256[:12]}"
+
+
+def tap_read_back(release: Release, clone: Path, mine: str, pushed: Ran) -> None:
+    """After a tap push that exits non-zero: nothing when the tap's `main` is the script's
+    commit; else red, with the version read in the clone, or the tap's state unknown."""
+    origin = git_in(clone, "remote", "get-url", "origin").out.strip()
+    look = f"git ls-remote {origin} {MAIN}"
+    read = git_in(clone, "ls-remote", "origin", MAIN)
+    if read.code:
+        release.tap_says = f"unknown; read it with {look}"
+        raise Red([*pushed.lines, *read.lines, f"the tap's state is unknown: {look}"])
+    held = read.out.split("\t", 1)[0].strip()
+    if held != mine:
+        raise Red(
+            [*pushed.lines, f"the tap's main is {held or 'not there'}, not {mine}"]
+        )
+
+
+def tap_owed(release: Release) -> str:
+    """What the owner does in place of the tap's step."""
+    digest = release.sha256 or (
+        f"(curl -fsSL -o /tmp/lem-{release.tag}.tar.gz {release.archive} "
+        f"&& shasum -a 256 /tmp/lem-{release.tag}.tar.gz)"
+    )
+    return (
+        f"edit {FORMULA} of {TAP_REPO}: url {release.archive}, version "
+        f'"{release.number}", sha256 {digest}, the commit {release.commit} in the '
+        f"build-commit line and in the test; commit lem {release.number} and push the "
+        "tap's main"
+    )
+
+
+def github_release(release: Release) -> str:
+    """The GitHub release of the tag, titled `Lem NUMBER`, its body the changelog."""
+    passed(command(*release_command(release)))
+    release.notes.unlink(missing_ok=True)
+    release.noted = False
+    return f"{release.tag} on {LEM_REPO}"
+
+
+def release_command(release: Release) -> tuple[str, ...]:
+    """`gh release create` of the tag, which must be on GitHub already."""
+    return (
+        "gh",
+        "release",
+        "create",
+        release.tag,
+        "--repo",
+        LEM_REPO,
+        "--verify-tag",
+        "--title",
+        f"Lem {release.number}",
+        "--notes-file",
+        str(release.notes),
+    )
+
+
+SITE = ("gh", "workflow", "run", "pages.yml", "--repo", LEM_REPO, "--ref", "main")
+
+
+def site(_release: Release) -> str:
+    """The start of the site's build."""
+    passed(command(*SITE))
+    return "pages.yml started"
+
+
+def shell_line(words: tuple[str, ...]) -> str:
+    """A command as the owner types it."""
+    return " ".join(f'"{word}"' if " " in word else word for word in words)
+
+
+# The look at a page the release changed on the published site, which no script can take.
+LOOK = "the look at a page the release changed on the published site"
+AFTER_PUSH = (
+    Step(
+        "lem use main",
+        lem_use,
+        lambda _: "lem use, then lem use main when it says main",
+    ),
+    Step("the tap's formula", tap, tap_owed),
+    Step(
+        "the GitHub release",
+        github_release,
+        lambda release: shell_line(release_command(release)),
+    ),
+    Step("the site", site, lambda _: shell_line(SITE)),
+)
 
 
 # ---- The run, its red and its restore. ----
 
 
-def ran_steps(steps: tuple[Step, ...], release: Release) -> list[str]:
-    """Each step in order, its line printed as it ends; the names of the steps taken."""
-    taken: list[str] = []
+def ran_steps(steps: tuple[Step, ...], release: Release, taken: list[str]) -> None:
+    """Each step in order, its line printed as it ends, and its name added to `taken`, with
+    `(skipped)` when its note says it was skipped."""
     for step in steps:
         began = time.monotonic()
         try:
@@ -510,8 +789,9 @@ def ran_steps(steps: tuple[Step, ...], release: Release) -> list[str]:
             f"{step.name}: green in {seconds} s{f'; {note}' if note else ''}",
             flush=True,
         )
-        taken.append(step.name)
-    return taken
+        taken.append(
+            f"{step.name} (skipped)" if note.startswith("skipped") else step.name
+        )
 
 
 def shown(red: Red, head: str = "") -> None:
@@ -541,6 +821,9 @@ def restored(release: Release) -> list[str]:
             )
         else:
             lines.append(f"uv sync --locked: the .venv says {release.previous} again")
+    if release.noted:
+        release.notes.unlink(missing_ok=True)
+        lines.append(f"removed: {release.notes}")
     if not lines:
         lines.append("nothing to put back: the script had changed nothing")
     return lines
@@ -628,25 +911,48 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refused: {refused.why}\nfix: {refused.fix}", flush=True)
         return 1
     print(f"Lem {release.number}: the release after v{release.previous}", flush=True)
+    taken: list[str] = []
     try:
-        taken = ran_steps(BEFORE_PUSH, release)
+        ran_steps(BEFORE_PUSH, release, taken)
     except Red as red:
         shown(red)
         if red.restore:
             for line in restored(release):
                 print(line, flush=True)
         return 1
+    pushed = len(taken)
     try:
-        taken += ran_steps(AFTER_PUSH, release)
+        ran_steps(AFTER_PUSH, release, taken)
     except Red as red:
         shown(red, f"Lem {release.number} is pushed; ")
+        for line in owed(release, AFTER_PUSH[len(taken) - pushed :]):
+            print(line, flush=True)
         return 1
     print(
-        f"Lem {release.number} is pushed: {', '.join(taken)}; "
-        "the steps after the push are not built yet",
+        f"Lem {release.number} is released: {', '.join(taken)}; {release.number} is in "
+        "the plugin's three manifests and the marketplace's ref on the tag "
+        f"{release.tag}, in the tap's formula and in the GitHub release {release.tag}; "
+        f"still owed: {LOOK}",
         flush=True,
     )
     return 0
+
+
+def owed(release: Release, left: tuple[Step, ...]) -> list[str]:
+    """After a red after the push: each step that did not run with what the owner runs, and
+    the tag's version against the one the tap's formula says."""
+    lines = [
+        "the release is out; the owner finishes it by hand, with each step that did not run:",
+        *(f"  {step.name}: {step.owed(release)}" for step in left if step.owed),
+        f"  {LOOK}",
+        (
+            f"the tag {release.tag} says {release.number}; the tap's formula says "
+            f"{release.tap_says}"
+        ),
+    ]
+    if release.noted:
+        lines.append(f"the changelog stays in {release.notes}")
+    return lines
 
 
 if __name__ == "__main__":
