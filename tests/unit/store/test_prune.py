@@ -1,5 +1,5 @@
-"""`lem prune` over a state folder (`store/retention/run.py:pruned`, which the command and the
-server's hourly run call), one row of the table for each rule: a live task keeps its files, an old
+"""`lem prune` over a state folder (`store/retention/run.py:pruned`, the store's part of the run
+that the command and the server's hourly run take through `app/retention/run.py`), one row of the table for each rule: a live task keeps its files, an old
 ended task keeps its small record with its journal folded, and a second run changes nothing
 (C089); a state folder that is a link is refused, and a link to a path outside the state folder
 stays with its target (C090); a live task's `experts/` and its dated panel folders stay, while an
