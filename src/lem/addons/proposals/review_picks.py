@@ -47,7 +47,7 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_threads import ThreadMessage, ThreadQuestion
 
 # The states of a review whose questions the Inbox takes no answer to anymore.
-ENDED: Final = frozenset(("replaced", "withdrawn"))
+REVIEW_ENDED: Final = frozenset(("replaced", "withdrawn"))
 
 
 class Took(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -107,7 +107,9 @@ def taken(threads: noting.Threads, state: Path, today: dt.date) -> Taken:
     ended = tuple(
         one.number
         for one in entries
-        if one.kind == review_sent.REVIEW and not one.closed and one.state in ENDED
+        if one.kind == review_sent.REVIEW
+        and not one.closed
+        and one.state in REVIEW_ENDED
     )
     reviews = waiting(entries)
     if not reviews and not ended:
