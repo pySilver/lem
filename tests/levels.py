@@ -8,9 +8,13 @@ diff against `origin/BASE` changes or adds (`chosen`), and no whole slow level: 
 browser run whole in the full level, each night on `main` and before a release. A landing stops
 at the first level that fails, and its last line names each level that did not run and says
 that journeys and browser run at night; a full run runs every level of `FOLDERS`. `release` has
-a folder and is no level of either: step 2 of "A release" in AGENTS.md runs it alone, after the
-version changes. The entry gives pytest only what this module chose, and adds up the levels of a
-full run or a landing with what this module reads of each child's end.
+a folder and is no level of either: step 2 of "A release" in AGENTS.md runs it after the version
+changes. With no paths it runs its own checks first, then the six fast levels as a landing runs
+them, up to the first level that fails or has no result (`RELEASE_RUN`), and its last line
+names what ran, each failed case and each level that did not run (`release_line`); with paths it
+runs only those files of its folder. The entry gives pytest only what this module chose, and adds
+up the levels of a full run, a landing or a release with what this module reads of each child's
+end.
 
 A landing's last line also names, as a note that fails nothing, each text for agents that the
 task changes and that is over its soft word limit in `tests/unit/texts/word_limits.toml`, and
@@ -25,9 +29,10 @@ task changes, and of a diff the landing cannot read every such sentence (`senten
 finds them through tests/sentences.py and passes them here as data, as it passes the counts.
 
 Each level's line gives the seconds its child took against the level's budget in `BUDGETS`, and
-says `over its budget` when it took longer; the last line of a full run or a landing names each
-level over its budget. A level over its budget is a warning: it changes no exit status and no
-`failed`. A landing's slow levels run only the task's case files, against the same budget.
+says `over its budget` when it took longer; the last line of a full run, a landing or a release
+names each level over its budget. A level over its budget is a warning: it changes no exit
+status and no `failed`. A landing's slow levels run only the task's case files, against the same
+budget.
 """
 
 import fcntl
@@ -56,7 +61,9 @@ FOLDERS = ("unit", "model", "histories", "contract", "journeys", "hooks", "brows
 BESIDE = (("unit", ("ledger",)),)
 # The level of the checks that hold only after a release's version changed and `uv sync --locked`
 # installed it, and of the build of the release's two archives, which step 2 of "A release" in
-# AGENTS.md runs. It has a folder, but `FOLDERS` does not name it, so neither a full run nor a
+# AGENTS.md runs. With no paths it runs those checks, then the six fast levels of `FAST`, so that
+# a case the version edit breaks fails before the release's commit, tag and push
+# (`RELEASE_RUN`). It has a folder, but `FOLDERS` does not name it, so neither a full run nor a
 # landing runs it: on a task's branch, and on `main` before the release's commit, the installed
 # package may still say the release before.
 RELEASE = "release"
@@ -68,6 +75,9 @@ LEVELS = ("gates", *FOLDERS, RELEASE, "full", "landing")
 # the fast levels alone, 11.3 with browser and 26.1 with both (counted 2026-12-08).
 FAST = ("gates", "unit", "model", "histories", "contract", "hooks")
 SLOW = ("journeys", "browser")
+# What the release level runs with no paths, in this order, up to the first level that fails: its
+# own checks first, since a red one means the version edit itself is wrong, then the fast levels.
+RELEASE_RUN = (RELEASE, *FAST)
 # The budget in seconds of each level a full run takes (`gates` and the levels of `FOLDERS`): the
 # level's time in one timed full run of this suite times 1.5, rounded up to the next 10 s. The run
 # was at commit 9829549cb on 2026-12-11, with a one-minute load of 15.2 at its start. The factor
@@ -232,9 +242,9 @@ def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:
 
 @dataclass(frozen=True)
 class Ended:
-    """How the child of one level of a full run or a landing ended: its exit status, its counts
-    when it has a result, why it has none, whether it left a trip of the fence that no case
-    took, the name of each case that failed, and the seconds the child took."""
+    """How the child of one level of a full run, a landing or a release ended: its exit status,
+    its counts when it has a result, why it has none, whether it left a trip of the fence that no
+    case took, the name of each case that failed, and the seconds the child took."""
 
     name: str
     code: int
@@ -246,7 +256,8 @@ class Ended:
 
     @property
     def failed(self) -> bool:
-        """Whether the level fails the full run or the landing. Its time never does."""
+        """Whether the level fails the full run, the landing or the release. Its time never
+        does."""
         if self.counts is None or self.code or self.untaken:
             return True
         return any(self.counts[key] for key in ("failed", "uncollected", "problems"))
@@ -306,7 +317,8 @@ def timed(ended: Ended) -> str:
 
 
 def level_line(ended: Ended) -> str:
-    """The line a full run or a landing prints after a level, which ends with its time."""
+    """The line a full run, a landing or a release prints after a level, which ends with its
+    time."""
     if ended.counts is None:
         line = f"level {ended.name}: no result (exit {ended.code}), {ended.why}"
         return f"{line}, {timed(ended)}"
@@ -515,12 +527,28 @@ def landing_line(
     return "; ".join(parts)
 
 
+def release_line(ended: Sequence[Ended]) -> str:
+    """The last line of the release level run with no paths, each part only when it names
+    something: the total of the levels that ran, with each level over its budget (`total_line`);
+    the levels that ran, each with its counts; each failed case by its name; each level with no
+    result and why; and each level of `RELEASE_RUN` after the one that stopped the run, which did
+    not run (`ended` holds the levels in that order, up to the first that failed). It leaves out
+    what only a landing says: the release runs right after the full run of step 1, which ran
+    journeys and browser whole, and it reads no diff."""
+    started = {one.name for one in ended}
+    parts = [total_line(ended), *level_parts(ended, Choice(""))]
+    unrun = [name for name in RELEASE_RUN if name not in started]
+    if unrun:
+        parts.append(f"did not run: {', '.join(unrun)}")
+    return "; ".join(parts)
+
+
 def level_parts(ended: Sequence[Ended], choice: Choice) -> list[str]:
-    """The parts of a landing's last line that name the levels it processed: "ran" with each
-    level that has a result, a slow one with the task's case files of it, and its counts;
-    "failed" with each failed case, by the name its result line gives, which starts with its
-    level's folder, and with the level after it when that folder is another (`BESIDE`); "no
-    result" with each level that has none and why."""
+    """The parts of a landing's or a release's last line that name the levels it processed:
+    "ran" with each level that has a result, a slow one with the task's case files of it, and
+    its counts; "failed" with each failed case, by the name its result line gives, which starts
+    with its level's folder, and with the level after it when that folder is another
+    (`BESIDE`); "no result" with each level that has none and why."""
     files = dict(choice.files)
     ran = []
     for one, counts in results(ended):

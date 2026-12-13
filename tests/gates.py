@@ -63,9 +63,9 @@ def test_eslint_holds_the_javascript_to_its_style(pytestconfig: pytest.Config) -
         pytest.skip("no eslint.config.mjs: no JavaScript to hold")
     eslint = ROOT / "node_modules" / ".bin" / "eslint"
     if not eslint.is_file():
-        # The orchestrator's decision: a full run and a landing hold the JavaScript (the entry
-        # gives each of their levels `full`); a level run alone skips it by name, since the
-        # worktree of a step that owns no JavaScript has no node_modules.
+        # The orchestrator's decision: a full run, a landing and a release hold the JavaScript
+        # (the entry gives each of their levels `full`); a level run alone skips it by name,
+        # since the worktree of a step that owns no JavaScript has no node_modules.
         missing = f"no {eslint}: run npm ci at the root of the checkout"
         if pytestconfig.getoption("lem_level") == "full":
             pytest.fail(missing)
