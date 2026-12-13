@@ -1,7 +1,10 @@
 """A task's probe on real git in a throwaway repository (`docs/plans/2026-12-12-no-clone-in-a-
 task-folder.md`): `lem uninstall` removes no worktree of an open task, its probe kept
 (criterion 2); `lem probe remove` removes each probe of its task and nothing else, the task's own
-worktree and branch and another task's probe kept (criterion 3).
+worktree and branch and another task's probe kept (criterion 3). And
+`docs/plans/2026-12-13-uninstall-keeps-worktrees-outside-lem.md`, criterion 4: `lem uninstall`
+with the answer `all` leaves the developer's own worktree outside `.lem/worktrees/`, on a disk
+that is not connected, registered and with its staged change.
 
 Each probe a case removes is made by plain git, so that what fails before the change is the
 command, never the case's own setup.
@@ -12,7 +15,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from fakes.repo import run_git, write
+from fakes.repo import git_env, run_git, write
 from lem.adapters.git_cli import GitCli
 from lem.app.tasks import where
 from lem.cli import lazy
@@ -28,6 +31,8 @@ if TYPE_CHECKING:
 EXPORT = "export-notes"
 GIFT = "gift-note"
 BRANCH = "feat/export-notes"
+ENDED = "the-ended-task"
+STAGED = "staged-of-his.txt"
 
 
 def committed(tmp_path: Path) -> places.Workspace:
@@ -109,3 +114,30 @@ def test_probe_remove_takes_each_probe_of_its_task_and_nothing_else(
     assert {own.resolve(), other.resolve()} <= found
     assert first.resolve() not in found
     assert run_git(space.checkout, "rev-parse", "--verify", f"refs/heads/{BRANCH}")
+
+
+# Criterion 4 of the uninstall plan: the developer's own worktree on a disk that is not
+# connected keeps its entry and its index after `all`.
+
+
+def test_uninstall_all_keeps_a_worktree_outside_lem_whose_disk_is_away(
+    tmp_path: Path,
+) -> None:
+    space = committed(tmp_path)
+    made(space, ENDED, status="dropped", branch=f"fix/{ENDED}")
+    ended = where.worktrees(space) / ENDED
+    run_git(
+        space.checkout, "worktree", "add", "--quiet", "-b", f"fix/{ENDED}", str(ended)
+    )
+    disk = tmp_path / "Ext"
+    his = disk / "shop-feature"
+    run_git(space.checkout, "worktree", "add", "--quiet", "-b", "feat/his", str(his))
+    write(his, {STAGED: b"his change\n"})
+    run_git(his, "add", STAGED)
+    away = disk.rename(tmp_path / "Ext-not-connected")
+    git = GitCli(environ=git_env())
+    repos.cleaned(git, repos.read(space.checkout, git), Report(), remove=True)
+    assert not ended.exists()
+    away.rename(disk)
+    assert his.resolve() in standing(space)
+    assert run_git(his, "diff", "--cached", "--name-only") == STAGED
