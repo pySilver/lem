@@ -48,6 +48,7 @@ REFUSED = f"http://127.0.0.1:{MAIN}/"
 WRITES = {
     "/api/server/stop": {"POST"},
     "/{host}/{workspace}/tasks/{slug}/session": {"POST"},
+    "/{host}/{workspace}/lines/{session}/session": {"POST"},
     "/{peer}/{workspace}/agterm/{session}": {"POST"},
     "/api/busy": {"GET", "HEAD", "POST"},
 }
