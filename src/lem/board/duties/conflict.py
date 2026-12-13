@@ -62,26 +62,36 @@ def tick(duty: Duty) -> None:
 
 def watcher(duty: Duty, records: tuple[Record, ...]) -> Callable[[Record], bool]:
     """Whether each task may be woken (`watched`), with the front of the merge line of
-    `records` and who lands as the settings give it."""
+    `records`, who lands as the settings give it, and whether a part names the task at the
+    front."""
     land = merge_look.land_of(duty.here, records)
     holder = merge_front.front(records, land=land)
-    return functools.partial(watched, holder=holder, land=land)
+    state = duty.state
+    feature = any(
+        clean_taken.facts(state, one).feature
+        for one in records
+        if one.task.slug == holder
+    )
+    return functools.partial(watched, holder=holder, land=land, feature=feature)
 
 
-def watched(record: Record, holder: Slug | None, land: Land = None) -> bool:
+def watched(
+    record: Record, holder: Slug | None, land: Land = None, *, feature: bool = False
+) -> bool:
     """Whether the task is open and its session may be woken: not a task whose authority (the
     owner's approval, or the merge agent's read that says merge) waits while another task
     (`holder`) holds the front of the merge line, as its run on the moved base waits, and not
     the task at the front while its next round on the moved base is the board server's
-    (`front_round.claims`), whose run meets the conflict first and wakes the session once for
-    it (`front.py`); `land` is who lands, as the settings give it."""
+    (`front_round.claims`, with `feature`, whether a part names that task), whose run meets
+    the conflict first and wakes the session once for it (`front.py`); `land` is who lands,
+    as the settings give it."""
     task = record.task
     if task.status != "open":
         return False
     if holder is None:
         return True
     if holder == task.slug:
-        return not front_round.claims(record, land)
+        return not front_round.claims(record, land, feature=feature)
     return not merge_front.waits(record, land=land)
 
 

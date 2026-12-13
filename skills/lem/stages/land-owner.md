@@ -89,7 +89,7 @@ question goes again, and his new approval ranks by his first one.
 
 Where the server does not take the run (an authority that keeps no digest of the criteria, as the
 release before wrote it; a criterion or a test changed since; his careful word after the
-proposal), it wakes the holder's session for its run with `lem: SLUG refused`, also when that
+proposal; a feature or a part of one), it wakes the holder's session for its run with `lem: SLUG refused`, also when that
 session answered the wake of its refusal before. It sends that wake once for a tip and a base, and
 only while no run and no gap repair of that tip runs and no turn of the session runs: a run that
 goes gets no wake for it, and a second look at the same tip and base sends nothing.

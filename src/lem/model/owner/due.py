@@ -102,15 +102,15 @@ def gap(look: Look) -> Due | None:
 def facts_of(look: Look, tasks: Iterable[Task] = ()) -> taker.Facts:
     """What the rule reads beside the record: whether a part names the task, from the merge
     basis and, for a landed task's cleanup alone, from the tasks `tasks` in hand; and for the
-    front's run the task at the front, origin's base and who lands, from the merge basis, with
-    no read of git for the proof of the same change."""
+    front's run the task at the front, origin's base, who lands and whether a part names the
+    task, from the merge basis, with no read of git for the proof of the same change."""
     task, basis = look.record.task, look.basis
     landed = task.status == "landed"
-    front = front_round.Seen(holder=basis.front, base=basis.base, land=basis.land)
-    return taker.Facts(
-        feature=basis.feature or (landed and sync.named(task.slug, tasks)),
-        front=front,
+    feature = basis.feature or (landed and sync.named(task.slug, tasks))
+    front = front_round.Seen(
+        holder=basis.front, base=basis.base, land=basis.land, feature=basis.feature
     )
+    return taker.Facts(feature=feature, front=front)
 
 
 def actor_of(look: Look, tasks: Iterable[Task] = ()) -> Actor | None:

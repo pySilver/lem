@@ -7,7 +7,8 @@ step stays as `taker.py` gives it.
   (`merge_front.front` over every task's record, which its caller reads), on a base that moved
   since its checks (`merge_recheck.moved`), with the front's authority standing
   (`front_authority.of`) and the same proof (below), no careful word of the owner's after the
-  proposal, and no stop line of the server's run since the proposal.
+  proposal, and no stop line of the server's run since the proposal; never for a feature or a
+  part of one, which the server's run does not land.
 - every later step of the round (`runs`): the server's while the round opens with the server's
   start line (`front_stop.START`, which `begin.line_of` writes for a round whose start is the
   server's), no stop line of the run came after it (`front_stop.STOPS`), and the same proof
@@ -55,21 +56,26 @@ class Seen(Frozen, frozen=True, kw_only=True):
     """What the rule reads beside the record, which its caller gathers: the task that holds the
     front (`holder`), origin's base now (`base`, None where it is not known), `branch.land` as
     the settings give it (`land`, None where its caller read no settings), the proof of the same
-    change (`same`, None where its caller reads no git), and whether the page of the tip
-    proposed before stands for the tip now (`page`)."""
+    change (`same`, None where its caller reads no git), whether the page of the tip
+    proposed before stands for the tip now (`page`), and whether a part names the task
+    (`feature`)."""
 
     holder: Slug | None = None
     base: Sha | None = None
     land: front_authority.Land = None
     same: bool | None = None
     page: bool = False
+    feature: bool = False
 
 
 def of_world(world: World, *, same: bool | None = None) -> Seen:
     """The facts of the rule as the world `world` gives them: the task at the front, origin's
-    base and who lands; with `same`, the proof of the same change its caller read."""
-    land = world.rules.land
-    return Seen(holder=world.front, base=world.base, land=land, same=same)
+    base, who lands and whether a part names the task; with `same`, the proof of the same
+    change its caller read."""
+    land, feature = world.rules.land, world.feature is not None
+    return Seen(
+        holder=world.front, base=world.base, land=land, same=same, feature=feature
+    )
 
 
 def takes(record: Record, step: str, seen: Seen) -> bool:
@@ -92,17 +98,22 @@ def starts(record: Record, seen: Seen) -> bool:
     base = seen.base
     if landing is None or base is None or seen.holder != record.task.slug:
         return False
-    return merge_recheck.moved(landing, base) and claims(record, seen.land)
+    moved = merge_recheck.moved(landing, base)
+    return moved and claims(record, seen.land, feature=seen.feature)
 
 
-def claims(record: Record, land: front_authority.Land) -> bool:
+def claims(
+    record: Record, land: front_authority.Land, *, feature: bool = False
+) -> bool:
     """Whether the next round of the open task of `record` on a moved base is the server's by
-    all but the front and the base: no careful word of the owner's came after the proposal, no
-    stop line of the server's run came since the proposal, and the front's authority holds with
-    the same proof. The board's conflict duty reads it for the task at the front, which wakes
-    no session for a conflict that the server's run meets first."""
-    landing = record.landing
-    if landing is None or record.task.status != "open":
+    all but the front and the base: the task is no feature (`feature`, a part names it) and no
+    part of one, which the server's run does not land (`fixed.FEATURE`, `fixed.PART`), no
+    careful word of the owner's came after the proposal, no stop line of the server's run came
+    since the proposal, and the front's authority holds with the same proof. The board's
+    conflict duty reads it for the task at the front, which wakes no session for a conflict
+    that the server's run meets first."""
+    landing, task = record.landing, record.task
+    if landing is None or task.status != "open" or feature or task.part_of:
         return False
     if careful_words.after_proposal(record):
         return False
