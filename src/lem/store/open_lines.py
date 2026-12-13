@@ -6,7 +6,8 @@ No task folder holds a line, so no reader of a task record meets one, and the re
 which never lists this folder, reads every task as before. A write passes `guard.writable` first,
 as every writer of the store does, so that a line that is the first write of a new state folder
 gives it its marker and its ignore file. Each file is written whole. One agent asks in a pane, so
-a pane's file has one writer at a time; the open and the board's duty only remove it.
+a pane's file has one writer at a time; the open, the board's duty and the session-start hook of a
+new conversation in the pane (`hooks/open_lines.py`) only remove it.
 
 A file that does not read is a warning of the read of every line (`every`), never a refusal, so
 that no board look stops on it; the next write of its pane replaces it. A record whose session and

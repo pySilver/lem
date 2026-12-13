@@ -11,7 +11,9 @@ a line takes the place of the line of the same kind for the same request and nam
 words of each kind (`OpenLine.short`) are the ones the board's row and `lem waiting` say.
 
 The record keeps the session's name as agterm gave it at the write, so that a row still names the
-session when agterm gives no list (decision 10 of the plan).
+session when agterm gives no list (decision 10 of the plan), and the conversation of the agent that
+asked the lines (`PaneLines.conversation`), so that a new conversation in the pane takes them off:
+a `/clear`, or the agent started again there (`hooks/open_lines.py`).
 """
 
 from types import MappingProxyType
@@ -78,11 +80,14 @@ class OpenLine(LineOf, frozen=True, kw_only=True):
 class PaneLines(Frozen, frozen=True, kw_only=True):
     """The lines that wait in one pane: the agterm session's id, the pane's stable token
     (`AGTERM_PANE_ID`), the session's name as agterm gave it at the newest write that read it
-    (None when agterm gave none), and the lines, oldest first."""
+    (None when agterm gave none), the conversation of the agent that asked them (Claude Code's
+    session id, or `codex:` and the Codex thread's, as `app/sessions/identity.current` names it;
+    None when its shell names none), and the lines, oldest first."""
 
     session: str
     pane: str
     name: str | None = None
+    conversation: str | None = None
     lines: tuple[OpenLine, ...] = ()
 
     def added(self, line: OpenLine) -> PaneLines:

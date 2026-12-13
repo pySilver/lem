@@ -13,7 +13,10 @@ line` say so with `recorded`.
 step, taking off the lines of the earlier steps (`written`), or takes lines off (`taken_off`);
 `lem task open` removes the pane's file once the task's record is made (`opened`). Each write
 reads the session's name from the terminal's list, as `opening_here.py` reads the caller's name,
-and keeps the name it had when the list does not give one.
+and keeps the name it had when the list does not give one. Each write also keeps the caller's
+conversation (`identity.current`), and a write from another conversation than the one on record
+starts with no line of it: those lines were asked by a conversation that is gone, which the
+session-start hook takes off too (`hooks/open_lines.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -21,6 +24,7 @@ from typing import TYPE_CHECKING
 from msgspec import structs
 
 from lem.adapters.terminal_agterm import CALLERS
+from lem.app.sessions import identity
 from lem.kernel import clock
 from lem.ports.terminal import Unreadable
 from lem.records.base import Frozen
@@ -73,14 +77,27 @@ def name_of(here: Here, session: str) -> str | None:
     return None
 
 
-def kept_lines(here: Here, key: Key) -> PaneLines:
-    """The lines on record for the pane `key`, none when it has no file that reads, with the
-    session's name as the terminal lists it now, else the name kept."""
+def kept_lines(here: Here, key: Key, environ: Mapping[str, str]) -> PaneLines:
+    """The lines on record for the pane `key` that the caller's conversation asked, none when
+    it has no file that reads or the file is of another conversation, with the session's name
+    as the terminal lists it now, else the name kept."""
     session, pane = key
-    old = open_lines.read(here.where.state, session, pane)
-    found = PaneLines(session=session, pane=pane) if old is None else old
+    found = of_conversation(
+        open_lines.read(here.where.state, session, pane),
+        PaneLines(session=session, pane=pane, conversation=identity.current(environ)),
+    )
     named = name_of(here, session)
     return found if named is None else structs.replace(found, name=named)
+
+
+def of_conversation(old: PaneLines | None, fresh: PaneLines) -> PaneLines:
+    """The lines on record `old` when the conversation of `fresh` asked them, else `fresh`,
+    with no line and the session's name on record."""
+    if old is None:
+        return fresh
+    if old.conversation == fresh.conversation:
+        return old
+    return structs.replace(fresh, name=old.name)
 
 
 def placed(here: Here, slug: str, line: str, environ: Mapping[str, str]) -> bool:
@@ -91,7 +108,8 @@ def placed(here: Here, slug: str, line: str, environ: Mapping[str, str]) -> bool
         return False
     asked = OpenLine(kind="place", request=slug, line=line, at=clock.now())
     open_lines.write(
-        here.where.state, structs.replace(kept_lines(here, key), lines=(asked,))
+        here.where.state,
+        structs.replace(kept_lines(here, key, environ), lines=(asked,)),
     )
     return True
 
@@ -111,7 +129,8 @@ def written(here: Here, which: LineOf, environ: Mapping[str, str]) -> Lined:
     if key is None:
         return Lined(line=line, recorded=False)
     new = which.asked(line, clock.now())
-    open_lines.write(here.where.state, kept_lines(here, key).added(new))
+    lines = kept_lines(here, key, environ).added(new)
+    open_lines.write(here.where.state, lines)
     return Lined(line=line, recorded=True)
 
 

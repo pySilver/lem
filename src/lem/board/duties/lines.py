@@ -13,8 +13,9 @@ and the newest line of the file is older than the moment of that read: a line wr
 read is of a pane the read could not see, and waits for the next tick. A read that gives no list
 removes nothing, and says so as every duty that reads the sessions does (`seen.Unlisted`): the
 next tick reads again. A pane that agterm lists with no agent in it keeps its file: its line does
-not show (`app/owner/line_looks.py`), and an agent that starts there again shows it again. A file
-that does not read stays; the next write of its pane replaces it.
+not show (`app/owner/line_looks.py`), and the session-start hook of a conversation that starts
+there takes it off (`hooks/open_lines.py`), unless that conversation is the one that asked it,
+resumed. A file that does not read stays; the next write of its pane replaces it.
 """
 
 from typing import TYPE_CHECKING
