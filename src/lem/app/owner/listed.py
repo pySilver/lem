@@ -1,10 +1,13 @@
-"""What `lem waiting` prints: each group of what waits for the owner, the board's rows and its
-stacks, what the list knows of the sessions and the forge, last night's report, the parked tasks,
-and the count of tasks that wait (`project.cmd_waiting` on `main`)."""
+"""What `lem waiting` prints: each group of what waits for the owner, the lines of an open that
+wait with no task (`lines`, oldest first), the board's rows and its stacks, what the list knows of
+the sessions and the forge, last night's report, the parked tasks, and the count of the tasks that
+wait and the lines (`project.cmd_waiting` on `main`). `lines` is a key beside the old ones, which
+keep their names (AGENTS.md, two releases)."""
 
 import msgspec
 
 from lem.app.owner.entries import Entry, Keyed, Stacked
+from lem.app.owner.line_looks import LineWaits
 from lem.model.decisions.pending import Waits
 from lem.records.base import Day, Frozen, Moment
 
@@ -43,6 +46,7 @@ class Waiting(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     plans: tuple[Entry, ...]
     reviews: tuple[Entry, ...]
     pull_requests: tuple[Entry, ...]
+    lines: tuple[LineWaits, ...]
     rows: tuple[Keyed, ...]
     tasks: tuple[Stacked, ...]
     sessions: Known

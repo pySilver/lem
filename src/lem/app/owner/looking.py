@@ -1,15 +1,21 @@
 """The look at a workspace that the list of what waits reads (`project.waiting_model` on `main`):
 every task's record, the tasks' newest sessions as the terminal shows them, the guard's stops
-that stand, the worktrees there, and the server's last look at the forge.
+that stand, the worktrees there, the server's last look at the forge, and the lines of an open
+that wait for the owner with no task (`line_looks.py`).
 
-The terminal is asked once, and only when a task has a session on record. When it cannot say,
-no task can show as one with no session, and the look says why.
+The terminal is asked once for the tasks, and only when a task has a session on record. When it
+cannot say, no task can show as one with no session, and the look says why. The lines take a
+read of every window of their own, and only when a line is on record (`line_looks.looked`); the
+Inbox's look (`current`) reads no line, as no row of a line goes to the Inbox.
 """
 
 from typing import TYPE_CHECKING
 
+from msgspec import structs
+
 from lem.app.owner import (
     forge,
+    line_looks,
     merge_bases,
     merge_look,
     read_order,
@@ -29,12 +35,19 @@ if TYPE_CHECKING:
 
 class Looked(Frozen, frozen=True, kw_only=True):
     """The workspace's tasks as the list reads them, why the sessions are not known (None when
-    they are), the forge's last look, and what the survey omitted."""
+    they are), the forge's last look, what the survey omitted, and the lines of an open that
+    wait, oldest first, with a warning for each line's file that does not read."""
 
     looks: owner_looks.Looks
     unknown: str | None = None
     forge: forge.Look
     unread: tuple[str, ...] = ()
+    lines: tuple[line_looks.LineWaits, ...] = ()
+    lines_unread: tuple[str, ...] = ()
+
+    def lined(self, waits: line_looks.Lines) -> Looked:
+        """This look with the lines of an open `waits`."""
+        return structs.replace(self, lines=waits.waiting, lines_unread=waits.unread)
 
     def require_complete(self) -> None:
         """Refuse to act when an incomplete look could hide work."""
@@ -50,10 +63,12 @@ def looked(
     demo: bool = False,
 ) -> Looked:
     """The look at the workspace of `here` now, with the branch settings and `own_land` of
-    `settings.load.Loaded`."""
+    `settings.load.Loaded`, and the lines of an open that wait, none in a workspace of example
+    tasks."""
     read = survey.records(here.where.state)
     bases = merge_bases.gathered(here, branch, read.readable, own_land=own_land)
-    return looked_with(here, now, read, bases, demo=demo)
+    found = looked_with(here, now, read, bases, demo=demo)
+    return found if demo else found.lined(line_looks.looked(here))
 
 
 def current(here: Here, now: datetime, read: survey.Survey | None = None) -> Looked:

@@ -3,8 +3,9 @@ here decides or writes (`project.cmd_waiting` on `main`).
 
 Its rows are the rows of the board's "Waits for you", so that the terminal and the phone list the
 same; each group holds the rows of one kind, `tasks` the same rows grouped by task as the board's
-stacks, and `count` the tasks that wait. With a task named, only that task's. `told` gives them
-with the lines of a bare `/lem` beside them (`said.py`).
+stacks, `lines` the lines of an open that wait with no task (`line_looks.py`), and `count` the
+tasks that wait and the lines. With a task named, only that task's, and no line: a line is no
+task's. `told` gives them with the lines of a bare `/lem` beside them (`said.py`).
 """
 
 from datetime import timedelta
@@ -44,31 +45,34 @@ def told(
     today = now.astimezone().date()
     found, mine, unread = gathered(folder, slug, now, today)
     unseen = said.unseen_of(found.sessions, found.forge, unread)
-    return Told(waiting=found, say=said.said(mine, unseen, link))
+    return Told(waiting=found, say=said.said(mine, unseen, link, found.lines))
 
 
 def gathered(
     folder: Path, slug: str | None, now: datetime, today: date
 ) -> tuple[Waiting, scope.Scope, tuple[str, ...]]:
     """What waits for the owner, the rows and looks it is made of, and the line of each task
-    record that does not read, which standard error says too."""
+    record and each line's file that does not read, which standard error says too."""
     here = session_here.bound(folder)
     loaded = settings_of(here.where.checkout, git=here.ports.git, home=here.home)
     if slug is not None:
         tasks.read(here.where.state, slug)
     seen = looking.looked(here, now, loaded.settings.branch, own_land=loaded.own_land)
     task_reads.warned(seen.unread)
+    task_reads.warned(seen.lines_unread)
     mine = scope.scoped(seen, slug, now)
     found = waiting_of(mine, seen, night_report(here.where.state, today))
-    return found, mine, seen.unread
+    return found, mine, (*seen.unread, *seen.lines_unread)
 
 
 def waiting_of(
     mine: scope.Scope, seen: looking.Looked, report: NightReport | None
 ) -> Waiting:
-    """Each group of what waits in `mine`, the board's rows and stacks, what the look `seen`
-    knows of the sessions and the forge, last night's report and the parked tasks."""
+    """Each group of what waits in `mine`, the lines of an open that wait (none for one task),
+    the board's rows and stacks, what the look `seen` knows of the sessions and the forge, last
+    night's report and the parked tasks."""
     stacked = stacks.stacked(mine)
+    lined = seen.lines if mine.slug is None else ()
     return Waiting(
         breakers=scope.breakers(mine),
         rows=stacks.keyed(mine),
@@ -77,7 +81,8 @@ def waiting_of(
         forge=ForgeSeen(looked=seen.forge.looked, said=seen.forge.said),
         night_report=report,
         parked=stacks.parked(mine),
-        count=len(stacked),
+        lines=lined,
+        count=len(stacked) + len(lined),
         **scope.grouped(mine),
     )
 
