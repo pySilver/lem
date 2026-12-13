@@ -1,8 +1,10 @@
 """The journal's entries of a task's life outside the landing: a span's mark, a state, a
 decision, an act of the owner, and the summary that retention folds an old journal into.
 
-The journal is what views render and what the Activity chart, the Timeline and the retro read;
-no rule reads it (the design's part 3).
+The journal is what views render and what the Activity chart, the Timeline and the retro read.
+Rules of the landing read it too: its state lines and the ends of the checks
+(`model/landing/fixed.py`, `merge_recheck.py`), and the start and stop lines of the server's run
+at the front of the merge line (`front_stop.py`, `front_round.py`).
 """
 
 from typing import Literal
