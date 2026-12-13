@@ -107,8 +107,14 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    record (written, kept when asked again, taken off by the open, by `--off`, by a line of a later
    step, replaced by the next `place`) is fixed by the criteria and a red test says what to make. Files:
    `src/lem/store/open_lines.py` (new: one file for each pane that asks, by the agterm session's
-   id and the pane's stable token, under `.lem/state/lines/`, written whole, read, removed; a record that does not read is a warning,
-   never a refusal of a board look), its record type beside the others in `src/lem/records/`,
+   id and the pane's stable token, under `.lem/state/lines/`, written whole through `store/guard.py`'s `writable` first, as every
+   writer of the store is, so that a line that is the first write of a new state folder gives it
+   its marker and its ignore file and Lem 0.4.31 reads the folder as its own; read, removed; a
+   record that does not read is a warning, never a refusal of a board look; criterion 6's test is
+   a contract case in `tests/contract/`, as `test_split_read_by_release.py` is: it writes with
+   this checkout's code a state whose first write is a line, then a task beside the line, and reads
+   each with the code of the tag `plugin.json` names (`tag_src`, a child Python), the survey of
+   the records and the look of what waits; question 7 of the plan talk), its record type beside the others in `src/lem/records/`,
    `src/lem/app/sessions/shape_place.py` and `src/lem/cli/session/place.py` (write the line when
    `asks` is true; the result says `recorded`), a new `src/lem/cli/session/line.py` with its app
    module (`--order NAME`, `--ask`, `--off`, printing `line` and `recorded`), the session noun's
@@ -205,6 +211,6 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
 - A real `/lem new` in agterm with the board open: the journeys level has no agterm, so the
   browser case shows the row from a written record, and the unit cases drive the commands with
   the fake terminal (`tests/fakes/terminal.py`).
-- A board of Lem 0.4.31 drawn beside a written line: criterion 6's test reads the release
-  before's own code paths (the records of `tests/unit/store/records/` and the board's survey) with
-  a line on disk, not an installed 0.4.31.
+- A board of Lem 0.4.31 drawn beside a written line: criterion 6's test runs the code of the tag
+  `v0.4.31` (the release `plugin.json` names) over a state with a line on disk, the survey and
+  the look of what waits, not an installed 0.4.31 and not its page.
