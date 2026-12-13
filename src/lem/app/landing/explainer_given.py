@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import explainer_made, pr_criteria, pr_decisions, pr_head, world
 from lem.kernel import files
 from lem.model.landing import page_seen
+from lem.model.landing.page_kept import CHECKS, CRITERIA, DECISIONS, HIS, OPEN, VERDICT
 from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
@@ -44,12 +45,6 @@ if TYPE_CHECKING:
 
 NAME = "{0}-lines.md"
 TITLE = "# What Lem gives the merge page of {0}"
-VERDICT = "## The verdict, word for word"
-CHECKS = "## The checks, word for word"
-CRITERIA = "## Each criterion and what proves it"
-DECISIONS = "## Each decision taken for the owner"
-HIS = "## Each decision the owner took"
-OPEN = "## What keeps the pull request from green"
 NONE = "none"
 GREEN = "nothing: the pull request is green"
 # The verdict's first line, green or not.
