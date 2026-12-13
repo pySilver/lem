@@ -12,29 +12,38 @@ Size: full, because the script takes an irreversible push and the owner's ruling
    3. It sets the version `0.4.33` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (with the `ref` `v0.4.33`) and `.codex-plugin/plugin.json`, runs `uv sync --locked`, `tests/unit/store/move_before.py 0.4.32` and `--level release`; all are green.
    4. It commits `chore(release): Lem 0.4.33`, tags `v0.4.33` and runs `git push --atomic origin main v0.4.33`.
    5. It takes the steps after the push (criterion 6) and prints `Lem 0.4.33 is released` with the steps it took and each place that now names 0.4.33: the plugin's three manifests and the marketplace `ref` on the pushed tag, the tap's formula and the GitHub release.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_one_command_takes_the_steps_up_to_the_push_and_pushes_main_and_its_tag` in `tests/contract/test_release_script.py`
 2. A red step before the push, or a push that origin refuses, stops the script there and puts back only what it made itself, so `main`, the tags, origin and the checkout's `.venv` are as they were.
    1. The script sets `0.4.33`, runs `uv sync --locked`, and runs `--level release`; a test fails.
    2. The script prints `red at: the release level` with the last lines of that step's output, and exits 1.
    3. No step after it runs: no commit, no tag, no push.
    4. The files the script changed are as they were at `v0.4.32`, it runs `uv sync --locked` again so the checkout's installed Lem says 0.4.32, `main` is at the commit it started on, `git tag` holds no `v0.4.33`, and an untracked file stays as it was.
    5. When the red is the push itself (origin's `main` moved meanwhile), the script also removes its local commit and its local tag, with no push of any kind, and origin holds neither.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_a_red_before_the_push_or_a_refused_push_puts_back_only_what_the_script_made` in `tests/contract/test_release_script.py`
 3. With no new commit since the last tag, the script makes no release and says so: when every commit after `v0.4.32` is a `chore(release)` commit, or there is none, it prints `no release: no new commit since v0.4.32`, exits 0, and runs no step, not even the full run; any other commit (a `docs` commit too) counts.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_with_no_new_commit_since_the_last_tag_the_script_makes_no_release` in `tests/contract/test_release_script.py`
 4. The script refuses to start, exits 1 and changes nothing when the checkout is not on `main`, has an uncommitted change in a tracked file (`README.md` edited and not committed), or is not at `origin/main` after a fetch; it names the reason and the fix, and an untracked file (`amp`) does not stop it.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_the_script_refuses_a_checkout_that_is_not_main_clean_at_origin_and_changes_nothing` in `tests/contract/test_release_script.py`
 5. `--full-run-green COMMIT` skips the script's own full run only when `COMMIT`, short or full, names the checkout's `HEAD`; with any other commit the script exits 1 with the reason and runs nothing.
    1. The night's job runs the full level on `a1b2c3d4` of `origin/main`; it is green.
    2. It runs the script with `--full-run-green a1b2c3d4` in that clone, on `main` at `a1b2c3d4`.
    3. The script skips its full run and goes on from the version.
    4. Run with `--full-run-green 9f8e7d6c` on `main` at `a1b2c3d4`, the script refuses: `9f8e7d6c is not HEAD`.
    5. When `origin/main` moved to `e5f6a7b8` after the night's run, the checkout is no longer at `origin/main`, and the script refuses as criterion 4 says.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_full_run_green_skips_the_full_run_only_for_head` in `tests/contract/test_release_script.py`
 6. After the push, the script takes the four steps that publish the release, in this order.
    1. When `lem use` says that this Mac runs `main`, it runs `lem use main`; when it says `release`, it skips that step and says so.
    2. It edits `Formula/lem.rb` of `pySilver/homebrew-tap`: the `url` of the archive of `v0.4.33`, `version "0.4.33"`, the `sha256` of that archive as GitHub serves it, and the release commit in the `build-commit` line and in the formula's test; it commits `lem 0.4.33` there and pushes the tap's `main`.
    3. It makes the GitHub release `v0.4.33`, titled `Lem 0.4.33`, whose body is the short changelog of criterion 7.
    4. It runs `gh workflow run pages.yml --ref main`.
    5. The script does not look at the published site: its last line names the look at a page the release changed as still owed, which a release by hand takes in the session that ran the script, and which the night's release leaves to the owner.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_after_the_push_the_script_publishes_the_release_in_its_order` in `tests/contract/test_release_script.py`
 7. The short changelog lists each subject of the commits since the last tag once, as `git log` prints it (its `feat(board):` prefix too), with no hash and no `chore(release)` commit, under a heading for each type named as the commits name it (`feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore` and each other type the subjects use), and `other` for a subject with no type: between `v0.4.31` and `v0.4.32` it holds a group `feat` of 7 subjects, `fix` of 10, `perf` of 7, `docs` of 1, `test` of 1 and `chore` of 1.
+   - no test: the short changelog is the body of a GitHub release for a person; it pushes nothing, writes over nothing of the developer's, and no release before reads it, so it reaches no topic and not the two-release rule
 8. A red step after the push says that the release is out, what is still owed, and that the owner finishes it by hand: when the tap's push fails, the script prints `Lem 0.4.33 is pushed; red at: the tap's formula`, the last lines of that step, each step that did not run with its command, and that the tag says 0.4.33 while the tap's formula still says 0.4.32; it removes its clone of the tap with the commit it did not push, undoes nothing else, and exits 1.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_release_script.py::test_a_red_after_the_push_undoes_nothing_and_names_what_is_owed` in `tests/contract/test_release_script.py`
 9. `AGENTS.md` ("A release" and the rule of a maintainer's session with nobody at the terminal), `docs/free-hour.md` and `docs/rulings/rulings.md` say that a release of Lem is made nightly and by hand with `scripts/release.py`, and that the night's release is the one push a night makes: its push of `main` and the tag, with the push of the tap's formula, the GitHub release and the start of the site's build that come with it; the free hour still pushes nothing.
+   - no test: a change of documents only; it reaches the topic of the owner's rulings by his own word of 2026-12-13, and whether a sentence says his ruling is a read of the review, which no test can make; the form of the rulings' list is held by tests/unit/guides/test_rulings.py on the base
 
 ## How it works
 
