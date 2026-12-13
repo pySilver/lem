@@ -11,21 +11,28 @@ Size: full, because the order decisions of three selectors in two layers move in
    2. ios-save-button and android-saved-list are each queued after save-endpoint.
    3. save-endpoint lands.
    4. At its next look the board's server opens the session of ios-save-button first, then the session of android-saved-list, though android-saved-list sorts first by name.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_order_rule.py` in `tests/unit/landing/test_order_rule.py`
 2. While a task holds the front of the merge line, the board's server tries to merge only that task: with gift-note-in-export at the front, the open task export-notes, approved and green, is not tried.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_order_rule.py` in `tests/unit/landing/test_order_rule.py`
 3. With no task at the front, the server tries first each open task whose checks passed on the base as it is now, then each task that needs new checks, and inside each group the tasks keep the order of their names, as on main.
    1. export-notes and report-dates are open, in that order, and nothing holds the front.
    2. report-dates passed its checks on the current base; export-notes passed its checks on an older base.
    3. The server tries report-dates first, then export-notes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_order_rule.py` in `tests/unit/landing/test_order_rule.py`
 4. The front of the merge line goes first to a task whose checks already run again on a moved base, and then to the task whose go-ahead to merge came first: the owner's approval that still stands, or the merge agent's verdict that it merges.
    1. The owner approved export-notes at 10:00 and report-dates at 10:05.
    2. The base moves, and report-dates is in its run of the checks on the moved base.
    3. report-dates holds the front until it merges or leaves the line; then export-notes holds it.
+   - no test: caught by test_merge_line_the_task_at_the_front in `tests/unit/landing/test_merge_line.py`, run with `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_line.py`
 5. A landing's run of the checks that another open task waits for goes before the other landings in the machine's line of runs that wait for a place, even when it joined the line later: another task waits for it when that task is queued after it, or when it repairs a red base that task is blocked on. A test run of an agent is never a run that another task waits for.
    1. The checks of repair-red-base and of export-notes wait in the line, export-notes since 10:00 and repair-red-base since 10:02.
    2. report-dates is blocked because the base is red, and waits for repair-red-base.
    3. The run of repair-red-base starts first when a place is free.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_order_rule.py` in `tests/unit/landing/test_order_rule.py`
 6. One pure rule under `src/lem/model/landing/`, which reads and writes nothing and takes every fact as an argument, decides each of these orders: it takes the facts of the open tasks and returns, for each task, what it may do next and why. Whose queue turn comes, which task holds the front of the merge line, which open task the server tries to merge first and which run of the checks goes first each ask it and keep no order decision of their own, so the order a developer sees stays as it was.
+   - no test: the change keeps behavior; the suite holds it. The orders each caller gives are held by the tests of criteria 1 to 5; that each caller asks the rule and keeps no order decision of its own is a form of the code, read in the diff
 7. The tests of the queue's turn, the merge line, the front and the load line that are on main stay unchanged on the branch, and each passes.
+   - no test: a fact of the diff, with no behavior of its own; the diff of `tests` adds only `tests/unit/landing/test_order_rule.py`, and the unchanged files pass
 
 ## How it works
 
@@ -62,9 +69,9 @@ The three tasks share one rule: `order.py` is pure. It imports only `lem.model`,
 
 ## What it will not verify
 
-- New tests only for criteria 2, 3 and 5, by rule 2 of the tester's standing rules: a break of each passed every test on the base in the plan talk (tasks 2 and 3 name the breaks and the counts). The tester writes them after the build, as unit cases of `order.decide` that fail on the base by the absence of `order` and pass on the branch (decision 13, the ladder's gate: `checks_red.problem_of` refuses a test that passes on the base, and the ruling "A test only for a break worth catching" refuses "no test" for a break no test on the base catches). Whether each caller asks the rule stays with the review's read of criterion 6: a caller that stops asking the rule is caught by no test, as on main. Criteria 1 and 4 keep the tests on main as their proof, measured in the plan talk: the break of the feature order fails `test_queue_order.py`, and a front ranked by its slug alone fails 6 of the 22 cases of `test_merge_line.py`, `test_front_one_at_a_time.py`, `test_front_conflict.py` and `test_review_stop_front.py`; criteria 6 and 7 are read in the diff and in the run of the unchanged files.
+- New tests only for criteria 1, 2, 3 and 5, by rule 2 of the tester's standing rules: a break of each passed every test on the base in the plan talk (tasks 2 and 3 name the breaks and the counts), and in the tester's run 2 a break of criterion 1's turn (the call of `behind.session_refusal` deleted, or `behind.behind` in its place) passed the 270 cases of the callers' tests and the 35 of `tests/unit/task/` (decision 16). The tester writes them after the build, as unit cases of `order.decide` that fail on the base by the absence of `order` and pass on the branch (decision 13, the ladder's gate: `checks_red.problem_of` refuses a test that passes on the base, and the ruling "A test only for a break worth catching" refuses "no test" for a break no test on the base catches). Whether each caller asks the rule stays with the review's read of criterion 6: a caller that stops asking the rule is caught by no test, as on main. Criterion 4 keeps the tests on main as its proof, and criterion 1 keeps them for the order of a feature's parts, measured in the plan talk: the break of the feature order fails `test_queue_order.py`, and a front ranked by its slug alone fails 6 of the 22 cases of `test_merge_line.py`, `test_front_one_at_a_time.py`, `test_front_conflict.py` and `test_review_stop_front.py`; criteria 6 and 7 are read in the diff and in the run of the unchanged files.
 - No timing: the rule runs inside a look of the server and of the gate, as the code before it did.
-- A gap the experts found: no test on main holds the turn of criterion 1 that a task running without the owner gets to decide about a dropped task (`behind.session_refusal`, `src/lem/model/task/behind.py:63-69`): `tests/unit/board/duties/test_queue_order.py` has no dropped task. Task 1's builder keeps the rule calling `behind.session_refusal`, never `behind.behind`, and the tester reads this gap by rule 2 of its standing rules.
+- A gap the experts found: no test on main holds the turn of criterion 1 that a task running without the owner gets to decide about a dropped task (`behind.session_refusal`, `src/lem/model/task/behind.py:63-69`): `tests/unit/board/duties/test_queue_order.py` has no dropped task. Task 1's builder keeps the rule calling `behind.session_refusal`, never `behind.behind`, and the tester reads this gap by rule 2 of its standing rules. The tester's run 2 closed it: the new case of criterion 1 has a row for a dropped task in a task that runs without the owner (decision 16).
 
 ## Plan talk
 
