@@ -51,7 +51,8 @@ a rename, a version bump.
 4. The checks run. When they start, an agent that did not build the change starts to read it,
    and a builder starts a draft of the [explainer page](when-lem-needs-you.md#the-explainer-page)
    of the pull request. When the checks pass, the review takes that read and only examines what
-   each test of the criterion printed. Then a builder makes the page, from the draft when the
+   each test of the criterion printed. With no read of that run, the review reads the whole change.
+   Then a builder makes the page, from the draft when the
    draft of that run is complete, and Lem opens the pull request. The page takes green or not green from Lem after the review, never from the
    draft. When a check fails, the fix starts at once, with no wait for the read or the draft. A
    read and a draft count only for the run of the checks that they started with, on its commit and
