@@ -5,11 +5,11 @@ between the fold of the old tasks and the removal of the old folders.
 
 The run reads each task's record once (`run.found_of`), and the fold and the cut take that one
 read; each reads a task's record again only under its lock, to find it at the same revision
-before any file goes. Before any folder is cut or folded, it gathers the proof that the kept documents of every
-task of that read name (`named.py`), since an answer may cite another task's files. The cut
-takes the young tasks that ended, whose cleanup ran and that are quiet for an hour
-(`chosen.py`), and cuts each under its lock (`cut.py`). A dry run says what would go, with no
-file changed.
+before any file goes. Before any folder is cut or folded, it gathers the proof that the kept
+documents of every task of that read name (`named.py`), since an answer may cite another task's
+files. The cut takes the young tasks that ended, whose cleanup ran and that are quiet for an
+hour (`chosen.py`), and cuts each under its lock (`cut.py`). A dry run says what would go, with
+no file changed.
 """
 
 from datetime import timedelta
