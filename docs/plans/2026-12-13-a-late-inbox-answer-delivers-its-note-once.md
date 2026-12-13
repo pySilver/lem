@@ -11,9 +11,13 @@ Size: full, because the change touches the rule of which Inbox replies a take re
    2. The owner picks A on the page at the Mac; the withdrawal of the question in the Inbox stays due.
    3. In his Inbox reply msg_4 he picks B and writes "and drop the empty rows too".
    4. `lem ask took export-notes --inbox msg_4` says A from the page in `before`, records no new answer, and its `notes` hold "and drop the empty rows too" once, from msg_4.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_questions.py` in `tests/unit/asks/test_questions.py`
 2. A second take after that gives his words no second time: `lem ask took export-notes --inbox msg_4` run again has empty `notes`, and `lem ask show export-notes` lists msg_4 no more.
+   - no test: a second take, and lem ask show, give msg_4 no more on the base too, so no check of it can fail on the base (rule 1 of the tester's rules); the case of criterion 1 runs this retry on the branch as a check that proves no criterion
 3. A plain note in another reply after that ask, which picks nothing, is not taken as a note of it: his reply msg_5 "thanks" after msg_4 gives no note in either take.
+   - no test: on the base msg_5 "thanks" gives no note in any take, so no check of it can fail on the base (rule 1); the case of criterion 1 runs the take of "thanks" on the branch as a check that proves no criterion
 4. The take keeps its two checks: a reply after the criteria's ask that no longer waits is never read for that ask, and a message in the thread that is not the owner's is never read as his reply.
+   - no test: the two checks are base code the change does not touch (late_listed.owed for the criteria's ask, inbox_heard.answering for the author), so no new check of them can fail on the base (rule 1), and a tests-first task takes no break (rule 2); their tests on the base stay green
 
 ## How it works
 
