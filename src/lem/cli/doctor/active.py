@@ -10,11 +10,13 @@ mail, the Codex side of the mailbox recipe. A Codex merge agent or expert alone 
 only, and a Codex worker the program and the rule: `codex exec` starts them with plugins and hooks
 off. A Claude Code row comes only
 while a seat names Claude, and the rows of a Claude Code session go when the task's session runs
-on Codex. Each row is required unless a stand-in covers every seat that needs it, but for the
-rule that lets Codex run `lem`: a missing rule is none of the errors at which a stand-in takes the
-seat, so the Codex seat starts and its `lem` is refused, and the rule is required whatever the
-fallback. A settings file whose seats do not read is a row of its own, and every other row still
-comes.
+on Codex. There the mailbox program keeps its row, required in every project, and a Claude Code
+planner or reviewer, which gets pane mail, adds the row of the mailbox waiter in the Claude Code
+user settings (`mailbox.hook_row`). Each row is required unless a stand-in covers every seat that
+needs it, but for the rule that lets Codex run `lem`: a missing rule is none of the errors at
+which a stand-in takes the seat, so the Codex seat starts and its `lem` is refused, and the rule
+is required whatever the fallback. A settings file whose seats do not read is a row of its own,
+and every other row still comes.
 """
 
 from functools import partial
@@ -27,19 +29,19 @@ from lem.cli.doctor import (
     codex_mailbox,
     codex_plugin,
     codex_rule,
+    mailbox,
     tool_words,
 )
 from lem.cli.doctor import seat_needs as seated
 from lem.cli.doctor.plannotator_rows import plannotator_rows
 from lem.cli.doctor.row import RECOMMENDED, REQUIRED, Row
-from lem.cli.doctor.tools import tool_row
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping
 
     from lem.cli.doctor.look import Look
-    from lem.cli.doctor.row import Part
+    from lem.cli.doctor.row import Need, Part
 
 
 # What makes the parts of one agent from its part of `main`.
@@ -89,11 +91,12 @@ def claude_session_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
 
 
 def codex_session_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
-    """One part of a task's session on Codex: the mailbox's program with no Claude Code hook,
-    Plannotator's Inbox in Codex, each skill in Codex, and no part of a Claude Code session."""
+    """One part of a task's session on Codex: the mailbox's program, with the Claude Code hook
+    as a row of its own for a Claude Code seat that gets pane mail, Plannotator's Inbox in
+    Codex, each skill in Codex, and no part of a Claude Code session."""
     name, need, _ = part
     if name == tool_words.MAILBOX.name:
-        yield (name, need, partial(tool_row, tool=tool_words.MAILBOX))
+        yield from codex_mailbox_parts(need, needs)
     elif name == "plannotator":
         yield (name, need, partial(plannotator_rows, session=needs.session))
     elif name.endswith(SKILL):
@@ -101,6 +104,21 @@ def codex_session_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
         yield (name, need, partial(codex.skill, name=skill, need=need))
     elif name not in CLAUDE_SESSION:
         yield part
+
+
+def codex_mailbox_parts(need: Need, needs: seated.Needs) -> Iterator[Part]:
+    """The mailbox program beside a task's session on Codex, required in every project; and
+    the Claude Code mailbox hook while a planner or a reviewer on Claude Code gets pane mail,
+    required unless the fallback on another agent stands in for each of them on this Mac."""
+    yield (tool_words.MAILBOX.name, need, mailbox.program_row)
+    hook = needs.need(CLAUDE, seated.GETS_MAIL)
+    if hook is not None:
+        jobs = needs.on(CLAUDE, seated.GETS_MAIL)
+        yield (
+            mailbox.HOOK_NAME,
+            hook,
+            partial(mailbox.hook_row, need=hook, jobs=jobs, fallback=needs.fallback),
+        )
 
 
 def claude_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
