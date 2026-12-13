@@ -5,11 +5,7 @@ owner, the build, the landing, or the fast track, which is one session from the 
 merge. A fresh agent takes over at each change of phase. What you do not write in the task's
 files, nobody knows.
 
-`session.md` in the task directory, which your first message named, gives `task:` (the slug),
-`phase:`, `opened because:`, `task directory:`, `main checkout:` and `worktree:`. A session that a
-hand-over opened (`handoff`, `update`) also has `read first:`, with the record's command and the
-handoff's path, the reads of steps 3 and 4 below; a session opened for a record that Lem cannot
-read has a `read first:` that names its stage. `SKILL_DIR` is the directory above this file's;
+`SKILL_DIR` is the directory above this file's;
 when this file is in your system prompt, the header above it names that directory.
 
 The task directory (`lem task dir SLUG`) is `.lem/state/tasks/SLUG/` of the main checkout: `lem
@@ -198,8 +194,7 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    build` at `ready`; `lem session next` refuses another and names the one it wants), then what
    is settled, what is open, the next step, what failed, and the changed files as the template's
    last part says. Link a plan, a record or a commit by its path or its id, and copy no text of it.
-4. `lem session next SLUG`, and wait for its result. It opens the next session and prints its
-   `say`, and `close` in its result, the line that closes this one. When it refuses, do its fix
+4. `lem session next SLUG`, and wait for its result. When it refuses, do its fix
    and run it again, and start no close before it printed `ok`: until then no session takes the
    task on, and `lem session close` refuses a handoff's close (a close started beside a refused
    `next` left a task with no session for 40 minutes, go-alone-and-the-count-of-waits,
@@ -207,10 +202,7 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    remove SLUG`. When that fix is a step of the owner's, or the probe stays, mark this session as
    waiting for him (`mark-waiting`), say it in one line, and run `next` again only after his step.
 5. Once `next` printed `ok`, say its `say` in one line, start its `close` with
-   `run-in-background`, and stop. The close waits until the owner has left this session. In a
-   session that opened because `here`, the close keeps the session: it puts the close on record at
-   once, closes no terminal and renames nothing, and the session is the owner's again, with its
-   name, for his own work ("First").
+   `run-in-background`, and stop.
 
 **"hand off"**, in the owner's words, starts a fresh session in the same phase: the same steps,
 with no move of the record and `lem session next SLUG --same`.

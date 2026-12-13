@@ -159,6 +159,14 @@ question 4), task 3 (the row of `prompts/session.md`, question 4), the decisions
 Each cut of the thirteen patches that stays out, with its reason, one line each. The builders of
 tasks 4 and 5 fill this part.
 
+- 06-task-session.patch, `skills/lem/harness/claude-code/task-session.md`, "The medians come from a
+  throwaway repository": no code holds it; the measurement of the hook's cost per Bash call is
+  in this text alone, and the docstring of `src/lem/hooks/git_files.py` keeps only the 10 ms of
+  one run of git.
+- 10-skill.patch, `skills/lem/SKILL.md`, "In `open`, and in `landed` while the worktree is there":
+  main changed this text since 547037dd3 (the server's one wake for the step in `open` comes
+  first, and `landed` alone gets no wake), so the patch's words are not main's.
+
 ## Decisions of the plan
 
 - Each new text gets its row at its count, and the row of each text its words came from

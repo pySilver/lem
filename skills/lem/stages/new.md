@@ -463,21 +463,9 @@ step 1 takes. With no such branch, step 2 names one as for any request.
    `task.md` (else the ask) in his words, the branch of the brief or of the worktree, the track with
    its steps, what he must do, and the careful topic first. **Say the `say` as it is, as your
    first words to him in this session** (after the one question of step 1, when the read needed
-   it), and no more. No scout, investigator or builder starts before it is said. On the fast track
-   it reads `docs: "the README says receive, not recieve". Branch
-   docs/readme-receive-typo. Fast track: one builder, the checks, one read, then the pull request.
-   One question to you comes before the builder starts: go, the standard track, or careful. Wrong
-   read? Say so here.` In another session, its last words name the
-   task: `Wrong read? Say so, and name readme-receive-typo.` A task that waits by his order says so
-   on every track, in place of the one question on the fast track, before the steps of its track,
-   which run when the wait ends: `feat: "the export keeps the notes in their order". Branch
-   feat/export-notes-in-order. It waits for gift-note-in-export, as you said; "start
-   export-notes-in-order now" starts it before
-   that. Then the standard track: an interview here, then acceptance criteria for your yes. After
-   that it runs to the pull request without you. Wrong read? Say so here.` His words that correct
+   it), and no more. No scout, investigator or builder starts before it is said. His words that correct
    it ("make it careful", "take the standard track") are `stages/correct.md`, said back in one
-   line. A task that waits by a need says `It waits for gift-note-in-export, and starts when that task lands or is answered.` in
-   the same place. A read that prints no `say` for a task of the day, other than the hold of his
+   line. A read that prints no `say` for a task of the day, other than the hold of his
    order, names no path: look at its options again. A decision you took for him at step 3 is a
    second line, in your words. Nothing repeats the first line later: the next thing he hears is a
    question of the interview, the criteria, or the pull request; the board shows it on the task's
