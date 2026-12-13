@@ -1,8 +1,8 @@
 """The evidence a merge reads again under the merge lock, against the owner's own word
 (`model/landing/merge.py`, `decide`; `merge_evidence.py`; `destination.py`, `same_pull`;
-`checks.py`, `holds`): his word for the proposed tip merges nothing on red checks, into a base
-that is now protected, or through a pull request of another number at the same URL. The merge
-agent merges nothing into a protected base either.
+`checks.py`, `holds`): his word for the proposed tip merges nothing on red checks, on checks of
+another tip, into a base that is now protected, or through a pull request of another number at
+the same URL. The merge agent merges nothing into a protected base either.
 
 The kept property tests of `tests/model/test_merge.py` hold the rest of these rows: a merge goes
 only through the open request at the proposed tip Lem pushed, at its URL and into the task's
@@ -18,7 +18,7 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import merge
 from lem.model.landing.world import Rules
 from unit.landing.merges import BY_MERGER, BY_OWNER, facing, opened
-from unit.landing.worlds import CHECKED, SEEN, TIP, TREE
+from unit.landing.worlds import CHECKED, OTHER, SEEN, TIP, TREE
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
@@ -31,6 +31,12 @@ PROTECTED = Rules(base="main", commands=("true",), protected=("main",))
 ROWS: dict[str, tuple[Record, World, str, tuple[str, ...]]] = {
     "red checks": (
         opened(checked=replace(CHECKED, outcome="red")),
+        facing(),
+        "checks-changed",
+        (TIP,),
+    ),
+    "checks of another tip": (
+        opened(checked=replace(CHECKED, tip=OTHER)),
         facing(),
         "checks-changed",
         (TIP,),

@@ -4,7 +4,8 @@ rules that no other test catches (C103 to C109 of the merged list of 2026-12-08,
 
 Each case trips a breaker or logs a decision through the command's own function
 (`breaker.tripped`, `log.logged`), and gives what the record holds after it: the refusal's code,
-or `taken`, and the decisions, holds and waits as they stand.
+or `taken`, and the decisions, holds and waits as they stand. The proposal's wait is read through
+`propose.decide`, with a landing record that passes every other gate.
 """
 
 import threading
@@ -20,13 +21,16 @@ from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app.decisions import breaker, listing, log, stopping
 from lem.app.decisions.writing import updated
+from lem.kernel.errors import Refusal
 from lem.model.decisions.log import Logged
+from lem.model.landing import propose
 from lem.records.decisions import Answered, Breaker, Taken
 from lem.records.holds import BreakerHold
 from lem.store import places, tasks
 from unit.asks import world as asks_world
 from unit.criteria import world
 from unit.criteria.world import TAKEN, outcome
+from unit.landing import proposals, worlds
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,6 +40,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.records.task import Status
 
+PROPOSED = "proposed"
 DOCUMENT = (Path(__file__).parents[1] / "addons/outside/breaker-20.md").read_text(
     encoding="utf-8"
 )
@@ -175,6 +180,21 @@ def on_an_ended_task(act: str, status: Status) -> Case:
     return case
 
 
+def proposal_of(record: Record) -> str:
+    """The code of the proposal's refusal, or `proposed`, for a task at its proposal that passes
+    every other gate and has the decisions and the hold of `record`."""
+    task = record.task
+    landing = proposals.full(decisions=task.decisions, hold=task.hold)
+    found = propose.decide(landing, worlds.world(), proposals.FACTS, "Fix the login")
+    return found.code if isinstance(found, Refusal) else PROPOSED
+
+
+def proposal_while_it_holds(checkout: Path) -> tuple[object, ...]:
+    """C104: the proposal while the breaker holds the task."""
+    tripped(checkout)
+    return (proposal_of(world.read(checkout)),)
+
+
 def lead_names_the_breaker(checkout: Path) -> tuple[object, ...]:
     """C104: a decision of the lead that names the breaker does not clear it."""
     made = tripped(checkout)
@@ -208,6 +228,9 @@ BREAKER = [
         )
         for status in ("dropped", "landed")
         for act in ("breaker", "decision", "help")
+    ),
+    pytest.param(
+        proposal_while_it_holds, ("breaker",), id="C104-proposal-while-it-holds"
     ),
     pytest.param(
         lead_names_the_breaker,

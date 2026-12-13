@@ -73,6 +73,7 @@ CONFLICTING = with_landing(
     started=Started(round=1, branch="b", base_ref="main", conflicting=True, at=MOMENT),
 )
 HOLDS = [
+    pytest.param(HoldCase(full(), world(tip=OTHER), due=True), id="c009-new-tip"),
     pytest.param(
         HoldCase(
             full(), world(rules=replace(RULES, commands=("make test",))), due=True

@@ -3,7 +3,8 @@
 
 C048: the step `propose` refuses a task whose branch is protected or is the base, before any
 push and any write on the forge. C049: a proposal adopts only the pull request whose head is
-Lem's recorded push. C053, C055 (`clean`): the cleanup keeps a detached, rebasing, merging, picking or
+Lem's recorded push. C050: the landing's push refuses a branch that moved after the step read
+it, and pushes nothing. C053, C055 (`clean`): the cleanup keeps a detached, rebasing, merging, picking or
 elsewhere-registered worktree, and a landed branch with work past the merged head. C059: no
 checkout follows the base when neither the main checkout nor a linked worktree is on it.
 """
@@ -30,6 +31,7 @@ from lem.app.landing import (
     frame,
     merge_world,
     propose,
+    propose_push,
 )
 from lem.app.tasks import where
 from lem.kernel import clock
@@ -168,6 +170,19 @@ def test_a_proposal_adopts_only_the_pull_request_at_lems_recorded_push(
     else:
         assert isinstance(found, Refusal), f"it adopted {found}"
         assert found.code == "foreign-pull", found.why
+
+
+def test_the_landings_push_refuses_a_branch_that_moved_after_the_step_read_it(
+    tmp_path: Path,
+) -> None:
+    context = Mock()
+    context.workspace = workspace(tmp_path)
+    context.world = world()
+    context.ports.git.tip.return_value = OTHER
+    with pytest.raises(Refusal) as refused:
+        propose_push.sent(context, None)
+    context.ports.git.push.assert_not_called()
+    assert refused.value.code == "tip", refused.value.why
 
 
 # The inputs the kept cases of `tests/model/test_clean.py` leave, each by the result the code
