@@ -7,19 +7,19 @@ careful: yes, because the owner called the feature careful on 2026-12-13, and th
 Size: full, because the records of the night, the retro and the scan change form over two releases, a new reader takes his picks from the Inbox, and the scan's message moves, in three parts.
 
 1. One reply can answer several questions, and Lem saves each pick once, for the finding and the repository its question names: his reply with Keep on question 1 and Drop on question 3 of lem's review saves Keep for finding 1 and Drop for finding 3 of lem, and a second read of that reply saves nothing more.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py` in `tests/unit/addons/flow/test_review_picks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py` in `tests/unit/addons/flow/test_review_picks.py` and `tests/fakes/plannotator.py`
 2. A pick on a question of a review that a newer one replaced counts for its own finding, and for no other.
    1. Monday's review asks finding "the retro sends two messages for one run" as question 2.
    2. Tuesday's review replaces it, and asks that finding as question 4.
    3. His reply to Monday's message picks Keep on question 2.
    4. Lem keeps that finding once, and no other finding.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py` in `tests/unit/addons/flow/test_review_picks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py` in `tests/unit/addons/flow/test_review_picks.py` and `tests/fakes/plannotator.py`
 3. Keep writes one reviewer item for that finding alone, and starts no task: his Keep on "the retro sends two messages for one run" writes one item on lem's Backlog, which he starts from its Backlog card when he chooses.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_keep.py` in `tests/unit/addons/flow/test_review_keep.py`
 4. Drop records his no, and Lem never asks about that finding again, even when a later run finds it again: he drops "the night names a file that no longer exists"; Friday's night finds it again, and no question comes for it.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_keep.py` in `tests/unit/addons/flow/test_review_keep.py`
 5. No answer writes nothing, and the board's Backlog shows no item for a finding before his Keep: the night passes 3 findings, he answers nothing for two days, and lem's Backlog has no new item.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py` in `tests/unit/addons/flow/test_review_picks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py` in `tests/unit/addons/flow/test_review_picks.py` and `tests/fakes/plannotator.py`
 
 ## How it works
 
