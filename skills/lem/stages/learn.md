@@ -97,13 +97,16 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    all that the state folder keeps. The night's and the scan's proposals with no verdict yet
    (`undecided`, of the kind `night` or `scan`) and every one already `refuted`, `passed` or
    `dropped` are what it does not propose again: a cause the scan across repositories filed gets
-   no second proposal here. When the read refuses, say its line, which names the file and the
-   fix, and stop with no close, so that the session waits for the owner. The list first takes the
-   owner's notes on the told files back from his Inbox into their items, and a note on a refuted
-   proposal whose item is gone into `refuted-notes.json` of the state folder: each `passed` and
-   `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
-   proposal (a note starts no task and drops no item), and `notes_read.problems` says what did
-   not read, a line for the closing report.
+   no second proposal here. A `passed` one whose `review` is `kept` and whose `there` is false is
+   the exception: its item went with the work that landed, so the same change found again is a
+   proposal, which the reviewer passes as a finding that came back. When the read refuses, say
+   its line, which names the file and the fix, and stop with no close, so that the session waits
+   for the owner. The list first takes the owner's notes on the told files back from his Inbox
+   into their items, and a note on a refuted proposal whose item is gone into
+   `refuted-notes.json` of the state folder: each `passed` and `refuted` proposal gives his notes
+   on it as `notes`, which this run reads as his word on that proposal (a note starts no task and
+   drops no item), and `notes_read.problems` says what did not read, a line for the closing
+   report.
 2. **What it reads**, since then: each task's decisions (`lem decisions list SLUG`: who took each, a
    pick past the personas, a breaker and the owner's help on it), the "not verified" and "outside
    defects" lines of each `report.md`, and each task's record (`.lem/state/tasks/SLUG/task.json`):
