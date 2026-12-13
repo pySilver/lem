@@ -165,6 +165,12 @@ ENDS: dict[str, tuple[fixed_said.StepRefused | None, str | None, bool, str]] = {
         front_stop.TREE,
     ),
     "the checks on the new base are red": (None, "red", True, front_stop.RED),
+    "the checks step refuses its red run on the new base": (
+        refused("checks", "red"),
+        "red",
+        True,
+        front_stop.RED,
+    ),
     "a step the server does not take": (None, None, True, front_stop.STEP),
     "a step refused": (refused("checks", "setup"), None, True, front_stop.REFUSED),
     "the proposal does not keep the authority": (
@@ -181,6 +187,30 @@ def test_each_end_of_the_run_writes_the_stop_line_of_its_kind(row: str) -> None:
     refusal, held, same, line = ENDS[row]
     seen = look(rebased(begun(), at(10, 31)), held=held, same=same)
     assert front_end.kind_of(seen, refusal, contended=False) == line
+
+
+def test_a_refused_start_writes_its_stop_line_and_the_server_claims_the_task_no_more(
+    tmp_path: Path,
+) -> None:
+    """Criterion 7, a step that refuses: the server's `start` of `export-notes`, open at the
+    front on the moved base, is refused (a file nobody committed in its worktree) and writes
+    nothing of a round. The run's end writes the stop line `REFUSED` for the proposed tip, so
+    the server claims the task no more and the front duty owes its session a wake."""
+    space = workspace(tmp_path)
+    record = tasks.create(space.state, authorized(waiting(EXPORT, at(10))))
+    assert front_round.claims(record, "agent")
+    now = moved(front=EXPORT)
+    due = fixed.taking(record, now, seen=front_round.of_world(now), server=True)[0]
+    end = fixed_look.Look(record=record, due=due, takes=False, held=None)
+    driver = fixed_look.Driver(
+        workspace=space, slug=EXPORT, pause=fixed_look.Pause(), front=True
+    )
+    front_end.stopped(driver, end, refused("start", "dirty"))
+    after = tasks.read(space.state, EXPORT)
+    line = front_stop.newest(after, front_stop.STOPS)
+    assert line is not None
+    assert (line.line, line.head) == (front_stop.REFUSED, TIP)
+    assert not front_round.claims(after, "agent")
 
 
 def proposal(

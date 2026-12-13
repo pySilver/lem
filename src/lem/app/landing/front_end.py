@@ -8,11 +8,13 @@
 - `took`: one state line for each step it took after `start`, whose own line is the server's
   start line (`begin.FRONT`): "the board's server rebased export-notes onto b2…";
 - `stopped`: one stop line (`front_stop.py`) when the run ends before its proposal in a round its
-  start opened, with no stop line after that start: a conflict of the rebase (`CONFLICT`), a
-  changed tree (`TREE`, the proof of the same change failed after the rebase), a red run of the
-  checks (`RED`), a new proposal that does not keep the run's authority (`JUDGED`), a step's own
-  refusal or a step taken by others for too many looks (`REFUSED`), and a step the run does not
-  take (`STEP`: a page that does not stand, an authority that no longer holds). Its `head` is the
+  start opened, with no stop line after that start, or at a refusal of its `start`, which
+  leaves the task open with no round (a worktree with a file nobody committed): a conflict of
+  the rebase (`CONFLICT`), a changed tree (`TREE`, the proof of the same change failed after the
+  rebase), a red run of the checks (`RED`), a new proposal that does not keep the run's
+  authority (`JUDGED`), a step's own refusal or a step taken by others for too many looks
+  (`REFUSED`), and a step the run does not take (`STEP`: a page that does not stand, an
+  authority that no longer holds). Its `head` is the
   proposed tip, which the pull request still shows, since nothing was pushed. The board's front
   duty wakes the task's session once for it. A page the run copied before such a stop is removed
   (`explainer_kept.kept`, decision 26), so that the session's `explainer` is due and its builder's
@@ -57,6 +59,8 @@ DID = MappingProxyType(
     }
 )
 SHORT = 12
+# The code of the refusal of a red run of the checks (`checks_ended.red`).
+RED = "red"
 
 
 @contextmanager
@@ -98,16 +102,19 @@ def stopped(
     contended: bool = False,
 ) -> None:
     """Write the stop line of the run's end at the look `look`, after the refusal `refused`,
-    or after `contended` looks; none when the run took its proposal or holds no round."""
+    or after `contended` looks; none when the run took its proposal or holds no round. A
+    refusal of `start` writes it for the open task too: the start wrote nothing, so without
+    the line the board's front duty would start the run again with no wake."""
     if "propose" in driver.ran:
         return
-    written(driver, kind_of(look, refused, contended=contended))
+    first = refused is not None and refused.step == front_round.START
+    written(driver, kind_of(look, refused, contended=contended), first=first)
 
 
 def kind_of(look: Look, refused: StepRefused | None, *, contended: bool) -> str:
     """The stop line for an end at the look `look` after `refused`, as the module says."""
     if refused is not None:
-        return refusal_kind(refused.code)
+        return refusal_kind(refused)
     if contended:
         return front_stop.REFUSED
     held_by = look.held
@@ -117,19 +124,24 @@ def kind_of(look: Look, refused: StepRefused | None, *, contended: bool) -> str:
     return front_stop.TREE if look.seen.same is False else front_stop.STEP
 
 
-def refusal_kind(code: str) -> str:
-    """The stop line for a step's refusal of the code `code`."""
+def refusal_kind(refused: StepRefused) -> str:
+    """The stop line for the step's refusal `refused`: a red run of the checks raises its
+    verdict's refusal (`checks_ended.red`), which is the stop line `RED`."""
+    code = refused.code
     if code == "conflict":
         return front_stop.CONFLICT
+    if refused.step == "checks" and code == RED:
+        return front_stop.RED
     return front_stop.JUDGED if code == front_judge.CODE else front_stop.REFUSED
 
 
-def written(driver: Driver, line: str) -> None:
+def written(driver: Driver, line: str, *, first: bool = False) -> None:
     """Write the stop line `line` with the proposed tip as its head, when the task is in a round
-    the server's start opened with no stop line after it, and remove a page the run copied."""
+    the server's start opened with no stop line after it, or with `first` (a refusal of the
+    run's `start`) while the task is still open, and remove a page the run copied."""
     state, slug = driver.workspace.state, driver.slug
     record = tasks.read(state, slug)
-    if front_round.running(record):
+    if front_round.running(record) or (first and record.task.status == "open"):
         stopped_with(state, record, line, driver.copied)
 
 
