@@ -75,9 +75,9 @@ def common_dir(dot_git: Path) -> Path:
     return (own / shared.read_text(encoding="utf-8").strip()).resolve()
 
 
-def checkout_of(folder: Path) -> Path:
-    """The main checkout of the repository `folder` is in, from a task's worktree too, where
-    Lem need not be set up yet (`lem init` starts there); refused outside a repository."""
+def mark_of(folder: Path) -> Path:
+    """The nearest `.git` mark at or above `folder`, its links resolved: the folder of a main
+    checkout, or the file of a worktree; refused outside a repository."""
     start = folder.resolve()
     marks = (above / ".git" for above in (start, *start.parents))
     found = next((mark for mark in marks if mark.exists()), None)
@@ -87,7 +87,35 @@ def checkout_of(folder: Path) -> Path:
             f"{start} is in no git repository",
             "run it inside a repository's checkout, or name one with lem --repo PATH",
         )
-    checkout = common_dir(found).parent
+    return found
+
+
+def top_of(folder: Path) -> Path:
+    """The top of the checkout or worktree `folder` is in, its links resolved; refused outside a
+    repository."""
+    return mark_of(folder).parent
+
+
+def under(top: Path, path: str) -> str | None:
+    """The part of the absolute `path` below the folder `top`, as written, or None when no
+    prefix of it is `top`.
+
+    A prefix is `top` when it resolves to it, so the links above the top count (`/tmp` is
+    `/private/tmp` on macOS), and the shortest one wins: the part below the top is never
+    resolved, since a link the repository tracks is a path of its own in Git.
+    """
+    steps = path.split("/")
+    for count in range(1, len(steps) + 1):
+        prefix = "/".join(steps[:count]) or "/"
+        if Path(prefix).resolve() == top:
+            return "/".join(steps[count:])
+    return None
+
+
+def checkout_of(folder: Path) -> Path:
+    """The main checkout of the repository `folder` is in, from a task's worktree too, where
+    Lem need not be set up yet (`lem init` starts there); refused outside a repository."""
+    checkout = common_dir(mark_of(folder)).parent
     fence.inside_test_root(checkout)
     return checkout
 

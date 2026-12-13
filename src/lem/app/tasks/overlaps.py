@@ -2,6 +2,13 @@
 the brief of a builder of the task SLUG
 (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 1).
 
+A PATH may be written as Git names it, with `./` before it, or as an absolute path under the
+worktree that holds the call's folder (`--repo`, else the working one): each takes its Git form,
+from the top of that worktree, before the match (`model/task/overlap.py`), and one that leaves the
+worktree refuses the whole call. An absolute PATH is under the worktree when a prefix of it
+resolves to the worktree's top (`store/places.py`, `under`). Whether its file exists plays no
+part, so a file only another task's branch adds is found too.
+
 Only the tasks of Lem's state folder are read, so a branch that is no Lem task is never named. A
 task that ended, a task with no branch yet (also a queued or shaping one whose open named a branch
 that does not read), the feature SLUG is a part of (its branch is the part's base) and a task whose
@@ -105,8 +112,22 @@ def found(
     return tuple(filter(None, listed))
 
 
+def git_form(top: Path, asked: str) -> str:
+    """The PATH `asked` as Git names it in the worktree whose top is `top`; refused when it
+    leaves that worktree."""
+    if not asked.startswith("/"):
+        return overlap.git_form(asked, asked, str(top))
+    steps = places.under(top, asked)
+    if steps is None:
+        raise overlap.outside(asked, str(top))
+    return overlap.git_form(asked, steps, str(top))
+
+
 def overlaps(folder: Path, slug: str, asked: overlap.Paths) -> tuple[Met, ...]:
-    """`lem task overlaps SLUG PATH...` for the workspace of `folder`."""
+    """`lem task overlaps SLUG PATH...` for the workspace of `folder`, each PATH read from the
+    top of the worktree that holds `folder`."""
     workspace = places.workspace(folder)
+    top = places.top_of(folder)
+    paths = tuple(git_form(top, one) for one in asked)
     git = ports.bound(workspace).git
-    return found(git, workspace, slug, asked)
+    return found(git, workspace, slug, paths)
