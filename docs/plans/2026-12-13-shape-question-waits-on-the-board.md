@@ -50,7 +50,8 @@ Today and after, for the line that bit him:
    file of its caller's pane after the record is made, and no other pane's; the row goes at the
    board's next look.
 5. Or S closes first: the board's look does not find S in agterm, in any window of this Mac, so
-   the row is not shown; the board's server removes `lines/S.json` at its look.
+   the row is not shown; the board's server removes the file of S's pane in its keeping duty,
+   with a read of agterm of its own.
 
 ```mermaid
 stateDiagram-v2
@@ -127,13 +128,20 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    line for each line of an open, before the task lines: "SLUG: here or new? In session NAME at
    the Mac."; "Nothing waits for you." only with neither), `src/lem/board/counts.py` and
    `src/lem/board/count_look.py` (the switcher's and `/api/workspaces`' `waits` count the lines),
-   and the board server's look, which removes the file of a session agterm no longer lists in
-   any window (find the duty that reads the terminal for the snapshot, `board/duties/`).
+   and the removal in the duty that keeps the state folder (`board/duties/prune.py`, last of
+   the tick, `duties/runner.py`): it reads every window itself in that duty, never a list a page
+   keeps, and removes a line's file only when agterm listed no such pane and the line's moment is
+   before the moment of that read, so that a line written after the read stays for the next tick;
+   a read that does not give the list removes nothing.
 3. **The board's row, its counts and its click.** Criteria 1, 3, 4, 5. Tests after: the row's
    shape decides which browser case and unit cases hold it. Files: `src/lem/board/views/world.py`
    and `src/lem/board/views/gather.py` (the world holds the lines), `src/lem/board/pages/snapshot.py`
-   (the snapshot's revision names the lines and their liveness, so a page draws again when one
-   shows or goes) and `src/lem/board/watched.py` (the folder `lines/` is watched, so a written or
+   (the lines are read at every tick, as the records are, also in `snapshot.with_files` between
+   two reads of the terminal (`pages/kept.py`, `Tick.found`), so that a file removed by an open
+   takes its row off at the next tick, and a line written then shows by the liveness the kept
+   read gives, or as a line of a session not yet read until the next read; the snapshot's revision
+   names the lines and their liveness, so a page draws again when one shows or goes)
+   (question 6 of the plan talk) and `src/lem/board/watched.py` (the folder `lines/` is watched, so a written or
    removed file moves the version), `src/lem/board/views/frame/counted.py` (`waits` counts the
    lines; the words say "N wait for you" where a line is no task), `frame/sidebar.py`,
    `frame/waiting.py`, `frame/bars.py`, `frame/views.py`, `frame/keys.py`,
