@@ -29,7 +29,7 @@ open-task guard and the step reports stay as they are.
 
 ```mermaid
 flowchart TD
-  A["The owner answers all"] --> B{"A folder of .lem/worktrees/ whose name starts with an open task's slug?"}
+  A["The owner answers all"] --> B{"A folder of .lem/worktrees/ whose name up to its first dot is an open task's slug?"}
   B -->|"yes"| C["It stays, and the report names it"]
   B -->|"no"| D["git worktree remove of that folder"]
   C --> E["No git worktree prune: each entry outside .lem/worktrees/ stays"]
