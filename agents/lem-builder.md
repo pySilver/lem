@@ -85,7 +85,8 @@ For every builder, unless its job above says otherwise:
    `AGENTS.md` asks for one, and never the whole suite, whatever your brief says: what that
    leaves out, the landing's checks and the project's later runs catch. Run each test as `lem
    fence -- COMMAND`; it may wait, so run it in the background while other work is left. A
-   `checks.serial` test runs through your brief's `lem serial` line.
+   `checks.serial` test (`lem --repo WORKTREE settings show`) runs through `lem --repo WORKTREE
+   serial -- COMMAND`, with `WORKTREE` written out, never bare.
 5. **Commit your own work** on the task's branch, by naming its paths: `git -C WORKTREE add --
    PATHS`, then `git -C WORKTREE commit -m MESSAGE -- PATHS`, which commits those paths whatever
    else is staged. Never stage a path that is not your task's, and never `git add -A` or `git add
