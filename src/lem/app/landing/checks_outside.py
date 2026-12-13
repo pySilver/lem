@@ -11,7 +11,7 @@ and has none; every other refusal of the team's settings, `settings-base` among 
 take with it.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import psutil
 
@@ -39,7 +39,7 @@ def counted(repo: Path, holders: Collection[int]) -> int:
     if not entries:
         return 0
     held = frozenset(holders)
-    found = psutil.process_iter(["cmdline", "cwd"])
+    found = psutil.process_iter()
     return sum(outside(process, repo, entries, held) for process in found)
 
 
@@ -50,8 +50,11 @@ def outside(
     held: frozenset[int],
 ) -> bool:
     """Whether `process` is a test run of `repo` with no holder of a place above it or in it."""
-    words = list(process.info.get("cmdline") or ())
-    where = process.info.get("cwd") or ""
+    read = facts(process)
+    if read is None:
+        return False
+    words = list(read.get("cmdline") or ())
+    where = read.get("cwd") or ""
     if not where.startswith(str(repo)):
         return False
     if not any(test_runs.begins(words, entry) for entry in entries):
@@ -61,3 +64,21 @@ def outside(
     except psutil.Error:
         return False
     return held.isdisjoint({*above, process.pid})
+
+
+def facts(process: psutil.Process) -> dict[str, Any] | None:
+    """The command line and the folder of `process`, or None when it ended during the read.
+
+    On macOS, psutil raises `SystemError` ("<built-in function proc_cmdline> returned a result
+    with an exception set") in place of `NoSuchProcess` when the process ends while it reads the
+    command line. A process that still runs after that error is a fault of its own, and it goes on
+    up. The read is here and not in `psutil.process_iter`, whose generator ends at the first error.
+    """
+    try:
+        return process.as_dict(["cmdline", "cwd"])
+    except psutil.NoSuchProcess:
+        return None
+    except SystemError:
+        if process.is_running():
+            raise
+        return None
