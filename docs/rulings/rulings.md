@@ -337,11 +337,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## The board and the pages for him
 
-- **Lem's board is the monitor, and it is a view: one row for each task, and no form and no button
-  answers, starts or merges.** A row that waits links to the task's session at the Mac and to its
-  thread in the Inbox on the phone. Lem makes no card on the Plannotator Board and reads none: a
-  move there tells no agent, and "The board is a fragile part of integration". (2026-11-14,
-  2026-12-01, 2026-12-05)
+- **Lem's board is the monitor, and it is a view: one row for each task and one for each line of
+  an open that waits for him, and no form and no button answers, starts or merges.** A task's row
+  links to the task's session at the Mac and its thread in the Inbox on the phone; a line's row
+  links to the session that asks it at the Mac, and on the phone reads that the line waits in that
+  session at the Mac. Lem makes no card on the Plannotator Board and reads none: a move there tells
+  no agent, and "The board is a fragile part of integration". (2026-11-14, 2026-12-01, 2026-12-05,
+  2026-12-13)
 - **A question of a task has one place, and the moment decides it. In a talk he is in: one simple
   question is a line in the terminal of that session, the criteria for his yes are one Plannotator
   page over that session, and several questions with context are the task's thread in the Inbox,
