@@ -33,8 +33,8 @@ type Host = Annotated[
 class Load(Table, frozen=True, kw_only=True):
     """`[load]`: how many landings, and as many test runs again, go at one time on this machine
     (`slots`; 0, no count). The landings' count covers a landing's checks, the polish pass's
-    check of the criteria and a sync's checks; the test runs' count covers `lem fence`,
-    `lem serial` and `lem criteria red` (`app/landing/checks_place.py`).
+    check of the criteria when they name a test, and a sync's checks; the test runs' count
+    covers `lem fence`, `lem serial` and `lem criteria red` (`app/landing/checks_place.py`).
 
     `start`, the load average under which a run started up to Lem 0.4.30, decides nothing now:
     a file that holds it still loads, with any number of 0 or more, Lem does not change it, and
