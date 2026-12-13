@@ -1,0 +1,167 @@
+"""`lem proposals review`: what the repository's review owes the owner's Inbox now, the first of
+the retro's two commands at its step 7 (the plan of 2026-12-13,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 7, 8 and 13).
+
+What is due, in this order:
+
+- `pending`: an entry of `review/sent.json` written whole and not sent yet, of any kind, goes
+  again as it is before anything else, so no new choice, count or withdrawal goes while one waits;
+- `withdraw`: no finding is open and a review is current, so its open questions are withdrawn;
+- `review`: the choice (`review_choice.chosen`) is not the findings the current review asks, or
+  no review is current; it is written into `sent.json` as `chosen`, and printed with its texts;
+- `count`: the choice is the current review's, or no finding is open and no review is current,
+  and a retro's run carries a count of builder decisions no told file carries yet;
+- `nothing`: none of these.
+
+A `chosen` review that no tell sent is set aside when the choice changed or something else is due;
+nothing of it reached the Inbox. It runs with no proposal and no judge: it reads the states of
+`review/findings.json` as they are, and a finding a judge closed since the last run is simply not
+open. It writes only `sent.json`, under the records' lock.
+"""
+
+from typing import TYPE_CHECKING, Literal
+
+from lem.addons.proposals import (
+    days,
+    names,
+    review_choice,
+    review_findings,
+    review_sent,
+    told_plan,
+    told_sends,
+)
+from lem.records.base import Frozen
+from lem.store import reviewer_items
+
+if TYPE_CHECKING:
+    import datetime as dt
+    from pathlib import Path
+
+    from lem.addons.proposals.record import Proposal
+
+type Due = Literal["pending", "review", "withdraw", "count", "nothing"]
+
+
+class Text(Frozen, frozen=True, kw_only=True, omit_defaults=False):
+    """One chosen finding with its text: its proposal's name, the judge's harm and line of why,
+    and the proposal's area, move, body, source and place."""
+
+    name: str
+    harm: int
+    why: str
+    area: str
+    move: str
+    body: str
+    source: str
+    where: str
+
+
+class Reviewed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
+    """What is due: its word; the entry it is about (the `pending` one, or the `chosen` review);
+    the current review, which a new review replaces and a withdrawal ends; each chosen finding
+    with its text; and each retro record whose count of builder decisions waits, `retro of
+    DAY`."""
+
+    due: Due
+    entry: review_sent.Entry | None
+    current: review_sent.Entry | None
+    findings: tuple[Text, ...]
+    counts: tuple[str, ...]
+
+
+def due_of(
+    entries: review_sent.Entries,
+    choice: tuple[review_findings.Finding, ...],
+    *,
+    counting: bool,
+) -> Due:
+    """What is due of the review thread `entries`, the choice `choice`, and whether a retro's
+    count waits (`counting`)."""
+    if entries.pending is not None:
+        return "pending"
+    current = entries.current
+    if not choice and current is not None:
+        return "withdraw"
+    if choice and (current is None or not review_choice.same(choice, current.asked)):
+        return review_sent.REVIEW
+    return "count" if counting else "nothing"
+
+
+def counts_of(state: Path) -> tuple[str, ...]:
+    """Each retro record of the state folder whose run carries a count of builder decisions
+    that no told file of the record carries yet (`told_plan.counted_of`), as `retro of DAY`."""
+    sends = told_sends.sends_of(state)
+    return tuple(
+        f"retro of {record.date}"
+        for _, _, record in days.every(state, ("retro",))
+        if told_plan.counted_of(record, sends[record.kind, record.date])
+    )
+
+
+def texts_of(
+    state: Path, choice: tuple[review_findings.Finding, ...]
+) -> tuple[Text, ...]:
+    """Each finding of `choice` with its proposal's text, from its day record."""
+    proposals = {
+        names.name_of(kind, record.date, one.number): one
+        for kind, _, record in days.every(state, told_plan.TOLD)
+        for one in record.proposals
+    }
+    return tuple(text_of(one, proposals[one.name]) for one in choice)
+
+
+def text_of(finding: review_findings.Finding, proposal: Proposal) -> Text:
+    """The finding `finding` with the text of its proposal `proposal`."""
+    return Text(
+        name=finding.name,
+        harm=finding.harm,
+        why=finding.why,
+        area=proposal.area,
+        move=proposal.move,
+        body=proposal.body,
+        source=proposal.source,
+        where=proposal.where,
+    )
+
+
+def reviewed(state: Path, checkout: Path, today: dt.date) -> Reviewed:
+    """What the review of the repository `checkout` owes the owner's Inbox on `today`; a review
+    that is due written as `chosen`, and a `chosen` one no longer due set aside."""
+    with reviewer_items.held(state):
+        entries = review_sent.read(state)
+        choice = review_choice.chosen(review_findings.open_of(state))
+        counts = counts_of(state)
+        due = due_of(entries, choice, counting=bool(counts))
+        entry = settled(
+            state,
+            entries,
+            checkout,
+            today,
+            tuple(one.name for one in choice) if due == review_sent.REVIEW else None,
+        )
+        return Reviewed(
+            due=due,
+            entry=entry,
+            current=entries.current,
+            findings=texts_of(state, choice) if due == review_sent.REVIEW else (),
+            counts=counts,
+        )
+
+
+def settled(
+    state: Path,
+    entries: review_sent.Entries,
+    checkout: Path,
+    today: dt.date,
+    asked: tuple[str, ...] | None,
+) -> review_sent.Entry | None:
+    """Write the review thread after the choice, and give the entry the due word is about: the
+    `chosen` review that asks the findings `asked` on `today` when a review is due, else the
+    `pending` entry, or none, with each `chosen` review set aside."""
+    if asked is None:
+        written, entry = entries.aside(), entries.pending
+    else:
+        written, entry = review_sent.chosen(entries, checkout, asked, today)
+    if written != entries:
+        review_sent.write(state, written)
+    return entry
