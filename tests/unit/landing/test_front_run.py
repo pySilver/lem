@@ -6,7 +6,8 @@
   runs a step of the other's while both look (criteria 7 and 10); after a red run of its checks,
   the server's run takes no further step, so that nothing is pushed (criterion 3);
 - the run's end before its proposal writes the stop line of its kind (`front_end.kind_of`): a
-  conflict, a changed tree and a red run take the task out of the front, and a step it does not
+  conflict, a changed tree and a red run (also one refused for its criteria, which a recheck
+  counts as red) take the task out of the front, and a step it does not
   take, a refusal and a proposal that does not keep its authority give the step to the session
   (criteria 3 to 7);
 - the proposal is judged before its page and its push (`front_judge.refusal`): it goes on only
@@ -32,12 +33,15 @@ from lem.app.landing import (
 )
 from lem.app.landing import propose as land_propose
 from lem.kernel.errors import Refusal
+from lem.model.criteria import plan
 from lem.model.landing import (
     begin,
+    checks_red,
     fixed,
     front_judge,
     front_round,
     front_stop,
+    polish,
     propose,
 )
 from lem.model.landing.propose_facts import Facts
@@ -168,6 +172,24 @@ ENDS: dict[str, tuple[fixed_said.StepRefused | None, str | None, bool, str]] = {
     "the checks step refuses its red run on the new base": (
         refused("checks", "red"),
         "red",
+        True,
+        front_stop.RED,
+    ),
+    "the criteria's check on the new base fails": (
+        refused("checks", checks_red.CODE),
+        None,
+        True,
+        front_stop.RED,
+    ),
+    "the new base broke a test of the criteria": (
+        refused("checks", polish.BASE_BROKE),
+        None,
+        True,
+        front_stop.RED,
+    ),
+    "the checks refuse a criterion reworded with no record": (
+        refused("checks", plan.CODE),
+        None,
         True,
         front_stop.RED,
     ),

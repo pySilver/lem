@@ -11,7 +11,8 @@
   start opened, with no stop line after that start, or at a refusal of its `start`, which
   leaves the task open with no round (a worktree with a file nobody committed): a conflict of
   the rebase (`CONFLICT`), a changed tree (`TREE`, the proof of the same change failed after the
-  rebase), a red run of the checks (`RED`), a new proposal that does not keep the run's
+  rebase), a red run of the checks, or one refused for its criteria (`RED`), a new proposal
+  that does not keep the run's
   authority (`JUDGED`), a step's own refusal or a step taken by others for too many looks
   (`REFUSED`), and a step the run does not take (`STEP`: a page that does not stand, an
   authority that no longer holds). Its `head` is the
@@ -31,7 +32,13 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import changes, explainer_files, explainer_kept
 from lem.kernel import clock
-from lem.model.landing import explainer, front_judge, front_round, front_stop
+from lem.model.landing import (
+    explainer,
+    front_judge,
+    front_round,
+    front_stop,
+    merge_recheck,
+)
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing
 from lem.store import front_lock, places, tasks
@@ -61,6 +68,10 @@ DID = MappingProxyType(
 SHORT = 12
 # The code of the refusal of a red run of the checks (`checks_ended.red`).
 RED = "red"
+# The codes of a refusal of the checks that is the stop line `RED`: a red run, and a run refused
+# for its criteria (the criteria's check, a test of the criteria the base broke, a criterion
+# reworded with no record), which a recheck counts as red (`merge_recheck.red`).
+REDS = frozenset((RED, *merge_recheck.CRITERIA_CODES))
 
 
 @contextmanager
@@ -126,11 +137,12 @@ def kind_of(look: Look, refused: StepRefused | None, *, contended: bool) -> str:
 
 def refusal_kind(refused: StepRefused) -> str:
     """The stop line for the step's refusal `refused`: a red run of the checks raises its
-    verdict's refusal (`checks_ended.red`), which is the stop line `RED`."""
+    verdict's refusal (`checks_ended.red`), which is the stop line `RED`, as is a run refused
+    for its criteria, which a recheck counts as red (`merge_recheck.CRITERIA_CODES`)."""
     code = refused.code
     if code == "conflict":
         return front_stop.CONFLICT
-    if refused.step == "checks" and code == RED:
+    if refused.step == "checks" and code in REDS:
         return front_stop.RED
     return front_stop.JUDGED if code == front_judge.CODE else front_stop.REFUSED
 
