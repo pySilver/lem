@@ -362,7 +362,7 @@ strong:is(.emphasis, .accent, .marker) {
   line-height: 1.4;
   font-weight: 550;
 }
-.criteria figcaption, .receipt a, .decision span {
+.criteria figcaption {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -591,10 +591,6 @@ strong:is(.emphasis, .accent, .marker) {
 .people p { margin: 8px auto 0; max-width: 26ch; font-size: 14px; line-height: 1.5; color: var(--dim); text-wrap: pretty; }
 
 /* A case from the repository. The test result and the verdict answer different questions. */
-.receipt a { color: var(--fg); font-weight: 620; text-decoration: none; }
-.receipt a:hover { text-decoration: underline; }
-.receipt .icon { color: color-mix(in srgb, var(--lem) 65%, var(--fg)); }
-.receipt .out { margin-left: auto; width: 16px; color: var(--link); }
 .receipt table {
   width: 100%;
   margin: 12px 0 16px;
@@ -611,8 +607,6 @@ strong:is(.emphasis, .accent, .marker) {
 .receipt thead th { font-size: 12px; color: var(--dim); }
 .receipt tr > :last-child { text-align: right; }
 .receipt code { color: var(--accent-ink); font-size: 13px; }
-.decision { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 4px; font-size: 16px; font-weight: 650; }
-.decision .icon { width: 18px; height: 18px; color: inherit; stroke-width: 2; }
 .passed { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
 .receipt p { color: var(--dim); margin-top: 8px; }
 /* Show the verdict before the test case. Use the native disclosure for its proof. */
