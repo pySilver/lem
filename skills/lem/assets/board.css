@@ -1333,7 +1333,12 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .wr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .p-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0; }
 .verdict.a-bad { --actor: var(--bad); } .verdict.a-gate { --actor: var(--gate); }
-.act-note { margin-bottom: 12px; }
+/* the server's word on the open task's merge (`parts.html`, `note`): a card, so its words keep the side margins
+   of the cards under it, with its icon beside its first line and its actor's bar at its left; in a tab the
+   tab's gap stands between it and the next card */
+.act-note { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; line-height: 20px; overflow-wrap: anywhere; box-shadow: inset 3px 0 0 var(--actor); }
+.act-note > .ic { height: 20px; }
+.tabbody > .act-note { margin-bottom: 0; }
 .approve { box-shadow: inset 3px 0 0 var(--you); }
 /* a change of the criteria from the owner's note (board_task.py `change_block`): each changed criterion's text
    before beside its new text, side by side on a wide screen, one under the other on a phone, each wrapped */
