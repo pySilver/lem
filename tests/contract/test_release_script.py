@@ -372,7 +372,7 @@ def test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_relea
     [
         ((), 0, f"no release: no new commit since v{PREVIOUS}", []),
         (
-            (f"chore(release): Lem {PREVIOUS} again",),
+            (f"chore(release): Lem {NUMBER}",),
             0,
             f"no release: no new commit since v{PREVIOUS}",
             [],
@@ -386,7 +386,7 @@ def test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_relea
     ],
     ids=[
         "no commit since the tag",
-        "only a chore(release) commit since the tag",
+        "only a release commit since the tag",
         "a docs commit since the tag counts",
     ],
 )

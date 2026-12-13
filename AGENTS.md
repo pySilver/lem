@@ -101,10 +101,11 @@ The script works in the checkout that holds it, with that checkout's `.venv`. It
 `git fetch origin main --tags`; else it says why and the fix, and changes nothing. An untracked
 file does not stop it. The last release is the greatest `vX.Y.Z` that origin holds, `PREVIOUS` is
 its number and `NUMBER` the next patch number; a local tag `vNUMBER` that origin does not hold
-stops the start too. When every commit since `vPREVIOUS` is a `chore(release)` commit, or there is
-none, it prints `no release: no new commit since vPREVIOUS`, runs no step and exits 0; any other
-commit, a `docs` one too, counts. Then it takes each step in this order, prints each step's line
-as it ends, and stops at the first red one:
+stops the start too. When every commit since `vPREVIOUS` is a release commit, whose whole subject
+is `chore(release): Lem NUMBER` with NUMBER of three numbers, or there is none, it prints
+`no release: no new commit since vPREVIOUS`, runs no step and exits 0; any other commit counts, a
+`docs` one too, and a `chore(release)` one with other words. Then it takes each step in this
+order, prints each step's line as it ends, and stops at the first red one:
 
 1. The full run, `.venv/bin/python -I -B tests --level full` on `main`. A landing runs the fast
    levels and the task's own case files of journeys and browser. This run and the night's run
@@ -135,7 +136,7 @@ as it ends, and stops at the first red one:
    release, is `lem-release-vNUMBER-notes.md` in the system's temporary folder: each commit
    subject since `vPREVIOUS` once, as `git log` prints it, under a heading for its type (`feat`,
    `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, each other type by name, then `other`), and
-   no `chore(release)` commit.
+   no release commit.
 4. `lem use main`, when `lem use` says that this Mac runs `main`; it skips the step when `lem use`
    says `release`. A push moves no build of `main`, and a merge of Lem or `lem use main` does.
 5. The formula of `pySilver/homebrew-tap`, in a temporary clone of the tap: it takes the tag
