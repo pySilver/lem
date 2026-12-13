@@ -66,13 +66,7 @@ record shows later which level changes picks and which never does.
 
 ## The end
 
-- **The log is the end**, and the work goes on. The pull request stays green for a decision of the
-  gate, of the personas, or of the experts when two model families on record picked the option
-  taken, or experts of one family where `branch.one_lab` says `agent`, the default: one expert
-  that answers alone keeps it green too, and the pull request says that one lab settled it. It is
-  not green for a decision of the dialectic (your own family twice), of experts of one lab where
-  `branch.one_lab` says `owner`, or one that no level settled: the owner reads each at the pull
-  request and asks for a fix when it was wrong. An answer whose agent was not its seat's counts
+- **The log is the end**, and the work goes on. An answer whose agent was not its seat's counts
   for no family, so answers of no known family settle nothing.
 - **The story.** A decision that the dialectic, the experts or no level settled is important, and
   carries its story (`prompts/writing.md`) in `--case`, `--case-was` and `--cause`; the log refuses

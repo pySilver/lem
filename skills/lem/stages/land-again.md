@@ -26,8 +26,9 @@ checks, your one line says both.
 A review carries over a rebase only when git's merge of the base and the tip before is clean and is
 the new tip's tree. Otherwise the step goes on and keeps `unshown` on the record, its reason, which
 names the paths and each commit the rebase left out: no review carries over it, `read` asks for a
-read with that reason, and `propose` ends the owner's merge with it, unless git's merge of the tip
-he approved onto the new base is the new tip's tree (`stages/land-owner.md`).
+read because nobody reviewed what changed after it, and `propose` ends the owner's merge with
+`unshown`, unless git's merge of the tip he approved onto the new base is the new tip's tree
+(`stages/land-owner.md`).
 
 ## Step 6
 
@@ -51,9 +52,7 @@ waits for him as `stages/land-owner.md` says: "Waits for you" shows "Read the me
   gap the merge agent named, with that sentence; "Waits for you" shows no merge for him
   while the span is open. When the builder replies with a commit, `lem land next SLUG` names
   `start` for the moved tip: run `lem land start SLUG` first, and only then end its span,
-  `lem task span SLUG builder end --job "the close of a gap"`. Once `start` ran the task is
-  `landing` and no merge of the old tip can show; a span that ends before it shows the owner
-  "Read the merge review" and a merge row of the old tip until `start`. Then run the rest of
+  `lem task span SLUG builder end --job "the close of a gap"`. Then run the rest of
   the new round as for a moved tip (`base`, `checks`, the review that is due, `propose`), and
   the new tip gets its review whatever rounds came before the gap, and a fresh merge agent's
   read. When the builder replies with no commit, end its span first, and then do what

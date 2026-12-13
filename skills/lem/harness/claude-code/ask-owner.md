@@ -30,9 +30,7 @@ relative to the file or absolute, is copied with it. `lem ask put` checks the fi
 with each part it lacks, writing nothing (`ask-markdown`); a block the Inbox would read from
 another line or to another line than Lem is such a part, named by its line. Write what it names
 again (a sample with no `:::` line in the block, a `:::note` closed by a `:::` of its own) and put
-the ask again. Else it copies it to `ask/ID/question.md` of the task's folder, records it with its
-place, and puts it there. Its `result` gives `ask` (the ask's id), `kind`, `thread` (the thread's
-link, empty for a line of a talk) and `say`.
+the ask again.
 
 **Its one place.** A question of a task waits in one place, and the moment decides it: Lem reads
 it in the write that records the ask, and no later word moves it.
@@ -381,8 +379,7 @@ record nothing.
 His yes typed here is `lem criteria approve SLUG --shown MARK --question ID --source typed --typed
 "SENTENCE"`, and his No typed here `lem criteria change SLUG --typed --words "HIS WORDS" --question
 ID --source typed`, `SENTENCE` and `HIS WORDS` each one whole sentence he typed after the ask.
-Each records his answer, its wait and the change of the criteria in one write, closes the
-criteria's page that runs, and withdraws the criteria's question of an Inbox ask. Each first reads
+Each first reads
 the thread of each criteria's ask the Inbox took, a moved ask that carries the criteria's question
 too: with no Inbox that runs it is refused (`plannotator-no-inbox`) and nothing is recorded, so
 take it again once the Inbox runs; when he answered there before, it is refused with
@@ -415,12 +412,7 @@ personal rule of the owner's or a hook (Plannotator's prompt hook asks every ses
 decision to the Inbox) does not add a message in a task's session: the ask is that message.
 
 **`lem ask show SLUG`** runs at the start of every session of the task and on a wake `lem: SLUG
-inbox`. It sends each Inbox ask of the task that has no receipt, as this session, never a line or
-the criteria of a talk (a moved ask and a talk's page are Inbox asks), and lists each ask with
-the key `ASK/N` of each question that still waits, his replies that no `took` handled
-(`replies`, each by its `id`, with his words; a later answer to an ask that no longer waits only
-while the Inbox runs), the waits that no ask carries (`waits`), and each note of the release
-before that the server keeps in the task's thread (`old`), with his replies to it. Before
+inbox`. Before
 anything else with an ask, take each reply it lists: `lem ask took SLUG --inbox ID`, or his words
 with `--typed`. An ask of a talk that still waits is asked again: say a line's question again, or
 run `lem ask page SLUG ID` for the criteria's page or a talk's page, which refuses one he closed

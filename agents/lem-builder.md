@@ -29,9 +29,7 @@ follow it.
   writes an acceptance criterion. For a bug, your one commit is a test that fails because of the
   bug, and no file of the application changes; for a question, you commit nothing. That file's
   test and report replace rules 3 and 9.
-- **It names `prompts/landing.md` and a job of the landing**: the repair of a conflict with the
-  base, the polish pass, the repair of a failed check, the fix of a review's findings, the
-  removal of the task's item, the close of a gap, the explainer page, or the early page. Then read
+- **It names `prompts/landing.md` and a job of the landing**. Then read
   the job's own file beside it, which the brief and that file name, and do that job. They allow
   what rules 5 and 6 forbid otherwise, and the writes of the explainer page and the early page
   outside the worktree, and the job's file says what your reply holds. The polish pass's file

@@ -98,24 +98,16 @@ It wakes an open task's session for its own step only when that step can run: no
 builder, merge agent or merge of the server's at work on the task, and no turn of the session
 that runs; then it sends `lem: SLUG refused` once for that tip and base, and never again for the
 same pair. It never rebases a branch and runs no checks: those stay the session's steps.
-It gives a queued task its turn when the tasks it waits for landed or were answered, or in an
-autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
-test runs Lem started, of any repository, wait on this machine for a place or for their turn,
-and no task session waits for the plan limit (below). It shows a task whose session is gone as "no session" for the owner.
+It gives a queued task its turn (the queue's turn) when the tasks it waits for landed or were
+answered, or in an autonomous task were dropped, and holds it while checks or test runs Lem
+started wait on this machine for a place or their turn, or a task session waits for the plan
+limit. Its guard watches a task in `building`, `ready` or `landing` with no hold: it sends a
+session that shows no sign of work `lem: SLUG status`, then opens a fresh session beside it when
+it can read the session's signs, else logs the stop, and the owner's click on the row opens one
+(his answer, 2026-11-22). It shows a task whose session is gone as "no session" for the owner.
 When a newer Lem lifted a task's hold of a release (`stages/land.md`, "A hold for the owner"), it
 sends the task's session `lem: SLUG lifted` once, or opens one, in any status of a task that has
 not ended.
-It guards a task in `building`, `ready` or `landing` that no hold keeps and whose live session
-shows no sign of work (no turn, no subagent, no shell command, no event of the task): after 45
-minutes it sends that session `lem: SLUG status`, 10 minutes later with still no sign it opens a
-fresh session beside the old pane, once for one stop, and when the fresh one stops too it logs the
-stop, which "Waits for you" shows as "stopped" (the owner's numbers, 2026-11-22). A live session
-whose signs it cannot read (its newest turn, a shell command that runs) it guards by the task's
-events alone: it sends the same line after 45 minutes with no event of the task, and 10 minutes
-later with still no event it logs the stop, which "Waits for you" shows as a `stopped` row that
-says Lem sees no work and cannot read the session, never that the session stopped: it may still
-work. It opens no fresh session for it: the owner looks at the session first, and his click on the
-row opens one (his answer, 2026-11-22). While a logged stop stands, it restarts nothing.
 A task session whose newest turn ended on the plan's usage limit waits in its own pane, in any
 status of its task, and the guard sends it nothing and opens no fresh session for it. While such a
 pane waits in any window of this machine (the record `plan-limit.json` in Lem's home folder, which

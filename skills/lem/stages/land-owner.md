@@ -41,24 +41,16 @@ When the owner says to land several tasks, run their `merge` steps one after ano
 he named them, or else the oldest proposal first.
 
 **The front of the merge line.** Of the tasks whose owner's approval stands and waits in the line,
-one in the `landing` of its recheck, or `open` after that recheck ended green, holds the front, and
-else the oldest approval: a task `open`, or in the `landing` of its recheck, with no merge call on
-record, no hold (a park, a block, a breaker, a question to the owner), no merge that GitHub holds in
-its queue, no red run of its recheck that waits for its fix, no refusal of its proposed tip but
-Lem's own for a moved base, and no run of its round that ended stopped with no run begun after it.
+one holds the front, which `lem land next SLUG` names; a task with no approval of his never holds it.
 While one holds it, the board's server starts no merge of another task and wakes only the session of
 the task at the front, and every `lem land merge` of another task, the merge agent's, the server's
-and the owner's, is refused `front` under the merge lock, with the holder in its why. On a moved
-base the holder's run on the new base keeps the front until it ends, and a green run keeps it until
-the task merges or leaves the line; a merge outside Lem moves the base again, and the task runs once
-more, still at the front. An approved task behind the front starts no run of its own:
+and the owner's, is refused `front` under the merge lock, with the holder in its why. An approved task behind the front starts no run of its own:
 `lem land next SLUG` names a wait with the holder's name. When the holder merges or falls out of the
 front, the next approval holds it at once, and the server wakes that task's session for its run with
 `lem: SLUG refused`, also when that session answered the wake of its refusal before. It sends that
 wake once for a tip and a base, and only while no recheck and no gap repair of that tip runs and no
 turn of the session runs: a recheck that runs gets no wake for it, and a second look at the same
-tip and base sends nothing. A task with no approval of the owner never holds the front, and merges
-while no task holds it.
+tip and base sends nothing.
 
 When GitHub shows only an open pull request, the step refuses `intent` and asks the owner to check
 it on GitHub. Only his word after that check sends a new call. For a squash, run
@@ -92,11 +84,7 @@ for his word in his Inbox. Omit `--message` when `branch.history` is `keep`.
   as `lem land next SLUG` names them; while it names a wait behind another task at the front, wait.
   A red run of that recheck keeps a refusal of its tip, which takes the task out of the front at
   once; it leaves the approval on record and takes the repair builder of `stages/land-repair.md`. A
-  repair that changes the tip takes the review of step 5. The run after the fix holds no front, and
-  it counts on a base that moved with no conflict, as for a task with no approval (step 2). The new
-  proposal clears that refusal; when it carries his approval to the repaired tip (below), the task
-  is back in the line from that moment and holds the front once no other task's recheck holds it,
-  and on a base that moved since, its recheck runs there, with no second approval. When his merge
+  repair that changes the tip takes the review of step 5. When his merge
   is refused `front`, another task holds the front: his word on a task with no approval of his that
   stands is kept as his approval that stands, at the moment of his word, for the tip he saw, and the
   server merges it after the front with no second word; on a moved base it takes its run when it

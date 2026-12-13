@@ -71,7 +71,7 @@ and copies no topic.
      it, fetches nothing, and names only Lem's tasks, never another branch. The line is a fact for
      the builder, not a part of its work, and it starts, stops or queues nothing: a task waits for
      another only when it needs that task's result, never because both name the same code (the
-     owner's ruling). It stands beside the line about another builder of this task, which stays;
+     owner's ruling);
    - the report file, `reports/NN-<task>.md` in the task directory, and, for a task that changes
      what a person sees or builds a flow, `SKILL_DIR/prompts/writing.md` for the picture and the
      chart its report carries;
@@ -91,13 +91,9 @@ and copies no topic.
      runs under that one lock and never bare: "e2e is a bit of different beast as it may have
      troubles to execute when multiple worktrees wants them" (the owner, the same day).
    The rest a builder has with it: what it checks before it reports, how it commits, what it
-   never does, and the report's form (what it did in three lines; proofs, each command with the
-   exact last line of its output; what it did not verify; the decisions it took that the plan
-   did not; the defects it saw outside its task; each `disputed test` with its reason, and each
-   sentence of a document its change made false; and where its change meets another open task's,
-   when its brief named one). Read the report file, never a summary of it. When a builder's reply
-   is the report itself, because its agent refused it the write, put that text into the report
-   file word for word.
+   never does, and the report's form. Read the report file, never a summary of it. When a
+   builder's reply is the report itself, because its agent refused it the write, put that text
+   into the report file word for word.
    As each builder starts, run `lem --repo WORKTREE task span SLUG task start --of N/M`, with
    its number and the count of the plan's tasks. When it replies, run
    `lem --repo WORKTREE task span SLUG task end --of N/M` with the same numbers.

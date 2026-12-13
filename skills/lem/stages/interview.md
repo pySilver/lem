@@ -363,12 +363,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      step of that story ("The export gets the gift note of each order, because the shop prints
      it on the packing slip", then criteria 1 to 3 in its steps), with each criterion's chart and
      case of `criteria.md` beside its step. While the task runs with him it is one page over
-     this session, and nothing goes to his Inbox until he is away from the Mac. Lem writes it
-     decision first: the question, Yes or No, with Lem's proposal of the parts on top when the
-     criteria have part headings; the read's line in plain words, or the skip's line, and the
-     code check's line under it; `criteria.md` whole, his changes marked in place; "Left out /
-     taken as given"; your cards; then closed folds of the directions, `criteria-read.md` and
-     the grilling. Your part is the cards file, `--cards FILE`:
+     this session, and nothing goes to his Inbox until he is away from the Mac. Your part is the cards file, `--cards FILE`:
      - the code check's one line, when a grilling read this text, from its answers (his ruling
        of 2026-12-08: "I just need to know if my criterias are realistic and reachable").
        `Code check: Reachable as written` when no obstacle stops a criterion; else each
@@ -454,8 +449,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       Write the whole file, `criteria.md` with that change and no test line, as
       `criteria-change.md` in the task directory.
    3. **The change**: `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS
-      NOTE"`. It keeps the text he answered, writes the new `criteria.md`, and writes the hold
-      `the criteria wait for the owner: changed from the owner's note`; it approves nothing.
+      NOTE"`.
       Its refusal that his Yes came first is the one of the first part. When it refuses that
       nothing changed, the file still says what he answered: write the change again. A No on
       record whose note changes no criterion (a direction, a question) takes no change: a
@@ -571,9 +565,6 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    request lists, then "The split" of `stages/feature.md`. Each part's pull request into `feature/SLUG`
    waits for his merge as any task without him does, and only he merges `feature/SLUG` into the
    base.
-
-The read's answers go into the pull request, which is not green for it: "approved while the task
-ran without the owner".
 
 When he leaves a task of the day with no word, nothing is written: each question waits in its
 place, and the interview's owner hold stays: the interview and his yes to the criteria wait for

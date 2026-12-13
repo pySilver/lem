@@ -14,10 +14,7 @@ A task on the fast track lands by seven steps and no more: `start`, `base`, `che
 its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
 once, in the checks. The review's read of the change and the draft of the page start with each run
 of the checks, and once the run passed the review only judges what its tests printed (step 4,
-"The early work"). Its pull request is short: green or not green, the acceptance criterion, the
-checks, the read, and at its end what was seen outside the change: the items filed, the cheap
-defects fixed on the way, and the others seen and not filed (those an open item holds, and a
-review's cheap ones that nobody fixed). Its criterion is `criteria.md` in the task directory, which
+"The early work"). Its criterion is `criteria.md` in the task directory, which
 the steps read in the place of a plan: a step's word "the plan" means that file.
 
 A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`) land with what
@@ -25,14 +22,7 @@ A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`)
 
 Take the task where it stands: `lem land next SLUG` names the step that is due and why, from the
 task's record and from what git and GitHub show now, and who takes it as `actor`: `server`,
-`owner`, or `session` (you); of a parked task it says `wait` until his resume. For a `ready` task
-that is step 1; for a task in `landing`, the step a cut-off left due (below); for an `open` one,
-the merge agent's read (step 7) when no read counts for its tip on the base as it is now (one that
-covers that base, or one a moved base keeps), a new landing when a read said another round, when
-the owner's approval stands on a moved base and the task holds the front of the merge line, or
-when GitHub shows the pull request behind its base, the gap a read names (both
-`stages/land-again.md`), the merge, or a wait, for the owner or for the task at the front, and
-why; after GitHub's merge, step 9. What runs long runs in the background (`lem land run`, and each
+`owner`, or `session` (you); of a parked task it says `wait` until his resume. What runs long runs in the background (`lem land run`, and each
 agent of a step). `/lem land`, typed by the owner for a task that is `open`, is his word to merge
 it: `stages/land-owner.md`, with `--by owner` and his line as its proof, as he typed it:
 `--typed "/lem land"`, or `--typed "/lem land SLUG"` when he named the task. Typed as
@@ -87,9 +77,7 @@ not know (`unknown-repo`), is refused at the first command that asks GitHub, `le
 a `ready` task among them, with the line that points origin elsewhere: tell the owner that fix once.
 **`start`, `base` and `checks` are one command: `lem land run SLUG`.** When `lem land next SLUG`
 names one of them, start `lem land run SLUG` with `run-in-background`, one at a time, say nothing,
-and go on with what the owner talks about. It takes the three steps one after the other while
-they need no judgment, under the locks and the gate of each, and stops at the first outcome that
-needs you or the owner. Its end wakes you. Say its top-level `say` once, as it is and with no
+and go on with what the owner talks about. Its end wakes you. Say its top-level `say` once, as it is and with no
 question, when it has one (the line of the checks it ran, or of a block). Its `result` names the
 steps it completed (`ran`), the step `due` now with its `why`, which says after "the session
 takes it" what needs you; when a step ended in a refusal, that refusal as the step gave it
@@ -155,8 +143,7 @@ last run that passed.
      landings (`load.slots`, Lem's 1, the owner's pick for a Mac of 10 cores, 2026-12-12; the
      agents' test runs have a count of their own) and for its turn, in one line of every
      repository on the machine; the machine's load decides no start.
-     While a serial command waits for the lock, the run lends its place to the next landing,
-     and takes the lock and a place back before the line. The board shows each wait in the task's
+     The board shows each wait in the task's
      card: say nothing of it.
    - In its place and before the suite, the preflight checks each criterion's tests, as the
      second bullet after this one says, only to refuse; its refusal ends the run before the
@@ -240,19 +227,7 @@ last run that passed.
      review agent, a fresh one: `spawn-builder` with one line,
      ``Read `skills/lem/prompts/review.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.``,
      and under it the task's slug, its worktree, its task directory and the path of the brief.
-     That agent changes nothing. It first reads the diff against each of the project's topics
-     (`topics` of the brief's `inputs`, the main checkout's) and makes the careful call: `careful`
-     with one line of why in its record. Then it chooses what the change gets, within the floor:
-     one read for a short and simple change, its own or the review tool's smallest, a round with
-     the profiles that fit for every other one, and the project's full set for a careful request
-     and for one it calls careful itself. The fast track's change is chosen for the same way, with
-     no lean to one read: its criterion file may hold a `## Review hint`, which the agent reads as
-     an input. It reads the diff and what each profile and lens of the review tool says it is for,
-     and writes one reason for each one it runs and each one it leaves out: a change of
-     documentation gets no security or architecture check, and nobody decides that by a list of
-     paths. When the brief's `early` names the early read's answer (step 4, "The early work"),
-     the agent takes that read's careful call, route and findings, and only judges each test of
-     the proof against what the run printed. It runs the review, confirms each finding against the code, writes
+     That agent changes nothing. It runs the review, confirms each finding against the code, writes
      `reviews/review-N.md` and the record at the brief's `record` (`reviews/review-N.json`), naming
      the brief's `tip`, and replies with their paths. It records nothing: when it replies, you run
      `lem land read SLUG --record reviews/review-N.json` (a relative path the working directory
@@ -300,21 +275,19 @@ last run that passed.
      the tests covers that commit. Such a should alone keeps the request green, and it is no line
      of `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
-     recorded ones. The review called each defect the base already has by the bar of rule 6 of the
-     builder's standing rules, and each should of the change by the same bar; its record lists
-     the shoulds over it beside the base's defects. `lem land file SLUG` writes one item in the
+     recorded ones. `lem land file SLUG` writes one item in the
      backlog folder for each one over the bar and each one under it whose `open` item neither the
      tip holds nor another open task's branch adds, `worth: later` or `worth: no` as rule 6 gives,
      and commits them on the task's branch; it writes nothing for the others. The pull request's
      details name each other defect of the base on a line under "Seen, not filed" by itself, and a
      should of the change goes under "Left open" with the path of its item, never under "Seen, not
-     filed". An over defect whose `open` item says `worth: no` gets a new item, `worth: later`,
-     that names the old one, which stays as it is. Before it writes anything, the step asks the
+     filed". Before it writes anything, the step asks the
      Jev model whether each other defect is one an item of the backlog folder, or an item another
      open task's branch adds, holds already; when Jev names an item for any of them, it writes
      nothing and refuses (`jev-same`) with each such defect and its items. Read each item named,
      then run the step again with `--same rN.M=PATH` (`--same rN.M=SLUG:PATH` for an item the
-     refusal names with its task) for a defect that item holds (no file is written for it) or
+     refusal names with its task) for a defect that item holds (no file is written for it, but for an over defect whose
+     item says `worth: no`, which gets a new item, `worth: later`, that names the old one) or
      `--new rN.M` for a defect of its own, one for each defect named. With no key or no answer,
      nothing is named. Then, before its one commit, the step asks the Jev model once about each
      item it would write with `worth: no`. An item Jev reads as over the bar is written
@@ -413,18 +386,8 @@ last run that passed.
    that the merge page stands (the tip it was made for and the tip it holds for) or why a new page
    came; the results, whose checks line names the tip the checks ran on; the explainer pages, and
    one line for each decision of the record (`lem decisions list SLUG`) and of your
-   notes' `## Decisions`, with who took it and why. Beside it, the step writes the details
-   (`pr-details-ROUND-DIGEST.md` in the task directory), which the merge agent reads: the same
-   head, results and explainer pages, then the request in the owner's words, the criteria with
-   their tests, each check with what it returned, each decision with its story, and your notes.
-   Green means seven things, the seven the step checks: the checks passed with the bar where it
-   was, or lowered only where the review holds the reason; a review with at least one source left
-   no must-fix and saw the change as it is; no criterion changed during the build; nothing of the
-   owner's was decided without him by the dialectic, by experts that did not settle it by
-   `branch.one_lab` (two families, or one lab, one expert alone too, where it says `agent`), or by
-   no level (`stages/ladder.md`), and no criteria were approved without him; the checks were the
-   main checkout's own; no read of the criteria went unanswered twice; and a task on the fast
-   track is not careful. A careful request says so in the line after green or not green, with each
+   notes' `## Decisions`, with who took it and why.
+   A careful request says so in the line after green or not green, with each
    reason, and the checks of its details hold the careful call with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
    `criteria-silent`, `own-item`, `teammate`, `size`): read `stages/land-repair.md` now and follow

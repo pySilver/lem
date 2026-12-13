@@ -17,9 +17,6 @@ The brief that named this file holds the facts of the task as JSON:
 - `task`, its slug; `ask`, the owner's words as he gave them (a brief that Lem 0.4.1 wrote has
   none: his words are then in the request of `files.pull_request_text`); its `worktree` and
   `task_directory`; the `pull_request` (its `number`, `url` and `title`).
-- The proposed `tip` your read is of; the `range` of its commits from the base the checks ran on;
-  `diff`, the command that shows that range; `changed`, the files it changes; its `track` (`fast`
-  or `standard`).
 - `files`, each of the task's files by its whole path, where the task has it:
   `pull_request_text`, the text the owner reads on GitHub, a short frame; `pull_request_details`,
   the proposal's whole text, which holds what the frame leaves out: the request, the criteria with
@@ -28,20 +25,11 @@ The brief that named this file holds the facts of the task as JSON:
   with no `pull_request_details` (of a proposal that a release before the details made, or written
   before the update and kept for a repeated start) has each of these parts in `pull_request_text`,
   the whole text then: read them there wherever a step below names the details.
-- `load`, the load the owner approved, or null; the `reviews`; `decisions`, the command that lists
-  them; whether it is `green` and each reason it is not (`not_green`); whether it is `careful`;
-  `land`, the settings' `branch.land` (`owner` when the project's file or the developer's own file
-  says it); `owner_merges`; `relands`, how many times this proposal landed again (another round
-  on a moved base, a conflict).
-- `gap_round`, the task's gap round (its `tip`, the tip the gap was named on, its `gap`, the gap's
-  sentence, and its `at`), or null when the task used none.
 - `pictures`, the pictures of the task's `media/` folder by paths relative to `task_directory`;
   `filed`, the paths of every item the branch adds to the backlog folder, relative to the
   repository root; `stand_ins`, each seat that stood in for another in this task (the reviewer,
   the planner or the merger) and what took its place; `try`, the two ways the owner gets the
   branch to try it himself (`worktree` and `checkout`).
-- The `base` your read is against; `moved`, what moved on that base since the checks ran, or null
-  when nothing did.
 - `stop_answer`, the owner's answer "merge with the findings filed" to the review's stop, or null
   when he gave none: the review `round` it answers, the words of each reason the stop's question
   `listed`, and each `must_fix` of that round he accepted as a backlog item (its `finding`, `where`
@@ -105,10 +93,7 @@ else `agents/lem-builder.md` in the folder that `lem version` prints as `root`.
 ## A moved base
 
 When `moved` is not null, other changes reached the base after this task's checks ran, and nothing
-has checked this change on top of them. `moved.checks_ran_on` is the base the checks ran on,
-`moved.base_now` and `base` the base your read covers, `moved.commits` each commit between them
-with its subject, `moved.files` the files they changed, and `moved.overlap` those of them this
-change touches too. Your read covers `base` and no later one: when the base moves again before the
+has checked this change on top of them. Your read covers `base` and no later one: when the base moves again before the
 merge, a fresh agent reads it again, unless the merge is the owner's or your read names a gap; then
 your read stays in force for him or for that gap.
 
@@ -136,15 +121,7 @@ read.
 
 The call on the base stands beside your verdict, not in its place: a change whose `owner_merges`
 is not null and whose `stop_answer` is null still gets `Verdict: call.`, and its base line says
-whether his merge may go through on this base. On `Base: another round.` nothing merges: the task
-lands again and its checks run on the new base, and your verdict goes on to the new tip when the
-rebase meets no conflict, or when a builder resolves one, or Lem rebuilds its built files, and the
-one read of the resolution finds nothing, on a request that is not careful. When the tip already
-holds the new base, no new tip comes and your verdict goes on to nothing: the checks run on that
-base, and once they pass, a fresh agent reads the same tip on it as on a base that did not move,
-with no call on the base. While `gap_round` is null, a gap you name beside `Base: another round.`
-goes on to the new tip with your verdict, and a builder closes it there; on a tip that already
-holds the new base, it goes on to nothing, as your verdict does.
+whether his merge may go through on this base.
 
 ## Decide
 
@@ -179,8 +156,7 @@ holds the new base, it goes on to nothing, as your verdict does.
 - **Gap** when `careful` is true, `owner_merges` is null, and the one thing that keeps you from
   merge is work a builder can do on the task's branch with no choice of the owner's: a
   criterion's test that is missing, a test that asserts less than its criterion requires, a defect
-  the review missed whose fix is plain. Lem sends it to a builder once for each task; the checks,
-  the review and a fresh merge agent then read the new tip, and the owner is not asked. A gap is
+  the review missed whose fix is plain. A gap is
   never a look that only he can give, a criterion that must change, a change that is not what he
   asked for, or a decision whose pick you would not take: each of those is a call. A gap names one
   piece of work: with two, or with one gap and a call beside it, call. When `gap_round` is not

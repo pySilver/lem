@@ -56,17 +56,15 @@ the cached prefix. The two flags come after `--model`, `--effort` and `--plugin-
 the first prompt stays the transcript's first `user` record whole, as `claude_transcript.LAUNCH`
 reads it (the probe of 2026-12-11, Claude Code 2.1.346, print mode).
 
-`DIGEST` is 12 hex digits of the sha256 of the bytes, so a checkout of Lem with the same version
-number never writes its texts under the installed release's name. A launch writes the file only when
+A launch writes the file only when
 no file has that name (`kernel.files.publish`, a link one writer wins), and nothing of Lem removes
 one (86,675 bytes for the texts of the task standing-texts-in-the-system-prompt, 2026-12-12): the
 saved launch line of a task open across releases names its file. So a relaunch of agterm after
 `brew upgrade`, which keeps Lem's home folder, starts Claude Code with the old release's file. The
-header's steps come first: "First: is this the task's newest session?" of `prompts/session.md`
-closes a pane a newer session replaced, and when `lem version` gives another `version` or `root`
+header's steps come first: "First: is this the session that carries the task?" of
+`prompts/session.md` closes a pane a newer session replaced, and when `lem version` gives another `version` or `root`
 than the header names, the session hands over with `lem session next SLUG --update` in the header's
-own steps, since the old root may be gone. The fresh session gets the file of the release that
-runs. A line whose `--plugin-dir` names the data folder of a removed release gets no repair of Lem's.
+own steps, since the old root may be gone. A line whose `--plugin-dir` names the data folder of a removed release gets no repair of Lem's.
 
 `lem session open` refuses with `claude-too-old` and the update line, before agterm opens a pane,
 when `claude --version` of the first `claude` on the caller's `PATH` names a release below 2.1.98,
@@ -95,14 +93,8 @@ message, and `prompts/session.md` reads the state before anything else, so it go
 
 A shape the owner runs in his own session (his `here` to the line of `stages/new.md`, "Open the
 task") has no session of its own: `lem session open SLUG --why here` launches nothing, renames
-nothing and moves nothing. It writes `session.md` and puts the session it runs in on record as the
-task's for the shape: its agterm id, its name as agterm gives it, its workspace, its pane
-(`AGTERM_PANE`) and that pane's stable token (`AGTERM_PANE_ID`), with a line of `sessions.jsonl`
-for its Claude Code session. That session has no `LEM_TASK` and runs on its own model, not on
-`seats.session`. Every read and send of it goes to the pane that holds the token now, as the tree's
-`surfaces[].paneID` gives it, else to the pane the open names: agterm moves a terminal from the
-right pane to the left one when the left one's shell exits, and both ways at a swap. agterm's tree
-gives `foreground` for the left pane and `splitForeground` for the right one. Its close puts the close on record at once, runs no `agtermctl session close`,
+nothing and moves nothing. That session has no `LEM_TASK` and runs on its own model, not on
+`seats.session`. Its close puts the close on record at once, runs no `agtermctl session close`,
 whatever its `--why` and `--when-unselected`, and its result says `kept`; from then on the session
 carries the task no more, and the next phase opens a session of its own as above.
 

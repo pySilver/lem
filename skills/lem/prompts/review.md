@@ -126,9 +126,7 @@ none of steps 1 to 6 and none of step 7 but the proof:
    customer is charged the wrong amount"), or what you checked to say that it reaches none.
    `careful` in the brief lists what already makes the request careful (the owner's word, the
    plan's call, an edit of `.lem/settings.toml`); your call stands beside those and takes none
-   back. Your `true` gives the request the full set (step 3), and on the fast track it makes the
-   pull request not green, so that a person reads it; the merge agent still merges a green careful
-   request that it finds right (`SKILL.md`, "One merge").
+   back.
 3. **Route.** Read what each profile and each lens of the review tool is for: its own line of
    description, and for a profile also which lenses its agents carry. The harness file says how
    to get both and how a round is run: the file named after the agent you run in, in the folder
@@ -269,8 +267,7 @@ none of steps 1 to 6 and none of step 7 but the proof:
    under `## The bar` in the plan, or on the fast track a comment at the line or the commit's
    message) and judge it in one sentence. It holds only when the lowered test or mark has no work
    left in the change (the code it tested is gone, the rule moved to a test you name); in doubt,
-   or with no reason found, it does not hold. A reason that holds keeps the request green; one
-   that does not is a reason the owner reads.
+   or with no reason found, it does not hold.
 
    Each place is one entry of `bar` (step 8), with its own verdict: one for each test deleted or
    skipped, also when one file loses many. The must-fix of the lowered bars is one for each file
