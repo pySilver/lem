@@ -45,6 +45,68 @@ The text and the chart above are the approved criteria's explainer, and they sto
    - criterion 5: no test, because its break (the task's own worktree, named in another case, still refused as `OTHER`, or refused by an edit) lets no write through and reaches no topic. A fault of the new look on that path would pass the call with a warning, but the cases of criteria 1 and 4 run the same look on the same fixture (`inside` of the task's worktree in `reach_edit.free`, and `kind_of`'s compare with the worktree for `git -C /tmp/w/REPO commit`) and fail on a fault, since a fault turns their refusal into a pass. The builder checks criterion 5 once on the fixture of `tests/unit/hooks/reach_world.py` (the edit of `REPO/.lem/worktrees/gift-note-in-export/src/app.py` and `git -C REPO/.lem/worktrees/gift-note-in-export commit -m x`) and writes the hook's two answers into its report: each is the clean pass `{}`, with no `systemMessage` of a fault.
    - the tests, by the tester: cases in `tests/unit/hooks/test_reach.py` for criteria 1 to 4, each in a disposable folder, criterion 2 also with a new file in a folder that does not exist yet (`REPO/newdir/note.md`, from the developer persona's second read), criterion 4's example 2 also with the session's folder in the other case (`CLAUDE_PROJECT_DIR=/tmp/w/REPO`, and `cd /tmp/w/REPO/.lem/worktrees/invoice-dates && git commit -m x`), the form of that example that goes through on the base; a case skips with its reason when the temporary folder's volume tells case apart, since there the path in another case names no checkout.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra at high, as its pane's status line showed (the seat
+  `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`); one reviewer sat, with no stand-in.
+  Another family than the defender's.
+- the defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+The say-back agreed with the criteria and with the code (`reach_edit.free` by text prefix,
+`reach_place.kind_of` by text, `where.checkout_of` keeping the case it is given), so there was no
+question 1. Six turns: the reviewer's list, the defender's repairs, the reviewer's holds, the
+defender's refutations, the reviewer's answers, the defender's close.
+
+The list, as the reviewer gave it:
+
+2. **"How it works" stops at the nearest existing folder.** For `REPO/docs/new-note.md` the
+   nearest folder that exists is `REPO/docs`, which is not the checkout, so the text and the chart
+   send that write outside, while Tasks 1 walks on to `REPO` (`reach_edit.free`,
+   `path_refusal`); the same for the task's `task.json`. Repaired in 0352c39d8: a paragraph under
+   the chart says the look starts at the nearest existing folder and walks up to `/`, and the
+   Tasks bullet for `inside` says the same. The reviewer held the repair's count ("three steps"
+   from the task folder to `REPO`; it is four: tasks, state, .lem, `REPO`); the defender refuted
+   that the count changes the rule, which both texts state as the walk to `/`. Settled, `closed`:
+   settled by the two, not checked by the review. The count is four.
+3. **Nothing verifies criterion 5.** Tasks 1 gave cases to criteria 1 to 4 only; a fix of the
+   main compare alone in `kind_of` leaves the task's own commit in another case at `OTHER`, and
+   `reach.faulted` passes a call with a warning, so a pass must be a clean one. Repaired in
+   9243af20d: a folder that does not stat is no match and the look never raises; criterion 5 gets
+   `no test` with its reason (its break lets no write through), and the builder checks its two
+   inputs once on the fixture and reports both answers as the clean `{}`. The reviewer held it,
+   `layer over` decision 3 (a relative path from the worktree as cwd gives a clean `{}` on the
+   base too); the defender refuted it with criterion 5's absolute inputs. Settled, `closed, layer
+   over` decision 3: settled by the two, not checked by the review.
+4. **The base result of criterion 4's example 2 depends on the session's folder.** `task_of`
+   takes `task.main` from `CLAUDE_PROJECT_DIR` as written: with `CLAUDE_PROJECT_DIR=/tmp/w/REPO`
+   the base calls the other worktree `OUTSIDE` and the commit goes through (the reviewer's run).
+   Repaired in 9a4d8bee6: the fact line names its premise, and the tester gets the case of example
+   2 with `CLAUDE_PROJECT_DIR=/tmp/w/REPO`, red on the base. The reviewer held the repair's name
+   for the file the case comes from ("the worktree's `gitdir` file": in git, and in
+   `tests/unit/hooks/reach_world.py:86-87` and `src/lem/app/landing/merge_world.py:92`,
+   `base_checkout`, the file named `gitdir` is the reverse pointer, while `where.common_dir` reads
+   the `gitdir:` line of the worktree's `.git` file). The defender refuted it with
+   `src/lem/hooks/where.py:5`, whose docstring uses that word, and with a grep of
+   `src/lem/hooks` that finds no read of `.git/worktrees/NAME/gitdir`. The reviewer held it a
+   second time. **A design choice** of the plan's wording, the two agreeing on where the case
+   comes from: the kept wording against the file named as `where.common_dir` reads it. The
+   ladder's pick is under "Decisions in doubt" below.
+
+Each mechanism a repair added: the rule that a folder which does not stat is no match and the look
+never raises (question 3) sits on decision 3 ("The text match stays first"), which rests on
+existing code (`reach.faulted`, and `task_of`'s worktree path before its make); the reviewer's
+word: `layer over` decision 3, and it stayed. The added case of question 4 is a test case, no
+mechanism.
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan: a paragraph under "How it works" (question 2); Tasks 1's bullet for
+`inside` walks to `/` (question 2), a bullet on a folder that does not stat and one on criterion
+5's `no test` with the builder's one check (question 3), the fact line on example 2 names
+`CLAUDE_PROJECT_DIR` and the tests take its other case (question 4).
+
 ## Decisions
 
 - **Sameness on the disk, not a folded name.** The rule asks the disk whether two paths are one folder (`samestat`), and never folds the case of a path. A folded compare would take `/data/Repo` for `/data/repo` on a volume that tells them apart (criterion 6), and would miss other names of the same folder (a firmlink of macOS, a bind mount). It rests on `os.stat`, which a hook may use (the standard library only).
