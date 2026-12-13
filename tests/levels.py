@@ -29,9 +29,10 @@ task changes, and of a diff the landing cannot read every such sentence (`senten
 finds them through tests/sentences.py and passes them here as data, as it passes the counts.
 
 Each level's line gives the seconds its child took against the level's budget in `BUDGETS`, and
-says `over its budget` when it took longer; the last line of a full run or a landing names each
-level over its budget. A level over its budget is a warning: it changes no exit status and no
-`failed`. A landing's slow levels run only the task's case files, against the same budget.
+says `over its budget` when it took longer; the last line of a full run, a landing or a release
+names each level over its budget. A level over its budget is a warning: it changes no exit
+status and no `failed`. A landing's slow levels run only the task's case files, against the same
+budget.
 """
 
 import fcntl
@@ -241,9 +242,9 @@ def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:
 
 @dataclass(frozen=True)
 class Ended:
-    """How the child of one level of a full run or a landing ended: its exit status, its counts
-    when it has a result, why it has none, whether it left a trip of the fence that no case
-    took, the name of each case that failed, and the seconds the child took."""
+    """How the child of one level of a full run, a landing or a release ended: its exit status,
+    its counts when it has a result, why it has none, whether it left a trip of the fence that no
+    case took, the name of each case that failed, and the seconds the child took."""
 
     name: str
     code: int
@@ -255,7 +256,8 @@ class Ended:
 
     @property
     def failed(self) -> bool:
-        """Whether the level fails the full run or the landing. Its time never does."""
+        """Whether the level fails the full run, the landing or the release. Its time never
+        does."""
         if self.counts is None or self.code or self.untaken:
             return True
         return any(self.counts[key] for key in ("failed", "uncollected", "problems"))
@@ -315,7 +317,8 @@ def timed(ended: Ended) -> str:
 
 
 def level_line(ended: Ended) -> str:
-    """The line a full run or a landing prints after a level, which ends with its time."""
+    """The line a full run, a landing or a release prints after a level, which ends with its
+    time."""
     if ended.counts is None:
         line = f"level {ended.name}: no result (exit {ended.code}), {ended.why}"
         return f"{line}, {timed(ended)}"

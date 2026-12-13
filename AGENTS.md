@@ -169,9 +169,9 @@ Journeys and browser run whole in the full level each night on `main` and before
 A level that an agent runs through `lem fence` or `lem serial` fails when it reaches 30 minutes:
 the run stops it (`fence_run.limit_of`). The test entry and the landing's own checks set no limit.
 Each level's line ends with its time against its budget (`in 41 s, budget 60 s`, and `over its
-budget` past it), and the last line of a full run or a landing names each level over its budget:
-a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each level's time in
-one timed full run times 1.5, a guess; the release level has none.
+budget` past it), and the last line of a full run, a landing or a release names each level over
+its budget: a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each
+level's time in one timed full run times 1.5, a guess; the release level has none.
 
 The loop: the unit level of the files a change touches after each edit; at its end, for a builder of
 a lead's plan as for the fast track's builder, only the test files of the code it changed, those it

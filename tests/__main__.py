@@ -52,7 +52,8 @@ the note out).
 
 The entry times each level's child. A level's line ends with its time against its budget
 (`levels.BUDGETS`), a run of one level prints that after its child's `total:` line, and the last
-line of a full run or a landing names each level over its budget; that fails nothing.
+line of a full run, a landing or a release names each level over its budget; that fails
+nothing.
 """
 
 import argparse
@@ -239,8 +240,9 @@ def browser_lock() -> Path:
 
 @dataclass
 class Run:
-    """The levels of a full run or a landing, one after the other: how each ended, and how long
-    the run waited for the browser lock. A full run keeps the machine's full-run lock."""
+    """The levels of a full run, a landing or a release, one after the other: how each ended,
+    and how long the run waited for the browser lock. A full run keeps the machine's full-run
+    lock."""
 
     stop: Stop
     snapshots: list[str]
