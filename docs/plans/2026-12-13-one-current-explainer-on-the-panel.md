@@ -7,19 +7,27 @@ careful: no, because the board only reads a task's files and shows one page of t
 Size: full, because the board gets a rule that picks one page from the task's state, a fold for the other pages, and a style on the explainer pages it serves.
 
 1. A landed task's Overview shows one explainer: the page of its merged commit, the tip that was merged, not the merge commit on the base. `repair-page-keeps-what-did-not-change` has three merge pages; its Overview shows the page of `d43245714` alone, and a landed task with no page for its merged commit shows its newest page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_panel_explainers.py::test_criterion_1_a_landed_task_shows_the_page_of_the_tip_it_merged` in `tests/unit/board/views/test_panel_explainers.py`
 2. While a decision waits for the owner, its page is the one Overview shows: the criteria for his yes, a changed criterion, a breaker, a plan to read, or a merge the merge agent calls him for.
    1. A task in its landing has the merge page of round 1 and of round 2.
    2. The merge agent calls the owner on round 2, at tip `ec766e3a3`.
    3. Overview shows the page of `ec766e3a3`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_panel_explainers.py::test_criterion_2_the_page_of_a_decision_that_waits_for_the_owner_is_the_one_shown` in `tests/unit/board/views/test_panel_explainers.py`
 3. While a new pull request round runs and its page is not made yet, Overview shows the page before it with the label "last proposal"; once the new page is made, that page shows with no label. A new round on the same tip counts as a new round.
    1. Round 1's page of tip `6f4e727a8` is made.
    2. The landing proposes round 2 at tip `ec766e3a3`, and its page is not made yet.
    3. Overview shows round 1's page, labeled "last proposal".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_explainer_route.py::test_criterion_3_while_a_new_round_has_no_page_yet_the_last_one_shows_as_last_proposal` in `tests/unit/board/service/test_explainer_route.py`
 4. Every other explainer page of the task is in a closed fold "Earlier pages (N)" under the one Overview shows, newest first, each row with its purpose (criteria, changed criterion, breaker, plan, merge), the time it was made, and its commit when it has one. A click on a row opens that page over the board, as today. `repair-page-keeps-what-did-not-change` shows "Earlier pages (2)": round 2 (merge, 07:41, `ec766e3a3`) and round 1 (merge, 07:19, `6f4e727a8`); a criteria page has no commit and shows none.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_panel_explainers.py::test_criterion_4_the_overview_shows_the_newest_page_and_folds_the_others_newest_first tests/unit/board/service/test_explainer_route.py::test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_opens_one` in `tests/unit/board/views/test_panel_explainers.py`, `tests/unit/board/service/test_explainer_route.py`
 5. Each page shows the time it was made, not the time its file last changed: round 1 of `repair-page-keeps-what-did-not-change` shows 07:19 (its `explainer.json` says 06:19:47 UTC), not 07:24, the file's time after the quiz was written in. A page with no record of when it was made shows its file's time.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_explainer_route.py::test_criterion_5_a_merge_page_shows_the_time_it_was_made_not_its_files` in `tests/unit/board/service/test_explainer_route.py`
 6. An explainer opened on the board shows "Markdown for agents" after the story, inside the page's margins, with a text field as wide as the page that shows many lines at once, at the phone widths 375, 390 and 430, a tablet's and a desktop's. It holds for the pages saved before this change: the round 3 page of `repair-page-keeps-what-did-not-change` shows it so.
+   - no test: a layout of the explainer page in the copy the board serves, which reaches no topic of `flow.topics` and no compatibility rule; the stored page and its Markdown stay as they are (criterion 7). The screenshots at 390 and 1440 before and after in the task's `media/` and the measures at five widths in `reports/02-markdown-fold-style.md` show it.
 7. No file of a task directory changes for this: each round's page stays on disk as it is, and "what changed since you saw it" and `lem task explainer --read` read the same bytes as before. The sha256 of `explainer/d432457145c1bfc2cd53b9433afc530bd73fe5c7/explainer.html` of `repair-page-keeps-what-did-not-change` is the same before and after the board shows it.
+   - no test: the change writes no file (`fold_look.served` changes only the bytes of the response of `taskfiles.raw`, and the Overview only reads `explainer.json`); the base writes none either, so a test that the file stays the same passes on the base too. The sha256 before and after is in `reports/02-markdown-fold-style.md`.
 8. The owner's ruling on explainers in `docs/rulings/rulings.md` says that the board shows one current page and keeps the others in an "Earlier pages" fold, with his day 2026-12-13; the docs pages that describe the task panel's Overview say the same.
+   - no test: a document, the ruling's bullet and `docs/board.md`; the review reads them against the words the owner approved.
 
 ## How it works
 
