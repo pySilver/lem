@@ -118,8 +118,8 @@ and a builder of the landing that writes a test read them here, by this part's n
      the base commit, BASE_COMMIT (`git -C WORKTREE merge-base origin/BASE HEAD`, BASE the branch
      the task lands on), and keep the code loadable: a block that the deletion leaves with no
      statement gets the language's empty statement (`pass` in Python).
-   - *The runs.* Run the tests of the changed files and of their direct callers (rule 4 of the
-     builder's file) from the copy's root, each as `lem fence -- COMMAND`, and a test that
+   - *The runs.* Run the tests of the changed files and of their direct callers (your own rule
+     4) from the copy's root, each as `lem fence -- COMMAND`, and a test that
      `checks.serial` lists as `lem --repo WORKTREE serial -- COMMAND`; never the whole suite. Keep
      the break as a patch, the `git -C TASK_DIR/break-copy diff` of the break against the tip, in
      `TASK_DIR/breaks/criterion-N.patch`, N the criterion's number. Then put the copy back to the
