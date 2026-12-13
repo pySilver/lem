@@ -9,37 +9,36 @@ page, and the next day's retro, which proposes nothing, sends its count alone. E
 written by this checkout's own add, verdict, review and tell (`adding.added`,
 `verdicting.judged`, `review_due.reviewed`, `telling.told`), on the fake Inbox.
 
-Then the code of the release's tag reads that state folder, as `test_split_read_by_release.py`
-reads its records: `git archive` gives the tag's `src`, and a child Python of the same `.venv` reads
-with it first on its path. It reads each day record with no refusal; its list gives no proposal
-waiting for a verdict, so its judge judges none again, and each pass as one whose item is not
-there (decision 1 of the plan of the whole), since no pass wrote an item; its tell finds every run
-told, so it sends no message of its own; and it reads each told file's receipt.
+Then the code of the tag of `BEFORE` (`tests/unit/store/before.py`) reads that state folder, as
+`test_split_read_by_release.py` reads its records: `tests/unit/store/before_tree.py` gives the
+tag's `src` by `git archive`, and a child Python of the same `.venv` reads with it first on its
+path. It reads each day record with no refusal; its list gives no proposal waiting for a verdict,
+so its judge judges none again, and each pass as one whose item is not there (decision 1 of the
+plan of the whole), since no pass wrote an item; its tell finds every run told, so it sends no
+message of its own; and it reads each told file's receipt.
 """
 
 import datetime as dt
 import json
 import subprocess
 import sys
-import tarfile
-from io import BytesIO
-from pathlib import Path
-
-import pytest
+from typing import TYPE_CHECKING
 
 from fakes.plannotator import FakePlannotator
-from fakes.repo import git_env
 from lem.addons.proposals import adding, review_due, telling, verdicting, verdicts
 from lem.addons.proposals.given import Given, RunGiven
-from lem.kernel.release import named
+from unit.store.before_tree import tree
 from unit.task.spaces import workspace
 
-ROOT = Path(__file__).resolve().parents[2]
+if TYPE_CHECKING:
+    from pathlib import Path
+
 MON = dt.date(2026, 12, 14)
 TUE = dt.date(2026, 12, 15)
 COUNT = "builder decisions the plan did not take: 7 in 2 tasks (gift-note 4, export 3)"
 # The child: what the tag's own code reads of the state folder; it stops when the `lem` it
-# imported is not the tag's.
+# imported is not the tag's. The tell's plan is `told_plan.planned` where the tag has it (0.4.31
+# and 0.4.32), else `told_plan.plan_of`, which writes nothing, with each send it carries.
 CHILD = """
 import json
 import sys
@@ -54,7 +53,11 @@ if not Path(lem.__file__).resolve().is_relative_to(Path(src).resolve()):
     raise SystemExit(f"the child read lem from {lem.__file__}, not from the tag's {src}")
 state = Path(state)
 read = listing.listed(state)
-sends, _ = told_plan.planned(state)
+if hasattr(told_plan, "planned"):
+    sends, _ = told_plan.planned(state)
+else:
+    plan = told_plan.plan_of(state)
+    sends = (*plan.waiting, *(made.send for made in plan.made))
 print(json.dumps({
     "records": sorted(f"{kind} of {record.date}" for kind, _, record in days.every(state)),
     "undecided": [one.name for one in read.undecided],
@@ -63,28 +66,6 @@ print(json.dumps({
     "receipts": len(notes_open.receipts_of(state)),
 }))
 """
-
-
-def tag_src(folder: Path) -> Path:
-    """The `src` of the tag of the release `plugin.json` names, extracted into `folder`."""
-    tag = f"v{named(ROOT)}"
-    ran = subprocess.run(
-        ["git", "-C", str(ROOT), "archive", "--format=tar", tag, "src"],
-        capture_output=True,
-        env=git_env(),
-        check=False,
-        timeout=120,
-    )
-    if ran.returncode:
-        said = ran.stderr.decode(errors="replace").strip()
-        pytest.fail(
-            f"git archive {tag} failed in {ROOT}: {said}; run `git fetch --tags` there, "
-            "then run the case again",
-            pytrace=False,
-        )
-    with tarfile.open(fileobj=BytesIO(ran.stdout)) as archive:
-        archive.extractall(folder, filter="data")
-    return folder / "src"
 
 
 def proposed(moves: tuple[str, ...], read: str = "the code") -> RunGiven:
@@ -154,7 +135,7 @@ def test_the_release_before_reads_the_records_of_the_review_with_no_refusal(
     adding.added(state, "retro", TUE, tuesday, at(TUE, 6))
     went = (monday, step_seven(inbox, space.checkout, state, TUE))
     assert went == ("review", "count"), went
-    src = tag_src(tmp_path / "tag")
+    src = tree(tmp_path / "tag", ("src",)) / "src"
 
     ran = subprocess.run(
         [sys.executable, "-I", "-B", "-c", CHILD, str(src), str(state)],
