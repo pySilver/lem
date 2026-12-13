@@ -1,5 +1,5 @@
 """Makers of the values the afternoon's pages print, each written out: a time with the words it
-shows, a task's address, a chip of the type of a request.
+shows, a task's address, a markdown text under its id.
 
 They spell a value; they make none of its words, so that the expected inputs read as the page
 the owner sees, and a view's rule that gives other words fails its case.
@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from fixtures.board.moments import BASE, ago
 from lem.board.inputs.layout import Viewer
-from lem.board.inputs.parts import Chip, Document, When
+from lem.board.inputs.parts import Document, When
 
 # The zone the afternoon's board shows its clock in.
 ZONE = ZoneInfo("UTC")
@@ -18,8 +18,6 @@ ZONE = ZoneInfo("UTC")
 VIEWER = Viewer(host="studio", workspace="shop", base=BASE, local=True)
 # The version of the state folder a page is drawn at, which a view takes as it is.
 VERSION = "afternoon"
-# Each request's type, as its chip says it, and its hover.
-TYPE = "The type of the request, as Lem took it from the request: {kind}, because {why}"
 
 
 def since(minutes: float, shown: str, title: str | None = None) -> When:
@@ -36,11 +34,6 @@ def task(slug: str, tab: str | None = None, under: str | None = None) -> str:
     """The address of a task, its tab, and the view under its panel."""
     path = f"{BASE}/tasks/{slug}" + (f"/{tab}" if tab else "")
     return f"{path}?in={under}" if under else path
-
-
-def kind(name: str, why: str) -> Chip:
-    """The chip of a request's type."""
-    return Chip(label=name, icon="flag", title=TYPE.format(kind=name, why=why))
 
 
 def document(
