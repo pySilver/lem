@@ -536,7 +536,8 @@ the scan ask you nothing. The review asks you Keep or Drop:
 - **The review.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
     or none to the [review](night.md#the-review) of the repository, in its one thread. The review
     asks Keep or Drop on the open findings of the night and the retro with the highest harm, 5 or
-    fewer. It attaches a page that explains them. A new review replaces the old review. When no
+    fewer. It attaches a page that explains them. Your Keep writes an item on the Backlog of the
+    board, and your Drop writes your no. A new review replaces the old review. When no
     finding is open, Lem withdraws the questions of the review. A message also attaches the
     record of each run for agents. It gives one line of each retro run: the decisions that the
     agents of the build took and the plan did not, for each task of the standard track:

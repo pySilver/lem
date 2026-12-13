@@ -116,7 +116,11 @@ server` row of `lem doctor` gives that line for this computer.
 ## A reviewer's item
 
 A proposal that the reviewer passes gets no item at the verdict: it waits for his Keep or Drop on
-its question in the repository's review, which the retro sends to his Inbox, and his Keep writes
-its item in `.lem/state/backlog/`. His word to drop an item there (`.lem/state/backlog/NAME.md`): run `lem proposals drop PATH`, and
+its question in the repository's review, which the retro sends to his Inbox. His Keep writes
+its item in `.lem/state/backlog/` and starts no task. His Drop writes his no in the day's record
+(`dropped`), so no review asks that finding again. An answer with neither, or none, writes nothing,
+and the finding stays open. The board's server reads his answers at each look at his Inbox, and
+`lem proposals review` reads them before its choice; the server's log names each answer not
+taken, with why. His word to drop an item there (`.lem/state/backlog/NAME.md`): run `lem proposals drop PATH`, and
 say in one line that the item is gone and which proposals keep the drop (`proposals`); it refuses
 an item of the backlog folder and one a task holds, and you say the refusal's `why`. His word to start a task from an item is `/lem new PATH` (`stages/new.md`).

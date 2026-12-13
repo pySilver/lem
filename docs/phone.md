@@ -91,7 +91,7 @@ it up for the Inbox, lets the phone open it.
 - Two messages ask you nothing: the weekly digest, and the proposals of [the scan](scan.md).
   The digest lists what merged, and the tasks that waited on a question of yours after your yes.
   The [review](night.md#the-review) of the night and the retro asks you Keep or Drop on 5
-  findings or fewer.
+  findings or fewer. Your Keep writes an item on the Backlog of the board.
   [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
   message has no link to the board. In its place, one line says that `/lem serve tailscale` opens

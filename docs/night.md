@@ -35,7 +35,7 @@ After each retro, a reviewer agent reads the new proposals. Each refuted proposa
 with `worth: no` and its reason. These items wait in the board's
 [**Backlog**](board.md#the-reviewers-items). Git holds `docs/backlog/`, and ignores
 `.lem/state/backlog/`, the folder of these items. A proposal that passes becomes an open
-**finding** of the [review](#the-review), and Lem writes no item for it. The reviewer gives each
+**finding** of the [review](#the-review). It gets an item only when you keep it there. The reviewer gives each
 finding a harm from 1 to 5 and one line of why. It also reads each open finding again on the
 code, and closes a finding that the code fixed.
 
@@ -61,6 +61,28 @@ this review.
 - When no finding is open, Lem withdraws the questions of the review.
 - When the Inbox did not take a message, the next retro sends it again first.
 
+Your answer to a question decides its finding:
+
+- **Keep**: Lem writes one item for the finding on the board's
+  [**Backlog**](board.md#the-reviewers-items), and starts no task. Start a task from the item
+  when you choose.
+- **Drop**: Lem writes your no in the record of that day. No review asks the finding again. When
+  a later run finds the same change, the reviewer refutes it.
+- No answer writes nothing. The finding stays open, and the Backlog gets no item.
+- An answer with your own words, or a skipped question, also writes nothing. A review asks that
+  finding again only when the findings to ask change.
+
+The board server reads your answers at each look at your Inbox. The retro also reads them before
+it chooses the findings to ask, and after it sends a message. Lem takes each answer one time. An
+answer that you sent before a new review replaced the old review counts for the finding of its
+question. An answer on a finding that is not open any more changes nothing, for example a
+finding that the code fixed. The log of the board server names each answer that Lem did not take,
+and why.
+
+While the item of a finding that you kept is on the Backlog, the reviewer refutes the same
+change. When the task of the item merges, the item goes. Then a later run can find the same change
+again as a new finding. Its question says that it came back after that work merged.
+
 A message also attaches the record of each run that no message gave yet. This file is for agents:
 each proposal with its verdict, and for a finding its harm and its state in the review. A run that
 proposed nothing has a line in it. The message also gives the count of each retro run that no
@@ -73,10 +95,8 @@ reports shows "no build". When the findings to ask do not change, the count goes
 question.
 
 You keep or drop a finding on its question in the review, not on the file. A note on the lines of
-a proposal in the file goes to the item of that proposal. The board server reads the notes on a
-file only while the item of a proposal in it waits on the Backlog with `worth: later`. It takes a
-note also when the session of the retro is closed. The item shows it under "The owner's notes", and the next retro reads it. A note starts
-no task and drops no item.
+the file does not go to an item. Write your note with your answer to the question. The item of a
+Keep shows that note, and a Drop keeps it as the reason of your no.
 
 ## The correction queue
 
