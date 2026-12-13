@@ -104,6 +104,52 @@ The tasks run one after another, in this order: tasks 1, 3, 4 and 5 edit the sam
 No documentation task: no page of `docs/` names these sentences (a builder that finds one says so
 in its report, and the plan then takes a documentation task).
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high (its pane's status line; the
+seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml`, another family than the defender's); the
+defender, Claude Code, Opus 5.5 at high (its pane's status line). One reviewer sat; 4 turns, within
+the bound of 18.
+
+The say-back agreed with the criteria and with the code: no question 1.
+
+2. **A lead that resumes after its approval and before the split misses the split.** The split
+   after a lead's approval (`stages/plan.md`, lines 88–91 at 6583b9c47) sat inside the block that
+   moves; a lead that resumes with approved criteria (`src/lem/app/criteria/marks.py::approved`)
+   never opens `stages/plan-criteria.md`, and once `lem task planned` records a plan
+   `src/lem/model/task/split_when.py::before_build` refuses the split. Repair 3957906f5: the
+   sentence stays in `stages/plan.md` as a bullet every lead reads. It held at the cause: the
+   detached sentence lost its scope "A large request ... in groups", so the lead of an ungrouped
+   task would remove its draft, and `src/lem/model/task/parts.py::parts_of` refuses criteria with
+   no part heading. The defender had no refutation. A design choice: the plan as the talk left it
+   (the sentence detached) against its reversal (the whole block moves, and the resumed lead's
+   gap stays). `stages/plan.md`, step 5, decides it after the talk; its pick is under "Decisions
+   of the plan".
+3. **The header of a patch is no proof of a cut.** Patch 03 cuts the lent place of a serial
+   command that waits for its lock (`stages/land.md`, step 4); its header names `phases.opened`,
+   `phases.preparing` and `green.found`, and the rule is in
+   `src/lem/app/landing/checks_serial.py::waits`, `checks_lend.py::waited` and `Lend.back`.
+   Repair c3ce6b220: decision 2 reads the code that holds each cut's rule, found by a search when
+   the header names other code. Settled, closed at the cause; settled by the two, not checked by
+   the review.
+4. **The row of a source text goes down.** The plan kept the rows of the texts that shrink; the
+   message of `tests/words.py::findings` for a new text lowers the row of each text its words came
+   from where the count is under it, and the owner's word is needed only to raise a row. Repair
+   8beffe314: decision 1 follows that message. Settled, closed at the cause; settled by the two,
+   not checked by the review.
+5. **A wrong path.** The last decision cited `src/lem/land.py`, which does not exist. Repair
+   b505aac84: it cites `propose_criteria.py::INTERVIEW`, `propose_doubts.py::elsewhere`,
+   `criteria/clear.py` and `criteria/skip.py`. Settled, closed; settled by the two, not checked by
+   the review.
+
+No repair added a mechanism: repairs 2, 3 and 4 changed a decision of the plan, and 5 a cite. No
+question was raised after the first turn, and no addition was refused.
+
+What changed in the plan: task 2 (the split sentence, question 2; the row of `stages/plan.md`,
+question 4), task 3 (the row of `prompts/session.md`, question 4), the decisions: the first line
+(question 4), the second (question 3), a new one on the split (question 2), the last one's cites
+(question 5).
+
 ## Cuts left out
 
 Each cut of the thirteen patches that stays out, with its reason, one line each. The builders of
