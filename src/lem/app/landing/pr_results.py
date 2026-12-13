@@ -10,7 +10,7 @@ head already (`pr_head.verdict`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_checks, pr_notes, pr_page, pr_reviews, pr_tests
+from lem.app.landing import pr_checks, pr_front, pr_notes, pr_page, pr_reviews, pr_tests
 from lem.app.landing.pr_inputs import Block
 from lem.model.landing import bar
 from lem.model.landing.propose_runs import SHORT
@@ -42,7 +42,12 @@ MANY = "- the checks {0}: {1} commands; the last: {2}"
 
 
 def owner_does(proposal: Proposal) -> Block:
-    """What the owner does now, by who merges the proposal."""
+    """What the owner does now, by who merges the proposal: nothing when Lem's server merges it
+    under his merge that stands or the merge agent's carried clearance, with no new read and
+    no question (`pr_front.served`)."""
+    served = pr_front.served(proposal)
+    if served is not None:
+        return served
     his = proposal.proposed.who_acts == "owner"
     return Block(lines=(OWNER_MERGES if his else AGENT_MERGES,))
 

@@ -5,11 +5,12 @@ For each workspace: when it last looked at the forge and pruned, every task's re
 duties last parsed it (`survey.Parsed`), each bookkeeping of a pull
 request the forge ended that ran, each duty that failed with when (it waits RETRY before its next
 try), the merges and the cleanups this server runs (and the last failure of each cleanup, said
-once), the line of each merge's end, the problems its board shows (`serve.Workspace.forge`,
-`failed`, `pruned` and `session_problem` on `main`), why the last try at each pull request's
-text that waits failed (`text.py`), and when the traceback of each fault of a duty last went to
-the server's log. Beside them, the problem of each loop of the server's life
-whose last step failed, which every board shows.
+once), the runs at the front of the merge line it started (`front.py`) with when, the line of
+each merge's end, the problems its board shows (`serve.Workspace.forge`, `failed`, `pruned` and
+`session_problem` on `main`), why the last try at each pull request's text that waits failed
+(`text.py`), and when the traceback of each fault of a duty last went to the server's log.
+Beside them, the problem of each loop of the server's life whose last step failed, which every
+board shows.
 
 The gate of the server's merges (`Gate`, the plan fresh-lem-after-each-merge, task 4): one lock
 over every workspace, which a merge's start and the server's stop route (`own.stop`) both take,
@@ -29,6 +30,7 @@ from lem.store.survey import Parsed
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from subprocess import Popen
 
     from lem.app.owner.forge import Look
 
@@ -43,6 +45,8 @@ RETRY = timedelta(seconds=RETRY_SECONDS)
 TRACE_EVERY = 3600.0
 
 type Key = tuple[str, ...]
+# A run at the front of the merge line that this server started (`front.py`), and when.
+type FrontRun = tuple[Popen[bytes], datetime]
 
 
 @dataclass
@@ -87,6 +91,7 @@ class Kept:
     done: set[Key] = field(default_factory=set)
     failed: dict[Key, datetime] = field(default_factory=dict)
     merging: dict[str, threading.Thread] = field(default_factory=dict)
+    fronts: dict[str, FrontRun] = field(default_factory=dict)
     cleaning: dict[str, threading.Thread] = field(default_factory=dict)
     unclean: dict[str, str] = field(default_factory=dict)
     said: dict[str, str] = field(default_factory=dict)

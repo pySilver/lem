@@ -19,7 +19,10 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
 A task whose authority waits in the merge line (the owner's approval that stands, or the merge
 agent's read that says merge) waits for the `conflict` wake while another task holds the front
 of the merge line (`model/landing/merge_front.py`), and gets it once it holds the front: a
-conflict round runs the checks on the new base, and that run waits its turn.
+conflict round runs the checks on the new base, and that run waits its turn. The task at the
+front gets no `conflict` wake here while its next round on the moved base is the board server's
+(`front_round.claims`): the server's run meets the conflict, and the front duty wakes the session
+once for it with the same reason, head and moment, which this duty's count finds (`front.py`).
 """
 
 import functools
@@ -29,7 +32,7 @@ from lem.app.landing import clean_taken, merged
 from lem.app.owner import forge, merge_look
 from lem.app.sessions import seen, waking
 from lem.board.duties import forge_look, wakes
-from lem.model.landing import merge_approval, merge_front
+from lem.model.landing import front_round, merge_approval, merge_front
 from lem.store.retention.fold import last_state_of, past_of
 
 if TYPE_CHECKING:
@@ -68,13 +71,17 @@ def watcher(duty: Duty, records: tuple[Record, ...]) -> Callable[[Record], bool]
 def watched(record: Record, holder: Slug | None, land: Land = None) -> bool:
     """Whether the task is open and its session may be woken: not a task whose authority (the
     owner's approval, or the merge agent's read that says merge) waits while another task
-    (`holder`) holds the front of the merge line, as its run on the moved base waits; `land`
-    is who lands, as the settings give it."""
+    (`holder`) holds the front of the merge line, as its run on the moved base waits, and not
+    the task at the front while its next round on the moved base is the board server's
+    (`front_round.claims`), whose run meets the conflict first and wakes the session once for
+    it (`front.py`); `land` is who lands, as the settings give it."""
     task = record.task
     if task.status != "open":
         return False
-    if holder in {None, task.slug}:
+    if holder is None:
         return True
+    if holder == task.slug:
+        return not front_round.claims(record, land)
     return not merge_front.waits(record, land=land)
 
 

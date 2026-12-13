@@ -8,10 +8,12 @@ not the tree of the rebased tip) and a red run of the checks on the new base tak
 the front (`OUT`), as a red recheck's refusal does (`merge_recheck.repair`): it waits out of the
 line until a proposal after the line, which its builder's repair or the review of the changed
 tree makes, and a round that held such a line gives no priority in the line
-(`merge_recheck.rechecks`). A step the run does not take itself (`STEP`) gives the step to the
-task's session and keeps the task's place. The review rounds and the silent attempts that its
-limits count after a changed tree or a red run are those after the line (`COUNTED`,
-`review_due.counted`), so that the review of the changed change runs also after two rounds.
+(`merge_recheck.rechecks`). A step the run does not take itself (`STEP`), a step's own
+refusal or a fault (`REFUSED`) and a new proposal that does not keep the authority of the merge
+(`JUDGED`) give the step to the task's session and keep the task's place. The review rounds and
+the silent attempts that its limits count after a changed tree or a red run are those after the
+line (`COUNTED`, `review_due.counted`), so that the review of the changed change runs also after
+two rounds.
 
 The run's start line (`START`, which `begin.FRONT` names) opens the round that the server's run
 starts, and every stop line (`STOPS`) after it gives each step left in the round to the task's
@@ -37,10 +39,15 @@ TREE = (
 )
 RED = f"{HEAD}: the checks on the new base did not pass"
 STEP = f"{HEAD} at a step the server does not take: the task's session takes it"
+REFUSED = f"{HEAD}: a step refused or failed, and the task's session takes it"
+JUDGED = (
+    f"{HEAD}: the new proposal does not keep the authority of the merge, and the task's "
+    "session takes the next step"
+)
 # The stops that take the task out of the front until a proposal after them.
 OUT = frozenset((CONFLICT, TREE, RED))
 # Every stop of the run, after which each step left in its round is the session's.
-STOPS = frozenset((*OUT, STEP))
+STOPS = frozenset((*OUT, STEP, REFUSED, JUDGED))
 # The stops after which the limits of the review count again.
 COUNTED = frozenset((TREE, RED))
 

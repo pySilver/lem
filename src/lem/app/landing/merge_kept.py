@@ -10,7 +10,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.landing import merge_step, merge_word, reconcile
-from lem.model.landing import merge, merge_standing
+from lem.model.landing import front_round, merge, merge_standing
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -42,8 +42,10 @@ def server_kept(context: Context, refusal: Refusal, asked: Asked) -> Refusal:
 
 def not_due(context: Context, refusal: Refusal, due: Due, *, asked: Asked) -> Refusal:
     """The server's merge refused as not due: kept under the kind its due step says
-    (`merge_standing.not_due`), and the refusal as said."""
-    kept = merge_standing.not_due(refusal, due)
+    (`merge_standing.not_due`), but for a start that the board's server takes by the rule of
+    the front's run, and the refusal as said."""
+    served = front_round.starts(context.record, front_round.of_world(context.world))
+    kept = merge_standing.not_due(refusal, due, served=served)
     if kept is not None:
         server_kept(context, kept, asked)
     return refusal

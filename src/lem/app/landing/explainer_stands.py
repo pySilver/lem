@@ -17,7 +17,9 @@ it and whose picture reads; else no page stands (`no-page`), and git is not aske
 - the kept copies of the lines and the notes of the old page (`explainer_kept.py`), the drafts'
   lines file of the old tip with the moment it was written, for a page of Lem 0.4.31, and the
   notes of the pull request now;
-- the owner's last look a page of the tip now opens with (`explainer_round.Seen.since`).
+- the owner's last look a page of the tip now opens with (`explainer_round.Seen.since`);
+- whether the board server's run at the front of the merge line asks, whose authority carries, so
+  that no look of the owner stops the page (`page_stands.Facts.carries`).
 
 `fresh` gives the cause that the page record of a builder's page keeps for the pull request's text
 (criterion 4): every cause but `no-page` and `tree`, which are no clean rebase.
@@ -25,6 +27,8 @@ it and whose picture reads; else no page stands (`no-page`), and git is not aske
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from lem.app.landing import (
     explainer_files,
@@ -57,16 +61,22 @@ UNKEPT = frozenset((NO_PAGE, "tree"))
 
 
 def asked(
-    workspace: Workspace, seen: Seen, lines: Callable[[], str]
+    workspace: Workspace,
+    seen: Seen,
+    lines: Callable[[], str],
+    *,
+    carries: bool = False,
 ) -> Page | page_stands.Fresh:
     """The page record of the tip proposed before, when its page and picture stand for the
     worktree's tip of `seen`; else why an agent makes a new page. `lines` gives the lines Lem
-    gives a page builder now."""
+    gives a page builder now; `carries` says that the board server's run at the front of the
+    merge line asks, whose authority carries (`page_stands.Facts.carries`)."""
     proposed = (seen.record.landing or Landing()).proposed
     page = before(seen, proposed)
     if proposed is None or page is None:
         return page_stands.Fresh(cause=NO_PAGE)
-    found = page_stands.stands(gathered(workspace, seen, proposed, page, lines()))
+    facts = gathered(workspace, seen, proposed, page, lines())
+    found = page_stands.stands(replace(facts, carries=carries))
     return page if isinstance(found, str) else found
 
 

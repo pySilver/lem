@@ -16,6 +16,7 @@ from lem.model.landing import (
     careful_words,
     checks,
     destination,
+    front_authority,
     merge_recheck,
     mergeread,
     review_run,
@@ -135,11 +136,18 @@ def changed_tip(record: Record, proposed: Proposed, tip: str | None) -> Refusal 
 def base_side(
     record: Record, world: World, checks_tree: str, *, approved: bool = False
 ) -> Refusal | None:
-    """Why origin's base cannot take the merge: protection or missing evidence of this base."""
+    """Why origin's base cannot take the merge: protection or missing evidence of this base.
+    The owner's approval (`approved`) is refused for any move of the base commit since the
+    checks; so is the merge agent's read that says merge and holds the task's place in the
+    merge line (`front_authority.cleared`), an equal tree too, before the rule of every merge
+    of the merge agent, so that the front's run runs again on the final commit
+    (`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, decision 21)."""
     branch = destination.recorded(record.landing) or world.rules.base
     guard = protected(branch, world.rules, "merges")
     if approved:
         return guard or merge_recheck.refusal(record, world)
+    if guard is None and front_authority.cleared(record, world.rules.land) is not None:
+        guard = merge_recheck.refusal(record, world)
     if guard is not None or world.base_tree == checks_tree:
         return guard
     read = mergeread.latest(record.landing or Landing(), world.base_tree)

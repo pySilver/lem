@@ -90,16 +90,26 @@ def starts(record: Record, seen: Seen) -> bool:
     authority holds with the same proof."""
     landing = record.landing
     base = seen.base
-    if landing is None or record.task.status != "open" or base is None:
+    if landing is None or base is None or seen.holder != record.task.slug:
         return False
-    if seen.holder != record.task.slug or not merge_recheck.moved(landing, base):
+    return merge_recheck.moved(landing, base) and claims(record, seen.land)
+
+
+def claims(record: Record, land: front_authority.Land) -> bool:
+    """Whether the next round of the open task of `record` on a moved base is the server's by
+    all but the front and the base: no careful word of the owner's came after the proposal, no
+    stop line of the server's run came since the proposal, and the front's authority holds with
+    the same proof. The board's conflict duty reads it for the task at the front, which wakes
+    no session for a conflict that the server's run meets first."""
+    landing = record.landing
+    if landing is None or record.task.status != "open":
         return False
     if careful_words.after_proposal(record):
         return False
     proposed = landing.proposed
     if proposed is not None and front_stop.after(record, proposed.at):
         return False
-    return proved(record, seen.land)
+    return proved(record, land)
 
 
 def opened(record: Record) -> StateNoted | None:

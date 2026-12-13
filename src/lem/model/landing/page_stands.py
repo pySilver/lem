@@ -29,7 +29,10 @@ page stands only when each of these holds, and the first that does not is the ca
   (`page_seen.flat`); a page of Lem 0.4.31 kept no notes, and its notes are not compared;
 - `look`: neither the old page nor a page of the tip now opens with a look of the owner, since a
   second look opens with what changed since that look, and a copied page does not (the ruling "A
-  page with no code", 2026-12-08).
+  page with no code", 2026-12-08); but the board server's run at the front of the merge line,
+  whose proof of the same change holds and whose new proposal keeps the owner's approval or the
+  merge agent's clearance, asks the owner no second question, so no second look opens there
+  (`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3).
 
 The rule reads no git and no file. It finds the parts of the lines by their `## ` headings, as
 `app/landing/explainer_given.py` writes them, since the model imports no module of `app`.
@@ -81,8 +84,11 @@ class Facts(Frozen, frozen=True, kw_only=True):
     None; for a page of Lem 0.4.31, the drafts' lines file of the old tip and its modification
     time (None when there is none); the notes the old page was made from and `notes.md` now
     (None where there is none); git's `diff_stat` of the old tip from its base and of the tip now
-    from the base now (None when git gave none); and the owner's look a page of the tip now
-    would open with (None on a first look)."""
+    from the base now (None when git gave none); the owner's look a page of the tip now would
+    open with (None on a first look); and whether the board server's run at the front of the
+    merge line asks, whose proof of the same change holds and whose new proposal was judged to
+    keep the owner's approval or the merge agent's clearance (`carries`), so that no second
+    question goes to the owner."""
 
     proposed: str | None
     page: Page | None
@@ -98,6 +104,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     diff_before: Diff | None
     diff_now: Diff | None
     look: str | None
+    carries: bool = False
 
 
 class Fresh(Frozen, frozen=True, kw_only=True):
@@ -215,7 +222,9 @@ def flat_of(notes: str | None) -> str | None:
 
 
 def looked(facts: Facts, page: Page) -> Fresh | None:
-    """`look` when the old page opened with a look of the owner, or a page of the tip now would."""
-    if page.since is None and facts.look is None:
+    """`look` when the old page opened with a look of the owner, or a page of the tip now would;
+    never for the server's run whose authority carries (`carries`), which asks the owner no
+    second question, so that no second look opens."""
+    if facts.carries or (page.since is None and facts.look is None):
         return None
     return Fresh(cause="look")

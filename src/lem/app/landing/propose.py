@@ -14,7 +14,9 @@ parts (`model/landing/feature_said.py`). The proposal alone asks git whether the
 approved merges onto origin's base as the tip now (`propose_onto.py`), which carries his
 approval over a clean rebase. A tip with no explainer page or no picture of the landing's round
 is refused first, and the picture goes on the pull request after its update and before the
-proposal's record (`propose_picture.py`).
+proposal's record (`propose_picture.py`). The board server's run at the front of the merge line
+judges the proposal before the push (`front_judge.py`), and pushes nothing for one that does not
+keep the authority of its run.
 """
 
 from dataclasses import replace as with_record
@@ -38,7 +40,7 @@ from lem.app.landing.pr_size import LIMIT, held, ours_refusal, over, refusal
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
 from lem.kernel import files, release
 from lem.kernel.errors import Refusal
-from lem.model.landing import feature_said, propose
+from lem.model.landing import feature_said, front_judge, propose
 from lem.model.task import merge_mark
 
 if TYPE_CHECKING:
@@ -60,6 +62,19 @@ def written(
     or pushed. All read the record with the owner's merge mark of a task that runs without
     him, which the push's write then writes (`propose_push.recorded`), so that who merges and
     the texts say his merge."""
+    proposal, facts, record = decided(context, title, notes)
+    proposal, facts, record = propose_marks.marked(context, proposal, facts)
+    record = merge_mark.autonomous(record, context.world.now)
+    texts = texts_of(context, record, (proposal, facts))
+    return proposal, texts, with_record(context, record=record)
+
+
+def decided(
+    context: Context, title: str, notes: str
+) -> tuple[propose.Proposal, Facts, Record]:
+    """The proposal `propose.decide` makes of the facts of the branch, with the record it read
+    (the owner's merge mark of a task that runs without him), or the refusal of the first gate
+    the request does not pass; nothing is written or pushed."""
     found = propose_seen.gathered(context, notes)
     facts = msgspec.structs.replace(
         found,
@@ -71,10 +86,15 @@ def written(
     proposal = propose.decide(record, context.world, facts, title)
     if isinstance(proposal, Refusal):
         raise proposal
-    proposal, facts, record = propose_marks.marked(context, proposal, facts)
-    record = merge_mark.autonomous(record, context.world.now)
-    texts = texts_of(context, record, (proposal, facts))
-    return proposal, texts, with_record(context, record=record)
+    return proposal, facts, record
+
+
+def judged(context: Context, proposal: propose.Proposal) -> None:
+    """Refuse the board server's run at the front of the merge line when `proposal` does not
+    keep the authority that holds the task's place in the line (`front_judge.py`)."""
+    refused = front_judge.refusal(context.record, context.world.rules.land, proposal)
+    if refused is not None:
+        raise refused
 
 
 def texts_of(
@@ -142,11 +162,17 @@ def round_of(context: Context) -> int:
     return landing.round if landing else 1
 
 
-def act(context: Context, *, title: str, notes: str) -> propose_made.Made:
+def act(
+    context: Context, *, title: str, notes: str, front: bool = False
+) -> propose_made.Made:
     """Gate, publish the body and the details, push, open, adopt or edit the pull request,
-    put the picture of its explainer page on it, and record the proposal."""
+    put the picture of its explainer page on it, and record the proposal. In the board
+    server's run at the front of the merge line (`front`), the proposal is judged before the
+    push: one that does not keep the run's authority is refused, with nothing pushed."""
     picture = picture_ready(context)
     proposal, texts, context = written(context, title, notes)
+    if front:
+        judged(context, proposal)
     words = (title, texts[0])
     return opened(context, proposal, words, picture, details=texts[1])
 
