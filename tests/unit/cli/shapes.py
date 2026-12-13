@@ -1,8 +1,8 @@
 """The shape of the command `lem` as plain data: for each noun and verb, the words it takes.
 
-`tree.json` beside this file holds the shape the tree has; `test_tree.py` builds it again from
-the commands as they are and compares, so a change of a noun, a verb, an argument or an option
-fails until the file is written again on purpose:
+`tree()` builds it from the commands as they are, for `parsing.py` and the journeys' skeleton.
+`tree.json` beside this file holds the shape as it was when this was last run, and no test reads
+it or compares it with the tree:
 
     .venv/bin/python -I -B tests/unit/cli/shapes.py --write
 
