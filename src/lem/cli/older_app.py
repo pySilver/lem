@@ -13,8 +13,9 @@ without the command. The line writes no hold: the same exit 2 comes from a typo 
 argument, which the session puts right and goes on. The exit stays 2, and an older plugin, or
 one of the app's release, gets Click's error alone.
 
-This is the one writer of the older app's line in `lem`: every other line after a usage error
-calls `said` and writes no second copy. Read only on a usage error.
+This is the one writer of the older app's line after a usage error; the text is
+`versions.older_app`, which the `session-start` hook shows too, and `older_words.py` writes the
+other lines after a usage error and no copy of this one. Read only on a usage error.
 """
 
 import sys

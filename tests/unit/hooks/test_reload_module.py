@@ -1,7 +1,7 @@
 """The unit level's run of the cases of Lem's hooks module (`hooks/mod/reloader.ts`), which are
 TypeScript that Node runs as it is: `node --test tests/unit/hooks/reloader.test.ts`. The checks
-install Node with `npm ci` (`checks.setup` of `.lem/settings.toml`), so a machine with no `node`
-on its PATH fails here and names it."""
+run `npm ci` (`checks.setup` of `.lem/settings.toml`), which needs Node already, and a machine
+with no `node` on its PATH fails here and names it."""
 
 import shutil
 import subprocess

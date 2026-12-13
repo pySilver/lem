@@ -8,8 +8,11 @@
  * its `Host`, where `node --test` reaches it with a host made from memory.
  *
  * At its session's start the module:
- *  - sets `LEM_PLUGIN_ROOT` to its own folder, so the session's `lem`
- *    commands know the plugin it loaded, a reload's too;
+ *  - sets `LEM_PLUGIN_ROOT` to its own folder, for the session's `lem`
+ *    commands; after a reload the export that the `session-start` hook wrote
+ *    into `CLAUDE_ENV_FILE` at the session's start wins in the session's shell,
+ *    and a reload fires no SessionStart hook, so those commands still see the
+ *    folder the session started on (Claude Code 2.1.346, 2026-12-13);
  *  - in a session a person is at, checks in when a reload of this session
  *    loaded it, then looks every `TICK_MS` whether a newer Lem is installed.
  *

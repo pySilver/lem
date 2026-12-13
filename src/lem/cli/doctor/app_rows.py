@@ -48,8 +48,9 @@ def versions_row(look: Look) -> Row:
         detail=f"Lem's app {versions.version_of(app)} ({app}{built}); Lem's plugin "
         f"{versions.version_of(plugin)} ({plugin}, {source})",
         used_for=(
-            "every command of Lem but help, version, doctor, uninstall and use: they refuse "
-            "while the plugin and the app are two versions, but in Lem's own build of main"
+            "the line of an app behind its plugin, at a session's start and after a command "
+            "that only the newer plugin has; no command refuses while the plugin and the app "
+            "are two versions"
         ),
         without_it=behind,
     )
