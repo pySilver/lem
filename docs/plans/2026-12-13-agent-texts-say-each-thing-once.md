@@ -19,7 +19,7 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
    3. The session still runs `lem land read SLUG --record reviews/review-N.json`, and each
       refusal of that step (`under-floor`, `no-careful-call`, `careful-not-full`, `attempt`,
       `bar`, `must`, `proof`, `tip`) is still named in step 5.
-   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+   - no test: it reaches the topics "The landing lets through a change that should not land" and "A pull request says green when it should not" (the review's route leaves `stages/land.md`, and `prompts/review.md` loses two sentences), and it is a change to a stage file and to the review's prompt, texts for agents whose test is a real task (AGENTS.md, "Checks")
 2. The build stage says each rule of a builder's brief once: the line about another open task that
    changes the same files says no more that it stands beside the line about another builder of the
    task, and the build stage no more lists the fields of a builder's report, which the builder's
@@ -29,12 +29,12 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
    2. A lead reads that the builder brings the report's form with it, and reads the report file,
       never a summary, and writes a refused report into the file word for word.
    3. A builder reads `agents/lem-builder.md` and finds each field of the report there, as today.
-   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+   - no test: it reaches the topics "A builder or a lead works outside its brief" (the brief's line on another open task that changes the same files) and "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads" (the report's decisions, which the pull request reads), and it is a change to a stage file, whose test is a real task (AGENTS.md, "Checks")
 3. The builder's standing rules name a job of the landing by `prompts/landing.md` alone, which
    lists each job with its file: a builder whose brief names `prompts/landing.md` and the polish
    pass reads `landing-polish.md`, as today, and the rules of its writes and its reply stay with
    that clause.
-   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+   - no test: it reaches the topic "A builder or a lead works outside its brief" (the clause that names the writes a landing job's file allows beyond rules 5 and 6), and it is a change to the builder's standing rules, a text for agents whose test is a real task (AGENTS.md, "Checks")
 4. A lead whose task has approved criteria reads no part of the procedure for a first approval: it
    lives in `stages/plan-criteria.md`, word for word as `stages/plan.md` has it today, and
    `stages/plan.md` keeps one line that sends a lead with no approved criteria there.
@@ -44,7 +44,7 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
       `stages/plan-criteria.md`, writes the criteria, has the personas read them and freezes them
       with `--read`, or `--alone` in an autonomous task, as today.
    3. Both leads then run `lem criteria record SLUG`, from `stages/plan.md`.
-   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+   - no test: it reaches the topics "A decision that is the owner's is taken without him" (the first approval of the criteria and the split after it move or stay) and "A task's record is lost or wrong" (its approved criteria), and it is a change to stage files, whose test is a real task (AGENTS.md, "Checks")
 5. A task's session reads what to do with the owner's No on record only when `lem task show SLUG`
    gives `board_answer`: the section "His No on record" lives in `stages/criteria-note.md`, word
    for word as `prompts/session.md` has it today, and `prompts/session.md` keeps its heading with
@@ -55,7 +55,7 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
       for each part" and stopped; `lem task show SLUG` gives `board_answer`, the session reads
       `stages/criteria-note.md`, makes the change from his note with no second typed answer, and
       asks him again, as today.
-   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+   - no test: it reaches the topic "A decision that is the owner's is taken without him" (his No on record moves to a file read on demand), and it is a change to the session's prompt and a stage file, texts for agents whose test is a real task (AGENTS.md, "Checks")
 6. Each cut of the thirteen patches of the rules-as-code review goes into main's text by its
    meaning when main's code still holds the rule that the cut text gave; a cut whose rule the code
    no longer holds, or whose text main changed, stays out, and the report names it with the
@@ -64,13 +64,13 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
       reads that `lem session open` still writes each field, and cuts it.
    2. Patch 03 applies to an older `stages/land.md`; the builder finds each cut span in main's
       text, and takes only those whose words and rule are still the same.
-   - no test: a change to a stage file; its test is a real task (AGENTS.md, "Checks")
+   - no test: it reaches the topics "The landing lets through a change that should not land" (`stages/land.md`, `land-repair.md`, `land-again.md`, `land-owner.md`, `prompts/merge.md`), "A pull request says green when it should not" (`prompts/review.md`, `stages/ladder.md`), "A decision that is the owner's is taken without him" (`harness/claude-code/ask-owner.md`, `stages/interview.md`, `stages/land-owner.md`) and "A change bends a ruling of the owner" (the places of `docs/rulings/history.md` in these texts), and it is a change to texts for agents, whose test is a real task (AGENTS.md, "Checks")
 7. Each new text has its row in `tests/unit/texts/word_limits.toml` at its count of words, the
    word-count test passes, and the texts of `skills/` and `agents/` hold fewer words in all than on
    the base: the three standing texts of a task session (`skills/lem/SKILL.md`,
    `skills/lem/harness/claude-code.md`, `skills/lem/prompts/session.md`) hold at least 300 fewer
    words by `wc -w` than on the base.
-   - no test: the word-count test of `tests/unit/texts/test_word_counts.py` reads each row, and a count of words is no rule
+   - no test: no limit goes up, so the bar goes no lower: the two new rows of `tests/unit/texts/word_limits.toml` are at their texts' counts and the row of `stages/plan.md` goes down, as the message of `tests/words.py::findings` asks; a count of words is no rule and reaches no topic, and the word-count test of `tests/unit/texts/test_word_counts.py` reads each row
 
 ## Tasks
 
