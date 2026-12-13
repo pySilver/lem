@@ -44,13 +44,9 @@ def opened(here: Here) -> list[str]:
 
 @pytest.fixture
 def plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Lem's Codex plugin as Codex lists it, of this app's version."""
+    """Lem's Codex plugin as Codex lists it."""
     folder = tmp_path / "codex-plugin"
     monkeypatch.setattr(codex_plugins, "installed", lambda *_: folder)
-    monkeypatch.setattr(codex_plugins, "version", lambda _: "same")
-    monkeypatch.setattr(
-        "lem.adapters.harness_codex.versions.version_of", lambda _: "same"
-    )
     return folder
 
 

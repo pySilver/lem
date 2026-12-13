@@ -3,9 +3,8 @@ task: SLUG · from PHASE · written: YYYY-MM-DDTHH:MMZ
 <!--
 The handoff of a task's session: what the agent that leaves knows and the next one needs. Four
 readers share this form: the fresh agent of the next phase, the fresh agent of the same phase
-after the owner's "hand off" or an update of Lem (`lem session next SLUG --same` or `--update`),
-the summary of a compaction (the PreCompact hook gives it these five headings) and `lem task
-resume`. A fresh agent reads the record first (`lem task show SLUG`), then this file: the task's
+after the owner's "hand off" (`lem session next SLUG --same`), the summary of a compaction (the
+PreCompact hook gives it these five headings) and `lem task resume`. A fresh agent reads the record first (`lem task show SLUG`), then this file: the task's
 state block is the truth; this file says how the work stands inside it, and a reader follows the
 state where this file is older. Inside a phase, "Next step" is the step the fresh agent takes
 first (in the landing, `lem land next SLUG`), and "Open" names each span the record still has

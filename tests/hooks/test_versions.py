@@ -1,6 +1,8 @@
-"""The plugin and the app of two versions: every hook but `session-start` and `reach` does
-nothing, both of those two get the one line that names the half behind, and `session-start` says
-it, records no session, and gives no task's context (`main.run`, `versions.behind`).
+"""The plugin and the app of two versions (the plan
+live-sessions-take-a-new-release-without-a-stop, task 1; criterion 5): every hook runs its own
+work whatever the versions, a task's session goes on record and reads its task back after a
+compaction, the reach guard runs whole, and only an app behind its plugin says so, with the
+plugin's release and the app's update command (`main.run`, `versions.behind`).
 
 Each case writes the two manifests in `tmp_path`; the cases of `main.run` stand in
 `versions.app_root` for the app's folder, and the cases of `versions.behind` name both folders.
@@ -16,6 +18,7 @@ import pytest
 from hooks.claude_code import SLUG, started, workspace
 from lem.hooks import main, raw, versions
 from lem.store import sessions
+from unit.hooks.reach_world import BUILDER, answered, decision, edit, reason, session
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -61,16 +64,25 @@ def names_behind(line: str | None, half: str, folders: dict[str, Path]) -> None:
     assert UPDATES[other] not in line, line
 
 
-def test_on_two_versions_only_session_start_runs_and_it_gets_the_line(
+# A plugin's release older than the app's, newer than it, and the same, by the case's id.
+PLUGINS = (("older", "0.4.1"), ("newer", "0.4.3"), ("same", "0.4.2"))
+APP = "0.4.2"
+# What the task's handoff holds, which a session reads back after its compaction.
+HANDOFF = "the builder of task 2 runs; its report goes to reports/task-2.md"
+
+
+def test_criterion_5_every_hook_runs_whatever_the_plugins_version(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    plugin, app = manifests(tmp_path, version("0.4.1"), version("0.4.2"))
+    """Each selector, `corrections`, `precompact` and `reach` too, runs its own work with a
+    plugin older than the app, newer than it, or of its release."""
+    plugin, app = manifests(tmp_path, version(APP), version(APP))
     monkeypatch.setattr(versions, "app_root", lambda: str(app))
-    calls: list[tuple[str, str | None]] = []
+    calls: list[str] = []
 
     def recorder(selector: str) -> object:
         def answer(environ: object, behind: str | None) -> str:
-            calls.append((selector, behind))
+            calls.append(selector)
             return SAID
 
         return answer
@@ -78,48 +90,74 @@ def test_on_two_versions_only_session_start_runs_and_it_gets_the_line(
     for selector, module in main.SELECTORS:
         monkeypatch.setattr(f"{module}.answer", recorder(selector))
     environ = {"CLAUDE_PLUGIN_ROOT": str(plugin)}
-    said = {selector: main.run(selector, environ) for selector, _ in main.SELECTORS}
-    line = versions.behind(str(plugin), str(app))
-    names_behind(line, "plugin", {"plugin": plugin, "app": app})
-    runs = ("session-start", "reach")
-    assert calls == [
-        (selector, line) for selector, _ in main.SELECTORS if selector in runs
-    ]
-    assert said == {
-        selector: SAID if selector in runs else "" for selector, _ in main.SELECTORS
-    }
-    calls.clear()
-    manifests(tmp_path, version("0.4.2"), version("0.4.2"))
-    for selector, _ in main.SELECTORS:
-        assert main.run(selector, environ) == SAID
-    assert calls == [(selector, None) for selector, _ in main.SELECTORS]
+    for name, number in PLUGINS:
+        manifests(tmp_path, version(number), version(APP))
+        calls.clear()
+        said = {selector: main.run(selector, environ) for selector, _ in main.SELECTORS}
+        assert said == {selector: SAID for selector, _ in main.SELECTORS}, name
+        assert calls == [selector for selector, _ in main.SELECTORS], name
 
 
-def test_on_two_versions_the_real_session_start_says_the_line_and_records_nothing(
+def on_record(folder: Path) -> list[str]:
+    """The Claude Code session of each line of the task folder's sessions, none when it has
+    none."""
+    path = folder / sessions.SESSIONS
+    lines = path.read_text().splitlines() if path.exists() else []
+    return [json.loads(line)["claude"] for line in lines if line]
+
+
+def test_criterion_5_a_task_session_on_another_plugin_is_on_record_and_reads_its_task_back(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    plugin, app = manifests(tmp_path, version("0.4.1"), version("0.4.2"))
-    monkeypatch.setattr(versions, "app_root", lambda: str(app))
+    """After its compaction, a task's session on a plugin older or newer than the app puts its
+    session on record and reads its handoff back; only an app behind its plugin says so, with
+    the plugin's release and the app's update command."""
     folder = workspace(tmp_path / "repo")
-    event = json.loads(started(tmp_path / "repo"))
+    (folder / "handoff.md").write_text(f"{HANDOFF}\n")
+    event = json.loads(started(tmp_path / "repo", source="compact"))
     monkeypatch.setattr(raw, "event", lambda: event)
     environ = {
-        "CLAUDE_PLUGIN_ROOT": str(plugin),
         "CLAUDE_ENV_FILE": str(tmp_path / "env"),
         "LEM_TASK": SLUG,
         "PATH": "/usr/bin:/bin",
     }
-    said = main.run("session-start", environ)
-    assert said.endswith("\n")
-    line = versions.behind(str(plugin), str(app))
-    names_behind(line, "plugin", {"plugin": plugin, "app": app})
-    assert json.loads(said) == {"systemMessage": line}
-    assert not (folder / sessions.SESSIONS).exists()
-    manifests(tmp_path, version("0.4.2"), version("0.4.2"))
-    assert main.run("session-start", environ) == ""
-    lines = (folder / sessions.SESSIONS).read_text().splitlines()
-    kept = [json.loads(line)["claude"] for line in lines if line]
-    assert kept == [event["session_id"]]
+    kept: list[str] = []
+    for name, number in PLUGINS[:2]:
+        plugin, app = manifests(tmp_path / name, version(number), version(APP))
+        monkeypatch.setattr(versions, "app_root", lambda app=app: str(app))
+        said = main.run("session-start", {**environ, "CLAUDE_PLUGIN_ROOT": str(plugin)})
+        kept.append(event["session_id"])
+        assert on_record(folder) == kept, name
+        assert HANDOFF in said, (name, said)
+        if name == "older":
+            assert versions.APP_UPDATE not in said, said
+            assert UPDATES["plugin"] not in said, said
+            continue
+        shown = json.loads(said)
+        assert number in shown["systemMessage"], shown
+        assert versions.APP_UPDATE in shown["systemMessage"], shown
+        assert HANDOFF in shown["hookSpecificOutput"]["additionalContext"], shown
+
+
+def test_criterion_5_the_reach_guard_stops_an_edit_of_the_main_checkout_on_another_plugin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A builder of a task's session whose plugin is older or newer than the app edits a file
+    of the main checkout: the reach guard runs whole and refuses it, as with one release
+    (`unit/hooks/test_reach.py`, criterion 12 of its plan), and no warning that it did not run
+    takes its place."""
+    made = session(tmp_path, monkeypatch)
+    outside = made.main / "src" / "shop" / "export.py"
+    for name, number in PLUGINS[:2]:
+        plugin, app = manifests(
+            tmp_path / "versions" / name, version(number), version(APP)
+        )
+        monkeypatch.setattr(versions, "app_root", lambda app=app: str(app))
+        environ = {**made.environ(), "CLAUDE_PLUGIN_ROOT": str(plugin)}
+        found = edit("Edit", outside, made.worktree, BUILDER)
+        shown = answered(monkeypatch, made, found, environ)
+        assert decision(shown) == "deny", (name, shown)
+        assert str(outside) in reason(shown), (name, shown)
 
 
 @pytest.mark.parametrize(

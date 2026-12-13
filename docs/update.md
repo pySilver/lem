@@ -2,7 +2,8 @@
 
 ## Update
 
-An update brings the newest release of Lem. Update the app and the plugin together:
+An update brings the newest release of Lem. Update the app and the plugin together, the app
+first:
 
 ```bash
 brew upgrade pySilver/tap/lem
@@ -10,9 +11,17 @@ claude plugin marketplace update lem
 claude plugin update lem@lem --scope project
 ```
 
-Then start a new session, which loads the new plugin and replaces the board server. The board
-shows no note about the update. Update the plugin in each repository: one board server serves
-them all. `lem doctor` shows each one you missed.
+When your app is 0.4.32 or older, keep this order: that app stops the commands of each session
+whose plugin has a different release.
+
+When your Claude Code settings have the `Read` rule of an older `lem doctor`, such as
+`Read(//opt/homebrew/Cellar/lem/**)`, Claude Code asks again for each first read of a file of
+Lem. Put the rule that `lem doctor` gives now, such as `Read(//opt/homebrew/*/lem/**)`, in its
+place.
+
+A new session loads the new plugin and replaces the board server. The board shows no note about
+the update. Update the plugin in each repository: one board server serves them all. `lem doctor`
+shows each one you missed.
 
 With [Lem's plugin for Codex](install.md#set-up-codex), `lem doctor` also gives the
 line that installs the plugin of the new release in Codex.
@@ -29,17 +38,15 @@ writes the cause in `serve.log` and continues to serve what it can. The server a
 board to the install that the switch of [Run main](main.md) names. In each case, the server first
 waits until its merges end.
 
-- **The app and the plugin must have the same release.** When they differ, a command of Lem stops with
-  one line that names the part that is behind. `lem doctor`, `lem help`, `lem version`,
-  `lem uninstall` and `lem use` still answer. The commands of the hand-over of a live task also answer (see
-  [A live task at an update](#a-live-task-at-an-update)). On a Mac that
-  [runs main](main.md), no command stops for this. On each Mac, Lem opens no Codex task session
-  while Lem's plugin for Codex has a different version than the app.
+- **The app and the plugin can have different releases.** No command and no hook of Lem stops for
+  this, and Lem opens a Codex task session also when Lem's plugin for Codex has a different
+  version. When the plugin is newer than the app, only a command that the app does not have
+  stops. Lem then adds one line, such as "Lem's app 0.4.33 is behind Lem's plugin 0.4.34; the
+  owner runs `brew upgrade pySilver/tap/lem`". Run that command.
 - **Auto-update** of the plugin is off by default. To turn it on, type `/plugin`, open
   **Marketplaces**, select `lem`, and turn on auto-update. Then update the app too.
-- **A live session keeps its old plugin loaded.** If the app has a different release, Lem refuses
-  task commands in that session. A task session then hands its task over to a new session. In
-  another session, start a new session with the matching plugin.
+- **A live session continues** with the new app, and takes the new plugin later
+  ([A live task at an update](#a-live-task-at-an-update)).
 - **Your release**: `lem version` gives it. `claude plugin list` shows the plugin's, on the
   `Version` line of `lem@lem`. For Codex, `codex plugin list --json` shows it, and the row
   `Lem for Codex` of `lem doctor` names it. The `runs` key of `lem version` says `release`, or `main` after
@@ -50,49 +57,42 @@ waits until its merges end.
 
 ## A live task at an update
 
-A task session that runs during an update keeps the plugin of the old release. Its next `lem`
-command stops. The message tells the agent of that session what to do, so you do not restart
-the session. On a Mac that runs main, a merge stops no session
-([A live task at a merge](main.md#a-live-task-at-a-merge)). The agent does these steps:
+A task session that runs during an update continues in its phase. Its `lem` commands and its
+hooks run the new app at once, and you do not restart the session. On a Mac that runs main, a merge
+also stops no session ([A live task at a merge](main.md#a-live-task-at-a-merge)).
 
-1. It waits until its agents and its test runs stop.
-2. It commits the work that is complete.
-3. It writes `handoff.md` in the task directory.
-4. If it made a [probe](settings.md#other-files-of-lem), it runs `lem probe remove <task>`. If
-   the command stops, the agent stops what keeps the probe and runs the command again. If the
-   probe still stays, the agent tells you in one line what keeps it, and stops.
-5. It runs `lem session next <task> --update`.
-6. It starts the close of its own session in the background, and stops.
+An interactive Claude Code session, such as a task session in agterm, loads the new plugin by
+itself. When a newer release of the plugin is installed, no turn runs and the prompt box is empty,
+Lem's plugin runs `/reload-plugins lem` one time for that release. Claude Code shows the command
+and its result. The agents and the background commands of the session continue, and their results
+come to the session after the reload. The skill texts in the system prompt of a task session stay
+of the release that opened it. A session that loaded Lem 0.4.32 or older does not reload by itself.
 
-Lem then opens a new session for the same phase of the task. The new session loads the new
-plugin. It reads the task record and `handoff.md`, and it continues from the step that the
-handoff names. The old session closes when you are not in it. If it gets more work after that,
-it only tells you where the task continues. When the shape ran `here`, the old session is your own
-session: it does not close, it keeps its name, and it does your other work.
+When the reload does not take, Lem does not try that release again in the session. Lem shows one
+line: "Lem 0.4.34 is installed, and the reload of this session did not take: run /reload-plugins
+to load it." The line comes 30 seconds or less after the reload. When the plugin that the reload
+loaded has no hooks module of Lem that loads, the line comes at your first message one minute or
+more after the reload. When Claude Code asks for `--force`, the line names
+`/reload-plugins --force`. Type the command that the line names to load the new plugin. Until
+then, the task continues with the old plugin and the new app.
 
-A question of the release before that you did not answer is asked again. The new session writes
-it again in its one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a
-talk, a line or the criteria wait at the Mac, and move to your Inbox
-[when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac). Else, and for a page of
-questions of a talk, it is your Inbox.
-You can answer the interview or the criteria in the Inbox before the update. Then the new session
-reads your answer first and does not ask again. Then the board server takes the old question out of the Inbox.
+A Codex session does not reload, and continues with the plugin that it started with. In Claude
+Code and in Codex, the next phase of the task opens a new session with the texts of the new
+release.
 
 After an update, agterm can start a task session again, for example when you start agterm again.
-When that session has the instructions of the release before, it does the same steps, and Lem
-opens a new session for the task. When the task has a newer session, the old session only closes.
+That session continues the task with the texts of the release that opened it. When the task has a
+newer session, the old session only closes.
 
-`lem session next --update` stops while a step of the landing holds the task, for example a check
-run. It also stops while a probe of the task stays. Then the agent runs `lem probe remove <task>`
-itself, and runs step 5 again. It also stops when the new session would load a plugin of a
-different release than the app. Then update the part that is behind, as the message tells you.
-It also stops while a session on your Mac [waits for the plan limit](board.md#the-plan-limit). The
-old session then stays. When its task builds or lands, the server sends it `lem: <task> status`
-after 45 minutes with no work, and the session tries the steps again.
+When the plugin is newer than the app, the session continues with each step that does not need a
+command that the app does not have. When the task cannot continue without that command, its
+session waits for you: "Waits for you" shows the task, and its row names
+`brew upgrade pySilver/tap/lem`. Run that command.
 
-A task that [waits for a release of Lem](when-lem-needs-you.md#three-points) continues when the
-newer release runs. The board server sends its session the message `lem: <task> lifted`, or opens
-a session when none runs. The session does again the step that Lem refused.
+A task that [waits for a release of Lem](when-lem-needs-you.md#three-points), for this cause or
+another, continues when the newer release runs. The board server sends its session the message
+`lem: <task> lifted`, or opens a session when none runs. The session does again the step that Lem
+refused.
 
 ## A task of an older release
 

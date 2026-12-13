@@ -2,10 +2,17 @@
 
 Briefs and stages name files under the root of `lem version` only, so one allow rule over that
 root answers it for good. Under Homebrew the root is in a folder of the release
-(`Cellar/lem/VERSION`), so the rule names `Cellar/lem` and an update keeps it. A `Read` rule
-with `//` is an absolute path, and one with `~/` is from the home
-(code.claude.com/docs/en/permissions, "How path patterns match", read through ctx7 on
-2026-11-25); a folder of `additionalDirectories` is a working directory, which asks nothing.
+(`Cellar/lem/VERSION`), and `lem version` and a task session's texts name it through the link
+`opt/lem` (`kernel.paths.lasting`), which an upgrade moves. Claude Code allows a read through a
+link only when both the asked path and the file it resolves to match an allow rule
+(code.claude.com/docs/en/permissions, "Symlinks", read through ctx7 on 2026-12-13; on Claude
+Code 2.1.346 a read through such a link was refused under a rule of the keg's folder alone, and
+allowed under one rule of `PREFIX/*/lem`, the probe of the task
+live-sessions-take-a-new-release-without-a-stop, 2026-12-13). So the rule names `PREFIX/*/lem`,
+which covers `Cellar/lem` and `opt/lem` in one line, and an update keeps it. A `Read` rule with
+`//` is an absolute path, and one with `~/` is from the home (code.claude.com/docs/en/permissions,
+"How path patterns match", read through ctx7 on 2026-11-25); a folder of `additionalDirectories`
+is a working directory, which asks nothing.
 """
 
 import re
@@ -24,11 +31,13 @@ READ = re.compile(r"Read\((.+)\)")
 
 
 def allowed_folder(look: Look) -> Path:
-    """The folder the allow rule names: Homebrew's `Cellar/lem` over the root of a brewed
-    app, else the root itself."""
+    """The folder the allow rule names: Homebrew's `PREFIX/*/lem` over the root of a brewed
+    app, which covers its keg in `Cellar/lem` and the link `opt/lem`, else the root itself."""
     root = paths.root().resolve()
-    cellars = (brew / "Cellar" / "lem" for brew in look.brews)
-    return next((one for one in cellars if root.is_relative_to(one)), root)
+    brewed = (
+        brew for brew in look.brews if root.is_relative_to(brew / "Cellar" / "lem")
+    )
+    return next((brew / "*" / "lem" for brew in brewed), root)
 
 
 def folder_of(pattern: str, home: Path) -> Path | None:
@@ -67,9 +76,15 @@ def allowing(look: Look, root: Path) -> Path | None:
     `root`."""
     for path in files_of(look.home, main_checkout(look.folder)):
         folders = covering(table_of(path), look.home)
-        if any(root.is_relative_to(one) for one in folders):
+        if any(covers(one, root) for one in folders):
             return path
     return None
+
+
+def covers(folder: Path, path: Path) -> bool:
+    """Whether a rule's or a working directory's `folder`, which may hold a `*` for one part,
+    as `PREFIX/*/lem`, covers `path`."""
+    return path.is_relative_to(folder) or path.full_match(f"{folder}{ANY}")
 
 
 def read_line(look: Look) -> str:
@@ -79,13 +94,18 @@ def read_line(look: Look) -> str:
 
 
 def reads_row(look: Look) -> Row:
-    """Whether a settings file of Claude Code allows the reads of Lem's files."""
+    """Whether a settings file of Claude Code allows the reads of Lem's files, under the root
+    and under the name `lem version` gives it (through Homebrew's `opt/lem` link)."""
     root = paths.root().resolve()
+    named = paths.lasting(root)
     held = allowing(look, root)
     user = look.home / ".claude" / "settings.json"
     detail = f"no allow rule covers {root}"
+    if held is not None and allowing(look, named) is None:
+        held = None
+        detail = f"no allow rule covers {named}, the link to {root}"
     if held is not None:
-        detail = f"{held} allows the reads under {root}"
+        detail = f"{held} allows the reads under {named}"
     return Row(
         name="reads of Lem's files",
         need=OPTIONAL,

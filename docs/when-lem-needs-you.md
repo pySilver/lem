@@ -46,7 +46,10 @@ at other times:
 - A task is blocked when a tool or the computer fails, or when its session cannot repair a record
   that a new release cannot read ([A task of an older release](update.md#a-task-of-an-older-release)).
 - A task waits for a release of Lem when the lines that Lem writes make the text of its pull
-  request too long for GitHub. The task does no step until a newer Lem runs on your Mac. Then
+  request too long for GitHub. It also waits when its next step needs a command that only the
+  newer plugin of its session has, and Lem's app is older
+  ([A live task at an update](update.md#a-live-task-at-an-update)). Its row names
+  `brew upgrade pySilver/tap/lem`. The task does no step until a newer Lem runs on your Mac. Then
   the board server tells the session of the task, and the session does the step again. To stop
   the task before that, type `/lem drop <task>`.
 - A task waits for your step when only you can correct a problem: Lem cannot move the reviews

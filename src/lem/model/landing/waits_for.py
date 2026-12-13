@@ -4,7 +4,9 @@ with the old keys only (the owner's O17a), told by the first words of its `why` 
 `review_stop.waiting` tells the stop's, so that Lem 0.4.29 reads it as any block:
 
 - the hold of a release, "waits for a release of Lem after VERSION: ...": Lem's own lines make
-  the body of a pull request too long, and only a newer Lem clears it. The read of the record
+  the body of a pull request too long, or a task's session cannot go on without a command that
+  only its plugin's newer release has (`lem task wait-app`, `app/tasks/wait_app.py`), and only a
+  newer Lem clears it. The read of the record
   lifts it once a newer Lem runs (`store/release_wait.py`), and the board's server wakes the
   task's session with `lem: SLUG lifted` (`board/duties/lifted.py`). Until then the move table
   refuses every move but a drop (`model/task/table.py`).
@@ -49,17 +51,18 @@ def put(record: Record, hold: Blocked) -> Record:
     )
 
 
-def of_release(slug: str, *, running: str, why: str, now: Moment) -> Blocked:
+def of_release(
+    slug: str, *, running: str, why: str, now: Moment, fix: str | None = None
+) -> Blocked:
     """The hold of the task `slug` that waits for a release of Lem after `running`, the
-    release that refused, for the refusal's `why`."""
-    return Blocked(
-        why=f"{OPENING} {running}: {why}",
-        fix=(
-            f"a release of Lem after {running}, on the owner's word, lifts the hold; then "
-            f"the task's session runs lem land next {slug} and takes the refused step again"
-        ),
-        since=now,
+    release that refused, for the refusal's `why`, with `fix`, what lifts it; with none, the
+    fix of a release made on the owner's word, then the landing's step taken again."""
+    landing = (
+        f"a release of Lem after {running}, on the owner's word, lifts the hold; then "
+        f"the task's session runs lem land next {slug} and takes the refused step again"
     )
+    told = f"{OPENING} {running}: {why}"
+    return Blocked(why=told, fix=fix or landing, since=now)
 
 
 def of_step(task: Task, *, why: str, fix: str, now: Moment) -> Blocked:

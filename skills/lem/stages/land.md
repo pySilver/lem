@@ -59,7 +59,9 @@ task runs at a time: a second is refused `step-held` while the first holds the t
 **A hold for the owner.** A refusal that only the owner clears puts a hold on the task before it
 refuses, with the task's status kept, in one of two forms, each told by the first words of its
 `why`. "waits for a release of Lem after VERSION:": Lem's own lines make the pull request's body
-too long for GitHub (`size` of `propose`, `text` of the merge's edit, `stages/land-repair.md`).
+too long for GitHub (`size` of `propose`, `text` of the merge's edit, `stages/land-repair.md`),
+or the app is behind the plugin of this session and the step needs a command only the newer app
+has (`lem task wait-app SLUG`, `prompts/session.md`, "A new release of Lem").
 "waits for the owner's step:": Lem cannot move the reviews folder (`review-archive` of `start`), or
 a git of the criteria's run failed (`criteria`). While either stands, `lem land next SLUG` names
 `wait` with the hold's why and fix, `lem land start SLUG` refuses with the hold's why, every other

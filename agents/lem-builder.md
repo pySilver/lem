@@ -55,7 +55,9 @@ For every builder, unless its job above says otherwise:
    with the code `no-probe` you never run again: check the name `lem probe add` printed to you,
    and a name you removed already means your probe is gone. An add numbers its probe one more
    than the highest that stands, so it can give your old name to another builder's probe, and a
-   second removal of that name removes it.
+   second removal of that name removes it. A refusal with the code `handed-over` you never run
+   again either: another session carries the task now, so leave the probe, and your report says
+   so first, with the refusal's line.
    Another open task your brief names (`another open task changes your files: ...`), or that
    `lem task overlaps` lists when your job runs it, is a fact, not a part of your work: read and
    edit nothing of its worktree or its branch, and change no file your brief does not name to

@@ -7,7 +7,10 @@ that runs Lem's own build of `main`, `--plugin-dir` names its link `current` wha
 installs, and the line names the build's commit in `LEM_PLUGIN_COMMIT` (`main_plugin`). BRIEF is
 the task's `session.md`, whose folder names the task. The line names the file of the standing
 texts of the running Lem's root in Lem's home folder (`claude_texts`), which the launch writes
-when it is not there.
+when it is not there. Off `main`, `--plugin-dir` and the root the texts name are the app's root
+through Homebrew's `opt` link when that link holds it (`paths.lasting`): an upgrade moves the
+link and removes the keg the session started from, and the session's hooks, and each file of Lem
+it reads later, follow the link to the new release.
 
 A transcript counts for a task by the rule of the design's part 3: read across every task's
 `sessions.jsonl`, each path once, by its first prompt, and by the line's task when the prompt
@@ -61,7 +64,7 @@ class ClaudeHarness:
         refused = claude_launch.floor_refusal(self.place.environ)
         if refused is not None:
             raise refused
-        texts = claude_texts.file_of(paths.root(), self.place.home)
+        texts = claude_texts.file_of(paths.lasting(paths.root()), self.place.home)
         main = of_main(self.place.home) if plugin_dir else None
         if main is None:
             plugin = installed_or(self.place, plugin_dir)
@@ -143,10 +146,12 @@ def bind(place: Place) -> ClaudeHarnessLooks:
 
 
 def installed_or(place: Place, plugin_dir: Path | None) -> Path | None:
-    """`plugin_dir` for `--plugin-dir` off `main`; None when there is none, or when the project
-    of `place` loads the installed plugin."""
+    """`plugin_dir` for `--plugin-dir` off `main`, named through Homebrew's `opt` link when that
+    link holds it (`paths.lasting`), so that the session's hooks outlive the upgrade that removes
+    its release's keg; None when there is none, or when the project of `place` loads the
+    installed plugin."""
     if plugin_dir is None:
         return None
     if claude_plugin.selected(place.checkout, place.environ) is not None:
         return None
-    return plugin_dir
+    return paths.lasting(plugin_dir)

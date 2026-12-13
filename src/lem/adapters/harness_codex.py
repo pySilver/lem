@@ -13,8 +13,7 @@ from lem.adapters import (
     codex_rollout,
     codex_tokens,
 )
-from lem.hooks import versions
-from lem.kernel.errors import Refusal
+from lem.kernel import paths
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
 from lem.store import places, sessions
 
@@ -38,16 +37,11 @@ class CodexHarness:
         """Ask the installed Codex for the effective SessionStart and PreToolUse `reach` hooks
         before opening a task session (`codex_plugins.installed`), and give the lead's line:
         the task, the agent and the seat for the plugin's hooks, then Lem's one interactive
-        Codex line (`codex_launch`)."""
+        Codex line (`codex_launch`). A Codex plugin of another release than the app stops no
+        launch, as no version stops a `lem` command: the session reads the app's texts, and a
+        word an older app lacks refuses on its own (`cli/older_app.py`). `plugin_dir`, the
+        folder a Claude Code line names, has no use here."""
         plugin = codex_plugins.installed(cwd, self.place.environ)
-        if plugin_dir and codex_plugins.version(plugin) != versions.version_of(
-            str(plugin_dir)
-        ):
-            raise Refusal(
-                "codex-plugin-mismatch",
-                "the Codex plugin and Lem have different versions",
-                "the owner installs the matching release of lem@lem and starts the session again",
-            )
         words = codex_launch.lead_words(seat, Path(brief), cwd)
         hook = hook_word()
         root = claude_launch.shell_word(str(plugin))
@@ -130,6 +124,9 @@ def bind(place: Place) -> CodexHarnessLooks:
 
 
 def hook_word() -> str:
-    """Use this app's hook, also when a checkout and Homebrew coexist."""
-    command = Path(sys.executable).with_name("lem-hook")
+    """Use this app's hook, also when a checkout and Homebrew coexist: the `lem-hook` beside
+    `sys.executable`, named through Homebrew's `opt` link when that link holds it
+    (`paths.lasting`). `hooks/run` tries only `$LEM_HOOK_BIN` when it is set, so a keg path
+    there would leave the session's hooks with no app once `brew upgrade` removes that keg."""
+    command = paths.lasting(Path(sys.executable).with_name("lem-hook"))
     return claude_launch.shell_word(str(command))

@@ -1,11 +1,10 @@
 """The rows of Lem's two halves on this machine: the app's version against the plugin's, and the
 `lem` first on the PATH against the app's own command.
 
-`lem` refuses every command but `help`, `version`, `doctor`, `uninstall` and `use` when the plugin
-a session loaded (`LEM_PLUGIN_ROOT`) and the app are two versions, so this row says both, with the
-line that names the half behind (`lem.hooks.versions`). Outside such a session the plugin is the
-one Claude Code has for this repository. Lem's own build of `main` refuses nothing for the
-versions (`lem.__main__`), so there the row says both and holds. A session's commands run the
+The plugin a session loaded (`LEM_PLUGIN_ROOT`) and the app may be two versions, which stop no
+command (`lem.__main__`), so this row says both, with the line that names the half behind
+(`lem.hooks.versions`). Outside such a session the plugin is the one Claude Code has for this
+repository. On Lem's own build of `main` the row says both and holds. A session's commands run the
 first `lem` on its PATH, so another `lem` there (an old install, a checkout's) runs another Lem
 (`lem.hooks.other`); in a build of `main`, the installed app's `lem` is the one that sends each
 command to the build.
@@ -49,8 +48,9 @@ def versions_row(look: Look) -> Row:
         detail=f"Lem's app {versions.version_of(app)} ({app}{built}); Lem's plugin "
         f"{versions.version_of(plugin)} ({plugin}, {source})",
         used_for=(
-            "every command of Lem but help, version, doctor, uninstall and use: they refuse "
-            "while the plugin and the app are two versions, but in Lem's own build of main"
+            "the line of an app behind its plugin, at a session's start and after a command "
+            "that only the newer plugin has; no command refuses while the plugin and the app "
+            "are two versions"
         ),
         without_it=behind,
     )

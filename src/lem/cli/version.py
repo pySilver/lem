@@ -2,7 +2,9 @@
 
 `root` is the package's `data` folder in an installed app, else the checkout the package is
 part of; `version` is the manifest's; `commit` is the file `build-commit` a build wrote, else
-git's HEAD when `root` is a checkout, else null. `root` is `lem.kernel.paths.root()`. `runs` says
+git's HEAD when `root` is a checkout, else null. `root` is `lem.kernel.paths.root()`, named
+through Homebrew's `opt` link when that link holds it (`paths.lasting`), the same name a task
+session's standing texts give it, which an upgrade leaves naming the new release. `runs` says
 which Lem this is: `main` for Lem's own build of `main` in Lem's home folder (`hooks.switch`),
 `release` for an installed app, and null for any other checkout, as a worktree's `.venv`.
 `moved` is how the last move of that build ended, from `main/moved` of Lem's home folder
@@ -77,7 +79,7 @@ def shown() -> None:
     """Print the version as JSON, and end the call with no envelope."""
     folder = paths.root()
     found = Version(
-        root=str(folder),
+        root=str(paths.lasting(folder)),
         version=manifest(folder).version,
         commit=commit(folder),
         runs=runs(folder),

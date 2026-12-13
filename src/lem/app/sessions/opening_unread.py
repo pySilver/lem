@@ -7,11 +7,10 @@ the session log, `build` when the log names none, in the workspace of that open
 (`brief.unread_facts`). The open goes to the session log with no read of the record, which
 `log.reached` would refuse, so the act says the task has not ended. A task whose record reads
 opens as every other does (`opening.py`), and the session that still carries the task is given
-as there, but the one the open replaces: after an update of Lem, the hand-over of the session
-that met the version guard (`handing.py`) opens the fresh one through here, since the old one
-lives on and the guard refuses it the repair. Its launch waits, as `opening.py`'s does, while a
-task's session waits for the plan limit and Lem starts the open by itself (`limit_hold.checked`),
-the update's hand-over too.
+as there. A live session of the task repairs the record itself (`stages/record.md`), so a
+session opens here for a task that has none, by `lem session open SLUG --why record` as the
+refusal says. Its launch waits, as `opening.py`'s does, while a task's session waits for the
+plan limit and Lem starts the open by itself (`limit_hold.checked`).
 """
 
 from typing import TYPE_CHECKING
@@ -34,13 +33,12 @@ PHASES: tuple[Phase, ...] = ("shape", "build", "land", "fast")
 
 
 class Asked(Frozen, frozen=True, kw_only=True):
-    """The open of an unread record's session: the task, why it opens, the refusal's words,
-    and the session the open replaces."""
+    """The open of an unread record's session: the task, why it opens, and the refusal's
+    words."""
 
     slug: str
     why: str
     said: str
-    replacing: str | None = None
 
 
 def opened(here: Here, slug: str, why: str, now: datetime) -> opening.Opened:
@@ -69,10 +67,9 @@ def logged_phase(folder: Path) -> Phase:
 
 
 def unread_held(here: Here, asked: Asked, now: datetime) -> opening.Opened:
-    """The session that still carries the task but the one the open replaces, else a new one,
-    under the task's lock."""
+    """The session that still carries the task, else a new one, under the task's lock."""
     phase = logged_phase(here.folder(asked.slug))
-    running = opening.already(here, asked.slug, phase, asked.replacing, now)
+    running = opening.already(here, asked.slug, phase, None, now)
     if running is not None:
         return running
     limit_hold.checked(here, asked.why, now)

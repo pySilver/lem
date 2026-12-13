@@ -1,9 +1,12 @@
-"""The plugin's version and the app's, and the one line that names the one behind.
+"""The plugin's version and the app's: which half is behind, and the lines that name it.
 
 The plugin a session loaded is named by `LEM_PLUGIN_ROOT`, which the `session-start` hook writes;
-the app's own plugin files are its root (`kernel.paths.root`). Both `lem` before a command and the
-hooks read this line, so it is written with the standard library only, and with no `pathlib`,
-which a hook's start does not pay for.
+the app's own plugin files are its root (`kernel.paths.root`). Two versions stop no command and no
+hook (the plan live-sessions-take-a-new-release-without-a-stop, task 1): `half_behind` is the one
+rule of which half is behind, and `older_app` the one line of an app behind its plugin, which the
+`session-start` hook shows and `lem` writes after a usage error (`cli/older_app.py`). `behind`
+names either half for `lem doctor`. A hook reads them, so they are written with the standard
+library only, and with no `pathlib`, which a hook's start does not pay for.
 """
 
 import os
@@ -24,6 +27,15 @@ AGAIN = (
 )
 # What follows the owner's update in the line, unless the caller names what does.
 RESTART = "starts the session again"
+# The two halves, as `half_behind` names the one behind.
+PLUGIN = "plugin"
+APP = "app"
+# The words of an app behind its plugin, in the older app's line and in the `why` of the hold of
+# `lem task wait-app`.
+APP_BEHIND = "Lem's app {app} is behind Lem's plugin {plugin}"
+# The command that holds a task until the owner's update of the app, which the older app's line
+# names in a task's session.
+WAIT_APP = "lem task wait-app {slug}"
 
 
 def codex_install(release: str) -> str:
@@ -68,6 +80,48 @@ def version_of(folder: str, manifest_name: str = MANIFEST) -> str:
     return str(version) if version else f"{UNREADABLE} ({path}: no version)"
 
 
+def manifest_of(agent: str) -> str:
+    """The manifest of the plugin that the agent `agent` loaded: Codex reads its own."""
+    return CODEX_MANIFEST if agent == "codex" else MANIFEST
+
+
+def half_behind(plugin: str, app: str, *, agent: str = "claude") -> str | None:
+    """Which half is behind, the plugin at `plugin` or the app at `app`: `PLUGIN` or `APP`;
+    None when they are one version, or when one is no version of numbers (a damaged manifest
+    too), since then neither is behind the other. Two manifests of the same bytes are one
+    version, read with no parse."""
+    manifest = manifest_of(agent)
+    if same_bytes(f"{plugin}/{manifest}", f"{app}/{MANIFEST}"):
+        return None
+    theirs = numbers(version_of(plugin, manifest))
+    mine = numbers(version_of(app))
+    if theirs is None or mine is None or theirs == mine:
+        return None
+    return PLUGIN if theirs < mine else APP
+
+
+def older_app(
+    plugin: str, app: str, *, agent: str = "claude", slug: str | None = None
+) -> str | None:
+    """The older app's line: Lem's app at `app` is behind the plugin at `plugin`, and the
+    owner's update of the app; in the session of the task `slug`, also the command that holds
+    the task until that update, when it cannot go on without a command only the plugin's
+    release has. None when the app is not behind."""
+    if half_behind(plugin, app, agent=agent) != APP:
+        return None
+    words = APP_BEHIND.format(
+        app=version_of(app), plugin=version_of(plugin, manifest_of(agent))
+    )
+    line = f"lem: {words}; the owner runs `{APP_UPDATE}`"
+    if slug is None:
+        return line
+    wait = WAIT_APP.format(slug=slug)
+    return (
+        f"{line}. When the task cannot go on without the command, run `{wait}`: it holds "
+        "the task until that update, which lifts the hold"
+    )
+
+
 def numbers(version: str) -> tuple[int, ...] | None:
     """`1.2.0` as (1, 2, 0); None for anything else."""
     parts = version.split(".")
@@ -83,7 +137,7 @@ def behind(
     naming the one that is behind with its update command, and `then`, what follows it; None
     when they are one version. Two manifests of the same bytes are one version, read with no
     parse."""
-    manifest = CODEX_MANIFEST if agent == "codex" else MANIFEST
+    manifest = manifest_of(agent)
     if same_bytes(f"{plugin}/{manifest}", f"{app}/{MANIFEST}"):
         return None
     theirs, mine = version_of(plugin, manifest), version_of(app)

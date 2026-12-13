@@ -68,19 +68,19 @@ Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills a
 (`hooks/codex.json`), each run by Lem's app:
 
 - **SessionStart**: starts the board server, puts the session on the task's record
-  (`sessions.jsonl`, with `agent` codex and the line's seat), says the one line when the plugin
-  and the app are two versions, and after a compaction gives the task's record and its
-  `handoff.md` back. A subagent of the session puts no line there (the trial below).
+  (`sessions.jsonl`, with `agent` codex and the line's seat), and after a compaction gives the
+  task's record and its `handoff.md` back. A subagent of the session puts no line there (the trial
+  below).
 - **UserPromptSubmit**: the correction hook (`claude-code/correction-hook.md`). In Codex it reads
   the turn's origin in the rollout: a turn the mailbox recipe queued is Lem's, and only a turn
   typed in the terminal is the owner's.
 - **PreToolUse** on the shell and `apply_patch`: the reach rule and load fence
   (`claude-code/task-session.md`).
 
-The plugin has no server and no hook that types into a pane. `lem session open` refuses a
-Codex seat while Codex skips Lem's SessionStart or PreToolUse `reach` hook
-(`codex-plugin-missing`, `codex-hook-untrusted`, `codex-reach-hook-off`) or while its version is
-not the app's (`codex-plugin-mismatch`).
+The plugin has no server, no module and no hook that types into a pane. Codex has no plugin
+reload (codex-cli 0.177.3, 2026-12-13): a new release waits for a session's next phase.
+`lem session open` refuses a Codex seat while Codex skips Lem's SessionStart or PreToolUse
+`reach` hook (`codex-plugin-missing`, `codex-hook-untrusted`, `codex-reach-hook-off`).
 
 ## Lem's lines
 

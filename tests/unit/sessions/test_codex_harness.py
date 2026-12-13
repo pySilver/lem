@@ -21,6 +21,7 @@ from lem.adapters import (
 from lem.addons.scan import transcripts as scan_transcripts
 from lem.app import harnesses
 from lem.hooks import codex_transcript
+from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat, Transcript
 from lem.ports.place import Place
@@ -245,6 +246,40 @@ def test_task_launch_keeps_model_effort_task_and_checkout_as_literal_words(
         "model_reasoning_effort=high",
         f"Read {brief} and follow it.",
     ]
+
+
+def test_criterion_13_a_codex_plugin_older_than_the_app_opens_with_hooks_through_the_opt_link(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The plan live-sessions-take-a-new-release-without-a-stop, criterion 13: the next phase of
+    a Codex task whose Codex plugin is older than the app opens, with no refusal, and its
+    `LEM_HOOK_BIN` names the app's `lem-hook` through Homebrew's `opt` link, which an upgrade
+    moves, so that the session's hooks still find an app after the upgrade removes the keg.
+    A link to the folder of this Python stands in for Homebrew's."""
+    checkout = tmp_path / "repo"
+    folder = tmp_path / "codex-plugin"
+    (folder / ".codex-plugin").mkdir(parents=True)
+    (folder / ".codex-plugin" / "plugin.json").write_text(
+        json.dumps({"name": "lem", "version": "0.0.1"})
+    )
+    monkeypatch.setattr(codex_plugins, "installed", lambda *_: folder)
+    hook = Path(sys.executable).with_name("lem-hook").resolve()
+    link = tmp_path / "opt" / "lem"
+    link.parent.mkdir()
+    link.symlink_to(hook.parents[1], target_is_directory=True)
+    monkeypatch.setattr(paths, "OPT", (link,), raising=False)
+    brief = checkout / ".lem/state/tasks/fix-it/session.md"
+    place = Place(checkout=checkout, home=tmp_path, environ={})
+    seat = Seat(agent="codex", model="chosen-model", effort="high")
+    words = shlex.split(
+        harness_codex.bind(place).launch(seat, str(brief), checkout, paths.root())
+    )
+    assert words[:2] == [
+        f"LEM_HOOK_BIN={link / hook.parent.name / hook.name}",
+        f"LEM_PLUGIN_ROOT={folder}",
+    ]
+    assert f"Read {brief} and follow it." in words
 
 
 def listed_hooks(folder: Path, reach: dict[str, object] | None) -> bytes:

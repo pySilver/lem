@@ -25,10 +25,13 @@ if TYPE_CHECKING:
 
 # The refusal of a command whose task's record does not read.
 CODE = "record-unread"
-# The way on from a record that does not read: the task's own session takes it.
+# The way on from a record that does not read: the task's own session takes it, by the stage of
+# the release that runs now, since a session that an older release opened may have lost the
+# folder of its own texts at the update.
 REPAIR = (
-    "the task's own session repairs it: lem task repair {slug} --file FILE --why WHY; for a "
-    "task with no session, lem session open {slug} --why record opens one"
+    "the task's own session repairs it, by skills/lem/stages/record.md under the root that "
+    "lem version prints: lem task repair {slug} --file FILE --why WHY; for a task with no "
+    "session, lem session open {slug} --why record opens one"
 )
 # The start of a body that Lem wrote: its form, its release and its revision, in that order,
 # which a closing brace makes one JSON object.

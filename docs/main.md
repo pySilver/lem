@@ -24,9 +24,7 @@ While the switch says `main`, on this Mac:
 - The board server gives its board to the build of `main` when its merges end.
 - Each new Claude Code task session loads the plugin of the build. A Codex task session loads
   the plugin that Codex has installed.
-- No command stops because the plugin of a session and the app have different releases. Only a
-  new Codex task session does not open while the version of its plugin is not the version of
-  the build.
+- No command stops because the plugin of a session and the app have different releases.
 
 ## A merge moves the build
 
@@ -57,9 +55,10 @@ A task session that runs at a merge continues. Its `lem` commands and its hooks 
 at once. The skill texts that it read at its start stay of the older commit.
 
 When such a text names a command or an option that the merge removed, the command fails. Lem then
-adds a line with the steps of [A live task at an update](update.md#a-live-task-at-an-update): the
-task continues in a new session of the same phase. A new Claude Code session loads the new
-build, and a new Codex session loads the plugin that Codex has installed.
+adds a line that names the step to do, or the older commit of the session and `lem help` for the
+commands of now. The session does that step, and the task continues in the same session. The next
+phase of the task opens a new session: a new Claude Code session loads the new build, and a new
+Codex session loads the plugin that Codex has installed.
 
 ## Go back to the release
 

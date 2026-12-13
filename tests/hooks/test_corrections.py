@@ -37,6 +37,9 @@ PROMPT = "never push without asking"
 # The agent's newest text holds a line separator of Unicode, which is no line end of the
 # transcript.
 NEWEST = "I pushed the branch.\u2028Next: the review."
+# How old a pending try of a reload of the plugin is before the next message says its line
+# (`WAIT_MS` of `lem.hooks.reloads`, written out: the branch before it has no such module).
+RELOAD_WAIT_MS = 60_000
 
 
 def yes_home(folder: Path) -> str:
@@ -367,3 +370,54 @@ def test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read(
         "prompt_id": turn,
     }
     assert written["previous"] == "The landing starts now."
+
+
+def test_criterion_3_a_reload_that_did_not_take_says_its_line_once_and_the_message_still_queues(
+    tmp_path: Path,
+) -> None:
+    """The plan live-sessions-take-a-new-release-without-a-stop, criterion 3: a reload whose try
+    in Lem's home is still pending after its wait loaded no module that checked in, so the
+    owner's next message gets the try's one line as a `systemMessage`, once, and the try says
+    `did_not_take`; the message goes to the queue all the same, also beside a try that a write
+    cut short."""
+    hook, calls = stand_in(tmp_path / "app")
+    workspace(tmp_path / "repo")
+    home = yes_home(tmp_path / "config")
+    tries = Path(home) / "lem" / "reloads"
+    tries.mkdir()
+    line = (
+        "Lem 0.4.34 is installed, and the reload of this session did not take: "
+        "run /reload-plugins to load it."
+    )
+    pending = {
+        "v": 1,
+        "session": "c1",
+        "from": "0.4.33",
+        "target": "0.4.34",
+        "at": int(time.time() * 1000) - 2 * RELOAD_WAIT_MS,
+        "status": "pending",
+        "line": line,
+        "tried": ["0.4.34"],
+    }
+    (tries / "c1.json").write_text(json.dumps(pending))
+    said = [
+        hooked(
+            "corrections",
+            typed(tmp_path / "repo", prompt=prompt),
+            LEM_HOOK_BIN=str(hook),
+            XDG_CONFIG_HOME=home,
+        ).stdout
+        for prompt in (PROMPT, "and never force it")
+    ]
+    assert [json.loads(words)["systemMessage"] for words in said if words] == [line]
+    assert said[1] == b""
+    assert json.loads((tries / "c1.json").read_bytes())["status"] == "did_not_take"
+    (tries / "c2.json").write_text(json.dumps({**pending, "session": "c2"})[:40])
+    cut = hooked(
+        "corrections",
+        typed(tmp_path / "repo", session="c2"),
+        LEM_HOOK_BIN=str(hook),
+        XDG_CONFIG_HOME=home,
+    )
+    assert cut.stdout == b""
+    assert len(worker_calls(calls_of(calls, 3))) == 3
