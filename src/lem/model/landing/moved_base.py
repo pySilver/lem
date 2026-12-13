@@ -15,7 +15,8 @@ run covers its tip (`behind`).
 The round of a repair after the front's run stopped (`repair_round.py`: a red recheck's
 refusal, or a stop line that took the task out of the front) is strict once: its `base` takes
 origin's base as it is then before its checks, and after that one look it takes no move of the
-base, which `base.moved` reads (`repair_round.taken`), until the front's run.
+base while a passed run covers its tip, which `base.moved` reads (`repair_round.taken`), until
+the front's run.
 """
 
 from typing import TYPE_CHECKING

@@ -7,10 +7,11 @@ in progress. When origin's base moved since, the branch stays where it is while 
 the checks covers the tip and git's merge of the tip onto the new base has no conflict, outside
 a round that counts a run only on the new base and while GitHub does not show the pull request
 behind its base (`moved_base.py`): a move alone starts no rebase and no run. The round of a
-repair takes origin's base once, and stays where it is after that (`repair_round.py`). A tip
-that does not hold origin's base is rebased, the plain rebase a developer runs; what the rebase
-kept of the change, and whether the review carries over it, is judged from git's merge of the
-tip before it onto the base (`rebased.py`, `carry.py`).
+repair takes origin's base once, and after that stays where it is while a passed run covers the
+tip, so that each run of its checks is on origin's base as it is when the run starts
+(`repair_round.py`). A tip that does not hold origin's base is rebased, the plain rebase a
+developer runs; what the rebase kept of the change, and whether the review carries over it, is
+judged from git's merge of the tip before it onto the base (`rebased.py`, `carry.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -116,14 +117,17 @@ def moved(record: Record, world: World) -> str | None:
     shows behind its base (`moved_base.behind`), a conflict with it, or a run of the checks
     that comes anyway, as no passed run covers the tip (the checks' own rule). None while a
     passed run covers the tip and git's merge onto the new base has no conflict: the run
-    counts, and the branch stays where it is. None too in the round of a repair once its one
-    look at the newest base is taken (`repair_round.taken`): a later move, conflicting or not,
-    waits for the front's run."""
+    counts, and the branch stays where it is. In the round of a repair once its one look at the
+    newest base is taken (`repair_round.taken`), only a run of the checks that comes anyway
+    takes the branch onto it: a move after a passed run there, conflicting or not, waits for
+    the front's run, and a move between the rebase and the run's start does not leave the run
+    on the older base while its record names origin's base now."""
     landing = record.landing or Landing()
     if landing.based is None:
         return OFF
     if repair_round.taken(record):
-        return None
+        due = isinstance(checks.holds(record, world), Due)
+        return f"{OFF}: {UNCOVERED}" if due else None
     reason = moved_base.strict(record, world.rules.land) or moved_base.behind(world)
     if reason is None and world.base_conflict:
         reason = CONFLICT

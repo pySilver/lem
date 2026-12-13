@@ -6,10 +6,10 @@ takes the brief at the end of `stages/land.md`, with the job and the paths its p
 
 A repair after a run on a moved base stopped (a red run of a task the owner approved, or a stop of
 the board server's run at the front of the merge line for a conflict, a changed tree or a red run,
-`stages/land-owner.md`) takes origin's base as it is then once, before its next run of the checks:
-`base` rebases onto it, and after that one look the round takes no move of the base, conflicting or
-not, and GitHub's `BEHIND` asks none either. The next move waits for the front's run, when the task
-holds the front again.
+`stages/land-owner.md`) takes origin's base as it is then before its next run of the checks:
+`base` rebases onto it, again when the base moves before the run starts, and after a passed run
+the round takes no move of the base, conflicting or not, and GitHub's `BEHIND` asks none either.
+The next move waits for the front's run, when the task holds the front again.
 
 ## Step 2
 

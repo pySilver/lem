@@ -67,3 +67,15 @@ def test_a_repair_takes_the_newest_base_once_before_its_checks() -> None:
     conflicting = facing(**moved, base_in_tip=False, base_conflict=True)
     found = [base.holds(once, world) for world in (later, conflicting)]
     assert [isinstance(one, Held) for one in found] == [True, True], found
+
+
+def test_a_move_between_the_repairs_rebase_and_its_checks_takes_the_branch_onto_it() -> (
+    None
+):
+    """The fix goes onto `c3` at 10:55, and `d4` merges before its checks start: the step `base`
+    is due again, so that the checks run on `d4`, the base their record names, and not on
+    `c3`."""
+    rebased_only = rebased(red_on_moved(), at(10, 55), tip=ON_THIRD, base=THIRD)
+    moved = {"base": FOURTH, "base_tree": FOURTH_TREE, "tip": ON_THIRD, "tree": TREE}
+    later = facing(**moved, base_in_tip=False)
+    assert isinstance(base.holds(rebased_only, later), Due)

@@ -7,11 +7,13 @@ tree, a red run), until the proposal after it.
 A repair takes the newest base one time before its next run of the checks: until the round put
 its tip on a base, or began a run of the checks, after the repair began, its run counts only on
 origin's base as it is then (`moved_base.strict`). From that one look on (`taken`), the round
-takes no move of the base, conflicting or not, and GitHub's `BEHIND` asks none either: the next
-rebase comes with the front's run, when the task holds the front again (`base.moved`). A
-resolution of a conflict in that round is judged on the base its checks ran on, not on origin's
-base now (`base_of`, `resolution.tip_carries`), since a later move is the front's run's, whose
-own proof shows the same change.
+takes no move of the base while a passed run covers its tip, conflicting or not, and GitHub's
+`BEHIND` asks none either: the next rebase comes with the front's run, when the task holds the
+front again (`base.moved`); only a run of the checks that comes anyway (a move before the run
+started, a new fix after a red run) goes onto origin's base as it is then. A resolution of a
+conflict in that round is judged on the base its checks ran on, not on origin's base now
+(`base_of`, `resolution.tip_carries`), since a later move is the front's run's, whose own proof
+shows the same change.
 """
 
 from typing import TYPE_CHECKING

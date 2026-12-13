@@ -127,8 +127,9 @@ applies to your other answers ([How a task asks you](when-lem-needs-you.md#how-a
   first. While the board server runs the checks of the front again on a moved base, no other task
   merges, and the board shows "Waits behind".
 - If the checks on the new base fail, nothing merges and nothing is pushed. The task leaves the
-  front, and the next task takes it. A builder fixes the task. The fix takes the newest base one
-  time before its checks, and a later move of the base waits for the next turn at the front.
+  front, and the next task takes it. A builder fixes the task. The fix goes onto the newest base
+  before its checks start, and a move of the base after its checks waits for the next turn at the
+  front.
 - If git's merge of the approved commit onto the new base gives other files than the rebased
   commit, the task gives up the front too. A review reads the new result.
 - After a review covers the fix or the new result, the task comes back with no second approval,
