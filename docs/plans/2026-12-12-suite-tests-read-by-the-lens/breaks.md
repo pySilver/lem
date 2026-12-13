@@ -3,12 +3,12 @@
 Criteria 6 and 7 of `docs/plans/2026-12-12-suite-tests-read-by-the-lens.md`, the plan's task 5.
 Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` or `hooks/`, made in
 a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
-`git checkout -- FILE` in the first runs, and in the runs of the last part by writing its text back,
-since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
-`git diff --quiet a969e85d9 HEAD -- src skills agents .claude-plugin hooks` exits 0, a969e85d9
-being the base the branch was rebased onto last. The file and line of each break in the tables
-before the last part are those of the tree the break ran in; where a line moved since, the last
-part's runs give the break again at a969e85d9.
+`git checkout -- FILE` in the first runs, and in the runs of the last two parts by writing its text
+back, since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
+`git diff --quiet 001a4087b HEAD -- src skills agents .claude-plugin hooks` exits 0, 001a4087b
+being the base the branch was rebased onto last, the pull request's base. The file and line of each
+break in the tables before "The breaks of decision 20" are those of the tree the break ran in;
+where a line moved since, that part's runs give the break again at a969e85d9.
 
 ## How each break ran
 
@@ -733,10 +733,10 @@ these, with the seven of this repair's runs last:
 | `test_forge_merge_answers_each_answer_has_its_result[branch rule]` | `tests/unit/landing/test_forge_merge_answers.py` | A branch rule can start a conflict round for the merge agent. Replace 'return MergeDenied(kind="rule", said=said)' with 'return MergeDenied(kind="base", said=said)' | `src/lem/adapters/forge_gh_pulls.py:denied` (topic 5) |
 | `test_forge_merge_answers_each_answer_has_its_result[conflict]` | `tests/unit/landing/test_forge_merge_answers.py` | Lem records a conflict as a rule refusal. The merge agent misses its conflict round | `src/lem/adapters/forge_gh_pulls.py:denied` (topic 5) |
 | `test_a_proposal_adopts_only_the_pull_request_at_lems_recorded_push[other-head]` | `tests/unit/landing/test_git_acts.py` | Lem can edit a foreign pull request after an earlier push. Replace 'if found.head != pushed' with 'if not pushed' | `src/lem/model/landing/propose.py:adopted` (topic 2) |
-| `test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[a read that calls him]` | `tests/unit/landing/test_merge_authority.py` | The agent can merge despite its own call to the owner. Replace '(verdict and (read is None or read.verdict != "merge"), CALLS)' with '(verdict and read is None, CALLS)' | `src/lem/model/landing/merge.py:authority` (topic 7) |
+| `test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words[a read that calls him]` | `tests/unit/landing/test_merge_authority.py` | The agent can merge despite its own call to the owner. Replace '(verdict and (read is None or read.verdict != "merge"), CALLS)' with '(verdict and read is None, CALLS)' | `src/lem/model/landing/merge_authority.py:authority` (topic 7) |
 | `test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[a protected base]` | `tests/unit/landing/test_merge_evidence.py` | An approved merge can reach a protected base. Replace 'return guard or merge_recheck.refusal(record, world)' with 'return merge_recheck.refusal(record, world)' | `src/lem/model/landing/merge_evidence.py:base_side` (topic 7) |
 | `test_merge_line_an_approval_behind_the_front_starts_no_run[at the front]` | `tests/unit/landing/test_merge_line.py` | The task at the front fails to start its recheck. Replace 'if holder is None or holder == record.task.slug:' with 'if holder is None:' | `src/lem/model/landing/merge_front.py:resumes` (topic 6) |
-| `test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge at the front]` | `tests/unit/landing/test_merge_line.py` | The task at the front waits for itself at merge. Replace 'if holder is None or holder == slug:' with 'if holder is None:' | `src/lem/model/landing/merge_front.py:refusal` (topic 6) |
+| `test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge at the front]` | `tests/unit/landing/test_merge_line.py` | The task at the front waits for itself at merge. Replace 'if holder is None or holder == slug:' with 'if holder is None:' | `src/lem/model/landing/front_refusal.py:refusal` (topic 6) |
 | `test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge behind the front]` | `tests/unit/landing/test_merge_line.py` | The agent can merge another task before the recheck ends. Replace 'or front_refusal(record, world, stands=word(asked) or asked.standing)' with 'or (front_refusal(record, world, stands=word(asked) or asked.standing) if approved else None)' | `src/lem/model/landing/merge.py:decide` (topic 6) |
 | `test_merge_line_the_task_at_the_front[the front merged, the next approval holds it]` | `tests/unit/landing/test_merge_line.py` | A task that landed can block the next approval. Replace 'frozenset(("open", "landing"))' with 'frozenset(("open", "landing", "landed"))' | `src/lem/model/landing/merge_front.py:waits` (topic 6) |
 | `test_sessions[C181-board]` | `tests/unit/sessions/test_sessions.py` | Omit updated after a board open. The journal loses the owner's act | `src/lem/board/acts/going.py:opened` (topic 5) |
@@ -1381,3 +1381,36 @@ break failed only this case (`1 failed, 15 passed in 76.90s`). The break of the 
 | reads | `t4-sk-due` | `src/lem/app/landing/step.py:55` | `unit/landing/green/test_checks.py::test_a_proposal_while_the_checks_are_due_is_refused_and_makes_no_act` | `1 failed, 5 passed in 1.82s` |
 | reads | `t4-pkg-hooks` | `pyproject.toml:128` | none of the five fast levels | `1619 passed, 8 warnings in 37.14s` |
 | reads | `t4-pkg-version` | `.claude-plugin/plugin.json:3` | `contract/test_open_line_read_by_release.py::test_the_release_before_reads_the_records_and_what_waits_beside_a_line_of_an_open`, and 3 more | `4 failed, 1615 passed, 8 warnings in 38.05s` |
+
+## The breaks of review 1 after the rebase
+
+Review 1 of the branch rebased onto 001a4087b (must-fix 1 to 3) and the lens-holes check of its tip
+f3c297eb8 (`.claude/reviews/2026-12-13/lens-holes/report-2.md` in the main checkout) named
+narrower breaks than the ones the record's `the same break as` lines had read: each fails a cut
+input and no kept case of the five fast levels. The five inputs came back in 427e4f198, and each
+break ran from a probe at 427e4f198 (`lem probe add`), on the five fast levels whole, by the line
+of "How each break ran" with absolute paths and `LEM_SERVE=off`, the file written back after each.
+The clean run first: `1669 passed, 8 warnings in 60.29s (0:01:00)`.
+
+| Break | File and line | Failed | Last line |
+|---|---|---|---|
+| `r1-waiting-gate-dropped`: delete `waiting(record),` from the gates | `src/lem/model/landing/propose_gates.py:148` `gates` | `unit/criteria/test_decisions.py::test_breaker[C104-proposal-while-it-holds]` | `1 failed, 1668 passed, 8 warnings in 46.47s` |
+| `r1-push-not-checked-tip`: `tip = context.world.tip` for `tip = checked_tip(context)` | `src/lem/app/landing/propose_push.py:49` `sent` | `unit/landing/test_git_acts.py::test_the_landings_push_refuses_a_branch_that_moved_after_the_step_read_it` | `1 failed, 1668 passed, 8 warnings in 46.78s` |
+| `r1-tip-only-on-a-new-base`: compare the tips only when the base moved (`and checked.base != world.base`) | `src/lem/model/landing/checks.py:106` `holds` | `unit/landing/green/test_checks.py::test_checks_hold[c009-new-tip]`, `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[checks of another tip]`, `contract/test_landing_git.py::test_only_a_commit_of_the_filed_items_carries_the_checks[x014-a-code-commit]` | `3 failed, 1666 passed, 8 warnings in 48.93s` |
+| `r1-items-carry-any-tip`: a run with filed items carries every moved tip (`not (checked.items_after or world.items_from(checked.tip))`) | `src/lem/model/landing/checks.py:106` `holds` | `contract/test_landing_git.py::test_only_a_commit_of_the_filed_items_carries_the_checks[x014-a-code-commit]` | `1 failed, 1668 passed, 8 warnings in 52.90s` |
+| `r1-tip-only-while-preparing`: compare the tips only in a round of `preparing` | `src/lem/model/landing/checks.py:106` `holds` | `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[checks of another tip]` | `1 failed, 1668 passed, 8 warnings in 56.11s` |
+
+Each break fails only the inputs that came back, so each of the five is the fast catcher of a break
+of its own. The kept journey
+`tests/journeys/landing/test_review.py::test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit`
+fails on the first two breaks of `holds` too (review 1), but a landing runs it only when its diff
+changes that file.
+
+The break of record line 63, `if holder is None:` for `if holder is None or holder == slug:` in
+`src/lem/model/landing/front_refusal.py` `refusal`, ran in the same probe:
+`unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge at the front]`,
+`unit/landing/test_merge_reconcile.py::test_reconcile_a_queue_receipt_keeps_the_task_until_the_forge_reports_the_merge`
+and four rows of
+`unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it`
+fail on it (`6 failed, 1663 passed, 8 warnings in 51.25s`), so the record no longer says that only
+the row catches it.
