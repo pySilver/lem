@@ -64,3 +64,31 @@ flowchart TD
 
 - The texts of task 4 have no test: their test is a real task (`AGENTS.md`, "Checks").
 - A note that 0.4.31 takes for a report told by the next release: the cross-release run is not reproduced here; criterion 5's test reads the store this release writes.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `codex/gpt-6.3-astra:high` from `.lem/settings.toml` (origin/main@5e3d0b48b); its pane's status line showed `GPT 6.3 Astra high`. Another family than the defender's.
+- Defender: Claude Code, its pane's status line showed `Opus 5.5 high`.
+
+Six turns, seven questions (2 to 8); the reviewer's say-back agreed with the criteria and the code, so there was no question 1. The turns are in `talk-turns.md` of the task directory.
+
+The list, as the reviewer gave it:
+
+2. **A retro that refutes all its proposals never has its thread read** (`notes_open.opened`), so criterion 5's late note cannot land. Settled, refuted: `notes_open.opened` (`notes_open.py:46-50,68-78`) reads a thread only while a `worth: later` item names one of its proposals, decision 13 of the plan of 2026-12-05; this change keeps that gate, and 0.4.31 reads the same threads, so no note that 0.4.31 reads is lost; criterion 5 is the gone-file case of `rule-options.md` lines 54-58. Settled by the two, not checked by the review.
+3. **The review and a builder's line give one defect two scores and two lines.** Repaired in 27129095f (the review's facts take the report's seen lines; `pr_outside.seen` gives each line once), then held a second time: `filing_place.Seen.line_of` puts the round into the text that `propose_jev.item_asked` hashes, so two rounds give two keys once the planned write is dropped (the repair of question 6 brought the round back into the key), and `review_brief.inputs` copies only its listed fields, while `review_facts.Seen` needs a path. A design choice; the ladder takes it (`stages/plan.md`, step 5).
+4. **The fast track's one line of defects reads as one entry.** Repaired in 89bf7bd0f (one bullet for each defect, `` - `PLACE`: TITLE; under: REASON ``, copied word for word); held on the missing case; refuted: `propose_jev.line_asked` takes the text before `under:` as the finding, where the case goes, and the reviewer's probe then gave two keys. Settled by the two, not checked by the review.
+5. **A line whose defect got an item stays in the report.** Repaired in e14994e54 (the refusal's fix and `land.md` step 6 take the line out). Settled, closed at the cause. Settled by the two, not checked by the review.
+6. **A seen place with no write skips the check for a duplicate item.** Repaired in b8b5cbe40 (`filing.decide` still plans the write, both Jev reads run, and only `filing_jev.raised` drops it); held on the file list, where the repair named `pr_placed.py` in place of `propose_filed.py`; refuted: task 1 names the `item-gone` refusal and its words, which are `propose_filed.gone` at `src/lem/model/landing/propose_filed.py:53-58`. Settled by the two, not checked by the review. The file list still names `pr_placed.py`; `propose_filed.py` in `src/lem/model/landing/` is the refusal's file.
+7. **The chart's place of a defect an open item holds.** Repaired in ad353f286 (an over call on a `worth: no` item gets a new item; others keep today's place); held a second time: `build.md` step 2 makes the chart the builder's contract, and it sends a cheap defect with an open item to the item's heading, where `filing_plan.place` gives `seen`, and a `same` place has no worth, which `pr_outside.headed` puts under "Filed in the backlog". A design choice; the ladder takes it.
+8. **The next release's item and the told messages.** Repaired in fcad01f53 (the item names `told_text.py`, `told_message.py` and `addons/scan/told.py`); held a second time: the item tells the next task to promise that a note on a refuted proposal is kept, while `addons/scan/told.py:section_of` uses that verdict and `told_plan.TOLD` holds no scan, and the thread gate of question 2 still holds. A design choice; the ladder takes it.
+
+Mechanisms the repairs added:
+
+- The review's facts take the report's seen lines (question 3): sits on the plan's change from a file to a line, which rests on the owner's pick A3; the reviewer's word: a layer over A3, and the question held.
+- The one bullet form of a defect under the bar (question 4), the line's removal when its defect gets an item (question 5) and the planned write kept until both Jev reads (question 6): each closed at the cause.
+
+Raised, not argued: none. Refused additions: none.
+
+What changed in the plan, by task: task 1 (questions 3, 6: the planned write kept until both reads, one line for each text); task 2 (questions 3, 5: the lines in the review's facts, the refusal's fix takes the line out); task 3 (question 8: the item names the told messages); task 4 (questions 4, 5: the one bullet form, copied word for word, and `land.md` step 6); the chart (question 7).
