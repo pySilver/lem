@@ -12,16 +12,21 @@ Size: full, because an autonomous task takes the standard track; the change is o
    3. `lem doctor` shows the Claude Code mailbox hook row as required and not found; its text names the planner and the reviewer and why they need it, names `StopFailure` and gives the block of that event.
    4. The settings file is byte for byte the same after the run.
    5. With the waiter on all four events, the row is found.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_mailbox_stop_failure.py` in `tests/unit/settings/doctor/test_mailbox_stop_failure.py`
 2. The Claude Code mailbox hook row is only recommended, a warning that does not fail `lem doctor`, when every planner or reviewer on Claude Code has a fallback on another agent whose program is on this Mac's PATH; otherwise it is required, and the row says which of the two applies on this Mac.
    1. The project of criterion 1 adds `fallback = "codex/gpt-6.3-astra:high"`, and `codex` is on the PATH.
    2. The waiter is missing on `StopFailure`.
    3. `lem doctor` shows the Claude Code mailbox hook row as recommended and not found, says that the fallback on Codex covers the planner and the reviewer on this Mac, and does not fail for that row.
    4. With the fallback at Lem's default, `claude/opus:high`, the same Mac shows the row as required: a fallback on Claude Code meets the same missing hook.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_mailbox_stop_failure.py` in `tests/unit/settings/doctor/test_mailbox_stop_failure.py`
 3. On every Mac and in every project, even one where all of Lem's agents run on Codex, `lem doctor` marks the mailbox program `mailbox-chat.py` as required when it is not on the PATH, and the row says in one line what the program is and how to install it.
    1. The project of criterion 2, with its Codex fallback, on a Mac with no `mailbox-chat.py`: the `mailbox-chat` row is required and not found.
    2. A project with every seat on Codex, on a Mac with no `mailbox-chat.py`: the `mailbox-chat` row is required and not found.
+   - no test: caught by test_a_mac_with_only_codex_and_every_seat_on_codex_has_no_missing_claude_code_row in `tests/unit/settings/doctor/test_codex_seats.py`, run with `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_codex_seats.py`
 4. A project with every seat on Codex gets no Claude Code mailbox hook row: on a Mac with `mailbox-chat.py` on the PATH and no `~/.claude/settings.json`, `lem doctor` shows no row of that hook, and the `mailbox-chat` row is found.
+   - no test: the base already shows no Claude Code mailbox hook row in an all-Codex project, so a test passes on the base; an extra row would only ask more of the developer, writes nothing and bends no ruling, so it reaches no topic
 5. The install page says that with Lem's default settings, where the task session, the planner and the reviewer run on Claude Code, you add the Claude Code mailbox hook to your own `~/.claude/settings.json` yourself, shows the block to paste, and says the hook is only recommended when the task session runs on Codex and each planner or reviewer on Claude Code has a fallback on another agent whose program is on the PATH; it no longer says that `lem doctor` checks only the mailbox program when the task session runs on Codex.
+   - no test: a docs page, which reaches no topic and no compatibility rule; the writer built it and looked at it at five widths (`reports/02-install-page.md`)
 
 ## How it works
 
