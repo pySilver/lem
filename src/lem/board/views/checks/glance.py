@@ -6,7 +6,9 @@ board draws the page, in this order:
    passed on d43245714 in 233 s`), by the one rule of `model/landing/checks_result.py`, so that the
    tab, the checks' tag and the Checks stat cannot disagree on green;
 2. the strip: the checks, the newest round of the review with its verdict and what it covered,
-   and who merged the change or who merges it;
+   and who merged the change or who merges it: the owner once the merge waits for him (a merge
+   review that calls him, a refusal by GitHub or by Lem's rules; `model/owner/merging.py`), else
+   who acts on the proposal;
 3. the exceptions in view: a refused run's reason, each command that did not pass, a stop before
    the first command, a must-fix of the newest round, and a proposal that is not green with its
    reasons;
@@ -22,12 +24,14 @@ from lem.board.views.checks import commands, reviews
 from lem.board.views.glance import short, word_of
 from lem.board.views.reasons import reasons
 from lem.model.landing import checks_result
+from lem.model.owner import merging
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from lem.board.inputs.text import Icon, Look
     from lem.board.views.world import Seen, World
+    from lem.records.landing.propose import Proposed
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
@@ -43,11 +47,12 @@ ENDINGS: Mapping[str, tuple[Look, Icon, str]] = MappingProxyType(
 NO_RUN = "The checks run when the branch’s turn to land comes"
 RUNS = "The checks run now"
 # Who merged the change, and who merges it, by who acts.
+OWNER = "owner"
 MERGED = MappingProxyType(
-    {"merger": "The merge agent merged it", "owner": "You merged it"}
+    {"merger": "The merge agent merged it", OWNER: "You merged it"}
 )
 MERGES = MappingProxyType(
-    {"merger": "The merge agent merges it", "owner": "You merge it"}
+    {"merger": "The merge agent merges it", OWNER: "You merge it"}
 )
 FOLD = "Every round of the review, and the proposal"
 
@@ -61,7 +66,7 @@ def glance_of(world: World, seen: Seen, run: checks_result.RunResult | None) -> 
         look=look,
         icon=icon,
         verdict=verdict,
-        steps=(checks_step(run), review_step(record), merge_step(record)),
+        steps=(checks_step(run), review_step(record), merge_step(seen)),
         flags=(*run_flags(run), *must_fix(record), *not_green(record)),
         reasons=reasons(record, "pr", world.viewer.view, world.viewer.base),
         fold=fold_of(world, record),
@@ -139,9 +144,9 @@ def covered(review: Reviewed) -> str:
     return f"{kind}, on `{short(review.tip)}`"
 
 
-def merge_step(record: Record) -> Step:
+def merge_step(seen: Seen) -> Step:
     """The step of the merge: who merged the change, or who merges it once it is proposed."""
-    landing = record.landing
+    landing = seen.record.landing
     merged = landing.merged if landing else None
     if merged is not None:
         return Step(
@@ -150,14 +155,28 @@ def merge_step(record: Record) -> Step:
             look="done",
             icon="code-pull-request",
         )
-    proposed = landing.proposed if landing else None
-    status = record.task.status
+    status = seen.record.task.status
     if status in {"answered", "dropped"}:
         return Step(label="Not merged", sub=f"the task is {status}")
+    proposed = landing.proposed if landing else None
     if proposed is None:
         return Step(label="Merge", sub="after the proposal")
-    look: Look = "you" if proposed.who_acts == "owner" else "quiet"
-    return Step(label=MERGES[proposed.who_acts], look=look, icon="code-pull-request")
+    return merges_step(actor_of(seen, proposed))
+
+
+def merges_step(actor: str) -> Step:
+    """The step of who merges the proposed change, in the owner's look when it is he."""
+    look: Look = "you" if actor == OWNER else "quiet"
+    return Step(label=MERGES[actor], look=look, icon="code-pull-request")
+
+
+def actor_of(seen: Seen, proposed: Proposed) -> str:
+    """Who merges the proposed change now: the owner while the merge waits for him
+    (`merging.merge_wait`), such as after a merge review that calls him, else who acts on the
+    proposal."""
+    if merging.merge_wait(seen.merge_look()) == merging.OWNER:
+        return OWNER
+    return proposed.who_acts
 
 
 def run_flags(run: checks_result.RunResult | None) -> tuple[Flag, ...]:
