@@ -1,5 +1,4 @@
 {% import 'events.html' as events %}
-{% import 'parts.html' as p %}
 {% from 'task/shared.html' import went %}
 {% import 'task/glance.html' as g %}
 {% macro tip(head, sub, start, end, fill=none) -%}
@@ -37,8 +36,7 @@ data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{
 <section class="card feed" id="events"><header class="card-head"><h2>What explains the chart</h2><p>{{ tab.events }}</p></header>
 {% for happened in tab.feed %}{{ events.event(happened, native) }}
 {% endfor %}
-{% if tab.fold %}<details class="gl-fold" id="{{ tab.fold.id }}"><summary>{{ p.icon('chevron-right', 'ic chev') }}<span>{{ tab.fold.said }}</span> <em>{{ tab.fold.count }}</em></summary>
-<div class="gl-more">{% for happened in tab.more %}{{ events.event(happened, native) }}
-{% endfor %}</div></details>{% endif %}
+{% if tab.fold %}{% call g.fold(tab.fold) %}{% for happened in tab.more %}{{ events.event(happened, native) }}
+{% endfor %}{% endcall %}{% endif %}
 </section>
 {% endif %}

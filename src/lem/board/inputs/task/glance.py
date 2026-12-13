@@ -35,7 +35,8 @@ class Flag(Input, frozen=True, kw_only=True):
 
 class Fold(Input, frozen=True, kw_only=True):
     """The details, in one closed fold: its id, the words of its summary, how many things it
-    holds, and its rows. A tab whose details are no rows passes its own body to the macro."""
+    holds, and its rows. Timeline's fold holds events, not rows: its template passes them as the
+    body of the fold's macro (`templates/task/glance.html`, `fold`)."""
 
     id: Plain
     said: Plain
