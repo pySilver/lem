@@ -98,9 +98,9 @@ On the board, the page of the task and its row in "Waits for you" link to its th
 Inbox does not run, a task cannot ask you a question of the Inbox. The page of the task then says
 why it has no link.
 
-Your reply in the Inbox comes into the task's session through the Plannotator plugin of Claude
-Code, which `lem doctor` requires. Install the plugin and turn the Inbox on before the task
-sessions start. A session that started before then gets your reply only when it reads the thread
+Your reply in the Inbox comes into a task session on Claude Code through the Plannotator plugin of
+Claude Code, which `lem doctor` then requires. A task session on Codex gets your reply through its
+own thread. Install the plugin and turn the Inbox on before the task sessions start. A session that started before then gets your reply only when it reads the thread
 again, at its next start or wake-up.
 
 See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbox/) for setup.
