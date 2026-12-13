@@ -50,8 +50,8 @@ Today and after, for the line that bit him:
    file of its caller's pane after the record is made, and no other pane's; the row goes at the
    board's next look.
 5. Or S closes first: the board's look does not find S in agterm, in any window of this Mac, so
-   the row is not shown; the board's server removes the file of S's pane in its keeping duty,
-   with a read of agterm of its own.
+   the row is not shown; at the next tick of its duties (every 20 seconds) the board's server
+   removes the file of S's pane, with a read of agterm of its own (decision 13).
 
 ```mermaid
 stateDiagram-v2
@@ -77,8 +77,9 @@ of a later step of the open takes off every line of the earlier steps of the sam
 of step 1, then the place of step 2, then the order of step 3), since the session asks a later
 step's line only after the earlier lines have their answer: `/lem MBZ-12 --auto` with no tracker
 writes the ask's line, and the first `--order` line after his ask takes it off, though no `place`
-runs for `--auto`. `lem session place` replaces every line of the pane. `lem session line SLUG --order NAME --off` takes one answered name off while other
-names still wait; `lem session line --off` takes every line of the pane off when he drops the
+runs for `--auto`. `lem session place` replaces every line of the pane. `lem session line SLUG --order NAME --off` takes each order line off at his answer to
+it, also when it was the last name, since another question of the open may come before the open
+(decision 12); `lem session line --off` takes every line of the pane off when he drops the
 request, and when an open refuses for good after his answer and the session opens no task of the
 request (a ticket another task holds, say); an open refused for a taken slug or branch goes on
 under another slug, whose open takes the line off (question 5 of the plan talk). A caller in no agterm session, or in a pane with no stable token, writes no line and
@@ -92,14 +93,19 @@ that holds the line's token (`Node.slot`, left or right, as a here shape is foun
 moves its terminal) runs an agent. That read is of the tree of every window (`AgtermLooks.windowed`),
 not of `everywhere`, which gives only each session's main pane and no name: the port gets one read
 that gives, for each session of every window, its name and the program of the pane that holds a
-token, and the row's "session NAME" and `lem waiting`'s line take the name from it. When agterm
-gives no list, the board already says that the sessions are not known; the line then still shows,
-since it may still wait, and names no session.
+token, and the row's "session NAME" and `lem waiting`'s line take the name from it. The line's
+record also keeps the session's name as agterm gave it at the write (the writer reads it once, as
+`opening_here.py` reads the caller's name); the row takes the live name when agterm gives the
+list, else the record's. When agterm gives no list, the board already says that the sessions are
+not known; the line then still shows, since it may still wait, with the record's name, so that
+the phone row still says which session asks (criterion 4; decision 10).
 
 The row is no task's row: it has its own kind beside the task rows, so that no reader of a task's
 row (the pushes, the Inbox, the stacks, the task's header) gets a row with no task. At the Mac
 its click selects S, in whichever window S is, and opens nothing (question 4 of the plan talk); through the tailnet door it has no click and no Inbox link,
-and reads "Waits in session NAME at the Mac", NAME as agterm names S.
+and reads "Waits in session NAME at the Mac", NAME as agterm names S, else as the record keeps
+it. On a joined machine's board at the Mac, the click on a line's row takes the joined jump, as a
+task's row does (`addons/peers/origin.py`, `found`, through `jump.named`; decision 11).
 
 ## Tasks
 
@@ -120,7 +126,8 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    module (`--order NAME`, `--ask`, `--off`, printing `line` and `recorded`), the session noun's
    list of verbs, and `src/lem/app/tasks/open.py` (remove the line file of the caller's pane, by
    `AGTERM_SESSION_ID` and `AGTERM_PANE_ID`, once the record is made, also when the open finds the task made already; a refused open removes
-   nothing). The short words of each kind ("here or new?", "which task is NAME?", "your ask in
+   nothing). The record keeps the session's name as agterm gave it at the write (decision 10). The
+   short words of each kind ("here or new?", "which task is NAME?", "your ask in
    your words?") live with the record type, so the board and `lem waiting` say the same.
 2. **The look and `lem waiting`.** Criteria 3, 5. Tests after: where the lines enter the look
    decides where their tests belong. Files: `src/lem/app/owner/looking.py` (`Looked` gets the
@@ -134,9 +141,10 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    line for each line of an open, before the task lines: "SLUG: here or new? In session NAME at
    the Mac."; "Nothing waits for you." only with neither), `src/lem/board/counts.py` and
    `src/lem/board/count_look.py` (the switcher's and `/api/workspaces`' `waits` count the lines),
-   and the removal in the duty that keeps the state folder (`board/duties/prune.py`, last of
-   the tick, `duties/runner.py`): it reads every window itself in that duty, never a list a page
-   keeps, and removes a line's file only when agterm listed no such pane and the line's moment is
+   and the removal in a duty of its own that runs at each tick of the server's duties
+   (`board/duties/`, one module in `DUTIES` of `duties/runner.py`, every `TICK`, 20 seconds; not
+   the hourly keeping, `duties/prune.py`, decision 13): it reads every window itself in that duty,
+   never a list a page keeps, and removes a line's file only when agterm listed no such pane and the line's moment is
    before the moment of that read, so that a line written after the read stays for the next tick;
    a read that does not give the list removes nothing.
 3. **The board's row, its counts and its click.** Criteria 1, 3, 4, 5. Tests after: the row's
@@ -157,7 +165,10 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    `POST /{host}/{workspace}/lines/{session}/session`, beside the task's, whose endpoint answers
    as `session.py` does (`jump.answered`): it refuses through the door (`jump.DOOR`) and a
    session that holds no line of the workspace, found in `lines/` and not in the task records
-   (`jump.NONE`'s words), opens nothing, writes no journal, and selects S; and the port's
+   (`jump.NONE`'s words), opens nothing, writes no journal, and selects S; `jump.named` also
+   finds the session of a line of the workspace in `lines/`, so that a joined machine's board
+   takes the line's row through the joined jump as it takes a task's row
+   (`addons/peers/origin.py`, `found`; decision 11); and the port's
    `select` (`src/lem/adapters/terminal_agterm.py`) finds the session in the command's window,
    else in any open window of this Mac (`AgtermLooks.anywhere`), and names its window to agterm
    (`agtermctl session select --target ID --window WINDOW`), so that S in a second window is
@@ -176,8 +187,8 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    - `skills/lem/stages/new.md`, "Open the task": step 2 says that `lem session place` puts the
      line on the board as a wait until the open, not that nothing of it goes to the board; step 1
      runs `lem session line TICKET --ask` for the no-tracker ask and asks its line; step 3 runs
-     `lem session line SLUG --order NAME` for each name that fits no task, `--off` for an answered
-     name while others wait, and says that `lem task open` takes the lines off; a request he drops
+     `lem session line SLUG --order NAME` for each name that fits no task, `--off` for each name at
+     his answer to it, and says that `lem task open` takes the lines off; a request he drops
      before the open, or one whose open refuses for good, runs `lem session line --off`.
    - `docs/board.md`, `docs/phone.md`, `docs/when-lem-needs-you.md`: Waits for you shows the rows
      of tasks and the lines of an open that wait, with what the click does at the Mac and on the
@@ -214,7 +225,8 @@ The list, as the reviewer gave it:
    - The defender: a list agterm does not give is a fault by the owner's "Agterm is never down"
      (2026-12-02), which the board shows (`app/owner/sessions.py`, `sessions_of`), and the row
      still shows the slug and the question.
-   - The decision: the ladder's, below.
+   - The decision: the gate, checkable by criterion 4 (decision 10): B, the line's record keeps
+     the session's name from its write, and the row takes the live name, else the record's.
 4. **How the click selects S in a second window, and from a joined page.** Repaired (5d6fb02ee,
    at the cause): a route of the line's own, and the port's `select` finds S in any window. Held
    a second time, not refuted: a design choice.
@@ -224,7 +236,8 @@ The list, as the reviewer gave it:
      finds the session of a line of the workspace". The window's id is a detail: `windowed`
      reads it in its own `window list` loop.
    - The defender: no refutation of the joined case.
-   - The decision: the ladder's, below.
+   - The decision: the gate, checkable by criterion 4 (decision 11): B, `jump.named` also finds
+     the session of a line, so the joined jump takes the line's row.
 5. **An answered line stays until the open.** Repaired (9a555104e, at the cause): a line of a
    later step takes off the earlier steps' lines, and an open refused for good runs `--off`. Held
    a second time: a design choice.
@@ -235,7 +248,8 @@ The list, as the reviewer gave it:
    - The defender: the session waits on him then (`stages/new.md`, step 3, "open with the one key
      he names"), so the row stands for a wait that is real and goes at the open; the input joins
      two keys the open refuses together.
-   - The decision: the ladder's, below.
+   - The decision: the gate, cheap (decision 12): B, the session takes each order line off at
+     his answer to it; the open takes off what is left.
 6. **Which look removes a gone pane's file, and on which read.** Repaired (4ccc4e575): the lines
    are read at every tick, also in `snapshot.with_files`, and the keeping duty removes a file only
    with its own read and only when the line is older than that read. A layer over the deletion,
@@ -245,7 +259,8 @@ The list, as the reviewer gave it:
      duty's next run (`board/duties/prune.py`, once an hour, `HOUR`) shows the row again, since
      the file is still there (`board/life.py`, `turns_of`, runs the watch and the duties apart).
    - The defender: the moment check guards a new file; the deletion rests on criterion 5.4.
-   - The decision: the ladder's, below.
+   - The decision: the gate, checkable by criterion 5, case 4 (decision 13): B, a duty at each
+     tick of the server's duties removes the file, with its own read and the moment check.
 7. **What proves criterion 6 on a new state folder.** Settled: the store writes through
    `store/guard.py`'s `writable`, and criterion 6's test runs the code of the release's tag in a
    child Python, as `tests/contract/test_split_read_by_release.py` does (89e4b43cb). Settled by the
