@@ -375,7 +375,7 @@ strong:is(.emphasis, .accent, .marker) {
   font-size: 14px;
 }
 .prompt b { color: var(--accent-ink); white-space: nowrap; }
-.receipt p { margin: 5px 0 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.receipt p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; color: var(--dim); }
 
 /* Four links from the opening to the cases below. Each picture shares the field's palette. */
 .difference .story { text-align: center; }
@@ -608,7 +608,6 @@ strong:is(.emphasis, .accent, .marker) {
 .receipt tr > :last-child { text-align: right; }
 .receipt code { color: var(--accent-ink); font-size: 13px; }
 .passed { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
-.receipt p { color: var(--dim); margin-top: 8px; }
 /* Show the verdict before the test case. Use the native disclosure for its proof. */
 .case-study { text-align: center; }
 .two-readings {
