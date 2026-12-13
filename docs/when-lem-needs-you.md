@@ -317,7 +317,8 @@ These stops still wait for you.
 - [The review's stop](#the-reviews-stop) asks you what to do after three rounds with a must-fix.
 - Your words put the task after a task that Lem does not have, such as "after export-notes
   lands". Then no task opens, and the terminal where you typed `/lem new` asks you: "Which task is
-  export-notes? Name the task, or say no order."
+  export-notes? Name the task, or say no order." The board shows the line until your answer
+  ([Before the task exists](#before-the-task-exists)).
 
 Lem asks one line for each name that fits no task, and each answer applies only to its name.
 Name a task, and the task waits until that task lands. Say "no order", and Lem drops the order of
@@ -548,9 +549,11 @@ Three messages in your Inbox ask you nothing:
 
 Type `/lem` for one list, at once. Each thing that waits for you is one line: the task, what
 waits, and where you answer it. That place is the session of the task, its thread in your Inbox,
-or the address of the pull request. For example:
+or the address of the pull request. A [line of `/lem new`](#before-the-task-exists) that
+waits before its task exists is one line too, with the session that asks it. For example:
 
 ```text
+plan-limit-chip-fits-the-card: here or new? In session shop-notes at the Mac.
 gift-note-in-export: Approve the criteria. In the session of gift-note-in-export.
 export-dates: Merge the pull request #44. At https://github.com/OWNER/REPO/pull/44.
 ```
@@ -559,8 +562,9 @@ With nothing that waits, the line is "Nothing waits for you." When Lem cannot se
 GitHub, a last line says so. A question that a task asks after your yes is not on the list: the
 Inbox shows it.
 
-The most urgent thing comes first: breakers and stopped sessions, then questions and other waits,
-then plans to read, then merges. In a group, the oldest wait comes first.
+The lines of `/lem new` come first. Then the most urgent thing comes first: breakers and stopped
+sessions, then questions and other waits, then plans to read, then merges. In a group, the oldest
+wait comes first.
 
 A task is on the list only while it waits for you: not while its session works on your answer.
 A careful change that the merge agent merged is in **Done**, and its Overview shows the review of
@@ -569,7 +573,8 @@ in the board's [**Backlog**](board.md#the-reviewers-items), and [a message](#wha
 tells you about it.
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
-thing. Click a row to go to the session of its task.
+thing. Click a row to go to the session of its task, or to the session that asks a line of
+`/lem new`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/task-dark.png">
@@ -577,6 +582,28 @@ thing. Click a row to go to the session of its task.
 </picture>
 
 *A task on the board, on its Overview. The picture shows demo data.*
+
+### Before the task exists
+
+`/lem new` can ask you a line before its task exists. The line waits in the session where you
+typed the request. These are the three lines:
+
+- Where the shape runs: "Shape plan-limit-chip-fits-the-card here or in a new session?
+  (here/new)"
+- The task that the order of an [autonomous task](#an-autonomous-task) names, when Lem does not
+  have it: "Which task is export-notes? Name the task, or say no order."
+- Your ask in your words, when you give a ticket and your project has no tracker: "This project
+  has no tracker, so Lem cannot read MBZ-12: what is the ask, in your words?"
+
+While the line waits, it has a row in **Waits for you** on the board, before the rows of the
+tasks, and `/lem` lists it first. The row names the session that asks, as "Waits in session
+shop-notes at the Mac". At the Mac, click the row to go to that session. On your phone, the row
+has no link ([Where you answer](board.md#where-you-answer)).
+
+Your answer takes the row off. When your words are not an answer, the session asks the line
+again, and the row stays. When you drop the request, the row goes. When the session closes before
+your answer, the row goes, and nothing asks you again: type the request again where you want it.
+A session outside agterm puts no line on the board.
 
 ## The words of the pages
 

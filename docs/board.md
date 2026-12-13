@@ -96,7 +96,11 @@ show the next try again.
   that is not green is marked for you on that line. When its merge waits for you, its card shows
   in "Waits for you" with the chip "not green".
 - **Waits for you** (`W`): what must I do?
-  [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task.
+  [What waits for you](when-lem-needs-you.md#what-waits-for-you), one row for each task. A
+  [line of `/lem new`](when-lem-needs-you.md#before-the-task-exists) that waits for your answer
+  has a row too, before the rows of the tasks. It is not a task, so it has no card and no
+  column on **Tasks**. The count of "Waits for you" in the sidebar, the title of the page and the
+  top bar of your phone counts these rows too.
 - **Backlog** (`B`): what waits for later? The [reviewer's items](#the-reviewers-items), then the
   backlog in groups by worth, each item with the day it was added when it names one. Click the
   name of a group to fold or open it. At first, the reviewer's items and "Worth doing" are open,
@@ -152,7 +156,7 @@ the page. When the file hides the list, as on a phone, **The files** goes back t
 
 ## Where you answer
 
-The board only shows your tasks. It has no form and no button that answers, starts or merges.
+The board only shows your tasks and what waits for you. It has no form and no button that answers, starts or merges.
 It sends no notifications: the [Plannotator Inbox](phone.md#answer-from-the-inbox) sends them to
 your phone.
 Each row of "Waits for you" says where you answer it. Each question has one place
@@ -172,6 +176,10 @@ thread in your Inbox.
   a question of the Inbox. A row of a talk with only a line or the criteria, which did not move,
   has no link. A row of a task with no session has **Open a session at the
   Mac**.
+- **The row of a line of `/lem new`** names the session that asks the line, as "Waits in session
+  shop-notes at the Mac". At the Mac, click the row: Lem goes to that session in agterm, in any
+  agterm window of your Mac, and opens nothing. Type your answer there. On your phone, the row has
+  no link.
 
 A question that a task asks after your yes to its criteria has no row. It is only in the task's
 thread in the Inbox, and the task's session shows one line with the link to the thread.
