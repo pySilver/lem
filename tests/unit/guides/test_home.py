@@ -17,10 +17,11 @@ INSTALL = (
     "claude plugin marketplace add pySilver/lem --scope project",
     "claude plugin install lem@lem --scope project",
 )
-# The landing page holds the pitch, the install and the names of the guides: 190 words on
-# 2026-11-27, 231 on 2026-12-07 with the line on a decision. One paragraph of a guide on it would
-# take it over this bound.
-LANDING_WORDS = 240
+# The landing page holds the pitch, the install, the names of the guides and short sections with
+# their figures, each a pitch line that links to a guide: 190 words on 2026-11-27, 231 on
+# 2026-12-07 with the line on a decision, 1035 on 2026-12-13 with the sections. One paragraph of a
+# guide on it would take it over this bound.
+LANDING_WORDS = 1045
 CONFIG = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))
 NAV = [next(iter(entry.values())) for entry in CONFIG["project"]["nav"]]
 
@@ -71,12 +72,17 @@ def test_the_landing_page_links_each_page_of_the_docs_and_holds_no_guide_text(
         if tag.name == "a" and "href" in tag.attributes
     }
     docs = {link for link in links if link.startswith("docs/")}
-    assert docs == {
+    pages = {link for link in docs if "#" not in link}
+    assert pages == {
         "docs/" if name == "index.md" else f"docs/{name.removesuffix('.md')}/"
         for name in NAV
     }
-    for link in docs:
+    for link in pages:
         assert (landing / link / "index.html").is_file(), link
+    for link in docs - pages:
+        page, anchor = link.split("#", 1)
+        assert page in pages, link
+        assert anchor in built.read(landing / page / "index.html").ids, link
     count = len(
         [word for word in visible(home(landing)).split() if re.search(r"\w", word)]
     )
