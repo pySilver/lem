@@ -37,16 +37,16 @@
     </picture>
   </div>
   <div class="words">
-    <h1 class="lead">Come back to a reviewed pull request.</h1>
+    <h1 class="lead">Come back to a <span class="marker">reviewed pull request</span>.</h1>
     <p class="for">Describe the change. A team of agents takes it from there.</p>
-    <p class="sub">Lem builds, tests and reviews it in your own repository, and asks for you only when it must. The pull request gives you the verdict up front, and every call Lem made on the way is written down.</p>
+    <p class="sub">Lem builds, tests and reviews it in your repository, and asks for you only when it must. Every call it makes is written down.</p>
     <div class="install" aria-label="Install">
       <div class="cmd"><code>brew install pySilver/tap/lem</code><button class="copy" type="button">Copy</button></div>
       <div class="cmd"><code>claude plugin marketplace add pySilver/lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
       <div class="cmd"><code>claude plugin install lem@lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
     </div>
     <p class="needs">Lem needs a Mac and a GitHub repository, and runs in <a href="https://agterm.com">agterm</a>; <a href="docs/install/">Install</a> lists the rest. Run the first line once. For Claude Code, run the other two in your repository, then type <code>/lem init</code>. On Codex? <a href="docs/install/#set-up-codex">Set it up here</a>.</p>
-    <p class="where">All <span class="green">1,740 tests passed</span> on <a href="#built">this pull request</a>. Lem still said <span class="not-green">not green</span>.</p>
+    <p class="where"><span class="green">1,740 tests passed</span> on one of Lem’s own pull requests, and Lem still said <span class="not-green">not green</span>. <a href="#built">Here’s why.</a></p>
     <p class="actions">
       <a class="button primary" href="docs/">Read the docs</a>
       <a class="button" href="docs/install/">Install, step by step</a>
@@ -111,8 +111,8 @@
   <div class="part difference">
     <div class="story">
       <h3 id="difference">Nobody grades their own homework</h3>
-      <p>A lone coding agent writes the code, runs its own tests and tells you it’s done. That makes you the only real reviewer, and each time the agent is unsure, it stops and waits for you.</p>
-      <p>Lem splits the job between agents that check each other, and keeps your attention for the calls that are really yours.</p>
+      <p>A lone coding agent writes the code, tests it and calls it done. You become the only reviewer, and every doubt waits for you.</p>
+      <p>Lem splits the job between <strong class="marker">agents that check each other.</strong></p>
     </div>
 
     <ul class="examples">
@@ -129,7 +129,7 @@
           </svg>
           <h4>Your rules settle it</h4>
         </a>
-        <p>When a choice comes up during the build, your rules and tests answer first. A close call goes to a panel of agents, not to you.</p>
+        <p><strong class="accent">Your rules and tests</strong> answer first. A close call goes to a panel of agents, not to you.</p>
       </li>
       <li>
         <a href="#approve">
@@ -144,7 +144,7 @@
           </svg>
           <h4>You know what you approve</h4>
         </a>
-        <p>Before you approve a larger task’s criteria, you get a short page: the decision on top, then one real example, step by step.</p>
+        <p>Before you approve a larger task’s criteria, you get a short page: the decision on top, then one real example.</p>
       </li>
       <li>
         <a href="#review">
@@ -161,7 +161,7 @@
           </svg>
           <h4>The tests get checked too</h4>
         </a>
-        <p>A fresh reviewer makes sure each acceptance test fails on the old code for the right reason. Another agent reads the whole pull request.</p>
+        <p>A fresh reviewer makes sure each acceptance test fails on the old code for the right reason.</p>
       </li>
       <li>
         <a href="#built">
@@ -177,7 +177,7 @@
           </svg>
           <h4>Green means green</h4>
         </a>
-        <p>Passing tests aren’t enough. If Lem approved the criteria without you, the pull request says <span class="not-green">not green</span> and tells you why.</p>
+        <p>If a task ran without you and Lem approved its criteria, the pull request says <span class="not-green">not green</span> and tells you why.</p>
       </li>
     </ul>
   </div>
@@ -185,9 +185,9 @@
   <div class="part spread attention">
     <div class="story">
       <h3 id="focus">Keep your place</h3>
-      <p>Lem works in its own terminal sessions and never steals your focus, not even when it needs you. Once you’ve agreed on what to build, the build asks you nothing.</p>
-      <p>If your rules leave a choice open, agents can vote, argue both sides or call in experts. Lem writes down what it picked, so you can read it later.</p>
-      <p>Lem stops and asks only when it must: before a step that can’t be undone, or when no option keeps what you approved.</p>
+      <p>Lem works in its own sessions and <strong class="marker">never steals your focus.</strong> Once you agree on what to build, <strong class="emphasis">the build asks you nothing.</strong></p>
+      <p>Open choices go to agents that vote, argue both sides or call in experts. Lem writes down what it picked.</p>
+      <p>It stops before a step that can’t be undone, or when no option keeps what you approved.</p>
     </div>
 
     <figure class="tracks">
@@ -234,16 +234,16 @@
     </figure>
 
     <div class="story">
-      <p>Every question waits in exactly one place. Answer a quick one right in the terminal. During an interview, a page of questions opens over your session, and it’s already in your <a href="docs/phone/#answer-from-the-inbox">Inbox</a> if you step away.</p>
-      <p>Lost track? Each row in the board’s <a href="#board">Waits for you</a> tells you where to answer.</p>
+      <p><strong class="accent">Every question waits in one place:</strong> the terminal, a page over your session, or your <a href="docs/phone/#answer-from-the-inbox">Inbox</a> when you step away.</p>
+      <p>The board’s <a href="#board">Waits for you</a> shows where to answer.</p>
     </div>
   </div>
 
   <div class="part spread approval">
     <div class="story">
       <h3 id="approve">See what your yes means</h3>
-      <p>Lem turns your request into acceptance criteria in plain words. After an interview, agents read them as the people the change affects, and others check them against the code.</p>
-      <p>Before you approve the criteria of a larger task, a <a href="docs/when-lem-needs-you/#the-explainer-page">short page</a> puts the decision first. You see one case step by step, with a picture where it helps. The reasons stay folded until you open them. The pull request comes with a page of its own that opens with green or not green, and why.</p>
+      <p>Lem writes the criteria in <strong class="emphasis">plain words.</strong> Agents read them as the people the change affects, and check them against the code.</p>
+      <p>Before you approve the criteria of a larger task, a <a href="docs/when-lem-needs-you/#the-explainer-page">short page</a> puts <strong class="marker">the decision first.</strong> You see one case step by step, with a picture where it helps. The reasons stay folded until you open them. The pull request comes with a page of its own that opens with green or not green, and why.</p>
     </div>
 
     <figure class="criteria paper">
@@ -267,14 +267,14 @@
       </table>
       <details>
         <summary>Why leave the cell blank?</summary>
-        <p>Your project’s export rule says a missing note leaves the cell empty. With <code>--auto</code>, Lem follows the rule and notes the decision in the pull request.</p>
+        <p>Your export rule says a missing note leaves the cell empty. With <code>--auto</code>, Lem follows it and notes the decision.</p>
         <code class="prompt">/lem new export the notes in date order <b>--auto</b></code>
       </details>
     </figure>
 
     <div class="story">
-      <p>The <a href="docs/pull-request/">pull request</a> lists every decision Lem made for you, with its reason, and you can overrule any of them. When a decision can be reversed, the board’s <strong>To undo</strong> shows how.</p>
-      <p>At merge time, the <a href="docs/merge/#the-merge-review">merge review</a> tells you what changed and why.</p>
+      <p>The <a href="docs/pull-request/">pull request</a> lists every decision Lem made for you, with its reason. Overrule any of them.</p>
+      <p>At merge time, the <a href="docs/merge/#the-merge-review">merge review</a> tells you <strong class="accent">what changed and why.</strong></p>
     </div>
   </div>
   </section>
@@ -282,9 +282,9 @@
   <section class="review" aria-labelledby="review">
     <div class="story">
       <h2 id="review">Who checks the work</h2>
-      <p>Your repository decides what gets checked and what must never break. A task’s branch can’t loosen those rules.</p>
-      <p>Every <a href="docs/settings/#seats">seat</a> can run its own agent and model, so one model family can write the code and another can review it.</p>
-      <p>A simple rename can take the <a href="docs/flow/#the-fast-track">fast track</a>: one builder, your checks, one independent review. Bigger work takes the <a href="docs/flow/#the-standard-track">standard track</a>, where every acceptance criterion needs a test or a stated reason to go without one.</p>
+      <p><strong class="emphasis">Your repository decides</strong> what gets checked and what must never break. A branch can’t loosen that.</p>
+      <p>Every <a href="docs/settings/#seats">seat</a> can run <strong class="accent">its own agent and model:</strong> one family writes, another reviews.</p>
+      <p>A plain rename can take the <a href="docs/flow/#the-fast-track">fast track</a>. Bigger work takes the <a href="docs/flow/#the-standard-track">standard track</a>, where every criterion needs <strong class="marker">a test or a reason.</strong></p>
     </div>
     <ol class="people">
       <li>
@@ -296,7 +296,7 @@
           <use href="#sheet" transform="translate(51 48)"/>
         </svg>
         <h3>Careful plan</h3>
-        <p>A risky plan gets argued out before any code is written, and the two sides can be different models.</p>
+        <p>A risky plan is argued out before any code. The two sides can be different models.</p>
       </li>
       <li>
         <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
@@ -309,7 +309,7 @@
           </g>
         </svg>
         <h3>Builder and tester</h3>
-        <p>On the standard track, one agent writes the code and another writes the tests it needs.</p>
+        <p>On the standard track, one agent writes the code and another writes the tests.</p>
       </li>
       <li>
         <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
@@ -321,7 +321,7 @@
           </g>
         </svg>
         <h3>Fresh reviewer</h3>
-        <p>Makes sure every acceptance test fails on the old code, and for the right reason.</p>
+        <p>Checks that each acceptance test fails on the old code for the right reason.</p>
       </li>
       <li>
         <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
@@ -331,7 +331,7 @@
           <use href="#pull" transform="translate(28 43)"/>
         </svg>
         <h3>Merge agent</h3>
-        <p>Reads each pull request Lem opens, and its diff, before Lem <a href="docs/merge/">merges</a> it.</p>
+        <p>Reads every pull request Lem opens, and its diff, before the <a href="docs/merge/">merge</a>.</p>
       </li>
     </ol>
   </section>
@@ -356,13 +356,13 @@
         <p class="not-green">Not green.</p>
       </div>
     </div>
-    <p class="reason">Lem had approved the criteria on its own, so it handed the merge back to its owner.</p>
-    <p class="source">Lem is built with Lem. It has merged at least <a href="https://github.com/pySilver/lem/commits/main/">202 of its own pull requests</a> into <code>main</code>.</p>
+    <p class="reason"><strong class="accent">Lem had approved the criteria on its own,</strong> so it handed the merge back.</p>
+    <p class="source">Lem is built with Lem: <a href="https://github.com/pySilver/lem/commits/main/">202+ of its own pull requests</a> merged.</p>
     <details class="paper receipt">
       <summary>What the reviewers caught</summary>
-      <p>On the fast track, this change lets the reviewer start while the checks are still running. Agents from two model families reviewed the same diff, each on its own.</p>
-      <p>The reviewer from the second family found a locking bug that could let two test runs fight over the same port.</p>
-      <p>A new test tried to submit a draft as the final review. It failed on the old code and passed on the branch, which looked right.</p>
+      <p>This change lets the fast track’s reviewer start while the checks run. Agents from two model families reviewed it, each on its own.</p>
+      <p>The second family found a locking bug: two test runs could fight over one port.</p>
+      <p>A new test failed on the old code and passed on the branch. It looked right.</p>
       <table>
         <thead><tr><th>Version</th><th>Result</th><th>Error code</th></tr></thead>
         <tbody>
@@ -370,7 +370,7 @@
           <tr><th scope="row">Branch</th><td>Refused</td><td><code>early-answer</code></td></tr>
         </tbody>
       </table>
-      <p><a href="https://github.com/pySilver/lem/blob/5ff1581862bc984c6f0e4cf0ced0e57d3617e9bb/docs/plans/2026-12-12-first-read-starts-with-the-checks.md?plain=1#L32-L33">The reviewer asked why.</a> Both versions refused the draft, and only the error code differed. The test didn’t show that the change fixed anything, so Lem dropped it.</p>
+      <p><a href="https://github.com/pySilver/lem/blob/5ff1581862bc984c6f0e4cf0ced0e57d3617e9bb/docs/plans/2026-12-12-first-read-starts-with-the-checks.md?plain=1#L32-L33">The reviewer asked why.</a> Both versions refused the draft, only with a different error code. The test proved no fix, so Lem dropped it.</p>
     </details>
   </section>
 </div>
@@ -379,9 +379,9 @@
   <div class="spread branches">
     <div class="story">
       <h2 id="parallel">Run several changes at once</h2>
-      <p>Every task gets its own terminal session and its own Git worktree, so several changes run side by side without touching each other’s edits. Inside a <a href="docs/features/">feature</a>, each part waits only for the parts its plan names.</p>
-      <p>On the standard track, each phase starts with a fresh agent, so a long task doesn’t drag a tired context along. The new agent picks up from a written handoff, with no recap from you.</p>
-      <p>At <a href="docs/night/">night</a>, Lem can turn a backlog item into a pull request while you sleep. You decide whether it goes in.</p>
+      <p>Every task gets its own session and Git worktree, so changes run side by side. Inside a <a href="docs/features/">feature</a>, each part waits only for what its plan names.</p>
+      <p>On the standard track, each phase starts with <strong class="accent">a fresh agent</strong> and a written handoff, so a long task never drags a tired context along.</p>
+      <p>At <a href="docs/night/">night</a>, Lem can turn a backlog item into <strong class="marker">a pull request while you sleep.</strong></p>
     </div>
 
     <figure class="apps">
@@ -462,8 +462,8 @@
 <section class="board-story waits" aria-labelledby="board">
   <div class="story">
     <h2 id="board">What waits for you</h2>
-    <p>One <a href="docs/board/">board</a> shows your active tasks and who acts next. When a merge is yours, you get a short page with <span class="green">green</span> or <span class="not-green">not green</span> at the top. If Lem asks again after new commits, the page shows what changed since your last review.</p>
-    <p>You can read the review and approve the merge from your <a href="docs/phone/">phone</a>, in your <a href="docs/phone/#answer-from-the-inbox">Inbox</a>.</p>
+    <p>One <a href="docs/board/">board</a> shows your active tasks and who acts next. A merge that is yours opens with <strong class="emphasis"><span class="green">green</span> or <span class="not-green">not green</span></strong> on top.</p>
+    <p>Read the review and approve the merge from your <a href="docs/phone/">phone</a>.</p>
   </div>
 
 <figure class="showcase">
@@ -492,7 +492,7 @@
       <p class="eyebrow">Start</p>
       <ul>
         <li><a href="docs/">Overview</a></li>
-        <li><a href="docs/install/">Install</a></li>
+        <li><a href="docs/install/"><strong class="emphasis">Install</strong></a></li>
         <li><a href="docs/codex/">Codex</a></li>
         <li><a href="docs/update/">Update and remove</a></li>
         <li><a href="docs/main/">Run main</a></li>

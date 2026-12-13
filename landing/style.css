@@ -310,10 +310,28 @@ footer p { margin: 0; }
 }
 .story p + p { margin-top: 8px; }
 .story code { color: var(--fg); }
+
+/* Keep short accents together when they fit. The headline can break across lines. */
+strong:is(.emphasis, .accent, .marker) {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 650;
+}
+.story .emphasis { color: var(--fg); }
+.accent { color: var(--accent-ink); }
+
+/* A soft stroke of the field's gold under each line of a marked phrase. */
+.marker {
+  color: var(--fg);
+  background: linear-gradient(179.4deg, transparent 56%, color-mix(in srgb, var(--you) 31%, transparent) 59% 88%, transparent 91%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The check result and the verdict keep their own ink. */
 .where .green, .board-story .green { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
 .not-green { color: color-mix(in srgb, var(--bad-ink) 88%, var(--fg)); white-space: nowrap; }
 .landing :is(h2, h3)[id] { scroll-margin-top: 16px; }
-.board-story > .story span { font-weight: 650; }
 .icon, .sketch, .cord {
   fill: none;
   stroke: currentColor;
@@ -414,7 +432,6 @@ footer p { margin: 0; }
 
 /* A terminal session works between the points where the owner can step in. */
 .attention .story:last-child p:first-child, .approval .story:last-child p:first-child { margin-top: 0; }
-.approval strong { white-space: nowrap; color: var(--fg); font-weight: 600; }
 .tracks { text-align: center; }
 .tracks h4 {
   margin: 0;
