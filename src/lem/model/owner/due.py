@@ -10,13 +10,17 @@ it was last fetched and takes the proposed tip as the tip: `reads` is the merge 
 them: the gap a read names is `gap` while it is due and a `wait` while its builder works; a merge
 call that GitHub's merge queue took is `merged`, the server's bookkeeping; a merge call on record
 with no answer (the reply was lost) stays his merge, whose row asks him to check GitHub. A landing
-that prepares has a step that only the world names (None here), and it is the session's.
+that prepares has a step that only the world names (None here), and it is the session's; but a
+round that opens with the server's start line (`front_round.opened`) has the record's row
+(`record_step.preparing`), which the rule gives to the server while the server's run takes it.
+The rule reads the task at the front, origin's base and who lands from the look's merge basis.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.landing import (
     careful_words,
+    front_round,
     merge_approval,
     merge_gap,
     phases,
@@ -24,6 +28,7 @@ from lem.model.landing import (
     taker,
     waits_for,
 )
+from lem.model.landing.record_step import preparing
 from lem.model.landing.world import Due
 from lem.model.owner import merging
 from lem.model.task import sync
@@ -50,12 +55,15 @@ QUEUED = Due(
 
 def due_of(look: Look) -> Due | None:
     """The task's due step from its record and the last look; None for a landing that
-    prepares, whose step only the world names. The wait on a hold of a refusal that only the
+    prepares, whose step only the world names, but the record's row of a round that the
+    server's run opened (`front_round.opened`). The wait on a hold of a refusal that only the
     owner clears (`waits_for.due`), then the stop after review rounds that keep leaving a
     must-fix, come before the due step of an open request (`opened`), so that no merge of the
     owner's or the server's is due beside the hold."""
     record = look.record
     settled = phases.settled(record)
+    if settled is None and front_round.opened(record) is not None:
+        return preparing(record)
     if settled is not None or record.task.status != "open":
         return settled
     return waits_for.due(record) or review_stop.stopped(record) or opened(look)
@@ -93,12 +101,16 @@ def gap(look: Look) -> Due | None:
 
 def facts_of(look: Look, tasks: Iterable[Task] = ()) -> taker.Facts:
     """What the rule reads beside the record: whether a part names the task, from the merge
-    basis and, for a landed task's cleanup alone, from the tasks `tasks` in hand."""
-    task = look.record.task
+    basis and, for a landed task's cleanup alone, from the tasks `tasks` in hand; and for the
+    front's run the task at the front, origin's base, who lands and whether a part names the
+    task, from the merge basis, with no read of git for the proof of the same change."""
+    task, basis = look.record.task, look.basis
     landed = task.status == "landed"
-    return taker.Facts(
-        feature=look.basis.feature or (landed and sync.named(task.slug, tasks))
+    feature = basis.feature or (landed and sync.named(task.slug, tasks))
+    front = front_round.Seen(
+        holder=basis.front, base=basis.base, land=basis.land, feature=basis.feature
     )
+    return taker.Facts(feature=feature, front=front)
 
 
 def actor_of(look: Look, tasks: Iterable[Task] = ()) -> Actor | None:
@@ -113,3 +125,13 @@ def server_merges(look: Look) -> bool:
     if found is None or found.step not in {"merge", "merged"}:
         return False
     return taker.actor(look.record, found, facts_of(look)) == taker.SERVER
+
+
+def serves_front(look: Look, tasks: Iterable[Task] = ()) -> bool:
+    """Whether the task's due step is one of the front's run on a moved base and the board's
+    server takes it (`front_round.STEPS`): the front duty starts its run then, and the task
+    has no row of its session."""
+    found = due_of(look)
+    if found is None or found.step not in front_round.STEPS:
+        return False
+    return taker.actor(look.record, found, facts_of(look, tasks)) == taker.SERVER

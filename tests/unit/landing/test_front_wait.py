@@ -48,7 +48,7 @@ def younger() -> Record:
 
 def line(record: Record, **fields: object) -> World:
     """The moved base, with the task that holds the front of the merge line of the two."""
-    holder = merge_front.front((front_task(), record))
+    holder = merge_front.front((front_task(), record), land="agent")
     return moved(front=holder, **fields)
 
 

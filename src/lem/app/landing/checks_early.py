@@ -8,7 +8,8 @@ after its look (`sessions/waking.py:sent`), but with no look at agterm's list, n
 and no wake act on record: a wake's why is a closed set that the release before reads. A refusal
 of agterm, or a task with no session on record, ends nothing: it is one line in `lem.log`, the run
 goes on, and that run has no early work, so the review reads the whole change after the checks.
-The log's module is loaded on that path only, as `store/count.py` loads it.
+The log's module is loaded on that path only, as `store/count.py` loads it. A round that the board
+server's run at the front of the merge line takes tells no line: no session works in it.
 """
 
 import importlib
@@ -19,7 +20,7 @@ from typing import TYPE_CHECKING
 from lem.app.sessions import log, seen
 from lem.kernel import folders
 from lem.kernel.errors import Refusal
-from lem.model.landing import early
+from lem.model.landing import early, front_round
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
@@ -28,8 +29,12 @@ if TYPE_CHECKING:
 
 def told_early(context: frame.Context) -> None:
     """Tell the session of a fast task the line of its early work; a refusal of agterm, or no
-    session on record, is one line in `lem.log`."""
+    session on record, is one line in `lem.log`. None in a round that the board server's run at
+    the front of the merge line takes (`front_round.runs`): its checks start no early read and
+    no draft builder in the session's pane."""
     if early.track(context.record) is not None:
+        return
+    if front_round.runs(context.record, context.world.rules.land):
         return
     slug = context.record.task.slug
     line = early.line(slug)

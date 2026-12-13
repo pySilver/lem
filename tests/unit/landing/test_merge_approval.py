@@ -160,7 +160,7 @@ LINE: dict[str, tuple[Record, bool]] = {
 def test_approval_a_red_recheck_leaves_the_merge_line(row: str) -> None:
     record, waits = LINE[row]
     assert merge_front.waits(record) is waits
-    assert (merge_front.front((record,)) == record.task.slug) is waits
+    assert (merge_front.front((record,), land="agent") == record.task.slug) is waits
 
 
 # Each reason of his that makes the merge his own: the record, and the world before the move.

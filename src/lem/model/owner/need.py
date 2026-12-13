@@ -12,6 +12,10 @@ is the server's, which waits for the tasks before it and for an empty load line.
 dropped task needs one while its worktree is there, since its cleanup is the session's, unless the
 board's server takes it by the rule of who takes a due step (`model/owner/due.py`).
 
+While the due step is one of the front's run that the board's server takes (`front_round.py`, by
+the rule of who takes a due step), the task has no `gone` and no `deaf` row: nothing waits for its
+session, and a stop of the server's run sends its own wake.
+
 A task whose session waits for the plan limit has no row of its session: no `gone`, no `deaf` and
 no guard's stop. Nothing of it waits for the owner: the session waits in its own pane, and the
 board's server sends it the wake line at a try. The card's chip says the wait instead.
@@ -54,12 +58,17 @@ def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
     if session is None or isinstance(task.hold, Parked) or session.waits is not None:
         return None
     if session.live:
-        return DEAF if session.unanswered else None
+        return DEAF if session.unanswered and not served(look, tasks) else None
     if not needs_agent(look, tasks):
         return None
     if now - max(began(task), session.since) < GRACE:
         return None
     return "gone"
+
+
+def served(look: Look, tasks: Mapping[str, Task]) -> bool:
+    """Whether the task's due step is one of the front's run that the board's server takes."""
+    return due.serves_front(look, tasks.values())
 
 
 def began(task: Task) -> Moment:
@@ -69,8 +78,11 @@ def began(task: Task) -> Moment:
 
 
 def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
-    """Whether the task's phase needs an agent in its session now."""
+    """Whether the task's phase needs an agent in its session now: never while its due step is
+    one of the front's run that the board's server takes."""
     task = look.record.task
+    if served(look, tasks):
+        return False
     if task.status in ENDED:
         cleaned = task.status in CLEANED and look.worktree
         return cleaned and due.actor_of(look, tasks.values()) != taker.SERVER

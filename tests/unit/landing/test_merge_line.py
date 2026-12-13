@@ -1,8 +1,8 @@
-"""The merge line (`model/landing/merge_front.py`): of the tasks whose approval waits in the
-line, one in its recheck on the moved base holds the front while the run goes on, and then the
-oldest approval; a red run or a stopped run gives the front to the next approval; while a task
-holds the front, every other merge is refused with `front`, and an approved task behind it
-starts no run of its own."""
+"""The merge line (`model/landing/merge_front.py`): of the tasks whose approval, or the merge
+agent's read that says merge, waits in the line, one in its recheck on the moved base holds the
+front while the run goes on, and then the oldest approval; a red run or a stopped run gives the
+front to the next approval; while a task holds the front, every other merge is refused with
+`front`, and an approved task behind it starts no run of its own."""
 
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -48,8 +48,9 @@ def approved(found: Record, at: datetime = MOMENT) -> Record:
 
 def waiting(slug: str, at: datetime) -> Record:
     """The open task `slug`, its checks passed on origin's base before the move, approved at
-    `at`."""
-    return approved(named(opened(), slug), at)
+    `at`, with no read of the merge agent, whose "merge" would put it in the line by the
+    moment of that read too."""
+    return approved(named(opened(reads=()), slug), at)
 
 
 def rechecking(
@@ -111,14 +112,19 @@ FRONTS: dict[str, tuple[tuple[Record, ...], str | None]] = {
         (ran_again(stopped(rechecking())), waiting("task-a", LATER)),
         "task-z",
     ),
-    "no approval": ((named(opened(), "task-z"),), None),
+    # `opened` gives the merge agent's read saying merge, which holds the front by itself
+    # (criterion 2): with no read and no approval, nothing waits in the line
+    "no approval and no read that says merge": (
+        (named(opened(reads=()), "task-z"),),
+        None,
+    ),
 }
 
 
 @pytest.mark.parametrize("row", FRONTS)
 def test_merge_line_the_task_at_the_front(row: str) -> None:
     records, front = FRONTS[row]
-    assert merge_front.front(records) == front
+    assert merge_front.front(records, land="agent") == front
 
 
 def ready() -> Record:

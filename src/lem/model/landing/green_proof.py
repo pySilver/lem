@@ -35,6 +35,12 @@ The known limits: when a test's exit on the base changes between two runs and no
 comes (a clean rebase carries the review), the request is not green with the reason that no
 review judged the test, which is the safe side. And a clean rebase carries the verdicts to the
 new run's branch output, which no review read: a skip that the base brought is not seen there.
+
+The owner's approval and the merge agent's read keep the digest of the criteria with their tests
+at the moment of the authority (`criteria_digest`), and the server's run of the front of the merge
+line is the server's only while the digest of now is the same (`front_round.py`): `contract.mark`
+holds no test, and an edit of only the tests is taken with no new approval
+(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, decision 19).
 """
 
 from collections import Counter
@@ -54,6 +60,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.record import Record
     from lem.records.red import Proved, RedTest
+    from lem.records.task import Task
 
 # The characters of a digest that a refusal names, and the words of the refusal of an answer
 # that does not give one verdict for each test of the proof on record.
@@ -76,6 +83,12 @@ UNJUDGED = (
     "criterion {0}: no review said whether its test `{1}` failed on the base because the "
     "change is absent"
 )
+
+
+def criteria_digest(task: Task) -> str:
+    """The digest of the task's criteria with their tests: each criterion's number, sentence,
+    case, chart, part, and its tests (command and files) or why it has none."""
+    return files.digest(msgspec.json.encode(task.criteria.criteria))
 
 
 def evidence(test: RedTest) -> str:

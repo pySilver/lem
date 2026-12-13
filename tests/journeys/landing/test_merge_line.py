@@ -9,6 +9,7 @@ test's origin. The clock runs two seconds ahead from the second approval on, so 
 approvals never fall in one second of a record's moment, where the slug decides the order.
 """
 
+import json
 import os
 from dataclasses import replace
 from datetime import timedelta
@@ -28,7 +29,9 @@ from journeys.test_skeleton import (
     teammate,
 )
 from lem.app.landing.propose_picture import MARK, lems
+from lem.cli import lazy
 from lem.kernel import clock
+from lem.model.landing.propose_runs import SHORT
 
 if TYPE_CHECKING:
     import pytest
@@ -39,9 +42,13 @@ if TYPE_CHECKING:
 FIRST = "the-approved-first"
 
 
-def proposed(capsys: pytest.CaptureFixture[str], task: World) -> None:
+def proposed(
+    capsys: pytest.CaptureFixture[str], task: World, *, notes: bool = False
+) -> None:
     """The task's journey up to its merge: its pull request and the merge agent's read, with a
-    file of its own beside the skeleton's change, so that the two merges differ."""
+    file of its own beside the skeleton's change, so that the two merges differ; with `notes`,
+    the notes of the pull request in the task's folder before its first page, where the session
+    keeps them (`stages/land.md`) and the server's run of the front proposes with them again."""
     for verb, step in JOURNEY:
         if verb == "merge":
             break
@@ -51,6 +58,8 @@ def proposed(capsys: pytest.CaptureFixture[str], task: World) -> None:
             path = task.worktree / f"{task.slug}.md"
             path.write_text(task.slug)
             run_git(task.worktree, "add", path.name)
+            if notes:
+                (task.task_folder / "notes.md").write_text("none\n")
         envelope = step(capsys, task)
         assert envelope["ok"], envelope
 
@@ -165,3 +174,62 @@ def test_two_approved_tasks_on_a_moved_base_merge_one_at_a_time_in_the_order_of_
             "owner",
         )
         assert run_git(first.repo.origin, "show", f"main:{task.slug}.md") == task.slug
+
+
+def test_the_board_servers_run_takes_the_front_through_a_clean_rebase_and_merges_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Criterion 1 of `docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`: the
+    owner approved the task's tip, and a teammate's commit moves the base under it. The board's
+    run of the front (`lem land run SLUG --front`, the process its front duty starts) rebases
+    it, runs the checks once on the new base, keeps the merge page, pushes the new tip and
+    proposes it, with no stop line; the merge agent reads nothing again, the pull request says
+    that Lem rebased it, and the server merges it under his approval."""
+    task = made(tmp_path, monkeypatch)
+    proposed(capsys, task, notes=True)
+    before = tip(task)
+    old = task.record()["landing"]["proposed"]["base"]
+    reads = len(task.record()["landing"]["reads"])
+    moved = task.repo.outside_commit("main", {"order.md": b"a teammate's base\n"})
+    refused = his_merge(capsys, task, monkeypatch)
+    assert refused["refusal"]["code"] == "base", refused
+    assert due(capsys, task) == "start"
+    # the run the board's front duty starts as a process of its own
+    code = lazy.main(
+        ["--repo", str(task.checkout), "land", "run", task.slug, "--front"]
+    )
+    told = capsys.readouterr()
+    assert code == 0, told.err
+    ran = json.loads(told.out)
+    steps = ["start", "base", "checks", "explainer", "propose"]
+    assert ran["result"]["ran"] == steps, ran
+    found = task.record()
+    landing = found["landing"]
+    after = tip(task)
+    assert after != before
+    assert (landing["proposed"]["base"], landing["pushed"]) == (moved, after)
+    assert (landing["checked"]["outcome"], landing["checked"]["base"]) == (
+        "passed",
+        moved,
+    )
+    number = landing["pull"]["number"]
+    # the new tip is pushed to the task's own branch, which the pull request shows
+    assert task.forge.fresh(task.forge.pulls[number]).head == after
+    # the checks ran once in the round the run started
+    began = landing["started"]["at"]
+    ends = [
+        one
+        for one in found["journal"]
+        if one.get("kind") == "check-end" and one["at"] >= began
+    ]
+    assert len(ends) == 1, ends
+    # no fresh read of the merge agent: a read after the run is one carried over the rebase
+    assert all(one.get("carried_from") for one in landing["reads"][reads:])
+    # the pull request says that Lem rebased it, from the base of its proposal before onto the
+    # new one: one line of its body names both
+    body = task.forge.bodies[number].splitlines()
+    assert any(old[:SHORT] in line and moved[:SHORT] in line for line in body), body
+    assert due(capsys, task) == "merge"
+    done = merge(capsys, task, "--via", "server", "--standing")
+    assert done["ok"], done
+    assert task.forge.merge_calls == [(number, after)]

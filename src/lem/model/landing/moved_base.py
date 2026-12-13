@@ -2,30 +2,38 @@
 `checks.holds` in `preparing`).
 
 A passed run counts on a base that moved with no conflict, so a merge of another task during a
-run starts no rebase and no run by itself. Three rounds keep the strict rule: one the owner's
-approval that stands started, whose run is on the new base before his merge, while no red
-recheck's refusal waits for its fix (`merge_recheck.repair`); one the merge agent's read of
-the proposed tip asked for, which only a run on the new base answers; and one GitHub's call of
-a conflict started (`Started.conflicting`), whose tip goes onto the base GitHub merges onto, so
+run starts no rebase and no run by itself. These rounds keep the strict rule: one of a task
+whose authority holds its place in the merge line (the owner's approval on record, or the merge
+agent's read of the proposed tip that says merge for a request it may merge,
+`front_authority.cleared`), whose run is on the new base before its merge; one the merge
+agent's read asked for, which only a run on the new base answers; and one GitHub's call of a
+conflict started (`Started.conflicting`), whose tip goes onto the base GitHub merges onto, so
 that GitHub's merge cannot conflict with it again. A pull request that GitHub shows behind its
 base, which a rule of the base branch does not let merge, goes onto the new base too, whatever
-run covers its tip (`behind`). A tip that `base` put on the new base and
-that holds it is the same change as the proposal of that tip on the base its checks ran on.
+run covers its tip (`behind`).
+
+The round of a repair after the front's run stopped (`repair_round.py`: a red recheck's
+refusal, or a stop line that took the task out of the front) is strict once: its `base` takes
+origin's base as it is then before its checks, and after that one look it takes no move of the
+base while a passed run covers its tip, which `base.moved` reads (`repair_round.taken`), until
+the front's run.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.landing import (
     conflict_kept,
+    front_authority,
     merge_approval_given,
-    merge_recheck,
     mergeread,
+    repair_round,
 )
 from lem.model.landing.world import Due
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.landing.record import Landing
+    from lem.records.record import Record
 
 CONFLICTING = (
     "GitHub called the pull request conflicting, and its run is on origin's base as it is "
@@ -37,34 +45,36 @@ BEHIND = (
 )
 
 
-def strict(landing: Landing) -> str | None:
+APPROVED = "the owner's approval stands, and its run is on origin's base as it is now"
+CLEARED = (
+    "the merge agent's read of the proposed tip says merge, and its run is on origin's base "
+    "as it is now"
+)
+ANOTHER = "the merge agent's read asked another round on origin's base as it is now"
+REPAIR = (
+    "the repair of the round takes origin's base as it is now once before its next run of "
+    "the checks"
+)
+
+
+def strict(record: Record, land: front_authority.Land) -> str | None:
     """Why a run counts only on origin's base as it is now; None when a run on the base it
-    ran on counts."""
-    approved = merge_approval_given.given(landing) is not None
-    if approved and not merge_recheck.repair(landing):
-        return (
-            "the owner's approval stands, and its run is on origin's base as it is now"
-        )
-    if mergeread.another_round(landing) is not None:
-        return (
-            "the merge agent's read asked another round on origin's base as it is now"
-        )
+    ran on counts. `land` is `branch.land` as the settings give it, by which the merge agent's
+    read holds the front (`front_authority.cleared`). His approval counts as it is on record
+    (`merge_approval_given.given`), not as it stands now: a reason that holds it while his
+    round runs keeps its run on the new base, as the merge reads it (`merge_recheck.refusal`).
+    A repair's round is strict until its one look at the newest base (`repair_round.taken`)."""
+    landing = record.landing or Landing()
+    if repair_round.began(record) is not None:
+        return None if repair_round.taken(record) else REPAIR
     started = landing.started
-    if started is not None and started.conflicting:
-        return CONFLICTING
-    return None
-
-
-def put_on(landing: Landing, world: World) -> bool:
-    """Whether `base` put the tip now on origin's base as it is now, and the tip holds it, so
-    that the tip merges as itself (`carry.proposed_carries`): a base that moved, or went back
-    under the tip, after the last move of `base` is not one it put the tip on."""
-    based = landing.based
-    return (
-        world.base_in_tip
-        and based is not None
-        and (based.tip, based.base) == (world.tip, world.base)
+    found = (
+        (merge_approval_given.given(landing) is not None, APPROVED),
+        (front_authority.cleared(record, land) is not None, CLEARED),
+        (mergeread.another_round(landing) is not None, ANOTHER),
+        (started is not None and started.conflicting, CONFLICTING),
     )
+    return next((pair[1] for pair in found if pair[0]), None)
 
 
 def behind(world: World) -> str | None:

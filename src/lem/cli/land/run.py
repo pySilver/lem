@@ -1,10 +1,12 @@
 """`lem land run`: take the fixed steps before the review, and say where they stop.
 
-    lem land run SLUG [--go-on]
+    lem land run SLUG [--go-on] [--front]
 
 The session starts it in the background. It takes `start`, a clean `base` and `checks` while
 they need no judgment, under their own locks and gate, and prints the outcome that ends it
 (`app/landing/fixed_run.py`). `--go-on` is the owner's word to go on after he stopped the checks.
+`--front` is the board server's run at the front of the merge line, which the server's front duty
+starts as a process of its own (`board/duties/front.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -25,6 +27,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
     slug: str
     go_on: bool = False
+    front: bool = False
 
 
 def run(call: Call) -> Envelope:
@@ -32,6 +35,8 @@ def run(call: Call) -> Envelope:
     the checks says its line with the board's address of the task's thread."""
     folder = place.folder()
     link = thread.link(places.workspace(folder), call.slug)
+    if call.front:
+        return fixed_run.front(folder, call.slug, link=link)
     return fixed_run.run(folder, call.slug, go_on=call.go_on, link=link)
 
 
@@ -43,6 +48,14 @@ COMMAND = click.Command(
             ["--go-on"],
             is_flag=True,
             help="the owner's word to go on after he stopped the checks",
+        ),
+        click.Option(
+            ["--front"],
+            is_flag=True,
+            help=(
+                "the board's server's run at the front of the merge line, which its front "
+                "duty starts"
+            ),
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),

@@ -13,10 +13,14 @@ merge that failed waits `memory.RETRY` for the same tip and the same newest read
 a new proposal makes a new try at the next tick.
 
 While a task holds the front of the merge line (`model/landing/merge_front.py`: a task in its
-run on the moved base or open after it ended green, else the oldest approval that still waits in
-the line), the server starts no merge of another task, and it wakes the session of that task
-alone for its run of the checks on the moved base; when it merges or leaves the front, the next
-approval holds it, and the next tick wakes its session. Beside that, it wakes the session of
+run on the moved base or open after it ended green, else the oldest first authority, the owner's
+approval or the merge agent's read that says merge, that still waits in the line), the server
+starts no merge of another task. Before its merges, the server's front duty (`front.py`) takes
+that task's run on a moved base itself, as a process of its own that rebases it, runs the checks
+once and proposes it again, and wakes its session only when that run stops; where the rule leaves
+that run to the session (an approval of the release before, a changed test, his careful word),
+it wakes the session of that task alone for it. When the task merges or leaves the front, the
+next one holds it. Beside that, it wakes the session of
 each open task whose due step is its session's and free to run, once for its tip and base
 (`merge_wakes.py`): no hold, no builder of the task at work, no merge agent of the tip on the
 base as it is now that has not answered, and, for the merge agent's read, a base at rest for
@@ -26,7 +30,7 @@ that task.
 from typing import TYPE_CHECKING
 
 from lem.app.owner import forge, merge_look
-from lem.board.duties import forge_look, merge_order, merge_run, merge_wakes
+from lem.board.duties import forge_look, front, merge_order, merge_run, merge_wakes
 from lem.model.landing import merge_approval, merge_front, mergeread
 from lem.records.holds import Parked, ReleaseHold
 
@@ -40,9 +44,11 @@ if TYPE_CHECKING:
 
 
 def tick(duty: Duty) -> None:
-    """Start the next merge, the front's alone while a task holds the front of the merge
-    line, and wake the sessions whose step the merge line waits for."""
+    """Start the run of the front of the merge line on a moved base and wake each session whose
+    run there stopped (`front.py`), then the next merge, the front's alone while a task holds
+    the front of the merge line, and wake the sessions whose step the merge line waits for."""
     line = looked(duty)
+    front.tick(duty, line)
     if not duty.kept.running():
         for record in merge_order.ordered(line.bases, tried(duty, line), line.holder):
             if start(duty, record, line.look, line.bases.for_task(record)):
@@ -64,11 +70,12 @@ def looked(duty: Duty) -> merge_wakes.Line:
     moved base holds it for the open ones."""
     every = duty.every()
     opened = tuple(record for record in every if record.task.status == "open")
+    bases = merge_look.bases_of(duty.here, every)
     return merge_wakes.Line(
         opened=opened,
-        holder=merge_front.front(every),
+        holder=merge_front.front(every, land=bases.land),
         look=forge_look.current(duty),
-        bases=merge_look.bases_of(duty.here, every),
+        bases=bases,
     )
 
 

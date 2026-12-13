@@ -79,26 +79,24 @@ def said(
     return ended(look.record, outcome, driver.say)
 
 
-def after(driver: fixed_look.Driver, refused: StepRefused) -> Envelope:
+def after(driver: fixed_look.Driver, refused: StepRefused) -> fixed_look.Look:
     """Where a step that ended in a refusal leaves the task: a look again for the due step, or,
-    when that look fails, the refusal with the look's failure as the due step's why."""
+    when that look fails, a look with the look's failure as the due step's why."""
     try:
-        look = driver.looked()
+        return driver.looked()
     except (Fault, Refusal) as failed:
         record = tasks.read(driver.workspace.state, driver.slug)
         why = f"the look after the refusal failed: {failed}"
         due = Due(step=refused.step, why=why)
-        look = fixed_look.Look(record=record, due=due, takes=False, held=None)
-    return said(driver, look, refused)
+        return fixed_look.Look(record=record, due=due, takes=False, held=None)
 
 
 def contended(
     driver: fixed_look.Driver,
     last: tuple[fixed_look.Look, StepRefused] | None,
-) -> Envelope:
+) -> tuple[fixed_look.Look, StepRefused | None]:
     """Where the command stops after LOOKS looks: the last look and the last refusal, which
     names who holds the step, with no look again."""
     if last is None:
-        return said(driver, driver.looked())
-    look, refused = last
-    return said(driver, look, refused)
+        return driver.looked(), None
+    return last

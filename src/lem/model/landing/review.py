@@ -33,6 +33,7 @@ from lem.model.landing import (
     review_outside,
     review_said,
 )
+from lem.model.landing.front_stop import since as stop_since
 from lem.model.landing.review_must import findings as must_findings
 from lem.model.landing.review_must import refused as must_refused
 from lem.model.landing.stop_merged import answered as merge_answered
@@ -147,7 +148,12 @@ def rounds(record: Record, landing: Landing, world: World) -> Held | Due:
             return merged
         return Due(step=STEP, why=left[-1])
     floor = "full" if careful_words.after_proposal(record) else None
-    gone = review_cover.gone_on(review_due.after_merge(landing), left, floor=floor)
+    gone = review_cover.gone_on(
+        review_due.after_merge(landing),
+        left,
+        floor=floor,
+        stop=stop_since(record),
+    )
     return gone or Due(step=STEP, why=left[0])
 
 

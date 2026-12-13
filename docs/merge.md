@@ -76,9 +76,18 @@ commit yet. Then the session merges nothing, and tells you to type "merge" again
 GitHub refuses your merge, "merge" in the session merges that commit.
 
 If the base moves and the merge is yours, your rows and your Inbox question stay, and no merge
-agent reads the change again. Lem always rebases an approved task on a moved base, and runs the
-checks again before the merge. If the merge was the merge agent's, a fresh merge agent reads the
-change on the new base. If the read names a gap that a builder closes, and the base moves before
+agent reads the change again. For a task that the merge agent cleared (its read says merge), no
+merge agent reads the change again either. That task stays the merge agent's merge, never yours.
+Before an approved or cleared
+task merges on a moved base, the board server rebases it onto the new base and runs the checks
+one time there. Then the server pushes the new commit and merges it. No session wakes for these
+steps, and you get no new question. The pull request says that Lem rebased it, and shows the
+checks of that run. The server does these steps only when git's merge of the approved commit onto
+the new base gives the files of the new commit, and nothing else changed after the approval or
+the read, such as a criterion or its test. Otherwise, or at a step that the server does not do, such as a new explainer page, the
+server wakes the task's session one time for that step.
+
+If the read names a gap that a builder closes, and the base moves before
 the builder starts, the board server wakes the task's session one time for the gap. It does not
 wake the session while a builder works on the task. If the merge agent called you for a commit, the merge of that commit
 stays yours.
@@ -113,10 +122,19 @@ applies to your other answers ([How a task asks you](when-lem-needs-you.md#how-a
 
 ## One merge at a time
 
-- Lem merges approved tasks in the order of your approvals. While one runs its checks again, no
-  other task merges, and the board shows "Waits behind".
-- If the checks fail, the next task merges, and the task comes back after a builder's fix with no
-  second approval. It calls you only for a criterion to change or a breaker.
+- Approved and cleared tasks wait in one merge line, in the order of your first approvals and the
+  merge agent's first reads that say merge. Lem merges the first task in the line (the front)
+  first. While the board server runs the checks of the front again on a moved base, no other task
+  merges, and the board shows "Waits behind".
+- If the checks on the new base fail, nothing merges and nothing is pushed. The task leaves the
+  front, and the next task takes it. A builder fixes the task. The fix goes onto the newest base
+  before its checks start, and a move of the base after its checks waits for the next turn at the
+  front.
+- If git's merge of the approved commit onto the new base gives other files than the rebased
+  commit, the task gives up the front too. A review reads the new result.
+- After a review covers the fix or the new result, the task comes back with no second approval,
+  before each task approved or cleared after it. It calls you only for a criterion to change or
+  a breaker.
 - For several tasks in one `/lem land` request, Lem merges them in the order you give. If you give
   no order, Lem starts with the oldest pull request.
 - GitHub applies the rules of your base branch, and "Waits for you" shows its refusal. Its rule
@@ -134,12 +152,18 @@ The board reads its last line, `Lem task: <task>`, to show which task added a ba
 
 ## A conflict
 
-The board server wakes each task whose pull request now conflicts, to rebase its branch.
-In your Inbox, a note about the conflict replaces the merge question.
 If only [built files](settings.md#built) conflict and each commit of the task applies, Lem
-builds them again. Otherwise, a builder resolves the conflict. The checks run again and
-one review reads the resolution. Lem changes no other open pull request. The pull
-request says when the merge review carries. It names each file Lem built again.
+builds them again, and the rebase continues. For another conflict of the task at the front, the
+board server undoes the rebase. The task gives up the front, and the server wakes its session one
+time. The server also wakes each other open task whose pull request now conflicts. A task that
+waits behind the front gets no wake: the conflict waits for its turn at the front.
+In your Inbox, a note about the conflict replaces the merge question.
+
+A builder resolves the conflict. The checks run again and one review reads the resolution. When
+the review finds nothing, the task comes back before each task approved or cleared after it. For
+a careful change that is yours to merge, the merge question comes again after the resolution. Lem
+changes no other open pull request. The pull request says when the merge review carries. It names
+each file Lem built again.
 
 ## A commit of a teammate
 

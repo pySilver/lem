@@ -93,7 +93,9 @@ from, or a commit that adds no item of the backlog came after the repair. A conf
 which merges its base, also gets the whole page.
 
 If the base moved after the checks, the pull request names the base commit of the checks. After
-your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It
+your approval or the merge agent's clearance, it says when Lem rebased the branch onto a new base
+at the front of the [merge line](merge.md#one-merge-at-a-time) and ran the checks again, with the
+same change. Then it says that Lem's server merges it with no new read and no question. It
 names each failed run, with the commands that failed and the commits after it.
 
 A new commit of the base can make the test of a criterion fail. When a criterion's test fails at

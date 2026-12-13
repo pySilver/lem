@@ -24,4 +24,4 @@ def gathered(state: Path, record: Record, world: World) -> World:
     if landing is None or landing.phase != "open":
         return world
     records, _ = survey.records(state)
-    return replace(world, front=merge_front.front(records))
+    return replace(world, front=merge_front.front(records, land=world.rules.land))

@@ -14,18 +14,22 @@ agent reads the tip on the base as it is now. A read the merge agent made on a m
 two unusable answers says another round.
 
 An earlier read of the tip that called the owner keeps the merge his whatever a later read of
-any base says (`called`, a reason of `merge.authority`).
+any base says (`called`, a reason of `merge.authority`). A builder's resolution of a conflict
+makes a new tip, whose reads alone `called` reads; so for a careful request, the merge that was
+his before the resolution stays his (`before_resolution`): his approval on record then, which
+the proposal of the resolved tip ended, or a read of the tip before it that called him.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_gap
+from lem.model.landing import merge_careful, merge_gap
 from lem.model.landing.mergeread import ROUND, another_round, latest, settled
 
 if TYPE_CHECKING:
     from lem.records.landing.propose import MergeRead
     from lem.records.landing.record import Landing
+    from lem.records.record import Record
 
 
 def kept(landing: Landing, tree: str | None, *, owners: bool) -> MergeRead | None:
@@ -74,3 +78,34 @@ def calls(landing: Landing, read: MergeRead, *, careful: bool) -> bool:
         return False
     then = careful or read.owner_careful
     return not then or merge_gap.due(landing, read) is None
+
+
+def before_resolution(landing: Landing, *, careful: bool) -> bool:
+    """Whether the merge was the owner's before a builder's resolution moved the proposed
+    tip: the proposal of the resolved tip ended his approval on record (`Proposed.owner_merge`
+    ended), or a settled read of the tip before the resolution (`Resolution.before`) called him
+    (`calls`). `careful` is as `called` takes it. False with no resolution of the proposed tip."""
+    resolution, proposed = landing.resolution, landing.proposed
+    if resolution is None or proposed is None:
+        return False
+    if resolution.before in {resolution.after, proposed.tip}:
+        return False
+    merge = proposed.owner_merge
+    if merge is not None and merge.state == "ended":
+        return True
+    before = [
+        read
+        for read in landing.reads
+        if read.tip == resolution.before and settled(read)
+    ]
+    return any(calls(landing, read, careful=careful) for read in before)
+
+
+def resolved_his(record: Record) -> bool:
+    """Whether the merge of this careful request stays the owner's after a builder's
+    resolution of a conflict (`before_resolution`, with the request careful for a reason other
+    than his word as `called` takes it); False for a request that is not careful."""
+    landing = record.landing
+    if landing is None or not merge_careful.careful(record):
+        return False
+    return before_resolution(landing, careful=merge_careful.without_word(record))

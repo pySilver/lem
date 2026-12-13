@@ -7,14 +7,16 @@ acts (`acts.jsonl`) for the bases its wakes named, the step lock's file and the 
 (`checks_watch.status`), and the board server's last look at the forge (`forge.json`). The due step
 and who takes it come from the board's rule (`model/owner/due.py`, `model/landing/taker.py`) on the
 newest base on record whose tree the record keeps (`on_record.basis`), never from a wake; a landing
-that prepares has its step from the record's rows (`record_step.py`). The job at work is a builder
-span that is open, any step that holds the step lock, or a merge agent that has not answered
-(`model/landing/jobs.py`, the rule the server's wake reads too): a wake that reaches the session
-after its step started costs one read. The last look also says whether the forge calls the open
-pull request conflicting at the proposed tip (`forge.conflicts`, which the server's conflict duty
-reads), and the record keeps the refusal of the merge of that tip; which hold waits for the owner's
-word is `model/landing/record_held.py`. The session takes the step its `next` names, and `lem land
-next SLUG` reads the world when the record cannot name the step on the base as it is now.
+that prepares has its step from the record's rows (`record_step.py`), which the board's server
+takes while its run at the front of the merge line holds the round (`front_round.py`). The job at
+work is a builder span that is open, any step that holds the step lock, or a merge agent that has
+not answered (`model/landing/jobs.py`, the rule the server's wake reads too): a wake that reaches
+the session after its step started costs one read. The last look also says whether the forge
+calls the open pull request conflicting at the proposed tip (`forge.conflicts`, which the server's
+conflict duty reads), and the record keeps the refusal of the merge of that tip; which hold waits
+for the owner's word is `model/landing/record_held.py`. The session takes the step its `next`
+names, and `lem land next SLUG` reads the world when the record cannot name the step on the base
+as it is now.
 """
 
 from typing import TYPE_CHECKING
@@ -38,6 +40,7 @@ from lem.model.landing import (
     record_step,
     taker,
 )
+from lem.model.landing.front_round import STEPS
 from lem.model.landing.record_held import kind_of, owned, owners, refusal_of
 from lem.model.landing.record_status import End, Job, Looked, Standing
 from lem.model.landing.world import Due
@@ -61,6 +64,10 @@ STOPS = "the owner stopped the checks on this tip: the landing waits for his nex
 CONFLICTS = (
     "GitHub calls the pull request conflicting at the proposed tip: the session brings it "
     "onto the base by the steps of `stages/conflict.md`"
+)
+SERVES = (
+    "the board's server takes this step of its run at the front of the merge line: a stop of "
+    "its run gives the step to the session, and wakes it"
 )
 # No tip on record is joined to another by the items `file` committed: only git shows it.
 UNJOINED: frozenset[str] = frozenset()
@@ -144,12 +151,13 @@ def stepped(
 
 def opened(state: Path, record: Record, known: on_record.Known | None) -> Due:
     """The due step of an open pull request with who takes it, by the board's rule over the
-    basis `known` and the front of every task's record."""
+    basis `known` and the front of every task's record, which reads no settings: who lands
+    is each proposal's own view (`land=None`, as `merge.authority` reads it)."""
     basis = MergeBasis(
         base=None if known is None else known.base,
         tree=None if known is None else known.tree,
         feature=clean_taken.facts(state, record).feature,
-        front=merge_front.front(survey.records(state).readable),
+        front=merge_front.front(survey.records(state).readable, land=None),
     )
     look = merge_look.look(record, basis)
     found = due.due_of(look) or due.WAITS
@@ -211,7 +219,10 @@ def then(found: Standing) -> Next:
     checks, the repair of another end of the checks that holds the task, `lem land next SLUG`
     where the record cannot name the step on the base as it is now (a newer base on record, a
     row of a landing that prepares, a merge of its own), a wait while the step is not its own,
-    else the due step's command."""
+    else the due step's command. A step of the front's run that the board's server takes is a
+    wait until a stop line of its run gives the round back (`front_round.py`); after it, the
+    record's row is the session's, and `lem land next SLUG` names the step, the explainer
+    among them."""
     slug = found.task
     look = f"lem land next {slug}"
     if found.job is not None:
@@ -225,9 +236,16 @@ def then(found: Standing) -> Next:
     ):
         return Next(act="run", command=look, why=f"{look}: {LOOKS}")
     if not own:
-        return Next(act="wait", why=found.why)
+        return Next(act="wait", why=served(found))
     shown = Due(step=found.step, why=found.why, actor=found.actor)
     return following.following(slug, shown)
+
+
+def served(found: Standing) -> str:
+    """Why the session waits for a step that is not its own: the board's server's run of the
+    front takes it, or the step's own why."""
+    serves = found.actor == taker.SERVER and found.step in STEPS
+    return SERVES if serves else found.why
 
 
 def held_next(found: Standing) -> Next | None:

@@ -1,13 +1,22 @@
 """The record a start writes: the round begun, the task `landing`, and for an open task's new
 round its count and its journal entry, whose line names what started the round
-(`begin_cause.py`); or the block of a task whose project names no command of the checks
+(`begin_cause.py`), or the server's start line (`FRONT`) for a round whose start is the board's
+server's by the rule of the front's run (`front_round.starts`), which opens the round that the
+server's run takes; or the block of a task whose project names no command of the checks
 (`land.start_locked` on `main`)."""
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import begin_cause, careful_words, merge_recheck, start_said
+from lem.model.landing import (
+    begin_cause,
+    careful_words,
+    front_round,
+    front_stop,
+    merge_recheck,
+    start_said,
+)
 from lem.records.holds import Blocked
 from lem.records.journal.merge import LandAgain
 from lem.records.journal.task import StateNoted
@@ -23,6 +32,8 @@ if TYPE_CHECKING:
 CONFLICT = "the forge calls the pull request conflicting: the branch goes onto the base"
 CAREFUL = "the owner called the request careful: the full review runs"
 FIRST = "the checks start"
+# The line of a round whose start is the server's: the start line of the front's run.
+FRONT = front_stop.START
 
 
 def again(landing: Landing, started: Started) -> Landing:
@@ -43,16 +54,19 @@ def again(landing: Landing, started: Started) -> Landing:
 
 
 def line_of(record: Record, started: Started, world: World) -> str:
-    """The line of the task's move to `landing`: for an open task's new round, what started
-    it, read from the record and the world `world` the start gathered."""
+    """The line of the task's move to `landing`: for an open task's new round, the server's
+    start line when the start is the server's by the rule of the front's run, else what
+    started it, read from the record and the world `world` the start gathered."""
     if started.conflicting:
         return CONFLICT
     if careful_words.after_proposal(record):
         return CAREFUL
     landing = record.landing or Landing()
-    if landing.phase == "open":
-        return begin_cause.cause_of(record, landing, world)
-    return FIRST
+    if landing.phase != "open":
+        return FIRST
+    if front_round.starts(record, front_round.of_world(world)):
+        return FRONT
+    return begin_cause.cause_of(record, landing, world)
 
 
 def begun(record: Record, started: Started, world: World) -> Record:

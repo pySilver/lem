@@ -41,7 +41,7 @@ from lem.app.landing import (
 from lem.app.landing.explainer_kept import kept_at_made
 from lem.app.landing.explainer_stands import asked, fresh
 from lem.kernel.errors import Refusal
-from lem.model.landing import explainer, explainer_block
+from lem.model.landing import explainer, explainer_block, page_stands
 from lem.store import guard, tasks
 
 if TYPE_CHECKING:
@@ -167,12 +167,15 @@ def run(
     record: Record,
     given: Ended | None,
     given_round: int | None,
+    *,
+    carries: bool = False,
 ) -> Envelope:
     """`lem land explainer SLUG` while the landing prepares, and with `--tip` the builder's
-    end."""
+    end; `carries` for the board server's run at the front of the merge line, whose authority
+    carries, so that no look of the owner stops the page (`page_stands.Facts.carries`)."""
     seen = explainer_round.seen_of(workspace, record)
     unmet = cache(partial(explainer_open.reasons, workspace, record, seen.now))
-    stands = partial(asked, workspace, seen)
+    stands = partial(asked, workspace, seen, carries=carries)
     if given is None:
         return explainer_round.owed_envelope(
             seen, unmet, stands, partial(explainer_repaired.briefed, workspace, seen)
@@ -181,3 +184,13 @@ def run(
     made = ended(seen, given, given_round, unmet, stands)
     slug = record.task.slug
     return explainer_told.round_envelope(slug, made, tasks.read(workspace.state, slug))
+
+
+def stands_now(workspace: places.Workspace, record: Record) -> bool:
+    """Whether the page of the tip proposed before stands for the worktree's tip now, as the
+    board server's run at the front of the merge line asks before it takes the step
+    `explainer`, whose authority carries (`front_round.Seen.page`)."""
+    seen = explainer_round.seen_of(workspace, record)
+    unmet = cache(partial(explainer_open.reasons, workspace, record, seen.now))
+    found = asked(workspace, seen, partial(lines_now, seen, unmet), carries=True)
+    return not isinstance(found, page_stands.Fresh)

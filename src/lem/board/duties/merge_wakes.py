@@ -23,12 +23,17 @@ merge and the owner's merge or answer get none. A step that is the session's is 
   a merge call on its way to the forge (an intent on record, or a call the forge's queue took). A
   read made while the base is about to move goes stale.
 
-The owner's approval that stands, on a base that moved since its checks ran, gives its session the
-recheck (it rebases and runs the checks on the new base); its wake counts only the wakes since his
-approval, since a wake for the same tip and base before it (a read's) was not for it. Each wake
-gives the reason `refused`, whose answer with no refusal on record is `lem land next SLUG`. Before
-the send, a task whose session's turn runs now waits for a later tick (`wakes.turning`); when the
-session's signs do not read, the wake goes. The server never rebases and never runs the checks.
+The front's run on a moved base is the board's server's by the same rule (`front_round.py`): the
+task at the front whose authority holds with the same proof gets no wake for its `start`, nor for
+any step of the round that the server's run opened, until a stop line of the run gives the round
+back. The owner's approval that stands, on a base that moved since its checks ran, gives its
+session the recheck only where the rule leaves its `start` to the session (an approval of the
+release before, which keeps no digest of the criteria; a test changed since; his careful word
+after the proposal): its wake counts only the wakes since his approval, since a wake for the same
+tip and base before it (a read's) was not for it. Each wake gives the reason `refused`, whose
+answer with no refusal on record is `lem land next SLUG`. Before the send, a task whose session's
+turn runs now waits for a later tick (`wakes.turning`); when the session's signs do not read, the
+wake goes.
 """
 
 from dataclasses import dataclass
@@ -154,8 +159,8 @@ def reads(record: Record, basis: MergeBasis) -> bool:
 
 def stands(record: Record, aim: waking.Aim) -> waking.Aim | None:
     """The wake for `aim` of the owner's approval of the task that stands on a base that moved
-    since its checks ran, so that its session rebases and runs the checks again, counted since
-    his approval; None when no such approval stands."""
+    since its checks ran, where its session takes the `start` (`own_step`), so that it rebases
+    and runs the checks again, counted since his approval; None when no such approval stands."""
     landing = record.landing
     standing = merge_approval.stands(record).standing
     if landing is None or landing.phase != "open" or standing is None:

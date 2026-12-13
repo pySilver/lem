@@ -26,7 +26,9 @@ repository. The next `lem` command in that repository adds it to the list again.
 A Claude Code or Codex session that starts or resumes in a repository that uses Lem starts the
 board server. `/lem serve`
 starts it when it does not run. The server shows the board, merges
-each [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It
+each [safe change](merge.md#the-merge-review), takes the first task of the
+[merge line](merge.md#one-merge-at-a-time) through a moved base, and wakes a task whose pull
+request conflicts. It
 also records a merge on GitHub while a task runs a new round. After a merge, it removes the
 worktree and the branch of a task with no ticket that is not in a [feature](features.md). The task
 must also be free of a block and of a question to you. The session of each other task does this
@@ -38,14 +40,15 @@ worktree. For a probe, the reason names the probe and what keeps it: each progra
 process ID and its name, or the words of git. The server tries again by itself every few minutes,
 and the row goes when the cleanup ends.
 
-A step of an open pull request can be due for the task's session, for example the checks again
-on a moved base after your approval. When that step is free to run, the server sends the session
+A step of an open pull request can be due for the task's session, for example the merge agent's
+read of a new commit. When that step is free to run, the server sends the session
 the message `lem: <task> refused`. It sends it one time for a step, a commit of the pull request
 and a commit of the base, also after a restart of the server. For the checks again after your
 approval, only the messages since your approval count. A step is free to run only when the task has no hold, no builder, merge
 agent or merge of the server works on it, and Lem sees no work of the session at that time. The
-server does not rebase a branch and does not
-run the checks: the session does these steps. While its checks run, the session sets no timer. It
+server rebases a branch and runs the checks only for the first task of the merge line on a moved
+base, in a process of its own, and wakes the session one time when that run stops. The session
+does each other rebase and run of the checks. While its checks run, the session sets no timer. It
 waits for the end of the checks and for the message of the server.
 
 A step of an open pull request, or of a cleanup, can stay due while the task's session does no

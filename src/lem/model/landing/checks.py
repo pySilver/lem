@@ -107,7 +107,7 @@ def holds(record: Record, world: World) -> Held | Due:
         or (
             landing.phase == "preparing"
             and checked.base != world.base
-            and moved_base.strict(landing) is not None
+            and moved_base.strict(record, world.rules.land) is not None
         )
     ):
         return Due(step=STEP, why="no run of the checks covers this tip on its base")

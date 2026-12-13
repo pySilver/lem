@@ -340,8 +340,9 @@ already, worktree and branch (`lem land next SLUG` says `done`):
 A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`. A `refused` wake of a
 task in its landing is read with one call, `lem land next SLUG --record`, in place of
 `lem task show SLUG` and `lem waiting --task SLUG`: it reads the task's record alone, with no fetch.
-The server's merge duty sends that wake only for a step of yours that can run, and its conflict
-duty once after a refused merge that you answer; either wake may reach you after the step started
+The server's merge duty sends that wake only for a step of yours that can run, its front duty once
+after its run at the front of the merge line stopped, and its conflict duty once after a refused
+merge that you answer; each wake may reach you after the step started
 (in one landing, the recheck started 23 seconds after the server sent its wake and
 about 44 seconds before the session read it: a review of Lem's own task sessions, 2026-12-12).
 When its `job` names work in progress (a builder, any step that holds the task's step lock, a merge
@@ -354,15 +355,18 @@ task, with no job, is no work in progress but a step of yours: its repair, by th
 `conflict`, the pull request takes `SKILL_DIR/stages/conflict.md`. A merge refused on record
 (`refused` in its answer, with its `source`, `kind` and `line`) takes the refusals of step 8 of
 `SKILL_DIR/stages/land.md`: the merge agent's merge that GitHub or Lem's rules refused, or the
-owner's that Lem refused because the base moved (`kind: base`), after which the task rebases and
-runs the checks while his approval stands, at the front of the merge line
+owner's that Lem refused because the base moved (`kind: base`), after which the board's server
+rebases the task and runs the checks while his approval stands, at the front of the merge line
 (`SKILL_DIR/stages/land-owner.md`, step 8). With no refusal on record, take the step it names as
-steps 7 and 8 of `SKILL_DIR/stages/land.md` say for that step. If it says the approval stands and
-the checks need a new base, take the landing from `start`; if it names `merge-review`, the base
-moved since the merge agent's read, and you start its read of the base as it is now (step 7); if
+steps 7 and 8 of `SKILL_DIR/stages/land.md` say for that step. If it says the approval stands, or
+the merge agent's read that says merge holds the line, and the checks need a new base, take the
+landing from `start` when its `actor` is `session`; if it
+names `merge-review`, the base moved since the merge agent's read, and you start its read of the
+base as it is now (step 7); if
 it names `lem land merge SLUG --by merger`, a read of that base is on record already and the merge
 is the board's server's: run no merge, say in one line that the server merges it, and wait for the
-wake-up; if it names a wait behind the task at the front, wait for the next wake.
+wake-up; if it names a wait behind the task at the front, or a step of the server's run there,
+wait for the next wake.
 
 A `queued` task whose wait ended goes on
 where it stopped, as "A queued task" above says. `owner` follows his word: his "start SLUG now"

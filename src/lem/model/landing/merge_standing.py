@@ -54,12 +54,15 @@ def kind_of(code: str) -> Kind | None:
     return next((kind for name, kind in KINDS if name == code), None)
 
 
-def not_due(refusal: Refusal, due: Due) -> Refusal | None:
+def not_due(refusal: Refusal, due: Due, *, served: bool = False) -> Refusal | None:
     """The refusal of the server's merge as not due, as a kind the merge keeps: a new round
     is due (the checks changed, the tip moved, GitHub shows it behind), so its tip waits
     (`tip`); the merge agent's read of the base as it is now is due, so it is Lem's refusal
     for a moved base (`base`); None for a wait or a rest, which the board's own rule waits
-    for too."""
+    for too, and for a new round whose start the board's server takes (`served`, the rule of
+    the front's run, `front_round.starts`), which its front duty takes at its next tick."""
+    if served and due.step == "start":
+        return None
     code = NOT_DUE.get(due.step)
     return None if code is None else Refusal(code, refusal.why, refusal.fix)
 
@@ -97,9 +100,10 @@ def kept(
     proposed = record.landing.proposed if record.landing else None  # pragma: no mutate
     if proposed is None:
         return refused, None
-    return refused, merge_approval.granted(
+    given = merge_approval.granted(
         proposed,
         (asked.via, asked.proof),
         now,
         review_seen=record.task.owner_review,
     )
+    return refused, merge_approval.with_criteria(given, record.task)

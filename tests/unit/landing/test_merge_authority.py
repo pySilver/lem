@@ -1,9 +1,10 @@
-"""Who may merge (`model/landing/merge.py`, `authority` and `decide`; `settings/landing.py`): each
-reason of the authority table refuses the merge agent's merge with its own words, and with none
-the merge agent merges; a feature's merge waits while a pull request goes into its branch,
-whoever asks; `branch.land = "owner"` in the team's file or in the owner's own refuses the merge
-agent's `lem land merge` before any call reaches the forge, and a line he writes while the merge
-reads git under its lock counts for that merge.
+"""Who may merge (`model/landing/merge_authority.py`, `authority`, which `model/landing/merge.py`
+names beside its `decide`; `settings/landing.py`): each reason of the authority table refuses
+the merge agent's merge with its own words, and with none the merge agent merges; a feature's
+merge waits while a pull request goes into its branch, whoever asks; `branch.land = "owner"` in
+the team's file or in the owner's own refuses the merge agent's `lem land merge` before any call
+reaches the forge, and a line he writes while the merge reads git under its lock counts for that
+merge.
 
 The cases through the app run on a workspace in the case's folder, `ModelGit` and `LocalForge`
 (`wiring.bound` replaced), with the record of export-notes written over the shas the fake git

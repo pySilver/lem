@@ -101,7 +101,13 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     `merge_why.verdict_why` and `merge_why.base_why`, which tell the two forms apart; only the
     two readers of the base sentence, `merge_call.moved_line` and
     `reconcile_coverage.on_other_tree`, read `why` themselves, after their own check of a safe
-    `base_call`, as Lem 0.4.25 does."""
+    `base_call`, as Lem 0.4.25 does.
+
+    `criteria_digest` is the digest of the task's criteria with their tests when the read was
+    recorded (`green_proof.criteria_digest`), which a carry of the read keeps: the server's run
+    of the front of the merge line is the server's only while it is the digest of now
+    (`front_round.py`). A key the release before reads past, and None in a read it wrote, whose
+    authority gives the run to the task's session."""
 
     tip: Sha
     base: Sha
@@ -119,6 +125,7 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     gap: str | None = None
     review: TaskPath | None = None
     owner_careful: bool = False
+    criteria_digest: str | None = None
     at: Moment
 
 
@@ -150,7 +157,11 @@ class Standing(Frozen, frozen=True, kw_only=True):
     approval of any other act, which `review_seen` judges. `proof` is the owner's word that
     granted it, as Lem checked it (`merge_approval.granted`), which the server's merge of it
     carries into its intent: a key the release before reads past, and None in an approval
-    granted before Lem kept his words."""
+    granted before Lem kept his words. `criteria_digest` is the digest of the task's criteria
+    with their tests when he gave it (`green_proof.criteria_digest`), which each carry to a new
+    tip keeps: the server's run of the front of the merge line is the server's only while it is
+    the digest of now (`front_round.py`). A key the release before reads past, and None in an
+    approval it wrote, whose authority gives the run to the task's session."""
 
     tip: Sha
     reasons_digest: str
@@ -160,3 +171,4 @@ class Standing(Frozen, frozen=True, kw_only=True):
     review_seen: Moment | None = None
     review_count: int | None = None
     proof: OwnerWord | None = None
+    criteria_digest: str | None = None

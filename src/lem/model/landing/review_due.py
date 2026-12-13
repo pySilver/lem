@@ -10,13 +10,14 @@ from typing import TYPE_CHECKING, Literal
 
 from msgspec.structs import replace
 
-from lem.model.landing import review_run
+from lem.model.landing import carry, review_run
 from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
+    from lem.records.base import Moment
     from lem.records.landing.review import Reviewed
     from lem.records.landing.start import Resolution
     from lem.records.record import Record
@@ -59,16 +60,21 @@ def rounds(landing: Landing) -> tuple[Reviewed, ...]:
     )
 
 
-def counted(landing: Landing) -> tuple[Reviewed, ...]:
+def counted(landing: Landing, stop: Moment | None = None) -> tuple[Reviewed, ...]:
     """The rounds that the limit of `ROUNDS` counts: those after the task's gap round, so
     that the fix of a gap the merge agent named gets a review of its own
-    (`model/landing/merge_gap.py`), and those after the owner's newest "repair once more" at
+    (`model/landing/merge_gap.py`), those after the owner's newest "repair once more" at
     the stop after review rounds that keep leaving a must-fix, so that the fix he asked for
-    gets one more round (`model/landing/stop_answer.py`)."""
+    gets one more round (`model/landing/stop_answer.py`), and those after the newest stop of
+    the server's run of the front for a changed tree or a red run (`stop`, the moment of its
+    line in the task's journal, `front_stop.since`), so that the changed change gets a review
+    of its own also after two rounds."""
     gap = landing.gap_round
     marks = [answer.at for answer in landing.answers if answer.answer == "repair"]
     if gap is not None:
         marks.append(gap.at)
+    if stop is not None:
+        marks.append(stop)
     if not marks:
         return rounds(landing)
     since = max(marks)
@@ -88,11 +94,13 @@ def after_merge(landing: Landing) -> Landing:
     )
 
 
-def silent_run(landing: Landing) -> int:
-    """How many attempts in a row, the newest last, no source answered."""
+def silent_run(landing: Landing, stop: Moment | None = None) -> int:
+    """How many attempts in a row, the newest last, no source answered; with `stop`, the
+    moment of the newest stop of the server's run of the front for a changed tree or a red run
+    (`front_stop.since`), only the attempts after it."""
     count = 0
     for review in reversed(landing.reviews):
-        if review.answered:
+        if review.answered or (stop is not None and review.at <= stop):
             break
         count += 1
     return count
@@ -101,7 +109,8 @@ def silent_run(landing: Landing) -> int:
 def resolution_due(landing: Landing, world: World) -> Resolution | None:
     """A builder's resolution of a conflict, or Lem's rebuild of its built files, whose one
     read is due: made on this very tip, not read yet, after the newest answered review read
-    the tip before the rebase, left no must-fix and judged the bar (`land.cmd_base` and
+    the tip before the rebase, or covered it at its proposal (a clean rebase carried it there,
+    `carry.covers_before`), left no must-fix and judged the bar (`land.cmd_base` and
     `land.due_of` on `main`). A commit after it, a must-fix the review left, or a review of the
     release before, which did not judge the bar (`model/landing/bar.py`), makes the change one
     the rules of a change review whole: a read of the resolution alone carries the list of the
@@ -110,9 +119,15 @@ def resolution_due(landing: Landing, world: World) -> Resolution | None:
     if found is None or found.read is not None or found.after != world.tip:
         return None
     answered = [review for review in landing.reviews if review.answered]
-    if not answered or answered[-1].tip != found.before:
+    if not answered:
         return None
-    if answered[-1].counts.must_fix or not answered[-1].bar_listed:
+    last = answered[-1]
+    carried = last == carry.newest(landing) and carry.covers_before(
+        landing, found.before
+    )
+    if last.tip != found.before and not carried:
+        return None
+    if last.counts.must_fix or not last.bar_listed:
         return None
     return found
 

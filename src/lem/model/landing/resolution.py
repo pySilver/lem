@@ -10,6 +10,7 @@ from lem.model.landing import carry
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
+    from lem.records.base import Sha
     from lem.records.landing.propose import MergeRead
     from lem.records.landing.record import Landing
     from lem.records.landing.review import Reviewed
@@ -44,15 +45,20 @@ def clean(review: Reviewed | None) -> bool:
     )
 
 
-def tip_carries(landing: Landing, world: World, *, careful: bool) -> bool:
+def tip_carries(
+    landing: Landing, world: World, *, careful: bool, base: Sha | None = None
+) -> bool:
     """Whether the tip proposed before carries onto the tip now through a builder's
-    resolution: it met that tip, only filed items can follow it on its base, its one read
-    was clean, the review before left no must-fix, and the request is not careful
+    resolution: it met that tip on `base` (origin's base as it is now by default; in the round
+    of a repair after its one look at the newest base, the base its checks ran on,
+    `repair_round.base_of`), only filed items can follow it on its base, its one read was
+    clean, the review before covered the tip it met (it read it, or covered it at its proposal:
+    `carry.covers_before`) and left no must-fix, and the request is not careful
     (`land.tip_carry` and `land.filed_on` on `main`)."""
     resolution, proposed = landing.resolution, landing.proposed
     if careful or resolution is None or proposed is None:
         return False
-    if resolution.before != proposed.tip or resolution.base != world.base:
+    if resolution.before != proposed.tip or resolution.base != (base or world.base):
         return False
     if resolution.after != world.tip and not world.items_from(resolution.after):
         return False
@@ -63,15 +69,17 @@ def tip_carries(landing: Landing, world: World, *, careful: bool) -> bool:
     return (
         read.tip == resolution.after
         and clean(read)
-        and prior.tip == resolution.before
+        and carry.covers_before(landing, resolution.before)
         and not prior.counts.must_fix
     )
 
 
-def carries(landing: Landing, world: World, *, careful: bool) -> MergeRead | None:
+def carries(
+    landing: Landing, world: World, *, careful: bool, base: Sha | None = None
+) -> MergeRead | None:
     """The merge agent's read of the tip proposed before, carried onto the resolved tip, or
-    None."""
+    None; `base` as `tip_carries` reads it."""
     read = carry.latest(landing)
-    if read is None or not tip_carries(landing, world, careful=careful):
+    if read is None or not tip_carries(landing, world, careful=careful, base=base):
         return None
     return carry.moved(read, world, landing.reads)

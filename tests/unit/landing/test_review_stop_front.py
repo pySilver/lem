@@ -88,7 +88,9 @@ def test_an_approval_the_reviews_stop_waits_on_with_no_hold_leaves_the_front() -
     out = rechecked(archived=rounds)
     assert out.task.hold is None
     assert not merge_front.holds(out)
-    assert merge_front.front((out, task_c())) is None
-    assert isinstance(merges(task_c(), merge_front.front((out,))), merge_call.Merging)
+    assert merge_front.front((out, task_c()), land="agent") == "task-c"
+    assert isinstance(
+        merges(task_c(), merge_front.front((out,), land="agent")), merge_call.Merging
+    )
     two = rechecked(archived=rounds[:2])
-    assert merge_front.front((two, task_c())) == "task-a"
+    assert merge_front.front((two, task_c()), land="agent") == "task-a"

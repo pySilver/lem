@@ -215,3 +215,15 @@ def stood_in(landing: Landing, world: World | None) -> tuple[frozenset[str], Key
     ):
         stood = (*stood, NOT_PASSED)
     return frozenset(kinds), stood
+
+
+def not_green(record: Record, world: World | None) -> bool:
+    """Whether a reason the request is not green holds now, for the merge agent's authority
+    (`merge.authority`): read again now (`merge_texts.reasons_now`), but while a round runs,
+    whose evidence is whole only at its proposal, the round's reasons come from the proposal
+    (`now`), as they do for the owner's approval, so that the merge agent's clearance does not
+    end when the round's run clears the checks."""
+    landing = record.landing or Landing()
+    if landing.phase == "preparing":
+        return bool(now(record, world))
+    return bool(merge_texts.reasons_now(record, world))

@@ -39,6 +39,7 @@ from lem.app.landing import (
     pr_results,
     pr_standard,
 )
+from lem.app.landing.pr_front import rebased
 from lem.app.landing.pr_inputs import Block, Text, block
 from lem.kernel import files
 from lem.model.landing import green_owner
@@ -73,10 +74,12 @@ def tracked(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ..
 
 
 def head(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
-    """The decision: the head's blocks, what the owner does, and the line on the merge page
-    after a clean rebase."""
+    """The decision: the head's blocks, the line that Lem's server rebased the request onto a
+    new base with the same change in its run at the front of the merge line (`pr_front.py`),
+    what the owner does, and the line on the merge page after a clean rebase."""
     return (
         *pr_head.blocks(record, proposal, facts),
+        *rebased(record, proposal),
         *pr_results.decision_end(proposal, facts.merge_page),
     )
 

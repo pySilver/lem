@@ -16,25 +16,30 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
   for each tip and base while the task holds the front of the merge line (`merge_wakes.py`), so
   that one duty sends each wake of an approval that stands.
 
-The owner's approval that stands waits for the `conflict` wake while another task holds the
-front of the merge line (`model/landing/merge_front.py`), and gets it once it holds the front: a
-conflict round runs the checks on the new base, and that run waits its turn.
+A task whose authority waits in the merge line (the owner's approval that stands, or the merge
+agent's read that says merge) waits for the `conflict` wake while another task holds the front
+of the merge line (`model/landing/merge_front.py`), and gets it once it holds the front: a
+conflict round runs the checks on the new base, and that run waits its turn. The task at the
+front gets no `conflict` wake here while its next round on the moved base is the board server's
+(`front_round.claims`): the server's run meets the conflict, and the front duty wakes the session
+once for it with the same reason, head and moment, which this duty's count finds (`front.py`).
 """
 
 import functools
 from typing import TYPE_CHECKING
 
 from lem.app.landing import clean_taken, merged
-from lem.app.owner import forge
+from lem.app.owner import forge, merge_look
 from lem.app.sessions import seen, waking
 from lem.board.duties import forge_look, wakes
-from lem.model.landing import merge_approval, merge_front
+from lem.model.landing import front_round, merge_approval, merge_front
 from lem.store.retention.fold import last_state_of, past_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from lem.board.duties.context import Duty
+    from lem.model.landing.front_authority import Land
     from lem.records.base import Slug
     from lem.records.record import Record
 
@@ -46,23 +51,48 @@ def tick(duty: Duty) -> None:
     send (`waking.sent`)."""
     look = forge_look.current(duty)
     records, _ = duty.records()
-    holder = merge_front.front(records)
+    may_wake = watcher(duty, records)
     shown = functools.cache(functools.partial(seen.look, duty.here))
     for record in records:
         if ended(record):
             cleaned(duty, record, shown)
-        elif watched(record, holder) and not conflicted(duty, record, look):
+        elif may_wake(record) and not conflicted(duty, record, look):
             refused(duty, record)
 
 
-def watched(record: Record, holder: Slug | None) -> bool:
-    """Whether the task is open and its session may be woken: not an approval of the owner's
-    that waits while another task (`holder`) holds the front of the merge line, as its run on
-    the moved base waits."""
+def watcher(duty: Duty, records: tuple[Record, ...]) -> Callable[[Record], bool]:
+    """Whether each task may be woken (`watched`), with the front of the merge line of
+    `records`, who lands as the settings give it, and whether a part names the task at the
+    front."""
+    land = merge_look.land_of(duty.here, records)
+    holder = merge_front.front(records, land=land)
+    state = duty.state
+    feature = any(
+        clean_taken.facts(state, one).feature
+        for one in records
+        if one.task.slug == holder
+    )
+    return functools.partial(watched, holder=holder, land=land, feature=feature)
+
+
+def watched(
+    record: Record, holder: Slug | None, land: Land = None, *, feature: bool = False
+) -> bool:
+    """Whether the task is open and its session may be woken: not a task whose authority (the
+    owner's approval, or the merge agent's read that says merge) waits while another task
+    (`holder`) holds the front of the merge line, as its run on the moved base waits, and not
+    the task at the front while its next round on the moved base is the board server's
+    (`front_round.claims`, with `feature`, whether a part names that task), whose run meets
+    the conflict first and wakes the session once for it (`front.py`); `land` is who lands,
+    as the settings give it."""
     task = record.task
     if task.status != "open":
         return False
-    return holder in {None, task.slug} or not merge_front.waits(record)
+    if holder is None:
+        return True
+    if holder == task.slug:
+        return not front_round.claims(record, land, feature=feature)
+    return not merge_front.waits(record, land=land)
 
 
 def ended(record: Record) -> bool:
