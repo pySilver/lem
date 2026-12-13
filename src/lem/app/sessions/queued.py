@@ -3,10 +3,14 @@ of them landed or was answered; a dropped one leaves it queued for the owner's w
 starts it or drops it (`session.queued_behind` on `main`), but in a task that runs without
 him: once each task it waits for was dropped, its session opens and decides
 (`decide_dropped.py`). A feature, which a part names, gets its session for a sync while it waits
-for its parts (`board/duties/sync.py`)."""
+for its parts (`board/duties/sync.py`). A queued task that has a session is no start when that
+session, whose plugin folder an update removed, hands it over (`passes`, the why `update`): the
+fresh session takes its place (the plan hooks-hold-after-the-keg-of-the-old-release-is-gone,
+decision 9)."""
 
 from typing import TYPE_CHECKING
 
+from lem.app.sessions import log
 from lem.kernel.errors import Refusal
 from lem.model.task import behind as dependencies
 from lem.model.task import sync
@@ -14,6 +18,8 @@ from lem.store import survey, tasks
 
 # The open of a feature for its sync, before the turn of its end.
 SYNC = "sync"
+# The hand-over of a session whose plugin folder an update removed.
+UPDATE = "update"
 
 if TYPE_CHECKING:
     from lem.app.sessions.here import Here
@@ -44,6 +50,15 @@ def behind(here: Here, task: Task) -> None:
         raise Refusal(
             "queued-after", refused.why, f"the owner's word starts it now: {start}"
         )
+
+
+def passes(here: Here, task: Task, why: str, replacing: str | None) -> bool:
+    """Whether the open waits for no turn: a feature's sync (`syncs`), or the hand-over under
+    `update` that replaces the session that carries the task (`log.carrier`)."""
+    if why != UPDATE:
+        return syncs(here, task, why)
+    newest = log.carrier(log.read(here.folder(task.slug)))
+    return newest is not None and log.same(newest.session, replacing)
 
 
 def syncs(here: Here, task: Task, why: str) -> bool:

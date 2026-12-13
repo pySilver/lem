@@ -23,7 +23,10 @@ from lem.records.base import Moment, Tagged
 type CloseWhy = Literal["handoff", "ended", "owner"]
 # `lifted` is the board's wake after a newer Lem lifted a task's hold of a release
 # (`board/duties/lifted.py`): the reader of Lem 0.4.29 does not decode a wake of that why and
-# skips its line (`log.read`), as it skips any line it cannot decode.
+# skips its line (`log.read`), as it skips any line it cannot decode. `update` is the board's wake
+# of a session whose hand-over after an update the wait for the plan limit refused, once the wait
+# ends (`board/duties/handovers.py`); the reader of Lem 0.4.32 decodes no wake of that why and
+# skips its line the same way.
 type WakeWhy = Literal[
     "merged",
     "conflict",
@@ -35,6 +38,7 @@ type WakeWhy = Literal[
     "status",
     "replaced",
     "lifted",
+    "update",
 ]
 # The `why` of the open of the owner's own session for a task's shape (`lem session open SLUG
 # --why here`).

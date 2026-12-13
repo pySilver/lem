@@ -2,9 +2,10 @@
 
 `opening.opened_held` and `opening_unread.unread_held` call `checked` just before their launch,
 so every path to a launch passes it: a wake of a task with no live session (`waking.opened`), a
-queued task's turn, and the night's `lem session open --why night`. The why `update` stays in
-AUTOMATIC for the open of an update's hand-over of Lem 0.4.32 and before, which no release
-after it makes (`handing.py`). An open whose why is one of
+queued task's turn, the night's `lem session open --why night`, and the hand-over of a session
+whose plugin folder an update removed, with the why `update` (`handing.py`), which Lem 0.4.32
+and before wrote too; such a hand-over that this refuses is put on record, and the board's server
+wakes its session when the wait ends (`limit_handed.py`). An open whose why is one of
 AUTOMATIC is refused with the code `plan-limit` while the record of the wait
 (`store/plan_limit.py`) lists a pane, whatever its age, or while the open's own read finds a
 waiting pane. That read is the look of the server's step (`limit_look.look`) at each live task
