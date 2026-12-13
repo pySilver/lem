@@ -63,8 +63,9 @@ class Facts(Frozen, frozen=True, kw_only=True):
     `app/landing/pr_feature.py`); each file of a criterion's test that the base broke, with
     its diff from the base the request lands on (`repaired`, `app/landing/pr_repaired.py`); and
     the page record of the merge page of the tip (`merge_page`, None while none is there), whose
-    keys say whether the page stood through a clean rebase or why a new one came
-    (`app/landing/pr_page.py`). The items under the bar carry their text and any reason."""
+    keys say whether the page stood through a clean rebase or why a new one came, or which
+    parts a builder made again after a repair of a conflict (`app/landing/pr_page.py`). The
+    items under the bar carry their text and any reason."""
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()

@@ -1,7 +1,8 @@
 """The end of the pull request's decision and its results, on either track
 (`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): what the owner
 does, by who merges the proposal (`Proposed.who_acts`), and the line on the merge page after a
-clean rebase (`pr_page.py`), then at most five lines of results, each
+clean rebase or a builder's repair of a conflict (`pr_page.py`), then at most five lines of
+results, each
 the short form of a line the fold of the checks of the proposal's details holds whole
 (`pr_text.details`): the checks on the tip they ran on, by their last word, or by each command's
 name when each of more than one passed; the criteria's tests, the newest review, the bar and the
@@ -49,7 +50,7 @@ def owner_does(proposal: Proposal) -> Block:
 
 def decision_end(proposal: Proposal, page: Page | None) -> tuple[Block, ...]:
     """The end of the decision: what the owner does, then the line on the merge page `page` of
-    the proposed tip when a clean rebase came before it."""
+    the proposed tip when a clean rebase or a builder's repair of a conflict came before it."""
     return (owner_does(proposal), *pr_page.block_of(page))
 
 
