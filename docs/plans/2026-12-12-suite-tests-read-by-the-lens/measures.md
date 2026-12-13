@@ -52,6 +52,26 @@ plan. The count of functions is also that of `inventory.py list` on a copy of 88
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch
+## The branch, 0835ffc99
 
-Task 5 of the plan writes this half by the same commands, after the read.
+Counted on 2026-12-13 in the task's worktree at 0835ffc99, after the read of tasks 2 to 4 and the
+helpers of task 5; the commits after it change only this folder.
+
+**Test functions: 762**: the 826 of the base less the 64 that the record removes
+(`check_record.py`: 23 for no topic and 41 for the same break). The 127 kept functions of the
+suite stay, some with fewer rows (decision 4 of the plan).
+
+| Level | Folders | Collected | The base |
+|---|---|---:|---:|
+| gates | `tests/gates.py` | 8 | 8 |
+| unit | `tests/unit tests/ledger` | 1,094 | 1,549 |
+| model | `tests/model` | 33 | 33 |
+| histories | `tests/histories` | 16 | 16 |
+| contract | `tests/contract` | 50 | 61 |
+| journeys | `tests/journeys` | 79 | 83 |
+| hooks | `tests/hooks` | 38 | 56 |
+| browser | `tests/browser` | 12 | 16 |
+| release | `tests/release` | 4 | 4 |
+
+All nine levels: 1,334 collected cases, against 1,826 on the base. Without `release`: 1,330,
+against 1,822. No level reported an error of collection.
