@@ -13,25 +13,32 @@ Size: full, because the rule touches the landing's explainer step, the brief of 
    4. The checks pass on `bbb222`, and Lem's review of the repair finds nothing.
    5. Lem gives the page's builder the page of `aaa111` and names the parts to make again: the proof of criterion 3, whose test file the repair changed, what is still open, since a review of the repair came after the old page, Today and After, the files, and the part on the repair.
    6. The page of `bbb222` holds the verdict, the checks line, the other four criteria and the decisions as the page of `aaa111` had them, word for word, with a new picture.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_kept_step.py` in `tests/unit/landing/test_page_kept_step.py`, `tests/unit/landing/kept_facts.py`, `tests/unit/landing/test_page_stands.py`, `tests/unit/landing/test_page_stands_fresh.py`
 2. A part of the page is made again when what Lem gives for it differs from what the old page was made from (the verdict, the checks line, a criterion or its proof, a decision Lem or the owner took, a reason it is not green, the pull request's notes, or a review that came after the old page); a criterion's proof is made again also when the repair changed a file of its test; Today and After and the files are always made again; and when the owner looked at an earlier page, the part of what changed since his last look is made again and comes first; so no part the new page keeps tells a check, a proof, a decision or a behavior that the new commit does not bear out.
    1. The page of `aaa111` says criterion 3: "`pytest tests/unit/test_export.py`: passed".
    2. The repair of the conflict changes `tests/unit/test_export.py`.
    3. The proof line of `bbb222` reads word for word the same, since the command and its outcome are the same.
    4. Lem still names the proof of criterion 3 among the parts to make again, because the repair changed a file of its test.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_kept.py` in `tests/unit/landing/test_page_kept.py`, `tests/unit/landing/kept_facts.py`
 3. The new page has a part on the repair: each file the builder's resolution changed, the commits of the base that touched that file since the commit proposed before (by their subjects), and in one or two lines what the resolution kept of the task's change and of the base.
    1. The resolution of the conflict of 412 changed `src/shop/export.py` and `tests/unit/test_export.py`.
    2. The base's commit "feat(export): a date column" touched both since `aaa111` was proposed.
    3. The page of `bbb222` has the part "The repair": each of the two files, that commit, and for `src/shop/export.py` "keeps the task's gift-note column and the base's new date column, in the base's order".
+   - no test: "The repair" is an account of the repair for the owner, which the page's builder writes from its prompt and the brief's two git commands; it tells no check, proof or decision, so it reaches no topic and no compatibility rule.
 4. When Lem cannot be sure what the old page was made from (no page was made for the commit proposed before, or Lem kept no trustworthy record of what it tells), or the newest commit came from no repair of a conflict, the builder makes the whole page, as today, and the pull request's text says nothing of a kept page.
    1. Pull request 340 was opened by Lem 0.4.31 at `ccc333`, which kept no record of what its page tells.
    2. A builder repairs a conflict; the newest commit is `ddd444`.
    3. Lem names no old page to the builder, the builder makes the whole page of `ddd444`, and the text of 340 has no line on a kept page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_kept.py` in `tests/unit/landing/test_page_kept.py`, `tests/unit/landing/kept_facts.py`
 5. Near the top of the pull request's text, one line says that the page carries over from the commit proposed before, that a conflict with the base in the files it names was repaired in between, and which parts of the page were made again.
    1. The text of 412 at `bbb222` says: "The page carries over from `aaa111`: a conflict with the base in `src/shop/export.py` and `tests/unit/test_export.py` was repaired in between, and the proof of criterion 3, what is still open, Today and After and the files were made again."
+   - no test: a line of the pull request's text that says which parts of the page were made again after a repair; it tells no check, proof or decision and changes no verdict, so it reaches no topic and no compatibility rule.
 6. Lem's merge agent reads the repaired commit exactly when it does today: this change adds no read and drops none.
    1. Proposed pull request 412, repaired at `bbb222`, gets the read it gets today.
    2. Pull request 413, whose merge the owner approved and which is not careful, is repaired; it stays the owner's merge with no new read, by his ruling.
+   - no test: the change keeps behavior; the suite holds it.
 7. The pages and the landing records that Lem 0.4.31 saved still read in this release, and a page and its record that this release makes from an old page read in Lem 0.4.31 as an ordinary page of its own commit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_page_kept_step.py` in `tests/unit/landing/test_page_kept_step.py`, `tests/unit/landing/kept_facts.py`, `tests/unit/landing/test_page_stands.py`, `tests/unit/landing/test_page_stands_fresh.py`
 
 ## How it works
 
