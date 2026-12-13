@@ -21,8 +21,10 @@ Size: full, because the change takes a repository-wide git step out of `lem unin
 A folder whose name up to its first dot is an open task's slug stays; each other folder goes with
 `git worktree remove`, which drops its own entry under `.git/worktrees/`. Today the function then
 runs `git worktree prune` in the repository's root, once, whatever the walk found. That prune
-reads every entry of the repository, and drops each whose folder is missing: a worktree of the
-developer's own on a disk that is not mounted loses its entry and its index
+reads every entry of the repository, and drops each unlocked one whose folder is missing (a
+worktree that `git worktree lock` locked keeps its entry, the git-worktree manual, "Details"): an
+unlocked worktree of the developer's own on a disk that is not mounted loses its entry and its
+index
 (`src/lem/adapters/git_cli_worktrees.py` and `src/lem/app/tasks/probes_gone.py` say the same and
 run no prune for that reason). The change removes the prune step and nothing else: the walk, the
 open-task guard and the step reports stay as they are.
