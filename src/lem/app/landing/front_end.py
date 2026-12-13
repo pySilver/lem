@@ -129,7 +129,7 @@ def written(driver: Driver, line: str) -> None:
     the server's start opened with no stop line after it, and remove a page the run copied."""
     state, slug = driver.workspace.state, driver.slug
     record = tasks.read(state, slug)
-    if running(record):
+    if front_round.running(record):
         stopped_with(state, record, line, driver.copied)
 
 
@@ -140,7 +140,7 @@ def lost(state: Path, slug: str) -> bool:
     wrote the line. The board's front duty calls it for a run it reaped whose task's due step
     is no longer the server's, so that the round is the session's and its wake goes once."""
     record = tasks.read(state, slug)
-    if not running(record):
+    if not front_round.running(record):
         return False
     copied = copy_of(places.task_folder(state, slug), record)
     stopped_with(state, record, front_stop.REFUSED, copied)
@@ -175,13 +175,6 @@ def head_of(record: Record) -> str | None:
     """The proposed tip, which the pull request still shows after a stop."""
     proposed = record.landing.proposed if record.landing else None
     return proposed.tip if proposed else None
-
-
-def running(record: Record) -> bool:
-    """Whether the task is in a round that the server's start opened, with no stop line of the
-    run after that start."""
-    opened = front_round.opened(record)
-    return opened is not None and not front_stop.after(record, opened.at)
 
 
 def removed(folder: Path, tip: str) -> None:

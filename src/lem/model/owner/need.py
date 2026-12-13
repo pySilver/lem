@@ -24,7 +24,7 @@ board's server sends it the wake line at a try. The card's chip says the wait in
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
-from lem.model.landing import front_round, taker
+from lem.model.landing import taker
 from lem.model.owner import due
 from lem.model.owner.looks import Row
 from lem.model.owner.merging import RELANDS, merge_wait
@@ -68,11 +68,7 @@ def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
 
 def served(look: Look, tasks: Mapping[str, Task]) -> bool:
     """Whether the task's due step is one of the front's run that the board's server takes."""
-    found = due.due_of(look)
-    if found is None or found.step not in front_round.STEPS:
-        return False
-    facts = due.facts_of(look, tasks.values())
-    return taker.actor(look.record, found, facts) == taker.SERVER
+    return due.serves_front(look, tasks.values())
 
 
 def began(task: Task) -> Moment:

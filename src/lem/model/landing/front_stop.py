@@ -81,16 +81,18 @@ def since(record: Record) -> Moment | None:
 
 def after(record: Record, began: Moment) -> bool:
     """Whether any stop line of the server's run (`STOPS`) was written at or after `began`."""
-    return any(
-        isinstance(entry, StateNoted) and entry.line in STOPS and entry.at >= began
-        for entry in record.journal
-    )
+    return written_since(record, STOPS, began)
 
 
 def held_in(record: Record, began: Moment) -> bool:
     """Whether a stop line that takes the task out of the front was written at or after
     `began`, the start of its round."""
+    return written_since(record, OUT, began)
+
+
+def written_since(record: Record, lines: Collection[str], began: Moment) -> bool:
+    """Whether a stop line of one of `lines` was written at or after `began`."""
     return any(
-        isinstance(entry, StateNoted) and entry.line in OUT and entry.at >= began
+        isinstance(entry, StateNoted) and entry.line in lines and entry.at >= began
         for entry in record.journal
     )

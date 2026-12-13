@@ -3,22 +3,24 @@
 shows"), in the head of its body, which both the body sent to GitHub and the details print
 (`pr_text.head`):
 
-- `rebased`: in a proposal of the server's run (`front_round.opened`, with no stop line of the run
-  after its start), the line that Lem rebased the request from the base of the proposal before
-  (`Landing.proposed.base`, still the proposal before when the text is written) onto the base its
-  checks ran on now (`Proposed.base`), with the same change as the commit the owner approved or
-  the merge agent cleared; the results below it show the checks of that run;
+- `rebased`: in a proposal of the server's run (`front_round.running`: a round its start opened,
+  with no stop line of the run after that start), the line that Lem rebased the request from the
+  base of the proposal before (`Landing.proposed.base`, still the proposal before when the text
+  is written) onto the base its checks ran on now (`Proposed.base`), with the same change as the
+  commit the owner approved or the merge agent cleared; the results below it show the checks of
+  that run;
 - `served`: whether Lem's server merges the proposal with no new read and no question, which
   `pr_results.owner_does` says: the owner's merge stands after it (`Proposed.owner_merge`), or
   the merge agent's read carried with the verdict merge and the merge goes to the merge agent
-  (`Proposed.who_acts`; `carry.latest` carries a call too, which this does not take).
+  (`Proposed.who_acts`; `carry.latest` carries a call too, which this does not take), as the
+  judgment of the run's proposal reads it (`front_judge.keeps`).
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.landing.pr_inputs import Block, block
-from lem.model.landing import front_authority, front_round, front_stop
+from lem.model.landing import front_authority, front_judge, front_round
 from lem.model.landing.propose_runs import SHORT
 from lem.records.landing.record import Landing
 
@@ -49,7 +51,7 @@ def rebased(record: Record, proposal: Proposal) -> tuple[Block, ...]:
     before = (record.landing or Landing()).proposed
     found = front_authority.of(record, None)
     new = proposal.proposed.base
-    if before is None or found is None or not running(record):
+    if before is None or found is None or not front_round.running(record):
         return ()
     if before.base == new:
         return ()
@@ -62,13 +64,6 @@ def said(old: str, new: str, by: front_authority.By) -> str:
     return REBASED.format(old=before, new=after, whose=WHOSE[by])
 
 
-def running(record: Record) -> bool:
-    """Whether the task is in a round that the server's start opened, with no stop line of the
-    run after that start."""
-    line = front_round.opened(record)
-    return line is not None and not front_stop.after(record, line.at)
-
-
 def served(proposal: Proposal) -> Block | None:
     """What the owner does when Lem's server merges the proposal with no new read and no
     question: under his merge that stands, or under the merge agent's read that carried with
@@ -77,9 +72,6 @@ def served(proposal: Proposal) -> Block | None:
     merge = proposed.owner_merge
     if merge is not None and merge.state == "stands":
         return Block(lines=(OWNER_STANDS,))
-    read = proposal.read
-    carried = proposed.merge_review == "carried"
-    agents = proposed.who_acts == "merger"
-    if read is not None and read.verdict == "merge" and carried and agents:
+    if front_judge.keeps(proposal, "merger"):
         return Block(lines=(AGENT_CLEARED,))
     return None

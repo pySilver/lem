@@ -43,7 +43,7 @@ from lem.app.owner import merge_look
 from lem.app.sessions import waking
 from lem.board.duties import wakes
 from lem.kernel import paths
-from lem.model.landing import front_round, front_stop, taker
+from lem.model.landing import front_round, front_stop
 from lem.model.owner import due
 from lem.records.holds import Parked, ReleaseHold
 from lem.records.journal.task import StateNoted
@@ -95,7 +95,7 @@ def lost(duty: Duty, record: Record, line: Line) -> None:
     it. While the step is still the server's, the next run takes it. The record is read again
     here, since a run that ended after the tick's read may have written its own line."""
     slug = record.task.slug
-    if slug in duty.kept.fronts or not front_end.running(record):
+    if slug in duty.kept.fronts or not front_round.running(record):
         return
     if front_lock.holder(duty.state, slug) is not None:
         return
@@ -121,11 +121,7 @@ def serves(record: Record, line: Line) -> bool:
     board's rule over its record and the basis of the tick."""
     if record.task.slug != line.holder and front_round.opened(record) is None:
         return False
-    look = merge_look.look(record, line.bases.for_task(record))
-    found = due.due_of(look)
-    if found is None or found.step not in front_round.STEPS:
-        return False
-    return taker.actor(record, found, due.facts_of(look)) == taker.SERVER
+    return due.serves_front(merge_look.look(record, line.bases.for_task(record)))
 
 
 def started(duty: Duty, record: Record) -> None:

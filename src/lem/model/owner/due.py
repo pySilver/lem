@@ -125,3 +125,13 @@ def server_merges(look: Look) -> bool:
     if found is None or found.step not in {"merge", "merged"}:
         return False
     return taker.actor(look.record, found, facts_of(look)) == taker.SERVER
+
+
+def serves_front(look: Look, tasks: Iterable[Task] = ()) -> bool:
+    """Whether the task's due step is one of the front's run on a moved base and the board's
+    server takes it (`front_round.STEPS`): the front duty starts its run then, and the task
+    has no row of its session."""
+    found = due_of(look)
+    if found is None or found.step not in front_round.STEPS:
+        return False
+    return taker.actor(look.record, found, facts_of(look, tasks)) == taker.SERVER

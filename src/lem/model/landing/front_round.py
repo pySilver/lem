@@ -131,12 +131,16 @@ def opened(record: Record) -> StateNoted | None:
 
 def runs(record: Record, land: front_authority.Land) -> bool:
     """Whether the round of the task's landing is the server's run now: it opened with the
-    server's start line, no stop line of the run came after it, and the front's authority
-    holds with the same proof."""
+    server's start line, no stop line of the run came after it (`running`), and the front's
+    authority holds with the same proof."""
+    return running(record) and proved(record, land)
+
+
+def running(record: Record) -> bool:
+    """Whether the task is in a round that the server's start opened, with no stop line of the
+    run after that start."""
     line = opened(record)
-    if line is None or front_stop.after(record, line.at):
-        return False
-    return proved(record, land)
+    return line is not None and not front_stop.after(record, line.at)
 
 
 def proved(record: Record, land: front_authority.Land) -> bool:
