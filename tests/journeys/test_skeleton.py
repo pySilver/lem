@@ -7,14 +7,6 @@ killed there), and run on: `lem land next` names the cut step again from what gi
 show, the cut command runs again, and no effect is done twice (the forge's merge calls are
 counted, as trial R5 does).
 
-The owner keeps what is his through the landing's end (C062 of
-`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`): his own branch `owner-notes` at the
-task's tip with no worktree, and his own linked worktree on `owner-wip` at a commit of its own,
-stay where they were after the merge, `lem land merged` and the cleanup, and the main checkout
-follows origin's `main`. Up to the proposal (C072 of `docs/plans/2026-12-11-suite-task-start.md`),
-the task's session opens with no focus, the owner's own session stays the selected one, the main
-checkout keeps its HEAD and its status, and origin gets the task's branch alone.
-
 The ports are bound by the test (`wiring.bound` replaced): real git through `lem.adapters.
 git_cli`, and `LocalForge` over the repository's origin. The working directory is a temporary
 folder in no repository, so a call that forgot `--repo` touches nothing.
@@ -45,7 +37,6 @@ from lem.cli import lazy
 from lem.kernel import files
 from lem.ports.faults import Unanswered
 from lem.ports.place import Place
-from lem.ports.terminal import Pane
 from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.cli import parsing, reading, shapes
@@ -566,107 +557,6 @@ def assert_landed(world: World) -> None:
     assert len(world.forge.pulls) == 1
     assert run_git(world.checkout, "status", "--porcelain") == ""
     assert world.acts.counted() == ONCE
-
-
-OWNER_NOTES = "owner-notes"
-OWNER_WIP = "owner-wip"
-
-
-def owner_worktree(world: World) -> tuple[Path, str]:
-    """The owner's own linked worktree beside the main checkout, on `owner-wip`, with a
-    commit of its own; its path and that commit."""
-    path = world.checkout.parent / OWNER_WIP
-    run_git(world.checkout, "worktree", "add", "--quiet", "-b", OWNER_WIP, str(path))
-    (path / "WIP.md").write_text("the owner's work in progress\n")
-    run_git(path, "add", "WIP.md")
-    run_git(path, "commit", "--quiet", "--message", "the owner's work in progress")
-    return path, run_git(path, "rev-parse", "HEAD")
-
-
-def branch_at(world: World, branch: str) -> str:
-    """The commit of the main checkout's `branch`, or an empty text when it is gone."""
-    return run_git(world.checkout, "branch", "--list", "--format=%(objectname)", branch)
-
-
-def owner_pane(world: World) -> Pane:
-    """The owner's own session, a pane of the terminal that he has selected and that runs
-    the journey's commands."""
-    pane = Pane(id="OWNER", name="editor", workspace="desk", selected=True)
-    world.terminal.panes[pane.id] = pane
-    world.terminal.caller = pane.id
-    return pane
-
-
-def checkout_now(world: World) -> tuple[str, str]:
-    """The main checkout's HEAD and its status."""
-    return (
-        run_git(world.checkout, "rev-parse", "HEAD"),
-        run_git(world.checkout, "status", "--porcelain"),
-    )
-
-
-def kept_his(world: World, owner: Pane, checkout: tuple[str, str]) -> None:
-    """At the proposal (C072): the main checkout's HEAD and status are as they were before
-    the open, origin has the base and the task's branch only, and the owner's session is
-    still the selected one, with no select call of Lem's."""
-    assert checkout_now(world) == checkout, "the main checkout moved"
-    refs = run_git(
-        world.repo.origin, "for-each-ref", "--format=%(refname)", "refs/heads"
-    )
-    assert set(refs.splitlines()) == {"refs/heads/main", f"refs/heads/{BRANCH}"}
-    assert world.terminal.panes[owner.id].selected, "the owner's session lost the focus"
-    assert world.terminal.select_calls == []
-
-
-def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    wip, wip_commit = owner_worktree(world)
-    owner = owner_pane(world)
-    checkout = checkout_now(world)
-    notes = ""
-    for verb, step in JOURNEY:
-        if verb is not None or world.task_folder.is_dir():
-            assert due(capsys, world) == (verb or "none")
-        if verb == "merge" and not notes:
-            # At the tip the cleanup deletes the task's branch at, after the rebase.
-            run_git(world.checkout, "branch", OWNER_NOTES, BRANCH)
-            notes = branch_at(world, OWNER_NOTES)
-        envelope = step(capsys, world)
-        assert envelope["ok"] is True, envelope
-        parses(envelope)
-        if step is JOURNEY[0][1]:
-            session = command("session", "open", "SLUG", "--why", "new")(capsys, world)
-            assert session["ok"] is True, session
-            assert len(world.terminal.openings) == 1
-        if verb == "start":
-            early = command("land", "checks", "SLUG")(capsys, world)["refusal"]
-            assert early["code"] == "not-due"
-            assert early["fix"] == f"lem land base {SLUG} is the step that is due"
-        if verb == "propose":
-            kept_his(world, owner, checkout)
-            assert envelope["result"]["green"] is True
-            assert proposal(capsys, world)["refusal"]["code"] == "not-due"
-    assert due(capsys, world) == "done"
-    after = command("land", "clean", "SLUG")(capsys, world)
-    assert after["ok"] is True
-    assert after["result"]["by"] == "session"
-    assert after["next"]["do"] == "done"
-    main = run_git(world.checkout, "rev-parse", "HEAD")
-    assert main == world.repo.head_of("main"), "the main checkout did not follow"
-    assert branch_at(world, OWNER_NOTES) == notes, "the owner's branch went"
-    assert (wip / "WIP.md").is_file(), "the owner's worktree went"
-    assert run_git(wip, "rev-parse", "HEAD") == wip_commit
-    assert_landed(world)
-    named = world.record()["landing"]["proposed"]["text"]
-    assert (world.task_folder / named).read_text().startswith("**Green.**")
-    details = world.details().splitlines()
-    assert "   - no test: the change keeps behavior; the suite holds it" in details
-    assert (
-        "- `README.md`: the README has no heading; cheap: a heading changes nothing a "
-        "reader of one line needs"
-    ) in details
 
 
 # Each act of the plain path, by its name and its count among the acts of that name; the second

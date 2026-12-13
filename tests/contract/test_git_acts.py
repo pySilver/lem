@@ -3,7 +3,8 @@
 
 C051 and C052 (`git-push`): a push sends the commit it names, not the branch's later head, and a
 push whose lease origin no longer holds is refused, with origin's other commit kept. C056 and C057
-(`git-delete`): a branch, local or origin's, is deleted only at the commit named, and a worktree
+(`git-delete`): a local branch is deleted only at the commit named (origin's, by
+`tests/contract/suites/forge.py`), and a worktree
 with changes is not removed. C058: the base checkout follows origin only by a fast-forward to the
 commit the call read of the ref. A checkout on another branch, a detached one, one with a local
 commit and one whose history went apart from origin's are each refused, with the head and the
@@ -21,7 +22,6 @@ import pytest
 
 from fakes.repo import RealRepo, git_env, run_git, write
 from lem.adapters import git_cli, git_cli_acts
-from lem.adapters.forge_gh_pulls import Refs
 from lem.adapters.git_cli_shell import Shell
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import GitRefused
@@ -135,7 +135,7 @@ def test_a_push_sends_the_named_commit_and_keeps_a_commit_it_did_not_lease(
         assert repo.head_of(TASK) == named != kept, "the push sent the later head"
 
 
-@pytest.mark.parametrize("row", ["local-branch", "origin-branch", "dirty-worktree"])
+@pytest.mark.parametrize("row", ["local-branch", "dirty-worktree"])
 def test_a_delete_acts_only_at_the_commit_named_and_no_dirty_worktree_goes(
     repo: RealRepo, row: str
 ) -> None:
@@ -150,13 +150,6 @@ def test_a_delete_acts_only_at_the_commit_named_and_no_dirty_worktree_goes(
         with pytest.raises(Unanswered):
             adapter(repo).worktree_remove(repo.checkout, tree)
         assert (tree / "kept").read_bytes() == LOCAL, "the worktree's change is lost"
-        return
-    if row == "origin-branch":
-        forge = Refs(checkout=repo.checkout, environ=git_env())
-        assert not forge.delete_ref(f"refs/heads/{KEEP}", old)
-        assert repo.head_of(KEEP) == new, "origin's branch went at another commit"
-        assert forge.delete_ref(f"refs/heads/{KEEP}", new)
-        assert repo.head_of(KEEP) is None
         return
     git = adapter(repo)
     assert not git.branch_delete(repo.checkout, KEEP, old)

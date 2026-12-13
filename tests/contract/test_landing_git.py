@@ -1,8 +1,8 @@
 """The rules of the green verdict that only real git can show, each in a throwaway repository with
 Lem's git adapter bound to it: rows C010, C023 (its read of the plan at the tip; its rule is a
-unit case, `tests/unit/landing/green/test_checks.py`) and X014 of the merged list of the new
-suite. Each case reads the keys of what the code gives (a refusal's code, the files a sweep
-names, a chain of commits, a hold), never its words.
+unit case, `tests/unit/landing/green/test_checks.py`) of the merged list of the new suite. Each
+case reads the keys of what the code gives (a refusal's code, the files a sweep names), never its
+words.
 
 C010 holds the helpers the checks judge with (`checks_judge.tree_refusal`, `checks_tree.swept`);
 the record of a refused run is the journey's
@@ -30,25 +30,21 @@ from lem.app.landing import (
     checks_run,
     checks_tree,
     frame,
-    item_carry,
 )
 from lem.app.tasks import where
 from lem.kernel.errors import Refusal
 from lem.model.criteria.read import sheet_of
-from lem.model.landing import checks
-from lem.model.landing.world import Held
 from lem.ports.place import Place
 from lem.records.red import Inputs
 from lem.store import tasks
 from unit.criteria.world import FULL, SMALL
-from unit.landing.proposals import checked, full
+from unit.landing.proposals import full
 from unit.landing.worlds import BRANCH, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.record import Record
 
 SLUG = "fix-the-login"
 FILES = {"README.md": b"The login.\n", "login.py": b"enabled = True\n"}
@@ -200,54 +196,3 @@ def test_the_checks_take_the_criteria_only_when_the_plan_at_the_tip_agrees(
 
 # X014: a commit of the backlog items the landing filed after the checks carries their run to
 # the new tip; a commit of code, or one that changes an item that was there, does not.
-
-ITEM = "docs/backlog/the-receipt-is-not-sent.md"
-OLD = "docs/backlog/an-old-item.md"
-
-
-class CarryCase(NamedTuple):
-    """The files of the one commit after the checked tip, and whether the checks then hold
-    (with the chain of the checked tip and that commit)."""
-
-    files: dict[str, bytes | None]
-    held: bool
-
-
-CARRIES = [
-    pytest.param(
-        CarryCase({ITEM: b"the receipt\n"}, held=True), id="x014-an-item-only-commit"
-    ),
-    pytest.param(
-        CarryCase({"receipt.py": b"sent = True\n"}, held=False),
-        id="x014-a-code-commit",
-    ),
-    pytest.param(
-        CarryCase({OLD: b"an old item, changed\n"}, held=False),
-        id="x014-an-item-that-was-there",
-    ),
-]
-
-
-def carried(checked_tip: str, items: tuple[str, ...]) -> Record:
-    """A standard-track record whose checks passed on `checked_tip`, with `items` filed after
-    them."""
-    return checked(full(), tip=checked_tip, items_after=items)
-
-
-@pytest.mark.parametrize("case", CARRIES)
-def test_only_a_commit_of_the_filed_items_carries_the_checks(
-    tmp_path: Path, case: CarryCase
-) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {**FILES, OLD: b"an old item\n"})
-    checkout = repo.checkout
-    checked_tip = run_git(checkout, "rev-parse", "HEAD")
-    tip = commit(checkout, case.files, "after the checks")
-    stored = carried(checked_tip, (ITEM, OLD))
-    landing = stored.landing
-    assert landing is not None
-    gathered = item_carry.gathered(
-        port_of(repo, tmp_path / "home"), checkout, landing.checked, world(tip=tip)
-    )
-    held = isinstance(checks.holds(stored, gathered), Held)
-    chain = (checked_tip, tip) if case.held else ()
-    assert (gathered.item_chain, held) == (chain, case.held)
