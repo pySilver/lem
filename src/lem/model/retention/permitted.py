@@ -58,8 +58,9 @@ REPORTS = re.compile(r"reports/[^/]+\.md")
 # The reviews' texts, of this landing and of each landing before, which the feature review
 # takes (`skills/lem/prompts/feature-review.md`).
 REVIEWS = re.compile(r"reviews/(?:landing-[0-9]+/)?review-[0-9]+\.md")
-# The reviews' results, each direct `.json` (decision 7 of the plan's lead), which the night
-# reads (`.lem/state/night/2026-12-06.json`).
+# The reviews' results, each direct `.json` (decision 7 of the plan's lead): the record of each
+# review and the files of the review tool's run, which Artifacts places beside the review
+# (`board/views/artifacts/reviewed.py`).
 REVIEW_JSON = re.compile(r"reviews/(?:landing-[0-9]+/)?[^/]+\.json")
 # The explainer pages of the approvals and the merges, which the Overview lists
 # (`board/views/panel/explainers.py`) and `lem task explainer --read` reads
