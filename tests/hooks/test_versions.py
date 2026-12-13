@@ -163,6 +163,7 @@ def test_criterion_5_the_reach_guard_stops_an_edit_of_the_main_checkout_on_anoth
 @pytest.mark.parametrize(
     ("plugin_version", "app_version", "half"),
     [
+        pytest.param("0.4.1", "0.4.2", "plugin", id="older-plugin"),
         pytest.param("0.4.2", "0.4.1", "app", id="older-app"),
     ],
 )
