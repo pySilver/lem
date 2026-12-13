@@ -4,8 +4,9 @@ gives back the first one (`plannotator inbox --help`, `idempotency_key`).
 
 Its key is the repository's and the send's, `lem-told-HASH-KIND-DAY-N`; its thread is the send's
 own, so one thread holds one told file and the owner's notes on it. A retro's file that carries
-its line of builder decisions (`told_files.counted_in`) puts that line in the message's text, and
-one with that line only says that the retro holds no proposal to tell.
+lines of builder decisions (`told_files.counted_in`) puts those lines in the message's text, and a
+file that names no proposal, only the lines of its runs, says that the record holds no proposal to
+tell.
 """
 
 from hashlib import sha256
@@ -15,6 +16,7 @@ from lem.addons.proposals import told_files, told_text
 from lem.ports.plannotator_inbox import Message
 
 if TYPE_CHECKING:
+    import datetime as dt
     from pathlib import Path
 
 # The characters of the checkout's hash in the key: one repository's apart from another's.
@@ -38,25 +40,41 @@ def thread_of(stem: told_files.Stem) -> str:
 
 
 def counted_of(text: str) -> str:
-    """The part of the message that carries the line of builder decisions of the told file's
-    `text`; empty for a file with no such line."""
+    """The part of the message that carries the lines of builder decisions of the told file's
+    `text`, each with its run's moment when there are several; empty for a file with none."""
     found = told_files.counted_in(text)
     if not found:
         return ""
-    line = found[-1][1]
-    return f"\n\n{COUNTED}\n\n{line}"
+    if len(found) == 1:
+        lines = found[0][1]
+    else:
+        lines = "\n\n".join(
+            f"The run at {at.isoformat()}: {line}" for at, line in found
+        )
+    return f"\n\n{COUNTED}\n\n{lines}"
+
+
+def subject_of(
+    stem: told_files.Stem, found: tuple[tuple[dt.datetime, str], ...]
+) -> tuple[str, str]:
+    """The title of a told file that names no proposal, and the newest of its lines `found` of
+    builder decisions by its numbers, or that it holds no proposal when it carries none."""
+    if not found:
+        return told_text.title_of(stem, told_text.RUNS), "no proposal"
+    newest = found[-1][1].removeprefix(told_files.WORDS)
+    numbers = newest.partition(" (")[0].strip()
+    return told_text.title_of(stem, told_text.COUNTED), numbers
 
 
 def alone_of(checkout: Path, path: Path, stem: told_files.Stem) -> Message:
-    """The message of the retro's told file `path`, the send `stem`, that holds its line of
-    builder decisions only; its subject gives the line's numbers."""
+    """The message of the told file `path`, the send `stem`, that names no proposal and holds
+    the lines of its runs only; its subject gives the newest line's numbers of builder decisions
+    when it carries one."""
     text = path.read_text(encoding="utf-8")
-    line = told_files.counted_in(text)[-1][1]
-    numbers = line.removeprefix(told_files.WORDS).partition(" (")[0].strip()
-    title = told_text.title_of(stem, proposals=False)
+    title, numbers = subject_of(stem, told_files.counted_in(text))
     body = (
-        f"The retro of {stem.day} holds no proposal to tell; the attached file {path.name} "
-        f"holds only its count.{counted_of(text)}"
+        f"The {stem.kind} of {stem.day} holds no proposal to tell; the attached file "
+        f"{path.name} holds only the lines of its runs.{counted_of(text)}"
     )
     return Message(
         thread=thread_of(stem),
@@ -69,18 +87,19 @@ def alone_of(checkout: Path, path: Path, stem: told_files.Stem) -> Message:
 
 def message_of(checkout: Path, path: Path, stem: told_files.Stem) -> Message:
     """The message of the told file `path`, the send `stem`: one line on what the file holds,
-    and the retro's line of builder decisions when the file carries it, the file attached."""
+    and the retro's lines of builder decisions when the file carries them, the file attached."""
     text = path.read_text(encoding="utf-8")
     count = len(told_files.names_in(text))
-    if not count and told_files.counted_in(text):
+    if not count:
         return alone_of(checkout, path, stem)
     proposals = "1 proposal" if count == 1 else f"{count} proposals"
     title = told_text.title_of(stem)
     body = (
-        f"{title}, {proposals}, each with the reviewer's verdict and the Backlog item it "
-        f"became, are in the attached file {path.name}. The owner's note on the lines of a "
-        "proposal comes back to Lem and shows on that proposal's item on the board; the "
-        f"next retro reads it. A note starts no task and drops no item.{counted_of(text)}"
+        f"{title}, {proposals}, each with the judge's verdict and, for a pass, its harm and "
+        f"its state in the owner's review, are in the attached file {path.name}. The owner's "
+        "note on the lines of a proposal comes back to Lem and shows on that proposal's item on "
+        "the board; the next retro reads it. A note starts no task and drops no item."
+        f"{counted_of(text)}"
     )
     return Message(
         thread=thread_of(stem),

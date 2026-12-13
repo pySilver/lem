@@ -1,6 +1,10 @@
 """The receipt of one told send, `told/KIND-DAY-N.json` beside its file (`told_files.py`),
-written after the Inbox took the message: the message, its thread and the proposals' numbers,
-which the look at the owner's notes reads.
+written after the Inbox took the message that carried the file: that message, its thread and the
+proposals' numbers, which the look at the owner's notes reads. One message may carry several told
+files, each of which gets its own receipt that names it (the plan of 2026-12-13,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 5); a told file that a later
+message carries again keeps the receipt of the message that first carried it, so `write` runs once
+for a file, for the message that sent it first (`told_plan.py`: plan, write, send, receipt).
 
 A new file in a new folder: no reader of the release before opens `told/` (the two-release
 rule), and a key a later release adds is read past (`lem.records.base`).

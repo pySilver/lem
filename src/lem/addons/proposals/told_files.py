@@ -9,10 +9,13 @@ every text of a proposal or of the reviewer goes in as a quote, `> ` before each
 proposal of a line is the nearest Lem heading at or above it (the plan of 2026-12-05, decision
 10): a note on a heading is a note on its proposal, and a note on the title's lines is on none.
 
-A retro's file may carry, above its first proposal, the line of builder decisions of one run of
-the retro, `The count of the retro's run at MOMENT: builder decisions the plan did not take: ...`
-(the plan of 2026-12-11, task 2). The run's moment says which run's line is told, so each one goes
-once; a file that holds that line only names no proposal, and so reads in the release before.
+Above its first proposal, a file carries a line for each run of the record it tells that
+proposed nothing, `The KIND's run at MOMENT proposed nothing`, and a retro's file the line of
+builder decisions of each run it tells, `The count of the retro's run at MOMENT: builder decisions
+the plan did not take: ...` (the plan of 2026-12-11, task 2; the plan of 2026-12-13,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 5). The run's moment says which
+run is told, so each one goes once; a file that holds such lines only names no proposal, and so
+reads in the release before.
 
 The folder is apart from `night/`, `retros/` and `scans/`, whose every `*.json` `days.every`
 reads as a day's record (the release before reads no `scans/`).
@@ -35,6 +38,7 @@ STEM = re.compile(r"(night|retro)-(\d{4}-\d{2}-\d{2})-([1-9]\d*)")
 # The fixed words that open the retro's line of builder decisions in its run's read.
 WORDS = "builder decisions the plan did not take:"
 COUNTED = re.compile(rf"The count of the retro's run at (\S+): ({re.escape(WORDS)}.*)")
+NOTHING = re.compile(r"The (?:night|retro)'s run at (\S+) proposed nothing\.?")
 
 
 class Stem(Frozen, frozen=True, kw_only=True):
@@ -122,6 +126,17 @@ def counted_in(text: str) -> tuple[tuple[dt.datetime, str], ...]:
     line, in their order."""
     found = filter(None, map(COUNTED.fullmatch, text.splitlines()))
     return tuple(map(moment_and_line, found))
+
+
+def nothing_of(kind: Kind, at: dt.datetime) -> str:
+    """The told file's line that says the run of `kind` at `at` proposed nothing."""
+    return f"The {kind}'s run at {at.isoformat()} proposed nothing"
+
+
+def nothing_in(text: str) -> tuple[dt.datetime, ...]:
+    """The moment of each run that a told file says proposed nothing, in their order."""
+    found = filter(None, map(NOTHING.fullmatch, text.splitlines()))
+    return tuple(dt.datetime.fromisoformat(one[1]) for one in found)
 
 
 def moment_and_line(found: re.Match[str]) -> tuple[dt.datetime, str]:

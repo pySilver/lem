@@ -1,35 +1,58 @@
-"""The Markdown of one told send (`told_files.py`): a title, then, in a retro's file, the line of
-builder decisions of its newest run when no told file carries it yet, then for each proposal its
-Lem heading, its area, its move, body, source and place, the reviewer's verdict, and the Backlog
-item it became. A retro's file with no proposal left to tell holds that line only.
+"""The Markdown of one told send (`told_files.py`), the record of a day's runs for agents (the plan
+of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decision 5): a title, a head
+that says what the file holds, then a line for each run it tells that proposed nothing, and in a
+retro's file the line of builder decisions of each run it tells, each under its own moment, then
+for each proposal its Lem heading, its area, its move, body, source and place, and the judge's
+verdict. A pass carries its harm, the judge's line of why and its state in the owner's review
+(`review_findings.py`), and the path its item gets at his Keep; a pass that the release before
+wrote, which the review does not hold, carries the Backlog item it became, as then.
 
-Each text that a run or the reviewer wrote is quoted, `> ` before each of its lines and a blank
-line after it, so that no heading, list or fence of its Markdown is one of the file, and no line
-of Lem's runs on into the quote.
+Each text that a run or the judge wrote is quoted, `> ` before each of its lines and a blank line
+after it, so that no heading, list or fence of its Markdown is one of the file, and no line of
+Lem's runs on into the quote.
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.proposals import names, told_files
+from lem.addons.proposals.review_findings import Findings
+from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from lem.addons.proposals.record import DayRecord, Kind, Proposal, Refuted
+    from lem.addons.proposals.record import (
+        DayRecord,
+        Dropped,
+        Kind,
+        Passed,
+        Proposal,
+        Refuted,
+    )
+    from lem.addons.proposals.review_findings import Finding
 
 WHOSE: MappingProxyType[Kind, str] = MappingProxyType(
     {"night": "The night's", "retro": "The retro's"}
 )
-# The first part of a file with proposals, under its title.
+# The first part of every told file, under its title.
 HEAD = (
-    "Each proposal with the reviewer's verdict and the Backlog item it became. The owner's "
-    "note on the lines of a proposal comes back to that proposal's item; it starts no task and "
-    "drops no item."
+    "The record of the runs for agents: each proposal not told before, with the judge's "
+    "verdict, and for a pass its harm from 1 to 5 and its state in the owner's review; a line "
+    "for each run that proposed nothing; and, for a retro, the count of builder decisions of "
+    "each run it tells. The owner keeps or drops a pass in the review of the repository, not on "
+    "this file."
 )
-# The first part of a retro's file with its line of builder decisions only, under its title.
-ALONE = (
-    "The retro holds no proposal to tell. The line below is its count of the decisions that "
-    "the agents of the build took and the plan did not, from their reports."
-)
+# What the title says a file holds: its proposals, or with none the retro's count, or the runs.
+PROPOSALS = "proposals"
+COUNTED = "count of builder decisions"
+RUNS = "runs"
+
+
+class Known(Frozen, frozen=True, kw_only=True):
+    """What the verdicts of a told file read beside its record: the item of each refuted
+    proposal by its name, and the review's findings."""
+
+    refuted: dict[str, str]
+    found: Findings
 
 
 def quoted(text: str) -> str:
@@ -38,11 +61,20 @@ def quoted(text: str) -> str:
     return "\n".join(f"> {line}".rstrip() for line in lines)
 
 
-def title_of(stem: told_files.Stem, *, proposals: bool = True) -> str:
-    """The title of the told file: whose proposals, or the retro's count of builder decisions
-    for a file with no proposal, their day, and the send after the first."""
+def what_of(numbers: tuple[int, ...], lines: tuple[str, ...]) -> str:
+    """What the title of a file of the proposals `numbers` and the run lines `lines` says it
+    holds."""
+    if numbers:
+        return PROPOSALS
+    if told_files.counted_in("\n".join(lines)):
+        return COUNTED
+    return RUNS
+
+
+def title_of(stem: told_files.Stem, what: str = PROPOSALS) -> str:
+    """The title of the told file: whose `what` (`PROPOSALS`, `COUNTED` or `RUNS`), their day,
+    and the send after the first."""
     whose = WHOSE[stem.kind]
-    what = "proposals" if proposals else "count of builder decisions"
     title = f"{whose} {what} of {stem.day}"
     return title if stem.send == 1 else f"{title}, part {stem.send}"
 
@@ -55,15 +87,9 @@ def refuted_of(name: str, refuted: Refuted, refuted_items: dict[str, str]) -> st
     return f"Verdict: refuted on {refuted.day}, because:\n\n{reason}\n\nItem: {where}."
 
 
-def verdict_of(record: DayRecord, number: int, refuted_items: dict[str, str]) -> str:
-    """The reviewer's verdict on proposal `number` of `record`, and the item it became, with
-    the owner's drop of that item when he dropped it."""
-    refuted = next((one for one in record.refuted if one.number == number), None)
-    if refuted is not None:
-        name = names.name_of(record.kind, record.date, number)
-        return refuted_of(name, refuted, refuted_items)
-    passed = next(one for one in record.passed if one.number == number)
-    dropped = next((one for one in record.dropped if one.number == number), None)
+def filed_of(passed: Passed, dropped: Dropped | None) -> str:
+    """The verdict of a pass that the release before wrote, with the Backlog item it became,
+    and the owner's drop of that item when he dropped it."""
     drop = f" The owner dropped it on {dropped.day}." if dropped else ""
     return (
         f"Verdict: filed on {passed.day} as an item of `{passed.area}`.\n\n"
@@ -71,10 +97,64 @@ def verdict_of(record: DayRecord, number: int, refuted_items: dict[str, str]) ->
     )
 
 
-def section_of(
-    record: DayRecord, proposal: Proposal, refuted_items: dict[str, str]
+def state_of(passed: Passed, finding: Finding, dropped: Dropped | None) -> str:
+    """The pass's state in the owner's review, as the told file is written."""
+    if dropped is not None:
+        return f"Review: the owner dropped it on {dropped.day}."
+    match finding.state:
+        case "open":
+            return (
+                f"Review: open since {finding.passed_on}, waiting for the owner's Keep or "
+                f"Drop; his Keep writes its item at `{passed.item_path}`."
+            )
+        case "fixed":
+            day = finding.days.get("fixed", finding.passed_on)
+            reason = quoted(finding.reason or "")
+            return f"Review: fixed on {day}, because:\n\n{reason}"
+        case "kept":
+            day = finding.days.get("kept", finding.passed_on)
+            return (
+                f"Review: the owner kept it on {day}, as the item `{passed.item_path}`."
+            )
+        case "dropped":
+            day = finding.days.get("dropped", finding.passed_on)
+            return f"Review: the owner dropped it on {day}."
+
+
+def passed_of(passed: Passed, finding: Finding, dropped: Dropped | None) -> str:
+    """The verdict of a pass the review holds: its area, its harm with the judge's line of
+    why, and its state in the review."""
+    why = quoted(finding.why)
+    review = state_of(passed, finding, dropped)
+    return (
+        f"Verdict: passed on {passed.day}, in the area `{passed.area}`.\n\n"
+        f"Harm: {finding.harm} of 5, because:\n\n{why}\n\n{review}"
+    )
+
+
+def verdict_of(
+    record: DayRecord,
+    number: int,
+    refuted_items: dict[str, str],
+    found: Findings | None = None,
 ) -> str:
-    """The part of one proposal: its heading, its texts quoted, its verdict and its item."""
+    """The judge's verdict on proposal `number` of `record`: a refute with its item, a pass
+    with its harm and review state when `found` holds its finding, else the item it became,
+    with the owner's drop when he dropped it."""
+    name = names.name_of(record.kind, record.date, number)
+    refuted = next((one for one in record.refuted if one.number == number), None)
+    if refuted is not None:
+        return refuted_of(name, refuted, refuted_items)
+    passed = next(one for one in record.passed if one.number == number)
+    dropped = next((one for one in record.dropped if one.number == number), None)
+    finding = None if found is None else found.of(name)
+    if finding is None:
+        return filed_of(passed, dropped)
+    return passed_of(passed, finding, dropped)
+
+
+def section_of(record: DayRecord, proposal: Proposal, known: Known) -> str:
+    """The part of one proposal: its heading, its texts quoted, and its verdict."""
     name = names.name_of(record.kind, record.date, proposal.number)
     parts = (
         told_files.heading_of(name),
@@ -85,7 +165,7 @@ def section_of(
         quoted(proposal.source),
         "Where it would change:",
         quoted(proposal.where),
-        verdict_of(record, proposal.number, refuted_items),
+        verdict_of(record, proposal.number, known.refuted, known.found),
     )
     return "\n\n".join(parts)
 
@@ -94,17 +174,14 @@ def text_of(
     stem: told_files.Stem,
     record: DayRecord,
     numbers: tuple[int, ...],
-    refuted_items: dict[str, str],
-    counted: str | None,
+    lines: tuple[str, ...],
+    known: Known,
 ) -> str:
     """The told file of the proposals `numbers` of `record`, each of which has a verdict, with
-    the line `counted` of builder decisions above them when there is one; `refuted_items` gives
-    the path of each refuted proposal's item by its name."""
-    title = title_of(stem, proposals=bool(numbers))
-    intro = HEAD if numbers else ALONE
-    parts = [f"# {title}\n\n{intro}"]
-    if counted is not None:
-        parts.append(counted)
+    the run lines `lines` above them (`told_files.nothing_of`, `told_files.counted_of`), and
+    their verdicts from `known`."""
+    title = title_of(stem, what_of(numbers, lines))
+    parts = [f"# {title}\n\n{HEAD}", *lines]
     shown = (one for one in record.proposals if one.number in numbers)
-    parts.extend(section_of(record, one, refuted_items) for one in shown)
+    parts.extend(section_of(record, one, known) for one in shown)
     return "".join(("\n\n".join(parts), "\n"))
