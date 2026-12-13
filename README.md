@@ -33,7 +33,7 @@ can answer questions and approve a merge in
 ## Install
 
 Lem is a plugin that works closely with [agterm](https://agterm.com) and runs in its sessions, and
-it needs a repository on GitHub and the tools of [Install](https://pysilver.github.io/lem/docs/install/).
+needs a repository on GitHub and the tools of [Install](https://pysilver.github.io/lem/docs/install/).
 
 Install the app one time. Then install the plugin for Claude Code at the root of your repository:
 
