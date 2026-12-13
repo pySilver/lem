@@ -48,8 +48,9 @@ def approved(found: Record, at: datetime = MOMENT) -> Record:
 
 def waiting(slug: str, at: datetime) -> Record:
     """The open task `slug`, its checks passed on origin's base before the move, approved at
-    `at`."""
-    return approved(named(opened(), slug), at)
+    `at`, with no read of the merge agent, whose "merge" would put it in the line by the
+    moment of that read too."""
+    return approved(named(opened(reads=()), slug), at)
 
 
 def rechecking(
@@ -118,7 +119,7 @@ FRONTS: dict[str, tuple[tuple[Record, ...], str | None]] = {
 @pytest.mark.parametrize("row", FRONTS)
 def test_merge_line_the_task_at_the_front(row: str) -> None:
     records, front = FRONTS[row]
-    assert merge_front.front(records) == front
+    assert merge_front.front(records, land="agent") == front
 
 
 def ready() -> Record:
