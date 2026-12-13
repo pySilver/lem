@@ -15,9 +15,13 @@ says why. After a clean rebase, the last line of this part is "The explainer pag
 with the commit that the page was made for, or "The explainer page is new.", with the reason (see
 below). After a builder repaired a conflict with the base, the last line can start with "The page
 carries over from", with the commit before, the files of the conflict and the parts of the page
-that the builder made again. Then come the results in five lines or fewer. Their checks line names the commit that the
-checks ran on, and each check when all passed. Then come the path of each explainer page of the task
-from the root of the repository, and the line `Issue: #42` of a task from a
+that the builder made again. Then come the results in five lines or fewer. Their checks line
+gives the result of the newest run of the checks and the commit that it ran on, as "the checks
+passed on `d43245714`". When the checks refused the change, the line gives the reason. When a
+command failed, the line names the command and its exit, as "`make test` failed with exit 1".
+When all passed, the line names each command. Under the line, the last line of each command that
+failed, else of the last command, is whole in a closed fold. Then come the path of each explainer
+page of the task from the root of the repository, and the line `Issue: #42` of a task from a
 [GitHub issue](tickets.md). Then comes the part "Criterion tests the base broke", only when the base
 broke a test (see below). Last come two closed folds, with one line
 for each decision. The fold "Decided without a person" holds each decision that you did not make,
@@ -29,9 +33,9 @@ request opens gets its line in its fold at once.
 
 The pull request holds no other text. The details of the pull request hold all the text: your
 request, each criterion test that the base broke with its diff, the acceptance criteria with their
-tests or the reason for no test, the checks (your test
-commands), each decision with its story, and the notes of the build. The checks also list each
-obstacle that agents found in the criteria before your yes. Lem keeps the details in the folder of
+tests or the reason for no test, the checks (your test commands, each with its result and its
+last line in a closed fold), each decision with its story, and the notes of the build. The checks
+also list each obstacle that agents found in the criteria before your yes. Lem keeps the details in the folder of
 the task as `pr-details-ROUND-DIGEST.md`, and the [merge agent](merge.md#the-merge-review) reads
 them. `lem decisions list <task>` gives each decision with its story.
 
@@ -96,7 +100,9 @@ If the base moved after the checks, the pull request names the base commit of th
 your approval or the merge agent's clearance, it says when Lem rebased the branch onto a new base
 at the front of the [merge line](merge.md#one-merge-at-a-time) and ran the checks again, with the
 same change. Then it says that Lem's server merges it with no new read and no question. It
-names each failed run, with the commands that failed and the commits after it.
+names each run after your approval that was red or that refused the change: its commit, the
+reason of a refusal, each command that failed with its exit, and the commits after it. The last
+line of each command that failed is whole in a closed fold under it.
 
 A new commit of the base can make the test of a criterion fail. When a criterion's test fails at
 the end of the polish pass, Lem runs it again at the commit where the pass started. When the
