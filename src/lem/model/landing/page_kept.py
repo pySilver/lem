@@ -127,7 +127,9 @@ class Remade(Frozen, frozen=True, kw_only=True):
 
 class Whole(Frozen, frozen=True, kw_only=True):
     """Why the builder makes the whole page: the key of the cause (`no-page`, `no-resolution`,
-    `later-commit`, `rebuilt` or `no-lines`, the module's list)."""
+    `later-commit`, `rebuilt` or `no-lines`, the module's list; or `no-markdown`, which the step
+    `explainer` gives when the old page has no Markdown version,
+    `app/landing/explainer_repaired.py`)."""
 
     cause: str
 
