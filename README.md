@@ -32,8 +32,8 @@ can answer questions and approve a merge in
 
 ## Install
 
-Lem is a plugin that works closely with [agterm](https://agterm.com), and it needs a repository on
-GitHub and the tools of [Install](https://pysilver.github.io/lem/docs/install/).
+Lem is a plugin that works closely with [agterm](https://agterm.com) and runs in its sessions, and
+it needs a repository on GitHub and the tools of [Install](https://pysilver.github.io/lem/docs/install/).
 
 Install the app one time. Then install the plugin for Claude Code at the root of your repository:
 
@@ -46,8 +46,8 @@ claude plugin install lem@lem --scope project
 For Codex, do the steps of [Set up Codex](https://pysilver.github.io/lem/docs/install/#set-up-codex)
 after the first command.
 
-Then start Claude Code or Codex at the root of your repository. Type `/lem init` in Claude Code, or
-`$lem init` in Codex.
+Then open one of those sessions at the root of your repository, and start Claude Code or Codex in
+it. Type `/lem init` in Claude Code, or `$lem init` in Codex.
 
 ## Guides
 
