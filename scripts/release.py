@@ -73,8 +73,9 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = str(ROOT / ".venv" / "bin" / "python")
 # What would aim a call at another repository or environment than the checkout's: git's, as in
-# `tests/unit/store/move_before.py:AIMED`, gh's, as in `src/lem/adapters/forge_gh_shell.py`, and
-# the two that would point `uv sync` at another virtual environment than the checkout's `.venv`.
+# `tests/unit/store/move_before.py:AIMED`, gh's (`GH_REPO`, as in
+# `src/lem/adapters/forge_gh_shell.py`, and `GH_HOST`), and the two that would point `uv sync` at
+# another virtual environment than the checkout's `.venv`.
 CLEARED = frozenset(
     (
         "GIT_DIR",
@@ -261,7 +262,7 @@ def apart(*words: str) -> Ran:
 
 
 def said(*args: str) -> str:
-    """The first line git prints, or nothing when it fails."""
+    """What git prints, stripped, or nothing when it fails."""
     ran = git(*args)
     return "" if ran.code else ran.out.strip()
 
