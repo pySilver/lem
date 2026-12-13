@@ -8,7 +8,7 @@ the task in its run at that moment is done."""
 import pytest
 from msgspec.structs import replace
 
-from lem.model.landing import merge_approval, merge_front
+from lem.model.landing import front_stop, merge_approval, merge_front, proposal_carry
 from lem.records.landing.start import Resolution
 from unit.landing.front_line import (
     EXPORT,
@@ -23,9 +23,17 @@ from unit.landing.front_line import (
     stopped,
     waiting,
 )
-from unit.landing.merges import MOVED
+from unit.landing.merges import MOVED, opened
+from unit.landing.test_carry import (
+    LATER,
+    NEXT,
+    NOW,
+    OWNER,
+    RESOLUTION,
+    RESOLUTION_READ,
+)
 from unit.landing.test_review_stop_front import named
-from unit.landing.worlds import TIP
+from unit.landing.worlds import PROPOSED, REVIEWED, TIP
 
 # The stop line of each criterion's case: the conflict of the rebase (criterion 4), and the red
 # run of the checks on the new base (criterion 3).
@@ -74,3 +82,28 @@ def test_his_new_approval_after_a_resolution_ranks_the_task_by_his_first() -> No
     ranked = replace(again, landing=replace(again.landing, first_approval=at(10)))
     assert merge_front.front((again, report), land="agent") == REPORT
     assert merge_front.front((ranked, report), land="agent") == EXPORT
+
+
+def test_a_careful_requests_approval_does_not_carry_over_a_conflict_after_a_clean_rebase() -> (
+    None
+):
+    """Criterion 4, a careful request: the owner approved `export-notes` on `t1`. In one run of
+    the front, the server rebased it cleanly into `t2`, then a second move of the base met a
+    conflict at `t2`, and the run wrote its stop line. The builder's resolution, read clean by
+    the review, ends his approval at the next proposal, so his question goes again; the same
+    round of a request that is not careful keeps it."""
+    first_rebase = "9" * 40
+    met = replace(RESOLUTION, before=first_rebase)
+    judged = []
+    for careful in (True, False):
+        record = opened(
+            resolution=met,
+            reviews=(REVIEWED, RESOLUTION_READ),
+            standing=OWNER,
+            proposed=replace(PROPOSED, careful=careful),
+        )
+        record = stopped(record, front_stop.CONFLICT, TIP, LATER)
+        made, _ = proposal_carry.judged(record, NOW, replace(NEXT, careful=careful))
+        assert made.owner_merge is not None
+        judged.append(made.owner_merge.state)
+    assert judged == ["ended", "stands"]

@@ -40,15 +40,18 @@ if TYPE_CHECKING:
 
 def repaired(record: Record, landing: Landing, world: World) -> bool:
     """A builder's repair after red checks, or after a stop of the server's run of the front
-    that took the task out of the line (`front_stop.out`: a red run, a changed tree), needs an
-    answered review of the repaired change."""
+    that took the task out of the line (`front_stop.out`: a red run, a changed tree, a
+    conflict), needs an answered review of the repaired change. A resolution of a conflict in
+    the round carries by `resolved` alone when it met the tip proposed before, and never for
+    a careful request (`resolution.py`), also when it met a tip that a clean rebase of the
+    same round made."""
     if not merge_recheck.repair(landing) and stop_out(record) is None:
         return False
     resolution, proposed = landing.resolution, landing.proposed
     if (
         resolution is not None
         and proposed is not None
-        and resolution.before == proposed.tip
+        and (resolution.before == proposed.tip or careful(landing, proposed))
     ):
         return False
     return not review.unmet(record, review.newest(landing), world)
