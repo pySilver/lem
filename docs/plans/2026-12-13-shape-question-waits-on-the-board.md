@@ -1,0 +1,175 @@
+# A line of an open waits on the board
+
+careful: no, because the owner called it not careful (decision 2, 2026-12-13), and the plan reaches no topic in a way that can go wrong without him: the one ruling it changes ("A change bends a ruling of the owner") changes by his own yes (decision 5) and his approved criteria 4 and 7 (the gate's decision 6 takes the second sentence to criterion 4's words); the new record sits outside every task folder, so no task record is written or read differently ("A task's record is lost or wrong"); the line's record holds no answer of his and decides nothing ("A decision that is the owner's is taken without him"); and Lem writes nothing into his session, no mark and no name ("Lem writes over something of the developer's").
+
+## Acceptance criteria
+
+Size: full, because a new kind of wait with no task reaches the board, the sidebar, the title, the phone, `lem waiting`, the board's jump, a stage text and a ruling.
+
+1. While a session asks the open's line "Shape SLUG here or in a new session? (here/new)", the board's Waits for you shows one row for it outside the task columns, with the slug, the question and a link to that session: session S asks "Shape plan-limit-chip-fits-the-card here or in a new session? (here/new)", and the row reads "plan-limit-chip-fits-the-card: here or new?" with a link to S.
+2. The two other lines of an open that wait before a task exists get the same row: the order line ("Which task is export-notes? Name the task, or say no order.") and the ask in his words for a ticket in a project with no tracker (`/lem MBZ-12` where the settings name no tracker).
+3. The row counts everywhere a task's wait counts: the sidebar, the page title, the phone's icon and `lem waiting` list it with the rows of the tasks: with one task waiting and S's line, the sidebar and `lem waiting` count 2.
+4. A click on the row at the Mac brings up the session that asks, although that session carries no task: the click on S's row selects S. On the phone, where the board has no jump, the row reads that the line waits in session S at the Mac.
+5. The row goes when its line no longer waits, and stays while it does:
+   1. S asks "here or new?", and the row shows.
+   2. He types "maybe later": no answer Lem reads, S asks the line again, and the row stays.
+   3. He types `new`: the open goes on, and the row goes at the board's next look.
+   4. Or S closes before he answers: the row goes at the board's next look, and nothing asks him again.
+6. A Lem of the release before reads every task record and every board look as before while such a wait is on record: Lem 0.4.31 shows its board with S's line waiting, and only the new row is missing.
+7. The board's ruling in `docs/rulings/rulings.md` says that the board shows one row for each task and one for each line of an open that waits for him, with his day 2026-12-13, and `skills/lem/stages/new.md` no longer says that nothing of the open's line goes to the board.
+
+   ```mermaid
+   flowchart TD
+     A["A session asks a line of an open"] --> B["Waits for you shows the row, with a link to the session"]
+     B --> C{"What comes next?"}
+     C -->|"he answers, and the open goes on"| D["The row goes"]
+     C -->|"his words are no answer, the line comes again"| B
+     C -->|"the session is gone"| D
+   ```
+
+## How it works
+
+A line of an open is a small record of its own, one file for each agterm session that asks, in
+`.lem/state/lines/` of the main checkout. No task folder holds it, so no reader of a task record
+meets it, and Lem 0.4.31, which never lists that folder, reads every task and every board look as
+it does today.
+
+Today and after, for the line that bit him:
+
+1. In session S, the owner types `/lem the plan-limit chip fits the card`.
+2. S runs `lem session place plan-limit-chip-fits-the-card` and asks its line.
+   - Today: nothing is written; the board shows nothing.
+   - After: the same command writes `lines/S.json` with the slug, the kind `place`, the line as
+     asked and the moment; the board's next look shows the row "plan-limit-chip-fits-the-card:
+     here or new?" first in Waits for you, and the sidebar, the title, the phone's icon,
+     `lem waiting` and a bare `/lem` count it.
+3. He types "maybe later": S asks the line again and runs nothing; the file stays, the row stays.
+4. He types `new`: S runs `lem task open plan-limit-chip-fits-the-card`, which removes the lines
+   of S (its caller) after the record is made; the row goes at the board's next look.
+5. Or S closes first: the board's look does not find S in agterm, in any window of this Mac, so
+   the row is not shown; the board's server removes `lines/S.json` at its look.
+
+```mermaid
+stateDiagram-v2
+  state "No line waits" as N
+  state "The line waits: one row" as W
+  N --> W: "lem session place, or lem session line, writes the line of S"
+  W --> W: "his words are no answer: S asks again and writes nothing"
+  W --> N: "lem task open from S removes the lines of S"
+  W --> N: "lem session line --off from S: he dropped the request"
+  W --> N: "the look does not find S in agterm"
+```
+
+The three lines and their writers:
+
+| Line | Asked at | Written by |
+| --- | --- | --- |
+| "Shape SLUG here or in a new session? (here/new)" | step 2 of "Open the task" | `lem session place SLUG` itself, when its `asks` is true |
+| "Which task is NAME? Name the task, or say no order." | step 3, an `--auto` open whose order names no task | `lem session line SLUG --order NAME`, one for each name; it prints the line |
+| the ask in his words, for a ticket with no tracker | step 1 | `lem session line TICKET --ask`; it prints the line |
+
+A line is replaced by the next line the same session writes for the same name and kind; `lem
+session place` replaces every line of the session, since it comes after the lines of step 1 have
+their answer. `lem session line SLUG --order NAME --off` takes one answered name off while other
+names still wait; `lem session line --off` takes every line of the session off when he drops the
+request. A caller in no agterm session writes no line and gets `recorded: false`: there is no
+session to link to and none whose end could take the row off.
+
+The board reads the lines with the look it has: the terminal is asked once, also when no task has
+a session on record but a line waits, and in every window of this Mac, so that a session in a
+second window is not taken for gone. A line shows while agterm lists its session with an agent in
+its main pane. When agterm gives no list, the board already says that the sessions are not known;
+the line then still shows, since it may still wait.
+
+The row is no task's row: it has its own kind beside the task rows, so that no reader of a task's
+row (the pushes, the Inbox, the stacks, the task's header) gets a row with no task. At the Mac
+its click selects S and opens nothing; through the tailnet door it has no click and no Inbox link,
+and reads "Waits in session NAME at the Mac", NAME as agterm names S.
+
+## Tasks
+
+1. **The record of a line, and its writers.** Criteria 1, 2, 5, 6. Tests first: the life of the
+   record (written, kept when asked again, taken off by the open, by `--off`, replaced by the next
+   `place`) is fixed by the criteria and a red test says what to make. Files:
+   `src/lem/store/open_lines.py` (new: one file for each agterm session under
+   `.lem/state/lines/`, written whole, read, removed; a record that does not read is a warning,
+   never a refusal of a board look), its record type beside the others in `src/lem/records/`,
+   `src/lem/app/sessions/shape_place.py` and `src/lem/cli/session/place.py` (write the line when
+   `asks` is true; the result says `recorded`), a new `src/lem/cli/session/line.py` with its app
+   module (`--order NAME`, `--ask`, `--off`, printing `line` and `recorded`), the session noun's
+   list of verbs, and `src/lem/app/tasks/open.py` (remove the caller session's lines once the
+   record is made, also when the open finds the task made already; a refused open removes
+   nothing). The short words of each kind ("here or new?", "which task is NAME?", "your ask in
+   your words?") live with the record type, so the board and `lem waiting` say the same.
+2. **The look and `lem waiting`.** Criteria 3, 5. Tests after: where the lines enter the look
+   decides where their tests belong. Files: `src/lem/app/owner/looking.py` (`Looked` gets the
+   lines that wait, read with their sessions' liveness), `src/lem/app/sessions/listing.py` or
+   `src/lem/app/owner/sessions.py` (the terminal is asked when a line waits and no task has a
+   session; liveness in every window, `AgtermSessions.everywhere`), `src/lem/app/owner/listing.py`
+   and `src/lem/app/owner/listed.py` (a new key `lines` beside the groups; `count` counts the
+   tasks that wait and the lines; `--task SLUG` lists no line), `src/lem/app/owner/said.py` (one
+   line for each line of an open, before the task lines: "SLUG: here or new? In session NAME at
+   the Mac."; "Nothing waits for you." only with neither), `src/lem/board/counts.py` and
+   `src/lem/board/count_look.py` (the switcher's and `/api/workspaces`' `waits` count the lines),
+   and the board server's look, which removes the file of a session agterm no longer lists in
+   any window (find the duty that reads the terminal for the snapshot, `board/duties/`).
+3. **The board's row, its counts and its click.** Criteria 1, 3, 4, 5. Tests after: the row's
+   shape decides which browser case and unit cases hold it. Files: `src/lem/board/views/world.py`
+   and `src/lem/board/views/gather.py` (the world holds the lines), `src/lem/board/pages/snapshot.py`
+   (the snapshot's revision names the lines and their liveness, so a page draws again when one
+   shows or goes) and `src/lem/board/watched.py` (the folder `lines/` is watched, so a written or
+   removed file moves the version), `src/lem/board/views/frame/counted.py` (`waits` counts the
+   lines; the words say "N wait for you" where a line is no task), `frame/sidebar.py`,
+   `frame/waiting.py`, `frame/bars.py`, `frame/views.py`, `frame/keys.py`,
+   `src/lem/board/views/waits/view.py`, `src/lem/board/inputs/waits.py` and the templates
+   (the rows of lines first, oldest first, before the task stacks; no task column, no card),
+   and the click: `src/lem/board/acts/jump.py` (`named` also finds the session of a line of the
+   workspace) and the route that selects it; through the door the row has no click. The browser
+   case of the Waits for you screen in `tests/browser/test_board_screens.py` is the one case to
+   edit, as AGENTS.md says of a change of a main screen.
+4. **The documents.** Criterion 7. The writer's task. Files and what the change makes false in
+   each:
+   - `docs/rulings/rulings.md`, "The board and the pages for him", the bullet "Lem's board is the
+     monitor": its bold sentence says one row for each task and one for each line of an open that
+     waits for him; its second sentence says that a task's row links to the task's session at the
+     Mac and its thread in the Inbox on the phone, and a line's row links to the session that asks
+     it at the Mac and on the phone reads that the line waits in that session at the Mac (the
+     gate's decision 6); his day 2026-12-13 joins the days at its end.
+   - `skills/lem/stages/new.md`, "Open the task": step 2 says that `lem session place` puts the
+     line on the board as a wait until the open, not that nothing of it goes to the board; step 1
+     runs `lem session line TICKET --ask` for the no-tracker ask and asks its line; step 3 runs
+     `lem session line SLUG --order NAME` for each name that fits no task, `--off` for an answered
+     name while others wait, and says that `lem task open` takes the lines off; a request he drops
+     before the open runs `lem session line --off`.
+   - `docs/board.md`, `docs/phone.md`, `docs/when-lem-needs-you.md`: Waits for you shows the rows
+     of tasks and the lines of an open that wait, with what the click does at the Mac and on the
+     phone.
+   - `skills/lem/stages/status.md` and `skills/lem/commands.md`, only where they say that what
+     waits is tasks alone or that `count` counts tasks.
+
+## The decisions the plan takes
+
+- The second sentence of the board's ruling changes to criterion 4's words: the gate, decision 6,
+  on AGENTS.md "A ruling that changes a part of another changes that bullet's words".
+- One file for each agterm session in `.lem/state/lines/`: a session asks one round of lines at a
+  time, so the session is the key, two sessions never write one file, and Lem 0.4.31 never lists
+  the folder (criterion 6). Rests on `store/retention/folders.py`, `PRUNED`, which prunes only its
+  named folders, and on `board/watched.py`, `files`, which stamps only named files.
+- A line shows while agterm lists its session, in any window, with an agent in its main pane;
+  when agterm gives no list, it shows. Rests on `adapters/agterm_sessions.py`, `everywhere`, and
+  on the owner's "Agterm is never down" (2026-12-02): an empty answer is a fault, not a close.
+- The rows of lines come first in Waits for you, oldest first: nothing of the request runs until
+  he answers, and no task of it exists yet to wait elsewhere.
+- No line for a caller in no agterm session: there is no session to link to or to see close.
+- `lem waiting --task SLUG` lists no line: a line is no task's.
+- `count` of `lem waiting` counts the tasks that wait and the lines (criterion 3); the key keeps
+  its name, and the new key `lines` goes beside the old ones (AGENTS.md, two releases).
+
+## What it will not verify
+
+- A real `/lem new` in agterm with the board open: the journeys level has no agterm, so the
+  browser case shows the row from a written record, and the unit cases drive the commands with
+  the fake terminal (`tests/fakes/terminal.py`).
+- A board of Lem 0.4.31 drawn beside a written line: criterion 6's test reads the release
+  before's own code paths (the records of `tests/unit/store/records/` and the board's survey) with
+  a line on disk, not an installed 0.4.31.
