@@ -3,9 +3,12 @@
 
 The step of a landing that prepares is the first row of `phases.PREPARING` whose evidence does
 not hold, and each row reads the world gathered now; the board's rule gives no step there
-(`model/owner/due.py`), and `taker.actor` gives it to the session. This rule reads the same rows
-in their order from what the record keeps of this round: the waits that the record names ahead of
-them (a hold of a refusal that only the owner clears, the repair limit, the review's stop), then
+(`model/owner/due.py`), and `taker.actor` gives it to the session, but in a round that the
+server's run at the front of the merge line opened, where the board names this rule's row and
+`taker.actor` gives it to the server until a stop line of the run (`front_round.py`). This rule
+reads the same rows in their order from what the record keeps of this round: the waits that the
+record names ahead of them (a hold of a refusal that only the owner clears, the repair limit, the
+review's stop), then
 `start`, `base`, `checks`, the review (`read`), the filing (`file`) and the proposal. A step that
 only the world shows (a worktree with changes, a setup that waits, the explainer page) is no row
 here: `lem land next SLUG` reads the world and names it, and the answer says that this step is the

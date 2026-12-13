@@ -97,9 +97,10 @@ def kept(
     proposed = record.landing.proposed if record.landing else None  # pragma: no mutate
     if proposed is None:
         return refused, None
-    return refused, merge_approval.granted(
+    given = merge_approval.granted(
         proposed,
         (asked.via, asked.proof),
         now,
         review_seen=record.task.owner_review,
     )
+    return refused, merge_approval.with_criteria(given, record.task)

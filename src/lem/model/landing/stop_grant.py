@@ -93,10 +93,11 @@ def granted(record: Record, world: World, proposed: Proposed) -> Standing | None
     subject = green_review.identity(review)
     if not reasons_held(proposed.reason_keys, subject, answer.listed):
         return None
-    return merge_approval.granted(
+    given = merge_approval.granted(
         proposed,
         (VIA, answer.proof),
         world.now,
         review_seen=answer.review_seen,
         review_count=answer.review_count,
     )
+    return merge_approval.with_criteria(given, record.task)

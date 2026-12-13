@@ -37,7 +37,12 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import merge_approval_keys, merge_approval_why, merge_texts
+from lem.model.landing import (
+    green_proof,
+    merge_approval_keys,
+    merge_approval_why,
+    merge_texts,
+)
 from lem.records.landing.propose import OwnerMerge, Standing
 from lem.records.landing.record import Landing
 
@@ -47,6 +52,7 @@ if TYPE_CHECKING:
     from lem.records.landing.propose import Proposed
     from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
+    from lem.records.task import Task
 
 
 def stands(record: Record, world: World | None = None) -> merge_approval_keys.Answer:
@@ -76,7 +82,8 @@ def granted(
     his word that he reviews the task as the record holds it now (`review_seen`, the task's
     `owner_review`), which each carry to a new tip keeps; for his stop answer, also the number
     of those words that it saw (`review_count`), which `merge_approval_keys.heard` reads in place
-    of the moment.
+    of the moment. Each caller of Lem's keeps the digest of the task's criteria with it
+    (`with_criteria`).
 
     The proof is his word that grants it, as Lem checked it, a required part of `act`, so that
     each caller passes the word it carries from the call (`merge_standing.kept`,
@@ -94,6 +101,14 @@ def granted(
         review_count=review_count,
         proof=proof,
     )
+
+
+def with_criteria(standing: Standing, task: Task) -> Standing:
+    """His approval `standing` with the digest of the task's criteria with their tests now
+    (`green_proof.criteria_digest`), which each carry to a new tip keeps: the server's run of
+    the front of the merge line is the server's only while it is the digest of now. An approval
+    with none gives that run to the task's session."""
+    return replace(standing, criteria_digest=green_proof.criteria_digest(task))
 
 
 def judged(

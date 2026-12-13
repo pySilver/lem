@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_gap, merge_said, read_round
+from lem.model.landing import green_proof, merge_gap, merge_said, read_round
 from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.propose import MergeRead
 from lem.records.landing.record import Landing
@@ -138,7 +138,7 @@ def decide(
 ) -> Refusal | MergeRead:
     """The read to record for the reply to the brief `briefed`, or why it is refused: no
     proposal, a reply of a brief of another tip, or a tip whose read said another round that no
-    passed run of a later round answers yet."""
+    passed run of a later round answers yet. The read keeps the digest of the criteria now."""
     landing = record.landing or Landing()
     slug = record.task.slug
     shown = landing.proposed.tip if landing.proposed else None
@@ -170,7 +170,11 @@ def decide(
             f"lem land next {slug} names the new round",
         )
     read = made(landing, briefed, reply, now)
-    return replace(read, owner_careful=record.task.owner_careful is not None)
+    return replace(
+        read,
+        owner_careful=record.task.owner_careful is not None,
+        criteria_digest=green_proof.criteria_digest(record.task),
+    )
 
 
 def again(read: MergeRead) -> Refusal | None:

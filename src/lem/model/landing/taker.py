@@ -7,20 +7,25 @@ plan's step 5, 2026-12-01: "one rule for the due step and who takes it").
   `lem land merge` reconciles first.
 - `clean`: the server for a landed task with no hold, no ticket, and no feature or part of one;
   else the session.
+- `start`, `base`, `checks`, `explainer` and `propose` of the front's run on a moved base: the
+  server for the task at the front of the merge line, by the rule of `front_round.py`, until a
+  stop line of its run gives the round back; else the session.
 - each other step: the session; a rest (`wait`, `done`, `none`): nobody.
 
 A task the owner parked (`Parked`, which a release before wrote, over a landing that a block
 kept still) has its due step, and nobody takes it until his resume. The step comes from `phases.py`:
 with the world for `lem land next`, or from the record and the last look for the board
 (`model/owner/due.py`), which reads no git; a landing that prepares has a step there that only the
-world names, and each such step is the session's. `lem land next`, the board's rows, the server's
-merge and cleanup and the wake of a cleanup read this rule.
+world names, and each such step is the session's, but the record's row of a round that the
+server's run opened (`record_step.py`). `lem land next`, the board's rows, the server's merge and
+cleanup and the wake of a cleanup read this rule.
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.model.landing import front_round
 from lem.records.base import Frozen
 from lem.records.holds import Parked
 
@@ -36,9 +41,12 @@ RESTS = frozenset(("wait", "done", "none"))
 
 class Facts(Frozen, frozen=True, kw_only=True):
     """What the rule reads beside the record and the step, which its caller gathers: whether a
-    part names the task (a feature)."""
+    part names the task (a feature), and what the rule of the front's run reads
+    (`front_round.Seen`: the task at the front, origin's base, who lands, the proof of the same
+    change, the page that stands), none of it where the caller gathered none."""
 
     feature: bool = False
+    front: front_round.Seen = front_round.Seen()
 
 
 def held(record: Record) -> bool:
@@ -58,12 +66,15 @@ def actor(record: Record, due: Due | None, facts: Facts) -> Actor | None:
 
 
 def stepped(record: Record, due: Due, facts: Facts) -> Actor:
-    """Who takes the step `due`, which is no rest."""
+    """Who takes the step `due`, which is no rest: the steps of the front's run that the
+    server takes (`front_round.takes`) among them."""
     step = due.step
     if step == "merged":
         return SERVER
     if step == "merge":
         return merger(record, due)
+    if front_round.takes(record, step, facts.front):
+        return SERVER
     server = step == "clean" and cleans(record, feature=facts.feature)
     return SERVER if server else SESSION
 

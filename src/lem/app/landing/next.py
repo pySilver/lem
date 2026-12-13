@@ -6,7 +6,8 @@ alone decides (a task not ready, one that ended, a landing after the forge's mer
 no look at git or the forge; a landing that prepares or whose pull request is open reads the
 world, since its due step depends on it. Who takes the step is the rule of
 `model/landing/taker.py`: a parked task's step is nobody's, and its `next` waits for the owner's
-resume.
+resume; a step of the front's run on a moved base is the board's server's until a stop line of
+its run, with the facts of that rule gathered beside the world (`front_proof.py`).
 
 When the merge waits for the owner's word, the outcome holds beside the step the tip his typed
 "merge" passes (`inbox_tip`): the tip of the merge question his Inbox holds now, which the command
@@ -28,10 +29,12 @@ from lem.app.landing import (
     clean_taken,
     following,
     frame,
+    front_proof,
     review_repair,
     step_release,
 )
 from lem.app.landing.world import gather
+from lem.app.tasks import where
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
 from lem.model.landing import feature, phases, review_fix, taker, typed_tip
@@ -42,6 +45,8 @@ from lem.store import places
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.model.landing.world import World
+    from lem.ports.git import Git
     from lem.records.record import Record
 
 
@@ -62,9 +67,20 @@ def due_with(workspace: places.Workspace, record: Record) -> tuple[Due, bool]:
         return taker.taken(record, found, facts), True
     ports = frame.bound(workspace)
     world = gather(ports, workspace, record, clock.now(), fetch=True)
-    facts = taker.Facts(feature=world.feature is not None)
+    facts = facts_of(ports.git, workspace, record, world)
     due = taker.taken(record, phases.due(record, world), facts)
     return due, feature.squashes(world)
+
+
+def facts_of(
+    git: Git, workspace: places.Workspace, record: Record, world: World
+) -> taker.Facts:
+    """What the rule of who takes the step reads beside the world: whether a part names the
+    task, and the facts of the front's run, the proof of the same change among them, read in
+    the task's worktree."""
+    path = where.worktree(workspace, record.task.slug)
+    front = front_proof.seen(git, path, record, world)
+    return taker.Facts(feature=world.feature is not None, front=front)
 
 
 def due_of(workspace: places.Workspace, record: Record) -> Due:

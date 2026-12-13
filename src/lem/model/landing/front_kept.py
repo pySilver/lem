@@ -44,11 +44,14 @@ def kept(record: Record, refused: Refusal, asked: Asked, now: Moment) -> Landing
     proposed = landing.proposed if landing else None
     if landing is None or proposed is None or not keeps(record, refused, asked):
         return None
-    standing = merge_approval.granted(
-        proposed,
-        (asked.via, asked.proof),
-        now,
-        review_seen=record.task.owner_review,
+    standing = merge_approval.with_criteria(
+        merge_approval.granted(
+            proposed,
+            (asked.via, asked.proof),
+            now,
+            review_seen=record.task.owner_review,
+        ),
+        record.task,
     )
     old = landing.refused
     left = None if old is not None and old.tip == proposed.tip else old

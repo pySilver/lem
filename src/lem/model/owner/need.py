@@ -12,6 +12,10 @@ is the server's, which waits for the tasks before it and for an empty load line.
 dropped task needs one while its worktree is there, since its cleanup is the session's, unless the
 board's server takes it by the rule of who takes a due step (`model/owner/due.py`).
 
+While the due step is one of the front's run that the board's server takes (`front_round.py`, by
+the rule of who takes a due step), the task has no `gone` and no `deaf` row: nothing waits for its
+session, and a stop of the server's run sends its own wake.
+
 A task whose session waits for the plan limit has no row of its session: no `gone`, no `deaf` and
 no guard's stop. Nothing of it waits for the owner: the session waits in its own pane, and the
 board's server sends it the wake line at a try. The card's chip says the wait instead.
@@ -20,7 +24,7 @@ board's server sends it the wake line at a try. The card's chip says the wait in
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
 
-from lem.model.landing import taker
+from lem.model.landing import front_round, taker
 from lem.model.owner import due
 from lem.model.owner.looks import Row
 from lem.model.owner.merging import RELANDS, merge_wait
@@ -54,12 +58,21 @@ def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
     if session is None or isinstance(task.hold, Parked) or session.waits is not None:
         return None
     if session.live:
-        return DEAF if session.unanswered else None
+        return DEAF if session.unanswered and not served(look, tasks) else None
     if not needs_agent(look, tasks):
         return None
     if now - max(began(task), session.since) < GRACE:
         return None
     return "gone"
+
+
+def served(look: Look, tasks: Mapping[str, Task]) -> bool:
+    """Whether the task's due step is one of the front's run that the board's server takes."""
+    found = due.due_of(look)
+    if found is None or found.step not in front_round.STEPS:
+        return False
+    facts = due.facts_of(look, tasks.values())
+    return taker.actor(look.record, found, facts) == taker.SERVER
 
 
 def began(task: Task) -> Moment:
@@ -69,8 +82,11 @@ def began(task: Task) -> Moment:
 
 
 def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
-    """Whether the task's phase needs an agent in its session now."""
+    """Whether the task's phase needs an agent in its session now: never while its due step is
+    one of the front's run that the board's server takes."""
     task = look.record.task
+    if served(look, tasks):
+        return False
     if task.status in ENDED:
         cleaned = task.status in CLEANED and look.worktree
         return cleaned and due.actor_of(look, tasks.values()) != taker.SERVER

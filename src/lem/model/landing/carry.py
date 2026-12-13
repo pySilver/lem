@@ -160,7 +160,8 @@ def moved(read: MergeRead, world: World, reads: tuple[MergeRead, ...]) -> MergeR
     the gap it names and its review file. The carry has no call on a moved base, so its `why`
     is the reason for its verdict (`merge_why.verdict_why`), never the sentence of the call
     of the read it came from, and `verdict_why` holds the same text, which tells it from a
-    carry of Lem 0.4.25."""
+    carry of Lem 0.4.25. The digest of the criteria that the read kept stays the read's
+    (`MergeRead.criteria_digest`)."""
     why = merge_why.verdict_why(read, reads)
     return MergeRead(
         tip=world.tip or read.tip,
@@ -175,6 +176,7 @@ def moved(read: MergeRead, world: World, reads: tuple[MergeRead, ...]) -> MergeR
         gap=read.gap,
         review=read.review,
         owner_careful=read.owner_careful,
+        criteria_digest=read.criteria_digest,
         carried_from=read.tip,
         at=world.now,
     )

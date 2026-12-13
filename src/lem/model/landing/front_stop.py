@@ -12,6 +12,10 @@ tree makes, and a round that held such a line gives no priority in the line
 task's session and keeps the task's place. The review rounds and the silent attempts that its
 limits count after a changed tree or a red run are those after the line (`COUNTED`,
 `review_due.counted`), so that the review of the changed change runs also after two rounds.
+
+The run's start line (`START`, which `begin.FRONT` names) opens the round that the server's run
+starts, and every stop line (`STOPS`) after it gives each step left in the round to the task's
+session (`front_round.py`); a kind of stop that the run adds goes into `STOPS`.
 """
 
 from typing import TYPE_CHECKING
@@ -24,6 +28,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.record import Record
 
+START = "the board's server rebases the task at the front of the merge line onto the moved base"
 HEAD = "the server's run at the front of the merge line stopped"
 CONFLICT = f"{HEAD}: the rebase onto the new base met a conflict, and was undone"
 TREE = (
@@ -34,6 +39,8 @@ RED = f"{HEAD}: the checks on the new base did not pass"
 STEP = f"{HEAD} at a step the server does not take: the task's session takes it"
 # The stops that take the task out of the front until a proposal after them.
 OUT = frozenset((CONFLICT, TREE, RED))
+# Every stop of the run, after which each step left in its round is the session's.
+STOPS = frozenset((*OUT, STEP))
 # The stops after which the limits of the review count again.
 COUNTED = frozenset((TREE, RED))
 
@@ -63,6 +70,14 @@ def since(record: Record) -> Moment | None:
     (`COUNTED`); None when there is none."""
     line = newest(record, COUNTED)
     return None if line is None else line.at
+
+
+def after(record: Record, began: Moment) -> bool:
+    """Whether any stop line of the server's run (`STOPS`) was written at or after `began`."""
+    return any(
+        isinstance(entry, StateNoted) and entry.line in STOPS and entry.at >= began
+        for entry in record.journal
+    )
 
 
 def held_in(record: Record, began: Moment) -> bool:
