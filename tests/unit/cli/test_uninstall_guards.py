@@ -213,10 +213,9 @@ def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
     worktrees folder as it is emptied; no branch is deleted in any case. The branch of an open
     task is no row: two steps of `repos.cleaned` keep it, and no break of one of them removes
     the state."""
-    slug = OPEN if case == "open" else ENDED
+    slug = ENDED
     state = tmp_path / "repo" / places.STATE
-    status = "queued" if case == "open" else "dropped"
-    kept = tasks.create(state, record(slug, status=status, branch=f"lem/{slug}"))
+    kept = tasks.create(state, record(slug, status="dropped", branch=f"lem/{slug}"))
     path = places.task_folder(state, kept.task.slug) / tasks.RECORD
     before = path.read_bytes()
     trees = tmp_path / "repo" / ".lem" / "worktrees"
@@ -231,7 +230,7 @@ def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
         (trees / "notes.md").write_text("mine\n", encoding="utf-8")
     repo = repos.Repo(
         root=tmp_path / "repo",
-        open=(OPEN,) if case == "open" else (),
+        open=(),
         trees=(tree,),
         branches=(f"lem/{slug}",),
     )
