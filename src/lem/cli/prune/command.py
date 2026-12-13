@@ -3,8 +3,10 @@
     lem prune [--dry-run] [--days N]
 
 Each task that ended with nothing new for `state.keep_days` keeps only its small record, its
-journal folded into one summary. The old folders of the experts, the panels, the naps and the
-cast's copies go (`store/retention/`). Panels of tasks that have not ended stay. A dry run
+journal folded into one summary. A task that ended sooner, whose cleanup ran and whose folder
+had no activity for an hour, keeps only the files a later step of Lem reads
+(`app/retention/`). The old folders of the experts, the panels, the naps and the cast's copies
+go (`store/retention/`). Panels of tasks that have not ended stay. A dry run
 removes nothing and says what would go; with `--days N` it says what would go if the number
 were N. A removal that failed is a refusal that names it: the next run finishes it.
 """
@@ -15,12 +17,12 @@ import click
 import msgspec
 
 from lem.app import retention_days
+from lem.app.retention import run as retention
 from lem.cli import place
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
 from lem.store import places
-from lem.store.retention import run as retention
 from lem.store.retention.said import failed_line, said
 
 if TYPE_CHECKING:
