@@ -101,8 +101,9 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    the exception: its item went with the work that landed, so the same change found again is a
    proposal, which the reviewer passes as a finding that came back. When the read refuses, say
    its line, which names the file and the fix, and stop with no close, so that the session waits
-   for the owner. The list first takes the owner's notes on the told files back from his Inbox
-   into their items, and a note on a refuted proposal whose item is gone into
+   for the owner. The list first takes the owner's notes on the told files that the review's
+   thread did not carry back from his Inbox into their items (his notes in the review's thread
+   come with his answers, which step 7 reads), and a note on a refuted proposal whose item is gone into
    `refuted-notes.json` of the state folder: each `passed` and `refuted` proposal gives his notes
    on it as `notes`, which this run reads as his word on that proposal (a note starts no task and
    drops no item), and `notes_read.problems` says what did not read, a line for the closing

@@ -59,7 +59,9 @@ this review.
   thread. It attaches a page that explains its findings, by their names.
 - When the findings to ask do not change, no new review goes.
 - When no finding is open, Lem withdraws the questions of the review.
-- When the Inbox did not take a message, the next retro sends it again first.
+- When the Inbox did not take a message, the next retro sends it again first. But when that
+  review asks a finding that you decided since then, Lem does not send it, and the retro chooses
+  the findings again.
 
 Your answer to a question decides its finding:
 
