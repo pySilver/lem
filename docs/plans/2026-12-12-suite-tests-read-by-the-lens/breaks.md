@@ -1414,3 +1414,11 @@ and four rows of
 `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it`
 fail on it (`6 failed, 1663 passed, 8 warnings in 51.25s`), so the record no longer says that only
 the row catches it.
+
+The breaks of record lines 62 and 64 ran from a probe at fd8ac0e15, the same way (clean
+`1669 passed, 8 warnings in 41.91s`), so the record no longer says that their rows alone catch them:
+
+| Break | File and line | Failed | Last line |
+|---|---|---|---|
+| `r1-front-resumes-holder`: `if holder is None:` for `if holder is None or holder == record.task.slug:` | `src/lem/model/landing/merge_front.py:181` `resumes` | `unit/landing/test_merge_line.py::test_merge_line_an_approval_behind_the_front_starts_no_run[at the front]`, `unit/landing/test_front_cleared.py::test_a_clearance_takes_its_turn_and_its_run_on_the_moved_base`, `unit/landing/test_front_run.py::test_a_step_of_the_fronts_run_is_taken_only_by_its_actor[the start of the open task at the front]` | `3 failed, 1666 passed, 8 warnings in 46.53s` |
+| `r1-front-lined-landed`: `landed` added to `LINED`, which `authority` reads for `waits` | `src/lem/model/landing/merge_front.py:59` | `unit/landing/test_merge_line.py::test_merge_line_the_task_at_the_front[the front merged, the next approval holds it]`, `unit/landing/test_front_cleared.py::test_a_clearance_takes_its_turn_and_its_run_on_the_moved_base` | `2 failed, 1667 passed, 8 warnings in 41.88s` |
