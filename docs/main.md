@@ -33,7 +33,7 @@ build to the new commit. The board server then gives its board to the new build.
 another computer, or a new release, comes to this Mac at the next such merge, or when you run
 `lem use main` again.
 
-A merge makes no release, no tag and no new version. Lem's maintainer makes each release by hand.
+A merge makes no release, no tag and no new version. Lem's maintainer makes the releases, at night and by hand.
 Each other computer keeps its Homebrew release until it updates.
 
 When a move fails, the task still lands, and the build stays at its commit. Each board then shows
