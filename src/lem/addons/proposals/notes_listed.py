@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
     from lem.addons.proposals.listed import Listed
     from lem.addons.proposals.record import Passed, Refuted
+    from lem.addons.proposals.review_findings import Finding
     from lem.ports.plannotator import Inbox
 
 STOPPED = (
@@ -117,9 +118,12 @@ def refuted_one(
     )
 
 
-def passed_one(state: Path, one: Listed, passed: Passed) -> PassedOne:
+def passed_one(
+    state: Path, one: Listed, passed: Passed, finding: Finding | None
+) -> PassedOne:
     """A passed proposal is still in the backlog when the current file names it, with the
-    owner's notes on it that the file keeps."""
+    owner's notes on it that the file keeps, and its review state, harm and why from its
+    finding, none for a pass with no finding."""
     kept = item_files.file_of(state, passed.item_path)
     there = one.name in heads.read(kept).proposals
     return PassedOne(
@@ -128,4 +132,7 @@ def passed_one(state: Path, one: Listed, passed: Passed) -> PassedOne:
         day=passed.day,
         there=there,
         notes=notes_of(kept, one.name) if there else (),
+        review=None if finding is None else finding.state,
+        harm=None if finding is None else finding.harm,
+        why=None if finding is None else finding.why,
     )

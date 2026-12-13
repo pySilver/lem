@@ -2,8 +2,11 @@
 records before any is written (`project.cmd_proposals_verdict` on `main`).
 
 A verdict names one proposal as the list gives it, `retro of DATE #N`, and either refutes it
-with a reason or passes it with its area; `titles` gives each area that passed the title of its
-item. A proposal with a verdict already keeps it.
+with a reason or passes it with its area, its harm from 1 to 5 and one line of why. Beside the
+verdicts, `fixed` names each open finding the judge read again on the code and found fixed, with
+its reason (`review_findings.py`). A proposal with a verdict already keeps it. `titles`, which an
+earlier release took for the item of each area, is read past: a pass writes no item
+(`docs/plans/2026-12-13-repository-review-one-message.md`, decision 1 of the part).
 """
 
 from typing import TYPE_CHECKING
@@ -23,24 +26,36 @@ if TYPE_CHECKING:
 LIST = "lem proposals list gives the proposals with no verdict"
 FORM = (
     '{"verdicts": [{"proposal": "retro of DATE #N", "refuted": REASON} or '
-    '{"proposal": ..., "passed": AREA}, ...], "titles": {"AREA": "TITLE"}}'
+    '{"proposal": ..., "passed": AREA, "harm": 1 to 5, "why": LINE}, ...], '
+    '"fixed": [{"proposal": "night of DATE #N", "reason": REASON}, ...]}'
 )
+HARMS = range(1, 6)
 
 type Records = dict[tuple[str, str], tuple[Path, DayRecord]]
 
 
 class VerdictGiven(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """One verdict: the proposal, and its reason or its area."""
+    """One verdict: the proposal, and its reason, or its area with its harm and why."""
 
     proposal: str
     refuted: str | msgspec.UnsetType = msgspec.UNSET
     passed: Area | msgspec.UnsetType = msgspec.UNSET
+    harm: int | msgspec.UnsetType = msgspec.UNSET
+    why: str | msgspec.UnsetType = msgspec.UNSET
+
+
+class FixedGiven(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """One open finding the judge found fixed on the code, with its reason."""
+
+    proposal: str
+    reason: str
 
 
 class VerdictsGiven(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """The verdicts, and the title of each area's item."""
+    """The verdicts, the open findings found fixed, and `titles`, read past."""
 
     verdicts: tuple[VerdictGiven, ...]
+    fixed: tuple[FixedGiven, ...] = ()
     titles: dict[str, str] = msgspec.field(default_factory=dict)
 
 
@@ -60,7 +75,32 @@ def call_of(verdict: VerdictGiven) -> tuple[str, str]:
     return calls[0]
 
 
-def named_of(verdict: VerdictGiven, seen: set[names.Named]) -> names.Named:
+def weighed(verdict: VerdictGiven, word: str) -> tuple[int, str]:
+    """The harm and the line of why of a pass, 0 and empty for a refute; refused for a
+    pass with no harm from 1 to 5 or no why of one line, and for a refute with either."""
+    given_harm, why = verdict.harm, verdict.why
+    if word == "refuted":
+        if isinstance(given_harm, int) or isinstance(why, str):
+            raise Refusal(
+                "verdict-harm",
+                f"the verdict on {verdict.proposal!r} refutes it and gives a harm or a why, "
+                "which only a pass takes",
+                f"give {FORM}",
+            )
+        return 0, ""
+    harm = given_harm if isinstance(given_harm, int) else 0
+    line = why.strip() if isinstance(why, str) else ""
+    if harm not in HARMS or not line or "\n" in line:
+        raise Refusal(
+            "verdict-harm",
+            f"the verdict on {verdict.proposal!r} passes it with no harm from 1 to 5 or no "
+            "why of one line",
+            f"give {FORM}",
+        )
+    return harm, line
+
+
+def named_of(verdict: VerdictGiven | FixedGiven, seen: set[names.Named]) -> names.Named:
     """The proposal the verdict names; refused for no such name, or a second verdict."""
     named = names.parsed(verdict.proposal)
     if named is None:

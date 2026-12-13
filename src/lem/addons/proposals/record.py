@@ -4,9 +4,13 @@
 
 One file a day for each kind of run: what each run read and the proposals it added, numbered
 from 1 in the order they came; then the reviewer's verdicts, each proposal refuted with its
-reason or passed into an item of its area; and the owner's drops of those items. Nothing of a
+reason or passed with its area and the path of its item; and the owner's drops. Nothing of a
 record is rewritten: a second run of the day adds after the first, and a verdict or a drop adds
-an entry.
+an entry. A pass of this release names the path its item will get, `proposal-KIND-DAY-N.md`,
+with no file there until the owner's Keep writes it, and the review's own state of the pass is in
+`review/findings.json` (`review_findings.py`): the classes keep their form, so the release before
+reads a record this release writes (the plan of 2026-12-13,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 1).
 """
 
 from typing import Annotated, Literal
@@ -49,7 +53,9 @@ class Refuted(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 
 class Passed(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """The reviewer passed a proposal on a day into the item of its area, by its path."""
+    """The reviewer passed a proposal on a day, with its area and the path of its item: the
+    item of its area that an earlier release wrote, or the path the owner's Keep writes it at,
+    where no file is before his Keep."""
 
     number: int
     area: Area
@@ -58,8 +64,8 @@ class Passed(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 
 class Dropped(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """The owner dropped the item a proposal passed into: its move, what the reviewer of a later
-    morning reads as his no, the day, and the item's path."""
+    """The owner dropped a passed proposal: its move, what the reviewer of a later morning
+    reads as his no, the day, and the path of its item."""
 
     number: int
     text: str
