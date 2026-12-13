@@ -79,9 +79,9 @@ for word. Lem names these parts:
 - what changed since your last look, when you got a merge question with a page of an earlier
   commit. This part comes first.
 
-The page also gets the part "The repair". It gives each file of the conflict, what the repair kept
-of the change and of the base, and the commits of the base that changed the file. The page never
-copies "Check your read", and it gets a new picture. The pull request then says, for example:
+The page also gets the part "The repair". It gives each file that the repair changed, what the
+repair kept of the change and of the base, and the commits of the base that changed the file. The
+page never copies "Check your read", and it gets a new picture. The pull request then says, for example:
 
 > The page carries over from `aaa111000`: a conflict with the base in `src/shop/export.py` was
 > repaired in between, and the proof of criterion 3, Today and After and the files were made

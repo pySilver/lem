@@ -48,6 +48,8 @@ from unit.landing.test_page_stands_fresh import drafted
 from unit.landing.worlds import CHECKED, PREPARED, PROPOSED, REVIEWED, task
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import pytest
 
     from lem.records.record import Record
@@ -64,6 +66,8 @@ OLD_MARKDOWN = (
 )
 # What a rebase with a conflict says to the rule of a page that stands.
 CONFLICT = page_stands.Fresh(cause="tree")
+# The base's own test of its date column, a file the change never touched.
+DATES_TEST = "tests/unit/test_dates.py"
 
 
 class Repaired(msgspec.Struct, frozen=True, kw_only=True):
@@ -102,10 +106,39 @@ def repaired_in(git: ModelGit) -> Repaired:
     return Repaired(old_base=old_base, old=old, base=base, tip=tip)
 
 
-def record_of(commits: Repaired) -> Record:
+def edited_in(git: ModelGit) -> Repaired:
+    """The commits of the review's case of a builder's own edit: the base adds the date column in
+    the export and its own test in another file, so git stops on the export only, and the builder
+    also edits the export's test, which the base never touched, so that the checks pass."""
+    old_base = git.branches["main"]
+    first = git.objects[old_base].tree
+    old = git.store(
+        first
+        | {EXPORT: b"rows\ngift\n", EXPORT_TEST: b"rows\ngift\n", GIFT_TEST: b"gift\n"},
+        (old_base,),
+        "feat(export): a gift note",
+    )
+    dated = first | {EXPORT: b"date\nrows\n", DATES_TEST: b"date\n"}
+    base = git.store(dated, (old_base,), "feat(export): a date column")
+    tip = git.store(
+        dated
+        | {
+            EXPORT: b"date\nrows\ngift\n",
+            EXPORT_TEST: b"date\nrows\ngift\n",
+            GIFT_TEST: b"gift\n",
+        },
+        (base,),
+        "feat(export): a gift note",
+    )
+    return Repaired(old_base=old_base, old=old, base=base, tip=tip)
+
+
+def record_of(
+    commits: Repaired, files: tuple[str, ...] = (EXPORT, EXPORT_TEST)
+) -> Record:
     """The task in its landing's second round: proposed at the old tip, its conflict with the
-    new base repaired by a builder, the checks passed on the tip now, and a review of the repair
-    after the old page."""
+    new base in `files` repaired by a builder, the checks passed on the tip now, and a review of
+    the repair after the old page."""
     made = task("landing", **PREPARED)
     criteria = replace(made.task.criteria, criteria=CRITERIA)
     landing = made.landing
@@ -124,7 +157,7 @@ def record_of(commits: Repaired) -> Record:
             reviews=(replace(REVIEWED, tip=tip, at=MOMENT),),
             proposed=replace(PROPOSED, tip=commits.old, base=commits.old_base),
             resolution=Resolution(
-                files=(EXPORT, EXPORT_TEST),
+                files=files,
                 before=commits.old,
                 after=tip,
                 base=commits.base,
@@ -151,10 +184,14 @@ def old_page(folder: Path, record: Record, old: str) -> None:
 
 
 def repaired_world(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    made: Callable[[ModelGit], Repaired] = repaired_in,
+    files: tuple[str, ...] = (EXPORT, EXPORT_TEST),
 ) -> tuple[places.Workspace, Repaired, explainer_round.Seen]:
-    """Criterion 1's case up to the step: the workspace, the commits, and what the step reads
-    with the worktree at the tip now."""
+    """Criterion 1's case up to the step, or the commits `made` makes with git's stops in
+    `files`: the workspace, the commits, and what the step reads with the worktree at the tip
+    now."""
     space = opened(tmp_path)
     git = ModelGit.init(
         tmp_path / "repo",
@@ -163,8 +200,8 @@ def repaired_world(
     monkeypatch.setattr(
         wiring, "bound", lambda _place: fake_ports(git, LocalForge(remote=git))
     )
-    commits = repaired_in(git)
-    record = record_of(commits)
+    commits = made(git)
+    record = record_of(commits, files)
     seen = seen_at(space, record, commits.tip)
     return space, commits, seen
 
@@ -230,6 +267,24 @@ def test_criterion_1_the_builder_starts_from_the_old_page_and_makes_again_what_t
         (EXPORT, EXPORT_TEST),
     )
     assert frozenset(made.remade or ()) == {"repair", "open", "today", "files"}
+
+
+def test_criterion_2_a_test_file_the_builder_edited_beyond_the_conflict_makes_its_proof_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Git stopped on the export only, and the builder also edited the export's test, which the
+    # base never touched: the proof of criterion 3, word for word the same, is made again, and
+    # "The repair" is written on both files, while the conflict stays the export alone.
+    space, commits, seen = repaired_world(tmp_path, monkeypatch, edited_in, (EXPORT,))
+    old_page(seen.folder, seen.record, commits.old)
+    said = stepped(space, seen)
+    brief = explainer_repaired.brief_of(seen.folder, commits.tip)
+    assert brief is not None
+    assert (brief.criteria, brief.conflict) == ((3,), (EXPORT,))
+    assert said["edited"] == [EXPORT_TEST]
+    range_diff = said["range_diff"]
+    assert isinstance(range_diff, str)
+    assert EXPORT_TEST in range_diff
 
 
 def test_criterion_7_a_page_of_lem_0_4_31_reads_and_lem_0_4_31_reads_a_page_kept_now(

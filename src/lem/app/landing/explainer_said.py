@@ -37,9 +37,9 @@ class Owed(Frozen, frozen=True, kw_only=True):
     no builder (`stood`, `explainer_kept.copied`); and, for a page after a builder's repair of a
     conflict, the tip proposed before whose page the builder starts from (`kept`), the path of
     that page's Markdown version (`kept_page`), the parts to make again by their names on the page
-    (`remake`), the conflict files, the `git range-diff` command from the old change to the new
-    one for those files and the `git log` command of the base's commits that touched them since
-    the old base (`explainer_repaired.py`)."""
+    (`remake`), the conflict files, the files the builder changed beyond them (`edited`), the
+    `git range-diff` command from the old change to the new one for both and the `git log` command
+    of the base's commits that touched them since the old base (`explainer_repaired.py`)."""
 
     task: str
     tip: str | None = None
@@ -65,6 +65,7 @@ class Owed(Frozen, frozen=True, kw_only=True):
     kept_page: str | None = None
     remake: tuple[str, ...] = ()
     conflict: tuple[str, ...] = ()
+    edited: tuple[str, ...] = ()
     range_diff: str | None = None
     base_log: str | None = None
 

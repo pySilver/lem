@@ -22,6 +22,11 @@ there; else the builder makes the whole page (`no-page`), and git is not asked. 
   base to the old tip) or of the change now (the resolution's base to the tip now). When git cannot
   give one of the three, each test file of each criterion counts, so that every proof with a test
   is made again rather than kept on a guess;
+- and, only then too, each path the builder's repair changed beyond git's stops: a path whose
+  content at the resolution's tip after differs from the tip proposed before, which the base's
+  diff since the old proposal does not name, less the resolution's files and Lem's rebuilds. A
+  rebase carries such a path unchanged, so a difference is the builder's own edit (a test file it
+  edited so that the checks pass), which `Resolution.files`, git's stops, leaves out;
 - and the Markdown version of the old page (`app/tasks/explainer_draft.markdown_in`), with no
   pairs of "Check your read", which are the merge agent's of its read of the old tip
   (`read_questions.markdown_cleared`); a page with none is made whole (`no-markdown`), since the
@@ -30,11 +35,12 @@ there; else the builder makes the whole page (`no-page`), and git is not asked. 
 When the rule keeps the page, the step writes the old page's Markdown version as
 `explainer-draft/TIP-old-page.md` and what it names to the builder as
 `explainer-draft/TIP-old-page.json` (`records/landing/explainer.Kept`), and names both to the
-builder with the parts to make again, the conflict files, the `git range-diff` command from the
-old change to the new one for those files and the `git log` command of the base's commits that
-touched them since the old base. For a whole page it removes both files, so that a brief of an
-earlier round never passes for this one. `--made` copies that brief, when it is of the tip and the
-round of the page made, into the page record's keys beside those of Lem 0.4.31 (`marked`).
+builder with the parts to make again, the conflict files, the files the builder changed beyond
+them, the `git range-diff` command from the old change to the new one for both and the `git log`
+command of the base's commits that touched them since the old base, with the files each touched.
+For a whole page it removes both files, so that a brief of an earlier round never passes for this
+one. `--made` copies that brief, when it is of the tip and the round of the page made, into the
+page record's keys beside those of Lem 0.4.31 (`marked`).
 """
 
 from typing import TYPE_CHECKING
@@ -54,7 +60,7 @@ from lem.app.landing import (
 from lem.app.landing.explainer_stands import diff_of
 from lem.app.landing.frame import bound
 from lem.app.tasks import explainer_draft
-from lem.model.landing import page_kept, page_stands, read_questions
+from lem.model.landing import page_kept, read_questions
 from lem.records.base import Frozen
 from lem.records.landing.explainer import Kept, Page
 from lem.records.landing.record import Landing
@@ -65,7 +71,6 @@ if TYPE_CHECKING:
 
     from lem.app.landing.explainer_round import Seen
     from lem.ports.git import Git
-    from lem.records.base import Moment
     from lem.records.landing.propose import Proposed
     from lem.store.places import Workspace
 
@@ -98,32 +103,36 @@ CRITERION = "Criterion {0} and what proves it"
 
 class Start(Frozen, frozen=True, kw_only=True):
     """The old page a builder starts from: its page record, the rule's parts, criteria and
-    conflict files, the old page's Markdown version, the base the old tip's checks ran on and the
-    base the resolution was made on."""
+    conflict files, the files the builder changed beyond them, the old page's Markdown version, the
+    base the old tip's checks ran on and the base the resolution was made on."""
 
     page: Page
     remade: page_kept.Remade
+    edited: tuple[str, ...]
     markdown: str
     base: str
     repaired: str
 
     def range_diff(self, tip: str) -> str:
         """The `git range-diff` command from the old change to the change now at `tip`, for the
-        conflict files, with each old commit paired with a new one where it can be (`PAIRED`)."""
+        files of the repair, with each old commit paired with a new one where it can be
+        (`PAIRED`)."""
         proposed = self.page.tip
         old = f"{self.base}..{proposed}"
         now = f"{self.repaired}..{tip}"
         return f"git range-diff {PAIRED} {old} {now} -- {self.files()}"
 
     def base_log(self) -> str:
-        """The `git log` command of the base's commits that touched the conflict files since the
-        old base, by their short hashes and subjects."""
+        """The `git log` command of the base's commits that touched the files of the repair since
+        the old base, by their short hashes and subjects, each with the files it touched."""
         span = f"{self.base}..{self.repaired}"
-        return f"git log --oneline {span} -- {self.files()}"
+        return f"git log --oneline --name-only {span} -- {self.files()}"
 
     def files(self) -> str:
-        """The conflict files as words of a shell command."""
-        return " ".join(explainer_said.quoted(path) for path in self.remade.conflict)
+        """The files of the repair, the conflict files and then those the builder changed beyond
+        them, as words of a shell command."""
+        paths = (*self.remade.conflict, *self.edited)
+        return " ".join(explainer_said.quoted(path) for path in paths)
 
 
 def briefed(
@@ -167,7 +176,8 @@ def gathered(
     git: Git, seen: Seen, landing: Landing, page: Page, lines: str
 ) -> page_kept.Facts:
     """The rule's facts for the old page `page`, with the lines `lines` Lem gives a page builder
-    now, and no path yet that both the change and the base touched."""
+    now, and no path yet that both the change and the base touched or that the builder's repair
+    changed beyond git's stops."""
     resolution, folder, tip = landing.resolution, seen.folder, seen.tip or ""
     return page_kept.Facts(
         proposed=page.tip,
@@ -177,7 +187,8 @@ def gathered(
         resolution=resolution,
         rebuilt=() if resolution is None else pr_rebuilt.by_lem(landing, resolution),
         both=(),
-        first_kept=own_kept(folder, page.first(), seen.now),
+        edited=(),
+        first_kept=explainer_kept.own_kept(folder, page.first(), seen.now),
         kept=explainer_kept.text_of(explainer_kept.lines_path(folder, page.tip)),
         notes_kept=explainer_kept.text_of(explainer_kept.notes_path(folder, page.tip)),
         notes=explainer_kept.notes_now(folder),
@@ -192,7 +203,8 @@ def started(
     git: Git, seen: Seen, proposed: Proposed, facts: page_kept.Facts
 ) -> Start | page_kept.Whole:
     """The old page to start from when the rule keeps it, with the paths both sides touched
-    since the old proposal among its facts; else why the builder makes the whole page."""
+    since the old proposal and those the builder's repair changed beyond git's stops among its
+    facts; else why the builder makes the whole page."""
     found = page_kept.remade(facts)
     page = facts.page
     if isinstance(found, page_kept.Whole) or page is None:
@@ -202,13 +214,15 @@ def started(
     )
     if markdown is None:
         return NO_MARKDOWN
+    edited = edited_of(git, seen, proposed, facts)
     both = both_of(git, seen, proposed, facts)
-    found = page_kept.remade(replace(facts, both=both))
+    found = page_kept.remade(replace(facts, both=both, edited=edited))
     if isinstance(found, page_kept.Whole) or facts.resolution is None:
         return found if isinstance(found, page_kept.Whole) else NO_PAGE
     return Start(
         page=page,
         remade=found,
+        edited=edited,
         markdown=read_questions.markdown_cleared(markdown),
         base=proposed.base,
         repaired=facts.resolution.base,
@@ -246,14 +260,24 @@ def both_of(
     return tuple(path for path in base.paths if path in change)
 
 
-def own_kept(folder: Path, tip: str, now: Moment) -> bool:
-    """Whether the page of `tip` has its own kept copy of its lines, under a first line that names
-    its tip and its round."""
-    page = explainer_files.page_of(folder, tip, now)
-    kept = explainer_kept.text_of(explainer_kept.lines_path(folder, tip))
-    if page is None or page.round is None or kept is None:
-        return False
-    return kept.partition("\n")[0] == page_stands.first_line(tip, page.round)
+def edited_of(
+    git: Git, seen: Seen, proposed: Proposed, facts: page_kept.Facts
+) -> tuple[str, ...]:
+    """Each path the builder's repair changed beyond git's stops, in the order of git's diff: a
+    path whose content at the resolution's tip after differs from its content at the tip proposed
+    before, which the base's diff since the old proposal does not name, less the resolution's
+    files and Lem's rebuilds; none when git cannot give one of the two diffs, where `both_of`
+    makes every proof with a test again."""
+    resolution = facts.resolution
+    if resolution is None:
+        return ()
+    base = diff_of(git, seen.worktree, proposed.base, resolution.base)
+    repair = diff_of(git, seen.worktree, proposed.tip, resolution.after)
+    if base is None or repair is None:
+        return ()
+    rebuilt = (one.path for one in facts.rebuilt)
+    known = frozenset((*base.paths, *resolution.files, *rebuilt))
+    return tuple(path for path in repair.paths if path not in known)
 
 
 def drafted(folder: Path, name: str, tip: str) -> Path:
@@ -291,6 +315,7 @@ def owed_of(
         kept_page=str(drafted(folder, MARKDOWN, tip)),
         remake=named(remade),
         conflict=remade.conflict,
+        edited=found.edited,
         range_diff=found.range_diff(tip),
         base_log=found.base_log(),
     )

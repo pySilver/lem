@@ -12,7 +12,7 @@ The contract the cases call, written before the code:
   when there is none); `rebuilt`, the rebuilds of the move that made it (`Based.rebuilt` of the
   move whose tip is `Resolution.after`, as `app/landing/pr_rebuilt.by_lem` gives them, with
   `Rebuilt.beside`); `both`, each path that both the change and the base touched since the old
-  proposal; `first_kept`, whether the page the old page was first made from (`Page.first()`) has
+  proposal; `edited`, each path the builder's repair changed beyond git's stops; `first_kept`, whether the page the old page was first made from (`Page.first()`) has
   its own kept copy; `kept`, the text of `explainer/OLDTIP/lines.md`, its first line
   (`page_stands.first_line`), a newline, then the lines the old page was made from, or None;
   `notes_kept` and `notes`, the notes the old page was made from and `notes.md` now (None where
@@ -110,6 +110,7 @@ REPAIRED = page_kept.Facts(
     resolution=RESOLUTION,
     rebuilt=(),
     both=(),
+    edited=(),
     first_kept=True,
     kept=f"{page_stands.first_line(OLD, ROUND)}\n{LINES}",
     notes_kept=NOTES,

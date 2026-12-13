@@ -43,7 +43,9 @@ Two lists of files: the conflict files are the resolution's, less each file Lem 
 move that made it and each written beside one (`app/landing/pr_rebuilt.by_lem`), and they are what
 the part on the repair and the pull request's line name; the touched files add each path that both
 the change and the base touched since the old proposal, which a stop of a later commit that cancels
-out at the tip leaves out of the resolution, and they serve only to make a proof again.
+out at the tip leaves out of the resolution, and each path the builder's repair changed beyond
+git's stops (a test file it edited so that the checks pass), and they serve only to make a proof
+again.
 
 The rule reads no git and no file. It holds the headings of the parts of the lines, which
 `app/landing/explainer_given.py` writes, since the model imports no module of `app`.
@@ -86,17 +88,18 @@ BLOCKS = re.compile(r"^(?=\d+\. )", re.MULTILINE)
 
 
 class Facts(Frozen, frozen=True, kw_only=True):
-    """What the step `explainer` gathers: the tip proposed before (None when none was) and its
-    page record; the tip now, and whether only commits that add filed items join the
-    resolution's tip after to it (`World.items_from`); the landing's resolution of a conflict
-    (None when there is none) and the rebuilds of the move that made it (`Based.rebuilt` of the
-    move whose tip is its tip after, never `Landing.rebuilt`); each path that both the change and
-    the base touched since the old proposal; whether the page the old page was first made from
-    has its own kept copy; the text of the kept copy of the lines the old page was made from, its
-    first line (`page_stands.first_line`) and then those lines, or None; the notes the old page was
-    made from and `notes.md` now (None where there are none); the lines Lem gives a page builder
-    now (`explainer_given.text_of`); the landing's reviews; the task's criteria with the files of
-    each test; and the owner's look a page now opens with (None on a first look)."""
+    """What the step `explainer` gathers: the tip proposed before (None when none was) and its page
+    record; the tip now, and whether only commits that add filed items join the resolution's tip
+    after to it (`World.items_from`); the landing's resolution of a conflict (None when there is
+    none) and the rebuilds of the move that made it (`Based.rebuilt` of the move whose tip is its
+    tip after, never `Landing.rebuilt`); each path that both the change and the base touched since
+    the old proposal, and each path the builder's repair changed beyond git's stops, which the
+    base's diff does not name; whether the page the old page was first made from has its own kept
+    copy; the text of the kept copy of the lines the old page was made from, its first line
+    (`page_stands.first_line`) and then those lines, or None; the notes the old page was made from
+    and `notes.md` now (None where there are none); the lines Lem gives a page builder now
+    (`explainer_given.text_of`); the landing's reviews; the task's criteria with the files of each
+    test; and the owner's look a page now opens with (None on a first look)."""
 
     proposed: str | None
     page: Page | None
@@ -105,6 +108,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     resolution: Resolution | None
     rebuilt: tuple[Rebuilt, ...]
     both: tuple[str, ...]
+    edited: tuple[str, ...]
     first_kept: bool
     kept: str | None
     notes_kept: str | None
@@ -202,7 +206,7 @@ def touched(facts: Facts, page: Page, resolution: Resolution, before: str) -> Re
     """The parts and the criteria to make again after the repair `resolution`, from the lines
     `before` the page was made from, and the conflict files."""
     conflict = conflict_of(resolution, facts.rebuilt)
-    files = frozenset((*conflict, *facts.both))
+    files = frozenset((*conflict, *facts.both, *facts.edited))
     criteria = criteria_of(facts, before, files)
     return Remade(parts=told(facts, page, before), criteria=criteria, conflict=conflict)
 

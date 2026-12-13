@@ -62,11 +62,17 @@ def kept_told(said: Owed) -> str:
         return ""
     remake = "; ".join(said.remake)
     conflict = ", ".join(said.conflict)
+    edited = ", ".join(said.edited)
+    beyond = (
+        f" and on {edited}, which the builder changed beyond the conflict,"
+        if edited
+        else ""
+    )
     return (
         f" It starts from the page of {said.kept}, whose Markdown version is {said.kept_page}, "
         f"as {REPAIRED} says: it makes again only {remake}; it copies each other "
         'part word for word, but never its "Check your read"; it writes "The repair" on '
-        f"{conflict} from `{said.range_diff}` and `{said.base_log}`; and it "
+        f"{conflict}{beyond} from `{said.range_diff}` and `{said.base_log}`; and it "
         "takes a new picture."
     )
 

@@ -324,9 +324,9 @@ last run that passed.
    finishes the page from it. After a builder's repair of a conflict since another tip was
    proposed, on either track, the `paths` can name that tip's page to start from, its Markdown
    version with no "Check your read", and the `why` then names the parts the repair touched, the
-   conflict files and the `git range-diff` and `git log` commands the part "The repair" is written
-   from: the builder makes those parts again and copies each other part word for word
-   (`prompts/landing-explainer.md`, "A page after a repair"). The step names that page only when Lem made it with its Markdown
+   conflict files, the files the builder changed beyond them, and the `git range-diff` and
+   `git log` commands the part "The repair" is written from: the builder makes those parts again
+   and copies each other part word for word (`prompts/landing-explainer.md`, "A page after a repair"). The step names that page only when Lem made it with its Markdown
    version and kept the lines and the notes it was made from, the tip now is the resolution's or
    follows it by commits of filed items only, and a conflict file is left past Lem's own rebuilds;
    else the builder makes the whole page. `--made` keeps in the page record why the page proposed
