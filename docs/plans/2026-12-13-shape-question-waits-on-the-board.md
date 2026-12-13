@@ -81,9 +81,14 @@ off, and no key that keeps one pane's line from another's.
 
 The board reads the lines with the look it has: the terminal is asked once, also when no task has
 a session on record but a line waits, and in every window of this Mac, so that a session in a
-second window is not taken for gone. A line shows while agterm lists its session with an agent in
-its main pane. When agterm gives no list, the board already says that the sessions are not known;
-the line then still shows, since it may still wait.
+second window is not taken for gone. A line shows while agterm lists its session and the pane
+that holds the line's token (`Node.slot`, left or right, as a here shape is found after agterm
+moves its terminal) runs an agent. That read is of the tree of every window (`AgtermLooks.windowed`),
+not of `everywhere`, which gives only each session's main pane and no name: the port gets one read
+that gives, for each session of every window, its name and the program of the pane that holds a
+token, and the row's "session NAME" and `lem waiting`'s line take the name from it. When agterm
+gives no list, the board already says that the sessions are not known; the line then still shows,
+since it may still wait, and names no session.
 
 The row is no task's row: it has its own kind beside the task rows, so that no reader of a task's
 row (the pushes, the Inbox, the stacks, the task's header) gets a row with no task. At the Mac
@@ -109,7 +114,9 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    decides where their tests belong. Files: `src/lem/app/owner/looking.py` (`Looked` gets the
    lines that wait, read with their sessions' liveness), `src/lem/app/sessions/listing.py` or
    `src/lem/app/owner/sessions.py` (the terminal is asked when a line waits and no task has a
-   session; liveness in every window, `AgtermSessions.everywhere`), `src/lem/app/owner/listing.py`
+   session; liveness and the name in every window, by the pane that holds the line's token: a
+   read of the port beside `everywhere`, in `src/lem/ports/terminal.py`,
+   `src/lem/adapters/agterm_sessions.py` from `windowed`, and `tests/fakes/terminal.py`), `src/lem/app/owner/listing.py`
    and `src/lem/app/owner/listed.py` (a new key `lines` beside the groups; `count` counts the
    tasks that wait and the lines; `--task SLUG` lists no line), `src/lem/app/owner/said.py` (one
    line for each line of an open, before the task lines: "SLUG: here or new? In session NAME at
@@ -161,9 +168,10 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
   `tests/unit/sessions/test_here_open.py`), so the pane is the key, two agents never write one
   file, and Lem 0.4.31 never lists the folder (criterion 6) (question 2 of the plan talk). Rests on `store/retention/folders.py`, `PRUNED`, which prunes only its
   named folders, and on `board/watched.py`, `files`, which stamps only named files.
-- A line shows while agterm lists its session, in any window, with an agent in its main pane;
-  when agterm gives no list, it shows. Rests on `adapters/agterm_sessions.py`, `everywhere`, and
-  on the owner's "Agterm is never down" (2026-12-02): an empty answer is a fault, not a close.
+- A line shows while agterm lists its session, in any window, and an agent runs in the pane that
+  holds its token; when agterm gives no list, it shows. Rests on `adapters/agterm_sessions.py`,
+  `windowed` and `agterm_tree.Node.slot`, and on the owner's "Agterm is never down" (2026-12-02):
+  an empty answer is a fault, not a close (question 3 of the plan talk).
 - The rows of lines come first in Waits for you, oldest first: nothing of the request runs until
   he answers, and no task of it exists yet to wait elsewhere.
 - No line for a caller in no agterm session: there is no session to link to or to see close.
