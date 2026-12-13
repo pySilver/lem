@@ -9,7 +9,11 @@ gives it its marker and its ignore file. Each file is written whole. One agent a
 a pane's file has one writer at a time; the open and the board's duty only remove it.
 
 A file that does not read is a warning of the read of every line (`every`), never a refusal, so
-that no board look stops on it; the next write of its pane replaces it.
+that no board look stops on it; the next write of its pane replaces it. A record whose session and
+pane do not name its own file is such a file too, so that every pane that reads names a file of
+`lines/` and no other (as `task_file.read` holds a task record to its folder): a session or a pane
+of a record is never the part of a path that `..` or `/` would take out of the folder. A path of
+a session or a pane that names no file is a fault (`path_of`), never a path outside the folder.
 """
 
 import re
@@ -18,6 +22,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.kernel import files
+from lem.kernel.errors import Fault
 from lem.records.base import Frozen
 from lem.records.open_lines import PaneLines
 from lem.store import guard
@@ -45,21 +50,47 @@ def keyed(session: str, pane: str) -> bool:
     return bool(TOKEN.fullmatch(session) and TOKEN.fullmatch(pane))
 
 
+def name_of(session: str, pane: str) -> str:
+    """The name of the file of the pane `pane` of the session `session`."""
+    return f"{session}.{pane}{SUFFIX}"
+
+
 def path_of(state: Path, session: str, pane: str) -> Path:
-    """The file of the pane `pane` of the session `session`."""
-    return state / LINES / f"{session}.{pane}{SUFFIX}"
+    """The file of the pane `pane` of the session `session`; a fault when the two name no
+    file (`keyed`), as a session with `..` or `/` would name a path outside `lines/`."""
+    folder = state / LINES
+    if not keyed(session, pane):
+        raise Fault(
+            f"Lem names no file of {folder} for the session {session!r} and the "
+            f"pane {pane!r}: each is letters, digits and hyphens only."
+        )
+    return folder / name_of(session, pane)
+
+
+def owns(path: Path, lines: PaneLines) -> bool:
+    """Whether the session and the pane of `lines` name the file `path` itself."""
+    return keyed(lines.session, lines.pane) and path.name == name_of(
+        lines.session, lines.pane
+    )
 
 
 def decoded(path: Path) -> PaneLines | str:
-    """The pane's lines in `path`, or the warning that says why the file does not read."""
+    """The pane's lines in `path`, or the warning that says why the file does not read: one
+    that does not decode, or whose session and pane do not name the file itself."""
     try:
-        return msgspec.json.decode(path.read_bytes(), type=PaneLines)
+        found = msgspec.json.decode(path.read_bytes(), type=PaneLines)
     except OSError as error:
         return (
             f"Lem omitted {path}: the line of an open does not read: {error.strerror}."
         )
     except msgspec.DecodeError as error:
         return f"Lem omitted {path}: it is no line of an open: {error}."
+    if owns(path, found):
+        return found
+    return (
+        f"Lem omitted {path}: its line of an open names the session {found.session!r} "
+        f"and the pane {found.pane!r}, which name no such file."
+    )
 
 
 def read(state: Path, session: str, pane: str) -> PaneLines | None:
