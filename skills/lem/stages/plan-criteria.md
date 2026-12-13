@@ -1,7 +1,7 @@
 # plan-criteria
 
 Read this part when you are a task's lead and `lem criteria approved SLUG` gives no approved
-criteria (step 1 of `stages/plan.md`); after it, go back to step 1 there and record the criteria.
+criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 there.
 
 - with no approved criteria (the standard track from a complete request), write them.
   A criterion is one business rule of the request in plain language with one concrete example,
