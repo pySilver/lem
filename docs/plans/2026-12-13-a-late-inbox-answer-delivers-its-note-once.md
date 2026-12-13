@@ -1,0 +1,45 @@
+# A late Inbox answer delivers its note once
+
+careful: yes, because the change decides which words of an Inbox reply reach the session as the owner's note on an ask (the topic "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads"), beside the take's checks of the criteria and of the reply's author.
+
+## Acceptance criteria
+
+Size: full, because the change touches the rule of which Inbox replies a take reads, which a topic of the project reaches.
+
+1. The owner's own words in his late Inbox answer to an ask whose question the page answered reach the session once, as the take's note.
+   1. Ask 2 of task export-notes holds one question, "Which export form?", with the options A and B, and the Inbox took it as message msg_1.
+   2. The owner picks A on the page at the Mac; the withdrawal of the question in the Inbox stays due.
+   3. In his Inbox reply msg_4 he picks B and writes "and drop the empty rows too".
+   4. `lem ask took export-notes --inbox msg_4` says A from the page in `before`, records no new answer, and its `notes` hold "and drop the empty rows too" once, from msg_4.
+2. A second take after that gives his words no second time: `lem ask took export-notes --inbox msg_4` run again has empty `notes`, and `lem ask show export-notes` lists msg_4 no more.
+3. A plain note in another reply after that ask, which picks nothing, is not taken as a note of it: his reply msg_5 "thanks" after msg_4 gives no note in either take.
+4. The take keeps its two checks: a reply after the criteria's ask that no longer waits is never read for that ask, and a message in the thread that is not the owner's is never read as his reply.
+
+## How it works
+
+The take reads the owner's replies in the task's threads. For an ask whose question still waits it reads every reply of his after the ask's message, as today. For an ask none of whose questions waits it now reads a reply too, but only when that reply is his late answer to it, the rule `late_listed.owed` already gives to `lem ask show`.
+
+```mermaid
+flowchart TD
+  A["A reply of the owner after an ask's message"] --> B{"Does a question of the ask wait?"}
+  B -->|"yes"| C["The take reads the reply and gives his words"]
+  B -->|"no"| D{"Is it the criteria's ask?"}
+  D -->|"yes"| E["The take does not read the reply for it"]
+  D -->|"no"| F{"Does the reply pick an option that no take read?"}
+  F -->|"yes"| C
+  F -->|"no"| E
+```
+
+## Tasks
+
+1. The take reads a late answer to an ask that no longer waits (criteria 1 to 4). Tests first: the tester writes the case of criterion 1 and the retry of criterion 2 against the fake Inbox before the code, and they fail on the base; a red test tells the builder what to make. The builder changes `inbox_thread.unhandled_of` in `src/lem/app/asks/inbox_thread.py` to give `replies.of_thread` every sent ask of the thread, so that `late_listed.owed` decides for an ask that no longer waits, as `lem ask show` already does through `replies.unhandled`; it brings the docstrings of `inbox_thread.py` and of `took_inbox.py` in line, and removes the backlog item `docs/backlog/a-note-in-a-late-answer-to-an-ask-with-no-question-that-waits-never-reaches-the-session.md`. Files: `src/lem/app/asks/inbox_thread.py`, `src/lem/app/asks/took_inbox.py`, the backlog item, and the test file in `tests/unit/asks/`.
+
+## Decisions
+
+- **The rule is the one `lem ask show` uses, not a new one.** `replies.of_thread` already filters each ask by `late_listed.owed`: an ask that waits takes every reply, the criteria's ask never takes a late one, and another ask takes only a reply with a pick that no take read. `unhandled_of` only fed it the asks that wait. So the take and the list read the same replies. Rests on: `src/lem/app/asks/replies.py:answering` and `src/lem/app/asks/late_listed.py:owed`.
+- **The retry is held by the mark that exists.** A take of the late answer keeps msg_4 as read on question 2/1 (`answer_owes.owes` hands only the replies in `Applied.marked`), and a later read finds the pick as one it read (`Pick.repeats`), so `late_listed.owed` is false and the reply is not read again. Rests on: `src/lem/model/asks/answer_owes.py:owes`, `src/lem/model/asks/picked.py:repeats`.
+- **A late answer and a waiting ask in one reply give one note.** When msg_4 also follows an ask that waits, it is one `Reply` with both asks, and `read` takes its notes once per reply. Rests on: `src/lem/app/asks/replies.py:of_thread`.
+
+## What it will not verify
+
+- A reply that answers with words Lem cannot read (a fault) after an ask that no longer waits stays unhandled until the session takes his words with `--typed`, so each take gives its note again until then: the rule of `took_inbox.py` for a fault, for an ask that waits too. This task does not change it.
