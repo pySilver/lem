@@ -20,8 +20,9 @@ its task directory. `SKILL_DIR` is the directory above this file's.
    stopped in the talk: read it whole, and go on from it as `stages/talk.md` says under "A talk
    that goes on".
 3. **Hold the talk** by `stages/talk.md`, with the reviewer's seat at its effort.
-   You are the plan's side in it: you answer each question with one repair or one refutation
-   with a cite, and you check each claim of the reviewer's in the code before you answer.
+   Check each claim in the code. Answer by number in one line per question. Give the changed
+   result and commit or a refutation with a cite. Point to the plan for the proof and the price
+   of an addition.
 4. **The plan is the one file you edit**, in the worktree by its path, with `git -C WORKTREE`:
    this session stands in the main checkout, which you never edit. Each repair is yours to write and to commit on the
    task's branch, never a subagent's: you hold the whole talk, and a repair written without it
