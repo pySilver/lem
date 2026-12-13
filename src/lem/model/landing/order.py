@@ -1,0 +1,146 @@
+"""The one order rule of the open tasks: for each task it is given, what it may do next and why
+(`docs/plans/2026-12-13-one-order-rule-for-the-merge-line-and-the-queue.md`).
+
+Each caller reads its facts as it did, puts them in `Facts`, asks `decide` and takes its old result
+from the steps of the `Order`, so that no caller keeps an order decision of its own. The rule is
+pure: it reads no file, no clock and no process, and takes each fact as an argument. It imports
+only the model, the records and the standard library, and never a module of the model that calls
+it, so that no import cycle forms.
+
+The queue's turn (`queued`, which `board/duties/queue.py` reads): a queued task gets `turn` when no
+hold keeps it (a question to the owner, a breaker, a block, a park), it is queued after other
+tasks, and each of them landed or was answered with nothing to merge; in a task that runs without
+the owner, its session also gets the turn to decide about a dropped task it waits for, once
+nothing else it waits for still runs (`behind.session_refusal`). Any other queued task gets
+`wait`, with the refusal's why, and a task that is not queued gets no step. The turns go first, in
+the order of the records given, the task folders by slug, but the turns of one feature's parts:
+they take the places of those parts in the order of `feature_parts.parts_of`, the order of the
+feature's `after`, which the split writes in the order of the part headings, then a part added
+later by when it opened. So when one landing frees two parts, the part whose heading comes first
+gets its turn first. A part whose feature's record is not given keeps its place. The waits follow
+the turns, in the order of the records.
+"""
+
+from typing import TYPE_CHECKING, Literal
+
+from lem.model.task import behind, feature_parts
+from lem.records.base import Frozen, Moment, Slug
+from lem.records.record import Record
+
+if TYPE_CHECKING:
+    from lem.records.task import Task
+
+# What a subject may do next: a queued task takes its `turn` or waits (`wait`); a task of the
+# merge line holds the `front`, waits `behind` its holder, or is tried (`try`); a run of the
+# checks starts (`start`), waits `behind` the first in the line, or for a `place`.
+type Kind = Literal["turn", "wait", "front", "behind", "try", "start", "place"]
+TURN = "each task it is queued after landed or was answered, or its session decides a dropped one"
+
+
+class Lined(Frozen, frozen=True, kw_only=True):
+    """A task whose authority may hold the front of the merge line: its slug, the moment of its
+    first authority, and whether it is in its run of the checks on the moved base."""
+
+    slug: Slug
+    at: Moment
+    moved: bool = False
+
+
+class Tried(Frozen, frozen=True, kw_only=True):
+    """An open task the server may try to merge, and whether its checks passed on the base as it
+    is now."""
+
+    slug: Slug
+    current: bool = False
+
+
+class Facts(Frozen, frozen=True, kw_only=True):
+    """What a caller read, each part empty by default: the records of the repository for the
+    queue's turn (`queued`); the tasks whose authority may hold the front (`lined`); the open
+    tasks the server may try, in the caller's order (`tried`); the holder of the front, when the
+    caller has it already (`front`)."""
+
+    queued: tuple[Record, ...] = ()
+    lined: tuple[Lined, ...] = ()
+    tried: tuple[Tried, ...] = ()
+    front: Slug | None = None
+
+
+class Step(Frozen, frozen=True, kw_only=True):
+    """What one subject may do next, and why: a task by its slug."""
+
+    subject: Slug
+    step: Kind
+    why: str
+
+
+class Order(Frozen, frozen=True, kw_only=True):
+    """The steps of the subjects given, in the order the steps go."""
+
+    steps: tuple[Step, ...] = ()
+
+
+def decide(facts: Facts) -> Order:
+    """The step of each task of `facts`, in the order the steps go."""
+    return Order(steps=queued(facts.queued))
+
+
+def queued(every: tuple[Record, ...]) -> tuple[Step, ...]:
+    """The step of each queued task of `every`: the turns first, in the order they are given,
+    then the waits, each with its why."""
+    judged = [
+        (record.task, refused(record.task, every))
+        for record in every
+        if record.task.status == "queued"
+    ]
+    turns = in_turn([task for task, why in judged if why is None], every)
+    return (
+        *(Step(subject=task.slug, step="turn", why=TURN) for task in turns),
+        *(
+            Step(subject=task.slug, step="wait", why=why)
+            for task, why in judged
+            if why is not None
+        ),
+    )
+
+
+def refused(task: Task, every: tuple[Record, ...]) -> str | None:
+    """Why the queued task's turn has not come, or None when it came: a hold keeps it, it is
+    queued after no task, or a task it waits for still runs or was dropped
+    (`behind.session_refusal`)."""
+    hold = task.hold
+    if hold is not None:
+        kind = hold.__struct_config__.tag
+        return f"{task.slug} is held ({kind}): its turn waits"
+    if not task.after:
+        return f"{task.slug} is queued after no task"
+    found = behind.session_refusal(task, every)
+    return None if found is None else found.why
+
+
+def in_turn(owed: list[Task], every: tuple[Record, ...]) -> list[Task]:
+    """The owed turns `owed` in the order they are given: each in its place, but the owed parts
+    of one feature, which take the places of that feature's owed parts in the order of
+    `feature_parts.parts_of`. A part whose feature's record is not in `every` keeps its place."""
+    tasks = {record.task.slug: record.task for record in every}
+    ordered = list(owed)
+    for slug in dict.fromkeys(task.part_of for task in owed):
+        feature = tasks.get(slug) if slug else None
+        if feature is not None:
+            placed(ordered, feature)
+    return ordered
+
+
+def placed(ordered: list[Task], feature: Task) -> None:
+    """Put the owed parts of `feature` in `ordered` in the order of `feature_parts.parts_of`,
+    each in one of the places its parts hold, and leave every other task where it is."""
+    places = places_of(ordered, feature)
+    found = {ordered[index].slug: ordered[index] for index in places}
+    parts = feature_parts.parts_of(feature, found.values())
+    for index, part in zip(places, parts, strict=True):
+        ordered[index] = part
+
+
+def places_of(ordered: list[Task], feature: Task) -> list[int]:
+    """The places in `ordered` of the parts of `feature`."""
+    return [index for index, task in enumerate(ordered) if task.part_of == feature.slug]
