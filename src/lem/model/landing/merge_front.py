@@ -58,7 +58,15 @@ if TYPE_CHECKING:
 # The statuses in which an authority waits in the line: open, or landing in its recheck.
 LINED = frozenset(("open", "landing"))
 CODE = front_refusal.CODE
+# The step due at the front on a moved base, with a why that names the authority that holds the
+# task: the owner's approval (`RESUMES`, whose words the session's prompt matches), or the merge
+# agent's read that says merge, which is never his approval (`RESUMES_READ`).
 RESUMES = Due(step="start", why="the approval stands: rebase and run the checks again")
+RESUMES_READ = Due(
+    step="start",
+    why="the merge agent's read that says merge holds the line: rebase and run the checks "
+    "again",
+)
 # The stop lines of the server's run of the front (`front_stop.py`), which its run writes.
 STOP_CONFLICT = front_stop.CONFLICT
 STOP_TREE = front_stop.TREE
@@ -160,16 +168,18 @@ def resumes(record: Record, world: World) -> Due | None:
     (`merge_approval.stands`), or the merge agent's read of the proposed tip that says merge
     (`front_authority.of`), read with no look, since the review's cover of the change on the
     moved base is judged at the proposal after its round; an approval on record that does not
-    stand now leaves the merge to the owner. While another task holds the front, the task
-    waits, and its run on the moved base starts when it holds the front."""
+    stand now leaves the merge to the owner. Its why names that authority (`RESUMES` or
+    `RESUMES_READ`). While another task holds the front, the task waits, and its run on the
+    moved base starts when it holds the front."""
     landing = record.landing
     if landing is None or not merge_recheck.moved(landing, world.base):
         return None
-    if front_authority.of(record, world.rules.land) is None:
+    found = front_authority.of(record, world.rules.land)
+    if found is None:
         return None
     holder = world.front
     if holder is None or holder == record.task.slug:
-        return RESUMES
+        return RESUMES if found.by == "owner" else RESUMES_READ
     why = (
         f"{holder} holds the front of the merge line: this task's run of the checks on the "
         f"moved base starts when {holder} has merged or left the front"

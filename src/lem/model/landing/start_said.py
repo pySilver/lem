@@ -65,13 +65,22 @@ def status(record: Record) -> Refusal:
 
 
 def not_open(record: Record) -> Refusal:
-    """The refusal of `--conflicting` for a task that is not `open`."""
+    """The refusal of `--conflicting` for a task that is not `open`. A task in `landing` whose
+    round is started (as after the conflict stop of the server's run of the front) takes its
+    next step from `lem land next`; any other task starts without the flag."""
     slug, now = record.task.slug, record.task.status
+    started = record.landing.started if record.landing else None
+    fix = f"lem land start {slug}, without --conflicting"
+    if now == "landing" and started is not None:
+        fix = (
+            f"lem land next {slug} names the next step: round {started.round} is started "
+            "already"
+        )
     return Refusal(
         "status",
         f"--conflicting is for an open task whose pull request the forge calls "
         f"conflicting, and {slug} is {now}",
-        f"lem land start {slug}, without --conflicting",
+        fix,
     )
 
 
