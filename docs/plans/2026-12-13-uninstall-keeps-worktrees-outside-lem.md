@@ -6,14 +6,14 @@ careful: yes, because the change reaches the topic "Lem changes a developer's re
 
 Size: full, because the change takes a repository-wide git step out of `lem uninstall`, which reaches what the owner says must never go wrong, and an autonomous task takes the standard track.
 
-1. With the answer `all`, `lem uninstall` removes each worktree of an ended task under `.lem/worktrees/` with its own `git worktree remove`, and runs no `git worktree prune`: a repository whose `.lem/worktrees/` holds `the-ended-task` gets one `git worktree remove` of that folder and no other git call on its worktrees.
-2. With the answer `all` and no worktree of Lem that may go, `lem uninstall` runs no git call on the worktrees at all: a repository with an empty `.lem/worktrees/` gets no `git worktree remove` and no `git worktree prune`.
-3. With `--force`, the worktrees of an open task stay: with `the-open-task` open, its folder `the-open-task` and its probe `the-open-task.probe-1` get no `git worktree remove`, and the report names each as kept.
-4. A worktree of the developer's own outside `.lem/worktrees/`, whose disk is not connected, keeps its entry and its index after `lem uninstall` with the answer `all`.
-   1. The developer has a worktree at `/Volumes/Ext/shop-feature`, and the disk is not connected.
+1. With the answer `all`, `lem uninstall` runs one `git worktree remove` for each folder under `.lem/worktrees/` of a task that has ended, leaves that task's branch as it is, and never runs `git worktree prune`: a repository whose `.lem/worktrees/` holds `the-ended-task` gets one `git worktree remove` of that folder, its branch `fix/the-ended-task` stays, and no prune runs.
+2. With the answer `all`, when `.lem/worktrees/` is empty, or under `--force` holds only the folders of open tasks, `lem uninstall` runs neither `git worktree remove` nor `git worktree prune`: a repository with an empty `.lem/worktrees/` gets neither, and one that holds only `the-open-task` gets neither.
+3. When `lem uninstall --force` runs and the owner answers `all` while `the-open-task` is open, it runs no `git worktree remove` on `the-open-task` or on `the-open-task.probe-1`, the extra copy that task made beside its own worktree, and the report names both as kept.
+4. If the developer has his own worktree outside Lem's folder on a disk that is not plugged in, then after `lem uninstall` with the answer `all` and plugging the disk in again, `git worktree list` still shows that worktree and the changes he had staged in it are still staged.
+   1. The developer has a worktree at `/Volumes/Ext/shop-feature` with one staged file, and the disk is not connected.
    2. He runs `lem uninstall` and answers `all`.
    3. Lem removes its own worktrees of ended tasks, each with `git worktree remove`.
-   4. He connects the disk again, and `git worktree list` still shows `/Volumes/Ext/shop-feature`, with its index as it was.
+   4. He connects the disk again: `git worktree list` still shows `/Volumes/Ext/shop-feature`, and the file is still staged there.
 
 ## How it works
 
@@ -40,8 +40,10 @@ flowchart TD
 
 1. Remove the repository-wide prune from `repos.removed_trees`, and make the module's docstring and
    the function's docstring say that each worktree goes by its own `git worktree remove` and that no
-   prune runs, with the reason (a worktree on a disk that is not mounted). Serves criteria 1 to 4.
-   Files: `src/lem/cli/uninstall/repos.py`; the tests in `tests/unit/cli/test_uninstall_guards.py`
+   prune runs, with the reason (a worktree on a disk that is not mounted), and remove the backlog
+   item `docs/backlog/uninstall-runs-git-worktree-prune-across-the-whole-repository.md`, whose
+   whole work this is. Serves criteria 1 to 4.
+   Files: `src/lem/cli/uninstall/repos.py`, the backlog item; the tests in `tests/unit/cli/test_uninstall_guards.py`
    and, for criterion 4, a contract case beside the other git cases in `tests/contract/` when the
    tester finds it worth it. Tests first: the double of the git port records each call, so a red
    test names the prune call to remove before any code changes.
@@ -54,6 +56,15 @@ flowchart TD
 - No other uninstall step changes: the walk, its guard by the slug before the first dot, the state's
   removal and the branches that stay are out of this task.
 - Criterion 3 keeps the guard of today as the ask says ("protect open tasks"); it adds no new rule.
+- The personas flagged all four criteria on their words, none on a rule. Criteria 1, 3 and 4 take
+  the personas' rewrites (the dialectic found no break in them; for criterion 4 it found one in
+  the teammate's wider "every worktree", since Lem's own build of `main` is a worktree in Lem's
+  home folder that the uninstall deletes). Criterion 2 takes the lead's repair, which both
+  experts picked: the personas' rewrite named "ended tasks", and the code removes every folder
+  whose name up to its first dot is no open task's slug (`repos.py`, `removed_trees`). Decisions
+  2 to 5 of `lem decisions list` hold each.
+- "The folders of open tasks" in criteria 2 and 3 are as the code reads them: the task's own
+  folder, its probes `SLUG.probe-N` and a check's `SLUG.red-*`.
 
 ## What it will not verify
 
