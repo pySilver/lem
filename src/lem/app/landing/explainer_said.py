@@ -34,7 +34,12 @@ class Owed(Frozen, frozen=True, kw_only=True):
     that passed on the tip, which the builder finishes the page from (`early`, a proposal's
     only, `explainer_inputs.early_draft`); the pull request; and, for a page that stands through
     a clean rebase, the tip proposed before whose page and picture Lem copied under this tip with
-    no builder (`stood`, `explainer_kept.copied`)."""
+    no builder (`stood`, `explainer_kept.copied`); and, for a page after a builder's repair of a
+    conflict, the tip proposed before whose page the builder starts from (`kept`), the path of
+    that page's Markdown version (`kept_page`), the parts to make again by their names on the page
+    (`remake`), the conflict files, the `git range-diff` command from the old change to the new
+    one for those files and the `git log` command of the base's commits that touched them since
+    the old base (`explainer_repaired.py`)."""
 
     task: str
     tip: str | None = None
@@ -56,6 +61,12 @@ class Owed(Frozen, frozen=True, kw_only=True):
     lines: str | None = None
     early: str | None = None
     stood: str | None = None
+    kept: str | None = None
+    kept_page: str | None = None
+    remake: tuple[str, ...] = ()
+    conflict: tuple[str, ...] = ()
+    range_diff: str | None = None
+    base_log: str | None = None
 
 
 def quoted(path: str | None) -> str:

@@ -78,6 +78,21 @@ It shows no code, but in its last fold.
 Your reply: the paths written, or the sentence that says why there are none; the output of
 `git status --short` in the worktree, which is empty.
 
+## A page after a repair
+
+When the brief names an older commit's page to start from, a builder repaired a conflict since,
+and Lem named the parts the repair touched. Start from that page's Markdown version:
+
+- Copy each part the brief does not name word for word.
+- Make each named part again, as step 1 says; on the fast track it may come from the early
+  page's draft as "On the fast track" says.
+- Write **The repair** after "What changed since your last look", else first: per conflict file,
+  one or two lines on what the resolution kept of the task's change and of the base, from the
+  brief's `git range-diff`; then the base's commits on those files, by subject and short hash,
+  from its `git log`.
+- Never copy "Check your read": the merge agent's read of the new commit puts its own.
+- Take a new picture (step 3).
+
 ## The early page
 
 The job "the early page" drafts the page on the fast track while a run of the checks runs. Its

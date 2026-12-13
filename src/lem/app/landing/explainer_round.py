@@ -14,7 +14,11 @@ round). Before it names the builder, and after it writes the lines, it asks whet
 the picture of the tip proposed before stand for the tip now, after a clean rebase
 (`explainer_stands.py`, `model/landing/page_stands.py`): when they do, it copies them under the
 tip as a page made in the landing's round, names no builder and says for which tip the page was
-made (`explainer_kept.py`, `explainer_told.stood_envelope`). With the skill not where Claude Code
+made (`explainer_kept.py`, `explainer_told.stood_envelope`). When none stands, it asks whether
+the builder starts from the page of the tip proposed before after a builder's repair of a conflict
+(`explainer_repaired.py`, `model/landing/page_kept.py`): when it does, the builder's brief names
+that page's Markdown version, the parts to make again, the conflict files and the two git commands
+that show the repair; else the builder makes the whole page. With the skill not where Claude Code
 reads it and no page that stands, no builder can make the page: it names the `--missing` end,
 which holds the task blocked at once (`explainer_end.py`).
 """
@@ -52,6 +56,12 @@ if TYPE_CHECKING:
 # gives a page builder now: the page record of that tip, or why none stands
 # (`explainer_stands.asked`).
 type Stands = Callable[[Callable[[], str]], Page | page_stands.Fresh]
+# What gives the builder's brief of the page of a tip, given what reads the lines Lem gives a page
+# builder now: the brief that starts from the page of the tip proposed before after a builder's
+# repair of a conflict, or the brief as it is for a whole page (`explainer_repaired.briefed`).
+type Repaired = Callable[
+    [explainer_said.Owed, str, Callable[[], str]], explainer_said.Owed
+]
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
@@ -149,15 +159,25 @@ def unasked(_lines: Callable[[], str]) -> Page | page_stands.Fresh:
     return page_stands.Fresh(cause="no-page")
 
 
+def unrepaired(
+    said: explainer_said.Owed, _tip: str, _lines: Callable[[], str]
+) -> explainer_said.Owed:
+    """No page of a tip proposed before is asked about: the builder makes the whole page."""
+    return said
+
+
 def owed_envelope(
     seen: Seen,
     not_green: explainer_given.Open = green_now,
     stands: Stands = unasked,
+    repaired: Repaired = unrepaired,
 ) -> Envelope:
     """The page owed and its builder, with the file of the lines Lem gives it written, what
     keeps the request from green read by `not_green` then only (`explainer_open.py`); the page
     of the tip proposed before copied under the tip, with no builder, when `stands` says it
-    stands; the end that blocks when no builder can make it; or why none is owed."""
+    stands; else the builder of the brief `repaired` gives, which starts from that page after a
+    builder's repair of a conflict; the end that blocks when no builder can make it; or why none
+    is owed."""
     said = told(seen)
     tip = said.tip
     if said.owed and said.lines is not None and tip is not None:
@@ -167,6 +187,7 @@ def owed_envelope(
         if not isinstance(old, page_stands.Fresh):
             copied(seen.folder, old, tip, landing_round(seen), seen.now)
             return explainer_told.stood_envelope(said, old.tip)
+        said = repaired(said, tip, lambda: lines)
     if not seen.skill:
         unbuilt = explainer_told.unbuilt(said, explainer.NOT_INSTALLED)
         return explainer_said.owed_envelope(said, unbuilt)
