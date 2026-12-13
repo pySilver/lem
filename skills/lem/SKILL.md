@@ -117,7 +117,9 @@ status of its task, and the guard sends it nothing and opens no fresh session fo
 pane waits in any window of this machine (the record `plan-limit.json` in Lem's home folder, which
 the server writes at each look), every open that Lem starts by itself waits, for any task of any
 repository: the queue's turn, a wake of a task with no live session, the guard's fresh session
-(the first look after the wait takes it) and the night's opens; `lem session open` refuses the
+(the first look after the wait takes it), the night's opens and the hand-over of a session whose
+plugin folder an update removed (`lem session next` under the why `update`, which the server wakes
+with `lem: SLUG update` once the wait ends); `lem session open` refuses the
 whys `queue`, `merged`, `conflict`, `refused`, `sync` and `night` with the code `plan-limit`, and
 the owner's opens and the hand-over of a phase pass. Every 15 minutes,
 or at once when a session on this machine gets a reply from the model a pane waits for, the server
