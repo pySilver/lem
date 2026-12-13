@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lem: a request in plain words, a pull request that says green or not green</title>
-<meta name="description" content="Lem is a plugin for Claude Code that works closely with agterm. Type a request in plain words, and get a pull request whose first line says green or not green.">
+<title>Lem · Hand off the task. Come back to a reviewed pull request.</title>
+<meta name="description" content="Describe a change in plain words. A team of agents builds, tests and reviews it in your repository, and the pull request gives you the verdict up front.">
 <link rel="icon" href="docs/assets/lem-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="docs/assets/lem-scheme.js"></script>
 </head>
-<body>
+<body class="landing">
 
 <header class="top">
   <a class="brand" href="./" aria-label="Lem, the home page">
@@ -33,20 +33,20 @@
   <div class="scene">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lem-night.svg">
-      <img src="docs/assets/lem.svg" alt="Lem's logo: a tall hooded figure with a red eye holds a long line over a field. Four small figures and the word Lem hang from it. A small glow goes from the tall figure's hands down to the four small figures and lights their red eyes." width="1600" height="640">
+      <img src="docs/assets/lem.svg" alt="A tall figure holds a line over a field. Light travels down to the smaller figures beside the word Lem." width="1600" height="640">
     </picture>
   </div>
   <div class="words">
-    <h1 class="lead">Type a request in plain words, and get a pull request whose first line says <span class="green">green</span> or <span class="not-green">not green</span>.</h1>
-    <p class="for">For a developer who works alone, and for a team on Linear or GitHub Issues.</p>
-    <p class="sub">Agents plan, build, test and review the change in your repository. Lem is a plugin for Claude Code and Codex that works closely with agterm. When Lem needs your decision, it shows one short page with the decision first, so that you read what you approve.</p>
+    <h1 class="lead">Come back to a <span class="marker">reviewed pull request</span>.</h1>
+    <p class="for">Describe the change. A team of agents takes it from there.</p>
+    <p class="sub">Lem builds, tests and reviews it in your repository, and asks for you only when it must. Every call it makes is written down.</p>
     <div class="install" aria-label="Install">
       <div class="cmd"><code>brew install pySilver/tap/lem</code><button class="copy" type="button">Copy</button></div>
       <div class="cmd"><code>claude plugin marketplace add pySilver/lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
       <div class="cmd"><code>claude plugin install lem@lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
     </div>
-    <p class="needs">Lem needs <a href="https://agterm.com">agterm</a> and the tools of <a href="docs/install/">Install</a>, and your repository must be on GitHub. Run the first line one time, and the next two in your repository. Then type <code>/lem init</code>.</p>
-    <p class="where"><a href="https://plannotator.ai">Plannotator</a> is where you answer, <a href="docs/board/">Lem's board</a> is where you look, and the terminal is where you talk.</p>
+    <p class="needs">Lem needs a Mac and a GitHub repository, and runs in <a href="https://agterm.com">agterm</a>; <a href="docs/install/">Install</a> lists the rest. Run the first line once. For Claude Code, run the other two in your repository, then type <code>/lem init</code>. On Codex? <a href="docs/install/#set-up-codex">Set it up here</a>.</p>
+    <p class="where"><span class="green">1,740 tests passed</span> on one of Lem’s own pull requests, and Lem still said <span class="not-green">not green</span>. <a href="#built">Here’s why.</a></p>
     <p class="actions">
       <a class="button primary" href="docs/">Read the docs</a>
       <a class="button" href="docs/install/">Install, step by step</a>
@@ -54,23 +54,436 @@
   </div>
 </section>
 
+<!-- The small figures and their shadows come from the scene above. -->
+<svg class="drawings" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="agent">
+      <path d="M-9 0 11 0-5 5-24 5Z" fill="var(--line-strong)" opacity=".65"/>
+      <path d="M-9 0L-5 -28C-4 -31 3 -32 5 -29L11 0L4 2L-2 -1Z" fill="var(--coat)"/>
+      <path d="M5 -29L11 0L4 2L2 -28Z" fill="var(--fold)"/>
+      <path d="M1 -27L12 -43L14.5 -41L6 -22Z" fill="var(--coat)"/>
+      <path d="M-6 -29C-10 -37 -8 -46 -1 -49C4 -51 9 -47 9 -41C9 -36 7 -32 4 -29Z" fill="var(--hood)"/>
+      <path d="M4 -47C8 -46 9.5 -42 9 -38C8.5 -35 7 -33 5 -32C3 -35 2 -42 4 -47Z" fill="var(--face)"/>
+      <circle cx="6.3" cy="-40" r="1.6" fill="var(--eye)"/>
+    </g>
+    <g id="pin"><path d="M-2 -5 2 -5 1.5 5-2.5 5Z" fill="var(--coat)" stroke="var(--fold)" stroke-width=".6"/></g>
+    <g id="sheet" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 3H14L19 8V21H5V3Z M14 3V8H19 M9 12H15 M9 16H13"/>
+    </g>
+    <g id="pull" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="6" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="19" r="2.4"/>
+      <path d="M6 7.5V16.5 M18 16.5V8Q18 5 15 5H12 M14.5 2.5 12 5 14.5 7.5"/>
+    </g>
+    <g id="station">
+      <circle r="23" fill="var(--bg)"/>
+      <circle r="23" fill="var(--you)" opacity=".12"/>
+      <circle r="23" fill="none" stroke="var(--you)" stroke-width="1.25"/>
+    </g>
+    <g id="route">
+      <path d="M75 41Q153 57 225 41T375 41" class="cord"/>
+      <use href="#station" x="75" y="41"/>
+      <use href="#station" x="375" y="41"/>
+    </g>
+    <linearGradient id="field">
+      <stop stop-color="var(--bg)"/>
+      <stop offset=".18" stop-color="var(--you)" stop-opacity=".2"/>
+      <stop offset=".82" stop-color="var(--you)" stop-opacity=".2"/>
+      <stop offset="1" stop-color="var(--bg)"/>
+    </linearGradient>
+    <g id="ground">
+      <path d="M3 73Q25 70 42 60T84 60Q125 72 147 60L157 75Z" fill="var(--accent-ink)" opacity=".10"/>
+      <path d="M0 74Q57 66 160 74V83Q74 91 0 81Z" fill="url(#field)"/>
+      <path d="M29 77l-2-4m6 4v-6m4 5 2-3m85 6-1-4m4 3 2-6" class="sketch" opacity=".5"/>
+    </g>
+    <g id="wire">
+      <path d="M4 13Q76 29 156 13" class="cord"/>
+      <use href="#pin" x="80" y="21"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="stories">
+  <section class="routine" aria-labelledby="routine">
+  <div class="story">
+    <h2 id="routine">Leave routine decisions to Lem</h2>
+  </div>
+
+  <div class="part difference">
+    <div class="story">
+      <h3 id="difference">Nobody grades their own homework</h3>
+      <p>A lone coding agent writes the code, tests it and calls it done. You become the only reviewer, and every doubt waits for you.</p>
+      <p>Lem splits the job between <strong class="marker">agents that check each other.</strong></p>
+    </div>
+
+    <ul class="examples">
+      <li>
+        <a href="#focus">
+          <svg viewBox="0 0 160 92" aria-hidden="true">
+            <use href="#ground"/>
+            <use href="#wire"/>
+            <path d="M80 21Q76 27 81 36" class="cord"/>
+            <use href="#agent" transform="translate(49 75) scale(.92)"/>
+            <use href="#agent" transform="translate(113 76) scale(-.84 .84)"/>
+            <path d="M57 33q13-4 23 3 10-7 23-3v29q-13-4-23 3-10-7-23-3Z" class="object"/>
+            <path d="M80 37v28M63 40l11 2m-11 5 11 2m-11 5 6 1m17-6 4 4 8-11" class="sketch"/>
+          </svg>
+          <h4>Your rules settle it</h4>
+        </a>
+        <p><strong class="accent">Your rules and tests</strong> answer first. A close call goes to a panel of agents, not to you.</p>
+      </li>
+      <li>
+        <a href="#approve">
+          <svg viewBox="0 0 160 92" aria-hidden="true">
+            <use href="#ground"/>
+            <use href="#wire"/>
+            <path d="M80 21 66 31m14-10 26 10" class="cord"/>
+            <rect x="57" y="30" width="57" height="41" rx="4" class="object"/>
+            <path d="M58 42h55M58 56h55M77 42v28M64 36h18M64 49h6m-6 14h6m13-14h20" class="sketch"/>
+            <rect x="77" y="56" width="36" height="14" fill="var(--you)" fill-opacity=".16" stroke="var(--you)" stroke-width="2"/>
+            <use href="#agent" transform="translate(44 77) scale(.9)"/>
+          </svg>
+          <h4>You know what you approve</h4>
+        </a>
+        <p>Before you approve a larger task’s criteria, you get a short page: the decision on top, then one real example.</p>
+      </li>
+      <li>
+        <a href="#review">
+          <svg viewBox="0 0 160 92" aria-hidden="true">
+            <use href="#ground"/>
+            <use href="#wire"/>
+            <path d="M80 21 63 29" class="cord"/>
+            <rect x="43" y="29" width="41" height="43" rx="3" class="object"/>
+            <path d="M50 38h9m-5 10v8m-4-4h8m7-14h11m-26 25h18" class="sketch"/>
+            <circle cx="83" cy="50" r="15" class="object"/>
+            <path d="M94 61l12 12" class="sketch" stroke-width="4"/>
+            <path d="M76 50l5 5 9-11" class="sketch"/>
+            <use href="#agent" transform="translate(114 76) scale(-.95 .95)"/>
+          </svg>
+          <h4>The tests get checked too</h4>
+        </a>
+        <p>A fresh reviewer makes sure each acceptance test fails on the old code for the right reason.</p>
+      </li>
+      <li>
+        <a href="#built">
+          <svg viewBox="0 0 160 92" aria-hidden="true">
+            <use href="#ground"/>
+            <use href="#wire"/>
+            <path d="M80 21 80 38M42 19 42 35m76-16v16" class="cord"/>
+            <circle cx="42" cy="49" r="15" class="object passed"/>
+            <path d="M35 49l5 5 9-11" class="sketch passed"/>
+            <circle cx="118" cy="49" r="15" class="object not-green"/>
+            <path d="M118 41v10m0 5v1" class="sketch not-green"/>
+            <use href="#agent" transform="translate(67 78)"/>
+          </svg>
+          <h4>Green means green</h4>
+        </a>
+        <p>If a task ran without you and Lem approved its criteria, the pull request says <span class="not-green">not green</span> and tells you why.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="part spread attention">
+    <div class="story">
+      <h3 id="focus">Keep your place</h3>
+      <p>Lem works in its own sessions and <strong class="marker">never steals your focus.</strong> Once you agree on what to build, <strong class="emphasis">the build asks you nothing.</strong></p>
+      <p>Open choices go to agents that vote, argue both sides or call in experts. Lem writes down what it picked.</p>
+      <p>It stops before a step that can’t be undone, or when no option keeps what you approved.</p>
+    </div>
+
+    <figure class="tracks">
+      <h4>Fast track</h4>
+      <svg viewBox="0 0 450 78" aria-hidden="true">
+        <use href="#route"/>
+        <g class="sketch">
+          <path d="M64 32h22v15H74l-6 5v-5h-4Z M70 39l3 3 6-6"/>
+          <use href="#pull" transform="translate(361 27) scale(1.16)"/>
+        </g>
+        <path class="cord" d="M163 49Q163 54 168 58M282 34Q283 47 279 51"/>
+        <use href="#pin" x="163" y="49"/>
+        <use href="#pin" x="282" y="34"/>
+        <use href="#agent" transform="translate(159 72) scale(.75)"/>
+        <use href="#agent" transform="translate(288 65) scale(-.75 .75)"/>
+        <rect x="202" y="24" width="46" height="34" rx="5" fill="var(--card)" stroke="var(--dim)" stroke-width="1.3"/>
+        <path d="M202 33h46M208 29h1m4 0h1" class="cord"/>
+        <path d="M215 40l6 5-6 5m10 0h9" class="sketch"/>
+      </svg>
+      <ol>
+        <li>Give the go-ahead</li>
+        <li>Lem builds and checks</li>
+        <li>Pull request</li>
+      </ol>
+      <h4>Standard track</h4>
+      <svg viewBox="0 0 450 78" aria-hidden="true">
+        <use href="#route"/>
+        <use href="#station" x="225" y="41"/>
+        <g class="sketch">
+          <use href="#sheet" transform="translate(61 27) scale(1.16)"/>
+          <path d="M219 30h12l6 6v10l-6 6h-12l-6-6V36Z M222 37v8m6-8v8"/>
+          <path d="M369 34v14m12-14c0 12-12 5-12 13"/>
+          <circle cx="369" cy="31" r="3"/>
+          <circle cx="369" cy="51" r="3"/>
+          <circle cx="381" cy="31" r="3"/>
+        </g>
+      </svg>
+      <ol>
+        <li>Agree on the criteria</li>
+        <li>Help if work stops</li>
+        <li>Merge if asked</li>
+      </ol>
+      <figcaption>With <code>--auto</code>, the pull request can be the first time Lem needs you.</figcaption>
+    </figure>
+
+    <div class="story">
+      <p><strong class="accent">Every question waits in one place:</strong> the terminal, a page over your session, or your <a href="docs/phone/#answer-from-the-inbox">Inbox</a> when you step away.</p>
+      <p>The board’s <a href="#board">Waits for you</a> shows where to answer.</p>
+    </div>
+  </div>
+
+  <div class="part spread approval">
+    <div class="story">
+      <h3 id="approve">See what your yes means</h3>
+      <p>Lem writes the criteria in <strong class="emphasis">plain words.</strong> Agents read them as the people the change affects, and check them against the code.</p>
+      <p>Before you approve the criteria of a larger task, a <a href="docs/when-lem-needs-you/#the-explainer-page">short page</a> puts <strong class="marker">the decision first.</strong> You see one case step by step, with a picture where it helps. The reasons stay folded until you open them. The pull request comes with a page of its own that says green or not green, and why.</p>
+    </div>
+
+    <figure class="criteria paper">
+      <figcaption class="label">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#sheet"/></svg>
+        Criteria · Demo data
+      </figcaption>
+      <h4>Approve the gift note column?</h4>
+      <ol>
+        <li>Order 1042 has a gift note.</li>
+        <li>Order 1043 has no note.</li>
+        <li>You export both orders.</li>
+      </ol>
+      <table>
+        <caption>Sketch, not the product</caption>
+        <thead><tr><th>Order</th><th>Gift note</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1042</th><td>for Ania</td></tr>
+          <tr><th scope="row">1043</th><td aria-label="Empty cell"></td></tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>Why leave the cell blank?</summary>
+        <p>Your export rule says a missing note leaves the cell empty. With <code>--auto</code>, Lem follows it and notes the decision.</p>
+        <code class="prompt">/lem new export the notes in date order <b>--auto</b></code>
+      </details>
+    </figure>
+
+    <div class="story">
+      <p>The <a href="docs/pull-request/">pull request</a> lists every decision Lem made for you, with its reason. Overrule any of them.</p>
+      <p>At merge time, the <a href="docs/merge/#the-merge-review">merge review</a> tells you <strong class="accent">what changed and why.</strong></p>
+    </div>
+  </div>
+  </section>
+
+  <section class="review" aria-labelledby="review">
+    <div class="story">
+      <h2 id="review">Who checks the work</h2>
+      <p><strong class="emphasis">Your repository decides</strong> what gets checked and what must never break. A branch can’t loosen that.</p>
+      <p>Every <a href="docs/settings/#seats">seat</a> can run <strong class="accent">its own agent and model:</strong> one family writes, another reviews.</p>
+      <p>A plain rename can take the <a href="docs/flow/#the-fast-track">fast track</a>. Bigger work takes the <a href="docs/flow/#the-standard-track">standard track</a>, where every criterion needs <strong class="marker">a test or a reason.</strong></p>
+    </div>
+    <ol class="people">
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M60 4Q51 19 50 39 M70 4Q71 22 77 39"/>
+          <use href="#pin" x="60" y="4"/><use href="#pin" x="70" y="4"/>
+          <use href="#agent" transform="translate(37 81)"/>
+          <use href="#agent" transform="translate(90 81) scale(-1 1)"/>
+          <use href="#sheet" transform="translate(51 48)"/>
+        </svg>
+        <h3>Careful plan</h3>
+        <p>A risky plan is argued out before any code. The two sides can be different models.</p>
+      </li>
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M46 4Q38 22 36 39 M71 4Q73 24 78 39"/>
+          <use href="#pin" x="46" y="4"/><use href="#pin" x="71" y="4"/>
+          <use href="#agent" transform="translate(23 81)"/>
+          <use href="#agent" transform="translate(91 81) scale(-1 1)"/>
+          <g class="sketch">
+            <path d="M45 45H70V64H45Z M45 50H70 M51 55l-3 2 3 2 M64 55l3 2-3 2 M59 54l-3 7"/>
+          </g>
+        </svg>
+        <h3>Builder and tester</h3>
+        <p>On the standard track, one agent writes the code and another writes the tests.</p>
+      </li>
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M56 4Q61 23 62 39"/>
+          <use href="#pin" x="56" y="4"/>
+          <use href="#agent" transform="translate(75 81) scale(-1 1)"/>
+          <g class="sketch">
+            <circle cx="39" cy="50" r="9"/><path d="M45 57 54 66 M35 50l3 3 5-6"/>
+          </g>
+        </svg>
+        <h3>Fresh reviewer</h3>
+        <p>Checks that each acceptance test fails on the old code for the right reason.</p>
+      </li>
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M50 4Q58 20 62 39"/>
+          <use href="#pin" x="50" y="4"/>
+          <use href="#agent" transform="translate(75 81) scale(-1 1)"/>
+          <use href="#pull" transform="translate(28 43)"/>
+        </svg>
+        <h3>Merge agent</h3>
+        <p>Reads every pull request Lem opens, and its diff, before the <a href="docs/merge/">merge</a>.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="case-study" aria-labelledby="built">
+    <div class="story">
+      <h2 id="built">Lem builds Lem</h2>
+    </div>
+    <div class="two-readings">
+      <div class="contrast">
+        <p class="label">Final checks</p>
+        <p class="passed">1,740 passed</p>
+      </div>
+      <svg viewBox="0 0 124 98" aria-hidden="true">
+        <path class="cord" d="M1 34Q55 36 123 26 M66 32Q64 37 61 47"/>
+        <use href="#pin" x="66" y="32"/>
+        <use href="#agent" transform="translate(48 89)"/>
+        <use href="#pull" transform="translate(68 50)"/>
+      </svg>
+      <div class="contrast">
+        <p class="label"><a href="https://github.com/pySilver/lem/pull/355">pySilver/lem#355</a></p>
+        <p class="not-green">Not green.</p>
+      </div>
+    </div>
+    <p class="reason"><strong class="accent">Lem had approved the criteria on its own,</strong> so it handed the merge back.</p>
+    <p class="source">Lem is built with Lem: <a href="https://github.com/pySilver/lem/commits/main/">202+ of its own pull requests</a> merged.</p>
+    <details class="paper receipt">
+      <summary>What the reviewers caught</summary>
+      <p>This change lets the fast track’s reviewer start while the checks run. Agents from two model families reviewed it, each on its own.</p>
+      <p>The second family found a locking bug: two test runs could fight over one port.</p>
+      <p>A new test failed on the old code and passed on the branch. It looked right.</p>
+      <table>
+        <thead><tr><th>Version</th><th>Result</th><th>Error code</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Old code</th><td>Refused</td><td><code>review-file</code></td></tr>
+          <tr><th scope="row">Branch</th><td>Refused</td><td><code>early-answer</code></td></tr>
+        </tbody>
+      </table>
+      <p><a href="https://github.com/pySilver/lem/blob/5ff1581862bc984c6f0e4cf0ced0e57d3617e9bb/docs/plans/2026-12-12-first-read-starts-with-the-checks.md?plain=1#L32-L33">The reviewer asked why.</a> Both versions refused the draft, only with a different error code. The test proved no fix, so Lem dropped it.</p>
+    </details>
+  </section>
+</div>
+
+<section class="board-story" aria-labelledby="parallel">
+  <div class="spread branches">
+    <div class="story">
+      <h2 id="parallel">Run several changes at once</h2>
+      <p>Every task gets its own session and Git worktree, so changes run side by side. Inside a <a href="docs/features/">feature</a>, each part waits only for what its plan names.</p>
+      <p>On the standard track, each phase starts with <strong class="accent">a fresh agent</strong> and a written handoff, so a long task never drags a tired context along.</p>
+      <p>At <a href="docs/night/">night</a>, Lem can turn a backlog item into <strong class="marker">a pull request while you sleep.</strong></p>
+    </div>
+
+    <figure class="apps">
+      <svg viewBox="0 0 480 196" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="light">
+            <stop stop-color="var(--you)" stop-opacity=".15"/>
+            <stop offset="1" stop-color="var(--you)" stop-opacity="0"/>
+          </radialGradient>
+          <g id="bookmark">
+            <path d="M-8 -10H8V11L0 5-8 11Z" fill="var(--you)" stroke="var(--accent-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+          </g>
+          <g id="phone">
+            <rect x="-40" y="24" width="80" height="148" rx="14" stroke="var(--dim)" stroke-width="1.8" fill="var(--card)"/>
+            <rect x="-36" y="28" width="72" height="140" rx="10" fill="var(--bg)" stroke="var(--line-strong)"/>
+            <path d="M-10 162H10" stroke="var(--dim)" stroke-linecap="round" stroke-width="2.2"/>
+          </g>
+          <g id="list-item">
+            <rect width="14" height="14" rx="3" fill="var(--line)"/>
+            <path d="M20 4H52M20 10H43" stroke="var(--dim)" stroke-linecap="round" stroke-width="2.4" opacity=".58"/>
+          </g>
+        </defs>
+        <!-- The field and the figures follow the opening scene. -->
+        <circle cx="240" cy="98" r="98" fill="url(#light)"/>
+        <circle class="sun" cx="240" cy="69" r="24" fill="var(--you)" opacity=".36"/>
+        <g class="moon" fill="var(--accent-ink)">
+          <path d="M248 46A20 20 0 1 0 260 74A18 18 0 0 1 248 46Z"/>
+          <path d="M173 69v8m-4-4h8m109-30v6m-3-3h6m23 26v6m-3-3h6" stroke="var(--accent-ink)"/>
+          <circle cx="206" cy="43" r="1.4"/><circle cx="324" cy="52" r="1.3"/>
+          <circle cx="267" cy="27" r="1"/><circle cx="145" cy="45" r="1"/>
+        </g>
+        <path class="coast" d="M40 143Q80 136 120 125T211 138Q264 160 320 127T436 134V168H40Z"/>
+        <path d="M0 166Q70 155 140 151T293 147Q367 151 480 166V185Q350 188 208 186T0 184Z" fill="url(#field)"/>
+        <g stroke="var(--accent-ink)" stroke-linecap="round" opacity=".55" fill="none">
+          <path d="M19 166l-3-5m6 5 1-7m1 6 3-3m154 1-3-6m6 5 1-8m3 8 2-3m115 15-2-4m6 5 2-7m138 4-2-7m5 7 3-5"/>
+        </g>
+        <!-- Each worker takes a separate line from the same endpoint. -->
+        <path d="M120 105Q163 128 210 114M270 114Q317 128 360 105" class="cord"/>
+        <path class="signal" d="M210 114Q163 128 120 105M270 114Q317 128 360 105" pathLength="100" fill="none"/>
+        <g fill="var(--you)" stroke="var(--bg)" stroke-width="1.5">
+          <circle cx="179" cy="119" r="3.5"/><circle cx="301" cy="119" r="3.5"/>
+        </g>
+        <g class="service" stroke="currentColor" stroke-width="1.7" fill="var(--card)">
+          <path d="M210 92V147C210 162 270 162 270 147V92Z"/>
+          <ellipse cx="240" cy="92" rx="30" ry="10"/>
+          <path d="M210 110C210 125 270 125 270 110M210 128C210 143 270 143 270 128" fill="none"/>
+          <path d="M219 110l4 1m-4 17 4 1m-4 17 4 1" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <use href="#agent" transform="translate(152 174) scale(-1.45 1.45)"/>
+        <use href="#agent" transform="translate(328 174) scale(1.45)"/>
+        <!-- The same bookmark appears on the button and in the saved list. -->
+        <g transform="translate(80 0)">
+          <use href="#phone"/>
+          <path d="M-8 35H8" class="ink" stroke-width="5"/>
+          <rect x="-28" y="49" width="56" height="44" rx="4" fill="var(--card-hi)"/>
+          <path d="M-28 88-10 66 6 80 14 72 28 88Z" fill="var(--line-strong)"/>
+          <circle cx="8" cy="61" r="5" fill="var(--you)"/>
+          <path d="M-26 104H20M-26 112H8" class="ink" stroke-width="3" opacity=".58"/>
+          <rect x="-28" y="123" width="56" height="27" rx="6" fill="var(--card)" stroke="var(--you)"/>
+          <use href="#bookmark" transform="translate(0 136) scale(.7)"/>
+        </g>
+        <g transform="translate(400 0)">
+          <use href="#phone"/>
+          <circle cx="0" cy="35" r="2.5" fill="var(--dim)"/>
+          <use href="#bookmark" transform="translate(-18 58) scale(.72)"/>
+          <path d="M-2 58H25" class="ink" stroke-width="3"/>
+          <use href="#list-item" x="-26" y="79"/>
+          <use href="#list-item" x="-26" y="105"/>
+          <use href="#list-item" x="-26" y="131"/>
+        </g>
+      </svg>
+      <div class="names"><span>iOS Save button</span><span>Save endpoint</span><span>Android list</span></div>
+      <figcaption>Both apps need the new endpoint. Neither app waits for the other.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="board-story waits" aria-labelledby="board">
+  <div class="story">
+    <h2 id="board">What waits for you</h2>
+    <p>One <a href="docs/board/">board</a> shows your active tasks and who acts next. A merge that is yours says <strong class="emphasis"><span class="green">green</span> or <span class="not-green">not green</span></strong>, and why.</p>
+    <p>Read the review and approve the merge from your <a href="docs/phone/">phone</a>.</p>
+  </div>
+
 <figure class="showcase">
   <div class="screens">
     <div class="frame desk">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/board-dark.png">
-        <img src="docs/assets/screens/board-light.png" alt="The board of all tasks: a sidebar with the tasks that wait for you, and four columns of task cards" width="1440" height="900">
+        <img src="docs/assets/screens/board-light.png" alt="The board shows a refund under discussion and a footer fix that already merged." width="1440" height="900">
       </picture>
     </div>
     <div class="frame hand">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/phone-dark.png">
-        <img src="docs/assets/screens/phone-light.png" alt="The same board on a phone: the column Waits for you, with three tasks" width="390" height="844">
+        <img src="docs/assets/screens/phone-light.png" alt="Waits for you shows a stopped build, revised criteria and a merge." width="390" height="844">
       </picture>
     </div>
   </div>
   <figcaption>The board on a computer and on a phone. The pictures show demo data.</figcaption>
 </figure>
+</section>
 
 <section class="guides" aria-labelledby="guides">
   <h2 id="guides">The docs</h2>
@@ -79,7 +492,7 @@
       <p class="eyebrow">Start</p>
       <ul>
         <li><a href="docs/">Overview</a></li>
-        <li><a href="docs/install/">Install</a></li>
+        <li><a href="docs/install/"><strong class="emphasis">Install</strong></a></li>
         <li><a href="docs/codex/">Codex</a></li>
         <li><a href="docs/update/">Update and remove</a></li>
         <li><a href="docs/main/">Run main</a></li>

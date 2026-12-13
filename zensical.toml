@@ -13,7 +13,7 @@
 
 [project]
 site_name = "Lem"
-site_description = "Type a request in plain words, and get a pull request whose first line says green or not green."
+site_description = "Type a request in plain words, and get a pull request that says green or not green."
 site_url = "https://pysilver.github.io/lem/docs/"
 copyright = "Lem has the MIT License."
 docs_dir = "docs"

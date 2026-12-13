@@ -1,10 +1,12 @@
-/* Lem's landing page, at / on GitHub Pages: the pitch, the scene, the install and the way into the
-   docs at /docs/. The look is the board's (skills/lem/assets/lem.css): its six hues and its light and
-   dark values, its round boxes and the system type, so no font comes from another host. The scheme
+/* Lem's landing page, at / on GitHub Pages: the pitch, the scene, the install, the sections that
+   show how Lem works with their figures, and the way into the docs at /docs/. The look is the
+   board's (skills/lem/assets/lem.css): its six hues and its light and dark values, its round boxes
+   and the system type, so no font comes from another host. The scheme
    comes from the switch in the bar, light, dark or system, which the docs share: the docs' script
    docs/assets/lem-scheme.js sets data-lem-scheme="light|dark" on <html>, and the dark values below
-   key on it. Phone first: each rule is for a phone, and the media queries at the end widen the page
-   for a tablet and a computer. */
+   key on it. Phone first: each rule is for a phone, and the media queries widen the page for a
+   tablet and a computer. The sections below the opening, and the bar's own row above the scene,
+   are the part under "Prototype additions" at the end. */
 :root {
   color-scheme: light;
   --lead: #33a6a0;
@@ -81,8 +83,8 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
 }
 .brand { display: flex; flex: none; align-items: center; gap: 8px; margin-right: auto; color: var(--fg); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
 .brand picture, .brand img { display: block; width: 26px; height: 26px; }
-/* On a phone the scene shows the word Lem at its centre and the tall figure under the bar's left
-   end: the bar there shows only the links and the switch, at its right. */
+/* The bar hides Lem's figure and name on a phone, under the scene's own word Lem. The landing
+   page's body.landing shows them at every width, from the part "Prototype additions". */
 .brand { visibility: hidden; }
 .top nav { display: flex; gap: 14px; font-size: 15px; font-weight: 550; }
 .top nav a { color: var(--fg); text-decoration: none; }
@@ -218,3 +220,467 @@ footer p { margin: 0; }
   .words { margin-top: calc(min(var(--scene), max(26vw, 42vh)) * -.1); }
 }
 @media (prefers-reduced-motion: reduce) { .scene img { animation: none; } }
+
+/* ---- Prototype additions: the work below the opening, in the colors of the scene and the board ---- */
+:root {
+  /* The smaller coat, hood, shadow and eye in assets/lem.svg and assets/lem-night.svg. */
+  --coat: #b06f3e;
+  --fold: #84522f;
+  --hood: #c07d48;
+  --face: #2a1d18;
+  --eye: #ff2a1a;
+}
+:root[data-lem-scheme="dark"] {
+  --coat: #a56638;
+  --fold: #6e4326;
+  --hood: #b87644;
+  --face: #120c0a;
+}
+/* The bar has its own row. The sky starts below the controls. Keep the whole
+   word in the field above the fade, even on a short desktop window. */
+.landing .top {
+  position: relative;
+  background: var(--bg);
+}
+.landing .brand { visibility: visible; }
+.landing .opening {
+  --scene: max(40vw, min(260px, 56vw));
+  --fog-from: 76%;
+}
+.landing .scene img {
+  max-height: none;
+  mask-image: linear-gradient(transparent, black min(5vw, 46px));
+}
+.landing .words { margin-top: calc(var(--scene) * -.08); }
+@media (max-width: 430px) {
+  .landing .top { gap: 12px; padding-inline: 14px; }
+  .landing .brand { gap: 5px; }
+  .landing .top nav { gap: 12px; }
+}
+@media (max-width: 360px) {
+  .landing .top { gap: 8px; padding-inline: 10px; }
+  .landing .top nav { gap: 9px; font-size: 14px; }
+  .landing .brand picture { display: none; }
+}
+@media (min-width: 1000px) {
+  .landing .opening {
+    --scene: clamp(34vw, 50vh, 40vw);
+    --fog-from: 78%;
+  }
+}
+
+.drawings { position: absolute; }
+.stories, .board-story > .story, .board-story > .branches {
+  margin-inline: auto;
+  max-width: 1080px;
+  padding-inline: var(--gutter);
+}
+.stories { margin-top: clamp(44px, 5vw, 72px); }
+.stories section, .board-story > .branches {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(44px, 6vw, 80px);
+}
+/* The first section holds three parts under its one heading: what is different, the touches and
+   the page before a yes. A thin line parts them, as it parts the sections. */
+.routine > .story { text-align: center; }
+.routine > .part { padding-top: clamp(20px, 3vw, 36px); }
+.routine > .part + .part {
+  margin-top: clamp(44px, 6vw, 80px);
+  padding-top: clamp(44px, 6vw, 80px);
+  border-top: 1px solid var(--line);
+}
+.spread {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+}
+.story h2, .routine .story h3 {
+  margin: 0;
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 720;
+  line-height: 1.18;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.story p {
+  margin: 12px 0 0;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--dim);
+}
+.story p + p { margin-top: 8px; }
+.story code { color: var(--fg); }
+
+/* Keep short accents together when they fit. The headline can break across lines. */
+strong:is(.emphasis, .accent, .marker) {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 650;
+}
+.story .emphasis { color: var(--fg); }
+.accent { color: var(--accent-ink); }
+
+/* A soft stroke of the field's gold under each line of a marked phrase. */
+.marker {
+  color: var(--fg);
+  background: linear-gradient(179.4deg, transparent 56%, color-mix(in srgb, var(--you) 31%, transparent) 59% 88%, transparent 91%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* The check result and the verdict keep their own ink. */
+.where .green, .board-story .green { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
+.not-green { color: color-mix(in srgb, var(--bad-ink) 88%, var(--fg)); white-space: nowrap; }
+.landing :is(h2, h3)[id] { scroll-margin-top: 16px; }
+.icon, .sketch, .cord {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon { width: 20px; height: 20px; flex: none; }
+.cord { color: var(--dim); stroke-width: 1.1; }
+.spread figure {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 510px;
+  justify-self: center;
+}
+.paper {
+  --pad: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card);
+  padding: var(--pad);
+  box-shadow: 0 16px 32px -28px var(--shadow);
+}
+.label {
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.4;
+  font-weight: 550;
+}
+.criteria figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.criteria figcaption svg { color: var(--accent-ink); }
+.prompt {
+  margin-top: 12px;
+  display: block;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.prompt b { color: var(--accent-ink); white-space: nowrap; }
+.receipt p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; color: var(--dim); }
+
+/* Four links from the opening to the cases below. Each picture shares the field's palette. */
+.difference .story { text-align: center; }
+.difference .story p {
+  margin-inline: auto;
+  max-width: 68ch;
+  text-wrap: balance;
+}
+.examples {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+  margin: clamp(26px, 3vw, 42px) 0 0;
+}
+.examples li {
+  --art-width: clamp(92px, 28vw, 150px);
+  position: relative;
+  padding-left: calc(var(--art-width) + 12px);
+  align-content: center;
+  min-height: calc(var(--art-width) * .58);
+}
+.examples a {
+  display: block;
+  color: var(--fg);
+  text-decoration-color: var(--line-strong);
+}
+.examples a:is(:hover, :focus-visible) { color: var(--link); text-decoration-color: currentColor; }
+.examples svg {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent-ink);
+  width: var(--art-width);
+}
+.examples li:nth-child(2) svg { color: var(--link); }
+.examples li:nth-child(3) svg { color: color-mix(in srgb, var(--lead) 60%, var(--fg)); }
+.examples .object { stroke: currentColor; stroke-width: 1.6; fill: var(--card); stroke-linejoin: round; }
+.examples h4 { margin: 0; font-size: 17px; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
+.examples p { margin: 7px 0 0; font-size: 15px; line-height: 1.45; color: var(--dim); text-wrap: pretty; }
+.examples .not-green { font-weight: 630; }
+@media (min-width: 690px) {
+  .examples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; }
+  .examples li { --art-width: 106px; }
+}
+@media (min-width: 980px) {
+  .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
+  .examples li { padding: 0; align-content: start; }
+  .examples svg { position: static; transform: none; width: 158px; margin: 0 auto 12px; }
+  .examples p { text-wrap: balance; }
+}
+
+/* A terminal session works between the points where the owner can step in. */
+.attention .story:last-child p:first-child, .approval .story:last-child p:first-child { margin-top: 0; }
+.tracks { text-align: center; }
+.tracks h4 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+}
+.tracks ol + h4 { margin-top: 26px; }
+.tracks svg {
+  display: block;
+  width: 100%;
+  color: var(--accent-ink);
+}
+.tracks ol {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 14px;
+  font-weight: 580;
+  line-height: 1.4;
+}
+.tracks li { padding-inline: 5px; text-wrap: balance; }
+.tracks figcaption {
+  margin: 22px auto 0;
+  max-width: 42ch;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--dim);
+}
+.tracks code { color: var(--fg); }
+
+/* A short criteria page. The sketch of the export uses real table cells. */
+.criteria { font-size: 15px; line-height: 1.5; }
+.criteria h4 {
+  margin: 12px 0 0;
+  font-size: clamp(19px, 2vw, 23px);
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.criteria ol { margin: 12px 0 16px; padding-left: 1.5em; }
+.criteria li { padding-left: 4px; }
+.criteria li + li { margin-top: 3px; }
+.criteria li::marker { color: var(--accent-ink); font-weight: 600; }
+.criteria table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  font-size: 14px;
+}
+.criteria caption {
+  caption-side: bottom;
+  padding-top: 6px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--dim);
+}
+.criteria th, .criteria td { padding: 6px 12px; }
+.criteria thead { background: var(--card-hi); font-size: 13px; }
+.criteria th { font-weight: 600; }
+.criteria tbody th { width: 35%; font: 13px var(--mono); }
+.criteria tbody :is(th, td) { border-top: 1px solid var(--line); }
+.criteria tr > :last-child { border-left: 1px solid var(--line); }
+.criteria td:empty {
+  background: color-mix(in srgb, var(--you) 12%, var(--bg));
+  box-shadow: inset 0 0 0 1.5px var(--you);
+}
+.criteria details { margin: 16px 0 -8px; border-top: 1px solid var(--line-strong); }
+.criteria summary { padding: 12px 0 8px; }
+.criteria details p { margin: 4px 0 0; color: var(--dim); }
+.criteria .prompt { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+
+/* The save button and the list use a common service in the field. */
+.apps svg { display: block; width: 100%; height: auto; }
+.apps .ink { fill: none; stroke: var(--dim); stroke-linecap: round; }
+.apps .coast { fill: var(--accent-ink); opacity: .09; }
+.apps .service { color: var(--accent-ink); }
+.apps .moon { display: none; }
+:root[data-lem-scheme="dark"] .apps .sun { display: none; }
+:root[data-lem-scheme="dark"] .apps .moon { display: block; }
+.apps .names {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.apps figcaption {
+  max-width: 36ch;
+  margin: 20px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dim);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width: 386px) {
+  .apps .names { font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .apps .signal {
+    stroke: var(--accent-ink);
+    stroke-linecap: round;
+    stroke-width: 3;
+    stroke-dasharray: 4 46;
+    animation: down-the-line 6s ease-in-out infinite;
+  }
+}
+@keyframes down-the-line {
+  0%, 62% { stroke-dashoffset: 4; opacity: 0; }
+  69%, 92% { opacity: 1; }
+  100% { stroke-dashoffset: -46; opacity: 0; }
+}
+
+/* The same line and coats as in the field. The line joins the people on one row. */
+.review .story, .board-story > .story { text-align: center; }
+.review .story p, .board-story > .story p {
+  max-width: 42em;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.people {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  margin: 36px 0 0;
+  row-gap: 32px;
+  text-align: center;
+}
+.people li { position: relative; padding-inline: 8px; }
+.people li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+  background: var(--line-strong);
+}
+.people li:nth-child(odd)::before { left: 12%; }
+.people li:nth-child(even)::before { right: 12%; }
+.portrait { position: relative; display: block; width: 116px; margin: 0 auto; color: var(--accent-ink); }
+.people li:nth-child(2) .portrait { color: color-mix(in srgb, var(--lead) 68%, var(--fg)); }
+.people li:nth-child(3) .portrait { color: var(--link); }
+.people li:nth-child(4) .portrait { color: color-mix(in srgb, var(--lem) 68%, var(--fg)); }
+.people h3 { margin: 8px 0 0; font-size: 16px; line-height: 1.3; font-weight: 660; }
+.people p { margin: 8px auto 0; max-width: 26ch; font-size: 14px; line-height: 1.5; color: var(--dim); text-wrap: pretty; }
+
+/* A case from the repository. The test result and the verdict answer different questions. */
+.receipt table {
+  width: 100%;
+  margin: 12px 0 16px;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+.receipt th, .receipt td {
+  border-bottom: 1px solid var(--line-strong);
+  padding: 8px 0;
+  font-weight: 450;
+}
+.receipt th { font-weight: 560; }
+.receipt thead th { font-size: 12px; color: var(--dim); }
+.receipt tr > :last-child { text-align: right; }
+.receipt code { color: var(--accent-ink); font-size: 13px; }
+.passed { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
+/* Show the verdict before the test case. Use the native disclosure for its proof. */
+.case-study { text-align: center; }
+.two-readings {
+  display: grid;
+  grid-template-columns: 1fr 124px 1fr;
+  max-width: 760px;
+  margin: 22px auto 16px;
+  align-items: center;
+}
+.two-readings svg {
+  color: color-mix(in srgb, var(--lem) 70%, var(--fg));
+  width: 100%;
+}
+.contrast p { margin: 0; }
+.contrast .label { font-weight: 580; }
+.contrast .passed, .contrast .not-green {
+  font-size: clamp(20px, 3.2vw, 42px);
+  letter-spacing: -.025em;
+  font-weight: 715;
+  line-height: 1.25;
+}
+.reason { text-wrap: balance; margin: 0 auto; max-width: 44ch; }
+.case-study .source {
+  margin: 10px auto 0;
+  color: var(--dim);
+  font-size: 15px;
+  max-width: 54ch;
+  text-wrap: balance;
+}
+.case-study .source a, .landing .where a { white-space: nowrap; }
+.case-study .receipt {
+  max-width: 620px;
+  text-align: left;
+  margin: 28px auto 0;
+  padding-block: 14px;
+}
+.case-study .receipt a {
+  display: inline;
+  text-decoration: underline;
+  font-weight: 550;
+  color: var(--link);
+}
+.case-study .receipt p { padding-block: 4px; }
+summary { font-weight: 625; cursor: pointer; }
+summary::marker { color: var(--accent-ink); }
+@media (max-width: 580px) {
+  .two-readings { grid-template-columns: 1fr 68px 1fr; }
+  .contrast .passed, .contrast .not-green { font-size: clamp(17px, 4.65vw, 23px); }
+}
+
+.routine .part .story h3 { font-size: clamp(22px, 2vw, 26px); }
+.board-story .showcase { margin-top: 32px; }
+@media (min-width: 720px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(36px, 6vw, 88px);
+  }
+  .attention, .approval { row-gap: 12px; }
+  .attention .story:first-child, .approval .story:first-child { align-self: end; }
+  .attention .story:last-child, .approval .story:last-child { align-self: start; }
+  .tracks { grid-row: 1 / 3; grid-column: 2; }
+  .approval, .branches { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .criteria { grid-row: 1 / 3; grid-column: 1; }
+  .branches figure { grid-row: 1; grid-column: 1; }
+  .story p { font-size: 17px; }
+  .people { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 44px; }
+  .people li:nth-child(n)::before { left: 0; right: 0; }
+  .people li:first-child::before { left: 24%; }
+  .people li:last-child::before { right: 24%; }
+  .board-story .showcase { margin-top: 44px; }
+}
+@media (max-width: 370px) {
+  .receipt code { font-size: 12px; }
+  .people { grid-template-columns: minmax(0, 1fr); }
+  .people li:nth-child(n)::before { left: 25%; right: 25%; }
+}

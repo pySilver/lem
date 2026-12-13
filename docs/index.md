@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: Type a request in plain words, and get a pull request whose first line says green or not green.
+description: Type a request in plain words, and get a pull request that says green or not green.
 ---
 
 # Overview
@@ -8,7 +8,8 @@ description: Type a request in plain words, and get a pull request whose first l
 Lem makes each request a task, with its own agterm session and its own worktree. Agents plan,
 build, test and review the change, and the task ends as a pull request that says green or not
 green. Lem needs [agterm](https://agterm.com) and the tools of [Install](install.md), and your
-repository must be on GitHub.
+repository must be on GitHub. Each job of a task can run on Claude Code or on [Codex](codex.md),
+with its own model ([`[seats]`](settings.md#seats)).
 
 ## How a task goes
 
@@ -25,7 +26,7 @@ Many tasks build and land at the same time. A task takes one of two tracks:
 flowchart TD
   request["Your request"] --> read{"Lem reads it"}
   read -->|"fast track"| builder["One builder"]
-  builder --> checks["Checks and one review"]
+  builder --> checks["Checks and review"]
   read -->|"standard track"| talk["Interview if needed, then criteria"]
   talk -->|"approval if needed"| build["Build and review"]
   checks --> pr["Pull request: green or not green"]
@@ -108,6 +109,8 @@ Lem merges a safe green change, and you merge the others.
   [the files of Lem](settings.md#other-files-of-lem).
 
 ## What you type
+
+In Codex, type `$lem` in place of `/lem`.
 
 | You type | What happens |
 | --- | --- |

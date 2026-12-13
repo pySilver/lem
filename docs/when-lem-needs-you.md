@@ -355,11 +355,13 @@ The build takes each decision in doubt up a ladder, until one level settles it:
 1. **The question gate**: a test, a rule or one of your [rulings](settings.md#paths) settles it.
 2. **The personas** vote: agents answer as each person that the decision affects.
 3. **The dialectic**: two agents argue for and against the option with the most votes.
-4. **Two experts** answer: the latest Anthropic Fable, and the latest OpenAI Astra through Codex.
+4. **The experts** answer: one or two agents of [`seats.experts`](settings.md#seats). By default,
+   they are Fable on Claude Code and Astra on Codex.
 
 The task takes the pick at once. A pick of the gate or the personas keeps the pull request green.
-So does a pick of two experts who agree, or of the one expert without Codex. The pull request
-then says that one lab settled it. Set `branch.one_lab = "owner"` in
+So does a pick of two experts of two model families who agree. A pick of one expert alone, or of
+two experts of one lab who agree, also keeps it green, and the pull request then says that one
+lab settled it. Set `branch.one_lab = "owner"` in
 [the settings](settings.md#branch) to merge such a pull request yourself. A pick of the dialectic
 or of the lead makes the pull request not green.
 

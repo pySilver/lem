@@ -23,8 +23,9 @@ when you type `install`.
 - [agterm skill](https://agterm.com) from the agterm Help menu.
 - [Claude Code](https://code.claude.com/docs) for the agents. Use release 2.1.98 or newer. With
   an older release, `lem doctor` fails and Lem opens no task session. To update it, run
-  `brew upgrade --cask claude-code`, or `claude update` for the native install. When each seat
-  names Codex, Lem needs no Claude Code ([Codex as the agent of a task](codex.md)).
+  `brew upgrade --cask claude-code`, or `claude update` for the native install. When the seat of
+  each job names Codex, Lem needs Claude Code only for the optional brainstorm
+  ([Codex as the agent of a task](codex.md)).
 - [git](https://git-scm.com) for branches and worktrees.
 - [GitHub CLI](https://cli.github.com) 2.99.0 or newer for pull requests and issues. Sign in with
   `gh auth login`. Lem uses `gh pr comment --attach` to put the picture of the explainer page on
@@ -181,7 +182,7 @@ working directories. Answer it one time, or put the rule that `lem doctor` gives
    wrong.
 5. Read the page of assumptions, for example who merges. Type `change land owner` to correct one.
 6. Type `land`. Lem puts its settings on your base branch through a pull request on GitHub.
-7. Type `/lem` and your first request.
+7. Type `/lem` and your first request, or `$lem` and your first request in Codex.
 
 Lem pushes each task and opens its pull request on GitHub with no question. Your `land` approves
 this.

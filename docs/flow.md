@@ -18,7 +18,7 @@ session, and your session keeps its name and stays open. If you close your sessi
 shape ends, the task has no session: click its row on the board, and Lem opens a new session that
 continues from the task's files. The fast track is one session to its merge; after a shape `here`,
 its builder and its landing run in one new session. Say "hand off" for a fresh session at any
-time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
+time. Inside a phase, the agent of the session compacts it at its own limit. Lem sets no limit.
 
 ## The first line
 
@@ -51,8 +51,9 @@ a rename, a version bump.
 4. The checks run. When they start, an agent that did not build the change starts to read it,
    and a builder starts a draft of the [explainer page](when-lem-needs-you.md#the-explainer-page)
    of the pull request. When the checks pass, the review takes that read and only examines what
-   each test of the criterion printed. Then a builder makes the page from the draft, and Lem opens
-   the pull request. The page takes green or not green from Lem after the review, never from the
+   each test of the criterion printed. With no read of that run, the review reads the whole change.
+   Then a builder makes the page, from the draft when the
+   draft of that run is complete, and Lem opens the pull request. The page takes green or not green from Lem after the review, never from the
    draft. When a check fails, the fix starts at once, with no wait for the read or the draft. A
    read and a draft count only for the run of the checks that they started with, on its commit and
    its base: Lem does not use them after a failed check, also when the same commit runs again, or
@@ -105,9 +106,11 @@ When the request does not fit, the builder stops, and the standard track starts.
    names only you, the personas do not read them, and Lem asks you nothing about it. Before your page
    of the criteria, the session says so in one line, and you can ask for the read.
 4. **Agents check them against the code.** After an interview, agents read the criteria and the
-   code at the same time as the personas. When your computer has Codex, two agents of two model
-   families do the check, each alone. Without Codex, the [fallback seat](settings.md#seats) does
-   the second check. With no fallback seat, one agent does the check, and your page says so.
+   code at the same time as the personas. The seats of `seats.experts` that can start on your
+   computer do the check, two at most, each alone. With the default seats and Codex, they are
+   two model families. When fewer than two start, the [fallback seat](settings.md#seats) does
+   the second check, if no agent that started holds that seat and its agent can start. Otherwise,
+   one agent does the check, and your page says so.
    When no agent can start, nobody does the check, and the session says that too. The agents find obstacles. An obstacle is a criterion that the code cannot
    keep, or two criteria in conflict. It can be a load that the design cannot hold, a part
    that nobody named, a step that you cannot undo, or a careful topic. They make no plan. Your page shows one line of the
@@ -206,8 +209,9 @@ the pictures before and after the change, a run that it made, or the lines of co
 `- no test: caught by NAME`, the reviewer applies the patch file in its own temporary copy of the
 branch and runs NAME. NAME must pass on the branch and fail on the patch.
 The reviewer also finds each place where your tests got less
-strict, in any language, and says if its reason holds. The review is as large as the change: one read on the fast track,
-more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
+strict, in any language, and says if its reason holds. The review is as large as the change, on
+either track: one read for a short and simple change, more reviewers for a larger change, and
+the full review for a careful change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes the must-fix findings. A landing usually allows two review rounds. Then Lem opens
 [the pull request](pull-request.md). When three rounds in a row find a must-fix, also across a new
 start of the landing, the task [stops for your answer](when-lem-needs-you.md#the-reviews-stop).
@@ -322,6 +326,9 @@ agent before it runs. The hook refuses these acts, and tells the agent what to d
 - a command in your name from an agent that the session starts, also with your words. This
   includes a builder, a tester, a writer and an agent that your project defines. Only the session
   runs a command in your name.
+
+A builder, a tester or a writer on Codex starts with no hooks. Its sandbox limits where it
+writes ([How each job runs](codex.md#how-each-job-runs)).
 
 Lem does not check your own commands, or a session that holds no task. The hook does not check a
 file that a shell command writes, such as `sed -i` or `cat >`. When the hook fails, it still

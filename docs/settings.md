@@ -267,10 +267,11 @@ session of the task tells you why, and the interview continues.
 
 A seat line in `.lem/settings.toml` sets that seat for each person of the repository. It also
 takes the place of the line in your `~/.config/lem/settings.toml`. Only your
-`.lem/settings.local.toml` can change it for you. Lem 0.4.27 stops with an error when one of its
-settings files holds `seats.brainstorm`, `seats.builder`, `seats.tester` or `seats.writer`, or a
-`codex` seat in `seats.session` or `seats.planner`. Thus such a line in the file of the team stops
-each person of the repository who has Lem 0.4.27, until that person [updates](update.md). Before
+`.lem/settings.local.toml` can change it for you. Lem 0.4.31 and older releases stop with an
+error when one of their settings files holds `seats.builder`, `seats.tester` or `seats.writer`, or
+a `codex` seat in `seats.session` or `seats.planner`. Lem 0.4.27 and older releases also stop for
+`seats.brainstorm`. Thus such a line in the file of the team stops each person of the repository
+who has such a release, until that person [updates](update.md). Before
 you commit such a line, make sure that each computer of the team has the newer release.
 
 | Setting | Default | Use |
@@ -282,7 +283,7 @@ you commit such a line, make sure that each computer of the team has the newer r
 | `seats.builder` | none: the model and the effort of `lem-builder.md`, on Claude Code | the builder of each part of a plan, the builder of the fast track, the investigator and the scout |
 | `seats.tester` | none: the model and the effort of `lem-tester.md`, on Claude Code | the tester, which writes the tests of a task |
 | `seats.writer` | none: the model and the effort of `lem-writer.md`, on Claude Code | the writer, which brings the documents of a task in line with its change |
-| `seats.experts` | `["claude/fable:high", "codex/gpt-6.3-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab`. The same seats check the acceptance criteria against the code before your yes |
+| `seats.experts` | `["claude/fable:high", "codex/gpt-6.3-astra:high"]` | one or two experts for a decision in doubt. Only the experts whose agent is on your computer answer: with the default seats and no Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab`. The same seats check the acceptance criteria against the code before your yes |
 | `seats.brainstorm` | `"claude/fable:high"` | the agent of the [brainstorm](flow.md#the-brainstorm) before the interview. Only `claude`: Lem refuses another agent, because the brainstorm runs in Claude Code only |
 | `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner, merge agent, builder, tester or writer that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. As a `claude` seat, it also starts a brainstorm whose seat cannot start. `false` turns it off |
 
@@ -376,7 +377,7 @@ The settings of this computer, for every repository on it.
 | `serve.tailscale` | `false` | `true` opens the door: a second port of the board server, which only your Tailscale login reaches. `lem serve door on` and `lem serve door off` set it |
 | `serve.tailscale_port` | `4537` | the port of that door |
 | `peers.HOST` | none | the door port of another computer of the board, by its Tailscale name. `lem serve join HOST` and `lem serve leave HOST` write it |
-| `handoff.tokens` | `600000` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. Claude Code compacts the session of a task at its own limit, and no other setting takes the place of this table. You can remove it |
+| `handoff.tokens` | `600000` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. The agent of the session of a task compacts it at its own limit, and no other setting takes the place of this table. You can remove it |
 | `corrections.collect` | `false` | `true` turns on [the correction queue](night.md#the-correction-queue) in every repository on this computer |
 
 ## Other files of Lem

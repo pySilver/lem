@@ -33,14 +33,16 @@ waits until its merges end.
   one line that names the part that is behind. `lem doctor`, `lem help`, `lem version`,
   `lem uninstall` and `lem use` still answer. The commands of the hand-over of a live task also answer (see
   [A live task at an update](#a-live-task-at-an-update)). On a Mac that
-  [runs main](main.md), no command stops for this.
+  [runs main](main.md), no command stops for this. On each Mac, Lem opens no Codex task session
+  while Lem's plugin for Codex has a different version than the app.
 - **Auto-update** of the plugin is off by default. To turn it on, type `/plugin`, open
   **Marketplaces**, select `lem`, and turn on auto-update. Then update the app too.
 - **A live session keeps its old plugin loaded.** If the app has a different release, Lem refuses
   task commands in that session. A task session then hands its task over to a new session. In
   another session, start a new session with the matching plugin.
 - **Your release**: `lem version` gives it. `claude plugin list` shows the plugin's, on the
-  `Version` line of `lem@lem`. The `runs` key of `lem version` says `release`, or `main` after
+  `Version` line of `lem@lem`. For Codex, `codex plugin list --json` shows it, and the row
+  `Lem for Codex` of `lem doctor` names it. The `runs` key of `lem version` says `release`, or `main` after
   [`lem use main`](main.md).
 - **A release older than a teammate's**: git does not share `.lem/state/`, so your tasks stay
   yours. When the teammate's release adds a key to `.lem/settings.toml`, your Lem stops at each
@@ -125,8 +127,8 @@ your yes to the criteria.
 
 ## Remove
 
-`lem uninstall` removes what Lem put on this computer. First close each Claude Code session of a
-repository that uses Lem: a session that runs Lem after the uninstall starts the board server
+`lem uninstall` removes what Lem put on this computer. First close each Claude Code or Codex
+session of a repository that uses Lem: a session that runs Lem after the uninstall starts the board server
 again. Then run it in a terminal:
 
 ```bash
