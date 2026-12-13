@@ -55,12 +55,14 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   committed. A page that changes is looked at on the built site at the phone widths 375, 390 and
   430, at a tablet's width and at a desktop's.
 - **A maintainer's session with nobody at the terminal reads `docs/free-hour.md` first.** It changes
-  no file that git tracks, makes no branch and no worktree, and never pushes ("A release"); a task's
-  own session is not one. The scheduled `/lem night` of this repository takes its free hour as a
-  search only, writes what it finds as proposals into the night's file of the day
-  (`skills/lem/stages/night.md`), and opens no task here: asked on 2026-11-21 whether a night here
-  may open pull requests, the owner answered "A3 no". The scheduled `/lem retro` of this repository
-  takes no free hour: it is a retro only.
+  no file that git tracks, makes no branch and no worktree, and never pushes; a task's own session
+  is not one. Nor is the night's release ("A release"), a script with no session: its push of
+  `main` and the tag, with the push of the tap's formula, the GitHub release and the start of the
+  site's build that come with it, is the one push a night makes. The scheduled `/lem night` of
+  this repository takes its free hour as a search only, writes what it finds as proposals into the
+  night's file of the day (`skills/lem/stages/night.md`), and opens no task here: asked on
+  2026-11-21 whether a night here may open pull requests, the owner answered "A3 no". The
+  scheduled `/lem retro` of this repository takes no free hour: it is a retro only.
 - **A change of the form of a record, an event or a state takes two releases.** It reads the form
   of the release before and writes one that the release before still reads: a new key goes beside
   the old one, and no key the old reader reads is renamed or removed; the next release may drop
@@ -84,43 +86,85 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 
 ## A release
 
-A release is one commit on `main` and its tag, made by hand on the owner's word; no merge makes
-one, and a merge writes no version, no tag and no marketplace entry. In the release, `version` in
+A release is one commit on `main` and its tag, made nightly and by hand with one command,
+`.venv/bin/python -I -B scripts/release.py`: by hand on the owner's word, and at night by the
+night's job once its full run on `main` is green. No merge makes one, and a merge writes no
+version, no tag and no marketplace entry. In the release, `version` in
 `.claude-plugin/plugin.json`, in the `lem` entry of `.claude-plugin/marketplace.json` and in
 `.codex-plugin/plugin.json` is `NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is
 the HTTPS clone URL, so an update needs no SSH key for GitHub. The Codex marketplace,
 `.agents/plugins/marketplace.json`, names the plugin by its folder and carries no version: a Codex
-install takes the tag with `--ref vNUMBER`. The session that makes the release takes each step, in
-this order:
+install takes the tag with `--ref vNUMBER`.
 
-1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green.
-   A landing runs the fast levels and the task's own case files of journeys and browser. This
-   run and the night's run those two levels whole on every change since the release before.
-2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too. Then run `.venv/bin/python -I -B tests/unit/store/move_before.py PREVIOUS`,
-   where `PREVIOUS` is the number of the last published release (`0.4.30` for the release
+The script works in the checkout that holds it, with that checkout's `.venv`. It starts only on
+`main`, with no change in a tracked file, staged or not, and at `origin/main` after
+`git fetch origin main --tags`; else it says why and the fix, and changes nothing. An untracked
+file does not stop it. The last release is the greatest `vX.Y.Z` that origin holds, `PREVIOUS` is
+its number and `NUMBER` the next patch number; a local tag `vNUMBER` that origin does not hold
+stops the start too. When every commit since `vPREVIOUS` is a `chore(release)` commit, or there is
+none, it prints `no release: no new commit since vPREVIOUS`, runs no step and exits 0; any other
+commit, a `docs` one too, counts. Then it takes each step in this order, prints each step's line
+as it ends, and stops at the first red one:
+
+1. The full run, `.venv/bin/python -I -B tests --level full` on `main`. A landing runs the fast
+   levels and the task's own case files of journeys and browser. This run and the night's run
+   those two levels whole on every change since the release before. The night's job, whose run
+   of the full level was green on a commit, passes it as `--full-run-green COMMIT`, and the
+   script skips its own run only when `COMMIT` names `HEAD`.
+2. The version, in the three files and the entry's `ref`, then `uv sync --locked`, so that the Lem
+   of the checkout's `.venv` says `NUMBER` too. Then
+   `.venv/bin/python -I -B tests/unit/store/move_before.py PREVIOUS` (`0.4.30` for the release
    `0.4.31`): it sets `BEFORE` in `tests/unit/store/before.py` to `PREVIOUS` and writes the three
    files of `tests/unit/store/records/` again with the code of the tag `vPREVIOUS`, and the
    release's commit takes those four files with the version.
-   Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
+   Then `.venv/bin/python -I -B tests --level release`. It checks that the installed package
    and the running release say the plugin's version, the marketplace entry clones its tag,
    and `BEFORE` names the previous release tag; and, with `uv build`, that the sdist and the
    wheel carry the plugin's files and the wheel installs `lem` and `lem-hook`. When those checks
    are green, the same command runs the six fast levels on the checkout, as a landing runs them:
    the version edit and `move_before.py` change what those levels read since step 1's full run.
-   It stops at the first level that fails, and a red release check runs none of them. Go on to
-   the commit, tag and push of step 3 only when it is green. Neither a landing nor a full run
-   runs this level.
-3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
-   `git push --atomic origin main vNUMBER`. Then run `lem use main` on this Mac when `lem use`
-   says that it runs `main`: a push moves no build of `main`, and a merge of Lem or `lem use main`
-   does.
-4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
-   `version`, the `sha256` of the tag's archive, and the release's commit in its `build-commit`
-   line and in its test. It builds with uv from the release's `uv.lock`. Then `lem version` of the
-   installed app says `NUMBER` and that commit. On a Mac that runs `main`, `lem version` answers
-   from the build, and `/opt/homebrew/opt/lem/libexec/bin/python -I -m lem version` from the
-   installed app.
+   It stops at the first level that fails, and a red release check runs none of them. Neither a
+   landing nor a full run runs this level.
+3. The commit `chore(release): Lem NUMBER` of the files the script wrote, the tag `vNUMBER`, the
+   changelog, and the push of `main` and the tag in one,
+   `git push --atomic origin COMMIT:refs/heads/main refs/tags/vNUMBER`, `COMMIT` the release's.
+   `HEAD` has to stay `main` at the commit the script started on, then at the release commit, or
+   the run is red at `main moved during the release`. The changelog, the body of the GitHub
+   release, is `lem-release-vNUMBER-notes.md` in the system's temporary folder: each commit
+   subject since `vPREVIOUS` once, as `git log` prints it, under a heading for its type (`feat`,
+   `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, each other type by name, then `other`), and
+   no `chore(release)` commit.
+4. `lem use main`, when `lem use` says that this Mac runs `main`; it skips the step when `lem use`
+   says `release`. A push moves no build of `main`, and a merge of Lem or `lem use main` does.
+5. The formula of `pySilver/homebrew-tap`, in a temporary clone of the tap: it takes the tag
+   `vNUMBER` in its `url`, its `version`, the `sha256` of the tag's archive as GitHub serves it,
+   and the release's commit in its `build-commit` line and in its test, and the script commits it
+   as `lem NUMBER` and pushes the tap's `main`. The formula builds with uv from the release's
+   `uv.lock`, and an install of it says `NUMBER` and that commit in `lem version`. On a Mac that
+   runs `main`, `lem version` answers from the build, and
+   `/opt/homebrew/opt/lem/libexec/bin/python -I -m lem version` from the installed app.
+6. The GitHub release `vNUMBER` of `pySilver/lem`, titled `Lem NUMBER`, with the changelog as its
+   body.
+7. The site: `gh workflow run pages.yml --repo pySilver/lem --ref main`, which nothing else
+   starts.
+
+Its last line names the release, the steps it took, the places that say `NUMBER`, and what is
+still owed: the look at a page that the release changed on the published site. A release by hand
+takes that look in the session that ran the script; the night's release leaves it to the owner.
+
+A red step before the push, or a push that origin refuses, prints `red at: NAME` with the last
+lines of the step, and the script exits 1. It moves back what it made, and only that: a file it
+wrote while the file still holds the script's bytes, `main` while `HEAD` is `main` at the release
+commit, the local tag while it names that commit, then `uv sync --locked` again, so that the
+`.venv` says `PREVIOUS`. It never pushes to undo, and it touches no untracked file. A push that
+exits non-zero is read back with `git ls-remote`: origin with both refs at the release commit is a
+push that went through, and origin with one of them, or one that cannot be read, is red at
+`the push; origin's state is unknown`, with nothing moved back.
+
+A red step after the push undoes nothing, since the release is out: the script prints
+`Lem NUMBER is pushed; red at: NAME`, the last lines of the step, each step that did not run with
+its command, and the version the tap's formula still says against the tag's, and exits 1. The owner
+takes those steps by hand: a second run finds no new commit since `vNUMBER` and makes no release.
 
 A red full run stops the release. A case that failed is a defect: the session finds the merge that
 broke the level, a task repairs it, and the full run on `main` goes again after that task lands. A
@@ -135,9 +179,7 @@ moves Lem's own build of `main` in Lem's home folder, the board server and each 
 follow it, and `lem use release` takes the Mac back. A release reads the records of
 the release before; a record that it cannot read, its task's own session repairs
 (`skills/lem/stages/record.md`). The owner's Mac takes each release first, and a newer one
-repairs a bad one. Last, the release publishes the site: run
-`gh workflow run pages.yml --ref main`, which nothing else starts, and open a page that the
-release changed on the published site.
+repairs a bad one.
 
 ## The owner's rulings
 
@@ -261,6 +303,8 @@ Each module's docstring says what it does and why, and `ls` shows where each thi
 - `docs/plans/`: the plans that built Lem, each finished one with a status line that names its
   commits and where later decisions changed it.
 - `zensical.toml`, `overrides/` and `docs/assets/`: the docs.
+- `scripts/`: the maintainer's scripts, outside the sdist and the wheel of Lem's package:
+  `release.py` makes a release ("A release").
 - `landing/`: the site's landing page, by hand: the pitch, the scene, the board's pictures, the
   install lines of `docs/install.md`, short sections with their figures, and links into the
   docs, with no guide text.

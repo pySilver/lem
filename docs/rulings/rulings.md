@@ -452,8 +452,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   with `system` as default". The board has no switch: in agterm, the selected theme's own colors,
   light or dark; on the phone and in a browser, Lem's own palette, light or dark by the system.
   (2026-11-27, 2026-12-05)
-- **A release publishes the site.** After the tag, the session that makes the release starts
-  `.github/workflows/pages.yml` and looks at the published site. (2026-11-29)
+- **A release publishes the site.** After the tag, the release starts
+  `.github/workflows/pages.yml`; a release by hand looks at the published site in the session that
+  made it, and the night's release leaves that look to the owner. (2026-11-29, 2026-12-13)
 
 ## The lessons, the correction queue, the naps, the night and the free hour
 
@@ -470,6 +471,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   says "not green: you did not approve the criteria", which he approved: "Yes this is what I want".
   The night of Lem's own repository makes no branch and writes proposals. (2026-11-17, 2026-11-18
   and 2026-11-23)
+- **Lem is released nightly and by hand with `scripts/release.py`: the night of Lem's own
+  repository releases after a green full run on `main`, and that release is the one push a night
+  makes.** "we can release
+  nightly and by hand. If nightly turns out to be unstable we will revert the process to manual".
+  (2026-12-13)
 - **The correction queue's switch is the machine's alone, `collect` under `[corrections]` of
   `~/.config/lem/machine.toml`, and the hook works only on its yes.** It holds in every repository
   on that machine, and a repository's file may not hold it: "Looks like this settings `corrections`
