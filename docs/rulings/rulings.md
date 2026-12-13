@@ -278,10 +278,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The approval stands through a moved base and a conflict, and before an approved task merges on
   a moved base the checks run on the task rebased onto that base, in a run that keeps the front of
   the merge line until it ends, one approved task at a time in the order of the approvals.**
-  A task red on its rebase leaves the line and comes back after a builder's fix. Its session calls
-  the owner only when the fix needs a criterion to change or a breaker applies. A task whose checks
-  ran on the current base merges first only while no such run holds the front. The board server
-  records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30, 2026-12-01)
+  A task red on its rebase leaves the line and comes back after a builder's fix. A task whose
+  conflict a builder repairs gives up the front, and comes back before each task approved after it.
+  Its session calls the owner only when the fix needs a criterion to change or a breaker applies. A
+  task whose checks ran on the current base merges first only while no such run holds the front.
+  The board server records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30,
+  2026-12-01, 2026-12-12)
 - **A merge that is the owner's stays his when origin's base moves: his row and his Inbox question
   stay, and no fresh read of the merge agent runs for it.** (2026-12-03, 2026-12-05)
 - **"A page with no code": his merge page gives each criterion with what proves it, each decision
