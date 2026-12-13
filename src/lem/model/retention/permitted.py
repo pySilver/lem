@@ -9,11 +9,11 @@ second. The common part holds for every ended status: the record, the sessions a
 the texts a later step reads, the reviews and their results, the log of each command that failed
 in any run (and each log the record does not place, once a failed command on record names no
 log), the explainer pages and the record beside each merge page, the owner's pictures (each
-picture a kept document of the task names too, `named_pictures`), each ask whose questions still
-wait or that waits for its send, and the proof a kept document of any task names
-(`named_proof`, `proof.py`). A dropped task adds
-what a resume reads (`model/task/resume_reads.py`), its brief too. A landed or answered task adds
-nothing: its brief has no later reader.
+picture a kept document or a kept explainer page of the task names too, `named_pictures`), each
+ask whose questions still wait or that waits for its send, and the proof a kept document of any
+task names (`named_proof`, `proof.py`). A dropped task adds what a resume reads
+(`model/task/resume_reads.py`), its brief too. A landed or answered task adds nothing: its brief
+has no later reader.
 
 The rule takes paths only: it reads no file. `kept(record, files, named)` takes the task's
 record, each path of its folder (relative, in POSIX form), and the paths of its folder that a
@@ -24,6 +24,7 @@ folder (`ask/ID/`) keeps that whole folder, since the ask's answer is beside its
 """
 
 import re
+from html import unescape
 from typing import TYPE_CHECKING
 
 from lem.model.landing.explainer import RECORD
@@ -67,7 +68,8 @@ REVIEW_JSON = re.compile(r"reviews/(?:landing-[0-9]+/)?[^/]+\.json")
 # The explainer pages of the approvals and the merges, which the Overview lists
 # (`board/views/panel/explainers.py`) and `lem task explainer --read` reads
 # (`app/tasks/explainers.py`); not the copies under `explainer/looks/`, which only a live
-# landing reads (`app/landing/explainer_since.py`).
+# landing reads (`app/landing/explainer_since.py`). The pictures a kept page shows by its path
+# stay (`named_pictures`).
 PAGES = "explainer/"
 # The kept Markdown documents, whose pictures stay (`named_pictures`).
 MARKDOWN = ".md"
@@ -88,17 +90,22 @@ def named_pictures(
     text: str, document: str, slug: str, slugs: proof.Slugs
 ) -> frozenset[proof.Pair]:
     """The pictures that the kept document `text` at `document` of the task `slug` names, in any
-    form, each where `proof.picture_places` says it may be."""
+    form, each where `proof.picture_places` says it may be; an explainer page's text is read
+    with its HTML entities undone (`&quot;`), as its reader sees it."""
+    shown = unescape(text) if document.endswith(explainers.SUFFIX) else text
     return frozenset(
         pair
-        for path in proof.pictures_in(text)
+        for path in proof.pictures_in(shown)
         for pair in proof.picture_places(path, document, slug, slugs)
     )
 
 
 def kept_document(record: Record, path: str) -> bool:
-    """Whether `path` is a Markdown document that the task of `record` keeps by its name or by
-    its record, whose pictures stay (`named_pictures`)."""
+    """Whether `path` is a document of the task of `record` whose pictures stay
+    (`named_pictures`): a Markdown document it keeps by its name or by its record, or an
+    explainer page it keeps, which shows a picture of `media/` by its path."""
+    if path.startswith(PAGES):
+        return common(path)
     by_record = (
         record_files.breaker_files(record)
         | record_files.report_of(record)

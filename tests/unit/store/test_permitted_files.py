@@ -628,3 +628,38 @@ def test_a_picture_that_a_kept_document_names_stays(tmp_path: Path) -> None:
 
     assert pictures <= found, f"the owner's picture goes: {sorted(pictures - found)}"
     assert not gone & found, f"kept too {sorted(gone & found)}"
+
+
+def test_a_picture_that_a_kept_explainer_page_shows_stays(tmp_path: Path) -> None:
+    """Criterion 1: an unpaired picture of `media/` that a kept explainer page shows by its path
+    stays: the merge page of `codex-can-drive-a-task` names it in its caption and in its
+    Markdown copy, and an approval page loads one beside it (`../media/NAME.png`), its quotes
+    as HTML entities; a picture that only a copy under `explainer/looks/` names, and one that no
+    page names, go."""
+    slug = "codex-can-drive-a-task"
+    folder = tmp_path / TASKS / slug
+    shown = "media/install-codex-block-1280.png"
+    merge_page = (
+        '<figure class="shot"><img alt="Set up Codex" src="data:image/png;base64,iVBORw0KGgo=">'
+        "<figcaption>The new part at 1280 px (media/install-codex-block-1280.png of the "
+        "task).</figcaption></figure>\n"
+        f"![The new part](.lem/state/tasks/{slug}/media/install-codex-block-1280.png)\n"
+    )
+    pages = {
+        f"explainer/{FIRST_TIP}/explainer.html": merge_page,
+        "explainer/criteria-1.html": "<img src=&quot;../media/criteria-row.png&quot;>\n",
+        f"explainer/looks/{FIRST_TIP}.html": '<img src="../../media/old-look.png">\n',
+    }
+    pictures = frozenset((shown, "media/criteria-row.png"))
+    gone = frozenset(("media/old-look.png", "media/unnamed.png"))
+    for name, text in pages.items():
+        written(folder / name, text.encode())
+    for name in (*pictures, *gone, "task.json"):
+        written(folder / name, b"picture")
+    made = ended(slug, "landed")
+
+    proof = named.named_of(tmp_path, (made,)).get(slug, frozenset())
+    found = permitted.kept(made, listed(folder), proof)
+
+    assert pictures <= found, f"a kept page's picture goes: {sorted(pictures - found)}"
+    assert not gone & found, f"kept too {sorted(gone & found)}"

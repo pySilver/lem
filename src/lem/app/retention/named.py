@@ -14,8 +14,10 @@ same run cuts, finds that file gone: the gap the plan names (plan talk question 
 Each Markdown document a task keeps by its name or by its record (`permitted.kept_document`),
 `task.md`, `criteria.md`, its notes and its agents' reports too, names pictures that stay
 (`permitted.named_pictures`): a picture is the owner's evidence, and he names it in the request
-that `task.md` holds (review 2 of the task, should 1). The run reads those documents at the
-folder's top, in `reports/` and in `reviews/`.
+that `task.md` holds (review 2 of the task, should 1). So does each explainer page the task
+keeps, which shows a picture of `media/` by its path (`../../media/NAME.png`, or in its caption).
+The run reads those documents at the folder's top, in `reports/`, in `reviews/` and in
+`explainer/`.
 """
 
 from collections import defaultdict
@@ -37,9 +39,17 @@ if TYPE_CHECKING:
 # (`board/views/artifacts/reads.py`), and the Overview the investigation's
 # (`board/views/panel/now.py`).
 DOCUMENTS = ("report.md", "merge-review.md", "investigation.md")
-# Where a task's folder holds the Markdown documents it may keep: at its top, the reports of its
-# agents and its reviews (`permitted.REPORTS`, `permitted.REVIEWS`).
-SHELVES = ("*.md", "reports/*.md", "reviews/*.md", "reviews/landing-*/*.md")
+# Where a task's folder holds the documents it may keep whose pictures stay: the Markdown ones
+# at its top, the reports of its agents and its reviews (`permitted.REPORTS`, `permitted.REVIEWS`),
+# and its explainer pages (`permitted.PAGES`).
+SHELVES = (
+    "*.md",
+    "reports/*.md",
+    "reviews/*.md",
+    "reviews/landing-*/*.md",
+    "explainer/*.html",
+    "explainer/*/*.html",
+)
 # The paths of each task's folder that a kept document names, by the task's slug.
 type Named = Mapping[str, frozenset[str]]
 
@@ -73,19 +83,19 @@ def pairs_of(top: Path, record: Record, slugs: Slugs) -> frozenset[Pair]:
 
 
 def pictures_of(folder: Path, record: Record, slugs: Slugs) -> frozenset[Pair]:
-    """Each picture that a kept Markdown document of the task of `record` names, read from its
+    """Each picture that a kept document of the task of `record` names, read from its
     `folder`; `slugs` are the tasks of the state folder."""
     slug = record.task.slug
     found = (
         permitted.named_pictures(text, path, slug, slugs)
-        for path, text in markdown_of(folder, record)
+        for path, text in pictured_of(folder, record)
     )
     return frozenset(chain.from_iterable(found))
 
 
-def markdown_of(folder: Path, record: Record) -> list[tuple[str, str]]:
-    """The path and the text of each Markdown document of `folder` that the task of `record`
-    keeps, and that is there, is no link and lies inside it."""
+def pictured_of(folder: Path, record: Record) -> list[tuple[str, str]]:
+    """The path and the text of each document of `folder` whose pictures the task of `record`
+    keeps (`permitted.kept_document`), and that is there, is no link and lies inside it."""
     found = (
         one.relative_to(folder).as_posix()
         for shelf in SHELVES
