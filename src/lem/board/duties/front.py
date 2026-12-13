@@ -24,11 +24,13 @@ of the task at the front of the merge line on a moved base
   `refused`, whose answer with no refusal on record is `lem land next SLUG`, counted since the
   stop line. No wake goes once a proposal came after the stop line, nor while the session's turn
   runs (`wakes.turning`), nor for a parked task.
-- A run that ended with no stop line (a kill, a fault before its lock) in the round the server's
-  start opened: once the duty reaps it and the task's due step is no longer the server's, the
-  duty writes the stop line `REFUSED` itself (`front_end.lost`), so that the round is the
+- A run that ended with no stop line (a kill, a fault before its lock, a death while the
+  server was down) in the round the server's start opened: while this server keeps no child for
+  the task, no process holds its run lock, and the task's due step is no longer the server's,
+  the duty writes the stop line `REFUSED` itself (`front_end.lost`), so that the round is the
   session's and the wake above goes once for it, counted since that line also across a restart.
-  While the due step is still the server's, the next run takes it after `memory.RETRY`.
+  A run that outlived a restart holds the lock and is left alone. While the due step is still
+  the server's, the next run takes it, after `memory.RETRY` or at once after a restart.
 """
 
 import os
@@ -60,10 +62,13 @@ WHY = "refused"
 
 
 def tick(duty: Duty, line: Line) -> None:
-    """Forget the runs that ended, wake each session whose run stopped, once, and start the
-    run of each task whose due step of the front's run is the server's."""
+    """Forget the runs that ended, give back each round whose run ended with no stop line, wake
+    each session whose run stopped, once, and start the run of each task whose due step of the
+    front's run is the server's."""
     every = duty.every()
-    reaped(duty, every, line)
+    reaped(duty, every)
+    for record in every:
+        lost(duty, record, line)
     for record in every:
         stopped(duty, record, line.bases)
     for record in every:
@@ -71,29 +76,31 @@ def tick(duty: Duty, line: Line) -> None:
             started(duty, record)
 
 
-def reaped(duty: Duty, every: tuple[Record, ...], line: Line) -> None:
+def reaped(duty: Duty, every: tuple[Record, ...]) -> None:
     """Forget each run this server started that ended: one that ended with a fault, or that
-    wrote no start line of a round since it began, waits `memory.RETRY`; and give back the
-    round of a run that ended with no stop line (`lost`)."""
+    wrote no start line of a round since it began, waits `memory.RETRY`."""
     fronts = duty.kept.fronts
     for slug, (process, began) in tuple(fronts.items()):
         if process.poll() is not None:
             fronts.pop(slug)
             ran = process.returncode == 0 and began_round(every, slug, began)
             duty.kept.ended(key_of(slug), duty.now, ran=ran)
-            lost(duty, slug, line)
 
 
-def lost(duty: Duty, slug: str, line: Line) -> None:
-    """Write the stop line of a run of the task `slug` that ended with none, in the round the
-    server's start opened, once its due step is no longer the server's and no run holds its
-    lock (`front_end.lost`), so that the wake after a stop (`stopped`) goes once for it; while
-    the step is still the server's, the next run takes it after `memory.RETRY`. The record is
-    read after the run's end, which may have written its own line since the tick read it."""
+def lost(duty: Duty, record: Record, line: Line) -> None:
+    """Write the stop line of a run that ended with none in the round the server's start opened
+    (`front_end.lost`), whichever server started it: while this server keeps no child for the
+    task, no process holds its run lock (a run that outlived a restart holds it), and its due
+    step is no longer the server's; so that the wake after a stop (`stopped`) goes once for
+    it. While the step is still the server's, the next run takes it. The record is read again
+    here, since a run that ended after the tick's read may have written its own line."""
+    slug = record.task.slug
+    if slug in duty.kept.fronts or not front_end.running(record):
+        return
     if front_lock.holder(duty.state, slug) is not None:
         return
-    record = tasks.read(duty.state, slug)
-    if serves(record, line) or not front_end.lost(duty.state, slug):
+    now = tasks.read(duty.state, slug)
+    if serves(now, line) or not front_end.lost(duty.state, slug):
         return
     duty.say(
         f"lem land run {slug} --front ended with no stop line: the session takes it"
