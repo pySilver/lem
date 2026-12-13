@@ -1,5 +1,6 @@
 """The gate before a counted test run: the first command of a landing's checks, the polish pass's
-check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`.
+check of the criteria when the criteria name a test, a sync's checks, and the command of
+`lem fence` or `lem serial`.
 
 A run waits until it is first of its kind in the machine's one line of the runs that wait
 (`model/landing/checks_line.py`) and a place of its kind is free (`load.slots` for the landings,

@@ -11,8 +11,9 @@ of the run that fails holds the task for the owner's step, with its status kept,
 A run with tests takes a place of the test runs for them, both sides, after its wait in the
 machine's line, which it tells on standard error as `lem fence` does (`checks_gate.Gate` with
 `test`); past the time limit of a test run, 30 minutes from its place's take, it is refused
-(`checks_red_run.placed`). Only this command gives the check a place: the check of the polish
-pass and of a landing runs in the process that holds the landing's place.
+(`checks_red_run.placed`). Only this command gives the check a place of the test runs: the
+check of a landing runs in the process that holds the landing's place, and the check of the
+polish pass takes a landing's place only when the criteria name a test (`polish_run.placed`).
 """
 
 from typing import TYPE_CHECKING

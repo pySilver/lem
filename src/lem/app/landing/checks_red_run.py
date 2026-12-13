@@ -20,7 +20,8 @@ run, from its place's take to its end, each command of `checks.setup`, each git 
 both sides among them (`ends`). At the limit the command that runs has its group stopped, no
 further command starts, and the run is refused in words that say so, so that no test reads as
 proved; its worktrees go as after a stop (`checks_red_places.kept`), and its place is freed. The
-check of the polish pass and of a landing runs inside the landing's place and has no limit.
+check of a landing runs inside the landing's place, and the check of the polish pass inside a
+landing's place only when the criteria name a test (`polish_run.placed`); neither has a limit.
 
 A git of the run that fails is refused with a mark of its own beside the code `criteria`
 (`GitFailed`, the owner's O1a): only the owner puts the repository right, so the check holds the

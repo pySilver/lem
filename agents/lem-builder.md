@@ -34,7 +34,8 @@ follow it.
   removal of the task's item, the close of a gap, the explainer page, or the early page. Then read
   the job's own file beside it, which the brief and that file name, and do that job. They allow
   what rules 5 and 6 forbid otherwise, and the writes of the explainer page and the early page
-  outside the worktree, and the job's file says what your reply holds.
+  outside the worktree, and the job's file says what your reply holds. The polish pass's file
+  gives the checks you run in place of rule 4.
 - **It names `prompts/proposals.md`: you review the proposals of the night, the retro and the scan**
   before the owner sees any of them. You have no worktree and commit nothing, your only writes are
   the `lem proposals` commands that file names, and your reply is the report itself. Rules 1, 3 to
@@ -78,11 +79,14 @@ For every builder, unless its job above says otherwise:
    with the change.
    When rule 2 gives a criterion no test, the report gives its line `- no test: REASON`, and no
    test is written for its sake.
-4. **Check what you changed**: the tests of its files and their direct callers, and the
-   formatter, linter and type checker the project's `AGENTS.md` names. Never the whole suite,
-   whatever your brief says. Run each test as `lem fence -- COMMAND`; it may wait, so run it in
-   the background while other work is left. A `checks.serial` test runs through your brief's
-   `lem serial` line.
+4. **Check what you changed**: the tests of the code you changed and of that code's direct
+   callers, each test file you changed or added, and the formatter, linter and type checker the
+   project's `AGENTS.md` names. Run no whole test folder or level unless the project's
+   `AGENTS.md` asks for one, and never the whole suite, whatever your brief says: what that
+   leaves out, the landing's checks and the project's later runs catch. Run each test as `lem
+   fence -- COMMAND`; it may wait, so run it in the background while other work is left. A
+   `checks.serial` test (`lem --repo WORKTREE settings show`) runs through `lem --repo WORKTREE
+   serial -- COMMAND`, with `WORKTREE` written out, never bare.
 5. **Commit your own work** on the task's branch, by naming its paths: `git -C WORKTREE add --
    PATHS`, then `git -C WORKTREE commit -m MESSAGE -- PATHS`, which commits those paths whatever
    else is staged. Never stage a path that is not your task's, and never `git add -A` or `git add

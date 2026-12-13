@@ -20,9 +20,10 @@ if TYPE_CHECKING:
 NAME = "places of the test runs"
 PLACES_LINE = "lem settings set load.slots N --machine"
 PLACES_USED_FOR = (
-    "a counted test run (a landing's checks, the polish pass's check of the criteria, a sync's "
-    "checks, `lem fence`, `lem serial`, `lem criteria red`) starts by its turn in the line, in "
-    "a free place of its kind: load.slots landings, and as many test runs again"
+    "a counted test run (a landing's checks, the polish pass's check of the criteria when they "
+    "name a test, a sync's checks, `lem fence`, `lem serial`, `lem criteria red`) starts by its "
+    "turn in the line, in a free place of its kind: load.slots landings, and as many test runs "
+    "again"
 )
 
 

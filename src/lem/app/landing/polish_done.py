@@ -1,7 +1,8 @@
 """`lem land polish SLUG --done`: the check of what the polish pass committed, and the pass
 kept (`land.cmd_polish` on `main`). The check of the criteria runs in a place of the machine,
-after the gate, as a landing's does (`polish_run.py`). A refusal goes back to a builder with
-the same job and the step's message; `base-broke` goes to the landing's repair builder.
+after the gate, as a landing's does, only when the criteria name a test; with none it takes no
+place (`polish_run.py`). A refusal goes back to a builder with the same job and the step's
+message; `base-broke` goes to the landing's repair builder.
 
 The freeze comes first, on the plan's text at the pass's start and at the tip: it leaves out
 the files of the tests Lem named as broken by the base during this pass, and a plan whose one

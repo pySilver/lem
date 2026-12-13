@@ -1,8 +1,8 @@
 """The places of the counted test runs of this machine, in two counts of `load.slots` of
 `machine.toml` each (`checks_gate.py` admits them): the landings' places, for a landing's checks,
-the polish pass's check of the criteria and a sync's checks, and the test runs' places, for
-`lem fence` and `lem serial`. A test run never waits for a landing's place, nor a landing for a
-test run's.
+a sync's checks and the polish pass's check of the criteria when they name a test, and the test
+runs' places, for `lem fence` and `lem serial`. A test run never waits for a landing's place,
+nor a landing for a test run's.
 
 A place is a file of Lem's home folder, `places/N.lock` for a landing and `places/test/N.lock`
 for a test run, held with `flock` by the one `lem` process that took it, which writes its

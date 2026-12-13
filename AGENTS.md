@@ -169,13 +169,20 @@ budget` past it), and the last line of a full run or a landing names each level 
 a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each level's time in
 one timed full run times 1.5, a guess; the release level has none.
 
-The loop: the unit level of the files a change touches after each edit; at its end, the levels of
-the folders it touches for a builder of a lead's plan, and for the fast track's builder only the
-test files it changed or added, those of the direct callers of the code it changed and the gates,
-never a whole folder (on PR 203, the 11 journey cases of a one-line change, not the 252 of the
-folder); `--level landing` once before `main` moves, which the landing's check runs;
-`--level full` once on `main` before a release ("A release"), one at a time on a machine
-(the entry takes `/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
+The loop: the unit level of the files a change touches after each edit; at its end, for a builder of
+a lead's plan as for the fast track's builder, only the test files of the code it changed, those it
+changed or added, those of the direct callers of that code and the gates, never a whole folder (on
+PR 203, the 11 journey cases of a one-line change, not the 252 of the folder). The tester and the
+polish pass run no `--level gates`, but the tools of `tests/gates.py` that check one file of each
+kind, on their own files alone: `.venv/bin/ruff format --check`, `.venv/bin/ruff check` and
+`.venv/bin/pyrefly check` on a Python file, `.venv/bin/flake8` (wemake) too on a file under
+`src/lem`, `node_modules/.bin/eslint` on a JavaScript file, and `shellcheck hooks/run` when they
+changed that file (skipped where the machine has no ShellCheck, as the gate skips it). The lock
+check and import-linter read the whole project, so they run at the landing. `--level landing` runs
+once before `main` moves, which the landing's check runs: the fast levels whole and the journey and
+browser files the diff touches; the night's full run takes the rest. `--level full` runs once on
+`main` before a release ("A release"), one at a time on a machine (the entry takes
+`/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
 The suite is the one the owner's word of 2026-12-08 asked for ("Delete now, write after"): the
 gates, the guard tests that `docs/rulings/history.md` names with the files they need, the model
 and histories levels, and the cases of the merged list,
