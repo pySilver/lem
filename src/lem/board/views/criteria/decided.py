@@ -1,7 +1,8 @@
 """A decision taken, by an agent, a level of the ladder or the owner, as one row that opens
 (`board_task.decision_row` on `main`): closed, its mark, what was chosen and by whom; opened, its
 story and its chart, then what it was, why it is important, who took it and how, the ladder, the
-personas and what undoes it. An important one is open at first."""
+personas and what undoes it. Every row is closed until a click, an important one too: the
+tab's overview names it with its reason and a link to its row (`glance.py`)."""
 
 from typing import TYPE_CHECKING
 

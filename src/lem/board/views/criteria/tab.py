@@ -1,8 +1,9 @@
-"""The tab Criteria and decisions of a task (`board_task.criteria_tab` on `main`): while the
-criteria wait for the owner's yes, that card first; the plan's How it works; the card of the
-criteria (its line, the rows of their read, approval and changes, the criteria); and the card of
-the decisions. A card of a task that ended with nothing in it is not drawn, and a tab with
-neither says so; a pruned task says what went with its journal."""
+"""The tab Criteria and decisions of a task (`board_task.criteria_tab` on `main`): its overview
+(`glance.py`), whose fold holds the rows of the criteria's read, approval and changes; while the
+criteria wait for the owner's yes, that card; the plan's How it works; the card of the criteria
+(its line, the criteria); and the card of the decisions. A card of a task that ended with nothing
+in it is not drawn, and a tab with neither says so; a pruned task says what went with its
+journal."""
 
 from typing import TYPE_CHECKING
 
@@ -12,6 +13,7 @@ from lem.board.inputs.task.decisions import Criteria
 from lem.board.views.artifacts.documents import document
 from lem.board.views.criteria import approved, heads, ordered
 from lem.board.views.criteria.approve import approve
+from lem.board.views.criteria.glance import glance_of
 from lem.board.views.criteria.listed import criteria_rows
 from lem.board.views.criteria.terms import track_words
 from lem.board.views.panel import pruned
@@ -57,14 +59,19 @@ def criteria(world: World, seen: Seen) -> Criteria:
     rows = criteria_rows(seen.record)
     tab = decided(world, seen)
     if seen.record.task.status in ENDED and not (reads or rows):
-        return tab if tab.ended else replace(tab, how=how_of(seen))
+        if tab.ended:
+            return tab
+        return replace(
+            tab, glance=glance_of(world, seen, None, reads), how=how_of(seen)
+        )
+    asked = approve(world, seen)
     return replace(
         tab,
         ended=None,
-        approve=approve(world, seen),
+        glance=glance_of(world, seen, asked, reads),
+        approve=asked,
         how=how_of(seen),
         criteria_said=said_of(seen),
-        reads=reads,
         criteria=rows,
         criteria_empty=None if reads or rows else NO_CRITERIA,
     )

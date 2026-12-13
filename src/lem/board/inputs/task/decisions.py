@@ -6,6 +6,7 @@ from typing import Literal
 
 from lem.board.inputs.parts import Document, Input, Link, Row
 from lem.board.inputs.task.criteria import Approve, Case, Criterion
+from lem.board.inputs.task.glance import Glance
 from lem.board.inputs.task.overview import Went
 from lem.board.inputs.text import Inline, Look, Plain
 
@@ -44,8 +45,8 @@ class Part(Input, frozen=True, kw_only=True):
 
 
 class Decision(Input, frozen=True, kw_only=True):
-    """A decision or a breaker: its kind and id, its look, why it is important (open at first
-    when it is), its mark (`important`, `breaker`), what was asked and what was chosen (a
+    """A decision or a breaker: its kind and id, its look, why it is important (closed until a
+    click, as every row), its mark (`important`, `breaker`), what was asked and what was chosen (a
     breaker's cause), who and when, its story, its chart, and its body's parts."""
 
     kind: Literal["decision", "breaker"] = "decision"
@@ -62,16 +63,16 @@ class Decision(Input, frozen=True, kw_only=True):
 
 
 class Criteria(Input, frozen=True, kw_only=True):
-    """The tab Criteria and decisions: the owner's yes, the plan's `How it works`, the card of
-    the criteria (its line, the rows of their read and approval, the criteria, or why there are
-    none), the card of the decisions (its line, the decisions, a help that names no breaker, or
-    why there is none), the words of a task that ended with neither, and what went with a pruned
-    task's events."""
+    """The tab Criteria and decisions: its overview (which folds the rows of the criteria's
+    read, approval and changes), the owner's yes, the plan's `How it works`, the card of the
+    criteria (its line, the criteria, or why there are none), the card of the decisions (its
+    line, the decisions, a help that names no breaker, or why there is none), the words of a
+    task that ended with neither, and what went with a pruned task's events."""
 
+    glance: Glance | None = None
     approve: Approve | None = None
     how: Document | None = None
     criteria_said: Plain | None = None
-    reads: tuple[Row, ...] = ()
     criteria: tuple[Criterion, ...] = ()
     criteria_empty: Plain | None = None
     decisions_said: Plain | None = None
