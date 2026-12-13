@@ -12,6 +12,7 @@ from lem.board.inputs.parts import Chip, Link, Row
 from lem.board.inputs.task.cards import Building, Picture, Review, Shot, Verdict
 from lem.board.inputs.task.criteria import Case, Criterion, Step
 from lem.board.inputs.task.decisions import Criteria, Decision, Option, Part, Story
+from lem.board.inputs.task.glance import Fold, Glance
 from lem.board.inputs.task.head import Fact, HeadActs, KeyLine, Pill, Tab, TaskHead
 from lem.board.inputs.task.now import Foot, Now, Phase, Phases, Ring, Stat
 from lem.board.inputs.task.overview import Overview
@@ -256,19 +257,30 @@ CRITERIA = Criteria(
         "standard track, because the receipt gets a new line and a rule for a refund "
         "larger than the total."
     ),
-    reads=(
-        Row(
-            id="crit-read",
-            look="quiet",
-            icon="users",
-            head="The personas have not read these criteria yet.",
-        ),
-        Row(
-            id="crit-approved",
-            look="quiet",
-            icon="user",
-            head="Approved without you, as the task ran alone",
-            time="06:02",
+    glance=Glance(
+        id="crit-glance",
+        look="done",
+        icon="check",
+        verdict="Approved without you: 2 criteria, as the task ran alone",
+        fold=Fold(
+            id="crit-more",
+            said="What happened to the criteria",
+            count=2,
+            rows=(
+                Row(
+                    id="crit-read",
+                    look="quiet",
+                    icon="users",
+                    head="The personas have not read these criteria yet.",
+                ),
+                Row(
+                    id="crit-approved",
+                    look="quiet",
+                    icon="user",
+                    head="Approved without you, as the task ran alone",
+                    time="06:02",
+                ),
+            ),
         ),
     ),
     criteria=(

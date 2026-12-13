@@ -1,6 +1,7 @@
 """What a decision's row says (`board_model.importance`, `decision_says` and `chosen_at` on
-`main`): why it is important, how and why it was taken and by whom, each level of the ladder it
-climbed, and which of its options it took.
+`main`): why it is important, in full on its row and in a few words on the tab's overview, how
+and why it was taken and by whom, each level of the ladder it climbed, and which of its options
+it took.
 
 A decision is important when a reason of the newest proposal names it (it makes the pull request
 not green), when it went past the personas, when no level of the ladder settled it, or when it
@@ -8,6 +9,7 @@ is the owner's help on a breaker.
 """
 
 import re
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.views.criteria import picked
@@ -18,6 +20,10 @@ if TYPE_CHECKING:
     from lem.records.decisions import Taken
     from lem.records.record import Record
 
+# Who went past the personas, in the few words of the tab's overview.
+SHORT_WHOM = MappingProxyType(
+    {"experts": "the expert models", "dialectic": "the dialectic"}
+)
 # The short label before a colon that a lead writes for an option (`B: a line of its own`).
 OPTION_LABEL = re.compile(r"^([A-Za-z0-9]{1,3}):\s")
 
@@ -35,21 +41,64 @@ def past_of(taken: Taken) -> str | None:
     return f"it went past the personas: {who} answered it"
 
 
-def importance(record: Record, taken: Taken) -> str | None:
-    """Why the decision is important, or None."""
+def settled_of(taken: Taken) -> str | None:
+    """`past_of` in a few words, for the overview of the tab: `the expert models settled
+    it`."""
+    said = dict(taken.levels)
+    answered = [one for one in PAST_PERSONAS if said.get(one, "").strip()]
+    took = taken.by in PAST_PERSONAS
+    if not (took or answered):
+        return None
+    who = SHORT_WHOM[taken.by if took else answered[0]]
+    return f"{who} settled it" if took else f"{who} answered it"
+
+
+def named_in(record: Record, taken: Taken) -> bool:
+    """Whether a reason of the newest proposal names the decision: it makes the pull request
+    not green."""
     proposed = record.landing.proposed if record.landing else None
     reasons = proposed.reasons if proposed else ()
-    named = any(line.startswith(f"decision {taken.id} ") for line in reasons)
+    return any(line.startswith(f"decision {taken.id} ") for line in reasons)
+
+
+def reasons_of(record: Record, taken: Taken) -> tuple[tuple[str, str], ...]:
+    """Why the decision is important: each reason in full, as its row says it, and in a few
+    words, as the overview of the tab says it; empty when it is not important."""
+    named = named_in(record, taken)
     helped = taken.by == "owner" and taken.breaker is not None
-    parts = (
-        "it makes the pull request not green" if named else None,
-        past_of(taken),
-        "no level of the ladder settled it: the agent’s pick stands"
+    past, settled = past_of(taken), settled_of(taken)
+    found = (
+        ("it makes the pull request not green", "makes the pull request not green")
+        if named
+        else None,
+        (past, settled) if past and settled else None,
+        (
+            "no level of the ladder settled it: the agent’s pick stands",
+            "no level of the ladder settled it",
+        )
         if taken.unsettled
         else None,
-        f"it is your help on breaker {taken.breaker}" if helped else None,
+        (
+            f"it is your help on breaker {taken.breaker}",
+            f"your help on breaker {taken.breaker}",
+        )
+        if helped
+        else None,
     )
-    return ", and ".join(part for part in parts if part) or None
+    return tuple(pair for pair in found if pair)
+
+
+def importance(record: Record, taken: Taken) -> str | None:
+    """Why the decision is important, or None."""
+    found = reasons_of(record, taken)
+    return ", and ".join(full for full, _ in found) or None
+
+
+def brief(record: Record, taken: Taken) -> str | None:
+    """Why the decision is important in a few words (`makes the pull request not green`), or
+    None."""
+    found = reasons_of(record, taken)
+    return ", and ".join(short for _, short in found) or None
 
 
 def how_who(taken: Taken) -> tuple[str, str]:

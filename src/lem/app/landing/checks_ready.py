@@ -66,11 +66,15 @@ def began(record: Record, *, at: Moment) -> Record:
     return checks_record.begun(cleared, name="checks", at=at)
 
 
-def stopped_before(record: Record, *, at: Moment, tip: Sha | None) -> Record:
+def stopped_before(
+    record: Record, *, at: Moment, tip: Sha | None, run: str | None = None
+) -> Record:
     """The record with the run's one end, stopped before its first command, on the tip `tip`
-    it was to run on, so that the owner's stop holds on that tip (`model/landing/fixed.py`)."""
+    it was to run on, so that the owner's stop holds on that tip (`model/landing/fixed.py`),
+    with the run id `run` of the checks' step lock, which no run on record carries: the run
+    kept from before is not this end's (`model/landing/checks_result.py`)."""
     said = checks_said.ended(record.task.slug, "stopped")
-    end = CheckEnd(at=at, outcome="stopped", say=said, tip=tip)
+    end = CheckEnd(at=at, outcome="stopped", say=said, tip=tip, run=run)
     return changes.noted(record, end)
 
 
@@ -83,7 +87,9 @@ def gated(context: frame.Context) -> checks_gate.Gate:
         gate.passed()
     except InterruptedError:
         gate.freed()
-        stop = partial(stopped_before, at=clock.now(), tip=context.world.tip)
+        stop = partial(
+            stopped_before, at=clock.now(), tip=context.world.tip, run=context.run
+        )
         written(context, stop)
         raise Refusal(
             "stopped",

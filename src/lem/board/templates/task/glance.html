@@ -1,0 +1,26 @@
+{% import 'parts.html' as p %}
+{# The details in one closed fold (`inputs/task/glance.py`, `Fold`): its summary with its count,
+   and the body of the call, the rows of an overview's details or the events of Timeline's fold:
+   {% call g.fold(tab.fold) %}...{% endcall %}. #}
+{% macro fold(part) -%}
+<details class="gl-fold" id="{{ part.id }}"><summary>{{ p.icon('chevron-right', 'ic chev') }}<span>{{ part.said }}</span> <em>{{ part.count }}</em></summary>
+<div class="gl-more">{{ caller() }}</div></details>
+{%- endmacro %}
+{# The overview that opens a tab of the task's panel (`inputs/task/glance.py`, `Glance`): the
+   verdict line, the strip of steps, the exceptions in view, and the details in one closed fold
+   (`fold`). #}
+{% macro glance(part, native) -%}
+<section class="card glance a-{{ part.look }}" id="{{ part.id }}" aria-label="Overview" data-state="{{ part.look }}">
+<p class="gl-verdict" role="status">{{ p.icon(part.icon) }}<b>{{ part.verdict | inline | safe }}</b></p>
+{% if part.steps %}<ol class="gl-steps">{% for step in part.steps %}<li class="gl-step a-{{ step.look }}"{% if step.title %} title="{{ step.title }}"{% endif %}>{{ p.icon(step.icon) }}<span><b>{{ step.label | inline | safe }}</b>{% if step.sub %}<small>{{ step.sub | inline | safe }}</small>{% endif %}</span></li>{% endfor %}</ol>{% endif %}
+{% if part.flags %}<ul class="gl-flags">{% for flag in part.flags %}<li class="a-{{ flag.look }}">{{ flag.said | inline | safe }}{% if flag.link %} {{ p.href(flag.link, native, 'rs-to') }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if part.reasons %}{{ p.reasons(part.reasons, native) }}{% endif %}
+{% if part.fold %}{% call fold(part.fold) %}{% for row in part.fold.rows %}{{ p.row(row) }}{% endfor %}{% endcall %}{% endif %}
+</section>
+{%- endmacro %}
+{# A command's last line (`LastLine`) in a closed fold, under the id `id`: the text whole, escaped
+   as a plain text and never through the `inline` filter, in a monospace block that wraps, with no
+   cut and no ellipsis (criterion 9). #}
+{% macro last_line(part, id) -%}
+<details class="last-fold" id="{{ id }}"><summary>{{ p.icon('chevron-right', 'ic chev') }}<span>{{ part.said }}</span></summary><pre class="last-line">{{ part.text }}</pre></details>
+{%- endmacro %}

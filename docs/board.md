@@ -128,6 +128,37 @@ The keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **C
 review**, **Timeline** and **Artifacts**. The **Overview** gives the next step, and green or not
 green with each reason. `Escape` closes the panel.
 
+**Criteria and decisions**, **Checks and review** and **Timeline** each start with an overview.
+The board makes it from the files of the task when it shows the tab, and no agent runs for it.
+The overview of a task that runs changes when the task changes. An overview has a verdict line, a
+strip of steps, the exceptions, and a closed fold with the details:
+
+- **Criteria and decisions**: a decision that waits for you comes first. With none, the verdict
+  says who approved the criteria, and how many changed after that and by whom, as "You approved 5
+  criteria; 1 changed after, by the agent". The exceptions name each important decision with its
+  reason in a few words and a link to its row, as "Decision 6: makes the pull request not green".
+  The fold holds the personas' read, the approval and each change. Each decision row stays closed
+  until you click it.
+- **Checks and review**: the verdict gives the result of the newest run of the checks, its commit
+  and its length, as "The checks passed on `d43245714` in 233 s". The strip gives the checks, the
+  newest round of the review, and who merged the change or who merges it. The exceptions give the
+  reason of a refused run or each command that failed, with its exit, the must-fix findings of the
+  newest round, and a pull request that is not green. The fold holds each round
+  of the review and the proposal. Under the overview, each command shows its result and the time
+  when its run started, as "passed" and "at 07:52".
+- **Timeline**: the verdict gives the state of the task and its time, as "Landed after 7h 28m",
+  and the strip gives the time of each part of the task. Under the chart, only the events that
+  explain it show: your decisions and questions, the holds and their end, the changes of a
+  criterion, the runs of the checks that failed or refused the change, the newest run, each new
+  run of the checks with its cause, and the end of the task. The fold "Every other event" holds
+  the other events, with their count.
+
+The last line of a command is in a closed fold, on **Checks and review** and on **Timeline**, as
+"Last line, 3,729 characters". Click it to see the whole line, with no cut. The result of the
+newest run sets the green mark of the checks: the overview, the checks tag of the panel and the
+value **Checks** on the **Overview** show the same result. A run that refused the change is not green, also when
+each of its commands passed.
+
 The card **Explainers** is the first card of the Overview. Only a merge review that calls you and
 a [safety stop](when-lem-needs-you.md#the-circuit-breaker) that waits for you are above it. The
 card shows one [explainer page](when-lem-needs-you.md#the-explainer-page) of the task, the first

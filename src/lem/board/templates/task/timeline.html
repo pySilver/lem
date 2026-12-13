@@ -1,9 +1,11 @@
 {% import 'events.html' as events %}
 {% from 'task/shared.html' import went %}
+{% import 'task/glance.html' as g %}
 {% macro tip(head, sub, start, end, fill=none) -%}
 data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{ start | milliseconds }}" data-to="{{ (end | milliseconds) if end else 'now' }}"{% if fill %} data-fill="{{ fill }}"{% endif %} data-action="focus->tip#move blur->tip#hide" tabindex="0" aria-label="{{ head }}{% if sub %} · {{ sub }}{% endif %}"
 {%- endmacro %}
 {{ went(tab.went, native) }}
+{% if tab.glance %}{{ g.glance(tab.glance, native) }}{% endif %}
 {% if tab.time %}{% set time = tab.time %}
 <section class="card a-{{ time.look }}" id="tl-card" data-time-card><header class="card-head"><h2>Where the time went</h2>
 <div class="legend"><span class="whole">{{ time.whole }}</span>{% for track in time.tracks %}{% if track.held %}<span title="{{ track.held_title }}"><i style="background:{{ track.fill }}"></i>{{ track.label }} {{ track.held }}</span>{% endif %}{% endfor %}{% if time.over %}<span class="over">{{ time.over }}</span>{% endif %}</div>
@@ -30,4 +32,11 @@ data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{
 <p class="tl-note">Each row is who held the work. A band is a stage. Hover over a mark for its times, and over the legend for how the shares add up.</p>
 </section>
 {% endif %}
-{% if tab.events is not none %}{{ events.feed(tab.events, tab.feed, native) }}{% endif %}
+{% if tab.events is not none %}
+<section class="card feed" id="events"><header class="card-head"><h2>What explains the chart</h2><p>{{ tab.events }}</p></header>
+{% for happened in tab.feed %}{{ events.event(happened, native) }}
+{% endfor %}
+{% if tab.fold %}{% call g.fold(tab.fold) %}{% for happened in tab.more %}{{ events.event(happened, native) }}
+{% endfor %}{% endcall %}{% endif %}
+</section>
+{% endif %}

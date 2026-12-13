@@ -1,8 +1,9 @@
 """A breaker as one row that opens, in the look of a decision (`board_task.breaker_row` and
 `board_model.breaker_says` on `main`): what stopped the build and why, where it stands (it waits
 for the owner, for nobody while the task is parked, helped by a decision of his, or the task
-ended), its document and its handoff on Artifacts, and the decision that helped it. One that
-waits is open at first."""
+ended), its document and its handoff on Artifacts, and the decision that helped it. It is closed
+until a click, also while it waits: the tab's overview names one that waits, with a link to its
+row (`glance.py`)."""
 
 from typing import TYPE_CHECKING
 

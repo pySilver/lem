@@ -1,10 +1,12 @@
 """The decisions and breakers of the build on their card (`board_task.decision_rows` and
 `board_model.decisions_sum` on `main`): the breaker that waits first, then the important
 decisions, then every other one with the breakers that no longer wait, each group in the
-record's order; and the owner's help that names a breaker the record does not hold."""
+record's order, each row closed until a click; and the owner's help that names a breaker the
+record does not hold."""
 
 from typing import TYPE_CHECKING
 
+from lem.app.landing.pr_decisions import taken_for
 from lem.board.inputs.clock import stamp
 from lem.board.inputs.names import plural
 from lem.board.inputs.parts import Row
@@ -17,6 +19,7 @@ from lem.records.holds import BreakerHold
 if TYPE_CHECKING:
     from lem.board.inputs.task.decisions import Decision
     from lem.board.views.world import Seen, World
+    from lem.records.record import Record
 
 type Shown = Taken | Breaker
 
@@ -76,15 +79,24 @@ def orphan(world: World, help_: Taken) -> Row:
 
 
 def said_of(seen: Seen) -> str | None:
-    """The card's line: how many decisions were taken, how many are important, the
+    """The card's line: how many decisions were taken for the owner, by the rule of the pull
+    request (`pr_decisions.taken_for`), how many he took, how many are important, the
     breakers."""
     record = seen.record
-    taken = [one for one in record.task.decisions if isinstance(one, Taken)]
     breakers = sum(1 for one in record.task.decisions if isinstance(one, Breaker))
-    important = sum(1 for one in taken if importance(record, one))
-    parts = (
-        f"{len(taken)} taken" if taken else "",
-        f"{important} important" if important else "",
-        plural(breakers, "breaker") if breakers else "",
-    )
+    parts = (*taken_words(record), plural(breakers, "breaker") if breakers else "")
     return " · ".join(part for part in parts if part) or None
+
+
+def taken_words(record: Record) -> tuple[str, str, str]:
+    """How many decisions were taken for the owner, how many he took, and how many are
+    important, each "" for none."""
+    taken = [one for one in record.task.decisions if isinstance(one, Taken)]
+    for_you = len(taken_for(record.task))
+    yours = len(taken) - for_you
+    important = sum(1 for one in taken if importance(record, one))
+    return (
+        f"{for_you} taken for you" if for_you else "",
+        f"{yours} by you" if yours else "",
+        f"{important} important" if important else "",
+    )

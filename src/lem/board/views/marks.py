@@ -1,6 +1,7 @@
 """The marks of a task that its card and its header share (`board_pages.card_chips` on `main`):
-a session it lacks or that stopped, a session that waits for the plan limit, red checks, a review
-that left a must-fix before any proposal, and green or not green.
+a session it lacks or that stopped, a session that waits for the plan limit, checks whose newest
+run was red or refused the change, a review that left a must-fix before any proposal, and green or
+not green.
 
 The wait for the plan limit is Lem's, not the owner's: its chip says it in the board's clock time
 with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it. The card's
@@ -15,20 +16,23 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
-from lem.model.landing import green
+from lem.board.views.glance import short, word_of
+from lem.model.landing import checks_result, green
 from lem.model.owner.limit_record import EVERY_MINUTES
 from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
     from lem.board.views.world import Clock
     from lem.model.owner.looks import Row, Session
-    from lem.records.landing.checks import Outcome
     from lem.records.landing.record import Landing
     from lem.records.record import Record
 
 # What green means, in the words of the first line of a green pull request.
 GREEN = green.MEANS
 ALERT = "triangle-exclamation"
+# The results of a run of the checks that are not a pass and not a stop, which the mark of red
+# checks shows.
+NOT_PASSED = frozenset(("red", "refused"))
 BAD = "bad"
 # The guard's minutes with no sign of work before a due step that did not start shows.
 QUIET = QUIET_SECONDS // 60
@@ -174,22 +178,41 @@ def stop_of(row: Row) -> str:
 
 
 def checks(record: Record) -> Chip | None:
-    """Red checks: how many of the last run's commands did not pass."""
-    checked = record.landing.checked if record.landing else None
-    outcomes = checked.outcomes if checked else ()
-    bad = [one for one in outcomes if not one.passed]
-    if not bad:
+    """Checks that did not pass, by the result of the newest run (`checks_result.of`): how many
+    of its commands failed, or that it refused the change, with its reason in the hover; None
+    for a run that passed or was stopped, or no run."""
+    found = checks_result.of(record)
+    if found is None or found.outcome not in NOT_PASSED:
         return None
-    title = "\n".join(command_line(one) for one in outcomes)
-    label = f"checks red: {len(bad)} of {len(outcomes)}"
-    return Chip(label=label, icon=ALERT, look=BAD, title=title)
+    label = red_label(found)
+    return Chip(label=label, icon=ALERT, look=BAD, title=hover(found))
 
 
-def command_line(outcome: Outcome) -> str:
-    """`green  make test  212 passed`, or `exit 1  ...`."""
-    word = "green" if outcome.passed else f"exit {outcome.exit}"
-    last = outcome.last or ""
-    return f"{word}  {outcome.command}  {last}"
+def red_label(run: checks_result.RunResult) -> str:
+    """`checks refused`, `checks red: 1 of 2`, or `checks red` for a run with no command."""
+    if run.outcome == "refused":
+        return "checks refused"
+    count = len(run.commands)
+    if not count:
+        return "checks red"
+    failed = len(run.failed)
+    return f"checks red: {failed} of {count}"
+
+
+def hover(run: checks_result.RunResult) -> str:
+    """The run's result on its tip, its reason when it refused, then each command, with no
+    last line: one can be thousands of characters long."""
+    head = checks_result.HEADS[run.outcome]
+    if run.tip:
+        head = f"{head} on {short(run.tip)}"
+    reason = (run.reason,) if run.reason else ()
+    return "\n".join((head, *reason, *map(command_line, run.commands)))
+
+
+def command_line(ran: checks_result.Ran) -> str:
+    """`passed  make test`, `exit 1  make test`, or `failed  make test` for a command whose
+    exit the end of the release before did not keep."""
+    return f"{word_of(ran)}  {ran.command}"
 
 
 def review(record: Record) -> Chip | None:

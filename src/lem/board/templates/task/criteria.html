@@ -1,16 +1,17 @@
 {% from 'task/shared.html' import went %}
 {% from 'task/decision.html' import decision_row %}
+{% import 'task/glance.html' as g %}
 {% macro cases(parts) %}
 {% for case in parts %}{% if case.label %}<h4 class="case-label">{{ case.label }}</h4>{% endif %}{% if case.steps %}<div class="case">{% for step in case.steps %}<p>{% if step.number %}<b>{{ step.number }}</b> {% endif %}<span>{{ step.text | inline | safe }}</span></p>{% endfor %}</div>{% endif %}{% endfor %}
 {% endmacro %}
+{% if tab.glance %}{{ g.glance(tab.glance, native) }}{% endif %}
 {% if tab.approve %}{% set approve = tab.approve %}{% include 'task/approve.html' %}{% endif %}
 {% if tab.went %}{{ went(tab.went, native) }}
 {% elif tab.ended %}<p class="empty">{{ tab.ended }}</p>
 {% else %}
 {% if tab.how %}<section class="card how" id="how-card"><h2>How it works</h2>{{ p.document(tab.how) }}</section>{% endif %}
-{% if tab.reads or tab.criteria or tab.criteria_empty %}
+{% if tab.criteria or tab.criteria_empty %}
 <section class="card" id="criteria"><header class="card-head"><h2>Criteria</h2>{% if tab.criteria_said %}<p>{{ tab.criteria_said }}</p>{% endif %}</header>
-{% for read in tab.reads %}{{ p.row(read) }}{% endfor %}
 {% for criterion in tab.criteria %}
 <details class="dec a-{{ criterion.look }}" id="{{ criterion.id }}" data-state="{{ criterion.look }}">
 <summary>{{ p.icon(criterion.icon) }} <b>{{ criterion.number }}.</b> <span class="dec-what">{{ criterion.text | inline | safe }}</span>{% if criterion.label %}<small>{{ criterion.label }}</small>{% endif %}</summary>
