@@ -398,7 +398,7 @@ record file named.
 - tests/unit/landing/test_merge_reconcile.py: test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing, the same break as `tests/model/test_reconcile.py` (record/unit-landing-criteria-asks.tsv)
 - tests/unit/landing/test_review.py: test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold, the same break as the green review form's rows (record/unit-landing-criteria-asks.tsv)
 - tests/unit/landing/test_tool_answers.py: rows tracker, agtermctl and plannotator, absent and asleep, no topic: an empty answer of the issue tracker, of agterm or of the Inbox merges, pushes and approves nothing (record/unit-landing-criteria-asks.tsv)
-- tests/unit/landing/verdict_reads.py: `as_lem_0_4_25` and `OldMergeRead`, a helper that no test used on the base already
+- tests/unit/landing/verdict_reads.py: the module, a helper with no test: on the base only `export_notes.py`'s `called` and `old_call` imported it, and no kept test calls them; `as_lem_0_4_25` and `OldMergeRead` no test used on the base already
 - tests/unit/addons/flow/test_corrections.py: the 32000-byte request and the time-out of the Jev worker (no topic), and the worktree of another repository (the same break as `test_the_worker_checks_the_origin_worktree_before_it_sends`) (record/unit-other.tsv)
 - tests/unit/board/duties/test_guard_newest.py: test_the_steps_look_and_its_act_come_between_the_two_halves_of_the_lock, the same break as the case its record line names (record/unit-other.tsv)
 - tests/unit/board/duties/test_merge_duty.py: nine rows of test_merge_duty_names_whom_the_server_merges_for, controls, rows no one-place break fails alone, and his word's rows (the same break as `tests/model/test_approval.py`) (record/unit-other.tsv)
