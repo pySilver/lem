@@ -1,98 +1,75 @@
-"""The card of the checks on the tab Checks and review (`board_task.checks_tab` and `log_link`,
-`board_model.checks_end` and `say_of` on `main`): each command of the last run with its output on
-Artifacts, its last line and the commit it ran on; or, while a landing's run ended stopped, red or
-refused with no command, that end and its line.
+"""The card of the commands on the tab Checks and review (`board_task.checks_tab` and `log_link`
+on `main`): each command of the newest run of the checks (`model/landing/checks_result.py`), with
+its result, its output on Artifacts and its last line in a closed fold.
 
-No record holds when each command ended (`notes/board-inputs.md`, "A command's moment"): each
-shows the run's end.
+No record holds when each command ran (`records/landing/checks.py`, `Outcome`;
+`records/journal/landing.py`, `CommandEnd`): each row shows its run's start, the start of the
+run's `checks` span, in the board's clock.
 """
 
-import re
-from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.clock import stamp
 from lem.board.inputs.names import plural
-from lem.board.inputs.parts import Row
 from lem.board.inputs.task.checks import Command
 from lem.board.views.artifacts.addresses import file_link
-from lem.records.journal.landing import CheckEnd
+from lem.board.views.glance import last_line
 
 if TYPE_CHECKING:
     from lem.board.inputs.parts import Link
     from lem.board.views.world import Seen, World
-    from lem.records.landing.checks import Checked, Outcome
-
-# The head of a run's end, by its outcome.
-ENDS = MappingProxyType(
-    {
-        "passed": "The checks passed",
-        "red": "The checks are red",
-        "refused": "The checks refused the change",
-        "stopped": "The checks were stopped",
-    }
-)
-SLUG_FIRST = re.compile(r"^[a-z0-9-]+: ")
-SHORT = 7
+    from lem.model.landing.checks_result import Ran, RunResult
 
 
-def command(world: World, seen: Seen, checked: Checked, at: int) -> Command:
+def command(world: World, seen: Seen, run: RunResult, at: int) -> Command:
     """The command `at` of the run, numbered from 0."""
-    ran = checked.outcomes[at]
-    green = ran.passed
+    ran = run.commands[at]
+    passed = ran.passed
+    time = None
+    if run.start is not None:
+        time = f"at {stamp(run.start, world.clock.now, world.clock.zone)}"
     return Command(
         id=f"gate-{at}",
-        look="done" if green else "bad",
-        icon="check" if green else "triangle-exclamation",
-        word="green" if green else f"exit {ran.exit}",
+        look="done" if passed else "bad",
+        icon="check" if passed else "triangle-exclamation",
+        word=word_of(ran),
         command=ran.command,
         output=output(world, seen, ran),
-        last=ran.last or None,
-        tip=checked.tip[:SHORT],
-        time=stamp(checked.at, world.clock.now, world.clock.zone),
+        last=last_line(ran.last),
+        time=time,
     )
 
 
-def output(world: World, seen: Seen, ran: Outcome) -> Link | None:
+def word_of(ran: Ran) -> str:
+    """`passed`, `exit 1`, or `failed` for a command whose exit the end of the release before
+    did not keep."""
+    if ran.passed:
+        return "passed"
+    return "failed" if ran.exit is None else f"exit {ran.exit}"
+
+
+def output(world: World, seen: Seen, ran: Ran) -> Link | None:
     """The link to a command's whole output on Artifacts, where the task's folder has it."""
-    if ran.output not in seen.files:
+    if ran.output is None or ran.output not in seen.files:
         return None
     title = f"Open its output, {ran.output}"
     return file_link(world, seen.record.task.slug, ran.output, "output", title)
 
 
-def said_of(checked: Checked | None) -> str | None:
-    """The card's line: how many commands were green, or how many of them red."""
-    if checked is None or not checked.outcomes:
+def said_of(run: RunResult | None) -> str | None:
+    """The card's line: how many commands passed, or how many of them did not."""
+    if run is None or not run.commands:
         return None
-    count = len(checked.outcomes)
-    red = sum(1 for ran in checked.outcomes if not ran.passed)
-    return f"{red} of {count} red" if red else f"{plural(count, 'command')} green"
+    count = len(run.commands)
+    failed = len(run.failed)
+    if failed:
+        return f"{failed} of {count} did not pass"
+    return f"{plural(count, 'command')} passed"
 
 
-def ended_run(seen: Seen) -> Row | None:
-    """A landing's run that ended stopped, red or refused with no command, as one row."""
-    record = seen.record
-    ends = (entry for entry in reversed(record.journal) if isinstance(entry, CheckEnd))
-    end = next(ends, None)
-    if record.task.status != "landing" or end is None or end.outcome == "passed":
-        return None
-    stopped = end.outcome == "stopped"
-    said = SLUG_FIRST.sub("", end.say)
-    return Row(
-        id="gate-end",
-        look="lem" if stopped else "bad",
-        icon="xmark" if stopped else "triangle-exclamation",
-        head=ENDS[end.outcome],
-        subs=(said,) if said else (),
-    )
-
-
-def listed(world: World, seen: Seen) -> tuple[Command, ...]:
-    """Each command of the task's last run of the checks."""
-    landing = seen.record.landing
-    checked = landing.checked if landing else None
-    if checked is None:
+def listed(world: World, seen: Seen, run: RunResult | None) -> tuple[Command, ...]:
+    """Each command of the newest run of the checks."""
+    if run is None:
         return ()
-    count = len(checked.outcomes)
-    return tuple(command(world, seen, checked, at) for at in range(count))
+    count = len(run.commands)
+    return tuple(command(world, seen, run, at) for at in range(count))

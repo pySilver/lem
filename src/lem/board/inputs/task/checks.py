@@ -1,16 +1,17 @@
-"""The tab Checks and review of a task, `/HOST/WORKSPACE/tasks/SLUG/checks`: each command of the
-last run with its output, the rounds of the review, and the proposal."""
+"""The tab Checks and review of a task, `/HOST/WORKSPACE/tasks/SLUG/checks`: the overview of the
+newest run of the checks, the review and the merge, then each command of that run with its
+output and its last line folded."""
 
-from lem.board.inputs.parts import Input, Link, Row
+from lem.board.inputs.parts import Input, Link
+from lem.board.inputs.task.glance import Glance, LastLine
 from lem.board.inputs.task.overview import Went
-from lem.board.inputs.text import Icon, Inline, Look, Plain
-from lem.board.inputs.waits import Reasons
+from lem.board.inputs.text import Icon, Look, Plain
 
 
 class Command(Input, frozen=True, kw_only=True):
-    """A command of the last run: its id, its look and icon, its word (`green`, `exit 1`, or
-    `runs` while it runs), the command, the link to its output, its last line, the commit it ran
-    on, and when it ended."""
+    """A command of the newest run: its id, its look and icon, its word (`passed`, `exit 1`, or
+    `failed` where the end kept no exit), the command, the link to its output, its last line
+    in a closed fold, and the run's start in the board's clock (`at 07:52`)."""
 
     id: Plain
     look: Look
@@ -18,36 +19,18 @@ class Command(Input, frozen=True, kw_only=True):
     word: Plain
     command: Plain
     output: Link | None = None
-    last: Plain | None = None
-    tip: Plain | None = None
+    last: LastLine | None = None
     time: Plain | None = None
 
 
-class Proposal(Input, frozen=True, kw_only=True):
-    """The proposal: its look and icon, its words (`Proposed: not green, for 4 reasons`), what
-    green means or the reasons, and when."""
-
-    look: Look
-    icon: Icon
-    said: Plain
-    green: Inline | None = None
-    reasons: Reasons | None = None
-    time: Plain
-
-
 class Checks(Input, frozen=True, kw_only=True):
-    """The tab: the card of the checks (its line, its commands, the
-    stopped or red end of a run with no command, or why there is none), the card of the review
-    (its line, its rounds, the proposal, or why there is none), the words of a task that ended
-    with neither, and what went with a pruned task's events."""
+    """The tab: its overview (the result of the newest run, the review's newest round, who
+    merges, the exceptions, and the rounds and the proposal folded), the card of the commands
+    (its line and its rows), the words of a task that ended with neither checks nor review, and
+    what went with a pruned task's events."""
 
+    glance: Glance | None = None
     commands_said: Plain | None = None
     commands: tuple[Command, ...] = ()
-    ended_run: Row | None = None
-    commands_empty: Plain | None = None
-    rounds_said: Plain | None = None
-    rounds: tuple[Row, ...] = ()
-    proposal: Proposal | None = None
-    rounds_empty: Plain | None = None
     ended: Plain | None = None
     went: Went | None = None

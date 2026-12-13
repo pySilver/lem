@@ -942,6 +942,44 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app details.dec > summary::-webkit-details-marker { display: none; }
 .app details.dec > .dec-body { display: flex; }
 
+/* The overview that opens a tab (templates/task/glance.html), in the manner of an explainer page: the
+   verdict on its own line in the actor's ink, beside the actor's bar; the steps as a strip of small
+   boxes that wraps; the exceptions in view, each with a dot of its actor; and the details in one
+   closed fold under a line. */
+.app .glance { box-shadow: inset 3px 0 0 var(--actor); display: flex; flex-direction: column; gap: 12px; }
+.app .gl-verdict { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: var(--text-lg); line-height: 20px; overflow-wrap: anywhere; }
+.app .gl-verdict > .ic { height: 20px; color: var(--ink); }
+.app .gl-verdict b { color: var(--ink); }
+.app .gl-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; }
+.app .gl-step { display: flex; align-items: flex-start; gap: 8px; min-width: 0; max-width: 100%; padding: 4px 12px 4px 8px; border-radius: var(--r-lg); background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--actor) 40%, var(--line)); }
+.app .gl-step > .ic { width: 12px; height: 20px; color: var(--ink); }
+.app .gl-step > span { display: flex; flex-direction: column; min-width: 0; font-size: var(--text-sm); line-height: 20px; overflow-wrap: anywhere; }
+.app .gl-step b { color: var(--ink); font-weight: 600; }
+.app .gl-step small { font-size: var(--text-xs); line-height: 16px; color: var(--dim); }
+.app .gl-flags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.app .gl-flags > li { position: relative; padding-left: 16px; font-size: var(--text-body); line-height: 20px; overflow-wrap: anywhere; }
+.app .gl-flags > li::before { content: ""; position: absolute; left: 0; top: 6px; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--actor); }
+.app .glance .reasons { margin-top: 0; }
+.app .glance .reasons + .gl-fold { padding-top: 0; border-top: 0; }
+.app :is(.gl-fold, .last-fold) > summary { list-style: none; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; cursor: pointer;
+  font-size: var(--text-sm); line-height: 20px; color: var(--dim); border-radius: var(--r-sm); }
+.app :is(.gl-fold, .last-fold) > summary::-webkit-details-marker { display: none; }
+.app :is(.gl-fold, .last-fold) > summary:hover { color: var(--fg); }
+.app :is(.gl-fold, .last-fold) > summary .chev { width: 12px; flex: none; transition: transform .15s; }
+.app :is(.gl-fold, .last-fold)[open] > summary .chev { transform: rotate(90deg); }
+.app .gl-fold { padding-top: 8px; border-top: 1px solid var(--line); }
+.app .gl-fold em { font: 600 var(--text-xs)/16px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; padding: 0 4px; border-radius: var(--r-pill); color: var(--dim); background: var(--card-hi); }
+.app .gl-more { margin-top: 4px; }
+/* A command's last line: closed until a click, and opened whole, as the record has it, in a block that
+   wraps, so that no word of it is cut (criterion 9 of the plan of 2026-12-13). */
+/* under a row, it takes the row's width past its mark, under the time too */
+.app .last-fold { margin-top: 4px; }
+.app .row > .last-fold { grid-column: 2 / -1; margin-top: -8px; min-width: 0; }
+.app .last-line { margin: 4px 0 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line);
+  font: var(--text-sm)/1.5 var(--mono); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .app :is(.gl-fold, .last-fold) > summary { min-height: 44px; } }
+
 /* where the time of one task went: one lane for each who held the work, the stages as bands behind */
 .app .tt { position: relative; --tt-label: 124px; --tt-room: max(360px, var(--tt-hours, 0) * 60px); }
 @container (max-width: 560px) { .app .tt { --tt-label: 104px; } }
