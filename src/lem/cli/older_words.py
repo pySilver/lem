@@ -54,7 +54,9 @@ UPDATE = Removed(
         'command": the hand-over ends here, and nothing of it is left to fix, to run again or '
         "to ask the owner. This session keeps {slug} in its phase: it starts no close, and "
         "runs `lem session next {slug} --update` no more. The `handoff.md` it wrote stays, and "
-        "the session of the next phase reads it. Its texts stay as they are, and it reads each "
+        "the session of the next phase reads it: the session now corrects its `## Next step`, "
+        "which named `--update`, to the step it takes next, and each line of the file that "
+        "says the task goes on in a fresh session. Its texts stay as they are, and it reads each "
         "other file of Lem under the `root` that `lem version` prints now. It goes on with the "
         'task now: with "Read, in this order" of `prompts/session.md`, from its step 2, when it '
         "has not read the task's files yet, else with the task's next step (in the landing, "

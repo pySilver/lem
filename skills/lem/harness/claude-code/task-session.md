@@ -62,9 +62,16 @@ one (86,675 bytes for the texts of the task standing-texts-in-the-system-prompt,
 saved launch line of a task open across releases names its file. So a relaunch of agterm after
 `brew upgrade`, which keeps Lem's home folder, starts Claude Code with the old release's file. The
 header's steps come first: "First: is this the session that carries the task?" of
-`prompts/session.md` closes a pane a newer session replaced, and when `lem version` gives another `version` or `root`
-than the header names, the session hands over with `lem session next SLUG --update` in the header's
-own steps, since the old root may be gone. A line whose `--plugin-dir` names the data folder of a removed release gets no repair of Lem's.
+`prompts/session.md` closes a pane a newer session replaced, and when `lem version` gives another
+`version` or `root` than the header names, the session goes on in its phase with its texts and
+reads each other file of Lem under the `root` that `lem version` prints, since the old root may be
+gone. An older release's line whose `--plugin-dir` names the folder of a removed release gets no
+repair of Lem's.
+
+Lem's plugin module (`hooks/mod/`) runs `/reload-plugins` once for each newer release, when no
+turn runs and the prompt box is empty, never with `--force`; a reload that does not take gets one
+line and no second try. The texts in the system prompt stay those of the launch, since nothing
+rewrites its file (above).
 
 `lem session open` refuses with `claude-too-old` and the update line, before agterm opens a pane,
 when `claude --version` of the first `claude` on the caller's `PATH` names a release below 2.1.98,
@@ -78,7 +85,11 @@ on reasoning, since Lem ran them only on 2.1.346.
 (`claude/opus:high` when no file names the seat); a part that a named seat leaves out is the
 owner's default of Claude Code. When the project has no enabled install of the plugin `lem@lem`, the
 line adds `--plugin-dir` with the app's own data folder, which has the plugin's shape, so that the
-task's session loads the plugin of the same build as the app. That holds where no Lem is installed: with an older Lem installed for the project, the `lem` on such a session's
+task's session loads the plugin of the same build as the app. On a Homebrew install it names that
+folder through Homebrew's `opt` link (`kernel.paths.lasting`), as the header's root and `lem
+version`'s `root` do: Claude Code kept the linked `--plugin-dir` as given, and a live session's
+hooks still answered after the link moved and its old folder was removed (Claude Code 2.1.346,
+print mode, 2026-12-13). That holds where no Lem is installed: with an older Lem installed for the project, the `lem` on such a session's
 `PATH` is the installed one (lem-scratch, Claude Code 2.1.330, 2026-11-21), so a clone is tried with
 the installed plugin switched off. A launch with `--model` and `--effort` ran (the same day).
 On a Mac whose switch in Lem's home folder says `main` (`lem use main`), the line always adds
@@ -264,7 +275,7 @@ starts in, and reads past the shell's own words before a command (`if`, `then`, 
 command writes (`sed -i`, `cat >`) is not checked.
 
 A fault of the guard (no app found, an exit that is not 0, an answer that is not one JSON object,
-an exception of the rule, or a plugin and an app of two versions) is answered by a plain text
+or an exception of the rule) is answered by a plain text
 match of the event: a call whose event holds the key `"agent_id"` with a value, and that names a
 command in the owner's name, is denied, a `git commit -m` that quotes one too, with `git commit -F
 FILE` as the fix, and every other call goes through with a warning, `systemMessage` for the person
