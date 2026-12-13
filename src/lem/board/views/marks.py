@@ -1,6 +1,7 @@
 """The marks of a task that its card and its header share (`board_pages.card_chips` on `main`):
-a session it lacks or that stopped, a session that waits for the plan limit, red checks, a review
-that left a must-fix before any proposal, and green or not green.
+a session it lacks or that stopped, a session that waits for the plan limit, checks whose newest
+run was red or refused the change, a review that left a must-fix before any proposal, and green or
+not green.
 
 The wait for the plan limit is Lem's, not the owner's: its chip says it in the board's clock time
 with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it. The card's
