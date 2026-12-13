@@ -12,7 +12,10 @@ the read's hold, as it ends his approval (`merge_approval_keys.held`). A task wa
 by the moment of its first authority: his approval's moment, which each carry keeps
 (`merge_approval.moved`), and for the merge agent the moment of the first read of the chain
 that each carry over a rebase or a repair names (`MergeRead.carried_from`), never a carried
-read's own moment, which is the moment of the carry (`carry.moved`).
+read's own moment, which is the moment of the carry (`carry.moved`). His approval after a
+conflict's resolution ended an earlier one ranks by the moment of the earlier one, which the
+landing keeps (`Landing.first_approval`, decision 28), so that the task comes back before each
+task approved after it.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -31,25 +34,32 @@ type Land = Literal["agent", "owner"] | None
 
 class Authority(Frozen, frozen=True, kw_only=True):
     """Whose word holds the task's place in the merge line (`by`: the owner's approval that
-    stands, else the merge agent's read), and the moment of its first authority (`at`)."""
+    stands, else the merge agent's read), the moment of its first authority, by which it ranks
+    (`at`), and the moment since which the authority on record holds (`since`), from which a
+    round on the moved base counts as its run (`merge_recheck.rechecks`). The two differ only
+    for his approval after a conflict's resolution ended an earlier one, which ranks by the
+    earlier one (`Landing.first_approval`)."""
 
     by: By
     at: Moment
+    since: Moment
 
 
 def of(record: Record, land: Land) -> Authority | None:
     """The authority of this task's merge in the merge line, read from the record alone, with
     `land` as the settings give `branch.land` (None where its reader read no settings: the
     proposal's own view of who merges, as `merge.authority` reads it); None when neither the
-    owner's approval stands nor the merge agent's read clears it."""
+    owner's approval stands nor the merge agent's read clears it. His approval that stands
+    ranks by the moment of his first approval that a conflict's resolution ended, while the
+    landing keeps it (`merge_approval.first_of`)."""
     approval = merge_approval.stands(record).standing
     read = cleared(record, land)
-    given = None if approval is None else approval.at
-    moments = [one for one in (given, read) if one is not None]
-    if not moments:
-        return None
-    by: By = "merger" if approval is None else "owner"
-    return Authority(by=by, at=min(moments))
+    if approval is None:
+        return None if read is None else Authority(by="merger", at=read, since=read)
+    since = approval.at if read is None else min(approval.at, read)
+    first = (record.landing or Landing()).first_approval
+    at = since if first is None else min(since, first)
+    return Authority(by="owner", at=at, since=since)
 
 
 def cleared(record: Record, land: Land) -> Moment | None:

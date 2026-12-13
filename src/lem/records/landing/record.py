@@ -127,7 +127,12 @@ class Landing(Frozen, frozen=True, kw_only=True):
     criterion's test that Lem named as broken by the base and not by the polish pass, whose
     files the repair builder may change, and which the pull request lists; no new round and no
     start over clears it, since the branch still holds each repair (a key Lem 0.4.30 reads
-    past; none in a record of that release)."""
+    past; none in a record of that release); `first_approval` is the moment of the owner's
+    first approval that the proposal after a conflict's resolution ended
+    (`merge_approval.first_of`), by which his next approval ranks in the merge line
+    (`front_authority.of`), so that the task comes back before each task approved after it; a
+    start over clears it (a key the release before reads past; none in a record it wrote, whose
+    next approval ranks by its own moment)."""
 
     round: int = 1
     relands: int = 0
@@ -162,3 +167,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     answers: tuple[StopAnswer, ...] = ()
     stop_lists: tuple[StopList, ...] = ()
     base_broken: tuple[BaseBroken, ...] = ()
+    first_approval: Moment | None = None

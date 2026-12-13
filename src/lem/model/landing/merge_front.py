@@ -52,7 +52,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from lem.model.landing.world import World
-    from lem.records.base import Moment, Slug
+    from lem.records.base import Slug
     from lem.records.record import Record
 
 # The statuses in which an authority waits in the line: open, or landing in its recheck.
@@ -121,25 +121,28 @@ def front(records: Iterable[Record], *, land: front_authority.Land) -> Slug | No
     one in its run on the moved base (`merge_recheck.rechecks`), and then the oldest first
     authority; None when none may. An older authority that comes back from its builder's fix
     takes the front only when the task of that run has merged or left the line."""
-    lined: list[tuple[Record, Moment]] = []
+    lined: list[tuple[Record, front_authority.Authority]] = []
     for record in records:
-        moment = approved(record, land)
-        if moment is not None:
-            lined.append((record, moment))
+        found = approved(record, land)
+        if found is not None:
+            lined.append((record, found))
     lined.sort(
         key=lambda pair: (
-            not merge_recheck.rechecks(pair[0], pair[1]),
-            pair[1],
+            not merge_recheck.rechecks(pair[0], pair[1].since),
+            pair[1].at,
             pair[0].task.slug,
         )
     )
     return lined[0][0].task.slug if lined else None
 
 
-def approved(record: Record, land: front_authority.Land) -> Moment | None:
-    """The moment of the first authority of a task that may hold the front; None for any
-    other task. Whether a hold or the review's stop keeps it out is asked first: it is cheap,
-    and the authority need not be judged then."""
+def approved(
+    record: Record, land: front_authority.Land
+) -> front_authority.Authority | None:
+    """The authority of a task that may hold the front, with the moment of its first
+    authority, by which it ranks, and the moment its run on the moved base counts from; None
+    for any other task. Whether a hold or the review's stop keeps it out is asked first: it is
+    cheap, and the authority need not be judged then."""
     landing = record.landing
     if landing is None or record.task.hold is not None:
         return None
@@ -148,7 +151,7 @@ def approved(record: Record, land: front_authority.Land) -> Moment | None:
     found = authority(record, land)
     if found is None or stopped(record):
         return None
-    return found.at
+    return found
 
 
 def resumes(record: Record, world: World) -> Due | None:

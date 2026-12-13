@@ -19,6 +19,11 @@ Three acts write it:
   or keys of the first form, when the reasons' words changed (`moved`);
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
+When a proposal after a conflict's resolution ends it, the landing keeps the moment of his first
+approval (`first_of`, `Landing.first_approval`), and his next approval ranks the task in the
+merge line by that moment (`front_authority.of`; decision 28 of
+`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`).
+
 Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
 the proposal on record, he did not say after it that he reviews this one (`Task.owner_review`),
 the criteria are the ones he approved, each reason it is not green now is one he approved,
@@ -162,13 +167,32 @@ def judgment(
     return merge_approval_keys.new(kept.reason_keys or (), made.reason_keys or ()), True
 
 
+def first_of(landing: Landing, approval: Standing | None) -> Moment | None:
+    """The moment of his first approval that a conflict's resolution ended, after a new
+    proposal whose approval is `approval` (`moved` or a grant), read from the landing as the
+    proposal left it (its `proposed` the new one, its `standing` the one before): when the
+    proposal ends an approval in a round with a resolution (`Landing.resolution`, which each
+    round's start clears), the moment that approval kept across every move, or an earlier one
+    kept before; while his approval moves, is granted again or is still gone, the moment kept;
+    None when it ends in a round with no resolution. His next approval ranks the task in the
+    merge line by it (`front_authority.of`)."""
+    kept, before = landing.first_approval, landing.standing
+    if approval is not None or before is None:
+        return kept
+    resolution = landing.resolution
+    if resolution is None or resolution.before == resolution.after:
+        return None
+    return before.at if kept is None else min(kept, before.at)
+
+
 def ended(why: str) -> OwnerMerge:
     """The judgment that his approval ended, and why."""
     return OwnerMerge(state="ended", why=why)
 
 
 def cleared(landing: Landing, why: str) -> Landing:
-    """The landing with his approval gone at a start over; when one stood, its proposal says
+    """The landing with his approval gone at a start over, and with it the moment of his
+    first approval that a resolution ended (`first_of`); when one stood, its proposal says
     that it ended, and why."""
     proposed = landing.proposed
     # only a standing merge of the owner ends: a proposal he never approved has none
@@ -176,4 +200,4 @@ def cleared(landing: Landing, why: str) -> Landing:
         proposed = replace(
             proposed, owner_merge=ended(f"the landing started over: {why}")
         )
-    return replace(landing, standing=None, proposed=proposed)
+    return replace(landing, standing=None, proposed=proposed, first_approval=None)
