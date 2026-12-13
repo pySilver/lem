@@ -68,10 +68,13 @@ reads each other file of Lem under the `root` that `lem version` prints, since t
 gone. An older release's line whose `--plugin-dir` names the folder of a removed release gets no
 repair of Lem's.
 
-Lem's plugin module (`hooks/mod/`) runs `/reload-plugins` once for each newer release, when no
-turn runs and the prompt box is empty, never with `--force`; a reload that does not take gets one
-line and no second try. The texts in the system prompt stay those of the launch, since nothing
-rewrites its file (above).
+Lem's plugin module (`hooks/mod/`) runs `/reload-plugins lem` once for each newer release in an
+interactive session, when no turn runs and the prompt box is empty, never with `--force`. A reload
+fires no SessionStart hook and unloads the old module, also when the new one fails (Claude Code
+2.1.346, 2026-12-13), so a reload that does not take gets its one line from the app's
+`corrections` hook, at the owner's first prompt from 60 s after the try (`hooks.reloads`), and no
+second try. The texts in the system prompt stay those of the launch, since nothing rewrites its
+file (above).
 
 `lem session open` refuses with `claude-too-old` and the update line, before agterm opens a pane,
 when `claude --version` of the first `claude` on the caller's `PATH` names a release below 2.1.98,
