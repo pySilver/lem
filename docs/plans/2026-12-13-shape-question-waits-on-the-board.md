@@ -13,13 +13,13 @@ Size: full, because a new kind of wait with no task reaches the board, the sideb
 3. The row counts everywhere a task's wait counts: the sidebar, the page title, the phone's icon and `lem waiting` list it with the rows of the tasks: with one task waiting and S's line, the sidebar and `lem waiting` count 2.
    - no test: the count of what waits is a view: count_of in board/counts.py, Counted in board/views/frame/counted.py and the count of lem waiting add the lines to the tasks that wait; it reaches no topic, and no form an older release reads changes: /api/workspaces, which a joined machine of another release reads, keeps its key waits as an int, and lem waiting keeps every old key and only adds lines beside them, so a wrong count costs a number on the board and nothing of a task's record
 4. A click on the row at the Mac brings up the session that asks, although that session carries no task: the click on S's row selects S. On the phone, where the board has no jump, the row reads that the line waits in session S at the Mac.
-   - no test: the click on a line's row only selects the session that asks, through a route of its own (board/acts/line.py), which refuses through the door and from a request that is not local, opens nothing and writes no record and no journal, and select (adapters/terminal_agterm.py) only adds the window of a session outside the command's window; it reaches no topic: no task record is written, no decision of the owner's is taken, and nothing of his is written over; the board's read contract (test_routes_only_read_and_each_page_opens_on_each_state[methods] in tests/unit/board/service/test_read_contract.py) holds the new route to POST alone; the phone's row with no link is 03-waits-through-the-door-390.png in media/
+   - no test: the click on a line's row only selects the session that asks, through a route of its own (board/acts/line.py), which refuses through the door and from a request that is not local, opens nothing and writes no record and no journal, and select (adapters/terminal_agterm.py) only adds the window of a session outside the command's window, and raises that window; it reaches no topic: no task record is written, no decision of the owner's is taken, and nothing of his is written over; the board's read contract (test_routes_only_read_and_each_page_opens_on_each_state[methods] in tests/unit/board/service/test_read_contract.py) holds the new route to POST alone; the phone's row with no link is 03-waits-through-the-door-390.png in media/
 5. The row goes when its line no longer waits, and stays while it does:
    1. S asks "here or new?", and the row shows.
    2. He types "maybe later": no answer Lem reads, S asks the line again, and the row stays.
    3. He types `new`: the open goes on, and the row goes at the board's next look.
    4. Or S closes before he answers: the row goes at the board's next look, and nothing asks him again.
-   - no test: whether a line's row shows or goes changes only a file in .lem/state/lines/: lem task open removes the caller pane's file after the task's record is made, lem session line --off and a later step's line touch only that folder, and the board's duty (board/duties/lines.py) removes a file there only when agterm lists no such pane and the line is older than its own read, and removes nothing when agterm gives no list; a row that stays or goes wrongly costs a row of the board, and the session still asks its line in the terminal; it reaches no topic: no task record is lost or wrong, no decision of the owner's is taken, and nothing of his is written over
+   - no test: whether a line's row shows or goes changes only a file in .lem/state/lines/: lem task open removes the caller pane's file after the task's record is made, lem session line --off and a later step's line touch only that folder, the session-start hook (hooks/open_lines.py) removes a pane's file when another conversation than the one that asked its lines starts in that pane (a /clear, the agent started again), and the board's duty (board/duties/lines.py) removes a file there only when agterm lists no such pane and the line is older than its own read, and removes nothing when agterm gives no list; a row that stays or goes wrongly costs a row of the board, and the session still asks its line in the terminal; it reaches no topic: no task record is lost or wrong, no decision of the owner's is taken, and nothing of his is written over
 6. A Lem of the release before reads every task record and every board look as before while such a wait is on record: Lem 0.4.31 shows its board with S's line waiting, and only the new row is missing.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_open_line_read_by_release.py` in `tests/contract/test_open_line_read_by_release.py`
 7. The board's ruling in `docs/rulings/rulings.md` says that the board shows one row for each task and one for each line of an open that waits for him, with his day 2026-12-13, and `skills/lem/stages/new.md` no longer says that nothing of the open's line goes to the board.
@@ -59,6 +59,11 @@ Today and after, for the line that bit him:
 5. Or S closes first: the board's look does not find S in agterm, in any window of this Mac, so
    the row is not shown; at the next tick of its duties (every 20 seconds) the board's server
    removes the file of S's pane, with a read of agterm of its own (decision 13).
+6. Or he types `/clear` in S, or quits the agent and starts it again there: the new conversation
+   asks no line, and its session-start hook removes the file of S's pane, which keeps the
+   conversation that asked it (`conversation`, Claude Code's session id, or `codex:` and the
+   Codex thread's). A compaction, and a resume of the conversation that asked, keep it; a line
+   that a new conversation writes starts the file again with none of the old lines.
 
 ```mermaid
 stateDiagram-v2
@@ -69,6 +74,7 @@ stateDiagram-v2
   W --> N: "lem task open from S removes the line of the caller's pane"
   W --> N: "lem session line --off from S: he dropped the request"
   W --> N: "the look does not find S in agterm"
+  W --> N: "another conversation starts in S's pane: its session-start hook removes the line"
 ```
 
 The three lines and their writers:
@@ -154,8 +160,9 @@ task's row does (`addons/peers/origin.py`, `found`, through `jump.named`; decisi
    never a list a page keeps, and removes a line's file only when agterm listed no such pane and the line's moment is
    before the moment of that read, so that a line written after the read stays for the next tick;
    a read that does not give the list removes nothing.
-3. **The board's row, its counts and its click.** Criteria 1, 3, 4, 5. Tests after: the row's
-   shape decides which browser case and unit cases hold it. Files: `src/lem/board/views/world.py`
+3. **The board's row, its counts and its click.** Criteria 1, 3, 4, 5. Tests after: each of
+   these criteria reaches no topic and has no test; the pictures of the row in `media/` show it.
+   Files: `src/lem/board/views/world.py`
    and `src/lem/board/views/gather.py` (the world holds the lines), `src/lem/board/pages/snapshot.py`
    (the lines are read at every tick, as the records are, also in `snapshot.with_files` between
    two reads of the terminal (`pages/kept.py`, `Tick.found`), so that a file removed by an open
@@ -178,14 +185,13 @@ task's row does (`addons/peers/origin.py`, `found`, through `jump.named`; decisi
    (`addons/peers/origin.py`, `found`; decision 11); and the port's
    `select` (`src/lem/adapters/terminal_agterm.py`) finds the session in the command's window,
    else in any open window of this Mac (`AgtermLooks.anywhere`), and names its window to agterm
-   (`agtermctl session select --target ID --window WINDOW`), so that S in a second window is
-   selected, as `tell` already reaches it there. A task row's click takes the same `select`.
+   (`agtermctl session select --target ID --window WINDOW`), then raises that window
+   (`agtermctl window select WINDOW`), since agterm's `session select` raises none, so that S in
+   a second window is selected and in sight, as `tell` already reaches it there. A task row's click takes the same `select`.
    Through the door the row has no click. The first column's empty line stays "Nothing waits for you" (decision 14):
    the line shows in the sidebar's list and in the Waits for you view, never in the column; that
    line is false today beside a task with no session too, a defect from before this change, which
-   this task's builder files (rule 6), and does not fix here. The browser
-   case of the Waits for you screen in `tests/browser/test_board_screens.py` is the one case to
-   edit, as AGENTS.md says of a change of a main screen.
+   this task's builder files (rule 6), and does not fix here.
 4. **The documents.** Criterion 7. The writer's task. Files and what the change makes false in
    each:
    - `docs/rulings/rulings.md`, "The board and the pages for him", the bullet "Lem's board is the
@@ -332,9 +338,10 @@ good); the decisions (the pane's key, the liveness by the pane); "What it will n
 
 ## What it will not verify
 
-- A real `/lem new` in agterm with the board open: the journeys level has no agterm, so the
-  browser case shows the row from a written record, and the unit cases drive the commands with
-  the fake terminal (`tests/fakes/terminal.py`).
+- A real `/lem new` in agterm with the board open, and a `/clear` in the session that asks: no
+  case drives the commands, the hook or the row (criteria 1 to 5 have no test); the pictures in
+  `media/` show the row from a written record, and the review's run in a throwaway state folder
+  drove the commands with the worktree's code.
 - A board of Lem 0.4.31 drawn beside a written line: criterion 6's test runs the code of the tag
   `v0.4.31` (the release `plugin.json` names) over a state with a line on disk, the survey and
   the look of what waits, not an installed 0.4.31 and not its page.
