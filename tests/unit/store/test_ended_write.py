@@ -24,8 +24,11 @@ if TYPE_CHECKING:
 
 SLUG = "export-notes"
 ENDED: tuple[Status, ...] = ("landed", "answered", "dropped")
-# Each ended status once: the guard reads the status before the write, never the one after.
-REOPENS = [(ended, "building") for ended in ENDED]
+# Each ended status to a live one, and to each other ended one: a guard that read only whether
+# the status after the write is live would let a landed task be written as dropped.
+REOPENS = [(ended, "building") for ended in ENDED] + [
+    (ended, other) for ended in ENDED for other in ENDED if other != ended
+]
 
 
 def moved_to(status: Status) -> Callable[[Record], Record]:

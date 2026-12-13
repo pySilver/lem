@@ -378,6 +378,10 @@ PROOFS = [
         ProofCase(run_of(0, 0), (NOT_PASSED, UNTESTED), proved=False, holds=False),
         id="c015-passes-on-the-base",
     ),
+    pytest.param(
+        ProofCase(run_of(1, 1), (NOT_PASSED, UNTESTED), proved=False, holds=False),
+        id="c015-fails-on-the-tip",
+    ),
 ]
 
 

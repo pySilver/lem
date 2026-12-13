@@ -1,5 +1,6 @@
 """Where the team's file a landing reads comes from, in real git: the git port tells a name that
-is not there from an object git cannot read (C119 at the port), and the files in the form of the
+is not there from an object git cannot read (C119 at the port), the hook's reader and the app's
+give the bytes of the base that origin's default names (C121), and the files in the form of the
 release before load (X027).
 
 Each case makes a throwaway repository in `tmp_path`. A case whose base is not the checked-out
@@ -16,8 +17,9 @@ import pytest
 
 from fakes.repo import git_env, run_git, write
 from lem.adapters.git_cli import GitCli
+from lem.hooks import team_file
 from lem.ports.faults import Unanswered
-from lem.settings import load, places
+from lem.settings import base, load, places
 from unit.store.before import BEFORE
 
 TEAM = ".lem/settings.toml"
@@ -88,6 +90,23 @@ def test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read(
         with pytest.raises(Unanswered):
             git.show(checkout, rev, "README.md")
     assert git.show(checkout, "refs/heads/gone", TEAM) is None
+
+
+def test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source(
+    tmp_path: Path,
+) -> None:
+    # C121: `main`'s commit names `trunk` the base, and `trunk`'s commit holds a file of its
+    # own: both readers give `trunk`'s, not `main`'s and not the working file
+    checkout = repository(tmp_path, {TEAM: team("main's commit", base="trunk")})
+    with_origins_default(checkout)
+    run_git(checkout, "checkout", "--quiet", "-b", "trunk")
+    held = team("trunk's commit", base="trunk")
+    write(checkout, {TEAM: held})
+    run_git(checkout, "commit", "--quiet", "--all", "--message", "trunk's own")
+    run_git(checkout, "checkout", "--quiet", "-b", "feature")
+    write(checkout, {TEAM: team("the working file")})
+    assert team_file.team_text(str(checkout)) == held
+    assert base.team_text(checkout)[0] == held
 
 
 def tagged(path: str) -> str:

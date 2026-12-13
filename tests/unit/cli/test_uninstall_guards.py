@@ -144,6 +144,29 @@ def test_with_no_terminal_or_after_his_no_nothing_is_removed(
     removal.assert_not_called()
 
 
+def test_a_task_opened_before_the_answer_refuses_the_run(
+    home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C136, the first window: a task opens while the question is open; the run refuses
+    `uninstall-changed` and removes nothing."""
+    root = listed_repo(home, tmp_path / "repo")
+
+    def answered(*_words: object, **_given: object) -> str:
+        tasks.create(root / places.STATE, record(LATE))
+        return command.ALL
+
+    removal = Mock()
+    monkeypatch.setattr(command.os, "isatty", lambda _fd: True)
+    monkeypatch.setattr(ANSWER, answered)
+    monkeypatch.setattr(command, "GitCli", lambda **_given: stub_git())
+    monkeypatch.setattr(command, "removed", removal)
+    with pytest.raises(Refusal) as refused:
+        command.run(command.Call())
+    assert refused.value.code == "uninstall-changed"
+    removal.assert_not_called()
+    assert (places.task_folder(root / places.STATE, LATE) / tasks.RECORD).is_file()
+
+
 def test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home(
     home: Path,
     tmp_path: Path,
@@ -179,7 +202,7 @@ def test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home(
     ]
 
 
-@pytest.mark.parametrize("case", ["his file"])
+@pytest.mark.parametrize("case", ["no removal", "open", "refused", "his file"])
 def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
     tmp_path: Path, case: str
 ) -> None:

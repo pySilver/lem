@@ -25,6 +25,7 @@ from lem.board.duties.memory import Kept
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing, Phase
+from lem.records.tickets import Ticket
 from lem.store import tasks
 from unit.board.duties.world import (
     PULL,
@@ -193,9 +194,13 @@ ROWS: dict[str, Row] = {
         cleaned_only_when_taken,
         {"hold": Blocked(why="a red base", fix="repair the base", since=MOMENT)},
     ),
+    "C197-ticket": partial(
+        cleaned_only_when_taken, {"ticket": Ticket(tracker="linear", id="SHOP-4")}
+    ),
     "C197-feature": partial(
         cleaned_only_when_taken, {"after": ("export-part",)}, feature=True
     ),
+    "C197-part": partial(cleaned_only_when_taken, {"part_of": "notes"}),
     "C197-not-landed": partial(cleaned_only_when_taken, {"status": "open"}),
     "C197-ended": partial(cleaned_only_when_taken, {}, phase="ended"),
     "C197-one-at-a-time": cleaned_one_at_a_time,

@@ -249,6 +249,15 @@ def row_c184_selected(tmp_path: Path) -> None:
     assert terminal.close_calls == [("session-1", True)]
 
 
+def row_c184_adapter(tmp_path: Path) -> None:
+    """The adapter's close with `when_unselected` of the session agterm gives as selected sends
+    no `session close`."""
+    standin = install(tmp_path / "agterm", [OWNER])
+    agterm_of(standin).close("S-MINE", when_unselected=True)
+    assert [call for call in standin.calls() if call[:2] == ["session", "close"]] == []
+    assert [node["id"] for node in standin.sessions()] == ["S-MINE"]
+
+
 def row_c184_unmarked(tmp_path: Path) -> None:
     """The adapter's close with `when_unselected` of a session that agterm lists with no
     `active` key sends no `session close`: an unknown mark is never read as not selected."""
@@ -282,6 +291,7 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "C182-tick": row_c182_tick,
     "C184-not-the-tasks": row_c184_not_the_tasks,
     "C184-selected": row_c184_selected,
+    "C184-adapter": row_c184_adapter,
     "C184-unmarked": row_c184_unmarked,
     "X100": row_x100,
 }

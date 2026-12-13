@@ -1,6 +1,7 @@
 """The load fence of the `reach` hook, called in this process: a call on a machine file whose
 `load` or `slots` is of a kind the app refuses runs as it is (the reach hook prints `{}` for it),
-and the line it offers holds no `lem fence -- ` for a line already fenced or with no test run.
+and the line it offers puts `lem fence -- ` before each test run of the agent's line, past its
+assignments and wrappers, and holds none for a line already fenced or with no test run.
 """
 
 import json
@@ -97,6 +98,20 @@ def test_a_machine_file_the_app_refuses_holds_no_call(
     ("line", "offered"),
     [
         pytest.param("pytest -q", "lem fence -- pytest -q", id="plain"),
+        pytest.param("A=1 pytest -q", "A=1 lem fence -- pytest -q", id="assignment"),
+        pytest.param("env A=1 pytest", "lem fence -- env A=1 pytest", id="env"),
+        pytest.param(
+            "timeout 900 pytest", "lem fence -- timeout 900 pytest", id="timeout"
+        ),
+        pytest.param("time -p pytest", "lem fence -- time -p pytest", id="time"),
+        pytest.param(
+            "pytest a && pytest b",
+            "lem fence -- pytest a && lem fence -- pytest b",
+            id="two-runs",
+        ),
+        pytest.param(
+            "cat ids | pytest -q", "cat ids | lem fence -- pytest -q", id="after-pipe"
+        ),
         pytest.param("lem fence -- pytest", None, id="fenced-already"),
         pytest.param("echo pytest", None, id="no-run"),
     ],

@@ -45,6 +45,8 @@ if TYPE_CHECKING:
 
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
+# The owner's note on the criteria that names a criterion: his No, by the session's read.
+SCOPE = "criterion 2 must also cover empty rows"
 # The receipt `inbox call send_message` prints, so that a call made in spite of a stopped Inbox
 # reads as a send, not as a fault of its output.
 RECEIPT = (
@@ -169,6 +171,25 @@ def test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes(
     assert (took.criteria.reading if took.criteria else None) == reading
     assert approvals(checkout) == ()
     assert [one.state for one in world.ask_of(checkout).questions] == ["open"]
+
+
+def test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one(
+    tmp_path: Path,
+) -> None:
+    """C177, partial: in the Inbox, his note in a reply, then his Yes sent on the criteria's
+    question, approves nothing and keeps the note."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.criteria_task(checkout, FULL, shape=world.SOMEONE)
+    fake = FakePlannotator(session=world.SESSION)
+    world.past_criteria_ask(checkout, fake, world.criteria_named(checkout))
+    first = fake.owner_reply("msg_1", SCOPE)
+    yes = {"msg_1/q-1": ThreadAnswer(selected=("Yes",))}
+    second = fake.owner_answers("msg_1", yes, "Answered 1 question.")
+    took = took_inbox.took(checkout, world.SLUG, second, fake)
+    assert took.criteria is not None
+    assert took.criteria.reading == "note"
+    assert [(one.reply, one.words) for one in took.notes] == [(first, SCOPE)]
+    assert approvals(checkout) == ()
 
 
 # One question of the export's form, which the page at the Mac answers first.
