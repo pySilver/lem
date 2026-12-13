@@ -1,11 +1,12 @@
-"""The one order rule of the open tasks: for each task it is given, what it may do next and why
+"""The one order rule of the open tasks: for each task and each run of the checks it is given,
+what it may do next and why
 (`docs/plans/2026-12-13-one-order-rule-for-the-merge-line-and-the-queue.md`).
 
 Each caller reads its facts as it did, puts them in `Facts`, asks `decide` and takes its old result
 from the steps of the `Order`, so that no caller keeps an order decision of its own. The rule is
 pure: it reads no file, no clock and no process, and takes each fact as an argument. It imports
-only the model, the records and the standard library, and never a module of the model that calls
-it, so that no import cycle forms.
+only the model, the records, msgspec and the standard library, and never a module of the model
+that calls it, so that no import cycle forms.
 
 The queue's turn (`queued`, which `board/duties/queue.py` reads): a queued task gets `turn` when no
 hold keeps it (a question to the owner, a breaker, a block, a park), it is queued after other
@@ -31,11 +32,21 @@ order given kept inside each group. So a caller that asks for one task with the 
 front learns whether the task waits behind it (`held_back`, which `merge_front.resumes` and
 `front_refusal.refusal` ask): no holder, or the task itself, and it goes on (`try`); any other
 holder, and it waits (`behind`).
+
+The runs of the checks (`runs`, which `checks_line.look` and `ours` and `checks_wanted.marked`
+give): which landings another open task waits for, and the order of the machine's line of the
+runs that wait for a place, with the start of a run in it, are the part of `order_runs.py`. A
+run's step carries its whole entry (`Order.runs`), so two runs of one task in one repository are
+two steps; a task's step carries its slug (`Order.of`). The records of a step and of a run sit
+below the rule (`order_step.py`, `line_records.py`).
 """
 
 from operator import attrgetter
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
+from lem.model.landing.line_records import Entry
+from lem.model.landing.order_runs import Runs, ran
+from lem.model.landing.order_step import Kind, Step, Steps
 from lem.model.task import behind, feature_parts
 from lem.records.base import Frozen, Moment, Slug
 from lem.records.record import Record
@@ -43,10 +54,6 @@ from lem.records.record import Record
 if TYPE_CHECKING:
     from lem.records.task import Task
 
-# What a subject may do next: a queued task takes its `turn` or waits (`wait`); a task of the
-# merge line holds the `front`, waits `behind` its holder, or is tried (`try`); a run of the
-# checks starts (`start`), waits `behind` the first in the line, or for a `place`.
-type Kind = Literal["turn", "wait", "front", "behind", "try", "start", "place"]
 TURN = "each task it is queued after landed or was answered, or its session decides a dropped one"
 MOVED = "in its run of the checks on the moved base, it keeps the front until it merges or leaves"
 OLDEST = "its first authority is the oldest of the merge line"
@@ -76,23 +83,14 @@ class Facts(Frozen, frozen=True, kw_only=True):
     """What a caller read, each part empty by default: the records of the repository for the
     queue's turn (`queued`); the tasks whose authority may hold the front (`lined`); the open
     tasks the server may try, in the caller's order (`tried`); the holder of the front, when the
-    caller has it already (`front`)."""
+    caller has it already (`front`); the machine's line of the runs that wait, with the run that
+    looks, the places of its kind and the records of each repository of the line (`runs`)."""
 
     queued: tuple[Record, ...] = ()
     lined: tuple[Lined, ...] = ()
     tried: tuple[Tried, ...] = ()
     front: Slug | None = None
-
-
-class Step(Frozen, frozen=True, kw_only=True):
-    """What one subject may do next, and why: a task by its slug."""
-
-    subject: Slug
-    step: Kind
-    why: str
-
-
-type Steps = tuple[Step, ...]
+    runs: Runs | None = None
 
 
 class Order(Frozen, frozen=True, kw_only=True):
@@ -101,21 +99,36 @@ class Order(Frozen, frozen=True, kw_only=True):
     steps: tuple[Step, ...] = ()
 
     def of(self, kind: Kind) -> tuple[Slug, ...]:
-        """The subjects whose step is `kind`, in the order the steps go."""
-        return tuple(step.subject for step in self.steps if step.step == kind)
+        """The tasks whose step is `kind`, by their slugs, in the order the steps go; a run's
+        step is none of them (`runs`)."""
+        return tuple(
+            step.subject
+            for step in self.steps
+            if step.step == kind and isinstance(step.subject, str)
+        )
+
+    def runs(self) -> tuple[tuple[Entry, Step], ...]:
+        """The steps of the runs of the checks, each with its run's whole entry, in the order the
+        steps go."""
+        return tuple(
+            (step.subject, step)
+            for step in self.steps
+            if isinstance(step.subject, Entry)
+        )
 
 
 def decide(facts: Facts) -> Order:
-    """The step of each task of `facts`, in the order the steps go: the queue's, then the front's,
-    then the tries'. The tries take the holder of the front from `front`, or else from the front's
-    own steps."""
+    """The step of each task and each run of `facts`, in the order the steps go: the queue's, then
+    the front's, then the tries', then the runs'. The tries take the holder of the front from
+    `front`, or else from the front's own steps."""
     front = Order(steps=lined(facts.lined))
     holder = facts.front
     if holder is None:
         holder = next(iter(front.of("front")), None)
     queue = queued(facts.queued)
     tries = tried(facts.tried, holder)
-    return Order(steps=(*queue, *front.steps, *tries))
+    runs = () if facts.runs is None else ran(facts.runs)
+    return Order(steps=(*queue, *front.steps, *tries, *runs))
 
 
 def held_back(slug: Slug, front: Slug | None) -> bool:
