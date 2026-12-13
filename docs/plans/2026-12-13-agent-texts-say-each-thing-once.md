@@ -166,6 +166,12 @@ tasks 4 and 5 fill this part.
 - 10-skill.patch, `skills/lem/SKILL.md`, "In `open`, and in `landed` while the worktree is there":
   main changed this text since 547037dd3 (the server's one wake for the step in `open` comes
   first, and `landed` alone gets no wake), so the patch's words are not main's.
+- 12-land-again.patch, `skills/lem/stages/land-again.md`, "## Step 2 / A review carries over a
+  rebase only when": the code holds it only in part: `model/landing/base.py::judged` keeps
+  `unshown` and the carry, and `model/landing/merge_approval_why.py` ends the owner's merge with
+  `rebased.why_unshown`, but `read` asks for its read with the reason
+  `model/landing/review.py::STALE`, never with the `unshown` reason (`why_unshown` has that one
+  caller); and `stages/land-owner.md` step 8 ("as `stages/land-again.md` says") points at it.
 
 ## Decisions of the plan
 

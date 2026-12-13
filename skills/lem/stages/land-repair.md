@@ -130,9 +130,6 @@ owner's decision only.
   with N, TIP and FLOOR from the brief, and record it as step 5 of `stages/land.md` says. It makes
   no careful call, and the step takes it without one.
 
-It is green when the last round left no must-fix and nothing changed after it but the commits it
-covers (the trim of its tests out of reach, the items of `file`), and not green otherwise.
-
 ## Step 6
 
 `propose` refuses each line under `## Left open` and `## Seen, not filed`, and on the fast track
@@ -182,12 +179,7 @@ them; the review still covers the removal when the builder changed nothing else.
 the owner.
 
 Last, it refuses a body of the pull request over GitHub's limit of 65,536 characters (`size`),
-before the text is published, the branch pushed or the body sent. The body is a short frame: the
-head, the results with the explainer pages, and one line for each decision. The request, the
-criteria, the checks, the notes and each decision's story are in the details beside it, which
-never go to GitHub. Its why gives the body's size, the limit and the body's largest part, by its
-name: `the head`, `the results`, `Decided without a person` or `Decided with the owner`; the step
-refuses again until that part is shorter. The fold `Decided without a person` holds the lines of
+before the text is published, the branch pushed or the body sent. The fold `Decided without a person` holds the lines of
 the notes' `## Decisions` after the record's own, and the step prints the body once more without
 them. When that body fits, the refusal puts no hold, and its fix says so: they are your notes: say
 the same in fewer words in `notes.md` and run the step again; none of it is a commit. When that
@@ -200,9 +192,7 @@ hold for the owner" of `stages/land.md` says.
 An edit of the body after the proposal (the merge review's lines, the line of a decision taken for
 the owner later, `lem land merged`) adds its lines to the text GitHub holds, and is refused the
 same way before it is sent: `text`, with a why that gives the size, its larger part
-(`the text on GitHub` or `the merge's lines`) and what to cut. The merge's lines are each line the
-edit needs, those GitHub holds already and those it adds, each with its line break; the rest is
-the text on GitHub. A decision logged later passes that why on. The text waits on record, and the
+(`the text on GitHub` or `the merge's lines`) and what to cut. A decision logged later passes that why on. The text waits on record, and the
 merge agent's call to the owner waits with it. Do not give the same reply again: it makes the same
 refusal. When the merge's lines alone fit, the cut is his, whichever part is larger: he shortens
 the text on GitHub, his own words or a body an earlier release of Lem wrote. Tell him in one line,
