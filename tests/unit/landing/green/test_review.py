@@ -1,5 +1,5 @@
-"""The review and the pull request: rows C005, C007, C014 and C015 of the merged list of the new
-suite. Each case reads the keys of what the code gives (a
+"""The review and the pull request: rows C005, C007, C008 (the review's floor), C014 and C015 of
+the merged list of the new suite. Each case reads the keys of what the code gives (a
 refusal's code, a flag, a reason's kind and subject), never its words; a text the pull request
 must hold comes from the record or from the module's own function or constant."""
 
@@ -20,6 +20,7 @@ from lem.app.landing import (
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     base,
+    careful,
     carry,
     checks,
     checks_red,
@@ -164,6 +165,49 @@ def test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused(
     assert kept == tuple((one.name, one.holds) for one in given)
 
 
+# C008: the floor of the review of an edit of `.lem/settings.toml` on the standard track.
+
+SETTINGS = careful.Edits(
+    settings=careful.Seen(
+        touched=True, base='[branch]\nbase = "main"\n', tip='[branch]\nbase = "dev"\n'
+    )
+)
+RAN = (Named(name="security", why="the diff reads a token"),)
+
+
+class FloorCase(NamedTuple):
+    """The settings the change edits, the review's kind, and what `review.decide` gives: the
+    refusal's code, or the floor the review is recorded under."""
+
+    edits: careful.Edits
+    said: Said
+    code: str | None
+    floor: str | None = None
+
+
+FLOORS = [
+    pytest.param(
+        FloorCase(SETTINGS, said(kind="full", ran=RAN), None, floor="full"),
+        id="c008-settings-edit-full-set",
+    ),
+]
+
+
+@pytest.mark.parametrize("case", FLOORS)
+def test_an_edit_of_the_settings_gets_the_full_set_at_the_least(
+    case: FloorCase,
+) -> None:
+    record = unreviewed(full())
+    facts = review_due.Facts(careful=careful.reasons(record, case.edits))
+    made = review.decide(record, world(), case.said, facts)
+    if case.code is not None:
+        assert isinstance(made, Refusal), made
+        assert made.code == case.code
+        return
+    assert isinstance(made, Reviewed), made
+    assert made.floor == case.floor
+
+
 # C007: a review of an older tip covers no new tip, unless git showed a carry.
 
 NEW = "2" * 40
@@ -190,6 +234,11 @@ class CarryCase(NamedTuple):
 
 
 CARRIES = [
+    pytest.param(
+        CarryCase(TREE, OTHER, carried=False),
+        id="c007-reviewed-merge-is-another-tree",
+    ),
+    pytest.param(CarryCase(None, None, carried=False), id="c007-no-merge"),
     pytest.param(
         CarryCase(OTHER, TREE, carried=False, unshown=("a.txt",), differ=("a.txt",)),
         id="c007-tip-before-not-shown",
@@ -381,6 +430,10 @@ PROOFS = [
     pytest.param(
         ProofCase(run_of(1, 1), (NOT_PASSED, UNTESTED), proved=False, holds=False),
         id="c015-fails-on-the-tip",
+    ),
+    pytest.param(
+        ProofCase(run_of(1, 0), (NOT_PASSED, UNTESTED), proved=False, holds=False),
+        id="c015-fails-on-the-tip-passes-on-the-base",
     ),
 ]
 

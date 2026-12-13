@@ -1,7 +1,7 @@
 """`lem init`, `lem path` and `lem settings show` through the command, in a repository a test
-makes: the team's file init writes, what it refuses, and the places Lem reads. The base the owner
-names is a call of init's function (`setup.initialized`); the import of the old team file is a
-call of the step init runs under its lock (`setup.initialized_in`)."""
+makes: the team's file init writes, what it refuses, and the places Lem reads. The order in which init takes the base is a call of its function
+(`setup.initialized`); the owner's ignore lines init keeps, and the import of the old team file,
+are calls of the step init runs under its lock (`setup.initialized_in`)."""
 
 import os
 import re
@@ -66,8 +66,8 @@ def test_init_refuses_a_checkout_whose_base_it_cannot_tell(tmp_path: Path) -> No
 
 @pytest.mark.parametrize(
     ("named", "base"),
-    [("release", "release")],
-    ids=("base-named",),
+    [("release", "release"), (None, "trunk")],
+    ids=("base-named", "origin-head"),
 )
 def test_init_takes_the_base_named_then_origins_default_never_the_checkouts_branch(
     tmp_path: Path, named: str | None, base: str
@@ -160,6 +160,24 @@ def test_path_gives_one_absolute_path_from_any_folder_of_the_checkout(
     }
 
 
+def test_path_of_the_rulings_from_a_tasks_worktree_is_the_main_checkouts(
+    tmp_path: Path,
+) -> None:
+    team = b"[branch]\nbase = 'main'\n[paths]\nrulings = 'notes/rulings.md'\n"
+    repo = RealRepo.init(tmp_path / "repo", {".lem/settings.toml": team})
+    worktree = tmp_path / "task"
+    run_git(repo.checkout, "worktree", "add", "--quiet", "-b", "lift", str(worktree))
+    (worktree / ".lem" / "settings.toml").write_text(
+        "[branch]\nbase = 'main'\n[paths]\nrulings = 'mine/rulings.md'\n"
+    )
+    run_git(worktree, "commit", "--quiet", "--all", "--message", "my own rulings")
+    found = lem("path", "rulings", cwd=worktree).result()
+    assert found == {
+        "path": str((repo.checkout / "notes" / "rulings.md").resolve()),
+        "exists": False,
+    }
+
+
 def test_origin_is_the_checkouts_own_whatever_the_environment_names(
     tmp_path: Path,
 ) -> None:
@@ -195,6 +213,18 @@ def initialized_in(checkout: Path, base: str) -> Initialized:
     folder."""
     environ = {"PATH": os.environ["PATH"], "HOME": str(checkout.parent / "home")}
     return setup.initialized_in(checkout, base, "no", environ)
+
+
+def test_init_keeps_the_owners_ignore_lines_and_adds_each_missing_line_of_lems_once(
+    tmp_path: Path,
+) -> None:
+    checkout = tmp_path / "checkout"
+    ignore = checkout / ".lem" / ".gitignore"
+    ignore.parent.mkdir(parents=True)
+    ignore.write_text("# my exports\nexport-*\nstate/\n")
+    made = initialized_in(checkout, "main")
+    assert made.ignore == str(ignore)
+    assert ignore.read_text() == "# my exports\nexport-*\nstate/\nsettings.local.toml\n"
 
 
 def test_an_import_keeps_the_owners_newer_choice_and_the_old_file_until_the_new_is_written(

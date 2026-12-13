@@ -46,6 +46,19 @@ def mark_of(approval: Approval) -> str | None:
     ("approval", "moves"),
     [
         pytest.param(
+            replace(APPROVED, criteria=(replace(LINE, text="Hide the gift note."),)),
+            True,
+            id="a-changed-criterion-moves-it",
+        ),
+        pytest.param(
+            replace(
+                APPROVED,
+                criteria=(replace(LINE, case=("1. The clerk exports June.",)),),
+            ),
+            True,
+            id="a-changed-case-step-moves-it",
+        ),
+        pytest.param(
             replace(APPROVED, size="small"), True, id="a-changed-size-moves-it"
         ),
         pytest.param(
@@ -105,6 +118,9 @@ OUT_OF_ORDER = documented("full", TWO).replace("\n2. ", "\n3. ")
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
+        pytest.param(
+            documented("full", TWO), ("full", TWO), id="the-documented-form-reads-back"
+        ),
         pytest.param(FENCED, ("full", (LINE,)), id="a-fence-is-no-criterion"),
         pytest.param(
             OUT_OF_ORDER, ("criteria-form",), id="numbers-out-of-order-are-refused"

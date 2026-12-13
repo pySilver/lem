@@ -103,7 +103,7 @@ def test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest(
     assert said in f"{found.why} {found.fix}"
 
 
-@pytest.mark.parametrize("place", ["local"])
+@pytest.mark.parametrize("place", ["local", "home"])
 @pytest.mark.parametrize(
     "line",
     ["land = 'agent'", "base = 'main'", "protected = ['main']"],
@@ -122,14 +122,17 @@ OWNER = "[branch]\nland = 'owner'\n"
 # The files of a case, who merges, the file that says so, and whether only his own files do.
 LAND_ROWS = (
     ({"team": f"{BASE}land = 'agent'\n", "local": OWNER}, "owner", LOCAL, True),
+    ({"team": f"{BASE}land = 'agent'\n", "home": OWNER}, "owner", HOME, True),
     ({"team": f"{BASE}land = 'owner'\n"}, "owner", TEAM, False),
+    ({"team": f"{BASE}land = 'owner'\n", "local": OWNER}, "owner", LOCAL, False),
+    ({"team": f"{BASE}land = 'agent'\n"}, "agent", TEAM, False),
 )
 
 
 @pytest.mark.parametrize(
     ("files", "land", "source", "own"),
     LAND_ROWS,
-    ids=("local", "team"),
+    ids=("local", "home", "team", "team-and-local", "team-agent"),
 )
 def test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent(
     tmp_path: Path,
@@ -163,7 +166,7 @@ def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
     )
 
 
-@pytest.mark.parametrize("name", [TEAM], ids=("team",))
+@pytest.mark.parametrize("name", [LOCAL, TEAM], ids=("local", "team"))
 def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path, name: str) -> None:
     setup = given(tmp_path)
     (setup.checkout / name).write_bytes(b"[naps]\non = false # \xff\n")

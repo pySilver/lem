@@ -17,7 +17,7 @@ import pytest
 from lem.cli import lazy
 from lem.cli.land import next as due
 from lem.kernel import logs
-from lem.kernel.envelope import Envelope, Refused
+from lem.kernel.envelope import Envelope, Failed, Refused
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -27,6 +27,7 @@ type Words = tuple[str, ...]
 type Seen = Callable[[str, str, Path], None]
 
 REFUSED = Refused(code="moved", why="the head moved", fix="read the head again")
+FAILED = Failed(line="the record is torn", log="/tmp/lem-test/lem.log")
 
 
 def called(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, str, str]:
@@ -43,6 +44,11 @@ def one_envelope(out: str) -> dict[str, object]:
     said = json.loads(out)
     assert isinstance(said, dict)
     return said
+
+
+def wrong_call(out: str, err: str, log: Path) -> None:
+    """Click's own error, on standard error, and nothing on standard output."""
+    assert (out, bool(err)) == ("", True)
 
 
 def the_envelope(given: Envelope) -> Seen:
@@ -85,6 +91,10 @@ class Case:
 NOT_OK = Envelope(ok=False)
 CASES = [
     pytest.param(
+        Case(("land", "next", "x", "--no-such-option"), 2, wrong_call),
+        id="C203-wrong-call",
+    ),
+    pytest.param(
         Case(
             ("land", "next", "x"),
             1,
@@ -92,6 +102,15 @@ CASES = [
             returns(Envelope(ok=False, refusal=REFUSED)),
         ),
         id="C203-returned-refusal",
+    ),
+    pytest.param(
+        Case(
+            ("land", "next", "x"),
+            3,
+            the_envelope(Envelope(ok=False, fault=FAILED)),
+            returns(Envelope(ok=False, fault=FAILED)),
+        ),
+        id="C203-returned-fault",
     ),
     pytest.param(
         Case(("land", "next", "x"), 3, logged_fault, returns(NOT_OK)),

@@ -175,6 +175,31 @@ def test_the_worker_checks_the_origin_worktree_before_it_sends(
     assert not path.exists()
 
 
+def test_the_worker_sends_nothing_for_a_worktree_of_another_repository(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    other = tmp_path / "other"
+    gitdir = other / ".git" / "worktrees" / "theirs"
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n")
+    (other / ".lem").mkdir()
+    (other / ".lem" / "settings.toml").write_text("")
+    theirs = tmp_path / "theirs"
+    (theirs / ".lem").mkdir(parents=True)
+    (theirs / ".lem" / "settings.toml").write_text("")
+    (theirs / ".git").write_text(f"gitdir: {gitdir}\n")
+    path = waiting(where.state)
+    path.write_bytes(handoff.correction({"session_id": "c1"}, str(theirs), PROMPT))
+
+    jev = Jev(0.99)
+    done = worker.worked(path, home(tmp_path / "config"), NOW, jev.asker())
+    assert done.queued is False
+    assert jev.sent == []
+    assert not (where.state / queue.QUEUE).exists()
+    assert not path.exists()
+
+
 @pytest.mark.parametrize("redirected", [False, True])
 def test_the_worker_refuses_waiting_files_outside_the_workspace_queue(
     tmp_path: Path, *, redirected: bool

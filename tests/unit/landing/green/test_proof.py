@@ -88,6 +88,10 @@ def held(*, problem: bool, red_on_base: bool, green_on_tip: bool = True) -> Seen
 NO_REASON = Criterion(number=2, text="The file has one line.")
 PROOFS = [
     pytest.param(
+        ProofCase(held(problem=True, red_on_base=True, green_on_tip=False), branch=2),
+        id="c016-fails-on-the-branch",
+    ),
+    pytest.param(
         ProofCase(held(problem=True, red_on_base=True), on_base=126),
         id="c016-cannot-start-on-the-base-126",
     ),

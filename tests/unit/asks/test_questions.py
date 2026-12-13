@@ -1,11 +1,12 @@
-"""Where a question of a task goes, once, and what reads as the owner's answer: the rows C171,
-C176, C177 and X081 of the merged list's area "11 Questions and sessions"
+"""Where a question of a task goes, once, and what reads as the owner's answer: the rows C170,
+C171, C172, C176, C177 and X081 of the merged list's area "11 Questions and sessions"
 (`docs/plans/2026-12-10-suite-questions-and-sessions.md`, task 1).
 
-The table test `questions` holds the rows of a question's send that no other test catches: an
-Inbox question goes to the task's thread once, by its key, and a question of a talk is sent by
-no path. The place of a question, the withdrawal of a typed answer and the first answer that
-stays are held by the other tests of `tests/unit/asks`. The fake counts each call of its `send`
+The table test `questions` holds the rows of a question's place and send that no other test
+catches: in a talk it waits in the task's session; an Inbox question goes to the task's thread
+once, by its key; a question of a talk is sent by no path; and his first answer stays. The
+place of an Inbox question and the withdrawal of a typed answer are held by the other tests of
+`tests/unit/asks`. The fake counts each call of its `send`
 (`FakePlannotator.sends`), since a second send of the same key gives back the first message and
 `messages` alone cannot tell the two apart."""
 
@@ -45,6 +46,7 @@ if TYPE_CHECKING:
 
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
+LINE = "Keep the empty cell for a missing note?"
 CRITERIA = f"Approve the criteria of {world.SLUG}?"
 # The owner's note on the criteria that names a criterion: his No, by the session's read.
 SCOPE = "criterion 2 must also cover empty rows"
@@ -60,6 +62,23 @@ def asked(checkout: Path, fake: FakePlannotator, text: str) -> Ask:
     """`lem ask put` of the session with `text`: the ask as the record holds it after."""
     world.put_ask(checkout, fake, world.ask_file(checkout.parent / "session", text))
     return world.ask_of(checkout)
+
+
+def in_a_talk(tmp_path: Path, fake: FakePlannotator) -> None:
+    """C170: in a talk (the interview) the question waits in the task's session: nothing is
+    sent, it is on record in the session's place, and the session's `lem ask show` gives it as
+    waiting."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.task(checkout)
+    said = world.put_ask(
+        checkout, fake, world.ask_file(tmp_path / "session", world.LINE_ASK)
+    )
+    ask = world.ask_of(checkout)
+    assert (ask.place, ask.receipt, said.say) == ("session", None, LINE)
+    shown = world.show_asks(checkout, fake)
+    assert [(one.id, one.open) for one in shown.asks] == [(ask.id, (f"{ask.id}/1",))]
+    assert shown.sent == ()
+    assert fake.sends == []
 
 
 def sent_once(tmp_path: Path, fake: FakePlannotator) -> None:
@@ -88,9 +107,28 @@ def never_sent(tmp_path: Path, fake: FakePlannotator) -> None:
     assert fake.sends == []
 
 
+def first_answer_stays(tmp_path: Path, fake: FakePlannotator) -> None:
+    """C172: his answer typed in the session stays with its source when a later reply of his
+    in the Inbox says another option: the reply records nothing."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    ask = asked(checkout, fake, world.TWO_ASK)
+    typed = Typed(question=f"{ask.id}/1", words="A")
+    took_typed.took(checkout, world.SLUG, typed, fake)
+    reply = fake.owner_reply("msg_1", "B")
+    late = Typed(question=f"{ask.id}/1", words="B", reply=reply)
+    took = took_typed.took(checkout, world.SLUG, late, fake)
+    assert took.recorded == ()
+    answer = world.ask_of(checkout).questions[0].answer
+    assert answer is not None
+    assert (answer.words, answer.source) == ("A", "typed")
+
+
 ROWS: tuple[tuple[str, Callable[[Path, FakePlannotator], None]], ...] = (
+    ("C170-session", in_a_talk),
     ("C171-sent-once", sent_once),
     ("C171-session-never-sent", never_sent),
+    ("C172-first-answer-stays", first_answer_stays),
 )
 
 
@@ -191,23 +229,32 @@ def test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes(
     assert [one.state for one in world.ask_of(checkout).questions] == ["open"]
 
 
+@pytest.mark.parametrize(
+    ("note", "reading", "approved"),
+    [
+        pytest.param(SCOPE, "note", (), id="a-note-then-a-yes"),
+        pytest.param(None, "yes", (1,), id="a-yes-alone"),
+    ],
+)
 def test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one(
-    tmp_path: Path,
+    tmp_path: Path, note: str | None, reading: str, approved: tuple[int, ...]
 ) -> None:
     """C177, partial: in the Inbox, his note in a reply, then his Yes sent on the criteria's
-    question, approves nothing and keeps the note."""
+    question, approves nothing and keeps the note; the same Yes alone approves."""
     checkout = world.workspace(tmp_path / "shop")
     world.criteria_task(checkout, FULL, shape=world.SOMEONE)
     fake = FakePlannotator(session=world.SESSION)
     world.past_criteria_ask(checkout, fake, world.criteria_named(checkout))
-    first = fake.owner_reply("msg_1", SCOPE)
+    first = fake.owner_reply("msg_1", note) if note else None
     yes = {"msg_1/q-1": ThreadAnswer(selected=("Yes",))}
     second = fake.owner_answers("msg_1", yes, "Answered 1 question.")
     took = took_inbox.took(checkout, world.SLUG, second, fake)
     assert took.criteria is not None
-    assert took.criteria.reading == "note"
-    assert [(one.reply, one.words) for one in took.notes] == [(first, SCOPE)]
-    assert approvals(checkout) == ()
+    assert took.criteria.reading == reading
+    assert [(one.reply, one.words) for one in took.notes] == (
+        [(first, note)] if note else []
+    )
+    assert approvals(checkout) == approved
 
 
 # One question of the export's form, which the page at the Mac answers first.

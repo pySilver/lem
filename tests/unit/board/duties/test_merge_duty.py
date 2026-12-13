@@ -1,6 +1,7 @@
 """Who the board server merges a task for (`board/duties/merge.py`, `merger_of`): none while a
-release hold stops the task, while a merge call waits in the forge's queue, or while this server
-runs the task's merge."""
+release hold stops the task, while a merge call waits in the forge's queue, while this server
+runs the task's merge, or while the forge calls the request conflicting at another head; else the
+merge agent, when its read says merge."""
 
 from typing import TYPE_CHECKING
 
@@ -39,10 +40,17 @@ def landing_with(found: Record, **fields: object) -> Record:
     return replace(found, landing=replace(landing, **fields))
 
 
+def conflicting(head: str = TIP) -> forge.Look:
+    """The forge's last look, which calls the task's pull request conflicting at `head`."""
+    seen = forge.Seen(head=head, mergeable=forge.CONFLICTING)
+    return forge.Look(seen={SLUG: seen})
+
+
 QUEUED = MergeAccepted(tip=TIP, at=MOMENT, queued="2", by="merger", via="server")
 RELEASE = ReleaseHold(began="0.4.1", running="0.4.27", say="two back", since=MOMENT)
 # Each task, the forge's last look, the merges this server runs, and whom it merges for.
 MERGERS: dict[str, tuple[Record, forge.Look, frozenset[str], Merger | None]] = {
+    "the merge agent's read says merge": (agents(), LOOK, frozenset(), "merger"),
     "a release two back": (task_with(agents(), hold=RELEASE), LOOK, frozenset(), None),
     "a queue receipt": (
         landing_with(agents(), accepted=QUEUED),
@@ -51,6 +59,12 @@ MERGERS: dict[str, tuple[Record, forge.Look, frozenset[str], Merger | None]] = {
         None,
     ),
     "this server runs its merge": (agents(), LOOK, frozenset({SLUG}), None),
+    "a conflict at another head": (
+        agents(),
+        conflicting("e" * 40),
+        frozenset(),
+        "merger",
+    ),
 }
 
 

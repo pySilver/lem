@@ -1,8 +1,9 @@
 """The table test `sessions` of the merged list: a hand-over that refuses a stale, wrong-phase,
-same-phase or other task's file (C180), no focus and no select from the server (C182), no close
-of a session that is not the task's, that the owner looks at or that agterm gives no selected
-mark for (C184), a tree with no result that is "cannot read" (X100), and a close that never
-takes an entry with no selected mark as unselected (the plan's criterion 2).
+same-phase or other task's file (C180), one session while it lives (C181), no focus and no
+select or close from the server (C182), no close of a session that is not the task's or that the
+owner looks at (C184), a tree with no result that is "cannot read" (X100), and a close that never
+takes an entry with no selected mark as unselected (the plan's criterion 2). And X079: the
+copied talk writes only `talk.md` in the state folder, whose ignore file holds `*`.
 
 The rows of the agterm adapter run it against the stand-in of `agtermctl`
 (`tests/contract/agterm_standin.py`), so the tree is decoded as Lem decodes agterm's own.
@@ -20,7 +21,9 @@ from fakes import sessions as on_record
 from fakes.records import MOMENT
 from lem.adapters import terminal_agterm
 from lem.adapters.agterm_tree import nodes_of
-from lem.app.sessions import acts, closing, closing_job, handing, log, opening
+from lem.adapters.claude_talk import Turn
+from lem.app.sessions import acts, closing, closing_job, handing, log, opening, talking
+from lem.board.acts import going
 from lem.board.duties import runner
 from lem.board.duties.memory import Kept
 from lem.kernel.errors import Refusal
@@ -28,6 +31,7 @@ from lem.ports.faults import Unanswered
 from lem.ports.harness import Signs, Transcript
 from lem.ports.place import Place
 from lem.ports.terminal import Opening, Pane, Unreadable
+from lem.records.journal.task import OwnerAct
 from lem.records.sessions import SessionLine
 from lem.store import tasks
 from unit.board.duties.world import duty_of
@@ -143,6 +147,36 @@ def row_c180_other(tmp_path: Path) -> None:
     """A handoff whose first line names another task."""
     other = HANDOFF.replace("task: gift-note", "task: other-task")
     assert handed_with(tmp_path, other) == "handoff-form"
+
+
+def row_c181_open(tmp_path: Path) -> None:
+    """A second open while the first session lives gives that session and opens none."""
+    terminal = with_caller()
+    here = opened_in(tmp_path, terminal)
+    again = opening.open_session(here, SLUG, "dead", None, LATER)
+    assert (again.session, again.already) == ("session-1", True)
+    assert len(terminal.openings) == 1
+
+
+def owner_acts(here: Here) -> int:
+    """How many of the owner's acts the task's journal holds."""
+    journal = tasks.read(here.where.state, SLUG).journal
+    return sum(isinstance(entry, OwnerAct) for entry in journal)
+
+
+def row_c181_board(tmp_path: Path) -> None:
+    """The board's click opens a session for a task none carries, and the next click goes to
+    it, with no second open and no second act of the owner on record."""
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, status="shaping")
+    first = going.gone_to(here, SLUG, "local", MOMENT)
+    assert len(terminal.openings) == 1
+    assert first != going.SWITCHED
+    assert terminal.openings[0].name in first
+    assert going.gone_to(here, SLUG, "local", LATER) == going.SWITCHED
+    assert len(terminal.openings) == 1
+    assert owner_acts(here) == 1
 
 
 def agterm_of(standin: Standin) -> terminal_agterm.AgtermTerminal:
@@ -342,6 +376,8 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "C180-phase": row_c180_phase,
     "C180-same": row_c180_same,
     "C180-other": row_c180_other,
+    "C181-open": row_c181_open,
+    "C181-board": row_c181_board,
     "C182-flag": row_c182_flag,
     "C182-tick": row_c182_tick,
     "C184-not-the-tasks": row_c184_not_the_tasks,
@@ -357,3 +393,25 @@ ROWS: dict[str, Callable[[Path], None]] = {
 @pytest.mark.parametrize("row", ROWS)
 def test_sessions(row: str, tmp_path: Path) -> None:
     ROWS[row](tmp_path)
+
+
+def test_x079_the_copied_talk_writes_only_talk_md_in_the_state_folder(
+    tmp_path: Path,
+) -> None:
+    """With the state folder's ignore file gone, the copy of the talk makes it again with `*`
+    and adds no file but `talk.md`."""
+    here = here_of(tmp_path)
+    made(here)
+    state = here.where.state
+    ignore = state / ".gitignore"
+    ignore.unlink()
+    before = {path.relative_to(state) for path in state.rglob("*")}
+    turns = (
+        Turn(who="owner", at="2026-11-25T10:00:00Z", text="add a gift note"),
+        Turn(who="lem", at="2026-11-25T10:00:10Z", text="Which page?"),
+    )
+    talking.copied(here, SLUG, turns, ("add a gift", ()))
+    after = {path.relative_to(state) for path in state.rglob("*")}
+    talk = here.folder(SLUG).relative_to(state) / talking.TALK
+    assert after - before == {talk, ignore.relative_to(state)}
+    assert ignore.read_text() == "*\n"

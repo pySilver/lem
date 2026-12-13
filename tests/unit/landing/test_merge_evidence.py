@@ -1,8 +1,8 @@
 """The evidence a merge reads again under the merge lock, against the owner's own word
 (`model/landing/merge.py`, `decide`; `merge_evidence.py`; `destination.py`, `same_pull`;
-`checks.py`, `holds`): his word for the proposed tip merges nothing on red checks, or through a
-pull request of another number at the same URL. The merge agent merges nothing into a protected
-base.
+`checks.py`, `holds`): his word for the proposed tip merges nothing on red checks, into a base
+that is now protected, or through a pull request of another number at the same URL. The merge
+agent merges nothing into a protected base either.
 
 The kept property tests of `tests/model/test_merge.py` hold the rest of these rows: a merge goes
 only through the open request at the proposed tip Lem pushed, at its URL and into the task's
@@ -34,6 +34,12 @@ ROWS: dict[str, tuple[Record, World, str, tuple[str, ...]]] = {
         facing(),
         "checks-changed",
         (TIP,),
+    ),
+    "a protected base": (
+        opened(),
+        facing(rules=PROTECTED),
+        "protected",
+        (PROTECTED.base,),
     ),
     "another number at the same URL": (
         opened(),

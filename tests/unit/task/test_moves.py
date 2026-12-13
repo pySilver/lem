@@ -1,6 +1,6 @@
-"""The table test `moves` of the merged list: where `lem task move` may take a task (C073), the
-literal matrix of the table of statuses, its refusals of a move out of an ended status and into the
-landing's own statuses among its cells; and each copy of the ended set equal to the table's (X021).
+"""The table test `moves` of the merged list: where `lem task move` may take a task (C073), that
+an ended task stays ended (C074) with each copy of the ended set equal to the table's (X021), and
+that only `lem land` moves a task into the landing's own statuses (C075).
 
 C076, the store's refusal of a write that reopens an ended task, is the case of
 `tests/unit/store/test_ended_write.py`.
@@ -48,6 +48,7 @@ answered      e      e       e        e       e     e      e     e       e      
 dropped       e      e       e        e       e     e      e     e       e       e
 """
 CODES = {"+": None, "m": "move", "e": "ended"}
+WHY = "the landing's refusal named a start over"
 # Each copy of the ended set, by its module: a copy that changes alone fails, and a new copy
 # fails the sweep until it joins this list.
 COPIES = (
@@ -99,6 +100,19 @@ def row_c073() -> None:
     assert found == expected
 
 
+def row_c074() -> None:
+    """Every move out of an ended status is refused as `ended`, with and without a start over."""
+    found = {
+        (now, status, start_over): code(now, status, start_over)
+        for now in STATUSES
+        if now in table.ENDED
+        for status in STATUSES
+        for start_over in (None, WHY)
+    }
+    assert set(found.values()) == {"ended"}
+    assert len(found) == 60
+
+
 def assigned(path: Path) -> bool:
     """Whether the module at `path` binds the name `ENDED` at its top level."""
     for node in ast.parse(path.read_text(encoding="utf-8")).body:
@@ -147,7 +161,32 @@ def row_x021() -> None:
     assert set(STATUSES) == set(covered)
 
 
-ROWS = {"C073": row_c073, "X021": row_x021}
+def row_c075() -> None:
+    """A move into `landing`, `open` or `landed` is refused for every task that has not ended,
+    with or without a start over; a start over gives a task with its landing back to `ready`,
+    and no other task."""
+    into = {
+        (now, status, start_over): code(now, status, start_over)
+        for now in STATUSES
+        if now not in table.ENDED
+        for status in ("landing", "open", "landed")
+        for start_over in (None, WHY)
+    }
+    assert set(into.values()) == {"move"}
+    assert len(into) == 42
+    back = {now: code(now, "ready", WHY) for now in STATUSES if now not in table.ENDED}
+    assert back == {
+        "queued": "start-over",
+        "shaping": "start-over",
+        "building": "start-over",
+        "planned": "start-over",
+        "ready": "start-over",
+        "landing": None,
+        "open": None,
+    }
+
+
+ROWS = {"C073": row_c073, "C074": row_c074, "X021": row_x021, "C075": row_c075}
 
 
 @pytest.mark.parametrize("row", ROWS)

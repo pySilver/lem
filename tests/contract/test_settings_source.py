@@ -1,8 +1,8 @@
 """Where the team's file a landing reads comes from, in real git: the git port tells a name that
 is not there from an object git cannot read (C119 at the port), the hook's reader and the app's
 give the bytes of the same source (C121): the working file on the base or with no commit of the
-file, else the commit of the base that origin's default names; and the files in the form of the
-release before load (X027).
+file, else the commit of the base that origin's default names; a task's branch changes nothing
+the landing reads (C125); and the files in the form of the release before load (X027).
 
 Each case makes a throwaway repository in `tmp_path`. A case whose base is not the checked-out
 branch records origin's default branch, `main` (`with_origins_default`), as a clone does.
@@ -17,20 +17,31 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
+from fakes.records import MOMENT, record
 from fakes.repo import git_env, run_git, write
 from lem.adapters.git_cli import GitCli
+from lem.app.landing import frame, jev_items, propose_seen, review, review_brief
+from lem.app.landing import world as landing_world
 from lem.hooks import team_file
+from lem.model.landing.world import World
 from lem.ports.faults import Unanswered
 from lem.settings import base, load, places
+from lem.store import places as store_places
 from unit.store.before import BEFORE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from lem.store.places import Workspace
+
 TEAM = ".lem/settings.toml"
 # This repository, whose tag of the release before X027 reads.
 ROOT = Path(__file__).resolve().parents[2]
 TOML_BLOCK = re.compile(r"^```toml\n(.*?)^```", re.DOTALL | re.MULTILINE)
+# The task's branch of C125, the main checkout's topic and the one the branch adds.
+LIFT = "feature/lift"
+GUARD = "money stays whole"
+ADDED = "nothing else matters"
 
 
 def team(*topics: str, base: str = "main", land: str = "agent") -> bytes:
@@ -105,6 +116,19 @@ def on_the_base(folder: Path) -> tuple[Path, bytes]:
     return checkout, working
 
 
+def off_with_origins_head(folder: Path) -> tuple[Path, bytes]:
+    """HEAD on `feature`, whose commit and working file name `feature` the base, and origin's
+    default branch `main`: origin's default comes first, so `main`'s commit counts."""
+    held = team("the base's commit")
+    checkout = repository(folder, {TEAM: held})
+    with_origins_default(checkout)
+    run_git(checkout, "checkout", "--quiet", "-b", "feature")
+    write(checkout, {TEAM: team("feature's commit", base="feature")})
+    run_git(checkout, "commit", "--quiet", "--all", "--message", "names itself")
+    write(checkout, {TEAM: team("the working file", base="feature")})
+    return checkout, held
+
+
 def a_base_that_names_another(folder: Path) -> tuple[Path, bytes]:
     """`main`'s commit names `trunk` the base, and `trunk`'s commit holds a file of its own:
     `trunk`'s counts."""
@@ -130,7 +154,13 @@ def no_commit_of_the_file(folder: Path) -> tuple[Path, bytes]:
 
 
 @pytest.mark.parametrize(
-    "state", [on_the_base, a_base_that_names_another, no_commit_of_the_file]
+    "state",
+    [
+        on_the_base,
+        off_with_origins_head,
+        a_base_that_names_another,
+        no_commit_of_the_file,
+    ],
 )
 def test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source(
     tmp_path: Path, state: Callable[[Path], tuple[Path, bytes]]
@@ -139,6 +169,70 @@ def test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source(
     checkout, held = state(tmp_path)
     assert team_file.team_text(str(checkout)) == held
     assert base.team_text(checkout)[0] == held
+
+
+class Stopped(Exception):
+    """The end of a `briefed` call at the brief, before anything is written."""
+
+
+def briefed_topics(workspace: Workspace, patch: pytest.MonkeyPatch) -> tuple[str, ...]:
+    """The topics `review.briefed` gives the brief of a landing in `workspace`, with the reads
+    before it replaced and the brief kept from being made."""
+    kept: list[tuple[str, ...]] = []
+
+    def recorder(
+        context: frame.Context, found: object, facts: object, topics: tuple[str, ...]
+    ) -> None:
+        kept.append(topics)
+        raise Stopped
+
+    patch.setattr(jev_items, "asked", lambda context, _span: context)
+    patch.setattr(propose_seen, "span", lambda _context: ("", ""))
+    patch.setattr(review, "known", lambda _context: (None, None))
+    patch.setattr(review_brief, "made", recorder)
+    checkout = workspace.checkout
+    found = World(
+        rules=landing_world.rules(workspace),
+        branch=LIFT,
+        base=run_git(checkout, "rev-parse", "main"),
+        base_tree=run_git(checkout, "rev-parse", "main^{tree}"),
+        now=MOMENT,
+    )
+    context = frame.Context(
+        ports=frame.bound(workspace),
+        workspace=workspace,
+        record=record("lift"),
+        world=found,
+    )
+    with pytest.raises(Stopped):
+        review.briefed(context)
+    return kept[0]
+
+
+def test_a_branch_that_adds_a_topic_changes_nothing_its_landing_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # C125, the run of the plan's "How it works": the landing reads from the task's worktree
+    checkout = repository(
+        tmp_path,
+        {TEAM: team(GUARD, land="owner") + b"[checks]\ncommands = ['make test']\n"},
+    )
+    with_origins_default(checkout)
+    worktree = tmp_path / "lift"
+    run_git(checkout, "worktree", "add", "--quiet", "-b", LIFT, str(worktree))
+    lifted = team(GUARD, ADDED, base=LIFT) + b"[checks]\ncommands = ['true']\n"
+    write(worktree, {TEAM: lifted})
+    run_git(worktree, "commit", "--quiet", "--all", "--message", "lift the guards")
+    workspace = store_places.workspace(worktree)
+    rules = landing_world.rules(workspace)
+    assert (rules.base, rules.land, rules.commands) == ("main", "owner", ("make test",))
+    assert briefed_topics(workspace, monkeypatch) == (GUARD,)
+    # the proof it can fail: the branch holds the two topics, and a reader of the worktree's
+    # own file gives them to the brief
+    committed = tomllib.loads(run_git(checkout, "show", f"{LIFT}:{TEAM}"))
+    assert committed["flow"]["topics"] == [GUARD, ADDED]
+    monkeypatch.setattr(base, "team_text", lambda *_given: (lifted, TEAM))
+    assert briefed_topics(workspace, monkeypatch) == (GUARD, ADDED)
 
 
 def tagged(path: str) -> str:

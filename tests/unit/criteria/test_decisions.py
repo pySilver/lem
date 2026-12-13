@@ -22,10 +22,11 @@ from lem.app.decisions import breaker, listing, log, stopping
 from lem.app.decisions.writing import updated
 from lem.model.decisions.log import Logged
 from lem.records.decisions import Answered, Breaker, Taken
+from lem.records.holds import BreakerHold
 from lem.store import places, tasks
 from unit.asks import world as asks_world
 from unit.criteria import world
-from unit.criteria.world import outcome
+from unit.criteria.world import TAKEN, outcome
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -130,6 +131,24 @@ def waiting(checkout: Path) -> tuple[int, ...]:
     )
 
 
+def kept_under_its_number(checkout: Path) -> tuple[object, ...]:
+    """C103: a breaker after a decision keeps its document under its own number, and puts one
+    hold on the task."""
+    log.logged(ports_of(checkout), checkout, world.SLUG, LEAD, log.Given())
+    made = tripped(checkout)
+    folder = places.task_folder(checkout / places.STATE, world.SLUG)
+    kept = (folder / made.document).read_text(encoding="utf-8")
+    hold = world.read(checkout).task.hold
+    return (
+        made.id,
+        made.document,
+        kept == DOCUMENT,
+        (folder / stopping.DOCUMENT).exists(),
+        hold == BreakerHold(number=made.id, since=made.at),
+        waiting(checkout),
+    )
+
+
 def second_breaker(checkout: Path) -> tuple[object, ...]:
     """C103: a second breaker while the first one waits."""
     tripped(checkout)
@@ -171,6 +190,11 @@ def second_help(checkout: Path) -> tuple[object, ...]:
 
 
 BREAKER = [
+    pytest.param(
+        kept_under_its_number,
+        (2, "breaker-2.md", True, False, True, (2,)),
+        id="C103-document-under-its-number-and-one-hold",
+    ),
     pytest.param(
         second_breaker,
         ("breaker-waits", (1,)),
@@ -258,6 +282,11 @@ LADDER = [
         by_the_personas(f"{BUYER}=both", f"{CLERK}=one"),
         ("not-settled", ()),
         id="C106-a-split",
+    ),
+    pytest.param(
+        by_the_personas(f"{BUYER}=both", f"{CLERK}=both"),
+        (TAKEN, (1,)),
+        id="C106-two-personas-agree",
     ),
     pytest.param(
         by_the_experts(REDIS, POSTGRES), ("decision-form", ()), id="C107-experts-split"

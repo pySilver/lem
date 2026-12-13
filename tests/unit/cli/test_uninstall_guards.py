@@ -204,15 +204,15 @@ def test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home(
     ]
 
 
-@pytest.mark.parametrize("case", ["no removal", "his file"])
+@pytest.mark.parametrize("case", ["no removal", "refused", "his file"])
 def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
     tmp_path: Path, case: str
 ) -> None:
     """C137: `repos.cleaned` keeps the task's state and its worktree when no removal was asked,
-    and the state when a file of his is in the worktrees folder as it is emptied; no branch is
-    deleted in either case. The branches of an open task and of a removal git refuses are no
-    row: each is kept by two steps of `repos.cleaned`, and no break of one of them removes the
-    state."""
+    and the state when git refuses its worktree's removal and when a file of his is in the
+    worktrees folder as it is emptied; no branch is deleted in any case. The branch of an open
+    task is no row: two steps of `repos.cleaned` keep it, and no break of one of them removes
+    the state."""
     slug = OPEN if case == "open" else ENDED
     state = tmp_path / "repo" / places.STATE
     status = "queued" if case == "open" else "dropped"

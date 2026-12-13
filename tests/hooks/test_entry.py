@@ -1,6 +1,7 @@
 """The hooks' entry and its event, called in this process: `raw.event` reads one whole JSON object
-from a pipe that stays open and gives up at its deadline, and `main.main` exits 0 and says
-nothing when a hook fails or the app's own files are not whole.
+from a pipe that stays open and gives up at its deadline, `main.main` exits 0 and says nothing
+when a hook fails or the app's own files are not whole, and `serve.answer` asks with the
+environment it was given whether the board server starts.
 
 The event comes on an OS pipe, which is what Claude Code writes to; the real `hooks/run` is
 tests/hooks/test_manifest.py's.
@@ -9,10 +10,14 @@ tests/hooks/test_manifest.py's.
 import os
 import sys
 import threading
+from typing import TYPE_CHECKING
 
 import pytest
 
-from lem.hooks import main, raw, stop, versions
+from lem.hooks import main, raw, serve, stop, versions
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # The bound of a join, which only turns a read that hangs into a red: no case asserts a time.
 JOINED = 10.0
@@ -100,3 +105,20 @@ def test_a_hook_that_fails_and_an_app_that_is_not_whole_say_nothing_and_exit_0(
     monkeypatch.setattr(stop, "answer", failed)
     assert entered(monkeypatch, "stop") == 0
     assert capsys.readouterr() == ("", "")
+
+
+def test_the_server_starts_by_the_environment_the_hook_was_given(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    (repo / ".lem").mkdir()
+    (repo / ".lem" / "settings.toml").write_text("")
+    monkeypatch.setattr(raw, "event", lambda: {"cwd": str(repo)})
+    starts: list[tuple[str, str, str | None]] = []
+    monkeypatch.setattr(serve, "start", lambda *call: starts.append(call))
+    home = {"XDG_CONFIG_HOME": str(tmp_path / "config")}
+    assert serve.answer({**home, "LEM_SERVE": "off"}, None) == ""
+    assert starts == []
+    assert serve.answer(home, None) == ""
+    assert [checkout for _, checkout, _ in starts] == [str(repo.resolve())]

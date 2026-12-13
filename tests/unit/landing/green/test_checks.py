@@ -34,6 +34,7 @@ from unit.landing.proposals import (
     TESTED,
     UNTESTED,
     approval,
+    checked,
     full,
     small,
     with_landing,
@@ -85,6 +86,10 @@ HOLDS = [
     pytest.param(
         HoldCase(full(plan=Plan(path="docs/plans/p.md")), world(), due=True),
         id="c009-other-plan-path",
+    ),
+    pytest.param(
+        HoldCase(checked(full(), outcome="stopped"), world(), due=True),
+        id="c009-stopped-run",
     ),
     pytest.param(
         HoldCase(CONFLICTING, world(base=OTHER), due=True),

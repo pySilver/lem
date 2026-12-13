@@ -2,7 +2,8 @@
 (`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`, task 3; area 3 of the merged list).
 
 C048: the step `propose` refuses a task whose branch is protected or is the base, before any
-push and any write on the forge. C053, C055 (`clean`): the cleanup keeps a detached, rebasing, merging, picking or
+push and any write on the forge. C049: a proposal adopts only the pull request whose head is
+Lem's recorded push. C053, C055 (`clean`): the cleanup keeps a detached, rebasing, merging, picking or
 elsewhere-registered worktree, and a landed branch with work past the merged head. C059: no
 checkout follows the base when neither the main checkout nor a linked worktree is on it.
 """
@@ -34,6 +35,7 @@ from lem.app.tasks import where
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
+from lem.model.landing import propose as proposal
 from lem.store import places, tasks
 from unit.landing.proposals import FULL_NOTES
 from unit.landing.worlds import (
@@ -42,6 +44,7 @@ from unit.landing.worlds import (
     OTHER,
     PREPARED,
     RULES,
+    SEEN,
     TIP,
     task,
     world,
@@ -146,6 +149,25 @@ def test_a_proposal_from_a_protected_branch_or_the_base_pushes_and_writes_nothin
     assert git.remote == remote, f"the proposal from the {row} branch pushed"
     assert (forge.pulls, forge.bodies, forge.notes) == ({}, {}, {})
     assert refused.value.code == "protected", refused.value.why
+
+
+ADOPTED = [
+    ("other-head", OTHER, False),
+]
+
+
+@pytest.mark.parametrize(
+    ("pushed", "adopts"), [row[1:] for row in ADOPTED], ids=[row[0] for row in ADOPTED]
+)
+def test_a_proposal_adopts_only_the_pull_request_at_lems_recorded_push(
+    pushed: str | None, *, adopts: bool
+) -> None:
+    found = proposal.adopted(task(pushed=pushed), world(candidates=(SEEN,)))
+    if adopts:
+        assert found == SEEN
+    else:
+        assert isinstance(found, Refusal), f"it adopted {found}"
+        assert found.code == "foreign-pull", found.why
 
 
 # The inputs the kept cases of `tests/model/test_clean.py` leave, each by the result the code

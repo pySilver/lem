@@ -1,10 +1,10 @@
 """Who may merge (`model/landing/merge_authority.py`, `authority`, which `model/landing/merge.py`
 names beside its `decide`; `settings/landing.py`): a feature, no careful call, an earlier call
-to him and a gap each refuse the merge agent's merge with their own words; a feature's merge
-waits while a pull request goes into its branch, whoever asks; `branch.land = "owner"` in the
-team's file or in the owner's own refuses the merge agent's `lem land merge` before any call
-reaches the forge, and a line he writes while the merge reads git under its lock counts for that
-merge.
+to him, a read that calls him and a gap each refuse the merge agent's merge with their own words;
+a feature's merge waits while a pull request goes into its branch, whoever asks;
+`branch.land = "owner"` in the team's file or in the owner's own refuses the merge agent's
+`lem land merge` before any call reaches the forge, and a line he writes while the merge reads
+git under its lock counts for that merge.
 
 The cases through the app run on a workspace in the case's folder, `ModelGit` and `LocalForge`
 (`wiring.bound` replaced), with the record of export-notes written over the shas the fake git
@@ -76,6 +76,7 @@ REASONS: dict[str, tuple[Record, World, str]] = {
         merge.NO_CALL,
     ),
     "an earlier call to him": (opened(reads=(CALL, READ)), facing(), merge.CALLED),
+    "a read that calls him": (opened(reads=(CALL,)), facing(), merge.CALLS),
     "a gap": (
         opened(gap_round=GapRound(tip=TIP, gap="a case is missing", at=MOMENT)),
         facing(),

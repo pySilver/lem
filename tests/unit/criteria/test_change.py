@@ -1,5 +1,5 @@
-"""A change of the criteria after their approval, one case for each input of its rules that no
-other test catches (C101 of the merged list of 2026-12-08, part 2, key `criteria-change`).
+"""A change of the criteria after their approval, one case for each input of its rules (C101 and
+C105 of the merged list of 2026-12-08, part 2, key `criteria-change`).
 
 Each case gives what the record holds after the change: the refusal's code, or `taken`, and the
 criteria as they stand, compared with the texts the record itself holds."""
@@ -11,7 +11,9 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
+from lem.app.asks import took_typed
 from lem.app.asks.change_put import Asking
+from lem.app.asks.took_out import Typed
 from lem.app.criteria import approve, change
 from lem.app.decisions import criterion, listing
 from lem.app.decisions.writing import updated
@@ -135,6 +137,30 @@ def his_change_after_the_approval(checkout: Path) -> tuple[object, ...]:
     return code, kept
 
 
+def his_answer(checkout: Path, number: int, now: str, words: str) -> None:
+    """His help's change of criterion `number` to `now`, and his answer `words` to its ask."""
+    was = standing(checkout)[number - 1]
+    asked = Asked(
+        how="changed", number=number, was=was, now=now, why=WHY, decision=world.HELP
+    )
+    ask = recorded(checkout, asked, typed=True).ask
+    typed = Typed(question=f"{ask}/1", words=words)
+    took_typed.took(checkout, world.SLUG, typed, FakePlannotator())
+
+
+def his_no_after_his_yes(checkout: Path) -> tuple[object, ...]:
+    """C105: his Yes to his help's change of criterion 1, then his No to its change of
+    criterion 2."""
+    approved(checkout)
+    updated(checkout / places.STATE, world.SLUG, world.helped)
+    his_answer(checkout, 1, "The note is in its row.", "Yes")
+    his_answer(checkout, 2, "An empty cell, never None.", "No")
+    first = changes(checkout)[0]
+    return standing(checkout) == (first.now, approved_texts(checkout)[1]), len(
+        changes(checkout)
+    )
+
+
 CASES = [
     pytest.param(
         before_any_approval, ("not-approved", ()), id="C101-before-any-approval"
@@ -155,6 +181,7 @@ CASES = [
         ("approved", True),
         id="C101-his-change-after-the-approval",
     ),
+    pytest.param(his_no_after_his_yes, (True, 3), id="C105-his-no-after-his-yes"),
 ]
 
 
