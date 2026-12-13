@@ -11,8 +11,8 @@ stage, a prompt, a part of the harness, a template) is read there, at the step t
 
 ## Before the texts' steps
 
-1. Take "First: is this the task's newest session?" of `prompts/session.md` below. An old pane
-   that agterm started again closes there, and writes no file of the task.
+1. Take "First: is this the session that carries the task?" of `prompts/session.md` below. An old
+   pane that agterm started again closes there, and writes no file of the task.
 2. Run `lem version`. When its `version` is {release} and its `root` is {root}, these texts are
    those of the Lem this session runs: go on with "Read, in this order" of `prompts/session.md`,
    from its step 2.

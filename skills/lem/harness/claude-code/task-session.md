@@ -61,8 +61,8 @@ no file has that name (`kernel.files.publish`, a link one writer wins), and noth
 one (86,675 bytes for the texts of the task standing-texts-in-the-system-prompt, 2026-12-12): the
 saved launch line of a task open across releases names its file. So a relaunch of agterm after
 `brew upgrade`, which keeps Lem's home folder, starts Claude Code with the old release's file. The
-header's steps come first: "First: is this the task's newest session?" of `prompts/session.md`
-closes a pane a newer session replaced, and when `lem version` gives another `version` or `root`
+header's steps come first: "First: is this the session that carries the task?" of
+`prompts/session.md` closes a pane a newer session replaced, and when `lem version` gives another `version` or `root`
 than the header names, the session hands over with `lem session next SLUG --update` in the header's
 own steps, since the old root may be gone. A line whose `--plugin-dir` names the data folder of a removed release gets no repair of Lem's.
 
