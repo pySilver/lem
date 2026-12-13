@@ -173,7 +173,10 @@ task's row does (`addons/peers/origin.py`, `found`, through `jump.named`; decisi
    else in any open window of this Mac (`AgtermLooks.anywhere`), and names its window to agterm
    (`agtermctl session select --target ID --window WINDOW`), so that S in a second window is
    selected, as `tell` already reaches it there. A task row's click takes the same `select`.
-   Through the door the row has no click. The browser
+   Through the door the row has no click. The first column's empty line stays "Nothing waits for you" (decision 14):
+   the line shows in the sidebar's list and in the Waits for you view, never in the column; that
+   line is false today beside a task with no session too, a defect from before this change, which
+   this task's builder files (rule 6), and does not fix here. The browser
    case of the Waits for you screen in `tests/browser/test_board_screens.py` is the one case to
    edit, as AGENTS.md says of a change of a main screen.
 4. **The documents.** Criterion 7. The writer's task. Files and what the change makes false in
@@ -267,7 +270,14 @@ The list, as the reviewer gave it:
    two, not checked by the review.
 8. **The empty "Waits for you" column says "Nothing waits for you" while a line waits.** Open:
    what a person of the project sees is not the two agents' to settle; `stages/plan.md`, step 5,
-   takes it (`board/views/tasks.py`, `COLUMNS`).
+   takes it (`board/views/tasks.py`, `COLUMNS`). The gate held it. The panel's brief check then refuted its premise:
+   the board already counts rows that put no task in the first column (a task with no session, a
+   stopped one: `board/views/standing.py`, `YOURS`), and the sidebar's own list of what waits,
+   on every page (`templates/sidebar.html`, `#waits`), lists the line by criterion 3. So no panel
+   ran, and the lead's decision 14 keeps the column's words; "No task waits for you" would be false
+   for a task with no session. The words of that column beside a count of rows that are no
+   column's are a defect from before this change: the builder of task 3 files it by rule 6 of its
+   standing rules.
 
 Mechanisms the repairs added, with the decision each sits on:
 
