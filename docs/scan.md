@@ -11,9 +11,10 @@ that has the plugin `lem@lem`. It runs from any folder.
   repository where Lem is set up adds it to this list, and `lem serve add <folder>` adds one.
   `lem serve remove <folder>` removes one, until the next `lem` command in it. The scan reads no
   repository whose folder is gone, and its report names it.
-- **Only the sessions that Lem opened for tasks.** The folder of each task,
-  `.lem/state/tasks/<task>/`, lists the transcripts of its sessions. The scan reads no other
-  session of Claude Code, and none of your words from other channels. In a transcript, it only
+- **Only the sessions of tasks.** The folder of each task, `.lem/state/tasks/<task>/`, lists the
+  transcripts of its sessions, of Claude Code or of Codex. When the shape of a task ran `here`,
+  in your own session, the scan reads that session only from the open of the task until the
+  task left it. The scan reads no other session, and none of your words from other channels. In a transcript, it only
   searches for some words.
 - **From where the last scan of that repository stopped.** The first scan of a repository reads
   all the task sessions that its `.lem/state/` keeps.

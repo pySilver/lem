@@ -23,7 +23,8 @@ repository. The next `lem` command in that repository adds it to the list again.
 
 ## The server
 
-A new Claude Code session in a repository that uses Lem starts the board server. `/lem serve`
+A Claude Code or Codex session that starts or resumes in a repository that uses Lem starts the
+board server. `/lem serve`
 starts it when it does not run. The server shows the board, merges
 each [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It
 also records a merge on GitHub while a task runs a new round. After a merge, it removes the
@@ -40,7 +41,8 @@ and the row goes when the cleanup ends.
 A step of an open pull request can be due for the task's session, for example the checks again
 on a moved base after your approval. When that step is free to run, the server sends the session
 the message `lem: <task> refused`. It sends it one time for a step, a commit of the pull request
-and a commit of the base, also after a restart of the server. A step is free to run only when the task has no hold, no builder, merge
+and a commit of the base, also after a restart of the server. For the checks again after your
+approval, only the messages since your approval count. A step is free to run only when the task has no hold, no builder, merge
 agent or merge of the server works on it, and Lem sees no work of the session at that time. The
 server does not rebase a branch and does not
 run the checks: the session does these steps. While its checks run, the session sets no timer. It

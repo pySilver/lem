@@ -3,7 +3,9 @@
 ## The merge review
 
 A fresh merge agent reads the [pull request](pull-request.md), task files, reviews and diff.
-It writes `merge-review.md` and changes nothing.
+It changes nothing, and replies with its review. Lem writes the review as `merge-review.md`.
+Lem takes its optional "Check your read" questions out of that file and puts them on your
+explainer page.
 The review starts with the verdict. Then it gives the results in five lines or fewer and the
 path of the explainer page. Then it gives the work, purpose, decisions that no person made, time
 and tokens.

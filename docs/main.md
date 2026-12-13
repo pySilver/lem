@@ -22,8 +22,11 @@ While the switch says `main`, on this Mac:
 - The Homebrew `lem` sends each command and each hook of the plugin to the build of `main`.
   Only `lem use` and `lem uninstall` stay in the release.
 - The board server gives its board to the build of `main` when its merges end.
-- Each new task session loads the plugin of the build.
-- No command stops because the plugin of a session and the app have different releases.
+- Each new Claude Code task session loads the plugin of the build. A Codex task session loads
+  the plugin that Codex has installed.
+- No command stops because the plugin of a session and the app have different releases. Only a
+  new Codex task session does not open while the version of its plugin is not the version of
+  the build.
 
 ## A merge moves the build
 
@@ -55,7 +58,8 @@ at once. The skill texts that it read at its start stay of the older commit.
 
 When such a text names a command or an option that the merge removed, the command fails. Lem then
 adds a line with the steps of [A live task at an update](update.md#a-live-task-at-an-update): the
-task continues in a new session of the same phase, which loads the new build.
+task continues in a new session of the same phase. A new Claude Code session loads the new
+build, and a new Codex session loads the plugin that Codex has installed.
 
 ## Go back to the release
 

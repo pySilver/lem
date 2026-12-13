@@ -59,6 +59,7 @@ these are true:
 
 Then no builder starts. Lem copies the page and the picture for the new commit, and the pull
 request says "The explainer page stands.". Lem edits the picture comment, and posts no new comment.
+When that comment is gone, Lem posts the picture again.
 The comment then says that the picture was made for the first commit, and that it holds for the new
 commit. When one of these is false after a clean rebase, a builder makes a new page, and the line
 "The explainer page is new." gives the reason.

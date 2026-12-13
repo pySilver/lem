@@ -9,7 +9,7 @@ another device.
 1. Install Tailscale on the computer and on the phone.
 2. Sign in to both with the same account.
 3. In the Tailscale admin console, turn on MagicDNS and HTTPS.
-4. Type `/lem serve tailscale` in Claude Code. This opens the door: a second port of the board
+4. Type `/lem serve tailscale` in Claude Code, or `$lem serve tailscale` in Codex. This opens the door: a second port of the board
    server, 4537 by default, that only your Tailscale login reaches.
 5. On the phone, open the `tailscale` address that Lem gives.
 6. In the browser's share menu, select "Add to Home Screen".
@@ -107,7 +107,7 @@ See the [Plannotator Inbox reference](https://plannotator.ai/docs/reference/inbo
 
 ## Commands
 
-Type these in Claude Code:
+Type these in Claude Code. In Codex, type `$lem` in place of `/lem`.
 
 - `/lem serve`: starts the [board server](board.md#the-server) if necessary, and gives the
   board's address.
@@ -117,7 +117,8 @@ Type these in Claude Code:
 - `/lem serve join HOST[:PORT]`, `/lem serve leave HOST`: adds or removes a second computer
   ([Two computers](two-computers.md#two-computers-one-address)).
 
-After a remote login with no Claude Code, run Lem's command to start the server:
+After a remote login with no session of Claude Code or Codex, run Lem's command to start the
+server:
 
 ```bash
 lem serve ensure
