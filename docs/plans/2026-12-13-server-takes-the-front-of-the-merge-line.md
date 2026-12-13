@@ -53,7 +53,6 @@ Size: full, because the board's server gets a new duty that rebases, runs the ch
    4. The session of `export-notes` gets one wake. Its next proposal says why the approval does not count, and the merge waits for the owner's word.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_same_proof.py` in `tests/unit/landing/test_front_same_proof.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_release_pair.py` in `tests/unit/store/test_release_pair.py`
 7. When the server's run comes to a step it does not take itself (a new merge page to write, a review that is due, a step that refuses), it merges nothing and wakes its task's agent session once for that step.
    1. The server rebases `export-notes` onto `b2`, and its checks pass.
    2. `b2` took one of the commits of `export-notes` whole, so the list of changed files differs from the one the owner's page shows, and the page needs a new version.
