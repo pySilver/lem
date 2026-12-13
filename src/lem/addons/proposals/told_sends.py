@@ -2,8 +2,10 @@
 told: which wait for their receipt, which proposals and which runs they name, which runs of a
 record no told file tells yet, and the number of the next send.
 
-A told file whose receipt, the `.json` beside it, is not there waits: its send did not go, or
-its reply was lost, and it goes again as it is under the same key.
+A told file whose receipt, the `.json` beside it, is not there waits: the message that carried it
+did not go, or its reply was lost. A `pending` entry of `review/sent.json` that carries it goes
+again as it is under its key (`review_send.py`); else the next message of the review thread
+carries the file again as it is (`told_plan.py`).
 """
 
 import datetime as dt

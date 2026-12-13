@@ -5,10 +5,11 @@ carries it (the plan of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-m
 decision 5). The plan and the write are under one hold of the records' lock
 (`reviewer_items.held`), which the caller takes, so no other tell takes a file's name between them.
 
-First each told file with no receipt (`told_sends.waiting_of`), which goes again as it is under
-its key. Then each record of `night/` and `retros/`, of any day, whose proposals all have a
-verdict and which has a run no told file tells yet (`told_sends.waiting_runs`), an empty run too:
-one new file `KIND-DAY-N.md`, `N` after the sends of that record already there, with the
+First each told file with no receipt (`told_sends.waiting_of`), which the message carries again
+as it is; only a `pending` entry of `review/sent.json` goes again under its key
+(`review_send.py`). Then each record of `night/` and `retros/`, of any day, whose proposals all
+have a verdict and which has a run no told file tells yet (`told_sends.waiting_runs`), an empty
+run too: one new file `KIND-DAY-N.md`, `N` after the sends of that record already there, with the
 proposals no told file names yet, a line for each such run that proposed nothing, and in a
 retro's file the line of builder decisions of each such run (`told_files.line_of`), each under
 its own moment (the plan of 2026-12-11, task 2). So two runs of a day before one tell give one
