@@ -13,14 +13,17 @@ open names (`seen.side_of`), and its agent takes the steps of the hand-over agai
 leaves the record as soon as the line went out, so it is sent once, also after the server starts
 again; a wake on record goes beside it, which the reader of a release before this one skips. A
 hand-over whose session no longer carries the task or is gone, or that a later wake or open of
-the why `update` answered, leaves the record with no line. A send agterm refuses waits the
-retry's wait (`memory.RETRY`), with a line in the server's log. Nothing happens while the
-terminal cannot say which sessions live.
+the why `update` answered, leaves the record with no line. A session lives by the program in its
+pane in any open window of this Mac's own sessions, as the wait itself looks
+(`limit_look.everywhere`, `limit_look.carries`), so a session in a second window is woken too. A
+send agterm refuses waits the retry's wait (`memory.RETRY`), with a line in the server's log.
+While the terminal cannot say which sessions live in every window, the record stays as it is,
+and the duty says so as every duty that reads the sessions does (`seen.Unlisted`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import limit_hold, log, seen
+from lem.app.sessions import limit_hold, limit_look, log, seen
 from lem.app.sessions.acts import Wake
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault, Refusal
@@ -37,21 +40,20 @@ WHY: WakeWhy = "update"
 
 def tick(duty: Duty) -> None:
     """Wake the session of each hand-over of this workspace that the wait refused, once the
-    wait ends."""
+    wait ends; refused, with the record as it is, when agterm gives no list of the sessions of
+    every window."""
     home = limit_hold.home_of(duty.here)
     checkout = str(duty.checkout)
     held = [one for one in limit_handovers.read(home) if one.checkout == checkout]
     if not held or plan_limit.read(home).holds():
         return
-    shown = wakes.shown(duty)
-    if shown is None:
-        return
+    grounds = limit_look.everywhere((duty.here,))
     for one in held:
-        answered(duty, home, one, shown)
+        answered(duty, home, one, grounds)
 
 
 def answered(
-    duty: Duty, home: Path, one: limit_handovers.Held, shown: seen.Seen
+    duty: Duty, home: Path, one: limit_handovers.Held, grounds: limit_look.Grounds
 ) -> None:
     """Send the session of the hand-over `one` its line, or take `one` off the record when
     nothing is left to wake."""
@@ -66,7 +68,8 @@ def answered(
         )
         limit_handovers.dropped(home, one)
         return
-    if shown.carries(newest, duty.now) is None:
+    terminal = duty.here.ports.terminal
+    if not limit_look.carries(terminal, grounds, newest, duty.now):
         duty.say(
             f"{slug}: no `lem: {slug} {WHY}`, as the session {one.session} is gone"
         )

@@ -3,7 +3,9 @@ hooks-hold-after-the-keg-of-the-old-release-is-gone, criterion 1): `lem session 
 fresh session with the why `update`, an open that Lem starts by itself; it opens also for a task
 whose record this Lem cannot read, and for a queued task that the old session carries; and when
 the wait for the plan limit refuses it, the board's server wakes the old session once the wait
-ends, so that its agent takes the steps again with no wait for the owner."""
+ends, in the command's window or in another, so that its agent takes the steps again with no wait
+for the owner. Each case reaches the hand-over through `lem session next`, as the old session runs
+it, with its plugin folder gone."""
 
 import dataclasses
 from datetime import timedelta
@@ -83,56 +85,59 @@ def newest(place: Here) -> Open:
     return found
 
 
-def code_of(place: Here, why: str) -> str:
-    """The code of the refusal of the hand-over in the same phase with `why`."""
+def code_of(place: Here) -> str:
+    """The code of the refusal of the owner's hand off in the same phase."""
     with pytest.raises(Refusal) as refused:
-        handing.hand_on(place, SLUG, same=True, now=LATER, why=why)
+        handing.hand_on(place, SLUG, same=True, now=LATER)
     return refused.value.code
+
+
+def gone(place: Here, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """`lem session next` runs in `place`, in a session whose plugin folder an update
+    removed, with Lem's home in `tmp_path/config`."""
+    monkeypatch.setattr(here, "bound", lambda _folder: place)
+    for name in ("LEM_HOOK_BIN", "CLAUDE_CODE_SESSION_ID"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("LEM_PLUGIN_ROOT", str(tmp_path / "keg" / "0.4.32"))
+
+
+def next_same() -> None:
+    """`lem session next gift-note --same`, as the steps of the hand-over run it."""
+    next_command.run(next_command.Call(slug=SLUG, same=True))
 
 
 def test_lem_session_next_opens_with_the_why_update_once_the_plugin_folder_is_gone(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     place = building(tmp_path / "shop")
-    monkeypatch.setattr(here, "bound", lambda _folder: place)
-    for name in ("LEM_HOOK_BIN", "CLAUDE_CODE_SESSION_ID"):
-        monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    monkeypatch.setenv("LEM_PLUGIN_ROOT", str(tmp_path / "keg" / "0.4.32"))
-    call = next_command.Call(slug=SLUG, same=True)
-    made_now = next_command.handed(call)
+    gone(place, tmp_path, monkeypatch)
+    next_same()
     found = newest(place)
-    assert (found.session, found.why, found.phase) == (
-        made_now.session,
-        "update",
-        "build",
-    )
-    assert made_now.old == OLD
+    assert (found.why, found.phase) == ("update", "build")
+    assert found.session != OLD
 
 
 def test_a_hand_over_under_update_of_an_unread_record_opens_the_session_of_its_repair(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     place = building(tmp_path / "shop")
     path = place.folder(SLUG) / tasks.RECORD
     body = msgspec.json.decode(path.read_bytes())
     body["task"]["mode"] = "together"
     path.write_bytes(msgspec.json.encode(body))
-    assert code_of(place, handing.HANDOFF) == "record-unread"
-    handed = handing.hand_on(place, SLUG, same=True, now=LATER, why=handing.UPDATE)
+    assert code_of(place) == "record-unread"
+    gone(place, tmp_path, monkeypatch)
+    next_same()
     found = newest(place)
-    assert (found.session, found.why, found.phase) == (
-        handed.session,
-        "update",
-        "build",
-    )
+    assert (found.why, found.phase) == ("update", "build")
     assert found.session != OLD
     text = (place.folder(SLUG) / brief.BRIEF).read_text(encoding="utf-8")
     assert brief.RECORD_STAGE in text
 
 
 def test_a_hand_over_under_update_of_a_queued_task_its_session_carries_takes_no_turn(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     terminal = with_caller()
     place = here_of(tmp_path / "shop", terminal)
@@ -150,19 +155,21 @@ def test_a_hand_over_under_update_of_a_queued_task_its_session_carries_takes_no_
     terminal.panes[old.session] = Pane(id=old.session, name=SLUG, workspace="W-1")
     written(place, "shape")
     place = dataclasses.replace(place, caller=old.session)
-    assert code_of(place, handing.HANDOFF) == "queued-after"
-    handed = handing.hand_on(place, SLUG, same=True, now=LATER, why=handing.UPDATE)
+    assert code_of(place) == "queued-after"
+    gone(place, tmp_path, monkeypatch)
+    next_same()
     found = newest(place)
-    assert (found.session, found.why) == (handed.session, "update")
-    assert (handed.old, tasks.read(place.where.state, SLUG).task.status) == (
-        old.session,
-        "queued",
-    )
+    assert found.why == "update"
+    assert found.session != old.session
+    assert tasks.read(place.where.state, SLUG).task.status == "queued"
 
 
+@pytest.mark.parametrize("window", ["the command's", "another"])
 def test_a_hand_over_the_plan_limit_held_is_woken_once_when_the_wait_ends(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, window: str
 ) -> None:
+    """The old session lives in the server's window, or in a second window of this Mac, where
+    the wait for the plan limit looks too."""
     terminal = with_caller()
     place = building(tmp_path / "shop", terminal)
     home = place.home
@@ -174,7 +181,14 @@ def test_a_hand_over_the_plan_limit_held_is_woken_once_when_the_wait_ends(
         limit=MOMENT,
     )
     plan_limit.write(home, plan_limit.Wait(at=MOMENT, panes=(waiting,)))
-    assert code_of(place, handing.UPDATE) == "plan-limit"
+    gone(place, tmp_path, monkeypatch)
+    with pytest.raises(Refusal) as refused:
+        next_same()
+    assert refused.value.code == "plan-limit"
+    assert newest(place).session == OLD
+    if window == "another":
+        del terminal.panes[OLD]
+        terminal.elsewhere[OLD] = terminal.grounds.pop(OLD)
     assert HANDOVERS in runner.DUTIES
     assert seams.failure(HANDOVERS, duty_of(place, LATER)) is None
     line = (OLD, f"lem: {SLUG} update")
