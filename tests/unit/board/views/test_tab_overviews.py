@@ -1,12 +1,14 @@
-"""The overviews of the tabs Checks and review and Criteria and decisions, and the fold of a
-command's last line on the board (criteria 2, 7 and 9 of
+"""The overviews of the tabs Checks and review and Criteria and decisions, the rows Timeline
+keeps in view, and the fold of a command's last line on the board (criteria 2, 6, 7 and 9 of
 `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, tasks 2, 3 and 4).
 
 The overview of Checks and review says the result of the newest run of the checks by the one rule
 of `model/landing/checks_result.py`, with its commit and its length, then the newest round of the
-review, then who merged the change, or who merges it: the owner once a merge review calls him. The
+review, then who merged the change, or who merges it: the owner once a merge review calls him,
+while his approval stands, while GitHub's queue holds his merge and while his word holds it. The
 overview of Criteria and decisions puts first the owner's Yes or No that waits on a criterion his
-help on a breaker changed. A command's last line goes into a closed fold on Checks and
+help on a breaker changed. Timeline keeps in view a run that the checks ran again after a review's
+repair, and that review round. A command's last line goes into a closed fold on Checks and
 review and on Timeline, and opened, the fold shows the line as the record has it, byte for byte:
 the page escapes it, and no `inline` filter makes markup of it, so that the names the test entry
 gives as over their soft word limit stay whole (the plan's decision "The source line stays").
@@ -30,11 +32,16 @@ from lem.board.views.checks import tab as checks_tab
 from lem.board.views.criteria import tab as criteria_tab
 from lem.board.views.timeline import view as timeline_view
 from lem.board.views.world import Seen
+from lem.model.criteria import contract
+from lem.model.landing import merge_texts
 from lem.model.owner.looks import MergeBasis
-from lem.records.journal.landing import CheckEnd
+from lem.records.journal.landing import CheckEnd, ReviewRound
+from lem.records.journal.task import StateNoted
 from lem.records.landing.checks import Checked, Outcome
-from lem.records.landing.propose import MergeRead
+from lem.records.landing.merge import MergeAccepted
+from lem.records.landing.propose import MergeRead, Standing
 from lem.records.landing.record import Landing
+from lem.records.landing.review import Counts
 from lem.records.work import Span
 from unit.board.views.small import live, world
 from unit.landing import worlds
@@ -65,6 +72,9 @@ LAST = (HEAD + TRAP + "; " + FINDING * 80)[:LENGTH]
 # The run's start and its end: its `checks` span, and its `CheckEnd` 233 s later.
 START = MOMENT + timedelta(minutes=10)
 END = START + timedelta(seconds=SECONDS)
+# The end of a run before a review's repair, and the review round that left the must-fix.
+FIRST = START - timedelta(minutes=30)
+REVIEWED = START - timedelta(minutes=20)
 
 
 def at(moment: object) -> str:
@@ -140,35 +150,92 @@ def test_criterion_2_the_overview_of_checks_says_the_run_then_the_review_then_th
     assert merge.look == "done"
 
 
-def test_criterion_2_the_overview_of_checks_names_the_owner_once_the_merge_review_calls_him() -> (
-    None
-):
+CALLED = MergeRead(
+    tip=worlds.TIP,
+    base=worlds.BASE,
+    base_tree=worlds.TREE,
+    verdict="call",
+    why="Verdict: call.",
+    at=worlds.MOMENT,
+)
+
+
+def called() -> Record:
     """A green proposal that the merge agent may merge, then a merge review of its tip on
-    origin's base that calls the owner: the last step of the strip says that he merges it, in
-    the owner's look, as the merge waits for him (`merging.merge_wait`)."""
-    called = MergeRead(
-        tip=worlds.TIP,
-        base=worlds.BASE,
-        base_tree=worlds.TREE,
-        verdict="call",
-        why="Verdict: call.",
-        at=worlds.MOMENT,
+    origin's base that calls the owner."""
+    return worlds.task("open", **worlds.OPENED, reads=(CALLED,))
+
+
+def his_merge_stands() -> Record:
+    """The task of `called`, then the owner's approval of its merge, which stands."""
+    found = called()
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(found), contract.mark(found.task)
     )
-    found = worlds.task("open", **worlds.OPENED, reads=(called,))
+    kept = Standing(
+        tip=worlds.TIP, reasons_digest=digest, by_act="board", at=worlds.MOMENT
+    )
+    return worlds.task("open", **worlds.OPENED, reads=(CALLED,), standing=kept)
+
+
+def his_merge_queued() -> Record:
+    """A green proposal that the merge agent may merge, and the owner's merge of it, which
+    GitHub's queue holds."""
+    queued = MergeAccepted(
+        tip=worlds.TIP, at=worlds.MOMENT, queued="2", by="owner", via="server"
+    )
+    return worlds.task("open", **worlds.OPENED, accepted=queued)
+
+
+def his_hold_before_the_read() -> Record:
+    """A green proposal that the merge agent may merge, then the owner's word that he reviews
+    it before the merge (`/lem hold-merge`), with no merge review of its tip yet."""
+    found = worlds.task("open", **worlds.OPENED)
+    return replace(found, task=replace(found.task, owner_review=worlds.MOMENT))
+
+
+def agents_read_says_merge() -> Record:
+    """A green proposal that the merge agent may merge, and its read of the tip says merge."""
+    return worlds.task("open", **worlds.OPENED, reads=(worlds.READ,))
+
+
+# Each open task, and the look of the last step of the strip: the owner's (`you`) when he merges
+# it, else the merge agent's (`quiet`).
+MERGES_NOW: dict[str, tuple[Callable[[], Record], str]] = {
+    "a merge review calls him": (called, "you"),
+    "his merge stands": (his_merge_stands, "you"),
+    "his merge is in GitHub's queue": (his_merge_queued, "you"),
+    "his hold before the merge review": (his_hold_before_the_read, "you"),
+    "the merge agent's read says merge": (agents_read_says_merge, "quiet"),
+}
+
+
+@pytest.mark.parametrize("row", MERGES_NOW)
+def test_criterion_2_the_overview_of_checks_names_who_merges_it_now(row: str) -> None:
+    """A proposed change, not merged: the last step of the strip names who merges it by the
+    merge's own facts, the owner, in his look, while the merge waits for him, his approval
+    stands, his merge is queued on GitHub or his word holds it; else the merge agent."""
+    made, look = MERGES_NOW[row]
     basis = MergeBasis(tree=worlds.TREE, land="agent")
-    seen = Seen(record=found, session=live(), basis=basis)
+    seen = Seen(record=made(), session=live(), basis=basis)
     glance = getattr(checks_tab.checks(world(seen), seen), "glance", None)
     assert glance is not None, "the tab Checks and review opens with no overview"
     merge = glance.steps[-1]
-    assert merge.look == "you", "the strip does not say that the owner merges it"
+    assert merge.look == look, "the strip does not name who merges it"
+
+
+# Criterion 7's verdict lines, word for word (the owner's word of 2026-12-13): while his Yes or No
+# on criterion 1 waits, and once his Yes is on record, for the change by decision 2 (`MOVED`).
+WAITS_SAID = "Your Yes or No on criterion 1 waits: it changed by decision 2"
+ANSWERED_SAID = "You approved 2 criteria; 1 changed after, by decision 2"
 
 
 def test_criterion_7_the_overview_of_criteria_puts_the_owner_s_yes_or_no_that_waits_first() -> (
     None
 ):
     """A criterion that the owner's help on breaker 1 changed, with his Yes or No on it asked:
-    while it waits, the overview's verdict says so, in the owner's look, and it is not the
-    verdict it gives once his Yes is on record."""
+    while it waits, the overview's verdict says so, in the owner's look; once his Yes is on
+    record, it says who approved the criteria and how many changed after."""
 
     moved = replace(MOVED, was=TESTED.text, now="The file holds the word z.")
 
@@ -184,7 +251,55 @@ def test_criterion_7_the_overview_of_criteria_puts_the_owner_s_yes_or_no_that_wa
     look, waits = verdict(WAITS)
     _, answered = verdict(YES)
     assert look == "you"
-    assert waits != answered, "the overview does not put his Yes or No that waits first"
+    assert waits == WAITS_SAID, (
+        "the overview does not put his Yes or No that waits first"
+    )
+    assert answered == ANSWERED_SAID
+
+
+def repaired() -> Record:
+    """The landed task of `landed`, whose landing began, then whose checks passed on `BASE`, then
+    whose review round left a must-fix that a builder repaired before the checks ran again on
+    `TIP`, all in the preparing phase: no new round of the landing (`LandAgain`) between."""
+    found = landed()
+    began = StateNoted(at=FIRST - timedelta(minutes=1), status="landing", line="")
+    first = msgspec.convert(
+        {
+            "kind": "check-end",
+            "at": at(FIRST),
+            "outcome": "passed",
+            "say": f"{SLUG}: the checks passed; nothing for you",
+            "tip": BASE,
+            "seconds": SECONDS,
+            "run": "run-2",
+        },
+        type=CheckEnd,
+    )
+    must = replace(
+        worlds.REVIEWED, tip=BASE, findings=(), to_file=(), counts=Counts(must_fix=1)
+    )
+    review = ReviewRound(at=REVIEWED, review=must)
+    *before, end = found.journal
+    return replace(found, journal=(*before, began, first, review, end))
+
+
+def test_criterion_6_timeline_keeps_the_run_before_a_review_s_repair_and_its_cause() -> (
+    None
+):
+    """A pass, a review round with a must-fix, its repair and a second pass, with no new round
+    of the landing between: Timeline keeps in view the first pass, the run that ran again, and
+    the review round that made the checks run again, its cause; the start's routine move goes
+    in the fold of every other event."""
+    seen = Seen(record=repaired(), session=live())
+    tab = timeline_view.timeline(world(seen), SLUG)
+    more = getattr(tab, "more", None)
+    assert more is not None, "Timeline folds no event"
+    shown = {event.at.at for event in tab.feed}
+    folded = {event.at.at for event in more}
+    assert {FIRST, REVIEWED} <= shown, (
+        "Timeline folds the run before the review's repair or its cause"
+    )
+    assert FIRST - timedelta(minutes=1) in folded
 
 
 class Folds(HTMLParser):

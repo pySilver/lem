@@ -26,7 +26,7 @@ Size: full, because three tabs of the task panel, the green mark of the checks a
    2. For a run whose command exits 1, the body says that the checks are red, with the command and its exit, outside the fold.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks_in_the_body.py` in `tests/unit/landing/test_checks_in_the_body.py`
 6. Timeline keeps its chart, and under it shows only the events that explain it: the owner's decisions, the holds and their end, the changes of a criterion, the failed or refused runs, a run that ran again with its cause, and the end of the task. Every other event of the task is in one closed fold, with its count. For `repair-page-keeps-what-did-not-change`, the rows in view are the checks that ran again after the base moved, the passed run on `d43245714`, and the merge; the start and end rows of each agent and the state lines are in the fold.
-   - no test: Timeline's split moves rows between the view and one fold on the board, keeps every event on the page with its count, and says no green; it writes no record and touches no pull request, so no topic. The pictures: media/03-shots/before-*.png and after-*.png
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_tab_overviews.py` in `tests/unit/board/views/test_tab_overviews.py`
 7. The overview of Criteria and decisions puts a decision that waits for the owner first. With none, it says who approved the criteria and how many changed after that approval, then each decision taken for the owner by its choice and by who took it, with its reason in a fold. For a task where the owner approved 5 criteria and the lead changed one of them in the build, it reads that the owner approved 5 criteria and that 1 changed after, by the lead.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_tab_overviews.py` in `tests/unit/board/views/test_tab_overviews.py`
 8. The notice above the tabs ("Merged: SLUG is on the base. ...") has the same side margins as the cards of the page, and it does not show once the task's record shows that the cleanup of the task is done.
@@ -67,7 +67,7 @@ A unit case of each gives a last line that holds `status **ok**`, `</details>` a
 
 The browser cases (tasks 2, 3, 4 and 6) take their facts from `tests/fixtures/board/receipt.py`, which gets the 3,729-character last line of `repair-page-keeps-what-did-not-change`, a `CheckEnd` with its length and tip, a refused run whose command passed, and a record whose cleanup is done. The tester writes them.
 
-Built otherwise (decision 24): the criteria that reach a topic (2, 4, 7 and 9) show at the unit level or have a catch on the base, and the layout criteria (1, 3, 6 and 8) get no test by the owner's rule of a test, so BR7, BR8, BR9 and `receipt.py` stay as on the base. The builders' pictures in `media/` of the task directory show the tabs at the phone and desktop widths.
+Built otherwise (decision 24): the criteria that reach a topic (2, 4, 7 and 9) show at the unit level or have a catch on the base, the layout criteria (1, 3 and 8) get no test by the owner's rule of a test, and criterion 6 has a unit case for the run before a review's repair, on the owner's word of 2026-12-13, so BR7, BR8, BR9 and `receipt.py` stay as on the base. The builders' pictures in `media/` of the task directory show the tabs at the phone and desktop widths.
 
 ## Decisions
 
