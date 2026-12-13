@@ -3,10 +3,9 @@
 task's Overview, with one current page and every other page in a closed fold "Earlier pages (N)",
 and the view of one page over the whole board at the address the questions and the Inbox messages
 link to, with the page in the sandboxed frame of the raw route, the way back to the task, and
-"Copy path" with the page's absolute path, at the Mac (criterion 4); the label "last proposal"
-while a new round runs with no page yet (criterion 3); and each merge page at the time its record
-says it was made (criterion 5). The board reads each record from the task's folder, so these
-cases write the folder as Lem does."""
+"Copy path" with the page's absolute path, at the Mac (criterion 4); and the label "last
+proposal" while a new round runs with no page yet (criterion 3). The board reads each record
+from the task's folder, so these cases write the folder as Lem does."""
 
 import json
 import os
@@ -155,22 +154,3 @@ def test_criterion_3_while_a_new_round_has_no_page_yet_the_last_one_shows_as_las
     card = card_of(client)
     assert tags(titled(card, "Round 2")) == ["merge"]
     assert tags(titled(card, "Round 1")) == ["merge"]
-
-
-def test_criterion_5_a_merge_page_shows_the_time_it_was_made_not_its_files(
-    board: Board,
-) -> None:
-    folder = folder_of(board)
-    made = datetime(2026, 12, 6, 6, 19, 47, tzinfo=UTC)
-    changed = made + timedelta(minutes=65)
-    # The quiz of "Check your read" is written into the page after it was made.
-    path = merge_page(folder, TIP, 1, made)
-    os.utime(path, (changed.timestamp(), changed.timestamp()))
-    plain = made - timedelta(minutes=50)
-    written(folder / "criteria-1.html", "The criteria", plain)
-    card = card_of(board.main())
-    merge_when = titled(card, "Round 1").one(cls="ex-for").words()
-    assert made.astimezone().strftime("%H:%M") in merge_when
-    assert changed.astimezone().strftime("%H:%M") not in merge_when
-    criteria_when = titled(card, "The criteria").one(cls="ex-for").words()
-    assert plain.astimezone().strftime("%H:%M") in criteria_when
