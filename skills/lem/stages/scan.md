@@ -7,7 +7,8 @@ across sessions and repositories, which the retro of one repository cannot see. 
 keeps its own retro (`stages/learn.md`, "retro"). Like the retro, the scan changes no file that git
 tracks, opens no task and asks the owner nothing, whether a scheduled job started it or he typed
 it: what comes back is a proposal in the repository that owns its cause, a fresh reviewer reads it
-before he does, and what passes reaches him as an item of the board's "Backlog". The rest stays in
+before he does, and what passes waits as an open finding of that repository, with no item, which
+the repository's review does not ask (`stages/learn.md`, retro step 7). The rest stays in
 the scan's report in Lem's home folder, with no backlog file.
 
 It runs in any folder, a folder outside git too, and reads no project's settings and no lessons
@@ -121,7 +122,7 @@ while its session's agent runs.
 7. **The closing report**: what the run read (each repository with its `since` and `until`,
    each one `gone` or `unread` with why), each proposal it filed with its repository and its
    move, how many findings stay in the report and the report's path, from each reviewer's
-   report each refuted one with its reason and each item with its path and title, and each
+   report each refuted one with its reason and each pass with its harm and why, and each
    message that `lem scan tell` sent or why none went.
 8. **The end.** `run-in-background` with `lem session close-job`, after the tell, or after the
    refusal of step 1. It closes the session once the owner is not looking at it, in any folder.
