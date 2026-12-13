@@ -7,6 +7,15 @@ when that is not set: a Bash call from `/tmp` that names the main checkout with 
 a worktree to compare with. The task's worktree is `MAIN/.lem/worktrees/$LEM_TASK` and its folder
 `MAIN/.lem/state/tasks/$LEM_TASK`; its branch is `branch` of the task's record there, read with
 `json` since a hook runs no `lem` command.
+
+A path is one of these places when its text is under the place's, or when the disk says it is the
+same folder: the path, or a folder above it, from the nearest one that exists up to `/`, has the
+place's device and file number (`os.path.samestat`). The real path keeps the letter case an agent
+wrote, and on a volume that does not tell case apart (macOS's default) `/w/REPO` is the folder of
+the checkout `/w/repo`; on one that does, it is another folder, and the disk says so too. A fold
+of the case would take two folders for one there, and would miss a folder's other names. A folder
+that does not stat is no match, and the look never raises: a fault of the rule lets the call
+through with a warning (`reach.faulted`).
 """
 
 import os
@@ -16,7 +25,7 @@ from lem.hooks import raw, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
 
 WORKTREES = ".lem/worktrees"
 TASKS = f"{where.STATE}/tasks"
@@ -71,8 +80,47 @@ def task_of(found: raw.Event, environ: Mapping[str, str]) -> Task | None:
 
 
 def inside(path: str, folder: str) -> bool:
-    """Whether `path` is the folder `folder` or under it."""
-    return path == folder or path.startswith(f"{folder.rstrip('/')}/")
+    """Whether `path` is the folder `folder` or under it: by its text, or on the disk, where
+    `path` or a folder above it, up to `/`, is `folder` (a new file in a new folder of the
+    checkout is under it too)."""
+    if path == folder or path.startswith(f"{folder.rstrip('/')}/"):
+        return True
+    mark = stat_of(folder)
+    if mark is None:
+        return False
+    return any(is_same(here, mark) for here in above(path))
+
+
+def same_folder(path: str, folder: str) -> bool:
+    """Whether `path` names the folder `folder`: by its text, or on the disk."""
+    if path == folder:
+        return True
+    mark = stat_of(folder)
+    return mark is not None and is_same(path, mark)
+
+
+def above(path: str) -> Iterator[str]:
+    """`path`, then each folder above it, up to `/`."""
+    here = path
+    yield here
+    while here != "/":
+        here = where.parent(here)
+        yield here
+
+
+def is_same(path: str, mark: os.stat_result) -> bool:
+    """Whether the file `path` is the one of `mark`; False when it does not stat."""
+    found = stat_of(path)
+    return found is not None and os.path.samestat(found, mark)
+
+
+def stat_of(path: str) -> os.stat_result | None:
+    """The disk's facts of the file `path`, through its links; None when it does not stat (it
+    is gone, not made yet, or not a name the disk takes)."""
+    try:
+        return os.lstat(os.path.realpath(path))
+    except OSError, ValueError:
+        return None
 
 
 def folder(base: str | None, named: str) -> str | None:
@@ -98,9 +146,11 @@ def homed(named: str) -> str | None:
 
 def kind_of(task: Task, place: str) -> str:
     """What the folder `place` is to the task: `OURS`, `OTHER` or `OUTSIDE`; OSError when a
-    file of git there does not read."""
+    file of git there does not read. The checkouts are compared as folders on the disk, so
+    that a place or a session's folder named in another letter case is the same checkout."""
     main = where.checkout_of(place)
-    if main is None or main != task.main:
+    if main is None or not same_folder(main, task.main):
         return OUTSIDE
     own = where.checkout_of(place, main=False)
-    return OURS if own == os.path.realpath(task.worktree) else OTHER
+    worktree = os.path.realpath(task.worktree)
+    return OURS if own is not None and same_folder(own, worktree) else OTHER

@@ -10,12 +10,18 @@ through. The cases of git's `rebase.updateRefs` are on real git
 Criteria 1, 2 and 4 of `docs/plans/2026-12-12-every-agent-held-to-owner-word.md` hold every
 agent the session starts to the owner's word, whatever its type: the mark of an agent the
 session started is the event's `agent_id`.
+
+Criteria 1 to 4 of `docs/plans/2026-12-13-the-reach-rule-recognizes-the-checkout-in-either-case.md`
+hold the rule where letter case does not tell two names apart: the main checkout, the task's
+folder and another task's worktree, named in another case, are the same places.
 """
 
 import json
 import re
 import sys
 from typing import TYPE_CHECKING
+
+import pytest
 
 from lem.hooks import main, reach, reach_owner
 from unit.hooks.reach_world import (
@@ -37,8 +43,6 @@ from unit.hooks.reach_world import (
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
 # A GraphQL write, as gh sends it with a field: the merge of a pull request.
 MUTATION = (
@@ -376,3 +380,109 @@ def test_criterion_4_the_text_match_of_a_fault_takes_every_helper(
             assert reach_owner.matched(text), (agent, command)
             shown = json.loads(reach.faulted(text.encode(), "a stand-in fault"))
             assert decision(shown) == "deny", (agent, command, shown)
+
+
+def alias_of(made: Session) -> Session:
+    """The task's session with its main checkout named in another letter case (`REPO` for
+    `repo`), as an agent may write it; a skip where the temporary folder's volume tells case
+    apart, since there that name is no checkout at all
+    (`docs/plans/2026-12-13-the-reach-rule-recognizes-the-checkout-in-either-case.md`)."""
+    named = made.main.with_name(made.main.name.upper())
+    if not named.exists() or not named.samefile(made.main):
+        pytest.skip(
+            f"the volume of {made.main.parent} tells letter case apart, so {named.name} "
+            f"names no checkout there"
+        )
+    return Session(main=named, home=made.home)
+
+
+def test_an_edit_of_the_main_checkout_in_another_case_is_refused_alike(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 1 of the reach rule in either case: an edit tool's write of a file of the
+    main checkout through its path in another case is refused with the same reason as through
+    the path in its own case."""
+    made = session(tmp_path, monkeypatch)
+    alias = alias_of(made)
+    readme, other_case = made.main / "README.md", alias.main / "README.md"
+    readme.write_text("# shop\n")
+    for tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+        own = answered(monkeypatch, made, edit(tool, readme, made.worktree, BUILDER))
+        shown = answered(
+            monkeypatch, made, edit(tool, other_case, made.worktree, BUILDER)
+        )
+        assert decision(own) == "deny", (tool, own)
+        assert decision(shown) == "deny", (tool, shown)
+        assert reason(shown).replace(str(alias.main), str(made.main)) == reason(own), (
+            tool,
+            shown,
+            own,
+        )
+
+
+def test_a_new_file_of_the_main_checkout_in_another_case_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 2 of the reach rule in either case: a new file through the main checkout's
+    path in another case, in a folder that exists and in one that does not exist yet, is
+    refused."""
+    made = session(tmp_path, monkeypatch)
+    alias = alias_of(made)
+    (made.main / "docs").mkdir()
+    new = (alias.main / "docs" / "new-note.md", alias.main / "newdir" / "note.md")
+    for path in new:
+        assert not path.exists(), path
+        shown = answered(monkeypatch, made, edit("Write", path, made.worktree, BUILDER))
+        assert decision(shown) == "deny", (path, shown)
+        assert str(made.worktree) in reason(shown), (path, shown)
+
+
+def test_lems_records_of_the_task_in_another_case_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 3 of the reach rule in either case: Lem's own records of the task, through
+    the task's folder or a file name in another case, are refused, and another file of that
+    folder stays writable."""
+    made = session(tmp_path, monkeypatch)
+    alias = alias_of(made)
+    refused = (
+        alias.folder / "task.json",
+        alias.folder / "Task.JSON",
+        alias.folder / "sessions.JSONL",
+        made.folder / "Task.JSON",
+        made.folder / "sessions.JSONL",
+    )
+    for path in refused:
+        shown = answered(monkeypatch, made, edit("Write", path, made.worktree, BUILDER))
+        assert decision(shown) == "deny", (path, shown)
+    for path in (alias.folder / "notes.md", made.folder / "notes.md"):
+        shown = answered(monkeypatch, made, edit("Write", path, made.worktree, BUILDER))
+        assert shown == {}, (path, shown)
+
+
+def test_a_git_change_of_another_checkout_in_another_case_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 4 of the reach rule in either case: a git command that changes the main
+    checkout or another task's worktree, named in another case, is refused, with the session's
+    folder (`CLAUDE_PROJECT_DIR`) in either case; a git command that only reads goes
+    through."""
+    made = session(tmp_path, monkeypatch)
+    alias = alias_of(made)
+    refused = (
+        (f"git -C {alias.main} commit -m x", made.environ()),
+        (f"cd {alias.other} && git commit -m x", made.environ()),
+        (f"cd {alias.other} && git commit -m x", alias.environ()),
+    )
+    for command, environ in refused:
+        project = environ["CLAUDE_PROJECT_DIR"]
+        monkeypatch.setenv("CLAUDE_PROJECT_DIR", project)
+        shown = answered(
+            monkeypatch, made, bash(command, made.worktree, BUILDER), environ
+        )
+        assert decision(shown) == "deny", (command, project, shown)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(made.main))
+    read = answered(
+        monkeypatch, made, bash(f"git -C {alias.main} status", made.worktree, BUILDER)
+    )
+    assert read == {}, read
