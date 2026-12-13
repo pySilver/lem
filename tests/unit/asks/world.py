@@ -29,6 +29,7 @@ from lem.model.criteria.read import sheet_of
 from lem.records.ask_steps import Page
 from lem.records.asks import Sender
 from lem.records.holds import OwnerHold
+from lem.records.task import Shape
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -52,6 +53,8 @@ CRITERIA = OwnerHold(on="criteria", line="the criteria wait for the owner", sinc
 FACT = OwnerHold(
     on="fact", line="the investigation waits for one more fact", since=EARLY
 )
+# A request somebody else wrote.
+SOMEONE = Shape(type="feat", why="a ticket", track="full", someone_else=True)
 
 # The interview of criterion 1: three ready questions, each with its options and the session's
 # guess, one with a chart. Each choice that is no bare Yes and No holds its context, a numbered
