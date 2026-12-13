@@ -19,8 +19,21 @@ feature's `after`, which the split writes in the order of the part headings, the
 later by when it opened. So when one landing frees two parts, the part whose heading comes first
 gets its turn first. A part whose feature's record is not given keeps its place. The waits follow
 the turns, in the order of the records.
+
+The front of the merge line (`lined`, which `merge_front.front` makes from each task whose
+authority may hold it): a task in its run of the checks on the moved base goes first, then the
+oldest first authority, then the slug. The first gets `front`, each other `behind`, with the
+holder's slug in its why. The order of the tries (`tried`, which `merge_order.ordered` makes, in
+its own order): while a task holds the front (`front`, or else the one that `lined` gives it to),
+that task alone gets `try`, and each other task `behind`; with no holder, each task gets `try`,
+those whose checks passed on the base as it is now first, then those that need new checks, the
+order given kept inside each group. So a caller that asks for one task with the holder of the
+front learns whether the task waits behind it (`held_back`, which `merge_front.resumes` and
+`front_refusal.refusal` ask): no holder, or the task itself, and it goes on (`try`); any other
+holder, and it waits (`behind`).
 """
 
+from operator import attrgetter
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.task import behind, feature_parts
@@ -35,6 +48,11 @@ if TYPE_CHECKING:
 # checks starts (`start`), waits `behind` the first in the line, or for a `place`.
 type Kind = Literal["turn", "wait", "front", "behind", "try", "start", "place"]
 TURN = "each task it is queued after landed or was answered, or its session decides a dropped one"
+MOVED = "in its run of the checks on the moved base, it keeps the front until it merges or leaves"
+OLDEST = "its first authority is the oldest of the merge line"
+HOLDS = "it holds the front of the merge line"
+CURRENT = "its checks passed on the base as it is now"
+STALE = "it needs new checks on the base as it is now"
 
 
 class Lined(Frozen, frozen=True, kw_only=True):
@@ -47,8 +65,8 @@ class Lined(Frozen, frozen=True, kw_only=True):
 
 
 class Tried(Frozen, frozen=True, kw_only=True):
-    """An open task the server may try to merge, and whether its checks passed on the base as it
-    is now."""
+    """An open task the server may try to merge, or a task whose next step may wait behind the
+    front, and whether its checks passed on the base as it is now."""
 
     slug: Slug
     current: bool = False
@@ -74,15 +92,82 @@ class Step(Frozen, frozen=True, kw_only=True):
     why: str
 
 
+type Steps = tuple[Step, ...]
+
+
 class Order(Frozen, frozen=True, kw_only=True):
     """The steps of the subjects given, in the order the steps go."""
 
     steps: tuple[Step, ...] = ()
 
+    def of(self, kind: Kind) -> tuple[Slug, ...]:
+        """The subjects whose step is `kind`, in the order the steps go."""
+        return tuple(step.subject for step in self.steps if step.step == kind)
+
 
 def decide(facts: Facts) -> Order:
-    """The step of each task of `facts`, in the order the steps go."""
-    return Order(steps=queued(facts.queued))
+    """The step of each task of `facts`, in the order the steps go: the queue's, then the front's,
+    then the tries'. The tries take the holder of the front from `front`, or else from the front's
+    own steps."""
+    front = Order(steps=lined(facts.lined))
+    holder = facts.front
+    if holder is None:
+        holder = next(iter(front.of("front")), None)
+    queue = queued(facts.queued)
+    tries = tried(facts.tried, holder)
+    return Order(steps=(*queue, *front.steps, *tries))
+
+
+def held_back(slug: Slug, front: Slug | None) -> bool:
+    """Whether the task waits behind the holder of the front (`front`): the step the rule gives
+    it as the one task tried is `behind`."""
+    asked = Facts(tried=(Tried(slug=slug),), front=front)
+    return bool(decide(asked).of("behind"))
+
+
+def lined(given: tuple[Lined, ...]) -> Steps:
+    """The step of each task whose authority may hold the front: `front` for the one in its run
+    on the moved base, else for the oldest first authority, else for the first slug; `behind`
+    for each other, in that order."""
+    # Python's sort is stable, also in reverse: the second sort puts each task in its run on the
+    # moved base first, and keeps the order of the first sort inside each group.
+    ranked = sorted(given, key=attrgetter("at", "slug"))
+    ranked.sort(key=attrgetter("moved"), reverse=True)
+    if not ranked:
+        return ()
+    head, *others = ranked
+    rest = tuple(Tried(slug=one.slug) for one in others)
+    first = Step(
+        subject=head.slug,
+        step="front",
+        why=MOVED if head.moved else OLDEST,
+    )
+    return (first, *tried(rest, head.slug))
+
+
+def tried(given: tuple[Tried, ...], holder: Slug | None) -> Steps:
+    """The step of each task the server may try: while `holder` holds the front, `try` for it
+    alone and `behind` for each other; else `try` for each, a passed run on the base as it is now
+    first, the order given kept inside each group."""
+    if holder is None:
+        ranked = sorted(given, key=attrgetter("current"), reverse=True)
+        return tuple(
+            Step(
+                subject=one.slug,
+                step="try",
+                why=CURRENT if one.current else STALE,
+            )
+            for one in ranked
+        )
+    held = f"{holder} holds the front of the merge line"
+    tries: list[Step] = []
+    waited: list[Step] = []
+    for one in given:
+        if one.slug == holder:
+            tries.append(Step(subject=one.slug, step="try", why=HOLDS))
+        else:
+            waited.append(Step(subject=one.slug, step="behind", why=held))
+    return (*tries, *waited)
 
 
 def queued(every: tuple[Record, ...]) -> tuple[Step, ...]:
