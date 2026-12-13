@@ -1,6 +1,7 @@
 """The tab Timeline of a task, `/HOST/WORKSPACE/tasks/SLUG/timeline`: who held the work, drawn as
 lanes over the task's time, its stretches (the build's tasks, the checks, the pull request) as
-bands, and the task's events.
+bands, and the task's events: an overview over the chart (its verdict and its steps), the events
+that explain the chart under it, and every other event in one closed fold with its count.
 
 A view gives each place as a percent of the chart's width, and each tip the moments it spans:
 the browser's tip prints them.
@@ -8,6 +9,7 @@ the browser's tip prints them.
 
 from lem.board.inputs.activity import Happened, Tick
 from lem.board.inputs.parts import Input
+from lem.board.inputs.task.glance import Fold, Glance, LastLine
 from lem.board.inputs.task.overview import Went
 from lem.board.inputs.text import Look, Plain
 from lem.records.base import Moment
@@ -90,11 +92,23 @@ class Time(Input, frozen=True, kw_only=True):
     now: float | None = None
 
 
-class Timeline(Input, frozen=True, kw_only=True):
-    """The tab: the card of the time, the card of the events (its line and its rows), and what
-    went with a pruned task's events."""
+class Event(Happened, frozen=True, kw_only=True):
+    """An event of the task's own feed: a row of the feed, and for a command of the checks its
+    result (`passed`, `exit 1`) and its last line in a closed fold."""
 
+    word: Plain | None = None
+    last: LastLine | None = None
+
+
+class Timeline(Input, frozen=True, kw_only=True):
+    """The tab: its overview, the card of the time, the card of the events (its line, the rows
+    that explain the chart, and the fold of every other row with those rows), and what went
+    with a pruned task's events."""
+
+    glance: Glance | None = None
     time: Time | None = None
     events: Plain | None = None
-    feed: tuple[Happened, ...] = ()
+    feed: tuple[Event, ...] = ()
+    fold: Fold | None = None
+    more: tuple[Event, ...] = ()
     went: Went | None = None

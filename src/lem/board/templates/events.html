@@ -1,13 +1,19 @@
 {% import 'parts.html' as p %}
+{% import 'task/glance.html' as g %}
 {% macro ticks(parts) %}
 {% for tick in parts %}<span class="tl-tick{% if tick.first %} first{% endif %}{% if tick.last %} last{% endif %}" style="left:{{ tick.left }}%">{% if tick.date %}<small>{{ tick.date }}</small>{% endif %}{{ tick.clock }}</span>{% endfor %}
 {% endmacro %}
 {% macro feed(events, rows, native) %}
 <section class="card feed" id="events"><header class="card-head"><h2>Activity</h2><p>{{ events }}</p></header>
 {% for happened in rows %}
-<div class="row ev a-{{ happened.look }}" id="{{ happened.id }}" data-event><span class="fi">{{ p.icon(happened.icon) }}</span>
-<div class="rtext">{% if happened.task %}{{ p.href(happened.task, native) }} {% endif %}<b>{{ happened.head }}</b>
-{% if happened.text %}{% if happened.mono %}<code>{{ happened.text }}</code>{% else %}{{ happened.text | inline | safe }}{% endif %}{% endif %}
-{% if happened.sub %}<div class="sub">{{ happened.sub | inline | safe }}</div>{% endif %}</div>{{ p.when(happened.at, 'rtime') }}
-</div>{% endfor %}</section>
+{{ event(happened, native) }}{% endfor %}</section>
 {% endmacro %}
+{# One row of a feed. A row of the task's own feed (`inputs/task/timeline.py`, `Event`) may hold a
+   command's result, beside the command, and its last line in a closed fold under the row. #}
+{% macro event(happened, native) -%}
+<div class="row ev a-{{ happened.look }}" id="{{ happened.id }}" data-event{% if happened.word is defined and happened.word %} data-command="{{ happened.text }}"{% endif %}><span class="fi">{{ p.icon(happened.icon) }}</span>
+<div class="rtext">{% if happened.task %}{{ p.href(happened.task, native) }} {% endif %}{% if happened.head %}<b>{{ happened.head }}</b> {% endif %}
+{% if happened.text %}{% if happened.mono %}<code>{{ happened.text }}</code>{% else %}{{ happened.text | inline | safe }}{% endif %}{% endif %}{% if happened.word is defined and happened.word %} · <b data-outcome="{{ happened.word }}">{{ happened.word }}</b>{% endif %}
+{% if happened.sub %}<div class="sub">{{ happened.sub | inline | safe }}</div>{% endif %}</div>{{ p.when(happened.at, 'rtime') }}
+{% if happened.last is defined and happened.last %}{{ g.last_line(happened.last, happened.id ~ '-last') }}{% endif %}</div>
+{%- endmacro %}

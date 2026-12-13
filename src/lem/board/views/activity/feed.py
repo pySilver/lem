@@ -1,6 +1,7 @@
 """The feed: what happened, the newest first, as rows of the page (`board_model.feed`,
 `board_pages.feed_rows` and `board_task.feed_card` on `main`). A time sorts, and in one moment
-the later row comes first. A feed shows its newest 200 rows and counts them all.
+the later row comes first. The Activity shows its newest 200 rows and counts them all; a task's
+Timeline takes every row and splits them itself (`timeline/view.py`).
 
 Each row keeps its id while rows come after it: the Activity names the task and the row's place
 among the task's rows (`ev-SLUG-N`), a task's own feed the place alone (`tev-N`).
