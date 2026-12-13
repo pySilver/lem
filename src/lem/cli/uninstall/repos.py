@@ -1,8 +1,10 @@
 """The repositories of the board's list as `lem uninstall` reads and cleans them: the open
 tasks, the task worktrees under `.lem/worktrees/` and the task branches that still exist.
 
-A worktree goes by `git worktree remove`, never by a removal of its folder, and then `git
-worktree prune`, so git keeps no record of it; git refuses one with changes no commit holds.
+A worktree goes by its own `git worktree remove`, which drops its own entry, so git keeps no
+record of it, and never by a removal of its folder; git refuses one with changes no commit
+holds. No `git worktree prune` runs: it acts on every worktree of the repository and drops the
+entry and the index of one on a volume that is not mounted (`adapters/git_cli_worktrees.py`).
 The worktree of an open task, the state of its repository and every task branch stay. The
 state goes only when no step of its repository failed, and only when its open tasks, read again
 just before, are those the owner read: a task opened after his answer keeps its record.
@@ -149,8 +151,10 @@ def in_words(slugs: tuple[str, ...]) -> str:
 
 
 def removed_trees(git: GitCli, repo: Repo, report: Report) -> None:
-    """Each worktree of an ended task through git, then git's prune. A folder whose name up to
-    its first dot is an open task's slug stays: the task's own worktree, a probe of it
+    """Each worktree of an ended task by its own `git worktree remove`, which drops its own
+    entry; no prune runs, since a prune acts on every worktree of the repository and drops the
+    entry and the index of one on a volume that is not mounted. A folder whose name up to its
+    first dot is an open task's slug stays: the task's own worktree, a probe of it
     (`SLUG.probe-N`) and a worktree of a check of its criteria that runs (`SLUG.red-*`); a slug
     holds no dot."""
     for tree in repo.trees:
@@ -164,7 +168,3 @@ def removed_trees(git: GitCli, repo: Repo, report: Report) -> None:
         ):
             git.worktree_remove(repo.root, tree)
             report.gone(f"the worktree {tree}")
-    with report.step(
-        f"git worktree prune in {repo.root}", "the owner reads git's words"
-    ):
-        git.said(repo.root, "worktree", "prune")
