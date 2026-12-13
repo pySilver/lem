@@ -2,10 +2,13 @@
 
     lem task overlaps SLUG PATH...
 
-A PATH ending in `/` meets every path under it. Each task listed carries its slug, status and
-branch, and the files in common with the lines its branch changes in each; a task whose branch or
-base does not read here carries no file and the reason (`app/tasks/overlaps.py`). A read: it
-fetches nothing and writes nothing.
+A PATH may be written as Git names it (`shop/export.py`), with `./` before it, or as an absolute
+path under the worktree of `--repo` or of the working folder; a relative one counts from the
+worktree's top, and one outside the worktree refuses the call. A PATH meets itself and every path
+under it, past a `/`: `shop` and `shop/` meet `shop/export.py`, `shop/export` does not. Each task
+listed carries its slug, status and branch, and the files in common with the lines its branch
+changes in each; a task whose branch or base does not read here carries no file and the reason
+(`app/tasks/overlaps.py`). A read: it fetches nothing and writes nothing.
 """
 
 import click
@@ -34,5 +37,10 @@ COMMAND = click.Command(
         click.Argument(["paths"], nargs=-1, required=True),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="Each other open task whose branch changes one of PATHS, with the files in common.",
+    help=(
+        "Each other open task whose branch changes one of PATHS, with the files in common. "
+        "A PATH is written as Git names it, with ./ before it, or as an absolute path under the "
+        "worktree; a relative one counts from the worktree's top, and a folder meets each file "
+        "under it."
+    ),
 )
