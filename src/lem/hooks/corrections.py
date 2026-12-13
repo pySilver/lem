@@ -12,12 +12,14 @@ the hook names to it (`addons/corrections/turn.py`).
 A message is claimed for one judgment (`claims.py`), written as one correction and handed to the
 worker that asks Jev (`handoff.py`). With no session id nothing tells this message from the same
 words of another session, so it is handed on with no claim; a claim that cannot be made costs a
-double judgment and a note in the queue's log, never the message. It prints nothing.
+double judgment and a note in the queue's log, never the message. It prints nothing for the
+message; it is the later hook that gives the line of a reload of the plugin that did not take, once
+the reload's try in Lem's home is old enough (`reloads.py`), whatever the machine's yes.
 """
 
 import os
 
-from lem.hooks import claims, handoff, machine_yes, marker, other, raw, where
+from lem.hooks import claims, handoff, machine_yes, marker, other, raw, reloads, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -41,16 +43,17 @@ TEAM = ".lem/settings.toml"
 
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
-    """Hand the owner's message on when the machine and the repository say yes; say
-    nothing."""
+    """Hand the owner's message on when the machine and the repository say yes; say nothing
+    but the line of a reload of the plugin that did not take, once (`reloads.py`)."""
     found = raw.event()
+    said = reloads.message(found, environ)
     prompt = raw.text(found, "prompt").strip()
     if not typed(prompt) or not machine_says_yes(environ):
-        return ""
+        return said
     state = queue_of(found, environ)
     if state is not None:
         handed(found, environ, state, prompt)
-    return ""
+    return said
 
 
 def typed(prompt: str) -> bool:

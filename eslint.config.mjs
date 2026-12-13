@@ -23,10 +23,14 @@ export default defineConfig([
     '.lem/',
     'mutants/',
     '_site/',
+    // The engine's declarations, which an interactive Claude Code lays beside a hooks module it
+    // loads from a --plugin-dir folder (its plugin-authoring reference): never ours to lint.
+    '.claude-plugin/types/',
   ]),
-  // Every JavaScript file, those of no group below too: tools/board-kit/*.mjs, the board's build,
-  // and tests/board-cdp.mjs, the driver of headless Chrome, are Node's.
-  ...neostandard(),
+  // Every JavaScript and TypeScript file, those of no group below too: tools/board-kit/*.mjs, the
+  // board's build, and tests/board-cdp.mjs, the driver of headless Chrome, are Node's, and
+  // hooks/mod/*.ts is the plugin's hooks module, which Claude Code and Node run as it is.
+  ...neostandard({ ts: true }),
   // The board's sources: ES modules for the browser, which esbuild bundles into one classic script.
   {
     files: ['tools/board-kit/**/*.js'],

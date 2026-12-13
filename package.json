@@ -1,7 +1,8 @@
 {
   "name": "lem",
   "private": true,
-  "description": "The maintainer's lint of Lem's JavaScript: ESLint with neostandard, JavaScript Standard Style. Nobody who installs the plugin runs it.",
+  "description": "The maintainer's lint of Lem's JavaScript and of the plugin's TypeScript hooks module: ESLint with neostandard, JavaScript Standard Style. Its module type lets node --test run hooks/mod as it is. Nobody who installs the plugin runs it.",
+  "type": "module",
   "scripts": {
     "lint": "eslint ."
   },

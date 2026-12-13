@@ -34,7 +34,9 @@ it empty. Claude Code keeps that file for the session and appends to it at each 
 the one the session started on. And it says, as a `systemMessage` shown to the owner, the older
 app's line when this app is behind the plugin (`versions.older_app`, given by `main.run`; a plugin
 behind the app says nothing, since the session goes on and takes the new release at a reload or at
-its next phase), and the line of another `lem` first on the PATH (`other.py`): the hook's own PATH
+its next phase), the line of a reload of the plugin that loaded a copy with no module to check in
+(`reloads.py`, read only where Lem's home holds a reload's try), and the line of another `lem`
+first on the PATH (`other.py`): the hook's own PATH
 in Claude Code, whose Bash tool inherits it, and in Codex the PATH Codex's shell tool gives the
 agent (`codex_path.py`), with no line when that PATH cannot be known. Claude Code's hooks
 reference, read 2026-11-25: a SessionStart hook's plain stdout is context for Claude, and
@@ -44,7 +46,7 @@ reference, read 2026-11-25: a SessionStart hook's plain stdout is context for Cl
 import os
 import time
 
-from lem.hooks import open_lines, other, precompact, raw, switch, where
+from lem.hooks import open_lines, other, precompact, raw, reloads, switch, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -55,6 +57,8 @@ VERSION = 1
 SOURCES = ("startup", "resume", "clear", "compact", "fork")
 SESSIONS = "sessions.jsonl"
 SOURCE = "source"
+# What `started` gives: the event it read (an empty one when it read none) and the task's context.
+type Started = tuple[raw.Event, str]
 
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
@@ -63,23 +67,31 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
     plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
     if plugin:
         keep_root(environ.get("CLAUDE_ENV_FILE", ""), plugin, environ)
-    seen = agent_environ(environ)
-    another = None if seen is None else other.other_lem(seen, other.own_command())
-    lines = [line for line in (behind, another) if line]
-    said = started(environ)
+    found, said = started(environ, read=reloads.folder_of(environ) is not None)
+    untaken = reloads.line_of(found, environ, at_start=True)
+    lines = [line for line in (behind, another_lem(environ), untaken) if line]
     return shown(lines, said) if lines else said
 
 
-def started(environ: Mapping[str, str]) -> str:
+def another_lem(environ: Mapping[str, str]) -> str | None:
+    """The line of another `lem` first on the PATH of the agent's shell commands; None for
+    none, and where that PATH cannot be known."""
+    seen = agent_environ(environ)
+    return None if seen is None else other.other_lem(seen, other.own_command())
+
+
+def started(environ: Mapping[str, str], *, read: bool = False) -> Started:
     """Take off the lines of an open of the pane when a new conversation starts there
-    (`open_lines`), and put a task's session on record; the task's context it gives. The
-    event is read only for a pane that holds a line or a session that may be a task's."""
+    (`open_lines`), and put a task's session on record; the event and the task's context it
+    gives. The event is read only for a pane that holds a line, a session that may be a
+    task's, or when `read` asks for it (a reload's try in Lem's home)."""
     pane_file = open_lines.file_of(environ)
     carries = where.may_carry(environ)
-    found = raw.event() if pane_file or carries else {}
+    found = raw.event() if pane_file or carries or read else {}
     if pane_file:
         open_lines.taken_off(pane_file, found, environ)
-    return recorded(found, environ) if carries else ""
+    context = recorded(found, environ) if carries else ""
+    return found, context
 
 
 def agent_environ(environ: Mapping[str, str]) -> Mapping[str, str] | None:
