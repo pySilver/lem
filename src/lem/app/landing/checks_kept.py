@@ -36,7 +36,8 @@ def end_of(
 ) -> CheckEnd:
     """The run's end in the journal, with the owner's line: after a pass, the step due on
     `world`; `unread` when `world` is the one of the run's start, as origin did not read again
-    after it."""
+    after it. It keeps each command's exit, what a refused run refused, and the run's id, by
+    which the run on record pairs with it (`model/landing/checks_result.py`)."""
     run = verdict.run
     failed = tuple(outcome.command for outcome in run.outcomes if not outcome.passed)
     due = phases.due(changes.landing(record, checked=run), world)
@@ -53,6 +54,7 @@ def end_of(
             passed=outcome.passed,
             last=outcome.last,
             output=outcome.output,
+            exit=outcome.exit,
         )
         for outcome in run.outcomes
     )
@@ -64,6 +66,8 @@ def end_of(
         tip=run.tip,
         seconds=verdict.seconds,
         taken=next((one.taken_at for one in run.criteria if one.taken_at), None),
+        refused=verdict.refused,
+        run=run.run,
     )
 
 

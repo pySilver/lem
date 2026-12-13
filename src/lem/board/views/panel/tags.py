@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.parts import Chip
 from lem.board.views import cards, chips, hovers, marks, rounds
 from lem.board.views.panel.stopped import stopped
+from lem.model.landing import checks_result
 from lem.records.holds import BreakerHold, Parked
 
 if TYPE_CHECKING:
@@ -81,15 +82,19 @@ def criteria_chip(record: Record) -> Chip | None:
 
 
 def checks_chip(record: Record) -> Chip | None:
-    """The last run of the checks: green with how many commands, or red."""
+    """The newest run of the checks by its result (`checks_result.of`): red or refused with its
+    reason, green with how many commands, or stopped; None for no run."""
     red = marks.checks(record)
     if red is not None:
         return red
-    checked = record.landing.checked if record.landing else None
-    if checked is None or not checked.outcomes:
+    found = checks_result.of(record)
+    if found is None:
         return None
-    title = "\n".join(marks.command_line(one) for one in checked.outcomes)
-    label = f"checks green: {len(checked.outcomes)}"
+    title = marks.hover(found)
+    if not found.green:
+        return Chip(label="checks stopped", icon="xmark", look="lem", title=title)
+    count = len(found.commands)
+    label = f"checks green: {count}" if count else "checks green"
     return Chip(label=label, icon=CHECK, look="ok", title=title)
 
 
