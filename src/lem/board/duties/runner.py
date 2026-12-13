@@ -66,6 +66,7 @@ DUTIES = (
     "lem.board.duties.sync",
     "lem.board.duties.lifted",
     "lem.board.duties.guard",
+    "lem.board.duties.lines",
     "lem.board.duties.prune",
 )
 # The look at the forge, whose failure the board words as its own, and the keeping, whose

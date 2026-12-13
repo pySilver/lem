@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 from lem.adapters.agterm_ctl import TOOL, login_line, said
 from lem.adapters.agterm_programs import AgtermPrograms
-from lem.adapters.agterm_sessions import SESSION, TARGET
+from lem.adapters.agterm_sessions import SESSION, TARGET, WINDOW
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
@@ -90,9 +90,24 @@ class AgtermTerminal(AgtermPrograms):
         )
 
     def select(self, session: str) -> None:
-        """Select the session: the owner's own act only."""
-        target = self.node(session).id
-        said(self.environ, SESSION, "select", TARGET, target)
+        """Select the session, in the command's window, else in the open window of this Mac
+        that holds it, which the call names and then raises, since agterm's `session select`
+        only selects the session in its window and raises none: the owner's own act only."""
+        node, window = self.located(session)
+        if window is None:
+            said(self.environ, SESSION, "select", TARGET, node.id)
+            return
+        said(
+            self.environ,
+            SESSION,
+            "select",
+            TARGET,
+            node.id,
+            WINDOW,
+            window,
+            window=False,
+        )
+        said(self.environ, "window", "select", window, window=False)
 
     def here(self) -> str | None:
         """The session the command runs in, from its pane's environment; None outside agterm."""

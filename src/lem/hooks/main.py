@@ -3,7 +3,8 @@
     corrections      UserPromptSubmit: the owner's message for the correction queue
     serve            SessionStart (startup, resume): the board server's start, detached
     session-start    SessionStart (every source): the task's session on record, the plugin's
-                     folder for the session's commands, the version line, the other `lem`
+                     folder for the session's commands, the version line, the other `lem`,
+                     and the lines of an open that a new conversation of the pane takes off
     precompact       PreCompact: the form of a task's compaction summary
     stop             Stop, async: the waiting mark of an open page
     reach            PreToolUse (Bash and the edit tools): what an agent of a task's session

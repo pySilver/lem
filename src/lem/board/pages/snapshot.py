@@ -1,11 +1,12 @@
-"""The records and the live facts shared by a page and its version, and the tips of every local
-branch with origin's copies of the branches the settings read."""
+"""The records and the live facts shared by a page and its version, the lines of an open that wait
+(`heard.py`), and the tips of every local branch with origin's copies of the branches the settings
+read."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
-from lem.app.owner import merge_bases, sessions
-from lem.board.pages import ref_files
+from lem.app.owner import line_looks, merge_bases, sessions
+from lem.board.pages import heard, ref_files
 from lem.kernel import clock
 from lem.ports.faults import Unanswered
 from lem.settings.base_copy import FETCHED
@@ -33,8 +34,9 @@ class Tipped:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Snapshot:
-    """The records and the live facts shared by a page and its version, and the settings they
-    were read with (`loaded`)."""
+    """The records and the live facts shared by a page and its version, the settings they
+    were read with (`loaded`), the lines of an open that wait, as their files read at this tick
+    and the read of every window kept (`windows`) judge them, and that read."""
 
     here: Here
     loaded: Loaded
@@ -44,6 +46,8 @@ class Snapshot:
     unknown: str | None
     bases: merge_bases.Bases
     revised: str = ""
+    lines: line_looks.Lines = field(default_factory=line_looks.Lines)
+    windows: heard.Heard = field(default_factory=heard.Heard)
 
     @property
     def settings(self) -> Effective:
@@ -53,8 +57,11 @@ class Snapshot:
     def revision(self) -> str:
         """The session facts the views use, the reason they are unknown, and the base tree, as
         the live read gave them (`revision_of`): a tick that reads no live facts keeps them, so
-        it keeps their words too."""
-        return self.revised
+        it keeps their words too; with the lines of an open that show and the session's name
+        each shows, as this tick judged them, so that a page draws again when one shows or
+        goes."""
+        lines = heard.said(self.lines)
+        return repr((self.revised, lines)) if lines else self.revised
 
 
 def revision_of(
@@ -93,20 +100,31 @@ def capture(
         own_land=loaded.own_land,
         fetched=fetched,
     )
-    return Snapshot(
-        here=here,
-        loaded=loaded,
-        at=at,
-        read=read,
-        listed=shown,
-        unknown=unknown,
-        bases=bases,
-        revised=revision_of(shown, unknown, bases),
+    return heard_now(
+        Snapshot(
+            here=here,
+            loaded=loaded,
+            at=at,
+            read=read,
+            listed=shown,
+            unknown=unknown,
+            bases=bases,
+            revised=revision_of(shown, unknown, bases),
+        )
     )
 
 
+def heard_now(found: Snapshot) -> Snapshot:
+    """The snapshot with the lines of an open read from their files now, and judged by a read
+    of every window made now, only while one is on record."""
+    panes = heard.files(found.here)
+    windows = heard.heard_of(found.here, panes)
+    return replace(found, lines=heard.judged(panes, windows), windows=windows)
+
+
 def with_files(found: Snapshot, loaded: Loaded, read: Survey) -> Snapshot:
-    """Read a page with fresh files and the shared terminal and base facts."""
+    """Read a page with fresh files and the shared terminal and base facts: the lines of an
+    open are read from their files again and judged by the read of every window kept."""
     return replace(
         found,
         loaded=loaded,
@@ -115,6 +133,7 @@ def with_files(found: Snapshot, loaded: Loaded, read: Survey) -> Snapshot:
         bases=replace(
             found.bases, settings=loaded.settings.branch, own_land=loaded.own_land
         ),
+        lines=heard.judged(heard.files(found.here), found.windows),
     )
 
 

@@ -11,6 +11,11 @@ rule by which `lem session open --why here` refuses such a session, read from
 Else the line is "Shape SLUG here or in a new session? (here/new)", with `here` first as Lem's
 guess.
 
+When the line is asked, it is also written as a line of an open that waits, in the file of the
+caller's pane (`open_line.placed`), in place of every line that pane had, so that the board shows
+it until the open; `recorded` says whether it was written, and is false for a caller in no agterm
+session or in a pane with no stable token (`AGTERM_PANE_ID`), which writes none.
+
 When `seats.session` names a model and the newest assistant turn of the caller's transcript
 runs another, the line names both and tells him to switch with `/model` first; the effort is not
 compared. A bracketed suffix of either side (`opus[1m]`) goes before the comparison. A seat that
@@ -23,7 +28,7 @@ import re
 from typing import TYPE_CHECKING
 
 from lem.adapters import claude_model, claude_talk
-from lem.app.sessions import seating
+from lem.app.sessions import open_line, seating
 from lem.app.sessions.opening_here import carried, own_task
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
@@ -47,13 +52,14 @@ MODELS = (
 
 class Placed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """Whether `/lem new` asks where the shape runs, and the line; whether the line names his
-    session's model and the seat's, which differ; and why his transcript did not read, or
-    None."""
+    session's model and the seat's, which differ; why his transcript did not read, or None; and
+    whether the line is on record as a line of an open that waits."""
 
     asks: bool
     line: str | None
     switch: bool
     unread: str | None
+    recorded: bool = False
 
 
 def place(here: Here, slug: str, environ: Mapping[str, str]) -> Placed:
@@ -64,13 +70,19 @@ def place(here: Here, slug: str, environ: Mapping[str, str]) -> Placed:
     seat = seating.seat_of("session", here.where.checkout, here.home).model
     talk, unread = talk_model(environ)
     switch = differs(talk, seat)
-    models = MODELS.format(talk=talk, seat=seat) if switch else ""
+    line = ASKED.format(slug=slug, models=models_of(talk, seat, switch=switch))
     return Placed(
         asks=True,
-        line=ASKED.format(slug=slug, models=models),
+        line=line,
         switch=switch,
         unread=unread,
+        recorded=open_line.placed(here, slug, line, environ),
     )
+
+
+def models_of(talk: str | None, seat: str | None, *, switch: bool) -> str:
+    """The part of the line that names his session's model and the seat's, when they differ."""
+    return MODELS.format(talk=talk, seat=seat) if switch else ""
 
 
 def talk_model(environ: Mapping[str, str]) -> Talked:

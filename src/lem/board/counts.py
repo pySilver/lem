@@ -1,8 +1,10 @@
 """The workspaces of the machine's list as `GET /api/workspaces` gives them: each one's name, path
-and address, how many tasks wait for the owner, how many build, how many are queued and how many
-are in their checks and review (`Workspace.count` and `Machine.listing` on `main`).
+and address, how many tasks and lines of an open wait for the owner, how many tasks build, how
+many are queued and how many are in their checks and review (`Workspace.count` and
+`Machine.listing` on `main`).
 
-What waits is the board's "Waits for you", its rows grouped by task (`waiting.stacks`). A
+What waits is the board's "Waits for you": its rows grouped by task (`waiting.stacks`), and each
+line of an open that waits with no task (`Looked.lines`). A
 workspace's counts are read again at most once in FRESH seconds, but the one a page shows, which
 is counted at its request, so that the page's switcher says what its sidebar says. A workspace
 whose files do not read has no counts and says why; the others still show. While the board
@@ -34,8 +36,9 @@ FAILED = (errors.Refusal, errors.Fault, OSError, ValueError)
 
 
 class Count(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """How many tasks of a workspace wait for the owner, build, are queued, are in their
-    checks, and run (those that build and those in their checks); or why none is known."""
+    """How many tasks and lines of an open of a workspace wait for the owner, how many tasks
+    build, are queued, are in their checks, and run (those that build and those in their
+    checks); or why none is known."""
 
     waits: int | None = None
     building: int | None = None
@@ -61,7 +64,7 @@ def count_of(seen: Looked) -> Count:
     building = statuses.count("building")
     checks = statuses.count("landing")
     return Count(
-        waits=len(waiting.stacks(rows)),
+        waits=len(waiting.stacks(rows)) + len(seen.lines),
         building=building,
         queued=statuses.count("queued"),
         checks=checks,

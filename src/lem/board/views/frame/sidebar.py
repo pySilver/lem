@@ -1,6 +1,7 @@
 """The sidebar of every page of a workspace (`board_pages.sidebar`, `notices` and `rail` on
-`main`): the repository and the beacon, the notices, what waits for the owner, the views with
-their counts, the flags of the folded rail, and the switcher of the workspaces at its foot."""
+`main`): the repository and the beacon, the notices, what waits for the owner (the lines of an
+open first, oldest first, then one row for each task), the views with their counts, the flags of
+the folded rail, and the switcher of the workspaces at its foot."""
 
 from typing import TYPE_CHECKING
 
@@ -33,14 +34,27 @@ def sidebar(
         beacon_bad=bool(problems),
         notices=found,
         waits_count=counts.waits,
-        waits_title=(
-            f"{plural(counts.things, 'thing')} you do, in {plural(counts.waits, 'task')}"
-        ),
+        waits_title=waits_title(counts),
+        lines=waiting.lines(world),
         waits=waiting.waiting(world, counts.stacks),
         views=views.buttons(world, counts, backlog),
         flags=flags(found),
         switcher=switcher,
     )
+
+
+def waits_title(counts: counted.Counted) -> str:
+    """The hover of the head of what waits: `3 things you do, in 2 tasks`, after `1 line of
+    an open waits for your answer · ` when one waits, and that line alone when no task
+    waits."""
+    tasks = len(counts.stacks)
+    done = f"{plural(counts.things, 'thing')} you do, in {plural(tasks, 'task')}"
+    asked = len(counts.lines)
+    if not asked:
+        return done
+    verb = "waits" if asked == 1 else "wait"
+    lines = f"{plural(asked, 'line')} of an open {verb} for your answer"
+    return f"{lines} · {done}" if tasks else lines
 
 
 def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:

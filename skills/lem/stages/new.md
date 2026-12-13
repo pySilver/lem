@@ -22,7 +22,9 @@ copies its line `/lem new PATH`.
    only when the text is empty, never the comments under it), and `--ask` takes it in step 3. The
    same holds for one ticket's id or URL with words that ask for its plan only ("MBZ-12, plan
    only"), and the open of step 3 takes `--ticket` and `--plan-only`. When the settings have no
-   tracker, say that this project has none, and ask the owner for the ask in his words. When
+   tracker, run `lem session line TICKET --ask`, TICKET the id or URL as he typed it, and ask its
+   `line` as it is: it says that this project has none and asks the owner for the ask in his
+   words, and it waits on the board until a later line of the open or the open takes it off. When
    `lem task list` already lists a task with this ticket that is not `dropped` or `answered`, open
    no second one: say which task it is and where it stands.
 2. **The slug.** Two to five plain words that say what the owner gets ("report-dates-stay-whole"),
@@ -33,12 +35,13 @@ copies its line `/lem new PATH`.
    3, run `lem session place SLUG`. When its `asks` is true, ask its `line` as it is, in the
    terminal, as the last text of your turn: "Shape SLUG here or in a new session? (here/new)", with
    the model part when the model of this session is not the seat's. It is a line of this session,
-   not of `ask-owner`: no task exists yet, so nothing of it goes to his Inbox or the board. Read no
-   size of the context and no count of turns for it: every request gets the same line. His answer
-   is `here` or `new` in his words ("here", "new session"); an answer you cannot read as one of
-   the two gets the line again. When `asks` is false (this session runs in no agterm session, is a
-   task's own session, or runs the shape of a task), ask nothing: the task opens in a new session
-   as below. Run no `lem session place` and ask nothing for an open with the key `--auto` (step 3)
+   not of `ask-owner`: no task exists yet, so nothing of it goes to his Inbox, and `lem session
+   place` itself puts it on the board as a wait of this session, in place of the earlier lines of
+   this pane, until the open takes it off. Read no size of the context and no count of turns for
+   it: every request gets the same line. His answer is `here` or `new` in his words ("here", "new
+   session"); an answer you cannot read as one of the two gets the line again, with no command:
+   the wait stays. When `asks` is false (this session runs in no agterm session, is a task's own
+   session, or runs the shape of a task), ask nothing: the task opens in a new session as below. Run no `lem session place` and ask nothing for an open with the key `--auto` (step 3)
    or for the night (`stages/night.md`). Then the open of step 3. His `new` goes on record right
    after it, before step 4:
 
@@ -59,11 +62,17 @@ copies its line `/lem new PATH`.
    it checks that name. For a GitHub issue (`tracker.kind` is `github`), add `--ticket-repo
    OWNER/REPO` too, the repository of the issue's address that the read gave, never origin's as it
    is now. It refuses a ticket another task holds, and a slug whose branch another task holds,
-   origin has already or the checkout has with no task: take another slug. When his words ask for
-   a plan only ("plan only", "just the plan", "stop at the plan", or `/lem plan` typed from habit),
-   the ask is the whole line as he typed it, but for a ticket, whose ask is its text (step 1), and
-   the open takes `--plan-only`: the record keeps it, and the task's first line says that its lead
-   stops after the plan.
+   origin has already or the checkout has with no task: take another slug. The open takes off
+   every line of an open this pane put on the board (steps 1 to 3), once the task's record is
+   made. When no task of the request opens, run `lem session line --off`: he drops the request
+   before the open, or its open refuses for good after his answer (a ticket another task holds,
+   say, or step 1 finds the task that holds it). A taken slug or branch is no such refusal: the
+   open under another slug takes the lines off.
+
+   When his words ask for a plan only ("plan only", "just the plan", "stop at the plan", or `/lem
+   plan` typed from habit), the ask is the whole line as he typed it, but for a ticket, whose ask
+   is its text (step 1), and the open takes `--plan-only`: the record keeps it, and the task's
+   first line says that its lead stops after the plan.
 
    ```bash
    lem task open SLUG --ask "THE OWNER'S WORDS" --plan-only
@@ -89,12 +98,15 @@ copies its line `/lem new PATH`.
    his order names on its own: "after gift-note-in-export and export-notes land" names two. A name
    that fits one task or more asks nothing: the task's session queues it after each of them. When
    every name fits, or his words give no order, open as above. A name that fits none opens nothing
-   yet: ask him for it in one line for each such name, with the name in his words: "Which task is
-   export-notes? Name the task, or say no order." The line lists no task: he approved it with no
-   list (2026-12-10). An answer that names no task Lem has gets the same line once more, and
-   nothing opens before an answer that names a task or says no order. After his answers, open with
-   `--auto`, then log each answer, once for each name he was asked about, and go on with the rest
-   of the open:
+   yet: ask him for it in one line for each such name, with the name in his words. Run `lem session
+   line SLUG --order NAME` for each, which puts the line on the board as a wait of this session,
+   and ask its `line` as it is: "Which task is export-notes? Name the task, or say no order." The
+   line lists no task: he approved it with no list (2026-12-10). An answer that names no task Lem
+   has gets the same line once more, with no command, and nothing opens before an answer that
+   names a task or says no order. At each such answer, run `lem session line SLUG --order NAME
+   --off` for its name, also for the last name: another question of the open may come before the
+   open. After his answers, open with `--auto`, then log each answer, once for each name he was
+   asked about, and go on with the rest of the open:
 
    ```bash
    lem decisions log SLUG --by owner --what "the order of the ask" --chose "after TASK" --why 'his order "HIS ORDER WORDS" named NAME, and no task of Lem had that name; the owner named TASK.' --words "HIS ANSWER" --typed "SENTENCE"

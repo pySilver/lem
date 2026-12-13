@@ -42,6 +42,16 @@ class Listing(Frozen, frozen=True, kw_only=True):
     grounds: dict[str, Foreground]
 
 
+class Held(Frozen, frozen=True, kw_only=True):
+    """A session of any open window of this Mac's own sessions: its id, its name (None when the
+    terminal gave none), and the program in each of its panes, left and right, by the stable
+    token that pane holds now (`AGTERM_PANE_ID`), as `Listing.grounds` gives a main pane's."""
+
+    id: str
+    name: str | None = None
+    tokens: dict[str, Foreground]
+
+
 class Opening(Frozen, frozen=True, kw_only=True):
     """A session to open: its name, folder and command, its workspace, and the session it is a
     companion of. The command's words run joined by spaces in the owner's login shell, so a
@@ -85,15 +95,17 @@ class TerminalSessions(Protocol):
 class TerminalScreens(TerminalPages, Protocol):
     """What a session shows: a page, the selected session (the owner's act only), the program in
     a pane of each session of the command's window (the main pane unless named), or in the main
-    pane of each session of every window of this Mac (`everywhere`), the pane of a session that
-    holds a pane's stable token now (`slot`, None when none of its panes does), and the session
-    the command runs in, None outside the terminal; and a page the owner answers in its overlay
-    (`TerminalPages`)."""
+    pane of each session of every window of this Mac (`everywhere`), each session of every window
+    of this Mac with its name and the program in the pane of each stable token (`held`), the pane
+    of a session that holds a pane's stable token now (`slot`, None when none of its panes does),
+    and the session the command runs in, None outside the terminal; and a page the owner answers
+    in its overlay (`TerminalPages`)."""
 
     def show(self, session: str, url: str, mode: ShowMode) -> None: ...
     def select(self, session: str) -> None: ...
     def foregrounds(self, side: Side = LEFT) -> Mapping[str, Foreground]: ...
     def everywhere(self) -> Mapping[str, Foreground] | Unreadable: ...
+    def held(self) -> tuple[Held, ...] | Unreadable: ...
     def slot(self, session: str, pane: str) -> Side | None: ...
     def here(self) -> str | None: ...
 

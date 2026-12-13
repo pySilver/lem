@@ -4,8 +4,9 @@
 
 The opener runs it before `lem task open`, so it needs no task on record: it gives `asks`, the
 one line "Shape SLUG here or in a new session? (here/new)" or none, whether the line names his
-session's model and the seat's (`switch`), and why his transcript did not read (`unread`)
-(`app/sessions/shape_place.py`).
+session's model and the seat's (`switch`), why his transcript did not read (`unread`), and
+whether the line is on record as a line of an open that waits on the board (`recorded`), in place
+of every line the caller's pane had (`app/sessions/shape_place.py`).
 """
 
 import os

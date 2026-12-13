@@ -9,7 +9,8 @@ of each task's folder: the files of the task it opens, and the bodies it shows. 
 the `World` they make. The
 terminal's list of sessions comes in from the server (`ask.Ask.listed`); with none, a board of
 example tasks takes each session from Lem's acts alone (`sessions.from_acts`), and any other
-board says that the sessions are not known.
+board says that the sessions are not known. The lines of an open that wait come in from the server
+too (`ask.Ask.lines`), as its tick judged them.
 """
 
 from typing import TYPE_CHECKING
@@ -66,6 +67,7 @@ def gather(
         problems=unread,
         unread=unread,
         whole=not alone,
+        lines=ask.lines,
     )
 
 

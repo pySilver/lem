@@ -9,11 +9,15 @@ pass; other words, or another way to run, are another request under the same nam
 (`open_again.py`). `--auto` opens the task without the owner from its start, as a night's open
 does. Both opens refuse `--plan-only` before anything is written (`opening.autonomous_of`). A
 `busy.json` that Lem 0.4.26 left in Lem's home folder changes nothing: a task opens with the owner
-unless its key says otherwise.
+unless its key says otherwise. Once the record is made, or found made by a retry, the lines of an
+open that waited in the caller's pane, by `AGTERM_SESSION_ID` and `AGTERM_PANE_ID` of `environ`,
+are removed (`app/sessions/open_line.opened`), and no other pane's; a refused open removes
+nothing.
 """
 
 from typing import TYPE_CHECKING
 
+from lem.app.sessions import open_line
 from lem.app.tasks import (
     feature,
     open_again,
@@ -30,6 +34,7 @@ from lem.settings.load import settings_of
 from lem.store import places, tasks, workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
     from lem.records.task import Task
@@ -46,13 +51,18 @@ class Opened(Frozen, frozen=True, kw_only=True):
     said: str | None = None
 
 
-def opened(folder: Path, asked: Asked) -> Opened:
+def opened(
+    folder: Path, asked: Asked, environ: Mapping[str, str] | None = None
+) -> Opened:
     """Open the task `asked` names, from the folder of the call, with the owner's pictures in
     its `media/` folder: a file that is no picture, a `--branch` that is the base or a protected
     one, and a branch that is taken (`taken.py`) are refused before anything is written; a new
-    task's pictures are in its folder before its record."""
+    task's pictures are in its folder before its record. The lines of an open that wait in the
+    pane `environ` names are removed once the record is made; None names no pane."""
     asked = pictures.with_pictures(asked)
     made = recorded(folder, asked)
+    if environ is not None:
+        open_line.opened(places.workspace(folder).state, environ)
     note = None if made.made else pictures_saved.saved(made.folder, asked.pictures)
     if note is None:
         return made

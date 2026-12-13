@@ -1,13 +1,15 @@
 """The view Waits for you (`board_pages.waits_page`, `wait_stack` and `parked_group` on `main`):
-one stack for each task with something the owner does, in the place of its first thing, the most
-pressing first; then the tasks he parked, of which nothing waits."""
+one row for each line of an open that waits for the owner with no task, oldest first, since
+nothing of its request runs until he answers (`lines.py`); then one stack for each task with
+something he does, in the place of its first thing, the most pressing first; then the tasks he
+parked, of which nothing waits."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
 from lem.board.inputs.waits import Parked, Stack, Waits
 from lem.board.views import hovers, owed, telling, words
-from lem.board.views.waits import rows
+from lem.board.views.waits import lines, rows
 from lem.records.decisions import Breaker
 from lem.records.holds import Parked as Park
 
@@ -19,11 +21,12 @@ if TYPE_CHECKING:
 
 
 def waits(world: World) -> Waits:
-    """The view: the stacks, then the parked tasks."""
+    """The view: the lines of an open, the stacks, then the parked tasks."""
+    asked = tuple(lines.row_of(world, line) for line in world.lines)
     stacks = tuple(stack(world, group) for group in owed.stacks(world))
     held = sorted(filter(is_parked, world.tasks), key=parked_since)
     parked = tuple(parked_of(world, seen) for seen in held)
-    return Waits(stacks=stacks, parked=parked)
+    return Waits(lines=asked, stacks=stacks, parked=parked)
 
 
 def stack(world: World, group: tuple) -> Stack:

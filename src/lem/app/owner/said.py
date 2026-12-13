@@ -11,9 +11,11 @@ reads it): a wait of the shape in the task's session, a fact or any other questi
 the Inbox; a merge review and a merge at the pull request's address; a task with no session or
 a stopped one by the command that opens one; a task queued after dropped ones and a block by the
 words their entries carry, but a hold that waits for a release of Lem or for the owner's step,
-whose verb says its fix already, by the task's session (`held_where`). The lines of what Lem
-cannot see (a task record that does not read, the sessions, the forge) follow the rows, and with
-no row the first line says whether the list is whole.
+whose verb says its fix already, by the task's session (`held_where`). Before them, one line for
+each line of an open that waits with no task, oldest first: its request, its short words and the
+session that asks it, "SLUG: here or new? In session NAME at the Mac." (`line_said`). The lines of
+what Lem cannot see (a task record or a line's file that does not read, the sessions, the forge)
+follow the rows, and with neither a row nor a line the first line says whether the list is whole.
 """
 
 from typing import TYPE_CHECKING
@@ -26,6 +28,7 @@ from lem.model.owner import inbox_line, waiting
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from lem.app.owner.line_looks import LineWaits
     from lem.app.owner.listed import ForgeSeen, Known
     from lem.app.owner.scope import Scope
     from lem.model.owner.looks import Look, Row
@@ -42,17 +45,30 @@ KEPT = frozenset(("criteria", "held"))
 PULL = frozenset(("review", "merge"))
 
 
-def said(scope: Scope, unseen: tuple[str, ...], link: Link | None) -> str:
-    """The lines of what waits in `scope`, then each line of what Lem cannot see, `unseen`;
-    with no row, that nothing waits, or nothing that Lem can see."""
-    lines = [
+def said(
+    scope: Scope,
+    unseen: tuple[str, ...],
+    link: Link | None,
+    waits: tuple[LineWaits, ...] = (),
+) -> str:
+    """The lines of the lines of an open that wait, `waits`, and of what waits in `scope`, then
+    each line of what Lem cannot see, `unseen`; with neither, that nothing waits, or nothing
+    that Lem can see."""
+    lines = [line_said(one) for one in waits]
+    lines.extend(
         line_of(row, scope.looks[row.task], link)
         for group in waiting.stacks(scope.rows)
         for row in group
-    ]
+    )
     if not lines:
         lines.append(UNSEEN if unseen else NOTHING)
     return "\n".join((*lines, *unseen))
+
+
+def line_said(line: LineWaits) -> str:
+    """One line of an open that waits: its request, its short words, and the session that asks
+    it."""
+    return f"{line.said()} In session {line.name} at the Mac."
 
 
 def unseen_of(

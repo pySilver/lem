@@ -1,18 +1,25 @@
 """What waits for the owner in the sidebar (`board_pages.wait_row` on `main`): one row for each
+line of an open that waits with no task, oldest first (`waits/lines.py`); then one row for each
 task, its first thing's verb, look and time, how many things when two or more, and a hover that
 says where he answers."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs import clock, names
-from lem.board.inputs.sidebar import Waiting
+from lem.board.inputs.sidebar import LineWaiting, Waiting
 from lem.board.views import owed, where
 from lem.board.views.waits import facts, kinds, rows
+from lem.board.views.waits import lines as asked
 from lem.model.owner.looks import waited
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Row, Rows
+
+
+def lines(world: World) -> tuple[LineWaiting, ...]:
+    """One row for each line of an open that waits, oldest first."""
+    return tuple(asked.side_of(world, line) for line in world.lines)
 
 
 def waiting(world: World, stacks: tuple[Rows, ...]) -> tuple[Waiting, ...]:

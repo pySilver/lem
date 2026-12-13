@@ -19,13 +19,15 @@ The board sends no notifications. The [Plannotator Inbox](#answer-from-the-inbox
 your phone.
 When the computer sleeps, the phone cannot open the board.
 
-The board on the phone only shows. A row that waits links to the task's thread in
+The board on the phone only shows. A row of a task that waits links to the task's thread in
 [your Inbox](#answer-from-the-inbox) when the board server sent the question of the row there,
 or moved its talk there [when you left the Mac](when-lem-needs-you.md#when-you-leave-the-mac).
 It links there too when the task sent a page of questions of its talk. Answer each question of the
 Inbox in the Inbox. Each other row of a talk has no link: its line or its criteria wait in the
 session at the Mac. A task with no session has **Open a session at the
-Mac**.
+Mac**. A [line of `/lem new`](when-lem-needs-you.md#before-the-task-exists) that waits before its
+task exists has a row with no link, as "Waits in session shop-notes at the Mac". Answer it in that
+session at the Mac.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/phone-dark.png">

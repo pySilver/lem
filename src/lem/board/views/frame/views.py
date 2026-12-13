@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.inputs.sidebar import ViewButton
 from lem.board.inputs.switcher import Switcher
-from lem.board.views.frame import counted
 
 if TYPE_CHECKING:
+    from lem.board.views.frame import counted
     from lem.board.views.world import World
 
 
@@ -71,7 +71,7 @@ def rail_title(counts: counted.Counted) -> str:
     """The hover of Waits for you on the folded rail."""
     if not counts.waits:
         return "Nothing waits for you"
-    return counted.tasks_said(counts.waits)
+    return counts.said()
 
 
 def lone(world: World, says: str) -> Switcher:

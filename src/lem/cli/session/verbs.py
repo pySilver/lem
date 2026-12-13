@@ -4,6 +4,7 @@ from lem.cli.group import LazyGroup
 
 VERBS = (
     ("place", "lem.cli.session.place"),
+    ("line", "lem.cli.session.line"),
     ("open", "lem.cli.session.open"),
     ("next", "lem.cli.session.next"),
     ("close", "lem.cli.session.close"),

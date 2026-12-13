@@ -5,8 +5,11 @@
 The task opens `shaping`, or `queued` behind each `--after`; with `--auto` it runs without the
 owner from its open to a pull request whose merge is his, as a night's task does; a ticket, a
 backlog item and the dropped task `--from` names are claimed under the workspace lock, and a
-part joins the feature `--part-of` names there (`app/tasks/open.py`).
+part joins the feature `--part-of` names there (`app/tasks/open.py`). Once the record is made, the
+lines of an open that waited in the caller's pane of agterm leave the board.
 """
+
+import os
 
 import click
 import msgspec
@@ -36,9 +39,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def run(call: Call) -> opening.Opened:
     """Open the task."""
-    return opening.opened(
-        place.folder(), msgspec.convert(call, Asked, from_attributes=True)
-    )
+    asked = msgspec.convert(call, Asked, from_attributes=True)
+    return opening.opened(place.folder(), asked, os.environ)
 
 
 COMMAND = click.Command(

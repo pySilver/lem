@@ -12,9 +12,12 @@ lem waiting
 
 Say its `say` as it is, and nothing more: no line of your own before or after it, no summary and
 no board. It is the one list of what waits for the owner, the board's own entries of "Waits for
-you" in the board's order: one line for each thing, with the task, what waits (the board's words
-for it) and where he answers it: the task's session, its thread in his Inbox, the pull request's
-address, or the command that opens a session for a task with none. After the rows come a line
+you" in the board's order. First comes one line for each line of an open that waits before its
+task exists, oldest first, with its request, its short words and the session that asks it
+("plan-limit-chip-fits-the-card: here or new? In session shop-notes at the Mac."); then one line
+for each thing of a task, with the task, what waits (the board's words for it) and where he
+answers it: the task's session, its thread in his Inbox, the pull request's address, or the
+command that opens a session for a task with none. After the rows come a line
 when the tasks' sessions are not known (`sessions.said`) and a line when the forge facts are not
 (`forge.said`). With nothing that waits it says "Nothing waits for you.", or "Nothing that Lem
 can see waits for you." with the line of what it cannot see. The app writes the list in less than
@@ -81,8 +84,8 @@ of its plan has them, each with the tests that hold it and what the last check o
 the Overview, first when it calls the owner and else after the card of the task's explainer pages.
 
 It has four views (keys T, W, B and A): "Tasks", each task in the column of who acts on it; "Waits
-for you", one row for each thing the owner does, as `lem waiting` gives them above; "Backlog", the
-reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
+for you", one row for each thing the owner does, the lines of an open first, as `lem waiting`
+gives them above; "Backlog", the reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
 (a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not
 counted), then the items of the backlog path by their own `worth`, each group folded or open as
 the owner left it on that device, each item with its path and the buttons that copy `/lem new
@@ -93,7 +96,10 @@ task and merges nothing (the owner, 2026-12-01).
 Each row that waits says where he answers: at the Mac a click on the row, a card or the task's
 header goes to the task's session in agterm, and opens one first when none carries it; on the
 phone the row links to the task's thread in his Inbox, and a row of a task with no session has
-"Open a session at the Mac". A task opens in a panel beside the view, with its tabs "Overview",
+"Open a session at the Mac". A line of an open has its row in "Waits for you" and the sidebar,
+in no column: at the Mac its click brings up the session that asks it, in any window of the Mac,
+and opens nothing; on the phone it has no link and reads "Waits in session NAME at the Mac". A
+task opens in a panel beside the view, with its tabs "Overview",
 "Criteria and decisions", "Checks and review", "Timeline" and "Artifacts", and "Open the session"
 in its header. With the tailnet door on (`/lem serve tailscale`, docs/board.md), the owner opens
 the same board on his phone at the address `lem board --no-open` prints as `tailnet_url`.

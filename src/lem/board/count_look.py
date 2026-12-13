@@ -1,5 +1,10 @@
 """A board workspace's wait facts without the files the views render: read now, or from the board
-the server keeps of it."""
+the server keeps of it.
+
+The lines of an open that wait are read with the look now, each by its session's liveness in
+every window (`line_looks.looked`); the look from the board the server keeps takes the lines that
+board shows, as its tick judged them (`pages/heard.py`).
+"""
 
 import os
 from typing import TYPE_CHECKING
@@ -33,8 +38,11 @@ def looked(space: Workspace, home: Path) -> looking.Looked:
 
 def from_kept(found: Snapshot) -> looking.Looked:
     """The same look from the board the server keeps of the workspace, with no read of the
-    terminal or of git."""
+    terminal or of git, and the lines of an open that board shows (none in a workspace of
+    example tasks)."""
     here = found.here
-    demo = (here.where.state / DEMO).is_file()
+    state = here.where.state
+    demo = (state / DEMO).is_file()
     said = (found.listed, found.unknown)
-    return looking.looked_from(here, found.read, said, found.bases, demo=demo)
+    seen = looking.looked_from(here, found.read, said, found.bases, demo=demo)
+    return seen.lined(found.lines)

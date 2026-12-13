@@ -27,6 +27,11 @@
 </div>
 <div class="side-head" id="waits-head" data-part title="{{ side.waits_title }}">Waits for you <em{% if side.waits_count %} class="you"{% endif %}>{{ side.waits_count }}</em></div>
 <div class="wlist{% if side.waits_count > 3 %} many{% endif %}" id="waits" data-part role="list" aria-label="Waits for you" data-controller="edges">
+{% for line in side.lines %}
+<a class="wi lwi a-{{ line.look }}" id="{{ line.id }}" data-part data-line="{{ line.key }}" href="{{ line.href | address }}" title="{{ line.title }}">
+<span class="fi">{{ p.icon(line.icon) }}</span><span class="wi-verb">{{ line.said }}</span>{{ p.when(line.since, 'wi-time') }}
+<span class="wi-task">{{ line.request }}</span>
+</a>{% endfor %}
 {% for wait in side.waits %}
 <a class="wi a-{{ wait.look }}{% if wait.selected %} sel{% endif %}" id="{{ wait.id }}" data-part data-task="{{ wait.slug }}" href="{{ wait.href | address }}"{{ p.frame_attrs(native) }} title="{{ wait.title }}"{% if wait.selected %} aria-current="true"{% endif %}>
 <span class="fi">{{ p.icon(wait.icon) }}</span><span class="wi-verb">{{ wait.verb | inline | safe }}</span>{{ p.when(wait.since, 'wi-time') }}

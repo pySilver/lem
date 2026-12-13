@@ -17,6 +17,10 @@ session, while a task's shape runs there, is that task's session too: it has no 
 `where.task_folder` finds its task by its agterm session and pane (`hooks.here`), so its
 `/clear`, compaction and resume go on record as a task's session's do.
 
+In every session whose agterm pane holds a line of an open that waits, a start of another
+conversation than the one that asked it takes the line off (`open_lines`): a `/clear`, or the
+agent started again in that pane, asks none of it.
+
 In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names,
 which the session's Bash tool runs before each command, so that a `lem` of that session checks
 the plugin's version too. Where the plugin is the link `current` of Lem's own build of `main`
@@ -37,7 +41,7 @@ JSON is a warning shown to the user.
 import os
 import time
 
-from lem.hooks import other, precompact, raw, switch, where
+from lem.hooks import open_lines, other, precompact, raw, switch, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -59,8 +63,21 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
     seen = agent_environ(environ)
     another = None if seen is None else other.other_lem(seen, other.own_command())
     lines = [line for line in (behind, another) if line]
-    said = "" if behind else recorded(environ)
+    said = started(environ, behind=bool(behind))
     return shown(lines, said) if lines else said
+
+
+def started(environ: Mapping[str, str], *, behind: bool) -> str:
+    """Take off the lines of an open of the pane when a new conversation starts there
+    (`open_lines`), and put a task's session on record when the app is not `behind` the
+    plugin; the task's context it gives. The event is read only for a pane that holds a line
+    or a session that may be a task's."""
+    pane_file = open_lines.file_of(environ)
+    carries = not behind and where.may_carry(environ)
+    found = raw.event() if pane_file or carries else {}
+    if pane_file:
+        open_lines.taken_off(pane_file, found, environ)
+    return recorded(found, environ) if carries else ""
 
 
 def agent_environ(environ: Mapping[str, str]) -> Mapping[str, str] | None:
@@ -89,14 +106,12 @@ def shown(lines: list[str], said: str) -> str:
     return f"{encoded}\n"
 
 
-def recorded(environ: Mapping[str, str]) -> str:
-    """Put the session on record in its task's folder, and give the task's context after a
-    compaction once its line is on record; nothing for a session that is no task's, for an
-    input that is no SessionStart event, or when the folder does not take the line. A session
-    that is no task's reads no event, and does not pay for `json`."""
-    if not where.may_carry(environ):
-        return ""
-    found = raw.event()
+def recorded(found: raw.Event, environ: Mapping[str, str]) -> str:
+    """Put the session of the event `found` on record in its task's folder, and give the task's
+    context after a compaction once its line is on record; nothing for an input that is no
+    SessionStart event, or when the folder does not take the line. Only a session that may be a
+    task's (`where.may_carry`) comes here: a session that is no task's and whose pane holds no
+    line of an open reads no event, and does not pay for `json`."""
     try:
         folder = task_of(found, environ)
     except OSError, ValueError:
