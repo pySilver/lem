@@ -1,7 +1,8 @@
-"""The version guard on a Mac that runs `main` (the plan fresh-lem-after-each-merge, task 2):
-while the app that runs is a build of `main`, no `lem` command refuses with `version` and no hook
-falls silent, whatever the version of the plugin the session loaded, also at a release commit;
-everywhere else the guard stays as it is.
+"""The versions on a Mac that runs `main` (the plan fresh-lem-after-each-merge, task 2): while
+the app that runs is a build of `main`, no `lem` command refuses with `version` and no hook falls
+silent, whatever the version of the plugin the session loaded, also at a release commit; and,
+since the plan live-sessions-take-a-new-release-without-a-stop (task 1), no app of another
+folder refuses either.
 
 The app's own folder is the one the guard reads today, `paths.root()` for `lem` and
 `versions.app_root()` for a hook; a case points both at a build folder of Lem's home folder,
@@ -65,7 +66,7 @@ def app_at(monkeypatch: pytest.MonkeyPatch, root: Path, package: Path) -> None:
     monkeypatch.setattr(versions, "app_root", lambda: str(root))
 
 
-def test_no_lem_command_refuses_with_version_while_the_app_is_a_build_of_main(
+def test_no_lem_command_refuses_with_version_on_a_build_of_main_or_another_app(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tmp_path = tmp_path.resolve()
@@ -76,10 +77,7 @@ def test_no_lem_command_refuses_with_version_while_the_app_is_a_build_of_main(
     assert command.refusal(["task", "list"], environ) is None
     worktree = checkout(tmp_path / "worktree", "0.4.30")
     app_at(monkeypatch, worktree, worktree / "src" / "lem")
-    refused = command.refusal(["task", "list"], environ)
-    assert refused is not None
-    assert refused.refusal is not None
-    assert refused.refusal.code == "version"
+    assert command.refusal(["task", "list"], environ) is None
 
 
 def test_no_hook_falls_silent_for_a_plugin_of_another_version_on_a_build_of_main(
