@@ -185,6 +185,98 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
    - `skills/lem/stages/status.md` and `skills/lem/commands.md`, only where they say that what
      waits is tasks alone or that `count` counts tasks.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed (seat
+  `codex/gpt-6.3-astra:high`, from `.lem/settings.toml` on origin's `main`); one reviewer sat, and
+  no stand-in;
+- the defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+Two families. 7 turns in all (the bound of 4 × 7 + 2 is 30). The reviewer's say-back agreed with
+the criteria and with the code, so no question 1.
+
+The list, as the reviewer gave it:
+
+2. **One request for each session, though two panes can each ask.** Settled: the key of a line
+   is the session's id and the pane's stable token (`AGTERM_PANE_ID`), and the open, `place` and
+   `--off` act on the caller's pane only (5760eecc3, at the cause). Its hold, a pane with no token,
+   was withdrawn: agterm gives every pane a token (the reviewer's read of agterm's source). Settled
+   by the two, not checked by the review.
+3. **The row needs an agent in the main pane, and the phone row needs a name.** Repaired
+   (efed6bb07, at the cause): a line shows while an agent runs in the pane that holds its token,
+   and the name comes from a read of every window. Held a second time: a design choice.
+   - The reviewer: one window that closes between `window list` and its tree read makes
+     `AgtermLooks.windowed` lose the whole list (`agterm/Control/ControlServer.swift`,
+     `fastPathResponse`, "window not open"), and the plan then names no session on the phone
+     row, against criterion 4; the line's file still knows S.
+   - The defender: a list agterm does not give is a fault by the owner's "Agterm is never down"
+     (2026-12-02), which the board shows (`app/owner/sessions.py`, `sessions_of`), and the row
+     still shows the slug and the question.
+   - The decision: the ladder's, below.
+4. **How the click selects S in a second window, and from a joined page.** Repaired (5d6fb02ee,
+   at the cause): a route of the line's own, and the port's `select` finds S in any window. Held
+   a second time, not refuted: a design choice.
+   - The reviewer: a joined machine's page sends its click through the joined jump
+     (`addons/peers/routes.py`, `JumpRoute`; `addons/peers/origin.py`, `found`), which checks
+     `jump.named` against the task records only; the repair dropped the plan's "`named` also
+     finds the session of a line of the workspace". The window's id is a detail: `windowed`
+     reads it in its own `window list` loop.
+   - The defender: no refutation of the joined case.
+   - The decision: the ladder's, below.
+5. **An answered line stays until the open.** Repaired (9a555104e, at the cause): a line of a
+   later step takes off the earlier steps' lines, and an open refused for good runs `--off`. Held
+   a second time: a design choice.
+   - The reviewer: in "/lem new Plan only, export totals after export-notes lands --auto", his
+     "no order" answers the order line, and the open's refusal of the two keys
+     (`app/tasks/opening.py`, `autonomous_of`) asks another question; the row still asks which
+     task he means.
+   - The defender: the session waits on him then (`stages/new.md`, step 3, "open with the one key
+     he names"), so the row stands for a wait that is real and goes at the open; the input joins
+     two keys the open refuses together.
+   - The decision: the ladder's, below.
+6. **Which look removes a gone pane's file, and on which read.** Repaired (4ccc4e575): the lines
+   are read at every tick, also in `snapshot.with_files`, and the keeping duty removes a file only
+   with its own read and only when the line is older than that read. A layer over the deletion,
+   whose cite the reviewer took: criterion 5.4 ("nothing asks him again") with the plan's
+   decision that a line shows when agterm gives no list. Held a second time: a design choice.
+   - The reviewer: S closes, the watch hides its row, and a read that fails before the keeping
+     duty's next run (`board/duties/prune.py`, once an hour, `HOUR`) shows the row again, since
+     the file is still there (`board/life.py`, `turns_of`, runs the watch and the duties apart).
+   - The defender: the moment check guards a new file; the deletion rests on criterion 5.4.
+   - The decision: the ladder's, below.
+7. **What proves criterion 6 on a new state folder.** Settled: the store writes through
+   `store/guard.py`'s `writable`, and criterion 6's test runs the code of the release's tag in a
+   child Python, as `tests/contract/test_split_read_by_release.py` does (89e4b43cb). Settled by the
+   two, not checked by the review.
+8. **The empty "Waits for you" column says "Nothing waits for you" while a line waits.** Open:
+   what a person of the project sees is not the two agents' to settle; `stages/plan.md`, step 5,
+   takes it (`board/views/tasks.py`, `COLUMNS`).
+
+Mechanisms the repairs added, with the decision each sits on:
+
+- the key of a pane (question 2): changes the decision "one file for each agterm session"; at the
+  cause;
+- the read of every window for the pane that holds the token and the session's name (question 3):
+  changes the decision "an agent in its main pane", which rested on `everywhere`; at the cause;
+- the line's own route and a `select` in any window (question 4): sits on criterion 4; at the
+  cause;
+- a later step's line takes off the earlier steps' lines (question 5): changes the decision "a
+  line is replaced by the next line for the same name and kind"; at the cause;
+- the read of the lines at every tick, and the moment check of the removal (question 6): a layer
+  over the deletion of a gone pane's file, which sits on criterion 5.4 with "Agterm is never down".
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan: "How it works" (the key of a pane, the steps' order of lines, the read
+of every window, the click in any window, the removal in the keeping duty); task 1 (the pane's
+key, a later step's line, the state guard, criterion 6's contract case); task 2 (the port's read
+of every window by the pane's token, the removal in `duties/prune.py`); task 3 (the lines read at
+every tick, the line's route and the port's `select`); task 4 (`--off` for an open refused for
+good); the decisions (the pane's key, the liveness by the pane); "What it will not verify"
+(criterion 6 against the tag's code).
+
 ## The decisions the plan takes
 
 - The second sentence of the board's ruling changes to criterion 4's words: the gate, decision 6,
