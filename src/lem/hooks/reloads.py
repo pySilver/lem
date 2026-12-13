@@ -18,6 +18,16 @@ and give the record's own line once, as a `systemMessage`, when it is still `pen
   whatever the plugin: by then any module that loaded has checked in, and an old module that
   stayed has said the line itself.
 
+A `lem` of the session asks here which plugin the session runs now (`plugin_now`), for the older
+app's line and its hold (`cli/older_app.py`, `app/tasks/wait_app.py`). `LEM_PLUGIN_ROOT`, which
+the `session-start` hook wrote at the session's start, stays the start's folder after a reload in
+the session's shell: a reload fires no SessionStart hook, and that export wins over the module's
+`$.env.set` (Claude Code 2.1.346, 2026-12-13, task 4's live reload). For an install of `lem@lem`,
+whose folder names its release, that is the older release. So each module writes its own folder
+into the try as `root`, the one that tries and the one that checks in, and the session's try, by
+the id Claude Code gives the Bash tool (`CLAUDE_CODE_SESSION_ID`), names the folder of a newer
+release than the start's when a reload loaded one.
+
 The text is the module's, from the record: the app writes no copy of it. A hook reads it, so it is
 written with the standard library only. A file that does not read, of another form, or whose
 line is no line of Lem's, says nothing. No read or write of a try raises out of this module (it
@@ -69,6 +79,38 @@ def tries_of(environ: Mapping[str, str]) -> str | None:
         return None
     folder = f"{home}/{FOLDER}"
     return folder if raw.is_folder(folder) else None
+
+
+def plugin_now(environ: Mapping[str, str]) -> str:
+    """The folder of the plugin the session of `environ` runs now: the one a reload of it
+    loaded (`root` of its try) when its release is newer than that of `LEM_PLUGIN_ROOT`, else
+    `LEM_PLUGIN_ROOT`; empty when the session named no plugin."""
+    started = environ.get("LEM_PLUGIN_ROOT", "")
+    if not started:
+        return ""
+    try:
+        reloaded = root_of(environ)
+    except FAILURES:
+        return started
+    if reloaded is None:
+        return started
+    now = versions.numbers(versions.version_of(reloaded))
+    if now is None:
+        return started
+    then = versions.numbers(versions.version_of(started))
+    return reloaded if then is None or now > then else started
+
+
+def root_of(environ: Mapping[str, str]) -> str | None:
+    """The plugin folder that the try of the session of `environ` names as `root`; None where
+    Lem's home holds no try of that session, or the try names no absolute folder."""
+    folder = tries_of(environ)
+    session = environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if folder is None or not session or not set(session) <= SESSION_LETTERS:
+        return None
+    record = read(f"{folder}/{session}.json")
+    root = None if record is None else record.get("root")
+    return root if isinstance(root, str) and root.startswith("/") else None
 
 
 def line_of(

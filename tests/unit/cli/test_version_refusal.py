@@ -10,6 +10,7 @@ plugin folder in `tmp_path` whose manifest is older or newer than the app's. A l
 the values it must carry, never by its words."""
 
 import json
+import os
 import sys
 from typing import TYPE_CHECKING
 
@@ -19,7 +20,7 @@ from lem import __main__ as entry
 from lem.board import look
 from lem.cli import lazy
 from lem.hooks import versions
-from lem.kernel import paths
+from lem.kernel import folders, paths
 from lem.records.journal.task import StateNoted
 from unit.task.spaces import made, read, workspace
 
@@ -39,6 +40,8 @@ LACKED = "no-such-verb"
 # The command that holds the task for the owner's update, which the line names in a task's
 # session (task 1's new verb of `lem task`).
 WAIT = f"lem task wait-app {SLUG}"
+# The id of a Claude Code session whose try of a reload Lem's home holds.
+TRIED = "a1b2c3"
 
 
 def plugin_of(tmp_path: Path, version: str) -> Path:
@@ -138,3 +141,28 @@ def test_criterion_9_a_word_the_app_lacks_names_the_app_behind_and_its_update(
         assert code == 2, err
         assert versions.APP_UPDATE not in err, (alone, err)
         assert WAIT not in err, (alone, err)
+
+
+def test_criterion_9_after_a_reload_a_lacked_word_names_the_plugin_the_reload_loaded(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Session A started on a plugin of the app's own release, and a reload loaded a newer
+    one: `LEM_PLUGIN_ROOT` in its shell still names the folder of its start, and the module
+    that checked in wrote its own folder into the session's try in Lem's home, by the id
+    Claude Code gives the Bash tool. A word that only the newer release has gets the older
+    app's line with the newer release (review 1, must-fix 1)."""
+    session_of(monkeypatch, plugin_of(tmp_path / "started", APP))
+    reloaded = plugin_of(tmp_path / "reloaded", NEWER)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", TRIED)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    tries = folders.home_marked(paths.home(os.environ)) / "reloads"
+    tries.mkdir()
+    record = {"session": TRIED, "status": "checked_in", "root": str(reloaded)}
+    (tries / f"{TRIED}.json").write_text(json.dumps(record))
+    code = lazy.main(["task", LACKED, SLUG])
+    err = capsys.readouterr().err
+    assert code == 2, err
+    for value in (APP, NEWER, versions.APP_UPDATE, WAIT):
+        assert value in err, (value, err)

@@ -12,7 +12,9 @@
  *    commands; after a reload the export that the `session-start` hook wrote
  *    into `CLAUDE_ENV_FILE` at the session's start wins in the session's shell,
  *    and a reload fires no SessionStart hook, so those commands still see the
- *    folder the session started on (Claude Code 2.1.346, 2026-12-13);
+ *    folder the session started on (Claude Code 2.1.346, 2026-12-13): they
+ *    read the folder a reload loaded from the session's record, whose `root`
+ *    this module writes when it tries and when it checks in;
  *  - in a session a person is at, checks in when a reload of this session
  *    loaded it, then looks every `TICK_MS` whether a newer Lem is installed.
  *
@@ -131,7 +133,7 @@ async function begin ($: Engine, interactive: boolean): Promise<void> {
   const root = $.plugin.root
   await $.env.set('LEM_PLUGIN_ROOT', root)
   if (!interactive) return
-  const loaded: Loaded = { version: versionOf(await textAt($, `${root}/.claude-plugin/plugin.json`)), at: LOADED_AT }
+  const loaded: Loaded = { version: versionOf(await textAt($, `${root}/.claude-plugin/plugin.json`)), at: LOADED_AT, root }
   const loadedFrom = installAt(await installsNow($), root)
   const host = hostOf($, root, loadedFrom)
   const made = new Reloader(host, loaded)

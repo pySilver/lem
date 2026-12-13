@@ -20,6 +20,10 @@
  *    the whole conversation again uncached;
  *  - the module the reload loads checks in at its first instance: `checked_in`
  *    when it is the target or newer, else `did_not_take`, with the line;
+ *  - the module that tries and the module that checks in each write their own
+ *    folder into the record as `root`: the session's `lem` reads there the
+ *    plugin the session runs now (`src/lem/hooks/reloads.py`, `plugin_now`),
+ *    since `LEM_PLUGIN_ROOT` in its shell stays the folder of its start;
  *  - a module still there `CHECK_IN_MS` after its run was not replaced: it
  *    writes `did_not_take` with the line, at once when the command's output
  *    asked for `--force`.
@@ -72,6 +76,8 @@ export interface Try {
   tried: string[]
   /** The version the module that checked in loaded. */
   loaded?: string
+  /** The plugin folder of the module that wrote the record last: the one that tried, then the one that checked in. */
+  root?: string
 }
 
 /** What the module loaded: its version and when it loaded. */
@@ -80,6 +86,8 @@ export interface Loaded {
   version: string | null
   /** When the module loaded, ms since the epoch. */
   at: number
+  /** The plugin folder it loaded from, by the path Claude Code gave; the record's `root`. */
+  root?: string
 }
 
 /** What the rule needs from Claude Code and the machine. */
@@ -359,7 +367,8 @@ export class Reloader {
       at,
       status: 'pending',
       line: lineOf(target, false),
-      tried: [...tried, target].slice(-TRIED_KEEP)
+      tried: [...tried, target].slice(-TRIED_KEEP),
+      ...this.#rootPart()
     }
     await this.#host.writeTry(session, JSON.stringify(record))
     const kept = readTry(await this.#host.readTry(session))
@@ -394,6 +403,11 @@ export class Reloader {
     })
   }
 
+  /** The record's `root`: this module's folder, when it knows it. */
+  #rootPart (): { root?: string } {
+    return this.#loaded.root !== undefined ? { root: this.#loaded.root } : {}
+  }
+
   /** The reload of `record` did not take: the record says so, then the person, once. Only over this run's own pending record. */
   async #close (record: Try, line: string): Promise<void> {
     if (this.#disposed) return
@@ -418,7 +432,7 @@ export class Reloader {
     if (loadedAt < record.at || loadedAt - record.at > QUEUE_MAX_MS) return null
     const version = this.#loaded.version
     const took = version !== null && !newer(record.target, version)
-    const checked: Try = { ...record, status: took ? 'checked_in' : 'did_not_take', ...(version !== null ? { loaded: version } : {}) }
+    const checked: Try = { ...record, status: took ? 'checked_in' : 'did_not_take', ...(version !== null ? { loaded: version } : {}), ...this.#rootPart() }
     await this.#host.writeTry(session, JSON.stringify(checked))
     this.#host.debug(`${took ? 'checked in' : 'the reload did not take'}: loaded ${version ?? 'no version'}, target ${record.target}`)
     if (!took) await this.#host.notice(record.line)

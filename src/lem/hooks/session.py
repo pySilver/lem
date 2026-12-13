@@ -24,8 +24,10 @@ agent started again in that pane, asks none of it.
 
 In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names, which
 the session's Bash tool runs before each command, so that a `lem` of that session knows the plugin
-it loaded (for the older app's line after a usage error, `cli/older_app.py`). Where the plugin is
-the link `current` of Lem's own build of `main` (`switch.py`) and the session has no
+it loaded (for the older app's line after a usage error, `cli/older_app.py`). A reload fires no
+SessionStart, so after one that export still names the start's folder, and that `lem` takes the
+folder the reload loaded from the session's try in Lem's home (`reloads.plugin_now`). Where the
+plugin is the link `current` of Lem's own build of `main` (`switch.py`) and the session has no
 `LEM_PLUGIN_COMMIT` yet, neither from its launch line nor from an earlier start in that file, it
 appends the commit that link names now: the launch line of `lem session open` writes it first, and
 a launch line that does not go through it (the plan talk's pair, the brainstorm's companion) sets

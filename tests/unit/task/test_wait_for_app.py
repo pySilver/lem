@@ -12,6 +12,7 @@ the app that runs the tests (`paths.root`) and a plugin folder in `tmp_path`, an
 record the verb left."""
 
 import json
+import os
 from typing import TYPE_CHECKING, Any
 
 import msgspec
@@ -20,7 +21,7 @@ import pytest
 from fakes.records import MOMENT
 from lem.cli import lazy
 from lem.hooks import versions
-from lem.kernel import paths
+from lem.kernel import folders, paths
 from lem.model.landing import waits_for
 from lem.model.task import plan_read
 from lem.records.holds import Blocked, OwnerHold
@@ -39,6 +40,8 @@ VERB = "wait-app"
 APP = versions.version_of(str(paths.root()))
 OLDER = "0.0.1"
 NEWER = "999.0.0"
+# The id of a Claude Code session whose try of a reload Lem's home holds.
+TRIED = "a1b2c3"
 PLAN_READ = OwnerHold(on=plan_read.PLAN, line=plan_read.LINE, since=MOMENT)
 
 
@@ -150,3 +153,27 @@ def test_criterion_9_the_wait_refuses_when_the_app_is_not_behind_or_another_hold
     assert (code, printed.get("ok")) == (1, False), printed
     assert isinstance(printed.get("refusal"), dict), printed
     assert read(space, SLUG).task.hold == hold
+
+
+def test_criterion_9_after_a_reload_the_wait_reads_the_plugin_the_reload_loaded(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Session A started on a plugin of the app's own release, whose folder `LEM_PLUGIN_ROOT`
+    still names after a reload, and the reload loaded a newer one, whose folder the module
+    that checked in wrote into the session's try in Lem's home: the app is behind the plugin
+    the session runs now, so the verb puts the hold of a release (review 1, must-fix 1)."""
+    space = workspace(tmp_path / "repo")
+    made(space, SLUG, status="building")
+    reloaded = plugin_of(tmp_path / "reloaded", NEWER)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", TRIED)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    tries = folders.home_marked(paths.home(os.environ)) / "reloads"
+    tries.mkdir()
+    record = {"session": TRIED, "status": "checked_in", "root": str(reloaded)}
+    (tries / f"{TRIED}.json").write_text(json.dumps(record))
+    started = plugin_of(tmp_path / "started", APP)
+    code, printed = waited(space, monkeypatch, capsys, started)
+    assert (code, printed.get("ok")) == (0, True), printed
+    released(read(space, SLUG).task.hold)

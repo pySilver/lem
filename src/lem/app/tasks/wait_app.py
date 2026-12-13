@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.hooks import versions
+from lem.hooks import reloads, versions
 from lem.kernel import clock, paths, release
 from lem.kernel.errors import Refusal
 from lem.model.landing import waits_for
@@ -55,10 +55,11 @@ class Waits(Frozen, frozen=True, kw_only=True):
 
 
 def behind(environ: Mapping[str, str]) -> str:
-    """The words of an app behind the plugin of the session of `environ` (`LEM_PLUGIN_ROOT`,
-    of its agent `LEM_AGENT`, Claude Code when unset); refused when the session named no
-    plugin, or when the app is not behind it."""
-    plugin = environ.get("LEM_PLUGIN_ROOT", "")
+    """The words of an app behind the plugin the session of `environ` runs now
+    (`reloads.plugin_now`: `LEM_PLUGIN_ROOT`, or the newer one a reload loaded since), of its
+    agent `LEM_AGENT`, Claude Code when unset; refused when the session named no plugin, or
+    when the app is not behind it."""
+    plugin = reloads.plugin_now(environ)
     agent = environ.get("LEM_AGENT", "claude")
     app = str(paths.root())
     if not plugin or versions.half_behind(plugin, app, agent=agent) != versions.APP:

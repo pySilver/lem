@@ -56,9 +56,9 @@ class World {
     }
   }
 
-  /** A module of `version` that loaded now in this session. */
+  /** A module of `version` that loaded now in this session, from the folder `/plugins/VERSION`. */
   module (version: string): Reloader {
-    return new Reloader(this.host(), { version, at: this.clock })
+    return new Reloader(this.host(), { version, at: this.clock, root: `/plugins/${version}` })
   }
 
   record (): Try {
@@ -92,6 +92,11 @@ test('criterion 1: a newer release is reloaded once, at the first quiet moment, 
   assert.equal(world.runs, 1, 'the turn ended and the box is empty')
   assert.equal(COMMAND, 'reload-plugins')
   assert.equal(ARGS.split(/\s+/).includes('--force'), false)
+  // The module the reload loaded checks in, and names its folder for the session's `lem`
+  // (review 1, must-fix 1: `LEM_PLUGIN_ROOT` in the session's shell names the start's folder).
+  await world.module(NEWER).checkIn()
+  assert.equal(world.record().status, 'checked_in')
+  assert.equal(world.record().root, `/plugins/${NEWER}`)
   for (let look = 0; look < 3; look += 1) {
     world.clock += 5_000
     await session.tick()

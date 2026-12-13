@@ -4,7 +4,8 @@ live-sessions-take-a-new-release-without-a-stop, task 1; criterion 9).
 Two versions stop no command: a session whose plugin is newer than the app runs every command the
 app has, and only a command or an option that the plugin's texts call and the app lacks ends as
 Click's usage error, exit 2. In a session whose `session-start` hook named its plugin in
-`LEM_PLUGIN_ROOT`, and whose plugin is newer than this app (`versions.half_behind`), that error
+`LEM_PLUGIN_ROOT`, and whose plugin now (`reloads.plugin_now`: that one, or the newer one a reload
+of the session loaded since) is newer than this app (`versions.half_behind`), that error
 gets one more line on standard error, the older app's line (`versions.older_app`): Lem's app and
 its release, the plugin's release, and the owner's update of the app; in a task's session
 (`LEM_TASK`, or the owner's own session while a task's shape runs there, found as the hooks find
@@ -22,7 +23,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.hooks import versions, where
+from lem.hooks import reloads, versions, where
 from lem.kernel import paths
 from lem.launch import repo_of
 
@@ -33,7 +34,7 @@ if TYPE_CHECKING:
 def line(argv: list[str], environ: Mapping[str, str]) -> str | None:
     """The older app's line for a usage error of `argv` in the session of `environ`; None when
     the session named no plugin, or when the app is not behind it."""
-    plugin = environ.get("LEM_PLUGIN_ROOT", "")
+    plugin = reloads.plugin_now(environ)
     if not plugin:
         return None
     agent = environ.get("LEM_AGENT", "claude")
