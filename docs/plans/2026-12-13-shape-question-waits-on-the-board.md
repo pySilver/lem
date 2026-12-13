@@ -59,7 +59,7 @@ stateDiagram-v2
   state "The line waits: one row" as W
   N --> W: "lem session place, or lem session line, writes the line of S"
   W --> W: "his words are no answer: S asks again and writes nothing"
-  W --> N: "lem task open from S removes the lines of S"
+  W --> N: "lem task open from S removes the line of the caller's pane"
   W --> N: "lem session line --off from S: he dropped the request"
   W --> N: "the look does not find S in agterm"
 ```
@@ -295,9 +295,9 @@ Mechanisms the repairs added, with the decision each sits on:
 No question was raised after the first turn. No addition was refused as unpriced.
 
 What changed in the plan: "How it works" (the key of a pane, the steps' order of lines, the read
-of every window, the click in any window, the removal in the keeping duty); task 1 (the pane's
+of every window, the click in any window, the removal in a duty at each tick); task 1 (the pane's
 key, a later step's line, the state guard, criterion 6's contract case); task 2 (the port's read
-of every window by the pane's token, the removal in `duties/prune.py`); task 3 (the lines read at
+of every window by the pane's token, the removal in a duty of its own at each tick, decision 13); task 3 (the lines read at
 every tick, the line's route and the port's `select`); task 4 (`--off` for an open refused for
 good); the decisions (the pane's key, the liveness by the pane); "What it will not verify"
 (criterion 6 against the tag's code).
