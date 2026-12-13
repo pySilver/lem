@@ -115,6 +115,8 @@ server` row of `lem doctor` gives that line for this computer.
 
 ## A reviewer's item
 
-His word to drop an item the reviewer of the proposals filed (`.lem/state/backlog/NAME.md`): run `lem proposals drop PATH`, and
+A proposal that the reviewer passes gets no item at the verdict: it waits for his Keep or Drop on
+its question in the repository's review, which the retro sends to his Inbox, and his Keep writes
+its item in `.lem/state/backlog/`. His word to drop an item there (`.lem/state/backlog/NAME.md`): run `lem proposals drop PATH`, and
 say in one line that the item is gone and which proposals keep the drop (`proposals`); it refuses
 an item of the backlog folder and one a task holds, and you say the refusal's `why`. His word to start a task from an item is `/lem new PATH` (`stages/new.md`).
