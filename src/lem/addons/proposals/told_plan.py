@@ -71,8 +71,6 @@ class Plan(Frozen, frozen=True, kw_only=True):
     held: tuple[Held, ...]
 
 
-type Planned = tuple[tuple[told_sends.Send, ...], tuple[Held, ...]]
-
 # The kinds whose records `lem proposals tell` sends; the scan sends its own.
 TOLD: tuple[Kind, ...] = ("night", "retro")
 
@@ -201,12 +199,3 @@ def written(plan: Plan) -> tuple[told_sends.Send, ...]:
     for each in plan.made:
         files.write_whole(each.path, each.text.encode())
     return (*plan.waiting, *(made.send for made in plan.made))
-
-
-def planned(state: Path) -> Planned:
-    """The told files to send, those that wait for their receipt first, and each record that
-    sends nothing with why; the new files planned and written under one hold of the lock."""
-    with reviewer_items.held(state):
-        plan = plan_of(state)
-        sends = written(plan)
-    return sends, plan.held

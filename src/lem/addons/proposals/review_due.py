@@ -10,7 +10,8 @@ What is due, in this order:
 - `review`: the choice (`review_choice.chosen`) is not the findings the current review asks, or
   no review is current; it is written into `sent.json` as `chosen`, and printed with its texts;
 - `count`: the choice is the current review's, or no finding is open and no review is current,
-  and a retro's run carries a count of builder decisions no told file carries yet;
+  and a retro's run carries a count of builder decisions no told file carries yet, in a record
+  whose proposals all have a verdict (`counting`);
 - `nothing`: none of these.
 
 A `chosen` review that no tell sent is set aside when the choice changed or something else is due;
@@ -37,7 +38,7 @@ if TYPE_CHECKING:
     import datetime as dt
     from pathlib import Path
 
-    from lem.addons.proposals.record import Proposal
+    from lem.addons.proposals.record import DayRecord, Proposal
 
 type Due = Literal["pending", "review", "withdraw", "count", "nothing"]
 
@@ -87,14 +88,26 @@ def due_of(
     return "count" if counting else "nothing"
 
 
+def counting(record: DayRecord, sends: list[told_sends.Send]) -> bool:
+    """Whether the retro record's count of builder decisions waits: a run of it carries one
+    that no told file `sends` of it carries yet (`told_plan.counted_of`), and no proposal of it
+    waits for a verdict, so the tell can write the told file that carries the count."""
+    told = told_sends.told_numbers(sends)
+    if told_plan.held_of(record, told) is not None:
+        return False
+    return told_plan.counted_of(record, sends) is not None
+
+
 def counts_of(state: Path) -> tuple[str, ...]:
-    """Each retro record of the state folder whose run carries a count of builder decisions
-    that no told file of the record carries yet (`told_plan.counted_of`), as `retro of DAY`."""
+    """Each retro record of the state folder whose count of builder decisions waits
+    (`counting`), as `retro of DAY`. A record whose proposal waits for a verdict gives no told
+    file, so its count waits with it for the judge and goes with the message of a later retro,
+    never in a message that carries no told file of its run."""
     sends = told_sends.sends_of(state)
     return tuple(
         f"retro of {record.date}"
         for _, _, record in days.every(state, ("retro",))
-        if told_plan.counted_of(record, sends[record.kind, record.date])
+        if counting(record, sends[record.kind, record.date])
     )
 
 

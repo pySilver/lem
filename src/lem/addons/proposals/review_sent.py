@@ -4,9 +4,12 @@
 
 An entry is of the kind `review` (the questions on the chosen findings), `count` (the retro's count
 of builder decisions alone, with no question) or `withdraw` (the message that withdraws the open
-questions when no finding is open). Each has its number and its key, `lem-review-HASH-N`, the
-checkout's hash as `told_message.key_of` makes it, so no two messages of the thread share a key;
-the key is the message's idempotency key in the Inbox.
+questions when no finding is open). Each has its number and its key, `lem-review-HASH-N`, `HASH`
+the first characters of the checkout's hash, as the told sends of the release before keyed their
+messages, so no two messages of the thread share a key; the key is the message's idempotency key in
+the Inbox. A message that follows one that went answers it (`reply_to`), so the review stays in its
+one thread also after the owner archived it (`plannotator inbox --help`: "a send with a resolved
+thread's name starts a new thread, while `reply_to` still reaches it").
 
 A review moves `chosen` (`lem proposals review` wrote its findings), `pending` (its body and keys
 written before the send), `sent` (the Inbox took it), then `replaced` (a newer review went) or
@@ -30,7 +33,7 @@ from typing import TYPE_CHECKING, Final, Literal
 
 import msgspec
 
-from lem.addons.proposals import review_findings, told_message
+from lem.addons.proposals import review_findings
 from lem.kernel import files
 from lem.kernel.errors import Fault
 from lem.ports.plannotator_inbox import Message
@@ -43,6 +46,8 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_inbox import Asked, Sent
 
 RECORD = "sent.json"
+# The characters of the checkout's hash in a key: one repository's apart from another's.
+NAMED = 12
 # The review thread of a repository, in its project of the Inbox.
 THREAD: Final = "proposals-review"
 REVIEW: Final = "review"
@@ -64,8 +69,9 @@ class Asking(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One message of the review thread: its kind, number, key, state and day; a review's
-    questions; the message's subject, body, withdrawn questions and attachments, written when it
-    is `pending`; its explainer and its told files; the Inbox's message, thread and link, once it
+    questions, and the findings a tell left out of it before its send; the message's subject,
+    body, the message it answers, withdrawn questions and attachments, written when it is
+    `pending`; its explainer and its told files; the Inbox's message, thread and link, once it
     went; and the number of the review that replaced it."""
 
     kind: Kind
@@ -74,8 +80,10 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     state: State
     day: Day
     findings: tuple[Asking, ...] = ()
+    left: tuple[str, ...] = ()
     subject: str | None = None
     body: str | None = None
+    reply_to: str | None = None
     supersedes: tuple[str, ...] = ()
     attachments: tuple[str, ...] = ()
     explainer: str | None = None
@@ -189,7 +197,7 @@ def write(state: Path, entries: Entries) -> None:
 def key_of(checkout: Path, number: int) -> str:
     """The idempotency key of the message `number` of the review thread of `checkout`."""
     digest = sha256(str(checkout).encode()).hexdigest()
-    named = digest[: told_message.NAMED]
+    named = digest[:NAMED]
     return f"lem-review-{named}-{number}"
 
 
@@ -225,11 +233,14 @@ def chosen(
 
 def narrowed(entries: Entries, number: int, kept: Iterable[str]) -> Entries:
     """`entries` with the `chosen` review `number` asking only the findings of `kept`, the
-    others left out (a pick or the judge decided them before its send)."""
+    others left out (a pick or the judge decided them before its send) and named in its
+    `left`, so that its page may no longer name them."""
     keep = set(kept)
     entry = entries.of(number)
-    left = tuple(one for one in entry.findings if one.finding in keep)
-    return entries.put(msgspec.structs.replace(entry, findings=left))
+    asked = tuple(one for one in entry.findings if one.finding in keep)
+    left = tuple(name for name in entry.asked if name not in keep)
+    narrow = msgspec.structs.replace(entry, findings=asked, left=entry.left + left)
+    return entries.put(narrow)
 
 
 def marked(entries: Entries, number: int, state: State) -> Entries:
@@ -246,8 +257,8 @@ def pending(
     told: tuple[str, ...] = (),
 ) -> tuple[Entries, Entry]:
     """`entries` with `entry` written whole as `pending`, and that entry: its message's subject,
-    body, withdrawn questions and attachments, its explainer and its told files; `message`
-    carries the entry's key as its idempotency key."""
+    body, the message it answers, withdrawn questions and attachments, its explainer and its
+    told files; `message` carries the entry's key as its idempotency key."""
     if message.idempotency_key != entry.key or message.thread != THREAD:
         raise Fault(
             f"the message of the review's entry {entry.number} carries the key "
@@ -259,6 +270,7 @@ def pending(
         state=PENDING,
         subject=message.subject,
         body=message.body,
+        reply_to=message.reply_to,
         supersedes=message.supersedes,
         attachments=message.attachments,
         explainer=explainer,
@@ -275,6 +287,7 @@ def message_of(entry: Entry) -> Message:
         thread=THREAD,
         body=entry.body,
         subject=entry.subject,
+        reply_to=entry.reply_to,
         supersedes=entry.supersedes,
         attachments=entry.attachments,
         idempotency_key=entry.key,
