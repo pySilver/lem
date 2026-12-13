@@ -1,0 +1,43 @@
+"""The tree of the tag of `BEFORE` (`before.py`): the folders a case names, extracted by `git
+archive` (no checkout, no worktree, no branch) into a folder the case gives, for a child Python
+that reads with the code of the release before.
+
+The cases of the release before read it: `tests/contract/test_open_line_read_by_release.py` and
+`tests/contract/test_split_read_by_release.py`. `move_before.py` keeps its own archive, since it
+reads the tag of the release it is given, not `BEFORE`.
+"""
+
+import subprocess
+import tarfile
+from io import BytesIO
+from pathlib import Path
+
+import pytest
+
+from fakes.repo import git_env
+from unit.store.before import BEFORE
+
+ROOT = Path(__file__).resolve().parents[3]
+TAG = f"v{BEFORE}"
+
+
+def tree(folder: Path, names: tuple[str, ...]) -> Path:
+    """The folders `names` of the tag of `BEFORE`, extracted into `folder`; `folder` itself. The
+    case fails, with `git fetch --tags` as its fix, when git cannot archive the tag."""
+    ran = subprocess.run(
+        ["git", "-C", str(ROOT), "archive", "--format=tar", TAG, *names],
+        capture_output=True,
+        env=git_env(),
+        check=False,
+        timeout=120,
+    )
+    if ran.returncode:
+        said = ran.stderr.decode(errors="replace").strip()
+        pytest.fail(
+            f"git archive {TAG} {' '.join(names)} failed in {ROOT}: {said}; run "
+            "`git fetch --tags` there, then run the case again",
+            pytrace=False,
+        )
+    with tarfile.open(fileobj=BytesIO(ran.stdout)) as archive:
+        archive.extractall(folder, filter="data")
+    return folder
