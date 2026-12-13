@@ -73,6 +73,47 @@ The cut writes nothing into `task.json`: the record stays as the landing left it
 3. **The board with a gone log**: check that the tab Checks and review, the Timeline's check events and the Artifacts list show a cut task with no error and no dead link; repair what does not (`src/lem/board/views/checks/commands.py` omits the link already; read the Timeline's check rows and the explainer list for a path that is gone). Open a copy of a cut task first on the board of release 0.4.32 (the branch's base, `0f93f72b9`, is the release commit of 0.4.32, so the board of the base before any repair of this task is that release's board), then on the board of this worktree, and look at the tabs Overview, Checks and review, Timeline and Artifacts on both. A page of 0.4.32 that errors or shows a dead link on the cut task is repaired in task 1's list (keep the file it reads), never in the board, since a change of the board does not reach 0.4.32 (criterion 8); a board repair is only for what the new board alone shows. Report both looks, with the copy's path. Serves criteria 3 and 8. Tests after.
 4. **The documents** (the writer): `docs/settings.md`, the part on `[state]`, says that a task that landed, was answered or was dropped keeps only its permitted files one hour after its cleanup, with what each kind keeps, and what still happens at `state.keep_days`; `docs/when-lem-needs-you.md` (the explainer pages "also after `state.keep_days`", and `/lem resume` after a drop) is checked against it; `docs/board.md` where it says what Artifacts lists; the docstrings of `src/lem/store/retention/rules.py` and `run.py`. `docs/rulings/rulings.md` gets the owner's ruling of 2026-12-13 as one bullet under "The settings, the seats and the tracker", beside the bullet on the Done column: **A task's folder keeps a file only when a later step of Lem reads it.** with his words "Artifacts in general should be thinner unless its proven value for other Agents and processes" (2026-12-13).
 
+## Plan talk
+
+**Who argued the plan.** The reviewer: Codex, `gpt-6.3-astra` at `high` (the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; its status line showed "GPT 6.3 Astra high"), one reviewer, no stand-in. The defender: Claude Code, Opus 5.5 at `high` (its status line). Not the same family. Six turns, within the bound of 4 × 9 + 2 = 38. The turns are in `talk-turns.md` of the task directory.
+
+**The say-back** agreed with the approved criteria and with the code, so there was no question 1.
+
+**The list**, as the reviewer gave it:
+
+2. **The cleanup test was backwards.** The plan said a drop with no landing qualifies, but `phases.ended` gives `done` only for the landing phase `ended`. Settled: the cut waits for `done` (`src/lem/model/landing/phases.py`, `ended`, `after`; `src/lem/app/landing/clean.py` writes `ended`). Settled by the two, not checked by the review.
+3. **A write between the walk and the removal** (an early agent of `skills/lem/stages/land.md`, step 4, writes after its span ended, with no task lock). Design choice. The defender's position: the removal takes only the listed paths, reads each file's write time again, and stops the folder at a write after the cutoff (51006cf99). The reviewer's position: a layer over "the cut runs in the hourly prune after one quiet hour", whose gap is still more than one unlink. Its case: the walk lists an old HTML draft, the agent makes its Markdown file, the prune removes the HTML, and the agent marks an incomplete draft done (`skills/lem/prompts/landing-explainer.md`, lines 107 to 116). Plan step 5 takes it.
+4. **Proof in another task's folder** (`question-page-ux-evaluation/investigation.md`, line 42, names files of `unreachable-board-card-queue-count/ask/`). Design choice. The defender's position: the proof is named across folders, gathered from every task's kept documents before any cut (82a37ebc2; criterion 5). The reviewer's position: the decision changed at the cause but brings two issues of its own. The plan's path forms miss the slug-first path and the ask-relative `page-1/answer.json`. An answer written after the citation read and before the other folder's cut loses its proof. The reviewer withdrew its third issue, a passed log that a report names, because D1's "Proof" counts Markdown only. Plan step 5 takes it.
+5. **A failed log of a dropped task** (`long-card-values-sit-well`). Settled: the failed check logs are in the common list of every ended status (82a37ebc2; criterion 2, "in any run"). Settled by the two, not checked by the review.
+6. **An unsent ask of a dropped task.** Settled: the common list keeps the `ask/ID/` folder and the attachments of each ask that `model.asks.kept.unsent` returns (82a37ebc2; `app/asks/show.py`, `app/asks/send.py` `message_of`). Settled by the two, not checked by the review.
+7. **`reports/` of a dropped full task** (`board-status-highlights-clear`). Settled: `reports/*.md` and the retro's other reads are in the common list (82a37ebc2; `skills/lem/stages/learn.md`, step 2). Settled by the two, not checked by the review.
+8. **`explainer/looks/` copies kept by `rules.kept`.** Settled: the explainer pages are those `model.task.explainers.page_named` accepts (82a37ebc2). Settled by the two, not checked by the review.
+9. **One walk and one read.** Design choice. Both sides agree that one walk of each young folder under its lock meets the approved load (82a37ebc2). The open part is the plan's words. The reviewer's position: "the run reads each task's record once" and "already walks every ended task's folder" are false of the code. The lock recheck of a young task and `live.writable` of the panel cleanup read the record again, and today only old tasks reach `kept_of`. The defender's position: the approved load says "as the prune does today", and the cut adds no read beyond the lock recheck that `old.keep` already makes. Plan step 5 takes it.
+10. **The evidence of criterion 8.** Design choice about the evidence alone. Both sides agree that the byte comparison of `task.json` in task 2's case and task 3's look on the board of 0.4.32 cover criterion 8 (82a37ebc2). The reviewer's position: task 2's words "`tests/unit/store/test_release_pair.py` already holds that release 0.4.32 reads a record of this form" are false, since `tests/unit/store/before.py` sets `BEFORE` to 0.4.31, and the release level does not run C084 and C085 after `move_before.py`. The defender's position: the next release moves `BEFORE` to 0.4.32 (AGENTS.md, "A release", step 2). Plan step 5 takes it.
+
+**Mechanisms that a repair added.**
+- Question 3: the removal of listed paths only, with a second read of each file's write time and a stop of the folder. It sits on the decision "The cut runs in the hourly prune, not in `lem land clean`", with one hour of quiet, which cites `skills/lem/stages/land.md`, step 9, and `src/lem/hooks/precompact.py`. The reviewer's word: holds, a layer over that decision.
+- Question 4: the gather of named proof across folders before any cut. It changed the decision that the rule reads one folder at a time, which had no cite. The reviewer's word: holds, at the cause.
+- Question 9: one read of the records shared by the fold and the cut, and one walk of each cut folder under its lock. The reviewer's word: holds at the cause, on the words only.
+
+**Raised, not argued:** none. **Refused as unpriced:** none.
+
+**What changed in the plan.**
+- Task 1:
+  - The list has a common part for every ended status (questions 5, 6 and 7), and a dropped task adds what a resume reads.
+  - The explainer pages come from `page_named` (question 8).
+  - Unsent asks are kept (question 6).
+  - A separate function reads named proof across folders (question 4).
+  - `explainer/TIP/explainer.json` goes unless the builder finds a later reader.
+- Task 2:
+  - The cut waits for the landing phase `ended` (question 2).
+  - It reads once and walks once (question 9).
+  - It removes listed paths only and stops a folder at a later write (question 3).
+  - Criterion 8 is split between the byte check and task 3 (question 10).
+- Task 3: the cut task is looked at on the board of 0.4.32 first, and a failure of 0.4.32 is repaired in the list (question 10).
+- How it works and the decisions: three new decision lines (questions 2, 4 and 5 to 7).
+- Outside the list: the path `hooks/precompact.py` became `src/lem/hooks/precompact.py`.
+
 ## The decisions of the plan
 
 - **The cut runs in the hourly prune, not in `lem land clean`** (by lead): the server ends a cleanup before the session's own part, and the session and late agents still use the folder; the prune already holds the lock, the link refusals and the record recheck. It rests on `skills/lem/stages/land.md`, step 9, and `src/lem/hooks/precompact.py`. The cost is one to two hours before a landed task is thin.
