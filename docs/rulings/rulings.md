@@ -238,10 +238,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   question, and no review of every task of a usual request. (2026-11-16)
 - **Lem's agents file a defect outside the task as a `worth: later` item only when it happens today
   and is one of the "real issues that confuse my users, break contracts, damage data or cost
-  money", or when he said it is worth an item, and one under that bar as a `worth: no` item.**
-  Its reason line is optional. Cheap is only text that does not run and a check's finding its
-  rerun shows fixed, which an agent at work on the branch fixes in a commit that names it; a
-  refactor or a removal of unused code outside the task is an item. (2026-11-22, 2026-11-23)
+  money", or when he said it is worth an item; one under that bar gets no file, only a line with
+  its reason under "Seen, not filed" in the task's details, and is judged again when it comes
+  back.** Jev still raises one over the bar to a `worth: later` item. Cheap is only text that does
+  not run and a check's finding its rerun shows fixed, which an agent at work on the branch fixes in
+  a commit that names it; a refactor or a removal of unused code outside the task is an item.
+  (2026-11-22, 2026-11-23, 2026-12-13)
 - **The third review round in a row that leaves a must-fix, across the landing's start-overs (the
   form is the session's), stops the task until the owner answers: repair once more, merge with the
   findings filed, or drop.** Nothing answers for him, also in an autonomous task (the form is the
@@ -410,6 +412,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A project's rulings are one list file, one bullet for each ruling under the heading of its
   group.** It holds for every project, as for Lem's own list: `paths.rulings` names the file, and
   no setting names a file for each ruling. (2026-11-22)
+- **Every builder runs on the model and effort of its seat, Opus at high here, with no cheaper
+  model and no lower effort for a simple build.** "There is no point to use `opus:medium` even for
+  fast tasks ... I want to stick to `opus:high` as defined in settings". (2026-12-11)
 
 ## The README, the guides and the logo
 
