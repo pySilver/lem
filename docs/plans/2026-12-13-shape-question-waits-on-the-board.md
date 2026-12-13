@@ -29,8 +29,10 @@ Size: full, because a new kind of wait with no task reaches the board, the sideb
 
 ## How it works
 
-A line of an open is a small record of its own, one file for each agterm session that asks, in
-`.lem/state/lines/` of the main checkout. No task folder holds it, so no reader of a task record
+A line of an open is a small record of its own, one file for each pane that asks, in
+`.lem/state/lines/` of the main checkout: the file's name is the agterm session's id and the
+pane's stable token (`AGTERM_PANE_ID`, the token `opening_here.py` reads for a here shape), so
+that the agents of the two panes of one session each keep their own line. No task folder holds it, so no reader of a task record
 meets it, and Lem 0.4.31, which never lists that folder, reads every task and every board look as
 it does today.
 
@@ -39,13 +41,14 @@ Today and after, for the line that bit him:
 1. In session S, the owner types `/lem the plan-limit chip fits the card`.
 2. S runs `lem session place plan-limit-chip-fits-the-card` and asks its line.
    - Today: nothing is written; the board shows nothing.
-   - After: the same command writes `lines/S.json` with the slug, the kind `place`, the line as
+   - After: the same command writes the file of S's pane, `lines/S.P.json` (P the pane's token), with the slug, the kind `place`, the line as
      asked and the moment; the board's next look shows the row "plan-limit-chip-fits-the-card:
      here or new?" first in Waits for you, and the sidebar, the title, the phone's icon,
      `lem waiting` and a bare `/lem` count it.
 3. He types "maybe later": S asks the line again and runs nothing; the file stays, the row stays.
-4. He types `new`: S runs `lem task open plan-limit-chip-fits-the-card`, which removes the lines
-   of S (its caller) after the record is made; the row goes at the board's next look.
+4. He types `new`: S runs `lem task open plan-limit-chip-fits-the-card`, which removes the line
+   file of its caller's pane after the record is made, and no other pane's; the row goes at the
+   board's next look.
 5. Or S closes first: the board's look does not find S in agterm, in any window of this Mac, so
    the row is not shown; the board's server removes `lines/S.json` at its look.
 
@@ -68,12 +71,13 @@ The three lines and their writers:
 | "Which task is NAME? Name the task, or say no order." | step 3, an `--auto` open whose order names no task | `lem session line SLUG --order NAME`, one for each name; it prints the line |
 | the ask in his words, for a ticket with no tracker | step 1 | `lem session line TICKET --ask`; it prints the line |
 
-A line is replaced by the next line the same session writes for the same name and kind; `lem
-session place` replaces every line of the session, since it comes after the lines of step 1 have
+A line is replaced by the next line the same pane writes for the same name and kind; `lem
+session place` replaces every line of the pane, since it comes after the lines of step 1 have
 their answer. `lem session line SLUG --order NAME --off` takes one answered name off while other
-names still wait; `lem session line --off` takes every line of the session off when he drops the
-request. A caller in no agterm session writes no line and gets `recorded: false`: there is no
-session to link to and none whose end could take the row off.
+names still wait; `lem session line --off` takes every line of the pane off when he drops the
+request. A caller in no agterm session, or in a pane with no stable token, writes no line and
+gets `recorded: false`: there is no session to link to and none whose end could take the row
+off, and no key that keeps one pane's line from another's.
 
 The board reads the lines with the look it has: the terminal is asked once, also when no task has
 a session on record but a line waits, and in every window of this Mac, so that a session in a
@@ -91,14 +95,14 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
 1. **The record of a line, and its writers.** Criteria 1, 2, 5, 6. Tests first: the life of the
    record (written, kept when asked again, taken off by the open, by `--off`, replaced by the next
    `place`) is fixed by the criteria and a red test says what to make. Files:
-   `src/lem/store/open_lines.py` (new: one file for each agterm session under
-   `.lem/state/lines/`, written whole, read, removed; a record that does not read is a warning,
+   `src/lem/store/open_lines.py` (new: one file for each pane that asks, by the agterm session's
+   id and the pane's stable token, under `.lem/state/lines/`, written whole, read, removed; a record that does not read is a warning,
    never a refusal of a board look), its record type beside the others in `src/lem/records/`,
    `src/lem/app/sessions/shape_place.py` and `src/lem/cli/session/place.py` (write the line when
    `asks` is true; the result says `recorded`), a new `src/lem/cli/session/line.py` with its app
    module (`--order NAME`, `--ask`, `--off`, printing `line` and `recorded`), the session noun's
-   list of verbs, and `src/lem/app/tasks/open.py` (remove the caller session's lines once the
-   record is made, also when the open finds the task made already; a refused open removes
+   list of verbs, and `src/lem/app/tasks/open.py` (remove the line file of the caller's pane, by
+   `AGTERM_SESSION_ID` and `AGTERM_PANE_ID`, once the record is made, also when the open finds the task made already; a refused open removes
    nothing). The short words of each kind ("here or new?", "which task is NAME?", "your ask in
    your words?") live with the record type, so the board and `lem waiting` say the same.
 2. **The look and `lem waiting`.** Criteria 3, 5. Tests after: where the lines enter the look
@@ -151,9 +155,11 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
 
 - The second sentence of the board's ruling changes to criterion 4's words: the gate, decision 6,
   on AGENTS.md "A ruling that changes a part of another changes that bullet's words".
-- One file for each agterm session in `.lem/state/lines/`: a session asks one round of lines at a
-  time, so the session is the key, two sessions never write one file, and Lem 0.4.31 never lists
-  the folder (criterion 6). Rests on `store/retention/folders.py`, `PRUNED`, which prunes only its
+- One file for each pane that asks in `.lem/state/lines/`, by the agterm session's id and the
+  pane's stable token: an agent asks one round of lines at a time, and the two panes of one
+  session can hold two agents that each ask (a shape runs in the right pane too,
+  `tests/unit/sessions/test_here_open.py`), so the pane is the key, two agents never write one
+  file, and Lem 0.4.31 never lists the folder (criterion 6) (question 2 of the plan talk). Rests on `store/retention/folders.py`, `PRUNED`, which prunes only its
   named folders, and on `board/watched.py`, `files`, which stamps only named files.
 - A line shows while agterm lists its session, in any window, with an agent in its main pane;
   when agterm gives no list, it shows. Rests on `adapters/agterm_sessions.py`, `everywhere`, and
