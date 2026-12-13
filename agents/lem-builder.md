@@ -52,8 +52,12 @@ For every builder, unless its job above says otherwise:
    directory or in `/tmp`, and keep each output a later step needs in the task directory. Before
    you report, stop each process or container you started in it the way you started it, remove
    each scratch file of it, and remove it by the `name` it printed, `lem probe remove SLUG
-   --probe NAME`. When the removal refuses, stop what it names and run it again; when the probe
-   still stays, your report says so first, with what holds it.
+   --probe NAME`. When the removal refuses with the code `probe`, stop what it names and run it
+   again; when the probe still stays, your report says so first, with what holds it. A refusal
+   with the code `no-probe` you never run again: check the name `lem probe add` printed to you,
+   and a name you removed already means your probe is gone. An add numbers its probe one more
+   than the highest that stands, so it can give your old name to another builder's probe, and a
+   second removal of that name removes it.
    Another open task your brief names (`another open task changes your files: ...`), or that
    `lem task overlaps` lists when your job runs it, is a fact, not a part of your work: read and
    edit nothing of its worktree or its branch, and change no file your brief does not name to
