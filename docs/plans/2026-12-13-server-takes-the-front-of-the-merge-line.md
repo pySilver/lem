@@ -14,64 +14,64 @@ Size: full, because the board's server gets a new duty that rebases, runs the ch
    5. The owner's approval of 10:00 counts for `t2`, since nothing in the change differs, so no new question goes to him, and the merge page he read for `t1` stays the page of `t2`. The server force-pushes `t2` to the task's own branch.
    6. The server merges `t2` under the owner's approval. The pull request's details say that Lem rebased it onto `b2` and show the checks that ran there, and the task's state lines say that the server rebased it, ran the checks once and merged it.
    - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_merge_line.py` in `tests/journeys/landing/test_merge_line.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_server_round.py` in `tests/unit/landing/test_front_server_round.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_server_round.py` in `tests/unit/landing/test_front_server_round.py` `tests/unit/landing/front_line.py`
 2. A pull request that Lem's merge agent (the agent that reads each pull request before its merge) cleared for merge takes its turn in the line by the time it was cleared, as one the owner approved takes its turn by the time of his approval, and goes through a moved base the same way with no second review; it stays recorded as cleared by the agent, never as approved by the owner.
    1. Task `gift-note` is green, and its pull request is open on commit `c1`. At 11:00 the merge agent clears `c1` on base `b2` for merge.
    2. Before the server merges it, `export-notes` (approved at 10:00, first in the line) merges, and the base moves to `c3`.
    3. `gift-note` is now first in the line. The server rebases it onto `c3`, runs the checks once, pushes the new commit and merges it as the merge agent's merge. The 11:00 clearance counts for the new commit; the merge agent does not read it again.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_cleared.py` in `tests/unit/landing/test_front_cleared.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_cleared.py` in `tests/unit/landing/test_front_cleared.py` `tests/unit/landing/front_line.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_carry.py` in `tests/unit/landing/test_carry.py`
 3. When the checks on the new base fail, nothing merges and nothing is pushed: the pull request steps out of the line and keeps its approval, its task's agent session is woken once for the builder that repairs it, and when the repair comes back with a review that covers it, the approval counts for the repaired commit and the pull request goes ahead of each one approved after it, once the one that is being checked or merged at that moment is done; a repair that changes a criterion or adds a reason the pull request is not green asks the owner again, as today.
    1. As in criterion 1, `t2` is `export-notes` rebased onto `b2`, and git merged it with no conflict.
    2. `b2` renamed a function that `export-notes` calls, so the checks on `t2` fail (the case of pull request 332).
    3. Nothing merges, and the pull request on GitHub still shows `t1`. `export-notes` steps out of the line, and the next approved pull request becomes first.
    4. The session of `export-notes` gets one wake, and its repair builder fixes the call. A review covers the fix, and the owner's approval of 10:00 counts for the fixed commit.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_conflict.py` in `tests/unit/landing/test_front_conflict.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_conflict.py` in `tests/unit/landing/test_front_conflict.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py` `tests/unit/landing/front_line.py`
 4. When the rebase meets a conflict, nothing merges and the rebase is undone: the pull request gives up its place at the front, its task's agent session is woken once for the builder that repairs the conflict, and when the repair comes back with a review that finds nothing, the approval counts for the repaired commit and the pull request goes ahead of each one approved after it, once the one that is being checked or merged at that moment is done; for a request that is careful, a repaired conflict asks the owner again, as today.
    1. The owner approved `export-notes` at 10:00, `gift-note` at 10:05 and `report-pdf` at 10:10.
    2. The base moves. The rebase of `export-notes` conflicts in `export.py`, and the server undoes it.
    3. `export-notes` gives up its place, and its session gets one wake for its builder. `gift-note` becomes first at once, and the server takes it through as in criterion 1.
    4. The repair of `export-notes` comes back while `report-pdf` waits. The review of the repair finds nothing. `export-notes` goes before `report-pdf`, by its approval of 10:00.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_conflict.py` in `tests/unit/landing/test_front_conflict.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_conflict.py` in `tests/unit/landing/test_front_conflict.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py` `tests/unit/landing/front_line.py`
 5. When git merges the approved commit onto the new base with no conflict but the files of that merge differ from the files of the rebased commit, the change is not the one approved: nothing merges, the pull request gives up its place at the front, and its task's agent session is woken once: the changed result goes to review, a must-fix of that review goes to the builder, and when the review covers the result the approval counts for it and the pull request comes back as in criterion 3, else the merge waits for the owner's word.
    1. `export-notes` on `t1` is rebased onto `b2` with no conflict, and the new commit is `t2`.
    2. Git's merge of `t1` onto `b2` gives a file `export.py` that differs from `export.py` in `t2`.
    3. Nothing merges, `export-notes` gives up its place, and its session is woken once for the review of `t2`.
    4. The review finds nothing, so the owner's approval of 10:00 counts for `t2`, and `export-notes` goes before each pull request approved after 10:00.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_tree.py` in `tests/unit/landing/test_front_tree.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_tree.py` in `tests/unit/landing/test_front_tree.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py` `tests/unit/landing/front_line.py`
 6. When anything but the base changed since the approval or the clearance (an acceptance criterion, the test that proves one, who cleared the merge, or a new reason the pull request is not green), the server pushes nothing and merges nothing, and its task's agent session is woken once to take the next step as today, which asks the owner again when his approval no longer counts.
    1. `export-notes` is rebased onto `b2` cleanly, with the same files, and its checks pass.
    2. While the checks of `t2` run, a change of criterion 2 of `export-notes` is recorded.
    3. The owner's approval of 10:00 no longer counts, because a criterion changed. The server pushes nothing and merges nothing.
    4. The session of `export-notes` gets one wake. Its next proposal says why the approval does not count, and the merge waits for the owner's word.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_same_proof.py` in `tests/unit/landing/test_front_same_proof.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_same_proof.py` in `tests/unit/landing/test_front_same_proof.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py` `tests/unit/landing/front_line.py`
 7. When the server's run comes to a step it does not take itself (a new merge page to write, a review that is due, a step that refuses), it merges nothing and wakes its task's agent session once for that step.
    1. The server rebases `export-notes` onto `b2`, and its checks pass.
    2. `b2` took one of the commits of `export-notes` whole, so the list of changed files differs from the one the owner's page shows, and the page needs a new version.
    3. The server stops before the push, and the session gets one wake for the builder of the page.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_step_not_taken.py` in `tests/unit/landing/test_front_step_not_taken.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_step_not_taken.py` in `tests/unit/landing/test_front_step_not_taken.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py` `tests/unit/landing/front_line.py`
 8. A repair takes the newest base one time before its next run of the checks.
    1. The checks of `export-notes` on `b2` failed, and its builder commits a fix at 10:20.
    2. Meanwhile the base moved to `c3`.
    3. The run after the fix rebases onto `c3` once, then runs the checks there.
    4. When the base moves again during that run, it takes no second rebase: the next one comes when the pull request is first in the line again.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_repair_base.py` in `tests/unit/landing/test_front_repair_base.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_repair_round.py` in `tests/unit/landing/test_front_repair_round.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_repair_base.py` in `tests/unit/landing/test_front_repair_base.py` `tests/unit/landing/front_line.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_repair_round.py` in `tests/unit/landing/test_front_repair_round.py` `tests/unit/landing/front_line.py`
 9. Only one pull request is first in the line at a time, and the server takes one at a time: while the server rebases and checks `export-notes`, `gift-note`, approved later, starts no rebase and no checks, and no other task merges through Lem; when a pull request that is not in Lem's line merges on GitHub meanwhile, the base moves again, and `export-notes` is rebased and checked once more, still first in the line.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_one_at_a_time.py` in `tests/unit/landing/test_front_one_at_a_time.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_one_at_a_time.py` in `tests/unit/landing/test_front_one_at_a_time.py` `tests/unit/landing/front_line.py`
 10. A run of the server is never taken twice, also across a restart of the server or an agent session that is awake: when the server restarts while the checks of `export-notes` run, those checks run on to their end, the new server starts no second run, and it merges the task when the run passes; a `lem land run export-notes` that the task's session starts meanwhile finds each step taken and runs nothing of its own.
-    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py`
-    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_front_duty.py` in `tests/unit/board/duties/test_front_duty.py` `tests/unit/landing/front_line.py`
+    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_run.py` in `tests/unit/landing/test_front_run.py` `tests/unit/landing/front_line.py`
 11. `docs/rulings/rulings.md`, the bullet "The approval stands through a moved base and a conflict", holds the sentence "A task whose conflict a builder repairs gives up the front, and comes back before each task approved after it." with the day 2026-12-12 among its days.
     - no test: the change is one sentence of a ruling's text, which the review reads
 
