@@ -7,23 +7,32 @@ careful: yes, because the topic "A pull request says green when it should not: a
 Size: full, because three tabs of the task panel, the green mark of the checks and the pull request body change.
 
 1. Criteria and decisions, Checks and review and Timeline each start with an overview that the board makes from the task's record when it draws the page, with no agent: a verdict line, a short strip of steps, the exceptions in view, and the details folded. The overview of a task that has not ended changes when its record changes, with no new agent and no new file.
+   - no test: the overviews are a view that the board makes from the record when it draws the page; they write no record and set no green of the pull request, so no topic. The pictures: media/02-shots/after-*.png, media/03-shots/after-*.png and media/04-shots/after-*.png, beside their before-*.png
 2. The overview of Checks and review says the result of the newest run of the checks, its commit and its length, then what the review covered and who merges. For the landed task `repair-page-keeps-what-did-not-change` it reads, in this order:
    1. Checks passed on `d43245714` in 233 s.
    2. The newest round of the review, with its verdict.
    3. Who merged it, or who merges it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_tab_overviews.py` in `tests/unit/board/views/test_tab_overviews.py`
 3. A command row shows the command, its result and the clock time it ran, for example `.venv/bin/python -I -B tests --level landing` · passed · at 07:52, and its long last line (3,729 characters here) stays closed on this tab and on Timeline until someone clicks to open it.
+   - no test: a layout of the command row (its time is the run's start, and its last line is closed in a fold); the row's result keeps the command's own exit, as the base did, and the run's verdict is criterion 4's, so no topic. The pictures: media/02-shots/after-*-tab.png and after-*-opened.png, media/03-shots/after-*-opened.png
 4. The result of the run, not each command alone, sets the green mark of the checks: the overview of Checks and review, the checks tag of the panel and its Checks stat. A run that refused the change shows as not green in all three, also when each of its commands passed:
    1. The project's command `.venv/bin/python -I -B tests --level landing` exits 0.
    2. The check of the criteria then refuses the run.
    3. The command's row says passed.
    4. The overview says that the checks refused the change, with the reason in view; the tag and the stat say the same, and none of the three says green.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_checks_result.py` in `tests/unit/board/views/test_checks_result.py`
 5. The pull request body on GitHub gives the checks as their result and the commit they ran on, and a command's last line only inside a closed fold. A run that failed or refused shows that, and its reason, outside the fold:
    1. For `repair-page-keeps-what-did-not-change`, the body says that the checks passed on `d432457`, and the 3,729 characters of the last line open only from their fold.
    2. For a run whose command exits 1, the body says that the checks are red, with the command and its exit, outside the fold.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks_in_the_body.py` in `tests/unit/landing/test_checks_in_the_body.py`
 6. Timeline keeps its chart, and under it shows only the events that explain it: the owner's decisions, the holds and their end, the changes of a criterion, the failed or refused runs, a run that ran again with its cause, and the end of the task. Every other event of the task is in one closed fold, with its count. For `repair-page-keeps-what-did-not-change`, the rows in view are the checks that ran again after the base moved, the passed run on `d43245714`, and the merge; the start and end rows of each agent and the state lines are in the fold.
+   - no test: Timeline's split moves rows between the view and one fold on the board, keeps every event on the page with its count, and says no green; it writes no record and touches no pull request, so no topic. The pictures: media/03-shots/before-*.png and after-*.png
 7. The overview of Criteria and decisions puts a decision that waits for the owner first. With none, it says who approved the criteria and how many changed after that approval, then each decision taken for the owner by its choice and by who took it, with its reason in a fold. For a task where the owner approved 5 criteria and the lead changed one of them in the build, it reads that the owner approved 5 criteria and that 1 changed after, by the lead.
+   - no test: caught by test_the_criteria_show_each_criterion_and_its_approval_and_no_act in `tests/browser/test_panel_screens.py`, run with `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_screens.py`
 8. The notice above the tabs ("Merged: SLUG is on the base. ...") has the same side margins as the cards of the page, and it does not show once the task's record shows that the cleanup of the task is done.
+   - no test: the notice's margins are a layout, and its end after the cleanup changes only what the board shows; it writes no record and touches no pull request, so no topic. The pictures: media/06-shots/before-*.png, after-*.png and after-cleaned-*.png at 375, 390, 430, 820 and 1440, and media/06-shots/geo.txt
 9. Folding or shortening a command's long last line never cuts words from it: opened, it shows the full line exactly as the base has it, including every text that it names as over the word limit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_checks_in_the_body.py tests/unit/board/views/test_tab_overviews.py` in `tests/unit/landing/test_checks_in_the_body.py` `tests/unit/board/views/test_tab_overviews.py`
 
 ## Tasks
 
@@ -58,6 +67,8 @@ A unit case of each gives a last line that holds `status **ok**`, `</details>` a
 
 The browser cases (tasks 2, 3, 4 and 6) take their facts from `tests/fixtures/board/receipt.py`, which gets the 3,729-character last line of `repair-page-keeps-what-did-not-change`, a `CheckEnd` with its length and tip, a refused run whose command passed, and a record whose cleanup is done. The tester writes them.
 
+Built otherwise (decision 24): the criteria that reach a topic (2, 4, 7 and 9) show at the unit level or have a catch on the base, and the layout criteria (1, 3, 6 and 8) get no test by the owner's rule of a test, so BR7, BR8, BR9 and `receipt.py` stay as on the base. The builders' pictures in `media/` of the task directory show the tabs at the phone and desktop widths.
+
 ## Decisions
 
 - **The verdict of the checks has one rule, in `model`.** Task 1 writes it, and tasks 2, 3 and 5 call it, so that the board and the pull request cannot disagree on green. It rests on criterion 2's "the newest run of the checks", which is the newest `CheckEnd`, with `landing.checked` as its commands when both carry the same run id (`app/landing/checks_kept.py`, `end_of`; decision 3). A stop before the first command writes an end and no run (`app/landing/checks_ready.py`, `stopped_before`), so `Checked.outcome` alone would show the old pass as green.
@@ -69,7 +80,7 @@ The browser cases (tasks 2, 3, 4 and 6) take their facts from `tests/fixtures/bo
 
 ## What this plan will not verify
 
-- The look of the overviews on a real phone: the browser cases BR7, BR8 and BR9 render the three widths of a phone (375, 390, 430) beside their desktop window, and the builder's screenshots show them at a tablet's width too; nobody looks on the owner's iPhone before the merge.
+- The look of the overviews on a real phone: no browser case renders them at a phone's width (decision 24); the builders' screenshots in headless Chromium show Checks and review and the notice at 375, 390, 430, 820 and 1440, Timeline at 390, 820 and 1440, and Criteria and decisions at 390 and 1440; nobody looks on the owner's iPhone before the merge.
 - How GitHub draws the fold of the body: the unit case checks the Markdown text. That a `<details>` block ends at its blank line and a fenced code block is literal is the CommonMark rule, not a render on GitHub.
 - The time a page takes to draw on a task with many events: no measurement is made.
 
