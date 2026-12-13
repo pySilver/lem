@@ -5,8 +5,11 @@ the branch adds that `file` did not write (`land.due`, `land.careful`, `land.bas
 task, which a review names as a defect's `open` item by `SLUG:PATH`, so that no second item is
 filed for a defect another task filed, with Jev asked or not
 (`app/landing/backlog_elsewhere.py`), each path the change deleted or moved, a move with where
-it went, with no pattern of paths, so that the reviewer sees a test that left what runs, and the
-proof of the criteria on record (`app/landing/review_proof.py`)."""
+it went, with no pattern of paths, so that the reviewer sees a test that left what runs, the
+proof of the criteria on record (`app/landing/review_proof.py`), and each line under
+`## Seen, not filed` of the task's report that carries `under:`, a defect a builder or the
+polish pass saw and gave no item (`app/landing/jev_items.py`), so that the review files no
+second finding for it unless its own call is over the bar."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -16,6 +19,7 @@ import msgspec
 from lem.app.landing import (
     backlog,
     backlog_elsewhere,
+    jev_items,
     propose_seen,
     review_edits,
     review_proof,
@@ -65,15 +69,17 @@ type Told = tuple[Seen, ...]
 
 class Gathered(Frozen, frozen=True, kw_only=True):
     """The change's facts: its lines, the edits of the settings files, the base's backlog
-    files and items, the items the branch adds that no review's filing wrote, the items other
-    open tasks' branches add, each path the change deleted or moved, and each test of the
-    proof on record with the files of its overlay the branch changed."""
+    files and items, the items the branch adds that no review's filing wrote, the lines of the
+    report's `## Seen, not filed` that carry `under:`, the items other open tasks' branches
+    add, each path the change deleted or moved, and each test of the proof on record with the
+    files of its overlay the branch changed."""
 
     lines: int
     edits: careful.Edits
     at_base: frozenset[str]
     backlog: Told = ()
     filed: Told = ()
+    seen: tuple[str, ...] = ()
     gone: tuple[Gone, ...] = ()
     elsewhere: Told = ()
     proof: review_proof.Proof = review_proof.Proof()
@@ -108,6 +114,7 @@ def gathered(context: Context) -> Gathered:
         at_base=there,
         backlog=told(backlog.at_base(git, worktree, span[0], there)),
         filed=filed_by_others(context, there),
+        seen=jev_items.seen_lines(context),
         gone=git.gone(worktree, *span),
         elsewhere=tuple(
             map(

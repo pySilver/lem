@@ -39,10 +39,12 @@ it touches, and look for these in the lines the change wrote or that sit next to
    branch or worktree, and the line names its path and that task's slug. When that item says `worth: no` and your own call is over
    the bar, file a new item, `worth: later`, with the line "The same defect as `PATH`, now over the
    bar." after its run, and leave the old item as it is. A cheap one you fix in place, each in a commit of its own whose message names it as
-   rule 6 says, so that its line names one commit. Each other one you file: one item in the
-   backlog folder, in the item format of rule 6, `worth: later` over the bar and `worth: no` under
-   it, committed as `docs(backlog):`. A refactor or a removal of code outside the task is one of
-   those items, never a fix of yours. You ask nobody.
+   rule 6 says, so that its line names one commit. One over the bar you file: one item in the
+   backlog folder, in the item format of rule 6, `worth: later`, committed as `docs(backlog):`. A
+   refactor or a removal of code outside the task over the bar is one of those items, never a fix
+   of yours. One under the bar you neither fix nor file: it is a line of "Seen, not filed", a
+   bullet of its own in the one form `` - `PLACE`: TITLE; under: REASON ``. You file no item with
+   `worth: no`. You ask nobody.
 6. **The task's own item.** When `polish.json` gives `item`, the task was started from that
    backlog item and did its work. When the branch still holds it, remove it as "The removal of the
    task's item" (`landing-item.md`) says, in a commit of its own.
@@ -66,8 +68,12 @@ leftovers you took out and the task's item you removed, then the defects outside
 lists of their own. "Fixed on
 the way": one line for each defect you fixed, with the file, the commit and what was wrong.
 "Seen, not filed": one line for each of the others you did not file, with the path of the open
-item that names it, and that item's task when another open task's branch adds it. "Filed in the backlog": each item you filed, by its first line, its file and
+item that names it, and that item's task when another open task's branch adds it, or, for one
+under the bar, its bullet `` - `PLACE`: TITLE; under: REASON ``. "Filed in the backlog": each item you filed, by its first line, its file and
 its `worth`. Leave its stories, charts and picture links as they are.
+Before the review reads the tip, the review's read gives the Jev model each `under:` line of
+"Seen, not filed" in `report.md`; a line it reads over the bar stops the read once, and its defect
+gets a `worth: later` item in a commit and leaves the list, or the line stays with its reason.
 Lem copies the three lists into the pull request's details, each under its own heading, and lists each item
 the branch adds under "Filed in the backlog" or "Filed as not worth it", as its `worth` says.
 

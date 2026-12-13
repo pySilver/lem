@@ -262,7 +262,7 @@ last run that passed.
      open pull request, start that round; when it names `review-fix`, take the *a must-fix* path
      of `stages/land-repair.md`, step 5, on a restart too. After a drop, take the rest of "drop"
      in `stages/correct.md`.
-   - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
+   - *a must-fix*, *nobody answered*, or a refusal `jev-over` or `report-fence` of the read: read
      `stages/land-repair.md` now and follow it.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
      have their place (below). The should findings stay open and go into the notes. Tests out of
@@ -276,9 +276,10 @@ last run that passed.
      of `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
      recorded ones. `lem land file SLUG` writes one item in the
-     backlog folder for each one over the bar and each one under it whose `open` item neither the
-     tip holds nor another open task's branch adds, `worth: later` or `worth: no` as rule 6 gives,
-     and commits them on the task's branch; it writes nothing for the others. The pull request's
+     backlog folder, `worth: later`, for each one over the bar whose `open` item neither the tip
+     holds nor another open task's branch adds, and for each such one under it that the Jev model
+     reads over the bar (below), and commits them on the task's branch; it writes nothing for the
+     others, and no item with `worth: no`. The pull request's
      details name each other defect of the base on a line under "Seen, not filed" by itself, and a
      should of the change goes under "Left open" with the path of its item, never under "Seen, not
      filed". Before it writes anything, the step asks the
@@ -290,17 +291,18 @@ last run that passed.
      item says `worth: no`, which gets a new item, `worth: later`, that names the old one) or
      `--new rN.M` for a defect of its own, one for each defect named. With no key or no answer,
      nothing is named. Then, before its one commit, the step asks the Jev model once about each
-     item it would write with `worth: no`. An item Jev reads as over the bar is written
-     `worth: later` in that same commit, with no `Decided against:` line; an item Jev reads under
-     the bar keeps `worth: no` and its reason. With no key, no answer, or Jev off in the settings,
-     the item keeps `worth: no`, and its line in the pull request's details says why Jev was not
+     defect called under the bar that no open item holds, as the review wrote it: each round that
+     saw it word for word shares the one read. A defect Jev reads as over the bar gets its item,
+     `worth: later`, in that same commit. Every other one, Jev's read under the bar, no key, no
+     answer or Jev off in the settings, gets no item: it is one line under "Seen, not filed" in
+     the pull request's details, with its reason, ending with Jev's score or with why Jev was not
      asked.
-     `propose` does not ask Jev about these items again. Those commits ask for no `checks` again,
-     and the review still covers the change; an item written by hand asks for the checks, as any
-     other commit does.
-     `propose` refuses while a defect over or under the bar has no item, and while an item is gone
-     from the tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner
-     does not want stays, with `worth: no` and his reason in it; it is never deleted.
+     `propose` does not ask Jev about these defects again. Those commits ask for no `checks`
+     again, and the review still covers the change; an item written by hand asks for the checks,
+     as any other commit does.
+     `propose` refuses while a defect over the bar has no item, and while an item is gone from the
+     tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner does not
+     want stays, with `worth: no` and his reason in it, his own word.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
      record says who answered and who did not, and the pull request's details show both. Do not
      run it again for that.
@@ -336,7 +338,8 @@ last run that passed.
    resolution after it.
    The fast track's notes are the should findings the review left, one line each with its file
    and its bar call, or the one word `none`; `## Fixed on the way` and `## Seen, not filed` from
-   the builder's reply when it gave those lists; `## The tests` from its line of removed cases when
+   the builder's reply when it gave those lists, each defect under the bar as the bullet
+   `report.md` holds under `## Seen, not filed`, word for word; `## The tests` from its line of removed cases when
    that line is not `none`; `## Worth a look` with its line on where its change meets another open
    task's when it gave one, under its own heading, never before the notes' first heading, where
    `propose` reads each line as a should finding that needs a bar call; and `## Migration` when it
@@ -357,15 +360,20 @@ last run that passed.
    - `## Filed in the backlog`: each item the polish pass filed, by its first line, as
      `report.md` names them. The step lists each item the branch adds by itself, whoever filed it,
      here or under `## Filed as not worth it` as its `worth` says, and a line here that names an
-     item goes with it.
+     item goes with it. `## Filed as not worth it` lists only an item with `worth: no` that a
+     person filed: no agent of Lem files one for a defect outside its task.
    - `## Fixed on the way`, when a builder fixed one: each cheap defect the polish pass fixed, as
      `report.md` names it (the file, the commit and what was wrong), and each cheap entry of a
      review that the fix builder's reply names, with its id (`r1.3`).
-   - `## Seen, not filed`, when the polish pass saw one: each line of `report.md`'s list, its
-     place and the open item that holds it, with the task whose branch adds it when another open
-     task's branch does, or its bar call. The step adds one line for each of the reviews' defects
-     that has no item and that no line under `## Fixed on the way` names, so write none of those
-     here.
+   - `## Seen, not filed`, when a builder or the polish pass saw one: each line of `report.md`'s
+     list, word for word, its place and the open item that holds it, with the task whose branch
+     adds it when another open task's branch does, or its bar call. A defect under the bar is
+     its own bullet, `` - `PLACE`: TITLE; under: REASON ``, copied word for word, so that
+     `propose` finds the read of Jev that the review's read kept for it and asks no second time.
+     A line whose defect got an item, after Jev's stop of the review's read or the review's call
+     over the bar, leaves `report.md` and is not here: the item's line names it under its own
+     heading, so no defect is under both. The step adds one line for each of the reviews' defects that has no item
+     and that no line under `## Fixed on the way` names, so write none of those here.
    - `## Not done`: what the request asked for and this change does not do, and what was not
      verified.
    - `## Migration`, for a careful request only: whether the change holds a migration, and how

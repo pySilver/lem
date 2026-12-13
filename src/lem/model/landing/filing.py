@@ -5,11 +5,15 @@ called over the bar, gets its place (`landing.md` C, row 6; D, filing; `land.cmd
 It holds while each such finding of the reviews that answered has its place; a should of the
 change is filed by the same steps, `worth: later`. `decide` gives each
 waiting defect its place (`model/landing/filing_place.py`) and the items to write, one commit
-for each review round; `--same` and `--new` judge an item Jev named, and `--again` writes once
-more an item `file` filed that the tip no longer holds.
+for each review round; a planned `worth: no` item is written only when Jev raises it to
+`worth: later`, and is otherwise a line under "Seen, not filed" (`filing_jev.raised`); `--same`
+and `--new` judge an item Jev named, and `--again` writes once more an item `file` filed that
+the tip no longer holds.
 """
 
 from typing import TYPE_CHECKING
+
+import msgspec
 
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
@@ -32,13 +36,16 @@ STEP = "file"
 
 
 class Placed(Frozen, frozen=True, kw_only=True):
-    """Each waiting defect's place, the items to write, and the defects Jev is asked about
-    before anything is written: those that get a file of their own with no word of the
-    owner's agent on them."""
+    """Each waiting defect's place, the items to write, the defects Jev is asked about
+    before anything is written (those that get a file of their own with no word of the
+    owner's agent on them), and each waiting defect's line under "Seen, not filed" by its
+    finding, which a planned `worth: no` item becomes when Jev does not raise it
+    (`filing_jev.raised`)."""
 
     filed: tuple[Filed, ...] = ()
     writes: tuple[filing_place.Write, ...] = ()
     asks: tuple[Finding, ...] = ()
+    lines: dict[str, str] = msgspec.field(default_factory=dict)
 
     @classmethod
     def made(
@@ -50,6 +57,7 @@ class Placed(Frozen, frozen=True, kw_only=True):
             filed=tuple(filed for filed, _ in places),
             writes=tuple(write for _, write in places if write is not None),
             asks=filing_asks.asks_of(left, places, named),
+            lines={finding.id: filing_place.seen_line(finding) for _, finding in left},
         )
 
 

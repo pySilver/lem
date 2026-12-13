@@ -1,8 +1,10 @@
 """Jev's read of a finding called under the bar (`model/landing/propose_jev.py`): ask once
 about each, keep each answer before the next call, and refuse one Jev reads as over the bar.
-`file` asks through `asked_once` before its commit (`app/landing/filing.py`), and the review's
-read through `before_review` before the review reads the tip (`app/landing/jev_items.py`),
-each under the same key, so `propose` finds that read and does not ask again."""
+`file` asks through `asked_once` before its commit (`app/landing/filing.py`), keyed by the
+defect as the review wrote it, so that each round's sighting of one defect shares one read; the
+review's read asks through `before_review` before the review reads the tip
+(`app/landing/jev_items.py`), under the key `propose` reads, so `propose` finds that read and does
+not ask again."""
 
 from dataclasses import replace as with_record
 from typing import TYPE_CHECKING

@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from lem.app.landing.frame import Context
     from lem.model.landing.propose import Proposal
     from lem.model.landing.propose_facts import Facts, Filing
-    from lem.records.landing.review import JevRead
+    from lem.records.landing.review import Jev, JevRead
     from lem.records.record import Record
 
 
@@ -24,8 +24,9 @@ if TYPE_CHECKING:
 ENDED = re.compile(r"; Jev: (?:\d+\.\d{2}|not asked \(.*\))$")
 
 
-def ending(said: JevRead) -> str:
-    """The end of a finding's line: Jev's score, or why it was not asked."""
+def ending(said: Jev | JevRead) -> str:
+    """The end of a finding's line: Jev's score, or why it was not asked, from a read kept in
+    the record or the word a place keeps."""
     if said.score is None:
         why = said.not_asked or "no answer"
         return f"Jev: not asked ({why})"

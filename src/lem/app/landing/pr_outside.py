@@ -2,10 +2,12 @@
 `item_lines`, `seen_line`): each item the branch adds to the backlog, or a review's finding was
 filed as, under the heading its `worth` at the tip gives, an item another open task's branch
 adds with that task, and a line for each defect a review saw that has no item and that no
-builder fixed on the way."""
+builder fixed on the way, ending with Jev's word when `file` asked Jev about it, each line once:
+two rounds that saw one defect word for word give it one line."""
 
 from typing import TYPE_CHECKING
 
+from lem.app.landing import propose_marks
 from lem.app.landing.pr_words import mended, outside
 from lem.model.landing.elsewhere import filed_key, shown
 from lem.model.landing.propose_facts import Filing
@@ -17,7 +19,7 @@ if TYPE_CHECKING:
 
     from lem.app.landing.pr_inputs import Lines
     from lem.model.landing.propose_facts import Facts
-    from lem.records.landing.review import Finding
+    from lem.records.landing.review import Filed, Finding
     from lem.records.record import Record
 
 type Headed = dict[str, list[str]]
@@ -84,14 +86,24 @@ def seen_line(found: Finding) -> str:
     return line
 
 
+def worded(found: Finding, place: Filed | None) -> str:
+    """A defect's seen line, ending with Jev's word when `file` asked Jev about it."""
+    line = seen_line(found)
+    if place is None or place.jev is None:
+        return line
+    return f"{line}; {propose_marks.ending(place.jev)}"
+
+
 def seen(landing: Landing, fixed: str) -> Lines:
     """Each defect a review saw outside the change that has no item and that a builder did
-    not fix on the way; a should of the change over the bar is filed, never seen."""
+    not fix on the way, each line once; a should of the change over the bar is filed, never
+    seen."""
     places = {found.finding: found for found in landing.filed}
     filed = {found.finding for found in landing.filed if found.path}
     left = (found for found in defects_of(landing) if found.id not in filed)
     kept = (found for found in left if not mended(fixed, places, found))
-    return tuple(map(seen_line, kept))
+    lines = (worded(found, places.get(found.id)) for found in kept)
+    return tuple(dict.fromkeys(lines))
 
 
 def defects_of(landing: Landing) -> Iterator[Finding]:

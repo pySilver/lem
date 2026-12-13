@@ -5,8 +5,8 @@ passed or dropped on any day, and the newest run of each kind (`project.cmd_prop
 A morning whose reviewer did not finish is read on the next one: a proposal with no verdict is
 listed whatever its day. The newest run of the retro is the moment the next retro reads from; a
 scan's run is in a record of its own kind, so it does not move it. A refuted or a passed
-proposal carries the owner's notes on it that its item keeps (`note_items.py`), which the retro
-reads.
+proposal carries the owner's notes on it that its item keeps (`note_items.py`), and a refuted one
+whose item is gone those of `refuted_notes.py`, which the retro reads.
 """
 
 from itertools import chain

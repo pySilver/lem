@@ -13,7 +13,8 @@ above this file's.
 You get, in `inputs`, the owner's words as he gave them (`ask`; when a brief has none, the ask at
 the top of `request`), the request (`request`, a file), the acceptance criteria at the top of the plan (`plan`), the `range` of commits, `rules`, the command
 that prints the rule files that cover the changed files, the project's `topics`, the items the
-branch adds to the backlog (`filed`), `lists`, the path of a JSON file beside the brief that holds
+branch adds to the backlog (`filed`), each defect a builder saw under the bar and gave no item
+(`seen`, its `under:` line), `lists`, the path of a JSON file beside the brief that holds
 the items of the base's backlog folder (`backlog`) and the items other open tasks' branches add
 (`elsewhere`, each with its `task`, its whole `text` and the `open` that names it; read it there,
 never in that task's branch or worktree), or null when both are empty, each file the change deleted or moved (`gone`: its `path`, and for a move the path it went `to`), `review`,
@@ -209,10 +210,10 @@ none of steps 1 to 6 and none of step 7 but the proof:
    When an item of the base's backlog folder already holds the defect (`backlog` in the file of
    `lists`, each item with its path, its `where` and its title; read the item: the same `where`
    alone is no proof), name its path as `open`; when an item of `elsewhere` holds it, give its
-   `open`, `SLUG:PATH`: no second item is filed for it. Lem files an item for each `over` and each
-   `under` defect that no open item holds, `worth: later` or `worth: no` as rule 6 gives, the pull
-   request's details name each other one on a line under "Seen, not filed", and a cheap one is
-   fixed only by a builder that fixes a must-fix of this review, whose brief names it by its
+   `open`, `SLUG:PATH`: no second item is filed for it. Lem files a `worth: later` item for each
+   `over` defect that no open item holds, and for an `under` one only when the Jev model reads it over; the
+   pull request's details name each other one on a line under "Seen, not filed", and a cheap one
+   is fixed only by a builder that fixes a must-fix of this review, whose brief names it by its
    number. The record's `outside` names the same defects in the same words and in the same order.
    A defect that an earlier round of this task named (the `reads` of the brief hold them, each with
    its number) and that you see again keeps that round's `where`, `title`, `what` and call word for
@@ -220,6 +221,8 @@ none of steps 1 to 6 and none of step 7 but the proof:
    backlog already names (`filed` in your inputs, each item with its `where` and its title) is
    filed already: it is no finding and no line under "Outside this change". Read the item when you
    are not sure it is the same defect; one of another place or another run is a defect of its own.
+   A defect that a line of `seen` names is no finding, unless your own call on it is `over`: then
+   it goes under "Outside this change".
 
    **A later round**, when `reads` holds an entry whose `of` is `change` and whose `answered` is
    not empty. Take the newest such entry, a silent one never: it is review M, M being its

@@ -1,5 +1,6 @@
 """The owner's notes as `lem proposals list` gives them to the next retro: the import first, then
-each proposal's notes from its item (the plan of 2026-12-05, task 6, and decision 13).
+each proposal's notes from its item (the plan of 2026-12-05, task 6, and decision 13), and a
+refuted proposal's notes from the store of those whose item is gone (`refuted_notes.py`).
 
 The import reads the told threads through the Inbox of the command's checkout only when a told
 send has an undecided item, so a list with nothing told calls no program. An Inbox that does not
@@ -8,11 +9,19 @@ list's `notes_read`, and the list goes on: the board server's look takes those n
 Inbox runs.
 """
 
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import heads, item_files, note_items, notes_open, noting
+from lem.addons.proposals import (
+    heads,
+    item_files,
+    note_items,
+    notes_open,
+    noting,
+    refuted_notes,
+)
 from lem.addons.proposals.listed import PassedOne, RefutedOne
 from lem.kernel.errors import Fault, Refusal
 from lem.store import reviewer_items
@@ -26,12 +35,30 @@ if TYPE_CHECKING:
     from lem.addons.proposals.record import Passed, Refuted
     from lem.ports.plannotator import Inbox
 
-type RefutedItems = dict[str, list[Path]]
-
 STOPPED = (
     "the owner's Inbox does not run, so the notes of {count} told file(s) wait for the board "
     "server's look when it runs"
 )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RefutedItems:
+    """Where the notes of the refuted proposals are: the `worth: no` item of each by the
+    proposal's name, and the store of the notes whose item is gone."""
+
+    written: dict[str, list[Path]] = field(default_factory=dict)
+    kept: refuted_notes.Kept = field(default_factory=refuted_notes.Kept)
+
+    def notes_on(self, name: str) -> tuple[note_items.ItemNote, ...]:
+        """The owner's notes on the refuted proposal `name`: its item's first, then the
+        store's that the item does not hold."""
+        found = self.written.get(name)
+        written = notes_of(found[0], name) if found else ()
+        held = set(map(refuted_notes.named, written))
+        aside = (
+            one for one in self.kept.of(name) if refuted_notes.named(one) not in held
+        )
+        return (*written, *aside)
 
 
 def first(state: Path, bind: Callable[[], Inbox], today: dt.date) -> noting.Imported:
@@ -58,9 +85,13 @@ def taken(state: Path, bind: Callable[[], Inbox], today: dt.date) -> noting.Impo
 
 
 def refuted_items(state: Path) -> RefutedItems:
-    """The `worth: no` item of each refuted proposal, by the proposal's name."""
+    """The `worth: no` item of each refuted proposal, by the proposal's name, and the store
+    of the notes on those whose item is gone."""
     folder = state / reviewer_items.BACKLOG
-    return heads.refuted_items(item_files.backlog_heads(folder))
+    return RefutedItems(
+        written=heads.refuted_items(item_files.backlog_heads(folder)),
+        kept=refuted_notes.read(state),
+    )
 
 
 def notes_of(path: Path, name: str) -> tuple[note_items.ItemNote, ...]:
@@ -76,13 +107,13 @@ def notes_of(path: Path, name: str) -> tuple[note_items.ItemNote, ...]:
 def refuted_one(
     one: Listed, refuted: Refuted, refuted_items: RefutedItems
 ) -> RefutedOne:
-    """A refuted proposal, with the owner's notes on it that its `worth: no` item keeps."""
-    kept = refuted_items.get(one.name)
+    """A refuted proposal, with the owner's notes on it that its `worth: no` item keeps, or
+    the store when the item is gone."""
     return RefutedOne(
         **msgspec.structs.asdict(one),
         reason=refuted.reason,
         day=refuted.day,
-        notes=notes_of(kept[0], one.name) if kept else (),
+        notes=refuted_items.notes_on(one.name),
     )
 
 

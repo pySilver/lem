@@ -100,13 +100,19 @@ owner's decision only.
 
 ## Step 5
 
-- Before it publishes the brief, `lem land read SLUG` asks the Jev model once about each item the
-  branch adds with `worth: no`. When Jev reads one as over the bar, the read refuses one time
-  (`jev-over`), names the item with its score, and publishes no brief. Look at the item again, or
-  have a builder do it: an item it now calls over the bar becomes `worth: later` in a commit; an
-  item it keeps under the bar keeps `worth: no` with its `Decided against:` line, which the read
-  asks for again while it is missing. Then run `lem land next SLUG`: it names the checks after a
-  commit, and then the read, which does not ask Jev about that item a second time.
+- Before it publishes the brief, `lem land read SLUG` asks the Jev model once about each line
+  under `## Seen, not filed` of the task's `report.md` that carries `under:`, a defect a builder
+  or the polish pass gave no item, and about each item the branch adds with `worth: no`, which
+  only a person files. When Jev reads one as over the bar, the read refuses one time
+  (`jev-over`), names the line or the item with its score, and publishes no brief. Look at it
+  again, or have a builder do it. For a line: file a `worth: later` item for its defect in a
+  commit and take the line out of `## Seen, not filed` of `report.md`, or keep the line with its
+  reason. For an item: one now called over the bar becomes `worth: later` in a commit; one kept
+  under the bar keeps `worth: no` with its `Decided against:` line, which the read asks for again
+  while it is missing. Then run `lem land next SLUG`: it names the checks after a commit, and then
+  the read, which does not ask Jev about that line or item a second time. The same lines reach the
+  review as `seen` in its inputs. A `report.md` whose code block never closes stops the read
+  (`report-fence`): close the fence, then run the read again.
 - *a must-fix*: when `next` names `read` again because the last review left a must-fix, or names
   `review-fix` after the owner answered Repair, the next read waits for the fix. After Repair,
   take the report from `next.paths`, which can name an archive. If Lem gives no report, put the
@@ -139,9 +145,10 @@ whoever wrote it, and names it (`no-bar-call`): give it a call and a reason, or 
 it, then run the step again.
 
 Then the step asks the Jev model once about each finding called under the bar that no earlier step
-asked about: each `under:` line of those parts of the notes, and each item the branch adds with
-`worth: no` that neither `lem land file` nor the review's read asked about (an item committed
-after the second round, or one whose review passed before the read asked Jev). When Jev reads one
+asked about: each `under:` line of those parts of the notes (a line of `report.md` copied word for
+word was asked about at the review's read), and each item the branch adds with `worth: no` that
+the review's read did not ask about (an item committed after the second round, or one whose review
+passed before the read asked Jev). When Jev reads one
 as over the bar, `propose` refuses one time (`jev-over`) and names it with its score. Look at the
 finding again: change the `under:` of a notes line in the notes, or keep it with its reason; an
 item stays as it is, with or without its `Decided against:` line. Neither is a commit. Then run the

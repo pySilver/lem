@@ -86,13 +86,14 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    new item, `worth: later`, with the line "The same defect as `PATH`, now over the bar." after
    its run, and leave the old item as it is. A cheap one
    you fix, each in a commit of its own after the change's, with a semantic message that names it
-   as rule 6 says, and you run the tests of the file it touches as step 4 says. Each other one is
-   one item, in the item format of rule 6, `worth: later` over the bar and `worth: no` under it,
-   with the last line of its run `Seen outside the change by the builder of task SLUG (DATE); the
-   base commit has it.` A refactor or a removal of code outside your change is one of those items,
-   never a fix. Commit the items in one commit of their own, after the change's:
-   `docs(backlog): what the builder of SLUG saw outside it`. You ask nobody; the pull request's details
-   list them all.
+   as rule 6 says, and you run the tests of the file it touches as step 4 says. One over the bar
+   is one item, in the item format of rule 6, `worth: later`, with the last line of its run `Seen
+   outside the change by the builder of task SLUG (DATE); the base commit has it.` A refactor or a
+   removal of code outside your change is never a fix: over the bar it is one of those items.
+   Commit the items in one commit of their own, after the change's: `docs(backlog): what the
+   builder of SLUG saw outside it`. One under the bar you neither fix nor file: it is a bullet of
+   its own in your reply (step 9), in the one form `` - `PLACE`: TITLE; under: REASON ``. You
+   file no item with `worth: no`. You ask nobody; the pull request's details list them all.
 8. **The criterion's line.** Under the criterion in `criteria.md`, three spaces in: `- test:
    `COMMAND` in `FILE``, each file of the test in its own backticks, or the `- no test:` line of
    step 3. Never name a file that carries your change: the landing lays each named file over the
@@ -112,12 +113,19 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    - what you saw outside the change, as three short lists on the one line: fixed (the file, the
      commit, what was wrong), seen, not filed (the place and the open item, with its task for an
      item of another open task's branch), and filed (the item's path and its `worth`), each `none`
-     when it has nothing;
+     when it has nothing; a defect under the bar is not on this line;
    - whether the fast track still fits, and why in a few words;
    - "where my change meets another open task's": each task the two checks listed, by its slug and
      status, with the file, the lines and the function of each place where the two changes meet,
      or that they meet in no place, or its `why` when Lem could not read it. Leave the line out
      when neither check listed a task.
+
+   After the eight lines, each defect you called under the bar (step 7) is a bullet of its own,
+   `` - `PLACE`: TITLE; under: REASON ``, as `` - `src/app/views.py:badge`: the badge has no
+   title; under: only a screen reader meets it ``. The task's session copies each bullet word for
+   word into `report.md` under `## Seen, not filed`, and from there into the notes of the pull
+   request; before the review reads the tip, the review's read gives each one to the Jev model,
+   and one it reads over the bar stops the read once.
 
    No proof of the commands that move the task and record its criterion: they refuse what is
    wrong, and the task's session reads the task's record. The first real fast-track builder's report ran to twenty lines, most of them that proof

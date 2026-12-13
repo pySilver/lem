@@ -85,9 +85,11 @@ else `agents/lem-builder.md` in the folder that `lem version` prints as `root`.
 6. What the task saw outside its change. Read rule 6 of the bar file. Open each item the branch
    adds (`filed`) at the proposed `tip`, and read the items under both `## Filed in the backlog`
    and `## Filed as not worth it` in the details' notes of the build. Check each item's `worth`
-   against the bar of rule 6: `later` only over it, `no` only under it. Read `## Fixed on the way`
-   and `## Seen, not filed` there too. For each line under "Seen, not filed", is its defect under
-   that bar, or held by the open item the line names?
+   against the bar of rule 6: `later` only over it, and `no` only on an item a person wrote or
+   asked for, since no agent of Lem files one for a defect outside its task. Read `## Fixed on the way` and `## Seen, not filed`
+   there too: a defect under the bar is a line there with its reason, never an item. For each
+   line under "Seen, not filed", is its defect under that bar, or held by the open item the line
+   names?
 7. When `moved` is not null: what moved, below.
 
 ## A moved base

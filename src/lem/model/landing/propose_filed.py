@@ -55,7 +55,7 @@ def gone(record: Record, facts: Facts) -> Refusal | None:
         f"filed{more}",
         f"a builder puts it back with lem land file {slug} --again, then this "
         "step runs again; when the owner does not want it, the item stays with `worth: no` "
-        "and his reason in it, never deleted",
+        "and his reason in it",
     )
 
 

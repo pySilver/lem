@@ -8,8 +8,9 @@ import msgspec
 from lem.records.base import Frozen, Moment, Sha, TaskPath
 from lem.records.red import Proved
 
-# A finding's place against the bar: over it is filed `worth: later`, under it `worth: no`,
-# and a cheap one is fixed or a line of the pull request.
+# A finding's place against the bar: over it is filed `worth: later`, under it a line of the
+# pull request unless Jev reads it over the bar, and a cheap one is fixed or a line of the pull
+# request.
 type BarPlace = Literal["over", "under", "cheap"]
 
 
