@@ -3,16 +3,26 @@
 
 The line a note marks names its proposal by the nearest Lem heading at or above it
 (`told_files.proposal_at`, the plan of 2026-12-05, decision 10), and the proposal finds its item
-by the item's `proposals` front matter, never by its file name. A note on no proposal, on an item
-that is gone (dropped, or its task landed), or on an item a task that has not ended started from,
-is written nowhere and said with why. A note whose identity the item holds already is not written
-again. Then each reply read is taken in `notes.json` (`notes_store.py`).
+by the item's `proposals` front matter, never by its file name. A note on a refuted proposal whose
+`worth: no` item is gone is kept outside the backlog (`refuted_notes.py`), so it is not lost when
+the reply is taken. A note on no proposal, on an item that is gone (dropped, or its task landed),
+or on an item a task that has not ended started from, is written nowhere and said with why. A note
+whose identity the item holds already is not written again. Then each reply read is taken in
+`notes.json` (`notes_store.py`).
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.addons.proposals import item_files, note_items, notes_store, told_files
+from lem.addons.proposals import (
+    days,
+    item_files,
+    names,
+    note_items,
+    notes_store,
+    refuted_notes,
+    told_files,
+)
 from lem.kernel import files
 from lem.store import reviewer_items
 
@@ -40,11 +50,12 @@ class Replied:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Shelf:
     """The reviewer's items as the lock holds them: each one's head, the task that started
-    from each one held, and the day the notes are taken."""
+    from each one held, the day the notes are taken, and the state folder of the records."""
 
     heads: dict[Path, heads.Head]
     held: dict[str, str]
     today: dt.date
+    state: Path
 
     def noted(self, one: Replied, note: FileNote) -> Said:
         """Write the note `note` of the reply `one` into its item: whether it was written, and
@@ -53,22 +64,29 @@ class Shelf:
         proposal = proposal_of(one.told, note)
         if proposal is None:
             return False, f"{named} is on no proposal of its told file"
+        made = note_items.item_note(
+            proposal, (one.reply, one.told.name), note, self.today
+        )
         path = self.item_of(proposal)
         if path is None:
-            return (
-                False,
-                f"{named}: the item of {proposal} is gone (dropped, or landed)",
-            )
+            return self.gone(named, made)
         task = self.held.get(item_files.recorded(path.name))
         if task is not None:
             return (
                 False,
                 f"{named}: the task {task} started from the item of {proposal}",
             )
-        made = note_items.item_note(
-            proposal, (one.reply, one.told.name), note, self.today
-        )
         return kept(path, made)
+
+    def gone(self, named: str, made: note_items.ItemNote) -> Said:
+        """The note `made` on a proposal with no item: kept outside the backlog when its
+        record refutes it, else written nowhere."""
+        if refuted(self.state, made.proposal):
+            return refuted_notes.kept_aside(self.state, made)
+        return (
+            False,
+            f"{named}: the item of {made.proposal} is gone (dropped, or landed)",
+        )
 
     def item_of(self, proposal: str) -> Path | None:
         """The item that names `proposal`, None when it is gone."""
@@ -84,6 +102,19 @@ def proposal_of(told: Told, note: FileNote) -> str | None:
     if note.first is None:
         return None
     return told_files.proposal_at(told.text, note.first)
+
+
+def refuted(state: Path, proposal: str) -> bool:
+    """Whether the day record of `proposal` in `state` refutes it; a refusal of a record that
+    does not read goes up, so the reply is not taken and is read again."""
+    found = names.parsed(proposal)
+    if found is None:
+        return False
+    daily = days.path_of(state, found.kind, found.day)
+    record = days.read(daily, found.kind)
+    if record is None:
+        return False
+    return any(entry.number == found.number for entry in record.refuted)
 
 
 def kept(path: Path, note: note_items.ItemNote) -> Said:
@@ -108,6 +139,7 @@ def shelf_of(state: Path, today: dt.date, *, noting: bool) -> Shelf:
         heads=item_files.backlog_heads(state / reviewer_items.BACKLOG),
         held={path: task.slug for path, task in claims},
         today=today,
+        state=state,
     )
 
 
