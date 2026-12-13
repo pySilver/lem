@@ -16,6 +16,7 @@ come oldest first: nothing of the request runs until the owner answers, and no t
 yet to wait elsewhere.
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents
@@ -25,7 +26,7 @@ from lem.records.open_lines import LineKind
 from lem.store import open_lines
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from lem.app.sessions.here import Here
     from lem.ports.terminal import Held, Terminal
@@ -33,6 +34,8 @@ if TYPE_CHECKING:
 
 # Each session of every window by its id in capitals, or None when agterm gave no list.
 type Sessions = Mapping[str, Held] | None
+# The name a pane's rows give its session while its lines show, None while they do not.
+type Naming = Callable[[PaneLines], str | None]
 
 
 class LineWaits(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -107,11 +110,12 @@ def waits_of(pane: PaneLines, line: OpenLine, name: str) -> LineWaits:
     )
 
 
-def waiting(panes: tuple[PaneLines, ...], sessions: Sessions) -> tuple[LineWaits, ...]:
-    """The lines of `panes` that show by the sessions `sessions`, oldest first."""
+def shown(panes: tuple[PaneLines, ...], named: Naming) -> tuple[LineWaits, ...]:
+    """The lines of `panes` that show, oldest first: those of each pane that `named` gives a
+    name, which their rows take."""
     found: list[LineWaits] = []
     for pane in panes:
-        name = name_of(pane, sessions)
+        name = named(pane)
         if name is not None:
             found.extend(waits_of(pane, line, name) for line in pane.lines)
     return tuple(sorted(found, key=lambda one: one.at))
@@ -124,4 +128,5 @@ def looked(here: Here) -> Lines:
     if not read.panes:
         return Lines(unread=read.unread)
     sessions = sessions_of(here.ports.terminal)
-    return Lines(waiting=waiting(read.panes, sessions), unread=read.unread)
+    found = shown(read.panes, partial(name_of, sessions=sessions))
+    return Lines(waiting=found, unread=read.unread)

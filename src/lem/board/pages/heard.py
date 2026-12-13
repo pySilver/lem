@@ -12,6 +12,7 @@ list (decision 10). A workspace of example tasks has no line.
 """
 
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.owner import line_looks
@@ -66,12 +67,7 @@ def name_of(pane: PaneLines, heard: Heard) -> str | None:
 def judged(read: open_lines.Read, heard: Heard) -> line_looks.Lines:
     """The lines of `read` that show by the read `heard`, oldest first, and the warning of
     each file that does not read."""
-    found: list[line_looks.LineWaits] = []
-    for pane in read.panes:
-        name = name_of(pane, heard)
-        if name is not None:
-            found.extend(line_looks.waits_of(pane, line, name) for line in pane.lines)
-    waiting = tuple(sorted(found, key=lambda one: one.at))
+    waiting = line_looks.shown(read.panes, partial(name_of, heard=heard))
     return line_looks.Lines(waiting=waiting, unread=read.unread)
 
 
