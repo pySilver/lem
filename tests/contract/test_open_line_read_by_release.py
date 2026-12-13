@@ -161,6 +161,6 @@ def test_the_release_before_reads_the_records_and_what_waits_beside_a_line_of_an
     for shown in (with_line, without):
         read = (shown["readable"], shown["unread"], shown["statuses"])
         assert read == ([BESIDE], [], ["shaping"]), shown
-    plain = without["waiting"]["no_session"]
-    assert [row["task"] for row in plain] == [BESIDE], without
+    no_session = without["waiting"]["no_session"]
+    assert [row["task"] for row in no_session] == [BESIDE], without
     line_apart(with_line, without)
