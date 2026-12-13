@@ -8,8 +8,8 @@ in a child, and the test ends it in a `finally`. The machine has 2 places of eac
 no case waits at the gate (`tests/journeys/conftest.py`).
 """
 
+import html
 import os
-import re
 import signal
 import subprocess
 import sys
@@ -147,13 +147,18 @@ def test_a_red_line_after_the_totals_reaches_the_record_the_refusal_status_and_t
         }
     ]
     record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    lines = pr_checks.commands(checks_result.of(record))
-    head = f"- check, `{RED_AFTER_TOTALS}`: "
-    assert lines[0].startswith(head)
-    said = lines[0].removeprefix(head)
-    assert re.search(r"\bexit\D{0,6}1\b", said), "the details give no exit of 1"
-    assert RED_LINE not in said
-    assert RED_LINE in (line.strip() for line in lines[1:])
+    summary = html.escape(f"The last line of {RED_AFTER_TOTALS}", quote=False)
+    assert pr_checks.commands(checks_result.of(record)) == (
+        f"- check, `{RED_AFTER_TOTALS}`: failed with exit 1",
+        "",
+        f"  <details><summary>{summary}</summary>",
+        "",
+        "  ```",
+        f"  {RED_LINE}",
+        "  ```",
+        "",
+        "  </details>",
+    )
     end = record.journal[-1]
     assert isinstance(end, CheckEnd)
     [told, _] = tell_checks.ended(end)
