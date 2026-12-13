@@ -25,6 +25,12 @@ The current review is the newest `review` in the state `sent`: a count leaves it
 withdrawal ends it, after which no review is current (`Entries.current`). Writing an entry
 `sent` makes the rest of those moves at once (`went`).
 
+A read of the owner's picks (`review_picks.py`) saves his answer to each question on that question
+(`Asking.pick`), and closes each review that was `replaced` or `withdrawn` when it began
+(`Entry.closed`): a closed review is read no more. Every move above keeps both, since it changes an
+entry with `msgspec.structs.replace`, and only `keyed` makes the questions anew, at `went` from
+`pending`, before any of them can hold a pick.
+
 No reader of the release before opens `review/` (it globs `night/`, `retros/`, `scans/` and
 `told/`), so the structs are not strict: a key a later release adds is read past
 (`lem.records.base`). Each write is under the records' lock, `reviewer_items.held`, which the
@@ -37,6 +43,7 @@ from typing import TYPE_CHECKING, Final, Literal
 import msgspec
 
 from lem.addons.proposals import review_findings
+from lem.addons.proposals.review_saved import Saved
 from lem.kernel import files
 from lem.kernel.errors import Fault
 from lem.ports.plannotator_inbox import Message
@@ -63,11 +70,13 @@ type State = Literal["chosen", "pending", "sent", "replaced", "withdrawn", "set 
 
 
 class Asking(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One question of a review: the finding it asks, by its proposal's name, and the key the
-    Inbox gave its question block, None until the Inbox took the review."""
+    """One question of a review: the finding it asks, by its proposal's name, the key the
+    Inbox gave its question block, None until the Inbox took the review, and the owner's
+    answer to it once a read saved it (`review_saved.py`), None until then."""
 
     finding: str
     key: str | None = None
+    pick: Saved | None = None
 
 
 class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -75,7 +84,8 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     questions, and the findings a tell left out of it before its send; the message's subject,
     body, the message it answers, withdrawn questions and attachments, written when it is
     `pending`; its explainer and its told files; the Inbox's message, thread and link, once it
-    went; and the number of the review that replaced it."""
+    went; the number of the review that replaced it; and whether a read of the owner's picks
+    closed it, after which no read looks at it again."""
 
     kind: Kind
     number: int
@@ -95,6 +105,7 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     thread: str | None = None
     link: str | None = None
     replaced_by: int | None = None
+    closed: bool = False
 
     @property
     def asked(self) -> tuple[str, ...]:
