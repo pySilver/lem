@@ -19,7 +19,10 @@ something else due or a tell writes a count or a withdrawal, or when every findi
 decided before its send; chosen again with the same findings on the same day, it stays as it is
 (`chosen`). A `count` or a `withdraw` goes only from `pending` to
 `sent`. A `pending` entry is sent again as it is, its message rebuilt from the entry alone
-(`message_of`), so a send whose reply was lost comes back under the same key with the same body.
+(`message_of`), so a send whose reply was lost comes back under the same key with the same body;
+but a `pending` review that asks a finding decided since it was written, after an entry that went,
+is recorded `sent` from the Inbox's own message of it, or `set aside` when the Inbox holds none
+(`review_send.found`).
 
 The current review is the newest `review` in the state `sent`: a count leaves it current, and a
 withdrawal ends it, after which no review is current (`Entries.current`). Writing an entry

@@ -51,22 +51,24 @@ ENDED: Final = frozenset(("replaced", "withdrawn"))
 
 
 class Took(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """A pick this read saved as taken: its finding, Keep or Drop, the number of its review, and
-    the item path of a Keep."""
+    """A pick this read saved as taken: its finding, Keep or Drop, the number of its review, the
+    item path of a Keep, and his note on it."""
 
     finding: str
     pick: review_saved.Picked
     review: int
     item_path: str | None = None
+    note: str | None = None
 
 
 class NotTaken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """An answer this read saved as not taken: its finding, the number of its review, and why,
-    with his words when the answer was his words."""
+    with his words when the answer was his words; and his note on it."""
 
     finding: str
     review: int
     why: str
+    note: str | None = None
 
 
 class Taken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -101,13 +103,13 @@ def taken(threads: noting.Threads, state: Path, today: dt.date) -> Taken:
     """Save each pick the owner sent on a question of a review of the state folder `state` and
     no read saved yet, on `today`, then close each review the Inbox ended before the read
     began: what it saved and closed."""
-    began = tuple(
-        one
-        for one in review_sent.read(state).entries
-        if one.kind == review_sent.REVIEW and not one.closed
+    entries = review_sent.read(state).entries
+    ended = tuple(
+        one.number
+        for one in entries
+        if one.kind == review_sent.REVIEW and not one.closed and one.state in ENDED
     )
-    ended = tuple(one.number for one in began if one.state in ENDED)
-    reviews = waiting(began)
+    reviews = waiting(entries)
     if not reviews and not ended:
         return Taken()
     answered = answers_of(threads, reviews)
@@ -115,10 +117,24 @@ def taken(threads: noting.Threads, state: Path, today: dt.date) -> Taken:
         return saved(state, answered, ended, today)
 
 
-def waiting(reviews: tuple[review_sent.Entry, ...]) -> tuple[review_sent.Entry, ...]:
-    """Each of `reviews` the Inbox took that holds a question with a key and no saved
-    answer."""
-    went = (one for one in reviews if one.message and one.thread)
+def reads(state: Path) -> bool:
+    """Whether a read of the owner's picks of the state folder `state` reads the Inbox now: a
+    review that is not closed holds a question with a key and no saved answer. A caller that
+    has no Inbox that runs calls `taken` only when it does not."""
+    return bool(waiting(review_sent.read(state).entries))
+
+
+def waiting(entries: tuple[review_sent.Entry, ...]) -> tuple[review_sent.Entry, ...]:
+    """Each review of `entries` that no read closed, that the Inbox took, and that holds a
+    question with a key and no saved answer."""
+    went = (
+        one
+        for one in entries
+        if one.kind == review_sent.REVIEW
+        and not one.closed
+        and one.message
+        and one.thread
+    )
     return tuple(
         one
         for one in went
@@ -242,7 +258,13 @@ def outcome_of(
     one, pick = pair
     if not pick.taken or pick.pick is None:
         why = pick.why or "the owner's answer was not taken"
-        return NotTaken(finding=one.finding, review=one.review, why=why)
+        return NotTaken(finding=one.finding, review=one.review, why=why, note=pick.note)
     kept = found.of(one.finding) if pick.pick == "keep" else None
     path = None if kept is None else kept.item_path
-    return Took(finding=one.finding, pick=pick.pick, review=one.review, item_path=path)
+    return Took(
+        finding=one.finding,
+        pick=pick.pick,
+        review=one.review,
+        item_path=path,
+        note=pick.note,
+    )
