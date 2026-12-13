@@ -84,9 +84,12 @@ Size: full, because the change cuts and moves text in seventeen agent texts, fro
    on record and no `plan_only` (step 2), commit no plan: remove the plan file you began, and run
    "The split" of `stages/feature.md` with that file, whose tick puts Lem's comment of the parts on
    a ticket", as a bullet of its own after the line that sends a lead with no approved criteria to
-   the new file, so that every lead reads it. In it only the words the move makes wrong change:
-   "below" names `stages/plan-criteria.md`, and "that file" names `criteria.md` in the task
-   directory. The row of `stages/plan.md` goes down to its new count (the decisions' first line).
+   the new file, so that every lead reads it, with its scope: the bullet names only criteria in
+   groups that the lead wrote into `criteria.md` in the task directory (the gate's pick, decision
+   6 of the task's record), so a lead with ungrouped criteria, or with criteria approved at an
+   interview, never removes its plan file. In it only the words the move makes wrong change, and
+   the words of that scope come before it: "below" names `stages/plan-criteria.md`, and "that
+   file" names `criteria.md` in the task directory. The row of `stages/plan.md` goes down to its new count (the decisions' first line).
    Criteria 4, 7. Tests after: the same reason.
 3. The move of report part 6: the section "His No on record" of `skills/lem/prompts/session.md`
    to `skills/lem/stages/criteria-note.md`, with its row; the row of `prompts/session.md` goes down
@@ -123,8 +126,9 @@ The say-back agreed with the criteria and with the code: no question 1.
    task would remove its draft, and `src/lem/model/task/parts.py::parts_of` refuses criteria with
    no part heading. The defender had no refutation. A design choice: the plan as the talk left it
    (the sentence detached) against its reversal (the whole block moves, and the resumed lead's
-   gap stays). `stages/plan.md`, step 5, decides it after the talk; its pick is under "Decisions
-   of the plan".
+   gap stays). `stages/plan.md`, step 5, decided it after the talk: the gate, checkable by that
+   code, took a third option, the sentence in `stages/plan.md` with its scope, criteria in groups
+   that the lead wrote (decision 6 of the task's record; task 2 and "Decisions of the plan").
 3. **The header of a patch is no proof of a cut.** Patch 03 cuts the lent place of a serial
    command that waits for its lock (`stages/land.md`, step 4); its header names `phases.opened`,
    `phases.preparing` and `green.found`, and the rule is in
@@ -183,6 +187,11 @@ tasks 4 and 5 fill this part.
   criteria (`src/lem/app/criteria/marks.py::approved`), never opens `stages/plan-criteria.md`, and
   would commit a plan of the whole; once `lem task planned` records it,
   `src/lem/model/task/split_when.py::before_build` refuses the split (question 2 of the talk).
+  The bullet keeps the scope of the sentence it came from, criteria in groups that the lead wrote
+  into `criteria.md`: detached from it, the lead of an ungrouped task would remove its plan file,
+  and `src/lem/model/task/parts.py::parts_of` refuses criteria with no part heading. The gate took
+  this pick as checkable by that code, over the detached sentence and over the move of the whole
+  block (decision 6, `lem decisions log --by gate`).
 
 - The places that name `stages/plan.md`, step 1 (`stages/new.md:335,342`, `stages/build.md:22`,
   `stages/feature.md:27,118`, `stages/start.md:98`, the refusals of `lem land propose` in
