@@ -7,8 +7,9 @@ board draws the page, in this order:
    tab, the checks' tag and the Checks stat cannot disagree on green;
 2. the strip: the checks, the newest round of the review with its verdict and what it covered,
    and who merged the change or who merges it: the owner once the merge waits for him (a merge
-   review that calls him, a refusal by GitHub or by Lem's rules; `model/owner/merging.py`), else
-   who acts on the proposal;
+   review that calls him, a refusal by GitHub or by Lem's rules; `model/owner/merging.py`),
+   while his approval stands or a reason of his holds the merge; who asked for a merge that
+   GitHub's queue holds; else who acts on the proposal;
 3. the exceptions in view: a refused run's reason, each command that did not pass, a stop before
    the first command, a must-fix of the newest round, and a proposal that is not green with its
    reasons;
@@ -23,7 +24,7 @@ from lem.board.views import rounds
 from lem.board.views.checks import commands, reviews
 from lem.board.views.glance import short, word_of
 from lem.board.views.reasons import reasons
-from lem.model.landing import checks_result
+from lem.model.landing import checks_result, merge_approval, reconcile_queue
 from lem.model.owner import merging
 
 if TYPE_CHECKING:
@@ -171,10 +172,21 @@ def merges_step(actor: str) -> Step:
 
 
 def actor_of(seen: Seen, proposed: Proposed) -> str:
-    """Who merges the proposed change now: the owner while the merge waits for him
-    (`merging.merge_wait`), such as after a merge review that calls him, else who acts on the
-    proposal."""
-    if merging.merge_wait(seen.merge_look()) == merging.OWNER:
+    """Who merges the proposed change now, by the merge's own facts: the owner while the merge
+    waits for him (`merging.merge_wait`), such as after a merge review that calls him; who asked
+    for a merge that GitHub's queue holds (`reconcile_queue.requester`); the owner while his
+    approval stands (`merge_approval.stands`), which the board's server merges in his name, or
+    while a reason of his holds the merge (`merging.owner_reason`), such as his word that he
+    reviews it; else who acts on the proposal."""
+    look = seen.merge_look()
+    landing = seen.record.landing
+    if merging.merge_wait(look) == merging.OWNER:
+        return OWNER
+    if landing is not None and landing.accepted is not None:
+        return reconcile_queue.requester(landing)
+    if merge_approval.stands(seen.record).standing is not None:
+        return OWNER
+    if merging.owner_reason(look) is not None:
         return OWNER
     return proposed.who_acts
 
