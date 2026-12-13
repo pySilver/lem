@@ -84,15 +84,18 @@ the task's thread, which shows over the session
 from `localhost`, a `.local` host or an IP address. When your Plannotator config sets `urlHost`,
 `lem doctor` warns: remove `urlHost`, then run `plannotator inbox restart`.
 
-#### The StopFailure hook
+#### The Claude Code mailbox hook
 
-The mailbox chat wakes a task session through its hook in your Claude Code user settings,
-`~/.claude/settings.json`. Lem needs this hook on the `StopFailure` event too. A turn that ends on
-an error, such as the usage limit of your Claude plan, runs only the `StopFailure` hooks. Without
-this entry, a session that [waits for the plan limit](board.md#the-plan-limit) does not wake.
-When the session of a task runs on Claude Code, `lem doctor` fails until the entry is there, and
-gives the block to add under `hooks`. When `seats.session` names Codex, `lem doctor` does not read
-this file: it looks only for `mailbox-chat.py` on your `PATH`. Lem does not change this file.
+The mailbox chat wakes an agent on Claude Code through its hook in your Claude Code user settings,
+`~/.claude/settings.json`. With Lem's default settings, the session of a task, the planner and the
+reviewer run on Claude Code, and each of them needs this hook. Lem does not change this file: you
+add the hook to it yourself, with the steps of the
+[mailbox-chat recipe](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup).
+
+Lem needs this hook on the `StopFailure` event too. A turn that ends on an error, such as the
+usage limit of your Claude plan, runs only the `StopFailure` hooks. Without this entry, a session
+that [waits for the plan limit](board.md#the-plan-limit) does not wake. Add this entry under
+`hooks`:
 
 ```json
 {
@@ -111,6 +114,18 @@ this file: it looks only for `mailbox-chat.py` on your `PATH`. Lem does not chan
   ]
 }
 ```
+
+`lem doctor` checks the hook on four events: `SessionStart`, `Stop`, `StopFailure` and
+`UserPromptSubmit`. For each event that has no hook, it gives the block to add. When the session of
+a task runs on Claude Code, the hook is required: its row is `mailbox-chat`, and `lem doctor` fails
+until the hook is there.
+
+When [`seats.session`](settings.md#seats) names Codex, a planner or a reviewer on Claude Code
+gives the row `Claude Code mailbox hook`. This row is required too. It is only recommended when
+each planner or reviewer on Claude Code has a fallback on another agent, and the program of that
+agent is on your `PATH`. A fallback on Claude Code does not count, and Lem's default fallback is on
+Claude Code. When the session, the planner and the reviewer all run on Codex, `lem doctor` does
+not check the hook.
 
 ### Recommended
 
