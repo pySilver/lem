@@ -9,7 +9,10 @@ token is in the pane `slots` names; `caller` is the session the command runs in.
 a session's overlay is listed there by its page id (`overlaid`) until it closes; a test closes
 it as the owner does by taking it off that list, and `presenting` names the sessions another Mac
 presents. `panes` are the sessions of the command's window; `elsewhere` holds the
-programs of the sessions of this Mac's other windows, which only `everywhere` reads.
+programs of the sessions of this Mac's other windows, which only `everywhere` and `held` read.
+`held` gives each session of `panes` with its name and, for each token of `slots`, the program
+of the pane that token is in (its foreground on the left, its split's on the right), and each
+session of `elsewhere` with no name and its program on each token `slots` puts on the left.
 `select_calls` and `close_calls` hold each call of `select` and of `close` as it comes, before any
 check of its session, while `closed` holds only the sessions a close removed: a close of a
 selected session with `when_unselected` is a call and no removal, and so is one of a session
@@ -143,6 +146,36 @@ class FakeTerminal:
         if self.unreadable is not None:
             return Unreadable(why=self.unreadable)
         return {**self.foregrounds(), **self.elsewhere}
+
+    def held(self) -> tuple[terminal.Held, ...] | Unreadable:
+        if self.unreadable is not None:
+            return Unreadable(why=self.unreadable)
+        lefts = self.foregrounds()
+        rights = self.foregrounds("right")
+        here = tuple(
+            terminal.Held(
+                id=session,
+                name=pane.name or None,
+                tokens={
+                    token: lefts[session] if side == "left" else rights[session]
+                    for token, side in self.slots.items()
+                },
+            )
+            for session, pane in self.panes.items()
+        )
+        there = tuple(
+            terminal.Held(
+                id=session,
+                tokens={
+                    token: ground
+                    for token, side in self.slots.items()
+                    if side == "left"
+                },
+            )
+            for session, ground in self.elsewhere.items()
+            if session not in self.panes
+        )
+        return (*here, *there)
 
     def slot(self, session: str, pane: str) -> Side | None:
         return self.slots.get(pane) if session in self.panes else None

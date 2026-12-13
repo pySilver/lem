@@ -25,7 +25,7 @@ import msgspec
 from lem.adapters.agterm_ctl import TOOL
 from lem.adapters.agterm_overlays import Presenters, Shown
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import LEFT, Foreground, Pane, Side
+from lem.ports.terminal import LEFT, Foreground, Held, Pane, Side
 
 # The panes of a session a task's agent runs in; agterm's scratch pane and overlays are none.
 SIDES: tuple[Side, ...] = (LEFT, "right")
@@ -72,6 +72,17 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
             selected=self.active,
             left=self.surface(LEFT),
         )
+
+    def held(self) -> Held:
+        """The session as the port's read of every window gives it: its name, and the program
+        in its left and right panes by the stable token each holds."""
+        tokens = {
+            one.pane: self.ground(side)
+            for side in SIDES
+            for one in self.surfaces
+            if one.kind == side and one.pane
+        }
+        return Held(id=self.id, name=self.name, tokens=tokens)
 
     def ground(self, side: Side = "left") -> Foreground:
         """The program in the pane `side`, the main pane (`foreground`) or the split one
