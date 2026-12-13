@@ -45,6 +45,7 @@ if TYPE_CHECKING:
 
 FORM = "Which export form, A or B?"
 CELL = "Keep the empty cell? (y/n)"
+CRITERIA = f"Approve the criteria of {world.SLUG}?"
 # The owner's note on the criteria that names a criterion: his No, by the session's read.
 SCOPE = "criterion 2 must also cover empty rows"
 # The receipt `inbox call send_message` prints, so that a call made in spite of a stopped Inbox
@@ -142,6 +143,16 @@ def test_a_put_to_a_stopped_inbox_writes_nothing(tmp_path: Path) -> None:
     assert stopped.sends == []
 
 
+def criteria_page(answer: str, note: str | None = None) -> str:
+    """The criteria's page as the owner answered it: his pick, and his note on it."""
+    lines = [f"Answer: {answer}", *((f"Note: {note}",) if note else ())]
+    return world.feedback(world.answer(1, CRITERIA, *lines))
+
+
+# A page Lem cannot read: a Yes under a heading whose prompt is no question of the page.
+UNREAD = world.feedback(world.answer(1, "Approve the plan?", "Answer: Yes"))
+
+
 def approvals(checkout: Path) -> tuple[int, ...]:
     """The numbers of the criteria's approvals on record."""
     return tuple(one.number for one in world.read(checkout).task.criteria.approvals)
@@ -150,15 +161,22 @@ def approvals(checkout: Path) -> tuple[int, ...]:
 @pytest.mark.parametrize(
     ("end", "reading"),
     [
+        pytest.param(
+            Approved(feedback=criteria_page("Yes", SCOPE)), "note", id="a-note"
+        ),
         pytest.param(Dismissed(), None, id="a-dismissed-page"),
+        pytest.param(
+            Approved(feedback=UNREAD),
+            "note",
+            id="a-page-lem-cannot-read",
+        ),
     ],
 )
 def test_a_note_a_dismissed_page_or_a_page_lem_cannot_read_is_never_a_yes(
     tmp_path: Path, end: AnnotateEnd, reading: str | None
 ) -> None:
-    """C177: on the criteria's page of a talk, his close with no answer approves nothing, and
-    the criteria still wait. His note and a page Lem cannot read are held by
-    `test_criteria_review_answer.py` and `test_a_page_opened_again_maps_q1_to_its_one_open_question`."""
+    """C177: on the criteria's page of a talk, his Yes and his Approve with a note, his close
+    with no answer, and a page Lem cannot read approve nothing, and the criteria still wait."""
     checkout = world.workspace(tmp_path / "shop")
     world.criteria_task(checkout, FULL)
     fake = FakePlannotator(session=world.SESSION)

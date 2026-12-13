@@ -1,7 +1,8 @@
 """The table test `sessions` of the merged list: a hand-over that refuses a stale, wrong-phase,
 same-phase or other task's file (C180), no focus and no select from the server (C182), no close
 of a session that is not the task's, that the owner looks at or that agterm gives no selected
-mark for (C184), and a tree with no result that is "cannot read" (X100).
+mark for (C184), a tree with no result that is "cannot read" (X100), and a close that never
+takes an entry with no selected mark as unselected (the plan's criterion 2).
 
 The rows of the agterm adapter run it against the stand-in of `agtermctl`
 (`tests/contract/agterm_standin.py`), so the tree is decoded as Lem decodes agterm's own.
@@ -19,7 +20,7 @@ from fakes import sessions as on_record
 from fakes.records import MOMENT
 from lem.adapters import terminal_agterm
 from lem.adapters.agterm_tree import nodes_of
-from lem.app.sessions import acts, closing, handing, log, opening
+from lem.app.sessions import acts, closing, closing_job, handing, log, opening
 from lem.board.duties import runner
 from lem.board.duties.memory import Kept
 from lem.kernel.errors import Refusal
@@ -35,7 +36,7 @@ from unit.sessions.terminal import LookingTerminal, with_caller
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -275,11 +276,65 @@ def row_x100(_tmp_path: Path) -> None:
     assert nodes_of('{"result": {"tree": {"workspaces": []}}}') == ()
 
 
+class BoundedAgterm(terminal_agterm.AgtermTerminal):
+    """The agterm adapter that fails the case at the 20th read of its list, as `Bounded`
+    does: a guarded close that closes nothing and looks again never ends otherwise."""
+
+    reads: int = 0
+
+    def sessions(self) -> tuple[Pane, ...] | Unreadable:
+        self.reads += 1
+        assert self.reads < 20, "the close looked 20 times and never ended"
+        return super().sessions()
+
+
+def unmarked(tmp_path: Path, *nodes: Mapping[str, object]) -> tuple[Standin, Here]:
+    """A workspace on the stand-in, with the owner's own selected session and `nodes`, which
+    agterm gives with no `active` key; the adapter reads its list 19 times at most."""
+    here = here_of(tmp_path / "repo")
+    standin = install(tmp_path / "agterm", [OWNER, *nodes])
+    bounded = BoundedAgterm(agterm_of(standin).environ)
+    ports = dataclasses.replace(here.ports, terminal=bounded)
+    return standin, dataclasses.replace(here, ports=ports)
+
+
 def unclosed(standin: Standin, session: str) -> None:
     """No `session close` reached the stand-in, and `session` is still listed."""
     assert [call for call in standin.calls() if call[:2] == ["session", "close"]] == []
     assert session in [node["id"] for node in standin.sessions()]
     assert "active" not in next(n for n in standin.sessions() if n["id"] == session)
+
+
+def row_c2_task(tmp_path: Path) -> None:
+    """A guarded close of the session of export-notes, which the stand-in's `session new`
+    made with no `active` key, is refused, with no close and no record."""
+    standin, here = unmarked(tmp_path)
+    made(here, EXPORT, status="building")
+    news = Opening(name=EXPORT, cwd=str(tmp_path), command=("claude",))
+    session = here.ports.terminal.open(news)
+    assert session == "S-1"
+    noted = acts.Open(at=MOMENT, session=session, name=EXPORT, phase="build", why="new")
+    log.append(here.folder(EXPORT), noted)
+    asked = closing.Closing(slug=EXPORT, why="ended", when_unselected=True, every=5.0)
+    with pytest.raises(Refusal) as refused:
+        closing.close_session(here, asked, never_waits, lambda: LATER)
+    assert refused.value.code == "terminal"
+    assert getattr(refused.value, "session", None) == "S-1"
+    unclosed(standin, "S-1")
+    assert closes_of(here, EXPORT) == []
+
+
+def row_c2_job(tmp_path: Path) -> None:
+    """The close of a scheduled job's session that agterm lists with no selected mark is
+    refused the same way, with no close."""
+    night = ["/usr/local/bin/claude", "/lem night"]
+    job = {"id": "S-JOB", "name": "night", "workspace": "W-1", "foreground": night}
+    standin, here = unmarked(tmp_path, job)
+    with pytest.raises(Refusal) as refused:
+        closing_job.closed(here.ports.terminal, "S-JOB", 5.0, never_waits)
+    assert refused.value.code == "terminal"
+    assert getattr(refused.value, "session", None) == "S-JOB"
+    unclosed(standin, "S-JOB")
 
 
 ROWS: dict[str, Callable[[Path], None]] = {
@@ -294,6 +349,8 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "C184-adapter": row_c184_adapter,
     "C184-unmarked": row_c184_unmarked,
     "X100": row_x100,
+    "C2-task": row_c2_task,
+    "C2-job": row_c2_job,
 }
 
 

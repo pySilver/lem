@@ -1,6 +1,7 @@
 """Where the team's file a landing reads comes from, in real git: the git port tells a name that
 is not there from an object git cannot read (C119 at the port), the hook's reader and the app's
-give the bytes of the base that origin's default names (C121), and the files in the form of the
+give the bytes of the same source (C121): the working file on the base or with no commit of the
+file, else the commit of the base that origin's default names; and the files in the form of the
 release before load (X027).
 
 Each case makes a throwaway repository in `tmp_path`. A case whose base is not the checked-out
@@ -11,6 +12,7 @@ import importlib.util
 import re
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
@@ -21,6 +23,9 @@ from lem.hooks import team_file
 from lem.ports.faults import Unanswered
 from lem.settings import base, load, places
 from unit.store.before import BEFORE
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 TEAM = ".lem/settings.toml"
 # This repository, whose tag of the release before X027 reads.
@@ -92,12 +97,18 @@ def test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read(
     assert git.show(checkout, "refs/heads/gone", TEAM) is None
 
 
-def test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source(
-    tmp_path: Path,
-) -> None:
-    # C121: `main`'s commit names `trunk` the base, and `trunk`'s commit holds a file of its
-    # own: both readers give `trunk`'s, not `main`'s and not the working file
-    checkout = repository(tmp_path, {TEAM: team("main's commit", base="trunk")})
+def on_the_base(folder: Path) -> tuple[Path, bytes]:
+    """HEAD on the base, with an edit of the working file: the working file counts."""
+    checkout = repository(folder, {TEAM: team("the base's commit")})
+    working = team("the working file")
+    write(checkout, {TEAM: working})
+    return checkout, working
+
+
+def a_base_that_names_another(folder: Path) -> tuple[Path, bytes]:
+    """`main`'s commit names `trunk` the base, and `trunk`'s commit holds a file of its own:
+    `trunk`'s counts."""
+    checkout = repository(folder, {TEAM: team("main's commit", base="trunk")})
     with_origins_default(checkout)
     run_git(checkout, "checkout", "--quiet", "-b", "trunk")
     held = team("trunk's commit", base="trunk")
@@ -105,6 +116,27 @@ def test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source(
     run_git(checkout, "commit", "--quiet", "--all", "--message", "trunk's own")
     run_git(checkout, "checkout", "--quiet", "-b", "feature")
     write(checkout, {TEAM: team("the working file")})
+    return checkout, held
+
+
+def no_commit_of_the_file(folder: Path) -> tuple[Path, bytes]:
+    """No commit holds the file yet (an onboarding), HEAD on `feature`: the working file
+    counts."""
+    checkout = repository(folder, {})
+    run_git(checkout, "checkout", "--quiet", "-b", "feature")
+    working = team("the working file")
+    write(checkout, {TEAM: working})
+    return checkout, working
+
+
+@pytest.mark.parametrize(
+    "state", [on_the_base, a_base_that_names_another, no_commit_of_the_file]
+)
+def test_the_hooks_reader_and_the_apps_give_the_bytes_of_the_same_source(
+    tmp_path: Path, state: Callable[[Path], tuple[Path, bytes]]
+) -> None:
+    # C121: in each state both readers give the bytes of the source the state names
+    checkout, held = state(tmp_path)
     assert team_file.team_text(str(checkout)) == held
     assert base.team_text(checkout)[0] == held
 

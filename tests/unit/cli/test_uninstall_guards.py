@@ -119,7 +119,9 @@ def test_an_open_task_refuses_the_read_before_the_question_unless_force(
     assert report.failed == []
 
 
-@pytest.mark.parametrize(("terminal", "code"), [(True, "uninstall-no")])
+@pytest.mark.parametrize(
+    ("terminal", "code"), [(False, "uninstall-unattended"), (True, "uninstall-no")]
+)
 def test_with_no_terminal_or_after_his_no_nothing_is_removed(
     home: Path,
     tmp_path: Path,

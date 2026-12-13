@@ -1,7 +1,9 @@
-"""The load fence of the `reach` hook, called in this process: a call on a machine file whose
-`load` or `slots` is of a kind the app refuses runs as it is (the reach hook prints `{}` for it),
-and the line it offers puts `lem fence -- ` before each test run of the agent's line, past its
-assignments and wrappers, and holds none for a line already fenced or with no test run.
+"""The load fence of the `reach` hook, called in this process: a test run of a task's agent is
+held, with the line that runs it through `lem fence -- `, on a machine that counts the places of
+its test runs; any other call, and any call on a machine file whose `load` or `slots` is of a
+kind the app refuses, runs as it is: the reach hook prints `{}` for it. The line it offers puts
+`lem fence -- ` before each test run of the agent's line, past its assignments and wrappers, and
+holds none for a line already fenced or with no test run.
 """
 
 import json
@@ -12,7 +14,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.repo import run_git
-from lem.hooks import main, raw, test_runs
+from lem.hooks import load_fence, main, raw, test_runs
 from lem.kernel import folders
 
 if TYPE_CHECKING:
@@ -20,6 +22,7 @@ if TYPE_CHECKING:
 
 SLUG = "fix-the-login"
 TEST = "pytest -q"
+OFFERED = f"`lem fence -- {TEST}`"
 ENTRIES = (("pytest",),)
 
 
@@ -65,6 +68,24 @@ def bash(cwd: Path, command: str = TEST) -> raw.Event:
         "tool_input": {"command": command},
         "cwd": str(cwd),
     }
+
+
+def reason_of(said: str) -> str:
+    """The reason of Claude Code's deny the hook printed."""
+    decision = json.loads(said)["hookSpecificOutput"]
+    assert decision["permissionDecision"] == "deny"
+    return decision["permissionDecisionReason"]
+
+
+def test_a_test_run_of_a_tasks_agent_is_held_on_a_machine_that_counts_its_places(
+    tmp_path: Path,
+) -> None:
+    repo = checkout(tmp_path / "repo")
+    environ = machine(tmp_path / "config", "[load]\nslots = 1\n")
+    assert OFFERED in reason_of(load_fence.held(bash(repo), environ))
+    task_less = {key: value for key, value in environ.items() if key != "LEM_TASK"}
+    assert load_fence.held(bash(repo), task_less) == ""
+    assert load_fence.held(bash(repo, "ls -la"), environ) == ""
 
 
 @pytest.mark.parametrize(

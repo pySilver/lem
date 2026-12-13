@@ -113,6 +113,7 @@ DOOR_ROWS = [
         Knock(at_the_door([OWNER], funnel=True), 403, None, door=True),
         id="door-funnel",
     ),
+    pytest.param(Knock(at_the_door([]), 403, None, door=True), id="door-no-login"),
     pytest.param(
         Knock(at_the_door([OWNER, OWNER]), 403, None, door=True),
         id="door-two-logins",
@@ -136,8 +137,8 @@ DOOR_ROWS = [
 def test_door_lets_in_only_the_request_its_listener_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, knock: Knock
 ) -> None:
-    """C186, C187, C188: the door refuses Funnel, two logins and another login than the
-    owner's; the main listener refuses a missing, a repeated and a foreign `Host` with the
+    """C186, C187, C188: the door refuses Funnel, no login, two logins and another login than
+    the owner's; the main listener refuses a missing, a repeated and a foreign `Host` with the
     Shield's line before any page; a session act from a foreign origin or from a client that
     is not local gets 403 and its function is not called, which holds the rule, since that
     function is the act's one writer and a stand-in here; the task's record reads the same, so
