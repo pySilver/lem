@@ -15,7 +15,10 @@ and no `git worktree prune`, which acts on every worktree of the repository and 
 and the index of one on a volume that is not mounted (`adapters/git_cli_worktrees.py`). Each
 other probe is still tried, and the refusal names each that stays with its own fix by `--probe
 NAME`: no fix of this command names the whole task, since two builders of one task can each
-hold a probe.
+hold a probe. The refusal of a name that is no probe that stands (`no-probe`: a typo, or a
+probe removed already) holds it too: its fix sends the agent to the name `lem probe add`
+printed to it, and the removal of the whole task, with no `--probe`, stays the session's own
+step.
 
 Git runs through the git adapter's own shell: the `Git` port has no forced removal of a
 worktree yet (a stand-in, as `app/landing/checks_git.py`).
@@ -142,8 +145,8 @@ def chosen(
     raise Refusal(
         "no-probe",
         f"{only} is no probe of {slug} that stands",
-        f"name one that lem probe add {slug} made, or run lem probe remove {slug} with no "
-        "--probe",
+        f"check the name that lem probe add {slug} printed to you; a probe you removed already "
+        "needs no second removal, and add no probe for it",
     )
 
 
