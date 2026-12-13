@@ -71,11 +71,16 @@ The three lines and their writers:
 | "Which task is NAME? Name the task, or say no order." | step 3, an `--auto` open whose order names no task | `lem session line SLUG --order NAME`, one for each name; it prints the line |
 | the ask in his words, for a ticket with no tracker | step 1 | `lem session line TICKET --ask`; it prints the line |
 
-A line is replaced by the next line the same pane writes for the same name and kind; `lem
-session place` replaces every line of the pane, since it comes after the lines of step 1 have
-their answer. `lem session line SLUG --order NAME --off` takes one answered name off while other
+A line is replaced by the next line the same pane writes for the same name and kind, and a line
+of a later step of the open takes off every line of the earlier steps of the same pane (the ask
+of step 1, then the place of step 2, then the order of step 3), since the session asks a later
+step's line only after the earlier lines have their answer: `/lem MBZ-12 --auto` with no tracker
+writes the ask's line, and the first `--order` line after his ask takes it off, though no `place`
+runs for `--auto`. `lem session place` replaces every line of the pane. `lem session line SLUG --order NAME --off` takes one answered name off while other
 names still wait; `lem session line --off` takes every line of the pane off when he drops the
-request. A caller in no agterm session, or in a pane with no stable token, writes no line and
+request, and when an open refuses for good after his answer and the session opens no task of the
+request (a ticket another task holds, say); an open refused for a taken slug or branch goes on
+under another slug, whose open takes the line off (question 5 of the plan talk). A caller in no agterm session, or in a pane with no stable token, writes no line and
 gets `recorded: false`: there is no session to link to and none whose end could take the row
 off, and no key that keeps one pane's line from another's.
 
@@ -98,8 +103,8 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
 ## Tasks
 
 1. **The record of a line, and its writers.** Criteria 1, 2, 5, 6. Tests first: the life of the
-   record (written, kept when asked again, taken off by the open, by `--off`, replaced by the next
-   `place`) is fixed by the criteria and a red test says what to make. Files:
+   record (written, kept when asked again, taken off by the open, by `--off`, by a line of a later
+   step, replaced by the next `place`) is fixed by the criteria and a red test says what to make. Files:
    `src/lem/store/open_lines.py` (new: one file for each pane that asks, by the agterm session's
    id and the pane's stable token, under `.lem/state/lines/`, written whole, read, removed; a record that does not read is a warning,
    never a refusal of a board look), its record type beside the others in `src/lem/records/`,
@@ -159,7 +164,7 @@ and reads "Waits in session NAME at the Mac", NAME as agterm names S.
      runs `lem session line TICKET --ask` for the no-tracker ask and asks its line; step 3 runs
      `lem session line SLUG --order NAME` for each name that fits no task, `--off` for an answered
      name while others wait, and says that `lem task open` takes the lines off; a request he drops
-     before the open runs `lem session line --off`.
+     before the open, or one whose open refuses for good, runs `lem session line --off`.
    - `docs/board.md`, `docs/phone.md`, `docs/when-lem-needs-you.md`: Waits for you shows the rows
      of tasks and the lines of an open that wait, with what the click does at the Mac and on the
      phone.
