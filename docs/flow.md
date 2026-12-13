@@ -108,7 +108,8 @@ When the request does not fit, the builder stops, and the standard track starts.
    code at the same time as the personas. The seats of `seats.experts` that can start on your
    computer do the check, two at most, each alone. With the default seats and Codex, they are
    two model families. When fewer than two start, the [fallback seat](settings.md#seats) does
-   the second check. With no fallback seat, one agent does the check, and your page says so.
+   the second check, if no agent that started holds that seat and its agent can start. Otherwise,
+   one agent does the check, and your page says so.
    When no agent can start, nobody does the check, and the session says that too. The agents find obstacles. An obstacle is a criterion that the code cannot
    keep, or two criteria in conflict. It can be a load that the design cannot hold, a part
    that nobody named, a step that you cannot undo, or a careful topic. They make no plan. Your page shows one line of the
