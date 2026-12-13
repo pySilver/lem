@@ -27,12 +27,13 @@ Size: full, because the change reaches `lem land file`, the review's read, the r
 
 ```mermaid
 flowchart TD
-  A["A defect outside the change"] --> B{"An open item holds it?"}
+  A["A defect outside the change"] --> K{"The call is cheap?"}
+  K -->|"yes"| E["Fixed on the way, or a line, as today"]
+  K -->|"no"| B{"An open item holds it?"}
   B -->|"yes"| R{"The call is over and the item says worth: no?"}
   R -->|"yes"| F
-  R -->|"no"| C["The open item's line under its own heading, as today"]
+  R -->|"no"| C["The same place as today: the open item, listed under Filed in the backlog"]
   B -->|"no"| D{"The call"}
-  D -->|"cheap"| E["Fixed on the way, or a line"]
   D -->|"over"| F["A worth: later item"]
   D -->|"under"| G{"Jev reads it at 0.7 or more?"}
   G -->|"yes"| F
@@ -81,7 +82,7 @@ The list, as the reviewer gave it:
 4. **The fast track's one line of defects reads as one entry.** Repaired in 89bf7bd0f (one bullet for each defect, `` - `PLACE`: TITLE; under: REASON ``, copied word for word); held on the missing case; refuted: `propose_jev.line_asked` takes the text before `under:` as the finding, where the case goes, and the reviewer's probe then gave two keys. Settled by the two, not checked by the review.
 5. **A line whose defect got an item stays in the report.** Repaired in e14994e54 (the refusal's fix and `land.md` step 6 take the line out). Settled, closed at the cause. Settled by the two, not checked by the review.
 6. **A seen place with no write skips the check for a duplicate item.** Repaired in b8b5cbe40 (`filing.decide` still plans the write, both Jev reads run, and only `filing_jev.raised` drops it); held on the file list, where the repair named `pr_placed.py` in place of `propose_filed.py`; refuted: task 1 names the `item-gone` refusal and its words, which are `propose_filed.gone` at `src/lem/model/landing/propose_filed.py:53-58`. Settled by the two, not checked by the review. The file list still names `pr_placed.py`; `propose_filed.py` in `src/lem/model/landing/` is the refusal's file.
-7. **The chart's place of a defect an open item holds.** Repaired in ad353f286 (an over call on a `worth: no` item gets a new item; others keep today's place); held a second time: `build.md` step 2 makes the chart the builder's contract, and it sends a cheap defect with an open item to the item's heading, where `filing_plan.place` gives `seen`, and a `same` place has no worth, which `pr_outside.headed` puts under "Filed in the backlog". A design choice; the ladder takes it.
+7. **The chart's place of a defect an open item holds.** Repaired in ad353f286 (an over call on a `worth: no` item gets a new item; others keep today's place); held a second time: `build.md` step 2 makes the chart the builder's contract, and it sends a cheap defect with an open item to the item's heading, where `filing_plan.place` gives `seen`, and a `same` place has no worth, which `pr_outside.headed` puts under "Filed in the backlog". A design choice; the gate settled it as checkable (`filing_plan.place`, lines 50-52, gives a cheap defect its line before it looks for an open item; `stages/build.md` step 2 makes the chart right where it and the prose differ): the chart is drawn in the order of `filing_plan.place`, the cheap call first, and a held defect keeps today's `same` place under "Filed in the backlog".
 8. **The next release's item and the told messages.** Repaired in fcad01f53 (the item names `told_text.py`, `told_message.py` and `addons/scan/told.py`); held a second time: the item tells the next task to promise that a note on a refuted proposal is kept, while `addons/scan/told.py:section_of` uses that verdict and `told_plan.TOLD` holds no scan, and the thread gate of question 2 still holds. A design choice; the gate settled it as checkable (`told_plan.py:54`, `TOLD = ("night", "retro")`; `docs/scan.md` line 76): the item's words now promise a note only for the night's and the retro's sends, in a thread Lem reads, and none for the scan.
 
 Mechanisms the repairs added:
