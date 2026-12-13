@@ -66,10 +66,6 @@ class OpenLine(LineOf, frozen=True, kw_only=True):
         your words?"."""
         return SHORT[self.kind].format(order=self.order)
 
-    def said(self) -> str:
-        """The request and the short words, as a row says them: "SLUG: here or new?"."""
-        return f"{self.request}: {self.short()}"
-
     def same(self, which: LineOf) -> bool:
         """Whether this line is the line `which` names."""
         return (self.kind, self.request, self.order) == (
