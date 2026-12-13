@@ -1,8 +1,10 @@
 """Which events of a task explain its chart on Timeline (criterion 6 of
 `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`): the owner's decisions, the holds and
 their end, the changes of a criterion, the failed or refused runs of the checks and the newest
-run, each new round of the landing with its cause (the checks run again), and the end of the
-task. Every other event goes in the tab's fold.
+run, each new round of the landing with its cause (the checks run again), a run that the checks
+ran again after in the same round, whose line says why (`model/landing/checks_next.py`: origin's
+base moved, so the branch goes onto it), and the end of the task. Every other event goes in the
+tab's fold.
 
 The feed's sources (`activity/happenings.py`, `journal_told.py`) keep the output the Activity
 shows. This module reads the task's journal beside them and marks each row they give an entry by
@@ -12,12 +14,13 @@ start of the run's `checks` span) and its last line; a refused run's end its rea
 the line of the move it made, which says why the checks run again."""
 
 from collections import defaultdict, deque
+from itertools import pairwise
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.views.activity import journal_told, tell_task
 from lem.model.landing import checks_result
 from lem.records.decisions import Breaker, CriterionChanged, Taken
-from lem.records.journal.landing import CheckEnd
+from lem.records.journal.landing import CheckEnd, ReviewRound
 from lem.records.journal.merge import LandAgain, MergeNoted
 from lem.records.journal.task import (
     CriteriaNoted,
@@ -56,11 +59,13 @@ class Mark(NamedTuple):
 
 class Journal(NamedTuple):
     """The facts of the journal a row's mark needs: the record, whether a merge is on record,
-    the newest end of the checks, and whether the newest move so far was a hold."""
+    the newest end of the checks, the places of the runs the checks ran again after in the same
+    round (`again`), and whether the newest move so far was a hold."""
 
     record: Record
     merged: bool
     newest: CheckEnd | None
+    again: frozenset[int] = frozenset()
     held: bool = False
 
 
@@ -83,11 +88,34 @@ def every(record: Record) -> Iterator[tuple[Key, Mark]]:
         record=record,
         merged=any(isinstance(entry, MergeNoted) for entry in record.journal),
         newest=checks_result.newest(record),
+        again=ran_again(record.journal),
     )
     for place, entry in enumerate(record.journal):
         yield from keyed(entry, place, journal)
         if isinstance(entry, StateNoted):
             journal = journal._replace(held=entry.hold is not None)
+
+
+def ran_again(journal: tuple[Entry, ...]) -> frozenset[int]:
+    """The places of the runs of the checks that did not fail and that another run followed in
+    the same round: no new round of the landing (`LandAgain`) and no round of the review between
+    them. Such a run's line says why the checks ran again, as the step due after it
+    (`checks_next.line`), such as origin's base that moved under it."""
+    marked = [
+        (place, entry)
+        for place, entry in enumerate(journal)
+        if isinstance(entry, CheckEnd | LandAgain | ReviewRound)
+    ]
+    return frozenset(
+        place
+        for (place, entry), (_, after) in pairwise(marked)
+        if isinstance(after, CheckEnd) and passed_or_stopped(entry)
+    )
+
+
+def passed_or_stopped(entry: Entry) -> bool:
+    """Whether the entry is a run of the checks that did not fail."""
+    return isinstance(entry, CheckEnd) and entry.outcome not in FAILED
 
 
 def keyed(entry: Entry, place: int, journal: Journal) -> Iterator[tuple[Key, Mark]]:
@@ -98,9 +126,9 @@ def keyed(entry: Entry, place: int, journal: Journal) -> Iterator[tuple[Key, Mar
         yield (entry.at, told), mark
 
 
-def explains(entry: Entry, journal: Journal) -> bool:
-    """Whether the entry explains the chart: a move ends a hold when the move before it was
-    one."""
+def explains(entry: Entry, place: int, journal: Journal) -> bool:
+    """Whether the entry at `place` of the journal explains the chart: a move ends a hold when
+    the move before it was one."""
     found: bool
     match entry:
         case OwnerAct():
@@ -112,7 +140,11 @@ def explains(entry: Entry, journal: Journal) -> bool:
         case StateNoted():
             found = entry.hold is not None or journal.held or ended(entry, journal)
         case CheckEnd():
-            found = entry.outcome in FAILED or entry is journal.newest
+            found = (
+                entry.outcome in FAILED
+                or entry is journal.newest
+                or place in journal.again
+            )
         case _:
             found = isinstance(entry, LandAgain | MergeNoted)
     return found
@@ -136,7 +168,7 @@ def ended(entry: StateNoted, journal: Journal) -> bool:
 def marks(entry: Entry, place: int, journal: Journal, rows: int) -> tuple[Mark, ...]:
     """The marks of the `rows` rows of the entry at `place` of the journal."""
     record = journal.record
-    shown = explains(entry, journal)
+    shown = explains(entry, place, journal)
     if isinstance(entry, CheckEnd):
         return run_marks(entry, record, shown=shown)
     if isinstance(entry, LandAgain):
