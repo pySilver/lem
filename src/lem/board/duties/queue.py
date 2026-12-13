@@ -65,12 +65,8 @@ def tick(duty: Duty, patience: checks_queue.Patience = PATIENCE) -> None:
     gives each turn it owes, or owes none, leaves no problem `LINE` on the board."""
     records = duty.records().readable
     by_slug = {record.task.slug: record for record in records}
-    steps = order.decide(order.Facts(queued=records)).steps
-    owed = [
-        by_slug[step.subject]
-        for step in steps
-        if step.step == "turn" and isinstance(step.subject, str)
-    ]
+    turns = order.decide(order.Facts(queued=records)).of("turn")
+    owed = [by_slug[slug] for slug in turns]
     forgotten(duty, owed)
     if owed and not wakes.known(duty):
         return
@@ -135,8 +131,4 @@ def turn(record: Record, every: tuple[Record, ...]) -> bool:
     to decide a dropped task (`behind.session_refusal`)."""
     known = any(one is record for one in every)
     facts = order.Facts(queued=every if known else (*every, record))
-    slug = record.task.slug
-    return any(
-        step.subject == slug and step.step == "turn"
-        for step in order.decide(facts).steps
-    )
+    return record.task.slug in order.decide(facts).of("turn")
