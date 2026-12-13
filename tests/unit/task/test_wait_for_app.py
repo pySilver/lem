@@ -155,15 +155,20 @@ def test_criterion_9_the_wait_refuses_when_the_app_is_not_behind_or_another_hold
     assert read(space, SLUG).task.hold == hold
 
 
+@pytest.mark.parametrize("status", ["checked_in", "did_not_take", "loaded"])
 def test_criterion_9_after_a_reload_the_wait_reads_the_plugin_the_reload_loaded(
     tmp_path: Path,
+    status: str,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Session A started on a plugin of the app's own release, whose folder `LEM_PLUGIN_ROOT`
     still names after a reload, and the reload loaded a newer one, whose folder the module
     that checked in wrote into the session's try in Lem's home: the app is behind the plugin
-    the session runs now, so the verb puts the hold of a release (review 1, must-fix 1)."""
+    the session runs now, so the verb puts the hold of a release (review 1, must-fix 1). A
+    module that loaded after a reload the person typed writes it there too, over a record that
+    did not take or into one of the status `loaded` (the plan
+    hooks-hold-after-the-keg-of-the-old-release-is-gone, criterion 5)."""
     space = workspace(tmp_path / "repo")
     made(space, SLUG, status="building")
     reloaded = plugin_of(tmp_path / "reloaded", NEWER)
@@ -171,7 +176,7 @@ def test_criterion_9_after_a_reload_the_wait_reads_the_plugin_the_reload_loaded(
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     tries = folders.home_marked(paths.home(os.environ)) / "reloads"
     tries.mkdir()
-    record = {"session": TRIED, "status": "checked_in", "root": str(reloaded)}
+    record = {"session": TRIED, "status": status, "root": str(reloaded)}
     (tries / f"{TRIED}.json").write_text(json.dumps(record))
     started = plugin_of(tmp_path / "started", APP)
     code, printed = waited(space, monkeypatch, capsys, started)
