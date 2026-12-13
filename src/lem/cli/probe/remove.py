@@ -5,12 +5,17 @@
 A probe in which a process runs stays, named with each process's pid and program; one git does
 not remove stays, named with git's words; each other is still tried, and the refusal gives a fix
 for each that stays by its own name (`app/tasks/probes_gone.py`). It reads no task record. No
-probe at all is no refusal: the result says none stood.
+probe at all is no refusal: the result says none stood. A pane of agterm that Lem opened for the
+task, once a newer session of the task carries it, is refused and removes nothing
+(`app/sessions/guarded.py`).
 """
+
+import os
 
 import click
 import msgspec
 
+from lem.app.sessions import guarded
 from lem.app.tasks import probes_gone
 from lem.cli import place
 
@@ -24,7 +29,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def run(call: Call) -> probes_gone.Removed:
     """Remove the task's probes, or the one named, and say which went."""
-    return probes_gone.remove(place.folder(), call.slug, call.probe)
+    pane = guarded.pane_of(os.environ)
+    return probes_gone.remove(place.folder(), call.slug, call.probe, pane=pane)
 
 
 COMMAND = click.Command(

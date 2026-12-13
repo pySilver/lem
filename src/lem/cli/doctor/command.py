@@ -8,8 +8,8 @@ which install each required or recommended program that is absent and that Homeb
 When a required row is not found the check is refused with exit 1, and the envelope keeps the
 rows beside the refusal: the owner reads what is missing or too old and how to get it in the
 same rows as what is there. A row that is not required never fails it. It answers whatever the
-versions of the plugin and the app (`__main__.UNCHECKED`), and only reads: it starts nothing and
-writes nothing.
+versions of the plugin and the app, as every command of `lem` does (`lem.__main__`), and only
+reads: it starts nothing and writes nothing.
 """
 
 import os

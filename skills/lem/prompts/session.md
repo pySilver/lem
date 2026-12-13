@@ -23,8 +23,10 @@ outputs a later step needs go in the task directory, as above, and the probe lea
 behind: before your phase ends, stop each process or container it started the way it was
 started, remove each scratch file, and run `lem probe remove SLUG`. When it refuses, stop what it
 names and run it again; when the probe still stays, mark this session as waiting for the owner
-(`mark-waiting`), say in one line what holds it, and your phase does not end. An agent of yours
-that made a probe removes its own, by its name, before it replies.
+(`mark-waiting`), say in one line what holds it, and your phase does not end. A refusal with the
+code `handed-over` is not run again: another session carries the task, so do as "First" below
+says, and no step more. An agent of yours that made a probe removes its own, by its name, before
+it replies.
 
 ## First: is this the session that carries the task?
 
@@ -67,8 +69,8 @@ other words after the hand-over are his own work, and this session does it as an
 `opened because:` says why the session opened: `new` (a new request), `here` (a new request whose
 shape the owner chose to run in his own session, the one he typed it in: it takes the path of
 `new`, with his talk before it as the shape's context), `handoff` (the agent before
-you handed over), `update` (the session before met Lem's version guard after an update of Lem and
-handed the task over inside its phase: the `## Next step` of its `handoff.md` is your first step
+you handed over), `update` (an older Lem's session handed the task over inside its phase after an
+update of Lem, which no release does now: the `## Next step` of its `handoff.md` is your first step
 once the record agrees), `dead` (the one before died, and the owner opened this one), `stopped`
 (the one before showed no sign of work after Lem's status message, as `status` of "A wake-up"
 says, and Lem's guard, or the owner's "Open a session" on the stopped task, opened this one beside
@@ -207,30 +209,32 @@ comes), `ready` (the landing comes). Hand it on, in this order:
 **"hand off"**, in the owner's words, starts a fresh session in the same phase: the same steps,
 with no move of the record and `lem session next SLUG --same`.
 
-**An update.** When a `lem` command of this session refuses with the code `version`, this session
-loaded Lem's plugin of another release than the app's. The task goes on in a fresh session of the
-same phase, which loads the new plugin. The refusal's fix gives the steps in full, with the task's
-phase and this session's own close, because the stage files this session read are the old
-plugin's: wait for your builders and test runs, commit what is finished, write `handoff.md` with a
-line for each open span, run `lem probe remove SLUG` when this session made a probe, run
-`lem session next SLUG --update`, start the close with `run-in-background`, and stop. In the
-landing, its next step is `lem land next SLUG`. Until then, only the commands of that hand-over
-answer: `lem session next SLUG --update`, the close of this session by its own id
-(`lem session close SLUG --session YOUR_ID`), `lem session handoff`, `lem task show` and
-`lem probe remove SLUG`. A builder that meets the refusal ends its work and says so in its reply;
-the hand-over is the session's. After the hand-over, the refusal says that this session handed
-the task over, and it does nothing more but close itself. On a Mac that runs Lem's own build of
-`main`, no command refuses with `version`: each `lem` command runs the newest build. A command or
-an option that a merge removed since this session started ends with the command line's usage
-error (exit 2) and one more line that names this session's older commit and gives the same steps:
-take them as above. When `next` refuses with `plan-limit`, a task session on this machine waits
-for the plan limit: say its why in one line and stop, with no close; in `building`, `ready` or
-`landing`, the guard's `lem: SLUG status` comes after 45 minutes with no sign of work, as to any
-session: take the hand-over again then, and stop again on the same refusal while the wait holds.
+**A new release of Lem.** An update of Lem stops no task: this session keeps its task in its
+phase, with the texts it read, and never hands it over for an update. When `lem version` gives
+another `version` or `root` than those texts name, read each other file of Lem under the `root`
+that `lem version` prints (`SKILL_DIR` is its `skills/lem`). The fresh agent of the next phase
+takes the new release's texts. Two lines of `lem` come from a release, each after the command
+line's usage error (exit 2):
+
+- A line that names the step in place of a command or an option that a release removed (the
+  option `--update` of `lem session next` is one) is a step of the work: take the step it names,
+  and go on in this phase. On a Mac that runs Lem's own build of `main`, a usage error of a word
+  that a merge removed since this session started gets a line that names this session's older
+  commit and `lem help NOUN`: run the command of now that takes the same step.
+- `Lem's app VERSION is behind Lem's plugin VERSION`, with the app's update command: the plugin
+  this session loaded is newer than the app, and only the commands the app lacks refuse. Go on
+  with all work that does not need the refused command. When the task cannot go on without it,
+  the update is a step of the owner's: mark this session as waiting for him (`mark-waiting`)
+  first, run `lem task wait-app SLUG`, and say the line in one line, the last text of your turn.
+  Its hold puts the task in his "Waits for you" with the update command; the newer app lifts it,
+  and `lem: SLUG lifted` wakes you ("A wake-up"). When `wait-app` refuses with `held`, another
+  hold of the task stands: keep the waiting mark and say the line all the same. When it refuses
+  with `app-not-behind`, take the step again. A builder that meets the line ends its work and
+  says so in its reply; the wait is the session's.
 
 **A record that does not read.** When a `lem` command for this task refuses with the code
 `record-unread`, or `session.md` has `record unread:`, take `SKILL_DIR/stages/record.md` before
-any other step of the task.
+any other step of the task: this session repairs the record and goes on in its phase.
 
 Inside a phase you do not restart. Claude Code compacts this session by itself at its own number
 (Lem sets none), with the handoff's headings as the summary's form, and puts the record's newest
@@ -388,13 +392,16 @@ fresh one when it is gone or does no work. `limit` is Lem's try after the plan's
 your last turn: go on from the record with the next step that "What comes next" gives, as after
 any stop; when the limit still holds, the turn ends on it again, and the board's server sends the
 line again later. `lifted` is the board's server's one wake after a newer Lem lifted the task's
-hold of a release ("A hold for the owner" of `SKILL_DIR/stages/land.md`), in any status of a task
-that has not ended, `open` too: run `lem land next SLUG` and take the step it names, the refused
-one again; when that step refuses again for Lem's own lines, the task holds for a release after
-this one, and you wait as before. `early` says that a run of the checks of a task on the fast
-track began: run `lem land early SLUG`, which reads the files itself, and take its `next` as "The
-early work" of step 4 of `SKILL_DIR/stages/land.md` says; its refusal is no failure, and you say
-nothing of it. A line that the files do not bear out changes nothing.
+hold of a release ("A hold for the owner" of `SKILL_DIR/stages/land.md`, or the one of `lem task
+wait-app SLUG`, "A new release of Lem"), in any status of a task that has not ended, `open` too.
+In the landing, run `lem land next SLUG` and take the step it names, the refused one again; when
+that step refuses again for Lem's own lines, the task holds for a release after this one, and you
+wait as before. In `shaping`, `building` or `planned`, where `lem land next` names no step, take
+again the command that the old app refused, and go on from there; a session that opened because
+`lifted` goes on from the record, as "What comes next" says. `early` says that a run of the
+checks of a task on the fast track began: run `lem land early SLUG`, which reads the files
+itself, and take its `next` as "The early work" of step 4 of `SKILL_DIR/stages/land.md` says; its
+refusal is no failure, and you say nothing of it. A line that the files do not bear out changes nothing.
 
 **Where a landing stands.** When the owner asks where a task in its landing stands ("where is
 SLUG?"), run `lem land next SLUG --record` and answer from it alone, in plain words: the task's

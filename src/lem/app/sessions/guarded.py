@@ -1,80 +1,37 @@
-"""What the version guard of `lem` says to a task's session (`lem.__main__`): the phase the task
-is in, and whether this session still carries it or handed it over already.
+"""Whether a pane of a task still carries it, as `lem probe remove` asks before it removes a
+probe (`app/tasks/probes_gone.py`; the plan live-sessions-take-a-new-release-without-a-stop,
+question 8 of its plan talk).
 
-Read only when the guard refuses, from the folder the command starts in and the task's own files:
-its record and its sessions' acts (`session-acts.jsonl`), where a hand-over put the open of the
-fresh session. A session that Lem opened for the task, whose task's newest session is another, has
-handed it over. A record that this release cannot read (`record-unread`) gives the phase of the
-newest open in the session log, as the hand-over takes it (`handing.py`), and says so, since
-`lem task show` then refuses. Nothing else that does not read gives None, and the guard says the
-steps without it.
+A session that Lem opened for the task, whose task's newest session is another, has handed the
+task over: the guard's restart opens a session beside a stopped one (`guard_steps.restart`), and
+when its word to the old one fails, the old one lives on. Only the session that made a probe knows
+what it holds, so the old pane removes no probe of the task: it would remove the probe of the
+session that took the task over, by force (`probes_gone.by_git`). The check reads the task's
+sessions' acts (`session-acts.jsonl`) and no record, so a removal still works where this release
+cannot read the record; a pane outside agterm, or one Lem never opened for the task, is not
+checked.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import log, opening_unread
+from lem.adapters.terminal_agterm import CALLERS
+from lem.app.sessions import log
 from lem.app.sessions.acts import Act, Open
-from lem.app.sessions.here import WORKTREES
-from lem.app.sessions.phase import ENDED, Phase, phase_or_none
 from lem.kernel.errors import Refusal
-from lem.records.base import Frozen
-from lem.store import places, tasks, unread
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
-    from lem.records.record import Record
+# The refusal of a pane that handed its task over.
+CODE = "handed-over"
 
 
-class Seen(Frozen, frozen=True, kw_only=True):
-    """The task's phase now, the session that carries it when the caller's pane handed it
-    over already, whether the task ended and its cleanup ran (by its session or by the
-    board's server), which leaves nothing for any session of it, and whether its record does
-    not read in this release."""
-
-    phase: Phase | None = None
-    carried_by: str | None = None
-    done: bool = False
-    unread: bool = False
-
-
-def seen(start: Path, slug: str, pane: str | None) -> Seen | None:
-    """What the guard says to the pane `pane` of the task `slug`; None when the task's files
-    do not read from `start`."""
-    try:
-        found = facts(start, slug)
-    except Refusal, OSError:
-        return None
-    phase, acts, done, unread_now = found
-    return Seen(
-        phase=phase, carried_by=carrier(acts, pane), done=done, unread=unread_now
-    )
-
-
-type Facts = tuple[Phase | None, tuple[Act, ...], bool, bool]
-
-
-def facts(start: Path, slug: str) -> Facts:
-    """The phase of the task `slug` now, its sessions' acts, whether it ended with its
-    cleanup run, and whether its record does not read, read from `start`."""
-    where = places.workspace(start)
-    folder = places.task_folder(where.state, slug)
-    try:
-        record = tasks.read(where.state, slug)
-    except Refusal as refusal:
-        if refusal.code != unread.CODE:
-            raise
-        return opening_unread.logged_phase(folder), log.read(folder), False, True
-    worktree = (where.checkout / WORKTREES / slug / ".git").exists()
-    phase = phase_or_none(record.task, worktree=worktree)
-    return phase, log.read(folder), done(record), False
-
-
-def done(record: Record) -> bool:
-    """Whether the task ended and its cleanup ran, by its session or by the board's server."""
-    landing = record.landing
-    ended = record.task.status in ENDED
-    return ended and landing is not None and landing.phase == "ended"
+def pane_of(environ: Mapping[str, str]) -> str | None:
+    """The pane of agterm the command runs in, as the terminal reads its caller; None outside
+    agterm."""
+    named = (environ.get(name, "").strip() for name in CALLERS)
+    return next((one for one in named if one), None)
 
 
 def carrier(acts: tuple[Act, ...], pane: str | None) -> str | None:
@@ -87,3 +44,16 @@ def carrier(acts: tuple[Act, ...], pane: str | None) -> str | None:
     opened = (act.session for act in acts if isinstance(act, Open))
     mine = any(log.same(session, pane) for session in opened)
     return f"`{newest.name}` ({newest.session})" if mine else None
+
+
+def held_here(folder: Path, slug: str, pane: str | None) -> None:
+    """Refused when the pane `pane` handed the task `slug`, whose folder is `folder`, over to
+    another session, with the session that carries it now."""
+    found = carrier(log.parsed(folder / log.ACTS), pane)
+    if found is not None:
+        raise Refusal(
+            CODE,
+            f"this session handed {slug} over already, and the task goes on in its session "
+            f"{found}, whose probes these may be",
+            f"remove no probe of {slug} here, and do nothing more for the task in this session",
+        )

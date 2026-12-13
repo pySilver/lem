@@ -6,3 +6,7 @@ __pycache__/
 node_modules/
 /mutants/
 /_site/
+# What an interactive Claude Code writes into a --plugin-dir folder whose hooks module it loads
+# (hooks/mod): the engine's declarations, and a tsconfig.json that extends them.
+/.claude-plugin/types/
+/tsconfig.json

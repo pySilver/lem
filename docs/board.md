@@ -74,8 +74,8 @@ next try is not known yet, the card shows "waits for the plan limit". This is no
 "Waits for you", and the Inbox gets no note.
 
 While a session waits, Lem opens no session by itself, for a task of any repository on your Mac.
-A queued task, a wake of a task with no session, a fresh session after a stop, a new session after
-an update of Lem and the night wait too. A task that you open with `/lem` opens as usual.
+A queued task, a wake of a task with no session, a fresh session after a stop and the night wait
+too. A task that you open with `/lem` opens as usual.
 
 Every 15 minutes, the server sends the message `lem: <task> limit` to one waiting session. When
 another Claude Code session on your Mac gets a reply from the same model, the server sends the

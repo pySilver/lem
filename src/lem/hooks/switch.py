@@ -9,8 +9,8 @@ Lem's home folder (`kernel.paths.home`: `$XDG_CONFIG_HOME/lem`, else `~/.config/
   `.venv`; its file `built`, the last thing the move writes, says that it is whole.
 - `main/current`: the link to the newest whole build, switched in one rename.
 
-The launcher that `lem` and `lem-hook` start first, the hooks, the guard and the board's replace
-rule read these places on every start, so this module is written with the standard library only,
+The launcher that `lem` and `lem-hook` start first, the hooks and the board's replace rule read
+these places on every start, so this module is written with the standard library only,
 and with no `pathlib`, as the rest of `lem.hooks` (the plan fresh-lem-after-each-merge, task 1).
 """
 

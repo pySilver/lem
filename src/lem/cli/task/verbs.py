@@ -28,6 +28,7 @@ VERBS = (
     ("build", "lem.cli.task.build"),
     ("keep-item", "lem.cli.task.keep_item"),
     ("repair", "lem.cli.task.repair"),
+    ("wait-app", "lem.cli.task.wait_app"),
 )
 
 COMMAND = LazyGroup(

@@ -18,7 +18,8 @@ NAME`: no fix of this command names the whole task, since two builders of one ta
 hold a probe. The refusal of a name that is no probe that stands (`no-probe`: a typo, or a
 probe removed already) holds it too: its fix sends the agent to the name `lem probe add`
 printed to it, and the removal of the whole task, with no `--probe`, stays the session's own
-step.
+step. A pane that handed the task over to another session removes no probe of it
+(`app/sessions/guarded.py`), since the probes may be the other session's.
 
 Git runs through the git adapter's own shell: the `Git` port has no forced removal of a
 worktree yet (a stand-in, as `app/landing/checks_git.py`).
@@ -30,6 +31,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_shell import Shell, last_words
+from lem.app.sessions import guarded
 from lem.app.tasks import probes_looked
 from lem.app.tasks.where import WORKTREES
 from lem.kernel.errors import Refusal
@@ -189,6 +191,11 @@ def cleared(workspace: places.Workspace, slug: str, only: str | None = None) -> 
     return Removed(removed=tuple(removed), said=f"removed {listed}")
 
 
-def remove(start: Path, slug: str, only: str | None) -> Removed:
-    """`lem probe remove SLUG [--probe NAME]`, from the folder `start`."""
-    return cleared(places.workspace(start), slug, only)
+def remove(
+    start: Path, slug: str, only: str | None, *, pane: str | None = None
+) -> Removed:
+    """`lem probe remove SLUG [--probe NAME]`, from the folder `start`, in the pane of agterm
+    `pane`; refused when that pane handed the task over (`guarded.held_here`)."""
+    workspace = places.workspace(start)
+    guarded.held_here(places.task_folder(workspace.state, slug), slug, pane)
+    return cleared(workspace, slug, only)

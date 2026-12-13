@@ -154,7 +154,7 @@ place that holds it: read it when a change touches one.
 
 ```bash
 uv sync --locked                                     # .venv: Lem from this checkout, editable, and its tools
-npm ci                                               # ESLint and neostandard, for the gate of the JavaScript
+npm ci                                               # ESLint and neostandard, for the gate of the JavaScript and TypeScript
 .venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
 .venv/bin/python -I -B tests --level release         # the version and archive checks of step 2 of "A release", then the six fast levels
@@ -180,8 +180,8 @@ PR 203, the 11 journey cases of a one-line change, not the 252 of the folder). T
 polish pass run no `--level gates`, but the tools of `tests/gates.py` that check one file of each
 kind, on their own files alone: `.venv/bin/ruff format --check`, `.venv/bin/ruff check` and
 `.venv/bin/pyrefly check` on a Python file, `.venv/bin/flake8` (wemake) too on a file under
-`src/lem`, `node_modules/.bin/eslint` on a JavaScript file, and `shellcheck hooks/run` when they
-changed that file (skipped where the machine has no ShellCheck, as the gate skips it). The lock
+`src/lem`, `node_modules/.bin/eslint` on a JavaScript or TypeScript file, and `shellcheck hooks/run`
+when they changed that file (skipped where the machine has no ShellCheck, as the gate skips it). The lock
 check and import-linter read the whole project, so they run at the landing. `--level landing` runs
 once before `main` moves, which the landing's check runs: the fast levels whole and the journey and
 browser files the diff touches; the night's full run takes the rest. `--level full` runs once on
@@ -238,8 +238,10 @@ trusts.
 
 On a Mac that runs `main`, `lem session open` always adds `--plugin-dir` with the link `current`
 of Lem's own build, and `LEM_PLUGIN_COMMIT=COMMIT` beside `LEM_TASK`. Elsewhere, when the project
-has no enabled install of `lem@lem`, it adds `--plugin-dir` with the app's own data folder. The
-lead reads the folder for the plan talk's pair from `lem session plugin-dir`.
+has no enabled install of `lem@lem`, it adds `--plugin-dir` with the app's own data folder,
+through Homebrew's `opt` link when that link holds it (`kernel.paths.lasting`), so that the folder
+outlives an upgrade. The lead reads the folder for the plan talk's pair from `lem session
+plugin-dir`.
 
 A task session that the clone's `lem session open` opens gets the clone's `skills/lem/SKILL.md`,
 `skills/lem/harness/claude-code.md` and `skills/lem/prompts/session.md` in its system prompt,
@@ -264,6 +266,11 @@ Each module's docstring says what it does and why, and `ls` shows where each thi
   docs, with no guide text.
 - `.claude-plugin/` and `hooks/`: the plugin `lem`. Every text and message says `lem NAME`, so one
   permission rule, `Bash(lem *)`, covers them on every machine and after every update.
+  `hooks/mod/` is its hooks module, TypeScript with erasable syntax only, which Claude Code and
+  Node run as it is: ESLint checks it in the gates, and the unit level runs its cases,
+  `node --test tests/unit/hooks/reloader.test.ts`, through `tests/unit/hooks/test_reload_module.py`.
+  An interactive Claude Code writes `.claude-plugin/types/` and `tsconfig.json` into the plugin
+  folder it loads; git ignores both, and ESLint the first.
 - `.codex-plugin/`, `.agents/plugins/` and `hooks/codex.json`: the same plugin for Codex, its
   marketplace and its hooks, with the skills of `skills/`. One Codex rule,
   `prefix_rule(pattern=["lem"], decision="allow")`, lets Codex run every `lem` command.

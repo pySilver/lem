@@ -21,8 +21,9 @@ session's own). In this order:
    nothing, as before.
 
 It always prints one JSON object, `{}` for a call that goes through, so that `hooks/run` takes an
-empty output for a fault. When its rule fails (an exception after it read the event, or a plugin
-and an app of two versions), it answers as `hooks/run` answers a fault: the text match of
+empty output for a fault. Its rule runs whole whatever the versions of the plugin and the app (the
+plan live-sessions-take-a-new-release-without-a-stop, task 1). When the rule fails (an exception
+after it read the event), it answers as `hooks/run` answers a fault: the text match of
 `reach_owner.matched` refuses a subagent's command in the owner's name, and every other call goes
 through with a warning, `systemMessage` for the person and `additionalContext` for the agent.
 
@@ -58,12 +59,11 @@ OWNER = (
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
     """Claude Code's answer to the call of the event on stdin: a deny with its reason, the
-    load fence's deny, a warning when the guard did not run, or `{}`."""
+    load fence's deny, a warning when the guard did not run, or `{}`. `behind`, the older
+    app's line, which only `session-start` is given, changes nothing here."""
     received = raw.received()
     if where.slug_of(environ) is None:
         return shaped(received, environ)
-    if behind:
-        return faulted(received, behind)
     try:
         return ruled(received, environ)
     except FAILURES as error:
