@@ -2,6 +2,12 @@
 message, the owner's replies after an ask's message that no `took` handled, and his own words in
 them (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
 
+The replies are those `lem ask show` lists, by the same rule (`replies.of_thread`): every reply
+after the message of an ask that waits, and, after an ask none of whose questions waits, only his
+late answer to it (`late_listed.owed`), so his own words in that answer reach the session, and a
+plain note after such an ask is no reply to it. The criteria's ask that no longer waits takes no
+reply.
+
 The task's threads are those its asks' receipts name and those of the Inbox's list whose name is
 its slug (`inbox_words.ids_of`, one list call), so a reply under a message of the server's that
 no ask names is found too. Each thread is read once (`read_thread`, `format: "full"`). The reply
@@ -16,7 +22,6 @@ from lem.app.asks import inbox as inboxes
 from lem.app.asks import inbox_read, inbox_words, replies
 from lem.app.asks.took_out import Note, notes_of
 from lem.kernel.errors import Refusal
-from lem.model.asks import made
 from lem.ports.plannotator_threads import Thread, ThreadMessage
 from lem.records.asks import Ask
 from lem.records.base import Frozen, Moment
@@ -73,14 +78,15 @@ def messages_of(
 def unhandled_of(
     threads: Threads, asks: tuple[Ask, ...], heard: replies.Heard
 ) -> Replies:
-    """Each reply of the owner after the message of an ask that waits, that no `took` handled,
-    but those in `heard`, which Lem 0.4.26 took as his word, thread by thread in their
-    order."""
-    waiting = [ask for ask in asks if made.waiting(ask)]
+    """Each reply of the owner after the message of one of the sent asks `asks` that it has not
+    handled, while a question of that ask waits, or as his late answer to an ask none of whose
+    questions waits and which is not the criteria's (`late_listed.owed`, the rule `lem ask
+    show` reads too), but those in `heard`, which Lem 0.4.26 took as his word, thread by
+    thread in their order."""
     found: list[replies.Reply] = []
     for thread_id, thread in threads.items():
         mine = tuple(
-            ask for ask in waiting if ask.receipt and ask.receipt.thread_id == thread_id
+            ask for ask in asks if ask.receipt and ask.receipt.thread_id == thread_id
         )
         found.extend(replies.of_thread(thread, mine, heard))
     return tuple(found)

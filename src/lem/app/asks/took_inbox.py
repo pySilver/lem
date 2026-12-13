@@ -5,10 +5,13 @@ comes from"; decision 4 of the plan's ladder).
 
 The reply names the thread the session was woken for. The command gives the owner's own words in
 every reply of his in the thread after an ask's message that no `took` handled, in their order,
-for the session's read; a reply is handled for an ask once an answer of it is recorded, but for a
-reply that carried an answer Lem could not read (`unread`: his words with the line of `lem ask
-took --typed` that takes them, any other fault with its why alone): it stays unhandled while a
-read of the thread gives that fault, so `lem ask show` lists it until the session took his words
+for the session's read: after an ask that waits, every such reply, and after an ask none of whose
+questions waits, but the criteria's, only his late answer to it, the reply `lem ask show` lists
+(`late_listed.owed`), which the take then keeps as read, so his words in it come once. A reply is
+handled for an ask once an answer of it is recorded, but for a reply that carried an answer Lem
+could not read (`unread`: his words with the line of `lem ask took --typed` that takes them, any
+other fault with its why alone): it stays unhandled while a read of the thread gives that fault,
+so `lem ask show` lists it until the session took his words
 (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4). His pick for a question
 answered or withdrawn before records nothing and says the answer on record once: the question
 keeps that reply as read, and a take that recorded no answer hands only such a reply, never
