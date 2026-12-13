@@ -5,7 +5,8 @@
 The pane is the caller's: the agterm session the command runs in (`Here.caller`) and the pane's
 stable token, `AGTERM_PANE_ID`. A caller in no agterm session, or in a pane with no token, writes
 no line and takes none off: there is no session to link to and none whose end could take the row
-off, and no key that keeps one pane's line from another's. Each act says so with `recorded`.
+off, and no key that keeps one pane's line from another's. `lem session place` and `lem session
+line` say so with `recorded`.
 
 `lem session place` writes its line in place of every line of the pane (`placed`);
 `lem session line` writes the order line and the ask in his words beside the lines of the same

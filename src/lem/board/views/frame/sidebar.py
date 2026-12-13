@@ -45,7 +45,8 @@ def sidebar(
 
 def waits_title(counts: counted.Counted) -> str:
     """The hover of the head of what waits: `3 things you do, in 2 tasks`, after `1 line of
-    an open waits for your answer · ` when one waits."""
+    an open waits for your answer · ` when one waits, and that line alone when no task
+    waits."""
     tasks = len(counts.stacks)
     done = f"{plural(counts.things, 'thing')} you do, in {plural(tasks, 'task')}"
     asked = len(counts.lines)
