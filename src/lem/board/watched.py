@@ -2,12 +2,13 @@
 
 The watch stamps them every second: 1,669 files with 454 task folders (the measuring world of
 task lighter-board-server, 2026-12-12). So the names of each folder those files are found in
-(`tasks/`, the two backlog folders) are kept from one read to the next while the folder's own
-stamp stays: an entry made, removed or renamed in a folder moves the folder's modification
-time, a folder made again is a new inode, and a change of its mode moves its change time. The
-names, and the paths made of them, are read again only then; every file is stamped at every
-read. A folder that does not list is kept by nothing and listed again at the next read, so that
-one failed listing of `tasks/` costs one read and not every change until the folder moves.
+(`tasks/`, `lines/`, the two backlog folders) are kept from one read to the next while the
+folder's own stamp stays: an entry made, removed or renamed in a folder moves the folder's
+modification time, a folder made again is a new inode, and a change of its mode moves its
+change time. The names, and the paths made of them, are read again only then; every file is
+stamped at every read. A folder that does not list is kept by nothing and listed again at the
+next read, so that one failed listing of `tasks/` costs one read and not every change until the
+folder moves.
 """
 
 import re
@@ -33,6 +34,9 @@ TASK_FILES = ("task.json", "sessions.jsonl", "session-acts.jsonl")
 TASKS = "tasks"
 BACKLOG = "backlog"
 NOTES = ".md"
+# The folder of the lines of an open that wait, one file for each pane (`store/open_lines.py`).
+LINES = "lines"
+PANE_FILE = ".json"
 # The list of workspaces.
 HOME = ("workspaces.json",)
 # The entry that makes a folder in a task's folder a copy of a repository, which no stamp reads.
@@ -60,12 +64,14 @@ class ViewStamp(msgspec.Struct, frozen=True):
 
 def files(state: Path, home: Path) -> Iterable[Path]:
     """The files shared by the pages of this workspace: each task folder's `task.json`,
-    `sessions.jsonl` and `session-acts.jsonl`, the state folder's shared files and backlog
-    notes, the list of workspaces, the settings' inputs and the repository's backlog notes.
-    A path whose file is not there stamps as nothing."""
+    `sessions.jsonl` and `session-acts.jsonl`, the state folder's shared files, the file of
+    each pane with a line of an open that waits, and its backlog notes, the list of
+    workspaces, the settings' inputs and the repository's backlog notes. A path whose file is
+    not there stamps as nothing."""
     yield from LISTINGS.paths(state / TASKS, task_paths)
     for name in SHARED:
         yield state / name
+    yield from LISTINGS.paths(state / LINES, panes)
     yield from LISTINGS.paths(state / BACKLOG, notes)
     for name in HOME:
         yield home / name
@@ -77,6 +83,16 @@ def task_paths(folder: Path, names: Iterable[str]) -> tuple[Path, ...]:
     """The watched files of each task folder of the folder `tasks/`, whose entries are
     `names`."""
     return tuple(folder / name / one for name in names for one in TASK_FILES)
+
+
+def panes(folder: Path, names: Iterable[str]) -> tuple[Path, ...]:
+    """The file of each pane of the folder `lines/`, whose entries are `names`: not the hidden
+    file of a write that has not ended."""
+    return tuple(
+        folder / name
+        for name in names
+        if name.endswith(PANE_FILE) and not name.startswith(".")
+    )
 
 
 def notes(folder: Path, names: Iterable[str]) -> tuple[Path, ...]:

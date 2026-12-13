@@ -1,6 +1,6 @@
 """What the views of a workspace read: each task's record and what lies beside it, the tasks'
-sessions as the terminal showed them, the backlog, the Inbox's record, the
-look at the forge, and who asks for the page at what minute.
+sessions as the terminal showed them, the lines of an open that wait for the owner with no task,
+the backlog, the Inbox's record, the look at the forge, and who asks for the page at what minute.
 
 A view is a pure function of this value: `gather.py` reads it from a workspace once for a page,
 and a test builds it from the records it holds.
@@ -19,6 +19,7 @@ from lem.records import base, record
 if TYPE_CHECKING:
     from datetime import datetime, tzinfo
 
+    from lem.app.owner.line_looks import LineWaits
     from lem.board.inputs.layout import Viewer
     from lem.board.views import backlog_read, inbox_read
     from lem.model.owner.looks import Rows
@@ -97,7 +98,8 @@ class World:
     it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
     does not read (`unread`), the failed queue starts by task, whether the tasks are
-    examples, and whether it holds every task whole (`whole`).
+    examples, whether it holds every task whole (`whole`), and the lines of an open that wait
+    for the owner, oldest first: no task's, so no reader of a task's row (`waiting`) meets one.
 
     A world for the task frame alone (`gather.gather`, `alone`) is not whole: it holds the
     facts beside the record of the task its viewer opens (`viewer.task`) alone, every other
@@ -119,6 +121,7 @@ class World:
     running: frozenset[str] = frozenset()
     demo: bool = False
     whole: bool = True
+    lines: tuple[LineWaits, ...] = ()
 
     @cached_property
     def waiting(self) -> Rows:

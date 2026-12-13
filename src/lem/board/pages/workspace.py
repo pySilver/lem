@@ -1,8 +1,8 @@
 """The workspace a page draws, from the board the server keeps of it (`observations.py`): its
-records, settings, sessions and merge bases as kept, every other task's branch as kept, and the
-branch of the task the page opens at one read of its tip: the one its stamp read (`stamps.py`),
-so that the page's token names the commit it shows. Its facts are the board's when the board
-read them at that commit, else read at the request."""
+records, settings, sessions, merge bases and lines of an open as kept, every other task's branch
+as kept, and the branch of the task the page opens at one read of its tip: the one its stamp
+read (`stamps.py`), so that the page's token names the commit it shows. Its facts are the
+board's when the board read them at that commit, else read at the request."""
 
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -44,7 +44,12 @@ def read(
     return replace(
         drawn,
         unknown=None if drawn.demo else found.unknown,
-        problems=(*drawn.problems, *problems, *MEMORY.problems_of(space.checkout)),
+        problems=(
+            *drawn.problems,
+            *found.lines.unread,
+            *problems,
+            *MEMORY.problems_of(space.checkout),
+        ),
         queue_failures=queue.failures(MEMORY.of(space.checkout).problems.copy()),
         running=MEMORY.of(space.checkout).running(),
     )
@@ -63,6 +68,7 @@ def asking(request: Request, board: Kept, version: str) -> Ask:
         listed=found.listed,
         bases=found.bases,
         shelf=request.app.state.boards.keeper(space).shelf,
+        lines=found.lines.waiting,
     )
     return replace(wanted, kept=branches(request, board, wanted))
 

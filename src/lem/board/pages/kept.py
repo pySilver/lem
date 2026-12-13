@@ -5,13 +5,15 @@ each workspace, and its watch reads it again each tick.
 
 A tick reads what is cheap every time: the stamps of the watched files (`watched.py`), the
 server's results of the owner's acts (`live.py`), every local branch's tip and origin's copy of
-each branch the settings read in one `git for-each-ref`, and `forge.json` at the wall clock,
-for the pull requests a missed look starves (`missed.py`). The rest is read again only when its
+each branch the settings read in one `git for-each-ref`, `forge.json` at the wall clock,
+for the pull requests a missed look starves (`missed.py`), and the files of the lines of an open
+that wait (`heard.py`). The rest is read again only when its
 inputs moved: the records whose `task.json` moved when a stamp moved; the settings when an
 input of their load moved, by the keeper the Inbox look and the merge duty share
 (`settings/views_kept.py`), with this tick's read of the tips; a task's branch facts when its
 tip or its merge base with the base moved, which one `git merge-base` reads when the base's tip
-moved; the terminal's sessions and the merge bases once in `REFRESH_SECONDS`.
+moved; the terminal's sessions, the read of every window that judges the lines of an open
+(only while one is on record) and the merge bases once in `REFRESH_SECONDS`.
 """
 
 from dataclasses import dataclass, field

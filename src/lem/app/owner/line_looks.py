@@ -26,7 +26,6 @@ from lem.store import open_lines
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-    from pathlib import Path
 
     from lem.app.sessions.here import Here
     from lem.ports.terminal import Held, Terminal
@@ -126,10 +125,3 @@ def looked(here: Here) -> Lines:
         return Lines(unread=read.unread)
     sessions = sessions_of(here.ports.terminal)
     return Lines(waiting=waiting(read.panes, sessions), unread=read.unread)
-
-
-def unjudged(state: Path) -> Lines:
-    """Every line on record in the state folder `state`, each shown as when agterm gives no
-    list, for a reader that reads no terminal."""
-    read = open_lines.every(state)
-    return Lines(waiting=waiting(read.panes, None), unread=read.unread)
