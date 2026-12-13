@@ -10,22 +10,33 @@ Size: full, because the read decides, for each of the 194 test functions that th
    1. The suite's commit `887ac9dae` added 194 functions to `tests/`, by the AST count of `def test_*` against its parent.
    2. `tests/unit/store/test_release_pair.py::test_release_pair` reads three records that Lem 0.4.29 wrote.
    3. Its line says "kept: two-release rule".
+   - no test: the read's record, `docs/plans/2026-12-12-suite-tests-read-by-the-lens/record/`, which `check_record.py` beside it holds (exit 0, 191 lines: 127 kept, 64 removed); a list for the pull request reaches no topic of Lem's code
 2. A test that `docs/rulings/history.md` names as a ruling's guard stays, or is removed only in a commit that names its replacement on its line; `test_green_gives_the_keys_of_each_input` (the guard of the ruling on the lowered green bar) stays, and `tests/unit/guides/test_rulings.py` passes on the branch.
+   - no test: `tests/unit/guides/test_rulings.py` holds it and passes on the branch (the unit level, 1094 passed); `test_green_gives_the_keys_of_each_input` is `kept: guard of history.md` in the record
 3. A suite test that reads a record of the release before stays, by the two-release rule, whatever else it asserts.
+   - no test: each suite test that reads a record of the release before is `kept: two-release rule` in the record (4 lines), which `check_record.py` counts
 4. Each of the ten main screens of Lem's web board keeps at least one browser test; a new-suite test that is a screen's only browser test stays, and any extra browser test for a screen is judged by the same rule as every other test.
+   - no test: task 4's read kept one case for each main screen that no case from before the suite reaches (6 lines `kept: main screen`); the browser level collects 12 cases on the branch (`measures.md`)
 5. When a new-suite test catches only a break that another remaining test also catches, it is removed with the reason 'the same break as TEST', and at least one test that catches that break always stays.
    1. A suite test and a test that was on `main` before the suite fail on the same break.
    2. The test from before the suite stays, since this task does not read it.
    3. The suite test's line says "removed: the same break as" and names the other test.
+   - no test: each `removed: the same break as` line names, for each break, a test that remains and fails on it; `check_record.py` checks each named test is kept or from before the suite, and `breaks.md` holds the runs
 6. For each risk area, and for the old-release rule, that a kept new test protects, the builder breaks the code on purpose at least once, sees a kept test fail, and undoes the break so that nothing under `src/` changes; the pull request lists each break as the area, the file and line, the failing test and the last line of its output.
    1. A builder makes the write of a task's record drop the key `went_on`.
    2. `tests/unit/store/test_release_pair.py::test_release_pair` fails.
    3. The builder reverts the line, and the pull request lists the break under the two-release rule.
+   - no test: `breaks.md`, its first table, with each break's part, file and line, the test that failed and the last line of its run; criterion 6's case is the break of `src/lem/store/tasks.py` that drops `went_on`, which `tests/unit/store/test_release_pair.py::test_release_pair` fails; `git diff --quiet 887ac9dae HEAD -- src skills agents .claude-plugin hooks` exits 0
 7. If, after the cut, a deliberate break in an area that a new-suite test used to protect makes no remaining test fail, the removed test that catches it is restored before merge; an area that no test of the new suite ever caught is listed in the pull request as unprotected, and no new test is written for it.
+   - no test: `breaks.md`, "The parts that no kept test fails on": each of those breaks ran with every test of the suite (on 7811bf627, whose `tests/` and `src/` are those of `887ac9dae`) and failed no case that guards a topic, so no test came back, and each part is listed as unprotected
 8. Each removed test carries its reason under `## The bar` of this plan, one line for each file, so that the review reads why it went.
+   - no test: the lines under `## The bar` of this plan, one for each file cut
 9. The full pre-merge check (`.venv/bin/python -I -B tests --level landing`) passes on the branch, linters included; a test helper module used only by removed tests is deleted with them, and one that a kept test imports stays.
+   - no test: the landing's check runs `--level landing` on the branch; task 5 removed each helper that only removed tests used, and the gates and unit levels pass
 10. The backlog item `docs/backlog/the-tests-of-the-new-suite-read-by-the-lens-of-a-break-worth-catching.md` leaves the backlog in the branch, since this task is its whole work.
+   - no test: the item's file is removed on the branch (b7f83e95d)
 11. The pull request gives, for the base and the branch, the count of `def test_*` functions under `tests/` and the count of collected cases of each level, each with the command that gave it.
+   - no test: `docs/plans/2026-12-12-suite-tests-read-by-the-lens/measures.md`, base and branch, each count with its command
 
 
 ## How it works
