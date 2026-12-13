@@ -217,3 +217,88 @@ flowchart TD
   throwaway repository with a bare origin and stubs for `uv`, `gh`, `lem` and the test entry; the
   steps after the push are checked by the builder's look at their pure functions on real data.
 - The look at the published site, which a script cannot make: the script names it as owed.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high (its pane's status line; the
+seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml`), the one reviewer that sat; the
+defender, Claude Code, Opus 5.5 at high (its pane's status line). Six turns. The reviewer's
+say-back agreed with the criteria and the code: no question 1.
+
+The list, as the reviewer gave it:
+
+2. **The commit that passed the full run is not tied to the push** (task 1): the board server's
+   `lem land merged` fast-forwards the main checkout (`src/lem/app/landing/merged.py:followed`).
+   Repaired in 73c05705d (HEAD checked after the full run, before the commit and before the
+   push). Held: another branch at the same commit passes the check, and `git push --atomic origin
+   main vNUMBER` then pushes the tag at the release commit and leaves `main`. Held a second time:
+   a design choice. Kept: the HEAD-commit checks of task 1, a layer over the owner's checkout that
+   criteria 1, 2 and 4 fix. Reversed: the checks also take the branch (`main`), and the push names
+   the release commit. The ladder decides it (`stages/plan.md`, step 5).
+3. **The restore can throw away an edit of the owner's** (task 1, "The script moves back what it
+   did"). Repaired in 73c05705d (a file goes back only while it holds the script's bytes; `main`
+   reset only while HEAD is the release commit). Refuted on hold by the text ("its bytes before
+   the script" are those the script found). Held a second time: an edit of
+   `tests/unit/store/before.py` saved while `move_before.py:move` waits for its child (read at
+   its line 99, written at its line 131) is lost. A design choice; the ladder decides it.
+4. **The repository taken from the environment** (`GH_REPO`, `GIT_DIR`; tasks 1 and 2).
+   Repaired in 73c05705d (cleaned environment, `--repo` on each gh call). Held: task 1 asks
+   `--repo` of the tap's clone too, and `gh repo clone --repo` is an unknown flag. Refuted on
+   hold (task 2 names the clone with the repository as its argument). Held a second time: the two
+   lines of the plan conflict. A design choice; the ladder decides it.
+5. **A push whose answer is lost** (the chart, task 1, task 2). Repaired in 73c05705d (a read-back
+   with `git ls-remote`). The read-back of Lem's push is accepted by the reviewer. Held: the tap
+   takes the commit, its reply and its read-back both fail, and the red says the clone's old
+   version as the tap's. The chart part refuted (it is the criteria's summary). Held a second
+   time for the tap: a design choice, a layer over criterion 2; the ladder decides it.
+6. **The night's clone has no tags** (Decisions, the job's change). Repaired in 73c05705d (the
+   job fetches with `--tags --prune-tags --force`). Held: `--prune-tags` acts only with
+   `--prune` (git-fetch(1)), so a killed run's local tag survives and refuses the next start. Not
+   refuted: a design choice; the ladder decides it.
+7. **The night's result may not reach the owner** (Decisions, the job's change). Repaired in
+   73c05705d (a 90-minute limit, the last lines sent on every exit). Held: a timeout after the
+   push may leave no lines. Refuted on hold (the job reads `late.stdout`). Held a second time:
+   with no flush, `late.stdout` is `None` (the reviewer's run); task 1 promises no flush of each
+   step's line, as `tests/__main__.py` flushes each level's. A design choice, a layer over the
+   job's time limit; the ladder decides it.
+8. **The last tag may be a local one** (task 1). Repaired in 73c05705d: origin's greatest
+   `vX.Y.Z`, and a local tag of the new number refuses the start. Closed, at the cause; settled
+   by the two, not checked by the review.
+9. **An owed command may be incomplete after a red** (task 2). Repaired in 73c05705d (the notes
+   file before the push, the formula's version as read, the `sha256` as its command). Held:
+   `curl -sL URL | shasum -a 256` gives the digest of an error page. Not refuted: a design
+   choice, a layer over criterion 8; the ladder decides it.
+10. **Two more texts say "by hand"** (task 3): `docs/main.md:38` and the comment of
+    `.github/workflows/pages.yml`. Repaired in 73c05705d. Closed, at the cause; settled by the
+    two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the HEAD checks (question 2): on the run in the owner's checkout, which criteria 1, 2 and 4
+  fix; a layer over that decision, with its cite;
+- the byte and commit checks of the restore (question 3): on "The script moves back what it
+  did" (criterion 2); at the cause;
+- the cleaned environment and `--repo` (question 4): at the cause;
+- the read-back of a push (question 5): on criterion 2's rollback at a refused push; a layer
+  over that decision, with its cite;
+- the job's fetch of tags (question 6): on "The night's result reaches the owner through the
+  job"; at the cause;
+- the job's limit and its message on every exit (question 7): on the job's time limit in
+  `lem-full-on-main.py:run`; a layer over that existing code;
+- origin's greatest tag (question 8): on `AGENTS.md`, "A release", step 2; at the cause;
+- the notes file before the push and the said values (question 9): on criterion 8; a layer
+  over that criterion.
+
+Raised, not argued: `lem-full-on-main.py:send` alone reads `--dry`, so the job's new call of
+the script after a green full run can make a real release in a `--dry` run of the job
+(the job's change in Decisions).
+
+Refused as unpriced: none.
+
+What changed in the plan, by question and by task: task 1 took the questions 2, 3, 4, 5 and 8
+(the HEAD checks, the restore of only what the script made, the named repository, the
+read-back of the push, origin's greatest tag); task 2 took 5 and 9 (the tap's read-back, the
+notes file before the push, the values said or given as commands); task 3 took 10
+(`docs/main.md`, `pages.yml`); Decisions took 3, 6 and 7 ("The script moves back what it did",
+"The night's result reaches the owner through the job" with the job's change, the night's
+clone on `main`).
