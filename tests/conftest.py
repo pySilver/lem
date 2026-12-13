@@ -5,8 +5,8 @@ pytest, and each worker of pytest-xdist, gets it from `pytest_addoption` below, 
 folder of its own. The lines are the controller's: with xdist it reads the cases each worker
 collected and the reports each worker sends, and a worker prints nothing. Run by the entry, the
 controller also writes its counts and the names of its failed cases into the entry's root,
-where a full run or a landing reads them; a level of either prints no `total:` line, since the
-run prints the one total of all its levels.
+where a full run, a landing or a release reads them; a level of any of them prints no `total:`
+line, since the run prints the one total of all its levels.
 After each phase of a case, the process that ran it takes the case's trips of the fence out of
 the run's file and fails that phase with them (`lem.kernel.fence`).
 """
@@ -439,7 +439,8 @@ class Lines:
         return f"{total}, not collected {uncollected}"
 
     def summary(self) -> dict[str, int]:
-        """The counts a full run or a landing reads (levels.COUNTED), once `add_up` has run."""
+        """The counts a full run, a landing or a release reads (levels.COUNTED), once `add_up`
+        has run."""
         return {
             "collected": len(self.names),
             "passed": self.counts["ok"],

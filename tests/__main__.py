@@ -35,6 +35,16 @@ while it waits and takes it back with the lock (`lem.app.landing.checks_lend`). 
 keeps its place while it holds the full-run lock. A SIGTERM or SIGINT ends the level that runs
 or the wait for a lock, starts no later level, and the last line says where the run stopped.
 
+`--level release` with no paths, which step 2 of "A release" in AGENTS.md runs after the
+version changes, runs the release level's own checks, then the six fast levels the way a landing
+runs them, without the machine's lock, up to the first level that fails or has no result: a red
+release check runs no fast level. Its last line gives the total, the levels that ran with their
+counts, each failed case by its name, each level with no result and why, and each level that did
+not run after the stop (`levels.release_line`), with exit 1 when a level failed; it says nothing
+of journeys and browser, which the full run of step 1 ran whole, and reads no diff. `--level
+release PATHS` runs only those files of `tests/release/`, as any level with a folder runs its
+files. Neither a full run nor a landing runs the release level.
+
 The last line of a landing ends with one more note that fails nothing: each sentence over 25
 words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
 sentence (`levels.sentences_named`, found through sentences.py; a guide that does not read leaves
@@ -42,7 +52,8 @@ the note out).
 
 The entry times each level's child. A level's line ends with its time against its budget
 (`levels.BUDGETS`), a run of one level prints that after its child's `total:` line, and the last
-line of a full run or a landing names each level over its budget; that fails nothing.
+line of a full run, a landing or a release names each level over its budget; that fails
+nothing.
 """
 
 import argparse
@@ -58,7 +69,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Mapping, Sequence
     from types import FrameType
 
     import levels as levels_module
@@ -198,8 +209,9 @@ def run_in_child(name: str, args: list[str], stop: Stop) -> levels_module.Ended:
 
 
 def run_level(level: str, args: list[str]) -> int:
-    """Run one level that is not `full`; its child prints its own `total:` line, and the entry
-    prints the level's time against its budget after it, which fails nothing."""
+    """Run one level that is not `full`, `landing` or `release` with no paths; its child prints
+    its own `total:` line, and the entry prints the level's time against its budget after it,
+    which fails nothing."""
     import levels
 
     with Stop().handling() as stop:
@@ -228,8 +240,9 @@ def browser_lock() -> Path:
 
 @dataclass
 class Run:
-    """The levels of a full run or a landing, one after the other: how each ended, and how long
-    the run waited for the browser lock. A full run keeps the machine's full-run lock."""
+    """The levels of a full run, a landing or a release, one after the other: how each ended,
+    and how long the run waited for the browser lock. A full run keeps the machine's full-run
+    lock."""
 
     stop: Stop
     snapshots: list[str]
@@ -256,6 +269,26 @@ class Run:
         if self.stop.came():
             print(f"stopped during {name}", flush=True)
             return False
+        return True
+
+    def in_turn(
+        self, names: Sequence[str], selections: Mapping[str, list[str] | None]
+    ) -> bool:
+        """Run each of `names` with what `selections` gives it, up to the first level that
+        fails or has no result; a level with no folder (None) has none. False when a stop came,
+        after the line that says where."""
+        import levels
+
+        for name in names:
+            chosen = selections[name]
+            if chosen is None and not self.stop.came():
+                self.ended.append(levels.Ended(name, 1, why="no folder"))
+                print(f"level {name}: no folder, no result", flush=True)
+                return True
+            if not self.level(name, chosen or []):
+                return False
+            if self.ended[-1].failed:
+                return True
         return True
 
     def child(self, name: str, chosen: list[str]) -> levels_module.Ended:
@@ -335,18 +368,26 @@ def run_landing(snapshots: list[str]) -> int:
         selections[name] = [str(ROOT / path) for path in files]
     with Stop().handling() as stop:
         run = Run(stop, snapshots)
-        for name in choice.names:
-            chosen = selections[name]
-            if chosen is None and not stop.came():
-                run.ended.append(levels.Ended(name, 1, why="no folder"))
-                print(f"level {name}: no folder, no result", flush=True)
-                break
-            if not run.level(name, chosen or []):
-                return stop.status()
-            if run.ended[-1].failed:
-                break
+        if not run.in_turn(choice.names, selections):
+            return stop.status()
     long = long_sentences(diff)
     print(levels.landing_line(run.ended, choice, run.waited, over, long), flush=True)
+    return int(any(one.failed for one in run.ended))
+
+
+def run_release(snapshots: list[str], own: list[str]) -> int:
+    """Run the release level's own checks, `own`, then the six fast levels, each as a landing
+    runs it and with no lock, up to the first level that fails or has no result, and end with
+    the line that says what ran, what failed and what did not run (`levels.release_line`)."""
+    import levels
+
+    selections = dict(levels.full_levels(HERE))
+    selections[levels.RELEASE] = own
+    with Stop().handling() as stop:
+        run = Run(stop, snapshots)
+        if not run.in_turn(levels.RELEASE_RUN, selections):
+            return stop.status()
+    print(levels.release_line(run.ended), flush=True)
     return int(any(one.failed for one in run.ended))
 
 
@@ -428,6 +469,8 @@ def main() -> int:
         return run_full(snapshots)
     if called.level == "landing":
         return run_landing(snapshots)
+    if called.level == levels.RELEASE and not called.paths:
+        return run_release(snapshots, chosen)
     workers = levels.parallel(called.level, snapshots=bool(snapshots))
     return run_level(
         called.level, ["--lem-level", called.level, *workers, *snapshots, *chosen]

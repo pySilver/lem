@@ -105,8 +105,12 @@ this order:
    Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
    and the running release say the plugin's version, the marketplace entry clones its tag,
    and `BEFORE` names the previous release tag; and, with `uv build`, that the sdist and the
-   wheel carry the plugin's files and the wheel installs `lem` and `lem-hook`. Go on only when
-   it is green. Neither a landing nor a full run runs this level.
+   wheel carry the plugin's files and the wheel installs `lem` and `lem-hook`. When those checks
+   are green, the same command runs the six fast levels on the checkout, as a landing runs them:
+   the version edit and `move_before.py` change what those levels read since step 1's full run.
+   It stops at the first level that fails, and a red release check runs none of them. Go on to
+   the commit, tag and push of step 3 only when it is green. Neither a landing nor a full run
+   runs this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`. Then run `lem use main` on this Mac when `lem use`
    says that it runs `main`: a push moves no build of `main`, and a merge of Lem or `lem use main`
@@ -153,7 +157,7 @@ uv sync --locked                                     # .venv: Lem from this chec
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript
 .venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
-.venv/bin/python -I -B tests --level release         # the version and archive checks of step 2 of "A release" only
+.venv/bin/python -I -B tests --level release         # the version and archive checks of step 2 of "A release", then the six fast levels
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
 ```
 
@@ -165,9 +169,9 @@ Journeys and browser run whole in the full level each night on `main` and before
 A level that an agent runs through `lem fence` or `lem serial` fails when it reaches 30 minutes:
 the run stops it (`fence_run.limit_of`). The test entry and the landing's own checks set no limit.
 Each level's line ends with its time against its budget (`in 41 s, budget 60 s`, and `over its
-budget` past it), and the last line of a full run or a landing names each level over its budget:
-a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each level's time in
-one timed full run times 1.5, a guess; the release level has none.
+budget` past it), and the last line of a full run, a landing or a release names each level over
+its budget: a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each
+level's time in one timed full run times 1.5, a guess; the release level has none.
 
 The loop: the unit level of the files a change touches after each edit; at its end, for a builder of
 a lead's plan as for the fast track's builder, only the test files of the code it changed, those it
