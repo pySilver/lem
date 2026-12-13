@@ -10,6 +10,12 @@ files. A document that is a link, lies outside its task's folder, or is not ther
 nothing; one that is there and does not read stops the run, so that no proof it names goes
 unread. An answer that a task writes after this read, and that names a file of a folder the
 same run cuts, finds that file gone: the gap the plan names (plan talk question 4).
+
+Each Markdown document a task keeps by its name or by its record (`permitted.kept_document`),
+`task.md`, `criteria.md`, its notes and its agents' reports too, names pictures that stay
+(`permitted.named_pictures`): a picture is the owner's evidence, and he names it in the request
+that `task.md` holds (review 2 of the task, should 1). The run reads those documents at the
+folder's top, in `reports/` and in `reviews/`.
 """
 
 from collections import defaultdict
@@ -31,6 +37,9 @@ if TYPE_CHECKING:
 # (`board/views/artifacts/reads.py`), and the Overview the investigation's
 # (`board/views/panel/now.py`).
 DOCUMENTS = ("report.md", "merge-review.md", "investigation.md")
+# Where a task's folder holds the Markdown documents it may keep: at its top, the reports of its
+# agents and its reviews (`permitted.REPORTS`, `permitted.REVIEWS`).
+SHELVES = ("*.md", "reports/*.md", "reviews/*.md", "reviews/landing-*/*.md")
 # The paths of each task's folder that a kept document names, by the task's slug.
 type Named = Mapping[str, frozenset[str]]
 
@@ -55,10 +64,36 @@ def pairs_of(top: Path, record: Record, slugs: Slugs) -> frozenset[Pair]:
     """Each path that a kept document of the task of `record` names, as the task whose folder
     holds it and the path in that folder; `slugs` are the tasks of the state folder."""
     slug = record.task.slug
-    texts = texts_of(top / TASKS / slug, documents_of(record))
-    return frozenset(
+    folder = top / TASKS / slug
+    texts = texts_of(folder, documents_of(record))
+    named = (
         pair for text in texts for pair in permitted.named_proof(text, slug, slugs)
     )
+    return frozenset((*named, *pictures_of(folder, record, slugs)))
+
+
+def pictures_of(folder: Path, record: Record, slugs: Slugs) -> frozenset[Pair]:
+    """Each picture that a kept Markdown document of the task of `record` names, read from its
+    `folder`; `slugs` are the tasks of the state folder."""
+    slug = record.task.slug
+    found = (
+        permitted.named_pictures(text, path, slug, slugs)
+        for path, text in markdown_of(folder, record)
+    )
+    return frozenset(chain.from_iterable(found))
+
+
+def markdown_of(folder: Path, record: Record) -> list[tuple[str, str]]:
+    """The path and the text of each Markdown document of `folder` that the task of `record`
+    keeps, and that is there, is no link and lies inside it."""
+    found = (
+        one.relative_to(folder).as_posix()
+        for shelf in SHELVES
+        for one in folder.glob(shelf)
+    )
+    kept = (path for path in set(found) if permitted.kept_document(record, path))
+    texts = ((path, text_of(folder, path)) for path in sorted(kept))
+    return [(path, text) for path, text in texts if text is not None]
 
 
 def documents_of(record: Record) -> frozenset[str]:

@@ -8,9 +8,10 @@ Each pattern below names its reader. The list has two parts, and the status choo
 second. The common part holds for every ended status: the record, the sessions and the locks,
 the texts a later step reads, the reviews and their results, the log of each command that failed
 in any run (and each log the record does not place, once a failed command on record names no
-log), the explainer pages, the owner's pictures, each ask whose questions still wait or that
-waits for its send, and the proof a kept document of any task names (`named_proof`,
-`proof.py`). A dropped task adds
+log), the explainer pages and the record beside each merge page, the owner's pictures (each
+picture a kept document of the task names too, `named_pictures`), each ask whose questions still
+wait or that waits for its send, and the proof a kept document of any task names
+(`named_proof`, `proof.py`). A dropped task adds
 what a resume reads (`model/task/resume_reads.py`), its brief too. A landed or answered task adds
 nothing: its brief has no later reader.
 
@@ -25,6 +26,7 @@ folder (`ask/ID/`) keeps that whole folder, since the ask's answer is beside its
 import re
 from typing import TYPE_CHECKING
 
+from lem.model.landing.explainer import RECORD
 from lem.model.retention import proof, record_files
 from lem.model.task import explainers, media, resume_reads
 
@@ -67,6 +69,8 @@ REVIEW_JSON = re.compile(r"reviews/(?:landing-[0-9]+/)?[^/]+\.json")
 # (`app/tasks/explainers.py`); not the copies under `explainer/looks/`, which only a live
 # landing reads (`app/landing/explainer_since.py`).
 PAGES = "explainer/"
+# The kept Markdown documents, whose pictures stay (`named_pictures`).
+MARKDOWN = ".md"
 # The folder of the asks: a named file in `ask/ID/` keeps that ask's folder whole.
 ASK = "ask"
 ASK_DEPTH = 2
@@ -80,12 +84,41 @@ def named_proof(text: str, slug: str, slugs: proof.Slugs) -> frozenset[proof.Pai
     return frozenset(pair for pair in found if pair is not None)
 
 
+def named_pictures(
+    text: str, document: str, slug: str, slugs: proof.Slugs
+) -> frozenset[proof.Pair]:
+    """The pictures that the kept document `text` at `document` of the task `slug` names, in any
+    form, each where `proof.picture_places` says it may be."""
+    return frozenset(
+        pair
+        for path in proof.pictures_in(text)
+        for pair in proof.picture_places(path, document, slug, slugs)
+    )
+
+
+def kept_document(record: Record, path: str) -> bool:
+    """Whether `path` is a Markdown document that the task of `record` keeps by its name or by
+    its record, whose pictures stay (`named_pictures`)."""
+    by_record = (
+        record_files.breaker_files(record)
+        | record_files.report_of(record)
+        | record_files.followed_review(record)
+    )
+    dropped = record.task.status == "dropped"
+    listed = path in by_record or by_name(path, dropped=dropped)
+    return path.endswith(MARKDOWN) and listed
+
+
 def kept(record: Record, files: Iterable[str], named: frozenset[str]) -> frozenset[str]:
     """The paths of `files` that the task of `record` keeps, `named` being the paths of its
     folder that a kept document of any task names: a bare name keeps only a file of that name at
     the folder's top, and a path with a folder in it keeps what `folder_of` gives."""
     listed = frozenset(files)
-    exact = named_by_record(record, listed) | named_files(named, listed)
+    exact = (
+        named_by_record(record, listed)
+        | named_files(named, listed)
+        | merge_records(listed)
+    )
     whole = record_files.ask_folders(record) | named_folders(named)
     dropped = record.task.status == "dropped"
     return frozenset(
@@ -109,6 +142,18 @@ def named_by_record(record: Record, files: frozenset[str]) -> frozenset[str]:
         | media.paired(files, media.BOARD)
         | record_files.requested(record, files)
     )
+
+
+def merge_records(files: frozenset[str]) -> frozenset[str]:
+    """The record beside each merge page of `files` (`explainer/TIP/explainer.json`), whose made
+    time and round order the Overview's rows (`board/views/panel/explainers.py`, `merge_row`;
+    `board/views/previews.py`, `made_at`), since a later write moves the page's file time."""
+    inside = (path for path in files if path.startswith(PAGES))
+    pages = (path.removeprefix(PAGES) for path in inside)
+    merges = filter(explainers.MERGE_NAMED.fullmatch, pages)
+    tips = (name.partition("/")[0] for name in merges)
+    records = (f"{PAGES}{tip}/{RECORD}" for tip in tips)
+    return frozenset(records) & files
 
 
 def named_files(named: frozenset[str], files: frozenset[str]) -> frozenset[str]:

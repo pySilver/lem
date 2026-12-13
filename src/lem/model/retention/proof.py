@@ -13,10 +13,19 @@ glob, a web address, a path of another place of the disk and a whole task's fold
 proof, and neither does a check log: whether a log stays is its command's outcome
 (`permitted.py`, criterion 2 of the plan
 `docs/plans/2026-12-13-landed-task-keeps-only-what-a-step-reads.md`).
+
+A picture is the owner's evidence, which nothing rebuilds, so any kept document names one in any
+form (`permitted.named_pictures`): in backticks, as a link's or an image's target, or as a word
+of its text ("The owner's picture is owner-screenshot.png in this task directory"). A picture of
+its own task is placed both where a path of the task's folder is and beside the document, as a
+Markdown link takes it (`../media/NAME.png` in `reports/`); only a file of that path stays.
 """
 
 import re
+from posixpath import dirname, join, normpath, splitext
 from typing import TYPE_CHECKING
+
+from lem.model.task import media
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -24,6 +33,9 @@ if TYPE_CHECKING:
 # A code span in backticks, and a Markdown link's target.
 CODE = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+# A word of a text, whatever marks it, and the marks of a sentence after a word.
+WORD = re.compile(r"[^\s`'\"()<>\[\]]+")
+PUNCTUATION = ".,;!?"
 # Where the state folder keeps the tasks, in a path that names a file of a task.
 STATE = ".lem/state/tasks/"
 # The check logs, whose fate the command's outcome decides, not a document that names one.
@@ -75,3 +87,28 @@ def proof(inside: str) -> bool:
     if not inside or inside.startswith(CHECKS):
         return False
     return UP not in inside.split("/")
+
+
+def pictures_in(text: str) -> Iterator[str]:
+    """Each picture's path `text` names in any form, of a kind the owner's Inbox shows
+    (`media.INBOX`), with no line, anchor or mark of a sentence after it."""
+    words = (stripped(word.rstrip(PUNCTUATION)) for word in WORD.findall(text))
+    yield from (word for word in words if a_path(word) and picture(word))
+
+
+def picture(path: str) -> bool:
+    """Whether `path` names a picture, by its file's suffix."""
+    return splitext(path)[1].lower() in media.INBOX
+
+
+def picture_places(
+    path: str, document: str, slug: str, slugs: Slugs
+) -> frozenset[Pair]:
+    """Where the picture `path` that the document at `document` of the task `slug` names may
+    be: where `placed` puts it, and, for a path of the task's own folder, beside the document
+    too."""
+    found = {placed(path, slug, slugs)}
+    if STATE not in path and not path.startswith("/"):
+        beside = normpath(join(dirname(document), path))
+        found.add((slug, beside) if proof(beside) else None)
+    return frozenset(one for one in found if one is not None)

@@ -20,6 +20,7 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
+from lem.app.retention import named
 from lem.app.tasks import carry
 from lem.model.retention import permitted
 from lem.records.asks import Ask, Question, Receipt, Sender
@@ -30,6 +31,7 @@ from lem.records.landing.merge import Merged
 from lem.records.landing.propose import MergeRead, Proposed
 from lem.records.landing.record import Landing
 from lem.records.work import Investigation
+from lem.store.retention.old import TASKS
 
 if TYPE_CHECKING:
     from lem.records.asks import Place, State
@@ -567,3 +569,62 @@ def test_a_failed_command_with_no_log_keeps_each_log_the_record_cannot_place() -
 
     assert unplaced <= found, f"a failed run's log goes: {sorted(unplaced - found)}"
     assert passed_log not in found
+
+
+def test_the_record_beside_each_kept_merge_page_stays() -> None:
+    """Criterion 1: the record beside each merge page (`explainer/TIP/explainer.json`), whose
+    made time and round order the Overview's rows, stays with its page; a record with no page
+    beside it, and a copy under `explainer/looks/`, go."""
+    pages = frozenset(
+        (
+            f"explainer/{FIRST_TIP}/explainer.html",
+            f"explainer/{MERGED_HEAD}/explainer.html",
+        )
+    )
+    records = frozenset(
+        (
+            f"explainer/{FIRST_TIP}/explainer.json",
+            f"explainer/{MERGED_HEAD}/explainer.json",
+        )
+    )
+    gone = frozenset(
+        (
+            f"explainer/{SECOND_TIP}/explainer.json",
+            f"explainer/looks/{MERGED_HEAD}.json",
+        )
+    )
+
+    found = permitted.kept(repair_record(), pages | records | gone, frozenset())
+
+    assert records <= found, f"a merge page's record goes: {sorted(records - found)}"
+    assert not gone & found, f"kept too {sorted(gone & found)}"
+
+
+def test_a_picture_that_a_kept_document_names_stays(tmp_path: Path) -> None:
+    """Criterion 1: the owner's picture that a kept document of the task names stays, in any
+    form: `task.md` by its bare name at the folder's top, `criteria.md` as a path of `media/` in
+    plain text, and an agent's report as an image's target beside it (`../media/NAME.png`); a
+    picture that only a document that goes names, and a picture no document names, go."""
+    slug = "long-card-values-sit-well"
+    folder = tmp_path / TASKS / slug
+    texts = {
+        "task.md": "The owner's picture is `owner-screenshot.png` in this task directory.\n",
+        "criteria.md": "3. The value sits on one line (media/long-value.png).\n",
+        "reports/04-board-row.md": "![The chip](../media/limit-chip-card.png)\n",
+        "brief.md": "The old look is `media/old-look.png`.\n",
+    }
+    pictures = frozenset(
+        ("owner-screenshot.png", "media/long-value.png", "media/limit-chip-card.png")
+    )
+    gone = frozenset(("media/old-look.png", "media/unnamed.png", "brief.md"))
+    for name, text in texts.items():
+        written(folder / name, text.encode())
+    for name in (*pictures, *gone - texts.keys(), "task.json"):
+        written(folder / name, b"picture")
+    made = ended(slug, "landed")
+
+    proof = named.named_of(tmp_path, (made,)).get(slug, frozenset())
+    found = permitted.kept(made, listed(folder), proof)
+
+    assert pictures <= found, f"the owner's picture goes: {sorted(pictures - found)}"
+    assert not gone & found, f"kept too {sorted(gone & found)}"

@@ -309,8 +309,9 @@ or act of its session and each new file write in its folder starts the hour agai
 - The log of each check that failed in a run. The log of a check that passed goes. When the
   record of a check that failed does not name its log, the task keeps each log that the record
   does not name.
-- Its explainer pages, the documents of its safety stops, your pictures with a before and an
-  after, and each picture that your request names.
+- Its explainer pages with the record of each pull request's page, the documents of its safety
+  stops, your pictures with a before and an after, and each picture that your request or a
+  document from this list names.
 - Each question that waits for your answer, and each question for your Inbox that did not get to
   the Inbox.
 - Each file or folder that the report, the merge review or the answer of any task names.
