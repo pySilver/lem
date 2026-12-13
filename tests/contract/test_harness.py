@@ -14,6 +14,7 @@ import pytest
 
 from fakes import sessions as on_record
 from lem.adapters import claude_processes, harness_claude
+from lem.kernel import paths
 from lem.ports.harness import Seat, Signs, Transcript
 from lem.ports.place import Place
 from lem.records.sessions import SessionLine
@@ -203,6 +204,27 @@ def test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed
     user = claude_files(tmp_path, {"scope": "user"})
     words = launch_line(brief, Seat(agent="claude"), tmp_path / "lem-data", user)
     assert "--plugin-dir" not in words
+
+
+def test_criterion_6_the_launch_line_names_the_plugin_through_the_link_an_upgrade_moves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The plan live-sessions-take-a-new-release-without-a-stop, criterion 6: where Homebrew's
+    `opt` link holds the app's root, the launch line's `--plugin-dir` and the root its standing
+    texts name are that link, which `brew upgrade` moves to the new keg, never the keg the
+    upgrade removes. Claude Code keeps a linked `--plugin-dir` as given and runs the hooks by
+    it (task 3's probe, Claude Code 2.1.346); here a link stands in for Homebrew's."""
+    root = paths.root()
+    link = tmp_path / "opt" / "lem"
+    link.parent.mkdir()
+    link.symlink_to(root, target_is_directory=True)
+    monkeypatch.setattr(paths, "OPT", (link,), raising=False)
+    brief = tmp_path / ".lem" / "state" / "tasks" / "gift-note" / "session.md"
+    words = launch_line(brief, Seat(agent="claude"), root)
+    assert words[words.index("--plugin-dir") + 1] == str(link)
+    texts = Path(words[words.index("--append-system-prompt-file") + 1])
+    assert str(link) in texts.read_text(encoding="utf-8")
+    assert str(root.resolve()) not in texts.read_text(encoding="utf-8")
 
 
 # ---- the signs of one transcript ----
