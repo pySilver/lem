@@ -1,9 +1,12 @@
-"""The overview of the tab Checks and review, and the fold of a command's last line on the board
-(criteria 2 and 9 of `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, tasks 2 and 3).
+"""The overviews of the tabs Checks and review and Criteria and decisions, and the fold of a
+command's last line on the board (criteria 2, 7 and 9 of
+`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, tasks 2, 3 and 4).
 
-The overview says the result of the newest run of the checks by the one rule of
-`model/landing/checks_result.py`, with its commit and its length, then the newest round of the
-review, then who merged the change. A command's last line goes into a closed fold on Checks and
+The overview of Checks and review says the result of the newest run of the checks by the one rule
+of `model/landing/checks_result.py`, with its commit and its length, then the newest round of the
+review, then who merged the change, or who merges it: the owner once a merge review calls him. The
+overview of Criteria and decisions puts first the owner's Yes or No that waits on a criterion his
+help on a breaker changed. A command's last line goes into a closed fold on Checks and
 review and on Timeline, and opened, the fold shows the line as the record has it, byte for byte:
 the page escapes it, and no `inline` filter makes markup of it, so that the names the test entry
 gives as over their soft word limit stay whole (the plan's decision "The source line stays").
@@ -24,14 +27,19 @@ from fakes.records import MOMENT, record
 from lem.board.pages import render
 from lem.board.views import rounds
 from lem.board.views.checks import tab as checks_tab
+from lem.board.views.criteria import tab as criteria_tab
 from lem.board.views.timeline import view as timeline_view
 from lem.board.views.world import Seen
+from lem.model.owner.looks import MergeBasis
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.checks import Checked, Outcome
+from lem.records.landing.propose import MergeRead
 from lem.records.landing.record import Landing
 from lem.records.work import Span
 from unit.board.views.small import live, world
 from unit.landing import worlds
+from unit.landing.green.test_green import HELP, MOVED, STOP, WAITS, YES
+from unit.landing.proposals import TESTED, full
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -130,6 +138,53 @@ def test_criterion_2_the_overview_of_checks_says_the_run_then_the_review_then_th
     assert review.title == rounds.line(found.landing.reviews[-1])
     assert MERGE[:9] in (merge.sub or ""), "the last step does not name the merge"
     assert merge.look == "done"
+
+
+def test_criterion_2_the_overview_of_checks_names_the_owner_once_the_merge_review_calls_him() -> (
+    None
+):
+    """A green proposal that the merge agent may merge, then a merge review of its tip on
+    origin's base that calls the owner: the last step of the strip says that he merges it, in
+    the owner's look, as the merge waits for him (`merging.merge_wait`)."""
+    called = MergeRead(
+        tip=worlds.TIP,
+        base=worlds.BASE,
+        base_tree=worlds.TREE,
+        verdict="call",
+        why="Verdict: call.",
+        at=worlds.MOMENT,
+    )
+    found = worlds.task("open", **worlds.OPENED, reads=(called,))
+    basis = MergeBasis(tree=worlds.TREE, land="agent")
+    seen = Seen(record=found, session=live(), basis=basis)
+    glance = getattr(checks_tab.checks(world(seen), seen), "glance", None)
+    assert glance is not None, "the tab Checks and review opens with no overview"
+    merge = glance.steps[-1]
+    assert merge.look == "you", "the strip does not say that the owner merges it"
+
+
+def test_criterion_7_the_overview_of_criteria_puts_the_owner_s_yes_or_no_that_waits_first() -> (
+    None
+):
+    """A criterion that the owner's help on breaker 1 changed, with his Yes or No on it asked:
+    while it waits, the overview's verdict says so, in the owner's look, and it is not the
+    verdict it gives once his Yes is on record."""
+
+    moved = replace(MOVED, was=TESTED.text, now="The file holds the word z.")
+
+    def verdict(asked: object) -> tuple[str, str]:
+        made = full(decisions=(STOP, HELP, moved), asks=(asked,))
+        seen = Seen(record=made, session=live())
+        glance = getattr(criteria_tab.criteria(world(seen), seen), "glance", None)
+        assert glance is not None, (
+            "the tab Criteria and decisions opens with no overview"
+        )
+        return glance.look, glance.verdict
+
+    look, waits = verdict(WAITS)
+    _, answered = verdict(YES)
+    assert look == "you"
+    assert waits != answered, "the overview does not put his Yes or No that waits first"
 
 
 class Folds(HTMLParser):
