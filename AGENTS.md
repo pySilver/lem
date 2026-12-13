@@ -256,7 +256,8 @@ Each module's docstring says what it does and why, and `ls` shows where each thi
   commits and where later decisions changed it.
 - `zensical.toml`, `overrides/` and `docs/assets/`: the docs.
 - `landing/`: the site's landing page, by hand: the pitch, the scene, the board's pictures, the
-  install lines of `docs/install.md` and links into the docs, with no guide text.
+  install lines of `docs/install.md`, short sections with their figures, and links into the
+  docs, with no guide text.
 - `.claude-plugin/` and `hooks/`: the plugin `lem`. Every text and message says `lem NAME`, so one
   permission rule, `Bash(lem *)`, covers them on every machine and after every update.
 - `.codex-plugin/`, `.agents/plugins/` and `hooks/codex.json`: the same plugin for Codex, its
