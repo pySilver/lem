@@ -14,7 +14,11 @@
 // drawer stay as they were. While the box is open the focus stays in it, so no key of the board acts
 // behind it. The box's state is data-js-open and each row's data-js-out and data-js-cur, which a morph
 // keeps (app.js); the field is data-turbo-permanent, so what the owner typed stays too; and a morph draws
-// the rows anew in the server's order, so they are filtered and ordered again after it.
+// the rows anew in the server's order, so they are filtered and ordered again after it. Only the owner's
+// own act in the box (letters typed, the arrows, the box's open) scrolls the list to the marked row: a
+// morph marks the rows again and leaves the list where he scrolled it. The morph takes out a row that
+// moved and puts it in again, which can pull a list scrolled to its end back by that row, so the list's
+// scroll from before the morph is put back after it.
 //
 // A page Turbo kept for the back button shows no open box: the box closes in the body Turbo is about to
 // render (turbo:before-render), never on the page the owner sees. Turbo says turbo:before-cache also for a
@@ -60,15 +64,23 @@ export default class extends Controller {
       const button = ev.target instanceof Element ? ev.target.closest('[data-search-open]') : null
       if (button) { ev.preventDefault(); this.open() }
     }
+    // the list's scroll before a morph of the list, put back after the morph
+    this.scrolled = null
+    this.onBeforeMorph = ev => { if (ev.target === this.list) this.scrolled = this.list.scrollTop }
     this.onMorph = () => {
       this.drawn = this.rowTargets
-      if (this.isOpen) this.filter(true)
+      if (this.isOpen) {
+        this.filter(true)
+        if (this.scrolled !== null) this.list.scrollTop = this.scrolled
+      }
+      this.scrolled = null
     }
     this.onFocus = ev => { if (this.isOpen && ev.target instanceof Node && !this.element.contains(ev.target)) this.queryTarget.focus() }
     // a page Turbo kept for the back button renders with the box closed; the server never draws it open
     this.onRender = ev => ev.detail.newBody?.querySelector('#search')?.removeAttribute('data-js-open')
     window.addEventListener('keydown', this.onKey, true)
     document.addEventListener('click', this.onOpen)
+    document.addEventListener('turbo:before-morph-element', this.onBeforeMorph)
     document.addEventListener('turbo:morph', this.onMorph)
     document.addEventListener('focusin', this.onFocus)
     document.addEventListener('turbo:before-render', this.onRender)
@@ -78,6 +90,7 @@ export default class extends Controller {
   disconnect () {
     window.removeEventListener('keydown', this.onKey, true)
     document.removeEventListener('click', this.onOpen)
+    document.removeEventListener('turbo:before-morph-element', this.onBeforeMorph)
     document.removeEventListener('turbo:morph', this.onMorph)
     document.removeEventListener('focusin', this.onFocus)
     document.removeEventListener('turbo:before-render', this.onRender)
@@ -85,6 +98,11 @@ export default class extends Controller {
 
   get isOpen () {
     return this.element.hasAttribute('data-js-open')
+  }
+
+  // the list that scrolls, which holds the rows and the line of no result
+  get list () {
+    return this.noneTarget.parentElement
   }
 
   open () {
@@ -145,7 +163,7 @@ export default class extends Controller {
   }
 
   // shows the rows the field's letters match, in their order, and marks the first; `keep` keeps the mark on
-  // its row while that row is still shown (after a morph)
+  // its row while that row is still shown and leaves the list's scroll as it is (after a morph)
   filter (keep = false) {
     const query = this.queryTarget.value
     const shown = query.replace(/\s+/g, '')
@@ -159,21 +177,22 @@ export default class extends Controller {
     if (order.some((row, i) => now[i] !== row)) for (const row of order) this.noneTarget.before(row)
     this.noneTarget.toggleAttribute('data-js-out', Boolean(shown.length || !query.trim()))
     const cur = keep ? this.current() : null
-    this.mark(cur && on.has(cur) ? cur : shown[0] ?? null)
+    this.mark(cur && on.has(cur) ? cur : shown[0] ?? null, !keep)
   }
 
   current () {
     return this.rowTargets.find(row => row.hasAttribute('data-js-cur') && !row.hasAttribute('data-js-out')) ?? null
   }
 
-  mark (row) {
+  // marks `row`, and with `scroll` brings it into the list's view
+  mark (row, scroll = true) {
     for (const other of this.rowTargets) {
       other.toggleAttribute('data-js-cur', other === row)
       other.setAttribute('aria-selected', other === row ? 'true' : 'false')
     }
     if (!row) { this.queryTarget.removeAttribute('aria-activedescendant'); return }
     this.queryTarget.setAttribute('aria-activedescendant', row.id)
-    row.scrollIntoView({ block: 'nearest' })
+    if (scroll) row.scrollIntoView({ block: 'nearest' })
   }
 
   move (step) {
