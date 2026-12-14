@@ -129,12 +129,11 @@ def page_of(context: Context, run: str) -> Page:
 
 
 def published(context: Context, run: str) -> tuple[str, str]:
-    """Publish both briefs of the run `run` in its folder, with the backlog's lists beside the
-    early read's at the path its inputs name, and give their paths in the task's folder."""
+    """Publish both briefs of the run `run` in its folder, with the files beside the early
+    read's at the paths its inputs name (`review_brief.beside`: the backlog's lists and the
+    lines the change removes), and give their paths in the task's folder."""
     read, found = read_of(context, run)
-    lists = review_brief.listed(found)
-    if lists:
-        files.publish(context.folder / lists[0], lists[1])
+    review_brief.beside(context.folder, found)
     return (
         named(context, run, "read", read),
         named(context, run, "page", page_of(context, run)),

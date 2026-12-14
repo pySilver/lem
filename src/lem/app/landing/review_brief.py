@@ -7,7 +7,12 @@ reasoning (`land.cmd_read` on `main`, its output with no record). The brief is p
 other open tasks' branches go beside it, in `reviews/lists-DIGEST.json`, which the brief names:
 the agent reads the brief whole, and it needs these lists only for the `open` of a should or of a
 defect outside the change (`prompts/review.md`, step 5); 65 briefs held 2,620,491 characters of
-them (four-token-cuts-with-no-trial, `token-report/report.md`, 2026-12-11).
+them (four-token-cuts-with-no-trial, `token-report/report.md`, 2026-12-11). Each line the change
+removes, by file, goes beside it too, in `reviews/removed-DIGEST.json`, which the brief names:
+the 466 removed rows of one change are some thousands of lines (unmeasured estimate), and the
+brief stays its size (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule D). One
+function writes every file beside a brief (`beside`), for the review's brief and for the early
+read's (`early_brief.py`), so that the path either names is a file that is there.
 """
 
 from typing import TYPE_CHECKING
@@ -25,7 +30,7 @@ from lem.app.landing import (
 from lem.kernel import files
 from lem.model.landing import early_taken, review, review_due
 from lem.model.landing.repair_list import Repair
-from lem.ports.git_changes import Gone
+from lem.ports.git_changes import Gone, Removed
 from lem.records.base import Frozen, Moment
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
@@ -51,6 +56,8 @@ RECORD = "reviews/review-{0}.json"
 # The backlog's lists beside the brief, in the task's folder, by their digest: the same lists
 # in a later attempt are the same file.
 LISTS = "reviews/lists-{0}.json"
+# Each line the change removes, by file, beside the brief in the task's folder, by its digest.
+REMOVED = "reviews/removed-{0}.json"
 
 
 class Lists(Frozen, frozen=True, kw_only=True):
@@ -68,14 +75,17 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     items the branch adds, the lines of the report's `## Seen, not filed` that carry `under:`
     (`seen`: a defect a builder or the polish pass saw and gave no item), the path of the file
     of the base's items and of those other open tasks' branches add (`lists`, null when both
-    are empty), each path the change deleted or moved (`gone`), each block of a repair's list in
-    the messages of the range's commits, oldest first, with its commit (`repairs`,
-    `model/landing/repair_list.py`), which the round checks place by place, the review tool's
-    folder, the load the owner approved (`load_part.py`), read as a criterion, and each test of
-    the proof on record with the files laid over the base that the branch changed
-    (`review_proof.py`).
-    No list of the lowered bar: the reviewer finds each one in the diff (`prompts/review.md`,
-    step 7)."""
+    are empty), each path the change deleted or moved (`gone`), the path of the file of each
+    line the change removes, by file (`removed`, null when it removes none), each block of a
+    repair's list in the messages of the range's commits, oldest first, with its commit
+    (`repairs`, `model/landing/repair_list.py`), which the round checks place by place, the
+    review tool's folder, the load the owner approved (`load_part.py`), read as a criterion,
+    and each test of the proof on record with the files laid over the base that the branch
+    changed (`review_proof.py`).
+    The file of `removed` lists each removed line of every file, a deleted file whole and a file
+    git diffs as binary by its path with no lines, from git alone with no pattern of paths; the
+    reviewer still tells which of them are tests and judges each one, as it finds each other
+    lowered bar in the diff (`prompts/review.md`, step 7)."""
 
     ask: str
     request: str | None = None
@@ -88,6 +98,7 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     seen: tuple[str, ...] = ()
     lists: str | None = None
     gone: tuple[Gone, ...] = ()
+    removed: str | None = None
     repairs: tuple[Repair, ...] = ()
     review: str = REVIEW_TOOL
     load: str | None = None
@@ -137,20 +148,48 @@ def listed(found: review_facts.Gathered) -> tuple[str, bytes] | None:
     if not (found.backlog or found.elsewhere):
         return None
     lists = Lists(backlog=found.backlog, elsewhere=found.elsewhere)
-    encoded = msgspec.json.format(msgspec.json.encode(lists))
-    return LISTS.format(files.digest(encoded)[:SHORT]), encoded
+    return named_by_digest(LISTS, lists)
+
+
+def removed_of(found: review_facts.Gathered) -> tuple[str, bytes] | None:
+    """The file of each line the change removes, by file, its name in the task's folder and
+    its bytes, or None when it removes none."""
+    if not found.removed:
+        return None
+    return named_by_digest(REMOVED, found.removed)
+
+
+def named_by_digest(
+    pattern: str, given: Lists | tuple[Removed, ...]
+) -> tuple[str, bytes]:
+    """`given` as a file beside the brief: its name by `pattern` and its digest, so that the
+    same content in a later attempt is the same file, and its bytes."""
+    encoded = msgspec.json.format(msgspec.json.encode(given))
+    return pattern.format(files.digest(encoded)[:SHORT]), encoded
+
+
+def path_in(folder: Path, named: tuple[str, bytes] | None) -> str | None:
+    """The path in the task's folder `folder` of a file beside the brief, or None for none."""
+    return str(folder / named[0]) if named else None
+
+
+def beside(folder: Path, found: review_facts.Gathered) -> None:
+    """Write every file beside a brief in the task's folder `folder`, at the paths its inputs
+    name: the backlog's lists and the lines the change removes, each one that holds anything."""
+    for one in (listed(found), removed_of(found)):
+        if one:
+            files.publish(folder / one[0], one[1])
 
 
 def inputs(
     context: Context, found: review_facts.Gathered, topics: tuple[str, ...]
 ) -> Inputs:
     """The reviewer's inputs, each file of the task's folder that is there; the plan, or the
-    fast track's criterion file; the path of the backlog's lists, which `published` writes;
-    and each repair's list of the range."""
+    fast track's criterion file; the paths of the backlog's lists and of the lines the change
+    removes, which `beside` writes; and each repair's list of the range."""
     folder, task = context.folder, context.record.task
     approvals = task.criteria.approvals
     commits = propose_seen.span(context)
-    lists = listed(found)
     return Inputs(
         ask=task.ask,
         request=there(folder / "task.md"),
@@ -161,8 +200,9 @@ def inputs(
         topics=topics,
         filed=found.filed,
         seen=found.seen,
-        lists=str(folder / lists[0]) if lists else None,
+        lists=path_in(folder, listed(found)),
         gone=found.gone,
+        removed=path_in(folder, removed_of(found)),
         repairs=propose_seen.repairs(context, commits),
         load=approvals[-1].load if approvals else None,
         proof=found.proof.tests,
@@ -230,11 +270,9 @@ def range_of(context: Context, resolution: Resolution | None) -> str | None:
 
 
 def published(context: Context, brief: Brief, found: review_facts.Gathered) -> str:
-    """Publish the brief in the task's folder, once for its attempt, with the backlog's lists
-    of `found` beside it at the path its inputs name, and give the brief's path."""
-    lists = listed(found)
-    if lists:
-        files.publish(context.folder / lists[0], lists[1])
+    """Publish the brief in the task's folder, once for its attempt, with the files of `found`
+    beside it at the paths its inputs name (`beside`), and give the brief's path."""
+    beside(context.folder, found)
     encoded = msgspec.json.format(msgspec.json.encode(brief))
     short = files.digest(encoded)[:SHORT]
     named = f"reviews/read-{brief.attempt}-{short}.json"

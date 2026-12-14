@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.ports.faults import Unanswered
-from lem.ports.git_changes import Gone, Message
+from lem.ports.git_changes import Gone, Message, Removed
 from lem.ports.git_facts import (
     LEASE,
     Commit,
@@ -157,6 +157,27 @@ def hunk_lines(before: list[bytes], start: int, end: int) -> Lines:
     if start == end:
         return Lines(first=start, last=start, function=function)
     return Lines(first=start + 1, last=end, function=function)
+
+
+def removed_from(path: str, before: bytes, after: bytes | None) -> Removed | None:
+    """The lines a range removes from the older commit's file `path`: a file deleted whole, a
+    binary file (a NUL byte on either side, as git tells one) by its path with no lines, and
+    None when it removes none. The lines are difflib's, which may pair a moved line otherwise
+    than git's diff."""
+    now = after or b""
+    if before == after:
+        return None
+    if b"\0" in before or b"\0" in now:
+        return Removed(path=path)
+    was = before.splitlines()
+    matcher = difflib.SequenceMatcher(None, was, now.splitlines(), autojunk=False)
+    lines = tuple(
+        line.decode(errors="replace")
+        for tag, start, end, _, _ in matcher.get_opcodes()
+        if tag in {"delete", "replace"}
+        for line in was[start:end]
+    )
+    return Removed(path=path, lines=lines) if lines else None
 
 
 def file_diff(path: str, before: bytes | None, after: bytes | None) -> str:
@@ -556,6 +577,15 @@ class ModelGit:
             Message(sha=sha, body=self.objects[sha].message.rstrip("\n"))
             for sha in found
         )
+
+    def removed(self, where: Path, since: str, until: str) -> tuple[Removed, ...]:
+        before = self.objects[self.must(where, since)].tree
+        after = self.objects[self.must(where, until)].tree
+        found = (
+            removed_from(path, was, after.get(path))
+            for path, was in sorted(before.items())
+        )
+        return tuple(one for one in found if one is not None)
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
         base, head = self.must(where, onto), self.must(where, tip)
