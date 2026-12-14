@@ -64,7 +64,7 @@ flowchart TD
   S -->|"it is right"| T["directions.md names the approved file"]
   S -->|"cancel the task"| X["The task is dropped"]
   T --> Q
-  Q --> K["The criteria page: explainer, then the approved mockup"]
+  Q --> K["The criteria page: the explainer and the approved mockup, in the order task 1 proved"]
 ```
 
 ## Tasks
@@ -91,18 +91,24 @@ The rules two tasks share:
   - the cleanup keeps the file that line names (task 4): today it keeps no file that `task.md` or
     `directions.md` names, since `src/lem/app/retention/named.py:documents_of` reads only
     `report.md`, `merge-review.md` and the investigation's report for paths, and reads `task.md`
-    for pictures only, which `proof.picture` never takes from an HTML name. The earlier versions go
-    at the cleanup (Lem's pick 7a, which his Approve took);
+    for pictures only, which `proof.picture` never takes from an HTML name. `directions.md` joins
+    `permitted.COMMON` (the ladder's pick on question 2, decision 10 of the record): the cut of a
+    young quiet task runs again at each prune (`app/retention/run.py:pruned`, `chosen.py:due`), so
+    a line whose file the first cut removed would name nothing at the second. The earlier versions
+    go at the cleanup (Lem's pick 7a, which his Approve took);
   - `lem task split` copies the version that line names into each part's folder under its own
     name, beside `directions.md`, which `CARRIED` copies already, so the line names a file of the
     part's own folder (task 4);
-  - a resume carries each `mockup-N.html` at the folder's top, as it carries `directions.md`, and
-    a dropped task keeps them by the same list (`model/task/resume_reads.py`, `read`; task 4).
+  - a resume carries the version that line names, beside `directions.md` (`app/tasks/carry.py:read_whole`,
+    which lists its files by itself), and a dropped task keeps only that version, by the cleanup's
+    reader above (task 4; the ladder's pick on question 10, decision 13 of the record).
   The lead (`prompts/lead.md`, step 2, reads `directions.md` already), each builder's brief, each
   landing job (`prompts/landing.md`) and the merge agent (`merge_facts.TASK_FILES` gains
-  `directions.md`) read the approved version from that line (tasks 4 and 6). No brief line names
-  it: `brief.md` keeps its lines as `stages/new.md`, step 6, writes them, since a resume rewrites
-  only the task's own lines of it (`app/tasks/carry.py:rebriefed`, `goes_on.placed`).
+  `directions.md`) read the approved version from that line (tasks 4 and 6). The lead's brief
+  names it too, as criterion 8 says: at "it is right" the round adds the relative line
+  `mockup: mockup-N.html` to `brief.md`, which a resume keeps as it is and which names the file
+  the resume carries into the new task's folder (`app/tasks/carry.py:rebriefed` rewrites only the
+  task's own lines). The landing's brief names it the same way (task 6).
   A known limit, not guarded: the release before's cleanup reads no such line, so a task that
   lands under this release and is cleaned by the release before (a Mac taken back to it between
   the merge and the cleanup, which the server runs at once) loses the approved version; that
@@ -119,7 +125,8 @@ The rules two tasks share:
    fails, with the mockup as the review's first document and the explainer after it; (c) whether
    the Inbox thread of a test task, with the HTML file attached to a message, opens it with its
    scripts running and takes a note on it, in the agterm overlay and at the phone widths 375, 390
-   and 430. Every Inbox of the proof is a private one, of a data folder of its own with its
+   and 430, and whether a reply with a note on the version and no pick leaves the question open
+   in the Inbox (task 2's withdrawal rests on it). Every Inbox of the proof is a private one, of a data folder of its own with its
    connection off, as `tests/contract/plannotator_program.py:Program.inbox` starts one, never the
    owner's Inbox, which would send his phone a push that no later step takes back. The earlier
    probe ran (a) in a headless Chrome only (`grilling/probe-listener.log` of the task's folder).
@@ -145,7 +152,13 @@ The rules two tasks share:
    Inbox alike, where today a note with no pick ends nothing (`model/asks/page_read.py:read_page`
    gives `NO_PART`, which `app/asks/page_took.py:questions` refuses; `model/asks/picked.py:pick_of`
    and `answer_owes.py:owes` leave the question open); a pick of "It is right" or "Cancel the
-   task" is that answer, with any notes beside it. Each of the three answers the ask, so no
+   task" is that answer, with any notes beside it; a pick of "Change it" with no note on the
+   version is no answer, and the question stays open. When Lem takes a reply of the Inbox with
+   notes and no pick as "Change it" and task 1 (c) showed that the Inbox leaves such a question
+   open, Lem withdraws that version's question in the Inbox, as it withdraws one it took from
+   elsewhere (`model/asks/answer_owes.py:withdrawal_of` owes none for an Inbox answer today), so no
+   old question stays answerable beside the next version (the ladder's pick on question 5,
+   decision 14 of the record). Each of the three answers the ask, so no
    version's ask still waits and `record_files.ask_files` keeps no earlier version at the cleanup.
    His notes come back in `took`, each with the part of the mockup it sits on, and the next
    version is a new ask. Files expected: `src/lem/records/asks.py`, `src/lem/cli/ask/put.py`,
@@ -154,7 +167,8 @@ The rules two tasks share:
    `src/lem/model/asks/` for the reading of a version's end, which `page_took.py` and the Inbox's
    reading of a reply call. Cases: the put of `mockup-1.html` with no mark is refused; the put of
    a marked one keeps `mockup` and attaches the file; an end with the note "name the version" and
-   no pick reads as "Change it" with that note, on the page and in the Inbox, and closes the ask.
+   no pick reads as "Change it" with that note, on the page and in the Inbox, and closes the ask;
+   "Change it" with no note is no answer.
    Tests after: the reading's case is a unit case of its function (criterion 5's test line).
 3. **The criteria page shows the approved mockup.** Serves criterion 6. `lem ask put SLUG
    --criteria --explainer NAME --mockup NAME` keeps `mockup` on the criteria's ask, and its page
@@ -164,7 +178,8 @@ The rules two tasks share:
    explainer. An ask with no `mockup` opens as today, with the sketch in its explainer. Files
    expected: `src/lem/app/asks/criteria_put.py`, `src/lem/app/asks/page_start.py`,
    `src/lem/model/asks/moved_criteria.py`, the shared check of task 2. Case: the Update task's
-   criteria page holds `mockup-2.html` after `criteria-1.html`. Tests after: built on task 2's
+   criteria page holds `criteria-1.html` and `mockup-2.html`, in the order task 1 (b) proved (the
+   ladder's pick on question 4, decision 12 of the record). Tests after: built on task 2's
    check. Runs after task 2: both change `src/lem/cli/ask/put.py` and `page_start.py`.
 4. **The approved mockup outlives the task, on the board and in each part.** Serves criteria 7
    and 8. The board's Artifacts tab gives `mockup-N.html` a place in its Criteria section, titled
@@ -176,17 +191,18 @@ The rules two tasks share:
      paths), no other path of `directions.md`;
    - the split: `src/lem/app/tasks/split_files.py:copied` copies the version the feature's line
      names into each part's folder under its own name, beside `directions.md`;
-   - the resume: `src/lem/model/task/resume_reads.py` reads each `mockup-N.html` at the folder's
-     top, so `app/tasks/carry.py:read_whole` carries them and a dropped task keeps them
-     (`permitted.by_name`).
+   - the resume: `app/tasks/carry.py:read_whole` carries the version the line names, beside
+     `directions.md`; a dropped task keeps only that version, by the cleanup's reader;
+   - `directions.md` joins `permitted.COMMON`, so the line is still there at each later cut.
    Nothing names a version in the pull request: its pages are `explainer/` pages that its text
    names (`pr_explainers.names`, `merge_facts.explainers_of`), and a version is not one. Cases: a
    landed task whose `directions.md` names `mockup-2.html` keeps it and loses `mockup-1.html` at
    the cleanup, read through `named.named_of` and `permitted.kept` from a folder on disk, not by a
-   name passed to `named_files`; a part of a split whose feature's line names `mockup-2.html` has
-   that file in its own folder; a resume of a dropped task with `mockup-1.html` and
-   `mockup-2.html` carries both. Files expected: `spots.py`, `split_files.py`,
-   `app/retention/named.py`, `resume_reads.py`, the new module of `approved`. Tests after: the
+   name passed to `named_files`, and still keeps `mockup-2.html` at a second cut; a part of a
+   split whose feature's line names `mockup-2.html` has that file in its own folder; a resume of
+   a dropped task with `mockup-1.html` and `mockup-2.html` carries only `mockup-2.html`. Files
+   expected: `spots.py`, `split_files.py`, `app/retention/named.py`, `permitted.py`, `carry.py`,
+   the new module of `approved`. Tests after: the
    cleanup's case reaches "A task's record is lost or wrong". Runs beside task 2: no common file.
 5. **The interview's mockup round.** Serves criteria 1 to 6 and 9. `skills/lem/stages/interview.md`,
    step 2: a fourth first question, "A mockup first? Lem's guess: KIND", with the rule of
@@ -213,7 +229,7 @@ The rules two tasks share:
    ignores (pick 4a); the ask of task 2; his notes on each version, written with his words into
    `interview-notes.md`, then the next version; his "it is right", which writes the line ``The
    approved mockup: `mockup-N.html` (his "it is right")`` into `directions.md` (the rules two tasks
-   share) and nothing into `brief.md`; his "cancel the task" (pick 5a), which is his `/lem drop`;
+   share) and the line `mockup: mockup-N.html` into `brief.md`; his "cancel the task" (pick 5a), which is his `/lem drop`;
    then the questions on the thing, which ask only what the approved mockup does not answer.
    `skills/lem/harness/claude-code/ask-owner.md`: the mockup's ask, its place and its answers.
    Runs after tasks 2 and 3, whose commands it names.
@@ -222,10 +238,12 @@ The rules two tasks share:
    mockup named by the line of `directions.md` is the design input the plan follows.
    `skills/lem/stages/build.md`, step 2: each builder's brief names it by its path beside the
    Outcome and the cases, and a builder of what a person sees builds to it.
+   `skills/lem/stages/land.md`, the brief of each builder of that stage: its fixed lines gain
+   `mockup: PATH`, the approved version's path from the line of `directions.md`, when the task has
+   one (the ladder's pick on question 11, decision 11 of the record); and
    `skills/lem/prompts/landing.md`, the standing text of every job of the landing (the owner's
-   repair at the merge, a review's findings, a gap, a check, the polish pass;
-   `stages/land.md`, the brief of each builder of that stage): a job that changes what a person
-   sees reads the approved mockup that the line of `directions.md` in its task directory names.
+   repair at the merge, a review's findings, a gap, a check, the polish pass): a job that changes
+   what a person sees builds to the mockup its brief names.
    `skills/lem/prompts/merge.md`: the approved mockup is what the owner saw before the build,
    beside the sketch, never a picture of the change; `src/lem/app/landing/merge_facts.py`,
    `TASK_FILES`, gains `("directions", "directions.md")`, so the merge agent's facts give the file
@@ -264,20 +282,23 @@ The rules two tasks share:
    `report.md`, `merge-review.md`, the investigation's), and `task.md` is none of them, at
    v0.4.33 and now; so the cleanup gets one new reader, of the line of `directions.md` (the rules
    two tasks share). His "it is right" is a pick of his, and `directions.md` is where his picks
-   go, the file a split carries to each part and a resume carries to the new task. Rests on
-   `interview.md`, step 3, `split_files.CARRIED` and `resume_reads.NOTES`.
+   go, the file a split carries to each part and a resume carries to the new task; it joins
+   `permitted.COMMON`, since the cut of a quiet task runs again at each prune (the ladder's pick on
+   question 2, decision 10 of the record). Rests on `interview.md`, step 3,
+   `split_files.CARRIED`, `resume_reads.NOTES` and criterion 7.
 3. **Criterion 5's words follow pick 5a.** His Approve took Lem's pick 5a ("cancel the task", not
    "drop it", in the sentence and in step 4), and the approved text still said "drop it". The
    lead recorded the change with `lem decisions criterion` (decision 6 of the record), so the pull request lists it.
 4. **Pick 3a is no change of a criterion.** Criterion 3 says what Lem does when made-up data
    cannot show the outcome; pick 3a says Lem then asks no mockup question first. Logged as
    decision 7 of the record; decisions 2 and 5 are its decisions 8 and 9.
-5. **The lead's brief gets no line.** `brief.md` is written before the interview (`stages/new.md`,
-   step 6), and a resume parses it by its lines and rewrites only the task's own
-   (`app/tasks/carry.py:rebriefed`, `goes_on.placed`), so a path in it would point to the dropped
-   task. The lead reads `directions.md` already (`prompts/lead.md`, step 2), and the approved
-   version comes from its line. This replaces the record's decision 9 (plan talk, questions 2,
-   9 and 10).
+5. **The lead's brief gets one relative line at "it is right".** `brief.md` is written before
+   the interview (`stages/new.md`, step 6), so the mockup round adds `mockup: mockup-N.html` to it,
+   as criterion 8 asks of the lead's brief. A resume keeps that line as it is and rewrites only
+   the task's own lines (`app/tasks/carry.py:rebriefed`, `goes_on.placed`), and the name is
+   relative, so it names the version the resume carries into the new task's folder; an absolute
+   path would name the dropped task's. The ladder's pick on question 10 (decision 13 of the
+   record), which replaces the record's decision 9.
 
 ## What it will not verify
 
@@ -369,3 +390,19 @@ reader, the split's copy, the resume's carry, the cases from a folder on disk); 
 at the entry of the questions on the thing, no question after a fast-track move, step 4 from the
 mockup and his notes, `brainstorm.md` and the brief line out); task 6 (`prompts/landing.md`,
 `merge_facts.TASK_FILES`); decisions 1, 2 and 5; criterion 5's test line.
+
+Decisions after the talk: the five design choices climbed the ladder (`stages/ladder.md`), and
+the gate settled each, `checkable` by an approved criterion and the code (decisions 10 to 14 of
+the record, `lem decisions list clickable-mockup-before-the-yes`):
+
+- question 2, decision 10: `directions.md` joins `permitted.COMMON`, so the line names the
+  approved version at every cut (criterion 7). The rules two tasks share, task 4.
+- question 4, decision 12: the chart of "How it works" and task 3's case name the order task 1
+  (b) proved (`stages/build.md`, step 2, puts the chart above the prose).
+- question 5, decision 14: notes with no pick read as "Change it"; "Change it" with no note is no
+  answer; Lem withdraws the version's Inbox question when the Inbox left it open, which task 1
+  (c) checks on the private Inbox (criterion 5). Tasks 1 and 2.
+- question 10, decision 13: `brief.md` gets the relative line `mockup: mockup-N.html`, and a
+  resume carries only the approved version (criterion 8, pick 7a). Decision 5, tasks 4 and 5.
+- question 11, decision 11: the fixed brief of `stages/land.md` gains `mockup: PATH` (criterion
+  8). Task 6.
