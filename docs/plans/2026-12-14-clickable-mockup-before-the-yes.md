@@ -287,3 +287,85 @@ The rules two tasks share:
   drawing of an attachment on his phone is Plannotator's.
 - The release before's cleanup of a task this release wrote: it keeps no approved version (the
   known limit under the rules two tasks share).
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; its status line
+  showed "GPT 6.3 Astra high". Another family than the defender's.
+- the defender: Claude Code, Opus 5.5, high (its status line).
+
+Four turns: the reviewer's list, the defender's repairs (commit `04bef806a`), the reviewer's
+answers, the defender's close. Both say-back paragraphs agreed with the criteria and the code: no
+question 1.
+
+The list, as the reviewer gave it:
+
+2. **The approved file does not survive the cleanup** (decision 2, task 4): `task.md` is no
+   document the cleanup reads for paths (`app/retention/named.py:documents_of`). Repaired at
+   `04bef806a` (decision 2 changed: a line of `directions.md` names the approved version, and the
+   cleanup reads it). Held again: `directions.md` is not in `permitted.COMMON`, so the first cut
+   removes it and the next cut of the quiet task removes the version (`app/retention/run.py:pruned`,
+   `chosen.py:due`). A design choice: the ladder's pick is under "Decisions after the talk".
+3. **Path B gives two live answer places** (decision 1), against "A question of a task has one
+   place". Settled at `04bef806a`: path A is the one path built; path B only through the breaker
+   (`app/asks/page.py:page` sends `at_mac` to `thread_until_end`). Settled by the two, not checked
+   by the review.
+4. **Task 1 called a failure of (a) final** (task 1). Repaired at `04bef806a`: the real review
+   forms with the question document (`page_made.annotated`), and what each result decides. Held
+   again: the chart of "How it works" and task 3's case still say the explainer comes first, and
+   `stages/build.md`, step 2, puts the chart and the cases above the prose. A design choice: the
+   ladder's pick is below.
+5. **A note alone on a version ends no ask** (tasks 2 and 5): `page_read.read_page` gives
+   `NO_PART`, and an Inbox note with no pick leaves the question open. Repaired at `04bef806a`: a
+   version's end has its own reading, a note with no pick = "Change it". Held again, a layer
+   over decision 1: path A ends through `page.thread_paged` with no page feedback; a reply read
+   as "Change it" from the Inbox owes no withdrawal (`answer_owes.withdrawal_of`); a "Change it"
+   with no note closes the ask with nothing to change. A design choice: the ladder's pick is below.
+6. **A brainstorm's "no pick" or a restart skips the round** (task 5, `stages/brainstorm.md`
+   steps 1 and 6). Settled at `04bef806a`: the round sits at the one entry of the questions on
+   the thing. Settled by the two, not checked by the review.
+7. **The owner's "standard" on the fast track** (`stages/correct.md`). Settled at `04bef806a`: no
+   mockup question after either move. Settled by the two, not checked by the review.
+8. **Nothing carries the mockup and his notes into the criteria** (`stages/interview.md`, step
+   4). Settled at `04bef806a`: his notes go to `interview-notes.md`, and step 4 writes from them
+   and the approved version. Settled by the two, not checked by the review.
+9. **A split part's path** (task 4, `split_files.copied`, `merge_facts.TASK_FILES`). Settled at
+   `04bef806a`: the split copies the version beside `directions.md`, and the merge facts give
+   `directions.md`. Settled by the two, not checked by the review.
+10. **A resume under a new slug** (decision 5, `carry.rebriefed`). Repaired at `04bef806a`
+    (decision 5 reversed: no brief line; a resume carries the versions). Held again: criterion 8
+    names the lead's brief by the path; a relative line survives `rebriefed`;
+    `carry.read_whole` does not read `resume_reads.read`; keeping every version of a dropped task
+    goes against pick 7a. A design choice: the ladder's pick is below.
+11. **The owner's repair at the merge gets no path** (task 6, `stages/land.md`, the brief of
+    each builder of the landing). Repaired at `04bef806a` (`prompts/landing.md` names the
+    mockup). Held again: criterion 8 names each builder's brief, and the landing's brief is its
+    fixed lines. A design choice: the ladder's pick is below.
+12. **Task 1's test thread on the owner's Inbox** pushes to his phone. Settled at `04bef806a`: a
+    private Inbox (`tests/contract/plannotator_program.py:Program.inbox`). Settled by the two,
+    not checked by the review.
+
+Mechanisms the repairs added, with the decision each sits on and the reviewer's word:
+
+- the cleanup's reader of the line of `directions.md` (question 2): sits on decision 2, his "it
+  is right" as a pick (`stages/interview.md`, step 3); the question held again.
+- the reading of a version's end (question 5): sits on criterion 5; held again, layer over
+  decision 1.
+- the split's copy of the approved version (question 9): sits on Lem's read "the parts of a split
+  feature get the approved mockup in their briefs", which his Approve took (`directions.md`);
+  closed, at the cause.
+- the resume's carry of the versions (question 10): held again.
+- the standing text of the landing's jobs (question 11): sits on criterion 8; held again.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task: the rules two tasks share (the approved version named by
+`directions.md`, its three readers, the known limit of the release before's cleanup); task 1 (the
+review forms, the private Inbox, what each result decides); task 2 (path A only, the reading of
+a version's end and its unit case); task 3 (the order task 1 (b) proved); task 4 (the cleanup's
+reader, the split's copy, the resume's carry, the cases from a folder on disk); task 5 (the round
+at the entry of the questions on the thing, no question after a fast-track move, step 4 from the
+mockup and his notes, `brainstorm.md` and the brief line out); task 6 (`prompts/landing.md`,
+`merge_facts.TASK_FILES`); decisions 1, 2 and 5; criterion 5's test line.
