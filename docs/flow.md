@@ -26,6 +26,7 @@ Unless the task is [autonomous](when-lem-needs-you.md#an-autonomous-task), Lem a
   You merge it.
 
 For someone else’s ticket, the same question asks you to approve its criterion.
+There, **n** means no, and Lem asks what the criterion must say. Type “standard” to take the standard track.
 If the builder finds that the change needs more work, Lem switches to the standard track.
 
 ## The standard track
