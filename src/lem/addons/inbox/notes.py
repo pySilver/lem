@@ -1,8 +1,8 @@
 """The owner's notes on the night's and the retro's told files, taken back into their items at
 each look of the board server at the Inbox (the plan of 2026-12-05, task 6; criterion 8).
 
-The look asks it before its early return when nothing waits, beside the weekly digest
-(`workspace.tick`), so a quiet repository takes them too, after the night's or the retro's
+The look asks it first, before its early return when nothing waits (`workspace.tick`), so a
+quiet repository takes them too, after the night's or the retro's
 session has closed. It reads the Inbox only while a told send has an undecided item
 (`addons/proposals/notes_open.py`), never for a told file the review thread carried, whose notes
 come with the owner's picks (`picks.py`), and only an Inbox that runs: one that does not leaves the
@@ -14,24 +14,43 @@ stays the same.
 """
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import httpx
 
-from lem.addons.inbox import asks_port, client, digest_store, door, effects
+from lem.addons.inbox import asks_port, client, door, effects
 from lem.addons.proposals import notes_open, noting
 from lem.kernel.errors import Fault, Refusal
 
 if TYPE_CHECKING:
     import datetime as dt
+    from pathlib import Path
 
     from lem.ports.plannotator_threads import Thread
     from lem.store.places import Workspace
 
 LOGGER = logging.getLogger(__name__)
 STEP = "the owner's notes"
-SAID = digest_store.Said()
+
+
+@dataclass(slots=True)
+class Said:
+    """The last fault line of each state folder that this process's log has, so that a fault
+    that stays is in the log once and not at each look."""
+
+    lines: dict[Path, str] = field(default_factory=dict)
+
+    def new(self, state: Path, line: str | None) -> bool:
+        """Keep `line` as the state folder's last fault (None: no fault now); whether it is a
+        fault the log does not have yet."""
+        before = self.lines.pop(state, None)
+        if line is not None:
+            self.lines[state] = line
+        return line is not None and line != before
+
+
+SAID = Said()
 
 
 @dataclass(frozen=True, slots=True)

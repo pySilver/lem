@@ -3,8 +3,8 @@ look of the board server at the Inbox (`docs/plans/2026-12-13-review-picks-keep-
 4; decision 12 of `docs/plans/2026-12-13-periodic-review-one-message.md`).
 
 The look asks it after the owner's notes, before its early return when nothing waits
-(`before.py`), so a quiet repository takes his Keep or Drop too, between two retros. It reads the
-Inbox only while a review that is not closed holds a question with a key and no saved answer
+(`workspace.tick`), so a quiet repository takes his Keep or Drop too, between two retros. It reads
+the Inbox only while a review that is not closed holds a question with a key and no saved answer
 (`review_picks.reads`), and only an Inbox that runs: one that does not leaves the picks for the
 first look after it starts, or for `lem proposals review`. The read and its writes are
 `addons/proposals/review_picks.py`. Each answer saved as not taken is one line in the server's log,
@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import httpx
 
-from lem.addons.inbox import client, digest_store, door, effects, notes
+from lem.addons.inbox import client, door, effects, notes
 from lem.addons.proposals import review_picks
 from lem.kernel.errors import Fault, Refusal
 
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 STEP = "the owner's picks"
-SAID = digest_store.Said()
+SAID = notes.Said()
 
 
 def step(

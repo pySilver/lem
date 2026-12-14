@@ -14,8 +14,7 @@ that reply carried and no take read, as the Inbox's record of the ask's message 
 reply stays unhandled, and `lem ask show` lists it, until the session took each
 (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4;
 `docs/plans/2026-12-04-answered-reply-clears.md`, decision 4 of the task). The answer keeps the
-moment the Inbox took that reply (`Answer.sent_at`), read from the ask's thread, where the weekly
-digest's count of his waits ends the wait (`addons/inbox/waited.py`). A question answered
+moment the Inbox took that reply (`Answer.sent_at`), read from the ask's thread. A question answered
 or withdrawn before records nothing and its answer on record is said, with where it came from,
 which the session says in the thread; with `--reply`, the question keeps that reply as read, so
 no later read gives his words in it again, but only when the Inbox's record of the question
