@@ -43,8 +43,10 @@ it touches, and look for these in the lines the change wrote or that sit next to
    backlog folder, in the item format of rule 6, `worth: later`, committed as `docs(backlog):`. A
    refactor or a removal of code outside the task over the bar is one of those items, never a fix
    of yours. One under the bar you neither fix nor file: it is a line of "Seen, not filed", a
-   bullet of its own in the one form `` - `PLACE`: TITLE; under: REASON ``. You file no item with
-   `worth: no`. You ask nobody.
+   bullet of its own in the one form `` - `PLACE`: TITLE; under: REASON ``: the TITLE gives who
+   meets the input, how it occurs, what happens and what limits the harm, since the Jev model
+   reads the line only up to `under:`, and the REASON says why it stays under the bar. You file
+   no item with `worth: no`. You ask nobody.
 6. **The task's own item.** When `polish.json` gives `item`, the task was started from that
    backlog item and did its work. When the branch still holds it, remove it as "The removal of the
    task's item" (`landing-item.md`) says, in a commit of its own.
@@ -69,8 +71,10 @@ lists of their own. "Fixed on
 the way": one line for each defect you fixed, with the file, the commit and what was wrong.
 "Seen, not filed": one line for each of the others you did not file, with the path of the open
 item that names it, and that item's task when another open task's branch adds it, or, for one
-under the bar, its bullet `` - `PLACE`: TITLE; under: REASON ``. "Filed in the backlog": each item you filed, by its first line, its file and
-its `worth`. Leave its stories, charts and picture links as they are.
+under the bar, its bullet of step 5, as `` - `src/app/views.py:title`: a person who reads the
+page's HTML finds a `title` attribute that repeats the column's name, and the page itself shows
+the name once; under: it confuses no user of the page ``. "Filed in the backlog": each item you
+filed, by its first line, its file and its `worth`. Leave its stories, charts and picture links as they are.
 Before the review reads the tip, the review's read gives the Jev model each `under:` line of
 "Seen, not filed" in `report.md`; a line it reads over the bar stops the read once, and its defect
 gets a `worth: later` item in a commit and leaves the list, or the line stays with its reason.

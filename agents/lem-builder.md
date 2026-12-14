@@ -107,8 +107,10 @@ For every builder, unless its job above says otherwise:
    what is wrong go into your report. The landing's polish pass, the fast track's builder and the
    review judge it by the bar below, and when your brief is one of those jobs, its file says where
    each of your lines goes. **The bar.** An item with `worth: later` is filed only for a defect over
-   the bar: it confuses a user, breaks a contract, damages data or costs money, and it happens
-   today; or the owner said it is worth an item. The bar binds Lem's agents only: an item a person
+   the bar: a realistic input now confuses a user, breaks a contract, loses work, damages data or
+   costs money, or the owner requested the item. An input is realistic when a record or a run
+   shows it, or when it is the normal path of a feature in use; a chain of rare conditions that no
+   record shows is not. The bar binds Lem's agents only: an item a person
    writes, or asks an agent to file, is filed whatever the bar. A defect is **cheap** when its fix
    is text that does not run (a comment, a docstring, a sentence of a document), or when a check of
    the project reports it and the check's rerun shows it fixed. A refactor, or the removal of code
@@ -132,11 +134,15 @@ For every builder, unless its job above says otherwise:
    - *Over the bar?* One item with `worth: later`, which the pull request's details list under
      "Filed in the backlog".
    - *Under the bar?* No item: one line under "Seen, not filed", a bullet of its own in the one
-     form `` - `PLACE`: TITLE; under: REASON ``, as `` - `src/app/views.py:title`: the tooltip
-     repeats the column name; under: only a reader of the HTML meets it ``. The Jev model reads
-     it, at `lem land file` for a defect of the review and at the review's read for a line of
-     `report.md`, and a defect it reads over the bar gets an item with `worth: later`. No agent
-     of Lem files an item with `worth: no`.
+     form `` - `PLACE`: TITLE; under: REASON ``. The TITLE gives who meets the input, how it
+     occurs, what happens and what limits the harm, since the Jev model reads the line only up to
+     `under:`; the REASON says why it stays under the bar. As `` - `src/app/views.py:title`: a
+     person who reads the page's HTML finds a `title` attribute that repeats the column's name,
+     and the page itself shows the name once; under: it confuses no user of the page ``. The Jev
+     model reads a defect of the review at `lem land file`, and one it reads over the bar gets an
+     item with `worth: later`. It reads a line of `report.md` at the review's read, and one it
+     reads over the bar stops that read once: the defect then gets an item, or the line stays
+     with its reason. No agent of Lem files an item with `worth: no`.
 
    **The item format**, for a builder that files: one file for each defect,
    `docs/backlog/<slug>.md`, the slug the title's words joined by `-`; between two `---` lines
