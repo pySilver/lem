@@ -24,14 +24,7 @@ if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
 ENSURE = "lem serve ensure"
-
-
-def release_of(found: claude_installs.Install) -> str:
-    """The release of an install: its folder's manifest, else the list's version."""
-    manifest = Path(found.folder or "") / versions.MANIFEST
-    if found.folder and manifest.is_file():
-        return versions.version_of(found.folder)
-    return found.version or "an unknown version"
+UNKNOWN = "an unknown version"
 
 
 def which_older(theirs: str, server: str) -> str:
@@ -47,7 +40,7 @@ def install_row(
 ) -> Row | None:
     """The row of one repository and the install it gets; None when it runs the server's
     release."""
-    theirs = release_of(found)
+    theirs = claude_installs.release(found) or UNKNOWN
     if theirs == server:
         return None
     scope = "user" if found.scope == "managed" else found.scope

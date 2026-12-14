@@ -3,8 +3,9 @@ draws in the browser from the facts the server gives it here. The server knows w
 (a look at GitHub that failed, a task's file that does not read), when it read the workspace's
 files, when it last looked at GitHub, and which open pull requests a missed look starves
 (`starved.py`); only the browser knows whether its stream is up and how much time passed since.
-With no pull request open the board asks GitHub nothing, and the sign's details say so in place
-of the last look's age. At the footer's right end stands the release of the Lem that serves the
+With no pull request open the board looks at no pull request, and the sign's details say so in
+place of the last look's age; its hourly look at Lem's releases (`board/release_look.py`) is no
+look at a pull request. At the footer's right end stands the release of the Lem that serves the
 board, which the server reads once at its start."""
 
 from typing import TYPE_CHECKING, NamedTuple
@@ -18,7 +19,7 @@ if TYPE_CHECKING:
 
 DEMO = "example tasks: no forge is asked"
 NOT_ASKED = "GitHub not asked yet"
-IDLE = "no pull request is open; the board asks GitHub nothing"
+IDLE = "no pull request is open; the board looks at none"
 
 
 class Trouble(NamedTuple):

@@ -1,7 +1,7 @@
 """The life of the board server: its facts in `serve.json` while it runs, and beside it its
 loops (`turns.py`), none of whose failures ends it: the duties, the watch that keeps each
-workspace's board (`pages/observations.py`), the look at its own install (`handover.py`), and the
-Inbox's when it is on.
+workspace's board (`pages/observations.py`), the look at its own install (`handover.py`), the look
+at Lem's releases on GitHub (`release_look.py`), and the Inbox's when it is on.
 """
 
 from contextlib import asynccontextmanager
@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import anyio
 
 from lem.board import facts as server_facts
-from lem.board import handover, serve_file, turns
+from lem.board import handover, release_look, serve_file, turns
 from lem.board.duties import runner
 
 if TYPE_CHECKING:
@@ -52,10 +52,16 @@ def turns_of(
     app: Starlette, home: Path, watches: tuple[turns.Turn, ...]
 ) -> list[turns.Turn]:
     """The loops of the server's life, with the app's own `watches` (the watch of the boards);
-    the look at its install is the app's, whose answer says why it was replaced."""
+    the look at its install is the app's, whose answer says why it was replaced; the look at
+    Lem's releases is the Mac's."""
     looks = handover.watching(home)
     app.state.handover = looks
-    found = [runner.turn(home), *watches, handover.turn(looks)]
+    found = [
+        runner.turn(home),
+        *watches,
+        handover.turn(looks),
+        release_look.turn(home),
+    ]
     inbox = getattr(app.state, "inbox_turn", None)
     if inbox is not None:
         found.append(inbox)

@@ -15,11 +15,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   simple things complicated". (2026-11-16)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
-- **One Lem for one repository; across the repositories of the Mac, only the scan and the wait
-  for the plan limit.** "lem should work per project and I want it also run a global cross-project
-  (singleton) scan too". The wait holds the opens of every repository, reads their task sessions,
-  and reads only the time and the model of the newest replies in all Claude Code transcripts.
-  (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07, 2026-12-11)
+- **One Lem for one repository; across the repositories of the Mac, only the scan, the wait for
+  the plan limit and the update of Lem on his confirm.** "lem should work per project and I want it
+  also run a global cross-project (singleton) scan too". The wait holds the opens of every
+  repository, reads their task sessions, and reads only the time and the model of the newest
+  replies in all Claude Code transcripts. The update reaches each install of Lem's plugin on the
+  Mac. (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07, 2026-12-11, 2026-12-13)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
@@ -342,12 +343,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 ## The board and the pages for him
 
 - **Lem's board is the monitor, and it is a view: one row for each task and one for each line of
-  an open that waits for him, and no form and no button answers, starts or merges.** A task's row
-  links to the task's session at the Mac and its thread in the Inbox on the phone; a line's row
-  links to the session that asks it at the Mac, and on the phone reads that the line waits in that
-  session at the Mac. Lem makes no card on the Plannotator Board and reads none: a move there tells
-  no agent, and "The board is a fragile part of integration". (2026-11-14, 2026-12-01, 2026-12-05,
-  2026-12-13)
+  an open that waits for him, and no form and no button answers, starts or merges; one button
+  installs a newer release of Lem on his confirm.** A task's row links to the task's session at
+  the Mac and its thread in the Inbox on the phone; a line's row links to the session that asks it
+  at the Mac, and on the phone reads that the line waits in that session at the Mac. Lem makes no
+  card on the Plannotator Board and reads none: a move there tells no agent, and "The board is a
+  fragile part of integration". (2026-11-14, 2026-12-01, 2026-12-05, 2026-12-13)
 - **A question of a task has one place, and the moment decides it. In a talk he is in: one simple
   question is a line in the terminal of that session, the criteria for his yes are one Plannotator
   page over that session, and several questions with context are the task's thread in the Inbox,

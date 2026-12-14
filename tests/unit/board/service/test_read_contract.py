@@ -44,13 +44,16 @@ REFUSED = f"http://127.0.0.1:{MAIN}/"
 
 # The routes of the board that may answer a method other than GET and HEAD, each with the
 # methods it may answer. A route of the list need not exist: `/api/busy` is on this branch, and
-# commit 1cdc1ce84 of `main` removes it, after which its line is no longer needed.
+# commit 1cdc1ce84 of `main` removes it, after which its line is no longer needed. `/api/update`
+# carries the overlay's GET and the owner's confirm of the update of Lem, the board's second
+# act by his word of 2026-12-13 (`test_only_the_owners_confirm_starts_the_update`).
 WRITES = {
     "/api/server/stop": {"POST"},
     "/{host}/{workspace}/tasks/{slug}/session": {"POST"},
     "/{host}/{workspace}/lines/{session}/session": {"POST"},
     "/{peer}/{workspace}/agterm/{session}": {"POST"},
     "/api/busy": {"GET", "HEAD", "POST"},
+    "/api/update": {"GET", "HEAD", "POST"},
 }
 READS = {"GET", "HEAD"}
 FORM = re.compile(r"<\s*form\b", re.IGNORECASE)
@@ -169,6 +172,76 @@ def test_door_lets_in_only_the_request_its_listener_reads(
         assert "<html" not in answer.text.lower()
     assert calls == ([(board.checkout, SLUG, "local")] if knock.acts else [])
     assert tasks.read(board.state, SLUG) == before
+
+
+UPDATE = "/api/update"
+# The owner's confirm as the overlay sends it: the release and the digest of the plan it showed.
+CONFIRM = b'{"to": "0.4.33", "plan": "0123456789abcdef"}'
+CONFIRMED = ["update", "--to", "0.4.33", "--plan", "0123456789abcdef", "--yes"]
+
+
+@dataclass(frozen=True)
+class Update:
+    """One request at the update's routes: its method and path, the client and the `Origin` it
+    comes with, the status it gets, and whether it starts `lem update`."""
+
+    method: str
+    path: str
+    client: str
+    origin: str | None
+    status: int
+    starts: bool = False
+
+
+@pytest.mark.parametrize(
+    "asked_for",
+    [
+        pytest.param(Update("GET", UPDATE, "127.0.0.1", None, 200), id="overlay"),
+        pytest.param(
+            Update("GET", f"{UPDATE}/state", "127.0.0.1", None, 200), id="state"
+        ),
+        pytest.param(
+            Update("POST", UPDATE, "127.0.0.1", "http://other.example", 403),
+            id="confirm-foreign-origin",
+        ),
+        pytest.param(
+            Update("POST", UPDATE, "192.0.2.1", LOCAL, 403), id="confirm-not-local"
+        ),
+        pytest.param(
+            Update("POST", UPDATE, "127.0.0.1", LOCAL, 200, starts=True), id="confirm"
+        ),
+    ],
+)
+def test_only_the_owners_confirm_starts_the_update(
+    board: Board, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, asked_for: Update
+) -> None:
+    """Criterion 3 of the update of Lem (docs/plans/2026-12-13-board-offers-the-new-release-
+    with-its-changelog.md): the overlay's body and the update's state, which a click on Update
+    and an open overlay ask for, start no `lem update`; a confirm from a foreign origin or a
+    client that is not local is refused and starts none; the owner's confirm from his page
+    starts `lem update` with the release and the plan he confirmed, and `--yes`. A stand-in
+    `lem update` writes the words it got and names its attempt."""
+    started = tmp_path / "started"
+    stand_in = tmp_path / "lem"
+    stand_in.write_text(
+        f"#!/bin/sh\necho \"$@\" > {started}\necho 'attempt: 20261214T090000Z-abcdef' >&2\n",
+        encoding="utf-8",
+    )
+    stand_in.chmod(0o755)
+    monkeypatch.setattr(
+        "lem.board.acts.update_start.command_of", lambda _environ: stand_in
+    )
+    headers = {} if asked_for.origin is None else {"Origin": asked_for.origin}
+    sent = CONFIRM if asked_for.method == "POST" else None
+    got = board.main((asked_for.client, 50000)).request(
+        asked_for.method, asked_for.path, content=sent, headers=headers
+    )
+    assert (got.status_code, started.is_file()) == (
+        asked_for.status,
+        asked_for.starts,
+    ), got.text
+    if asked_for.starts:
+        assert started.read_text(encoding="utf-8").split() == CONFIRMED
 
 
 def methods_only_read(board: Board) -> None:

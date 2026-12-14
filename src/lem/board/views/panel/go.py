@@ -1,4 +1,4 @@
-"""The click that goes to a task's session (the board's one act, `acts/session.py`), on a row of
+"""The click that goes to a task's session (the board's first act, `acts/session.py`), on a row of
 Waits for you and on a task's header: on a page of this Mac to its live session, or to one it
 opens first when none carries it; through the tailnet door only the open of a session the task
 lacks, at the Mac; on a page a joined board relays to this Mac, to that machine's session."""

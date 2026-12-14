@@ -1,6 +1,6 @@
-"""Where the owner answers, as the page shows it: the one act the board takes (`Go`, a click that
-goes to the task's session at the Mac, opened first when none carries it), a line he could type
-in a session, and a line of where he answers."""
+"""Where the owner answers, as the page shows it: the act the board takes on a task (`Go`, a
+click that goes to the task's session at the Mac, opened first when none carries it), a line he
+could type in a session, and a line of where he answers."""
 
 from typing import Literal
 

@@ -2,6 +2,7 @@
 
 from typing import TYPE_CHECKING
 
+from lem.board import release_look
 from lem.board.duties.memory import MEMORY
 from lem.board.inputs.parts import Note
 
@@ -14,14 +15,15 @@ if TYPE_CHECKING:
 def revision(state: Path) -> str:
     """The duty results that appear on the current workspace's pages: the problems as its
     status bar shows them (`MEMORY.problems_of`), a failed loop of the server too, the merges
-    the server runs and the last word of each, so that each one that comes or goes moves the
-    board's version."""
+    the server runs and the last word of each, and the newer release of Lem its notice shows
+    (`release_look.HELD`), so that each one that comes or goes moves the board's version."""
     checkout = state.parent.parent
     kept = MEMORY.of(checkout)
     shown = (
         MEMORY.problems_of(checkout),
         sorted(kept.running()),
         kept.said.copy(),
+        release_look.HELD.mark,
     )
     return repr(shown) if any(shown) else ""
 

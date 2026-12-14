@@ -19,7 +19,7 @@ The board sends no notifications. The [Plannotator Inbox](#answer-from-the-inbox
 your phone.
 When the computer sleeps, the phone cannot open the board.
 
-The board on the phone only shows. A row of a task that waits links to the task's thread in
+The board on the phone answers no question. A row of a task that waits links to the task's thread in
 [your Inbox](#answer-from-the-inbox) when the board server sent the question of the row there,
 or moved its talk there [when you left the Mac](when-lem-needs-you.md#when-you-leave-the-mac).
 It links there too when the task sent a page of questions of its talk. Answer each question of the

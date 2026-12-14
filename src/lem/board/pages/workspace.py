@@ -2,11 +2,14 @@
 records, settings, sessions, merge bases and lines of an open as kept, every other task's branch
 as kept, and the branch of the task the page opens at one read of its tip: the one its stamp
 read (`stamps.py`), so that the page's token names the commit it shows. Its facts are the
-board's when the board read them at that commit, else read at the request."""
+board's when the board read them at that commit, else read at the request. The newer release of
+Lem is the one the server's look holds (`release_look.HELD`), on a page of this board alone: a
+page it renders for a joined board shows none (`Viewer.relayed`)."""
 
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from lem.board import release_look
 from lem.board.duties import queue
 from lem.board.duties.memory import MEMORY
 from lem.board.pages import stamps, viewer
@@ -52,6 +55,7 @@ def read(
         ),
         queue_failures=queue.failures(MEMORY.of(space.checkout).problems.copy()),
         running=MEMORY.of(space.checkout).running(),
+        release=None if drawn.viewer.relayed else release_look.HELD.shown,
     )
 
 

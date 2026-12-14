@@ -1,4 +1,4 @@
-// The board's one act: a click that goes to a task's session (a row's verb, a task's header).
+// The board's first act: a click that goes to a task's session (a row's verb, a task's header).
 // agterm gives a page served over http no bridge, so the page asks the
 // server at the address the click names (data-agterm-to-param): the task's own `/session`, where the
 // server selects the task's session in agterm, or opens one first when none carries it, and through

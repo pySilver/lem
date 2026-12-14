@@ -1,0 +1,22 @@
+{# The body of the update's overlay (GET /api/update): the notes of each newer release, newest first, the
+commands of the update in their order, the installs it leaves, and the confirm, or the steps by hand in
+its place. The confirm names the release and the digest of the plan that this body shows. #}
+<div class="up-offer" id="update-offer"{% if body.confirm %} data-update-to="{{ body.target }}" data-update-plan="{{ body.plan }}"{% endif %}>
+<h2 class="up-title">{{ body.head }}</h2>
+{% for note in body.notes %}
+<section class="up-note" id="update-note-{{ note.tag }}">
+<h3>{{ note.title }}</h3>
+<div class="md up-md" data-controller="markdown" data-markdown-key-value="{{ note.tag }}"><template>{{ note.body }}</template></div>
+</section>
+{% endfor %}
+{% if body.behind %}<p class="up-said">Lem's app is at the newest release. These installs of its plugin are behind:</p>
+<ul class="up-behind">{% for line in body.behind %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+{% if body.said %}<p class="up-said">{{ body.said }}</p>{% endif %}
+{% if body.steps %}<p class="up-said">{{ body.steps_said }}</p>
+<ol class="up-steps" id="update-steps">{% for step in body.steps %}<li><code>{{ step.typed }}</code><small>{{ step.name }}</small></li>{% endfor %}</ol>{% endif %}
+{% if body.hand %}<p class="up-said">{{ body.steps_said }}</p>
+<ol class="up-steps up-hand" id="update-hand">{% for step in body.hand %}<li>{% if step.command %}<code>{{ step.command }}</code>{% endif %}<small>{{ step.said }}</small></li>{% endfor %}</ol>{% endif %}
+{% if body.left %}<p class="up-said">The update leaves these as they are:</p>
+<ul class="up-left" id="update-left">{% for one in body.left %}<li><b>{{ one.name }}</b>: {{ one.why }}{% if one.command %} <code>{{ one.command }}</code>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if body.confirm %}<div class="up-acts"><button class="btn go" id="update-confirm" type="button" data-action="update#confirm">{{ body.confirm }}</button></div>{% endif %}
+</div>

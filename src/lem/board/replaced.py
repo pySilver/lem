@@ -34,25 +34,14 @@ if TYPE_CHECKING:
 
     from lem.board.facts import Facts
 
-# The part of a path that names a Homebrew keg of Lem: `PREFIX/Cellar/lem/VERSION/...`.
-KEG = "/Cellar/lem/"
 LEM = "lem"
 OPT = Path("opt") / LEM
 COMMAND = Path("bin") / LEM
 
 
-def keg_of(package: Path) -> tuple[Path, Path] | None:
-    """Homebrew's prefix and the keg that hold the package folder `package`, or None."""
-    prefix, keg, rest = str(package).partition(KEG)
-    if not keg:
-        return None
-    version = rest.split("/", 1)[0]
-    return Path(prefix), Path(f"{prefix}{KEG}{version}")
-
-
 def moved(package: Path) -> str | None:
     """Why Homebrew's `opt/lem` names another keg than the one of `package`, or None."""
-    found = keg_of(package)
+    found = paths.keg_of(package)
     if found is None:
         return None
     prefix, keg = found
@@ -99,7 +88,7 @@ def successor(
     """The installed Lem's `lem` by a path an update keeps: Homebrew's for a keg; for a build
     of `main`, the first installed app's `lem` on the search path of `environ`, or None with
     none; else the one beside the Python `executable`."""
-    found = keg_of(package)
+    found = paths.keg_of(package)
     if found is not None:
         return found[0] / OPT / COMMAND
     if switch.package_build(str(package), environ) is not None:

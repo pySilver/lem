@@ -2,8 +2,95 @@
 
 ## Update
 
-An update brings the newest release of Lem. Update the app and the plugin together, the app
-first:
+An update brings the newest release of Lem to the app and to each install of its plugin on this
+Mac. Do it from the board, or with `lem update` in a terminal. Both do the same steps.
+
+### From the board
+
+When the app or an install of the plugin is older than the newest release, the sidebar of the
+board shows a notice, such as "Lem 0.4.33 is ready", with the button **Update**.
+
+1. Click **Update**. An overlay shows the notes of each release that is newer than your app,
+   the newest first. Then it shows the commands of the update in their order, and the installs
+   that the update does not change.
+2. Click **Update to 0.4.33**. Nothing installs before this click, and a closed overlay runs
+   nothing.
+3. The overlay shows each step with its command and its state: `waits`, `runs`, `done`,
+   `failed` or `not run`.
+
+After the step of the app, the board server gives its board to the new release when its merges
+end. While the merges run, the overlay names them. After the last step, the page loads again and
+shows the new release with no notice. When the board does not restart in two minutes, the overlay
+gives `lem serve ensure`. Run that command in a terminal.
+
+The board server asks GitHub for the releases of Lem one time in an hour at most, and never when a
+page loads. When GitHub does not answer, the page shows no error and keeps the notice of the last
+answer. The notice is only on the board of this Mac: a page of a
+[joined computer](two-computers.md) shows none. To update that computer, run `lem update` there.
+
+### With `lem update`
+
+```bash
+lem update
+```
+
+`lem update` asks GitHub for the releases, and prints the notes and the commands. Type `y` to
+start. It says each step as it ends, and stops at the first step that fails. When each install is
+at the newest release, it says so and runs nothing. `lem update --yes` asks no question. Without a
+terminal, `lem update` stops if you do not add `--yes`.
+
+On a Mac that [runs main](main.md), and from a clone of Lem's source, Lem asks GitHub for no
+release and shows no notice, and `lem update` stops.
+
+### The steps
+
+The update does a step only for an install that is older than the newest release, in this order:
+
+1. `brew upgrade pySilver/tap/lem` for the app. The tasks that run continue, and the keg of the
+   older release stays until your next `brew cleanup`.
+2. `claude plugin marketplace update lem`, when a step of the plugin in Claude Code follows.
+3. `claude plugin update lem@lem --scope user` for your user.
+4. `claude plugin update lem@lem --scope project`, or `--scope local`, in the folder of each
+   repository that has such an install.
+5. For Lem in Codex: `codex plugin marketplace remove lem` when Codex has the marketplace `lem`,
+   then `codex plugin marketplace add pySilver/lem --ref v0.4.33` and `codex plugin add lem@lem`.
+   When this Mac has no `codex` program, there is no step for Codex.
+
+A step that fails stops the update. The overlay and `lem update` show its command, marked
+`failed`, with the words of the command, and the steps after it as `not run`. A step that ends
+with no error but leaves its install at a different release also fails. When the app stays at
+the older release in this way, run `brew update`, then the update again. While an install is
+behind, the notice stays. Click
+**Update** again, or run `lem update` again: the update does only the steps of the installs that
+are still behind.
+
+When Lem's marketplace in Claude Code still names the older release, the update stops before a
+plugin changes: the new release is not complete yet. Do the update again later.
+
+One update runs at a time. A second **Update to 0.4.33**, or a second `lem update`, starts nothing,
+and the overlay shows the steps of the update that runs.
+
+### What the update does not change
+
+The update changes only installs of Lem from Lem's own GitHub repository, `pySilver/lem`. The
+overlay and `lem update` list each other install, and its reason:
+
+- An install from a different repository, such as your fork, with the command that updates it by
+  hand.
+- An install in a repository whose folder is gone.
+- An install whose release Lem cannot read, with the command that updates it by hand.
+
+When Lem cannot read the list of plugins of Claude Code or of Codex, `lem update` stops before a
+step, and the overlay shows the reason and the commands to type by hand.
+
+When your app is not from Homebrew, the update runs no step. The overlay and `lem update` show
+the notes and the commands to type by hand, and the overlay has no confirm. Install the new
+release the same way as the app. [Install](install.md) gives only the Homebrew install. When you
+also install the app with Homebrew, the older app stays first on your `PATH` until you remove it.
+
+### By hand
+
+These are the commands of the update, the app first:
 
 ```bash
 brew upgrade pySilver/tap/lem
@@ -19,17 +106,19 @@ When your Claude Code settings have the `Read` rule of an older `lem doctor`, su
 Lem. Put the rule that `lem doctor` gives now, such as `Read(//opt/homebrew/*/lem/**)`, in its
 place.
 
-A new session loads the new plugin and replaces the board server. The board shows no note about
-the update. Update the plugin in each repository: one board server serves them all. `lem doctor`
-shows each one you missed.
+A new session loads the new plugin and replaces the board server. Update the plugin in each
+repository: one board server serves them all. `lem doctor` shows each one you missed.
 
 With [Lem's plugin for Codex](install.md#set-up-codex), `lem doctor` also gives the
 line that installs the plugin of the new release in Codex.
 
+### The board server after an update
+
 From the release after 0.4.2, the board server also replaces itself a few seconds after an
 update removes or changes its files. This occurs when:
 
-- `brew upgrade` removes or replaces the keg of the server's release.
+- `brew upgrade` removes or replaces the keg of the server's release, or points
+  `opt/lem` to a new keg.
 - `brew upgrade python@3.14` removes the Python that the server runs on.
 - An upgrade of a uv tool writes a new release into the server's folder.
 
@@ -37,6 +126,8 @@ The server starts `lem serve ensure` of the installed Lem. If it finds no instal
 writes the cause in `serve.log` and continues to serve what it can. The server also gives its
 board to the install that the switch of [Run main](main.md) names. In each case, the server first
 waits until its merges end.
+
+### About releases
 
 - **The app and the plugin can have different releases.** No command and no hook of Lem stops for
   this, and Lem opens a Codex task session also when Lem's plugin for Codex has a different
