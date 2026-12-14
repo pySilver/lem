@@ -43,7 +43,7 @@ class Install(msgspec.Struct, frozen=True, kw_only=True):
 
 class Installs(msgspec.Struct, frozen=True, kw_only=True):
     """The facts of this Mac: the release of Lem's app, and each install of its plugin that the
-    update takes, each with a release that reads."""
+    update takes, each with a release that reads, or None for a half-done update of Codex."""
 
     app: str
     plugins: tuple[Install, ...] = ()

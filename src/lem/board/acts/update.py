@@ -7,8 +7,8 @@ page updates the Mac whose board serves it.
 - `GET /api/update`: the body of the update's overlay (`templates/update_body.html`), from what the
   update offers this Mac now (`app/update/offer.py`). It asks GitHub nothing; it reads the
   installs, which runs Codex's lists, so only a click on Update asks for it. It installs nothing.
-- `POST /api/update`, with `{"to": NUMBER, "plan": DIGEST}`: the confirm. It is refused, as the one
-  act is, unless it comes from the board's own page on this Mac or through the door
+- `POST /api/update`, with `{"to": NUMBER, "plan": DIGEST}`: the confirm. It is refused, as the
+  session act is, unless it comes from the board's own page on this Mac or through the door
   (`listener.act_refusal`); else it starts `lem update --to NUMBER --plan DIGEST --yes`
   (`update_start.py`) and answers `{"attempt": ID}`, the run it started or the one that holds
   the lock. A start that failed, or said no first line in time, answers `{"said": WHY}`.

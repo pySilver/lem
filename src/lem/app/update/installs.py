@@ -139,7 +139,8 @@ def codex_install(codex: Codex | None) -> Install | None:
 
 
 def installs_of(mac: Mac) -> Installs:
-    """The installs of `mac` that the update takes, each with a release that reads."""
+    """The installs of `mac` that the update takes, each with a release that reads, or None
+    for a half-done update of Codex."""
     claude = tuple(
         Install(name=one.name, version=one.version)
         for one in mac.claude
