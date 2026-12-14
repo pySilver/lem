@@ -202,3 +202,70 @@ def test_his_typed_words_on_a_version_are_read_by_the_version_s_rule(
     assert [one.number for one in took.recorded] == [1]
     assert (answer.picked, answer.note) == ((mockup_end.CHANGE,), NOTE)
     assert fake.states[sent] == "superseded"
+
+
+# Must-fix 1 of the landing's review 1: his note with no pick on a version in the Inbox is his first
+# answer, "Change it", though the Inbox holds the question open; so his words typed in the session
+# before the session took that reply are refused with the reply's id, and record nothing, and the
+# take of the reply then records his note.
+def test_his_typed_words_wait_for_his_earlier_note_on_the_version_in_the_inbox(
+    tmp_path: Path,
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    world.task(checkout)
+    fake = FakePlannotator(session=world.SESSION)
+    version = version_put(checkout, fake)
+    assert version.receipt is not None
+    reply = fake.owner_reply(version.receipt.thread_id, NOTE)
+    key = f"{version.id}/1"
+
+    with pytest.raises(Refusal) as refused:
+        took_typed.took(
+            checkout, world.SLUG, Typed(question=key, words=mockup_end.RIGHT), fake
+        )
+    left = world.ask_of(checkout).questions[0]
+    took_inbox.took(checkout, world.SLUG, reply, fake)
+
+    assert refused.value.code == "inbox-answer-first"
+    assert f"--inbox {reply}" in refused.value.fix
+    assert (left.state, left.answer) == ("open", None)
+    answer = world.ask_of(checkout).questions[0].answer
+    assert answer is not None
+    assert (answer.picked, answer.note) == ((mockup_end.CHANGE,), NOTE)
+
+
+# Must-fix 2 of the landing's review 1: his typed label with a final period names that option, on a
+# version that waits and after his bare "Change it" in the Inbox alike.
+def test_his_typed_label_with_a_final_period_is_that_answer(tmp_path: Path) -> None:
+    waits = world.workspace(tmp_path / "waits")
+    world.task(waits)
+    fake = FakePlannotator(session=world.SESSION)
+    version = version_put(waits, fake)
+    took_typed.took(
+        waits,
+        world.SLUG,
+        Typed(question=f"{version.id}/1", words=f"{mockup_end.RIGHT}."),
+        fake,
+    )
+    after_bare = world.workspace(tmp_path / "after-bare")
+    world.task(after_bare)
+    other = FakePlannotator(session=world.SESSION)
+    bared = version_put(after_bare, other)
+    assert bared.receipt is not None
+    sent = f"{bared.receipt.message_id}/{bared.questions[0].key}"
+    bare = ThreadAnswer(selected=(mockup_end.CHANGE,))
+    reply = other.owner_answers(bared.receipt.thread_id, {sent: bare}, "")
+    took_inbox.took(after_bare, world.SLUG, reply, other)
+    took_typed.took(
+        after_bare,
+        world.SLUG,
+        Typed(question=f"{bared.id}/1", words=f"{mockup_end.CANCEL}."),
+        other,
+    )
+
+    right = world.ask_of(waits).questions[0].answer
+    cancel = world.ask_of(after_bare).questions[0].answer
+    assert right is not None
+    assert cancel is not None
+    assert (right.picked, right.note) == ((mockup_end.RIGHT,), None)
+    assert (cancel.picked, cancel.note) == ((mockup_end.CANCEL,), None)

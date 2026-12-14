@@ -15,7 +15,11 @@ same way, a moved ask that carries the criteria's question too (`model/asks/move
 The one exception is his bare "Change it" on a version of the mockup (`Ask.mockup`), which
 the version's rule reads as no answer and the Inbox holds closed: his typed words are then read
 with that pick (`model/asks/mockup_end.py`, `typed`), so the notes he types in the session are
-taken, where a refusal would send him back to an Inbox answer that records nothing.
+taken, where a refusal would send him back to an Inbox answer that records nothing. And his
+reply with his own words and no pick after a version's message is his answer "Change it" by the
+version's rule (`mockup_end.read`), though the Inbox holds the question open with no sent answer:
+so his typed words wait for such a reply that no take handled too (`noted_reply`), and the
+refusal names that reply.
 
 A line or the criteria of a talk that no move took have no receipt, so his typed words there read
 no thread and need no Inbox that runs; a talk's page has its receipt (`Ask.at_mac`), so his words
@@ -24,7 +28,7 @@ for it read its thread first, as for any ask the Inbox took.
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import inbox_read
+from lem.app.asks import inbox_read, replies
 from lem.kernel.errors import Refusal
 from lem.model.asks import criteria_asks, made, mockup_end, moved_criteria
 
@@ -49,10 +53,9 @@ def sent_in(thread: Thread, ask: Ask, question: Question) -> ThreadQuestion | No
     return None if message is None else inbox_read.sent(message, question)
 
 
-def refusal(slug: str, key: str, found: ThreadQuestion) -> Refusal:
-    """The refusal of his typed words for the question `key` while the Inbox holds his sent
-    answer `found` to it, with the line that takes that answer first."""
-    reply = found.sent_reply_id
+def refusal(slug: str, key: str, reply: str | None) -> Refusal:
+    """The refusal of his typed words for the question `key` while the Inbox holds his answer
+    to it, which the reply `reply` sent, with the line that takes that answer first."""
     take = f"lem ask took {slug} --inbox {reply}" if reply else f"lem ask show {slug}"
     return Refusal(
         "inbox-answer-first",
@@ -75,21 +78,44 @@ def bare_change(ask: Ask, question: Question, found: ThreadQuestion) -> Pick | N
     return pick if mockup_end.bare(pick, question) else None
 
 
+def noted_reply(task: Task, thread: Thread, ask: Ask) -> str | None:
+    """The first reply of the owner in `thread` after the message of the version `ask` shows
+    that no take of `ask` handled and that holds his own words, his answer "Change it" by the
+    version's rule; None for an ask of no version, or with no such reply."""
+    if ask.mockup is None or ask.receipt is None:
+        return None
+    after = replies.owners_after(thread, ask.receipt.message_id, task.heard)
+    return next(
+        (
+            one.id
+            for one in after
+            if one.id not in ask.handled and inbox_read.own_words(one.body).strip()
+        ),
+        None,
+    )
+
+
 def checked(
     task: Task, ask: Ask, question: Question, plannotator: Plannotator
 ) -> Pick | None:
     """Refuse his typed words for `question` of `ask` while the Inbox holds his sent answer to
-    it, but his bare "Change it" on a version of the mockup, which it gives, for his typed
-    words to complete; a question that no longer waits, or an ask the Inbox never took, reads
-    no thread."""
+    it, or, on a version of the mockup, his reply with his own words that no take handled
+    (`noted_reply`); but his bare "Change it" on a version, which it gives, for his typed words
+    to complete. A question that no longer waits, or an ask the Inbox never took, reads no
+    thread."""
     if ask.receipt is None or question.state != OPEN:
         return None
-    found = sent_in(plannotator.thread(ask.receipt.thread_id), ask, question)
+    thread = plannotator.thread(ask.receipt.thread_id)
+    key = f"{ask.id}/{question.number}"
+    found = sent_in(thread, ask, question)
     if found is None:
+        noted = noted_reply(task, thread, ask)
+        if noted is not None:
+            raise refusal(task.slug, key, noted)
         return None
     sent = bare_change(ask, question, found)
     if sent is None:
-        raise refusal(task.slug, f"{ask.id}/{question.number}", found)
+        raise refusal(task.slug, key, found.sent_reply_id)
     return sent
 
 
@@ -135,4 +161,4 @@ def criteria_checked(
         for one in criteria_open(task, ask):
             found = sent_in(thread, ask, one)
             if found is not None:
-                raise refusal(task.slug, f"{ask.id}/{one.number}", found)
+                raise refusal(task.slug, f"{ask.id}/{one.number}", found.sent_reply_id)

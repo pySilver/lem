@@ -4,7 +4,8 @@ mockup (`Ask.mockup`), read by its own rule, as the criteria's answer is
 
 The ask has one `:::question` block with three options, "Change it", "It is right" and "Cancel the
 task" (`form_fault`). His notes on the version with no pick read as "Change it" with those notes,
-on a page, in an Inbox reply and typed in the session alike (`of_words`), where an ask of any other
+on a page, in an Inbox reply and typed in the session alike (`of_words`; a typed label with a final
+period, "It is right.", is that label, `label_of`), where an ask of any other
 kind takes a note with no pick as no answer (`picked.pick_of`): his notes give the next version,
 and so end this one. A pick of "It is right" or "Cancel the task" is that answer, with any notes
 beside it. A pick of "Change it" with no note is no answer, since it names nothing to change, and
@@ -141,6 +142,15 @@ def unnoted(ask: Ask, slug: str, pick: picked.Pick) -> unread.Unread:
     return unread.Unread(
         number=question.number, why=unread.why_of(question, found), reply=pick.reply
     )
+
+
+def label_of(question: Question, words: str) -> str:
+    """His typed `words` on the version's `question` with one final period taken off, when they
+    then name an option, its spaces and its case aside ("It is right."), so that they are that
+    answer; else his words as they are."""
+    bare_words = words.strip().removesuffix(".")
+    labels = {picked.spaced(option).casefold() for option in question.options}
+    return bare_words if picked.spaced(bare_words).casefold() in labels else words
 
 
 def of_words(question: Question, pick: picked.Pick) -> picked.Pick | None:

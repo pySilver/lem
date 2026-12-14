@@ -6,8 +6,8 @@ command line checks the proof of his word before this take (`cli/ask/took.py`).
 
 Words that are an option's label, its spaces and its case aside, record that pick. On a version of
 the mockup that waits, his words are read by the version's rule, as his answer in the Inbox is: a
-label is that answer, his other words are his notes, which make "Change it" with them, and "Change
-it" alone is refused (`mockup-notes`), since it names nothing to change
+label, with a final period too, is that answer, his other words are his notes, which make "Change
+it" with them, and "Change it" alone is refused (`mockup-notes`), since it names nothing to change
 (`model/asks/mockup_end.py`). The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
 each page of the ask that runs (of a talk's page in the Inbox, once no question of its ask
@@ -145,11 +145,12 @@ def read_of(
     """His words `typed` as an answer to `question` of `ask`, from the Inbox reply `reply` when
     they came from one (`pick_of`), and on the version of the mockup `ask` shows, while
     `question` waits, read by the version's rule (`mockup_end.of_words`), as his answer in the
-    Inbox is. Refused when they are "Change it" alone there, which names nothing to change."""
-    pick = pick_of(question, typed.words, reply)
+    Inbox is, an option's label with a final period too (`mockup_end.label_of`). Refused when
+    they are "Change it" alone there, which names nothing to change."""
     if ask.mockup is None or question.state != answering.OPEN:
-        return pick
-    taken = mockup_end.of_words(question, pick)
+        return pick_of(question, typed.words, reply)
+    words = mockup_end.label_of(question, typed.words)
+    taken = mockup_end.of_words(question, pick_of(question, words, reply))
     if taken is None:
         raise unnoted_refusal(ask, typed, slug)
     return taken
@@ -217,11 +218,13 @@ def answered_first(
 
 
 def completed_of(ask: Ask, typed: Typed, slug: str, sent: picked.Pick) -> taking.Step:
-    """The step that records his typed words on the version's question, read with his bare
-    "Change it" `sent` in the Inbox (`mockup_end.typed`); refused when they are "Change it"
-    alone again, which still names nothing to change."""
+    """The step that records his typed words on the version's question, an option's label with
+    a final period too (`mockup_end.label_of`), read with his bare "Change it" `sent` in the
+    Inbox (`mockup_end.typed`); refused when they are "Change it" alone again, which still names
+    nothing to change."""
     question = question_of(ask, typed.number, slug)
-    pick = mockup_end.typed(question, sent, pick_of(question, typed.words))
+    words = mockup_end.label_of(question, typed.words)
+    pick = mockup_end.typed(question, sent, pick_of(question, words))
     if pick is None:
         raise unnoted_refusal(ask, typed, slug)
     return partial(mockup_end.completed, pick, clock.now())
