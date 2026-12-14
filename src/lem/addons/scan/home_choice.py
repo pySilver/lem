@@ -55,4 +55,4 @@ def asked_of(choice: Iterable[Open]) -> tuple[review_sent.Asking, ...]:
 
 def pairs_of(choice: Iterable[Open]) -> frozenset[review_sent.Pair]:
     """The findings of `choice` as the pairs the review's questions compare by."""
-    return frozenset((one.checkout, one.finding.name) for one in choice)
+    return frozenset(one.pair for one in choice)

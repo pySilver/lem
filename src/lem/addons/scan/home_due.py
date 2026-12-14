@@ -30,7 +30,7 @@ import msgspec
 
 from lem.addons.proposals import review_due, review_picks, review_sent
 from lem.addons.proposals.review_place import of_home
-from lem.addons.scan import claims, home_choice, home_findings, picks, reading
+from lem.addons.scan import claims, home_choice, home_findings, picks
 from lem.records.base import Frozen
 from lem.records.scan_reads import Unread
 from lem.store import reviewer_items
@@ -83,12 +83,11 @@ class Reviewed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 def text_of(one: home_findings.Open) -> Text:
     """The chosen finding `one` with the text of its proposal, read from its repository's day
     record of the scan."""
-    texts = review_due.texts_of(one.state, (one.finding,), (reading.KIND,))
     return Text(
         label=one.label,
         repository=one.repository,
         checkout=one.checkout,
-        **msgspec.structs.asdict(texts[0]),
+        **msgspec.structs.asdict(home_findings.text_of(one)),
     )
 
 

@@ -20,14 +20,18 @@ nothing in a checkout.
 """
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from lem.addons.proposals import review_findings
+from lem.addons.proposals import review_due, review_findings
 from lem.addons.scan import reading
 from lem.board import workspaces
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 from lem.records.scan_reads import Unread
 from lem.store import places
+
+if TYPE_CHECKING:
+    from lem.addons.proposals.review_sent import Pair
 
 # Why a checkout of the list gives no finding when its state folder is not there.
 NO_STATE = "its state folder is not there"
@@ -47,6 +51,12 @@ class Open(Frozen, frozen=True, kw_only=True, omit_defaults=False):
         return label_of(self.finding.name, self.repository)
 
     @property
+    def pair(self) -> Pair:
+        """The finding by its checkout and its proposal's name, as the review's questions
+        compare it (`review_sent.Asking.pair`)."""
+        return self.checkout, self.finding.name
+
+    @property
     def state(self) -> Path:
         """The state folder of its checkout."""
         return Path(self.checkout) / places.STATE
@@ -63,6 +73,12 @@ class Found(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 def label_of(name: str, repository: str) -> str:
     """The label of the finding of the proposal `name` in the repository named `repository`."""
     return f"{name} in {repository}"
+
+
+def text_of(one: Open) -> review_due.Text:
+    """The open finding `one` with the text of its proposal, from its repository's day record
+    of the scan."""
+    return review_due.texts_of(one.state, (one.finding,), (reading.KIND,))[0]
 
 
 def open_in(named: tuple[str, str]) -> tuple[Open, ...] | Unread:

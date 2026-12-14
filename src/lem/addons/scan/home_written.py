@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING
 from lem.addons.proposals import review_due, review_page, review_sent, review_written
 from lem.addons.proposals.review_place import HOME, of_home
 from lem.addons.proposals.review_send import Again
-from lem.addons.scan import claims, home_carried, home_choice, home_findings, reading
+from lem.addons.scan import claims, home_carried, home_choice, home_findings
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -48,13 +48,7 @@ def opened_of(home: Path) -> dict[review_sent.Pair, home_findings.Open]:
     """The open findings of the scan in the checkouts of the list of `home` that read, by the
     pairs of their checkouts and their names."""
     found = home_findings.found_of(home).findings
-    return {(one.checkout, one.finding.name): one for one in found}
-
-
-def text_of(one: home_findings.Open) -> review_due.Text:
-    """The open finding `one` with the text of its proposal, from its repository's day record
-    of the scan."""
-    return review_due.texts_of(one.state, (one.finding,), (reading.KIND,))[0]
+    return {one.pair: one for one in found}
 
 
 def pended(
@@ -96,7 +90,8 @@ def reviewed(
     opened = opened_of(home)
     review_page.kept(home, entries, entry, opened)
     review_page.checked(explainer, entry)
-    texts = tuple(text_of(opened[one.pair]) for one in entry.findings)
+    chosen = (opened[one.pair] for one in entry.findings)
+    texts = tuple(home_findings.text_of(one) for one in chosen)
     page = review_written.Page(explainer=explainer, texts=texts)
     return pended(home, entries, entry, runs, page)
 
