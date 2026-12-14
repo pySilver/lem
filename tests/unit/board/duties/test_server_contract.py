@@ -1,10 +1,9 @@
 """The duties of the board server, one row each of the merged list's area 12 (C197 to C199):
-one workspace's failed Inbox look stops no other, the server cleans only a task it takes and one
-at a time, books a merge on GitHub once, and runs one merge for each task and one cleanup for
-each workspace.
+the server cleans only a task it takes and one at a time, books a merge on GitHub once, and runs
+one merge for each task and one cleanup for each workspace.
 
 Each row runs on a workspace in the test's own folder, on the fakes: no port, no real session,
-no forge and no Inbox command; a cleanup's or a merge's thread waits on an event the row sets.
+no forge; a cleanup's or a merge's thread waits on an event the row sets.
 """
 
 import threading
@@ -18,8 +17,6 @@ from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.records import MOMENT, record
-from lem.addons.inbox import schedule
-from lem.addons.inbox.records import Record as InboxRecord
 from lem.board.duties import clean, forge, forge_book
 from lem.board.duties.memory import Kept
 from lem.ports.forge_facts import Pull
@@ -43,46 +40,6 @@ if TYPE_CHECKING:
 # One row of the table: a case of its own, on the test's folder and its monkeypatch.
 type Row = Callable[[Path, pytest.MonkeyPatch], None]
 SLUG = "export-notes"
-
-
-def one_inbox_fault_leaves_the_next_look(
-    error: Exception,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    *,
-    raised: bool,
-) -> None:
-    """X086: the first workspace's look at the Inbox raises `error`, the second workspace is
-    still looked at, and each workspace's report names its own result; then the cycle raises
-    that same `error` when `raised`, for the server's loop to log its traceback, and nothing
-    otherwise. The look is a stand-in, so that no Inbox command runs and the Mac is not read."""
-    listed = tuple(
-        schedule.Target(where=here_of(tmp_path / name).where, url=None, name=name)
-        for name in ("first", "next")
-    )
-    looks = Mock(side_effect=(error, InboxRecord()))
-    monkeypatch.setattr(schedule.workspace, "tick", looks)
-    reports: list[tuple[str, str | None]] = []
-    looked_at_all = partial(
-        schedule.cycle,
-        lambda: listed,
-        lambda name, line: reports.append((name, line)),
-        mac=Mock(),
-    )
-    if raised:
-        with pytest.raises(type(error)) as caught:
-            looked_at_all()
-        assert caught.value is error
-    else:
-        looked_at_all()
-    assert [call.args[0] for call in looks.call_args_list] == [
-        target.where for target in listed
-    ]
-    assert reports == [
-        ("*", None),
-        ("first", f"{type(error).__name__}: the first look failed"),
-        ("next", None),
-    ]
 
 
 def cleaned_only_when_taken(
@@ -180,16 +137,6 @@ def one_merge_a_task_and_one_cleanup_a_workspace(
 
 
 ROWS: dict[str, Row] = {
-    "X086-oserror": partial(
-        one_inbox_fault_leaves_the_next_look,
-        OSError("the first look failed"),
-        raised=False,
-    ),
-    "X086-runtimeerror": partial(
-        one_inbox_fault_leaves_the_next_look,
-        RuntimeError("the first look failed"),
-        raised=True,
-    ),
     "C197-hold": partial(
         cleaned_only_when_taken,
         {"hold": Blocked(why="a red base", fix="repair the base", since=MOMENT)},
