@@ -34,7 +34,10 @@ Size: full, because the interview gets a new round, the criteria page and the br
      B -->|"it is right"| D["The questions on the thing start"]
      B -->|"cancel the task"| E["The task ends, nothing is built"]
    ```
-   - no test: a rule of a stage file, whose test is a real task.
+   - test (task 2): the reading of a version's answer is code, not a stage rule: notes on the
+     version with no pick read as "change it", on the page and in an Inbox reply, and never as "it
+     is right" ("A decision that is the owner's is taken without him"); a unit case of that
+     reading. The rest of the round is a stage rule, whose test is a real task.
 6. After "it is right", the interview asks only what the approved mockup does not answer, Lem writes the criteria from the mockup and his notes, and the criteria page shows the approved mockup, clickable as in its review, in the place of the sketch: in the Update task the criteria page holds `mockup-2.html` with "Install Lem 0.4.34?", and no static sketch.
 7. The approved mockup is a file of the task that stays after the task ends and that the board lists: after the merge and the cleanup of the Update task, `mockup-2.html` is still in its folder, and the board's Artifacts tab shows it. A task folder that the release before wrote still reads in this release, and one this release writes still reads in the release before.
 8. The lead's brief and each builder's brief name the approved mockup by its path as the design input, and the merge agent reads it as what the owner saw before the build: the builder of the confirm reads `mockup-2.html`. The mockup is never evidence: it is never in `media/`, a report, the pull request or its explainer page.
@@ -58,7 +61,7 @@ flowchart TD
   M --> R["He clicks it in a review over the session"]
   R --> S{"His answer"}
   S -->|"notes"| M
-  S -->|"it is right"| T["task.md and the brief name the approved file"]
+  S -->|"it is right"| T["directions.md names the approved file"]
   S -->|"cancel the task"| X["The task is dropped"]
   T --> Q
   Q --> K["The criteria page: explainer, then the approved mockup"]
@@ -80,45 +83,84 @@ The rules two tasks share:
   shows, `None` for every other ask and for each ask of the release before. `Frozen` sets no
   `forbid_unknown_fields`, so the release before reads an ask with the key and leaves it out
   (the two-release rule of `AGENTS.md`); no other record changes.
-- **The approved version is named in `task.md` only**, in backticks (`` `mockup-2.html` ``). The
-  cleanup of both releases keeps a file at the folder's top that a kept Markdown document names
-  (`src/lem/model/retention/permitted.py`, `named_files`; `proof.paths_in`; the same code in
-  v0.4.33), and `task.md` is in `COMMON` of both. No other kept document (`interview-notes.md`,
-  `criteria.md`, `handoff.md`, `report.md`) names a version in backticks or as a link, so the
-  earlier versions go at the cleanup (Lem's pick 7a, which his Approve took).
+- **The approved version is named by one line of `directions.md`**, ``The approved mockup:
+  `mockup-2.html` (his "it is right")``, a name relative to the task's folder: his "it is right" is
+  his pick, a direction (`stages/interview.md`, step 3, writes a line for each and rewrites none).
+  One function reads that line, `approved(text) -> str | None` in a new module beside
+  `src/lem/model/task/explainers.py`, and three readers take it (plan talk, question 2):
+  - the cleanup keeps the file that line names (task 4): today it keeps no file that `task.md` or
+    `directions.md` names, since `src/lem/app/retention/named.py:documents_of` reads only
+    `report.md`, `merge-review.md` and the investigation's report for paths, and reads `task.md`
+    for pictures only, which `proof.picture` never takes from an HTML name. The earlier versions go
+    at the cleanup (Lem's pick 7a, which his Approve took);
+  - `lem task split` copies the version that line names into each part's folder under its own
+    name, beside `directions.md`, which `CARRIED` copies already, so the line names a file of the
+    part's own folder (task 4);
+  - a resume carries each `mockup-N.html` at the folder's top, as it carries `directions.md`, and
+    a dropped task keeps them by the same list (`model/task/resume_reads.py`, `read`; task 4).
+  The lead (`prompts/lead.md`, step 2, reads `directions.md` already), each builder's brief, each
+  landing job (`prompts/landing.md`) and the merge agent (`merge_facts.TASK_FILES` gains
+  `directions.md`) read the approved version from that line (tasks 4 and 6). No brief line names
+  it: `brief.md` keeps its lines as `stages/new.md`, step 6, writes them, since a resume rewrites
+  only the task's own lines of it (`app/tasks/carry.py:rebriefed`, `goes_on.placed`).
+  A known limit, not guarded: the release before's cleanup reads no such line, so a task that
+  lands under this release and is cleaned by the release before (a Mac taken back to it between
+  the merge and the cleanup, which the server runs at once) loses the approved version; that
+  release still reads the folder.
 
 1. **A click in a mockup works where he answers.** Serves criteria 4 and 6. A proof, no product
    code: a builder makes a two-screen mockup (a button that opens a confirm), and shows, with
-   pictures in its report: (a) in a `plannotator annotate` review of the HTML file, opened in this
-   session's agterm overlay as `src/lem/adapters/plannotator_pages.py` opens the criteria's page,
-   a click opens the confirm, and a note on the confirm comes back in the review's feedback;
-   (b) the same with the mockup after an explainer as the first document of one review (the
-   criteria page's form, `PageFile.before`); (c) whether the Inbox thread of a test task, with
-   the HTML file attached to a message, opens it with its scripts running and takes a note on
-   it, at a phone's width. The earlier probe ran (a) in a headless Chrome only
-   (`grilling/probe-listener.log` of the task's folder). The builder removes every process and
-   file it made, its test thread too. Files: `reports/01-proof.md` and its pictures in `media/`
-   of the task's folder. When (a) fails, no option keeps criterion 4: the lead trips the breaker
-   (`stages/breaker.md`). The result of (c) picks the path of task 2 (decision 1).
+   pictures in its report, each review in the form Lem opens it, with the question document after
+   the version, as `src/lem/app/asks/page_made.py:annotated` always adds it: (a) in a
+   `plannotator annotate` review of the HTML file, opened in this session's agterm overlay as
+   `src/lem/adapters/plannotator_pages.py` opens the criteria's page, a click opens the confirm,
+   and a note on the confirm comes back in the review's feedback; (b) the same with the mockup
+   after an explainer in one review (the criteria page's form, `PageFile.before`), and, when that
+   fails, with the mockup as the review's first document and the explainer after it; (c) whether
+   the Inbox thread of a test task, with the HTML file attached to a message, opens it with its
+   scripts running and takes a note on it, in the agterm overlay and at the phone widths 375, 390
+   and 430. Every Inbox of the proof is a private one, of a data folder of its own with its
+   connection off, as `tests/contract/plannotator_program.py:Program.inbox` starts one, never the
+   owner's Inbox, which would send his phone a push that no later step takes back. The earlier
+   probe ran (a) in a headless Chrome only (`grilling/probe-listener.log` of the task's folder).
+   The builder removes every process and file it made. Files: `reports/01-proof.md` and its
+   pictures in `media/` of the task's folder. What the results decide:
+   - (c) holds: path A of decision 1, whatever (a) gave; criterion 4 is kept.
+   - (c) fails: no path keeps both criterion 4's "put in the task's Inbox thread" at the Mac and
+     his direction "also on the phone" with one place for the answer (decision 1, path B); the
+     lead trips the breaker (`stages/breaker.md`) with path B as its option when (a) holds, and
+     with no option when (a) fails too.
+   - (b) fails in both orders: no form shows the approved mockup clickable on the criteria page;
+     the lead trips the breaker for criterion 6.
 2. **The mockup's ask.** Serves criteria 4 and 5. `lem ask put SLUG --file FILE --mockup NAME`
    puts the question "Is the mockup right?" (its notes, "it is right", "cancel the task") with
    the version `NAME`: it refuses a version the shared check refuses, writing nothing, and keeps
-   `mockup` on the ask. The ask is a page of the talk: its one place is the task's Inbox thread,
-   with the version attached (`Ask.attachments`), and `lem ask page SLUG ID` at the Mac shows it
-   over the session. On path A of decision 1 that view is the thread, as for each talk's page
-   today; on path B it is a `plannotator annotate` review of the version, with the question after
-   it, and an answer there is taken by `lem ask took` as an answer on a page, which withdraws the
-   question in the Inbox. His notes on the version come back in `took`, each with the part of the
-   mockup it sits on. Files expected: `src/lem/records/asks.py`, `src/lem/cli/ask/put.py`,
+   `mockup` on the ask. The ask is a page of the talk (`at_mac`): its one place is the task's
+   Inbox thread, with the version attached (`Ask.attachments`), and `lem ask page SLUG ID` at the
+   Mac shows that thread over the session, as for each talk's page today (path A of decision 1;
+   path B is the breaker's option of task 1, and no part of this build). The question's options
+   are "Change it", "It is right" and "Cancel the task". **The end of a version's ask has its own
+   reading**, as the criteria's has (`src/lem/app/asks/criteria_took.py`): notes on the version
+   with no pick read as "Change it" with those notes, in the page's end and in a reply of the
+   Inbox alike, where today a note with no pick ends nothing (`model/asks/page_read.py:read_page`
+   gives `NO_PART`, which `app/asks/page_took.py:questions` refuses; `model/asks/picked.py:pick_of`
+   and `answer_owes.py:owes` leave the question open); a pick of "It is right" or "Cancel the
+   task" is that answer, with any notes beside it. Each of the three answers the ask, so no
+   version's ask still waits and `record_files.ask_files` keeps no earlier version at the cleanup.
+   His notes come back in `took`, each with the part of the mockup it sits on, and the next
+   version is a new ask. Files expected: `src/lem/records/asks.py`, `src/lem/cli/ask/put.py`,
    `src/lem/app/asks/put.py`, `src/lem/app/asks/page_start.py`, a new module beside
-   `src/lem/app/asks/explainer_checks.py` for the shared check, `src/lem/model/asks/` for the
-   reading of the feedback. Case: the put of `mockup-1.html` with no mark is refused; the put of
-   a marked one keeps `mockup` and attaches the file. Tests after: where the refusal and the
-   feedback's reading sit decides where their tests go.
+   `src/lem/app/asks/explainer_checks.py` for the shared check, a new module of
+   `src/lem/model/asks/` for the reading of a version's end, which `page_took.py` and the Inbox's
+   reading of a reply call. Cases: the put of `mockup-1.html` with no mark is refused; the put of
+   a marked one keeps `mockup` and attaches the file; an end with the note "name the version" and
+   no pick reads as "Change it" with that note, on the page and in the Inbox, and closes the ask.
+   Tests after: the reading's case is a unit case of its function (criterion 5's test line).
 3. **The criteria page shows the approved mockup.** Serves criterion 6. `lem ask put SLUG
    --criteria --explainer NAME --mockup NAME` keeps `mockup` on the criteria's ask, and its page
    opens one review of the explainer, then the approved version, then the questions (the order
-   of `PageFile.before`); the move to his Inbox while he is away attaches the version beside the
+   of `PageFile.before`), or the version before the explainer when task 1 (b) proved only that
+   order; the move to his Inbox while he is away attaches the version beside the
    explainer. An ask with no `mockup` opens as today, with the sketch in its explainer. Files
    expected: `src/lem/app/asks/criteria_put.py`, `src/lem/app/asks/page_start.py`,
    `src/lem/model/asks/moved_criteria.py`, the shared check of task 2. Case: the Update task's
@@ -127,42 +169,67 @@ The rules two tasks share:
 4. **The approved mockup outlives the task, on the board and in each part.** Serves criteria 7
    and 8. The board's Artifacts tab gives `mockup-N.html` a place in its Criteria section, titled
    "Mockup N" (`src/lem/board/views/artifacts/spots.py`), shown as the tab shows an HTML file
-   (`kinds.py`, `HTML`). A split gives each part the approved version under its own name, and the
-   part's `brief.md` the line `mockup:` of the feature's (`src/lem/app/tasks/split_files.py`,
-   which copies only `CARRIED` today). Nothing names a version in the pull request: its pages are
-   `explainer/` pages that its text names (`pr_explainers.names`, `merge_facts.explainers_of`),
-   and a version is not one. Case: a landed task whose `task.md` names `mockup-2.html` keeps it
-   and loses `mockup-1.html` at the cleanup. Files expected: `spots.py`, `split_files.py`. Tests
-   after: the retention case may be held already by the tests of `named_files`. Runs beside
-   task 2: no common file.
+   (`kinds.py`, `HTML`). The shared function `approved` reads the line of `directions.md` (the
+   rules two tasks share), and three readers take it:
+   - the cleanup: `src/lem/app/retention/named.py` reads the task's `directions.md` for that one
+     line, and the file it names at the folder's top is kept (`permitted.kept`, through the named
+     paths), no other path of `directions.md`;
+   - the split: `src/lem/app/tasks/split_files.py:copied` copies the version the feature's line
+     names into each part's folder under its own name, beside `directions.md`;
+   - the resume: `src/lem/model/task/resume_reads.py` reads each `mockup-N.html` at the folder's
+     top, so `app/tasks/carry.py:read_whole` carries them and a dropped task keeps them
+     (`permitted.by_name`).
+   Nothing names a version in the pull request: its pages are `explainer/` pages that its text
+   names (`pr_explainers.names`, `merge_facts.explainers_of`), and a version is not one. Cases: a
+   landed task whose `directions.md` names `mockup-2.html` keeps it and loses `mockup-1.html` at
+   the cleanup, read through `named.named_of` and `permitted.kept` from a folder on disk, not by a
+   name passed to `named_files`; a part of a split whose feature's line names `mockup-2.html` has
+   that file in its own folder; a resume of a dropped task with `mockup-1.html` and
+   `mockup-2.html` carries both. Files expected: `spots.py`, `split_files.py`,
+   `app/retention/named.py`, `resume_reads.py`, the new module of `approved`. Tests after: the
+   cleanup's case reaches "A task's record is lost or wrong". Runs beside task 2: no common file.
 5. **The interview's mockup round.** Serves criteria 1 to 6 and 9. `skills/lem/stages/interview.md`,
    step 2: a fourth first question, "A mockup first? Lem's guess: KIND", with the rule of
    criterion 1 in its text, "a quick look (one static page, nothing to click)" in his words (pick
    1a), how a quick look differs from the sketch (pick 2a), no question when Lem sees that
    made-up data cannot show the outcome, said in one line (pick 3a), and the questions on the
    thing kept out of that first ask when the guess is a mockup, as they are for "Brainstorm
-   first" (Astra's obstacle at `interview.md:45-49`); step 6, "The sketch": with an approved
-   mockup, the criteria's ask names it (task 3) and the explainer holds no sketch; "Without him":
-   no mockup question. A new file `skills/lem/stages/mockup.md`, read only when he says yes to a
-   mockup: the version made with `load-skill` of plannotator-visual-explainer ("Mockups"), from
-   his ask, `scout.md` and `brainstorm.md`; its mark; its file in the task's folder under
-   `.lem/state/`, which git ignores (pick 4a); the ask of task 2; his notes to the next version;
-   his "it is right", which writes the approved file's name into `task.md`, `directions.md` and
-   `brief.md` (the line `mockup: PATH`, since `brief.md` was written before the interview, Astra's
-   obstacle at `new.md:363-373`); his "cancel the task" (pick 5a), which is his `/lem drop`; then
-   the questions on the thing, which ask only what the approved mockup does not answer.
-   `skills/lem/stages/brainstorm.md`, step 6: after a way, the mockup round comes before the
-   questions on the thing when he said yes to one. `skills/lem/stages/new.md`, the fast track's
-   move to the standard track: no mockup question, since an approved criterion exists.
+   first" (Astra's obstacle at `interview.md:45-49`). **The round sits at the one entry of the
+   questions on the thing** in step 2: when his yes to a mockup holds and no version is approved,
+   the round comes first. Every return of `stages/brainstorm.md` goes to that entry already (step
+   1's three ways on, and step 6's way, his no to "do nothing", no pick and "no brainstorm ran"),
+   so that file changes nothing, and no path skips the round. Step 2 also says that a task that
+   was on the fast track gets no mockup question, whether its builder moved it
+   (`stages/new.md`, the fast track's move) or his word did (`stages/correct.md`, "His word for
+   the standard track"), and both places say so in one line. Step 4, the criteria: they are
+   written from the approved mockup and his notes on each version too, beside his words, the
+   directions, the profile and the report, and each note the approved version took is the words
+   or the example of a criterion (in the Update task, "Install Lem 0.4.34?" in criterion 6's
+   example). Step 6, "The sketch": with an approved mockup, the criteria's ask names it (task 3)
+   and the explainer holds no sketch; "Without him": no mockup question. A new file
+   `skills/lem/stages/mockup.md`, read only when he says yes to a mockup: the version made with
+   `load-skill` of plannotator-visual-explainer ("Mockups"), from his ask, `scout.md` and
+   `brainstorm.md`; its mark; its file in the task's folder under `.lem/state/`, which git
+   ignores (pick 4a); the ask of task 2; his notes on each version, written with his words into
+   `interview-notes.md`, then the next version; his "it is right", which writes the line ``The
+   approved mockup: `mockup-N.html` (his "it is right")`` into `directions.md` (the rules two tasks
+   share) and nothing into `brief.md`; his "cancel the task" (pick 5a), which is his `/lem drop`;
+   then the questions on the thing, which ask only what the approved mockup does not answer.
    `skills/lem/harness/claude-code/ask-owner.md`: the mockup's ask, its place and its answers.
    Runs after tasks 2 and 3, whose commands it names.
 6. **The briefs and the merge agent read the approved mockup.** Serves criterion 8.
    `skills/lem/prompts/lead.md`, step 2, and `skills/lem/stages/plan.md`, step 1: the approved
-   mockup named by `brief.md`'s `mockup:` line is the design input the plan follows.
+   mockup named by the line of `directions.md` is the design input the plan follows.
    `skills/lem/stages/build.md`, step 2: each builder's brief names it by its path beside the
    Outcome and the cases, and a builder of what a person sees builds to it.
+   `skills/lem/prompts/landing.md`, the standing text of every job of the landing (the owner's
+   repair at the merge, a review's findings, a gap, a check, the polish pass;
+   `stages/land.md`, the brief of each builder of that stage): a job that changes what a person
+   sees reads the approved mockup that the line of `directions.md` in its task directory names.
    `skills/lem/prompts/merge.md`: the approved mockup is what the owner saw before the build,
-   beside the sketch, never a picture of the change. `skills/lem/prompts/writing.md`, "A sketch":
+   beside the sketch, never a picture of the change; `src/lem/app/landing/merge_facts.py`,
+   `TASK_FILES`, gains `("directions", "directions.md")`, so the merge agent's facts give the file
+   whose line names it. `skills/lem/prompts/writing.md`, "A sketch":
    a mockup is never evidence, never in `media/`, a report, the pull request or its explainer
    page. `skills/lem/stages/feature.md`: a part's lead gets the approved mockup in its folder
    (task 4). Runs after task 5: both change the words of the round.
@@ -180,26 +247,43 @@ The rules two tasks share:
 1. **Where he answers a version: one place, the task's Inbox thread, shown at the Mac.** Criterion
    4 says both "a Plannotator review over the task's session" and "put in the task's Inbox
    thread"; his ruling says a question has one place. The ask is a page of the talk, which today
-   lives in the thread and shows over the session; task 1 (c) decides the view at the Mac: path A,
-   the thread itself, when it runs the attached version's scripts and takes a note on it; path B,
-   an annotate review of the version, when it does not. Neither sends a question twice. Rests on
-   `docs/rulings/rulings.md`, "A question of a task has one place", and the ask's `at_mac`.
-2. **A version is no explainer page.** A new kind in `KINDS` is a new form that the release
-   before does not parse; a file at the folder's top, named by `task.md`, is kept by the cleanup
-   of both releases with no new code. Rests on `permitted.named_files` at v0.4.33 and now.
+   lives in the thread and shows over the session. Path A, the one this plan builds: the thread
+   itself, at the Mac and on the phone, when task 1 (c) shows it runs the attached version's
+   scripts and takes a note on it. Path B, an annotate review of the version over the session,
+   is no second view of an Inbox question: two live answer places race (a "cancel the task" from
+   the phone before the Mac's "it is right"; `app/asks/took_page.py:took` takes a page's end
+   directly, and `model/asks/answering.py:answered_one` keeps the first answer on record). So path
+   B would be an ask placed in the session, as the criteria's are, moved once to the Inbox when he
+   is away (`model/asks/moved.py`), which keeps one place but departs from criterion 4's "put in
+   the task's Inbox thread" at the Mac and from his direction "also on the phone": only the
+   breaker takes it to him (task 1). Rests on `docs/rulings/rulings.md`, "A question of a task
+   has one place", and the ask's `at_mac`.
+2. **A version is no explainer page, and `directions.md` names the approved one.** A new kind in
+   `KINDS` is a new form that the release before does not parse. A file at the folder's top is
+   kept only by a document the cleanup reads for paths (`app/retention/named.py:documents_of`:
+   `report.md`, `merge-review.md`, the investigation's), and `task.md` is none of them, at
+   v0.4.33 and now; so the cleanup gets one new reader, of the line of `directions.md` (the rules
+   two tasks share). His "it is right" is a pick of his, and `directions.md` is where his picks
+   go, the file a split carries to each part and a resume carries to the new task. Rests on
+   `interview.md`, step 3, `split_files.CARRIED` and `resume_reads.NOTES`.
 3. **Criterion 5's words follow pick 5a.** His Approve took Lem's pick 5a ("cancel the task", not
    "drop it", in the sentence and in step 4), and the approved text still said "drop it". The
    lead recorded the change with `lem decisions criterion` (decision 6 of the record), so the pull request lists it.
 4. **Pick 3a is no change of a criterion.** Criterion 3 says what Lem does when made-up data
    cannot show the outcome; pick 3a says Lem then asks no mockup question first. Logged as
    decision 7 of the record; decisions 2 and 5 are its decisions 8 and 9.
-5. **The lead's brief gets one line after the interview.** `brief.md` is written before the
-   interview (`stages/new.md`, step 6), so the mockup round adds `mockup: PATH` to it at "it is
-   right". Nothing in Lem parses `brief.md` by its lines (read: `resume_reads.BRIEF` and the
-   board's `spots.py` only name it).
+5. **The lead's brief gets no line.** `brief.md` is written before the interview (`stages/new.md`,
+   step 6), and a resume parses it by its lines and rewrites only the task's own
+   (`app/tasks/carry.py:rebriefed`, `goes_on.placed`), so a path in it would point to the dropped
+   task. The lead reads `directions.md` already (`prompts/lead.md`, step 2), and the approved
+   version comes from its line. This replaces the record's decision 9 (plan talk, questions 2,
+   9 and 10).
 
 ## What it will not verify
 
 - A whole interview with a mockup round on a real task: the stage files' test is a real task
   (`AGENTS.md`, "Checks").
-- His phone beyond task 1 (c): the Inbox's own drawing of an attachment is Plannotator's.
+- His phone beyond task 1 (c), which runs on a private Inbox at the phone widths: the Inbox's own
+  drawing of an attachment on his phone is Plannotator's.
+- The release before's cleanup of a task this release wrote: it keeps no approved version (the
+  known limit under the rules two tasks share).
