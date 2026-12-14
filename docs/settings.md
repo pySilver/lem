@@ -143,7 +143,7 @@ Lem keeps an ended task in these six cases.
 - Git still lists a worktree for the task, for example one with local changes.
 
 When Lem deletes the task, it also removes any incomplete ticket steps, such as a final comment that failed.
-If removal stops, the task stays intact. The next hourly run completes the removal.
+If a removal stops before it ends, you see the whole task or none of it. The next hourly run completes the removal.
 
 ### `[jev]`
 
