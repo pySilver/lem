@@ -7,26 +7,72 @@
 
 # Lem
 
-Type a request in plain words, and get a pull request that says green or not green.
+Come back to a reviewed pull request.
+
+## The problem
+
+A lone coding agent writes the code, tests it and calls it done. You become the only reviewer,
+and every doubt waits for you.
+
+With Lem, a second agent reviews the change.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/problem-dark.svg">
+  <img src="assets/problem-light.svg" alt="A lone agent writes, tests and approves its own code, so you are the only reviewer. With Lem, a fresh agent reviews the change and sends defects back to the builders before you read the reviewed pull request." width="720">
+</picture>
+
+## How Lem helps
+
+- **[The criteria](https://pysilver.github.io/lem/docs/when-lem-needs-you/#your-yes-to-the-criteria)**:
+  after the interview, the build waits for your yes.
+- **[The build](https://pysilver.github.io/lem/docs/flow/#the-standard-track)**: then one agent writes
+  the code, and another writes the tests.
+- **[The models](https://pysilver.github.io/lem/docs/settings/#seats)**: one model family can build,
+  and another can review.
+- **[The pull request](https://pysilver.github.io/lem/docs/pull-request/)**: it says green or not
+  green, and lists each decision Lem made for you.
+- **[The merge](https://pysilver.github.io/lem/docs/merge/)**: Lem merges a safe green change when
+  your settings permit it.
+- **[The board](https://pysilver.github.io/lem/docs/board/)**: it shows what waits for you. Answer in
+  [the Inbox](https://pysilver.github.io/lem/docs/phone/#answer-from-the-inbox), also on your phone.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screens/board-dark.png">
+  <img src="assets/screens/board-light.png" alt="The board groups tasks by who acts next. The sidebar lists what waits for you." width="960">
+</picture>
+
+*The board shows demo data.*
+
+## What you use it for
+
+| You have | You type | You get |
+| --- | --- | --- |
+| A typo | `/lem <request>` | One builder and a reviewed pull request, after your “y”. |
+| A feature | `/lem <request>` | An interview, your yes to the criteria, a reviewed pull request. |
+| No time | `/lem new <request> --auto` | A pull request that lists each decision made for you. |
+| A Linear ticket | `/lem new ABC-12` | A pull request. The ticket moves to `completed` when the task lands. |
 
 For a developer who works alone, and for a team on Linear or GitHub Issues.
 
-Each task gets its own terminal session and its own Git worktree. Agents plan, build, test and
-review the change. With `/lem new <request> --auto`, a task runs without you up to its pull
-request. Lem then makes each decision from the settings and notes of your project, and the pull
-request lists each decision.
+In Codex, type `$lem` in place of `/lem`.
 
-A fresh merge agent reviews each pull request. You merge each task that ran without you. For the
-other tasks, Lem merges a safe green change when your settings let it, and you merge the others.
-[The merge](https://pysilver.github.io/lem/docs/merge/) tells which change is safe.
+## A task from start to end
 
-Each job of a task can run on its own agent and model, as
-[Settings](https://pysilver.github.io/lem/docs/settings/#seats) tells. For example, one model family
-can build the change, and a different family can do the merge review.
+This brief exchange is an illustration, not a real run.
 
-[Lem's board](https://pysilver.github.io/lem/docs/board/) shows the tasks that wait for you. You
-can answer questions and approve a merge in
-[your Inbox](https://pysilver.github.io/lem/docs/phone/#answer-from-the-inbox), also on your phone.
+```text
+you  /lem the footer says Terms,
+     not Terms and Conditions
+lem  Shape footer-says-terms
+     here or in a new session?
+     (here/new)
+you  here
+lem  Fast track. Go?
+     (y / n / careful)
+you  y
+lem  The pull request is green.
+     Lem merged it.
+```
 
 **The documentation is on the site: [pysilver.github.io/lem](https://pysilver.github.io/lem/).**
 

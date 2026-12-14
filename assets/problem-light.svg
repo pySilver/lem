@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 360 240"
+     font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.25"
+     stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#ffffff" stroke="#d1d9e0">
+    <rect x="0.5" y="0.5" width="175" height="239" rx="10"/>
+    <rect x="184.5" y="0.5" width="175" height="239" rx="10" stroke="#a6cffb"/>
+  </g>
+
+  <g fill="#1f2328">
+    <text x="88" y="26" text-anchor="middle" font-size="16" font-weight="650">One agent alone</text>
+    <path d="M1 39.5H175" stroke="#d1d9e0"/>
+
+    <g fill="none" stroke="#59636e" stroke-width="1.6">
+      <path d="M18 66l-5 5 5 5m8-10 5 5-5 5m-2-12-4 14"/>
+      <path d="M22 89v30m-4-4 4 4 4-4"/>
+      <circle cx="22" cy="137" r="8.5"/>
+      <path d="M18 137l3 3 5-6"/>
+      <path d="M22 155v22m-4-4 4 4 4-4"/>
+    </g>
+    <text x="41" y="67">The agent writes <tspan x="41" dy="17">and tests the code</tspan></text>
+    <text x="41" y="133">It approves <tspan x="41" dy="17">its own work</tspan></text>
+
+    <path fill="#f6f8fa" d="M1 184H175V230a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9Z"/>
+    <path d="M1 184H175" stroke="#d1d9e0"/>
+    <text x="88" y="207" text-anchor="middle" font-weight="600">You are the <tspan x="88" dy="17">only reviewer</tspan></text>
+  </g>
+
+  <g fill="#055bc4">
+    <text x="272" y="26" text-anchor="middle" font-size="16" font-weight="650">With Lem</text>
+    <path d="M185 39.5H359" stroke="#a6cffb"/>
+
+    <g fill="none" stroke="#055bc4" stroke-width="1.6">
+      <path d="M202 66l-5 5 5 5m8-10 5 5-5 5m-2-12-4 14"/>
+      <path d="M206 89v30m-4-4 4 4 4-4"/>
+      <path d="M196.5 137q9.5-13 19 0-9.5 13-19 0Z"/>
+      <circle cx="206" cy="137" r="2.7"/>
+      <path d="M206 155v22m-4-4 4 4 4-4"/>
+    </g>
+    <text x="225" y="67" fill="#1f2328">Agents build and <tspan x="225" dy="17">test the change</tspan></text>
+    <text x="225" y="133" fill="#1f2328">A fresh agent <tspan x="225" dy="17">reviews it</tspan></text>
+
+    <path d="M320 137H338a10 10 0 0 0 10-10V90a10 10 0 0 0-10-10h-5m4-4-4 4 4 4"
+          fill="none" stroke="#974b00" stroke-width="1.6"/>
+    <text x="335" y="109" text-anchor="end" font-size="13" font-weight="500" fill="#974b00">A defect to fix</text>
+
+    <path fill="#e8f3ff" d="M185 184H359V230a9 9 0 0 1-9 9H194a9 9 0 0 1-9-9Z"/>
+    <path d="M185 184H359" stroke="#a6cffb"/>
+    <text x="272" y="207" text-anchor="middle" font-weight="600">You read a reviewed <tspan x="272" dy="17">pull request</tspan></text>
+  </g>
+</svg>
