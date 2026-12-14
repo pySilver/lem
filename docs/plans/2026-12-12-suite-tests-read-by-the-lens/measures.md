@@ -29,7 +29,7 @@ changes what pytest collects.
 
 ## The base, 887ac9dae
 
-Counted on 2026-12-12 in the task's worktree at 0982f81eb before the rebases, whose `tests/` were
+Counted on 2026-12-12 in the task's worktree at 3f30d7100 before the rebases, whose `tests/` were
 the base's (`git diff --stat 887ac9dae HEAD -- tests` printed nothing): the commits after 887ac9dae
 changed only the plan. The count of functions is also that of `inventory.py list` on a copy of 887ac9dae's
 `tests/` (`git archive 887ac9dae tests`), 826, which `inventory.tsv` and `before.tsv` read.
@@ -52,32 +52,32 @@ changed only the plan. The count of functions is also that of `inventory.py list
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch and its base, 54ed8bbdf
+## The branch and its base, bb28670bf
 
-The branch was rebased onto 54ed8bbdf after the read, and that base holds more tests than
-887ac9dae: the merges of `main` between the two. So the branch is counted against 54ed8bbdf too,
+The branch was rebased onto bb28670bf after the read, and that base holds more tests than
+887ac9dae: the merges of `main` between the two. So the branch is counted against bb28670bf too,
 the base of the pull request (`git merge-base HEAD origin/main`), by the same commands. Both were
-counted on 2026-12-14, the branch in the task's worktree at 72f8b5990, after the rows and cases of
-review 6 came back (the commits after it change only this folder and the plan, so its `tests/`
-are the tip's), and the base in a probe at 54ed8bbdf (`lem probe add`, removed after the count).
+counted on 2026-12-14, the branch in the task's worktree at 0045e2368, after the case and the rows
+of review 7 came back (the commits after it change only this folder and the plan, so its `tests/`
+are the tip's), and the base in a probe at bb28670bf (`lem probe add`, removed after the count).
 The functions of the base are `inventory.py list` on its probe's folder.
 
-**Test functions: 1,071 on the branch, 1,085 on 54ed8bbdf**: the 14 that the record's read
-removes (`check_record.py`: 12 for no topic and 2 for the same break). The 4 lines `removed: by
-main in 9eae02268` are tests that neither side holds. The 174 kept functions of the record stay,
+**Test functions: 1,087 on the branch, 1,100 on bb28670bf**: the 13 that the record's read
+removes (`check_record.py`: 11 for no topic and 2 for the same break). The 4 lines `removed: by
+main in 9eae02268` are tests that neither side holds. The 175 kept functions of the record stay,
 some with fewer rows (decision 4 of the plan).
 
-| Level | Folders | The branch | 54ed8bbdf | 887ac9dae |
+| Level | Folders | The branch | bb28670bf | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,725 | 1,948 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,765 | 1,986 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
-| contract | `tests/contract` | 91 | 92 | 61 |
+| contract | `tests/contract` | 92 | 93 | 61 |
 | journeys | `tests/journeys` | 88 | 89 | 83 |
 | hooks | `tests/hooks` | 66 | 69 | 56 |
-| browser | `tests/browser` | 13 | 16 | 16 |
+| browser | `tests/browser` | 14 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 2,044 collected cases on the branch, against 2,275 on 54ed8bbdf. Without
-`release`: 2,040, against 2,271. No level reported an error of collection.
+All nine levels: 2,086 collected cases on the branch, against 2,314 on bb28670bf. Without
+`release`: 2,082, against 2,310. No level reported an error of collection.
