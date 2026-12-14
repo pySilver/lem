@@ -5,8 +5,8 @@ and a picture of its `media/` folder for a document that shows it (`Handler.raw`
 A path is a file inside the task's folder with no hidden part, which resolves inside it; anything
 else is not found. A page goes under a sandbox of its own, so that opened alone it runs as no
 page of the board's origin; a link that opens a tab of its own may leave it. An explainer page
-(`panel/explainers.name_of`) is served with the look of its fold "Markdown for agents"
-(`fold_look.py`); every other page goes as stored. A picture is a PNG,
+(`panel/explainers.name_of`) whose fold "Markdown for agents" carries no look of its own is
+served with that look added (`fold_look.py`); every other page goes as stored. A picture is a PNG,
 JPEG, GIF or WebP whose extension and first bytes are the same format (`artifacts.image_type`
 on `main`): an SVG, which can carry a script, and a text with a picture's name are not found.
 """
