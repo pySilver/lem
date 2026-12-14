@@ -108,8 +108,8 @@ topics = [
 
 [seats]
 # Who sits where, each as "agent/model:effort". The reviewer, the planner and each expert are
-# written whole: Lem refuses "codex" or "codex/gpt-6.2-sol" there. A part left out of the merger
-# or the session ("claude", "claude:high") takes that agent's own default.
+# written whole: Lem refuses "codex" or "codex/gpt-6.2-sol" there. A part left out of the merger,
+# the session or the writer ("claude", "claude:high") takes that agent's own default.
 # The reviewer, on the agent "claude" or "codex". Lem's builders build; this one talks the plan of
 # a careful or large task through with its defender, in the other pane of the pair the task's lead
 # opens for the talk. The same family twice is allowed.
@@ -122,6 +122,9 @@ planner = "claude/opus:high"
 # model families, so that their agreement is worth more than two of one. Where the machine has one
 # of their agents, that expert answers alone.
 experts = ["claude/fable:high", "codex/gpt-6.3-astra:high"]
+# The writer, on the agent "claude" or "codex": it brings the documents in line with a task's
+# change, as the plan's documentation task.
+writer = "codex/gpt-6.3-astra:medium"
 
 # The tracker a task's ask may come from. Leave it out when the project has none. Lem reads a
 # ticket into a task, moves it when its work starts and lands, and comments the landing. The
