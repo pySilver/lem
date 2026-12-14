@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from lem.board.views.artifacts.mapped import Entry
     from lem.board.views.world import Seen
 
+type Entries = tuple[Entry, ...]
+
 TASK_DOC = "task.md"
 REPORT_DOC = "report.md"
 REQUEST = "The request"
@@ -40,7 +42,7 @@ REVIEW = "The merge review"
 OPENS = (review.NAME, REPORT_DOC, TASK_DOC)
 
 
-def front_of(seen: Seen, entries: tuple[Entry, ...]) -> tuple[Entry, ...]:
+def front_of(seen: Seen, entries: Entries) -> Entries:
     """The map's files of the task `seen`, of its files on the map `entries`, in the map's
     order, each with the words of its row."""
     by_path = {entry.path: entry for entry in entries}
@@ -57,16 +59,13 @@ def front_of(seen: Seen, entries: tuple[Entry, ...]) -> tuple[Entry, ...]:
     return tuple(entry for entry in found if entry is not None)
 
 
-type Entries = tuple[Entry, ...]
-
-
 def rest_of(entries: Entries, front: Entries) -> Entries:
     """The files of `entries` that the map `front` does not hold: those of the fold."""
     held = frozenset(entry.path for entry in front)
     return tuple(entry for entry in entries if entry.path not in held)
 
 
-def opening(front: tuple[Entry, ...]) -> Entry | None:
+def opening(front: Entries) -> Entry | None:
     """The file the tab shows beside the map when its address names none: the merge review,
     else the report, else the request; None when the map holds none of them."""
     by_path = {entry.path: entry for entry in front}
