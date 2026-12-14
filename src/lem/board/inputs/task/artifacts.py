@@ -18,9 +18,9 @@ type Kind = Literal[
 
 
 class Doc(Input, frozen=True, kw_only=True):
-    """A file on the map: its id (made from its path), its path and title, its icon, its
-    address on the tab, whether it is the one shown, and the records and pictures that go with
-    it."""
+    """A file's row on the map or in the fold: its id (made from its path), its path and title,
+    its icon, its address on the tab, whether it is the one shown, and the records and pictures
+    that go with it."""
 
     id: Plain
     path: Plain

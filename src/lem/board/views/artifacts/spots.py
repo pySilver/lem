@@ -1,9 +1,9 @@
-"""Where a file of a task's folder goes on the map of every task (`artifacts.place` on `main`):
-its section, a title a person reads, and its role.
+"""Where a file of a task's folder goes on the tab Artifacts of every task (`artifacts.place` on
+`main`): its section, a title a person reads, and its role.
 
 A file is a document, which a person reads and which is a row of its section; a record, the
 machine's file that a tab of the board shows readable, which hangs as a small link on the row of
-its document; or a working file, which every file the map does not know is, so that nothing is
+its document; or a working file, which every file the tab does not know is, so that nothing is
 unreachable and nothing new makes a section of its own.
 """
 
@@ -14,7 +14,7 @@ from lem.records.base import Frozen
 
 type Role = Literal["doc", "record", "work"]
 
-# The sections of every task's map, in the order a task runs, and the group of the working
+# The sections of every task's files, in the order a task runs, and the group of the working
 # files after them.
 REQUEST = "request"
 CRITERIA = "criteria"
@@ -35,14 +35,14 @@ SECTIONS = (
 WORK = "work"
 GROUPS = (*(key for key, _ in SECTIONS), WORK)
 CRITERIA_DOC = "criteria.md"
-# The key of the pull request's text, which the map gives the file the proposal names
+# The key of the pull request's text, which the tab gives the file the proposal names
 # (`pr-N-DIGEST.md`; `listing.entry_of`).
 PR_DOC = "pr.md"
 MEDIA_FOLDER = "media/"
 
 
 class Spot(Frozen, frozen=True, kw_only=True):
-    """A file's place on the map: its section (`group`), its title and role; for a record the
+    """A file's place on the tab: its section (`group`), its title and role; for a record the
     document it belongs to, its link's word and the tab that shows it; for a working file its
     folder."""
 
@@ -105,12 +105,12 @@ RECORDS = MappingProxyType(
 
 
 def known(path: str) -> Spot | None:
-    """The place of a document or a record the map knows by its name, or None."""
+    """The place of a document or a record the tab knows by its name, or None."""
     return DOCS.get(path) or recorded(path)
 
 
 def recorded(path: str) -> Spot | None:
-    """The place of a record the map knows by its name: on the row of its document."""
+    """The place of a record the tab knows by its name: on the row of its document."""
     hang = RECORDS.get(path)
     if hang is None:
         return None

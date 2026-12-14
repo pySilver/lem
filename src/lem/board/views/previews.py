@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     from lem.kernel.stamps import Stamp
     from lem.records.record import Record
 
-# The tab whose map of the task's files the page reads.
+# The tab that places the task's files on its map and in its fold.
 ARTIFACTS = "artifacts"
 # The task's files on the tab Artifacts, its map's and its fold's.
 type Entries = tuple[Entry, ...]
@@ -131,8 +131,8 @@ def listed(seen: Seen, where: Path, worktree: Path) -> Seen:
 def wanted_of(seen: Seen, viewer: Viewer) -> Wanted:
     """What the page of `viewer` reads of the files of the task `seen` (its record, the names
     of its folder's files and its plan): the bodies it shows, the explainer pages it lists,
-    and the file the tab Artifacts shows with its size and time, or the plan's text. The map
-    of the task's files is placed once, and only for the tab Artifacts (`mapped`)."""
+    and the file the tab Artifacts shows with its size and time, or the plan's text. The task's
+    files are placed once, and only for the tab Artifacts (`mapped`)."""
     entries = mapped(seen, viewer)
     entry = picked(seen, entries, viewer.path)
     shown = entry.path if entry is not None and not entry.first else None

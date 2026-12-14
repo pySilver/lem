@@ -1,4 +1,4 @@
-"""The files of a task's folder that the map knows by the form of their name: the merge agent's
+"""The files of a task's folder that the tab knows by the form of their name: the merge agent's
 brief of a tip on a base, its review of a read, a breaker's document, a builder's report
 (`reports/NN-TASK.md`, `stages/build.md`), and a command's output of the checks."""
 

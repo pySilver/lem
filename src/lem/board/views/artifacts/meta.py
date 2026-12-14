@@ -54,7 +54,8 @@ def said_of(world: World, seen: Seen, documents: int) -> str:
 
 
 def pending(record: Record) -> str:
-    """What the map says while an edit to the pull request text waits for the forge."""
+    """What the line under the map says while an edit to the pull request text waits for the
+    forge."""
     landing = record.landing
     proposed = landing.proposed if landing else None
     return (
