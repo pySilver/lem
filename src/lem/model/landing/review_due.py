@@ -2,8 +2,9 @@
 attempts so far, and the read of a builder's resolution of a conflict.
 
 The floor is what no judgment goes under: the full set for a careful request, a round for a
-large plan or after a review that found a must-fix, else one read. Which profiles fit a change
-is read from the diff and from what each profile is for, by an agent: no code decides that.
+large plan, after a review that found a must-fix or after the owner's repair at the merge call,
+else one read. Which profiles fit a change is read from the diff and from what each profile is
+for, by an agent: no code decides that.
 """
 
 from typing import TYPE_CHECKING, Literal

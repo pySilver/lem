@@ -8,8 +8,8 @@ Task 2 of `docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md` b
 (`app/landing/owner_repair.py`, `owner_repair_end.py`). His Repair takes the proof of his word,
 `--typed` or `--reply` (`cli/owner_word.py`); with `--reply`, against Lem's merge question at
 TIP, or against its question of what to repair when his repair of TIP waits for his words.
-`--none` ends the repair
-whose builder committed nothing, with the builder's reason, and takes no proof.
+`--none` ends the repair whose builder committed nothing, with the builder's reason, and takes
+no proof.
 """
 
 from typing import TYPE_CHECKING
