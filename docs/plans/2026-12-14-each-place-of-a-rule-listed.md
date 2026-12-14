@@ -98,9 +98,9 @@ Search: `rg -n "landing-findings|fix of a review's findings|review-fix|owner's r
   review's findings`): no other place.
 
 **Rule C: a repair's list is one block for each rule it repaired, in the body of the message of
-the repair's own commit (of its last commit, when the repair makes more than one), in this form;
-the repair's builder writes it as a part of its commit, and nobody writes it after (questions 4
-and 5 of the talk).**
+each repair commit that fixes a place of that rule, with the places that commit fixed or found
+to keep it, in this form; the repair's builder writes it as a part of each commit, and nobody
+writes it after (questions 4 and 5 of the talk; the gate's pick on question 4, option C).**
 
 ```
 repair of: review M | the owner's repair at the merge
@@ -110,9 +110,12 @@ search: THE COMMAND OR THE WORDS SEARCHED
 ```
 
 A job that repairs two must-fixes of two rules writes two blocks, one for each rule; two
-must-fixes of one rule share one block. The list is in git with the fix it lists, so a session
-that stops after the commit, a start over and a rebase keep it, and the builder writes nothing
-outside the worktree (`prompts/landing.md`).
+must-fixes of one rule share one block. A repair of two commits writes a block in each, so a
+stop after the first commit keeps the block of what it fixed. The list is in git with the fix it
+lists, so a session that stops after a commit, a start over and a rebase keep it, and the builder
+writes nothing outside the worktree (`prompts/landing.md`). A commit that a rebase drops because
+the base holds its patch takes its block with it; its places are then in the base, outside the
+range the review reads (`propose_seen.span`).
 Search: the same as rule B, and `rg -n "reviews/review-|Inputs|pr_notes|Fixed on the way|def commits|def patch" src/lem/app/landing src/lem/ports src/lem/adapters tests/fakes`.
 
 - The writers: the places of rule B (task 2).
@@ -123,6 +126,9 @@ Search: the same as rule B, and `rg -n "reviews/review-|Inputs|pr_notes|Fixed on
 - `src/lem/app/landing/early_brief.py`, `inputs_of`, which takes `review_brief.inputs`: task 3
   checks that the early read gets the blocks by it.
 - The pull request's details (`src/lem/app/landing/pr_notes.py` and its callers): task 3.
+- The pull request's body, which GitHub gets (`src/lem/app/landing/pr_text.py`, `framed` and
+  `parts`, under the limit of `pr_size.py`): task 3, a closed fold of the repair lines (the
+  gate's pick on question 2, option B).
 - `skills/lem/prompts/review.md`, step 4, the round's context, and step 5, a check of each block
   of `repairs` in every round that gets one, outside "A later round" (question 3 of the talk): task 5.
 
@@ -142,15 +148,20 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
   today: task 4. One function of `review_brief` writes every file beside a brief (the backlog's
   lists and `removed`), and both `published` call it, so the early read's path names a file that
   is there (question 8 of the talk).
-- `src/lem/model/landing/bar.py`, its docstring ("No code finds a lowered bar"), `counted` and
-  `Group.shown`: task 4 (question 7 of the talk).
+- `src/lem/model/landing/bar.py`, its docstring ("No code finds a lowered bar") and `counted`;
+  `Group.shown` stays as it is: task 4 (question 7 of the talk).
 - `skills/lem/prompts/review.md`, steps 4 and 7: task 5.
 - `skills/lem/prompts/feature-review.md`, the rows a part's own review judged: task 5.
 - The pull request's lines of the lowered bars by file (`bar.grouped`, `counted`, `Group.shown`,
   `pr_checks.located` and `reasoned`): task 4. A file's line names how many of its entries are
-  removed tests beside its count of lowered bars, and the reason it shows is that of its first
-  removed test not held, else of its first removed test, when the file has one (the owner's
-  pick 4a; question 7 of the talk).
+  removed tests beside its count of lowered bars; the reason it shows stays that of `Group.shown`
+  (its first entry not held, else its first), so a rejected skip's reason is never hidden (the
+  owner's pick 4a; the gate's pick on question 7, option C).
+- The pull request's body, which GitHub gets (`pr_text.framed` and `parts`, under the limit of
+  `pr_size.py`): task 4, a closed fold with one line for each file that lost a test, its count of
+  removed tests and its reason (the gate's pick on question 2, option B).
+- `skills/lem/prompts/review.md`, step 8, its example of a deleted test ("`test_c` deleted"),
+  which takes the opening `removed test`: task 5 (question 7, option C).
 
 ## Tasks
 
@@ -175,7 +186,7 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
 2. **The repair of a must-fix covers every place of its rule, on every path** (criterion 2).
    Edit `skills/lem/prompts/landing-findings.md` (for each must-fix: the rule it breaks in one
    sentence, the search, each place fixed or found to keep it, the blocks written in the message
-   of its commit as rule C says, one for each rule; step 4 lets it change the places of those
+   of each commit that fixes a place of the rule, as rule C says, one for each rule; step 4 lets it change the places of those
    rules and nothing else; the reply names each rule), the owner's repair of
    `skills/lem/prompts/landing-gap.md` (the rule from his words, its places inside the approved
    criteria, its block in the message of its commit, the stop of its step 2 kept when a place
@@ -192,11 +203,13 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
    reads the blocks of rule C in one message. In `src/lem/app/landing/review_brief.py`, `Inputs`
    gets `repairs`: each block of the commits of the review's range, with its commit, oldest
    first, `()` when there is none; a block that does not read in the form keeps its text and says
-   so, never left out. The early read gets it by `review_brief.inputs`. The pull request's
-   details get one line for each block: its rule, its search and its places, under a heading of
-   their own, with no heading when there is none. The case: a branch whose repair commit holds
-   one block of two places gives `Inputs.repairs` with that block and a details line that names
-   both places; a branch with no block gives neither.
+   so, never left out. The early read gets it by `review_brief.inputs`. The pull request's body,
+   which GitHub gets, and its details get one line for each block: its rule, its search and its
+   places; in the body a closed fold "Repairs" that joins `pr_text.parts` under the limit of
+   `pr_size.py`, in the details a heading of their own; neither when there is no block (the gate's
+   pick on question 2, option B). The case: a branch whose repair commit holds one block of two
+   places gives `Inputs.repairs` with that block and a line in the body and in the details that
+   names both places; a branch with no block gives neither.
    Tests first: the reading of a message, the inputs and the line take facts and return a result
    (unit cases); the bodies of a range are a fact only git shows (a contract case in a throwaway
    repository).
@@ -212,16 +225,20 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
    the code now lists and that the reviewer still judges each one. The line of a file of the
    lowered bars (`bar.counted`, `Group.shown`, and `pr_checks.located` and `reasoned` that show
    them) names how many of its entries are removed tests (an entry whose `what` opens with
-   `removed test`, task 5) beside its count, and shows the reason of its first removed test not
-   held, else of its first removed test, when it has one (the owner's pick 4a; question 7). The
-   case: a throwaway repository whose branch deletes `tests/test_a.py`, removes the case `test_b`
-   from a kept file and one row of a parametrized list, removes a line of a kept UTF-16 file, and
-   fixes a typo in `README.md`: the file lists each of the four text removals by file and the
-   UTF-16 file by its path; a branch that only adds lines gives `removed` null. And a file with
-   one removed row and one skip gives a line with 2 lowered bars, 1 of them a removed test, and
-   the row's reason.
+   `removed test`, task 5) beside its count, and keeps the reason `Group.shown` gives today (its
+   first entry not held, else its first), so a rejected skip's reason is never hidden (the
+   owner's pick 4a; the gate's pick on question 7, option C). The body, which GitHub gets, has a
+   closed fold with one line for each file that lost a test, its count of removed tests and its
+   reason, which joins `pr_text.parts` under the limit of `pr_size.py`; no fold when no file lost
+   a test (the gate's pick on question 2, option B). The case: a throwaway repository whose
+   branch deletes `tests/test_a.py`, removes the case `test_b` from a kept file and one row of a
+   parametrized list, removes a line of a kept UTF-16 file, and fixes a typo in `README.md`: the
+   file lists each of the four text removals by file and the UTF-16 file by its path; a branch
+   that only adds lines gives `removed` null. And a file with one removed row that the review
+   holds and one skip it rejects gives a line with 2 lowered bars, 1 of them a removed test, and
+   the skip's reason.
    Tests first: what only git can show is a contract case in a throwaway repository; the line of
-   a file takes facts and returns a result (a unit case).
+   a file and the body's fold take facts and return a result (unit cases).
 5. **The review checks each repair's list and judges each removed test in its first round**
    (criteria 3, 4 and 5). Edit `skills/lem/prompts/review.md`: step 4's round context names
    `repairs` and `removed`; step 5 checks every place on each block of `repairs` in every round
@@ -231,7 +248,7 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
    as any other; step 7 judges each test whose lines `removed` holds as one entry of `bar` in the
    round that first gets the file, with a `what` that opens with `removed test`, and names no
    file of `removed` that lost no test, so that a change with no removed test writes no line of
-   it. Edit `skills/lem/prompts/feature-review.md`: the rows of `removed` in a part whose review
+   it; step 8's example of a deleted test becomes "removed test `test_c`" (question 7, option C). Edit `skills/lem/prompts/feature-review.md`: the rows of `removed` in a part whose review
    is on record with an answer were judged by that review; the rows of a part with no answered
    review (`feature_said.verdict` is empty) are judged by the feature's review as any other row,
    though `review_feature.by_parts` leaves the part's commits out of its read (question 6).
@@ -264,8 +281,9 @@ adapter and `tests/fakes/git.py`, and run one after the other, 3 first.
    no lines to list: the list names it by its path, so the reviewer reads it in the diff.
    Undo: a key of the settings that names the project's test files, which the owner would have
    to fill in for each project.
-2. **A repair's list is a block in the message of the repair's commit, not a file of the task
-   directory and not a key of a record** (repaired in the talk, questions 4 and 5). The list is
+2. **A repair's list is a block in the message of each repair commit that fixes a place of its
+   rule, not a file of the task directory and not a key of a record** (repaired in the talk,
+   questions 4 and 5; each commit carries its own block by the gate's pick on question 4). The list is
    written in the one act that commits its fix: a session that stops after the commit and before
    the reply still has it (`model/landing/owner_repair.py`, `unmoved`: the commit alone moves the
    tip and lets the round go), and the builder writes nothing outside the worktree
