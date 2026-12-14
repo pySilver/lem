@@ -65,6 +65,7 @@ DUTIES = (
     "lem.board.duties.queue",
     "lem.board.duties.sync",
     "lem.board.duties.lifted",
+    "lem.board.duties.handovers",
     "lem.board.duties.guard",
     "lem.board.duties.lines",
     "lem.board.duties.prune",

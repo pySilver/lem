@@ -12,7 +12,8 @@ worktree by its path. Its seat is `seats.session`; the harness writes the launch
 `--plugin-dir` where the project has no install of the plugin, and on a Mac that runs Lem's own
 build of `main` (`adapters/main_plugin.py`). The open is put on record at once:
 the session exists from then on. A queued task opens only once its turn came (`queued.behind`),
-but a feature for its sync: it takes in its base while it waits. A task whose record this Lem
+but a feature for its sync: it takes in its base while it waits; and the hand-over under `update`
+of a session that carries its task (`queued.passes`). A task whose record this Lem
 cannot read gets its session from `opening_unread.py`. An open that Lem starts by itself waits
 while a task's session waits for the plan limit (`limit_hold.checked`, just before the launch).
 """
@@ -72,7 +73,7 @@ def opened_held(
     """`open_session` under the task's lock, which the restart holds already."""
     task = tasks.read(here.where.state, slug).task
     phase = here.phase(task)
-    if not queued.syncs(here, task, why):
+    if not queued.passes(here, task, why, replacing):
         queued.behind(here, task)
     running = already(here, task.slug, phase, replacing, now)
     if running is not None:

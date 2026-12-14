@@ -20,10 +20,14 @@
  *    the whole conversation again uncached;
  *  - the module the reload loads checks in at its first instance: `checked_in`
  *    when it is the target or newer, else `did_not_take`, with the line;
- *  - the module that tries and the module that checks in each write their own
- *    folder into the record as `root`: the session's `lem` reads there the
- *    plugin the session runs now (`src/lem/hooks/reloads.py`, `plugin_now`),
- *    since `LEM_PLUGIN_ROOT` in its shell stays the folder of its start;
+ *  - each module writes its own folder into the record as `root` when it
+ *    tries, when it checks in, and at its load in every other case, also
+ *    after a `/reload-plugins` the person typed: the session's `lem` reads
+ *    there the plugin the session runs now (`src/lem/hooks/reloads.py`,
+ *    `plugin_now`), since `LEM_PLUGIN_ROOT` in its shell stays the folder of
+ *    its start. The write at its load, which no try of this run asked for,
+ *    goes only into a home that holds Lem's marker, over a record or as a new
+ *    one of the status `loaded` (no try);
  *  - a module still there `CHECK_IN_MS` after its run was not replaced: it
  *    writes `did_not_take` with the line, at once when the command's output
  *    asked for `--force`.
@@ -57,7 +61,8 @@ export const TRIED_KEEP = 10
 /** The form of a record. */
 export const FORM = 1
 
-export type Status = 'pending' | 'checked_in' | 'did_not_take' | 'withdrawn'
+/** `loaded`: no try; a module wrote its folder at its load into a session with no record. */
+export type Status = 'pending' | 'checked_in' | 'did_not_take' | 'withdrawn' | 'loaded'
 
 /** A session's try of a reload, as `reloads/SESSION.json` holds it. */
 export interface Try {
@@ -76,7 +81,7 @@ export interface Try {
   tried: string[]
   /** The version the module that checked in loaded. */
   loaded?: string
-  /** The plugin folder of the module that wrote the record last: the one that tried, then the one that checked in. */
+  /** The plugin folder of the module that wrote the record last: the one that tried, the one that checked in, or the one that loaded last. */
   root?: string
 }
 
@@ -105,6 +110,8 @@ export interface Host {
   readTry(session: string): Promise<string | null>
   /** Writes the session's record. */
   writeTry(session: string, text: string): Promise<void>
+  /** Whether Lem's home holds its marker (`lem-state.json`): a home with a record and no marker reads as one of Lem 0.3 (`kernel/folders.form`). */
+  homeMarked(): Promise<boolean>
   /** A notice the person sees and the model does not read. */
   notice(text: string): Promise<void>
   /** Calls `fn` once after `ms`. */
@@ -245,10 +252,10 @@ export function readTry (text: string | null): Try | null {
   return { ...record, tried } as Try
 }
 
-/** The versions a record says the session tried; a pending or closed try counts its own target. */
+/** The versions a record says the session tried; a pending or closed try counts its own target, a withdrawn or a loaded record none. */
 export function triedOf (record: Try | null): string[] {
   if (record === null) return []
-  if (record.status === 'withdrawn' || record.tried.includes(record.target)) return record.tried
+  if (record.status === 'withdrawn' || record.status === 'loaded' || record.tried.includes(record.target)) return record.tried
   return [...record.tried, record.target]
 }
 
@@ -408,6 +415,23 @@ export class Reloader {
     return this.#loaded.root !== undefined ? { root: this.#loaded.root } : {}
   }
 
+  /**
+   * No try of this run loaded this module, as after a `/reload-plugins` the
+   * person typed (the line's own `--force`, or one before any try): its folder
+   * goes into the record all the same, with the rest kept, or into a record of
+   * the status `loaded` when the session has none. Only into a home that holds
+   * Lem's marker, whether a record is there or not, since no try of this run
+   * asked for the write; a new record also needs the version this module
+   * loaded, which it names as `from` and `target`.
+   */
+  async #rootNoted (session: string, record: Try | null): Promise<void> {
+    const { root, version, at } = this.#loaded
+    if (root === undefined || record?.root === root) return
+    const noted: Try | null = record ?? (version === null ? null : { v: FORM, session, from: version, target: version, at, status: 'loaded', line: '', tried: [] })
+    if (noted === null || !(await this.#host.homeMarked())) return
+    await this.#host.writeTry(session, JSON.stringify({ ...noted, root }))
+  }
+
   /** The reload of `record` did not take: the record says so, then the person, once. Only over this run's own pending record. */
   async #close (record: Try, line: string): Promise<void> {
     if (this.#disposed) return
@@ -422,14 +446,18 @@ export class Reloader {
    * The module's first instance in this session: when the session's try is
    * pending and this module loaded after it was written, this module is the
    * reload's result. `checked_in` when it loaded the target or a newer
-   * version, else `did_not_take` with the line. The record written, or null.
+   * version, else `did_not_take` with the line. The record written, or null;
+   * in every other case only this module's folder goes into the record
+   * (`#rootNoted`).
    */
   async checkIn (): Promise<Try | null> {
     const session = await this.#host.session()
     const record = readTry(await this.#host.readTry(session))
-    if (record === null || record.status !== 'pending') return null
     const loadedAt = this.#loaded.at
-    if (loadedAt < record.at || loadedAt - record.at > QUEUE_MAX_MS) return null
+    if (record === null || record.status !== 'pending' || loadedAt < record.at || loadedAt - record.at > QUEUE_MAX_MS) {
+      await this.#rootNoted(session, record)
+      return null
+    }
     const version = this.#loaded.version
     const took = version !== null && !newer(record.target, version)
     const checked: Try = { ...record, status: took ? 'checked_in' : 'did_not_take', ...(version !== null ? { loaded: version } : {}), ...this.#rootPart() }

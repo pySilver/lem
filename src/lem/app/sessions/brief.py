@@ -31,8 +31,8 @@ if TYPE_CHECKING:
 
 BRIEF = "session.md"
 # Why a session opens when the session before it handed the task over: at a change of phase or
-# the owner's hand off, and `update`, the hand-over after an update that Lem 0.4.32 and before
-# made and that a session's acts may still hold (`handing.py`).
+# the owner's hand off, and `update`, the hand-over of a session whose plugin folder an update
+# removed, which Lem 0.4.32 and before also made after an update (`handing.py`).
 HANDED = frozenset(("handoff", "update"))
 # The stage a session reads when the task's record does not read.
 RECORD_STAGE = "`skills/lem/stages/record.md`"

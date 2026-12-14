@@ -71,9 +71,11 @@ build (the lead, its builders, the tester and the writer), and the landing (the 
 merge agent, the cleanup). A fresh agent takes over at each change of phase: the one that leaves
 writes `handoff.md` and runs `lem session next`, which opens the next session and closes the old
 one once the owner left it, but never the owner's own session of a `here` shape. An update of
-Lem stops no live session: it keeps its task in its phase with the texts it started with, and the
-next phase's fresh agent takes the new release's texts (`prompts/session.md`, "A new release of
-Lem"). The fast track is one session from the request to the merge, or after a `here` shape
+Lem stops no live session whose hooks still run: it keeps its task in its phase with the texts it
+started with, and the next phase's fresh agent takes the new release's texts (`prompts/session.md`,
+"A new release of Lem"). A session whose plugin folder or `lem-hook` the update removed has no
+hook that reaches Lem's app, so `lem` refuses its work with `plugin-gone`, and it hands its task to a fresh session of the
+same phase. The fast track is one session from the request to the merge, or after a `here` shape
 one session from the owner's answer to its line to the merge, since a
 fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20).
 
@@ -115,7 +117,9 @@ status of its task, and the guard sends it nothing and opens no fresh session fo
 pane waits in any window of this machine (the record `plan-limit.json` in Lem's home folder, which
 the server writes at each look), every open that Lem starts by itself waits, for any task of any
 repository: the queue's turn, a wake of a task with no live session, the guard's fresh session
-(the first look after the wait takes it) and the night's opens; `lem session open` refuses the
+(the first look after the wait takes it), the night's opens and the hand-over of a session whose
+plugin folder an update removed (`lem session next` under the why `update`, which the server wakes
+with `lem: SLUG update` once the wait ends); `lem session open` refuses the
 whys `queue`, `merged`, `conflict`, `refused`, `sync` and `night` with the code `plan-limit`, and
 the owner's opens and the hand-over of a phase pass. Every 15 minutes,
 or at once when a session on this machine gets a reply from the model a pane waits for, the server

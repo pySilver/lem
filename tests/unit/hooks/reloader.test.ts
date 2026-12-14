@@ -1,7 +1,10 @@
 // The rule of Lem's hooks module (`hooks/mod/reloader.ts`) on a host made from memory: a live
 // Claude Code session reloads Lem's plugin once for each newer release, at its first quiet
 // moment, and a reload that does not take says one line and tries no more for that release (the
-// plan live-sessions-take-a-new-release-without-a-stop, criteria 1 and 3). `reload.ts` wires the
+// plan live-sessions-take-a-new-release-without-a-stop, criteria 1 and 3); a module that a reload
+// the person typed loaded writes its folder into the session's record, only in a home that holds
+// Lem's marker, and uses up no try (the plan hooks-hold-after-the-keg-of-the-old-release-is-gone,
+// criteria 5 and 6). `reload.ts` wires the
 // same rule to the engine; only a live session shows the engine's side (task 4's report).
 //
 //     node --test tests/unit/hooks/reloader.test.ts
@@ -25,6 +28,8 @@ class World {
   box = ''
   output = 'Reloaded: 1 plugin'
   refused = false
+  /** Whether Lem's home holds its marker, `lem-state.json`. */
+  marked = true
   runs = 0
   readonly records = new Map<string, string>()
   readonly notices: string[] = []
@@ -45,6 +50,7 @@ class World {
       writeTry: async (session, text) => {
         this.records.set(session, text)
       },
+      homeMarked: async () => this.marked,
       notice: async (text) => {
         this.notices.push(text)
       },
@@ -153,4 +159,42 @@ test('criterion 3: a reload that does not take says one line with its command, a
   assert.ok(world.notices[0].includes(NEWER))
   await reloaded.tick()
   assert.equal(world.runs, 1)
+})
+
+test('a reload the person types: the module it loads writes its folder into the record', async () => {
+  // After the line of a reload that did not take, the person types `/reload-plugins --force`,
+  // and the module of 0.4.34 loads over a record that says `did_not_take`: the session's `lem`
+  // reads the plugin it runs now in `root`.
+  const world = new World()
+  world.output = 'Run /reload-plugins --force to apply'
+  await world.module(LOADED).tick()
+  assert.equal(world.record().status, 'did_not_take')
+  world.clock += 60_000
+  await world.module(NEWER).checkIn()
+  assert.equal(world.record().root, `/plugins/${NEWER}`)
+  assert.equal(world.record().status, 'did_not_take')
+  assert.equal(world.notices.length, 1, 'the line is said once')
+  // A `/reload-plugins` typed before any try: the session has no record yet.
+  const typed = new World()
+  await typed.module(NEWER).checkIn()
+  assert.equal(typed.record().root, `/plugins/${NEWER}`)
+  assert.equal(typed.record().status, 'loaded')
+  assert.deepEqual(typed.notices, [])
+  // That record holds no try: a newer release still gets its one run.
+  typed.target = '0.4.35'
+  await typed.module(NEWER).tick()
+  assert.equal(typed.runs, 1)
+  // A home with no marker of Lem gets no record that no try asked for, and keeps the one it has.
+  const bare = new World()
+  bare.marked = false
+  await bare.module(NEWER).checkIn()
+  assert.equal(bare.records.size, 0)
+  const kept = new World()
+  kept.output = 'Run /reload-plugins --force to apply'
+  await kept.module(LOADED).tick()
+  const before = kept.records.get(SESSION)
+  kept.marked = false
+  kept.clock += 60_000
+  await kept.module(NEWER).checkIn()
+  assert.equal(kept.records.get(SESSION), before)
 })

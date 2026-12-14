@@ -143,8 +143,10 @@ def test_criterion_9_a_word_the_app_lacks_names_the_app_behind_and_its_update(
         assert WAIT not in err, (alone, err)
 
 
+@pytest.mark.parametrize("status", ["checked_in", "did_not_take", "loaded"])
 def test_criterion_9_after_a_reload_a_lacked_word_names_the_plugin_the_reload_loaded(
     tmp_path: Path,
+    status: str,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -152,14 +154,17 @@ def test_criterion_9_after_a_reload_a_lacked_word_names_the_plugin_the_reload_lo
     one: `LEM_PLUGIN_ROOT` in its shell still names the folder of its start, and the module
     that checked in wrote its own folder into the session's try in Lem's home, by the id
     Claude Code gives the Bash tool. A word that only the newer release has gets the older
-    app's line with the newer release (review 1, must-fix 1)."""
+    app's line with the newer release (review 1, must-fix 1). A module that loaded after a
+    reload the person typed writes it there too, over a record that did not take or into one
+    of the status `loaded` (the plan hooks-hold-after-the-keg-of-the-old-release-is-gone,
+    criterion 5)."""
     session_of(monkeypatch, plugin_of(tmp_path / "started", APP))
     reloaded = plugin_of(tmp_path / "reloaded", NEWER)
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", TRIED)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     tries = folders.home_marked(paths.home(os.environ)) / "reloads"
     tries.mkdir()
-    record = {"session": TRIED, "status": "checked_in", "root": str(reloaded)}
+    record = {"session": TRIED, "status": status, "root": str(reloaded)}
     (tries / f"{TRIED}.json").write_text(json.dumps(record))
     code = lazy.main(["task", LACKED, SLUG])
     err = capsys.readouterr().err

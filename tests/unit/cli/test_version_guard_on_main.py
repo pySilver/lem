@@ -1,12 +1,11 @@
 """The versions on a Mac that runs `main` (the plan fresh-lem-after-each-merge, task 2): while
-the app that runs is a build of `main`, no `lem` command refuses with `version` and no hook falls
-silent, whatever the version of the plugin the session loaded, also at a release commit; and,
-since the plan live-sessions-take-a-new-release-without-a-stop (task 1), no app of another
-folder refuses either.
+the app that runs is a build of `main`, no hook falls silent, whatever the version of the plugin
+the session loaded, also at a release commit. That no `lem` command refuses for the versions, on
+any app, is `test_each_command_answers_whatever_the_two_versions_until_the_plugin_folder_goes` in
+`tests/hooks/test_host_versions.py`.
 
-The app's own folder is the one the guard reads today, `paths.root()` for `lem` and
-`versions.app_root()` for a hook; a case points both at a build folder of Lem's home folder,
-`main/builds/COMMIT/`, as the plan's "How it works" lays it out, or at another folder.
+The app's own folder is the one a hook reads, `versions.app_root()`; the case points it at a build
+folder of Lem's home folder, `main/builds/COMMIT/`, as the plan's "How it works" lays it out.
 """
 
 import json
@@ -14,7 +13,6 @@ import sys
 import types
 from typing import TYPE_CHECKING
 
-from lem import __main__ as command
 from lem.hooks import main as hook
 from lem.hooks import versions
 from lem.kernel import paths
@@ -64,20 +62,6 @@ def app_at(monkeypatch: pytest.MonkeyPatch, root: Path, package: Path) -> None:
     monkeypatch.setattr(paths, "root", lambda _package=None: root)
     monkeypatch.setattr(paths, "PACKAGE", package)
     monkeypatch.setattr(versions, "app_root", lambda: str(root))
-
-
-def test_no_lem_command_refuses_with_version_on_a_build_of_main_or_another_app(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    tmp_path = tmp_path.resolve()
-    folder, environ = build_of_main(tmp_path)
-    plugin = manifest(tmp_path / "plugins" / "lem" / "0.4.29", "0.4.29")
-    environ["LEM_PLUGIN_ROOT"] = str(plugin)
-    app_at(monkeypatch, folder, folder / "src" / "lem")
-    assert command.refusal(["task", "list"], environ) is None
-    worktree = checkout(tmp_path / "worktree", "0.4.30")
-    app_at(monkeypatch, worktree, worktree / "src" / "lem")
-    assert command.refusal(["task", "list"], environ) is None
 
 
 def test_no_hook_falls_silent_for_a_plugin_of_another_version_on_a_build_of_main(
