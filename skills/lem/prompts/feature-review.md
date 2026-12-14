@@ -46,7 +46,7 @@ hold for this review too, with the differences below. The brief has one key more
    deletes NAME lowers the bar, which that part's review judged.
    Your first round judges every removed test of `removed`, by step 7 of `review.md`, the parts'
    too, though step 1 reads no part's diff. For a part's test, the entry of `bar` in that part's
-   `reviews/review-N.md` that judged the same test may be your evidence, as for a
+   `reviews/review-N.json` that judged the same test may be your evidence, as for a
    `- no test: REASON` line above; with no such entry, judge it from the diff of `range`.
 
 Your reply is the one `review.md` gives.
