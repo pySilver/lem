@@ -35,6 +35,7 @@ from lem.app.tasks import (
     ports,
     release,
 )
+from lem.app.tasks.where import WORKTREES
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.task import again_task
@@ -77,7 +78,7 @@ def learned_once(where: places.Workspace, record: Record, intent: Intent) -> Non
     slug = record.task.slug
     if again_file.read(where, slug).learned:
         return
-    path = where.lem / "worktrees" / slug
+    path = where.lem / WORKTREES / slug
     learned.written(where, record, path if path.is_dir() else None, intent.word)
     again_file.learned(where, slug)
 
