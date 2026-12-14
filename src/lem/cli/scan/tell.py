@@ -58,7 +58,8 @@ def said(told: telling.Telling) -> str:
 
 
 def run(call: Call) -> Envelope:
-    """Send the one message the scan's review owes the owner's Inbox, and end the claim."""
+    """Send the one message the scan's review owes the owner's Inbox, and end the claim,
+    unless the tell sends the agent back to `lem scan review`, to its page or to the tell."""
     caller = bound.terminal().here()
     told = telling.told_runs(
         bound.home(), caller, bound.inbox, clock.now(), call.explainer
@@ -84,6 +85,7 @@ COMMAND = click.Command(
         "Read the reviewer's verdicts on the scan's proposals into its report, send the owner "
         "the one message the scan's review in Lem's home folder owes him (a message that "
         "waits to go again, the withdrawal of its open questions, or, with --explainer, the "
-        "new review with its page), and end the scan's claim."
+        "new review with its page), and end the scan's claim, but not after a tell that sends "
+        "the agent back to lem scan review, to its page or to the tell."
     ),
 )

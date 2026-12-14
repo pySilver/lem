@@ -53,6 +53,7 @@ def cycle(
     workspaces, one look of Lem's home folder `home` takes the owner's picks on the scan's
     review, with its own problem line, `HOME`; a caller with no home folder gives None, and
     the pass has no such look.
+
     Last, the first error of a look that is not `EXPECTED` goes up unchanged, after it was its
     workspace's line, or the home look's: the server's loop (`board/turns.py`, `kept_up`) logs
     its traceback."""

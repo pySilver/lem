@@ -155,8 +155,8 @@ def aside_of(
     rest: tuple[review_sent.Asking, ...],
 ) -> tuple[str, str] | None:
     """Why a chosen review that leaves out the questions `left` and keeps `rest` is set aside,
-    and what `lem proposals review` prints then: it left out every one, or it keeps those the
-    current review `current` asks; None when it goes on narrowed."""
+    and what the review command of its place prints then: it left out every one, or it keeps
+    those the current review `current` asks; None when it goes on narrowed."""
     if not rest:
         why = f"no finding the review chose is open any more ({names_of(left)})"
         return why, "the withdrawal, the count or a new choice"
@@ -176,7 +176,8 @@ def aside(
     said: tuple[str, str],
 ) -> Refusal:
     """Write the chosen review `entry` `set aside` in the place whose folder is `folder`, and
-    give the refusal of the tell: why, and what `lem proposals review` prints then (`said`)."""
+    give the refusal of the tell: why, and what the review command of its place prints then
+    (`said`)."""
     review_sent.write(folder, review_sent.marked(entries, entry.number, "set aside"))
     why, prints = said
     return Refusal(

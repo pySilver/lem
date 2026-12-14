@@ -2,7 +2,7 @@
 session that runs it, the run's moment, and what `lem scan begin` printed for it.
 
 `lem scan begin` writes it under the lock `scan/scan.lock`, and `lem scan tell` removes it, but
-not after a tell that sends the agent back to `lem scan review` or to its page. A
+not after a tell that sends the agent back to `lem scan review`, to its page or to the tell. A
 claim stands while its session is live (`app/sessions/agents.py`, `live`); one whose session left
 agterm's tree, or whose main pane holds only a shell, is taken over by the next `begin`, which
 names it in `took_over`, and so is one that a `begin` in its own session finds.
