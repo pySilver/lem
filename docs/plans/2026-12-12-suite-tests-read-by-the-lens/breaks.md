@@ -5,7 +5,7 @@ Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` o
 a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
 `git checkout -- FILE` in the first runs, and in the runs of the last three parts by writing its text
 back, since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
-`git diff --quiet a5b1d090d HEAD -- src skills agents .claude-plugin hooks` exits 0, a5b1d090d
+`git diff --quiet 604181197 HEAD -- src skills agents .claude-plugin hooks` exits 0, 604181197
 being the base the branch was rebased onto last, the pull request's base. The file and line of each
 break in the tables before "The breaks of decision 20" are those of the tree the break ran in;
 where a line moved since, that part's runs give the break again at a969e85d9.
@@ -1456,11 +1456,11 @@ Review 2 of the branch rebased onto 9277805515b (`reviews/review-2.md` in the ta
 must-fix 2 and 3) and the lens-holes check of its tip a63a09018
 (`.claude/reviews/2026-12-13/lens-holes/report-3.md` in the main checkout) named three breaks that
 fail a cut input and no kept case of the five fast levels. The two inputs came back from the base
-in 58d949999: the row `open` of
+in 58d949999, which is e44af08a0 since the rebase onto 604181197: the row `open` of
 `tests/unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed`
 with its setup, and
 `tests/unit/landing/test_merge_reconcile.py::test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing`.
-Each break ran from a probe at 58d949999 (`lem probe add`), on the five fast levels whole, by the
+Each break ran from a probe at 58d949999, on the branch rebased onto a5b1d090d (`lem probe add`), on the five fast levels whole, by the
 line of "How each break ran" with absolute paths and `LEM_SERVE=off`, and the file was written
 back after each. The clean run first: `1775 passed, 8 warnings in 69.28s (0:01:09)`.
 
@@ -1481,3 +1481,23 @@ The break `c` of "The breaks of review 1" (`cleaned` without `not repo.open`) fa
 row `open` too: `computer.emptied` then refuses the worktrees folder that still holds the open
 task's worktree, and the state stays. The break `r2-open-state-removed` keeps the guard over
 `emptied` and lets the removal of the state past it.
+
+## The breaks of review 3
+
+Review 3 of the range `7ccdaf2b9..12bdf8ec9` (`reviews/review-3.md` in the task directory, must-fix
+1 and 2) named two breaks that fail a cut row and no kept case of the five fast levels. The rows
+came back from the base 604181197 in c315bf48c: `c023-the-text-before-the-recorded-change` of
+`tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`,
+and `c013-must-fix-beside-a-stale-review` of
+`tests/unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key`,
+the one row of that function now. Each break ran from a probe at 49ef184aa, on the branch rebased
+onto 604181197 (`lem probe add`), whose `tests/` are the tip's, on the five fast levels whole, by
+the line of "How each break ran" with absolute paths and `LEM_SERVE=off`, and the file was written
+back after each. The clean run first: `1777 passed, 8 warnings in 68.47s (0:01:08)`.
+
+| Break | File and line | Failed | Last line |
+|---|---|---|---|
+| `r3-plan-after-a-change`: `if approved is None or changes.expected is None or changes.changes:` for `if approved is None or changes.expected is None:`, so a plan's criteria are not compared after any recorded change, and the checks take a plan with criteria that are not the approved ones (topic 1, topic 8) | `src/lem/model/criteria/plan.py:54` `against` | `unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused[c023-the-text-before-the-recorded-change]` | `1 failed, 1776 passed, 8 warnings in 70.46s (0:01:10)` |
+| `r3-floor-beside-stale`: `bool(floors and not causes)` for `bool(floors)`, so a stale review below the floor loses the key `uncovered/floor`, and the owner's approval over `{must-fix, stale}` stands past a floor he never saw (topic 1, topic 7) | `src/lem/model/landing/green_review.py:103` `uncovered` | `unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key[c013-must-fix-beside-a-stale-review]` | `1 failed, 1776 passed, 8 warnings in 47.61s` |
+
+Each break fails only the row that came back, so each row is the one fast catcher of its break.

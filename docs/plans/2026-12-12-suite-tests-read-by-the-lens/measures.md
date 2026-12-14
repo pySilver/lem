@@ -52,26 +52,29 @@ plan. The count of functions is also that of `inventory.py list` on a copy of 88
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch and its base, a5b1d090d
+## The branch and its base, 604181197
 
-The branch was rebased onto a5b1d090d after the read, and that base holds more tests than
-887ac9dae: the merges of `main` between the two. So the branch is counted against a5b1d090d too,
-the base of the pull request, by the same commands. Both were counted on 2026-12-14: the branch in
-the task's worktree at 3a352a5a9, after the row `open` of
-`tests/unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed`
-and `tests/unit/landing/test_merge_reconcile.py::test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing`
-came back (58d949999; the commits after it change only a docstring and this folder), and the base
-in a probe of a5b1d090d (`lem probe add`, removed after the count).
+The branch was rebased onto 604181197 after the read, and that base holds more tests than
+887ac9dae: the merges of `main` between the two. So the branch is counted against 604181197 too,
+the base of the pull request, by the same commands. Both were counted on 2026-12-14, each in a
+probe (`lem probe add`, removed after the count): the branch at 49ef184aa, after the rows
+`c023-the-text-before-the-recorded-change` of
+`tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`
+and `c013-must-fix-beside-a-stale-review` of
+`tests/unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key`
+came back (c315bf48c) and the Inbox look of `tests/unit/board/duties/test_server_contract.py`
+went again (49ef184aa; the commits after it change only this folder and the plan), and the base
+at 604181197.
 
-**Test functions: 1,010 on the branch, 1,032 on a5b1d090d**: the 22 that the record's read removes
-(`check_record.py`: 15 for no topic and 7 for the same break). The 4 lines `removed: by main in
-9eae02268` are tests that neither side holds. The 166 kept functions of the record stay, some
+**Test functions: 1,011 on the branch, 1,032 on 604181197**: the 21 that the record's read removes
+(`check_record.py`: 15 for no topic and 6 for the same break). The 4 lines `removed: by main in
+9eae02268` are tests that neither side holds. The 167 kept functions of the record stay, some
 with fewer rows (decision 4 of the plan).
 
-| Level | Folders | The branch | a5b1d090d | 887ac9dae |
+| Level | Folders | The branch | 604181197 | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,576 | 1,876 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,578 | 1,876 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
 | contract | `tests/contract` | 84 | 89 | 61 |
@@ -80,5 +83,5 @@ with fewer rows (decision 4 of the plan).
 | browser | `tests/browser` | 13 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 1,884 collected cases on the branch, against 2,198 on a5b1d090d. Without
-`release`: 1,880, against 2,194. No level reported an error of collection.
+All nine levels: 1,886 collected cases on the branch, against 2,198 on 604181197. Without
+`release`: 1,882, against 2,194. No level reported an error of collection.
