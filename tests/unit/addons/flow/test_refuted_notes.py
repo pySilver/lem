@@ -1,21 +1,25 @@
-"""The owner's Inbox note on a refuted proposal whose item file is gone is kept outside the
-backlog, and `lem proposals list` gives it with that proposal's notes
-(`docs/plans/2026-12-13-under-bar-defects-get-no-file.md`, criterion 5).
+"""A refuted proposal gets no backlog file, and the owner's Inbox note on it is kept outside the
+backlog, so that `lem proposals list` gives it with that proposal's reason and notes
+(`docs/plans/2026-12-13-under-bar-defects-get-no-file.md`, criterion 5, and
+`docs/plans/2026-12-14-no-worth-no-files-are-left.md`, criterion 4).
 
 The retro of 2026-12-20 proposes three moves: the reviewer passes the first two into one item and
-refutes the third, whose `worth: no` item is then gone. The retro is told to the owner's Inbox,
-and he replies with a note on the third proposal's verdict line. The import reads the thread, since
-the passed proposals' item is undecided (`notes_open.opened`), and the reply is written as
-Plannotator 0.29.18 writes it after his words.
+refutes the third, "a first-time lesson", which gets no item. The retro is told to the owner's
+Inbox, and he replies with a note on the third proposal's verdict line. The import reads the
+thread, since the passed proposals' item is undecided (`notes_open.opened`), and the reply is
+written as Plannotator 0.29.18 writes it after his words. The judgment of the verdict keeps each
+key of the judgment of Lem 0.4.33, the release before, with no item decided against.
 """
 
 import datetime as dt
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+import msgspec
 
 from fakes.plannotator import FakePlannotator
 from lem.addons.proposals import (
     adding,
-    heads,
     item_files,
     listing,
     notes_open,
@@ -30,13 +34,20 @@ from lem.addons.proposals.listed import RefutedOne
 from lem.store import reviewer_items
 from unit.task.spaces import workspace
 
+if TYPE_CHECKING:
+    from lem.addons.proposals.judgment import Judgment
+
 RETRO = dt.date(2026, 12, 20)
 RAN = dt.datetime(2026, 12, 20, 6, 0, tzinfo=dt.UTC)
 JUDGED = dt.date(2026, 12, 21)
 SENT = dt.datetime(2026, 12, 21, 7, 30, tzinfo=dt.UTC)
 TODAY = dt.date(2026, 12, 22)
 THIRD = "retro of 2026-12-20 #3"
+REASON = "a first-time lesson"
 NOTE = "keep this one for January"
+# The keys of the judgment `lem proposals verdict` gives in Lem 0.4.33, the release before
+# (`src/lem/addons/proposals/judgment.py:Judgment` of the tag v0.4.33).
+BEFORE_KEYS = frozenset(("day", "refuted", "items", "decided_against"))
 
 
 def proposal(move: str) -> Given:
@@ -50,10 +61,14 @@ def proposal(move: str) -> Given:
     )
 
 
-def retro_judged(state: Path) -> None:
+def retro_judged(state: Path) -> Judgment:
     """The retro of 2026-12-20 with three proposals, the first two passed into one item and
-    the third refuted."""
-    moves = ("Wait for the port", "Retry the flaky fetch", "Time each fixture")
+    the third refuted; the verdict's judgment."""
+    moves = (
+        "Wait for the port",
+        "Retry the flaky fetch",
+        "Add a lesson on the plan talk",
+    )
     run = RunGiven(
         read="the tasks since the last retro", proposals=tuple(map(proposal, moves))
     )
@@ -62,13 +77,11 @@ def retro_judged(state: Path) -> None:
         verdicts=(
             verdicts.VerdictGiven(proposal="retro of 2026-12-20 #1", passed="tests"),
             verdicts.VerdictGiven(proposal="retro of 2026-12-20 #2", passed="tests"),
-            verdicts.VerdictGiven(
-                proposal=THIRD, refuted="the fixtures are timed already"
-            ),
+            verdicts.VerdictGiven(proposal=THIRD, refuted=REASON),
         ),
         titles={"tests": "The tests wait for the port"},
     )
-    verdicting.judged(state, given, JUDGED)
+    return verdicting.judged(state, given, JUDGED)
 
 
 def reply_on(text: str, label: str) -> str:
@@ -92,16 +105,25 @@ def test_his_note_on_a_refuted_proposal_whose_item_is_gone_is_kept_and_listed(
 ) -> None:
     space = workspace(tmp_path / "shop")
     state = space.state
-    retro_judged(state)
+    judgment = msgspec.json.decode(msgspec.json.encode(retro_judged(state)))
+    folder = state / reviewer_items.BACKLOG
+    named = [
+        path.name
+        for path, head in item_files.backlog_heads(folder).items()
+        if THIRD in head.proposals
+    ]
+    assert named == []
+    assert judgment.keys() >= BEFORE_KEYS
+    assert judgment["decided_against"] == []
     inbox = FakePlannotator()
     told = telling.told(inbox, space.checkout, state, SENT)
-    folder = state / reviewer_items.BACKLOG
-    (gone,) = heads.refuted_items(item_files.backlog_heads(folder))[THIRD]
-    gone.unlink()
     path = Path(told.sent[0].path)
+    text = path.read_text(encoding="utf-8")
+    section = text.split(told_files.heading_of(THIRD), 1)[1].split("\n## ", 1)[0]
+    assert reviewer_items.FROM_CHECKOUT.as_posix() not in section
     label = f".lem/state/{told_files.FOLDER}/{path.name}"
     sent, _ = inbox.messages[0]
-    inbox.owner_reply(sent.thread_id, reply_on(path.read_text(encoding="utf-8"), label))
+    inbox.owner_reply(sent.thread_id, reply_on(text, label))
 
     done = noting.imported(state, notes_open.opened(state), inbox, TODAY)
 
@@ -110,4 +132,5 @@ def test_his_note_on_a_refuted_proposal_whose_item_is_gone_is_kept_and_listed(
     assert len(done.taken) == 1
     (refuted,) = (one for one in listing.listed(state).refuted if one.name == THIRD)
     assert isinstance(refuted, RefutedOne)
+    assert refuted.reason == REASON
     assert [one.text for one in refuted.notes] == [NOTE]
