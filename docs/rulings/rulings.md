@@ -199,7 +199,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push
   to an open pull request starts it as an event of the pull request. (2026-11-17, 2026-12-01)
 - **Each line of `tests/unit/texts/word_limits.toml` is a soft limit: the test fails a text for its
-  length only past two times its line, and the texts together only past two times `total`.**
+  length only past two times its line, and the texts for agents together only past two times their
+  `total`.**
   "those limits should be treated as soft limits, not hard. If hard is still recommended, lets put
   it x2 soft word limits." The landing level's last line names a changed text past its line, and a
   line goes up only on his word (the form is the session's). (2026-12-07)
@@ -443,6 +444,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   description, the active voice, no word only Lem uses as a noun ("ask"). (2026-11-14, 2026-11-17)
 - **A guide of `docs/` aims at under 800 words, or a bit more when needed.** The 800 is no hard
   rule: "We are not the army here". (2026-11-22)
+- **Each guide page has a soft word line in `[guides]` of `tests/unit/texts/word_limits.toml`: the
+  check fails a page only past two times its line and the guides together only past two times
+  their `total`, and a line or the total goes up only on his word.** A page's line is 800 words,
+  or its count when the table was written if that is higher, and a new page takes its line the
+  same way (the form is the session's). (2026-12-14)
 - **The skill files keep their own voice.** (2026-11-14)
 - **An example in the README that no run produced says that it is an illustration**, and a picture
   of demo data says so in its caption. (2026-11-14)

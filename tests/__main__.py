@@ -22,18 +22,15 @@ night on `main` and before a release. It stops at the first level that fails or 
 Its last line says which levels ran, each with its counts and a slow one with its case files, each
 failed case by its name, each level with no result and why, each level that did not run after the
 stop, that journeys and browser run each night and before a release, and why no slow case file
-ran when the diff did not read, and it ends with a note that names each text for agents the diff
-changes that is over its soft word limit, and the sum of the texts when it is over the total and
-the diff changes a text for agents, each with its ceiling; of a diff it cannot read, it names
-every text over its soft word limit and the sum over the total (`levels.soft_named`, read through
-words.py; a table or a text that does not read leaves the note out and fails nothing). The full
-run's browser level and the landing's browser case files take the `lem serial` lock in the main
-checkout (`lem.app.landing.checks_serial`), so that two such runs never go at the same time on
-one machine. `--level browser` alone takes no lock, so that `lem serial` running it does not
-wait for itself. `--level landing` under a landing's checks (`LEM_LANDING`) lends the place
-while it waits and takes it back with the lock (`lem.app.landing.checks_lend`). A full run
-keeps its place while it holds the full-run lock. A SIGTERM or SIGINT ends the level that runs
-or the wait for a lock, starts no later level, and the last line says where the run stopped.
+ran when the diff did not read; its notes that fail nothing come after that, as the paragraph of
+the landing's two notes below says. The full run's browser level and the landing's browser case
+files take the `lem serial` lock in the main checkout (`lem.app.landing.checks_serial`), so that
+two such runs never go at the same time on one machine. `--level browser` alone takes no lock, so
+that `lem serial` running it does not wait for itself. `--level landing` under a landing's checks
+(`LEM_LANDING`) lends the place while it waits and takes it back with the lock
+(`lem.app.landing.checks_lend`). A full run keeps its place while it holds the full-run lock. A
+SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later level, and the
+last line says where the run stopped.
 
 `--level release` with no paths, which step 2 of "A release" in AGENTS.md runs after the
 version changes, runs the release level's own checks, then the six fast levels the way a landing
@@ -45,10 +42,16 @@ of journeys and browser, which the full run of step 1 ran whole, and reads no di
 release PATHS` runs only those files of `tests/release/`, as any level with a folder runs its
 files. Neither a full run nor a landing runs the release level.
 
-The last line of a landing ends with one more note that fails nothing: each sentence over 25
+The last line of a landing ends with two notes that fail nothing. First, each sentence over 25
 words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
 sentence (`levels.sentences_named`, found through sentences.py; a guide that does not read leaves
-the note out).
+the note out). Last, the note of the soft word limit: each text for agents the diff changes that
+is over its soft word limit, and the sum of the texts when it is over the total and the diff
+changes a text for agents; then each guide page the diff changes that is over its soft line, and
+`all guides` when their sum is over the guides' total and the diff changes a guide page; each
+with its ceiling. Of a diff it cannot read, it names every text and page over its line and each
+sum over its total (`levels.soft_named`, read through words.py; a table, a text, a page or the
+site's nav that does not read leaves out its part of the note and fails nothing).
 
 The entry times each level's child. A level's line ends with its time against its budget
 (`levels.BUDGETS`), a run of one level prints that after its child's `total:` line, and the last
@@ -391,20 +394,27 @@ def run_release(snapshots: list[str], own: list[str]) -> int:
     return int(any(one.failed for one in run.ended))
 
 
-def soft_band(diff: levels_module.Diff) -> words_module.Band | None:
+def soft_band(diff: levels_module.Diff) -> tuple[words_module.Band, ...]:
     """What the landing's last line names over the soft word limit (`levels.soft_named`), from
-    the counts and the table that words.py reads. None when words.py, the table or a text does
-    not read (a scratch entry has no words.py): the unit level's word-count test fails for that,
-    and the note is no check, so it never fails the landing."""
+    the counts and the table that words.py reads: the band of the texts for agents, then the band
+    of the guides. A band is left out when words.py, the table, a text, a page or the site's nav
+    does not read (a scratch entry has no words.py): the unit level's word-count test fails for
+    that, and the note is no check, so it never fails the landing."""
     import levels
 
     try:
         import words
-
-        band = words.soft(words.counts(ROOT), words.table(ROOT))
-    except ImportError, OSError, ValueError, KeyError, TypeError:
-        return None
-    return levels.soft_named(band, diff)
+    except ImportError:
+        return ()
+    bands = []
+    with suppress(OSError, ValueError, KeyError, TypeError):
+        agents = words.soft(words.counts(ROOT), words.table(ROOT))
+        bands.append(levels.soft_named(agents, diff))
+    with suppress(OSError, ValueError, KeyError, TypeError):
+        found = words.guide_counts(ROOT)
+        guides = words.soft(found, words.guide_table(ROOT), words.ALL_GUIDES)
+        bands.append(levels.soft_named(guides, diff, found))
+    return tuple(bands)
 
 
 def long_sentences(diff: levels_module.Diff) -> tuple[sentences_module.Long, ...]:
