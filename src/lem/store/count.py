@@ -7,8 +7,9 @@ again adds no line. The record that a resumed task starts with, carried decision
 created and no write here. The words of a line are the decision's own `what`, `chose` and
 `why`, which the task's record keeps and the pull request prints; each is one line, cut at
 `LONGEST`, with no other filter. The lines of a write go in one `os.write`, so two writers never
-mix their bytes. The count never costs a write: its failure is one line in `lem.log`, and the
-write stands.
+mix their bytes, under the log's short lock, which the prune's removal of a deleted task's lines
+takes too (`task_logs.py`). The count never costs a write: its failure, the lock's too, is one
+line in `lem.log`, and the write stands.
 """
 
 import importlib
@@ -18,17 +19,18 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.kernel import files, folders
+from lem.kernel import folders
 from lem.kernel.errors import Fault, Refusal
 from lem.records.counted import Settled
 from lem.records.decisions import Taken
+from lem.store import task_logs
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.record import Record
 
-COUNT = "settled.jsonl"
+COUNT = task_logs.SETTLED
 # The longest words a line keeps of one text (unmeasured estimate), cut with "…".
 LONGEST = 500
 # What the count may raise, a defect of its own too: none reaches the write. The rule of the
@@ -97,7 +99,7 @@ def one_line(text: str) -> str:
 
 
 def appended(state: Path, lines: tuple[Settled, ...]) -> None:
-    """Append `lines` in one write."""
+    """Append `lines` in one write, under the log's lock."""
     if lines:
         body = b"\n".join(map(msgspec.json.encode, lines))
-        files.append_frame(state / COUNT, body)
+        task_logs.appended(state, COUNT, body)

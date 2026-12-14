@@ -5,7 +5,7 @@ decision "The proof is named across folders", 2026-12-13).
 A task's kept documents are its `report.md`, its `merge-review.md`, its investigation's report
 (`investigation.md`, and the path its record names) and the review the merge of a careful change
 followed (`record_files.followed_review`). Each is read before any folder of the run is cut or
-folded, of every task whose record reads, ended or not, since an answer may cite another task's
+deleted, of every task whose record reads, ended or not, since an answer may cite another task's
 files. A document that is a link, lies outside its task's folder, or is not there names
 nothing; one that is there and does not read stops the run, so that no proof it names goes
 unread. An answer that a task writes after this read, and that names a file of a folder the

@@ -127,9 +127,10 @@ experts = [$experts]
 # kind = "linear"
 
 [state]
-# How many days Lem keeps what it no longer needs in .lem/state/, the folder git never sees:
-# every file of a task that ended and that nothing happened in for that many days but its small
-# record. `lem prune --dry-run --days 7` shows what 7 would remove. The default, 30, is the
+# How many days Lem keeps what it no longer needs in .lem/state/, the folder git never sees: a
+# task that ended and that nothing happened in for that many days goes whole, its record and its
+# folder, unless a step that has not ended still needs it. `lem prune --dry-run --days 7` shows
+# what 7 would remove. The default, 30, is the
 # owner's word of 2026-11-21. One person with less free disk, or more, sets a number for their
 # machine alone with `lem settings set state.keep_days N --local`.
 keep_days = 30

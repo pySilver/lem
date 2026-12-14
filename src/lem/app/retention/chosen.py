@@ -1,11 +1,11 @@
 """Which tasks of one read the cut takes: each that landed, was answered or was dropped, whose
-cleanup ran, that is young by `state.keep_days` (the fold takes an old one), and whose record
+cleanup ran, that is young by `state.keep_days` (the wipe takes an old one), and whose record
 has no entry and no change of status after the quiet cutoff.
 
 The cleanup ran when the landing's due step is `done` (`model/landing/phases.py`, `settled`),
 which it is only for the landing phase `ended` that `app/landing/clean.py` writes. While the
 cleanup is due the step is `clean`, and such a task keeps every file: a drop or an answer with
-no landing too, which the fold at `state.keep_days` takes as any old task. The sessions and the
+no landing too, which the wipe at `state.keep_days` takes as any old task. The sessions and the
 files of a chosen task are read under its lock (`cut.py`).
 """
 

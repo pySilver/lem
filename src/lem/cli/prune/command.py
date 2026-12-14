@@ -2,9 +2,11 @@
 
     lem prune [--dry-run] [--days N]
 
-Each task that ended with nothing new for `state.keep_days` keeps only its small record, its
-journal folded into one summary. A task that ended sooner, whose cleanup ran and whose folder
-had no activity for an hour, keeps only the files a later step of Lem reads
+Each task that ended with nothing new for `state.keep_days` is deleted whole, its folder and its
+lines in `settled.jsonl` and `merge-line.jsonl`, unless a live step still needs it: a feature that
+has not ended, a task that waits for it, the red base it repairs, a resumed task that goes on
+from it, or a worktree git still lists. A task that ended sooner, whose cleanup ran and whose
+folder had no activity for an hour, keeps only the files a later step of Lem reads
 (`app/retention/`). The old folders of the experts, the panels, the naps and the cast's copies
 go (`store/retention/`). Panels of tasks that have not ended stay. A dry run
 removes nothing and says what would go; with `--days N` it says what would go if the number

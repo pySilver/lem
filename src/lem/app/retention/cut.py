@@ -1,6 +1,6 @@
 """The cut of a young ended task's folder to its permitted files (`model/retention/permitted.py`).
 
-Under the task's lock (none in a dry run, as the fold of an old task), the record is read again
+Under the task's lock (none in a dry run, as the wipe of an old task), the record is read again
 and must be at the revision of the run's read, with no session start or act after the quiet
 cutoff (`store/retention/activity.py`). Then the folder is walked once (`store/retention/
 listing.py`): a file of the listing written after the cutoff leaves the whole folder as it is,

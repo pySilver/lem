@@ -1,16 +1,11 @@
-"""The store's part of one run of retention over a state folder, which `lem prune` and the board
-server take through `app/retention/run.py`. Keep each old ended task to its small record
-(`old.py`), then remove old expert, panel, nap and cast folders (`folders.py`). Panels of tasks
-that have not ended stay (`live.py`). A dry run says what would go, with no file changed. A task
-whose journal is its summary already is folded no more, and its files are removed again only
-when some are left, so a second run changes nothing.
-
-The run is in parts that its caller may put a step between: `started` refuses a linked state
-folder and gives the run's removals and its first answer, `found_of` reads each task's record
-once and calls it, `folded_of` keeps the old tasks of that one read, and `finished` removes the
-old folders and gives the answer with what was skipped and failed. `pruned` takes the four in a
-row; the cut of a young ended task to its permitted files (`app/retention/`) goes between
-`folded_of` and `finished`, on the records of the same read.
+"""The store's parts of one run of retention over a state folder, which `lem prune` and the board
+server take through `app/retention/run.py`: `started` refuses a linked state folder and gives the
+run's removals and its first answer, `found_of` reads each task's record once and calls it
+(`open`, `young` or `old`), `counted` counts the tasks by their call, and `finished` removes the
+old expert, panel, nap and cast folders (`folders.py`) and gives the answer with what was skipped
+and failed. Panels of tasks that have not ended stay (`live.py`). The app's run puts the whole
+wipe of the old tasks (`wipe.py`) and the cut of the young ended ones between `counted` and
+`finished`, on the records of the same read. A dry run says what would go, with no file changed.
 """
 
 from dataclasses import dataclass
@@ -40,13 +35,6 @@ class Found:
     calls: tuple[Call, ...]
 
 
-def pruned(state: Path, keep: int, source: str, now: datetime, *, dry: bool) -> Pruned:
-    """Run retention over `state` with `keep` days, the number's source named, at `now`."""
-    removal, begun = started(state, keep, source, now, dry=dry)
-    found = found_of(removal, begun.before)
-    return finished(removal, folded_of(removal, begun, found, now))
-
-
 def started(
     state: Path, keep: int, source: str, now: datetime, *, dry: bool
 ) -> tuple[files.Removal, Pruned]:
@@ -68,14 +56,6 @@ def found_of(removal: files.Removal, cutoff: datetime) -> Found:
     records = old.records_of(removal)
     calls = [activity.call_of(removal.top, record, cutoff) for record in records]
     return Found(records=tuple(records), calls=tuple(calls))
-
-
-def folded_of(
-    removal: files.Removal, begun: Pruned, found: Found, now: datetime
-) -> Pruned:
-    """Keep each old task of `found` to its small record, and count the tasks by what
-    retention does with each."""
-    return kept_of(removal, counted(begun, found.calls), aged_of(found), now)
 
 
 def finished(removal: files.Removal, counted_run: Pruned) -> Pruned:
@@ -103,20 +83,3 @@ def counted(begun: Pruned, calls: tuple[Call, ...]) -> Pruned:
     young = calls.count("young")
     aged = calls.count("old")
     return msgspec.structs.replace(begun, open=opened, young=young, old=aged)
-
-
-def kept_of(
-    removal: files.Removal, counts: Pruned, aged: list[Record], now: datetime
-) -> Pruned:
-    """Fold each old task's journal and remove its files, and the totals of both."""
-    kept_by_task = [old.keep(removal, one, counts.before, now) for one in aged]
-    summarized = tuple(one for one, _ in kept_by_task if one is not None)
-    kept = tuple(one for _, one in kept_by_task if one is not None)
-    return msgspec.structs.replace(
-        counts,
-        tasks=kept,
-        summarized=summarized,
-        entries=sum(one.entries for one in summarized),
-        files=sum(len(one.files) for one in kept),
-        bytes=sum(one.bytes for one in kept),
-    )

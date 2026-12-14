@@ -2,8 +2,9 @@
 
 A parked task comes back as it was. A dropped task goes on in a new task: from its breaker's
 handoff, or, when it was dropped under the release stop of an older Lem, as a new request on
-this release. A dropped task whose journal retention folded into its summary is refused with its
-ask: the files a new task would go on from are gone.
+this release. A dropped task whose journal a release before folded into its summary is refused
+with its ask: the files a new task would go on from are gone. A dropped task that nobody resumed
+is deleted whole after `state.keep_days`, and then no task of its name is there to resume.
 """
 
 from typing import TYPE_CHECKING
@@ -47,8 +48,8 @@ def dropped(where: places.Workspace, record: Record) -> park.Resumed:
     if ending.summarized(record):
         raise refusal(
             record,
-            "was dropped long ago: its journal became one summary past state.keep_days, "
-            "and the files a new task would go on from are gone",
+            "was dropped long ago: an earlier release of Lem kept only its small record past "
+            "state.keep_days, and the files a new task would go on from are gone",
         )
     tracker = settings_of(where.checkout).settings.tracker
     kind = tracker.kind if tracker else None
