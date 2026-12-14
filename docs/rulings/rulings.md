@@ -448,7 +448,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   check fails a page only past two times its line and the guides together only past two times
   their `total`, and a line or the total goes up only on his word.** A page's line is 800 words,
   or its count when the table was written if that is higher, and a new page takes its line the
-  same way. (2026-12-14)
+  same way (the form is the session's). (2026-12-14)
 - **The skill files keep their own voice.** (2026-11-14)
 - **An example in the README that no run produced says that it is an illustration**, and a picture
   of demo data says so in its caption. (2026-11-14)
