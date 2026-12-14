@@ -183,9 +183,13 @@ on the trial's Mac ran such an expert on `gpt-6.2-astra` with no question (2026-
 
 An entry whose `agent` is `claude` runs, as a
 background process, `claude --print --restricted --strict-mcp-config --permission-prompts none
---tools Read,Glob,Grep --model "MODEL" --effort "EFFORT" --no-session-persistence < "BRIEF" >
-"ANSWER" 2> "ANSWER.log"`, in `WORKTREE`, with `--model` and `--effort` only when the entry names them. Not run yet. An entry's
-agent that is not on this Mac is not in the list: `lem experts brief` leaves it out.
+--tools Read,Glob,Grep --add-dir "MAIN" --add-dir "ROOT" --model "MODEL" --effort "EFFORT"
+--no-session-persistence < "BRIEF" > "ANSWER" 2> "ANSWER.log"`, in `WORKTREE`, with `--model` and
+`--effort` only when the entry names them. Its file tools read only there and in each
+`--add-dir`: `MAIN`, the main checkout (the task folder, the experts' folder); `ROOT`, the `root`
+of `lem version`; and for an expert one more `--add-dir` per path of `files` in the question's
+`record.json` outside `MAIN`, its folder. Not run yet. An entry's agent that is not on this Mac
+is not in the list: `lem experts brief` leaves it out.
 
 The merge agent of `claude-code/ask-merger.md`, whatever its seat's agent, starts as a background
 process with
@@ -194,12 +198,7 @@ process with
 lem seat run SLUG merger --brief BRIEF --report ANSWER
 ```
 
-`BRIEF` and `ANSWER` being the files that `ask-merger.md` names. It runs the seat that `lem seat
-show SLUG merger` prints, the fallback's after a `lem seat failed`, and writes the agent's reply
-into `ANSWER` unless the agent wrote it in its run. An exit 1 with `seat-run` is an error of the
-agent: read its kind in the `why`, as "A seat that failed" above says, and go on as
-`ask-merger.md` says for that error. Any other non-zero exit, or an empty `ANSWER`, is a merge
-agent that did not answer.
+`BRIEF` and `ANSWER` being the files that `ask-merger.md` names, which says what its exits mean.
 
 The criteria read of `lem-panel` runs on this session's family: `lem cast run-dir SLUG` prints it
 (`family` codex, and `seat`, this session's).
