@@ -1,7 +1,7 @@
 """Where one pick of the owner is written, and its write: his Keep or Drop on a question of a review
 goes into the state folder of the checkout its question names, or, in a repository's review, whose
 questions name none, into the review's own state folder
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 1, decisions 2 and 3).
+(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, tasks 1 and 4, decisions 2 and 3).
 
 A question of the scan's review in Lem's home folder binds the pair of its finding's checkout and
 the proposal's name (`review_sent.Asking.checkout`): shop's and blog's "scan of 2026-12-14 #1" are
@@ -12,12 +12,14 @@ its judge and its own review write `findings.json` and the day records. Nothing 
 takes the lock of Lem's home folder, so the two never wait for each other in a circle. A write into
 the review's own state folder takes no second lock: the read holds that one already.
 
-A question whose checkout has no state folder now writes nothing there and makes no folder: its
-answer is saved as not taken, with why.
+A Keep or a Drop whose question names a checkout that does not read now (`reads`: it is off the
+machine's list that the caller gives as `here`, or its state folder is not there) writes nothing
+there and makes no folder: it is saved as waiting for that checkout, and a later read writes it
+once the checkout reads (`review_waits.py`).
 """
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from lem.addons.proposals import review_keep, review_saved
 from lem.app.asks import inbox_read
@@ -28,6 +30,13 @@ if TYPE_CHECKING:
 
     from lem.addons.proposals.review_picks import Answered
 
+# The checkouts of the machine's list, by their paths as the list gives them: those a question of
+# the scan's review may write into, while their state folders are there.
+type Here = frozenset[str]
+
+# No checkout reads: the caller of a repository's review, whose questions name none.
+NOWHERE: Final[Here] = frozenset()
+
 
 def folder_of(state: Path, checkout: str | None) -> Path:
     """The state folder a pick on a question of the review of `state` writes into: that of the
@@ -37,14 +46,34 @@ def folder_of(state: Path, checkout: str | None) -> Path:
     return Path(checkout) / places.STATE
 
 
-def written(state: Path, one: Answered, today: dt.date) -> review_saved.Saved:
+def reads(checkout: str, here: Here) -> bool:
+    """Whether the checkout `checkout` reads now: it is of `here`, and its state folder is
+    there."""
+    return checkout in here and (Path(checkout) / places.STATE).is_dir()
+
+
+def written(
+    state: Path, one: Answered, today: dt.date, here: Here
+) -> review_saved.Saved:
     """Write the answer `one` to a question of the review of `state`, a Keep or a Drop of its
-    finding, and give it as saved on `today`: taken when the write took effect, else not taken
-    with why."""
+    finding, and give it as saved on `today`: taken when the write took effect, waiting when
+    its question names a checkout that does not read now (`reads`), else not taken with
+    why."""
     said = inbox_read.said_of(one.answer)
     pick = review_saved.picked_of(said)
     if pick is None:
         return review_saved.neither(said, one.reply, today)
+    if one.checkout is not None and not reads(one.checkout, here):
+        why = f"it waits for the checkout {one.checkout}, which does not read now"
+        return review_saved.Saved(
+            pick=pick,
+            taken=False,
+            day=today,
+            note=said.note,
+            reply=one.reply,
+            why=why,
+            waits=True,
+        )
     answer = review_keep.Answer(pick=one.pick, review=one.day, note=said.note)
     why = applied(state, one, pick, answer, today)
     return review_saved.Saved(
@@ -57,9 +86,17 @@ def written(state: Path, one: Answered, today: dt.date) -> review_saved.Saved:
     )
 
 
+def each_written(
+    state: Path, answered: tuple[Answered, ...], today: dt.date, here: Here
+) -> tuple[tuple[Answered, review_saved.Saved], ...]:
+    """Write each answer of `answered` to a question of the review of `state` (`written`),
+    the machine's list being `here`, and give each with its answer as saved on `today`."""
+    return tuple((one, written(state, one, today, here)) for one in answered)
+
+
 def applied(
     state: Path,
-    one: Answered,
+    one: review_saved.Question,
     pick: review_saved.Picked,
     answer: review_keep.Answer,
     today: dt.date,

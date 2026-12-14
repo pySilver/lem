@@ -27,7 +27,16 @@ The current review is never closed. Both go in one write of `sent.json`, after t
 picks, so a stop between them leaves findings that name their pick, which the next read
 finishes.
 
-The board's look, `lem proposals review` and the tell after its send call it.
+In the scan's review, a Keep or a Drop whose question names a checkout that does not read now (off
+the machine's list that the caller gives, or with no state folder) is saved as waiting for it, at
+any read, the last read of a review that was replaced or withdrawn too; and each read first writes
+each answer that waits for a checkout that reads now, from `sent.json` alone, in a closed review
+too (`review_waits.py`; `docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 3). A review
+still closes with an answer that waits on it, and no read of the Inbox looks for that answer
+again.
+
+The board's look, `lem proposals review` and the tell after its send call it for a repository's
+review, and `addons/scan/picks.py` for the scan's.
 """
 
 from typing import TYPE_CHECKING, Final
@@ -37,8 +46,9 @@ from lem.addons.proposals import (
     review_findings,
     review_saved,
     review_sent,
+    review_waits,
 )
-from lem.addons.proposals.review_writes import folder_of, written
+from lem.addons.proposals.review_writes import NOWHERE, Here, each_written, folder_of
 from lem.app.asks import inbox_read
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.base import Day, Frozen
@@ -69,13 +79,15 @@ class Took(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 class NotTaken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """An answer this read saved as not taken: its finding, and its checkout in the scan's
     review, the number of its review, and why, with his words when the answer was his words;
-    and his note on it."""
+    his note on it; and whether it waits for its checkout, which a later read writes it into
+    once that checkout reads (`review_waits.py`)."""
 
     finding: str
     checkout: str | None = None
     review: int
     why: str
     note: str | None = None
+    waits: bool = False
 
 
 class Taken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -107,25 +119,28 @@ class Answered(Frozen, frozen=True, kw_only=True):
         return f"{self.message}/{self.key}"
 
 
-def taken(threads: noting.Threads, state: Path, today: dt.date) -> Taken:
+def taken(
+    threads: noting.Threads, state: Path, today: dt.date, here: Here = NOWHERE
+) -> Taken:
     """Save each pick the owner sent on a question of a review of the place whose folder is
     `state` (a repository's state folder, or Lem's home folder) and no read saved yet, on
-    `today`, then close each review the Inbox ended before the read began: what it saved and
-    closed."""
-    entries = review_sent.read(state).entries
+    `today`, and write each answer that waits for a checkout that reads now, the machine's list
+    being `here` (none in a repository's review, whose questions name no checkout); then close
+    each review the Inbox ended before the read began: what it saved and closed."""
+    entries = review_sent.read(state)
     ended = tuple(
         one.number
-        for one in entries
+        for one in entries.entries
         if one.kind == review_sent.REVIEW
         and not one.closed
         and one.state in REVIEW_ENDED
     )
-    reviews = waiting(entries)
-    if not reviews and not ended:
+    reviews = waiting(entries.entries)
+    if not reviews and not ended and not review_waits.ready(entries, here):
         return Taken()
     answered = answers_of(threads, reviews)
     with reviewer_items.held(state):
-        return saved(state, answered, ended, today)
+        return saved(state, answered, ended, today, here)
 
 
 def reads(state: Path) -> bool:
@@ -212,13 +227,16 @@ def saved(
     answered: tuple[Answered, ...],
     ended: tuple[int, ...],
     today: dt.date,
+    here: Here,
 ) -> Taken:
-    """Under the lock of the folder `state`: write each answer of `answered` whose question
-    holds no saved answer in `sent.json` now, save it there, close each review of `ended` no
-    read closed, and give what it saved and closed."""
+    """Under the lock of the folder `state`: write each answer that waits for a checkout of
+    `here` that reads now, and each answer of `answered` whose question holds no saved answer
+    in `sent.json` now, save each there, close each review of `ended` no read closed, and give
+    what it saved and closed."""
     entries = review_sent.read(state)
+    later = review_waits.saves_of(state, entries, today, here)
     fresh = tuple(one for one in answered if review_saved.unsaved(entries, one))
-    saves = tuple((one, written(state, one, today)) for one in fresh)
+    saves = (*later, *each_written(state, fresh, today, here))
     shut = review_saved.open_of(entries, ended)
     if saves or shut:
         review_sent.write(state, review_saved.moved(entries, saves, shut))
@@ -227,7 +245,7 @@ def saved(
 
 def result_of(
     state: Path,
-    saves: tuple[tuple[Answered, review_saved.Saved], ...],
+    saves: review_saved.Saves,
     shut: tuple[int, ...],
 ) -> Taken:
     """What the read saved, `saves`, and closed, `shut`, with the item path of each Keep as
@@ -242,11 +260,11 @@ def result_of(
 
 def outcome_of(
     state: Path,
-    pair: tuple[Answered, review_saved.Saved],
+    pair: tuple[review_saved.Question, review_saved.Saved],
 ) -> Took | NotTaken:
     """The answer of `pair` to a question of the review of `state` as the read saved it: a
     pick taken, with the item path of a Keep as `findings.json` of the state folder it went
-    into holds it, or an answer not taken, with why."""
+    into holds it, or an answer not taken, with why and whether it waits for its checkout."""
     one, pick = pair
     if not pick.taken or pick.pick is None:
         why = pick.why or "the owner's answer was not taken"
@@ -256,6 +274,7 @@ def outcome_of(
             review=one.review,
             why=why,
             note=pick.note,
+            waits=pick.waits,
         )
     path = item_of(state, one) if pick.pick == "keep" else None
     return Took(
@@ -268,7 +287,7 @@ def outcome_of(
     )
 
 
-def item_of(state: Path, one: Answered) -> str | None:
+def item_of(state: Path, one: review_saved.Question) -> str | None:
     """The item path of the finding of `one`, kept, as `findings.json` of the state folder its
     question names holds it."""
     there = folder_of(state, one.checkout)
