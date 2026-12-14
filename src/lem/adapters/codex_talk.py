@@ -166,25 +166,29 @@ def rows_of(path: Path) -> list[codex_rollout.Row]:
 def placing(environ: Mapping[str, str]) -> Placing:
     """What Lem wrote about its task into the Codex CLI thread this command runs in: the task
     its launch brief and its marks name, and whether its first mark, before any message the
-    owner typed, is the mark of a session with no task (`model/owner/placed.py`)."""
+    owner typed and any one whose origin Lem cannot tell, is the mark of a session with no task
+    (`model/owner/placed.py`)."""
     return placing_in(own_transcript(environ))
 
 
 def placing_in(path: Path) -> Placing:
-    """What Lem wrote about its task into the rollout `path`."""
+    """What Lem wrote about its task into the rollout `path`. A prompt whose origin Lem
+    cannot tell counts as one the owner typed before a later mark: a thread's first prompt reads
+    so in a process that resumed the thread (`codex_start.holds_without_prompt`), and a resume's
+    mark of a session with no task is then no mark of its first start."""
     reader = Reader(codex_turns.Triggers(partial(codex_start.typed_first, path)))
     marks = Marks()
     for row in rows_of(path):
         reader.take(row)
-        marks.take(row, typed=reader.typed())
+        marks.take(row, typed=reader.typed() or reader.unknown)
     return Placing(names=tuple(marks.names), free=marks.free is True)
 
 
 @dataclass
 class Marks:
     """What Lem wrote about the thread's task, read row by row: the tasks it named, whether the
-    first mark is of a session with no task before any message the owner typed (None before the
-    first mark), and whether the thread's first message is past."""
+    first mark is of a session with no task before any message the owner typed or of unknown
+    origin (None before the first mark), and whether the thread's first message is past."""
 
     names: list[Named] = field(default_factory=list)
     free: bool | None = None
@@ -192,7 +196,8 @@ class Marks:
 
     def take(self, row: codex_rollout.Row, *, typed: bool) -> None:
         """Take the launch brief of the thread's first message, and each mark; `typed` when
-        the owner typed a message at this row or before it."""
+        the owner typed a message at this row or before it, or one whose origin Lem cannot tell
+        came there."""
         said = codex_messages.message(row) if row.kind == "response_item" else None
         if said is not None and not self.opened:
             self.names.extend(launched(row, said.words))
