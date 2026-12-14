@@ -420,8 +420,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **An ended task goes whole after `state.keep_days`, its folder and its lines in `settled.jsonl`
   and `merge-line.jsonl`, unless a live step still needs it.** "We will wipe whole tasks history
   after `state.keep_days`. It's not an issue tracker". A live step: a feature that has not ended,
-  a task that waits for it, the red base it repairs, a resumed task that goes on from its drop,
-  and a worktree that git still lists. (2026-12-13)
+  a task, or a drop its breaker can still resume, that waits for it, the red base it repairs, a
+  resumed task that goes on from its drop, and a worktree that git still lists. (2026-12-13)
 - **`[tracker]` has one key**, `kind`: the team comes from the ticket's id, the agent reads the
   team's statuses by their type, and a connection that fails points to Linear's MCP help page.
   (2026-11-18, 2026-11-19)
