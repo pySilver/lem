@@ -126,6 +126,59 @@ flowchart TD
    - Search the other documents for a sentence the change makes false: the word-limit table's
      description in any guide or rule file.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, GPT 6.3 Astra, effort high, as its pane's status line showed them (seat
+  `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`). Another family than the defender.
+- Defender: Claude Code, Opus 5.5, effort high, as its pane's status line showed them.
+
+The reviewer's say-back agreed with the criteria and with the code, so there was no question 1.
+The talk had six turns, in `talk-turns.md` of the task directory.
+
+The list, as the reviewer gave it:
+
+2. **The chart judged a page alone.** "How it works" said "Nothing is said" of a page within its
+   line, while criterion 3 names the guides' sum over their total. Settled: the chart draws the
+   guides' sum beside the page (70abd39e7). The reviewer held that each branch's "the landing goes
+   on" conflicts with a fail of the other branch; refuted with criterion 3 ("the note fails
+   nothing") and `run_landing` of `tests/__main__.py`, which prints the notes after a failed level
+   and returns 1, so both results hold at once. Settled by the two, not checked by the review.
+3. **The guides' no-line message lowered other pages' lines below 800**, as the agent texts'
+   message does, against criterion 1. Settled: a new guide page takes its line at 800 or its
+   count, and no other line changes; the guides' total holds the moved words (70abd39e7). Settled
+   by the two, not checked by the review.
+4. **The 25-word note came last on the landing's line**, so criterion 3's "ends with" failed on a
+   change of `docs/merge.md`, which has a sentence of 37 words. Settled: the soft word note comes
+   last, the guides after the texts for agents in it (70abd39e7). Settled by the two, not checked
+   by the review.
+5. **Who proves the check's failure.** Task 1 gave the test and its break to the builder, whom
+   rule 3 of `agents/lem-builder.md` keeps from tests. Repaired (70abd39e7): the tester's run 2
+   takes the test, and proves the "done when" of `task.md` with a guide page past two times its
+   line in its break copy. The reviewer held: the break of rule 2 of "The rules of a test" in
+   `agents/lem-tester.md` deletes the change's lines in a clone of the committed tip, an oversized
+   page is no such break, and rule 4 forbids the folder run `task.md` names. No refutation: a
+   design choice, between the repaired text (the tester proves the "done when" with an oversized
+   page) and the tester's own rule 2 break with the "done when" left to the review. `stages/plan.md`,
+   step 5, takes it.
+6. **The "Checks" part of `AGENTS.md` names no word-count test.** Repaired (70abd39e7): "Checks"
+   gets no new sentence. The reviewer held: the new clause "names no test by its file" is false,
+   since `AGENTS.md` names `tests/unit/guides/test_rulings.py` there. No refutation: a design
+   choice, between the clause as written and a sentence that says only that "Checks" gets no new
+   sentence. `stages/plan.md`, step 5, takes it.
+
+No repair added a mechanism: the repair of 3 removed one (the lowered lines). No question was
+raised after the first turn, and no addition was refused.
+
+What changed in the plan, by task:
+
+- "How it works": the chart has the guides' sum beside the page (question 2).
+- Task 1: the guides' no-line message (question 3); the order of the landing's last line
+  (question 4); the builder edits no test, and the tester's run 2 takes the test and its proof
+  (question 5).
+- Task 3: the "Checks" part of `AGENTS.md` gets no new sentence (question 6).
+
 ## Decisions
 
 1. **The guides' total is the sum of their counts on the base (13,432), not the sum of their lines
