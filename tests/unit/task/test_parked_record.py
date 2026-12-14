@@ -5,7 +5,9 @@ away (`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, task 1; crite
 asked "help, park or drop", then `holds.parked` of that release put the task aside, and
 `store.tasks.encode` wrote it. It reads, and `lem task resume` brings it back with its breaker
 (the two-release rule's guard, green before and after the change); the breaker that comes back
-asks his help or his drop, and no line of the board offers the park.
+asks his help, his start again or his drop (the owner's ruling of 2026-12-14,
+`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 4), and no line of the board
+offers the park.
 """
 
 from pathlib import Path
@@ -54,15 +56,17 @@ def test_criterion_8_a_task_parked_with_lem_0_4_27_reads_and_resumes_with_its_br
     assert back.questions[0] == asked
 
 
-def test_criterion_8_the_breaker_that_comes_back_asks_help_or_drop(
+def test_criterion_8_the_breaker_that_comes_back_asks_help_start_again_or_drop(
     tmp_path: Path,
 ) -> None:
     where = parked(tmp_path)
     assert lem("task", "resume", SLUG, cwd=tmp_path).code == 0
     newest = read(where, SLUG).task.questions[-1]
     assert newest.topic == "breaker"
-    assert newest.options == ("help", "drop")
-    assert newest.question == f"Breaker 1 of {SLUG}: help or drop the task?"
+    assert newest.options == ("help", "again", "drop")
+    assert (
+        newest.question == f"Breaker 1 of {SLUG}: help, start again or drop the task?"
+    )
 
 
 def test_criterion_8_no_line_of_a_breaker_offers_the_park(tmp_path: Path) -> None:

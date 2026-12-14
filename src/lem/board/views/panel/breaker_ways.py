@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 PARKED = "The task is parked: this breaker waits for nobody until you bring it back."
-WHERE = "help in the task’s session."
+WHERE = "help, or type “start it again”, in the task’s session."
 
 
 class Asks(NamedTuple):

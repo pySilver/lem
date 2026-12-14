@@ -115,9 +115,19 @@ If your answer changes a criterion, Lem asks for your yes again.
 
 - Pick an option to have the session build it.
 - Answer **Help** to talk it through with the session.
+- **Start again** ends the task and opens a new task, such as `<task>-2`, from the base with the same request.
+  Its interview reads `learned.md`, a note of what the first attempt learned, and shows you the criteria you approved for the old task.
 - **Drop** ends the task without a merge. Lem removes the worktree and keeps the branch’s files and commits.
 
 Type `/lem resume <task>` to return to a dropped task before [`state.keep_days`](settings.md#state) days pass.
+
+To start a task again without a breaker, type “start it again” in its session before the merge.
+Lem asks you once, and your answer starts it.
+
+When a task starts again, the tag `lem/again/<task>` on this computer keeps the old commits. Lem does not push it.
+Lem removes the old worktree and branch, and closes an open pull request with a comment that names the new task.
+If the worktree has changes that are not in a commit, Lem names the files and changes nothing.
+Commit or remove them, then tell Lem again.
 
 ### The review's stop
 

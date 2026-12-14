@@ -3,7 +3,7 @@
 
 No command of this release parks a task; a task parked with a release before keeps its hold
 `parked` until his resume or his drop. On resume a breaker gets a new question, which offers
-his help or his drop.
+his help, his start again or his drop.
 """
 
 from functools import partial

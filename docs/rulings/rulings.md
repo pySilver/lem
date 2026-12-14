@@ -235,6 +235,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   "no" cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
   nothing". A breaker writes `held`; a machine failure is `blocked` (`docs/rulings/history.md`).
   (2026-11-20, 2026-12-07)
+- **A breaker asks help, start again or drop, and his start again, there or in his own words at any
+  point before the merge, ends the task and opens it anew from the base with what it learned.** The
+  old branch's tip stays under a tag on his Mac, and the new interview reads what the first attempt
+  learned before its first question. (2026-12-14)
 
 ## The review, the pull request and the merge
 

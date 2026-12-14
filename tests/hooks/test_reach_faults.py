@@ -8,7 +8,10 @@ line starts no app and says nothing.
 
 Criterion 4 of `docs/plans/2026-12-12-every-agent-held-to-owner-word.md`: on a fault, a command
 in the owner's name is refused to every agent the session started (its event's `agent_id`),
-whatever its type, and the session's own agent under a name goes through with the warning."""
+whatever its type, and the session's own agent under a name goes through with the warning.
+
+Criterion 1 of `docs/plans/2026-12-14-start-again-with-what-was-learned.md` (task 4): on a fault,
+`lem task again`, his start again of a task, is refused to a builder in any form too."""
 
 import json
 import subprocess
@@ -106,6 +109,7 @@ def test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_f
         f"cd /repo &&\rlem land merge {SLUG} --by owner",
         # The end of the owner's repair at the merge call, which takes no proof.
         f'lem land repair {SLUG} --none "the legend shows once already"',
+        f"lem --repo /repo task again {SLUG} --reply msg_2",
     )
     for name, hook in faulty(tmp_path).items():
         for command in in_his_name:

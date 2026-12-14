@@ -5,22 +5,24 @@ session's own agent runs his word, with his typed words or his reply as proof (c
 
 Read two ways. The rule reads a command's words: `lem land merge` and `lem decisions log` with
 `--by owner`, `--typed` or `--reply`; `lem criteria approve` by the owner (none of Lem's own
-`--small`, `--read`, `--alone`) or with a proof; `lem criteria change` with a proof; and `lem land
+`--small`, `--read`, `--alone`) or with a proof; `lem criteria change` with a proof; `lem land
 answer`, `lem land repair` and `lem ask took` in any form, since each records his answer (`ask
 took --inbox` too, `app/asks/took_inbox.py`; `land repair --none` ends the repair his word
-started). Lem is any word whose last part is `lem` (`lem`, `.venv/bin/lem`, an absolute path),
-wherever it stands in the command, so that a runner before it (`uv run lem`, `python -m lem`,
-`sudo lem`) runs it too, and the noun and the verb are read past Lem's own options (`lem --repo
-PATH land merge`). When the guard fails, `matched` reads the event's text as `hooks/run` reads it
-with `grep`, the same patterns: the key `"agent_id"` with a value that is not empty, with any JSON
-spacing, which only an agent the session started has; and `lem`, or a quoted path that ends in
-it, with any number of words before the noun (a quoted path with spaces is several), then `lem
-land answer`, `lem land repair`, `lem ask took` or `lem criteria approve` in any form but Lem's
-own approvals, or `lem land merge`, `lem decisions log` or `lem criteria change` with `--by owner`,
-`--typed` or `--reply`. The key matches only the event's own: a command or a file's text is a JSON
-string, whose quotes JSON writes with a backslash before them, and the inputs of the tools the
-hook holds have no key `agent_id`. That match cannot tell a command from a quote of it, so on a
-fault it also refuses a commit message that quotes one.
+started); and `lem task again` in any form, his start again of a task, which ends it
+(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 4). Lem is any word whose
+last part is `lem` (`lem`, `.venv/bin/lem`, an absolute path), wherever it stands in the command,
+so that a runner before it (`uv run lem`, `python -m lem`, `sudo lem`) runs it too, and the noun
+and the verb are read past Lem's own options (`lem --repo PATH land merge`). When the guard fails,
+`matched` reads the event's text as `hooks/run` reads it with `grep`, the same patterns: the key
+`"agent_id"` with a value that is not empty, with any JSON spacing, which only an agent the session
+started has; and `lem`, or a quoted path that ends in it, with any number of words before the noun
+(a quoted path with spaces is several), then `lem land answer`, `lem land repair`, `lem ask took`,
+`lem task again` or `lem criteria approve` in any form but Lem's own approvals, or `lem land
+merge`, `lem decisions log` or `lem criteria change` with `--by owner`, `--typed` or `--reply`.
+The key matches only the event's own: a command or a file's text is a JSON string, whose quotes
+JSON writes with a backslash before them, and the inputs of the tools the hook holds have no key
+`agent_id`. That match cannot tell a command from a quote of it, so on a fault it also refuses a
+commit message that quotes one.
 """
 
 import itertools
@@ -43,7 +45,9 @@ WITH_PROOF = frozenset(
         ("criteria", "change"),
     )
 )
-ANY_FORM = frozenset((("land", "answer"), ("land", "repair"), ("ask", "took")))
+ANY_FORM = frozenset(
+    (("land", "answer"), ("land", "repair"), ("ask", "took"), ("task", "again"))
+)
 APPROVE = ("criteria", "approve")
 # The approvals Lem makes by its own rule (`lem criteria approve`).
 LEMS_OWN = frozenset(("--small", "--read", "--alone"))
@@ -55,7 +59,9 @@ BY_JOINED = "--by=owner"
 # words between it and the noun.
 STARTED_TEXT = re.compile(r'"agent_id"\s*:\s*"[^"]')
 NOUN_TEXT = r"(?<![\w-])lem(?:\\?[\"'])?\s+(?:\S+\s+)*"
-ANY_TEXT = re.compile(rf"{NOUN_TEXT}(?:land\s+(?:answer|repair)|ask\s+took)")
+ANY_TEXT = re.compile(
+    rf"{NOUN_TEXT}(?:land\s+(?:answer|repair)|ask\s+took|task\s+again)"
+)
 APPROVE_TEXT = re.compile(rf"{NOUN_TEXT}criteria\s+approve")
 OWN_TEXT = re.compile(r"--(?:small|read|alone)")
 HIS_TEXT = re.compile(rf"{NOUN_TEXT}(?:land\s+merge|decisions\s+log|criteria\s+change)")

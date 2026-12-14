@@ -15,12 +15,15 @@ if TYPE_CHECKING:
 type Lines = tuple[str, ...]
 
 # The question of a breaker whose document names no option (`breaker_ask.py` asks the options
-# of one that does), and what Help does. A breaker offers help and drop only.
-BREAKER = "Help or Drop?"
+# of one that does), and what Help and Start again do. A breaker offers help, start again and
+# drop. The bare label of Start again is the pick `lem task again --reply` takes
+# (`app/tasks/again_word.py`, `PICK`).
+BREAKER = "Help, Start again or Drop?"
 HELP = (
     "Help — you talk it through with the task's session, and the task goes on from what you "
     "decide"
 )
+AGAIN = "Start again — the task starts over from the base, with what it learned"
 DROP = "Drop — the task ends, and nothing is merged"
 # The question of the review's stop, which comes first in its message
 # (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, criterion 5). The bare label of each
@@ -61,7 +64,7 @@ NO_COMMIT = "Lem asks again, since the repair '{what}' made no commit: {why}"
 # task, `probe/result.md`, `b-reply-bare-label`), so his reply reads as before.
 CHOICES = MappingProxyType(
     {
-        "breaker": (HELP, DROP),
+        "breaker": (HELP, AGAIN, DROP),
         "merge": ("Merge", MERGE_REPAIR, "Not now"),
         "plan": (
             "Build — builders start on the task's branch",

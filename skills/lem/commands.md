@@ -13,6 +13,7 @@ named means that session's task, as "When his words could mean two things" below
 | --- | --- | --- |
 | `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it), and one line asks him where its shape runs: in the session he typed it in (`here`) or in a session of its own (`new`), which says its type and its track in one line and runs it; on `new`, the session he typed it in says that line too, when it comes. An autonomous open, the night and a task's session ask no line and take `new`; after a `here` shape, the next phase opens in a session of its own. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria, agents grill them against the code for obstacles and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
 | `drop`, `hold-merge` `[<task>]` | the owner corrects a task: not wanted, or his merge after the merge agent's read ("I review this one"); `i-review`, the old name of `hold-merge`, still reaches it in this release. His plain words make a task careful until its merge, or take the standard track until its pull request exists | `stages/correct.md` |
+| `again` `[<task>]` | the owner starts a task over, at any point before its merge, also as his answer to a breaker: the task ends as a drop ends it, its branch's tip stays under a tag, its worktree and branch go, an open pull request closes, and a new task with the same ask opens from the base with `learned.md`, what the first attempt learned. His plain words reach it ("A start again", below) | `stages/again.md` |
 | `resume` `[<task>]` | the owner goes back to a task: a dropped one in a new task from its handoff and its branch, a dropped one the release stop of an older Lem blocked in a new request from its notes and its branch, and one parked with a release before this one in its own worktree | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner --typed "LINE"`, his `/lem land` line as he typed it) | `stages/land.md` |
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file that git tracks and waits for no answer: it writes what came back as proposals, a fresh reviewer refutes the weak ones and passes the rest with no item, the repository's review in his Inbox asks Keep or Drop on the most harmful, only his Keep writes an item of the board's "Backlog", and his Drop records his no; the session closes itself | `stages/learn.md` |
@@ -51,6 +52,10 @@ the app keeps its commands for the agents. An old command typed from habit (`/le
 - **The standard track.** His "not the fast track", "take the standard track", or "standard" to a
   task on the fast track takes the standard track with an interview until its pull request exists
   (`stages/correct.md`, "His word for the standard track"). The session says so back in one line.
+- **A start again.** His "start it again", "start again", "start over" or "start it over" about a
+  task, in any status before its merge, starts it over from the base with what it learned
+  (`stages/again.md`). For a task that ended (merged, answered or dropped), Lem says that `/lem new`
+  opens a new task.
 - **A task set aside.** Lem keeps no task aside: words that ask to put one away for later ("park
   gift-note-in-export", "put it aside") run nothing and get one line, "Lem sets no task aside:
   gift-note-in-export goes on as it is, and what of it waits for you waits for your answer. /lem
@@ -65,9 +70,9 @@ Take his words in this order, in any session:
    which thing the words act on, with no question about it: "restart the board's server", typed in
    a task's session, restarts the server.
 2. **In a task's session, an order with no task named means that task.** Words that fit one row
-   of a task's own (`drop`, `hold-merge`, `land`, `resume`, his careful word, the standard track,
-   or his build) act on that session's task, with no question: in the session of
-   gift-note-in-export, "drop it" drops gift-note-in-export.
+   of a task's own (`drop`, `hold-merge`, `land`, `again`, `resume`, his careful word, the standard
+   track, or his build) act on that session's task, with no question: in the session of
+   gift-note-in-export, "drop it" drops gift-note-in-export, and "start it again" starts it again.
 3. **One question in one line, with your guess first, for the rest.** Words whose action fits two
    rows get it, also when they name their target: "I merge gift-note-in-export" fits `land`, his
    merge now, and `hold-merge`, his merge later, so ask "Keep the merge of gift-note-in-export for

@@ -76,3 +76,10 @@ class Pending(Frozen, frozen=True, kw_only=True):
     unstaged: tuple[str, ...] = ()
     staged: dict[str, str] = msgspec.field(default_factory=dict)
     untracked: tuple[str, ...] = ()
+
+    def paths(self) -> tuple[str, ...]:
+        """Each path with a change that no commit holds, or untracked, once, in sorted
+        order: what a removal of the worktree would lose (a start again names them in its
+        refusal); empty for a worktree that holds only its commit."""
+        found = {*self.unstaged, *self.staged, *self.untracked}
+        return tuple(sorted(found))

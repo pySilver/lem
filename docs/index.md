@@ -46,6 +46,7 @@ In Codex, type `$lem` in place of `/lem`.
 | `/lem land <task>` | You merge an open pull request. |
 | `/lem drop <task>` | You stop the task. |
 | `/lem resume <task>` | You return to a task you dropped. |
+| `/lem again <task>` | You [start the task again](when-lem-needs-you.md#the-circuit-breaker) from the base with what it learned. |
 | `where is <task>?` | During the landing, the task’s session tells you what waits and who acts next. |
 | `/lem serve tailscale` | You get [the board on your phone](phone.md). |
 | `/lem learn` | Lem puts your correction in the file for that step. |

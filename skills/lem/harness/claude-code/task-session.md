@@ -228,7 +228,7 @@ stops the command's group, writes "lem fence: the test ran past its time limit o
 Lem stopped it" (`lem serial` the same, under its name) and exits 124; a run inside Lem's own
 checks has no limit. When a place is free it starts at once, in the foreground. When it may
 wait, the agent runs it as a background command and
-goes on with the rest of its task; a foreground call that waits longer than the tool's limit ends
+goes on with its task; a foreground call that waits longer than the tool's limit ends
 before the test runs. A stop of the background command, a term or the end of any process above the
 fence, ends the wait and takes it out of the line. At the end of a process above, it writes one
 more line: the test did not run. So a fence started with a shell's `&` in a foreground call stops
@@ -238,8 +238,8 @@ tool.
 
 ## The reach rule
 
-The same hook holds what an agent of a task's session reaches, the session's own agent and every
-agent it starts alike. Claude Code marks an agent the session started with the event's `agent_id`,
+The same hook holds what an agent of a task's session reaches, the session's own agent and each
+agent it starts. Claude Code marks an agent the session started with the event's `agent_id`,
 whatever its type; `agent_type` is no such mark, since `claude --agent NAME` gives it to the
 session's own agent too (its hooks reference, read 2026-12-12; a probe of 2026-12-11 with Claude
 Code 2.1.345 found `agent_id` and `agent_type` in a subagent's event and neither in the session's
@@ -248,9 +248,10 @@ own). The worktree is
 `cwd`. The hook denies, with a reason that names the act and the step to take in its place:
 
 - a command in the owner's name from any agent the session started, first and also when the
-  rest of the rule fails: `lem land answer`, `lem land repair` and `lem ask took` in any form,
-  `lem criteria approve` with no `--small`, `--read` or `--alone`, and `lem land merge`, `lem decisions log` and `lem criteria change` with
-  `--by owner`, `--typed` or `--reply`, wherever a word that names `lem` stands in the command
+  rest of the rule fails: `lem land answer`, `lem land repair`, `lem ask took` and `lem task
+  again` in any form, `lem criteria approve` with no `--small`, `--read` or `--alone`, and `lem
+  land merge`, `lem decisions log` and `lem criteria change` with `--by owner`, `--typed` or
+  `--reply`, wherever a word that names `lem` stands in the command
   (`.venv/bin/lem`, `uv run lem`, `python -m lem`) and past Lem's `--repo PATH` before the noun;
 - a `git push`, a `gh pr merge` (`gh -R OWNER/NAME pr merge` too) and a `gh api` call that writes (a `POST`, `PUT`, `PATCH` or
   `DELETE`, a field that makes `gh` send a `POST`, or a GraphQL `mutation`), and any `git stash`,

@@ -82,7 +82,8 @@ class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):
 
 class Breaker(Tagged, tag="breaker", frozen=True, kw_only=True):
     """The circuit breaker: why it tripped, its document, and the hand-over. It waits for the
-    owner's help or drop; his help is a decision that names it. `explainer` is the name of
+    owner's help, his start again or his drop; his help is a decision that names it, and his
+    start again ends the task (`lem task again`). `explainer` is the name of
     the page of its stop that the command accepted, in the task's `explainer/` folder
     (`model/task/stop_pages.py`), a key beside the old ones: a breaker of the release before
     names none (the two-release rule)."""

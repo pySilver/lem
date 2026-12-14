@@ -9,6 +9,10 @@ commit the call read of the ref. A checkout on another branch, a detached one, o
 commit and one whose history went apart from origin's are each refused, with the head and the
 files as they were. C060: a reset refuses a worktree with changes, a path git ignores that it
 would write, and a head that moved after its first read, and keeps the bytes of each.
+
+The tag of a start again (`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 1;
+criterion 3) is made at the commit named, on this checkout only, and a tag of that name at another
+commit stays where it is: Lem moves no tag.
 """
 
 from typing import TYPE_CHECKING
@@ -158,6 +162,20 @@ def test_a_delete_acts_only_at_the_commit_named_and_no_dirty_worktree_goes(
     assert not git.branch_delete(repo.checkout, KEEP, old)
     assert run_git(repo.checkout, "rev-parse", KEEP) == new, "the branch went"
     assert git.branch_delete(repo.checkout, KEEP, new)
+
+
+def test_a_tag_is_made_at_the_commit_named_and_one_at_another_commit_stays(
+    repo: RealRepo,
+) -> None:
+    old = run_git(repo.checkout, "rev-parse", "HEAD")
+    new = next_head(repo, "a commit made after the tag")
+    git = adapter(repo)
+    name = f"lem/again/{TASK}"
+    assert git.tag(repo.checkout, name, old) is None
+    assert git.tag(repo.checkout, name, old) is None
+    assert isinstance(git.tag(repo.checkout, name, new), GitRefused)
+    assert run_git(repo.checkout, "rev-parse", f"refs/tags/{name}") == old
+    assert run_git(repo.origin, "tag", "--list") == ""
 
 
 def commit_after_the_tip_check(

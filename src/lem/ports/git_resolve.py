@@ -13,11 +13,12 @@ if TYPE_CHECKING:
 
 class GitResolve(Protocol):
     """What the worktree holds that its commit does not (`Pending`), a fact that changes
-    nothing; the stage of the paths named (`git add --all`); and the go-on of the rebase with
-    no editor, which gives the new tip, the files of the next stop, or git's refusal of a go-on
-    that stopped with no file in conflict (a hook). The go-on runs with git's recorded
-    resolutions off, as the rebase does, so that the files of a stop are each file git leaves
-    unmerged."""
+    nothing and that reads any worktree, also one with no rebase (a start again names its
+    `paths` before it removes the worktree); the stage of the paths named (`git add --all`);
+    and the go-on of the rebase with no editor, which gives the new tip, the files of the next
+    stop, or git's refusal of a go-on that stopped with no file in conflict (a hook). The go-on
+    runs with git's recorded resolutions off, as the rebase does, so that the files of a stop
+    are each file git leaves unmerged."""
 
     def pending(self, where: Path) -> Pending: ...
     def stage(self, worktree: Path, paths: tuple[str, ...]) -> None: ...

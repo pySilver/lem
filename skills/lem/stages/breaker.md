@@ -62,14 +62,17 @@ there.
 ## After it
 
 The board puts the document first on the task, and its "Waits for you" tells him. He answers
-one of two ways: he helps, in a talk about the document in the task's session; or he drops it
-(`/lem drop SLUG`). `/lem resume SLUG` goes back to the talk after a drop. A document written
-before this release may still offer a park in its first paragraph, which stays as it was written:
-his "park" to it runs nothing and gets one line in the task's session, "The answers to breaker N
-are its options and drop.", and the breaker still waits. The breaker's question has one place, the task's thread in his Inbox, which the
-board's server sends (`inbox-reply`): it asks the document's options and Drop, his pick of an
-option is his help and his decision, which you record and build (below), and his own words there
-are a talk. His words typed in this session are the one exception: they answer it as his reply
+one of three ways: he helps, in a talk about the document in the task's session; he starts it
+again, from the base with what it learned (his "start again", or his pick of Start again;
+`stages/again.md`); or he drops it (`/lem drop SLUG`). `/lem resume SLUG` goes back to the talk
+after a drop. A document written before this release may still offer a park in its first
+paragraph, which stays as it was written: his "park" to it runs nothing and gets one line in the
+task's session, "The answers to breaker N are its options, start again and drop.", and the breaker
+still waits. The breaker's question has one place, the task's thread in his Inbox, which the
+board's server sends (`inbox-reply`): it asks the document's options, Start again and Drop, his
+pick of an option is his help and his decision, which you record and build (below), his pick of
+Start again is `lem task again SLUG --reply ID` and no decision (`stages/again.md`), and his own
+words there are a talk. His words typed in this session are the one exception: they answer it as his reply
 there would, and the server withdraws the question in the Inbox at its next look.
 
 - **The talk.** You stand in for the lead that tripped it, or you are that lead: answer from the
@@ -97,4 +100,4 @@ there would, and the server withdraws the question in the Inbox at its next look
   Lem asks him there what it should say, also alone: never word it; only its work waits. Record
   his words the same way: Lem asks their Yes or No too. `lem ask show SLUG` has each.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
-  session for his help or his drop.
+  session for his help, his start again or his drop.

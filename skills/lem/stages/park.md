@@ -14,8 +14,8 @@ lem task resume SLUG
 
 - **A parked task**, parked with a release before this one, is the same task again, with the hold
   it had before the park, in its own worktree: a breaker's wait, criteria for his yes, a step of
-  his. A breaker that comes back offers his help and drop only, also when its document, written
-  before, names a park (`stages/breaker.md`, "After it"). Then `lem session open SLUG --why owner`: its session
+  his. A breaker that comes back offers his help, his start again and his drop, also when its
+  document, written before, names a park (`stages/breaker.md`, "After it"). Then `lem session open SLUG --why owner`: its session
   reads the record, `handoff.md` and the breaker's document (`breaker-N.md`), so the talk goes on
   where it stopped.
   A parked task begun two or more releases back comes back the same way: no release stops a task.

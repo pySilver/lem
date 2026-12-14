@@ -14,7 +14,12 @@ reply to the task's ask that Lem sent to the Inbox, which picks `--chose`, and n
 another task's ask or on another message of the thread, and his reply proves only the answer it
 picks on the ask's question (`lem ask took --typed W --reply ID`); and the line Lem prints for
 his own words on a page that `lem ask page` read is one the branch takes, with the page as the
-proof."""
+proof.
+
+His Start again on a breaker is no decision (`docs/plans/2026-12-14-start-again-with-what-was-
+learned.md`, task 4; criterion 1): a decision would clear the breaker's hold and let the old build
+go on, so `lem decisions log` refuses it, the stop stands, and the fix is `lem task again`. On the
+code before that change the decision is logged and the hold is cleared."""
 
 import shlex
 from functools import partial
@@ -83,6 +88,38 @@ def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_dec
     assert message in made.raw()
     listed = merge_decided.block(task.decisions) or ""
     assert message in listed, listed
+
+
+@pytest.mark.parametrize(
+    ("chose", "typed"),
+    [
+        ("Start again", "Start again."),
+        ("start it again", "Start it again."),
+        ("Start over", "Start over."),
+    ],
+)
+def test_his_start_again_on_a_breaker_is_no_decision_and_its_fix_is_lem_task_again(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    chose: str,
+    typed: str,
+) -> None:
+    made = stopped(tmp_path, monkeypatch)
+    made.talk.typed(AFTER, typed)
+    said = made.run(
+        capsys,
+        *("decisions", "log", SLUG, "--by", "owner", "--breaker", "1"),
+        *("--what", WHAT, "--chose", chose, "--why", "his word"),
+        *("--typed", typed),
+    )
+    assert (said["code"], said["ok"]) == (1, False), said
+    refusal = said["refusal"]
+    assert refusal["code"] == "owner-word-again", refusal
+    assert f"lem task again {SLUG}" in refusal["fix"], refusal
+    task = made.record().task
+    assert isinstance(task.hold, BreakerHold)
+    assert not [one for one in task.decisions if isinstance(one, Taken)]
 
 
 def test_criterion_8_his_yes_counts_only_after_lem_asked_him(

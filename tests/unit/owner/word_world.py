@@ -102,7 +102,7 @@ def launched(made: Shaped) -> None:
 
 def stopped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Shaped:
     """The task stopped at breaker 1 at `ASKED`, its cause the criteria, waiting for the
-    owner's help or drop."""
+    owner's help, start again or drop."""
     made = shaped(tmp_path, monkeypatch)
     folder = places.task_folder(made.state, SLUG)
     tripped = Breaker(
