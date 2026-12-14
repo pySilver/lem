@@ -22,14 +22,15 @@ night on `main` and before a release. It stops at the first level that fails or 
 Its last line says which levels ran, each with its counts and a slow one with its case files, each
 failed case by its name, each level with no result and why, each level that did not run after the
 stop, that journeys and browser run each night and before a release, and why no slow case file
-ran when the diff did not read; its notes that fail nothing come after that, as the last part of
-this docstring says. The full run's browser level and the landing's browser case files take the
-`lem serial` lock in the main checkout (`lem.app.landing.checks_serial`), so that two such runs
-never go at the same time on one machine. `--level browser` alone takes no lock, so that
-`lem serial` running it does not wait for itself. `--level landing` under a landing's checks (`LEM_LANDING`) lends the place
-while it waits and takes it back with the lock (`lem.app.landing.checks_lend`). A full run
-keeps its place while it holds the full-run lock. A SIGTERM or SIGINT ends the level that runs
-or the wait for a lock, starts no later level, and the last line says where the run stopped.
+ran when the diff did not read; its notes that fail nothing come after that, as the paragraph of
+the landing's two notes below says. The full run's browser level and the landing's browser case
+files take the `lem serial` lock in the main checkout (`lem.app.landing.checks_serial`), so that
+two such runs never go at the same time on one machine. `--level browser` alone takes no lock, so
+that `lem serial` running it does not wait for itself. `--level landing` under a landing's checks
+(`LEM_LANDING`) lends the place while it waits and takes it back with the lock
+(`lem.app.landing.checks_lend`). A full run keeps its place while it holds the full-run lock. A
+SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later level, and the
+last line says where the run stopped.
 
 `--level release` with no paths, which step 2 of "A release" in AGENTS.md runs after the
 version changes, runs the release level's own checks, then the six fast levels the way a landing
