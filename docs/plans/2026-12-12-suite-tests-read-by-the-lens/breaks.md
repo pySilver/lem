@@ -5,7 +5,7 @@ Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` o
 a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
 `git checkout -- FILE` in the first runs, and in the runs of the last three parts by writing its text
 back, since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
-`git diff --quiet 604181197 HEAD -- src skills agents .claude-plugin hooks` exits 0, 604181197
+`git diff --quiet ec45fdb91 HEAD -- src skills agents .claude-plugin hooks` exits 0, ec45fdb91
 being the base the branch was rebased onto last, the pull request's base. The file and line of each
 break in the tables before "The breaks of decision 20" are those of the tree the break ran in;
 where a line moved since, that part's runs give the break again at a969e85d9.
@@ -1456,7 +1456,7 @@ Review 2 of the branch rebased onto 9277805515b (`reviews/review-2.md` in the ta
 must-fix 2 and 3) and the lens-holes check of its tip a63a09018
 (`.claude/reviews/2026-12-13/lens-holes/report-3.md` in the main checkout) named three breaks that
 fail a cut input and no kept case of the five fast levels. The two inputs came back from the base
-in 58d949999, which is e44af08a0 since the rebase onto 604181197: the row `open` of
+in 58d949999, which is 727285d8f since the rebase onto ec45fdb91: the row `open` of
 `tests/unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed`
 with its setup, and
 `tests/unit/landing/test_merge_reconcile.py::test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing`.
@@ -1486,12 +1486,12 @@ task's worktree, and the state stays. The break `r2-open-state-removed` keeps th
 
 The read of the range `7ccdaf2b9..12bdf8ec9`, which the review did not record because `main` moved
 under it (`reviews/review-3-of-12bdf8ec9.md` in the task directory, must-fix 1 and 2), named two breaks that fail a cut row and no kept case of the five fast levels. The rows
-came back from the base 604181197 in c315bf48c: `c023-the-text-before-the-recorded-change` of
+came back from the base 604181197 in c315bf48c, which is 7e22af8a5 since the rebase onto ec45fdb91: `c023-the-text-before-the-recorded-change` of
 `tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`,
 and `c013-must-fix-beside-a-stale-review` of
 `tests/unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key`,
 the one row of that function now. Each break ran from a probe at 49ef184aa, on the branch rebased
-onto 604181197 (`lem probe add`), whose `tests/` are the tip's, on the five fast levels whole, by
+onto 604181197 (`lem probe add`; eca6c0394 since the rebase onto ec45fdb91), whose `tests/` were the tip's then, on the five fast levels whole, by
 the line of "How each break ran" with absolute paths and `LEM_SERVE=off`, and the file was written
 back after each. The clean run first: `1777 passed, 8 warnings in 68.47s (0:01:08)`.
 
@@ -1506,7 +1506,7 @@ Each break fails only the row that came back, so each row is the one fast catche
 
 Review 3 of the range `604181197..74e134718` (`reviews/review-3.md` in the task directory,
 must-fix 1) named one break that fails two cut rows and no kept case of the five fast levels. The
-rows came back from the base 604181197 in 107e23467: `c007-carry-on-another-base` and
+rows came back from the base 604181197 in 107e23467, which is d94308eb8 since the rebase onto ec45fdb91: `c007-carry-on-another-base` and
 `c007-carry-on-another-tip` of
 `tests/unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed`.
 The named catcher, `tests/unit/landing/test_carry.py::test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase`,
@@ -1519,3 +1519,31 @@ beside the five fast levels; the results below are its own.
 | `r3-carry-any-destination`: the check `based.tip != target.tip or based.base != target.base` moved into the branch `if reviewed is None:`, so a record whose reviewed tip is set carries its review onto any tip and base, and `review_cover.covers` takes a review that no reviewer read for a later commit or a moved base (topic 1, topic 7) | `src/lem/model/landing/carry.py:50` `source` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-carry-on-another-base]`, `[c007-carry-on-another-tip]` | only these two fail (`assert '1111111111111111111111111111111111111111' == None`); `tests/journeys` whole: `84 passed in 426.19s` |
 
 The break fails only the two rows that came back, so they are its one fast catcher.
+
+## The breaks of review 4
+
+Review 4 of the range `ec45fdb91..d195711ae` (`reviews/review-4.md` in the task directory,
+must-fix 1 and 2) named three breaks, each of which fails one cut row and no kept case of the five
+fast levels. The rows came back from the base ec45fdb91 in e083edc1f: `his own word behind the
+front` of
+`tests/unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front`,
+`c007-newer-review-of-another-tip` of
+`tests/unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed`,
+and `c005-held-with-its-reason` of
+`tests/unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused`.
+The review ran the three breaks together in its throwaway clone at d195711ae, with the base's copy
+of the two files beside the five fast levels: `3 failed, 1855 passed, 1 warning in 231.88s`, the
+three cut rows, and `tests/journeys` whole: `86 passed in 499.56s`. Then the three breaks ran
+together again from a probe at e083edc1f (`lem probe add`), on the files of the rows and of their
+named catchers (`tests/unit/landing/green/test_review.py tests/unit/landing/test_merge_line.py
+tests/unit/landing/test_carry.py tests/unit/landing/test_review.py`), and the files were written
+back after the run.
+
+| Break | File and line | Failed | Last line |
+|---|---|---|---|
+| `r4-his-word-past-the-front`: `front_refusal` called only when `not word(asked) or landing.standing is not None`, so the owner's first word on a task with current checks merges it while another task's run holds the front, the merge that the ruling on the approval through a moved base forbids (topic 6) | `src/lem/model/landing/merge.py:183` `decide` | `unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front[his own word behind the front]` | `3 failed, 92 passed in 1.40s` |
+| `r4-newer-review-carries`: `return review.tip if reviewed == review.tip or review.at > based.at else None`, so a review of another tip, newer than the rebase, becomes the carry's source, and `review_cover.covers` takes it for the rebased tip (topic 1, topic 7) | `src/lem/model/landing/carry.py:55` `source` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-newer-review-of-another-tip]` | the same run |
+| `r4-held-bar-dropped`: `lowered=review_said.kept(said.lowered) if said.must_fix > 0 else ()`, so a review that held a lowered bar and found no must-fix keeps `bar_listed` true with an empty list, and `pr_checks.lowered_lines` says that the review found no lowered bar (topic 9, topic 1) | `src/lem/model/landing/review.py:237` `decide` | `unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused[c005-held-with-its-reason]` | the same run |
+
+In both runs the three breaks fail only the three rows that came back, so each row is the one
+fast catcher of its break.
