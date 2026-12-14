@@ -17,11 +17,17 @@ Size: full, because the stored fold of every explainer changes, which old and ne
    3. At a window of 1400 px, the page's column is 1000 px wide; both folds sit inside it, with the edges of "07 The files".
    4. At the widths 375, 390, 430 and a tablet's, both folds keep the column's margins, as "07 The files" does.
    5. The same holds for an explainer of the criteria, of an interview and of a question.
+   - no test: a layout of the explainer page (both folds in the page's own column at each width and in each viewer), no topic; the pictures are the builders' pairs media/explainer-folds-before-1400.png with media/explainer-folds-after-1400.png and media/explainer-folds-before-390.png with media/explainer-folds-after-390.png, and media/explainer-old-page-on-board-1400.png for the board
 2. When I open 'Markdown for agents', it shows all of its text in full at the column's width, with no small scrolling box, from its first heading to its last line.
+   - no test: the height of the text field (its whole text, no scroll box), what a person sees, no topic; the pictures are media/explainer-folds-before-1400.png with media/explainer-folds-after-1400.png and media/explainer-folds-before-390.png with media/explainer-folds-after-390.png
 3. A Copy button of "Markdown for agents" copies its whole text with one click, in the Inbox's page view and on the board: after the click, a paste into a terminal gives the same text that `lem task explainer --read` prints for that page.
+   - no test: a button of the page that writes the fold's text to the person's clipboard, no topic: it changes no record, no check and no text that Lem or the merge agent reads (the fold's markers and text keep their bytes, which criterion 5's test holds); media/explainer-folds-after-1400.png and media/explainer-old-page-on-board-1400.png show the button
 4. When the browser does not let the page write to the clipboard, the Copy button says it could not copy and selects the whole text, so Cmd+C copies it.
+   - no test: the words of the Copy button when the viewer refuses the clipboard, what a person sees, no topic; no picture shows that state, and task 1's report (reports/01-stored-look.md, the row "forced failure" and the agterm frames) records it
 5. A release reads the markdown of an explainer that the release before wrote, and the release before reads the markdown of one this release writes: `lem task explainer --read` of Lem 0.4.33 prints the whole markdown of a page this release made.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_explainer_read_by_release.py` in `tests/contract/test_explainer_read_by_release.py`
 6. The check that a merge page states its verdict reads only the page's main text, never the "Markdown for agents" text, so a page whose verdict appears only in the markdown is still refused for a missing verdict.
+   - no test: the change does not reach the page check that guards "a pull request says green when it should not" and "a decision taken for the owner is missing": `lem land explainer --made` reads the skill's two drafts before Lem folds the Markdown in (`src/lem/app/landing/explainer_end.py:130-136`, `src/lem/app/landing/explainer_held.py:45-52`), and the branch changes no line of `src/lem/model/landing/page_seen.py` or `explainer_held.py`, so criterion 6 holds on the base too and a test of it could not fail there
 
 ## How it works
 
