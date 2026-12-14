@@ -127,9 +127,9 @@ task.
    runs; a pick of nothing more is its record. The session closes last, after his pick when one is
    due (`prompts/session.md`, "The end").
 5. **A task from the report.** He can start one with `/lem new` and the report's path: the new
-   task's ask is his words, and the report its written context. `lem prune` removes the report
-   once nothing of the task happened for `state.keep_days` days; after that a task starts from the
-   answer's line on the board (`investigation` of `lem task show SLUG`) and his words. Copy the
+   task's ask is his words, and the report its written context. `lem prune` deletes the answered
+   task whole, its report and its record with it, once nothing of the task happened for
+   `state.keep_days` days and no live step needs it; after that a task starts from his words alone. Copy the
    report into the new task's directory as `investigation.md`, name it in its `task.md`, and take
    its path in step 4 of "The request": when the report and his words settle what is wanted, that
    is the standard track from a complete request, and when they ask for one plain change, the fast

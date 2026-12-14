@@ -47,6 +47,13 @@ An instruction at the start of the task cannot approve a later merge.
 In a session with no task, your instruction can apply to each later merge from that session.
 The pull request calls this a standing word. Only the session can act in your name.
 
+At each start of a session, Lem writes a mark that names its task or says “a session with no
+task”. A standing word counts only in a session whose first mark says “a session with no task”.
+In another session with no task, such as one that started before Lem wrote marks, reply in the
+task’s Inbox thread to approve a merge.
+The session of a task keeps its task after Lem deletes the task at
+[`state.keep_days`](settings.md#state). Your words there count for no other task.
+
 The merged pull request shows your words and the time.
 
 ## Repair it

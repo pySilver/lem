@@ -121,15 +121,27 @@ writer = "claude/opus:high"
 
 | Key | Default | Use |
 | --- | --- | --- |
-| `state.keep_days` | `30` | Days since an ended task’s last activity, a whole number of `1` or more. |
+| `state.keep_days` | `30` | Days since an ended task’s last activity before the whole task goes, a whole number of `1` or more. |
 
 #### Cleanup of `.lem/state/`
 
 | When | What changes |
 | --- | --- |
 | One idle hour after cleanup | Drafts and logs of successful checks go. Results, last lines, failure logs and files for `/lem resume` stay. |
-| After `state.keep_days` | Reports and individual events go. The task stays in Done, with its approved criteria on **Criteria and decisions** and its remaining files on **Artifacts**. **You cannot resume a dropped task.** Type `/lem` with your request again. |
+| After `state.keep_days` | The whole task goes: its folder, its explainer pages and its lines in `settled.jsonl` and `merge-line.jsonl`. The board and `lem task list --ended` no longer show it. **You cannot resume a dropped task.** Type `/lem` with your request again. |
+| While a step that did not end needs the task | The task stays. It goes at the first hourly run after the need ends. |
 | Before a change | `lem prune --dry-run --days 7` shows what seven days would remove. |
+
+A step needs an ended task in these five cases:
+
+- The task is a part of a feature that did not end.
+- A task that did not end names it as the task that it waits for.
+- A task that did not end waits for it as the repair of a red base.
+- The task is a dropped task in the line of a resumed task that did not end.
+- Git still lists a worktree of the task, for example a worktree with changes of its own.
+
+A ticket step that Lem still owes, such as a failed end comment, goes with the task.
+A removal that stops half way leaves no damaged task. The next hourly run finishes it.
 
 ### `[jev]`
 

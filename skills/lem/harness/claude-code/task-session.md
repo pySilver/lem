@@ -152,8 +152,8 @@ trigger, "at about 967K tokens by default" on a 1M window (Claude Code's model-c
 2026-11-21), and Lem sets none (the owner, 2026-12-07: "Lets not be smarter than model providers
 here"). A `[handoff]` table that `~/.config/lem/machine.toml` still holds loads and does nothing,
 and `lem doctor` names it. Background commands and background subagents keep running through a
-compaction (the context-window page, read 2026-11-21). The plugin brings two hooks for it, which
-read no transcript and do nothing in a session that carries no task (no `LEM_TASK`, and no here
+compaction (the context-window page, read 2026-11-21). The plugin's two hooks for it read no
+transcript, and give nothing of it to a session that carries no task (no `LEM_TASK`, and no here
 shape, below):
 
 - `PreCompact` prints the summary's form, the five headings of `handoff.md`. Its output "becomes

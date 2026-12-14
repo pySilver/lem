@@ -128,15 +128,15 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    `session` of an open with `why: here` in the task's `session-acts.jsonl` is the owner's own
    transcript, with his work before and after the shape: a hit there counts only within the shape,
    from that open's `at` to the close of the same session on record, or to now while there is none.
-   When nothing of an ended task happened for
-   `state.keep_days` days, `lem prune` folds its journal into one summary entry, which holds none of
-   those entries (only the newest proposal's green and reasons), and removes every file but its
-   record, sessions, ask, ticket, explainer pages, `criteria.md` and `merge-review.md`: no
-   `report.md` or `reports/` stays. Count, for each task whose `shape.track` is `full`, the decisions its agents took and the plan did not: the items under each
-   heading of its `reports/*.md` (the builders', writer's and tester's) that names such decisions, a
-   combined heading too. The count is the agents' own word, and a floor: a report written over lost
-   its first items. A task with that summary entry counts "reports gone"; another with no
-   `reports/`, "no build".
+   When nothing of an ended task happened for `state.keep_days` days and no live step needs it,
+   `lem prune` deletes it whole, its `sessions.jsonl` with it, and its lines in `settled.jsonl`
+   and `merge-line.jsonl`: the retro finds nothing of it. Count, for each task whose
+   `shape.track` is `full`, the decisions its agents took and the plan did not: the items under
+   each heading of its `reports/*.md` (the builders', writer's and tester's) that names such
+   decisions, a combined heading too. The count is the agents' own word, and a floor: a report
+   written over lost its first items. A task whose journal an earlier release of Lem folded into
+   one summary entry kept no `reports/`: it counts "reports gone"; another with no `reports/`, "no
+   build".
 3. **What it looks for**: what came back, and each finding is one proposal, whose `source` names
    each task and channel it came back in.
    - a correction the owner gave more than once: the record it had did not reach the step;
