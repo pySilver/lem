@@ -44,13 +44,16 @@ REFUSED = f"http://127.0.0.1:{MAIN}/"
 
 # The routes of the board that may answer a method other than GET and HEAD, each with the
 # methods it may answer. A route of the list need not exist: `/api/busy` is on this branch, and
-# commit 1cdc1ce84 of `main` removes it, after which its line is no longer needed.
+# commit 1cdc1ce84 of `main` removes it, after which its line is no longer needed. `/api/update`
+# carries the overlay's GET and the owner's confirm of the update of Lem, the board's second
+# act by his word of 2026-12-13.
 WRITES = {
     "/api/server/stop": {"POST"},
     "/{host}/{workspace}/tasks/{slug}/session": {"POST"},
     "/{host}/{workspace}/lines/{session}/session": {"POST"},
     "/{peer}/{workspace}/agterm/{session}": {"POST"},
     "/api/busy": {"GET", "HEAD", "POST"},
+    "/api/update": {"GET", "HEAD", "POST"},
 }
 READS = {"GET", "HEAD"}
 FORM = re.compile(r"<\s*form\b", re.IGNORECASE)

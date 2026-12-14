@@ -121,3 +121,7 @@ The questions the talk left open, after it, by step 5 and its ladder (each pick 
 - Question 10, decision 16, by the gate (checkable): the run that takes the lock makes the attempt id and prints it first; the POST waits for that line.
 - Question 14, decision 20, by the gate (checkable): no `codex` program is no step; a list that does not read is a refusal, which the overlay shows with the hand commands.
 - Question 16, decision 21, by the gate (cheap): for an app that is no keg, its path, the words to install the release the way it was installed, the documented `brew install pySilver/tap/lem` and the warning that the old app stays first on the `PATH`.
+
+## The bar
+
+- tests/unit/board/service/test_read_contract.py: `WRITES`, the table of `test_routes_only_read_and_each_page_opens_on_each_state[methods]`, takes `/api/update` with GET, HEAD and POST: the overlay's body and the owner's confirm of the update of Lem, the board's second act by his word of 2026-12-13 (the bullet "Lem's board is the monitor, and it is a view" of docs/rulings/rulings.md). Every other route still answers only the methods of its line, and `test_only_the_owners_confirm_starts_the_update` in the same file holds that only his confirm from his own page starts the update (criterion 3).
