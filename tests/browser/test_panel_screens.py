@@ -44,6 +44,18 @@ SAMPLES = (
     '<img src="no-such-picture.png" onerror="window.ranImage = 1" alt="sample">',
     '<a href="javascript:window.ranLink = 1">sample</a>',
 )
+# The map of the refund line's Artifacts tab, in its order (`board/views/artifacts/front.py`):
+# its request, its report, its pair of pictures, its pull request text and its merge review.
+MAP = (
+    "task.md",
+    "report.md",
+    "media/receipt-before.png",
+    "media/receipt-after.png",
+    "pr.md",
+    "merge-review.md",
+)
+# The addresses of the links a locator finds, in the page's order.
+HREFS = "links => links.map(link => link.getAttribute('href'))"
 
 
 @pytest.fixture
@@ -139,24 +151,41 @@ def test_the_checks_show_each_command_with_its_outcome_and_the_timeline_its_time
 def test_the_artifacts_map_each_file_and_show_its_raw_html_as_text(
     board: Board, page: Page
 ) -> None:
-    """BR10 with X097: the Artifacts tab opens on the task's page, whose link to all the files
-    opens the map of each file of the task, and a Markdown file with a script, an image with an
-    error handler and a link with a script address shows each as text: none of them is an
+    """BR10 with X097: the Artifacts tab opens on the map of the files a person reads, in its
+    order, with the merge review beside it and every other file in the fold "All files",
+    closed. A task with no file for the map shows the line in the map's place and no file
+    beside it, and its fold, opened, lists each file of the task once. A Markdown file of the
+    fold with a script, an image with an error handler and a link with a script address opens
+    with the fold open and its link marked, and shows each as text: none of them is an
     element, and none runs."""
+    tab = page.locator("#tb-artifacts")
+    fold = tab.locator("[data-all-files]")
+    visit(page, board.task(RECEIPT, "/artifacts"), "#tb-artifacts #a-map")
+    base = urlsplit(board.task(RECEIPT, "/artifacts")).path
+    mapped = tab.locator("#a-map").get_by_role("link").evaluate_all(HREFS)
+    assert mapped == [f"{base}/{name}/" for name in MAP]
+    expect(tab.locator("[data-file]")).to_have_attribute("data-file", "merge-review.md")
+    expect(fold).to_be_visible()
+    assert fold.evaluate("fold => fold.open") is False
     folder = places.task_folder(board.state, GIFT)
     (folder / NOTES).write_text("# Samples\n\n" + "\n\n".join(SAMPLES) + "\n", "utf-8")
-    visit(page, board.task(GIFT, "/artifacts"), "#tb-artifacts #apage")
-    page.locator("#apage #ap-all").click()
+    visit(page, board.task(GIFT, "/artifacts"), "#tb-artifacts #a-nothing")
+    expect(tab.locator("#a-map, [data-file]")).to_have_count(0)
     names = [name for slug, name, _ in beside.FILES if slug == GIFT]
-    files = page.locator("#tb-artifacts").get_by_role("navigation").get_by_role("link")
+    expect(fold.locator(":scope > summary em")).to_have_text(str(len(names) + 1))
+    fold.locator(":scope > summary").click()
+    files = fold.get_by_role("link")
     expect(files).to_have_count(len(names) + 1)
     base = urlsplit(board.task(GIFT, "/artifacts")).path
-    shown = files.evaluate_all("links => links.map(link => link.getAttribute('href'))")
+    shown = files.evaluate_all(HREFS)
     assert sorted(shown) == sorted(f"{base}/{name}/" for name in (*names, NOTES))
-    files.and_(page.locator(f"[href='{base}/{NOTES}/']")).click()
-    body = page.locator(f"[data-file='{NOTES}']")
+    notes = fold.locator(f"[href='{base}/{NOTES}/']")
+    notes.click()
+    body = tab.locator(f"[data-file='{NOTES}']")
     for sample in SAMPLES:
         expect(body).to_contain_text(sample)
     found = body.locator("script, img, [onerror], a[href^='javascript:']")
     expect(found).to_have_count(0)
     assert page.evaluate("window.ranImage") is None
+    assert fold.evaluate("fold => fold.open") is True
+    expect(notes).to_have_attribute("aria-current", "page")

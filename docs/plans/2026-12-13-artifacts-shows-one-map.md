@@ -54,3 +54,8 @@ Size: full, because the Artifacts tab gets a new first view on every width, its 
 ## What it will not verify
 
 - A task with thousands of files (3,307 in the measuring world of lighter-board-server, 2026-12-12): the map reads no file to place its entries but the bodies today's list reads, and this change adds no read; it is not measured again.
+
+## The bar
+
+- tests/unit/task/test_moves.py: the row X021 of `test_moves` no longer names `lem.board.views.artifacts.before` in `COPIES`, since that module and its copy of the ended set went with the task's page (criterion 2); the same row's sweep of `src/lem` still finds every copy that is left.
+- tests/browser/test_panel_screens.py: `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` no longer checks the task's page (`#apage`) and its link to all the files (`#ap-all`), which criterion 2 removes; the case checks the map, the fold "All files" and the line where a task has no file for the map in their place, and keeps its check of raw HTML shown as text.

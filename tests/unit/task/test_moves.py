@@ -55,7 +55,6 @@ COPIES = (
     "lem.app.sessions.first_line",
     "lem.app.sessions.phase",
     "lem.app.sessions.seats",
-    "lem.board.views.artifacts.before",
     "lem.board.views.checks.tab",
     "lem.board.views.criteria.breakers",
     "lem.board.views.criteria.tab",
