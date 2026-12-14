@@ -11,18 +11,34 @@ Size: full, because it adds an answer to the breaker, a word of the owner, a tag
    2. He picks Start again in his Inbox, or types "Start again." in the task's session.
    3. Lem starts the task again, with his reply or his sentence on record as the proof.
    4. A start again with no proof of his word is refused, and the task stays as it was.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_reach_faults.py` in `tests/hooks/test_reach_faults.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions_proof.py` in `tests/unit/owner/test_owner_word_decisions_proof.py`
 2. You can type "start it again" in a task's session at any point until its pull request is merged; if the task has already finished (merged, answered or dropped), Lem tells you to open a new task with `/lem new` instead.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
 3. A start again keeps the old branch's tip under a tag on this Mac, then removes the old branch and its worktree: the 6 commits of `feat/gift-note-export` stay reachable from a tag that `git tag --list` shows, whose name is no release tag (`vX.Y.Z`), and Lem pushes nothing for it.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_git_acts.py` in `tests/contract/test_git_acts.py`
 4. When the old worktree has changes that are not committed, or new files git does not track yet, a start again is refused with the list of those files (for example `notes.txt`), and the task, its branch and its worktree stay exactly as they were.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
 5. A start again closes the old task's open pull request on GitHub with a comment that names the new task: pull request 412 of `gift-note-export` is closed with the line that the work goes on in `gift-note-export-2`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_forge_gh.py` in `tests/contract/test_forge_gh.py` and `tests/contract/gh_standin.py`
 6. The old task ends `dropped` with a state line that names the new task, and keeps its decisions and its approved criteria: `lem task show gift-note-export` gives `dropped` and the line "started again as gift-note-export-2", and its decisions list is as before.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_again_parts.py` in `tests/unit/task/test_again_parts.py`
 7. The new task has the same ask, a record that names the old task, and a worktree from the base with no commit of the old branch: `gift-note-export-2` opens in `shaping` from `main`, and `git log main..feat/gift-note-export-2` shows no commit of the old branch.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
 8. The new task's directory holds `learned.md`, a short file of what the first attempt tried, what stopped it and what still holds, written from the old task's files, with or without a breaker.
    1. With a breaker, Lem writes it from the old task's `handoff.md` and `breaker-1.md`.
    2. Without a breaker, from its `talk.md`, `criteria.md`, its plan and its decisions, and `handoff.md` when there is one.
    3. A file the old task does not have is left out, and `learned.md` names it as missing.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_learned.py` in `tests/unit/task/test_learned.py`
 9. The new task's interview reads `learned.md` before its first question and puts the old task's approved criteria to the owner as the proposal: he changes only criterion 2 of the three, and approves the set.
+   - no test: a stage file (`skills/lem/stages/new.md`), a text for agents whose test is a real task; the first real start again of a task with approved criteria is its proof.
 10. Lem 0.4.33, the release before this one, can still read everything this release writes: the stop-and-ask question with its new "Start again" answer, the old task's record and the new task's record.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_again_read_by_release.py` in `tests/contract/test_again_read_by_release.py` and `tests/contract/test_task_again.py`
 
 ## How it works
 
