@@ -15,6 +15,7 @@ from lem.records.holds import Blocked, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.store import tasks
 from unit.board.duties.world import duty_of, looked, opened
+from unit.landing.owner_repairs import repair, repaired
 from unit.owner.looked import TIP, proposed
 from unit.sessions.terminal import with_caller
 from unit.sessions.world import SLUG, here_of, made
@@ -104,6 +105,36 @@ def test_a_task_begun_two_releases_back_is_woken_for_its_conflict_and_its_merge(
     )
     conflict.tick(duty_of(here, HOUR + timedelta(minutes=1)))
     assert wakes(here) == [("conflict", None), ("conflict", TIP), ("merged", None)]
+
+
+def test_a_conflict_wake_comes_again_after_his_repair_ended_with_no_commit(
+    tmp_path: Path,
+) -> None:
+    """Criterion 5 of `docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`
+    on a conflict: the session was woken for the conflict of the proposed head, and the owner
+    answered the merge call of that head with Repair, which refuses the conflict's round while
+    it runs; no wake comes while it runs, and once its builder ended with no commit, the
+    session is woken for the conflict again, so that the pull request comes onto its base."""
+    here = here_of(tmp_path)
+    opened(here, SLUG, proposed=proposed())
+    looked(here, SLUG, "CONFLICTING")
+    conflict.tick(duty_of(here, LATER))
+    woken_once = wakes(here)
+    assert woken_once[-1] == ("conflict", TIP), woken_once
+    asked = MOMENT + timedelta(minutes=10)
+    for kept, now in (
+        (repair(asked, tip=TIP), MOMENT + timedelta(minutes=20)),
+        (repair(asked, tip=TIP, ended=MOMENT + timedelta(minutes=30)), HOUR),
+    ):
+        current = tasks.read(here.where.state, SLUG)
+        tasks.update(
+            here.where.state,
+            SLUG,
+            lambda one, kept=kept: repaired(one, kept),
+            current.revision,
+        )
+        conflict.tick(duty_of(here, now))
+    assert wakes(here) == [*woken_once, ("conflict", TIP)]
 
 
 def test_a_newer_lem_lifts_the_hold_of_a_release_and_the_session_is_woken_once(

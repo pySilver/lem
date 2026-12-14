@@ -7,9 +7,12 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
   task whose cleanup the server takes (`clean_taken.py`) gets no wake while that cleanup is
   due, and after it only a session that still lives gets one, for its own part.
 - `conflict`: the forge's last look calls the pull request conflicting at the head Lem proposed
-  last, and no session was woken or opened for a conflict since that proposal: one wake for each
-  head. After another task's merge, an open task with no conflict waits as it is (the owner's
-  ruling "After a merge, Lem repairs only a pull request with a conflict").
+  last, and no session was woken or opened for a conflict since that proposal, or since the
+  owner's repair of that head at the merge call ended with no commit: one wake for each head,
+  and one more after each such end, since the repair refused the round of the conflict while it
+  ran (`model/landing/start_said.py`, `repairing`); none while it runs. After another task's
+  merge, an open task with no conflict waits as it is (the owner's ruling "After a merge, Lem
+  repairs only a pull request with a conflict").
 - `refused`: a merge of the tip Lem proposed last was refused, the merge agent's, or the owner's
   because the base moved (Lem's refusal of kind `base`), and no session was woken or opened
   since the refusal. A refusal whose owner's approval stands is the merge duty's to wake, once
@@ -32,7 +35,7 @@ from lem.app.landing import clean_taken, merged
 from lem.app.owner import forge, merge_look
 from lem.app.sessions import seen, waking
 from lem.board.duties import forge_look, wakes
-from lem.model.landing import front_round, merge_approval, merge_front
+from lem.model.landing import front_round, merge_approval, merge_front, owner_repair
 from lem.store.retention.fold import last_state_of, past_of
 
 if TYPE_CHECKING:
@@ -40,7 +43,8 @@ if TYPE_CHECKING:
 
     from lem.board.duties.context import Duty
     from lem.model.landing.front_authority import Land
-    from lem.records.base import Slug
+    from lem.records.base import Moment, Slug
+    from lem.records.landing.record import Landing
     from lem.records.record import Record
 
 
@@ -129,17 +133,31 @@ def cleaned(duty: Duty, record: Record, shown: Callable[[], seen.Seen]) -> None:
 
 
 def conflicted(duty: Duty, record: Record, look: forge.Look) -> bool:
-    """Wake the task for a conflict at the proposed head, once for that proposal; whether the
-    forge calls it conflicting there."""
+    """Wake the task for a conflict at the proposed head, once for that proposal and once
+    more after each end with no commit of the owner's repair of that head, whose run refused
+    the round of the conflict (`start_said.repairing`); none while that repair runs. Whether
+    the forge calls it conflicting there."""
     landing = record.landing
     proposed = landing.proposed if landing else None
-    if proposed is None or not forge.conflicts(look, record):
+    if landing is None or proposed is None or not forge.conflicts(look, record):
         return False
+    if owner_repair.running(landing) is not None:
+        return True
+    since = conflict_since(landing, proposed.at)
     slug = record.task.slug
-    if not wakes.since(duty, slug, proposed.at, ("conflict",)):
-        aim = waking.Aim(why="conflict", head=proposed.tip, since=proposed.at)
+    if not wakes.since(duty, slug, since, ("conflict",)):
+        aim = waking.Aim(why="conflict", head=proposed.tip, since=since)
         wakes.aimed(duty, slug, aim)
     return True
+
+
+def conflict_since(landing: Landing, proposed: Moment) -> Moment:
+    """The moment from which a conflict wake of the proposed head counts: its proposal at
+    `proposed`, or the later end with no commit of the owner's repair of that head."""
+    gone = owner_repair.ended(landing)
+    if gone is None or gone.ended is None:
+        return proposed
+    return max(proposed, gone.ended.at)
 
 
 def refused(duty: Duty, record: Record) -> None:
