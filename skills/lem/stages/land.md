@@ -224,8 +224,10 @@ last run that passed.
      run was red until a new commit of the task (`held`).
 5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
    that covers the change as it is now, with no must-fix left, makes `next` name the step after
-   it; so do two rounds used, and two attempts in a row that nobody answered: the request then
-   goes on to `propose`, not green, and its first lines say why.
+   it; so do two rounds used, and two attempts in a row that nobody answered, each counted after
+   the newest gap round, the owner's newest Repair at the review's stop and the newest stop of the
+   server's run of the front: the request then goes on to `propose`, not green, and its first
+   lines say why.
    - `lem land read SLUG` publishes the brief of the review that is due in the task directory
      (`reviews/read-N-DIGEST.json`, its `result.path`): its `attempt` N, the `tip` it reads, its
      `floor` and `floor_why`, the least it may be, and what a reviewer gets. Its `next` starts the
