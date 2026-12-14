@@ -241,8 +241,16 @@ PROOF_CODE = "proof"
 BASE_FAILURE = "base-failure"
 VERDICTS = [
     pytest.param(
+        VerdictCase((ONE, SECOND), (yes(ONE), yes(SECOND)), None),
+        id="c019-one-verdict-for-each-test",
+    ),
+    pytest.param(
         VerdictCase((ONE, SECOND), (yes(ONE),), PROOF_CODE),
         id="c019-two-lines-of-a-criterion-and-one-verdict",
+    ),
+    pytest.param(
+        VerdictCase((ONE, SHARED), (yes(ONE), yes(SHARED)), None),
+        id="c019-one-command-under-two-criteria-two-verdicts",
     ),
     pytest.param(
         VerdictCase((ONE, SHARED), (yes(ONE),), PROOF_CODE),

@@ -2,16 +2,16 @@
 (`model/landing/merge_recheck.py`, `refusal`; `merge_front.py`, `waits`; `merge.py`, `kept`;
 `merge_approval.py` and `merge_approval_keys.py`, `stands`).
 
-An approved task on a moved base merges once its checks ran on that base; it waits in the merge
-line while its recheck runs, and a red recheck takes it out of the line. A merge that is his own,
+An approved task on a moved base is refused with `base` until its checks ran on that base, and
+merges once they ran there; it waits in the merge line while its recheck runs, and a red recheck
+takes it out of the line. A merge that is his own,
 by one of his reasons, with no approval of his on record, stays his when origin's base moves to a
 tree no read covers: no fresh read of the merge agent runs for it (the owner's ruling of
 2026-12-03). His approval stands while the reasons it is not green are a subset of the ones he
 approved, and ends on a new must-fix key or on GitHub's refusal of the tip, but not on Lem's own
 refusal for a moved base.
 
-The kept tests hold the rest of the rows: the refusal with `base` until the checks ran on the
-moved base (`histories/test_owner_merge.py`), the reasons he approved
+The kept tests hold the rest of the rows: the reasons he approved
 (`unit/landing/test_stop_list.py`), a clean carry
 (`unit/landing/test_carry.py::test_the_owners_merge_stands_while_the_change_and_its_reasons_stay`)
 and a changed criterion (`::test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_read`,
@@ -36,6 +36,7 @@ from lem.model.landing.merge_asked import Asked
 from lem.records.landing.merge import Refused
 from lem.records.landing.review import Counts
 from unit.landing.merges import (
+    BY_OWNER,
     MOVED,
     MOVED_TREE,
     SUBJECT,
@@ -112,6 +113,8 @@ def recheck(green: Record = GREEN, **landing: object) -> Record:
 # The refusal's fix names `lem land next`, the steps that rebase and check it, where the base
 # refusal of a merge with no approval names `lem land merge-review`.
 RECHECKS: dict[str, tuple[Record, Asked, str | None]] = {
+    "his word": (GREEN, BY_OWNER, "base"),
+    "his standing merge": (GREEN, STANDING, "base"),
     "checks ran on the moved base": (
         landed(GREEN, checked=replace(CHECKED, base=MOVED)),
         STANDING,

@@ -1,9 +1,9 @@
 """Where the team's file a landing reads comes from, in real git: a read of the base's file whose
-blob git cannot answer is refused as `settings-base` with no fallback, and the git port tells a
-name that is not there from an object git cannot read (C119), the hook's reader and the app's
-give the bytes of the same source (C121): the working file on the base or with no commit of the
-file, else the commit of the base that origin's default names; a task's branch changes nothing
-the landing reads (C125); and the files in the form of the release before load (X027).
+blob or commit git cannot answer is refused as `settings-base` with no fallback, and the git port
+tells a name that is not there from an object git cannot read (C119), the hook's reader and the
+app's give the bytes of the same source (C121): the working file on the base or with no commit of
+the file, else the commit of the base that origin's default names; a task's branch changes
+nothing the landing reads (C125); and the files in the form of the release before load (X027).
 
 Each case makes a throwaway repository in `tmp_path`. A case whose base is not the checked-out
 branch records origin's default branch, `main` (`with_origins_default`), as a clone does.
@@ -90,12 +90,14 @@ def off_the_base(folder: Path) -> Path:
     return checkout
 
 
-@pytest.mark.parametrize("rev", ["refs/heads/main:.lem/settings.toml"])
+@pytest.mark.parametrize(
+    "rev", ["refs/heads/main:.lem/settings.toml", "refs/heads/main"]
+)
 def test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused(
     tmp_path: Path, rev: str
 ) -> None:
     # C119: the base's commit counts, since the main checkout is on another branch; with its
-    # file's blob gone from .git/objects, the working file never stands in
+    # file's blob, or its commit, gone from .git/objects, the working file never stands in
     checkout = off_the_base(tmp_path)
     lost(checkout, rev)
     with pytest.raises(Refusal) as caught:

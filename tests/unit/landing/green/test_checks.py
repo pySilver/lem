@@ -314,6 +314,10 @@ PLANS = [
         PlanCase(RECORDED, "full", (UNTESTED, TESTED), plan.CODE), id="c023-other-order"
     ),
     pytest.param(
+        PlanCase(CHANGED, "full", (TESTED, REFIGURED), None),
+        id="c023-the-recorded-change",
+    ),
+    pytest.param(
         PlanCase(CHANGED, "full", (TESTED, UNTESTED), plan.CODE),
         id="c023-the-text-before-the-recorded-change",
     ),

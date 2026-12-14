@@ -1,13 +1,13 @@
 """Where a question of a task goes, once, and what reads as the owner's answer: the rows C170,
-C171, C172, C176, C177 and X081 of the merged list's area "11 Questions and sessions"
+C171 with X033, C172, C176, C177 and X081 of the merged list's area "11 Questions and sessions"
 (`docs/plans/2026-12-10-suite-questions-and-sessions.md`, task 1).
 
-The table test `questions` holds the rows of a question's place and send that no other test
-catches: in a talk it waits in the task's session; otherwise it goes to the task's Inbox thread
-alone, and once, by its key; a question of a talk is sent by no path; and his first answer stays.
-The withdrawal of a typed answer is held by the other tests of `tests/unit/asks`. The fake
-counts each call of its `send` (`FakePlannotator.sends`), since a second send of the same key
-gives back the first message and `messages` alone cannot tell the two apart."""
+The table test `questions` holds one row of each rule of a question's place and its send: in a
+talk it waits in the task's session and nothing sends it; otherwise it goes to the task's Inbox
+thread once, by its key; his answer typed in the session withdraws that one question in the
+Inbox; and his first answer stays. The
+fake counts each call of its `send` (`FakePlannotator.sends`), since a second send of the same
+key gives back the first message and `messages` alone cannot tell the two apart."""
 
 from typing import TYPE_CHECKING
 
@@ -61,6 +61,11 @@ def asked(checkout: Path, fake: FakePlannotator, text: str) -> Ask:
     """`lem ask put` of the session with `text`: the ask as the record holds it after."""
     world.put_ask(checkout, fake, world.ask_file(checkout.parent / "session", text))
     return world.ask_of(checkout)
+
+
+def withdrawals(fake: FakePlannotator) -> list[Message]:
+    """Each message of the Inbox that withdraws questions."""
+    return [message for _, message in fake.messages if message.supersedes]
 
 
 def in_a_talk(tmp_path: Path, fake: FakePlannotator) -> None:
@@ -119,6 +124,18 @@ def never_sent(tmp_path: Path, fake: FakePlannotator) -> None:
     assert fake.sends == []
 
 
+def typed_withdraws(tmp_path: Path, fake: FakePlannotator) -> None:
+    """X033: his answer to question 1 typed in the session withdraws question 1 alone in the
+    Inbox, by `MESSAGE/KEY`; question 2 stays open there."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    ask = asked(checkout, fake, world.TWO_ASK)
+    typed = Typed(question=f"{ask.id}/1", words="A")
+    took_typed.took(checkout, world.SLUG, typed, fake)
+    assert [message.supersedes for message in withdrawals(fake)] == [("msg_1/q-1",)]
+    assert fake.states == {"msg_1/q-1": "superseded", "msg_1/q-2": "open"}
+
+
 def first_answer_stays(tmp_path: Path, fake: FakePlannotator) -> None:
     """C172: his answer typed in the session stays with its source when a later reply of his
     in the Inbox says another option: the reply records nothing."""
@@ -141,6 +158,7 @@ ROWS: tuple[tuple[str, Callable[[Path, FakePlannotator], None]], ...] = (
     ("C170-inbox", in_the_inbox),
     ("C171-sent-once", sent_once),
     ("C171-session-never-sent", never_sent),
+    ("X033-typed-withdraws", typed_withdraws),
     ("C172-first-answer-stays", first_answer_stays),
 )
 
