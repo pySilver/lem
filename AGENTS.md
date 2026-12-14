@@ -49,8 +49,11 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 - **Documentation describes the current state.** No changelog paragraphs, no "previously". Lem's
   docs pages are the pages of `docs/` that the site builds (not `docs/plans/`, `docs/backlog/`,
   `docs/rulings/` or `docs/free-hour.md`), `README.md` and `landing/`. The pages of `docs/` are
-  the one source of the docs, in ASD-STE100, each with one job and an aim of under 800 words; the
-  landing page and `README.md` hold only what a visitor needs before them. A chart writes each
+  the one source of the docs, in ASD-STE100, each with one job, an aim of under 800 words and a
+  soft line in `[guides]` of `tests/unit/texts/word_limits.toml`, with a ceiling of two times it.
+  A page holds what a developer does, sees or types, and the fix when a step stops; internals
+  (state files, locks, timers, retries, record fields) go to the stage files and the docstrings.
+  The landing page and `README.md` hold only what a visitor needs before them. A chart writes each
   node's and each edge's text in double quotes, and is drawn once on the built site before it is
   committed. A page that changes is looked at on the built site at the phone widths 375, 390 and
   430, at a tablet's width and at a desktop's.

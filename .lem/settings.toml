@@ -43,12 +43,13 @@ protected = []
 # names the levels that ran, each with its counts and a slow one with its case files, each failed
 # case, each level with no result and why, each level that did not run after the stop, and says
 # that journeys and browser run each night and before a release; it ends with two notes, which fail
-# nothing: one of each text for agents the diff changes that is over its soft word limit, and of
-# the sum over the total when the diff changes a text for agents, and one of each sentence over 25
-# words of a guide or README.md that the diff changes; of a diff the entry cannot read, the notes
-# name every text over its soft word limit, the sum over the total and every sentence over 25
-# words. The entry runs the browser case files one landing at a time, under the lock file of
-# `lem serial`, so it is no serial command here. Lem reads this table from the main checkout, so
+# nothing: one of each sentence over 25 words of a guide or README.md that the diff changes, then
+# one of each text for agents and each guide page the diff changes that is over its soft word
+# limit, and of the sum of the texts for agents, or of the guides, over its total when the diff
+# changes a text of that kind; of a diff the entry cannot read, the notes name every sentence over
+# 25 words, every text and page over its soft word limit and each sum over its total. The entry
+# runs the browser case files one landing at a time, under the lock file of `lem serial`, so it is
+# no serial command here. Lem reads this table from the main checkout, so
 # a change of it counts for the landings that start after its merge; the machine's count of places
 # (load.slots of machine.toml) keeps more landings from starting at one time.
 commands = [".venv/bin/python -I -B tests --level landing"]
