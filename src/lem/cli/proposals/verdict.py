@@ -3,8 +3,8 @@
     lem proposals verdict --file FILE
 
 The verdicts are a JSON object from the file or from standard input; each passed area becomes
-one item of the state folder's backlog, and each refuted proposal a `worth: no` item
-(`addons/proposals/verdicting.py`).
+one item of the state folder's backlog, and a refuted proposal gets no item: its record's entry
+keeps the verdict (`addons/proposals/verdicting.py`).
 """
 
 from typing import TYPE_CHECKING

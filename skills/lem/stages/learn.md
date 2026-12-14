@@ -204,8 +204,8 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    `undecided` proposal, no reviewer starts.
 7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: run `lem proposals
    tell`. Each record of the night and the retro, of any day, whose proposals all have a verdict
-   sends his Inbox one message, its file holding each proposal not told before with its verdict and
-   item; a file whose send did not go goes again as it is. The newest run's count line goes too,
+   sends his Inbox one message, its file holding each proposal not told before with its verdict,
+   and the item of each that passed; a file whose send did not go goes again as it is. The newest run's count line goes too,
    also from a retro with no proposal, once for each run. Its result's `sent` gives each file and
    its thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
    yet, or no proposal and no new line). A scan's records are not among them: `lem scan tell` sends
