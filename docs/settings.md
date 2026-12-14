@@ -4,7 +4,7 @@ Run `lem settings show` to check each value. Look in `from` for its source.
 
 ## Which file wins
 
-For each key, the first file below that sets it wins. Otherwise Lem uses the default.
+For each key, Lem uses the first value it finds in the files below. If you omit the key, Lem uses the default.
 **If any file sets `branch.land = "owner"`, you merge every task.**
 
 | File | What you can set | How to change it |
@@ -62,8 +62,8 @@ If `notice` appears, check `from` for the base and commit.
 
 If you change `checks.commands` or `checks.serial`, Lem runs the checks again.
 
-Lem has no secret scanner, so put one in your Git pre-push hook.
-Make the hook print only the file, line and commit because the agent sends all output to its model provider.
+Lem has no secret scanner. Add one to your Git pre-push hook.
+Make the hook print only the file, line and commit. The agent sends all output to its model provider.
 That output can also reach the task folder, the Inbox and an autonomous pull request.
 
 ### `[built]`
@@ -121,29 +121,29 @@ writer = "claude/opus:high"
 
 | Key | Default | Use |
 | --- | --- | --- |
-| `state.keep_days` | `30` | Days since an ended task’s last activity before the whole task goes, a whole number of `1` or more. |
+| `state.keep_days` | `30` | Days to keep an ended task after its last activity. Use a whole number of `1` or more. |
 
 #### Cleanup of `.lem/state/`
 
 | When | What changes |
 | --- | --- |
-| One idle hour after cleanup | Drafts and logs of successful checks go. Results, last lines, failure logs and files for `/lem resume` stay. |
-| After `state.keep_days` | The whole task goes: its folder, its explainer pages and its lines in `settled.jsonl` and `merge-line.jsonl`. The board and `lem task list --ended` no longer show it. **You cannot resume a dropped task.** Type `/lem` with your request again. |
-| While a step that did not end needs the task | The task stays. It goes at the first hourly run after the need ends. |
+| One idle hour after cleanup | Lem removes drafts and logs of successful checks. It keeps results, last lines, failure logs and files for `/lem resume`. |
+| After `state.keep_days` | Lem deletes the task, its folder, its explainer pages and its lines in `settled.jsonl` and `merge-line.jsonl`. The board and `lem task list --ended` no longer show it. **You cannot resume a dropped task.** Type `/lem` with your request again. |
+| While an unfinished step needs the task | Lem keeps the task. Once the step no longer needs it, Lem deletes it at the next hourly check. |
 | Before a change | `lem prune --dry-run --days 7` shows what seven days would remove. |
 
-A step needs an ended task in these six cases:
+Lem keeps an ended task in these six cases.
 
-- The task is a part of a feature that did not end.
-- A task that did not end names it as the task that it waits for.
-- A dropped task names it as the task that it waits for, and `/lem resume` can start that dropped
-  task again from its breaker. The resumed task waits for the same tasks.
-- A task that did not end waits for it as the repair of a red base.
-- The task is a dropped task in the line of a resumed task that did not end.
-- Git still lists a worktree of the task, for example a worktree with changes of its own.
+- The task belongs to an unfinished feature.
+- An unfinished task lists it as a dependency.
+- A dropped task depends on it and `/lem resume` can still restart that task from its breaker.
+  The resumed task waits for the same tasks.
+- An unfinished task waits for it to repair a red base.
+- You resumed the task after a drop. The new task or one of its successors is still open.
+- Git still lists a worktree for the task, for example one with local changes.
 
-A ticket step that Lem still owes, such as a failed end comment, goes with the task.
-A removal that stops half way leaves no damaged task. The next hourly run finishes it.
+When Lem deletes the task, it also removes any incomplete ticket steps, such as a final comment that failed.
+If removal stops, the task stays intact. The next hourly run completes the removal.
 
 ### `[jev]`
 

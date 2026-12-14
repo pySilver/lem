@@ -9,8 +9,8 @@ On your phone, follow the row’s [Inbox link](phone.md#answer-from-the-inbox) i
 
 ## Three points
 
-Lem usually needs you for the interview and criteria, a stop or a merge. The build asks you
-nothing. On the [fast track](flow.md#the-fast-track), answer one line before the builder starts.
+Lem usually needs you at the interview and criteria review, when work stops or at the merge.
+Lem decides routine questions during the build. On the [fast track](flow.md#the-fast-track), answer one line before the builder starts.
 
 ### How a task asks you
 
@@ -35,7 +35,7 @@ They stay there when you return. If another Mac shows the session, they stay in 
 
 ### When you do not answer
 
-Your question waits. Work that can continue without your answer goes on.
+The question stays open. Lem continues any work that does not need your answer.
 After you approve the criteria, check the Inbox for questions.
 
 ## Your yes to the criteria
@@ -43,7 +43,7 @@ After you approve the criteria, check the Inbox for questions.
 Read the criteria and the obstacles the agents found in the code.
 
 - Choose **Approve** or **Yes** without a note to accept the criteria.
-  The lead chooses how to work around each obstacle.
+  The lead chooses how to resolve each obstacle.
 - To change a criterion, choose **No** and write what you want. Lem asks again.
 - To take an option, choose **No** and write its code in your note.
   `3b` means option b of criterion 3. `O1b` means option b of obstacle 1.
@@ -64,7 +64,7 @@ To get a page for another question, type “explain this” alone. The question 
 ### A plan to read
 
 If you asked for the plan first, read it in the Inbox. Choose **Build** or **Drop**.
-Check that the plan lists every place of each rule that the change adds or changes.
+Check that the plan lists where the code must follow each new or revised rule.
 
 <details>
 <summary>See the plan in the Inbox with demo data</summary>
@@ -73,23 +73,23 @@ Check that the plan lists every place of each rule that the change adds or chang
 
 ## An autonomous task
 
-Put `--auto` last in `/lem new <request> --auto`. Lem approves the criteria and works up to the
-pull request. A stop still needs you. You decide the merge. This also applies to [night tasks](night.md).
+Put `--auto` last in `/lem new <request> --auto`. Lem approves the criteria and opens the pull request.
+You still decide what to do if work stops. You decide whether to merge. This also applies to [night tasks](night.md).
 You cannot switch modes after the start.
 
 ## A decision in doubt
 
 The pull request lists the decisions Lem made for you and gives its reasons.
-[Settings](settings.md#branch) tells who merges when one model family settled a decision.
+Check [Settings](settings.md#branch) to see who merges when one model family made a decision.
 
 ## A merge that is yours
 
 Read [the merge review](merge.md#the-merge-review). Choose **Merge** to approve the commit in the question.
-Choose **Repair** with a note that says what to change ([Repair it](merge.md#repair-it)),
-or **Not now** to leave the pull request open.
+For a [repair](merge.md#repair-it), choose **Repair** and say what to change in a note.
+Choose **Not now** to leave the pull request open.
 If Lem asks again for a new commit, the page opens with what changed since your last look.
-Each change has its reason and commit, such as a review finding or your repair at the merge.
-If the builder of your repair made no commit, a line gives the builder’s reason.
+For each change, you see the commit and the reason, such as a review finding or your repair request.
+If the builder made no commit for your repair, you see why.
 When the merge agent merges, the task goes to **Done** without a message.
 
 ## What Lem tells you
@@ -101,9 +101,9 @@ Outside a task, check [your Inbox](phone.md#answer-from-the-inbox) for two kinds
 - [The scan](scan.md#the-review-of-the-scan) has one thread for all repositories under `~/.config/lem/`.
   Check the repository in each question.
 
-Open the explainer page. Each review asks about up to five findings with the highest harm.
+Open the explainer page. Each review asks about up to five findings that could cause the most harm.
 **Keep** adds one item to that repository’s [**Backlog**](board.md#the-reviewers-items). You start the task yourself.
-**Drop** rules out the same change in later reviews.
+If you choose **Drop**, Lem skips that change in later reviews.
 Send any note with your choice. A text reply alone leaves the finding open.
 The board checks the Inbox for answers between runs.
 
@@ -115,9 +115,10 @@ A task stops before a step that nobody can undo or when no option keeps an appro
 If your answer changes a criterion, Lem asks for your yes again.
 
 - Pick an option to have the session build it.
-- Answer **Help** to talk it through with the session.
+- Answer **Help** to discuss the options in the session.
 - **Start again** ends the task and opens a new task, such as `<task>-2`, from the base with the same request.
-  Its interview reads `learned.md`, a note of what the first attempt learned, and shows you the criteria you approved for the old task.
+  Before the interview, Lem reads `learned.md` for lessons from the first attempt.
+  You see the criteria you approved for the old task.
 - **Drop** ends the task without a merge. Lem removes the worktree and keeps the branch’s files and commits.
 
 Type `/lem resume <task>` to return to a dropped task before [`state.keep_days`](settings.md#state) days pass.
@@ -126,13 +127,13 @@ To start a task again without a breaker, type “start it again” in its sessio
 Lem asks you once, and your answer starts it.
 
 When a task starts again, the tag `lem/again/<task>` on this computer keeps the old commits. Lem does not push it.
-Lem removes the old worktree and branch, and closes an open pull request with a comment that names the new task.
+Lem removes the old worktree and branch. It closes any open pull request with a comment that names the new task.
 If the worktree has changes that are not in a commit, Lem names the files and changes nothing.
 Commit or remove them, then tell Lem again.
 
 ### The review's stop
 
-After three review rounds in a row with a must-fix, choose one answer.
+If three consecutive review rounds each leave a must-fix, choose one answer.
 The round that reads your [repair at the merge](merge.md#repair-it) counts too.
 
 - **Repair** permits one more repair and review.
@@ -157,6 +158,6 @@ that session.
 
 ## The words of the pages
 
-- A **test reader (persona)** reads the criteria from one user’s point of view.
+- A **test reader (persona)** reads the criteria as one of your users.
 - In the **code check**, agents look for obstacles in the code before you approve the criteria.
 - **Lem’s read** is the option the session recommends.

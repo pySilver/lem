@@ -8,7 +8,7 @@ Use a Claude Code session in agterm with `lem@lem`, in any folder.
 The scan uses the board’s list. Run `lem serve add <folder>` to add a repository.
 Run `lem serve remove <folder>` to leave one out until the next `lem` command there.
 
-The first scan searches the Claude Code and Codex task transcripts each repository still has.
+The first scan searches the Claude Code and Codex task transcripts you still have in each repository.
 Later scans start where the last one stopped in each repository.
 For a task you started `here`, only the part of your session for that task counts.
 The scan skips other sessions and channels. It changes no tracked file, branch or worktree.
@@ -16,9 +16,9 @@ The scan skips other sessions and channels. It changes no tracked file, branch o
 ## What it writes
 
 Open `~/.config/lem/scan/<day>.md` for the report, even if the scan found nothing.
-It names unreadable repositories and gives each finding with its sessions.
+It lists the repositories Lem could not read and the sessions for each finding.
 
-A problem in two or more tasks or repositories gets a proposal where its cause belongs.
+If a problem occurs in two or more tasks or repositories, Lem proposes a fix in the repository responsible for it.
 A problem in one task alone stays in the report.
 A scan does not change what the next [retro](night.md#the-retro) reads.
 
@@ -26,10 +26,10 @@ A scan does not change what the next [retro](night.md#the-retro) reads.
 
 In [your Inbox](phone.md#answer-from-the-inbox), open the project `~/.config/lem/`.
 One thread covers all repositories on this computer.
-Each repository with scan proposals that need a verdict gets one reviewer.
-A refuted proposal gets no item. Each proposal that passes becomes an open finding.
+Lem assigns one reviewer to each repository with proposals that need a verdict.
+If the reviewer rejects a proposal, Lem adds no item. Each proposal that passes becomes an open finding.
 
-The scan asks about up to five open findings with the highest harm across all repositories.
+The scan asks you about up to five open findings that could cause the most harm across all repositories.
 Read the repository name in each question. Two repositories can have findings with the same name.
 
 - **Keep** adds one [backlog item](board.md#the-reviewers-items) in that repository. You start the task yourself.
@@ -50,7 +50,7 @@ Lem applies it when the repository returns to the board’s list and Lem can rea
   The Inbox gets no findings outside these proposals.
   Add notes to your answers. Notes on the file do not reach an item.
 - A problem in Lem goes to the one clone where you run Lem’s tasks.
-  With none or several, the report offers a GitHub issue link.
+  If you have no such clone or more than one, the report gives you a GitHub issue link.
   **The link sends the finding to GitHub when you open it.**
   Inspect the address for local paths first. Only you submit the issue.
 

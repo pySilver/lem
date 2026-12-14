@@ -9,8 +9,8 @@ A fresh agent reviews the [pull request](pull-request.md), task files, prior rev
 It changes nothing. Until its verdict, the task stays in **Checks and review**.
 
 Open **Overview** on [the board](board.md#the-views) or read `merge-review.md`.
-Check the verdict, results and explainer page. A visual change has before and after pictures
-or a reason for their absence. On a call, the last line says how to try it.
+Check the verdict, results and explainer page. For a visual change, you see before and after pictures or a reason for their absence.
+If the agent calls you, the last line tells you how to try the change.
 **Check your read** is optional.
 
 | What you see | Who merges |
@@ -23,7 +23,7 @@ or a reason for their absence. On a call, the last line says how to try it.
 A call can mean a defect, a changed criterion or work outside your request.
 
 Say “make it careful” for a [full review](flow.md#careful).
-On a careful change, the merge agent can send one gap back for repair, and a second gap calls you.
+For a careful change, the merge agent can ask a builder to fix one gap. For a second gap, it calls you.
 
 A merge hold is permanent. The same checks and review apply.
 To reserve every merge, set
@@ -34,10 +34,10 @@ To reserve every merge, set
 - On GitHub, use **Merge**. The GitHub button sets the merge method.
   [`branch.history`](settings.md#branch) sets the method for Lem.
 - In the [Inbox](phone.md#answer-from-the-inbox), check the commit, review, explainer page and pictures.
-  Reply **Merge** to approve that commit, **Repair** to [ask for a repair](#repair-it) first,
-  or **Not now** to leave the pull request open.
+  Reply **Merge** to approve that commit or **Repair** to [ask for a repair](#repair-it) first.
+  Choose **Not now** to leave the pull request open.
 - In the task’s session, type “merge” or `/lem land <task>` for the commit in the Inbox question.
-  If the latest question has yet to arrive, wait and type “merge” again.
+  If the latest question has not arrived, wait for it. Then type “merge” again.
 
 ### Your word on a merge
 
@@ -47,12 +47,13 @@ An instruction at the start of the task cannot approve a later merge.
 In a session with no task, your instruction can apply to each later merge from that session.
 The pull request calls this a standing word. Only the session can act in your name.
 
-At each start of a session, Lem writes a mark that names its task or says “a session with no
-task”. A standing word counts only in a session whose first mark says “a session with no task”.
-In another session with no task, such as one that started before Lem wrote marks, reply in the
-task’s Inbox thread to approve a merge.
-The session of a task keeps its task after Lem deletes the task at
-[`state.keep_days`](settings.md#state). Your words there count for no other task.
+Each time a session starts, Lem records which task it belongs to, if any.
+A standing word applies only if the first mark says “a session with no task.”
+
+If your session has no task and lacks that mark, approve the merge in the task’s Inbox thread.
+This includes sessions that started before Lem recorded marks.
+A task’s session still belongs to that task after Lem deletes its records at
+[`state.keep_days`](settings.md#state). Your words there apply only to that task.
 
 The merged pull request shows your words and the time.
 
@@ -61,17 +62,16 @@ The merged pull request shows your words and the time.
 When the merge is yours, you can ask for a repair of the commit in the merge question.
 
 - In the Inbox, answer **Repair** with a note that says what to change.
-- In the task’s session, type a full sentence, such as
-  “repair it: the map shows two copies of the legend.”
+- In the task’s session, type a full sentence. For example, “repair it: the map shows two copies of the legend.”
 
-The builder gets only your words. A word from before Lem asked you starts nothing.
-A word that an agent or a comment on the pull request passes on also starts nothing.
+The builder gets only your words. Lem ignores earlier requests, messages from agents and comments on the pull request.
 
-One builder makes the repair. Until it ends, nothing merges that commit: not the merge agent’s
-read, not your earlier approval and not your **Merge**. **Waits for you** shows no merge rows,
-and the task’s card says “A builder makes your repair, then one review round reads it.”
-The builder finds the rule in your words and repairs each place of it, inside the approved criteria.
-After the builder commits, the checks run and one review round reads the repair and each place it lists.
+One builder makes the repair. Until it ends, Lem blocks the merge even if you select **Merge**.
+This also applies if you or the merge agent already approved the commit. **Waits for you** hides the merge rows.
+The card says “A builder makes your repair, then one review round reads it.”
+
+The builder finds the rule in your request and fixes each place it applies within the approved criteria.
+After the builder commits, Lem runs the checks. One review round checks the repair and each place it lists.
 With no must-fix, Lem proposes the pull request again and a fresh merge agent reads it.
 A must-fix goes to a builder, and another round reads the fix.
 The round of your repair counts toward [the review’s stop](when-lem-needs-you.md#the-reviews-stop).
@@ -84,7 +84,7 @@ The round of your repair counts toward [the review’s stop](when-lem-needs-you.
 ## One merge at a time
 
 **Waits behind** names the task ahead.
-For several tasks in one `/lem land` request, give the order or Lem starts with the oldest pull request.
+For several tasks in one `/lem land` request, specify the order. Otherwise, Lem starts with the oldest pull request.
 
 If the base moves, Lem rebases the first task and runs the checks again.
 The pull request shows the result. If only the base moved, your approval stands. The same person or agent merges.
@@ -100,8 +100,9 @@ It keeps a branch with unmerged work and tells you how to delete it.
   when it can. A builder resolves other conflicts. Lem checks and reviews the result.
   For a careful change you must merge, expect the question again.
 - **Your approval**. After a rebase or conflict, the criteria must stay the same.
-  Approval stands if a review covers the change or a clean merge of the approved commit onto the new base gives identical files.
-  A new reason for **not green** suspends approval until that reason goes.
+  Your approval stands if a review covers the change.
+  It also stands if a clean merge of the approved commit onto the new base gives identical files.
+  A new reason for **not green** suspends approval until Lem clears that reason.
   If approval ends, read why on the pull request. Approve it again.
 - **GitHub refuses**. Check **Waits for you** and the branch rules on GitHub.
   After you fix the problem, type “merge” for that commit.

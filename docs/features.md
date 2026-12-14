@@ -5,8 +5,8 @@ Type your request as usual. To ask for parts, say “in parts” or type
 
 ## Start a feature
 
-Lem can propose a split when your request has two or more results that a reviewer can read
-separately. Each part gets a task and a pull request into `feature/<name>`.
+Lem can propose a split if you ask for two or more results that agents can review separately.
+Each part gets a task and a pull request into `feature/<name>`.
 Only the final pull request brings the whole change to the base, as one squashed commit.
 
 Read the proposal at the top of the criteria page. Check each group and the order of the parts.
@@ -17,9 +17,9 @@ Read the proposal at the top of the criteria page. Check each group and the orde
   Lem records your choice on the pull request. No later plan can split that task.
 - If you asked for the plan first, read one plan for the whole feature. **Build** starts the parts.
 
-A plan that needs more than seven tasks after your yes can also cause a split.
-Lem keeps your criteria and asks nothing more. The pull request lists the parts and why Lem
-split the work. If the criteria cannot fit into separate parts, it says why the task stayed whole.
+After you approve the criteria, Lem can also split a plan that needs more than seven tasks.
+Lem keeps your criteria and asks no more questions about the split. The pull request lists the parts and explains the split.
+If the criteria cannot fit into separate parts, you see why Lem kept one task.
 
 ## Order the parts
 
@@ -29,8 +29,8 @@ In this illustration, the server must save an item before the apps can use it.
 2. **ios-save-button** `(after save-endpoint)` waits for the server part to land.
 3. **android-saved-list** `(after save-endpoint)` waits for the same part.
 
-The iOS part gets its turn first. The Android part can start before the iOS part ends. To change the order, say “the Android list after
-the iOS button.”
+Lem starts the iOS part first. The Android part can start before the iOS part ends.
+To change the order, say “the Android list after the iOS button.”
 
 A part with `(after save-endpoint, ios-save-button)` waits for both parts.
 Without a mark, a part waits for the part above it.
@@ -52,7 +52,7 @@ Lem updates one comment and checks the box for each part that lands.
 
 ## The end
 
-Lem tests the whole feature against its criteria and builds what the parts still lack.
+Lem tests the whole feature against your criteria and completes any work the parts left unfinished.
 The final review covers each [careful](flow.md#careful) part and commits that had no review.
 Only you merge the feature into the base. Lem refuses that merge while a pull request into
 `feature/<name>` stays open.
