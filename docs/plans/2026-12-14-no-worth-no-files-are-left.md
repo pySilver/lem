@@ -193,7 +193,7 @@ The list, as the reviewer gave it:
    outside the backlog folder, and gave the merge agent the check of a "fixed in this change by
    C" line against C's diff (task 3, merge.md step 6). It held twice: after a rebase
    (`base.py:decide`) R is no ancestor of C', and R..C' takes the base's commits. The two
-   positions: the plan's, the review's tip (carried by a rebase) as the lower bound; the smaller
+   positions: the plan's, the tip of the review that found rN.M as the lower bound; the smaller
    one, the merge base with the base as the lower bound. Both keep the path test and the merge
    agent's check. The review's coverage is no check of the claim past `review_due.ROUNDS`
    (`review_cover.gone_on`), so the merge agent's check is the one that always runs. It goes to
@@ -237,3 +237,13 @@ What changed in the plan, by task:
 - task 3: land.md step 6, `## Left open` (question 4), the owner's logged decision before
   `--seen` (question 5), and merge.md step 6 on a fixed line and a set-aside line (questions 2
   and 5).
+
+## The ladder after the talk
+
+- **Question 2, the lower bound of `--fixed`'s COMMIT**: settled at the gate, `cheap` (decision 9
+  in `lem decisions list no-worth-no-files-are-left`). The pick is the plan as the talk left it:
+  a commit after the tip of the review that found rN.M, up to the branch's tip, that changes a
+  path outside the backlog folder. No ruling answers it; the lower bound is one refusal condition
+  of task 1 and its unit case, and both positions keep the path test and the merge agent's check,
+  so the owner sees the same line either way. The rebase case of the talk (R no ancestor of C')
+  stands as the talk left it: the review before the pull request reads it as a claim.
