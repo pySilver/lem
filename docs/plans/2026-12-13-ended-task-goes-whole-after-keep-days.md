@@ -12,7 +12,6 @@ Size: full, because the hourly prune gets a new rule that deletes whole task fol
    3. The hourly prune runs.
    4. `.lem/state/tasks/old-fix` is gone, neither log holds a line whose task is `old-fix`, and the board and `lem task list --ended` do not show `old-fix`.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_prune.py tests/unit/task/test_freed_slug.py` in `tests/unit/store/test_prune.py`, `tests/unit/task/test_freed_slug.py`
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_freed_slug_line.py` in `tests/contract/test_freed_slug_line.py`
 2. The prune keeps the whole folder of an ended task past `state.keep_days` while a live step still needs it, and deletes it at the first run after that need ends. A live step needs the task in five cases:
    1. It is a part of a feature that has not ended: part `part-a` of feature `big-feat` landed 31 days ago, `big-feat` still builds, and `part-a` stays.
    2. A task that has not ended names it as the task it waits for: queued task `next-step` waits for `old-fix`, and `old-fix` stays.

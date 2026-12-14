@@ -1,5 +1,5 @@
 """A line of resumes whose first tasks the prune deleted reads its plan from its branch (task 5
-of `docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, criterion 1; decision 7 of
+of `docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, decision 7 of
 the ladder): `gift-note-2-2` goes on from `gift-note-3`, which went on from `gift-note-2`, and
 neither `gift-note` nor `gift-note-2` has a record now. The plan came with the branch under the
 first slug's name (`skills/lem/stages/park.md`), so `lem task plan-file gift-note-2-2` gives the
