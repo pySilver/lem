@@ -1,5 +1,5 @@
-"""The review and the pull request: rows C005, C007, C008 (the review's floor), C014 and C015 of
-the merged list of the new suite. Each case reads the keys of what the code gives (a
+"""The review and the pull request: rows C005, C007, C008 (the review's floor), C013, C014 and
+C015 of the merged list of the new suite. Each case reads the keys of what the code gives (a
 refusal's code, a flag, a reason's kind and subject), never its words; a text the pull request
 must hold comes from the record or from the module's own function or constant."""
 
@@ -26,6 +26,7 @@ from lem.model.landing import (
     checks_red,
     green,
     green_owner,
+    green_review,
     propose,
     propose_notes,
     review,
@@ -38,7 +39,7 @@ from lem.model.landing.review_said import Named, Said
 from lem.model.landing.world import Due, Held
 from lem.records.decisions import Answered, Taken
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Reviewed
+from lem.records.landing.review import Counts, Reviewed
 from lem.records.red import Inputs, Red, RedTest
 from unit.landing.proposals import (
     FACTS,
@@ -268,6 +269,43 @@ def test_a_review_covers_a_new_tip_only_by_a_carry_git_showed(case: CarryCase) -
         landing = replace(landing, based=based)
     assert carry.source(landing, case.facing) == case.source
     assert review_cover.covers(case.review, landing, case.facing) is case.covers
+
+
+# C013: `propose.made` is green exactly when its keys are empty.
+
+LEFT = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
+
+
+class MadeCase(NamedTuple):
+    """A record, the world of its proposal, and the keys of the reasons it is not green."""
+
+    record: Record
+    keys: tuple[Key, ...]
+    facing: World = world()
+
+
+MADE = [
+    pytest.param(
+        MadeCase(
+            with_landing(full(), reviews=(LEFT,)),
+            (
+                ("must-fix", green_review.identity(LEFT)),
+                ("uncovered", "stale"),
+                ("uncovered", "floor"),
+            ),
+            facing=world(tip=OTHER),
+        ),
+        id="c013-must-fix-beside-a-stale-review",
+    ),
+]
+
+
+@pytest.mark.parametrize("case", MADE)
+def test_a_proposal_is_green_exactly_when_it_has_no_reason_key(case: MadeCase) -> None:
+    made = propose.made(case.record, case.facing, ())
+    assert made.reason_keys is not None
+    assert tuple((key.kind, key.subject) for key in made.reason_keys) == case.keys
+    assert made.green is (not case.keys)
 
 
 # C014: the pull request's text agrees with the proposal's record.

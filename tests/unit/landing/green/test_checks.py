@@ -34,6 +34,7 @@ from unit.landing.proposals import (
     TESTED,
     UNTESTED,
     approval,
+    changed,
     checked,
     full,
     small,
@@ -280,6 +281,8 @@ def test_a_proposal_while_the_checks_are_due_is_refused_and_makes_no_act(
 # C023, the rule: a plan whose criteria are not the approved ones is refused.
 
 RECORDED = full()
+CHANGE = changed(1, "changed", 2, "two lines", was=UNTESTED.text, now=REFIGURED.text)
+CHANGED = replace(RECORDED, task=replace(RECORDED.task, decisions=(CHANGE,)))
 
 
 class PlanCase(NamedTuple):
@@ -295,6 +298,10 @@ PLANS = [
     pytest.param(PlanCase(RECORDED, "full", (TESTED,), plan.CODE), id="c023-dropped"),
     pytest.param(
         PlanCase(RECORDED, "full", (UNTESTED, TESTED), plan.CODE), id="c023-other-order"
+    ),
+    pytest.param(
+        PlanCase(CHANGED, "full", (TESTED, UNTESTED), plan.CODE),
+        id="c023-the-text-before-the-recorded-change",
     ),
 ]
 
