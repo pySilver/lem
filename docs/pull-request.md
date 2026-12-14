@@ -56,7 +56,8 @@ Read each reason before you [merge](merge.md#merge-it).
 ## What Lem saw outside the task
 
 Open the details to find defects outside your request.
-A defect qualifies for an item if a realistic input now confuses a user, breaks a contract,
+A defect that is **over the bar** qualifies for an item.
+It is over the bar if a realistic input now confuses a user, breaks a contract,
 loses work, damages data or costs money.
 A record or run must show the input, or it must occur in normal use of a feature.
 A chain of rare conditions without such evidence does not count.
@@ -67,7 +68,7 @@ A defect also qualifies if you request an item.
 | Fixed on the way | A separate commit for a text fix or a fix the next check confirmed. |
 | Filed in the backlog | A defect that qualifies for an item in `docs/backlog/` with `worth: later`. |
 | Filed as not worth it | An item a person wrote with `worth: no`. |
-| Seen, not filed | An existing item’s path, a reason after `under:` or `fixed in this change by COMMIT`. |
+| Seen, not filed | An existing item’s path, a reason after `under:` (under the bar) or `fixed in this change by COMMIT`. |
 | Left open | Each **should** the builder left open, with its item or why it can wait. |
 
 Lem files each item you write or request. Agents mark requested items `worth: later`.
