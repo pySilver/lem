@@ -2264,6 +2264,24 @@
               "value": true,
               "required": false,
               "repeat": true
+            },
+            "--fixed": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true
+            },
+            "--seen": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true
+            },
+            "--why": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true
             }
           },
           "positionals": [

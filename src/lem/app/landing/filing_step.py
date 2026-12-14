@@ -1,6 +1,7 @@
 """`lem land file` as a step: under the task's step lock, where `file` is due, and with
-`--again` where `propose` is due too, which refuses an item gone from the tip or an open item the
-owner set to `worth: no` and names this word (`item-gone`, `item-refuted`)."""
+`--again`, `--fixed` or `--seen` where `propose` is due too, which refuses an item gone from the
+tip or an open item the owner set to `worth: no` and names these words (`item-gone`,
+`item-refuted`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -25,8 +26,9 @@ def due_step(folder: Path, slug: str) -> str:
 
 
 def run(folder: Path, slug: str, flags: Flags) -> Envelope:
-    """`lem land file SLUG [--again] [--same RN.M=PATH]... [--new RN.M]...`."""
+    """`lem land file SLUG [--again] [--same RN.M=PATH]... [--new RN.M]...
+    [--fixed RN.M=COMMIT]... [--seen RN.M --why REASON]...`."""
     verb: Verb = "file"
-    if flags.again and due_step(folder, slug) == "propose":
+    if flags.marking and due_step(folder, slug) == "propose":
         verb = "propose"
     return step.landed(folder, slug, verb, partial(filing.act, flags=flags))

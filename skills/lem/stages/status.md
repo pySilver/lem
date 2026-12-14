@@ -86,9 +86,10 @@ the Overview, first when it calls the owner and else after the card of the task'
 It has four views (keys T, W, B and A): "Tasks", each task in the column of who acts on it; "Waits
 for you", one row for each thing the owner does, the lines of an open first, as `lem waiting`
 gives them above; "Backlog", the reviewer's items of `.lem/state/backlog/` in a group of their own, each undecided or held by a task
-(a proposal it refuted is a `worth: no` item there, under "Decided against" with no act and not
-counted), then the items of the backlog path by their own `worth`, each group folded or open as
-the owner left it on that device, each item with its path and the buttons that copy `/lem new
+(a proposal it refuted gets no item; a `worth: no` item there from a release before is under
+"Decided against" with no act and not counted), then the items of the backlog path by their own
+`worth`, each group folded or open as the owner left it on that device, each item with its path
+and the buttons that copy `/lem new
 PATH` and, on an undecided reviewer's item, `lem proposals drop PATH`, with the count of the
 undecided ones on its key; and "Activity". The board shows: it takes no answer, starts no task
 and merges nothing (the owner, 2026-12-01); its one button installs a newer release of Lem on his

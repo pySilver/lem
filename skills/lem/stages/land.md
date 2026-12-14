@@ -286,8 +286,9 @@ last run that passed.
      reads over the bar (below), and commits them on the task's branch; it writes nothing for the
      others, and no item with `worth: no`. The pull request's
      details name each other defect of the base on a line under "Seen, not filed" by itself, and a
-     should of the change goes under "Left open" with the path of its item, never under "Seen, not
-     filed". Before it writes anything, the step asks the
+     should of the change goes under "Left open" with the path of its item, and under "Seen, not
+     filed" only when its item left the branch with its finding recorded as fixed or set aside
+     (below). Before it writes anything, the step asks the
      Jev model whether each other defect is one an item of the backlog folder, or an item another
      open task's branch adds, holds already; when Jev names an item for any of them, it writes
      nothing and refuses (`jev-same`) with each such defect and its items. Read each item named,
@@ -306,8 +307,17 @@ last run that passed.
      again, and the review still covers the change; an item written by hand asks for the checks,
      as any other commit does.
      `propose` refuses while a defect over the bar has no item, and while an item is gone from the
-     tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner does not
-     want stays, with `worth: no` and his reason in it, his own word.
+     tip with no record of why (`item-gone`). Its fix names the three ways on, and none of them is
+     a `worth: no` file. `lem land file SLUG --again` puts the item back. When a commit of the
+     branch fixed its defect and a builder removed the item, `lem land file SLUG --fixed
+     rN.M=COMMIT` names that commit, with no question to the owner: a commit after the tip of the
+     review that found rN.M that changes a path outside the backlog folder. When the owner says
+     that the defect is under the bar, a builder removes the item; log his word as his decision,
+     `lem decisions log SLUG --by owner` with its proof (`--typed "SENTENCE"` or `--reply ID`),
+     whose `--what` names rN.M, and then run `lem land file SLUG --seen rN.M --why "REASON"` with
+     his reason. Each word may repeat in one call, `--seen` and `--why` paired by their order.
+     Neither writes a file: the finding's line goes under "Seen, not filed" in the pull request's
+     details, ending "fixed in this change by" and the commit's short sha, or `under: REASON`.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
      record says who answered and who did not, and the pull request's details show both. Do not
      run it again for that.
@@ -352,7 +362,9 @@ last run that passed.
    carries each should of the rounds before it that is still left. Add the shoulds of a read of a
    resolution after it.
    The fast track's notes are the should findings the review left, one line each with its file
-   and its bar call, or the one word `none`; `## Fixed on the way` and `## Seen, not filed` from
+   and its bar call, or the one word `none`, with no line for a should whose finding `--fixed` or
+   `--seen` recorded (step 5): it is not left open, and the pull request gives its line under
+   "Seen, not filed" from the record; `## Fixed on the way` and `## Seen, not filed` from
    the builder's reply when it gave those lists, each defect under the bar as the bullet
    `report.md` holds under `## Seen, not filed`, word for word; `## The tests` from its line of removed cases when
    that line is not `none`; `## Worth a look` with its line on where its change meets another open
@@ -368,7 +380,10 @@ last run that passed.
      careful, with its sentence of why, is one of them. Do not copy the record: the step puts
      each of its decisions into the text by itself.
    - `## Left open`: each should finding the review left, with its file and its bar call, or
-     the path of its item when the review called it over the bar.
+     the path of its item when the review called it over the bar. A should whose finding
+     `--fixed` or `--seen` recorded (step 5) is not left open and has no line here: the pull
+     request gives its line under "Seen, not filed" from the record. A line kept here would name
+     an item that is gone, and `propose` refuses it (`no-bar-call`).
    - `## Worth a look`: up to three places a person's eye is worth, and why each, and the
      report's lines on other open tasks: each task a builder's brief named, the files in common
      and where the changes meet.
@@ -376,7 +391,7 @@ last run that passed.
      `report.md` names them. The step lists each item the branch adds by itself, whoever filed it,
      here or under `## Filed as not worth it` as its `worth` says, and a line here that names an
      item goes with it. `## Filed as not worth it` lists only an item with `worth: no` that a
-     person filed: no agent of Lem files one for a defect outside its task.
+     person wrote: no agent of Lem files one.
    - `## Fixed on the way`, when a builder fixed one: each cheap defect the polish pass fixed, as
      `report.md` names it (the file, the commit and what was wrong), and each cheap entry of a
      review that the fix builder's reply names, with its id (`r1.3`).

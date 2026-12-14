@@ -7,7 +7,7 @@ verdict. A pass carries its harm, the judge's line of why, the line that says it
 the work from a finding he kept landed when it did (`review_again.py`), and its state in the
 owner's review (`review_findings.py`), with the path its item gets at his Keep; a pass that the
 release before wrote, which the review does not hold, carries the Backlog item it became, as
-then.
+then. A refuted proposal gets no item (`planning.py`), and its line says so.
 
 Each text that a run or the judge wrote is quoted, `> ` before each of its lines and a blank line
 after it, so that no heading, list or fence of its Markdown is one of the file, and no line of
@@ -52,9 +52,9 @@ RUNS = "runs"
 
 
 class Known(Frozen, frozen=True, kw_only=True):
-    """What the verdicts of a told file read beside its record: the item of each refuted
-    proposal by its name, the review's findings, and the line of each finding that came back,
-    by its name."""
+    """What the verdicts of a told file read beside its record: the `worth: no` item that a
+    release before wrote for a refuted proposal, by its name, the review's findings, and the
+    line of each finding that came back, by its name."""
 
     refuted: dict[str, str]
     found: Findings
@@ -86,9 +86,14 @@ def title_of(stem: told_files.Stem, what: str) -> str:
 
 
 def refuted_of(name: str, refuted: Refuted, refuted_items: dict[str, str]) -> str:
-    """The verdict of the refuted proposal `name`, its reason quoted, and its item."""
+    """The verdict of the refuted proposal `name`, its reason quoted, and that it has no item;
+    the `worth: no` item a release before wrote for it, when one is still there."""
     kept = refuted_items.get(name)
-    where = f"`{kept}`, decided against" if kept else "no item on disk"
+    where = (
+        f"`{kept}`, decided against"
+        if kept
+        else "none, since a refuted proposal gets no Backlog item"
+    )
     reason = quoted(refuted.reason)
     return f"Verdict: refuted on {refuted.day}, because:\n\n{reason}\n\nItem: {where}."
 
@@ -148,7 +153,7 @@ def verdict_of(
     found: Findings | None = None,
     came: str | None = None,
 ) -> str:
-    """The judge's verdict on proposal `number` of `record`: a refute with its item, a pass
+    """The judge's verdict on proposal `number` of `record`: a refute with its reason, a pass
     with its harm, the line `came` when it came back, and its review state when `found` holds
     its finding, else the item it became, with the owner's drop when he dropped it."""
     name = names.name_of(record.kind, record.date, number)

@@ -1,14 +1,13 @@
 """The text of a reviewer's item, in the backlog's item format (`agents/lem-builder.md`, rule 6;
-`project.item_text` and `refuted_item_text` on `main`).
+`project.item_text` on `main`).
 
 Its head (python-frontmatter writes it) holds `worth`, `where`, `added` and `proposals`, the
 names of the proposals in it, by which a drop finds their records. A verdict writes no item for a
 pass: `passed_text` is the item of one area's passes, `worth: later`, as a release before this one
 wrote it at the verdict, and only a test writes it now. `kept_text` is the item of one finding
 the owner kept in a review, `worth: later`, which his Keep writes at the path its pass names
-(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 2). A refuted proposal is an item of
-its own, `worth: no`, whose last line is `Decided against: REASON`, so that a later agent who
-meets the same change finds it decided.
+(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 2). A refuted proposal gets no item
+(`planning.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -97,15 +96,6 @@ def judged_line(judged: Judged) -> str:
     """The judge's harm of a finding and its line of why."""
     harm, why = judged
     return f"The reviewer's harm: {harm} of 5. Why: {why}"
-
-
-def refuted_text(name: str, proposal: Proposal, reason: str, today: dt.date) -> str:
-    """The item of the refuted proposal `name`, with the reviewer's reason as its last line."""
-    title = title_of(proposal)
-    told = " ".join(reason.split())
-    lines = [f"# {title}", "", f"The reviewer refuted {name} on {today}.", ""]
-    lines.extend((*origin(name, proposal), "", f"Decided against: {told}"))
-    return dumped(lines, ("no", proposal.where, today), [name])
 
 
 def dumped(lines: list[str], head: Head, named: list[str]) -> str:

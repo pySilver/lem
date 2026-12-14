@@ -1,8 +1,11 @@
 """The words of `lem land file` that judge an item the defect may be: `--same rN.M=PATH`, the
 item of the tip that holds the defect, or `--same rN.M=SLUG:PATH`, the item that the branch of
-the open task SLUG adds, and `--new rN.M`, a defect of its own; and `--again`,
+the open task SLUG adds, and `--new rN.M`, a defect of its own; `--again`,
 which writes once more each item `file` filed that is gone from the tip (`land.same_flags` and
-`land.cmd_file` on `main`). Each wrong word is refused before Jev is asked or a file written.
+`land.cmd_file` on `main`); and `--fixed rN.M=COMMIT` and `--seen rN.M --why REASON`, which
+record a finding whose item left the tip as fixed in this change or as set aside by the owner
+under the bar (`model/landing/filing_marks.py`). Each wrong word is refused before Jev is asked
+or a file written.
 """
 
 import re
@@ -20,6 +23,15 @@ class Flags(Frozen, frozen=True, kw_only=True):
     again: bool = False
     same: tuple[str, ...] = ()
     new: tuple[str, ...] = ()
+    fixed: tuple[str, ...] = ()
+    seen: tuple[str, ...] = ()
+    why: tuple[str, ...] = ()
+
+    @property
+    def marking(self) -> bool:
+        """Whether the words record a finding whose item left the tip, or file it again: words
+        that run where `propose` is due too."""
+        return self.again or bool(self.fixed or self.seen)
 
 
 def same_of(
@@ -77,12 +89,16 @@ def stray_refused(named: set[str], free: set[str]) -> Refusal | None:
 
 def gone_refused(gone: tuple[str, ...], slug: str, *, again: bool) -> Refusal | None:
     """Why `file` stops at an item it filed that the tip no longer holds, unless `--again`
-    writes it once more."""
+    writes it once more; its fix names the three ways on: the item back, the commit that fixed
+    its defect, or the owner's reason that it is under the bar."""
     if again or not gone:
         return None
     listed = JOINED.join(gone)
     return Refusal(
         "item-gone",
         f"{listed}, filed for a review of {slug}, is gone from the tip",
-        f"lem land file {slug} --again writes it once more; or a builder commits it back",
+        f"lem land file {slug} --again writes it once more, or a builder commits it back; when "
+        f"the change fixed its defect, lem land file {slug} --fixed rN.M=COMMIT names its "
+        f"finding and the commit that fixed it; when the owner says it is under the bar, lem "
+        f"land file {slug} --seen rN.M --why REASON records his reason",
     )

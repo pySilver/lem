@@ -4,11 +4,11 @@ lock (`project.cmd_proposals_verdict` on `main`).
 Every verdict is checked before any is written (`planning.py`). A pass writes no item: its entry
 in `review/findings.json` (`review_findings.py`), with the kept finding it came back after when its
 verdict names one (`again`), and its day record's `passed` entry, with the path its kept item will
-get. The refuted items and the review's findings are written before the
-records, so that a cut-off leaves a proposal with no verdict, which the next list gives again, and
-never a verdict with no item or no finding; a refuted proposal's record entry keeps its form, since
-its item names it (the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 1).
+get. A refuted proposal gets no item, and its record entry keeps its form. The review's findings
+are written before the records, so that a cut-off leaves a proposal with no verdict, which the
+next list gives again, and never a pass with no finding (the plan of 2026-12-13,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 1). The judgment keeps
+`decided_against`, always empty now, since the release before reads it.
 """
 
 from typing import TYPE_CHECKING
@@ -24,7 +24,6 @@ from lem.addons.proposals import (
 )
 from lem.addons.proposals.judgment import Judgment
 from lem.addons.proposals.record import DayRecord, Passed, Refuted
-from lem.kernel import files
 from lem.store import reviewer_items
 
 if TYPE_CHECKING:
@@ -36,12 +35,12 @@ if TYPE_CHECKING:
 
 
 def judged(state: Path, given: verdicts.VerdictsGiven, today: dt.date) -> Judgment:
-    """Write the verdicts `given` on `today`: the refuted items and the review's findings, then
-    the records."""
+    """Write the verdicts `given` on `today`: remove an older release's refuted item of each
+    pass, write the review's findings, then the records."""
     folder = state / reviewer_items.BACKLOG
     with reviewer_items.held(state):
         plan = planning.planned(folder, state, given, today)
-        written(folder, plan)
+        removed(folder, plan)
         if plan.passes or plan.review.closed:
             review_findings.write(state, plan.review.findings)
         recorded(plan, today)
@@ -51,31 +50,27 @@ def judged(state: Path, given: verdicts.VerdictsGiven, today: dt.date) -> Judgme
         refuted=tuple(refuted),
         passed=plan.passes,
         fixed=tuple(name for name, _ in plan.review.closed),
-        decided_against=tuple(against for against, _ in plan.against),
+        decided_against=(),
     )
 
 
 def removals(plan: planning.Plan) -> tuple[Path, ...]:
-    """The refuted items that a verdict that passes their proposal removes."""
+    """The refuted items of an older release that a verdict that passes their proposal
+    removes."""
     passing = (one.name for one in plan.judged if one.word == "passed")
     return tuple(path for name in passing for path in plan.left.get(name, ()))
 
 
-def changed_paths(plan: planning.Plan, leaving: tuple[Path, ...]) -> tuple[str, ...]:
-    """The items the verdict can replace or remove, as paths from the checkout."""
-    reused = (against.path for against, _ in plan.against)
-    return (*reused, *(item_files.recorded(path.name) for path in leaving))
+def changed_paths(leaving: tuple[Path, ...]) -> tuple[str, ...]:
+    """The items the verdict removes, as paths from the checkout."""
+    return tuple(item_files.recorded(path.name) for path in leaving)
 
 
-def written(folder: Path, plan: planning.Plan) -> None:
-    """Write each refuted item of the plan whole, then remove the refuted items of the
-    proposals that pass now; refuse a change to a claimed item before the first write."""
+def removed(folder: Path, plan: planning.Plan) -> None:
+    """Remove the refuted items of an older release whose proposals pass now; refuse a change
+    to a claimed item before the first removal."""
     leaving = removals(plan)
-    drop_checks.not_held(folder.parent, changed_paths(plan, leaving))
-    folder.mkdir(parents=True, exist_ok=True)
-    for against, text in plan.against:
-        _, _, name = against.path.rpartition("/")
-        files.write_whole(folder / name, text.encode())
+    drop_checks.not_held(folder.parent, changed_paths(leaving))
     for path in leaving:
         path.unlink(missing_ok=True)
 

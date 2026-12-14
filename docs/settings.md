@@ -429,7 +429,7 @@ Not in git:
   attached, with a record of its message; `review/`, the findings of the review
   (`findings.json`), each of its messages (`sent.json`) and the page of each review
   (`page-N.html`); `notes.json`, the replies whose notes Lem took from the files of `told/`;
-  `refuted-notes.json`, your notes on a refuted proposal whose item is gone.
+  `refuted-notes.json`, your notes on a refuted proposal with no item.
 
 In `~/.config/lem/`, for all repositories:
 

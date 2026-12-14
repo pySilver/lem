@@ -103,7 +103,7 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    its line, which names the file and the fix, and stop with no close, so that the session waits
    for the owner. The list first takes the owner's notes on the told files that the review's
    thread did not carry back from his Inbox into their items (his notes in the review's thread
-   come with his answers, which step 7 reads), and a note on a refuted proposal whose item is gone into
+   come with his answers, which step 7 reads), and a note on a refuted proposal with no item into
    `refuted-notes.json` of the state folder: each `passed` and `refuted` proposal gives his notes
    on it as `notes`, which this run reads as his word on that proposal (a note starts no task and
    drops no item), and `notes_read.problems` says what did not read, a line for the closing
@@ -203,9 +203,9 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    ```
 
    It judges each proposal with no verdict, the night's and a scan's too, against the bar of rule 6
-   of the builder's standing rules, refutes the weak ones with their reasons, each kept as a `worth:
-   no` item of the state folder's `backlog/`, and passes the rest with a harm from 1 to 5 and a
-   line of why, as open findings of the review, with no item. It reads each open finding again on
+   of the builder's standing rules, refutes the weak ones with their reasons, each kept with its
+   proposal and given no item, and passes the rest with a harm from 1 to 5 and a line of why, as
+   open findings of the review, with no item. It reads each open finding again on
    the code and closes the fixed ones, all through `lem proposals verdict`. Wait for its reply, its
    report. With no `undecided` proposal, no reviewer starts, and an open finding the code fixed
    waits for the next reviewer that starts.

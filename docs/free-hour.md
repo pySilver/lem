@@ -75,13 +75,12 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
 
 In the morning, after the retro, a fresh reviewer reads the night's proposals with the retro's
 against the backlog bar (`skills/lem/stages/learn.md`, "retro"). A proposal it refutes stays with its reason
-in the file that holds it: a night's proposal in the night's file, `.lem/state/night/DATE.json`,
-and as an item of its own in `.lem/state/backlog/`, `worth: no` with that reason. The board shows
-these items under "Decided against". The **Backlog** key excludes them. A proposal that passes
-gets no item: the reviewer gives it a harm from 1 to 5 and a line of why, and it waits as an open
-finding in `.lem/state/review/findings.json`. After the reviewer, the retro's `lem proposals
-review` chooses at most 5 open findings of the night and the retro, the most harmful, and `lem proposals
-tell` sends them to his Inbox as the repository's one review, which asks Keep or Drop on each. The
+in the file that holds it: a night's proposal in the night's file, `.lem/state/night/DATE.json`.
+It gets no backlog item. A proposal that passes gets no item either: the reviewer gives it a harm
+from 1 to 5 and a line of why, and it waits as an open finding in
+`.lem/state/review/findings.json`. After the reviewer, the retro's `lem proposals review` chooses
+at most 5 open findings of the night and the retro, the most harmful, and `lem proposals tell`
+sends them to his Inbox as the repository's one review, which asks Keep or Drop on each. The
 review replaces the one before it in the same thread, attaches the explainer page of its findings
 and the night's file, the record of the run for agents, and no new review goes when its 5 did not
 change. A reviewer's item that waits shows two buttons: **Copy start command** copies `/lem new PATH`, which

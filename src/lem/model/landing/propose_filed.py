@@ -1,6 +1,8 @@
 """The refusals of `propose` for a review's finding that lost its item (`main:land.to_file`,
 `settled_by_open`, `cmd_propose`): an item it was filed as, or an open item that holds it, that
-a later commit removed; and an over-bar finding whose open item now says `worth: no`, of the tip
+a later commit removed, unless `lem land file --fixed` or `--seen` recorded its finding as fixed
+in this change or set aside by the owner (`model/landing/filing_marks.py`), which makes its
+place `seen`; and an over-bar finding whose open item now says `worth: no`, of the tip
 or of another open task's branch, which gets an item of its own. None is lost, and none is
 raised again."""
 
@@ -42,7 +44,8 @@ def kept(found: Filed, facts: Facts) -> bool:
 
 def gone(record: Record, facts: Facts) -> Refusal | None:
     """An item a review's finding was filed as, or the open item that held it, removed
-    after it was filed."""
+    after it was filed: its fix names the three ways on, the item back, the commit that fixed
+    its defect (`--fixed`), or the owner's reason that it is under the bar (`--seen`)."""
     missing = lost(record, facts)
     if not missing:
         return None
@@ -53,9 +56,10 @@ def gone(record: Record, facts: Facts) -> Refusal | None:
         "item-gone",
         f"the item {first.path} of the finding {first.finding} was removed after it was "
         f"filed{more}",
-        f"a builder puts it back with lem land file {slug} --again, then this "
-        "step runs again; when the owner does not want it, the item stays with `worth: no` "
-        "and his reason in it",
+        f"a builder puts it back with lem land file {slug} --again; when the change fixed "
+        f"its defect, lem land file {slug} --fixed {first.finding}=COMMIT names the commit "
+        f"that fixed it; when the owner says it is under the bar, lem land file {slug} "
+        f"--seen {first.finding} --why REASON records his reason; then this step runs again",
     )
 
 

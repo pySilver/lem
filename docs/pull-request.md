@@ -167,23 +167,41 @@ contract, damages data or costs money.
   message names the fix. A refactor is never cheap.
 - **Filed in the backlog**: a defect over the bar. It is an item in `docs/backlog/` with
   `worth: later`.
-- **Filed as not worth it**: an item with `worth: no` that a person wrote or asked for. Its last
-  line can give the reason (`Decided against: REASON`). No agent of Lem files an item with
-  `worth: no` for a defect outside the task.
+- **Filed as not worth it**: an item with `worth: no` that a person wrote. Its last line can
+  give the reason (`Decided against: REASON`). No agent of Lem files an item with `worth: no`.
 - **Seen, not filed**: a defect that an open item holds, with the path of that item. Or a line
   that says why the defect is cheap. Or a defect under the bar: one line with its place, its
-  title and the reason after `under:`, and the word of Jev at the end.
+  title and the reason after `under:`, and the word of Jev at the end. Or a finding of the
+  review whose item the branch removed, a should of the change too: its line ends with "fixed
+  in this change by COMMIT", or gives your reason after `under:`.
 
 An example of a line for a defect under the bar:
 
 > - `src/app/views.py:title`: the tooltip repeats the column name; under: only a reader of the
 >   HTML meets it; Jev: 0.31
 
-**Left open** names each should of the review that the build did not fix: a finding that is
-worth a fix, but no must-fix. Each line names an item, or says why it can wait.
+When the branch removes the item of a finding of its review, the landing stops before the pull
+request (`item-gone`) until the session of the task does one of these:
 
-The bar is for Lem's agents only: an item that you write or ask for is always filed. When the
-`worth` of an item does not agree with the bar, the merge agent calls you. Git holds
+- It puts the item back, with `lem land file <task> --again`.
+- It names the commit of the branch that fixed the defect, with
+  `lem land file <task> --fixed rN.M=COMMIT`. It asks you nothing for this.
+- It records your reason that the defect is under the bar, with
+  `lem land file <task> --seen rN.M --why "REASON"`. Before this, it logs your word as your
+  decision.
+
+Neither `--fixed` nor `--seen` writes an item. `rN.M` is the finding of the review, for example
+`r2.1`.
+
+**Left open** names each should of the review that the build did not fix: a finding that is
+worth a fix, but no must-fix. Each line names an item, or says why it can wait. A should that
+`--fixed` or `--seen` recorded is not left open: its line is under "Seen, not filed".
+
+The bar is for Lem's agents only: an item that you write or ask for is always filed, and an
+item that an agent files for you says `worth: later`. When the `worth` of an item does not agree
+with the bar, the merge agent calls you. The merge agent also reads the commit of each "fixed in
+this change" line, and calls you when that commit does not fix the defect. A line that your own
+decision sets aside is your call, and the merge agent does not call you on it. Git holds
 `docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of the reviewer's items of the board.
 
 ## A second look by Jev

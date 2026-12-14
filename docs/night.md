@@ -31,13 +31,13 @@ A thing that came back in two tasks or in two channels is one proposal. When the
 a channel, that channel is a proposal too, so its message to your Inbox tells you. When your
 `AGENTS.md` asks for it, a night also writes proposals.
 
-After each retro, a reviewer agent reads the new proposals. Each refuted proposal becomes an item
-with `worth: no` and its reason. These items wait in the board's
-[**Backlog**](board.md#the-reviewers-items). Git holds `docs/backlog/`, and ignores
-`.lem/state/backlog/`, the folder of these items. A proposal that passes becomes an open
-**finding** of the [review](#the-review). It gets an item only when you keep it there. The reviewer gives each
-finding a harm from 1 to 5 and one line of why. It also reads each open finding again on the
-code, and closes a finding that the code fixed.
+After each retro, a reviewer agent reads the new proposals. A refuted proposal gets no item, and
+its reason stays with the proposal. A proposal that passes becomes an open **finding** of the
+[review](#the-review). It gets an item only when you keep it there. These items wait in the
+board's [**Backlog**](board.md#the-reviewers-items). Git holds `docs/backlog/`, and ignores
+`.lem/state/backlog/`, the folder of these items. The reviewer gives each finding a harm from 1 to
+5 and one line of why. It also reads each open finding again on the code, and closes a finding
+that the code fixed.
 
 - The **Backlog** key and the totals of each folder leave out the items with `worth: no`. The
   **Decided against** chip counts them.

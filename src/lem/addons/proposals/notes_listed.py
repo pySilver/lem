@@ -1,6 +1,6 @@
 """The owner's notes as `lem proposals list` gives them to the next retro: the import first, then
 each proposal's notes from its item (the plan of 2026-12-05, task 6, and decision 13), and a
-refuted proposal's notes from the store of those whose item is gone (`refuted_notes.py`).
+refuted proposal's notes from the store of those with no item (`refuted_notes.py`).
 
 The import reads the told threads through the Inbox of the command's checkout only when a told
 send has an undecided item, so a list with nothing told calls no program. An Inbox that does not
@@ -45,7 +45,7 @@ STOPPED = (
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RefutedItems:
     """Where the notes of the refuted proposals are: the `worth: no` item of each by the
-    proposal's name, and the store of the notes whose item is gone."""
+    proposal's name, and the store of the notes on those with no item."""
 
     written: dict[str, list[Path]] = field(default_factory=dict)
     kept: refuted_notes.Kept = field(default_factory=refuted_notes.Kept)
@@ -87,7 +87,7 @@ def taken(state: Path, bind: Callable[[], Inbox], today: dt.date) -> noting.Impo
 
 def refuted_items(state: Path) -> RefutedItems:
     """The `worth: no` item of each refuted proposal, by the proposal's name, and the store
-    of the notes on those whose item is gone."""
+    of the notes on those with no item."""
     folder = state / reviewer_items.BACKLOG
     return RefutedItems(
         written=heads.refuted_items(item_files.backlog_heads(folder)),
@@ -109,7 +109,7 @@ def refuted_one(
     one: Listed, refuted: Refuted, refuted_items: RefutedItems
 ) -> RefutedOne:
     """A refuted proposal, with the owner's notes on it that its `worth: no` item keeps, or
-    the store when the item is gone."""
+    the store when it has no item."""
     return RefutedOne(
         **msgspec.structs.asdict(one),
         reason=refuted.reason,

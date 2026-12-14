@@ -62,7 +62,7 @@ This command keeps the review of the scan, and Lem still reads your answers to i
    starts again. It says that it took over the scan it stopped.
 2. It reads the task sessions, and writes the report and the proposals.
 3. For each repository with a proposal of a scan that has no verdict, one reviewer agent reads
-   the proposals, as [after a retro](night.md#the-retro). A refuted proposal becomes an item.
+   the proposals, as [after a retro](night.md#the-retro). A refuted proposal gets no item.
    A proposal that passes becomes an open finding, with no item. The review of the repository
    does not ask a finding of the scan.
 4. The scan reads your answers, and then sends one message or none to

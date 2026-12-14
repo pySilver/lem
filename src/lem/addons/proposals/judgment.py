@@ -1,6 +1,7 @@
 """What `lem proposals verdict` gives: its day, the proposals it refuted, each pass with the path
-its kept item will get, its harm, its why and the kept finding it came back after, the open
-findings it closed as fixed, and the `worth: no` item of each refuted proposal."""
+its kept item will get, its harm, its why and the kept finding it came back after, and the open
+findings it closed as fixed. A verdict writes no item, for a pass or a refute; `items` and
+`decided_against` stay, always empty, so that the release before still reads a judgment."""
 
 import datetime as dt
 
@@ -22,8 +23,19 @@ class PassMade(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     again: str | None = None
 
 
+class ItemMade(Frozen, frozen=True, kw_only=True, omit_defaults=False):
+    """The item of one area that passed, as a release before wrote it at the verdict: its
+    area, title, path and the proposals in it."""
+
+    area: str
+    title: str
+    path: str
+    proposals: tuple[str, ...]
+
+
 class Against(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """The `worth: no` item of one refuted proposal: the proposal, and the item's path."""
+    """The `worth: no` item of one refuted proposal, as a release before wrote it: the
+    proposal, and the item's path."""
 
     proposal: str
     path: str
@@ -31,10 +43,12 @@ class Against(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 class Judgment(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The verdicts written: the day, the names refuted, the passes, the names of the open
-    findings closed as fixed, and the items decided against."""
+    findings closed as fixed, and the items made and decided against, none since no verdict
+    writes an item."""
 
     day: dt.date
     refuted: tuple[str, ...]
     passed: tuple[PassMade, ...]
     fixed: tuple[str, ...]
+    items_made: tuple[ItemMade, ...] = msgspec.field(name="items", default=())
     decided_against: tuple[Against, ...]

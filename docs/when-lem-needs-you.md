@@ -540,8 +540,8 @@ Lem sends two messages to your Inbox outside a task. The two reviews ask you Kee
     thread. It asks Keep or Drop on the open findings of the scan in all the repositories, 5 or
     fewer, as the review of a repository does. Your Keep writes the item in the repository of
     its finding. A message also attaches the file of each run that filed proposals: each
-    repository with its proposals, their verdicts and the item of each refuted proposal. A note
-    on this file does not go to the item.
+    repository with its proposals and their verdicts. A refuted proposal gets no item. A note on
+    this file does not go to an item.
 
 ## What waits for you
 

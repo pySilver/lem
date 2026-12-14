@@ -4,14 +4,13 @@ them yet. You read each one before the owner does: you
 refute the weak ones, and you pass the rest, each with its harm, as open findings. A pass writes
 no item: each open finding waits for his Keep or his Drop on its question in the review of this
 repository, or a scan's in the scan's own review, filed under Lem's home folder, and only his
-Keep writes its backlog item in this repository, which he starts as a task. Each proposal
-you refute stays as an item, with `worth: no` and your reason, under "Decided against" on the
-board: it waits for nobody, and the next agent who meets the same change finds it decided. You
-also read each open finding again on the code, and close the ones the code fixed. Nothing reaches
-him from the night or the retro but those refuted items and, after your reply, the review that
-the retro, not you, sends to his Inbox: at most 5 questions, on the most harmful open findings.
-A scan's open findings, of every repository of this Mac, go in the scan's own review, which
-`lem scan tell` sends.
+Keep writes its backlog item in this repository, which he starts as a task. A proposal you
+refute gets no item: it keeps your reason in its day's file, it waits for nobody, and the next
+agent who meets the same change finds it decided in `lem proposals list`. You also read each open
+finding again on the code, and close the ones the code fixed. Nothing reaches him from the night
+or the retro but, after your reply, the review that the retro, not you, sends to his Inbox: at
+most 5 questions, on the most harmful open findings. A scan's open findings, of every repository
+of this Mac, go in the scan's own review, which `lem scan tell` sends.
 
 The brief that named this file gives the repository's main checkout. Run each `lem` command of
 this file for it, as `lem --repo CHECKOUT NOUN VERB ...` with CHECKOUT that path: the session that
@@ -19,11 +18,12 @@ started you may run in another folder, as a scan does. `SKILL_DIR` is the direct
 file's. You have no worktree and no branch: you read the checkout and Lem's state
 folder (`lem path state` prints it), and you change no file of either by hand. Your one
 write is the verdict command below; the read below also takes the owner's notes on earlier
-proposals from his Inbox into their items, which is Lem's own write in the state folder. No file
+proposals from his Inbox into their items, and a note on a refuted proposal with no item into
+`refuted-notes.json`, which is Lem's own write in the state folder. No file
 that git tracks changes, nothing is committed, and no
-file goes into `docs/backlog` or the folder `lem path backlog` prints: the items you refute are
-in the state folder's `backlog/`, which git never sees, and the findings you pass and close are in
-its `review/findings.json`; the command writes both.
+file goes into `docs/backlog` or the folder `lem path backlog` prints: the findings you pass and
+close are in the state folder's `review/findings.json`, which git never sees, and the command
+writes them there.
 
 ## Read
 
@@ -151,20 +151,19 @@ and on a name the list does not give as `kept` with `there` false (`verdict-came
 The command checks every verdict before it writes one. It writes no item for a pass: it writes
 each pass into the review's findings as `open`, with its harm and why, then into its day's file
 with the path its item will take at the owner's Keep. It keeps each refuted one in its day's file
-with its reason and writes it as an item of the state folder's `backlog/`, `worth: no`, its move as
-the title and your reason as its last line, `Decided against: REASON`. It closes each finding of
-`fixed` with your reason. Its result gives `passed` (each with its `proposal`, `area`, `item`,
-`harm`, `why` and `again`), `refuted`, `fixed` and `decided_against` (each refuted one's item
-path). Your reason is that line as you write it, so it reads alone. When nothing passed, no finding opens,
-which is right: a morning with nothing over the bar adds nothing that waits for the owner. When it
-refuses, its message names the fix: correct the JSON and call it again, twice at most.
+with its reason and no item. It closes each finding of `fixed` with your reason. Its result gives
+`passed` (each with its `proposal`, `area`, `item`, `harm`, `why` and `again`), `refuted` and
+`fixed`; its `items` and `decided_against` are empty. Your reason is kept as you write it, so it
+reads alone. When nothing passed, no finding opens, which is right: a morning with nothing over
+the bar adds nothing that waits for the owner. When it refuses, its message names the fix: correct
+the JSON and call it again, twice at most.
 
 ## Your report
 
 Your reply is the report, as text, and nothing else; write no file of it. In this form, short:
 
 - read: how many undecided proposals, of which days and kinds;
-- refuted: each one's name, its reason as you wrote it, and its item's path;
+- refuted: each one's name and its reason as you wrote it;
 - passed: each one's name, its area, its harm and its why, from what the verdict printed;
 - fixed: each open finding you closed, with its reason;
 - not verified: each fact you could not check, with why.

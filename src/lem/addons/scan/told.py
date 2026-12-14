@@ -9,7 +9,7 @@ The receipt keeps its form, and names that message: its thread, `proposals-scan-
 key. The file names first each repository the run could not read, or not whole, with why, also one
 where it filed no proposal (`not_read.py`); then each repository with the proposals the run filed
 there, each with its texts quoted, the reviewer's verdict and, for a pass, its state in the
-owner's review, and no finding the run did not file.
+owner's review, and no finding the run did not file. A refuted proposal gets no item.
 """
 
 from pathlib import Path
@@ -39,10 +39,10 @@ FOLDER = "told"
 INTRO = (
     "Each repository the scan could not read, with why, and each proposal the scan filed, in "
     "the repository that owns its cause, with the reviewer's verdict and, for a pass, its harm "
-    "and its state in the owner's review, or why its repository does not read. The owner keeps "
-    "or drops a pass in the scan's one review in the Inbox project of Lem's home folder, not on "
-    "this file, and this file goes with that review's message. A finding the scan did not file "
-    "is in its report only."
+    "and its state in the owner's review, or why its repository does not read. A refuted "
+    "proposal gets no item. The owner keeps or drops a pass in the scan's one review in the "
+    "Inbox project of Lem's home folder, not on this file, and this file goes with that "
+    "review's message. A finding the scan did not file is in its report only."
 )
 
 

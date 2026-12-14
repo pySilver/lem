@@ -10,6 +10,8 @@ is read.
 import json
 from typing import TYPE_CHECKING, Any, cast
 
+import pytest
+
 from fakes.repo import run_git
 from journeys.landing.test_review_stop import he_typed
 from journeys.test_skeleton import (
@@ -37,8 +39,6 @@ from lem.store import tasks
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
-
-    import pytest
 
     from fakes.outside import FakeJudge
     from lem.app.landing.frame import Context
@@ -492,3 +492,66 @@ def test_a_line_of_the_report_jev_reads_over_the_bar_stops_the_read_once(
     words = ("--title", SUBJECT, "--notes", notes)
     assert command("land", "propose", "SLUG", *words)(capsys, world)["ok"] is True
     assert [one.title for one in judge.asked].count(BADGE_READ) == 1
+
+
+# The cases of docs/plans/2026-12-14-no-worth-no-files-are-left.md: a should of the change whose
+# item a builder removed stops the pull request until the session records why, with
+# `lem land file --fixed` (criterion 2) or `--seen` (criterion 3), and neither writes a file.
+
+# The should of the change that the review calls over the bar, filed as an item.
+SHOULD = {
+    "where": "README.md",
+    "title": "the README says recieve twice",
+    "what": "README.md still says recieve in its second sentence",
+    "bar": "over",
+    "why": "a customer reads the README before paying",
+}
+# The owner's reason that the should is under the bar, as the session records it.
+UNDER = "the owner: under the bar, since the README's second sentence is gone in this change"
+
+
+def removed(world: World, path: str) -> str:
+    """A builder's commit that removes the item `path` and nothing else; its sha."""
+    run_git(world.worktree, "rm", "--quiet", "--", path)
+    run_git(world.worktree, "commit", "--quiet", "--message", "docs(backlog): fixed")
+    return run_git(world.worktree, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("word", ["fixed", "seen"])
+def test_a_should_whose_item_left_stops_the_proposal_until_its_fix_or_his_reason_is_recorded(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    word: str,
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto_review(capsys, world)
+    reviewed(capsys, world, should=1, should_items=[SHOULD])
+    assert file_step()(capsys, world)["ok"] is True
+    (place,) = world.record()["landing"]["filed"]
+    finding, item = place["finding"], place["path"]
+    assert (place["disposition"], (world.worktree / item).is_file()) == ("item", True)
+    fix = "The README says receive.\nIt says receive again.\n"
+    changed(capsys, world, {"README.md": fix}, "docs: receive in the second sentence")
+    fixed = run_git(world.worktree, "rev-parse", "HEAD")
+    gone = removed(world, item)
+    assert command("land", "checks", "SLUG")(capsys, world)["ok"] is True
+    reviewed(capsys, world)
+    assert explained(capsys, world)["ok"] is True
+    refused = proposal(capsys, world)["refusal"]
+    named = f"--fixed {finding}=" if word == "fixed" else f"--seen {finding} --why"
+    assert (refused["code"], named in refused["fix"]) == ("item-gone", True)
+    if word == "fixed":
+        wrong = file_step("--fixed", f"{finding}={gone}")(capsys, world)["refusal"]
+        assert wrong["code"] == "fixed"
+        words = ("--fixed", f"{finding}={fixed}")
+        ending = f"; fixed in this change by {fixed[:9]}"
+    else:
+        words = ("--seen", finding, "--why", UNDER)
+        ending = f"; under: {UNDER}"
+    assert file_step(*words)(capsys, world)["ok"] is True
+    assert list(world.worktree.glob("docs/backlog/*.md")) == []
+    assert proposal(capsys, world)["ok"] is True
+    (line,) = seen_in(world)
+    assert line.startswith(f"- `{SHOULD['where']}`")
+    assert line.endswith(ending)

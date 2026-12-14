@@ -1,13 +1,15 @@
 """`lem land file`: each defect a review saw outside the change, and each should of the change
 it called over the bar, gets its place (`land.cmd_file` on `main`).
 
-In a clean worktree only: the places are decided (`model.landing.filing`), Jev is asked whether
-a defect about to get a file of its own is one an item holds already, of the tip or of another
-open task's branch (`app/landing/backlog_elsewhere.py`), and nothing is written when it names
-one. Jev is then asked once about the defect of each item planned with `worth: no`: one it reads
-over the bar is written `worth: later` (`model/landing/filing_jev.py`), so that no commit after
-the review changes its worth, and every other one is not written and is a line under "Seen, not
-filed" with Jev's word. Then each item is written and committed
+In a clean worktree only: each finding whose item left the tip that `--fixed` or `--seen`
+names is recorded as seen first, with no file and no question to Jev
+(`app/landing/filing_fixed.py`); the places are decided (`model.landing.filing`), Jev is asked
+whether a defect about to get a file of its own is one an item holds already, of the tip or of
+another open task's branch (`app/landing/backlog_elsewhere.py`), and nothing is written when it
+names one. Jev is then asked once about the defect of each item planned with `worth: no`: one it
+reads over the bar is written `worth: later` (`model/landing/filing_jev.py`), so that no commit
+after the review changes its worth, and every other one is not written and is a line under "Seen,
+not filed" with Jev's word. Then each item is written and committed
 (`app/landing/filing_commits.py`), and the record names each place and the items in
 `items_after`. The checks and review cover
 the new tip only while Git proves that its later commits add those items alone. A run cut off
@@ -30,6 +32,7 @@ from lem.app.landing import (
     propose_jev,
     propose_seen,
 )
+from lem.app.landing.filing_fixed import marked
 from lem.kernel.errors import Refusal
 from lem.model.landing import filing, filing_flags, filing_jev
 from lem.records.landing.record import Landing
@@ -88,17 +91,29 @@ def own_of(context: frame.Context) -> frozenset[str]:
 
 
 def act(context: frame.Context, *, flags: filing_flags.Flags) -> tuple[Filed, ...]:
-    """Give each waiting defect its place, write and commit its items, and record them."""
+    """Record each finding `--fixed` and `--seen` name, give each waiting defect its place,
+    write and commit its items, and record them."""
     clean_or_refused(context)
     shelf = shelf_of(context)
-    placed = filing.decide(context.record, context.world, shelf, flags)
-    if isinstance(placed, Refusal):
-        raise placed
+    placed = decided(context, shelf, flags)
     record = judge_same.checked(context, placed.asks, shelf)
     context, placed = weighed(dataclasses.replace(context, record=record), placed)
     done = filing_commits.committed(context, placed.writes)
     context.write(context.record, partial(filed, places=placed.filed, written=done))
     return placed.filed
+
+
+def decided(
+    context: frame.Context, shelf: Shelf, flags: filing_flags.Flags
+) -> filing.Placed:
+    """The places of the findings `--fixed` and `--seen` record, which `decide` reads as
+    given, then the place of each waiting defect; or the first refusal, raised."""
+    marks = marked(context, shelf, flags)
+    record = filed(context.record, places=marks, written=())
+    placed = filing.decide(record, context.world, shelf, flags)
+    if isinstance(placed, Refusal):
+        raise placed
+    return replace(placed, filed=(*marks, *placed.filed))
 
 
 def weighed(
