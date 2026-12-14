@@ -34,7 +34,7 @@ from lem.board.handover import say
 from lem.board.turns import Turn
 from lem.board.views.world import Ready
 from lem.kernel import clock, paths
-from lem.model.update.news import Installs, News, news
+from lem.model.update.news import Installs, news
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -111,19 +111,6 @@ def ready_of(look: release_record.Look | None, facts: Installs) -> Ready | None:
     """The newer release of the record's last answer for the installs `facts`, with them."""
     found = None if look is None else news(look.releases, facts)
     return None if found is None else Ready(news=found, installs=facts)
-
-
-def news_of(
-    home: Path,
-    environ: Mapping[str, str],
-    facts: Installs,
-    package: Path = paths.PACKAGE,
-) -> News | None:
-    """The newer release for this Mac by the rule of `model/update/news.py`, over the record's
-    last answer and the installs `facts`; None with no record, or where Lem asks nothing."""
-    quiet = release_record.quiet(home, environ, package)
-    found = None if quiet else release_record.read(home)
-    return None if found is None else news(found.releases, facts)
 
 
 @dataclass(frozen=True, kw_only=True)

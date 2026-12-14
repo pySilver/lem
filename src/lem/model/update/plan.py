@@ -44,11 +44,6 @@ class Plan(msgspec.Struct, frozen=True, kw_only=True):
     left: tuple[Left, ...] = ()
     hand: tuple[Hand, ...] = ()
 
-    @property
-    def nothing(self) -> bool:
-        """Whether every install the update takes is at the target: no step, by hand or not."""
-        return not self.steps and not self.hand
-
 
 def app_hand(app: App, target: str) -> Hand:
     """The owner's step for an app behind `target` that is no Homebrew keg."""
