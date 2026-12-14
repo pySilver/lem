@@ -13,8 +13,9 @@ today (`records/scan_runs.Receipt`), naming this message (`receipted`), and the 
 read once (`scan/picks.taken`), which closes the review the send replaced or withdrew.
 
 The Inbox is bound only when a message goes, so a tell that sends nothing needs no Inbox; one that
-does not run then refuses before the send, and the entry stays `pending` for the next tell, as a
-send the Inbox did not take does. No run sends a message of its own any more.
+does not run then refuses before the send with `told-unsent` (`review_send.unsent`), as a send the
+Inbox did not take does, and the entry stays `pending` for the next scan's tell. No run sends a
+message of its own any more.
 """
 
 from dataclasses import dataclass
@@ -27,7 +28,7 @@ import msgspec
 from lem.addons.proposals import review_picks, review_send
 from lem.addons.scan import claims, home_carried, home_written, picks, told
 from lem.app.asks import inbox as inboxes
-from lem.kernel.errors import Fault
+from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen, Moment
 from lem.store import reviewer_items
 
@@ -127,6 +128,13 @@ def went_of(
     return review_send.found(sender, entry, ready.before, now)
 
 
+def running_of(bind: Callable[[], Inbox]) -> Inbox:
+    """The owner's Inbox that `bind` gives, refused when it does not run."""
+    inbox = bind()
+    inboxes.running(inbox)
+    return inbox
+
+
 def told_home(
     home: Path,
     runs: tuple[Run, ...],
@@ -150,8 +158,10 @@ def told_home(
             sent=(),
             held=held,
         )
-    inbox = bind()
-    inboxes.running(inbox)
+    try:
+        inbox = running_of(bind)
+    except Refusal as refusal:
+        raise review_send.unsent(ready.entry, refusal) from refusal
     return sent_home(home, ready, held, inbox, now)
 
 
