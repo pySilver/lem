@@ -131,6 +131,7 @@ DOOR_ROWS = [
     pytest.param(Knock(named("evil.example"), 403, REFUSED), id="host-foreign"),
     pytest.param(Knock(hosts(), 403, REFUSED), id="host-missing"),
     pytest.param(Knock(hosts(OWN, OWN), 403, REFUSED), id="host-repeated"),
+    pytest.param(Knock(named(OWN.decode()), 200, SLUG), id="host-own"),
     pytest.param(
         Knock(act("127.0.0.1", "http://other.example"), 403, None),
         id="act-foreign-origin",
@@ -152,7 +153,8 @@ def test_door_lets_in_only_the_request_its_listener_reads(
     act from a foreign origin or from a client that is not local gets 403 and its function is
     not called, which holds the rule, since that function is the act's one writer and a
     stand-in here; the task's record reads the same, so the door and the route write nothing of
-    it either. A session act from this Mac runs."""
+    it either. The main listener passes its own `Host`, and a session act from this Mac
+    runs."""
     door = Door(name=MAC, port=DOOR, owner=OWNER, reread=lambda before: before)
     board = made(tmp_path, door if knock.door else None)
     before = tasks.create(board.state, noted("The task opened.")(record(SLUG)))

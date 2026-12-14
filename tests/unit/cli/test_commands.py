@@ -1,6 +1,6 @@
-"""The command line of `lem`: row C203 of area 13 of the merged list
+"""The command line of `lem`: rows C203 and C204 of area 13 of the merged list
 (`docs/plans/2026-12-11-suite-command-line.md`, task 1), the exit code and the one envelope of a
-dispatched command.
+dispatched command, and the one JSON object of `lem version`.
 
 Each case is a call of `lem.cli.lazy.main` with the words of a call, in this process, so that a
 path that skips `output.py` goes red too. A case that needs a leaf puts a stand-in in the place of
@@ -76,6 +76,15 @@ def logged_fault(out: str, err: str, log: Path) -> None:
     assert "Traceback (most recent call last)" in log.read_text(encoding="utf-8")
 
 
+def version_only(out: str, err: str, log: Path) -> None:
+    """One JSON object of `root`, `version`, `commit`, `runs` and `moved`, with no envelope's
+    key."""
+    assert err == ""
+    said = json.loads(out)
+    assert isinstance(said, dict)
+    assert set(said) == {"root", "version", "commit", "runs", "moved"}
+
+
 def refuses(call: due.Call) -> object:
     raise Refusal(REFUSED.code, REFUSED.why, REFUSED.fix)
 
@@ -137,6 +146,7 @@ CASES = [
         Case(("land", "next", "x"), 3, logged_fault, returns(NOT_OK)),
         id="C203-returned-not-ok",
     ),
+    pytest.param(Case(("version",), 0, version_only), id="C204-version"),
 ]
 
 

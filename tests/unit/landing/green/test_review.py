@@ -258,6 +258,10 @@ class CarryCase(NamedTuple):
 
 CARRIES = [
     pytest.param(
+        CarryCase(TREE, TREE, carried=True, covers=True, source=TIP),
+        id="c007-clean-merge-is-the-tree",
+    ),
+    pytest.param(
         CarryCase(
             OTHER,
             OTHER,
