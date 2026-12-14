@@ -8,9 +8,11 @@ agent's read that says merge clears nothing (`merge_authority.authority`, outsid
 gate), his approval of the tip does not stand (`merge_approval.stands`), and his own merge word of
 it is refused (`refusal`, decision 14 of the task). The task's session waits meanwhile: for his
 answer to the question of what to repair while the repair has no words of his, then for the
-builder of the repair (`session_step`). The builder's commit moves the tip, and the new round's
-review counts its rounds from the repair's moment (`review_due.since`), at least a round
-(`review_due.floor`). A repair that ended with no commit holds nothing and counts nothing: the
+builder of the repair (`session_step`), and that wait comes before any new round of the tip while
+its builder committed nothing (`before_round`; `start_said.repairing` refuses the round), since the
+round would rebase the tip and leave the repair out. The builder's commit moves the tip, and the
+new round's review counts its rounds from the repair's moment (`review_due.since`), at least a
+round (`review_due.floor`). A repair that ended with no commit holds nothing and counts nothing: the
 merge of its tip is his again, whatever `branch.land` says now (`ENDED`, decision 13 of the task),
 and an approval of his from before the repair does not stand for it, so that his merge question
 goes to him once more.
@@ -26,7 +28,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing.world import Due
+from lem.model.landing.world import Due, World
 from lem.model.task import span_forms, spans
 from lem.records.landing.record import Landing
 from lem.records.landing.repair import RepairEnded
@@ -132,6 +134,22 @@ def session_step(record: Record) -> Due | None:
         "with the builder's reason"
     )
     return Due(step="wait", why=said)
+
+
+def unmoved(record: Record, world: World) -> OwnerRepair | None:
+    """His newest repair of the proposed tip while it has not ended and the task's tip is
+    still the tip he asked to repair: its builder committed nothing yet. None otherwise."""
+    found = running(record.landing or Landing())
+    return found if found is not None and world.tip == found.tip else None
+
+
+def before_round(record: Record, world: World) -> Due | None:
+    """The step of the task's session (`session_step`) while his repair of the proposed tip
+    runs and its builder committed nothing (`unmoved`): it comes before any new round of that
+    tip (a base that moved, a conflict, his careful word, checks due again), since the round
+    would rebase the tip and leave his repair out. None otherwise: the builder's commit moves
+    the tip, and its round goes."""
+    return None if unmoved(record, world) is None else session_step(record)
 
 
 def refusal(record: Record, *, owner: bool) -> Refusal | None:

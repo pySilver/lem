@@ -7,7 +7,9 @@ stop, a red base or a builder's way back cut it (the record is kept whole); an `
 a new round, counted in `relands`, and with `--conflicting` the forge's call of a conflict
 brought it; so did GitHub's refusal of the merge agent's merge of the proposed tip for a conflict,
 kept for that tip (`conflict_kept.py`), with `--conflicting` or without it. A feature
-starts once each of its parts ended (`feature.py`).
+starts once each of its parts ended (`feature.py`). No round of the proposed tip starts while the
+owner's repair of it at the merge call runs and its builder committed nothing
+(`start_said.repairing`).
 """
 
 from typing import TYPE_CHECKING
@@ -97,11 +99,14 @@ def ready(record: Record, world: World, facts: Facts) -> Refusal | None:
 def decide(
     record: Record, world: World, facts: Facts, *, conflicting: bool
 ) -> Refusal | Started:
-    """The start of this round, or why it may not start. An open task's round is the round of a
-    conflict while GitHub's refusal of the merge agent's merge for one is kept for the proposed
-    tip, whatever the caller said."""
+    """The start of this round, or why it may not start: also, while the owner's repair of the
+    proposed tip runs and its builder committed nothing, whatever the caller said
+    (`start_said.repairing`). An open task's round is the round of a conflict while GitHub's
+    refusal of the merge agent's merge for one is kept for the proposed tip, whatever the
+    caller said."""
     refused = (
         entry(record, conflicting=conflicting)
+        or start_said.repairing(record, world)
         or ready(record, world, facts)
         or feature.parts_open(record, world)
     )

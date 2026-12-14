@@ -4,7 +4,7 @@
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import waits_for
+from lem.model.landing import owner_repair, waits_for
 from lem.model.owner import inbox_line
 from lem.records.holds import Blocked
 
@@ -97,6 +97,32 @@ def held(record: Record) -> Refusal | None:
     fix = hold.fix if isinstance(hold, Blocked) else f"lem task show {slug} names it"
     kind = hold.__struct_config__.tag
     return Refusal("held", f"{slug} is held ({kind}): no landing starts", fix)
+
+
+def repairing(record: Record, world: World) -> Refusal | None:
+    """The refusal of a new round of the proposed tip while the owner's repair of it runs and
+    its builder committed nothing (`owner_repair.unmoved`): the round would rebase the tip and
+    leave his repair out. None otherwise."""
+    found = owner_repair.unmoved(record, world)
+    if found is None:
+        return None
+    slug = record.task.slug
+    fix = f"lem land next {slug} names the repair's step, and the step after its end"
+    if found.what is None:
+        why = f"the owner's repair of {found.tip} waits for his words of what to repair"
+        return Refusal(
+            "repair", f"{why}: a new round of that tip would leave it out", fix
+        )
+    why = (
+        f"the owner's repair of {found.tip} runs ({found.what!r}), and its builder "
+        "committed nothing"
+    )
+    return Refusal(
+        "repair",
+        f"{why}: a new round of that tip would leave the repair out",
+        f'{fix}; when its builder commits nothing, lem land repair {slug} --none "REASON" '
+        "ends it",
+    )
 
 
 def no_checks(record: Record) -> Refusal:

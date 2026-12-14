@@ -7,8 +7,9 @@ agent's read that says merge clears no place in the merge line and its merge is 
 (`merge_authority.authority`, outside its `verdict` gate; `front_authority.cleared`), his approval
 of that tip does not stand (`merge_approval.stands`) for the line, the server's merge or the run
 of the front (`merge_front.resumes`), and the task's session waits for the repair
-(`model/landing/owner_repair.py`). A repair whose builder ended with no commit holds nothing, and
-the merge of that tip is then his, whatever `branch.land` says now (decision 13 of the task).
+(`model/landing/owner_repair.py`), and no new round of that tip starts until its builder
+committed. A repair whose builder ended with no commit holds nothing, and the merge of that tip is
+then his, whatever `branch.land` says now (decision 13 of the task).
 
 The tip is `TIP` (`a1b2c3d`), proposed, and the merge agent's read of it says merge: the merge
 was his by his own `branch.land`, which says `agent` again now (the plan talk, question 10), so
@@ -26,11 +27,14 @@ from lem.model.landing import (
     merge_approval,
     merge_call,
     merge_front,
+    owner_repair,
     phases,
+    start,
 )
 from lem.model.landing.merge_asked import Asked
 from lem.model.owner import merges, merging
 from lem.model.owner.looks import Look, MergeBasis
+from lem.records.landing.start import Started
 from lem.records.record import Record
 from unit.landing.front_line import GIFT, cleared
 from unit.landing.merges import (
@@ -42,9 +46,9 @@ from unit.landing.merges import (
     moved,
     opened,
 )
-from unit.landing.owner_repairs import at, building, repair, repaired
+from unit.landing.owner_repairs import REPAIRED, at, building, repair, repaired
 from unit.landing.test_review_stop_front import approved
-from unit.landing.worlds import BASE, READ, TREE
+from unit.landing.worlds import BASE, READ, SEEN, TREE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -122,6 +126,30 @@ def test_while_his_repair_runs_his_own_merge_word_merges_nothing_and_no_merge_wa
     rows = merges.merge_rows(look_at(record))
     slug = record.task.slug
     assert [row for row in rows if row.key != f"repair:{slug}"] == []
+
+
+@pytest.mark.parametrize("state", RUNNING)
+def test_while_his_repair_runs_with_no_commit_no_new_round_of_its_tip_starts(
+    state: str,
+) -> None:
+    """Criterion 5 on a base that moved: while his repair of the proposed tip runs and its
+    builder committed nothing, a pull request that GitHub shows behind its base, or one that
+    GitHub calls conflicting, starts no round of that tip, which would rebase it and leave the
+    repair out; the due step is the repair's own, which its end with no commit takes. Once the
+    builder committed, the round of the new tip starts."""
+    behind = facing(pull=replace(SEEN, behind=True), base_in_tip=False)
+    called = opened(reads=(replace(READ, at=READ_AT, verdict="call"),))
+    # with no repair, the pull request behind its base gets a new round
+    assert phases.due(called, behind).step == "start"
+    record = RUNNING[state](called)
+    assert phases.due(record, behind) == owner_repair.session_step(record)
+    for conflicting in (False, True):
+        refused = start.decide(record, behind, start.Facts(), conflicting=conflicting)
+        assert code_of(refused) == "repair"
+    committed = replace(behind, tip=REPAIRED)
+    assert phases.due(record, committed).step == "start"
+    begun = start.decide(record, committed, start.Facts(), conflicting=False)
+    assert isinstance(begun, Started), begun
 
 
 def test_a_repair_that_ended_with_no_commit_gives_the_merge_of_its_tip_to_him() -> None:

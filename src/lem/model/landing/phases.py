@@ -25,6 +25,7 @@ from lem.model.landing.merge_evidence import hold_refusal
 from lem.model.landing.merge_front import resumes
 from lem.model.landing.mergeread import another_round, latest
 from lem.model.landing.moved_base import conflict_due, round_due
+from lem.model.landing.owner_repair import before_round
 from lem.model.landing.review_fix import holds as repair_holds
 from lem.model.landing.review_stop import ahead, stopped
 from lem.model.landing.setup_due import holds as setup_holds
@@ -86,7 +87,9 @@ def preparing(record: Record, world: World) -> Due:
 def pending(record: Record, world: World, landing: Landing) -> Due | None:
     """Settle a known forge answer first, then the stop after review rounds that keep leaving
     a must-fix, before any retry of an intent. Settle that intent before starting a new round
-    for an answered stop. Then honor the park or seat block; last, a new round onto the base
+    for an answered stop. Then honor the park or seat block, then the owner's repair at the
+    merge call of the proposed tip while its builder committed nothing, which no new round of
+    that tip may leave out (`before_round`); last, a new round onto the base
     after GitHub refused the merge agent's merge of the proposed tip for a conflict
     (`moved_base.conflict_due`), the recheck of a standing approval on a moved base, or its
     wait behind the front of the merge line, and a new round for a pull request that GitHub
@@ -103,6 +106,7 @@ def pending(record: Record, world: World, landing: Landing) -> Due | None:
     refused = hold_refusal(record)
     if found is None and refused is not None:
         found = Due(step="wait", why=f"{refused.why}; {refused.fix}")
+    found = found or before_round(record, world)
     if found is not None:
         return found
     if after_proposal(record):
@@ -133,10 +137,11 @@ def proposed_again(record: Record, world: World, landing: Landing) -> Due | None
 
 def opened(record: Record, world: World) -> Due:
     """The due step of an open pull request: the wait on a hold of a refusal that only the
-    owner clears (`waits_for.due`), what a merge call left, a new round (a conflict
-    for which GitHub refused the merge agent's merge, a pull request that GitHub shows behind
-    its base, a tip that moved, a read that says another round), the merge agent's read, then
-    the merge."""
+    owner clears (`waits_for.due`), what a merge call left, the owner's repair at the merge
+    call while its builder committed nothing (`owner_repair.before_round`), a new round (a
+    conflict for which GitHub refused the merge agent's merge, a pull request that GitHub shows
+    behind its base, a tip that moved, a read that says another round), the merge agent's read,
+    then the merge."""
     landing = record.landing or Landing()
     left = held_due(record) or pending(record, world, landing)
     if left is not None:
