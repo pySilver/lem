@@ -11,16 +11,20 @@ Size: full, because the change touches how Lem starts every reader seat on Claud
    2. Lem starts its merge agent on the seat `claude/opus:high` with `lem seat run artifacts-shows-one-map merger`.
    3. The agent opens `reviews/review-2.md`, `report.md` and the pictures of `media/` with its Read tool.
    4. Its review names that must-fix, and it never says that it could not read a file of the task folder.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_seat_run.py::test_a_claude_merger_reads_the_task_folder_and_its_standing_text` in `tests/unit/sessions/test_seat_run.py`
 2. The merge agent runs no `lem` command for its read: its brief gives what its standing text asked a `lem` command for.
    1. The task `board-offers-the-new-release-with-its-changelog` holds 32 decisions, an explainer page and the project's 13 topics.
    2. Its merge agent's shell runs in a sandbox, where `lem decisions list` fails.
    3. The brief holds each decision with its story, as `lem decisions list` prints it, the path of each explainer page, and the topics.
    4. The review judges decision 4 from its story, and reads the explainer page, on a Claude seat and on a Codex seat alike.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_facts.py::test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar` in `tests/unit/landing/test_merge_facts.py`
 3. A reader seat still writes nothing: Lem refuses each write of a reader in the task folder, in the worktree and in the worktree's git folders.
    1. The merge agent of `artifacts-shows-one-map` runs `touch` on a new file in the task folder, and then on one in the worktree.
    2. Each write fails with "Operation not permitted".
    3. `task.json`, the worktree and the branch are as they were before the agent started.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_seat_run.py::test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing` in `tests/unit/sessions/test_seat_run.py`
 4. Each other reader that Lem starts reads each file outside its working folder that its brief names: the planner and the reviewer of `lem seat run`, the experts and the grilling agents, the scout and the fast track's read review. The report lists each reader, the files its brief names outside its working folder, and what changed. Example: a Claude grilling agent that Lem starts from a Codex session in the task's worktree reads `criteria.md` of the task folder.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_seat_run.py::test_each_other_claude_reader_reads_the_main_checkout_and_lems_root` in `tests/unit/sessions/test_seat_run.py`
 
 ## Tasks
 
