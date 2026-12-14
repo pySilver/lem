@@ -116,20 +116,30 @@ def newest_state(journal: tuple[Entry, ...]) -> StateNoted | None:
 def waiting(record: Record) -> str | None:
     """What a landing or an open task waits for now, when its newest checks' or merge's entry
     is a wait; else None, also after the end of the checks' wait for the tests that run one at a
-    time."""
+    time, and for a merge's wait that `merge_wait` takes as over."""
     if record.task.status not in WAITING:
         return None
     entries = filter(wait_mark, reversed(record.journal))
     newest = next(entries, None)
     if isinstance(newest, MergeWait):
-        called = merge_state.current(record)
-        if called is not None and called.at >= newest.at:
-            return None
-        behind = newest.behind or "another task"
-        return f"Waits for the merge of {behind}"
+        return merge_wait(record, newest)
     if isinstance(newest, CheckWait) and newest.serial != "end":
         return checks_wait(newest)
     return None
+
+
+def merge_wait(record: Record, wait: MergeWait) -> str | None:
+    """The words of the merge's wait `wait` for another task's merge; None once a merge
+    call on record came at or after it, or while the owner's repair of the proposed tip that
+    he asked for at or after it runs (`repairing` says that repair)."""
+    called = merge_state.current(record)
+    if called is not None and called.at >= wait.at:
+        return None
+    found = owner_repair.running(record.landing or Landing())
+    if found is not None and found.at >= wait.at:
+        return None
+    behind = wait.behind or "another task"
+    return f"Waits for the merge of {behind}"
 
 
 def wait_mark(entry: Entry) -> bool:

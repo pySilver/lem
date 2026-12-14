@@ -21,6 +21,10 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
+from lem.board.views import telling
+from lem.board.views.panel import heads
+from lem.board.views.standing import Standing
+from lem.board.views.world import Seen
 from lem.model.landing import (
     front_authority,
     merge,
@@ -33,6 +37,7 @@ from lem.model.landing import (
 from lem.model.landing.merge_asked import Asked
 from lem.model.owner import merges, merging
 from lem.model.owner.looks import Look, MergeBasis
+from lem.records.journal.landing import CheckWait, MergeWait
 from lem.records.landing.start import Started
 from lem.records.record import Record
 from unit.landing.front_line import GIFT, cleared
@@ -127,6 +132,34 @@ def test_while_his_repair_runs_his_own_merge_word_merges_nothing_and_no_merge_wa
     rows = merges.merge_rows(look_at(record))
     slug = record.task.slug
     assert [row for row in rows if row.key != f"repair:{slug}"] == []
+
+
+@pytest.mark.parametrize("state", RUNNING)
+def test_while_his_repair_runs_a_merge_wait_from_before_it_hides_it_nowhere(
+    state: str,
+) -> None:
+    """Criterion 3 after a merge of his under another task's merge lock (review 2, must-fix
+    1): at 11:15 his merge of the tip waited for the merge of `other-task`, and the merge was
+    refused with nothing kept; at 11:30 he answered with Repair. The card and the panel's head
+    say his repair, not that old wait; a wait of the checks after the repair's moment still
+    shows."""
+    stale = MergeWait(at=at(11, 15), behind="other-task")
+    called = opened(reads=(replace(READ, at=READ_AT, verdict="call"),))
+    called = replace(called, journal=(*called.journal, stale))
+    # with no repair, the card says the wait for the other task's merge
+    assert telling.waiting(called) is not None
+    record = RUNNING[state](called)
+    asks = state == "the question of what to repair waits"
+    standing = Standing(
+        column="checks", look="lem", who="", label="Open", icon="", since=ASKED
+    )
+    expected = telling.ASKS if asks else telling.REPAIRS
+    assert telling.line(record, standing, "Checks") == expected
+    head = heads.REPAIR_ASKS if asks else heads.REPAIR
+    assert heads.status_head(Seen(record=record), ()) == head
+    checks = CheckWait(at=at(12), reason="behind", behind="other-task", why="first")
+    later = replace(record, journal=(*record.journal, checks))
+    assert telling.line(later, standing, "Checks") == telling.checks_wait(checks)
 
 
 @pytest.mark.parametrize("state", RUNNING)
