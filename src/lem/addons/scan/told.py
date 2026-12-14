@@ -7,8 +7,8 @@ receipt `scan/told/RUN.json`, written after the Inbox took it (the plan of 2026-
 again of a file whose receipt was lost is the same message under the same key, and the Inbox
 gives back the first one. The file names first each repository the run could not read, or not
 whole, with why, also one where it filed no proposal (`not_read.py`); then each repository with
-the proposals the run filed there, each with its texts quoted, the reviewer's verdict and its
-item, and no finding the run did not file.
+the proposals the run filed there, each with its texts quoted, the reviewer's verdict and, for a
+pass, its state in the owner's review, and no finding the run did not file.
 """
 
 from pathlib import Path
@@ -16,7 +16,13 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import days, names, told_plan, told_text
+from lem.addons.proposals import (
+    days,
+    names,
+    review_findings,
+    told_plan,
+    told_text,
+)
 from lem.addons.scan import not_read
 from lem.kernel import clock, files
 from lem.ports.plannotator_inbox import Message
@@ -32,9 +38,11 @@ FOLDER = "told"
 # The told file's first part, under its title.
 INTRO = (
     "Each repository the scan could not read, with why, and each proposal the scan filed, in "
-    "the repository that owns its cause, with the reviewer's verdict and the Backlog item it "
-    "became, or why its repository does not read. A finding the scan did not file is in its "
-    "report only."
+    "the repository that owns its cause, with the reviewer's verdict and, for a pass, its harm "
+    "and its state in the owner's review, or why its repository does not read. The owner keeps "
+    "or drops a pass in the scan's one review in the Inbox project of Lem's home folder, not on "
+    "this file, and this file goes with that review's message. A finding the scan did not file "
+    "is in its report only."
 )
 
 
@@ -54,7 +62,9 @@ def filed_of(run: Run) -> dict[str, list[str]]:
 
 def section_of(checkout: str, name: str, unread: str | None = None) -> str:
     """The part of one proposal: its heading, its repository, its texts quoted, and the
-    reviewer's verdict with its item; why its checkout does not read, when `unread` says."""
+    reviewer's verdict, with a pass's harm and its state in the owner's review that the
+    repository's `review/findings.json` holds, or its item when that file does not hold it (a
+    pass an earlier release wrote); why its checkout does not read, when `unread` says."""
     if unread is not None:
         return f"## {name}\n\nRepository: `{checkout}`; not read: {unread}."
     state = Path(checkout) / places.STATE
@@ -78,7 +88,12 @@ def section_of(checkout: str, name: str, unread: str | None = None) -> str:
         told_text.quoted(proposal.source),
         "Where it would change:",
         told_text.quoted(proposal.where),
-        told_text.verdict_of(record, named.number, told_plan.refuted_paths(state)),
+        told_text.verdict_of(
+            record,
+            named.number,
+            told_plan.refuted_paths(state),
+            review_findings.read(state),
+        ),
     )
     return "\n\n".join(parts)
 
