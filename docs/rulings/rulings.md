@@ -399,9 +399,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   document is kinda weird to visualize." (2026-12-11)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
-- **A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with
-  made-up data, marked as a sketch, two when the layout is still open, and a sketch is never
-  evidence of the change.** His word: "A rule now". (2026-12-07)
+- **A page that asks his yes to the criteria of an outcome a person sees shows the mockup he
+  approved, else a sketch of it with made-up data, marked as a sketch, two when the layout is still
+  open; neither is ever evidence of the change.** The mockup comes first, on his yes to "A mockup
+  first?" among the interview's first questions: his notes on each version give the next, until
+  his "it is right" or "cancel the task", and the criteria are written from it. "Yep, we try
+  iteratively to find a mockup that satisfy me." (2026-12-07, 2026-12-14)
 - **A newer install replaces Lem's server, and on a Mac with a switch the install the switch
   names replaces it, once the server's merges end, with no note of its own:** the report of the
   session that made the release tells him. (2026-11-27, 2026-12-03, 2026-12-11)

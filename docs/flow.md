@@ -34,12 +34,14 @@ If the builder finds that the change needs more work, Lem switches to the standa
 In the interview, Lem asks what to build, who needs it and what load it must take. A complete ticket can skip
 the interview. Say “interview me” if you want one.
 
-The interview starts with three choices. Lem gives its guess for each. You can accept them all
-with “yes” or change one in your reply.
+The interview starts with three choices, and a fourth when a person sees the result.
+Lem gives its guess for each. You can accept them all with “yes” or change one in your reply.
 
 - Does the change need the [full review](#careful)?
 - Do you want to [read the plan](when-lem-needs-you.md#a-plan-to-read) before the build?
 - Do you want a [brainstorm](#the-brainstorm) first?
+- Do you want a [mockup](when-lem-needs-you.md#a-mockup-to-try) first? Answer **clickable**,
+  **a quick look** (one page with nothing to click) or **no mockup**.
 
 An acceptance criterion says what the change must do. This exchange is an illustration.
 

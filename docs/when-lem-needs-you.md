@@ -38,6 +38,21 @@ They stay there when you return. If another Mac shows the session, they stay in 
 The question stays open. Lem continues any work that does not need your answer.
 After you approve the criteria, check the Inbox for questions.
 
+## A mockup to try
+
+If you choose a mockup in [the interview](flow.md#the-standard-track), Lem makes one before the criteria.
+A mockup is a page of the result with demo data, marked “Mockup, not the product.”
+Lem puts it in the task’s Inbox thread. On the Mac, the thread opens over the session.
+Try it and write notes on its parts. Then choose one answer.
+
+- **Change it** with your notes. Lem makes the next version. Notes without an answer also count as **Change it**.
+- **It is right** starts the interview questions. They ask only what the mockup does not show.
+  Lem writes the criteria from the mockup and your notes.
+- **Cancel the task** ends the task. Lem builds nothing.
+
+A task on the fast track, an autonomous task and a task without an interview get no mockup.
+The task’s **Artifacts** on [the board](board.md) show each version. The cleanup keeps only the one you approved.
+
 ## Your yes to the criteria
 
 Read the criteria and the obstacles the agents found in the code.
@@ -57,7 +72,9 @@ Read the criteria and the obstacles the agents found in the code.
 
 ### The explainer page
 
-The page shows what Lem will build and why. For a visible result, it includes a sketch.
+The page shows what Lem will build and why. If you approved a mockup, it comes after this page in the same review.
+Press Esc, then click the mockup. Before Esc, a click adds a note.
+Without a mockup, the page includes a sketch for a visible result.
 If the page shows two sketches, write **A** or **B** in your note to choose one.
 To get a page for another question, type “explain this” alone. The question stays open.
 
