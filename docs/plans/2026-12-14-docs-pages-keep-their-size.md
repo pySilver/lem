@@ -14,6 +14,7 @@ Size: full, because the change adds a check that fails a landing, a note on the 
    today's total and fail only past twice it (codex.md: limit 800, fails past 1,600; settings.md:
    limit 1,931, fails past 3,862; all 15 pages: limit 13,432, fails past 26,864); plans, backlog,
    rulings and free-hour get no limit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_word_counts.py` in `tests/unit/texts/test_word_counts.py`
 2. The unit level fails a guide page only past two times its line, and the guides together only
    past two times their total, and the failure says what to do.
    1. A task takes `docs/codex.md` to 1,601 words.
@@ -23,6 +24,7 @@ Size: full, because the change adds a check that fails a landing, a note on the 
    3. With the page at 1,600 words, the same run passes.
    4. A new page in the nav with no line fails the same run, which names the page and the line
       to add.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_word_counts.py` in `tests/unit/texts/test_word_counts.py`
 3. A landing whose diff makes a guide page longer than its line names that page on the last line
    of its landing level, and the note fails nothing.
    1. A task takes `docs/merge.md` from 1,082 to 1,150 words, and the guides to 13,500.
@@ -30,19 +32,23 @@ Size: full, because the change adds a check that fails a landing, a note on the 
       `over the soft word limit: docs/merge.md 1,150 of 1,082, ceiling 2,164; all guides 13,500 of 13,432, ceiling 26,864`.
    3. A guide page over its line that the diff does not change is not named, and the guides'
       sum is named only when the diff changes a guide page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_word_counts.py` in `tests/unit/texts/test_word_counts.py`
 4. "The rules of a document" in `agents/lem-writer.md`, which the fast track's builder reads too,
    tells the writer to change a sentence before it adds one, to cut a page past the word limit
    that the project's docs rules give it back to that limit or say why in its report, and to give
    in its report the words of each page it changed, before and after, in words that hold for any
    project: a writer that takes `docs/flow.md` from 958 to 990 words reports
    `docs/flow.md: 958 -> 990 words`.
+   - no test: a rule in a text for agents (`agents/lem-writer.md`), whose test is a real task, as `AGENTS.md` says for the texts for agents; it reaches no topic of `flow.topics` and no compatibility rule, and the size of a page it tells the writer to keep is held by criterion 2's case
 5. The docs bullet of `AGENTS.md` says that a guide page holds what a developer does, sees or
    types, and the fix when a step stops, and that internals (state files, locks, timers, retries,
    record fields) go to the stage files and the docstrings.
+   - no test: a sentence of the project's rules in `AGENTS.md`, a text for agents; it reaches no topic and no compatibility rule, and no test holds a sentence's wording
 6. `docs/rulings/rulings.md` holds the owner's ruling of 2026-12-14 as one bullet under "The
    README, the guides and the logo": each guide page has a soft word line, the check fails a page
    only past two times its line and the guides only past two times their total, and a line goes
    up only on his word.
+   - no test: a bullet of `docs/rulings/rulings.md` that records the owner's ruling of 2026-12-14; it reaches the topic "A change bends a ruling of the owner", and whether its words say what he agreed to in the task's `talk.md` is the review's read, since no test holds a sentence's wording
 
 ## How it works
 
