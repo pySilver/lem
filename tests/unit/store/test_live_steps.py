@@ -35,7 +35,7 @@ def red(after: str) -> Blocked:
     return Blocked(why=red_base.WHY, fix="lem task move ...", after=after, since=MOMENT)
 
 
-# The stop of a build at the breaker, which waits for the owner's help or drop.
+# The stop of a build at the breaker, which waits for the owner's help, start again or drop.
 STOPPED = Breaker(
     id=1,
     at=MOMENT,
