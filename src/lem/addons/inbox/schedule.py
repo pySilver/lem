@@ -3,7 +3,7 @@
 import logging
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import week, workspace
+from lem.addons.inbox import workspace
 from lem.addons.inbox.away_read import Away
 from lem.board.duties import seams
 from lem.kernel import clock
@@ -31,19 +31,16 @@ LOGGER = logging.getLogger(__name__)
 
 class Target(Frozen, frozen=True, kw_only=True):
     """A real workspace and its address on the board's tailnet door, None while the door is
-    closed: the board's own address is the Mac's, which the owner's phone cannot open; and the
-    machine's name in the board's addresses (`Facts.host`), which the weekly digest's subject
-    names."""
+    closed: the board's own address is the Mac's, which the owner's phone cannot open."""
 
     where: Workspace
     url: str | None
-    host: str
     name: str | None = None
 
 
 def cycle(targets: Targets, report: Report, *, mac: Mac) -> None:
     """One failure does not keep another workspace from its Inbox. The look's moment is the
-    kernel's clock, and the weekly digest reads it in the machine's local time; the Mac `mac`
+    kernel's clock, and the owner's notes read its day in the machine's local time; the Mac `mac`
     is read once for the pass, at the first workspace that needs it (`away_read.py`).
 
     Last, the first error of a look that is not `EXPECTED` goes up unchanged, after it was its
@@ -73,9 +70,8 @@ def problem_of(
     is that workspace's problem line, so that the next workspace is still looked at, as the
     duties' runner keeps each duty's failure apart (`board/duties/seams.py`, `attempt`); one
     that is not `EXPECTED` goes into `unexpected` too, for `cycle` to raise."""
-    local = week.Local(host=target.host, at=now.astimezone())
     try:
-        saved = workspace.tick(target.where, now, target.url, local=local, away=away)
+        saved = workspace.tick(target.where, now, target.url, away=away)
     except Exception as error:
         # At debug level, which the server's log does not show: an error that is not
         # `EXPECTED` reaches that log through `cycle`, as `seams.traced` does for a duty's.

@@ -88,9 +88,8 @@ it up for the Inbox, lets the phone open it.
   the pictures.
 - A reply that is only "go alone", "with me", "busy" or "back" is an answer like any other text.
   No word moves a task after its open ([An autonomous task](when-lem-needs-you.md#an-autonomous-task)).
-- Three messages ask you nothing: the weekly digest, the proposals of the night and the retro,
-  and the proposals of [the scan](scan.md).
-  The digest lists what merged, and the tasks that waited on a question of yours after your yes.
+- Two messages ask you nothing: the proposals of the night and the retro, and the proposals of
+  [the scan](scan.md).
   [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
   message has no link to the board. In its place, one line says that `/lem serve tailscale` opens

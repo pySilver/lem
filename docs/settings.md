@@ -423,9 +423,9 @@ Not in git:
 - `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. Each hour,
   the board server removes the files of an ended task that no later step of Lem reads. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
-  and no pull request. Four parts of it are for
+  and no pull request. Three parts of it are for
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
-  them: `digest.json`, the week of the last weekly digest; `told/`, each file of proposals that a
+  them: `told/`, each file of proposals that a
   retro sent, with a record of its message; `notes.json`, the replies whose notes Lem took from
   these files; `refuted-notes.json`, your notes on a refuted proposal whose item is gone.
 

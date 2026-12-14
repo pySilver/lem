@@ -38,8 +38,7 @@ class Answer(Frozen, frozen=True, kw_only=True):
     """The owner's first answer to one question: his pick or his words, the labels he picked
     (none for words), his note, where it came from, when Lem wrote it (`at`), the page or the
     Inbox reply that carried it, and the moment the Inbox took that reply (`sent_at`, the
-    reply's `created_at`), none for an answer with no Inbox reply, which the weekly digest's
-    count of his waits reads as the wait's end (`addons/inbox/waited.py`)."""
+    reply's `created_at`), none for an answer with no Inbox reply."""
 
     words: str
     picked: tuple[str, ...] = ()
@@ -61,8 +60,8 @@ class Question(Frozen, frozen=True, kw_only=True):
     gives them again;
     `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
     for the pick Lem took in his place, which nothing writes now; and the moment Lem
-    withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends
-    its wait in the weekly digest's count (`addons/inbox/waited.py`); and his own words for it
+    withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew); and his own
+    words for it
     on a page of Lem's that Lem could not take as an answer by itself (`page_words`, a key a
     record of the release before does not have, and reads as None)."""
 
@@ -122,8 +121,8 @@ class Ask(Frozen, frozen=True, kw_only=True):
     it, which its receipt puts due (`held_withdrawal`); and whether it reached the owner's
     Inbox, with a question that waited there, after his own yes to the task's criteria, and is
     no criteria's ask and no talk's page (`after_yes`, written by its receipt,
-    `model/asks/kept.py`), so that the weekly digest counts its wait even after the prune
-    cleared the criteria; and where it waits
+    `model/asks/kept.py`), which stays true after the prune cleared the criteria; and where it
+    waits
     (`place`, `model/asks/place.py`): `session` for a line or the criteria of a talk, which nothing
     sends, and `inbox` for every other, which is each ask of the release before; and the number of
     the criterion's change it is about (`change`): the change it asks the owner to confirm

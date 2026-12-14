@@ -18,7 +18,7 @@ keeps that reply as read, and a take that recorded no answer hands only such a r
 another of his replies (`docs/plans/2026-12-04-answered-reply-clears.md`, criterion 2).
 Each answer keeps the moment the Inbox took the reply that sent it (`Answer.sent_at`, the
 `created_at` of the reply its question names), so two answers that one take reads each keep their
-own reply's time, which the weekly digest's count of his waits reads (`addons/inbox/waited.py`).
+own reply's time.
 The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
 a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
 A moved ask that carries the criteria's question beside others (`model/asks/moved.py`) gives that
