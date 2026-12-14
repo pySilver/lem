@@ -25,11 +25,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    request: TASK_DIRECTORY/task.md
    checkout: the main checkout's absolute path
    task directory: TASK_DIRECTORY
+   topics: TOPICS
    ```
 
-   `ROOT` is the `root` that `lem version` printed to you, written out in full: a scout that a
-   seat of `lem seat run` starts may have no shell for `lem version`, and Lem gives it the read of
-   that folder and of the main checkout, and no write in either.
+   `TOPICS` is `flow.topics` of `lem settings show`, as a JSON list, written out in full: the
+   topics Lem counts, of the base branch's committed settings, which the main checkout's own file
+   may not be. `ROOT` is the `root` that `lem version` printed to you, written out in full: a
+   scout that a seat of `lem seat run` starts may have no shell for `lem version`, and Lem gives
+   it the read of that folder and of the main checkout, and no write in either.
 
    The interview does not wait for it: on 2026-11-16 a scout took 26.7 s in a tiny repository and
    116.5 s in Lem's own, 12 files opened in each (one request each), before it reported the

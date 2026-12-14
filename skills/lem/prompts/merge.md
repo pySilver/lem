@@ -56,7 +56,9 @@ the folder four levels above `task_directory` (`CHECKOUT/.lem/state/tasks/SLUG`)
   `story` with its `options` and `levels`; a `criterion` entry with its `criterion`, `was`,
   `now`, `how` and `why`;
 - the explainer pages in `explainer/` of `task_directory`, those the pull request's text names;
-- the topics, `topics` under `[flow]` of the main checkout's `.lem/settings.toml`;
+- the topics, `topics` under `[flow]` of `.lem/settings.toml` as the brief's `base` commits it
+  (`git -C WORKTREE show BASE:.lem/settings.toml`, BASE that commit), the base's committed copy
+  that Lem counts: the main checkout's own file may be another branch's;
 - the bar file in its two places, as below.
 
 The bar of an item is rule 6 of "the bar file", the builder's standing rules that this project's
@@ -99,9 +101,11 @@ prints).
 4. The decisions taken without him: their lines in the pull request's text; each one whole with
    its story in `decisions_listed`, which also gives a decision logged after the proposal, whose
    line alone the text gets and the details do not hold; and the decisions of the build's notes,
-   with their story, in the details. A decision whose line the text gives and `decisions_listed`
-   does not hold (a brief kept from before it was logged) is whole in `task.json`, as above. For
-   each one, is its pick sound in the code as it is now?
+   with their story, in the details. A repeated start reads the brief and the text of its first
+   start, so a decision logged after them is in neither: compare the `id` of each entry of
+   `task.decisions` in `task.json` of `task_directory` with the `decision.id` of each entry of
+   `decisions_listed`, and read each one that `decisions_listed` does not hold whole there, as
+   above. For each one, is its pick sound in the code as it is now?
 5. The task's time, when the brief gives it: `time.seconds` against `time.expected`, with
    `time.from`, where the expectation comes from. A task that took far longer than expected (three
    hours where one was expected) is worth a look at why: the report and the decisions usually say.
