@@ -16,6 +16,9 @@ from msgspec.structs import replace
 
 from lem.addons.inbox import body
 from lem.addons.inbox.source import RowFacts
+from lem.app.owner.said import where_of
+from lem.board.views import where
+from lem.board.views.world import Seen
 from lem.cli import lazy
 from lem.model.owner import merges
 from lem.model.owner.looks import Look, MergeBasis
@@ -23,7 +26,7 @@ from lem.records.landing.record import Landing
 from unit.landing.merges import opened
 from unit.landing.owner_word import SLUG, Shop, minutes, shop
 from unit.landing.test_owner_word_proof import in_session, inbox_of, picked
-from unit.landing.worlds import BASE, READ, TIP, TREE
+from unit.landing.worlds import BASE, PULL, READ, TIP, TREE
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -43,6 +46,8 @@ MESSAGE = f"I read the diff. {SENTENCE}"
 JOB = "the owner's repair at the merge"
 # The builder's reason for no commit (criterion 5).
 NO_COMMIT = "the map already shows one copy of the legend on this tip"
+# The board's address of a task's thread in the owner's Inbox, before the task's name.
+THREAD = "http://board.test/inbox/"
 
 
 def called(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Shop:
@@ -86,7 +91,7 @@ def test_criterion_1_his_repair_typed_after_the_merge_call_starts_one_builder(
 ) -> None:
     """His sentence typed after the merge call writes his repair of the proposed tip, with
     his whole message as what to repair, and starts one builder with that job; the same word
-    again starts no second builder."""
+    again, while that repair runs, is refused and starts no second builder."""
     made = called(tmp_path, monkeypatch)
     talk = in_session(made, monkeypatch, SLUG)
     talk.typed(minutes(20), MESSAGE)
@@ -126,7 +131,8 @@ def test_criterion_2_a_repair_pick_with_no_note_starts_no_builder_and_asks_what(
 ) -> None:
     """His Repair pick on the merge question with no note writes his repair with no words and
     starts no builder; the one wait of the task for him is then the question of what to
-    repair, and no merge of the tip waits for him."""
+    repair, which the line of a bare `/lem` and the board place in the task's thread of his
+    Inbox, and no merge of the tip waits for him."""
     made = called(tmp_path, monkeypatch)
     fake = inbox_of(made, monkeypatch)
     reply = picked(fake, SLUG, "Repair")
@@ -135,8 +141,12 @@ def test_criterion_2_a_repair_pick_with_no_note_starts_no_builder_and_asks_what(
     (found,) = repairs_of(made)
     assert (found.tip, found.what) == (TIP, None)
     assert builders(made.record()) == []
-    rows = merges.merge_rows(look_at(made.record()))
+    look = look_at(made.record())
+    rows = merges.merge_rows(look)
     assert [(row.kind, row.key) for row in rows] == [("merge", f"repair:{SLUG}")]
+    place = where_of(rows[0], look, lambda slug: f"{THREAD}{slug}")
+    assert (f"{THREAD}{SLUG}" in place, PULL.url in place) == (True, False)
+    assert where.where(Seen(record=made.record()), rows[0]) == where.REPAIRING
 
 
 def test_criterion_5_a_repair_with_no_commit_gives_his_merge_question_back_with_the_reason(

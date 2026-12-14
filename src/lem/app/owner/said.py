@@ -8,7 +8,9 @@ one place (`skills/lem/SKILL.md`; `model/asks/place.py`), so the place goes by t
 a breaker and a plan to read in the task's thread of his Inbox; the criteria and his other waits
 where the write of their hold or ask kept the question (`model/asks/place_kept.py`, as the board
 reads it): a wait of the shape in the task's session, a fact or any other question past his yes in
-the Inbox; a merge review and a merge at the pull request's address; a task with no session or
+the Inbox; a merge review and a merge at the pull request's address, but the question of what
+the owner's repair at the merge call should change, which his Repair with no note left
+(`merges.repair_row`), in the task's thread of his Inbox; a task with no session or
 a stopped one by the command that opens one; a task queued after dropped ones and a block by the
 words their entries carry, but a hold that waits for a release of Lem or for the owner's step,
 whose verb says its fix already, by the task's session (`held_where`). Before them, one line for
@@ -23,7 +25,7 @@ from typing import TYPE_CHECKING
 from lem.app.owner import briefs, stacks
 from lem.model.asks import place_kept
 from lem.model.landing import waits_for
-from lem.model.owner import inbox_line, waiting
+from lem.model.owner import inbox_line, merges, waiting
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -97,12 +99,23 @@ def where_of(row: Row, look: Look, link: Link | None) -> str:
         here = place_kept.in_session(look.record.task)
         return in_session(slug) if here else in_inbox(slug, link)
     if kind in PULL:
-        landing = look.record.landing
-        pull = landing.pull if landing else None
-        return f"At {pull.url}." if pull else in_session(slug)
+        return pull_where(row, look, link)
     if kind == "blocked" and waits_for.held(look.record.task) is not None:
         return held_where(slug, look)
     return by_entry(row, look)
+
+
+def pull_where(row: Row, look: Look, link: Link | None) -> str:
+    """Where the owner acts on a merge review or a merge: the pull request's address, or the
+    task's session with no pull request on record; but the task's thread in his Inbox for the
+    question of what his repair at the merge call should change (`merges.repair_row`), whose
+    one place it is."""
+    slug = row.task
+    if row.key == merges.repair_key(slug):
+        return in_inbox(slug, link)
+    landing = look.record.landing
+    pull = landing.pull if landing else None
+    return f"At {pull.url}." if pull else in_session(slug)
 
 
 def held_where(slug: str, look: Look) -> str:

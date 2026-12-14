@@ -1,6 +1,7 @@
 """Where the owner answers a row of what waits for him (`board_model.wait_say` on `main`, its
-`where`): a session the task lacks or one that stopped, a merge review, a refused or
-conflicting merge; every other row is answered where the task says (`answer`).
+`where`): a session the task lacks or one that stopped, a merge review, the question of what
+the owner's repair at the merge call should change, a refused or conflicting merge; every other
+row is answered where the task says (`answer`).
 
 Waits for you, the sidebar's hover, a task's header and its large card say the same words.
 """
@@ -12,6 +13,7 @@ from typing import TYPE_CHECKING
 from lem.app.sessions.guard_rule import ANSWER_SECONDS
 from lem.board.views import merge_state, words
 from lem.board.views.panel.answer import answer as answer_of
+from lem.model.owner.merges import repair_key
 from lem.model.owner.stalled import QUIET_SECONDS
 from lem.records.landing.merge import MergeIntent
 
@@ -47,6 +49,9 @@ CONFLICT = (
     "Nothing to do now: the board’s server wakes the task’s session, which "
     "brings it onto the base, and then it waits for you again."
 )
+# Where he answers the question of what his repair at the merge call should change, which his
+# Repair with no note left (`merges.repair_row`): its one place, the task's thread in his Inbox.
+REPAIRING = "Answer the question of what to repair in the task’s thread in your Inbox."
 
 
 def where(seen: Seen, row: Row) -> str:
@@ -55,6 +60,8 @@ def where(seen: Seen, row: Row) -> str:
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
+    if row.key == repair_key(task.slug):
+        return REPAIRING
     if row.kind in {"review", "merge"}:
         return merge(seen, row)
     landing = seen.record.landing
