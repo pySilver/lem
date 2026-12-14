@@ -120,7 +120,7 @@ Outside a task, check [your Inbox](phone.md#answer-from-the-inbox) for two kinds
   Check the repository in each question.
 
 Open the explainer page. Each review asks about up to five findings that could cause the most harm.
-**Keep** adds one item to that repository’s [**Backlog**](board.md#the-reviewers-items). You start the task yourself.
+**Keep** adds one item to that repository’s [**Backlog**](board.md#backlog). You start the task yourself.
 If you choose **Drop**, Lem skips that change in later reviews.
 Send any note with your choice. A text reply alone leaves the finding open.
 The board checks the Inbox for answers between runs.

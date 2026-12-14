@@ -83,7 +83,8 @@ at most 5 open findings of the night and the retro, the most harmful, and `lem p
 sends them to his Inbox as the repository's one review, which asks Keep or Drop on each. The
 review replaces the one before it in the same thread, attaches the explainer page of its findings
 and the night's file, the record of the run for agents, and no new review goes when its 5 did not
-change. A reviewer's item that waits shows two buttons: **Copy start command** copies `/lem new PATH`, which
-starts a task from it in a session, and **Copy drop command** copies `lem proposals drop PATH`,
-which drops it. A task the owner starts from one lands as any task of Lem does, through its pull
-request.
+change.
+
+Only the owner's **Keep** puts an item on the board's **Backlog**, under **Later**.
+**Copy start command** copies `/lem new PATH`. The owner starts the task in a session.
+It lands as any task of Lem does, through its pull request.

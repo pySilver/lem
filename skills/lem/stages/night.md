@@ -14,8 +14,8 @@ proposes, read its part below first.
    2026-12-07). Any other task, held or not `building`, does not stop it.
 2. **The candidates.** The items in the folder `lem path backlog` prints: one file each, with `worth`,
    `where` and `added` between two `---` lines, then a title and prose. Never a tracker's
-   ticket: which ticket comes next is a person's call. Never an item of the state folder's
-   `backlog/` either: those are the reviewer's, and each waits for the owner's start or drop. Leave out an item that is decided against
+   ticket: which ticket comes next is a person's call. Leave out all of `.lem/state/backlog/`,
+   even an item the owner kept in a review. Leave out an item that is decided against
    (`worth: no`); one that a branch, a worktree, an open plan or a task already holds; one that
    asks for a choice and states no defect or job; and one in reach of a topic (`flow.topics` in
    `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful

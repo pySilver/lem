@@ -442,9 +442,9 @@ An item of the offers of step 6. Say nothing of cronn before the owner takes it:
 optional, and only a scheduled job needs it. Two jobs that belong to this repository, each a session started in it with nobody at the terminal, which closes
 itself at its end (`lem session close-job`) once he is not looking at it:
 
-- a retro each morning (`/lem retro`), so a correction that came back is on the board's
-  "Backlog" before the next day's work, passed by the morning's reviewer, for him to start or
-  drop;
+- a retro each morning (`/lem retro`), which proposes a change for a correction that came back.
+  The review in his Inbox asks Keep or Drop on the most harmful findings. Only his Keep puts
+  an item on the board's "Backlog".
 - a night run (`/lem night`), which takes the smallest backlog item without the owner and
   leaves its pull request for the morning.
 

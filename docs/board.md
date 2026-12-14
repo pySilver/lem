@@ -23,7 +23,7 @@ The board refreshes itself. It uses agterm’s theme or, in a browser, your syst
 
 - `T` **Tasks**. Check the counts, the latest commit and the **not green** marks.
 - `W` **Waits for you**. Questions before a task exists come first. Open a stack for several actions.
-- `B` **Backlog**. See [the reviewer’s items](#the-reviewers-items) and groups by worth.
+- `B` **Backlog**. [Find an item by worth](#backlog).
 - `A` **Activity**. See each task’s chart and events.
 
 Search titles with `Cmd-K` (`Ctrl-K` on other systems).
@@ -75,18 +75,18 @@ Look for a sidebar notice such as **Lem 0.4.33 is ready**. Click [**Update**](up
 Read the release notes and commands. Lem updates this Mac only after you confirm.
 A page of a [joined computer](#two-computers) shows no notice. Run `lem update` on that computer.
 
-## The reviewer's items
+## Backlog
 
-**Backlog** lists your kept items first. Items you can start come before those already in progress.
-To add an item, choose **Keep** in the
-[review of the night and retro](night.md#the-review) or [the scan review](scan.md#the-review-of-the-scan).
-Lem adds no item for a proposal the reviewer rejects.
-**Decided against** includes the reviewer’s `worth: no` items from older releases.
+**Backlog** lists and searches only items in `docs/backlog/` and items you kept in a review.
+**Keep** in the [night and retro review](night.md#the-review) or [scan review](scan.md#the-review-of-the-scan) adds an item under **Later**.
+
+Each item’s worth sets its group.
+**All** includes **Worth doing**, **Later**, **No verdict in the item** and **Decided against**.
+The **Backlog** count and the top line exclude **Decided against**.
+The top line gives a separate count for items **kept in a review** when there are any.
+
 Click a group to collapse it. The board remembers your choice on this device.
-
-- **Copy start command** copies `/lem new <item>`. Paste it into a session to start the task.
-- **Copy drop command** copies `lem proposals drop <item>`. Run it to drop a
-  [reviewer’s item](night.md#the-review). Later reviews skip that proposal.
+Open an item. Click **Copy start command**. Paste `/lem new <item>` into a session to start the task.
 
 A reviewer’s item leaves **Backlog** after the merge.
 In `docs/backlog/`, [cleanup](merge.md#after-the-merge) removes the task’s file only if it stays untracked and unchanged.
