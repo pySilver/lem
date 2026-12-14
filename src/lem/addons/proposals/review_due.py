@@ -43,15 +43,16 @@ from lem.addons.proposals import (
     told_sends,
 )
 from lem.addons.proposals.review_again import came_back_of
-from lem.addons.proposals.review_place import Place, of_repository
+from lem.addons.proposals.review_place import Place, of_repository, pairs_of
 from lem.records.base import Frozen
 from lem.store import reviewer_items
 
 if TYPE_CHECKING:
     import datetime as dt
+    from collections.abc import Iterable
     from pathlib import Path
 
-    from lem.addons.proposals.record import DayRecord, Proposal
+    from lem.addons.proposals.record import DayRecord, Kind, Proposal
     from lem.ports.plannotator import Inbox
 
 type Due = Literal["pending", "review", "withdraw", "count", "nothing"]
@@ -96,14 +97,29 @@ def due_of(
     *,
     counting: bool,
 ) -> Due:
-    """What is due of the review thread `entries`, the choice `choice`, and whether a retro's
+    """What is due of the review thread `entries`, the choice `choice` of a repository's
+    review, whose findings are known by their proposals' names alone, and whether a retro's
     count waits (`counting`)."""
+    asked = pairs_of(one.name for one in choice)
+    return due_by(entries, asked, counting=counting)
+
+
+def due_by(
+    entries: review_sent.Entries,
+    asked: frozenset[review_sent.Pair],
+    *,
+    counting: bool,
+) -> Due:
+    """What is due of the review thread `entries` of either place, the choice whose findings
+    are the pairs `asked`, and whether a retro's count waits (`counting`): the choice is the
+    current review's when it asks the same pairs, in any order, so it sends nothing."""
     if entries.pending is not None:
         return "pending"
     current = entries.current
-    if not choice and current is not None:
+    if not asked and current is not None:
         return "withdraw"
-    if choice and (current is None or not review_choice.same(choice, current.asked)):
+    asks = None if current is None else {one.pair for one in current.findings}
+    if asked and asked != asks:
         return review_sent.REVIEW
     return "count" if counting else "nothing"
 
@@ -132,13 +148,15 @@ def counts_of(state: Path) -> tuple[str, ...]:
 
 
 def texts_of(
-    state: Path, choice: tuple[review_findings.Finding, ...]
+    state: Path,
+    choice: tuple[review_findings.Finding, ...],
+    kinds: Iterable[Kind] = told_plan.TOLD,
 ) -> tuple[Text, ...]:
-    """Each finding of `choice` with its proposal's text, from its day record, and the line
-    of each that came back."""
+    """Each finding of `choice` with its proposal's text, from its day record of the `kinds`,
+    by default the night's and the retro's, and the line of each that came back."""
     proposals = {
         names.name_of(kind, record.date, one.number): one
-        for kind, _, record in days.every(state, told_plan.TOLD)
+        for kind, _, record in days.every(state, kinds)
         for one in record.proposals
     }
     came = came_back_of(state, choice)

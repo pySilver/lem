@@ -10,6 +10,7 @@ from lem.cli.group import LazyGroup
 VERBS = (
     ("begin", "lem.cli.scan.begin"),
     ("end", "lem.cli.scan.end"),
+    ("review", "lem.cli.scan.review"),
     ("tell", "lem.cli.scan.tell"),
 )
 

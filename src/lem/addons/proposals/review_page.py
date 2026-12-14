@@ -125,7 +125,7 @@ def names_of(questions: Iterable[review_sent.Asking]) -> str:
 
 def same(rest: tuple[review_sent.Asking, ...], current: review_sent.Entry) -> bool:
     """Whether the questions `rest` ask the findings the current review `current` asks, by
-    their pairs, in any order: the rule of the choice (`review_choice.same`)."""
+    their pairs, in any order: the rule of the choice (`review_due.due_by`)."""
     return {one.pair for one in rest} == {one.pair for one in current.findings}
 
 

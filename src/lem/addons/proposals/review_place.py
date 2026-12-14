@@ -4,10 +4,10 @@ name of its thread in the owner's Inbox, and the folder whose hash keys its mess
 
 A repository's review lives in the repository's state folder, in the thread `proposals-review`,
 its messages keyed by its checkout (`of_repository`). The scan's review lives in Lem's home folder,
-in the thread `proposals-scan-review`, its messages keyed by that folder, so a key of the one
-never meets a key of the other. The modules of the review (`review_sent.py`, `review_due.py`,
-`review_page.py`, `review_picks.py`) hold one set of rules for both, and the caller gives the
-place: no copy of their rules for the scan.
+in the thread `proposals-scan-review`, its messages keyed by that folder (`of_home`), so a key of
+the one never meets a key of the other. The modules of the review (`review_sent.py`,
+`review_due.py`, `review_page.py`, `review_picks.py`) hold one set of rules for both, and the
+caller gives the place: no copy of their rules for the scan.
 
 The place opens each new entry of `sent.json` (`review_sent.opened`), which keeps the thread's
 name, so a `pending` entry goes again in its own thread from the entry alone. A question of the
@@ -17,7 +17,7 @@ the pair of that checkout, None in a repository's review, and the proposal's nam
 """
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import msgspec
 
@@ -25,6 +25,10 @@ from lem.addons.proposals import review_sent
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+
+
+# The scan's review thread, in the Inbox project of Lem's home folder.
+HOME_THREAD: Final = "proposals-scan-review"
 
 
 class Place(msgspec.Struct, frozen=True, kw_only=True):
@@ -39,6 +43,13 @@ class Place(msgspec.Struct, frozen=True, kw_only=True):
 def of_repository(state: Path, checkout: Path) -> Place:
     """The place of the review of the repository `checkout`, whose state folder is `state`."""
     return Place(folder=state, thread=review_sent.THREAD, keyed=checkout)
+
+
+def of_home(home: Path) -> Place:
+    """The place of the scan's review, in Lem's home folder `home`: its `review/sent.json` and
+    its lock there, beside the scan's own folder and never in it (decision 9), its messages
+    keyed by that folder."""
+    return Place(folder=home, thread=HOME_THREAD, keyed=home)
 
 
 def pairs_of(names: Iterable[str]) -> frozenset[review_sent.Pair]:
