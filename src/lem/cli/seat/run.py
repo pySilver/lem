@@ -9,6 +9,8 @@ or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's defaul
 within their reach in the task's worktree (`adapters/seat_profile.py`); a scout gets the
 builder's rules and reads, in the main checkout, before the task has a worktree; a planner, a
 reviewer and a merge agent only read, the merge agent with a shell for its read-only commands.
+Each reader also reads the main checkout, which holds the task's folder, and Lem's root, which
+holds its standing text, and writes neither (`seat_command.Access`).
 The agent runs once, with no terminal, and its last text is the reply
 (`adapters/seat_process.py`), which goes into the report file `--report` names, inside the
 task's folder, unless the agent wrote that file in its run.
@@ -29,6 +31,7 @@ from lem.cli import place
 from lem.cli.words import choice
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
+from lem.store import places
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -132,17 +135,31 @@ def where_of(bound: here.Here, call: Call) -> Path:
 
 
 def access_of(call: Call, tree: Path, task: Path) -> Access:
-    """A worker's reach in the task's worktree, with the folders of its branch's ref made; a
-    merge agent's shell in the worktree, which it reads and does not write, nor the worktree's
-    git folders; another reader's none."""
+    """A worker's reach in the task's worktree, with the folders of its branch's ref made. A
+    reader's read of the main checkout and of Lem's root (`read_of`); for a merge agent, a shell
+    in the worktree too, which it reads and does not write, nor the worktree's git folders nor
+    the folders it reads."""
     if call.role == "merger":
         return Access(
-            shell=str(tree.resolve()), git=seat_profile.git_folders(tree, os.environ)
+            read=read_of(task),
+            shell=str(tree.resolve()),
+            git=seat_profile.git_folders(tree, os.environ),
         )
     if call.role not in WORKERS:
-        return Access()
+        return Access(read=read_of(task))
     reach = seat_profile.reach_of(tree, task, os.environ)
     return Access(reach=seat_profile.prepared(reach))
+
+
+def read_of(task: Path) -> tuple[str, str]:
+    """What a reader's brief names outside its working directory: the main checkout, which
+    holds the task's folder (`CHECKOUT/.lem/state/tasks/SLUG`, `places.task_folder`), the
+    project's own agent files and the shared experts' folder; and Lem's root, which holds the
+    reader's standing text and the files it names, by the name of Homebrew's `opt` link where
+    one holds it (`paths.lasting`), as a brief names it."""
+    folder = task.resolve()
+    checkout = folder.parents[len(places.STATE.parts) + 1]
+    return str(checkout), str(paths.lasting(paths.root()))
 
 
 type State = tuple[int, int, bytes] | None
