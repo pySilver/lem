@@ -632,7 +632,7 @@ alone. Each such input came back in 305f8c4ab, but where the row says otherwise.
 | `sal-plugin-name` | `.claude-plugin/plugin.json:2` | `journeys/test_plugin_load.py::test_the_plugin_loads_its_skills_and_builder_its_hooks_fire_and_lem_reads_the_transcript` | `1486 passed, 8 warnings in 48.70s` | the kept journey `journeys/test_plugin_agents.py` fails on it, so nothing comes back |
 | `sal-board-raw-html` | `skills/lem/assets/vendor/board-app.js:47` | `browser/test_panel_screens.py::test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` | `1486 passed, 8 warnings in 44.22s` | came back in 305f8c4ab |
 | `d27-github-standing` | `src/lem/model/landing/merge_asked.py:130` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.69s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
-| `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py:29` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.34s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
+| `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py:29` | none of the kept cases of that probe (the unprotected table) | `1486 passed, 8 warnings in 37.34s` | no kept case failed on it in that probe, where `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`, a test of 887ac9dae, was cut; that case fails on it and came back in b799b9e24, so the part left the unprotected table ("The breaks of review 9 and the owner's repair at round 11") |
 | `e02-older-standing` | `src/lem/app/criteria/answer_yes.py:60` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 36.88s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
 | `e03-receipt-yes` | `src/lem/app/criteria/answer_yes.py:79` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.65s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
 | `e21-x004-default` | `src/lem/model/asks/change_ask.py:105` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.51s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
@@ -1451,7 +1451,7 @@ run first: `1695 passed, 8 warnings in 58.49s`.
 | `rb-one-version-gets-a-line`: the two returns of None for one version deleted | `src/lem/hooks/versions.py:141` `behind` | `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git`: `1 failed, 1694 passed, 8 warnings in 41.79s` | `[one-version]` fails: `1 failed, 2 passed in 0.07s` |
 
 The row `older-plugin` alone catches its break, so it came back in 42ecc0415. The row
-`one-version` stays cut: a test of `before.tsv` fails on its break.
+`one-version` stayed cut: a test of `before.tsv` fails on its break. It came back at round 12 ("The owner's repair at round 12").
 
 ## The breaks of review 2 after the rebase
 
@@ -1819,8 +1819,8 @@ with no failure (`33`, `16`, `92` and `67` passed).
 
 The owner's repair after it widened the fix: the maintaining session's list,
 `fix/repair-list-10.md` in the task directory, names the 50 rows and cases that the lens-holes
-read (`holes.tsv`) cut for no topic after a read alone, with no break run, outside the 164
-`--help` cases of `tests/unit/cli/test_commands.py`, which stay cut. Each comes back word for
+read (`holes.tsv`) cut for no topic after a read alone, with no break run, outside the `--help`
+cases of `tests/unit/cli/test_commands.py`, 167 on 3848ebe9e, which stay cut. Each comes back word for
 word from bb28670bf, with what it needs, and gets its record line `kept: no break run, WHAT`, or
 its place in the line of its kept function. The list asks no break for them, and none ran but
 review 8's two.
@@ -1849,8 +1849,9 @@ review 8's two.
 | `tests/unit/landing/test_tool_answers.py` | rows `agtermctl-absent`, `agtermctl-sleeps`, `plannotator-absent`, `plannotator-sleeps`, `tracker-absent` and `tracker-sleeps` | b799b9e24 |
 
 Each file of the table ran clean in the task's worktree before the commit, with the text it has
-in b799b9e24: the unit and hooks files, with `tests/unit/cli/test_commands.py` and
-`tests/journeys/test_skeleton.py`, which read `tests/unit/cli/reading.py` and `parsing.py` too,
+in b799b9e24: the unit and hooks files, with `tests/unit/cli/test_commands.py`, and
+`tests/journeys/test_skeleton.py`, which reads `tests/unit/cli/reading.py` and `parsing.py` as
+`tests/unit/cli/test_agent_commands.py` of the table does,
 `323 passed, 1 warning in 249.59s`; the two browser files, `10 passed in 51.30s`.
 
 ## The breaks of review 9 and the owner's repair at round 11
@@ -1859,7 +1860,7 @@ Review 9, of 3469dcb36 on the base 430149347, found that
 `tests/journeys/test_plugin_load.py::test_the_plugin_loads_its_skills_and_builder_its_hooks_fire_and_lem_reads_the_transcript`
 alone catches a break of topic 6 (must-fix 1). The owner's repair at round 11 then asked for a
 break of each other test that `check_record.py` gives as removed, and of each row or case that a
-line under `## The bar` still names, but the 164 `--help` cases of
+line under `## The bar` still names, but the 167 `--help` cases of
 `tests/unit/cli/test_commands.py`: a cut that only its own case fails comes back word for word
 from 430149347, and a cut that a kept case fails too stays, with that case named. The
 maintaining session's list, `fix/repair-list-11.md` in the task directory, also brings back four
@@ -1878,18 +1879,18 @@ and hooks 69 passed. A case that fails and is not on the branch is a cut one; ea
 | Break | File and line | Cut test or row | The five fast levels with the break | Kept cases that fail | Done |
 |---|---|---|---|---|---|
 | the SessionStart hook `serve` starts no app outside a task's session, as `reach` does: `reach)` made `reach\|serve)` (topic 6) | `hooks/run:27` | `test_the_plugin_loads_its_skills_and_builder_its_hooks_fire_and_lem_reads_the_transcript` | none failed; the journey's file clean `collected 1, passed 1`, with the break `collected 1, passed 0, failed 1` (`assert ['serve'] == []`); the journeys level whole with the break `collected 89, passed 88, failed 1`, this case | none | back from 430149347, topic 6 (must-fix 1) |
-| `tried` gives the lock to a second holder: `yield None` made `yield stream` | `src/lem/kernel/locks.py:40` | `test_locks.py::test_a_lock_has_one_holder_and_a_holder_that_ended_leaves_it_free` | unit `passed 1979, failed 14` | `unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends`, `test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on`, `unit/store/test_store.py::test_store[c077_the_read_the_change_and_the_write_hold_the_task_lock]` and ten more; `test_two_counts.py::test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take` hung, and its worker was stopped by a SIGTERM after five minutes | stays cut |
-| experts that agree are refused: `if picks == {chose}:` made never true | `src/lem/model/decisions/experts.py:93` | `test_ladder[C107-experts-agree]` | unit `passed 1991, failed 2` | `unit/criteria/test_decisions.py::test_ladder[C108-brief-used-twice]` | stays cut |
-| a plan of another size than the approved one passes: the size check made `if False:` | `src/lem/model/criteria/plan.py:56` | `test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused[c023-other-size]` | unit `passed 1991, failed 2` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones` | stays cut |
-| criteria changed since the run leave the checks held: the digest check made `if False:` | `src/lem/model/landing/checks.py:143` | `test_checks_hold[c018-criteria-changed-since-the-run]` | unit `passed 1991, failed 2` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-criteria-changed-since-the-run]` | stays cut |
+| `tried` gives the lock to a second holder: `yield None` made `yield stream` | `src/lem/kernel/locks.py:40` | `test_locks.py::test_a_lock_has_one_holder_and_a_holder_that_ended_leaves_it_free` | unit `passed 1979, failed 14` | `unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends`, `test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on`, `unit/store/test_store.py::test_store[c077_the_read_the_change_and_the_write_hold_the_task_lock]` and ten more; `test_two_counts.py::test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take` hung, and its worker was stopped by a SIGTERM after five minutes | stayed cut; back at round 12 ("The owner's repair at round 12") |
+| experts that agree are refused: `if picks == {chose}:` made never true | `src/lem/model/decisions/experts.py:93` | `test_ladder[C107-experts-agree]` | unit `passed 1991, failed 2` | `unit/criteria/test_decisions.py::test_ladder[C108-brief-used-twice]` | stayed cut; back at round 12 ("The owner's repair at round 12") |
+| a plan of another size than the approved one passes: the size check made `if False:` | `src/lem/model/criteria/plan.py:56` | `test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused[c023-other-size]` | unit `passed 1991, failed 2` | `unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones` | stayed cut; back at round 12 ("The owner's repair at round 12") |
+| criteria changed since the run leave the checks held: the digest check made `if False:` | `src/lem/model/landing/checks.py:143` | `test_checks_hold[c018-criteria-changed-since-the-run]` | unit `passed 1991, failed 2` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-criteria-changed-since-the-run]` | stayed cut; back at round 12 ("The owner's repair at round 12") |
 | a clean merge with the tip's tree carries nothing: `carried` returns False | `src/lem/model/landing/rebased.py:43` | `test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-clean-merge-is-the-tree]` | unit `passed 1986, failed 7` | the rows `c007-carry-on-another-base`, `c007-carry-on-another-tip`, `c007-newer-review-of-another-tip` and `c007-silent-and-resolution-reads-after-it`, `unit/landing/test_carry.py::test_a_rebase_is_shown_only_by_a_clean_merge_with_the_tips_tree` and `test_base_records_the_review_it_proved_in_the_same_second` | back from 430149347 by the list, no topic of its own |
-| a task in its recheck drops out of the line: `LINED` made `frozenset(("open",))` | `src/lem/model/landing/merge_front.py:61` | `test_merge_line_the_task_at_the_front[the recheck runs]` | unit `passed 1984, failed 9` | `unit/landing/test_front_wait.py::test_his_merge_meets_the_fronts_refusal_and_never_not_due`, `unit/landing/test_merge_approval.py::test_approval_a_red_recheck_leaves_the_merge_line[the recheck runs]` and six more | stays cut |
-| the main listener refuses its own `Host` too: the check made `if True:` | `src/lem/board/shield.py:48` | `test_door_lets_in_only_the_request_its_listener_reads[host-own]` and `[host-own-asgi]` | unit `passed 1967, failed 26` | `unit/board/service/test_explainer_route.py::test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_opens_one` and 23 more | `host-own` back from 430149347 by the list, no topic of its own; `host-own-asgi` stays cut |
+| a task in its recheck drops out of the line: `LINED` made `frozenset(("open",))` | `src/lem/model/landing/merge_front.py:61` | `test_merge_line_the_task_at_the_front[the recheck runs]` | unit `passed 1984, failed 9` | `unit/landing/test_front_wait.py::test_his_merge_meets_the_fronts_refusal_and_never_not_due`, `unit/landing/test_merge_approval.py::test_approval_a_red_recheck_leaves_the_merge_line[the recheck runs]` and six more | stayed cut; back at round 12 ("The owner's repair at round 12") |
+| the main listener refuses its own `Host` too: the check made `if True:` | `src/lem/board/shield.py:48` | `test_door_lets_in_only_the_request_its_listener_reads[host-own]` and `[host-own-asgi]` | unit `passed 1967, failed 26` | `unit/board/service/test_explainer_route.py::test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_opens_one` and 23 more | `host-own` back from 430149347 by the list, no topic of its own; `host-own-asgi` stayed cut, back at round 12 ("The owner's repair at round 12") |
 | `lem version` prints its object inside an envelope, `{"ok": true, "result": ...}` (topic 12: each brief of a builder, a tester and a writer reads `root` of it) | `src/lem/cli/version.py:88` | `test_cli[C204-version]` | unit `passed 1992, failed 1`, this row | none | back from 430149347, topic 12 |
-| releases compared as text: `numbers(release) > numbers(than)` made `release > than` | `src/lem/kernel/release.py:50` | `test_release_before[x022_release_numbers_sort_as_numbers]` | unit `passed 1991, failed 2` | `unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on` | stays cut |
+| releases compared as text: `numbers(release) > numbers(than)` made `release > than` | `src/lem/kernel/release.py:50` | `test_release_before[x022_release_numbers_sort_as_numbers]` | unit `passed 1991, failed 2` | `unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on` | stayed cut; back at round 12 ("The owner's repair at round 12") |
 | no item-only commit carries the checks: `items_from` made always False | `src/lem/model/landing/world.py:150` | `test_only_a_commit_of_the_filed_items_carries_the_checks[x014-an-item-only-commit]` | unit `passed 1976, failed 17`; contract `passed 108, failed 1`, this row | `unit/landing/test_carry.py::test_only_git_proof_of_filed_items_extends_the_resolution_carry` and 16 more of the unit level | back from 430149347 by the list, no topic of its own |
-| the hook takes `collect = 'yes'` for the machine's yes | `src/lem/hooks/machine_yes.py:18` | `test_the_hook_and_the_app_say_yes_to_the_same_machine_files[collect-as-a-word]` | unit `passed 1992, failed 1`; hooks `passed 68, failed 1`, this row | `unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem` | stays cut |
-| `behind` gives a line for one version: its two `return None` made `pass` | `src/lem/hooks/versions.py:142` and `:145` | `test_the_line_names_the_half_behind_with_its_update[one-version]` | unit `passed 1992, failed 1`; hooks `passed 68, failed 1`, this row | `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git` | stays cut |
+| the hook takes `collect = 'yes'` for the machine's yes | `src/lem/hooks/machine_yes.py:18` | `test_the_hook_and_the_app_say_yes_to_the_same_machine_files[collect-as-a-word]` | unit `passed 1992, failed 1`; hooks `passed 68, failed 1`, this row | `unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem` | stayed cut; back at round 12 ("The owner's repair at round 12") |
+| `behind` gives a line for one version: its two `return None` made `pass` | `src/lem/hooks/versions.py:142` and `:145` | `test_the_line_names_the_half_behind_with_its_update[one-version]` | unit `passed 1992, failed 1`; hooks `passed 68, failed 1`, this row | `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git` | stayed cut; back at round 12 ("The owner's repair at round 12") |
 | the read's `d28-holder-alive`: a dead holder of the merge lock reads as alive (review 9, should 2) | `src/lem/app/landing/merge_mutex.py:29` | none | unit `passed 1992, failed 1` | `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`, back in b799b9e24 | leaves the list of parts that no kept test fails on |
 
 No break ran for these:
@@ -1902,7 +1903,7 @@ No break ran for these:
   of them: its file as `9eae02268^` holds it, run once in the probe on 430149347's code, gave
   `collected 2, passed 0, skipped 0, failed 2`, this case among them (`where 0 = exit_of()`).
   It fails on clean code, so it does not come back.
-- `test_each_command_of_the_tree_answers_its_help` is the 164 `--help` cases, which stay cut.
+- `test_each_command_of_the_tree_answers_its_help` is the 167 `--help` cases of 3848ebe9e, which stay cut.
 - `tests/unit/landing/verdict_reads.py` is a module with no test, not a row or a case.
 
 Each file that came back or changed ran clean in the task's worktree before the commit:
@@ -1910,3 +1911,66 @@ Each file that came back or changed ran clean in the task's worktree before the 
 `tests/unit/cli/test_commands.py`, `collected 78, passed 78, skipped 0, failed 0`;
 `tests/contract/test_landing_git.py`, `collected 9, passed 9, skipped 0, failed 0`; and
 `tests/journeys/test_plugin_load.py`, `collected 1, passed 1, skipped 0, failed 0`.
+
+## The owner's repair at round 12
+
+Review 10, of 396944a51 on the base 3848ebe9e, found that the row `c023-other-size` of
+`tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`
+alone catches a narrower break than the one of round 11 (must-fix 1). The break: in
+`src/lem/model/criteria/plan.py` `against`, before the size check,
+`if first_difference(changes.expected, sheet, name) is None: return None`, so the size is checked
+only when a text differs. A task the owner approved at `Size: full` whose `criteria.md` keeps the
+approved texts and says `Size: small` then stands on the fast track without his approval again
+(topic 9). In review 10's clone at 396944a51, with that break, the unit level gave `collected 1828,
+passed 1828`, and model, histories, contract and hooks `229 passed`; with the base's
+`tests/unit/landing/green/test_checks.py` laid in, `collected 30, passed 29, failed 1`, the row
+`c023-other-size`. So one break run is no proof that a cut is safe.
+
+The owner's repair at round 12 brought back word for word from 3848ebe9e every row and test the
+read still cut, but the 167 `--help` cases of
+`tests/unit/cli/test_commands.py::test_each_command_of_the_tree_answers_its_help`, whatever its
+break gives. The maintaining session's list, `fix/repair-list-12.md` in the task directory, also
+named each row of the lens-holes files still cut (`.claude/reviews/2026-12-13/lens-holes/holes.tsv`,
+`holes-2.tsv` and `holes-4.tsv` in the main checkout). Their ids, read against pytest's
+`--collect-only` of the five fast levels, journeys, browser and release, at the tip before the
+repair and in a probe at 3848ebe9e (`lem probe add --at`, removed after the count): 170 ids were
+cut at the tip and collected on the base, the 161 `--help` cases that `holes.tsv` names and the
+nine below; 2 more are on neither side.
+
+| Cut test or row | File | Its break of round 11 and the kept case that fails it too | Record line |
+|---|---|---|---|
+| `c023-other-size` | `tests/unit/landing/green/test_checks.py` | review 10's break above fails it alone | `kept: topic 1, ...`, with the row under topic 9 |
+| `c018-criteria-changed-since-the-run` of `test_checks_hold` | `tests/unit/landing/green/test_checks.py` | the digest check made `if False:`; `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip` | in the line of `test_checks_hold` |
+| `C107-experts-agree` of `test_ladder` | `tests/unit/criteria/test_decisions.py` | `if picks == {chose}:` made never true; the row `C108-brief-used-twice` | in the line of `test_ladder` |
+| `the recheck runs` of `test_merge_line_the_task_at_the_front` | `tests/unit/landing/test_merge_line.py` | `LINED` made `frozenset(("open",))`; `unit/landing/test_front_wait.py::test_his_merge_meets_the_fronts_refusal_and_never_not_due` | in the line of its function |
+| `host-own-asgi` of `test_door_lets_in_only_the_request_its_listener_reads` | `tests/unit/board/service/test_read_contract.py` | the own-`Host` check made `if True:`; `unit/board/service/test_explainer_route.py::test_criterion_4_one_current_page_the_others_in_a_closed_fold_and_a_click_opens_one` | in the line of its function, no topic of its own |
+| `x022_release_numbers_sort_as_numbers` of `test_release_before` | `tests/unit/store/test_release_before.py` | releases compared as text; `unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on` | in the line of `test_release_before` |
+| `collect-as-a-word` of `test_the_hook_and_the_app_say_yes_to_the_same_machine_files` | `tests/hooks/test_machine_yes.py` | the hook takes `collect = 'yes'`; `unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem` | in the line of its function |
+| `one-version` of `test_the_line_names_the_half_behind_with_its_update` | `tests/hooks/test_versions.py` | `behind` gives a line for one version; `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git` | in the line of its function |
+| `test_a_lock_has_one_holder_and_a_holder_that_ended_leaves_it_free` | `tests/unit/store/test_locks.py` | `tried` gives the lock to a second holder; `unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends` and the row `c077_the_read_the_change_and_the_write_hold_the_task_lock` of `unit/store/test_store.py::test_store` | `kept: topic 5, ...` |
+
+Each came back in 22863d47f; each of its eight files is the base's again, docstrings with it. No
+break ran in this round: the breaks are those of round 11 ("The breaks of review 9 and the owner's
+repair at round 11") and review 10's.
+
+Two ids of the lens-holes files do not come back, since 3848ebe9e does not hold them:
+
+- `tests/unit/cli/test_version_refusal.py::test_the_command_stops_before_it_is_dispatched`: one of
+  the four lines `removed: by main in 9eae02268`, whose file 9eae02268 wrote again with the tests
+  of its own plan. Its code went with that commit, and the case failed on clean code in round 11.
+- `tests/unit/landing/test_merge_line.py::test_merge_line_the_task_at_the_front[no approval]`:
+  9116e8942, an ancestor of 3848ebe9e, wrote the row again as `no approval and no read that says
+  merge`, which the branch holds.
+
+The helpers that no test of 3848ebe9e uses stay removed, since they are no row and no test:
+`tests/unit/landing/verdict_reads.py`, the parts of `tests/unit/landing/export_notes.py` and
+`tests/unit/landing/moved_owner.py` that only removed tests used, and `texts`, `mark_line` and
+`marked` of `tests/unit/cli/reading.py` (criterion 9).
+
+The eight files ran clean in the task's worktree before the commit, through `lem fence`: the unit
+files `collected 104, passed 104, skipped 0, failed 0`, and the hooks files `collected 18, passed
+18, skipped 0, failed 0`. Then the five fast levels by the test entry,
+`.venv/bin/python -I -B tests --level LEVEL`, with `LEM_SERVE=off`: unit `collected 1835, passed
+1835`, model 33, histories 16, contract 113 and hooks 69 passed, none failed or skipped. After it,
+every case that 3848ebe9e collects is collected on the branch but the 167 `--help` cases, and
+`check_record.py` gives "the record holds 192 tests: 187 kept, 5 removed".

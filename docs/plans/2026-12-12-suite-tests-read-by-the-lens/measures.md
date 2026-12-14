@@ -58,31 +58,32 @@ does not run: 1,822. No level reported an error of collection.
 
 The branch was rebased onto 3848ebe9e after the read, and that base holds more tests than
 887ac9dae: the merges of `main` between the two. So the branch is counted against 3848ebe9e too,
-the base of the pull request (`git merge-base HEAD origin/main`), by the same commands. Both were
-counted on 2026-12-14, each in a probe of its own (`lem probe add --at`, removed after the
-count): the base at 3848ebe9e, and the branch at 5dd5d0ecf, after the journey, the row and the
-rows of review 9 and the owner's repair at round 11 came back (the commits after it change only
-this folder and the plan, so its `tests/` are the tip's). The functions of each are
-`inventory.py list PROBE`, the script of the task's worktree on the probe's `tests/`, and each
-count of a level is pytest's `--collect-only` line of the command above, run in the probe with its
-own `.venv`, without `lem fence`, which changes no count.
+the base of the pull request (`git merge-base HEAD origin/main`), by the same commands. The base
+was counted on 2026-12-14 in a probe of its own (`lem probe add --at`, removed after the count),
+with the probe's own `.venv`, without `lem fence`, which changes no count; `git fetch origin main`
+on 2026-12-15 left `origin/main` at 3848ebe9e. The branch was counted on 2026-12-15 in the task's
+worktree at 22863d47f, after every cut but the `--help` cases came back on the owner's repair at
+round 12 (the commits after it change only this folder and the plan, so its `tests/` are the
+tip's), each level through `lem fence`. The functions of each are `inventory.py list`, the script
+of the task's worktree, on the probe's `tests/` and on the worktree's.
 
-**Test functions: 1,125 on the branch, 1,127 on 3848ebe9e**: the 2 that the record's read
-removes (`check_record.py`: 1 for no topic and 1 for the same break). The 4 lines `removed: by
-main in 9eae02268` are tests that neither side holds. The 186 kept functions of the record stay,
-some with fewer rows (decision 4 of the plan).
+**Test functions: 1,126 on the branch, 1,127 on 3848ebe9e**: the 1 that the record's read
+removes (`check_record.py`: `removed: no topic`, `test_each_command_of_the_tree_answers_its_help`).
+The 4 lines `removed: by main in 9eae02268` are tests that neither side holds. The 187 kept
+functions of the record stay, each with every row it has on 3848ebe9e.
 
 | Level | Folders | The branch | 3848ebe9e | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,828 | 2,002 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,835 | 2,002 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
 | contract | `tests/contract` | 113 | 113 | 61 |
 | journeys | `tests/journeys` | 89 | 89 | 83 |
-| hooks | `tests/hooks` | 67 | 69 | 56 |
+| hooks | `tests/hooks` | 69 | 69 | 56 |
 | browser | `tests/browser` | 16 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 2,174 collected cases on the branch, against 2,350 on 3848ebe9e. Without
-`release`: 2,170, against 2,346. No level reported an error of collection.
+All nine levels: 2,183 collected cases on the branch, against 2,350 on 3848ebe9e, the 167 `--help`
+cases of `tests/unit/cli/test_commands.py`. Without `release`: 2,179, against 2,346. No level
+reported an error of collection.
