@@ -10,6 +10,8 @@ names it as left. The half-done update of Codex (`codex-half.json`) is a Codex i
 no version, unless Codex lists Lem with a version that reads.
 """
 
+import glob
+import re
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -35,6 +37,9 @@ COMMAND = "update"
 SEE = "the owner runs `{line}` to see why, and the update again"
 UNREAD_CLAUDE = "update-claude-unreadable"
 UNREAD_CODEX = "update-codex-unreadable"
+# A folder of a package's path that names its Python's minor version, and its glob.
+PYTHON = re.compile(r"python\d+\.\d+")
+PYTHON_GLOB = "python[0-9]*.[0-9]*"
 
 
 class Gathered(msgspec.Struct, frozen=True, kw_only=True):
@@ -58,16 +63,37 @@ def app_of(package: Path) -> App:
 
 def app_now(package: Path) -> str | None:
     """The release of the app that Homebrew's `opt/lem` names now, for the keg that holds the
-    package folder `package`; None when it names none that reads."""
+    package folder `package`; None when it names none that reads. The new keg's package is
+    found under any minor version of Python (`libexec/lib/python3.15/site-packages/lem`), as
+    a formula of the new release may build on another Python than the old keg's."""
     found = paths.keg_of(package)
     if found is None:
         return None
     prefix, keg = found
-    moved = prefix / "opt" / "lem" / package.relative_to(keg)
+    opt = prefix / "opt" / "lem"
+    found_now = (
+        named_now(moved)
+        for moved in sorted(opt.glob(any_python(package.relative_to(keg))))
+    )
+    return next(filter(None, found_now), None)
+
+
+def named_now(package: Path) -> str | None:
+    """The release the package folder `package` names now; None when it names none that
+    reads."""
     try:
-        return release.named(paths.root(moved))
+        return release.named(paths.root(package))
     except Fault:
         return None
+
+
+def any_python(inside: Path) -> str:
+    """The glob of the path `inside` a keg, with each folder that names a minor version of
+    Python (`python3.14`) as any such folder."""
+    return "/".join(
+        PYTHON_GLOB if PYTHON.fullmatch(part) else glob.escape(part)
+        for part in inside.parts
+    )
 
 
 def refused(error: Exception, line: str, code: str) -> Refused:
