@@ -17,6 +17,7 @@ from msgspec.structs import replace
 
 from lem.addons.inbox import body
 from lem.addons.inbox.source import RowFacts
+from lem.app.landing.pull_identity import seen
 from lem.app.owner.said import where_of
 from lem.board.views import where
 from lem.board.views.world import Seen
@@ -24,16 +25,26 @@ from lem.cli import lazy
 from lem.model.owner import merges
 from lem.model.owner.looks import Look, MergeBasis
 from lem.records.landing.record import Landing
-from unit.landing.merges import opened
-from unit.landing.owner_word import SLUG, Shop, minutes, shop
+from unit.landing.merges import facing, opened
+from unit.landing.owner_word import (
+    SLUG,
+    Shop,
+    lem,
+    minutes,
+    owner_merge,
+    seen_as,
+    shop,
+)
 from unit.landing.test_owner_word_proof import in_session, inbox_of, picked
 from unit.landing.worlds import BASE, PULL, READ, TIP, TREE
 
 if TYPE_CHECKING:
+    from datetime import datetime
     from pathlib import Path
 
     import pytest
 
+    from lem.model.landing.world import World
     from lem.records.landing.repair import OwnerRepair
     from lem.records.record import Record
 
@@ -177,3 +188,42 @@ def test_criterion_5_a_repair_with_no_commit_gives_his_merge_question_back_with_
     assert found.ended.why == NO_COMMIT
     assert merge[0].since == found.ended.at
     assert builders(made.record()) == [(JOB, False)]
+
+
+def at_now(made: Shop, monkeypatch: pytest.MonkeyPatch, moment: datetime) -> None:
+    """Every read of the world in the landing gives the open pull request of `made` on
+    origin's base, as `shop` gives it, at the moment `moment`."""
+    tree = made.git.tree(made.checkout, made.base)
+
+    def gathered(*_: object, **__: object) -> World:
+        pull = seen(made.pull())
+        return facing(pull=pull, base=made.base, base_tree=tree, now=moment)
+
+    seen_as(monkeypatch, gathered)
+
+
+def test_a_merge_word_from_before_his_repair_merges_nothing_after_it_ended_with_no_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Review 1, must-fix 1: he typed "ok, merge it" after the merge call, then his repair at
+    10:25, whose builder committed nothing (`--none` at 10:35). His Repair answered that merge
+    word, so `lem land merge --by owner --typed` on it is refused and merges nothing; a word he
+    typed after the end merges the tip."""
+    made = called(tmp_path, monkeypatch)
+    talk = in_session(made, monkeypatch, SLUG)
+    talk.typed(minutes(15), "ok, merge it")
+    talk.typed(minutes(20), MESSAGE)
+    at_now(made, monkeypatch, minutes(25))
+    begun = repair(capsys, made, "--tip", TIP, "--typed", SENTENCE)
+    at_now(made, monkeypatch, minutes(35))
+    ended = repair(capsys, made, "--none", NO_COMMIT)
+    assert (begun[0], ended[0]) == (0, 0), (begun, ended)
+    said = lem(capsys, made.checkout, *owner_merge("--typed", "ok, merge it"))
+    assert (said["code"], said["ok"]) == (1, False), said
+    assert said["refusal"]["code"] == "owner-word-typed", said
+    assert made.forge.merge_calls == []
+    assert made.pull().state == "open"
+    talk.typed(minutes(40), "merge it now")
+    said = lem(capsys, made.checkout, *owner_merge("--typed", "merge it now"))
+    assert said["ok"] is True, said
+    assert made.pull().state == "merged"
