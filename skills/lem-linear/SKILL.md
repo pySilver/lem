@@ -109,8 +109,9 @@ A session can also be cut off between the two: the server took a comment, and th
 written down yet. So each comment of Lem's ends with a line of its own, `lem: SLUG landed`,
 `lem: SLUG dropped` or `lem: SLUG answered`, and before a comment is posted, `list_comments` on the ticket is read for
 that line. When it is there, the comment was posted: write the step down and post nothing. A
-status change needs no such line, because a ticket that already has the status is left as it
-is.
+comment that ends with `lem: SLUG landed` counts only when it also names this task's pull request
+or landed range ("land", step 1). A status change needs no such line, because a ticket that
+already has the status is left as it is.
 
 ## start
 
