@@ -165,13 +165,17 @@ def test_criterion_5_the_reach_guard_stops_an_edit_of_the_main_checkout_on_anoth
     [
         pytest.param("0.4.1", "0.4.2", "plugin", id="older-plugin"),
         pytest.param("0.4.2", "0.4.1", "app", id="older-app"),
+        pytest.param("0.4.2", "0.4.2", None, id="one-version"),
     ],
 )
 def test_the_line_names_the_half_behind_with_its_update(
-    tmp_path: Path, plugin_version: str, app_version: str, half: str
+    tmp_path: Path, plugin_version: str, app_version: str, half: str | None
 ) -> None:
     plugin, app = manifests(tmp_path, version(plugin_version), version(app_version))
     line = versions.behind(str(plugin), str(app))
+    if half is None:
+        assert line is None
+        return
     names_behind(line, half, {"plugin": plugin, "app": app})
 
 

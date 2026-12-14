@@ -102,6 +102,10 @@ HOLDS = [
         HoldCase(CONFLICTING, world(base=OTHER), due=True),
         id="c009-moved-base-conflicting-start",
     ),
+    pytest.param(
+        HoldCase(with_criteria(full(), digest="d2"), world(), due=True),
+        id="c018-criteria-changed-since-the-run",
+    ),
 ]
 
 
@@ -332,6 +336,9 @@ PLANS = [
     ),
     pytest.param(
         PlanCase(RECORDED, "full", (UNTESTED, TESTED), plan.CODE), id="c023-other-order"
+    ),
+    pytest.param(
+        PlanCase(RECORDED, "small", (TESTED, UNTESTED), "track"), id="c023-other-size"
     ),
     pytest.param(
         PlanCase(CHANGED, "full", (TESTED, REFIGURED), None),

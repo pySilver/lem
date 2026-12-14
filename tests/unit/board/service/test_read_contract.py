@@ -1,7 +1,6 @@
 """The board's read contract (rows C186 to C191 of area 12 of the merged list of 2026-12-08): the
-door of each listener before any page, the session act only from this Mac, the routes that only
-read, the pages that open on every state, and a task's files that never reach past the task's
-folder.
+door of each listener before any page, the routes that only read and the pages that open on every
+state, and a task's files that never reach past the task's folder.
 
 Every request goes to the board's own app over one workspace in the test's folder, through
 Starlette's test client or as one ASGI call of the app (`given.asked`) where the client cannot
@@ -42,6 +41,7 @@ LOCAL = f"http://127.0.0.1:{MAIN}"
 OWN = f"127.0.0.1:{MAIN}".encode()
 # The address to open, which the Shield's line of a 403 names (`shield.host_refusal`).
 REFUSED = f"http://127.0.0.1:{MAIN}/"
+
 # The routes of the board that may answer a method other than GET and HEAD, each with the
 # methods it may answer. A route of the list need not exist: `/api/busy` is on this branch, and
 # commit 1cdc1ce84 of `main` removes it, after which its line is no longer needed. `/api/update`
@@ -132,6 +132,7 @@ DOOR_ROWS = [
     pytest.param(Knock(hosts(), 403, REFUSED), id="host-missing"),
     pytest.param(Knock(hosts(OWN, OWN), 403, REFUSED), id="host-repeated"),
     pytest.param(Knock(named(OWN.decode()), 200, SLUG), id="host-own"),
+    pytest.param(Knock(hosts(OWN), 200, SLUG), id="host-own-asgi"),
     pytest.param(
         Knock(act("127.0.0.1", "http://other.example"), 403, None),
         id="act-foreign-origin",
@@ -148,13 +149,12 @@ def test_door_lets_in_only_the_request_its_listener_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, knock: Knock
 ) -> None:
     """C186, C187, C188: the door passes the owner's GET with his one login and refuses Funnel,
-    no login, two logins and another login than the owner's; the main listener refuses a
-    missing, a repeated and a foreign `Host` with the Shield's line before any page; a session
-    act from a foreign origin or from a client that is not local gets 403 and its function is
-    not called, which holds the rule, since that function is the act's one writer and a
-    stand-in here; the task's record reads the same, so the door and the route write nothing of
-    it either. The main listener passes its own `Host`, and a session act from this Mac
-    runs."""
+    no login, two logins and another login; the main listener refuses a missing, a repeated and
+    a foreign `Host` with the Shield's line before any page; a session act from a foreign
+    origin or from a client that is not local gets 403 and its function is not called, which
+    holds the rule, since that function is the act's one writer and a stand-in here; the task's
+    record reads the same, so the door and the route write nothing of it either. Each control
+    row gets the page, or the act."""
     door = Door(name=MAC, port=DOOR, owner=OWNER, reread=lambda before: before)
     board = made(tmp_path, door if knock.door else None)
     before = tasks.create(board.state, noted("The task opened.")(record(SLUG)))

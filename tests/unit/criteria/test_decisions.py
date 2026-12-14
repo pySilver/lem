@@ -343,6 +343,7 @@ LADDER = [
         ("decision-form", ()),
         id="C107-chose-not-the-one-pick",
     ),
+    pytest.param(by_the_experts(REDIS, REDIS), (TAKEN, (1,)), id="C107-experts-agree"),
     pytest.param(brief_used_twice, ("decision-form", (1,)), id="C108-brief-used-twice"),
 ]
 

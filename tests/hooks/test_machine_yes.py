@@ -1,7 +1,7 @@
 """The correction hook's read of the machine's yes and the app's: the hook's machine tables are
-the tables the app gives to the machine's file alone, and the two say yes to the same machine
-files. On a file the hook reads as a yes and the app refuses, the worker the hook starts sends
-nothing and leaves no file (`addons/corrections/worker.py`)."""
+the tables the app gives to the machine's file alone, and the two say yes to the same files. On
+a file the hook reads as a yes and the app refuses, the worker the hook starts sends nothing and
+leaves no file (`addons/corrections/worker.py`)."""
 
 import json
 import tomllib
@@ -30,6 +30,7 @@ MACHINE_FILES = {
     "unknown-table": (f"{YES}[tools]\nwebrev = true\n", False),
     "table-of-another-file": (f"{YES}[seats]\nreviewer = 'codex/a:high'\n", False),
     "unknown-key-of-corrections": (f"{YES}send = true\n", False),
+    "collect-as-a-word": ("[corrections]\ncollect = 'yes'\n", False),
 }
 
 
