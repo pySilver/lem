@@ -37,20 +37,23 @@
     </picture>
   </div>
   <div class="words">
-    <h1 class="lead">Come back to a <span class="marker">reviewed pull request</span>.</h1>
-    <p class="for">Describe the change. A team of agents takes it from there.</p>
-    <p class="sub">Lem builds, tests and reviews it in your repository, and asks for you only when it must. Every call it makes is written down.</p>
-    <div class="install" aria-label="Install">
-      <div class="cmd"><code>brew install pySilver/tap/lem</code><button class="copy" type="button">Copy</button></div>
-      <div class="cmd"><code>claude plugin marketplace add pySilver/lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
-      <div class="cmd"><code>claude plugin install lem@lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
+    <div class="pitch">
+      <h1 class="lead">Come back to a <span class="marker">reviewed pull request</span>.</h1>
+      <p class="for">You don’t have to be your coding agent’s only reviewer.</p>
+      <p class="sub">Describe the change. Lem puts a team of agents to work in your repository. It asks a fresh agent to check the work and calls you back only when it needs you.</p>
+      <p class="actions">
+        <a class="button primary" href="docs/">Read the docs</a>
+        <a class="button" href="docs/install/">Install, step by step</a>
+      </p>
     </div>
-    <p class="needs">Lem needs a Mac and a GitHub repository, and runs in <a href="https://agterm.com">agterm</a>; <a href="docs/install/">Install</a> lists the rest. Run the first line once. For Claude Code, run the other two in your repository, then type <code>/lem init</code>. On Codex? <a href="docs/install/#set-up-codex">Set it up here</a>.</p>
-    <p class="where"><span class="green">1,740 tests passed</span> on one of Lem’s own pull requests, and Lem still said <span class="not-green">not green</span>. <a href="#built">Here’s why.</a></p>
-    <p class="actions">
-      <a class="button primary" href="docs/">Read the docs</a>
-      <a class="button" href="docs/install/">Install, step by step</a>
-    </p>
+    <div class="setup">
+      <div class="install" aria-label="Install">
+        <div class="cmd"><code>brew install pySilver/tap/lem</code><button class="copy" type="button">Copy</button></div>
+        <div class="cmd"><code>claude plugin marketplace add pySilver/lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
+        <div class="cmd"><code>claude plugin install lem@lem <span class="word">--scope</span> project</code><button class="copy" type="button">Copy</button></div>
+      </div>
+      <p class="needs">Lem needs a Mac and a GitHub repository, and runs in <a href="https://agterm.com">agterm</a>; <a href="docs/install/">Install</a> lists the rest. Run the first line once. For Claude Code, run the other two in your repository, then type <code>/lem init</code>. On Codex? <a href="docs/install/#set-up-codex">Set it up here</a>.</p>
+    </div>
   </div>
 </section>
 
@@ -90,103 +93,130 @@
       <stop offset=".82" stop-color="var(--you)" stop-opacity=".2"/>
       <stop offset="1" stop-color="var(--bg)"/>
     </linearGradient>
-    <g id="ground">
-      <path d="M3 73Q25 70 42 60T84 60Q125 72 147 60L157 75Z" fill="var(--accent-ink)" opacity=".10"/>
-      <path d="M0 74Q57 66 160 74V83Q74 91 0 81Z" fill="url(#field)"/>
-      <path d="M29 77l-2-4m6 4v-6m4 5 2-3m85 6-1-4m4 3 2-6" class="sketch" opacity=".5"/>
-    </g>
-    <g id="wire">
-      <path d="M4 13Q76 29 156 13" class="cord"/>
-      <use href="#pin" x="80" y="21"/>
-    </g>
   </defs>
 </svg>
 
 <div class="stories">
+  <section class="review" aria-labelledby="review">
+    <div class="story spread">
+      <h2 id="review">From your request to a pull request</h2>
+      <p>Say you want gift notes in an order export. Before you approve the criteria, you see <a href="#approve">what happens to an order without a note</a>.</p>
+    </div>
+    <ol class="people">
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M60 4Q51 19 50 39 M70 4Q71 22 77 39"/>
+          <use href="#pin" x="60" y="4"/><use href="#pin" x="70" y="4"/>
+          <use href="#agent" transform="translate(37 81)"/>
+          <use href="#agent" transform="translate(90 81) scale(-1 1)"/>
+          <use href="#sheet" transform="translate(51 48)"/>
+        </svg>
+        <h3><a href="#approve">Your request</a></h3>
+        <p>“Export gift notes.”</p>
+      </li>
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M46 4Q38 22 36 39 M71 4Q73 24 78 39"/>
+          <use href="#pin" x="46" y="4"/><use href="#pin" x="71" y="4"/>
+          <use href="#agent" transform="translate(23 81)"/>
+          <use href="#agent" transform="translate(91 81) scale(-1 1)"/>
+          <g class="sketch">
+            <path d="M45 45H70V64H45Z M45 50H70 M51 55l-3 2 3 2 M64 55l3 2-3 2 M59 54l-3 7"/>
+          </g>
+        </svg>
+        <h3>Builder and tester</h3>
+        <p>Add and test the column.</p>
+      </li>
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M56 4Q61 23 62 39"/>
+          <use href="#pin" x="56" y="4"/>
+          <use href="#agent" transform="translate(75 81) scale(-1 1)"/>
+          <g class="sketch">
+            <circle cx="39" cy="50" r="9"/><path d="M45 57 54 66 M35 50l3 3 5-6"/>
+          </g>
+        </svg>
+        <h3>Fresh reviewer</h3>
+        <p>Check the empty cell.</p>
+      </li>
+      <li>
+        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
+          <path class="cord" d="M50 4Q58 20 62 39"/>
+          <use href="#pin" x="50" y="4"/>
+          <use href="#agent" transform="translate(75 81) scale(-1 1)"/>
+          <use href="#pull" transform="translate(28 43)"/>
+        </svg>
+        <h3><a href="#built">Pull request</a></h3>
+        <p>Green or <span class="not-green">not green</span>, and why.</p>
+      </li>
+    </ol>
+
+    <div class="spread">
+      <div class="story">
+        <p>A rename can take the <a href="docs/flow/#the-fast-track">fast track</a> with one builder. On the <a href="docs/flow/#the-standard-track">standard track</a>, one agent writes the code and another writes the tests. Agents debate a risky plan before they build.</p>
+        <p>Each <a href="docs/settings/#seats">role</a> can use its own agent and model. One model family can write the code and another can review it.</p>
+      </div>
+      <div class="story">
+        <p><strong class="marker">The tests get checked too.</strong> A fresh reviewer checks that each acceptance test fails on the old code for the right reason. Every criterion needs a test or a reason to go without one.</p>
+        <p>Your repository sets the rules. A branch can’t loosen them. The pull request tells you what, if anything, blocks the merge. A <a href="docs/merge/">merge agent</a> reads it and the diff.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-study" aria-labelledby="built">
+    <div class="story">
+      <h2 id="built">Lem builds Lem</h2>
+    </div>
+    <div class="spread">
+      <div>
+        <div class="two-readings">
+          <div class="contrast">
+            <p class="label">Final checks</p>
+            <p class="passed">1,740 passed</p>
+          </div>
+          <svg viewBox="0 0 124 98" aria-hidden="true">
+            <path class="cord" d="M1 34Q55 36 123 26 M66 32Q64 37 61 47"/>
+            <use href="#pin" x="66" y="32"/>
+            <use href="#agent" transform="translate(48 89)"/>
+            <use href="#pull" transform="translate(68 50)"/>
+          </svg>
+          <div class="contrast">
+            <p class="label"><a href="https://github.com/pySilver/lem/pull/355">pySilver/lem#355</a></p>
+            <p class="not-green">Not green.</p>
+          </div>
+        </div>
+        <p class="reason">Lem ran this task without the owner. It wrote down what the change had to do and <strong class="accent">approved that list itself.</strong> The decision to merge went back to the owner.</p>
+        <p class="source"><a href="https://github.com/pySilver/lem/commits/main/">202+ of Lem’s own pull requests</a> merged.</p>
+      </div>
+      <div class="story">
+        <h3>Why throw out a test that passed?</h3>
+        <p>A new test failed on the old code and passed on the branch. The reviewer spotted why. Both versions rejected a draft review. Only the error code changed. Lem dropped the test.</p>
+        <details class="paper receipt">
+          <summary>Compare the two results</summary>
+          <table>
+            <thead><tr><th>Version</th><th>Result</th><th>Error code</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Old code</th><td>Refused</td><td><code>review-file</code></td></tr>
+              <tr><th scope="row">Branch</th><td>Refused</td><td><code>early-answer</code></td></tr>
+            </tbody>
+          </table>
+          <p><a href="https://github.com/pySilver/lem/blob/5ff1581862bc984c6f0e4cf0ced0e57d3617e9bb/docs/plans/2026-12-12-first-read-starts-with-the-checks.md?plain=1#L32-L33">Read the rule the test had to prove.</a></p>
+          <p>The change lets the fast track’s reviewer start while the checks run. Two model families reviewed it independently. The second caught a bug that let two test runs fight over one port.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="routine" aria-labelledby="routine">
   <div class="story">
     <h2 id="routine">Leave routine decisions to Lem</h2>
-  </div>
-
-  <div class="part difference">
-    <div class="story">
-      <h3 id="difference">Nobody grades their own homework</h3>
-      <p>A lone coding agent writes the code, tests it and calls it done. You become the only reviewer, and every doubt waits for you.</p>
-      <p>Lem splits the job between <strong class="marker">agents that check each other.</strong></p>
-    </div>
-
-    <ul class="examples">
-      <li>
-        <a href="#focus">
-          <svg viewBox="0 0 160 92" aria-hidden="true">
-            <use href="#ground"/>
-            <use href="#wire"/>
-            <path d="M80 21Q76 27 81 36" class="cord"/>
-            <use href="#agent" transform="translate(49 75) scale(.92)"/>
-            <use href="#agent" transform="translate(113 76) scale(-.84 .84)"/>
-            <path d="M57 33q13-4 23 3 10-7 23-3v29q-13-4-23 3-10-7-23-3Z" class="object"/>
-            <path d="M80 37v28M63 40l11 2m-11 5 11 2m-11 5 6 1m17-6 4 4 8-11" class="sketch"/>
-          </svg>
-          <h4>Your rules settle it</h4>
-        </a>
-        <p><strong class="accent">Your rules and tests</strong> answer first. A close call goes to a panel of agents, not to you.</p>
-      </li>
-      <li>
-        <a href="#approve">
-          <svg viewBox="0 0 160 92" aria-hidden="true">
-            <use href="#ground"/>
-            <use href="#wire"/>
-            <path d="M80 21 66 31m14-10 26 10" class="cord"/>
-            <rect x="57" y="30" width="57" height="41" rx="4" class="object"/>
-            <path d="M58 42h55M58 56h55M77 42v28M64 36h18M64 49h6m-6 14h6m13-14h20" class="sketch"/>
-            <rect x="77" y="56" width="36" height="14" fill="var(--you)" fill-opacity=".16" stroke="var(--you)" stroke-width="2"/>
-            <use href="#agent" transform="translate(44 77) scale(.9)"/>
-          </svg>
-          <h4>You know what you approve</h4>
-        </a>
-        <p>Before you approve a larger task’s criteria, you get a short page: the decision on top, then one real example.</p>
-      </li>
-      <li>
-        <a href="#review">
-          <svg viewBox="0 0 160 92" aria-hidden="true">
-            <use href="#ground"/>
-            <use href="#wire"/>
-            <path d="M80 21 63 29" class="cord"/>
-            <rect x="43" y="29" width="41" height="43" rx="3" class="object"/>
-            <path d="M50 38h9m-5 10v8m-4-4h8m7-14h11m-26 25h18" class="sketch"/>
-            <circle cx="83" cy="50" r="15" class="object"/>
-            <path d="M94 61l12 12" class="sketch" stroke-width="4"/>
-            <path d="M76 50l5 5 9-11" class="sketch"/>
-            <use href="#agent" transform="translate(114 76) scale(-.95 .95)"/>
-          </svg>
-          <h4>The tests get checked too</h4>
-        </a>
-        <p>A fresh reviewer makes sure each acceptance test fails on the old code for the right reason.</p>
-      </li>
-      <li>
-        <a href="#built">
-          <svg viewBox="0 0 160 92" aria-hidden="true">
-            <use href="#ground"/>
-            <use href="#wire"/>
-            <path d="M80 21 80 38M42 19 42 35m76-16v16" class="cord"/>
-            <circle cx="42" cy="49" r="15" class="object passed"/>
-            <path d="M35 49l5 5 9-11" class="sketch passed"/>
-            <circle cx="118" cy="49" r="15" class="object not-green"/>
-            <path d="M118 41v10m0 5v1" class="sketch not-green"/>
-            <use href="#agent" transform="translate(67 78)"/>
-          </svg>
-          <h4>Green means green</h4>
-        </a>
-        <p>If a task ran without you and Lem approved its criteria, the pull request says <span class="not-green">not green</span> and tells you why.</p>
-      </li>
-    </ul>
   </div>
 
   <div class="part spread attention">
     <div class="story">
       <h3 id="focus">Keep your place</h3>
       <p>Lem works in its own sessions and <strong class="marker">never steals your focus.</strong> Once you agree on what to build, <strong class="emphasis">the build asks you nothing.</strong></p>
-      <p>Open choices go to agents that vote, argue both sides or call in experts. Lem writes down what it picked.</p>
+      <p><strong class="accent">Your rules and tests</strong> settle routine questions. On a close call, a panel of agents votes. Agents can argue both sides or ask experts. Lem writes down what it picked.</p>
       <p>It stops before a step that can’t be undone, or when no option keeps what you approved.</p>
     </div>
 
@@ -278,101 +308,6 @@
     </div>
   </div>
   </section>
-
-  <section class="review" aria-labelledby="review">
-    <div class="story">
-      <h2 id="review">Who checks the work</h2>
-      <p><strong class="emphasis">Your repository decides</strong> what gets checked and what must never break. A branch can’t loosen that.</p>
-      <p>Every <a href="docs/settings/#seats">seat</a> can run <strong class="accent">its own agent and model:</strong> one family writes, another reviews.</p>
-      <p>A plain rename can take the <a href="docs/flow/#the-fast-track">fast track</a>. Bigger work takes the <a href="docs/flow/#the-standard-track">standard track</a>, where every criterion needs <strong class="marker">a test or a reason.</strong></p>
-    </div>
-    <ol class="people">
-      <li>
-        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
-          <path class="cord" d="M60 4Q51 19 50 39 M70 4Q71 22 77 39"/>
-          <use href="#pin" x="60" y="4"/><use href="#pin" x="70" y="4"/>
-          <use href="#agent" transform="translate(37 81)"/>
-          <use href="#agent" transform="translate(90 81) scale(-1 1)"/>
-          <use href="#sheet" transform="translate(51 48)"/>
-        </svg>
-        <h3>Careful plan</h3>
-        <p>A risky plan is argued out before any code. The two sides can be different models.</p>
-      </li>
-      <li>
-        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
-          <path class="cord" d="M46 4Q38 22 36 39 M71 4Q73 24 78 39"/>
-          <use href="#pin" x="46" y="4"/><use href="#pin" x="71" y="4"/>
-          <use href="#agent" transform="translate(23 81)"/>
-          <use href="#agent" transform="translate(91 81) scale(-1 1)"/>
-          <g class="sketch">
-            <path d="M45 45H70V64H45Z M45 50H70 M51 55l-3 2 3 2 M64 55l3 2-3 2 M59 54l-3 7"/>
-          </g>
-        </svg>
-        <h3>Builder and tester</h3>
-        <p>On the standard track, one agent writes the code and another writes the tests.</p>
-      </li>
-      <li>
-        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
-          <path class="cord" d="M56 4Q61 23 62 39"/>
-          <use href="#pin" x="56" y="4"/>
-          <use href="#agent" transform="translate(75 81) scale(-1 1)"/>
-          <g class="sketch">
-            <circle cx="39" cy="50" r="9"/><path d="M45 57 54 66 M35 50l3 3 5-6"/>
-          </g>
-        </svg>
-        <h3>Fresh reviewer</h3>
-        <p>Checks that each acceptance test fails on the old code for the right reason.</p>
-      </li>
-      <li>
-        <svg class="portrait" viewBox="0 0 116 96" aria-hidden="true">
-          <path class="cord" d="M50 4Q58 20 62 39"/>
-          <use href="#pin" x="50" y="4"/>
-          <use href="#agent" transform="translate(75 81) scale(-1 1)"/>
-          <use href="#pull" transform="translate(28 43)"/>
-        </svg>
-        <h3>Merge agent</h3>
-        <p>Reads every pull request Lem opens, and its diff, before the <a href="docs/merge/">merge</a>.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section class="case-study" aria-labelledby="built">
-    <div class="story">
-      <h2 id="built">Lem builds Lem</h2>
-    </div>
-    <div class="two-readings">
-      <div class="contrast">
-        <p class="label">Final checks</p>
-        <p class="passed">1,740 passed</p>
-      </div>
-      <svg viewBox="0 0 124 98" aria-hidden="true">
-        <path class="cord" d="M1 34Q55 36 123 26 M66 32Q64 37 61 47"/>
-        <use href="#pin" x="66" y="32"/>
-        <use href="#agent" transform="translate(48 89)"/>
-        <use href="#pull" transform="translate(68 50)"/>
-      </svg>
-      <div class="contrast">
-        <p class="label"><a href="https://github.com/pySilver/lem/pull/355">pySilver/lem#355</a></p>
-        <p class="not-green">Not green.</p>
-      </div>
-    </div>
-    <p class="reason"><strong class="accent">Lem had approved the criteria on its own,</strong> so it handed the merge back.</p>
-    <p class="source">Lem is built with Lem: <a href="https://github.com/pySilver/lem/commits/main/">202+ of its own pull requests</a> merged.</p>
-    <details class="paper receipt">
-      <summary>What the reviewers caught</summary>
-      <p>This change lets the fast track’s reviewer start while the checks run. Agents from two model families reviewed it, each on its own.</p>
-      <p>The second family found a locking bug: two test runs could fight over one port.</p>
-      <p>A new test failed on the old code and passed on the branch. It looked right.</p>
-      <table>
-        <thead><tr><th>Version</th><th>Result</th><th>Error code</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Old code</th><td>Refused</td><td><code>review-file</code></td></tr>
-          <tr><th scope="row">Branch</th><td>Refused</td><td><code>early-answer</code></td></tr>
-        </tbody>
-      </table>
-      <p><a href="https://github.com/pySilver/lem/blob/5ff1581862bc984c6f0e4cf0ced0e57d3617e9bb/docs/plans/2026-12-12-first-read-starts-with-the-checks.md?plain=1#L32-L33">The reviewer asked why.</a> Both versions refused the draft, only with a different error code. The test proved no fix, so Lem dropped it.</p>
-    </details>
-  </section>
 </div>
 
 <section class="board-story" aria-labelledby="parallel">
@@ -460,10 +395,12 @@
 </section>
 
 <section class="board-story waits" aria-labelledby="board">
-  <div class="story">
+  <div class="story spread">
     <h2 id="board">What waits for you</h2>
-    <p>One <a href="docs/board/">board</a> shows your active tasks and who acts next. A merge that is yours says <strong class="emphasis"><span class="green">green</span> or <span class="not-green">not green</span></strong>, and why.</p>
-    <p>Read the review and approve the merge from your <a href="docs/phone/">phone</a>.</p>
+    <div>
+      <p>One <a href="docs/board/">board</a> shows your active tasks and who acts next. A merge that is yours says <strong class="emphasis"><span class="green">green</span> or <span class="not-green">not green</span></strong>, and why.</p>
+      <p>Read the review and approve the merge from your <a href="docs/phone/">phone</a>.</p>
+    </div>
   </div>
 
 <figure class="showcase">
@@ -531,6 +468,7 @@
 </main>
 
 <footer>
+  <p>For agents · <a href="llms.txt">llms.txt</a> · <a href="llms-full.txt">llms-full.txt</a></p>
   <p>Lem has the <a href="https://github.com/pySilver/lem/blob/main/LICENSE">MIT License</a>.</p>
   <p><a href="https://github.com/pySilver/lem">Lem on GitHub</a></p>
 </footer>
