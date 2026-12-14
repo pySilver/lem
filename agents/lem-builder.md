@@ -145,7 +145,8 @@ For every builder, unless its job above says otherwise:
    an agent writes says `worth: later`, one the owner asks it to file too. Only an item a person
    writes by hand may say `worth: no` in place of `worth: later`, with the optional last line
    `Decided against: REASON`, as `Decided against: only a reader of the code meets it`. When a
-   file of that name holds another defect, add the stem of the `where` to the slug. The items go on the task's branch, in a commit of their own (`docs(backlog): ...`).
+   file of that name holds another defect, add the stem of the `where` to the slug. The items go
+   on the task's branch, in a commit of their own (`docs(backlog): ...`).
 7. **You ask nobody.** A decision the plan did not take, you take and write in your report with
    its reason, while the criteria stay true. A choice that would change a criterion, whose options
    each cost a person something, or that only the owner can answer, is not yours: commit what
