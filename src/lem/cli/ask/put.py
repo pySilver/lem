@@ -1,6 +1,6 @@
 """`lem ask put`: put a question to the owner, written once as Markdown.
 
-    lem ask put SLUG --file FILE [--explainer NAME] [--replaces QUESTION_ID]
+    lem ask put SLUG --file FILE [--explainer NAME] [--mockup NAME] [--replaces QUESTION_ID]
     lem ask put SLUG --criteria [--cards FILE] [--explainer NAME]
 
 FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking the reviewer
@@ -39,6 +39,16 @@ file is not there is refused (`explainer-missing`).
 The stored question holds one line under its title, "Explainer:" with the board's link (its address
 at the Mac for an ask in the session, on the tailnet for the Inbox) and the page's absolute path; an
 ask of the Inbox attaches the page.
+
+`--mockup NAME` is a version of the mockup the owner tries before his criteria, `mockup-N.html` at
+the top of the task's folder, with made-up data and the words "Mockup, not the product" on it, at
+most 2,097,152 bytes; a version of another name, or one that is not there, past that size or with
+no such words, is refused, and nothing is written. FILE then holds one `:::question` block, "Is the
+mockup right?", whose options are `Change it`, `It is right` and `Cancel the task`. The ask is a
+page, a talk's page in a talk, and its Inbox message attaches the version. The owner's notes on the
+version with no pick are his answer "Change it" with those notes, on a page and in the Inbox, and
+Lem withdraws the question the Inbox still holds open then; a pick of "Change it" with no note is
+no answer.
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
 decision first: one question with Yes and No, bound to the wait's own question, with Lem's line
@@ -87,6 +97,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     criteria: bool = False
     cards: str | None = None
     explainer: str | None = None
+    mockup: str | None = None
 
 
 def given_of(folder: Path, call: Call) -> criteria_ask.Given:
@@ -112,18 +123,22 @@ def run(call: Call) -> put.Put:
         replaces=call.replaces,
         claude=claude,
         explainer=named,
+        mockup=call.mockup,
     )
     return put.put(folder, call.slug, asked, bound)
 
 
 def fitted(given: Given) -> Given:
-    """Refuse a call that gives both a file and the criteria, or neither, `--replaces` with
-    the criteria, or `--cards` without them."""
+    """Refuse a call that gives both a file and the criteria, or neither, `--replaces` or
+    `--mockup` with the criteria, or `--cards` without them."""
     exactly_one(given, "path", "criteria")
+    criteria = given["criteria"]
     said = None
-    if given["criteria"] and given["replaces"] is not None:
+    if criteria and given["replaces"] is not None:
         said = "--replaces goes with --file: the criteria's ask replaces no card"
-    if not given["criteria"] and given["cards"] is not None:
+    if criteria and given["mockup"] is not None:
+        said = "--mockup goes with --file: the criteria's ask shows no version"
+    if not criteria and given["cards"] is not None:
         said = (
             "--cards goes with --criteria: a session's own ask holds its parts itself"
         )
@@ -157,6 +172,13 @@ COMMAND = click.Command(
             help=(
                 "the explainer page of the ask, the name lem task explainer printed; the "
                 "criteria's page needs one, and an ask of --file that names one is a page"
+            ),
+        ),
+        click.Option(
+            ["--mockup"],
+            help=(
+                "with --file: the version of the mockup the ask shows, mockup-N.html at the "
+                'top of the task\'s folder, marked "Mockup, not the product"'
             ),
         ),
         click.Option(

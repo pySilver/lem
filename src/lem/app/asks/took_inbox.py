@@ -38,7 +38,14 @@ from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread,
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import answering, explain_asked, made, moved_criteria, page_end
+from lem.model.asks import (
+    answering,
+    explain_asked,
+    made,
+    mockup_end,
+    moved_criteria,
+    page_end,
+)
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -48,6 +55,11 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_threads import ThreadMessage
     from lem.records.asks import Ask
     from lem.records.task import Task
+
+# The Inbox's answers to an ask, and whether the Inbox still holds its question open.
+type Versioned = tuple[inbox_read.InboxRead, bool]
+# The Inbox's answers to an ask, and the step that records them.
+type Stepped = tuple[inbox_read.InboxRead, taking.Step]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -78,6 +90,16 @@ class Taking:
         handled = self.handled(ask, read)
         answered = taking.answered(picks, came, handled)
         return partial(explain_asked.step_with, answered, read.explain, handled)
+
+    def notes_on(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[Note, ...]:
+        """His notes on the version `ask` shows: his words in the answer's box with no pick,
+        then his own words in each reply after its message that no `took` handled."""
+        typed = (
+            Note(reply=one.reply, words=one.words) for one in read.faults if one.words
+        )
+        mine = (one for one in self.unhandled if ask.id in one.asks)
+        replied = (note for one in mine for note in inbox_thread.reply_notes(one))
+        return (*typed, *replied)
 
 
 def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -114,10 +136,42 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     return merged(now.where.slug, [criteria, questions_of(now, rest, message)], ())
 
 
-def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
-    """What the Inbox holds for the questions of `ask`, recorded as any ask's."""
+def version_of(now: Taking, ask: Ask, read: inbox_read.InboxRead) -> Versioned:
+    """The Inbox's answer to the version `ask` shows, read by the version's rule
+    (`mockup_end.read`): his notes with no pick are "Change it", his words in the answer's box
+    among them; and whether the Inbox still holds its question open, which Lem withdraws then."""
+    notes = now.notes_on(ask, read)
+    pick = read.picks[0] if read.picks else None
+    reply = notes[-1].reply if notes else None
+    taken = mockup_end.read(
+        ask.questions[0], pick, tuple(one.words for one in notes), reply
+    )
+    versioned = inbox_read.InboxRead(
+        picks=() if taken is None else (taken,),
+        faults=tuple(one for one in read.faults if one.typed is None),
+        explain=read.explain,
+    )
+    return versioned, pick is None and taken is not None
+
+
+def step_of(now: Taking, ask: Ask, message: ThreadMessage) -> Stepped:
+    """The Inbox's answers to the questions of `ask`, and the step that records them: as any
+    ask's, or by the version's rule for the ask of a version (`Ask.mockup`), with the withdrawal
+    of the question the Inbox still holds open after his notes with no pick."""
     read = inbox_read.read_ask(ask, message)
+    if ask.mockup is None:
+        return read, now.step(ask, read)
+    read, held_open = version_of(now, ask, read)
     step = now.step(ask, read)
+    if held_open:
+        step = partial(mockup_end.withdrawn, step, clock.now())
+    return read, step
+
+
+def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
+    """What the Inbox holds for the questions of `ask`, recorded as any ask's, or by the
+    version's rule for the ask of a version."""
+    read, step = step_of(now, ask, message)
     state = places.workspace(now.where.folder).state
     done = taking.wrote(state, now.where.slug, ask.id, step)
     return Took(

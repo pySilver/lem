@@ -22,6 +22,11 @@ command, by the name its shell gives it (`app/sessions/identity.py`: Claude Code
 `CLAUDE_CODE_SESSION_ID`, or `codex:` and Codex's `CODEX_THREAD_ID`), which the server
 compares with the live session's.
 
+An ask put with `--mockup NAME` shows a version of the mockup (`Ask.mockup`): its version passes
+the one check of a version and its file the version's one form, or the put is refused with nothing
+written (`mockup_checks.py`); it is a page, a talk's page in a talk, and its Inbox message attaches
+the version (`model/asks/placed.py`), whose answer has its own reading (`model/asks/mockup_end.py`).
+
 The place is read again in the write that records the ask (`recorded.py`). A task that runs
 without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its
 pull request: the place refuses the ask before its check, with nothing sent or written and no
@@ -31,7 +36,7 @@ Inbox that must run, and refuses it again in the write
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import checked, recorded, send
+from lem.app.asks import checked, mockup_checks, recorded, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
@@ -106,15 +111,30 @@ def kind_of(parsed: Parsed, asked: recorded.Asked) -> Kind:
 def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
     Inbox, which must run then, before anything is written; refused in a task that runs without
-    the owner, a night's too, which asks him nothing."""
+    the owner, a night's too, which asks him nothing, and for a version of the mockup that its
+    one check refuses."""
     workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)
     talk = place.talk_asked(record.task)
     parsed = checked.checked(record, asked.path, text, asked.replaces)
+    version_checked(places.task_folder(workspace.state, slug), slug, (asked, parsed))
     if place.ask_place_of(talk=talk, kind=kind_of(parsed, asked)) == place.IN_INBOX:
         inboxes.running(inbox, talk=talk)
     return put_in_place(workspace, slug, asked, text, inbox)
+
+
+def version_checked(
+    folder: Path, slug: str, given: tuple[recorded.Asked, Parsed]
+) -> None:
+    """Refuse the ask of a version of the mockup, `given` with its checked file, whose version
+    the one check of a version refuses, or whose file is not of the version's one form, before
+    anything is written (`mockup_checks.py`); an ask of no version passes."""
+    asked, parsed = given
+    if asked.mockup is None:
+        return
+    mockup_checks.checked(folder, slug, asked.mockup)
+    mockup_checks.asked(parsed, asked.path)
 
 
 def put_in_place(

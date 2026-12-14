@@ -137,7 +137,10 @@ class Ask(Frozen, frozen=True, kw_only=True):
     of a request or an order; empty for every other ask and for each ask of the release
     before; and whether it is a talk's page (`at_mac`, `model/asks/place.py`): placed in the
     task's Inbox thread, which shows alone over the task's session at the Mac; false for every
-    other ask and for each ask of the release before."""
+    other ask and for each ask of the release before; and the version of the mockup it shows
+    (`mockup`), the name of its file at the top of the task's folder (`mockup-1.html`), whose
+    answer has its own reading (`model/asks/mockup_end.py`), none for every other ask and for
+    each ask of the release before, which reads an ask with the key and leaves it out."""
 
     id: str
     kind: Kind
@@ -164,3 +167,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     explainer: str | None = None
     moved_from: tuple[str, ...] = ()
     at_mac: bool = False
+    mockup: str | None = None
