@@ -158,8 +158,10 @@ your read.
 ## What Lem saw outside the task
 
 The details of the pull request name each defect that an agent found outside the task, under one
-of four headings. A defect is **over the bar** when it occurs today and confuses a user, breaks a
-contract, damages data or costs money.
+of four headings. A defect is **over the bar** when a realistic input now confuses a user, breaks a
+contract, loses work, damages data or costs money. A defect is also over the bar when you ask for
+its item. An input is realistic when a record or a run shows it, or when it is the normal path of
+a feature in use. A chain of rare conditions that no record shows is not realistic.
 
 - **Fixed on the way**: a cheap defect: text that does not run, or a finding of a check that its
   next run shows fixed. Text that does not run is a comment, a docstring or a sentence of a
@@ -175,10 +177,15 @@ contract, damages data or costs money.
   review whose item the branch removed, a should of the change too: its line ends with "fixed
   in this change by COMMIT", or gives your reason after `under:`.
 
-An example of a line for a defect under the bar:
+A builder or the polish pass writes a line for a defect under the bar. Its title tells who meets
+the input, how it occurs, what happens and what limits the harm. Jev reads the line only up to
+`under:`. The reason after `under:` tells why the defect stays under the bar. The review
+gives the same facts in the description of each new defect that it finds, and Jev reads that
+description too. An example of a line:
 
-> - `src/app/views.py:title`: the tooltip repeats the column name; under: only a reader of the
->   HTML meets it; Jev: 0.31
+> - `src/app/views.py:title`: a person who reads the page's HTML finds a `title` attribute that
+>   repeats the column's name, and the page itself shows the name once; under: it confuses no
+>   user of the page; Jev: 0.31
 
 When the branch removes the item of a finding of its review, the landing stops before the pull
 request (`item-gone`) until the session of the task does one of these:
