@@ -18,7 +18,7 @@ With Lem, a second agent reviews the change.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/problem-dark.svg">
-  <img src="assets/problem-light.svg" alt="A lone agent writes, tests and approves its own code, so you are the only reviewer. With Lem, a fresh agent reviews the change and sends defects back to the builders before you read the reviewed pull request." width="720">
+  <img src="assets/problem-light.svg" alt="A lone agent writes, tests and approves its own code, so you are the only reviewer. With Lem, a fresh agent reviews the change and sends defects back to the builders before you read the reviewed pull request." width="432">
 </picture>
 
 ## How Lem helps

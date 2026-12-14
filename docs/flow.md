@@ -8,24 +8,12 @@ To correct the first line, tell Lem in your own words. For example, say “take 
 Each task gets its own session for the build and its own Git worktree.
 A picture you paste with the request goes to the task. Say “hand off” for a fresh session at any time.
 
-```mermaid
----
-config:
-  flowchart:
-    rankSpacing: 26
-    nodeSpacing: 16
----
-flowchart TD
-  request["Your request"] -->|"Fast track"| go["Go?"]
-  request -->|"Standard track"| talk["Interview if needed"]
-  go -->|"y or careful"| one["One builder"]
-  go -->|"n"| talk
-  talk --> criteria["Acceptance criteria"]
-  criteria --> plan["Plan and build"]
-  one --> checks["Checks and review"]
-  plan --> checks
-  checks --> pr["Pull request"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+    <img src="assets/flow-light.svg" width="378" alt="On the fast track, Lem asks “Go?” Answer “y” or “careful” for one builder, or “n” for the standard track. The standard track includes an interview if needed, acceptance criteria, a plan and a build. Both tracks end with checks, a review and a pull request.">
+  </picture>
+</p>
 
 ## The fast track
 
