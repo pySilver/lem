@@ -14,18 +14,27 @@ review counts its rounds from the repair's moment (`review_due.since`), at least
 merge of its tip is his again, whatever `branch.land` says now (`ENDED`, decision 13 of the task),
 and an approval of his from before the repair does not stand for it, so that his merge question
 goes to him once more.
+
+The writes of `lem land repair` (`app/landing/owner_repair.py`, task 2) are here too: his repair,
+with the start of its builder's span when it has his words (`begun`); his words on a repair that
+waited for them, with that start (`filled`); and its end with no commit, with the end of that
+span (`closed`).
 """
 
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.landing.world import Due
 from lem.model.task import span_forms, spans
 from lem.records.landing.record import Landing
+from lem.records.landing.repair import RepairEnded
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.landing.repair import OwnerRepair
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
 
 # The job of the span of the builder of his repair, which the write of his repair with what to
@@ -143,3 +152,52 @@ def refusal(record: Record, *, owner: bool) -> Refusal | None:
         f'commits nothing, lem land repair {slug} --none "REASON" ends it, and the owner\'s '
         "merge of the tip is his again",
     )
+
+
+def begun(record: Record, *, repair: OwnerRepair) -> Record:
+    """The record with his repair `repair`, and, when it holds his words of what to repair,
+    the start of the span of its builder at its moment: the one write of `lem land repair`.
+    A repair with no words of his starts no builder: the question of what to repair waits."""
+    landing = record.landing or Landing()
+    kept = replace(landing, repairs=(*landing.repairs, repair))
+    made = replace(record, landing=kept)
+    return made if repair.what is None else building(made, repair.at)
+
+
+def filled(record: Record, *, what: str, proof: OwnerWord, now: Moment) -> Record:
+    """The record with his words `what` of what to repair on his repair of the proposed tip
+    that waited for them, with the proof of his word that gave them (`proof`, his answer to
+    the question of what to repair), and the start of the span of its builder at `now`."""
+    found = running(record.landing or Landing())
+    if found is None or found.what is not None:
+        return record
+    made = swapped(record, found, replace(found, what=what, proof=proof))
+    return building(made, now)
+
+
+def closed(record: Record, *, why: str, now: Moment) -> Record:
+    """The record with his repair of the proposed tip ended at `now` with no commit, for the
+    builder's reason `why`, and the span of its builder ended at `now` when it is still open:
+    the one write of `lem land repair SLUG --none`."""
+    found = running(record.landing or Landing())
+    if found is None:
+        return record
+    gone = RepairEnded(at=now, why=why)
+    made = swapped(record, found, replace(found, ended=gone))
+    at = spans.open_at(made.task.spans, "builder", BUILDER)
+    return made if at is None else spans.closed(made, at, now)
+
+
+def building(record: Record, now: Moment) -> Record:
+    """The record with the span of the builder of his repair started at `now`."""
+    given = span_forms.Given(name="builder", edge="start", job=BUILDER)
+    return spans.started(record, given, now)
+
+
+def swapped(record: Record, old: OwnerRepair, new: OwnerRepair) -> Record:
+    """The record with the newest repair equal to `old` replaced by `new`."""
+    landing = record.landing or Landing()
+    repairs = list(landing.repairs)
+    found = [at for at, one in enumerate(repairs) if one == old]
+    repairs[found[-1]] = new
+    return replace(record, landing=replace(landing, repairs=tuple(repairs)))

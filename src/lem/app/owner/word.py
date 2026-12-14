@@ -3,7 +3,8 @@ this task, since this moment (`docs/plans/2026-12-11-owner-word-and-builder-reac
 task 1; criteria 2 to 5, decisions 4, 5, 24, 28 and 30).
 
 A command that acts in his name (his merge, his answer to the review's stop, his decision on a
-breaker, his yes or No to the criteria, his answer to a question of the talk) gives one of two
+breaker, his yes or No to the criteria, his answer to a question of the talk, his repair at the
+merge call) gives one of two
 proofs, and the call names the act (`Act`): its task, its kind, the moment Lem put it to him, the
 option it carries out, and the act in a refusal's words.
 
@@ -20,8 +21,9 @@ of the criteria, which `lem ask page` read in Lem's own process and kept on the 
 (`word_page.py`; decisions 39 and 40).
 
 The check returns his word to keep (`records.owner_word.OwnerWord`), or refuses with what it
-searched. A call with no proof is refused with both proofs named, and the session asks him when
-it has neither (criterion 1).
+searched; for his repair at the merge call, it gives his own words of what to repair beside it
+(`heard_words`). A call with no proof is refused with both proofs named, and the session asks him
+when it has neither (criterion 1).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -32,7 +34,7 @@ from lem.app.owner.word_page import Paged, page_word
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_messages import Put
 from lem.records.base import Frozen, Moment, Slug
-from lem.records.owner_word import shown
+from lem.records.owner_word import OwnerWord, shown
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -40,12 +42,12 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.plannotator_messages import Replies
-    from lem.records.owner_word import OwnerWord
 
 # The acts in his name: his merge, his answer to the review's stop, his decision on a breaker,
-# his yes or No to the criteria, and his answer to a question of the talk. Only a merge takes a
-# standing word, typed in a session that holds no task (criterion 5, decision 5).
-type Kind = Literal["merge", "stop", "breaker", "criteria", "question"]
+# his yes or No to the criteria, his answer to a question of the talk, and his repair at the
+# merge call (`lem land repair`). Only a merge takes a standing word, typed in a session that
+# holds no task (criterion 5, decision 5): a repair takes its moment in every session.
+type Kind = Literal["merge", "stop", "breaker", "criteria", "question", "repair"]
 
 
 class Act(Frozen, frozen=True, kw_only=True):
@@ -71,6 +73,15 @@ class Act(Frozen, frozen=True, kw_only=True):
     # The words a criteria change attributes to the owner in his Inbox reply.
     note: str | None = None
     note_proves: bool = False
+
+
+class Heard(Frozen, frozen=True, kw_only=True):
+    """His word for an act, and his own words of what the act should do (`words`): the whole
+    message of a typed word, the note on his answer that picks the act's option, or his answer
+    to a question with no options; None when his reply gives no such words."""
+
+    word: OwnerWord
+    words: str | None = None
 
 
 class Given(Frozen, frozen=True, kw_only=True):
@@ -110,6 +121,28 @@ def heard(
         port = replies or inbox.bound(folder, environ)
         return word_reply.replied_word(act, given.reply, given.put, port)
     raise missing(act)
+
+
+def heard_words(
+    act: Act,
+    given: Given,
+    *,
+    folder: Path,
+    environ: Mapping[str, str],
+    replies: Replies | None = None,
+) -> Heard:
+    """The owner's word that `given` proves for `act`, as `heard` checks it, with his own
+    words of what the act should do beside it (`Heard.words`): his repair at the merge call,
+    whose builder's job is his words and no agent's
+    (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 2)."""
+    if given.reply is None or given.typed is not None or given.page is not None:
+        found = heard(act, given, folder=folder, environ=environ, replies=replies)
+        return Heard(
+            word=found, words=found.message if found.source == "typed" else None
+        )
+    port = replies or inbox.bound(folder, environ)
+    found, sent = word_reply.replied(act, given.reply, given.put, port)
+    return Heard(word=found, words=word_reply.words_of(act, sent))
 
 
 def missing(act: Act) -> Refusal:

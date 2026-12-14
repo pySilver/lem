@@ -85,7 +85,7 @@ found() {
 space='[[:space:]]'
 lem="(^|[^[:alnum:]_-])lem(\\\\?[\"'])?$space+([^[:space:]]+$space+)*"
 if found "\"agent_id\"$space*:$space*\"[^\"]" && {
-  found "${lem}(land$space+answer|ask$space+took)" || {
+  found "${lem}(land$space+(answer|repair)|ask$space+took)" || {
     found "${lem}criteria$space+approve" && ! found "--(small|read|alone)"
   } || {
     found "${lem}(land$space+merge|decisions$space+log|criteria$space+change)" &&

@@ -14,6 +14,17 @@ if TYPE_CHECKING:
     from lem.model.owner.looks import Look, Rows
     from lem.records.landing.propose import MergeRead
 
+# The key of the row of the question of what to repair, which the Inbox stores under the kind
+# `merge` with the tip, so that the release before reads it
+# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, decision 10 of the
+# task): its own key tells it from the merge question of that tip (`asked_for.repair_put`).
+REPAIR_KEY = "repair:{slug}"
+
+
+def repair_key(slug: str) -> str:
+    """The key of the row of the question of what to repair of the task `slug`."""
+    return REPAIR_KEY.format(slug=slug)
+
 
 def merge_rows(look: Look) -> Rows:
     """The merge review that calls the owner, and the merge that waits for him."""

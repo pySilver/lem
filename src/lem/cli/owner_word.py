@@ -32,6 +32,8 @@ PROOFS = ("typed", "reply")
 type Proof = tuple[str | None, str | None]
 # The check of the proof a call carries, for the act the app names.
 type Hear = Callable[[word.Act], OwnerWord]
+# The same check, with his own words of what the act should do beside his word.
+type HearWords = Callable[[word.Act], word.Heard]
 
 
 def typed_option() -> click.Option:
@@ -69,6 +71,16 @@ def hear(
     given = word.Given(typed=typed, reply=reply, put=put, page=page)
     environ = os.environ
     return partial(word.heard, given=given, folder=folder, environ=environ)
+
+
+def hear_words(folder: Path, proof: Proof, put: Put | None) -> HearWords:
+    """The check of the proof a call carries, as `hear` gives it, which gives his own words
+    of what the act should do beside his word (`word.heard_words`): his repair at the merge
+    call."""
+    typed, reply = proof
+    given = word.Given(typed=typed, reply=reply, put=put)
+    environ = os.environ
+    return partial(word.heard_words, given=given, folder=folder, environ=environ)
 
 
 def since(hear: Hear, moment: Moment) -> Hear:
