@@ -43,6 +43,7 @@ A reply such as “busy” counts as an answer. It cannot change the task to
 - **A merge**. Read why the merge is yours, the reasons for **not green** and any note about a new base.
   Check the review, explainer page and pictures. A `Missing:` line tells you what could not come through and why.
   **Merge** approves [the commit in the question](merge.md#merge-it).
+  **Repair** starts [a repair](merge.md#repair-it) of that commit. **Not now** leaves it open.
 - **Proposals**. Open the [repository review](night.md#the-review) or [scan review](scan.md#the-review-of-the-scan).
   Choose **Keep** or **Drop** for up to five findings. Only **Keep** adds an item to **Backlog**.
 

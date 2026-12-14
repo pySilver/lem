@@ -10,6 +10,12 @@ The `autonomous` label and the notice above the result mean the merge is yours.
 
 - **Checks**. Check the commit and the latest result. A refusal gives the reason.
   A failure names the command and exit code. Open the fold for the command’s full last line.
+- **Review rounds**. Each review line names its round across the task, such as “round 2.”
+  An attempt that no reviewer answered has no round number. The round that read your
+  [repair at the merge](merge.md#repair-it) names its commit and your words, such as
+  “Round 3 read the owner’s repair at the merge (commit e4f5a6b12), ‘the map shows two copies of
+  the legend’: no must-fix.” The results show the newest review, and this round too when it is
+  another round.
 - **Decided without a person**. See who chose what for you and why.
 - **Decided with the owner**. Check your answers about the track, review, plan and brainstorm.
   Run `lem decisions list <task>` for the story of each decision.
