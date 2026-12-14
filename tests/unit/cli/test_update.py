@@ -227,11 +227,13 @@ def test_an_app_that_is_no_keg_gets_the_commands_by_hand_and_no_confirm() -> Non
 @dataclass(frozen=True, kw_only=True)
 class Typed:
     """One `lem update` in a terminal: whether one is there, what the owner answers, the status
-    of GitHub's answer, and the release of the user's install of Lem's plugin."""
+    of GitHub's answer, and the releases of Lem's app and of the user's install of its
+    plugin."""
 
     terminal: bool = True
     answer: str = "y\n"
     status: int = 200
+    app: str = TARGET
     user: str = OLD
 
 
@@ -243,14 +245,47 @@ def github(status: int) -> httpx.MockTransport:
     return httpx.MockTransport(lambda _request: httpx.Response(status, json=listed))
 
 
+# The notes of each release and the commands of the steps, as `lem update` may print them.
+PRINTABLE = frozenset({*(one.body for one in RELEASES), BREW, MARKET, FOR_USER})
+QUESTION = f"Update Lem to {TARGET}?"
+
+
+def asked_of(output: str) -> tuple[list[str], list[str]]:
+    """What `lem update` printed before the owner's yes, of the notes and the commands, and
+    the line of each step that ended after it."""
+    said = output.splitlines()
+    question = next(
+        (index for index, line in enumerate(said) if line.startswith(QUESTION)),
+        len(said),
+    )
+    before = [line.strip() for line in said[:question]]
+    ended = [line for line in said[question:] if line.startswith(("done:", "failed:"))]
+    return [line for line in before if line in PRINTABLE], ended
+
+
 @pytest.mark.parametrize(
-    ("typed", "code", "lines"),
+    ("typed", "code", "shown", "lines"),
     [
-        pytest.param(Typed(terminal=False), "update-unattended", [], id="no-terminal"),
-        pytest.param(Typed(answer="n\n"), "update-no", [], id="his-no"),
-        pytest.param(Typed(), None, [MARKET, FOR_USER], id="his-yes"),
-        pytest.param(Typed(user=TARGET), None, [], id="each-at-the-newest"),
-        pytest.param(Typed(status=503), "update-unanswered", [], id="github-silent"),
+        pytest.param(
+            Typed(terminal=False), "update-unattended", [], [], id="no-terminal"
+        ),
+        pytest.param(
+            Typed(answer="n\n"), "update-no", [MARKET, FOR_USER], [], id="his-no"
+        ),
+        pytest.param(
+            Typed(), None, [MARKET, FOR_USER], [MARKET, FOR_USER], id="his-yes"
+        ),
+        pytest.param(
+            Typed(app=OLD),
+            None,
+            [RELEASES[0].body, BREW, MARKET, FOR_USER],
+            [BREW, MARKET, FOR_USER],
+            id="his-yes-with-the-app-behind",
+        ),
+        pytest.param(Typed(user=TARGET), None, [], [], id="each-at-the-newest"),
+        pytest.param(
+            Typed(status=503), "update-unanswered", [], [], id="github-silent"
+        ),
     ],
 )
 def test_lem_update_in_a_terminal_runs_its_steps_only_after_his_yes(
@@ -258,13 +293,17 @@ def test_lem_update_in_a_terminal_runs_its_steps_only_after_his_yes(
     monkeypatch: pytest.MonkeyPatch,
     typed: Typed,
     code: str | None,
+    shown: list[str],
     lines: list[str],
 ) -> None:
     """Criterion 12: `lem update` asks GitHub at its start, and with no answer refuses; with no
-    one at the terminal and no `--yes` it refuses; it runs no step on the owner's no, and with
-    each install at the newest release; after his yes it runs the steps of the installs behind,
-    in their order. The app is a keg already at the newest release, and the run from a clone of
-    Lem's source is let through: those are the facts of criteria 4 and 10."""
+    one at the terminal and no `--yes` it refuses; before the owner's yes it prints the notes
+    of each release newer than the app and the commands of the steps in their order; it runs
+    no step on his no, and with each install at the newest release, where it says that
+    nothing ran; after his yes it runs the steps of the installs behind, in their order, and
+    says each as it ends. The app is a keg, at the newest release unless the case says
+    otherwise, which `brew upgrade` brings there, and the run from a clone of Lem's source is
+    let through: those are the facts of criteria 4 and 10."""
     stand = Stand(tmp_path)
     for name, setting in stand.environ.items():
         monkeypatch.setenv(name, setting)
@@ -273,8 +312,9 @@ def test_lem_update_in_a_terminal_runs_its_steps_only_after_his_yes(
     stand.answer(
         FOR_USER, writes={str(stand.installs): stand.list_of(("user", None, TARGET))}
     )
-    app = App(version=TARGET, keg=True, command=str(stand.bin / "lem"))
+    app = App(version=typed.app, keg=True, command=str(stand.bin / "lem"))
     monkeypatch.setattr(installs, "app_of", lambda _package: app)
+    monkeypatch.setattr(installs, "app_now", lambda _package: TARGET)
     monkeypatch.setattr(attempt, "refused_here", lambda _home: None)
     asked = github_releases.listed
     transport = github(typed.status)
@@ -289,5 +329,8 @@ def test_lem_update_in_a_terminal_runs_its_steps_only_after_his_yes(
     )
     refused = getattr(ran.exception, "code", None)
     assert (refused, stand.lines()) == (code, lines), ran.output
+    done = [f"done: {line}" for line in lines]
+    assert asked_of(ran.output) == (shown, done), ran.output
     if code is None:
         assert ran.return_value.ok is True
+        assert ran.return_value.say.endswith("nothing ran.") is not bool(lines)
