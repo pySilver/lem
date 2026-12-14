@@ -1,15 +1,20 @@
 """The workspace's merge lock (`app/landing/merge_lock.py`, `held`; `merge_mutex.holder_of`): one
 holder at a time; a merge that finds it held notes whose merge it waits behind and waits for the
-lock (C043).
+lock; and a holder whose process died reads as none (C043).
 
 No thread and no clock: the waiter's blocking take of the lock is seen by a stand-in for
 `fcntl.flock`, which lets the first holder go at that moment and then takes the lock for the
 waiter."""
 
 import fcntl
+import os
+import subprocess
+import sys
 from contextlib import ExitStack
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
+
+import msgspec
 
 from lem.app.landing import merge_lock, merge_mutex
 from lem.records.journal.landing import MergeWait
@@ -65,3 +70,17 @@ def test_merge_lock_admits_one_holder_and_the_waiter_waits_behind_it(
     journal = second.write.call_args.args[1](opened()).journal
     assert journal[-1] == MergeWait(at=MOMENT, behind="first")
     assert merge_mutex.holder_of(path) is None
+
+
+def test_merge_lock_a_holder_whose_process_died_reads_as_none(tmp_path: Path) -> None:
+    path = merge_mutex.folder(tmp_path, "first") / merge_lock.LOCK
+    said = "import os; print(os.getpid())"
+    gone = subprocess.run(
+        [sys.executable, "-c", said], capture_output=True, text=True, check=True
+    )
+    dead = merge_mutex.Holder(task="gone", pid=int(gone.stdout))
+    path.write_bytes(msgspec.json.encode(dead))
+    assert merge_mutex.holder_of(path) is None
+    living = merge_mutex.Holder(task="alive", pid=os.getpid())
+    path.write_bytes(msgspec.json.encode(living))
+    assert merge_mutex.holder_of(path) == "alive"

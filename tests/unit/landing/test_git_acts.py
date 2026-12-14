@@ -2,15 +2,15 @@
 (`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`, task 3; area 3 of the merged list).
 
 C047 (`invariants`): each branch of the protected list is refused for a push, a delete and a
-merge; the base is refused for a push and a delete; a merge into a feature's branch that the
-protected list names is refused. C048: the step `propose` refuses a task whose branch is
-protected or is the base, before any push and any write on the forge. C049: a proposal adopts
-only the pull request whose head is Lem's recorded push. C050: the landing's push refuses a
-branch that moved after the step read it, and pushes nothing. C053, C054, C055 (`clean`): the
-cleanup keeps a detached, rebasing, merging, picking or elsewhere-registered worktree, a dropped
-task's branch with commits no base holds, and a landed branch with work past the merged head.
-C059: the checkout that follows the base is the owner's linked worktree on the base, and none
-when neither the main checkout nor a linked worktree is on it.
+merge; the base is refused for a push and a delete and takes the merge of its pull request, but
+not when the protected list names it too; a task's branch is refused for none. C048: the step
+`propose` refuses a task whose branch is protected or is the base, before any push and any write
+on the forge. C049: a proposal adopts only the pull request whose head is Lem's recorded push.
+C050: the landing's push refuses a branch that moved after the step read it, and pushes nothing.
+C053, C054, C055 (`clean`): the cleanup keeps a detached, rebasing, merging, picking or
+elsewhere-registered worktree, a dropped task's branch with commits no base holds, and a landed
+branch with work past the merged head. C059: the checkout that follows the base is the main
+checkout or the owner's linked worktree on the base, and none otherwise.
 """
 
 import dataclasses
@@ -76,7 +76,9 @@ INVARIANTS = [
     *[("stable", PROTECTED, does, True) for does in ACTS],
     ("main", PROTECTED, "pushes", True),
     ("main", PROTECTED, "deletes", True),
+    ("main", PROTECTED, "merges", False),
     (FEATURE, FEATURE_BASE, "merges", True),
+    *[(BRANCH, PROTECTED, does, False) for does in ACTS],
 ]
 
 
@@ -275,15 +277,15 @@ def linked(admin: Path, owner: Path, head: str) -> None:
     (entry / "gitdir").write_text(f"{owner / '.git'}\n")
 
 
-@pytest.mark.parametrize("row", ["linked-worktree", "neither"])
+@pytest.mark.parametrize("row", ["main-checkout", "linked-worktree", "neither"])
 def test_the_base_follows_in_the_checkout_on_the_base_only(
     tmp_path: Path, row: str
 ) -> None:
     checkout, owner = tmp_path / "checkout", tmp_path / "owner-wip"
-    admin = git_dir(checkout, BRANCH)
+    admin = git_dir(checkout, "main" if row == "main-checkout" else BRANCH)
     linked(admin, owner, "main" if row == "linked-worktree" else "owner-wip")
     context = Mock()
     context.workspace.checkout = checkout
     context.world = world()
-    expected = {"linked-worktree": owner, "neither": None}
+    expected = {"main-checkout": checkout, "linked-worktree": owner, "neither": None}
     assert merge_world.base_checkout(context) == expected[row]

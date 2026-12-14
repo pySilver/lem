@@ -1,7 +1,6 @@
-"""The board's main screens in a real browser: the board with its columns, and the Waits,
-Backlog, Activity and Done views (BR2 to BR6 of the browser set,
-docs/plans/2026-12-11-suite-board-in-the-browser.md). The workspaces index keeps
-`tests/browser/test_workspaces.py`.
+"""The board's main screens in a real browser: the workspaces index, the board with its columns,
+and the Waits, Backlog, Activity and Done views (BR1 to BR6 of the browser set,
+docs/plans/2026-12-11-suite-board-in-the-browser.md).
 
 Each case writes real records with Lem's own store into the board's temporary home, opens the
 page in Chromium and checks the screen's main parts by their role or data attribute, never by a
@@ -22,7 +21,8 @@ from browser.board_ui import STREAM_WAIT, visit
 from fixtures.board import beside, columns, waiting
 from fixtures.board.ended import EXPORT, FOOTER, INVOICE
 from fixtures.board.make import record
-from fixtures.board.moments import ago, pull
+from fixtures.board.moments import HOST, ago, pull
+from lem.board import workspaces
 from lem.board.views.activity import happenings
 from lem.records.landing.record import Landing, Pull
 from lem.records.task import Task
@@ -72,6 +72,24 @@ def live(page: Page) -> None:
 def hrefs(links: Locator) -> list[str]:
     """The address of each link of `links`, in the order of the page."""
     return links.evaluate_all("links => links.map(link => link.getAttribute('href'))")
+
+
+def test_the_index_lists_each_workspace_once_and_links_to_its_board(
+    board: Board, page: Page
+) -> None:
+    """BR1: each workspace of the home on `/`, once, with the link to its own board."""
+    other = board.checkout.parent / "warehouse"
+    (other / ".git").mkdir(parents=True)
+    (other / ".lem").mkdir()
+    workspaces.changed(board.checkout.parent / "lem-home", str(other), add=True)
+    own = urlsplit(board.url)
+    visit(page, f"{own.scheme}://{own.netloc}/", "main", scripts=False)
+    links = page.get_by_role("article").get_by_role("link")
+    expected = [f"/{HOST}/{board.checkout.name}/", f"/{HOST}/{other.name}/"]
+    assert sorted(hrefs(links)) == sorted(expected)
+    links.and_(page.locator(f"[href='{expected[0]}']")).click()
+    expect(page.locator("#kanban")).to_be_visible()
+    assert urlsplit(page.url).path == expected[0]
 
 
 def written(board: Board, slug: str, change: Task) -> None:

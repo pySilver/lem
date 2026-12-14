@@ -61,6 +61,9 @@ ROWS = {
     "another-install-at-a-higher-release": Replace(
         mine=replace(RUNNING, version="0.4.3", package=OTHER), replaces=True
     ),
+    "another-install-at-the-same-release": Replace(
+        mine=replace(RUNNING, package=OTHER), replaces=False
+    ),
     "another-install-at-a-lower-release": Replace(
         mine=replace(RUNNING, version="0.4.1", package=OTHER), replaces=False
     ),
@@ -77,6 +80,9 @@ ROWS = {
     ),
     "the-same-install-with-other-settings": Replace(
         mine=RUNNING, settings_differ=True, replaces=True
+    ),
+    "the-same-install-with-the-same-code-and-settings": Replace(
+        mine=RUNNING, replaces=False
     ),
 }
 

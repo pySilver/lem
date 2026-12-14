@@ -1,6 +1,6 @@
 """The breaker, the ladder's counts and the decision number, one case for each input of their
-rules that no other test catches (C103 to C109 of the merged list of 2026-12-08, part 2, keys
-`breaker` and `ladder`, and C109 alone).
+rules (C103 to C109 of the merged list of 2026-12-08, part 2, keys `breaker` and `ladder`, and
+C109 alone).
 
 Each case trips a breaker or logs a decision through the command's own function
 (`breaker.tripped`, `log.logged`), and gives what the record holds after it: the refusal's code,
@@ -195,6 +195,13 @@ def proposal_while_it_holds(checkout: Path) -> tuple[object, ...]:
     return (proposal_of(world.read(checkout)),)
 
 
+def proposal_after_his_help(checkout: Path) -> tuple[object, ...]:
+    """C104: the same proposal after his help on the breaker."""
+    tripped(checkout)
+    helping(checkout)()
+    return (proposal_of(world.read(checkout)),)
+
+
 def lead_names_the_breaker(checkout: Path) -> tuple[object, ...]:
     """C104: a decision of the lead that names the breaker does not clear it."""
     made = tripped(checkout)
@@ -241,6 +248,9 @@ BREAKER = [
     ),
     pytest.param(
         proposal_while_it_holds, ("breaker",), id="C104-proposal-while-it-holds"
+    ),
+    pytest.param(
+        proposal_after_his_help, (PROPOSED,), id="C104-proposal-after-his-help"
     ),
     pytest.param(
         lead_names_the_breaker,

@@ -1,9 +1,10 @@
 """Who may merge (`model/landing/merge_authority.py`, `authority`, which `model/landing/merge.py`
 names beside its `decide`; `settings/landing.py`): each reason of the authority table refuses
-the merge agent's merge with its own words; a feature's merge waits while a pull request goes
-into its branch, whoever asks; `branch.land = "owner"` in the team's file or in the owner's own
-refuses the merge agent's `lem land merge` before any call reaches the forge, and a line he
-writes while the merge reads git under its lock counts for that merge.
+the merge agent's merge with its own words, and with none the merge agent merges; a feature's
+merge waits while a pull request goes into its branch, whoever asks; `branch.land = "owner"` in
+the team's file or in the owner's own refuses the merge agent's `lem land merge` before any call
+reaches the forge, and a line he writes while the merge reads git under its lock counts for that
+merge.
 
 The cases through the app run on a workspace in the case's folder, `ModelGit` and `LocalForge`
 (`wiring.bound` replaced), with the record of export-notes written over the shas the fake git
@@ -27,11 +28,12 @@ from lem.app.landing.world import gather, rules
 from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
-from lem.model.landing import checks, feature, merge, merge_gap
+from lem.model.landing import checks, feature, merge, merge_call, merge_gap
 from lem.model.landing.feature_seen import Feature, Targeting
 from lem.model.landing.world import Rules
 from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Landing
+from lem.settings import places as setting_places
 from lem.store import tasks
 from unit.landing.export_notes import SLUG, export_notes
 from unit.landing.merges import BY_MERGER, BY_OWNER, SUBJECT, alone, facing, opened
@@ -123,6 +125,12 @@ def test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words(
     assert merge.authority(record, world) == words
     found = refused(merge.decide(record, world, BY_MERGER, TREE))
     assert (found.code, words in found.why) == ("merger-rule", True)
+
+
+def test_merge_authority_with_no_reason_the_merge_agent_merges() -> None:
+    record, world = opened(), facing()
+    assert merge.authority(record, world) is None
+    assert isinstance(merge.decide(record, world, BY_MERGER, TREE), merge_call.Merging)
 
 
 @pytest.mark.parametrize("asked", [BY_MERGER, BY_OWNER], ids=["merger", "owner"])
@@ -237,6 +245,19 @@ def test_his_local_file_refuses_the_merge_agents_merge_and_no_call_reaches_the_f
     shop = shop_of(tmp_path, monkeypatch, TEAM.format(land="agent"), OWNER_LINE)
     merger_rule(merged_by_merger(shop, capsys), merge.LAND_OWN)
     assert shop.forge.merge_calls == []
+
+
+def test_with_his_own_files_unread_the_same_merge_reaches_the_forge(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The control case: the setup reaches the forge, and only his local file stops it."""
+    shop = shop_of(tmp_path, monkeypatch, TEAM.format(land="agent"), OWNER_LINE)
+    monkeypatch.setattr(setting_places, "OWN", ())
+    envelope = merged_by_merger(shop, capsys)
+    assert envelope.get("refusal") is None, envelope
+    assert shop.forge.merge_calls == [(1, shop.git.remote[BRANCH])]
 
 
 def test_the_teams_file_refuses_the_merge_agents_merge_and_no_call_reaches_the_forge(

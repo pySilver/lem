@@ -1,7 +1,6 @@
-"""The task panel's tabs in a real browser: the Criteria, the Checks with the Timeline, and the
-Artifacts with one file (BR8 to BR10 of the browser set,
-docs/plans/2026-12-11-suite-board-in-the-browser.md). The Overview keeps
-`tests/browser/test_pictures.py`.
+"""The task panel's tabs in a real browser: the Overview through an outage of the page's stream,
+the Criteria, the Checks with the Timeline, and the Artifacts with one file (BR7 to BR10 of the
+browser set, docs/plans/2026-12-11-suite-board-in-the-browser.md).
 
 Each case reads the afternoon's records with Lem's own store, opens the panel in Chromium and
 checks the tab's main parts by their role or data attribute, never by a sentence or a size. Each
@@ -9,22 +8,32 @@ holds behavior the board has already: its proof is a red run of each part, a tem
 the one place that draws it, named in the tester's report.
 """
 
+import re
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+import msgspec
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import GIFT, RECEIPT, SETTLED, visit
+from browser.board_ui import GIFT, RECEIPT, ROUNDING, SETTLED, STREAM_WAIT, visit
 from fixtures.board import beside
-from lem.store import places
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
-    from playwright.sync_api import Page
+    from playwright.sync_api import Page, Route
 
     from browser.conftest import OpenWindow
     from browser.server import Board
+    from lem.records.record import Record
 
+# A new open of the page's stream, which the outage aborts.
+STREAM = re.compile(r"/stream(?:\?|$)")
+# The page's light request while its stream is down (`tick` of the stream's controller).
+SERVER = "**/api/server"
+# The page takes its stream as down after 25 s of silence and a tick of 1 s (`SILENCE_MS` of
+# `tools/board-kit/controllers/stream.js`): the old case's wait for it.
+DOWN_WAIT = 30_000
 # The one button a criterion or a decision holds: its chart's, which opens the chart large
 # (`frame` of `tools/board-kit/charts.js`).
 CHART = "[data-action^='chart#']"
@@ -52,6 +61,51 @@ HREFS = "links => links.map(link => link.getAttribute('href'))"
 @pytest.fixture
 def page(window: OpenWindow) -> Page:
     return window().pages[0]
+
+
+def aborted(route: Route) -> None:
+    route.abort()
+
+
+def dropped(found: Record) -> Record:
+    """The record with its task dropped."""
+    return msgspec.structs.replace(
+        found, task=msgspec.structs.replace(found.task, status="dropped")
+    )
+
+
+def test_the_overview_keeps_its_task_through_an_outage_and_catches_up_by_its_stream(
+    board: Board, page: Page
+) -> None:
+    """BR7 with C195: the Overview shows its head, its progress and its pull request's state;
+    the stream goes silent and every new open fails, the live sign says so, a write comes,
+    and when only a new stream can bring it, the change arrives and the panel stays."""
+    visit(page, board.task(RECEIPT), "#tb-overview")
+    expect(page.locator(f"[data-task-head='{RECEIPT}']")).to_be_visible()
+    expect(page.locator("#tb-overview [data-progress]")).to_be_visible()
+    landing = board.record(RECEIPT).landing
+    assert landing is not None and landing.proposed is not None
+    verdict = (
+        page.locator("#tb-overview")
+        .get_by_role("status")
+        .and_(page.locator("[data-state]"))
+    )
+    expect(verdict).to_have_attribute(
+        "data-state", "done" if landing.proposed.green else "you"
+    )
+    sign = page.locator("[data-controller~=stream]")
+    expect(sign).to_have_attribute("data-state", "ok", timeout=STREAM_WAIT)
+    board.stream_silent.set()
+    page.route(STREAM, aborted)
+    page.route(SERVER, aborted)
+    expect(sign).to_have_attribute("data-state", "bad", timeout=DOWN_WAIT)
+    tasks.update(board.state, ROUNDING, dropped, board.record(ROUNDING).revision)
+    board.stream_silent.clear()
+    page.unroute(STREAM)
+    done = page.locator(f"section[data-fold-key-param='done'] [data-task='{ROUNDING}']")
+    expect(done).to_be_visible(timeout=STREAM_WAIT)
+    expect(page.locator("#panel")).to_have_attribute("data-task", RECEIPT)
+    expect(page.locator(f"[data-task-head='{RECEIPT}']")).to_be_visible()
 
 
 def test_the_criteria_show_each_criterion_and_its_approval_and_no_act(

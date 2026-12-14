@@ -1,9 +1,8 @@
 """Who the board server merges a task for (`board/duties/merge.py`, `merger_of`): none while a
-release hold stops the task, while a merge call waits in the forge's queue, or while this server
-runs the task's merge; none for a merge that is the owner's own act, by one of his reasons or his
-review word with no approval of his that stands (`model/owner/merging.py`, `proposed_wait`); the
-owner while his approval stands; else the merge agent, when its read says merge, also while the
-forge calls the request conflicting at a head that is not the tip Lem proposed."""
+hold stops the task, a merge call waits on the forge or in its queue, this server runs the merge
+or the forge calls the request conflicting; none for a merge that is the owner's own act, by
+one of his reasons with no approval of his that stands (`model/owner/merging.py`,
+`proposed_wait`); the owner while his approval stands; else the merge agent."""
 
 from typing import TYPE_CHECKING
 
@@ -15,8 +14,8 @@ from lem.app.owner import forge
 from lem.board.duties import merge as duty
 from lem.model.criteria import contract
 from lem.model.landing import merge_texts
-from lem.records.holds import ReleaseHold
-from lem.records.landing.merge import MergeAccepted
+from lem.records.holds import Parked, ReleaseHold
+from lem.records.landing.merge import MergeAccepted, MergeIntent
 from lem.records.landing.propose import Standing
 from unit.owner.looked import TIP, opened, proposed, read
 
@@ -68,12 +67,25 @@ def conflicting(head: str = TIP) -> forge.Look:
     return forge.Look(seen={SLUG: seen})
 
 
+INTENT = MergeIntent(tip=TIP, by="merger", via="server", at=MOMENT)
 QUEUED = MergeAccepted(tip=TIP, at=MOMENT, queued="2", by="merger", via="server")
 RELEASE = ReleaseHold(began="0.4.1", running="0.4.27", say="two back", since=MOMENT)
 # Each task, the forge's last look, the merges this server runs, and whom it merges for.
 MERGERS: dict[str, tuple[Record, forge.Look, frozenset[str], Merger | None]] = {
     "the merge agent's read says merge": (agents(), LOOK, frozenset(), "merger"),
+    "his park": (
+        task_with(agents(), hold=Parked(since=MOMENT)),
+        LOOK,
+        frozenset(),
+        None,
+    ),
     "a release two back": (task_with(agents(), hold=RELEASE), LOOK, frozenset(), None),
+    "a merge call on record": (
+        landing_with(agents(), intent=INTENT),
+        LOOK,
+        frozenset(),
+        None,
+    ),
     "a queue receipt": (
         landing_with(agents(), accepted=QUEUED),
         LOOK,
@@ -81,6 +93,13 @@ MERGERS: dict[str, tuple[Record, forge.Look, frozenset[str], Merger | None]] = {
         None,
     ),
     "this server runs its merge": (agents(), LOOK, frozenset({SLUG}), None),
+    "the server runs another task's merge": (
+        agents(),
+        LOOK,
+        frozenset({"other"}),
+        "merger",
+    ),
+    "a conflict at the proposed tip": (agents(), conflicting(), frozenset(), None),
     "a conflict at another head": (
         agents(),
         conflicting("e" * 40),

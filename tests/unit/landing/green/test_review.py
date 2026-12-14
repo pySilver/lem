@@ -316,6 +316,12 @@ CARRIES = [
         id="c007-silent-and-resolution-reads-after-it",
     ),
     pytest.param(
+        CarryCase(
+            None, None, carried=False, covers=True, facing=world(), rebased=False
+        ),
+        id="c007-same-tip-no-rebase",
+    ),
+    pytest.param(
         CarryCase(None, None, carried=False, facing=world(tip=OTHER), rebased=False),
         id="c007-new-tip-no-rebase",
     ),

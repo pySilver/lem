@@ -107,6 +107,10 @@ def test_a_hook_that_fails_and_an_app_that_is_not_whole_say_nothing_and_exit_0(
     assert capsys.readouterr() == ("", "")
 
 
+def test_a_selector_lem_has_not_says_nothing() -> None:
+    assert main.run("unknown", {}) == ""
+
+
 def test_the_server_starts_by_the_environment_the_hook_was_given(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

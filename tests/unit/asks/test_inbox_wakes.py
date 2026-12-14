@@ -358,6 +358,14 @@ def no_session(tmp_path: Path) -> tuple[Here, LookingTerminal, FakePlannotator, 
     return here, terminal, fake, reply
 
 
+def ordinary_wake_opens_a_session(tmp_path: Path) -> None:
+    """C175: an ordinary wake (`status`) of a task with no live session opens one."""
+    here, terminal, _, _ = no_session(tmp_path)
+    woken = waking.wake(here, EXPORT, "status", None, LATER)
+    assert (woken.opened, woken.woke) == (True, False)
+    assert [one.name for one in terminal.openings] == [EXPORT]
+
+
 def inbox_wake_opens_none(tmp_path: Path) -> None:
     """C175: an Inbox wake of the same task opens no session, and leaves the owner's reply
     unread by Lem for the next session: no session took or was woken for it, and the next
@@ -378,6 +386,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("C174-ask", reply_wakes_the_asks_task),
     ("C174-entry", reply_wakes_the_entrys_task),
     ("C174-entry-asking-session", reply_to_the_asking_session_wakes_nothing),
+    ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )
 

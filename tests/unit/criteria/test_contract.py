@@ -46,6 +46,16 @@ def mark_of(approval: Approval) -> str | None:
     ("approval", "moves"),
     [
         pytest.param(
+            replace(
+                APPROVED,
+                criteria=(
+                    replace(LINE, text=LINE.text.replace(" ", "   "), tests=(TEST,)),
+                ),
+            ),
+            False,
+            id="spaces-and-a-test-line-keep-it",
+        ),
+        pytest.param(
             replace(APPROVED, criteria=(replace(LINE, text="Hide the gift note."),)),
             True,
             id="a-changed-criterion-moves-it",

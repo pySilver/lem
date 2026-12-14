@@ -74,6 +74,7 @@ CONFLICTING = with_landing(
     started=Started(round=1, branch="b", base_ref="main", conflicting=True, at=MOMENT),
 )
 HOLDS = [
+    pytest.param(HoldCase(full(), world(), due=False), id="c009-same-tip-and-inputs"),
     pytest.param(HoldCase(full(), world(tip=OTHER), due=True), id="c009-new-tip"),
     pytest.param(
         HoldCase(
@@ -92,6 +93,10 @@ HOLDS = [
     pytest.param(
         HoldCase(checked(full(), outcome="stopped"), world(), due=True),
         id="c009-stopped-run",
+    ),
+    pytest.param(
+        HoldCase(full(), world(base=OTHER), due=False),
+        id="c009-moved-base-no-strict-rule",
     ),
     pytest.param(
         HoldCase(CONFLICTING, world(base=OTHER), due=True),
@@ -172,6 +177,9 @@ class TakeCase(NamedTuple):
 
 
 TAKES = [
+    pytest.param(
+        TakeCase(PROOF, PROOF.inputs, taken=True), id="c018-same-inputs-and-digest"
+    ),
     pytest.param(
         TakeCase(PROOF, replace(PROOF.inputs, tip=OTHER), taken=False),
         id="c018-other-tip",
@@ -300,6 +308,18 @@ class PlanCase(NamedTuple):
 
 
 PLANS = [
+    pytest.param(
+        PlanCase(RECORDED, "full", (TESTED, UNTESTED), None), id="c023-the-approved"
+    ),
+    pytest.param(
+        PlanCase(
+            RECORDED,
+            "full",
+            (TESTED, replace(UNTESTED, text="The  file has one\nline.")),
+            None,
+        ),
+        id="c023-other-spaces-only",
+    ),
     pytest.param(
         PlanCase(RECORDED, "full", (TESTED, REFIGURED), plan.CODE), id="c023-reworded"
     ),

@@ -19,6 +19,17 @@ type Split = tuple[list[str], list[str], list[str]]
 TREE = shapes.tree()
 
 
+def complete(line: reading.Line) -> bool:
+    """Whether LINE is a whole call with no mark of a synopsis."""
+    if line.span:
+        return False
+    marks = (reading.OPEN, reading.GROUP, reading.OR)
+    if any(mark in reading.scanned(line.text) for mark in marks):
+        return False
+    words = [word.text for word in reading.words_of(line.text)]
+    return not any("|" in word or reading.left_out(word) for word in words)
+
+
 def stand_in(slot: dict | None) -> str:
     """A word that SLOT, an option's or a positional's shape, takes."""
     if slot is None:

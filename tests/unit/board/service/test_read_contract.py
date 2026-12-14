@@ -1,6 +1,7 @@
-"""The board's read contract (rows C186 to C190 of area 12 of the merged list of 2026-12-08): the
+"""The board's read contract (rows C186 to C191 of area 12 of the merged list of 2026-12-08): the
 door of each listener before any page, the session act only from this Mac, the routes that only
-read, and the pages that open on every state.
+read, the pages that open on every state, and a task's files that never reach past the task's
+folder.
 
 Every request goes to the board's own app over one workspace in the test's folder, through
 Starlette's test client or as one ASGI call of the app (`given.asked`) where the client cannot
@@ -316,3 +317,48 @@ def test_routes_only_read_and_each_page_opens_on_each_state(
 ) -> None:
     """C189 and C190, one row each: the routes and templates, and the pages of one state."""
     check(board)
+
+
+def outside(board: Board, tmp_path: Path) -> dict[str, Path]:
+    """The task with its own `note.html` and a `link.html` that leads to another task's
+    `note.html`; the file each spelling names, outside the task but for `note.html`."""
+    tasks.create(board.state, noted("The task opened.")(record(SLUG)))
+    tasks.create(board.state, noted("The task opened.")(record("other-task")))
+    folder = board.state / "tasks" / SLUG
+    (folder / "note.html").write_bytes(b"the task's own")
+    other = board.state / "tasks" / "other-task" / "note.html"
+    other.write_bytes(b"another task's")
+    his = tmp_path / "his.html"
+    his.write_bytes(b"his own")
+    (folder / "link.html").symlink_to(other)
+    return {
+        "../other-task/note.html": other,
+        str(his): his,
+        "link.html": other,
+        "note.html": folder / "note.html",
+    }
+
+
+@pytest.mark.parametrize(
+    ("path", "status"),
+    [
+        pytest.param("../other-task/note.html", 404, id="dot-dot"),
+        pytest.param("absolute", 404, id="absolute"),
+        pytest.param("link.html", 404, id="link"),
+        pytest.param("note.html", 200, id="plain"),
+    ],
+)
+def test_a_task_file_reaches_no_file_outside_the_task(
+    board: Board, tmp_path: Path, path: str, status: int
+) -> None:
+    """C191: a task's file asked with `..`, with the absolute path of his file, or by a link
+    that leads to another task's file is not found; a plain name below the task gives it. Each
+    named file is there, so a read that escapes gets 200."""
+    files = outside(board, tmp_path)
+    if path == "absolute":
+        path = str(tmp_path / "his.html")
+    assert files[path].is_file()
+    answer = asked(board.app, f"{TASK}/raw/{path}", [(b"host", OWN)])
+    assert answer.status == status, answer.text
+    if status == 200:
+        assert answer.body == files[path].read_bytes()

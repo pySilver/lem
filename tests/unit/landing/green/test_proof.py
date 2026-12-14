@@ -215,6 +215,12 @@ ONE = RedTest(
 )
 SHARED = replace(ONE, criterion=2)
 SECOND = replace(ONE, command=f"{ONE.command} --second")
+# Criterion 1's test again, in another run with the same evidence: its words in other files.
+AGAIN = replace(
+    ONE,
+    base_output="red/criterion-1.2-base.log",
+    branch_output="red/criterion-1.2-branch.log",
+)
 
 
 def yes(test: RedTest) -> Judged:
@@ -257,6 +263,10 @@ VERDICTS = [
         id="c019-one-command-under-two-criteria-one-verdict",
     ),
     pytest.param(
+        VerdictCase((ONE, AGAIN), (yes(ONE),), None),
+        id="c019-the-same-line-two-times-one-verdict",
+    ),
+    pytest.param(
         VerdictCase(
             (ONE,),
             (replace(yes(ONE), shows=False, why="a helper is absent"),),
@@ -274,9 +284,14 @@ VERDICTS = [
         id="c020-a-verdict-on-evidence-not-there",
     ),
     pytest.param(VerdictCase((ONE,), (), PROOF_CODE), id="c020-no-verdict"),
+    pytest.param(VerdictCase((), (), None), id="c020-no-proof-and-no-verdict"),
     pytest.param(
         VerdictCase((ONE,), (), None, ("1",), silent=True),
         id="c020-a-silent-attempt-gives-none",
+    ),
+    pytest.param(
+        VerdictCase((ONE,), (yes(ONE),), None, now=(AGAIN,)),
+        id="c021-other-words-of-the-output",
     ),
     pytest.param(
         VerdictCase(
