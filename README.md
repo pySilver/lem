@@ -16,21 +16,10 @@ and every doubt waits for you.
 
 With Lem, a second agent reviews the change.
 
-```mermaid
-flowchart LR
-  subgraph lem["With Lem"]
-    direction TB
-    l1["Agents build and test the change"] --> l2["A fresh agent reviews it"]
-    l2 -->|"a defect to fix"| l1
-    l2 -->|"nothing blocks the merge"| l3["You read a reviewed pull request"]
-  end
-  subgraph alone["One agent alone"]
-    direction TB
-    a1["The agent writes the code"] --> a2["The agent tests it"]
-    a2 --> a3["The agent approves its own work"]
-    a3 --> a4["You are the only reviewer"]
-  end
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/problem-dark.svg">
+  <img src="assets/problem-light.svg" alt="A lone agent writes, tests and approves its own code, so you are the only reviewer. With Lem, a fresh agent reviews the change and sends defects back to the builders before you read the reviewed pull request." width="720">
+</picture>
 
 ## How Lem helps
 
