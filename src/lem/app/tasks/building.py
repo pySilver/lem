@@ -15,6 +15,8 @@ from lem.settings.load import settings_of
 from lem.store import tasks
 
 if TYPE_CHECKING:
+    from datetime import date
+
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -53,7 +55,8 @@ def waiting(every: tuple[Record, ...]) -> tuple[Waiting, ...]:
 
 def slug_of(target: str, every: tuple[Record, ...], pattern: str) -> str | None:
     """The task a plan file names: by the plan a task has, which every record must say,
-    else by the slug its name holds."""
+    else by the slug its name holds, when its day is not before the day that task opened: an
+    older plan of the slug is one of a task the prune deleted, whose slug a new task took."""
     name = PurePath(target).name
     owners = (
         record.task.slug
@@ -64,7 +67,17 @@ def slug_of(target: str, every: tuple[Record, ...], pattern: str) -> str | None:
     if held is not None:
         return held
     named = plans.regex(pattern, None).fullmatch(name)
-    return named["slug"] if named else None
+    if named is None:
+        return None
+    slug = named["slug"]
+    return slug if plans.counts(named, opened_on(every, slug)) else None
+
+
+def opened_on(every: tuple[Record, ...], slug: str) -> date | None:
+    """The day the task `slug` opened, as a plan's name holds a day; None with no such task."""
+    opened = (record.task.opened for record in every if record.task.slug == slug)
+    moment = next(opened, None)
+    return None if moment is None else plans.opened_day(moment)
 
 
 def refusal(record: Record, workspace: Workspace) -> errors.Refusal | None:

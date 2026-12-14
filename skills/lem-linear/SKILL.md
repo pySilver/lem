@@ -126,11 +126,15 @@ When the task's lead starts (`stages/start.md`).
 After the task's state is `landed` (`stages/land.md`), which the landing writes when the pull
 request is merged or the ready branch is on the base branch, and not before.
 
-1. Unless `commented` is written down, or a comment on the ticket ends with `lem: SLUG landed`:
-   `save_comment` on the ticket, in plain words: what the owner gets, the pull request's address or the landed range, the
-   base branch, and the last line of each gate command. A decision Lem
-   took alone is written as Lem's ("decided without the owner: ..."), never as his. Its last
-   line is `lem: SLUG landed`. Then write the step `commented` down.
+1. Unless `commented` is written down, or a comment on the ticket ends with `lem: SLUG landed`
+   and names the pull request's address or the landed range that this comment gives:
+   `save_comment` on the ticket, in plain words: what the owner gets, the pull request's
+   address or the landed range, the base branch, and the last line of each gate command. A
+   decision Lem took alone is written as Lem's ("decided without the owner: ..."), never as
+   his. Its last line is `lem: SLUG landed`. Then write the step `commented` down. A comment
+   that ends with that line and names another pull request or range is the comment of an
+   earlier task of the same slug, which the prune deleted after `state.keep_days`: it does not
+   count.
 2. Unless `landed` is written down: the status of the type `completed`, as above. A ticket
    already there (an automation of Linear moves it when its pull request merges) is left as it
    is; otherwise `save_issue` with that status. Then write the step `landed` down.
