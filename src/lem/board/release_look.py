@@ -7,12 +7,9 @@ A loop of the server's life steps every EVERY seconds and asks GitHub only when 
 or failure, across restarts of the server, so a restart neither asks again within the hour nor
 waits a second hour (`turns.kept_up` waits a whole period before each step, which an hourly
 period would add to the hour). The ask runs in the loop's worker thread, never in a page's
-request. An answer writes `asked`, `answered` and its releases; a failed ask writes `asked`, one
-line in the server's log, and keeps `answered` and the releases, so the notice of the last answer
-stays and no page shows an error. `lem update` asks at its start through `looked` too.
-
-No ask and no record on a Mac that runs `main`, or in a run from a clone of Lem's source: Lem asks
-only as an installed app, by the rule of `lem version`'s `runs` (`cli/version.py`).
+request. The ask, its record and the rule of where Lem asks nothing are `app/update/look.py`,
+through which `lem update` asks at its start too; a failed ask here is one line in the server's
+log.
 """
 
 import os
@@ -20,17 +17,13 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-import msgspec
-from msgspec.structs import replace
-
 from lem.adapters import github_releases
 from lem.app.update import installs
+from lem.app.update import look as release_record
 from lem.board.handover import say
 from lem.board.turns import Turn
-from lem.hooks import switch
-from lem.kernel import clock, files, paths
-from lem.model.update.news import Installs, News, Release, news, oldest
-from lem.records.base import Moment
+from lem.kernel import clock, paths
+from lem.model.update.news import Installs, News, news
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -39,75 +32,18 @@ if TYPE_CHECKING:
 
     import httpx
 
-RECORD = "release-look.json"
 # How often the loop reads the record, in seconds. A guess: a minute late on an hour is nothing,
 # and a step reads one small file.
 EVERY = 60.0
 # The time between two asks. A guess of the owner's ask ("at most once an hour").
 HOUR = timedelta(hours=1)
 NAME = "the look at Lem's releases"
-# The folder only an installed app's package holds (`cli/version.py`, `runs`).
-INSTALLED = "data"
 
 
-class Look(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """The record of the look: when it last asked, when GitHub last answered, and the releases
-    of that answer, newest first."""
-
-    asked: Moment
-    answered: Moment | None = None
-    releases: tuple[Release, ...] = ()
-
-
-def read(home: Path) -> Look | None:
-    """The record in Lem's home folder `home`; None when there is none or it does not read."""
-    try:
-        return msgspec.json.decode((home / RECORD).read_bytes(), type=Look)
-    except OSError, msgspec.DecodeError:
-        return None
-
-
-def written(home: Path, look: Look) -> None:
-    """Write the record `look` whole in Lem's home folder `home`."""
-    files.write_whole(home / RECORD, msgspec.json.encode(look))
-
-
-def due(look: Look | None, now: datetime) -> bool:
+def due(look: release_record.Look | None, now: datetime) -> bool:
     """Whether the look asks at `now`: with no record, or an `asked` an hour old or more; an
     `asked` later than `now`, after the clock went back, asks too."""
     return look is None or not look.asked <= now < look.asked + HOUR
-
-
-def quiet(
-    home: Path, environ: Mapping[str, str], package: Path = paths.PACKAGE
-) -> bool:
-    """Whether Lem asks GitHub nothing here: the switch of `home` says `main`, the package
-    `package` is a build of `main`, or it is no installed app's (a clone of Lem's source)."""
-    if switch.runs(str(home)) == switch.MAIN:
-        return True
-    if switch.package_build(str(package), environ) is not None:
-        return True
-    return not (package / INSTALLED).is_dir()
-
-
-def looked(
-    home: Path,
-    facts: Installs,
-    now: datetime,
-    transport: httpx.BaseTransport | None = None,
-) -> Look:
-    """Ask GitHub at `now` for the releases down to the oldest install of `facts`, and write
-    the record; on no answer, write `asked` with the last answer kept, and raise
-    `github_releases.Unanswered`."""
-    try:
-        releases = github_releases.listed(oldest(facts), transport)
-    except github_releases.Unanswered:
-        kept = read(home) or Look(asked=now)
-        written(home, replace(kept, asked=now))
-        raise
-    look = Look(asked=now, answered=now, releases=releases)
-    written(home, look)
-    return look
 
 
 def news_of(
@@ -118,8 +54,9 @@ def news_of(
 ) -> News | None:
     """The newer release for this Mac by the rule of `model/update/news.py`, over the record's
     last answer and the installs `facts`; None with no record, or where Lem asks nothing."""
-    look = None if quiet(home, environ, package) else read(home)
-    return None if look is None else news(look.releases, facts)
+    quiet = release_record.quiet(home, environ, package)
+    found = None if quiet else release_record.read(home)
+    return None if found is None else news(found.releases, facts)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -135,13 +72,14 @@ class Looker:
 
     def step(self) -> None:
         """One step: ask when the look is due here; a failed ask is one line in the log."""
-        if quiet(self.home, self.environ, self.package):
+        if release_record.quiet(self.home, self.environ, self.package):
             return
         moment = self.now()
-        if not due(read(self.home), moment):
+        if not due(release_record.read(self.home), moment):
             return
+        facts = installs.read(self.environ)
         try:
-            looked(self.home, installs.read(self.environ), moment, self.transport)
+            release_record.looked(self.home, facts, moment, self.transport)
         except github_releases.Unanswered as error:
             say(f"{NAME} got no answer, and the board keeps the last one: {error}")
 

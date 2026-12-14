@@ -27,8 +27,8 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.adapters import lems_source
 from lem.adapters.claude_plugin import PLUGIN, Installs, claude_home
-from lem.cli.uninstall import lems_source
 from lem.cli.uninstall.rules import table
 from lem.kernel import fence
 from lem.kernel.errors import Refusal
@@ -142,7 +142,9 @@ def markets(home: Path, roots: tuple[Path, ...], plugins: Scopes) -> Scopes:
         for root in dict.fromkeys((*roots, *projects))
         for name in PROJECTS
     )
-    found = tuple(scope for scope in scopes if declared(scope.settings) is not None)
+    found = tuple(
+        scope for scope in scopes if lems_source.declared(scope.settings) is not None
+    )
     return (Scope(USER, home), *found) if user_declares() else found
 
 
@@ -150,13 +152,7 @@ def user_declares() -> bool:
     """Whether the user's settings or Claude Code's list of known marketplaces has `lem`."""
     claude = claude_home(os.environ)
     known = table(claude / "plugins" / "known_marketplaces.json")
-    return MARKET in known or declared(claude / "settings.json") is not None
-
-
-def declared(path: Path) -> object:
-    """The entry `lem` of a file's `extraKnownMarketplaces`; None when it has none."""
-    extra = table(path).get("extraKnownMarketplaces")
-    return extra.get(MARKET) if isinstance(extra, dict) else None
+    return MARKET in known or lems_source.declared(claude / "settings.json") is not None
 
 
 def sources(scope: Scope) -> tuple[object, ...]:
@@ -165,7 +161,7 @@ def sources(scope: Scope) -> tuple[object, ...]:
     claude = claude_home(os.environ)
     known = table(claude / "plugins" / "known_marketplaces.json").get(MARKET)
     own = scope.settings if scope.name in PROJECTS else claude / "settings.json"
-    entries = (one for one in (known, declared(own)) if one is not None)
+    entries = (one for one in (known, lems_source.declared(own)) if one is not None)
     return tuple(
         one.get("source") if isinstance(one, dict) else None for one in entries
     )
@@ -173,22 +169,7 @@ def sources(scope: Scope) -> tuple[object, ...]:
 
 def held(scope: Scope, lem: str) -> str:
     """Why the scope's items stay, in the owner's words; empty when every source is Lem's."""
-    found = sources(scope)
-    if not found:
-        return f"no source of the marketplace {MARKET} names Lem's own GitHub repository {lem}"
-    others = tuple(
-        dict.fromkeys(
-            lems_source.said(one) for one in found if not lems_source.is_lems(one, lem)
-        )
-    )
-    if not others:
-        return ""
-    if len(others) == 1:
-        return f"the marketplace's source {others[0]} is not Lem's own GitHub repository {lem}"
-    named = " and ".join(others)
-    return (
-        f"the marketplace's sources {named} are not Lem's own GitHub repository {lem}"
-    )
+    return lems_source.held_by(sources(scope), lem)
 
 
 def judged(plugins: Scopes, found: Scopes) -> Judged:

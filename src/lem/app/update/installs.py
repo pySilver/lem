@@ -1,21 +1,130 @@
-"""The facts of each install of Lem on this Mac that the update takes (`model/update/news.py`,
-`Installs`), read for the board's look and notice and for `lem update`.
+"""The facts of each install of Lem on this Mac that the update takes, read at one moment: Lem's
+app, each install of `lem@lem` in Claude Code's list (`claude_facts.py`) and Lem in Codex
+(`codex_facts.py`). `lem update` plans its steps from them (`model/update/plan.py`), and the
+board's look and notice read them as `Installs` (`model/update/news.py`).
 
-Today it reads the app alone, the release that runs (`kernel.release.running`). The plan's task 2
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`) adds each install of
-the plugin: Claude Code's in each scope, from the list of the profile's folder, and Codex's, from
-what Codex lists, with its half-done update as an install behind with no release.
+`gathered` keeps what did not read beside the facts that did: `lem update` refuses on it, and the
+board's notice shows from the lists that read. In `Installs`, an install the update leaves (a
+project whose folder is gone, a fork's, a version that cannot be read) is no install: the plan
+names it as left. The half-done update of Codex (`codex-half.json`) is a Codex install behind with
+no version, unless Codex lists Lem with a version that reads.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.kernel import release
-from lem.model.update.news import Installs
+import msgspec
+
+from lem.adapters import codex_lists, lems_source
+from lem.app.update import claude_facts, codex_facts
+from lem.hooks import other
+from lem.kernel import paths, release
+from lem.kernel.envelope import Refused
+from lem.kernel.errors import Fault, Refusal
+from lem.model.update.codex_plan import CODEX
+from lem.model.update.facts import App, Claude, Codex, Mac, readable
+from lem.model.update.news import Install, Installs
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from pathlib import Path
+
+type Environ = Mapping[str, str]
+
+COMMAND = "update"
+# The fix of a list that does not read.
+SEE = "the owner runs `{line}` to see why, and the update again"
+UNREAD_CLAUDE = "update-claude-unreadable"
+UNREAD_CODEX = "update-codex-unreadable"
 
 
-def read(environ: Mapping[str, str]) -> Installs:
-    """The installs of Lem of the Mac of `environ` that the update takes."""
-    return Installs(app=release.running())
+class Gathered(msgspec.Struct, frozen=True, kw_only=True):
+    """The facts that read, and a refusal for each list that did not."""
+
+    mac: Mac
+    unread: tuple[Refused, ...] = ()
+
+
+def app_of(package: Path) -> App:
+    """Lem's app of the package folder `package`: its release, whether it is a Homebrew keg,
+    and its command. For a keg the release is the one Homebrew's `opt/lem` names now, so a
+    process that still runs from the old keg after `brew upgrade` (the board server that waits
+    for its merges) plans no brew step again; else the package's own."""
+    return App(
+        version=app_now(package) or release.named(paths.root(package)),
+        keg=paths.keg_of(package) is not None,
+        command=other.own_command(),
+    )
+
+
+def app_now(package: Path) -> str | None:
+    """The release of the app that Homebrew's `opt/lem` names now, for the keg that holds the
+    package folder `package`; None when it names none that reads."""
+    found = paths.keg_of(package)
+    if found is None:
+        return None
+    prefix, keg = found
+    moved = prefix / "opt" / "lem" / package.relative_to(keg)
+    try:
+        return release.named(paths.root(moved))
+    except Fault:
+        return None
+
+
+def refused(error: Exception, line: str, code: str) -> Refused:
+    """The refusal of a list that does not read, whose command is `line`."""
+    if isinstance(error, Refusal):
+        return Refused(code=error.code, why=error.why, fix=error.fix)
+    fix = SEE.format(line=line)
+    return Refused(code=code, why=str(error), fix=fix)
+
+
+def claude_part(environ: Environ) -> tuple[tuple[Claude, ...], Refused | None]:
+    """The Claude installs, or the refusal of a file that does not read."""
+    try:
+        return claude_facts.claude_of(environ, lems_source.lems(COMMAND)), None
+    except (claude_facts.Unread, Refusal) as error:
+        return (), refused(error, "claude plugin list --json", UNREAD_CLAUDE)
+
+
+def codex_part(environ: Environ, home: Path) -> tuple[Codex | None, Refused | None]:
+    """Lem in Codex, or the refusal of a list that does not read."""
+    try:
+        return codex_facts.codex_of(environ, home, lems_source.lems(COMMAND)), None
+    except (codex_lists.Unread, Refusal) as error:
+        return None, refused(error, "codex plugin list --json", UNREAD_CODEX)
+
+
+def gathered(environ: Environ, package: Path = paths.PACKAGE) -> Gathered:
+    """The facts of the Mac of `environ`, whose app runs from the package folder `package`."""
+    claude, claude_unread = claude_part(environ)
+    codex, codex_unread = codex_part(environ, paths.home(environ))
+    mac = Mac(app=app_of(package), claude=claude, codex=codex)
+    return Gathered(mac=mac, unread=tuple(filter(None, (claude_unread, codex_unread))))
+
+
+def codex_install(codex: Codex | None) -> Install | None:
+    """Lem in Codex as an install the rule counts; None when Codex has no Lem, or it is one
+    the update leaves."""
+    if codex is None or codex.other is not None:
+        return None
+    if codex.listed and readable(codex.version) is not None:
+        return Install(name=CODEX, version=codex.version)
+    return Install(name=CODEX, version=None) if codex.half else None
+
+
+def installs_of(mac: Mac) -> Installs:
+    """The installs of `mac` that the update takes, each with a release that reads."""
+    claude = tuple(
+        Install(name=one.name, version=one.version)
+        for one in mac.claude
+        if one.there and one.other is None and readable(one.version) is not None
+    )
+    codex = codex_install(mac.codex)
+    plugins = claude if codex is None else (*claude, codex)
+    return Installs(app=mac.app.version, plugins=plugins)
+
+
+def read(environ: Environ) -> Installs:
+    """The installs of Lem of the Mac of `environ` that the update takes, from the lists that
+    read."""
+    return installs_of(gathered(environ).mac)

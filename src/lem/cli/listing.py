@@ -10,10 +10,10 @@ command's own work, so a list that cannot be written is a refusal before any eff
 worktree puts its main checkout there, never itself; a checkout on the list already is no
 change. A main checkout inside another repository's `.lem` folder, such as a clone that a session
 made under `.lem/state/tasks/SLUG/`, stays off the list (`workspaces.noted`): the command runs, and
-the owner's board never shows it. `help`, `version`, `doctor`, `uninstall` and the verbs of
-`scan` take no part: they do no work in the repository of their folder (the scan reads the
-repositories of the list, from any folder), and `doctor` names the move of a home folder of Lem
-0.3, which this write refuses.
+the owner's board never shows it. `help`, `version`, `doctor`, `uninstall`, `update` and the
+verbs of `scan` take no part: they do no work in the repository of their folder (the scan reads
+the repositories of the list, from any folder), and `doctor` names the move of a home folder of
+Lem 0.3, which this write refuses.
 """
 
 import copy
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     import click
 
 # The commands that list nothing.
-UNLISTED = frozenset(("help", "version", "doctor", "uninstall", "scan"))
+UNLISTED = frozenset(("help", "version", "doctor", "uninstall", "update", "scan"))
 SETTINGS = ".lem/settings.toml"
 
 

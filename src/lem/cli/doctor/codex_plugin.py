@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.adapters.codex_lists import Listed, Plugins
 from lem.cli.doctor.row import Need, Row
 from lem.hooks import versions
 from lem.kernel import paths
@@ -35,21 +36,6 @@ NO_CODEX = "codex is not on PATH: see the codex row"
 USED_FOR = (
     "a Codex lead's session line, the owner's corrections and the fence of its tests"
 )
-
-
-class Listed(msgspec.Struct, frozen=True, kw_only=True, rename="camel"):
-    """One plugin as `codex plugin list --json` prints it."""
-
-    plugin_id: str
-    installed: bool = False
-    enabled: bool = False
-    version: str = ""
-
-
-class Plugins(msgspec.Struct, frozen=True, kw_only=True):
-    """The installed plugins `codex plugin list --json` prints."""
-
-    installed: tuple[Listed, ...] = ()
 
 
 def events() -> tuple[str, ...]:
@@ -107,7 +93,8 @@ def plugin_row(look: Look, need: Need) -> Row:
     found = listed(look)
     if found is None or not found.installed:
         return msgspec.structs.replace(row, detail=f"Codex has no {PLUGIN}")
-    said = f"{PLUGIN} {found.version}"
+    version = found.version or "with no version"
+    said = f"{PLUGIN} {version}"
     if found.version != release:
         return msgspec.structs.replace(
             row,

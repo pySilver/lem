@@ -29,6 +29,8 @@ PACKAGE = Path(__file__).resolve().parents[1]
 # Homebrew's links to the keg of the installed release, on Apple silicon, then on Intel: an
 # upgrade moves the link to the new keg and removes the old keg.
 OPT = (Path("/opt/homebrew/opt/lem"), Path("/usr/local/opt/lem"))
+# The part of a path that names a Homebrew keg of Lem: `PREFIX/Cellar/lem/VERSION/...`.
+KEG = "/Cellar/lem/"
 
 
 def root(package: Path = PACKAGE) -> Path:
@@ -66,6 +68,15 @@ def lasting(path: Path, links: tuple[Path, ...] | None = None) -> Path:
         if found.is_relative_to(keg):
             return link / found.relative_to(keg)
     return path
+
+
+def keg_of(package: Path) -> tuple[Path, Path] | None:
+    """Homebrew's prefix and the keg that hold the package folder `package`, or None."""
+    prefix, keg, rest = str(package).partition(KEG)
+    if not keg:
+        return None
+    version = rest.split("/", 1)[0]
+    return Path(prefix), Path(f"{prefix}{KEG}{version}")
 
 
 def replaced(package: Path) -> str:
