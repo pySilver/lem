@@ -79,3 +79,38 @@ flowchart TD
 
 - A real merge on GitHub after a repair round: the landing's journeys use a fake forge, as every merge case does.
 - The look of the third choice in Plannotator's Inbox: the Inbox draws a `- [ ] LABEL — WHAT HAPPENS` choice the same as the two of today (`body.py`, `CHOICES`).
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `codex/gpt-6.3-astra:high` from `.lem/settings.toml`, its status line "GPT 6.3 Astra high" (another family than the defender's);
+- the defender: Claude Code, its status line "Opus 5.5 high".
+
+The say-back agreed with the criteria and the code: no question 1. The reviewer's list, numbered as it gave it, and how each ended:
+
+2. The hold of tip A missed the routes of the merge line (`front_authority.cleared` reads `merge_authority.authority` with `verdict=False`; `merge_approval.stands`). Settled: repaired in 173318e07 (task 1, the hold is a reason of `merge_authority.authority` outside its `verdict` gate and of `merge_approval.stands`); "closed, at the cause". Settled by the two, not checked by the review.
+3. `lem land repair` was no act in the owner's name for the reach guard (`hooks/reach_owner.py`, `hooks/run`). Settled: repaired in 173318e07 (task 2, "The guard"). Settled by the two, not checked by the review.
+4. The typed proof's moment and kind (`owner_proof.merge_since`, `word_typed.typed_word`). Settled: repaired in 173318e07 (task 2, "The proof": kind `repair`, its moment the call or the end of his last repair of the tip); the hold on a session of no task refuted by `word_typed.py`'s docstring and the ask's "the maintaining session in his name". Settled by the two, not checked by the review.
+5. `--what` beside the proof let any words be the job. Settled: repaired in 173318e07 (task 2, what to repair comes from the proof; a decision line); "closed, at the cause". Settled by the two, not checked by the review.
+6. Two silent attempts before his repair skipped its round (`review_due.silent_run`). Settled: repaired in 173318e07 (task 1, one mark `review_due.since` for both counts); "closed, at the cause". Settled by the two, not checked by the review.
+7. Origin takes the identical fix before the rebase, and a carry covers the tip. Settled: refuted (the input is not realistic; `review.unmet` and `review_cover.covers` carry a tree the review read; the carried read stays the call); the reviewer closed it for the identical patch (`model/landing/base.py`, `judged`). Settled by the two, not checked by the review.
+8. What admits `lem land repair` beside the due step (`merge_step.allowed`). Design choice: the repair "beside any due `wait`" (`merge_step.Hooks.admits`) held as a layer over `merge_step.allowed`, since the owner's ordinary merge is `Due(step="merge", by=OWNER)` (`model/landing/merge.py`, line 127) and a hold of a step or a release is a `wait` too. Positions: the plan as repaired (admit beside a due `wait` while `merging.merge_wait` gives his merge of TIP), against admitting it while his merge of the proposed tip is his whatever the step's verb and while the task has no hold. `stages/plan.md`, step 5, takes it.
+9. The question of what to repair after a Repair with no note. Design choice: repaired in 173318e07 as a stored Inbox wait of a new kind `repair`; it held because `model/owner/looks.py` `Kind` is a closed list that `addons/inbox/records.py` `Wait.kind` reads, so Lem 0.4.33 cannot read the Inbox record, and task 2's admission names only the merge wait. Positions: the new kind, against a stored kind the release before reads. `stages/plan.md`, step 5, takes it.
+10. After a repair that ended with no commit, who gets tip A. Design choice: repaired in 173318e07 (the hold ends with the repair's end); it held twice: with the owner's own `branch.land` back to `agent` during the repair (`merge_careful.own_land`), `merging.proposed_wait` gives the merge agent's merge, and criterion 5's question with the reason has no place. Positions: the settings as they are now decide (`merge_authority.authority`, `LAND_SAID`, as for any merge that waits for him), against the owner's question after the repair's end whatever the settings say now. `stages/plan.md`, step 5, takes it.
+11. The re-sent merge question after no commit had the same identity. Settled: repaired in 173318e07 (task 3, the merge row's `since` is the repair's end; the new question replaces the one before); "closed, at the cause". Settled by the two, not checked by the review.
+12. The round number in the pull request. Design choice: repaired in 173318e07 (the repair's round by `review_run.numbered`, and the body's results name it); it held because the other lines keep `Reviewed.attempt`, so two lines can say "round 3". Positions: the plan as repaired, against one numbering for every line. `stages/plan.md`, step 5, takes it.
+13. Criterion 9's case read fixtures with no open landing. Settled: repaired in 173318e07 (task 1, the two-release form on a record the test builds); the reviewer checked the 0.4.33 reader in memory. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added:
+
+- the hold of tip A in `merge_authority.authority` and `merge_approval.stands` (question 2): on criterion 3; at the cause;
+- the guard's entry for `lem land repair` (question 3): on the rule "His word carries its proof" of `SKILL.md`; no new mechanism, the existing guard's list;
+- the mark `review_due.since` (question 6): on criterion 1; at the cause;
+- the merge row's `since` at the repair's end (question 11): on criterion 5; at the cause;
+- the admission beside a `wait` (question 8): a layer over `merge_step.allowed`, a design choice;
+- the question of what to repair (question 9): on criterion 2, case 3; a design choice.
+
+Raised after the first turn and not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task: task 1 (questions 2, 6, 10, 13): the record's `what` and `ended`, the shared mark, the hold in the two one-rules, criterion 9's case. Task 2 (questions 3, 4, 5, 8, 9, 10): no `--what`, the kind `repair` and its moment, the Repair with no note, the admission, `--none`, the guard. Task 3 (questions 9, 11): the question of what to repair, the new merge question after no commit. Task 4 (question 12): the round's number across the task and the body's results. Task 5: the texts' command lines. Two decision lines: what to repair is his words, and the hold ends with the repair.
