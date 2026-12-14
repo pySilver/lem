@@ -1,5 +1,6 @@
-"""What `lem proposals verdict` gives: its day, the proposals it refuted, the item of each area
-that passed, and the `worth: no` item of each refuted proposal."""
+"""What `lem proposals verdict` gives: its day, the proposals it refuted, and the item of each
+area that passed. A refuted proposal gets no item; `decided_against` stays, always empty, so that
+the release before still reads a judgment."""
 
 import datetime as dt
 
@@ -18,7 +19,8 @@ class ItemMade(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Against(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """The `worth: no` item of one refuted proposal: the proposal, and the item's path."""
+    """The `worth: no` item of one refuted proposal, as a release before wrote it: the
+    proposal, and the item's path."""
 
     proposal: str
     path: str
@@ -26,7 +28,7 @@ class Against(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 class Judgment(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The verdicts written: the day, the names refuted, the items of the areas that passed,
-    and the items decided against."""
+    and the items decided against, none since a refuted proposal gets no item."""
 
     day: dt.date
     refuted: tuple[str, ...]

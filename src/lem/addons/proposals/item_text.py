@@ -1,11 +1,9 @@
 """The text of a reviewer's item, in the backlog's item format (`agents/lem-builder.md`, rule 6;
-`project.item_text` and `refuted_item_text` on `main`).
+`project.item_text` on `main`).
 
 Its head (python-frontmatter writes it) holds `worth`, `where`, `added` and `proposals`, the
 names of the proposals in it, by which a drop finds their records. The passed proposals of one
-area are one item, `worth: later`; a refuted proposal is an item of its own, `worth: no`, whose
-last line is `Decided against: REASON`, so that a later agent who meets the same change finds it
-decided.
+area are one item, `worth: later`. A refuted proposal gets no item (`planning.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -62,15 +60,6 @@ def passed_text(title: str, area: str, today: dt.date, entries: list[Entry]) -> 
         lines.extend(section(name, proposal))
     _, first = entries[0]
     return dumped(lines, ("later", first.where, today), named)
-
-
-def refuted_text(name: str, proposal: Proposal, reason: str, today: dt.date) -> str:
-    """The item of the refuted proposal `name`, with the reviewer's reason as its last line."""
-    title = " ".join(proposal.move.split())
-    told = " ".join(reason.split())
-    lines = [f"# {title}", "", f"The reviewer refuted {name} on {today}.", ""]
-    lines.extend((*origin(name, proposal), "", f"Decided against: {told}"))
-    return dumped(lines, ("no", proposal.where, today), [name])
 
 
 def dumped(lines: list[str], head: Head, named: list[str]) -> str:

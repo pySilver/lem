@@ -1,15 +1,13 @@
-"""`state/refuted-notes.json`: the owner's notes on a refuted proposal whose `worth: no` item is
-gone, kept outside the backlog so that `lem proposals list` still gives them to the next retro.
+"""`state/refuted-notes.json`: the owner's notes on a refuted proposal with no item, kept outside
+the backlog so that `lem proposals list` still gives them to the next retro.
 
-A note on a refuted proposal goes into its item while the item is there (`note_writes.py`), as the
-release before reads it. When the item is gone, the release before said "the item is gone" and
-took the reply, so the note was lost; the next release writes no item for a refuted proposal at
-all, and its notes land here. The store is a file of its own, beside `notes.json`, which the
-release before rewrites whole and would empty of a key it does not know; no reader of the release
-before globs the state folder's top, and retention prunes only its named folders. A note is kept
-once by its proposal, its reply, its number there and its line, so a run cut off after this write
-and before the reply is taken keeps one copy. Its struct is not strict: a key a later release adds
-is read past (`lem.records.base`).
+A refuted proposal gets no item (`planning.py`), so its notes land here. A `worth: no` item that a
+release before wrote for one still takes a note while it is there (`note_writes.py`). The store is
+a file of its own, beside `notes.json`, which the release before rewrites whole and would empty of
+a key it does not know; no reader of the release before globs the state folder's top, and
+retention prunes only its named folders. A note is kept once by its proposal, its reply, its
+number there and its line, so a run cut off after this write and before the reply is taken keeps
+one copy. Its struct is not strict: a key a later release adds is read past (`lem.records.base`).
 """
 
 from typing import TYPE_CHECKING
@@ -69,4 +67,4 @@ def kept_aside(state: Path, note: ItemNote) -> tuple[bool, str]:
         return False, f"{note.proposal}: the note is in {RECORD} already"
     write(state, Kept(notes=(*kept.notes, note)))
     which = f"note {note.number} of the reply {note.reply}"
-    return True, f"{note.proposal}: {which} in {RECORD}, as its item is gone"
+    return True, f"{note.proposal}: {which} in {RECORD}, as the proposal has no item"
