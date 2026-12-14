@@ -18,8 +18,9 @@ beside it (`Taken.proof`), and the pull request's list of decisions shows both.
 His Start again on a breaker is no decision either: a decision would clear the breaker's hold and
 let the build go on, while his word asked for `lem task again SLUG`, which ends the task and opens
 it anew (`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 4). So a decision on a
-breaker whose `--chose`, or whose reply's pick, is Start again is refused with that command and
-the same proof as its fix.
+breaker whose `--chose`, or whose reply's pick, is one of the start again's own sentences ("start
+again", "start it again", "start over", "start it over"; `model/task/again_words.py`) is refused
+with that command and the same proof as its fix.
 """
 
 import shlex
@@ -32,6 +33,7 @@ from lem.app.owner.word import Act
 from lem.kernel.errors import Refusal
 from lem.model.decisions import log
 from lem.model.owner.sentences import folded
+from lem.model.task.again_words import STARTS
 from lem.records.decisions import Breaker
 from lem.records.holds import BreakerHold
 
@@ -48,8 +50,6 @@ type Hear = Callable[[Act], OwnerWord]
 ANY_TIME = datetime.fromtimestamp(0, tz=UTC)
 # The pick of his reply on a breaker that asks for a talk, and names no choice.
 HELP = "help"
-# The pick on a breaker that starts the task over, which `lem task again` carries out.
-AGAIN = "start again"
 
 
 def since_of(record: Record, number: int) -> Moment:
@@ -108,9 +108,10 @@ def heard(asked: log.Logged, record: Record, hear: Hear) -> log.Logged:
 
 
 def starts_again(asked: log.Logged, proof: OwnerWord) -> bool:
-    """Whether the decision `asked` chose Start again, or his reply `proof` picked it."""
+    """Whether the decision `asked` chose Start again in any of its own sentences, or his
+    reply `proof` picked it."""
     picked = folded(proof.quote) if proof.source == "reply" else None
-    return AGAIN in {folded(asked.chose), picked}
+    return not STARTS.isdisjoint({folded(asked.chose), picked})
 
 
 def again(act: Act, slug: str, proof: OwnerWord) -> Refusal:

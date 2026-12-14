@@ -90,16 +90,28 @@ def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_dec
     assert message in listed, listed
 
 
+@pytest.mark.parametrize(
+    ("chose", "typed"),
+    [
+        ("Start again", "Start again."),
+        ("start it again", "Start it again."),
+        ("Start over", "Start over."),
+    ],
+)
 def test_his_start_again_on_a_breaker_is_no_decision_and_its_fix_is_lem_task_again(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    chose: str,
+    typed: str,
 ) -> None:
     made = stopped(tmp_path, monkeypatch)
-    made.talk.typed(AFTER, "Start again.")
+    made.talk.typed(AFTER, typed)
     said = made.run(
         capsys,
         *("decisions", "log", SLUG, "--by", "owner", "--breaker", "1"),
-        *("--what", WHAT, "--chose", "Start again", "--why", "his word"),
-        *("--typed", "Start again."),
+        *("--what", WHAT, "--chose", chose, "--why", "his word"),
+        *("--typed", typed),
     )
     assert (said["code"], said["ok"]) == (1, False), said
     refusal = said["refusal"]
