@@ -190,12 +190,13 @@ def inputs(
     folder, task = context.folder, context.record.task
     approvals = task.criteria.approvals
     commits = propose_seen.span(context)
+    span = "..".join(commits)
     return Inputs(
         ask=task.ask,
         request=there(folder / "task.md"),
         plan=task.plan.path if task.plan else there(folder / "criteria.md"),
-        range="..".join(commits),
-        rules=review_facts.rules_of(context.worktree, "..".join(commits)),
+        range=span,
+        rules=review_facts.rules_of(context.worktree, span),
         worktree=str(context.worktree),
         topics=topics,
         filed=found.filed,
