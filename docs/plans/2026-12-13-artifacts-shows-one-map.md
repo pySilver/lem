@@ -11,15 +11,22 @@ Size: full, because the Artifacts tab gets a new first view on every width, its 
    2. The owner opens its Artifacts tab.
    3. The map lists "The request", "The report", the pictures `board-before.png` and `board-after.png`, and "The merge review", in that order.
    4. The map has no entry for the criteria, the plan or the pull request text.
+   - no test: a view of the board, no topic; media/map-390-after.png and media/map-1440-after.png (before: media/map-390-before.png, media/map-1440-before.png) show the map in its order, and the browser case `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` in `tests/browser/test_panel_screens.py` holds the order of the refund line's map by rule 9
 2. The Artifacts tab no longer has a separate summary page or a link to one; the criteria are on the Criteria and decisions tab, and the explainer pages are on the Overview tab.
+   - no test: a removal of the task's page, a view of the board, no topic; media/map-390-after.png and media/map-1440-after.png show the tab with no page and no link to one
 3. Every other file of the task is in one fold "All files", closed when the tab opens, with the count of the files in it: the task of criterion 1 shows "All files 15", and opened, the fold lists those 15 files in the sections of today's list (Request, Criteria, Plan, Build, Checks, Review, Pull request, Working files).
+   - no test: a view of the board, no topic; media/map-390-after.png and media/map-1440-after.png show "All files 15" closed, and the browser case `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` in `tests/browser/test_panel_screens.py` holds the closed fold, its count and its list of each file once by rule 9
 4. A link to a file of the task still opens that file on the tab, and a file that is in the fold opens with the fold open and the file marked.
    1. On the tab Checks and review, the owner clicks the log of a failed check, `checks/landing-1.log`.
    2. The Artifacts tab opens with that log shown.
    3. The fold "All files" is open, and the log is marked in it.
+   - no test: a view of the board, no topic; the browser case `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` in `tests/browser/test_panel_screens.py` holds a file of the fold that opens with the fold open and its link marked (`aria-current`) by rule 9
 5. On a wide screen the tab shows a file beside the map from the start: the merge review when the task has one, else the report, else the request; on a phone width the tab opens on the map alone, and a file opened from it shows the link "The files" back to the map.
+   - no test: a layout of the board, no topic; media/map-1440-after.png, media/margins-768-map.png and media/margins-1440-map.png show the merge review beside the map, media/map-390-after.png and media/margins-375-map.png to media/margins-430-map.png the map alone, and media/margins-375-file.png to media/margins-430-file.png the link "The files"
 6. A task that has no file for the map yet (for example one that holds only `brief.md` and `session.md`) shows the line "Nothing to read yet" where the map would be, with "All files 2" under it, and on a wide screen nothing opens beside it.
+   - no test: a view of the board, no topic; the browser case `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` in `tests/browser/test_panel_screens.py` holds the line `#a-nothing` with no map and no file beside it by rule 9; the builder of task 1 looked at the case of `brief.md` and `session.md` alone and kept no picture of it
 7. At widths 375, 390, 430, 768 and 1440, the merge status line above the tabs, the file list, the "All files" section and an opened file all keep the page's side margins, with no text touching the screen edge and no sideways scrolling.
+   - no test: a layout of the board, no topic; media/margins-375-map.png to media/margins-1440-map.png and media/margins-375-file.png to media/margins-1440-file.png (before: media/margins-390-before.png, media/margins-1440-file-before.png) show the side margins, and media/widths.json holds scrollWidth == innerWidth at each width
 
 ## Tasks
 
