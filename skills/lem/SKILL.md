@@ -240,7 +240,8 @@ background and a wake-up from the board's server.
 - **His word carries its proof.** A command in the owner's name takes the proof of his word, and
   Lem refuses it with none: `lem land merge --by owner`, `lem land answer`, `lem land repair
   --tip`, `lem decisions log --by owner`, his yes or No to the criteria (`lem criteria approve` by
-  him, `lem criteria change --typed`) and `lem ask took --typed`. The proof is `--typed "SENTENCE"`, one whole sentence of a
+  him, `lem criteria change --typed`), `lem ask took --typed` and `lem task again` (whose run
+  cut off halfway takes the proof it kept, `stages/again.md`). The proof is `--typed "SENTENCE"`, one whole sentence of a
   message he typed in the session that runs the command, as he typed it, never a part of one; or
   `--reply ID`, the id of his reply in the task's Inbox thread that picks the act's option on the
   question Lem sent for that act, or for a decision on no breaker writes it in his note. His
