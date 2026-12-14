@@ -106,6 +106,47 @@ A run cut off after step 6 leaves the old task `dropped` with the line `started 
    - `docs/when-lem-needs-you.md`, "The circuit breaker": it names Help and Drop only; Start again goes beside them, with what stays (the tag) and what goes (the worktree, the branch, the open pull request). `docs/index.md`, the commands table, when it lists the answers.
    - `docs/rulings/rulings.md`: his ruling of 2026-12-14 as one bullet under "A decision without him: the ladder, the experts and the breaker": a breaker asks help, start again or drop, and his start again ends the task and opens it anew from the base with what it learned.
 
+## Plan talk
+
+**Who argued the plan.** The reviewer: Codex, `gpt-6.3-astra` at `high` (its status line: "GPT 6.3 Astra high"), the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; one reviewer sat, with no stand-in. The defender: Claude Code, Opus 5.5 at high (its status line: "Opus 5.5 high"). The talk had 4 turns; its turns are in the task directory's `talk-turns.md`.
+
+**The say-back** agreed with the criteria and with the code: no question 1.
+
+**The list**, 17 questions, numbered as the reviewer gave them. Each was repaired in commit ff57908bf. Five settled; twelve closed as design choices, which `stages/plan.md`, step 5, takes after the talk.
+
+| # | The question | How it ended |
+|---|---|---|
+| 2 | A typed "No." proves the start again: `word_typed` reads no meaning | Design choice. Repair: a phrase check on the typed sentence. Hold: "Do not start again." and "Start again?" pass it, and card 2b's "Yes." after the ask fails it. |
+| 3 | A queued merge on GitHub completes after the merged check | Design choice. Repair: refuse while `MergeAccepted` is on record. Hold: a `MergeIntent` with a lost reply passes, and a refusal while queued narrows criterion 2. |
+| 4 | A branch in `branch.protected` is deleted | Settled: `invariants.protected` refuses first, as `clean.decide`; layer over step 9's deletion, cited to `clean.decide` and `directions.md`. Settled by the two, not checked by the review. |
+| 5 | Checks are stopped before a refusal | Settled at the cause: the refusals of step 1 run before `stop_checks`. Settled by the two, not checked by the review. |
+| 6 | A cut-off run cannot finish: the drop withdraws the Inbox question | Design choice. Repair: one hold of the workspace lock drops the old task and publishes the new one with his word. Hold: those are two writes, and the reserved branch blocks its own retry. |
+| 7 | A branch on origin with the new name is found after the drop | Design choice, the decision of 6. Repair: `heads.fresh` first in that hold. Hold: a failed fetch skips the remote check. |
+| 8 | A cut after the publish leaves no `learned.md` and no worktree | Design choice, the decision of 6. Repair: the run again does steps 7 to 9. Hold: a run again can overwrite the new interview's `criteria.md`. |
+| 9 | A proof before a refusal for `notes.txt` proves a later run | Settled: a refusal after a valid proof writes a new ask receipt into `again.json`; layer over decision 2, cited to card 2b and `SKILL.md`, "His word carries its proof". Settled by the two, not checked by the review. |
+| 10 | `lem decisions log --chose "Start again"` clears the breaker and the build goes on | Settled: `decisions.owner_word.heard` refuses that pick as it refuses Help; layer over the breaker's decision path, cited to criterion 1. Settled by the two, not checked by the review. |
+| 11 | The ask with no breaker is refused in an autonomous task or with moved questions | Design choice, the decision of 9. Repair: the again's own ask, placed by its own rule. Hold: the one-place ruling puts a question outside a talk in the Inbox. |
+| 12 | A queued task waits past a dropped task, or decides it alone | Design choice. Repair: the new task takes the old one's place in each `after`, in the write of step 6. Hold: `app/sessions/queued.py` reads with no workspace lock, and recovery from step 7 skips the `after` edits. |
+| 13 | A failed fetch cuts the branch from the local base, not origin's | Settled at the cause: decision 6 names both results of `heads.fetched` (card 7a: "the current tip of main"). Settled by the two, not checked by the review. |
+| 14 | An open request with no number on record stays open | Design choice. Repair: find it with `find_pulls` by its head. Hold: that can match a request of another head than `landing.pushed`, which `propose.adopted` treats as foreign. |
+| 15 | The proposal leaves out a change of criterion 2 after his Yes | Design choice. Repair: learned.md's "The criteria to propose" and "Changed in the build, not by him". Hold: `change_ask` writes his change before his Yes, numbers move after an insertion, and a change through a decision can carry `by=None`. |
+| 16 | 0.4.33 shows no third answer (card 10a) | Design choice. Repair: decision 14 names the views; a contract case through `tests/unit/store/before_tree.py`. Hold: 0.4.33's resend for a new session rebuilds the question through its own `breaker_ask.py`, with no Start again. |
+| 17 | learned.md gives no part to `talk.md` | Design choice. Repair: each part of learned.md names its inputs, his proving message among them. Hold: a draft `criteria.md` with no approval feeds no part. |
+| 18 | The board still says help or drop | Design choice. Repair: `panel/now.py` `BREAKER` and `templates/breaker.md`. Hold: `board/views/panel/answer.py` `breaker`, which `panel/waiting.py` and `criteria/breakers.py` read, still names two answers. |
+
+**The mechanisms the repairs added**, each with the decision it sits on and the reviewer's word:
+
+- The check that a typed sentence says start again (2): on criterion 1; held as a layer over task 3's typed proof.
+- The refusal of a merge the forge accepted (3): on the order "drop before close"; held as a layer over it.
+- The protected-branch refusal (4): on `clean.decide`; closed as a layer over step 9's deletion, with that cite.
+- `again.json`, the again's own ask receipts (9, 11): on decision 2, cited to card 2b and `SKILL.md`; closed as a layer over decision 2, with that cite.
+- The refusal of a Start again pick in `lem decisions log` (10): on criterion 1; closed as a layer over the breaker's decision path, with that cite.
+- The lookup of an open request by its head (14): on criterion 5; held as a layer over step 8's close.
+
+**Raised after the first turn, not argued:** none. **Additions refused as unpriced:** none.
+
+**What changed in the plan**, by question: "How it works" (3, 4, 5, 6, 7, 8, 9, 13, 14: the refusals before the checks stop, the queued merge, the protected branch, one hold for the drop and the publish, the run again from step 7, the base as every resume cuts one, the request found by its head); task 2 (15, 17: the parts of learned.md and their inputs); task 3 (2, 5, 9, 11, 12: the typed check, the order, `again.json`, the again's own ask, the queued tasks); task 4 (10, 16, 18: the refusal in `lem decisions log`, the contract case, the board's line); task 5 (9, 15, 18: the stages); decisions 2, 6, 8, 13 and 14.
+
 ## The decisions of the plan
 
 Each is logged with `--by lead`; the plan talk reads them as claims.
