@@ -8,11 +8,18 @@ closes the `<textarea>` and no line of it is a marker. One line end follows the 
 which an HTML parser drops, so a first blank line of the text survives in the browser; the text's
 own line ends stay as they are, a carriage return too. The reader takes the text between the two
 markers, drops exactly that one line end and unescapes it. A second fold of the same page
-replaces what is between the markers and nothing else.
+replaces what is between the markers, and the look's block after the end marker.
+
+The look of the folds (`explainer_look.py`: the column, the text's height, a Copy button) goes in
+a block of its own right after the end marker, so no reader of the text between the markers reads
+it; the markers, the `<textarea>` tag and the reader keep their bytes, which the release before
+reads.
 """
 
 import html
 import re
+
+from lem.model.task import explainer_look
 
 START = "<!-- lem:markdown -->"
 END = "<!-- /lem:markdown -->"
@@ -63,14 +70,24 @@ def marked(page: str) -> tuple[int, int] | None:
 
 def folded(page: str, markdown: str) -> str:
     """The page with `markdown` in its fold: between the markers of a fold it has, else before
-    its last `</body>`. The caller checked the page with `fault`."""
+    its last `</body>`; and the look of its folds right after the fold's end marker, in place of
+    a look the page has there. The caller checked the page with `fault`."""
     found = marked(page)
     if found is not None:
         begin, end = found
-        return page[:begin] + inside(markdown) + page[end:]
+        rest = page[end:].removeprefix(END)
+        return page[:begin] + closed(markdown, rest)
     at = [match.start() for match in BODY_END.finditer(page)][-1]
-    fold = "".join((START, inside(markdown), END, "\n"))
-    return page[:at] + fold + page[at:]
+    rest = page[at:]
+    return page[:at] + START + closed(markdown, rest)
+
+
+def closed(markdown: str, rest: str) -> str:
+    """The fold of `markdown`, its end marker and the look's block, then `rest`, the page after
+    the fold, without the look's block it had right after the end marker."""
+    fold = inside(markdown)
+    kept = explainer_look.without(rest)
+    return f"{fold}{END}\n{explainer_look.BLOCK}{kept}"
 
 
 def between_markers(page: str) -> str | None:
