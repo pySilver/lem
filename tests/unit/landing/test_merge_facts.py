@@ -93,7 +93,6 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
     folder = places.task_folder(shop.space.state, SLUG)
     facts = brief_facts(shop)
 
-    assert facts.get("review_texts") == [str(folder / "reviews" / "review-1.md")]
     listed = facts.get("decisions_listed") or []
     assert [
         (one["state"], one["decision"]["id"], one["decision"]["story"]["case"])
@@ -109,6 +108,8 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
         str(folder / FOLDER / tip / PAGE),
     ]
     assert facts.get("topics") == [TOPIC]
+    # Criterion 1's quote reads each review's own file, which the brief names too.
+    assert facts.get("review_texts") == [str(folder / "reviews" / "review-1.md")]
     lems = paths.lasting(paths.root()) / "agents" / "lem-builder.md"
     assert facts.get("bar_file") == str(lems)
 
