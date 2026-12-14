@@ -160,9 +160,9 @@ whether his merge may go through on this base.
   rule 6 does not give it: the sentence after your verdict names that item by its path. An item the owner wrote meets it
   whatever it says, and one he asked an agent to file meets it with `worth: later`, as rule 6 gives.
 - **Call** when a line under "Seen, not filed" names a defect you find over that bar, unless the
-  line names an open item of the backlog that holds that same defect, or a decision of the
-  owner's sets that finding aside (step 6); a decision of his that keeps its item sets nothing
-  aside.
+  line names an open item of the backlog that holds that same defect, a decision of the owner's
+  sets that finding aside (step 6), or the line ends "fixed in this change by C" and the diff of
+  C fixes that defect; a decision of his that keeps its item sets nothing aside.
 - **Call** when a line ends "fixed in this change by C" and the diff of C does not fix that
   defect.
 - **Gap** when `careful` is true, `owner_merges` is null, and the one thing that keeps you from
