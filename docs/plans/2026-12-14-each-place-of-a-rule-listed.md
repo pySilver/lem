@@ -167,7 +167,8 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
   owner's pick 4a; the gate's pick on question 7, option C).
 - The pull request's body, which GitHub gets (`pr_text.framed` and `parts`, under the limit of
   `pr_size.py`): task 4, a closed fold with one line for each file that lost a test, its count of
-  removed tests and its reason (the gate's pick on question 2, option B).
+  removed tests and its reason (the gate's pick on question 2, option B), up to 20 files and then
+  the count of the rest, which the details name (must-fix 2 of review 1).
 - `skills/lem/prompts/review.md`, step 8, its example of a deleted test ("`test_c` deleted"),
   which takes the opening `removed test`: task 5 (question 7, option C).
 
@@ -237,14 +238,14 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
    first entry not held, else its first), so a rejected skip's reason is never hidden (the
    owner's pick 4a; the gate's pick on question 7, option C). The body, which GitHub gets, has a
    closed fold with one line for each file that lost a test, its count of removed tests and its
-   reason, which joins `pr_text.parts` under the limit of `pr_size.py`; no fold when no file lost
-   a test (the gate's pick on question 2, option B). The case: a throwaway repository whose
-   branch deletes `tests/test_a.py`, removes the case `test_b` from a kept file and one row of a
-   parametrized list, removes a line of a kept UTF-16 file, and fixes a typo in `README.md`: the
-   file lists each of the four text removals by file and the UTF-16 file by its path; a branch
-   that only adds lines gives `removed` null. And a file with one removed row that the review
-   holds and one skip it rejects gives a line with 2 lowered bars, 1 of them a removed test, and
-   the skip's reason.
+   reason, up to 20 files and then the count of the rest, which joins `pr_text.parts` under the
+   limit of `pr_size.py`; no fold when no file lost a test (the gate's pick on question 2, option
+   B). The case: a throwaway repository whose branch deletes `tests/test_a.py`, removes the case
+   `test_b` from a kept file and one row of a parametrized list, removes a line of a kept UTF-16
+   file, and fixes a typo in `README.md`: the file lists each of the four text removals by file
+   and the UTF-16 file by its path; a branch that only adds lines gives `removed` null. And a file
+   with one removed row that the review holds and one skip it rejects gives a line with 2 lowered
+   bars, 1 of them a removed test, and the skip's reason.
    Tests first: what only git can show is a contract case in a throwaway repository; the line of
    a file and the body's fold take facts and return a result (unit cases).
 5. **The review checks each repair's list and judges each removed test in its first round**
@@ -255,11 +256,11 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
    them too (question 3), and a place of that rule the list missed is a finding by the bar above,
    as any other; step 7 judges each test whose lines `removed` holds as one entry of `bar` in the
    round that first gets the file, with a `what` that opens with `removed test`, and names no
-   file of `removed` that lost no test, so that a change with no removed test writes no line of
+   line of `removed` that lowers no bar, so that a change with no removed test writes no line of
    it; step 8's example of a deleted test becomes "removed test `test_c`" (question 7, option C).
    Edit `skills/lem/prompts/feature-review.md`: the feature's first round judges every test whose
    lines `removed` holds, the parts' rows too, though `review_feature.by_parts` leaves the parts'
-   commits out of its read; it may take a part's own `reviews/review-N.md` entry for a row as
+   commits out of its read; it may take a part's own `reviews/review-N.json` entry for a row as
    evidence, as its step 4 does for a `- no test: REASON` line (the experts' pick on question 6,
    option B: criterion 4's "The first round judges each listed test").
    `review.md` has 9

@@ -23,7 +23,7 @@ The review lists one entry for each place it lowers the bar, one for each test t
 removes, each with its own verdict; Lem puts the entries of one file together (`grouped`), so
 that the pull request names each file once, with the count of its entries and of its removed
 tests, however many tests it lost (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`); the
-body names each file that lost a test in a fold of its own (`app/landing/pr_removed_tests.py`).
+body names the files that lost a test in a fold of its own (`app/landing/pr_removed_tests.py`).
 A file holds only when the review holds the reason of each of its entries. The keys of green
 stay one for each entry not held, as Lem 0.4.28 writes them, so that each approval of the owner
 keeps its keys; the first key of a file carries the file's words, and the others none, so that

@@ -11,7 +11,8 @@ line of the issue of a task from one; then a few lines for each criterion's test
 base broke and the landing repaired (`pr_repaired.py`); then, in a closed fold, one line for
 each block of a repair's list in the branch's commits, its rule, its search and its places
 (`pr_repair_lists.py`); then, in a closed fold, one line for each file that lost a test, its
-count of removed tests and the reason its line of the bar shows (`pr_removed_tests.py`); then,
+count of removed tests and the reason its line of the bar shows, up to a count of files and then
+the count of the rest (`pr_removed_tests.py`); then,
 in two closed folds, each decision
 taken without a person and each one the owner took, one line each with who took it and why, with
 no story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the

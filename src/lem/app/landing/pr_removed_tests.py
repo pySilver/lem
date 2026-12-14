@@ -6,10 +6,13 @@ entry its line of the bar shows (`bar.Group.shown`: its first the review does no
 first), so that a rejected skip's reason in the same file is never hidden.
 
 The lines go in a closed fold, one of the body's parts (`pr_text.parts`), so a body over GitHub's
-limit names it (`pr_size.py`). A review with no removed test, or no answered review, gives no
-fold (criterion 5).
+limit names it (`pr_size.py`). The fold names the first `SHOWN` files and then the count of the
+rest, whose lines the details hold (`pr_checks.lowered_lines`): a branch that deletes tests in 168
+files, as the cut of 2026-12-08 did, keeps a body under GitHub's limit (must-fix 2 of review 1). A
+review with no removed test, or no answered review, gives no fold (criterion 5).
 """
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_checks, pr_folds
@@ -22,6 +25,16 @@ if TYPE_CHECKING:
 
 # The name of the part, as the body's fold says it and as a refusal of the body's size names it.
 REMOVED = "Removed tests"
+# The most files the fold names, each with its reason. A guess: 20 lines of some 430 characters
+# (review 1's estimate of a line) are some 8,600 characters, an eighth of GitHub's limit.
+SHOWN = 20
+# The fold's last line past `SHOWN` files, by whether one file or more are left.
+MORE = MappingProxyType(
+    {
+        True: "- 1 more file lost a test: the details name it",
+        False: "- {0} more files lost a test: the details name each",
+    }
+)
 
 
 def line_of(group: bar.Group) -> str:
@@ -41,10 +54,18 @@ def tests_of(group: bar.Group) -> str:
 
 
 def lines(record: Record) -> Lines:
-    """The line of each file that lost a test, in the review's order; none with no answered
-    review, and none when no file lost a test."""
+    """The line of each of the first `SHOWN` files that lost a test, in the review's order, then
+    the count of the rest; none with no answered review, and none when no file lost a test."""
     found = bar.listed(record.landing or Landing()) or ()
-    return tuple(line_of(group) for group in bar.grouped(found) if group.removed)
+    lost = tuple(group for group in bar.grouped(found) if group.removed)
+    shown = tuple(map(line_of, lost[:SHOWN]))
+    rest = len(lost) - len(shown)
+    return (*shown, more(rest)) if rest else shown
+
+
+def more(rest: int) -> str:
+    """The fold's last line: how many more files lost a test, which the details name."""
+    return MORE[rest == 1].format(rest)
 
 
 def folded_removed(record: Record) -> tuple[Block, ...]:

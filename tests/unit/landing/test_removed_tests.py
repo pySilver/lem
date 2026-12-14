@@ -9,7 +9,8 @@ it, so that the path the inputs name (`Inputs.removed`) is a file that is there,
 and for the early read. The review judges each removed test as one entry of `bar` whose `what`
 opens with `removed test`; the pull request's body has a closed fold with one line for each file
 that lost a test, its count of removed tests and its reason, one of the body's parts under
-GitHub's limit. The line of a file of the lowered bars is a case of `test_bar.py`; the removed
+GitHub's limit, and past `pr_removed_tests.SHOWN` files the count of the rest (must-fix 2 of
+review 1). The line of a file of the lowered bars is a case of `test_bar.py`; the removed
 lines of a range on real git are a contract case (`tests/contract/test_removed_lines.py`).
 """
 
@@ -24,7 +25,7 @@ from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.repo import write
 from lem.app import wiring
-from lem.app.landing import pr_text
+from lem.app.landing import pr_size, pr_text
 from lem.app.tasks import where
 from lem.model.landing.propose_facts import Facts
 from lem.ports.git_changes import Removed
@@ -172,3 +173,41 @@ def test_the_body_has_one_line_for_each_file_that_lost_a_test() -> None:
     assert ROWS.why in line or "the parser of the weekday is gone" in line
     assert [one for one in inside if EXPORT in one] == []
     assert len(named_parts(record, facts) - named_parts(before, facts)) == 1
+
+
+# ---- must-fix 2 of review 1: the fold of a branch that deletes tests in many files ----
+
+# A builder's reason and a review's sentence of the length one line of the fold can carry: some
+# 180 characters each (review 1's estimate of a line is 350 to 430 characters).
+LONG_REASON = (
+    "the case read the old parser of the weekday, which the change removes with its module; "
+    "the new parser has its own cases in tests/unit/dates, which read each weekday and each row"
+)
+LONG_WHY = (
+    "the new cases of the parser read each weekday and each row the removed case read, and no "
+    "code that the removed case called is left in the change, so the case has no work left"
+)
+# The files of the cut of 2026-12-08, each with one removed test whose reason the review holds.
+CUT = 168
+
+
+def test_a_body_of_168_files_that_lost_a_test_stays_under_github_s_limit() -> None:
+    facts = Facts(notes=FULL_NOTES)
+    lowered = tuple(
+        Named(
+            name=f"tests/unit/area_{number:03d}/test_weekday_parser.py",
+            what=f"removed test `test_weekday_row_{number:03d}`",
+            reason=LONG_REASON,
+            holds=True,
+            why=LONG_WHY,
+        )
+        for number in range(CUT)
+    )
+    record = reviewed(*lowered)
+    body = body_of(record, facts)
+    assert not pr_size.over(body), len(body)
+    [fold] = openings(record, facts) - openings(reviewed(), facts)
+    inside = fold_of(body.splitlines(), fold)
+    # each file left out of the fold is counted on its last line
+    shown = [line for line in inside if "test_weekday_parser.py" in line]
+    assert str(CUT - len(shown)) in inside[-1]
