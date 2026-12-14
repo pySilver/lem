@@ -205,8 +205,8 @@ reading:
 
 `took` gives his answer with his notes, each under the part of the version it sits on
 (`Feedback on: "Refund 30 EUR?"`). His words typed here take `lem ask took SLUG --typed "HIS
-WORDS" --question ASK/N` as they are: a label is that answer, and other words on the version
-are his notes, "Change it", with no question back.
+WORDS" --question ASK/N` as they are: a label is that answer, "Change it" alone is refused
+(`mockup-notes`), and other words on the version are his notes, "Change it", with no question back.
 
 **Past his yes** (his criteria approved, the task out of its shape) a page in his Inbox holds the
 whole picture, and `lem ask put` refuses one that lacks a part: a line `Agreed: ...` with the

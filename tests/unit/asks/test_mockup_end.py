@@ -11,15 +11,18 @@ Plannotator exports a review with no part of answers.
 His bare "Change it" picked in the Inbox is no answer, which `lem ask took --inbox` tells the
 session, and his notes typed in the session then complete that pick, though the Inbox holds his
 sent answer, with no withdrawal owed of the question the Inbox closed at his pick (must-fix 1 of
-the task's review 1)."""
+the task's review 1). His words typed for a version that waits are read by the same rule: "change
+it" alone is refused, and his free words are "Change it" with them (should 1 of its review 2)."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
+import pytest
 
 from fakes.plannotator import FakePlannotator
 from lem.app.asks import put, recorded, took_inbox, took_typed
 from lem.app.asks.took_out import Typed
+from lem.kernel.errors import Refusal
 from lem.model.asks import mockup_end, page_end, page_read, picked
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.asks import Ask
@@ -168,3 +171,34 @@ def test_a_bare_change_it_in_the_inbox_is_told_and_his_typed_notes_complete_it(
     )
     assert world.ask_of(checkout).due == ()
     assert reply in world.ask_of(checkout).handled
+
+
+# Should 1 of the task's review 2, a must-fix by the maintaining session's word: his words typed
+# in the session for a version that waits are read by the version's rule, as his Inbox reply is:
+# "change it" with no note is refused and records nothing, and his free words are "Change it" with
+# that note, which withdraws the question the Inbox still holds open.
+def test_his_typed_words_on_a_version_are_read_by_the_version_s_rule(
+    tmp_path: Path,
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    world.task(checkout)
+    fake = FakePlannotator(session=world.SESSION)
+    version = version_put(checkout, fake)
+    assert version.receipt is not None
+    sent = f"{version.receipt.message_id}/{version.questions[0].key}"
+    key = f"{version.id}/1"
+
+    with pytest.raises(Refusal) as refused:
+        took_typed.took(
+            checkout, world.SLUG, Typed(question=key, words="change it"), fake
+        )
+    left = world.ask_of(checkout)
+    took = took_typed.took(checkout, world.SLUG, Typed(question=key, words=NOTE), fake)
+
+    assert refused.value.code == "mockup-notes"
+    assert (left.questions[0].state, left.questions[0].answer) == ("open", None)
+    answer = world.ask_of(checkout).questions[0].answer
+    assert answer is not None
+    assert [one.number for one in took.recorded] == [1]
+    assert (answer.picked, answer.note) == ((mockup_end.CHANGE,), NOTE)
+    assert fake.states[sent] == "superseded"

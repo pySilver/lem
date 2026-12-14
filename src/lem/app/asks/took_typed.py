@@ -4,7 +4,11 @@ in an Inbox reply with no pick, or left on a page of Lem's, which the session re
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from"). The
 command line checks the proof of his word before this take (`cli/ask/took.py`).
 
-Words that are an option's label, its spaces and its case aside, record that pick. The first
+Words that are an option's label, its spaces and its case aside, record that pick. On a version of
+the mockup that waits, his words are read by the version's rule, as his answer in the Inbox is: a
+label is that answer, his other words are his notes, which make "Change it" with them, and "Change
+it" alone is refused (`mockup-notes`), since it names nothing to change
+(`model/asks/mockup_end.py`). The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
 each page of the ask that runs (of a talk's page in the Inbox, once no question of its ask
 waits); `--reply` names the reply his words came from, which the answer
@@ -42,6 +46,7 @@ from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.asks import (
+    answering,
     bare_answer,
     mockup_end,
     moved,
@@ -122,6 +127,34 @@ def pick_of(question: Question, words: str, reply: str | None = None) -> picked.
     )
 
 
+def unnoted_refusal(ask: Ask, typed: Typed, slug: str) -> Refusal:
+    """The refusal of his "Change it" with no note on the version `ask` shows, which names
+    nothing to change."""
+    return Refusal(
+        "mockup-notes",
+        f'the owner answered "{mockup_end.CHANGE}" on the version {ask.mockup} of {slug} '
+        "with no note, which names nothing to change",
+        f"ask the owner for his notes on the version, and take them: lem ask took {slug} "
+        f'--typed "HIS NOTES" --question {typed.question}',
+    )
+
+
+def read_of(
+    ask: Ask, question: Question, typed: Typed, slug: str, reply: str | None
+) -> picked.Pick:
+    """His words `typed` as an answer to `question` of `ask`, from the Inbox reply `reply` when
+    they came from one (`pick_of`), and on the version of the mockup `ask` shows, while
+    `question` waits, read by the version's rule (`mockup_end.of_words`), as his answer in the
+    Inbox is. Refused when they are "Change it" alone there, which names nothing to change."""
+    pick = pick_of(question, typed.words, reply)
+    if ask.mockup is None or question.state != answering.OPEN:
+        return pick
+    taken = mockup_end.of_words(question, pick)
+    if taken is None:
+        raise unnoted_refusal(ask, typed, slug)
+    return taken
+
+
 def step_of(
     ask: Ask, typed: Typed, slug: str, thread: Thread | None = None
 ) -> taking.Step:
@@ -129,10 +162,11 @@ def step_of(
     the Inbox took the reply they came from, as the ask's thread `thread` gives it; the
     questions whose words his reply carried and no take read (`carried_of`) keep it unhandled
     while one holds them, and alone let a take keep the reply as read on a question that no
-    longer waits."""
+    longer waits. On a version of the mockup they are read by the version's rule
+    (`read_of`)."""
     question = question_of(ask, typed.number, slug)
     replied = (typed.reply, carried_of(ask, typed, thread))
-    pick = pick_of(question, typed.words, typed_reply.reply_of(question, replied))
+    pick = read_of(ask, question, typed, slug, typed_reply.reply_of(question, replied))
     taken_at = {one.id: one.created_at for one in thread.messages} if thread else {}
     came = ("typed", clock.now(), None)
     return typed_reply.step(picked.dated((pick,), taken_at)[0], came, replied)
@@ -189,13 +223,7 @@ def completed_of(ask: Ask, typed: Typed, slug: str, sent: picked.Pick) -> taking
     question = question_of(ask, typed.number, slug)
     pick = mockup_end.typed(question, sent, pick_of(question, typed.words))
     if pick is None:
-        raise Refusal(
-            "mockup-notes",
-            f'the owner answered "{mockup_end.CHANGE}" on the version {ask.mockup} of {slug} '
-            "with no note, which names nothing to change",
-            f"ask the owner for his notes on the version, and take them: lem ask took {slug} "
-            f'--typed "HIS NOTES" --question {typed.question}',
-        )
+        raise unnoted_refusal(ask, typed, slug)
     return partial(mockup_end.completed, pick, clock.now())
 
 

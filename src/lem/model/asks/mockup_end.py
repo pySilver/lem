@@ -4,10 +4,11 @@ mockup (`Ask.mockup`), read by its own rule, as the criteria's answer is
 
 The ask has one `:::question` block with three options, "Change it", "It is right" and "Cancel the
 task" (`form_fault`). His notes on the version with no pick read as "Change it" with those notes,
-on a page and in an Inbox reply alike, where an ask of any other kind takes a note with no pick as
-no answer (`picked.pick_of`): his notes give the next version, and so end this one. A pick of "It
-is right" or "Cancel the task" is that answer, with any notes beside it. A pick of "Change it" with
-no note is no answer, since it names nothing to change, and the question still waits.
+on a page, in an Inbox reply and typed in the session alike (`of_words`), where an ask of any other
+kind takes a note with no pick as no answer (`picked.pick_of`): his notes give the next version,
+and so end this one. A pick of "It is right" or "Cancel the task" is that answer, with any notes
+beside it. A pick of "Change it" with no note is no answer, since it names nothing to change, and
+the question still waits.
 
 The Inbox keeps open a question that a reply with a note and no pick answered (task 1 (c) of the
 plan, `reports/01-proof.md` of its task), so Lem withdraws it there once it took that reply as
@@ -140,6 +141,16 @@ def unnoted(ask: Ask, slug: str, pick: picked.Pick) -> unread.Unread:
     return unread.Unread(
         number=question.number, why=unread.why_of(question, found), reply=pick.reply
     )
+
+
+def of_words(question: Question, pick: picked.Pick) -> picked.Pick | None:
+    """His words `pick` on the version's `question`, typed in the session or taken from an Inbox
+    reply with no pick (`lem ask took --typed`), read by the version's rule as his answer in the
+    Inbox is (`read`): an option he names is that answer, his other words are his notes, which
+    make "Change it" with them, and "Change it" alone is no answer."""
+    if pick.picked:
+        return read(question, pick, ())
+    return read(question, None, (pick.words,), pick.reply)
 
 
 def typed(
