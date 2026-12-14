@@ -45,11 +45,6 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     plan: str | None = None
 
 
-def said(line: str) -> None:
-    """Say a line for the owner on standard error."""
-    click.echo(line, err=True)
-
-
 def named(stream: TextIOWrapper, attempt_id: str) -> None:
     """Write `attempt_id` into the held lock file `stream`, or empty it with an empty id."""
     stream.seek(0)
@@ -74,7 +69,7 @@ def held(call: Call, home: Path, stream: TextIOWrapper) -> Envelope:
     named(stream, attempt_id)
     run = record.Run(attempt=attempt_id, started=now, target=call.to)
     record.written(home, run)
-    said(record.first_line(attempt_id))
+    attempt.say(record.first_line(attempt_id))
     try:
         return attempt.attempted(
             attempt.Asked(call.to, call.plan, call.unasked), home, run
@@ -115,7 +110,7 @@ def run(call: Call) -> Envelope:
 def another(home: Path, holder: str) -> Envelope:
     """The start that found the lock held by the attempt `holder`: its id named first, and the
     refusal `update-runs` with that run's record as its result."""
-    said(record.first_line(holder))
+    attempt.say(record.first_line(holder))
     refused = Refused(
         code="update-runs",
         why=f"another update of Lem runs, the attempt {holder}, and this one starts nothing",

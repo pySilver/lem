@@ -10,9 +10,10 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.adapters import lems_source
 from lem.adapters.claude_plugin import claude_home
 from lem.cli.doctor import reads
-from lem.kernel import fence, files
+from lem.kernel import files
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -35,11 +36,7 @@ def own(look: Look) -> Rules:
 def table(path: Path) -> Table:
     """The JSON object of a settings file; empty when there is no file, refused when it does
     not read as one."""
-    fence.inside_test_root(path)
-    try:
-        return msgspec.json.decode(path.read_bytes(), type=dict[str, object])
-    except FileNotFoundError:
-        return {}
+    return lems_source.object_of(path)
 
 
 def kept(settings: Table, rules: Rules) -> list[object] | None:

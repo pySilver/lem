@@ -75,14 +75,14 @@ def plan_of(mac: Mac, target: str) -> Plan:
     """The update of the Mac of `mac` to the release `target`."""
     claude = claude_part(mac.claude, top_of(target))
     codex = codex_part(mac.codex, target)
-    plugins = (*claude.steps, *codex.steps)
+    steps = (*claude.steps, *codex.steps)
     left = (*claude.left, *codex.left)
     if not mac.app.keg:
-        hand = by_hand(mac, target, plugins)
+        hand = by_hand(mac, target, steps)
         return Plan(target=target, left=left, hand=hand)
     if is_behind(mac.app.version, top_of(target)):
-        plugins = (APP_STEP, *plugins)
-    return Plan(target=target, steps=plugins, left=left)
+        steps = (APP_STEP, *steps)
+    return Plan(target=target, steps=steps, left=left)
 
 
 def digest(plan: Plan) -> str:

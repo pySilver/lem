@@ -15,10 +15,13 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.adapters.claude_plugin import claude_home
-from lem.app.update.claude_facts import KNOWN, MARKET, known_of
+from lem.app.update.claude_facts import KNOWN, known_of
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+# The name of Lem's plugin in its marketplace's manifest.
+PLUGIN = "lem"
 
 
 class Ref(msgspec.Struct, kw_only=True):
@@ -62,6 +65,6 @@ def market_ref(environ: Mapping[str, str]) -> str | None:
         manifest = msgspec.json.decode(path.read_bytes(), type=Manifest)
     except OSError, msgspec.DecodeError:
         return None
-    named = (one.source for one in manifest.plugins if one.name == MARKET)
+    named = (one.source for one in manifest.plugins if one.name == PLUGIN)
     source = next(named, None)
     return source.ref if isinstance(source, Ref) else None
