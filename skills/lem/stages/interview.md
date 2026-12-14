@@ -42,11 +42,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    report. Write it word for word into `scout.md` in the task directory, and log its end, `lem
    task span SLUG scout end`. It is the one place where knowledge of the code comes up to you,
    and only as facts for the criteria: you still read no diff and write no code.
-2. **The interview.** **Its first questions: careful, the stop after the plan, and a brainstorm
-   first.** Its first ask opens with three questions, each with Lem's guess as its `Recommended:`
+2. **The interview.** **Its first questions: careful, the stop after the plan, a brainstorm
+   first, and a mockup first.** Its first ask opens with three questions, and a fourth, the
+   mockup's, when a person sees the outcome (below), each with Lem's guess as its `Recommended:`
    line and the guess's option first, before any question on what the thing is; the questions on
    the thing that are ready go into the same ask, after them, unless the guess is "Brainstorm
-   first" (below):
+   first" or a mockup (below):
 
    ```
    :::question
@@ -184,8 +185,61 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    after his answer finds it in `lem decisions list SLUG`, and on "brainstorm first" reads that
    file, which tells where the brainstorm stands.
 
-   **The questions on the thing.** The interview is a meeting on six things: what the thing is,
-   whether it is needed, why (and why now), for whom, what it affects, and the load it must hold.
+   **The mockup question.** A mockup is a page of the outcome with made-up data that he tries
+   before any criterion: Lem makes a version, he notes on it, Lem makes the next, until his "it is
+   right" (`stages/mockup.md`). Lem's guess of its kind, by this rule, a guess from his words of
+   2026-12-14, not measured; his answer corrects it:
+   - no person sees the outcome (a job, a retry, a check, a change of stored data): no question;
+   - made-up data cannot show the outcome (it needs a real repository's state, a live server's
+     timing): no question. Say why in one line, "No mockup: the outcome needs a real repository's
+     state", log it, `lem decisions log SLUG --by lem --what "a mockup first" --chose "no mockup"
+     --why "WHY"`, and go on as after his "No mockup";
+   - a click changes what the person sees (a button that opens a confirm, a tab, a form that
+     answers): "Clickable";
+   - one screen with nothing to change: "A quick look", one static page, nothing to click.
+
+   "the order page gets a Refund button with a confirm" gets the guess "Clickable"; "each order
+   row shows a gift-note chip" gets "A quick look"; "a failed export is tried once more" gets no
+   question. A quick look is not the sketch: it comes before the criteria and takes his notes,
+   version after version; the sketch comes once, on the criteria page (step 6). The `cost:` of a
+   mockup keeps its time labeled as not measured.
+
+   ```
+   :::question
+   A mockup first? Lem's guess: clickable
+
+   You try made-up pages, and note them, before any criterion.
+
+   1. You asked: "the order page gets a Refund button with a confirm".
+   2. A click on Refund opens the confirm: two screens.
+
+   - [ ] Clickable — pro: you click through both screens first; cost: versions to try before the questions (not measured)
+   - [ ] A quick look — pro: one static page, nothing to click, that takes notes; cost: no confirm opens
+   - [ ] No mockup — pro: the questions start at once; cost: a static sketch on the criteria page is your first look
+
+   Recommended: Clickable
+
+   Why: step 2, a click changes the screen
+   :::
+   ```
+
+   Log his answer as his, `--what "a mockup first"` with `--chose "clickable"`, `--chose "a quick
+   look"` or `--chose "no mockup"`, `--why` and `--typed` (or `--reply`) as above, which the pull
+   request lists with the three above. His kind is the one made, also against the guess. On "No
+   mockup" today's interview goes on: the questions on the thing, and the sketch on the criteria
+   page. On a kind, the round of `stages/mockup.md` comes at the entry of the questions on the
+   thing (below), after the brainstorm when one runs. No mockup question, and no line for it, in a
+   task on the fast track, in one that came from there (its `criteria.md` says `Size: small`),
+   whether its builder moved it (`stages/new.md`) or his word did (`stages/correct.md`), in an
+   autonomous task ("Without him"), and in a task with no interview.
+
+   **The questions on the thing.** **The mockup round comes first**, at this one entry, whatever
+   led here (his "Interview", any end of a brainstorm, a session opened again): when his answer
+   to "A mockup first?" in `lem decisions list SLUG` is a kind and `directions.md` holds no line
+   `The approved mockup:`, read `stages/mockup.md` and follow it; the questions on the thing wait
+   for its end. After it, read the approved version and his notes on each version in
+   `interview-notes.md` before the first question on the thing: ask only what they do not answer.
+   The interview is a meeting on six things: what the thing is, whether it is needed, why (and why now), for whom, what it affects, and the load it must hold.
    Each question carries your own guess, first among its options. While the task runs with him a
    line waits in this session alone, and his Inbox gets nothing of it until he is away from the
    Mac: then Lem's board server moves it once to the task's thread in his Inbox, and you ask
@@ -228,7 +282,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    text, a rename, a page for one person) asks nothing: its load is `No load: REASON`. Each
    answer of his that sets the outcome goes into `interview-notes.md` in the task directory as
    it comes, one line each, the question in a few words and his answer as he gave it; a question
-   that his ask, that file, `brainstorm.md` or `directions.md` already answers is not asked again.
+   that his ask, that file, `brainstorm.md`, `directions.md` or the approved mockup already
+   answers is not asked again.
    After a brainstorm, read `brainstorm.md` in the task directory before the first question on the
    thing: its result, his pick and what he did not know answer what the thing is, whether it is
    needed, why and for whom as far as they go, and its `## Open` is what is left to ask. Ask only
@@ -255,8 +310,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    directory, one line each, with its place (`path` or `path:symbol`) and what is wrong. Do not
    ask him whether to file it, and do not put it into the criteria.
 4. **The criteria**, when the scout's report is in and not before. Write them from his words, the
-   directions, the project's profile and the report, in the form `lem criteria show --help` shows: the
-   `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
+   directions, the project's profile and the report, and after a mockup round from the approved
+   version and his notes on each version in `interview-notes.md` too: each note the approved
+   version took is the words or the example of a criterion (his "name the customer" gives "Refund
+   30 EUR to Anna?" in the example of the confirm's criterion). The form is the one `lem criteria
+   show --help` shows: the `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
    a business rule in plain language with one concrete example, with real names and values. Each
    criterion with branches, an if-then rule, gets its flowchart under it, and each with more than
    one condition its numbered case, in the places `prompts/writing.md`, "In the acceptance
@@ -403,8 +461,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      nothing waits for you"). A card has 80 words at most, the other text 150 (unmeasured
      estimates, 2026-12-06); move detail into a closed fold, and close each fold.
 
-     **The sketch.** When the outcome is something a person sees (a page, a layout, the text a
-     command prints), your explainer shows a sketch of it beside its criterion: made-up data
+     **The approved mockup.** When `directions.md` names an approved version (its line `The
+     approved mockup:`), it takes the sketch's place: your explainer holds no sketch, and each
+     criteria's ask of the task, also after a change of his, names it with `--mockup
+     mockup-N.html` (`ask-owner`, "The criteria"). The page opens your explainer, then the
+     version, clickable as in its round, then the questions. His note on the version there is a
+     note on the criteria, read by the rule below; the approved version stays as it is.
+
+     **The sketch.** With no approved mockup (his "No mockup", or none Lem could show), when the
+     outcome is something a person sees (a page, a layout, the text a command prints), your explainer shows a sketch of it beside its criterion: made-up data
      ("Task A", "Task B"), with the words "Sketch, not the product" on it; for printed text, a
      block of made-up output. Two, each marked ("Sketch A: a list", "Sketch B: cards"), when the
      criteria leave the layout open; none when no person sees the outcome. The fast track's one
@@ -529,7 +594,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    logged as `--what "the stop after the plan" --chose "build"`, whatever step 2 would guess, also
    for a request that sets a design: it is the one guess such a task does not take, since an
    autonomous task never stops at its plan (his answer of 2026-12-11). The pull request lists both as decisions of Lem's. The third, the
-   brainstorm, is not asked and logs nothing: a task without him has no brainstorm. Then end the questions as step 3 says.
+   brainstorm, is not asked and logs nothing: a task without him has no brainstorm. Nor is the
+   fourth, the mockup, which logs nothing either: a task without him has no mockup. Then end the
+   questions as step 3 says.
 
    **His note on the criteria**, when a reply of his in the criteria's open question carries one
    (a task that went on without him in its middle, on the release before), is listed by `lem ask

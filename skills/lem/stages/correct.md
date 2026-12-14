@@ -108,7 +108,8 @@ lem task read SLUG --type TYPE --why "WHY" --track full --then interview --wait 
 
 Write the lead's brief of step 6 of "The request" (`stages/new.md`) over the fast track's, and take
 `stages/interview.md` in the task's session. When its builder ran, the interview reads the
-builder's `report.md` as the scout's report. A task that is `queued` stays queued, and takes no
+builder's `report.md` as the scout's report. It asks no mockup question, since the task came from
+the fast track (`stages/interview.md`, step 2). A task that is `queued` stays queued, and takes no
 move and no wait: the correction changes only the path its wait ends in. Read it again with
 `--track full --then interview` in place of `--track small --then fast`, with the same `--after`
 and `--order` as before (`lem task show SLUG`), and write the lead's brief of step 6 of "The
