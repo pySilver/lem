@@ -8,14 +8,20 @@ import pytest
 
 from fakes.repo import RealRepo, run_git
 from lem.adapters import seat_command, seat_process, seat_profile, seat_reply
+from lem.app.criteria import grill_brief
+from lem.app.landing import merge_brief
 from lem.cli.seat import run as seat_cli
 from lem.hooks import corrections
+from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+# The Homebrew links that `paths.lasting` reads, as this machine has them: a brief's first line
+# is written with these, before a case puts a link of its own in their place.
+OPT = paths.OPT
 THREAD = "054deba1-34dd-48d3-961f-be9d5a74a49c"
 CODEX = Seat(agent="codex", model="chosen-model", effort="high")
 REACH = seat_profile.Reach(
@@ -25,6 +31,40 @@ REACH = seat_profile.Reach(
     ref="refs/heads/feat/one",
     task="/repo/.lem/state/tasks/one",
 )
+
+
+@pytest.fixture
+def lem_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
+    """Lem's root by the name of an `opt` link that holds it, as `paths.lasting` gives it: the
+    name that an upgrade, which removes the keg, leaves on the new release's folder."""
+    root = paths.root().resolve()
+    link = tmp_path / "opt" / "lem"
+    link.parent.mkdir()
+    link.symlink_to(root.parent)
+    monkeypatch.setattr(paths, "OPT", (link,))
+    return str(link / root.name)
+
+
+def laid_out(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """A main checkout, the task's worktree and the task's folder, where Lem puts them."""
+    checkout = RealRepo.init(
+        tmp_path.resolve() / "repo", {"report.py": b"dates\n"}
+    ).checkout
+    tree = checkout / ".lem" / "worktrees" / "one"
+    run_git(checkout, "worktree", "add", "-b", "fix/report-dates", str(tree))
+    task = checkout / ".lem" / "state" / "tasks" / "one"
+    task.mkdir(parents=True)
+    return checkout, tree, task
+
+
+def added(words: list[str]) -> set[str]:
+    """The folders that the `--add-dir` words of a seat's line give it."""
+    return {words[at + 1] for at, word in enumerate(words) if word == "--add-dir"}
+
+
+def standing(name: str) -> str:
+    """A standing text of Lem by its absolute path, through the links this machine has."""
+    return str(paths.lasting(paths.root(), OPT) / "skills" / "lem" / "prompts" / name)
 
 
 def stream(*events: dict[str, object]) -> bytes:
@@ -166,24 +206,46 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
     assert "--safe-mode" not in reader
 
 
-def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
-    tmp_path: Path,
+def test_a_claude_merger_reads_the_task_folder_and_its_standing_text(
+    tmp_path: Path, lem_root: str
 ) -> None:
-    """A merge agent that `lem seat run SLUG merger` starts runs `lem version`, `git diff` and
-    `lem decisions list` (`merge_brief.FOLLOW`, `prompts/merge.md`), so it gets the shell, held
-    by Claude Code's sandbox from writing its working directory, and no edit tool (review 1,
-    must-fix 8).
+    """Criterion 1 of `docs/plans/2026-12-14-merge-agent-reads-the-task-folder.md`: a merge agent
+    opens `reviews/review-2.md` of the task folder, under `.lem/state/tasks/` of the main
+    checkout, and `skills/lem/prompts/merge.md` under Lem's root with its Read tool, whose reach
+    is its working directory and each folder that `--add-dir` adds. Lem's root is named through
+    the `opt` link, so that a brief kept for a repeated start outlives an upgrade; and the first
+    line of its brief names its standing text by that path, since `lem version` does not reach
+    Lem's home from the merge agent's sandbox."""
+    checkout, tree, task = laid_out(tmp_path)
+    call = seat_cli.Call(slug="one", role="merger", brief="brief.md")
+    merger = seat_command.claude(
+        Seat(agent="claude"), seat_cli.access_of(call, tree, task)
+    )
+    assert added(merger) >= {str(checkout), lem_root}
+    assert standing("merge.md") in merge_brief.FOLLOW
+    assert "lem version" not in merge_brief.FOLLOW
+
+
+def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
+    tmp_path: Path, lem_root: str
+) -> None:
+    """A merge agent that `lem seat run SLUG merger` starts runs read-only commands such as `git
+    diff` (`prompts/merge.md`), so it gets the shell, held by Claude Code's sandbox from writing
+    its working directory, and no edit tool (review 1, must-fix 8).
 
     Criterion 3 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: Claude Code's
     sandbox writes the shared git folder of a linked worktree (`seat_command.claude_reach`), so
     the merger's sandbox also denies the worktree's own git folder and the common git folder,
     where `git branch -f fix/report-dates HEAD~1` would move the task's branch; a Codex merger
-    keeps Codex's read-only sandbox."""
-    repo = RealRepo.init(tmp_path.resolve() / "repo", {"report.py": b"dates\n"})
-    tree = tmp_path.resolve() / "tree"
-    run_git(repo.checkout, "worktree", "add", "-b", "fix/report-dates", str(tree))
+    keeps Codex's read-only sandbox.
+
+    Criterion 3 of `docs/plans/2026-12-14-merge-agent-reads-the-task-folder.md`: that sandbox
+    also writes each folder that `--add-dir` adds, so it denies the main checkout, which holds
+    the task folder and its `task.json`, and Lem's root, where a `touch` would otherwise go
+    through."""
+    checkout, tree, task = laid_out(tmp_path)
     call = seat_cli.Call(slug="one", role="merger", brief="brief.md")
-    access = seat_cli.access_of(call, tree, tmp_path / "task")
+    access = seat_cli.access_of(call, tree, task)
     merger = seat_command.claude(Seat(agent="claude"), access)
     assert merger[merger.index("--tools") + 1] == "Read,Glob,Grep,Bash"
     assert "--restricted" in merger
@@ -193,13 +255,37 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     assert sandbox["allowUnsandboxedCommands"] is False
     assert sandbox["filesystem"]["denyWrite"] == [
         str(tree),
-        str(repo.checkout / ".git" / "worktrees" / "tree"),
-        str(repo.checkout / ".git"),
+        str(checkout / ".git" / "worktrees" / "one"),
+        str(checkout / ".git"),
+        str(checkout),
+        lem_root,
     ]
     assert "excludedCommands" not in sandbox
     codex_merger = seat_command.codex(CODEX, access, ())
     assert codex_merger[codex_merger.index("--sandbox") + 1] == "read-only"
     assert "--ignore-rules" in codex_merger
+
+
+@pytest.mark.parametrize("role", ["planner", "reviewer", "scout"])
+def test_each_other_claude_reader_reads_the_main_checkout_and_lems_root(
+    tmp_path: Path, lem_root: str, role: seat_cli.Role
+) -> None:
+    """Criterion 4 of `docs/plans/2026-12-14-merge-agent-reads-the-task-folder.md`: the planner
+    and the reviewer read the plan and the talk's turns in the task folder, and the scout and
+    each of them its standing text under Lem's root, with the file tools alone, which write
+    nothing. The grilling agent's brief names its standing text by its absolute path, since a
+    grilling agent with no shell cannot run `lem version`."""
+    checkout, tree, task = laid_out(tmp_path)
+    where = checkout if role == "scout" else tree
+    call = seat_cli.Call(slug="one", role=role, brief="brief.md")
+    reader = seat_command.claude(
+        Seat(agent="claude"), seat_cli.access_of(call, where, task)
+    )
+    assert added(reader) >= {str(checkout), lem_root}
+    assert reader[reader.index("--tools") + 1] == "Read,Glob,Grep"
+    assert "--restricted" in reader
+    assert standing("grilling.md") in grill_brief.FOLLOW
+    assert "lem version" not in grill_brief.FOLLOW
 
 
 def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(

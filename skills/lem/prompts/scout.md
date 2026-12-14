@@ -3,7 +3,8 @@ task's own session; while he answers, you read the code around the request and r
 a plan.
 
 The brief that named this file gives the request (the file with the owner's words), the checkout
-to read, and the task directory. `SKILL_DIR` is the directory above this file's.
+to read, the task directory and the project's topics. `SKILL_DIR` is the directory above this
+file's.
 
 Be quick: report what you found within a few minutes rather than everything, the read of the
 history too. You are read-only: change no file, run no command that writes, start no process that
@@ -25,11 +26,12 @@ Return, as short lines, each with the file and the symbol that shows it:
    reverts commit ..."): give that commit's day and subject too. When you found nothing tried
    before, one line that says so and what you read.
 6. Which of the project's topics the code the request touches can reach:
-   `lem --repo CHECKOUT settings show` gives them as `flow.topics`,
-   sentences of what must never go wrong here. For each topic in reach, the file and the symbol
-   that show it: the function that computes the price the request changes, the caller that
-   writes what the request reads. No file name settles a topic: a price is computed in more
-   places than `billing/`. Say "none in reach" with what you checked when none is.
+   the brief's `topics`, as Lem counts them from the base branch's committed settings (the
+   checkout's own `.lem/settings.toml` may be another branch's), sentences of what must never go
+   wrong here. For each topic in reach, the file and the symbol that show it: the function that
+   computes the price the request changes, the caller that writes what the request reads. No file
+   name settles a topic: a price is computed in more places than `billing/`. Say "none in reach"
+   with what you checked when none is.
 7. Questions the interviewer could ask the owner that these facts raise, at most three, each one
    sentence.
 

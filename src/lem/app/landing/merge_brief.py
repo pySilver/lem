@@ -1,8 +1,8 @@
-"""The merge agent's brief: the standing text it follows, by its place in the plugin, the
-facts of the task as JSON (`merge_facts.py`), and the path from the repository's root of the
-proposed tip's explainer page where it is made (`pr_explainers.py`), which the review names after
-its results; published once for each dispatch at a path named by the tip and the base it reads,
-the round and the dispatch's number (`main:land.brief_file`).
+"""The merge agent's brief: the standing text it follows, by its absolute path under Lem's
+root (`ROOT`), the facts of the task as JSON (`merge_facts.py`), and the path from the
+repository's root of the proposed tip's explainer page where it is made (`pr_explainers.py`),
+which the review names after its results; published once for each dispatch at a path named by
+the tip and the base it reads, the round and the dispatch's number (`main:land.brief_file`).
 
 The brief of a later base never takes the place of the one an agent was started with, and a
 fresh agent asked again on the same seat reads the same brief. A stand-in, or a seat the
@@ -16,7 +16,7 @@ import msgspec
 
 from lem.app.landing import merge_dispatch, merge_facts, pr_explainers
 from lem.app.sessions.seating import Shown
-from lem.kernel import files
+from lem.kernel import files, paths
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen, Sha
 from lem.records.landing.record import Landing
@@ -27,17 +27,23 @@ if TYPE_CHECKING:
     from lem.records.landing.record import Pull
     from lem.records.record import Record
 
-# The first line of every brief: the standing text by its place in the plugin, never by the
-# folder of the Lem that wrote the brief, which an update replaces.
+# Lem's root by the name of Homebrew's `opt` link where one holds it, never by the folder of
+# the Lem that wrote the brief, which an update removes: the name a brief kept for a repeated
+# start still reads after an update (`paths.lasting`), and the folder `lem seat run` gives a
+# reader to read (`cli/seat/run.py:read_of`).
+ROOT = paths.lasting(paths.root())
+STANDING = ROOT / "skills" / "lem" / "prompts" / "merge.md"
+# The first line of every brief: the standing text by its absolute path, so that a reader with
+# no shell, or with a sandbox that does not reach Lem's home, runs no `lem` command for it.
 FOLLOW = (
-    "Read `skills/lem/prompts/merge.md` in the folder that `lem version` prints as `root`, "
-    "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
-    "with `lem doctor` as the check. Your reply is the review, in the form that file gives, "
-    "and nothing else: its first line `Verdict: merge.` or `Verdict: call.` with one sentence "
-    "of why, on a moved base its second line `Base: safe.` or `Base: another round.` with one "
-    "sentence of why, and for a gap a builder can close `Verdict: call.` alone on the first "
-    "line and `Gap:` with one sentence on the line after the verdict, or after the base line; "
-    "then the results in five lines at most, and the explainer page's path."
+    f"Read `{STANDING}` and follow it; Lem's root, which holds each file of Lem that it names, "
+    f"is `{ROOT}`. When you cannot read it, stop and say so. Your reply is the review, in the "
+    "form that file gives, and nothing else: its first line `Verdict: merge.` or `Verdict: "
+    "call.` with one sentence of why, on a moved base its second line `Base: safe.` or `Base: "
+    "another round.` with one sentence of why, and for a gap a builder can close `Verdict: "
+    "call.` alone on the first line and `Gap:` with one sentence on the line after the "
+    "verdict, or after the base line; then the results in five lines at most, and the "
+    "explainer page's path."
 )
 BODY = (
     "{0}\n\nThe facts of this task, as `lem land merge-review` gave them:\n\n"
