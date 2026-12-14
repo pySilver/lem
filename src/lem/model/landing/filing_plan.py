@@ -1,11 +1,12 @@
 """The place of each defect `file` gives (`land.cmd_file` on `main`): the round of its review,
-where it was seen, and its place by the review's call and the open item that holds it."""
+where it was seen, and its place by the review's call and the open item that holds it, or the
+owner's line when he set the same defect aside under an earlier round's number."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.model.landing import filing_place, items
+from lem.model.landing import filing_marks, filing_place, items
 from lem.model.landing.elsewhere import parted
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Filed
@@ -72,10 +73,27 @@ def places_of(
     """The place of each waiting defect; `same` names the item that holds a defect."""
     found: list[Place] = []
     for review, finding in left:
-        made = place(finding, shelf, same, seen_of(review, record, world))
+        made = carried_or_placed(record, world, (review, finding), shelf, same)
         found.append(made)
         shelf = shelved(shelf, made[1])
     return found
+
+
+def carried_or_placed(
+    record: Record,
+    world: World,
+    seen: tuple[Reviewed, Finding],
+    shelf: filing_place.Shelf,
+    same: dict[str, str],
+) -> Place:
+    """The place of one waiting defect of the review that saw it: the owner's line when he set
+    the same defect aside with `--seen` under the number of an earlier round
+    (`filing_marks.carried`), else its place by the review's call."""
+    review, finding = seen
+    kept = filing_marks.carried(record.landing or Landing(), finding)
+    if kept is None:
+        return place(finding, shelf, same, seen_of(review, record, world))
+    return kept, None
 
 
 def shelved(

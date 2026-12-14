@@ -8,9 +8,10 @@ not held now, by the rule `propose_filed.kept` and `Shelf.holds` share (`Holders
 place whose item another open task's branch still adds is held, and a file the own branch adds at
 a landed item's path holds nothing. The place becomes `seen`, with its line for the pull request's
 "Seen, not filed" (`pr_outside.worded`): "fixed in this change by COMMIT", or the reason after
-`under:`. Neither word writes a file or asks Jev. Whether COMMIT is a commit of the branch after the
-tip of the review that found the finding, and changes a path outside the backlog folder, is git's
-to tell (`app/landing/filing_fixed.py`).
+`under:`. A later round that carries a defect the owner set aside, word for word, gives it his
+line too (`carried`), so that `file` writes no item for it. Neither word writes a file or asks
+Jev. Whether COMMIT is a commit of the branch after the tip of the review that found the finding,
+and changes a path outside the backlog folder, is git's to tell (`app/landing/filing_fixed.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -18,6 +19,7 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.landing.elsewhere import filed_key
 from lem.model.landing.filing_flags import NUMBER
+from lem.model.landing.filing_place import defect_of
 from lem.model.landing.propose_runs import SHORT
 from lem.records.base import Frozen
 from lem.records.landing.review import Filed
@@ -165,6 +167,39 @@ def every_found(
     found = tuple(found_of(landing, mark, holders) for mark in marks)
     wrong = next((one for one in found if isinstance(one, Refusal)), None)
     return wrong or tuple(one for one in found if not isinstance(one, Refusal))
+
+
+def set_aside(landing: Landing, place: Filed) -> Finding | None:
+    """The finding of a place that `--seen` recorded, the owner's reason that its defect is
+    under the bar: seen, with a line, no commit and no word of Jev's, of a finding that is not
+    cheap, since those words alone make such a place; else None."""
+    if place.disposition != SEEN or not place.line:
+        return None
+    if place.commit is not None or place.jev is not None:
+        return None
+    found = found_by(landing, place.finding)
+    if found is None:
+        return None
+    _, finding = found
+    return None if finding.against == "cheap" else finding
+
+
+def carried(landing: Landing, finding: Finding) -> Filed | None:
+    """The place of a finding of a later round whose defect, word for word (its place, its
+    title and its run), the owner set aside with `--seen` under another number: seen, with
+    his line, so that no item is written for it. A defect recorded with `--fixed` that a later
+    round still sees is not fixed, and gets its place as any other."""
+    for place in landing.filed:
+        old = set_aside(landing, place)
+        if old is not None and old.id != finding.id and alike(old, finding):
+            return Filed(finding=finding.id, disposition=SEEN, line=place.line)
+    return None
+
+
+def alike(one: Finding, other: Finding) -> bool:
+    """Whether two findings name one defect word for word: its place, its title and its
+    run."""
+    return defect_of(one) == defect_of(other)
 
 
 def fixed_line(finding: Finding, commit: str) -> str:
