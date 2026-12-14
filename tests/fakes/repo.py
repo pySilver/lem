@@ -1,5 +1,5 @@
 """A real git repository in a temporary folder, for the steps that need real git: a bare
-`origin`, the main checkout cloned from it, and a teammate's clone for what someone else pushes.
+`origin`, the main checkout cloned from it, and a teammate's clone when a case needs one.
 
 Git runs with the test's own HOME (the entry's), no system configuration, and a fixed author, so
 that no setting of the machine (a hook, a signature, a default branch) reaches a test. `merge_into`
@@ -42,6 +42,8 @@ def git_env() -> dict[str, str]:
         **AUTHOR,
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_CONFIG_GLOBAL": os.devnull,
+        # A throwaway repository needs none of the machine's sample hooks.
+        "GIT_TEMPLATE_DIR": "",
         "GIT_TERMINAL_PROMPT": "0",
     }
 
@@ -72,9 +74,25 @@ def write(where: Path, files: dict[str, bytes | None]) -> None:
             target.write_bytes(body)
 
 
+def first_commit(checkout: Path, files: dict[str, bytes]) -> None:
+    """Commit the initial files in a new checkout."""
+    write(checkout, dict(files))
+    run_git(checkout, "add", "--all")
+    run_git(checkout, "commit", "--quiet", "--message", "the first commit")
+
+
+def local_checkout(folder: Path, files: dict[str, bytes]) -> Path:
+    """One commit on main for a case that works with local files and refs alone."""
+    checkout = folder / "checkout"
+    checkout.mkdir(parents=True)
+    run_git(checkout, "init", "--quiet", "--initial-branch=main")
+    first_commit(checkout, files)
+    return checkout
+
+
 @dataclass(frozen=True)
 class RealRepo:
-    """The origin, the main checkout, and a teammate's clone."""
+    """The origin, the main checkout, and the path for a teammate's clone."""
 
     origin: Path
     checkout: Path
@@ -103,20 +121,33 @@ class RealRepo:
             str(origin),
         )
         run_git(folder, "clone", "--quiet", str(origin), str(checkout))
-        write(checkout, dict(files))
-        run_git(checkout, "add", "--all")
-        run_git(checkout, "commit", "--quiet", "--message", "the first commit")
+        # The cleanup and push cases install their own exclude file and pre-receive hook.
+        (checkout / ".git/info").mkdir(exist_ok=True)
+        (origin / "hooks").mkdir(exist_ok=True)
+        first_commit(checkout, files)
         run_git(checkout, "push", "--quiet", "origin", branch)
         run_git(checkout, "remote", "set-head", "origin", "--auto")
-        run_git(folder, "clone", "--quiet", str(origin), str(teammate))
         return cls(origin=origin, checkout=checkout, teammate=teammate, branch=branch)
+
+    def fetch_teammate(self) -> None:
+        """Clone on first use, then fetch the current refs before each outside change."""
+        if self.teammate.exists():
+            run_git(self.teammate, "fetch", "--quiet", "origin")
+        else:
+            run_git(
+                self.origin.parent,
+                "clone",
+                "--quiet",
+                str(self.origin),
+                str(self.teammate),
+            )
 
     def outside_commit(
         self, branch: str, files: dict[str, bytes | None], start: str = "main"
     ) -> str:
         """A commit the teammate pushes to `branch` on the origin, made from the origin's
         `start` when the branch is new."""
-        run_git(self.teammate, "fetch", "--quiet", "origin")
+        self.fetch_teammate()
         source = branch if self.head_of(branch) else start
         run_git(self.teammate, "checkout", "--quiet", "-B", branch, f"origin/{source}")
         write(self.teammate, files)
@@ -138,7 +169,7 @@ class RealRepo:
     ) -> str:
         """A merge commit of the origin's `other` into its `branch` that the teammate pushes,
         with `files` edited in the merge itself."""
-        run_git(self.teammate, "fetch", "--quiet", "origin")
+        self.fetch_teammate()
         run_git(self.teammate, "checkout", "--quiet", "-B", branch, f"origin/{branch}")
         run_git(
             self.teammate,

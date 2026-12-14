@@ -76,6 +76,10 @@ def isolate(config: pytest.Config, root: Path | None) -> None:
             or secret_name(name)
         ):
             patch.delenv(name)
+    # A test that runs `git init` or `git clone` with no `fakes.repo.git_env` (a landing's
+    # machines, the lent place, the two counts) copies none of the machine's sample hooks
+    # either: an empty template folder gives a repository its 2 files in place of 18.
+    patch.setenv("GIT_TEMPLATE_DIR", "")
     for variable, folder in (
         ("HOME", root / "home"),
         ("XDG_CONFIG_HOME", root / "config"),

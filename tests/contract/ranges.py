@@ -6,7 +6,7 @@ git's model (`tests/fakes/git.py`), so that the same case holds both: a commit o
 from typing import TYPE_CHECKING, Protocol
 
 from fakes.git import ModelGit
-from fakes.repo import RealRepo, git_env, run_git, write
+from fakes.repo import git_env, local_checkout, run_git, write
 from lem.adapters import git_cli
 from lem.ports.place import Place
 
@@ -36,8 +36,7 @@ class Real:
     """Real git, read through Lem's CLI adapter."""
 
     def __init__(self, folder: Path) -> None:
-        self.repo = RealRepo.init(folder, FILES)
-        self.where = self.repo.checkout
+        self.where = local_checkout(folder, FILES)
         self.port: GitChanges = git_cli.bind(
             Place(checkout=self.where, home=folder, environ=git_env())
         )
