@@ -76,13 +76,13 @@ def folded(page: str, markdown: str) -> str:
     if found is not None:
         begin, end = found
         rest = page[end:].removeprefix(END)
-        return page[:begin] + closed(markdown, rest)
+        return page[:begin] + with_look(markdown, rest)
     at = [match.start() for match in BODY_END.finditer(page)][-1]
     rest = page[at:]
-    return page[:at] + START + closed(markdown, rest)
+    return page[:at] + START + with_look(markdown, rest)
 
 
-def closed(markdown: str, rest: str) -> str:
+def with_look(markdown: str, rest: str) -> str:
     """The fold of `markdown`, its end marker and the look's block, then `rest`, the page after
     the fold, without the look's block it had right after the end marker."""
     fold = inside(markdown)
