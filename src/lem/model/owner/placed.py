@@ -10,9 +10,9 @@ ended task a new task may take its slug, and a name written before the new task 
 earlier task of that slug, gone, which no act names (`earlier`).
 
 The owner's standing word for a merge needs a session that Lem placed as one with no task: its
-transcript's first mark says so, before any message he typed, and no launch line or mark names a
-task. A session with no mark at its first start, as each one started before the mark, gives none,
-even when a later resume marks it.
+transcript's first mark says so, the start of a conversation wrote it, it comes before any prompt
+of whatever origin, and no launch line or mark names a task. A session with no mark at its first
+start, as each one started before the mark, gives none, even when a later resume marks it.
 """
 
 from typing import TYPE_CHECKING
@@ -32,8 +32,8 @@ class Named(Frozen, frozen=True, kw_only=True):
 
 class Placing(Frozen, frozen=True, kw_only=True):
     """What Lem wrote into a session's transcript about its task: each task it named, in order,
-    and whether the transcript's first mark, before any message the owner typed, is the mark of
-    a session with no task (`free`)."""
+    and whether the transcript's first mark, at its first start and before any prompt, is the
+    mark of a session with no task (`free`)."""
 
     names: tuple[Named, ...] = ()
     free: bool = False

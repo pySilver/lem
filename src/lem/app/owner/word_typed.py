@@ -28,7 +28,7 @@ by `adapters/claude_placed.py` and `adapters/codex_talk.py`).
 A name written before the task that holds its slug now opened holds the earlier, gone task of
 that slug, which no act names. So the old session of a deleted task, opened again with no
 `LEM_TASK`, proves no act of another task. And the standing word needs a session that Lem placed
-as one with no task, by the mark of its first start before any message he typed: in a session
+as one with no task, by the mark of its first start before any prompt: in a session
 with no task and no such mark, as each one started before the mark, a merge is proved only by
 his reply in the task's Inbox thread (`unplaced`).
 """

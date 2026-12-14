@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from fakes.owner_turns import NO_TASK_MARK, Session
+from fakes.owner_turns import NO_TASK_MARK, STAMP, Session
 from fakes.plannotator import FakePlannotator
 from fakes.records import MOMENT
 from lem.addons.inbox import asked_for, store
@@ -213,15 +213,50 @@ def test_criterion_4_the_hooks_mark_of_a_deleted_task_holds_it_after_a_clear(
     assert refused.value.code == "owner-word-other-task"
 
 
+def opened_unmarked(talk: Session, first: str) -> None:
+    """What a conversation that `/clear` started before this release holds before a resume:
+    a prompt the owner typed, nothing, a prompt with a picture and no text, or a task's
+    notification, sent while a turn ran; none of them with a mark."""
+    at = minutes(-60)
+    if first == "typed":
+        talk.typed(at, "look at the export of the notes")
+    picture = {"type": "image", "source": {"type": "base64", "data": "iVBORw0KGgo="}}
+    pictured = {
+        "type": "user",
+        "timestamp": at.strftime(STAMP),
+        "sessionId": talk.claude,
+        "promptId": "prompt-picture",
+        "turnOrigin": "human",
+        "origin": {"kind": "human"},
+        "message": {"role": "user", "content": [picture]},
+    }
+    notified = {
+        "type": "attachment",
+        "timestamp": at.strftime(STAMP),
+        "sessionId": talk.claude,
+        "attachment": {
+            "type": "queued_command",
+            "prompt": "<task-notification>done</task-notification>",
+            "commandMode": "task-notification",
+            "origin": {"kind": "task-notification", "producer": "session-task"},
+        },
+    }
+    written = {"picture": pictured, "notification": notified}.get(first)
+    if written is not None:
+        talk.write(written)
+
+
+@pytest.mark.parametrize("first", ["typed", "nothing", "picture", "notification"])
 def test_criterion_4_a_session_unmarked_at_its_first_start_gives_no_standing_word(
-    tmp_path: Path,
+    tmp_path: Path, first: str
 ) -> None:
     """A session with no mark at its first start, as one started before this release, that a
-    later resume marks as one with no task: Lem cannot place it, so his typed "Merge it." proves
-    no merge, also after the act's moment, and the refusal names his reply in the task's Inbox
-    thread as the proof."""
+    later resume marks as one with no task, whatever it held before: Lem cannot place it, so his
+    typed "Merge it." proves no merge, also after the act's moment, and the refusal names his
+    reply in the task's Inbox thread as the proof. The resume's mark is no first start's, also
+    as the transcript's first line."""
     talk, state = gone_session(tmp_path, None)
-    talk.typed(minutes(-60), "look at the export of the notes")
+    opened_unmarked(talk, first)
     talk.marked(minutes(-30), "resume", None)
     talk.typed(minutes(20), MERGE_IT)
     with pytest.raises(Refusal) as refused:

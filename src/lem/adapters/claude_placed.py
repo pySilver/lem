@@ -9,7 +9,12 @@ and `hook_additional_context` with the context in a `content` list for one that 
 `/clear` starts a new transcript whose marks come before its `/clear` record but a moment after
 it by their `timestamp`, and a resume appends to the same transcript (Claude Code 2.1.346, a
 probe on the owner's Mac, 2026-12-14). So the first start is told by the order of the lines, not
-by the moments.
+by the moments: its mark comes before any prompt, of whatever origin.
+
+The attachment names its start as `hookName` `SessionStart:SOURCE`, with `startup`, `resume`,
+`compact` or `clear` as SOURCE (the owner's transcripts, 2026-12-14: 37 `startup`, 2 `resume` and
+346 `compact`). A resume or a compaction is no first start: a conversation that `/clear` started
+before Lem wrote a mark holds no mark, and a resume of it writes the first.
 """
 
 from typing import TYPE_CHECKING, NamedTuple
@@ -17,7 +22,7 @@ from typing import TYPE_CHECKING, NamedTuple
 import msgspec
 
 from lem.adapters import claude_prompts, claude_transcript
-from lem.adapters.claude_typed import persons, transcript_lines
+from lem.adapters.claude_typed import transcript_lines
 from lem.adapters.said_reach import Window
 from lem.hooks import start_mark
 from lem.model.owner.placed import Named, Placing
@@ -31,31 +36,54 @@ type Context = str | list[str] | None
 # The attachments that hold a session-start hook's context.
 CONTEXTS = frozenset(("hook_success", "hook_additional_context"))
 START = "SessionStart"
+# The key of a record's type and of an attachment's.
+TYPE = "type"
 STARTS = b'"SessionStart"'
+# The sources of a session-start hook that start a conversation: a new session, or `/clear`.
+FIRST_STARTS = frozenset((f"{START}:startup", f"{START}:clear"))
+# The record types a prompt of any origin is kept as: a turn's `user` record, and a message
+# sent while a turn ran (`claude_prompts.QUEUED`).
+PROMPTS = (b'"user"', b'"queued_command"')
 
 
 class Hooked(msgspec.Struct, frozen=True, kw_only=True):
-    """A hook's attachment: its type, its event, and the context it kept (a text, or a list of
-    texts)."""
+    """A hook's attachment: its type, its event, its hook's name (`SessionStart:SOURCE`), and
+    the context it kept (a text, or a list of texts)."""
 
-    kind: str = msgspec.field(default="", name="type")
+    kind: str = msgspec.field(default="", name=TYPE)
     event: str = msgspec.field(default="", name="hookEvent")
+    name: str = msgspec.field(default="", name="hookName")
     said: msgspec.Raw = msgspec.field(default=msgspec.Raw(b"null"), name="content")
 
 
 class Started(msgspec.Struct, frozen=True, kw_only=True):
     """A record of the transcript, as far as a session-start hook's context needs it."""
 
-    kind: str = msgspec.field(default="", name="type")
+    kind: str = msgspec.field(default="", name=TYPE)
     timestamp: str | None = None
     sidechain: bool = msgspec.field(default=False, name="isSidechain")
     attachment: Hooked | None = None
 
 
+class Entered(msgspec.Struct, frozen=True, kw_only=True):
+    """What an attachment record holds, as far as a message sent while a turn ran needs it."""
+
+    kind: str = msgspec.field(default="", name=TYPE)
+
+
+class Turned(msgspec.Struct, frozen=True, kw_only=True):
+    """A record of the transcript, as far as a prompt of any origin needs it."""
+
+    kind: str = msgspec.field(default="", name=TYPE)
+    sidechain: bool = msgspec.field(default=False, name="isSidechain")
+    compacted: bool = msgspec.field(default=False, name="isCompactSummary")
+    attachment: Entered | None = None
+
+
 def placing(environ: Mapping[str, str]) -> Placing:
     """What Lem wrote about its task into the Claude Code session this command runs in: the
-    task its launch line and its marks name, and whether its first mark, before any message the
-    owner typed, is the mark of a session with no task (`model/owner/placed.py`)."""
+    task its launch line and its marks name, and whether its first mark, at its first start and
+    before any prompt, is the mark of a session with no task (`model/owner/placed.py`)."""
     return placing_of(transcript_lines(environ))
 
 
@@ -67,12 +95,13 @@ def placing_of(lines: list[bytes]) -> Placing:
 
 
 class Mark(NamedTuple):
-    """A mark of the session-start hook: its line, its moment, and the task it names (empty
-    for a session with no task)."""
+    """A mark of the session-start hook: its line, its moment, the task it names (empty for a
+    session with no task), and whether a start of a conversation wrote it (`FIRST_STARTS`)."""
 
     line: int
     at: datetime
     task: str
+    first_start: bool
 
     def named(self) -> Named:
         """The task the mark names, at its moment."""
@@ -88,23 +117,27 @@ def marks_in(lines: list[bytes]) -> Iterator[Mark]:
 
 
 def free(marks: tuple[Mark, ...], lines: list[bytes]) -> bool:
-    """Whether the first of `marks` is of a session with no task and comes before any message
-    the owner typed in `lines`."""
+    """Whether the first of `marks` is of a session with no task, a start of a conversation
+    wrote it, and it comes before any prompt in `lines`, of whatever origin."""
     if not marks:
         return False
     first = marks[0]
-    return not first.task and first.line < first_typed(lines)
+    before = lines[: first.line]
+    return not first.task and first.first_start and not any(map(prompted, before))
 
 
-def mark_in(line: bytes) -> tuple[datetime, str] | None:
-    """The moment of the session-start hook's mark the line `line` keeps and the task it names
-    (empty for a session with no task); None for any other line."""
+def mark_in(line: bytes) -> tuple[datetime, str, bool] | None:
+    """The moment of the session-start hook's mark the line `line` keeps, the task it names
+    (empty for a session with no task), and whether a start of a conversation wrote it; None
+    for any other line."""
     record = started_of(line)
-    if record is None:
+    if record is None or record.attachment is None:
         return None
     at = Window(since=None).kept(record.timestamp)
     task = start_mark.named(context_of(record))
-    return None if at is None or task is None else (at, task)
+    if at is None or task is None:
+        return None
+    return at, task, record.attachment.name in FIRST_STARTS
 
 
 def started_of(line: bytes) -> Started | None:
@@ -133,19 +166,26 @@ def context_of(record: Started) -> str:
     return "\n".join(kept) if isinstance(kept, list) else kept or ""
 
 
-def first_typed(lines: list[bytes]) -> int:
-    """The index of the first line of `lines` that holds a message the owner typed, as
-    `persons` reads them; the number of lines when none does."""
-    found = next(persons(lines), None)
-    if found is None:
-        return len(lines)
-    prompt = found[0]
-    at = (
-        index
-        for index, line in enumerate(lines)
-        if claude_prompts.Prompt.read(line) == prompt
+def prompted(line: bytes) -> bool:
+    """Whether the line `line` holds a prompt of any origin, with words or with none: a `user`
+    record of the session's own thread, which is no compaction's summary, or a message sent
+    while a turn ran."""
+    if not any(kind in line for kind in PROMPTS):
+        return False
+    try:
+        record = msgspec.json.decode(line, type=Turned)
+    except msgspec.DecodeError:
+        return False
+    if record.sidechain or record.compacted:
+        return False
+    if record.kind == "user":
+        return True
+    entered = record.attachment
+    return (
+        record.kind == "attachment"
+        and entered is not None
+        and entered.kind == claude_prompts.QUEUED
     )
-    return next(at, len(lines))
 
 
 def launched(lines: list[bytes]) -> tuple[Named, ...]:
