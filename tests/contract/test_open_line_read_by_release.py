@@ -38,13 +38,10 @@ from lem.app.sessions import shape_place
 from lem.app.sessions.here import Here
 from lem.ports.terminal import Pane
 from lem.store import places, tasks
-from unit.store.before_tree import tree
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-# What of the tag the child reads: its code, and the plugin files its ports read.
-TREE = ("src", "skills", "agents")
 SLUG = "plan-limit-chip-fits-the-card"
 # The task that opens beside the line, and waits for the owner with no session.
 BESIDE = "export-notes"
@@ -135,6 +132,7 @@ def line_apart(with_line: Look, without: Look) -> None:
 
 def test_the_release_before_reads_the_records_and_what_waits_beside_a_line_of_an_open(
     tmp_path: Path,
+    release_src: Path,
 ) -> None:
     lined = workspace(tmp_path / "lined" / "checkout")
     placed = shape_place.place(lined, SLUG, environ_of(tmp_path / "lined"))
@@ -146,10 +144,9 @@ def test_the_release_before_reads_the_records_and_what_waits_beside_a_line_of_an
     )
     lines = lined.where.state / "lines"
     on_record = sorted(path.name for path in lines.iterdir()) if lines.is_dir() else []
-    src = tree(tmp_path / "tag", TREE) / "src"
     checkouts = (str(lined.where.checkout), str(plain.where.checkout))
     ran = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", CHILD, str(src), NOW, *checkouts],
+        [sys.executable, "-I", "-B", "-c", CHILD, str(release_src), NOW, *checkouts],
         capture_output=True,
         text=True,
         check=False,

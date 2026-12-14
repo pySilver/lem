@@ -19,7 +19,6 @@ import sys
 from typing import TYPE_CHECKING
 
 from lem.model.task import explainer_fold
-from unit.store.before_tree import tree
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -76,12 +75,11 @@ def by_tag(src: Path, asked: dict[str, object]) -> object:
 
 
 def test_criterion_5_the_release_before_reads_the_markdown_of_a_page_with_the_look_of_its_folds(
-    tmp_path: Path,
+    release_src: Path,
 ) -> None:
-    src = tree(tmp_path / "tag", ("src",)) / "src"
     written = explainer_fold.folded(PAGE, MARKDOWN)
     again = explainer_fold.folded(written, AGAIN)
-    old = by_tag(src, {"fold": [PAGE, MARKDOWN]})
+    old = by_tag(release_src, {"fold": [PAGE, MARKDOWN]})
     assert isinstance(old, str)
     assert LOOK not in old
     kept = explainer_fold.folded(old, AGAIN)
@@ -93,5 +91,5 @@ def test_criterion_5_the_release_before_reads_the_markdown_of_a_page_with_the_lo
         assert page.index(LOOK) > page.index(explainer_fold.END)
     assert explainer_fold.markdown_of(old) == MARKDOWN
     # the release before reads the whole Markdown of each page this release wrote
-    read = by_tag(src, {"read": [written, again, kept]})
+    read = by_tag(release_src, {"read": [written, again, kept]})
     assert read == [MARKDOWN, AGAIN, AGAIN]

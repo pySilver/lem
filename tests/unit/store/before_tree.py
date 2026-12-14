@@ -2,7 +2,9 @@
 archive` (no checkout, no worktree, no branch) into a folder the case gives, for a child Python
 that reads with the code of the release before.
 
-The cases of the release before read it: `tests/contract/test_open_line_read_by_release.py`,
+The session fixture `release_src` of `tests/contract/conftest.py` extracts it once in each test
+process, with `src`, `skills` and `agents`, and the cases of the release before share that copy
+and only read it: `tests/contract/test_open_line_read_by_release.py`,
 `tests/contract/test_split_read_by_release.py`, `tests/contract/test_review_read_by_release.py`,
 `tests/contract/test_explainer_read_by_release.py` and
 `tests/contract/test_again_read_by_release.py`. `move_before.py` keeps its own archive, since it

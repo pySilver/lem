@@ -40,7 +40,6 @@ from lem.addons.scan import picks
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places
 from unit.scan.world import SCAN, SECOND, Mac, finding, run_of
-from unit.store.before_tree import tree
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -125,6 +124,7 @@ def step_seven(
 
 def test_the_release_before_reads_the_records_of_the_review_with_no_refusal(
     tmp_path: Path,
+    release_src: Path,
 ) -> None:
     space = workspace(tmp_path / "lem")
     state = space.state
@@ -148,10 +148,9 @@ def test_the_release_before_reads_the_records_of_the_review_with_no_refusal(
     adding.added(state, "retro", TUE, tuesday, at(TUE, 6))
     went = (monday, step_seven(inbox, space.checkout, state, TUE))
     assert went == ("review", "count"), went
-    src = tree(tmp_path / "tag", ("src",)) / "src"
 
     ran = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", CHILD, str(src), str(state)],
+        [sys.executable, "-I", "-B", "-c", CHILD, str(release_src), str(state)],
         capture_output=True,
         text=True,
         check=False,
@@ -225,6 +224,7 @@ def came_back(mac: Mac, checkout: Path, cause: str) -> dict[str, object]:
 
 def test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_review(
     tmp_path: Path,
+    release_src: Path,
 ) -> None:
     mac = Mac(tmp_path)
     shop = mac.checkout("shop")
@@ -250,7 +250,6 @@ def test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_revi
     mac.inbox.owner_answers(sent.thread_id, keep, "Q Keep")
     kept = picks.taken(mac.inbox, mac.home, SECOND.date())
     assert [one.pick for one in kept.picks] == ["keep"], kept
-    src = tree(tmp_path / "tag", ("src",)) / "src"
 
     ran = subprocess.run(
         [
@@ -259,7 +258,7 @@ def test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_revi
             "-B",
             "-c",
             SCAN_CHILD,
-            str(src),
+            str(release_src),
             str(mac.home),
             SECOND.isoformat(),
         ],
