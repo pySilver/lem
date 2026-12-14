@@ -1,0 +1,135 @@
+"""The hold of the tip the owner asked to repair at the merge, its end with no commit, and the
+records of the release before (criteria 3, 5 and 9 of
+`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 1).
+
+While his newest repair of the proposed tip has not ended, that tip merges by no route: the merge
+agent's read that says merge clears no place in the merge line and its merge is refused
+(`merge_authority.authority`, outside its `verdict` gate; `front_authority.cleared`), his approval
+of that tip does not stand (`merge_approval.stands`) for the line, the server's merge or the run
+of the front (`merge_front.resumes`), and the task's session waits for the repair
+(`model/landing/owner_repair.py`). A repair whose builder ended with no commit holds nothing, and
+the merge of that tip is then his, whatever `branch.land` says now (decision 13 of the task).
+
+The tip is `TIP` (`a1b2c3d`), proposed, and the merge agent's read of it says merge: the merge
+was his by his own `branch.land`, which says `agent` again now (the plan talk, question 10), so
+that with no repair the merge agent merges it."""
+
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from lem.model.landing import (
+    front_authority,
+    merge,
+    merge_approval,
+    merge_call,
+    merge_front,
+    phases,
+)
+from lem.model.landing.merge_asked import Asked
+from lem.model.owner import merging
+from lem.model.owner.looks import Look, MergeBasis
+from lem.records.record import Record
+from unit.landing.front_line import GIFT, cleared
+from unit.landing.merges import BY_MERGER, SUBJECT, code_of, facing, moved, opened
+from unit.landing.owner_repairs import at, building, repair, repaired
+from unit.landing.test_review_stop_front import approved
+from unit.landing.worlds import BASE, READ, TREE
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+# The merge agent's read that calls the owner on the proposed tip.
+CALL = replace(READ, verdict="call")
+# The server's merge in his name of his approval that stands.
+STANDING = Asked(by="owner", via="server", standing=True, subject=SUBJECT)
+# The merge agent read the tip at 11:00; he answered its merge call with Repair at 11:30.
+READ_AT = at(11)
+ASKED = at(11, 30)
+# His repair as it runs: waiting for what it should change, or its builder at work.
+RUNNING: dict[str, Callable[[Record], Record]] = {
+    "the question of what to repair waits": lambda record: repaired(
+        record, repair(ASKED, what=None)
+    ),
+    "its builder works": lambda record: building(
+        repaired(record, repair(ASKED)), ASKED
+    ),
+}
+
+
+def look_at(record: Record) -> Look:
+    """The board's look at `record`, with origin's base as the checks saw it and `branch.land`
+    at `agent`."""
+    return Look(record=record, basis=MergeBasis(tree=TREE, base=BASE, land="agent"))
+
+
+@pytest.mark.parametrize("state", RUNNING)
+def test_while_his_repair_runs_the_merge_agents_read_merges_nothing(state: str) -> None:
+    read_says_merge = cleared(GIFT, READ_AT)
+    # with no repair, the read holds the task's place in the line, and the merge agent merges
+    assert front_authority.cleared(read_says_merge, "agent") == READ_AT
+    record = RUNNING[state](read_says_merge)
+    assert merge.authority(record, facing(), verdict=False) is not None
+    assert front_authority.cleared(record, "agent") is None
+    assert code_of(merge.decide(record, facing(), BY_MERGER, TREE)) == "merger-rule"
+    assert merge_front.resumes(record, moved(front=GIFT)) is None
+    assert phases.due(record, facing()).step == "wait"
+
+
+@pytest.mark.parametrize("state", RUNNING)
+def test_while_his_repair_runs_his_approval_of_the_tip_does_not_stand(
+    state: str,
+) -> None:
+    given = approved(opened(), at(10))
+    slug = given.task.slug
+    # with no repair, his approval stands, and the server merges it
+    assert merge_approval.stands(given).standing is not None
+    assert isinstance(merge.decide(given, facing(), STANDING, TREE), merge_call.Merging)
+    record = RUNNING[state](given)
+    answer = merge_approval.stands(record)
+    assert (answer.standing, answer.why is not None) == (None, True)
+    assert front_authority.of(record, "agent") is None
+    assert code_of(merge.decide(record, facing(), STANDING, TREE)) == "tip"
+    assert merge_front.resumes(record, moved(front=slug)) is None
+
+
+def test_a_repair_that_ended_with_no_commit_gives_the_merge_of_its_tip_to_him() -> None:
+    """Criterion 5: the builder of his repair committed nothing, so the hold ends and the
+    merge of the tip is his again, also with `branch.land` at `agent` and a read that says
+    merge; no round runs, and his new Merge of that tip takes effect."""
+    record = repaired(cleared(GIFT, READ_AT), repair(ASKED, ended=at(12)))
+    assert merge.authority(record, facing(), verdict=False) is not None
+    assert front_authority.cleared(record, "agent") is None
+    found = phases.due(record, facing())
+    assert (found.step, found.by) == ("merge", "owner")
+    assert merging.merge_wait(look_at(record)) == merging.OWNER
+    merged = approved(record, at(13))
+    assert merge_approval.stands(merged).standing is not None
+    assert isinstance(
+        merge.decide(merged, facing(), STANDING, TREE), merge_call.Merging
+    )
+
+
+def test_a_record_of_the_release_before_takes_its_steps_and_keeps_its_keys() -> None:
+    """Criterion 9, in the form of the two-release rule of AGENTS.md: an open landing at his
+    merge wait on the tip, the merge agent's read of it calling him, written with no key
+    `repairs` (the form of Lem 0.4.33), reads here with the same due step and the same wait,
+    his merge of the tip and no step of a repair; and the record this release writes from it
+    with his repair holds each key of that form with its value, and the repair beside them."""
+    old = opened(reads=(CALL,))
+    raw = msgspec.json.decode(msgspec.json.encode(old), type=dict[str, object])
+    before = raw["landing"]
+    assert isinstance(before, dict)
+    assert "repairs" not in before
+    read = msgspec.json.decode(msgspec.json.encode(raw), type=Record)
+    found = phases.due(read, facing())
+    assert (found.step, found.by) == ("merge", "owner")
+    assert merging.merge_wait(look_at(read)) == merging.OWNER
+    kept = repair(ASKED)
+    written = msgspec.json.encode(repaired(read, kept))
+    landing = msgspec.json.decode(written, type=dict[str, object])["landing"]
+    assert isinstance(landing, dict)
+    assert {key: landing.get(key) for key in before} == before
+    assert landing.get("repairs") == [msgspec.to_builtins(kept)]
