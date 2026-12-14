@@ -6,8 +6,8 @@
 {% endmacro %}
 {% if tab.glance %}{{ g.glance(tab.glance, native) }}{% endif %}
 {% if tab.approve %}{% set approve = tab.approve %}{% include 'task/approve.html' %}{% endif %}
-{% if tab.went %}{{ went(tab.went, native) }}
-{% elif tab.ended %}<p class="empty">{{ tab.ended }}</p>
+{% if tab.went %}{{ went(tab.went, native) }}{% endif %}
+{% if tab.ended %}<p class="empty">{{ tab.ended }}</p>
 {% else %}
 {% if tab.how %}<section class="card how" id="how-card"><h2>How it works</h2>{{ p.document(tab.how) }}</section>{% endif %}
 {% if tab.criteria or tab.criteria_empty %}

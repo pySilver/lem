@@ -5,9 +5,9 @@ each tab whose detail went says so in one line.
 
 What went of the criteria follows what the record holds now (`store/retention/rules.py`,
 `cleared`): with an approval on record, the approved criteria and their recorded changes stayed
-and show on the Artifacts page; with a kept draft, `criteria.md`, and no approval, none were
-approved and the draft shows there; with neither, a task an earlier release cut, the criteria
-went with the rest."""
+and show on the tab Criteria and decisions; with a kept draft, `criteria.md`, and no approval,
+none were approved and the draft shows on the map of the tab Artifacts; with neither, a task an
+earlier release cut, the criteria went with the rest."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -40,20 +40,20 @@ CRITERIA = MappingProxyType(
     {
         "approved": (
             "The personas’ read, its grilling and its decisions",
-            "Its approved criteria stayed, and the Artifacts page shows them.",
+            "Its approved criteria stayed, and Criteria and decisions shows them.",
         ),
         "changed": (
             "The personas’ read, its grilling and its other decisions",
             (
                 "Its approved criteria stayed with the changes recorded after their "
-                "approval, and the Artifacts page shows them."
+                "approval, and Criteria and decisions shows them."
             ),
         ),
         "draft": (
             "The personas’ read, its grilling and its decisions",
             (
                 "No criteria of it were approved; the draft of its criteria stayed, and "
-                "the Artifacts page shows it."
+                "Artifacts shows it."
             ),
         ),
         "neither": (
@@ -131,7 +131,7 @@ def went(world: World, seen: Seen, tab: str) -> Went:
         f"{went_of(seen, tab)} went with its events: they became one summary, as nothing of "
         f"the task happened for state.keep_days days after its end. {shown}The Overview "
         "shows what the summary keeps and what its folder holds, and Artifacts shows the "
-        "task's page, with a link to all the files that are there."
+        "files that are there."
     )
     link = artifacts_link(world, seen.record.task.slug)
     return Went(id=f"went-{tab}", said=said, artifacts=link)

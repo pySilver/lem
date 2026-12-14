@@ -7,7 +7,7 @@ its newest moment is after the cutoff, and `old` after it. An old task keeps its
 files that go are cleared, its sessions (`sessions.jsonl`, so that Done and the token totals
 still count, and Lem's acts on them, so that no duty wakes it again), its request (`task.md`;
 the owner's words are the record's `ask`), its criteria (`criteria.md`) and its merge review
-(`merge-review.md`), which its Artifacts page reads, its locks, and its explainer pages: each
+(`merge-review.md`), which its tab Artifacts shows, its locks, and its explainer pages: each
 `.html` and `explainer.json` under `explainer/`, so the board's list and the paths in a pull
 request still open (the owner, 2026-12-07: "Visual explainer documents should be preserved in
 tasks"). Every other file of its folder goes.

@@ -1,15 +1,16 @@
 """The line of the file the tab Artifacts shows (`board_task.artifacts_tab` and `size_of` on
-`main`): its path, its kind, its size and when it changed."""
+`main`): its path, its kind, its size and when it changed; and the line under the map."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.clock import stamp
 from lem.board.inputs.names import plural
-from lem.board.views.artifacts import kinds, landed
+from lem.board.views.artifacts import kinds
 
 if TYPE_CHECKING:
-    from lem.board.views.artifacts.mapped import Entry, Map
+    from lem.board.views.artifacts.mapped import Entry
     from lem.board.views.world import Seen, World
+    from lem.records.record import Record
 
 KB = 1024
 MB = KB * KB
@@ -39,13 +40,24 @@ def size_of(size: int) -> str:
     return f"{mega:.1f} MB"
 
 
-def said_of(world: World, seen: Seen, found: Map) -> str:
-    """The line under the map: its documents, its read and any pending pull request text."""
-    pending = landed.pending(seen.record)
+def said_of(world: World, seen: Seen, documents: int) -> str:
+    """The line under the map: the task's `documents`, its read and any pending pull request
+    text."""
+    waits = pending(seen.record)
     if not seen.files:
-        ending = pending or "."
+        ending = waits or "."
         return f"The task has no file yet{ending}"
     now = world.clock.now
-    count = plural(found.count, "document")
+    count = plural(documents, "document")
     read = stamp(now, now, world.clock.zone)
-    return f"{count}, read {read}{pending}"
+    return f"{count}, read {read}{waits}"
+
+
+def pending(record: Record) -> str:
+    """What the line under the map says while an edit to the pull request text waits for the
+    forge."""
+    landing = record.landing
+    proposed = landing.proposed if landing else None
+    return (
+        ". A newer text waits for GitHub." if proposed and proposed.text_waits else ""
+    )

@@ -128,7 +128,7 @@ writer = "claude/opus:high"
 | When | What changes |
 | --- | --- |
 | One idle hour after cleanup | Drafts and logs of successful checks go. Results, last lines, failure logs and files for `/lem resume` stay. |
-| After `state.keep_days` | Reports and individual events go. **You cannot resume a dropped task.** Type `/lem` with your request again. |
+| After `state.keep_days` | Reports and individual events go. The task stays in Done, with its approved criteria on **Criteria and decisions** and its remaining files on **Artifacts**. **You cannot resume a dropped task.** Type `/lem` with your request again. |
 | Before a change | `lem prune --dry-run --days 7` shows what seven days would remove. |
 
 ### `[jev]`

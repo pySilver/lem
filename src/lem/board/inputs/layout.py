@@ -14,7 +14,7 @@ from lem.records.base import Moment
 class Viewer(Input, frozen=True, kw_only=True):
     """Who asks for the page: the machine and the workspace of its address and their base
     (`/studio/shop`), the view under the panel, and the task, tab and file the address opens, and
-    whether it asks for the list of all the task's files on the tab Artifacts (`all_files`).
+    whether it asks for the fold "All files" of the tab Artifacts open (`all_files`).
     Whether the page is for a Mac with the owner's agterm (the jump to a session: this Mac, or
     the Mac of the joined board that relays it), whether a joined board relays it, whether it
     came straight through the tailnet door (where a click opens a session a task lacks, at the

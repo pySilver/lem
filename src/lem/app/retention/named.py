@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
 # The kept documents of every task by their name, each with its reader: the retro and the
 # feature review read the report (`skills/lem/stages/learn.md`), Artifacts the merge review
-# (`board/views/artifacts/reads.py`), and the Overview the investigation's
+# (`board/views/artifacts/front.py`), and the Overview the investigation's
 # (`board/views/panel/now.py`).
 DOCUMENTS = ("report.md", "merge-review.md", "investigation.md")
 # Where a task's folder holds the documents it may keep whose pictures stay: the Markdown ones

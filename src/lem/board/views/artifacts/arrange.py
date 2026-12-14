@@ -1,15 +1,18 @@
-"""The map of a task's files (`artifacts.arrange` on `main`): the seven sections, always all of
-them, each with its documents and each document with what hangs on it (its records, the pictures
-it shows), and the working files by their folder.
+"""The fold "All files" of a task's files (`artifacts.arrange` on `main`): the seven sections,
+always all of them (the tab leaves out one with no file, `tab.sections_of`), each with its
+documents and each document with what hangs on it (its records, the pictures it shows), and the
+working files by their folder.
 
 A record whose document is not listed, and a picture that no document shows, is a working file.
+A record or a picture whose document is on the map (`front.py`) hangs on that document's row
+there, and leaves the fold (`laid_out`).
 """
 
 from collections.abc import Mapping
 
 from msgspec.structs import replace
 
-from lem.board.views.artifacts.mapped import Entry, Hung, Map, Shelf
+from lem.board.views.artifacts.mapped import Entry, Hung, Laid, Map, Shelf
 from lem.board.views.artifacts.spots import MEDIA_FOLDER, SECTIONS
 from lem.board.views.artifacts.work import RECORD, piles, worked
 
@@ -47,7 +50,7 @@ def records_of(entries: Entries, listed: frozenset[str]) -> list[tuple[str, str]
 
 
 def arrange(entries: Entries, shows: Shows) -> Map:
-    """The map of `entries`, in their order; `shows` gives the pictures each document's text
+    """The fold of `entries`, in their order; `shows` gives the pictures each document's text
     names, by the document's path."""
     hung = owners(entries, shows)
     free = tuple(entry for entry in entries if entry.path not in hung)
@@ -59,6 +62,26 @@ def arrange(entries: Entries, shows: Shows) -> Map:
         count=len(docs),
         work_count=len(work),
     )
+
+
+def laid_out(mapped: Entries, entries: Entries, shows: Shows) -> Laid:
+    """The files `mapped` of the map, of the task's files `entries`, each with the records and
+    the pictures of the other files that hang on it, as on a row of the fold; then the fold of
+    the files left. `shows` gives the pictures each document's text names."""
+    held = frozenset(entry.path for entry in mapped)
+    others = tuple(entry for entry in entries if entry.path not in held)
+    hung = on_docs(owners(entries, shows), held)
+    rest = tuple(entry for entry in others if entry.path not in hung)
+    return Laid(
+        front=tuple(hang(doc, hung, others) for doc in mapped),
+        rest=rest,
+        fold=arrange(rest, shows),
+    )
+
+
+def on_docs(hung: Hangs, docs: frozenset[str]) -> Hangs:
+    """The files of `hung` that hang on one of the documents `docs`."""
+    return {path: owner for path, owner in hung.items() if owner in docs}
 
 
 def shelf(

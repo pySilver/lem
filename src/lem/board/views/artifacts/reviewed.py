@@ -1,4 +1,4 @@
-"""The review's files on the map: a review and its record, a round of the review tool with its
+"""The review's files on the tab: a review and its record, a round of the review tool with its
 report as the document and the rest of its archive as working files, and the files of the tool's
 own run beside them."""
 

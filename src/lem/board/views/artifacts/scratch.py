@@ -1,4 +1,4 @@
-"""The rest of a task's folder on the map: a page at its top, the pictures, and every file the map
+"""The rest of a task's folder on the tab: a page at its top, the pictures, and every file the tab
 does not know, in its folder among the working files; and the one rule that places any path."""
 
 from lem.board.views.artifacts import named, reviewed
@@ -24,7 +24,7 @@ def folder(path: str) -> Spot | None:
 
 
 def loose(path: str) -> Spot:
-    """A file the map does not know: a working file in its own folder, or at the top."""
+    """A file the tab does not know: a working file in its own folder, or at the top."""
     parent, _, name = path.rpartition("/")
     return Spot(
         group=WORK, title=name if parent else path, role="work", folder=parent or None
@@ -46,7 +46,7 @@ RULES = (
 
 
 def place(path: str) -> Spot:
-    """Where the file at `path` of the task's folder goes on the map."""
+    """Where the file at `path` of the task's folder goes on the tab."""
     found = known(path)
     if found is not None:
         return found
