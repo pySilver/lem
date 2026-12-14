@@ -47,8 +47,9 @@ The same `say` first, as it is. Then, each in one line and only when it holds so
   today, by `status` and `since` in the owner's clock. For each answered task, read
   `investigation.md` in the folder that `lem task dir SLUG` prints. If the report is gone, read
   `task.json` in that folder. Use `task.investigation.line` or, if it is absent, the newest
-  state's `line` in the journal (the summary's `last_state.line` after retention). Give the
-  answer in one line. Only an answered task's choice can wait after it ends: in his Inbox.
+  state's `line` in the journal (the summary's `last_state.line` in a record that an earlier
+  release of Lem folded). Give the answer in one line. Only an answered task's choice can wait
+  after it ends: in his Inbox.
 - **A ticket's step still due.** For an ended task, `ticket.owed` in the output of `lem task show
   SLUG` lists the tracker steps still due; a task that holds a ticket holds it alone until it
   ends. Say which step the tracker needs, by its kind (`settings.tracker.kind` in `lem settings
