@@ -108,6 +108,7 @@ TWO = (
         tests=(TEST,),
     ),
 )
+ONE = (Criterion(number=1, text="The README says receive.", no_test="one word."),)
 FENCED = (
     documented("full", (LINE,))
     + "\n```text\n2. An example of a criterion.\n   - test: `x` in `y`\n```\n"
@@ -120,6 +121,11 @@ OUT_OF_ORDER = documented("full", TWO).replace("\n2. ", "\n3. ")
     [
         pytest.param(
             documented("full", TWO), ("full", TWO), id="the-documented-form-reads-back"
+        ),
+        pytest.param(
+            documented("small", ONE),
+            ("small", ONE),
+            id="the-fast-track-reads-back",
         ),
         pytest.param(FENCED, ("full", (LINE,)), id="a-fence-is-no-criterion"),
         pytest.param(

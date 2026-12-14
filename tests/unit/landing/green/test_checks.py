@@ -123,6 +123,11 @@ class WriteCase(NamedTuple):
 
 REFIGURED = replace(UNTESTED, text="The file has two lines.")
 WRITES = [
+    pytest.param(WriteCase(full(), full(), None), id="c018-criteria-the-same"),
+    pytest.param(
+        WriteCase(full(), with_criteria(full(), digest="d2"), "contract-moved"),
+        id="c018-digest-changed",
+    ),
     pytest.param(
         WriteCase(
             full(),
@@ -295,7 +300,16 @@ class PlanCase(NamedTuple):
 
 
 PLANS = [
+    pytest.param(
+        PlanCase(RECORDED, "full", (TESTED, REFIGURED), plan.CODE), id="c023-reworded"
+    ),
     pytest.param(PlanCase(RECORDED, "full", (TESTED,), plan.CODE), id="c023-dropped"),
+    pytest.param(
+        PlanCase(
+            RECORDED, "full", (TESTED, UNTESTED, replace(UNTESTED, number=3)), plan.CODE
+        ),
+        id="c023-added",
+    ),
     pytest.param(
         PlanCase(RECORDED, "full", (UNTESTED, TESTED), plan.CODE), id="c023-other-order"
     ),

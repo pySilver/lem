@@ -1,6 +1,5 @@
-"""The approval of a task's criteria, one case for each input of its rules that no other test
-catches (C093 to C100 of the merged list of 2026-12-08, part 2, key `criteria-approve`), and an
-Inbox fault after it (C110).
+"""The approval of a task's criteria, one case for each input of its rules (C093 to C100 of the
+merged list of 2026-12-08, part 2, key `criteria-approve`), and an Inbox fault after it (C110).
 
 Each case sets up a task, makes the approval it names through the command's own function, and
 gives what the record holds after it: the refusal's code, or `taken`, and the approvals on record,
@@ -78,6 +77,23 @@ def standing_question(checkout: Path) -> str:
     hold = waits.hold_of(task)
     assert hold is not None
     return ask_waits.wait_id(task, hold)
+
+
+def page_yes_to_changed_bytes(checkout: Path) -> tuple[object, ...]:
+    """C093: his Yes on the page, to the question of the wait that stands, with the mark of the
+    bytes the page showed; the file changed after that mark."""
+    world.task(checkout, hold=world.WAITS)
+    path = world.sheet(checkout, world.FULL)
+    shown = digest.shown(path.read_bytes())
+    path.write_text(OTHER_WORDS, encoding="utf-8")
+    question = standing_question(checkout)
+    asked = approve.Asked(by="owner", shown=shown)
+    given = (question, "page")
+    code = outcome(
+        partial(answer_yes.taken, checkout, world.SLUG, asked, given, FakePlannotator())
+    )
+    found = answered.on_record(world.read(checkout).task, question)
+    return code, numbers(checkout), found.answer if found else None
 
 
 def typed_yes_to_changed_bytes(checkout: Path) -> tuple[object, ...]:
@@ -203,6 +219,11 @@ def second_approval(checkout: Path) -> tuple[object, ...]:
 
 
 CASES = [
+    pytest.param(
+        page_yes_to_changed_bytes,
+        ("shown-changed", (), None),
+        id="C093-page-yes-to-changed-bytes",
+    ),
     pytest.param(
         typed_yes_to_changed_bytes,
         ("shown-changed", ()),

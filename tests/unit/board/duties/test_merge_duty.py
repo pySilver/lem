@@ -1,7 +1,9 @@
 """Who the board server merges a task for (`board/duties/merge.py`, `merger_of`): none while a
 release hold stops the task, while a merge call waits in the forge's queue, or while this server
-runs the task's merge; else the merge agent, when its read says merge, also while the forge calls
-the request conflicting at a head that is not the tip Lem proposed."""
+runs the task's merge; none for a merge that is the owner's own act, by one of his reasons or his
+review word with no approval of his that stands (`model/owner/merging.py`, `proposed_wait`); the
+owner while his approval stands; else the merge agent, when its read says merge, also while the
+forge calls the request conflicting at a head that is not the tip Lem proposed."""
 
 from typing import TYPE_CHECKING
 
@@ -11,8 +13,11 @@ from msgspec.structs import replace
 from fakes.records import MOMENT
 from lem.app.owner import forge
 from lem.board.duties import merge as duty
+from lem.model.criteria import contract
+from lem.model.landing import merge_texts
 from lem.records.holds import ReleaseHold
 from lem.records.landing.merge import MergeAccepted
+from lem.records.landing.propose import Standing
 from unit.owner.looked import TIP, opened, proposed, read
 
 if TYPE_CHECKING:
@@ -40,6 +45,23 @@ def landing_with(found: Record, **fields: object) -> Record:
     return replace(found, landing=replace(landing, **fields))
 
 
+def his() -> Record:
+    """An open task that is not green, with a review must-fix, whose read says merge: one of
+    his reasons makes its merge his, and no approval of his is on record."""
+    owners = proposed(green=False, who="owner")
+    return opened(SLUG, proposed=owners, reads=(read("merge"),)).record
+
+
+def standing() -> Record:
+    """The task of `his` with his approval standing for the proposed tip and its reasons."""
+    found = his()
+    digest = merge_texts.digest_of(
+        merge_texts.reasons_now(found), contract.mark(found.task)
+    )
+    kept = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
+    return landing_with(found, standing=kept)
+
+
 def conflicting(head: str = TIP) -> forge.Look:
     """The forge's last look, which calls the task's pull request conflicting at `head`."""
     seen = forge.Seen(head=head, mergeable=forge.CONFLICTING)
@@ -65,6 +87,14 @@ MERGERS: dict[str, tuple[Record, forge.Look, frozenset[str], Merger | None]] = {
         frozenset(),
         "merger",
     ),
+    "one of his reasons and no approval of his": (his(), LOOK, frozenset(), None),
+    "his review word and no approval of his": (
+        task_with(agents(), owner_review=MOMENT),
+        LOOK,
+        frozenset(),
+        None,
+    ),
+    "his approval stands": (standing(), LOOK, frozenset(), "owner"),
 }
 
 

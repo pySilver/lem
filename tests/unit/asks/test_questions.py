@@ -3,12 +3,11 @@ C171, C172, C176, C177 and X081 of the merged list's area "11 Questions and sess
 (`docs/plans/2026-12-10-suite-questions-and-sessions.md`, task 1).
 
 The table test `questions` holds the rows of a question's place and send that no other test
-catches: in a talk it waits in the task's session; an Inbox question goes to the task's thread
-once, by its key; a question of a talk is sent by no path; and his first answer stays. The
-place of an Inbox question and the withdrawal of a typed answer are held by the other tests of
-`tests/unit/asks`. The fake counts each call of its `send`
-(`FakePlannotator.sends`), since a second send of the same key gives back the first message and
-`messages` alone cannot tell the two apart."""
+catches: in a talk it waits in the task's session; otherwise it goes to the task's Inbox thread
+alone, and once, by its key; a question of a talk is sent by no path; and his first answer stays.
+The withdrawal of a typed answer is held by the other tests of `tests/unit/asks`. The fake
+counts each call of its `send` (`FakePlannotator.sends`), since a second send of the same key
+gives back the first message and `messages` alone cannot tell the two apart."""
 
 from typing import TYPE_CHECKING
 
@@ -81,6 +80,19 @@ def in_a_talk(tmp_path: Path, fake: FakePlannotator) -> None:
     assert fake.sends == []
 
 
+def in_the_inbox(tmp_path: Path, fake: FakePlannotator) -> None:
+    """C170: past a talk (a wait on one more fact) the question goes to the task's Inbox
+    thread alone, in one message."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    asked(checkout, fake, world.LINE_ASK)
+    ask = world.ask_of(checkout)
+    assert ask.place == "inbox"
+    assert ask.receipt is not None
+    assert [message.thread for message in fake.sends] == [world.SLUG]
+    assert len(fake.messages) == 1
+
+
 def sent_once(tmp_path: Path, fake: FakePlannotator) -> None:
     """C171: an Inbox question is sent once, with its key `lem-SLUG-ID`; two later looks of
     the session send nothing again."""
@@ -126,6 +138,7 @@ def first_answer_stays(tmp_path: Path, fake: FakePlannotator) -> None:
 
 ROWS: tuple[tuple[str, Callable[[Path, FakePlannotator], None]], ...] = (
     ("C170-session", in_a_talk),
+    ("C170-inbox", in_the_inbox),
     ("C171-sent-once", sent_once),
     ("C171-session-never-sent", never_sent),
     ("C172-first-answer-stays", first_answer_stays),

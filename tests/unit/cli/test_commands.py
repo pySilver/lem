@@ -18,6 +18,7 @@ from lem.cli import lazy
 from lem.cli.land import next as due
 from lem.kernel import logs
 from lem.kernel.envelope import Envelope, Failed, Refused
+from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -75,6 +76,14 @@ def logged_fault(out: str, err: str, log: Path) -> None:
     assert "Traceback (most recent call last)" in log.read_text(encoding="utf-8")
 
 
+def refuses(call: due.Call) -> object:
+    raise Refusal(REFUSED.code, REFUSED.why, REFUSED.fix)
+
+
+def breaks(call: due.Call) -> object:
+    raise RuntimeError("the record is torn")
+
+
 def returns(envelope: Envelope) -> Callable[[due.Call], object]:
     return lambda call: envelope
 
@@ -93,6 +102,18 @@ CASES = [
     pytest.param(
         Case(("land", "next", "x", "--no-such-option"), 2, wrong_call),
         id="C203-wrong-call",
+    ),
+    pytest.param(
+        Case(
+            ("land", "next", "x"),
+            1,
+            the_envelope(Envelope(ok=False, refusal=REFUSED)),
+            refuses,
+        ),
+        id="C203-raised-refusal",
+    ),
+    pytest.param(
+        Case(("land", "next", "x"), 3, logged_fault, breaks), id="C203-raised-fault"
     ),
     pytest.param(
         Case(

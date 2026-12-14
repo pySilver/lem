@@ -35,6 +35,7 @@ from lem.model.landing import (
     review_due,
 )
 from lem.model.landing.bar import Found
+from lem.model.landing.rebased import Clash
 from lem.model.landing.review_must import Must
 from lem.model.landing.review_said import Named, Said
 from lem.model.landing.world import Due, Held
@@ -143,11 +144,16 @@ FORMS = [
         ),
         id="c005-one-must-fix-for-two-not-held",
     ),
+    pytest.param(
+        FormCase(said(lowered=(NOT_HELD,), must_fix=1), None, listed=True),
+        id="c005-one-must-fix-for-one-not-held",
+    ),
     pytest.param(FormCase(said(lowered=(BARE,)), "bar"), id="c005-held-with-no-reason"),
     pytest.param(
         FormCase(said(lowered=(HELD,)), None, listed=True),
         id="c005-held-with-its-reason",
     ),
+    pytest.param(FormCase(SILENT, None, listed=False), id="c005-silent-no-list"),
     pytest.param(
         FormCase(replace(SILENT, lowered=()), None, listed=False),
         id="c005-silent-empty-list",
@@ -193,6 +199,9 @@ class FloorCase(NamedTuple):
 
 FLOORS = [
     pytest.param(
+        FloorCase(SETTINGS, said(), "under-floor"), id="c008-settings-edit-one-read"
+    ),
+    pytest.param(
         FloorCase(SETTINGS, said(kind="full", ran=RAN), None, floor="full"),
         id="c008-settings-edit-full-set",
     ),
@@ -220,6 +229,8 @@ NEW = "2" * 40
 MOVED = "4" * 40
 ON_MOVED = world(tip=NEW, base=MOVED)
 LATER_REVIEW = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER + timedelta(minutes=1))
+SILENT_READ = replace(REVIEWED, attempt=2, tip=OTHER, answered=())
+RESOLUTION_READ = replace(REVIEWED, attempt=3, tip=OTHER, of="resolution")
 
 
 class CarryCase(NamedTuple):
@@ -241,6 +252,26 @@ class CarryCase(NamedTuple):
 
 
 CARRIES = [
+    pytest.param(
+        CarryCase(
+            OTHER,
+            OTHER,
+            carried=False,
+            unshown=("a.txt", "b.txt"),
+            differ=("a.txt", "b.txt"),
+        ),
+        id="c007-merge-is-another-tree",
+    ),
+    pytest.param(
+        CarryCase(
+            Clash(files=("f.txt",)),
+            Clash(files=("f.txt",)),
+            carried=False,
+            unshown=("f.txt",),
+            differ=("a.txt",),
+        ),
+        id="c007-merge-clashes",
+    ),
     pytest.param(
         CarryCase(TREE, OTHER, carried=False),
         id="c007-reviewed-merge-is-another-tree",
@@ -267,6 +298,21 @@ CARRIES = [
             review=LATER_REVIEW,
         ),
         id="c007-newer-review-of-another-tip",
+    ),
+    pytest.param(
+        CarryCase(
+            TREE,
+            TREE,
+            carried=True,
+            covers=True,
+            source=TIP,
+            reviews=(REVIEWED, SILENT_READ, RESOLUTION_READ),
+        ),
+        id="c007-silent-and-resolution-reads-after-it",
+    ),
+    pytest.param(
+        CarryCase(None, None, carried=False, facing=world(tip=OTHER), rebased=False),
+        id="c007-new-tip-no-rebase",
     ),
 ]
 
@@ -309,6 +355,11 @@ class MadeCase(NamedTuple):
 
 
 MADE = [
+    pytest.param(MadeCase(full(), ()), id="c013-no-reason"),
+    pytest.param(
+        MadeCase(checked(full(), outcome="red"), (("not-passed", None),)),
+        id="c013-one-reason-with-words",
+    ),
     pytest.param(
         MadeCase(
             with_landing(full(), reviews=(LEFT,)),
@@ -477,6 +528,10 @@ class ProofCase(NamedTuple):
 UNTESTED: Key = ("untested", "1")
 NOT_PASSED: Key = ("not-passed", None)
 PROOFS = [
+    pytest.param(
+        ProofCase(run_of(0, 1), (), proved=True, holds=True),
+        id="c015-red-on-base-green-on-tip",
+    ),
     pytest.param(
         ProofCase(checked(full(), criteria=()), (UNTESTED,), proved=False, holds=True),
         id="c015-no-run-of-the-criteria",

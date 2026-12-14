@@ -1,12 +1,14 @@
 """A workspace for a duty of the board server: a checkout with Lem set up on fakes (as a task's
-session has it, `unit.sessions.world`), its tasks, the forge's last look, and the duty at one
-moment with what the server keeps of the workspace."""
+session has it, `unit.sessions.world`), its tasks, the forge's last look, a task's worktree, the
+wakes of a task's session, and the duty at one moment with what the server keeps of the
+workspace."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
 from lem.app.owner import forge
+from lem.app.sessions import acts, log
 from lem.board.duties.context import Duty
 from lem.board.duties.memory import Kept
 from lem.records.landing.record import Landing, Pull
@@ -46,3 +48,21 @@ def looked(here: Here, slug: str, mergeable: str, head: str = TIP) -> None:
     seen = {slug: forge.Seen(head=head, mergeable=mergeable)}
     look = forge.Look(seen=seen)
     (here.where.state / forge.LOOK).write_bytes(msgspec.json.encode(look))
+
+
+def worktree_of(here: Here, slug: str) -> None:
+    """The task's worktree, as git leaves it."""
+    folder = here.where.checkout / ".lem" / "worktrees" / slug
+    folder.mkdir(parents=True)
+    (folder / ".git").write_text("gitdir: elsewhere\n")
+
+
+def woken(here: Here, slug: str) -> list[tuple[str, str | None]]:
+    """Each open of the task's session on record with its why, then each wake with its why
+    and head: a wake with no live session opens one."""
+    found = log.read(here.folder(slug))
+    opens: list[tuple[str, str | None]] = [
+        (act.why, None) for act in found if isinstance(act, acts.Open)
+    ]
+    heads = [(act.why, act.head) for act in found if isinstance(act, acts.Wake)]
+    return opens + heads

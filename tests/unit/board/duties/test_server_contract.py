@@ -1,6 +1,7 @@
-"""The duties of the board server, one row each of the merged list's area 12 (C197 to C199):
-the server cleans only a task it takes and one at a time, books a merge on GitHub once, and runs
-one merge for each task and one cleanup for each workspace.
+"""The duties of the board server, one row each of the merged list's area 12 (C197 to C200):
+the server cleans only a task it takes and one at a time, books a merge on GitHub once, runs one
+merge for each task and one cleanup for each workspace, and after a merge wakes no open task that
+has no conflict.
 
 Each row runs on a workspace in the test's own folder, on the fakes: no port, no real session,
 no forge; a cleanup's or a merge's thread waits on an event the row sets.
@@ -17,7 +18,7 @@ from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.records import MOMENT, record
-from lem.board.duties import clean, forge, forge_book
+from lem.board.duties import clean, conflict, forge, forge_book
 from lem.board.duties.memory import Kept
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
@@ -27,18 +28,23 @@ from lem.store import tasks
 from unit.board.duties.world import (
     PULL,
     duty_of,
+    looked,
     opened,
+    woken,
+    worktree_of,
 )
 from unit.owner.looked import proposed
-from unit.sessions.world import here_of
+from unit.sessions.world import here_of, made
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from lem.app.sessions.here import Here
 
 # One row of the table: a case of its own, on the test's folder and its monkeypatch.
 type Row = Callable[[Path, pytest.MonkeyPatch], None]
+HOUR = MOMENT + timedelta(hours=1)
 SLUG = "export-notes"
 
 
@@ -136,7 +142,23 @@ def one_merge_a_task_and_one_cleanup_a_workspace(
     runs[4].join()
 
 
+def no_wake_after_a_merge_without_a_conflict(
+    tmp_path: Path, _monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """C200: in the tick that sees a task landed by a merge, which wakes that task's session
+    for its end, an open task whose pull request GitHub calls mergeable gets no wake."""
+    here: Here = here_of(tmp_path)
+    made(here, SLUG, status="landed", since=MOMENT + timedelta(minutes=5))
+    worktree_of(here, SLUG)
+    opened(here, "import-notes", proposed=proposed())
+    looked(here, "import-notes", "MERGEABLE")
+    conflict.tick(duty_of(here, HOUR))
+    assert woken(here, SLUG) == [("merged", None)]
+    assert woken(here, "import-notes") == []
+
+
 ROWS: dict[str, Row] = {
+    "C197-cleans": partial(cleaned_only_when_taken, {}),
     "C197-hold": partial(
         cleaned_only_when_taken,
         {"hold": Blocked(why="a red base", fix="repair the base", since=MOMENT)},
@@ -150,9 +172,11 @@ ROWS: dict[str, Row] = {
     "C197-part": partial(cleaned_only_when_taken, {"part_of": "notes"}),
     "C197-not-landed": partial(cleaned_only_when_taken, {"status": "open"}),
     "C197-ended": partial(cleaned_only_when_taken, {}, phase="ended"),
+    "C197-before-merge": partial(cleaned_only_when_taken, {}, phase="open"),
     "C197-one-at-a-time": cleaned_one_at_a_time,
     "C198": booked_once,
     "C199": one_merge_a_task_and_one_cleanup_a_workspace,
+    "C200": no_wake_after_a_merge_without_a_conflict,
 }
 
 

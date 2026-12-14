@@ -1,9 +1,9 @@
 """The merge line (`model/landing/merge_front.py`): of the tasks whose approval, or the merge
 agent's read that says merge, waits in the line, one in its recheck on the moved base holds the
-front while the run goes on, and then the oldest approval; a stopped run gives the front to the
-next approval, and a run begun after the stop holds it again; while a task holds the front,
-every other merge is refused with `front`, and an approved task behind it starts no run of its
-own."""
+front while the run goes on, and then the oldest approval; a red run or a stopped run gives the
+front to the next approval, and a run begun after the stop holds it again; while a task holds
+the front, every other merge is refused with `front`, and an approved task behind it starts no
+run of its own."""
 
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -80,6 +80,7 @@ def ran_again(record: Record) -> Record:
     return replace(record, task=replace(record.task, spans=(*record.task.spans, span)))
 
 
+RED = replace(CHECKED, base=MOVED, outcome="red")
 # Each line of approved tasks, and the task at its front. task-a's approval is the newer one,
 # so that a line ordered by the slug alone puts the wrong task first; in the first row the
 # recheck's approval is the newer one too, so that only its run puts it at the front.
@@ -97,6 +98,10 @@ FRONTS: dict[str, tuple[tuple[Record, ...], str | None]] = {
             named(waiting("task-z", MOMENT), "task-z", "landed"),
             waiting("task-a", LATER),
         ),
+        "task-a",
+    ),
+    "a red recheck gives the front up": (
+        (rechecking(checked=RED), waiting("task-a", LATER)),
         "task-a",
     ),
     "a stopped recheck gives the front up": (
@@ -137,6 +142,7 @@ OTHERS: dict[str, tuple[Asked, str | None, bool | None]] = {
     "the merge agent's merge behind the front": (BY_MERGER, "task-z", False),
     "his own word behind the front": (BY_OWNER, "task-z", True),
     "the merge agent's merge at the front": (BY_MERGER, "task-c", None),
+    "the merge agent's merge with no front": (BY_MERGER, None, None),
 }
 
 
@@ -158,6 +164,7 @@ def test_merge_line_every_other_merge_waits_for_the_front(row: str) -> None:
 BEHIND: dict[str, tuple[str | None, Due | None]] = {
     "behind another task": ("task-z", None),
     "at the front": ("task-a", merge_front.RESUMES),
+    "with no front": (None, merge_front.RESUMES),
 }
 
 

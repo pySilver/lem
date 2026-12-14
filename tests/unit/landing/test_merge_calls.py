@@ -2,7 +2,8 @@
 `merge_word`): the intent is on record before the forge's call, a call that ends with no answer
 keeps it, and a second merge is refused with `intent` and calls nothing: the same merge again,
 the owner's word for another moment or another commit than the call's, and the merge agent's
-word with the call's moment; `--checked` with no call on record is refused (C037, C038).
+word with the call's moment; `--checked` with no call on record is refused (C037, C038). A tip
+GitHub refused is not tried again by the server's standing merge (C039).
 
 The calls of `act` run over a workspace in the case's folder, `ModelGit` and `LocalForge`
 (`wiring.bound` replaced, `test_merge_authority.shop_of`), whose merge gives no answer."""
@@ -20,14 +21,16 @@ from lem.app.landing import merge as merge_app
 from lem.app.landing.world import gather
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.landing import merge, merge_call
 from lem.model.landing.merge_asked import Asked
 from lem.ports.faults import Unanswered
 from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.landing.export_notes import SLUG
-from unit.landing.merges import SUBJECT
+from unit.landing.merges import SUBJECT, facing, opened
+from unit.landing.test_merge_approval import GITHUB, approved, landed
 from unit.landing.test_merge_authority import TEAM, Shop, shop_of
-from unit.landing.worlds import BRANCH
+from unit.landing.worlds import BRANCH, TIP, TREE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -165,3 +168,20 @@ def test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for
         acted(shop, asked)
     assert refused.value.code == code
     assert len(lost.calls) == calls
+
+
+# The server's standing merge of an approved task, with GitHub's refusal of its tip on record.
+STANDING = Asked(by="owner", via="server", tip=TIP, standing=True, subject=SUBJECT)
+APPROVED = approved(opened(), facing())
+REFUSED_TIPS = {
+    "GitHub refused the tip": (landed(APPROVED, refused=GITHUB), False),
+}
+
+
+@pytest.mark.parametrize("refused", REFUSED_TIPS)
+def test_merge_calls_the_servers_standing_merge_does_not_try_a_tip_github_refused(
+    refused: str,
+) -> None:
+    record, merges = REFUSED_TIPS[refused]
+    found = merge.decide(record, facing(), STANDING, TREE)
+    assert isinstance(found, merge_call.Merging) is merges, found

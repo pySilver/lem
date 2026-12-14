@@ -46,6 +46,7 @@ RULE = 'GraphQL: Required status check "checks" is expected. (mergePullRequest)'
 # Each answer: gh's exit, what it said on standard error, the pull request the forge shows
 # after the call, and the result, or `Unanswered` for an answer that says nothing of the merge.
 ANSWERS: dict[str, tuple[int, str, Pull, object]] = {
+    "merged": (0, "", MERGED, DONE),
     "merged, and gh exits non-zero": (1, "error reading the reply", MERGED, DONE),
     "taken, no merge commit yet": (
         0,

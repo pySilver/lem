@@ -1,7 +1,8 @@
 """The board server's start and its replace (rows X091, X093 and X094 of area 12 of the merged
-list of 2026-12-08): which install replaces a running server; the hand-over of a server whose
-Homebrew keg an update moved, one successor for each reason; and the server's start, which drops
-the variables of the session that started it.
+list of 2026-12-08): which install replaces a running server, with the owner's ruling "A newer
+install replaces Lem's server at once" (2026-11-27) as a row of its own; the hand-over of a server
+whose Homebrew keg an update moved, one successor for each reason; and the server's start, which
+drops the variables of the session that started it.
 
 No case starts a process or listens on a port. The hand-over's `launched` is a stand-in that
 records its call and gives a child that ended. The start's socket is bound to port 0 with no
@@ -57,6 +58,12 @@ class Replace:
 
 
 ROWS = {
+    "another-install-at-a-higher-release": Replace(
+        mine=replace(RUNNING, version="0.4.3", package=OTHER), replaces=True
+    ),
+    "another-install-at-a-lower-release": Replace(
+        mine=replace(RUNNING, version="0.4.1", package=OTHER), replaces=False
+    ),
     "another-install-at-a-lower-release-with-other-settings": Replace(
         mine=replace(RUNNING, version="0.4.1", package=OTHER),
         settings_differ=True,

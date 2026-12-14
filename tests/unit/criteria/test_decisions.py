@@ -202,6 +202,16 @@ def lead_names_the_breaker(checkout: Path) -> tuple[object, ...]:
     return code, numbers(checkout), waiting(checkout)
 
 
+def his_help(checkout: Path) -> tuple[object, ...]:
+    """C104: his help ends the hold and the wait."""
+    made = tripped(checkout)
+    helped = log.logged(
+        ports_of(checkout), checkout, world.SLUG, help_of(made.id), log.Given()
+    )
+    hold = world.read(checkout).task.hold
+    return helped.breaker, hold, waiting(checkout)
+
+
 def second_help(checkout: Path) -> tuple[object, ...]:
     """C104: a second help on the same breaker."""
     tripped(checkout)
@@ -237,6 +247,7 @@ BREAKER = [
         ("decision-form", (1,), (1,)),
         id="C104-lead-decision-names-the-breaker",
     ),
+    pytest.param(his_help, (1, None, ()), id="C104-his-help-ends-hold-and-wait"),
     pytest.param(
         second_help, ("no-breaker", (1, 2)), id="C104-second-help-on-one-breaker"
     ),
@@ -301,6 +312,9 @@ def brief_used_twice(checkout: Path) -> tuple[object, ...]:
 
 
 LADDER = [
+    pytest.param(
+        by_the_personas(f"{BUYER}=both"), ("not-settled", ()), id="C106-one-vote"
+    ),
     pytest.param(
         by_the_personas(f"{BUYER}=both", f"{CLERK}=one"),
         ("not-settled", ()),

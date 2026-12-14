@@ -1,12 +1,15 @@
 """The rules of Lem's acts on git, at the unit level
 (`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`, task 3; area 3 of the merged list).
 
+C047 (`invariants`): a merge into a feature's branch that the protected list names is refused.
 C048: the step `propose` refuses a task whose branch is protected or is the base, before any
 push and any write on the forge. C049: a proposal adopts only the pull request whose head is
 Lem's recorded push. C050: the landing's push refuses a branch that moved after the step read
-it, and pushes nothing. C053, C055 (`clean`): the cleanup keeps a detached, rebasing, merging, picking or
-elsewhere-registered worktree, and a landed branch with work past the merged head. C059: no
-checkout follows the base when neither the main checkout nor a linked worktree is on it.
+it, and pushes nothing. C053, C054, C055 (`clean`): the cleanup keeps a detached, rebasing,
+merging, picking or elsewhere-registered worktree, a dropped task's branch with commits no base
+holds, and a landed branch with work past the merged head. C059: the checkout that follows the
+base is the owner's linked worktree on the base, and none when neither the main checkout nor a
+linked worktree is on it.
 """
 
 import dataclasses
@@ -36,8 +39,9 @@ from lem.app.landing import (
 from lem.app.tasks import where
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.landing import clean
+from lem.model.landing import clean, invariants
 from lem.model.landing import propose as proposal
+from lem.model.landing.world import Rules
 from lem.store import places, tasks
 from unit.landing.proposals import FULL_NOTES
 from unit.landing.worlds import (
@@ -62,6 +66,12 @@ if TYPE_CHECKING:
 NOW = clock.now()
 PAGE = "<!DOCTYPE html>\n<html><body><main>The change{0}</main></body></html>\n"
 MARKDOWN = "# The change of fix-the-login\n{0}"
+# A part's base is its feature's branch, which the owner may protect too.
+FEATURE = "feature/report-notes"
+FEATURE_BASE = Rules(base=FEATURE, commands=("true",), protected=(FEATURE,))
+INVARIANTS = [
+    (FEATURE, FEATURE_BASE, "merges", True),
+]
 
 
 def png() -> bytes:
@@ -102,6 +112,22 @@ def drafted(
     )
     found.picture.write_bytes(picture or png())
     return found
+
+
+@pytest.mark.parametrize(
+    ("branch", "rules", "does", "refused"),
+    INVARIANTS,
+    ids=[f"{row[0].replace('/', '-')}-{row[2]}" for row in INVARIANTS],
+)
+def test_invariants_refuse_the_protected_branches_and_the_base_outside_its_merge(
+    branch: str, rules: Rules, does: str, *, refused: bool
+) -> None:
+    found = invariants.protected(branch, rules, does)
+    if refused:
+        assert isinstance(found, Refusal), f"Lem {does} {branch}"
+        assert found.code == "protected", found.why
+    else:
+        assert found is None, found.why
 
 
 def landed_on(tmp_path: Path) -> tuple[ModelGit, frame.Context]:
@@ -154,7 +180,9 @@ def test_a_proposal_from_a_protected_branch_or_the_base_pushes_and_writes_nothin
 
 
 ADOPTED = [
+    ("recorded-push", TIP, True),
     ("other-head", OTHER, False),
+    ("no-push", None, False),
 ]
 
 
@@ -199,6 +227,7 @@ CLEANS = {
         clean.Facts(registered="/elsewhere"),
         "registered",
     ),
+    "dropped-with-commits": ("dropped", {}, {}, clean.Facts(), None),
     "work-past-the-merge": (
         "landed",
         {"merged": MERGED},
@@ -214,8 +243,14 @@ def test_the_cleanup_keeps_what_holds_work_of_its_own(row: str) -> None:
     status, landing, fields, facts, code = CLEANS[row]
     record: Record = task(status, **landing)
     found = clean.decide(record, world(**fields), facts)
-    assert isinstance(found, Refusal), f"the {row} cleanup removes {found}"
-    assert found.code == code, found.why
+    if code is not None:
+        assert isinstance(found, Refusal), f"the {row} cleanup removes {found}"
+        assert found.code == code, found.why
+        return
+    assert isinstance(found, clean.Sweep), found.why
+    assert (found.worktree, found.branch) == (True, False), "the branch goes"
+    assert found.branch_left is not None
+    assert BRANCH in found.branch_left
 
 
 def git_dir(checkout: Path, head: str) -> Path:
@@ -234,11 +269,15 @@ def linked(admin: Path, owner: Path, head: str) -> None:
     (entry / "gitdir").write_text(f"{owner / '.git'}\n")
 
 
-def test_the_base_follows_in_the_checkout_on_the_base_only(tmp_path: Path) -> None:
+@pytest.mark.parametrize("row", ["linked-worktree", "neither"])
+def test_the_base_follows_in_the_checkout_on_the_base_only(
+    tmp_path: Path, row: str
+) -> None:
     checkout, owner = tmp_path / "checkout", tmp_path / "owner-wip"
     admin = git_dir(checkout, BRANCH)
-    linked(admin, owner, "owner-wip")
+    linked(admin, owner, "main" if row == "linked-worktree" else "owner-wip")
     context = Mock()
     context.workspace.checkout = checkout
     context.world = world()
-    assert merge_world.base_checkout(context) is None
+    expected = {"linked-worktree": owner, "neither": None}
+    assert merge_world.base_checkout(context) == expected[row]

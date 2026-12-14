@@ -1,10 +1,10 @@
 """Who may merge (`model/landing/merge_authority.py`, `authority`, which `model/landing/merge.py`
-names beside its `decide`; `settings/landing.py`): a feature, no careful call, an earlier call
-to him, a read that calls him and a gap each refuse the merge agent's merge with their own words;
-a feature's merge waits while a pull request goes into its branch, whoever asks;
-`branch.land = "owner"` in the team's file or in the owner's own refuses the merge agent's
-`lem land merge` before any call reaches the forge, and a line he writes while the merge reads
-git under its lock counts for that merge.
+names beside its `decide`; `settings/landing.py`): a feature, not green, moved criteria, no
+careful call, an earlier call to him, a read that calls him and a gap each refuse the merge
+agent's merge with their own words; a feature's merge waits while a pull request goes into its
+branch, whoever asks; `branch.land = "owner"` in the team's file or in the owner's own refuses the
+merge agent's `lem land merge` before any call reaches the forge, and a line he writes while the
+merge reads git under its lock counts for that merge.
 
 The cases through the app run on a workspace in the case's folder, `ModelGit` and `LocalForge`
 (`wiring.bound` replaced), with the record of export-notes written over the shas the fake git
@@ -34,7 +34,7 @@ from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.landing.export_notes import SLUG, export_notes
-from unit.landing.merges import BY_MERGER, BY_OWNER, SUBJECT, facing, opened
+from unit.landing.merges import BY_MERGER, BY_OWNER, SUBJECT, alone, facing, opened
 from unit.landing.worlds import (
     BASED,
     BRANCH,
@@ -70,6 +70,12 @@ LOCAL = ".lem/settings.local.toml"
 # Each reason of the table: the record and the world that give it, and its words.
 REASONS: dict[str, tuple[Record, World, str]] = {
     "a feature": (opened(), facing(feature=Feature()), feature.OWNER),
+    "not green": (alone(), facing(), merge.NOT_GREEN),
+    "criteria moved": (
+        opened(proposed=replace(PROPOSED, contract="moved")),
+        facing(),
+        merge.MOVED,
+    ),
     "no careful call": (
         opened(reviews=(replace(REVIEWED, careful=None),)),
         facing(),

@@ -1,8 +1,9 @@
 """The rules of the green verdict that only real git can show, each in a throwaway repository with
 Lem's git adapter bound to it: rows C010, C023 (its read of the plan at the tip; its rule is a
-unit case, `tests/unit/landing/green/test_checks.py`) and X014 (a commit of code after the
-checks) of the merged list of the new suite. Each case reads the keys of what the code gives (a
-refusal's code, the files a sweep names, a chain of commits, a hold), never its words.
+unit case, `tests/unit/landing/green/test_checks.py`) and X014 (a commit of code, or of an item
+that was there, after the checks) of the merged list of the new suite. Each case reads the keys of
+what the code gives (a refusal's code, the files a sweep names, a chain of commits, a hold), never
+its words.
 
 C010 holds the helpers the checks judge with (`checks_judge.tree_refusal`, `checks_tree.swept`);
 the record of a refused run is the journey's
@@ -198,8 +199,8 @@ def test_the_checks_take_the_criteria_only_when_the_plan_at_the_tip_agrees(
     assert outcome == case.outcome
 
 
-# X014: a commit of code after the checks does not carry their run to the new tip, though the
-# landing filed backlog items after them.
+# X014: a commit of code, or one that changes an item that was there, does not carry the run of
+# the checks to the new tip, though the landing filed backlog items after them.
 
 ITEM = "docs/backlog/the-receipt-is-not-sent.md"
 OLD = "docs/backlog/an-old-item.md"
@@ -217,6 +218,10 @@ CARRIES = [
     pytest.param(
         CarryCase({"receipt.py": b"sent = True\n"}, held=False),
         id="x014-a-code-commit",
+    ),
+    pytest.param(
+        CarryCase({OLD: b"an old item, changed\n"}, held=False),
+        id="x014-an-item-that-was-there",
     ),
 ]
 
