@@ -87,6 +87,6 @@ no state, hold or span for it.
      go into `interview-notes.md` as above, for the criteria, and make no new version. Then the
      questions on the thing (`stages/interview.md`, step 2), which ask only what the approved
      version and his notes do not answer.
-   - **"Cancel the task"**: his `/lem drop SLUG` (`stages/correct.md`, "drop"), with `--line "cancel the
-     task, his answer on mockup-N.html"`, and his notes in the line when he gave any.
+   - **"Cancel the task"**: his drop (`stages/correct.md`, "drop"), `lem task move SLUG dropped
+     --line "cancel the task, his answer on mockup-N.html"`, his notes in it when he gave any.
      Nothing is built.
