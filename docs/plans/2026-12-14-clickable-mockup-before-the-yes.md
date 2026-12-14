@@ -173,13 +173,16 @@ The rules two tasks share:
 3. **The criteria page shows the approved mockup.** Serves criterion 6. `lem ask put SLUG
    --criteria --explainer NAME --mockup NAME` keeps `mockup` on the criteria's ask, and its page
    opens one review of the explainer, then the approved version, then the questions (the order
-   of `PageFile.before`), or the version before the explainer when task 1 (b) proved only that
-   order; the move to his Inbox while he is away attaches the version beside the
-   explainer. An ask with no `mockup` opens as today, with the sketch in its explainer. Files
+   of `PageFile.before`; task 1 (b) proved that order, `reports/01-proof.md`); the move to his
+   Inbox while he is away attaches the version beside the explainer. The review opens each
+   document in Plannotator's Annotate mode, where his first click on the mockup pins a comment
+   (task 1, the same report), so the questions' document of an ask with `mockup` holds one line
+   first, "Press Esc, then click the mockup", which Lem writes (decision 16 of the record). An
+   ask with no `mockup` opens as today, with the sketch in its explainer. Files
    expected: `src/lem/app/asks/criteria_put.py`, `src/lem/app/asks/page_start.py`,
    `src/lem/model/asks/moved_criteria.py`, the shared check of task 2. Case: the Update task's
-   criteria page holds `criteria-1.html` and `mockup-2.html`, in the order task 1 (b) proved (the
-   ladder's pick on question 4, decision 12 of the record). Tests after: built on task 2's
+   criteria page holds `criteria-1.html`, then `mockup-2.html`, then the questions with the Esc
+   line (the ladder's pick on question 4, decision 12 of the record). Tests after: built on task 2's
    check. Runs after task 2: both change `src/lem/cli/ask/put.py` and `page_start.py`.
 4. **The approved mockup outlives the task, on the board and in each part.** Serves criteria 7
    and 8. The board's Artifacts tab gives `mockup-N.html` a place in its Criteria section, titled
