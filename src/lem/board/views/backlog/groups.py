@@ -1,8 +1,9 @@
 """The backlog's groups and who holds an item (`BY_WORTH`, `worth_of` and `worth_items` of
 `board_model` on `main`).
 
-Every item of the backlog folder is in the group of the worth it gives itself, and in No verdict
-in the item when it gives none. An open task that started from an item holds it.
+Every item of the backlog, of its folder or one the owner's Keep wrote, is in the group of the
+worth it gives itself, and in No verdict in the item when it gives none. An open task that
+started from an item holds it.
 """
 
 from types import MappingProxyType
