@@ -1,5 +1,5 @@
-"""The board's main screens in a real browser: the board with its Done column, and the Waits,
-Backlog, Activity and Done views (BR3 to BR6 of the browser set,
+"""The board's main screens in a real browser: the board with its columns, and the Waits,
+Backlog, Activity and Done views (BR2 to BR6 of the browser set,
 docs/plans/2026-12-11-suite-board-in-the-browser.md). The workspaces index keeps
 `tests/browser/test_workspaces.py`.
 
@@ -14,11 +14,12 @@ import re
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
+import msgspec
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import visit
-from fixtures.board import beside, waiting
+from browser.board_ui import STREAM_WAIT, visit
+from fixtures.board import beside, columns, waiting
 from fixtures.board.ended import EXPORT, FOOTER, INVOICE
 from fixtures.board.make import record
 from fixtures.board.moments import ago, pull
@@ -37,6 +38,8 @@ if TYPE_CHECKING:
     from browser.server import Board
     from lem.records.record import Record
 
+# The criterion's example: a task that moves from one column to the next.
+MOVED = "export-notes"
 # The threads the case adds to the server's Inbox record, for waits after the first row: the
 # refund line's merge, which its review row shares (`inbox_sent.key_of`), and the cart's session.
 THREADS = (
@@ -59,9 +62,60 @@ def column(page: Page, key: str) -> Locator:
     return page.locator(f"section[data-fold-key-param='{key}']")
 
 
+def live(page: Page) -> None:
+    """Wait until the page's stream is open, so that a write after it comes as a push."""
+    expect(page.locator("[data-controller~=stream]")).to_have_attribute(
+        "data-state", "ok", timeout=STREAM_WAIT
+    )
+
+
 def hrefs(links: Locator) -> list[str]:
     """The address of each link of `links`, in the order of the page."""
     return links.evaluate_all("links => links.map(link => link.getAttribute('href'))")
+
+
+def written(board: Board, slug: str, change: Task) -> None:
+    """Write the next revision of task `slug` with its task's fields `change` gives."""
+    current = board.record(slug)
+
+    def changed(found: Record) -> Record:
+        return msgspec.structs.replace(found, task=change)
+
+    tasks.update(board.state, slug, changed, current.revision)
+
+
+def test_each_card_stands_in_its_column_and_a_write_moves_one_with_its_panel_open(
+    board: Board, page: Page
+) -> None:
+    """BR2 with C194 and X035: each task of the afternoon in its column with its actor's mark;
+    a record write moves export-notes from Building to the checks, with no reload, as one card,
+    and its open panel stays on it."""
+    building = Task(
+        slug=MOVED,
+        ask="Add the notes to the export",
+        opened=ago(30),
+        status="building",
+        since=ago(20),
+    )
+    tasks.create(board.state, record(building, None, ()))
+    visit(page, board.task(MOVED), "#panel")
+    for group in columns.TASKS.columns:
+        for card in group.cards:
+            shown = column(page, group.key).locator(f"article[data-task='{card.slug}']")
+            expect(shown).to_have_attribute("data-actor", card.look)
+    expect(column(page, "build").locator(f"[data-task='{MOVED}']")).to_be_visible()
+    live(page)
+    page.evaluate("window.beforeTheWrite = document")
+    ready = msgspec.structs.replace(building, status="ready", since=ago(0))
+    written(board, MOVED, ready)
+    expect(column(page, "checks").locator(f"[data-task='{MOVED}']")).to_be_visible(
+        timeout=STREAM_WAIT
+    )
+    expect(page.locator(f"#kanban [data-task='{MOVED}']")).to_have_count(1)
+    expect(column(page, "build").locator(f"[data-task='{MOVED}']")).to_have_count(0)
+    assert page.evaluate("window.beforeTheWrite === document") is True
+    expect(page.locator("#panel")).to_have_attribute("data-task", MOVED)
+    expect(page.locator(f"[data-task-head='{MOVED}']")).to_be_visible()
 
 
 def threaded(board: Board) -> None:

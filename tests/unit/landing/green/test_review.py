@@ -134,6 +134,7 @@ class FormCase(NamedTuple):
 
 FORMS = [
     pytest.param(FormCase(said(lowered=None), "bar"), id="c005-no-list"),
+    pytest.param(FormCase(said(), None, listed=True), id="c005-empty-list"),
     pytest.param(
         FormCase(said(lowered=(NOT_HELD,)), "bar"),
         id="c005-fewer-must-fix-than-not-held",
