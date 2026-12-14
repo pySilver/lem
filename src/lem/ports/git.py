@@ -2,10 +2,11 @@
 
 Every path is a checkout or a worktree on disk; every commit is a full sha. A fact never
 changes the repository. An act that git refuses (a conflict, a hook, a lease) gives its typed
-refusal; one that could not run raises `Unanswered`. The port is eight parts of seven methods or
+refusal; one that could not run raises `Unanswered`. The port is nine parts of seven methods or
 fewer, joined in `GitFacts`, `GitActs` and `Git`; the paths of a commit and a range and the
-commits of a tip by their patch (`ports/git_changes.py`) are two parts of `GitHistory`, and the
-go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`, and the facts of the
+commits of a tip by their patch (`ports/git_changes.py`) are two parts of `GitHistory`, the
+go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`, the tag (`GitTags`) a
+part of `GitBranches`, and the facts of the
 refs that the reader of the team's file asks (`ports/git_refs.py`) a part of `GitPlaces`.
 """
 
@@ -81,13 +82,23 @@ class GitRewrite(GitResolve, Protocol):
     ) -> Sha | GitRefused: ...
 
 
-class GitBranches(Protocol):
+class GitTags(Protocol):
+    """The tag that keeps a commit reachable once its branch is deleted (a start again keeps
+    the old branch's tip under `lem/again/SLUG`): `name` is the tag's name under `refs/tags/`,
+    made at `commit` and pushed nowhere. A tag of that name at `commit` already is no act and
+    no refusal, so that a run again after a cut passes it; one at another commit, or a
+    `commit` that names none, is refused, and nothing moves."""
+
+    def tag(self, checkout: Path, name: str, commit: Sha) -> GitRefused | None: ...
+
+
+class GitBranches(GitTags, Protocol):
     """The acts on worktrees and branches: add and remove a worktree (with a `start`, on a new
     branch cut from it, refused when the branch is there; with None, on the branch as it is),
     add a branch with no worktree, move a worktree's branch back to a commit and delete a
     branch, each only at the commit named, and fast-forward a checkout; and the worktree git
     still registers for a task (at its path, or any, the main checkout too, that holds its
-    branch), which the cleanup reads before it deletes anything."""
+    branch), which the cleanup reads before it deletes anything; and a tag (`GitTags`)."""
 
     def worktree_add(
         self, checkout: Path, path: Path, branch: str, start: str | None

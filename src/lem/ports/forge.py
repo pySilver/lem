@@ -12,7 +12,8 @@ at the commit named. A comment of a pull request's conversation goes with one pi
 and is listed with its author, its text edited and deleted by its id, beside the login of the
 account the forge runs as: the picture of the pull request's explainer page
 (`app/landing/propose_picture.py`). An edit sets the comment's whole text, which holds the
-uploaded picture too, so its caller gives back the picture's part as it read it.
+uploaded picture too, so its caller gives back the picture's part as it read it. The one comment
+of text only is the one a close posts (`ForgeEnds`).
 """
 
 from typing import TYPE_CHECKING, Protocol
@@ -33,8 +34,20 @@ if TYPE_CHECKING:
     from lem.records.base import Sha
 
 
-class ForgePulls(Protocol):
-    """The pull requests, and the merge."""
+class ForgeEnds(Protocol):
+    """The end of a pull request with no merge, which a start again takes (`lem task again`):
+    its removal from the merge queue (`unqueue`: its auto-merge turned off and its entry in
+    the merge queue removed, each only where the forge shows it), which its caller reads back
+    through `pull`, since a close alone is not documented to take a request out of the queue;
+    and its close with a comment of text only, which names where the work goes on, the comment
+    first. The close of a request that is not open is `Unanswered`, with no comment posted."""
+
+    def unqueue(self, number: int) -> None: ...
+    def close_pull(self, number: int, comment: str) -> None: ...
+
+
+class ForgePulls(ForgeEnds, Protocol):
+    """The pull requests, and the merge; and their end with no merge (`ForgeEnds`)."""
 
     def repo(self) -> Repo: ...
     def find_pulls(self, head: str, base: str | None) -> tuple[Pull, ...]: ...

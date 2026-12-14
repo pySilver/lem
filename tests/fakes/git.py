@@ -1,8 +1,8 @@
 """`ModelGit`: the `Git` port over a repository held in memory, for the model level.
 
-The commits, the branches, the remote's branches, the ones last fetched and origin's default
-branch live in memory; a worktree's files live on disk, so a test writes a file and commits it
-through the port as it would with real git. A tree is a mapping of path to bytes, and its id
+The commits, the branches, the tags, the remote's branches, the ones last fetched and origin's
+default branch live in memory; a worktree's files live on disk, so a test writes a file and
+commits it through the port as it would with real git. A tree is a mapping of path to bytes, and its id
 and a commit's sha are sha1 digests, 40 hex characters. A merge and a rebase are three-way,
 path by path: a path both sides changed to different bytes is a conflict.
 
@@ -56,6 +56,7 @@ TEAMMATE = "A Teammate"
 # A branch and origin's branch as last fetched, by their full refs.
 HEADS = "refs/heads/"
 FETCHED = "refs/remotes/origin/"
+TAGS = "refs/tags/"
 # The longest line git names in a hunk's header, in bytes (`struct func_line` of xdiff).
 FUNCTION_SIZE = 80
 
@@ -222,6 +223,8 @@ class ModelGit:
     default: str | None = None
     refused_commit: str | None = None
     ignored: set[str] = field(default_factory=set)
+    # each tag's commit by its name under `refs/tags/`, local only, as `tag` makes it
+    tags: dict[str, str] = field(default_factory=dict)
 
     # ---- making a world ----
 
@@ -313,16 +316,19 @@ class ModelGit:
         return found
 
     def resolve(self, where: Path, rev: str) -> str | None:
-        """A ref, `HEAD`, `origin/BRANCH`, a full ref of a branch or of origin's, or a sha, as a
-        sha."""
+        """A ref, `HEAD`, `origin/BRANCH`, a full ref of a branch, of origin's or of a tag, or a
+        sha, as a sha."""
         if rev == "HEAD":
             return self.branches.get(self.worktree(where).branch)
-        if rev.startswith("origin/"):
-            return self.fetched.get(rev.removeprefix("origin/"))
-        if rev.startswith(FETCHED):
-            return self.fetched.get(rev.removeprefix(FETCHED))
-        if rev.startswith(HEADS):
-            return self.branches.get(rev.removeprefix(HEADS))
+        named = (
+            ("origin/", self.fetched),
+            (FETCHED, self.fetched),
+            (HEADS, self.branches),
+            (TAGS, self.tags),
+        )
+        for prefix, refs in named:
+            if rev.startswith(prefix):
+                return refs.get(rev.removeprefix(prefix))
         if rev in self.branches:
             return self.branches[rev]
         return rev if rev in self.objects else None
@@ -652,6 +658,8 @@ class ModelGit:
     def ref_of(self, where: Path, ref: str) -> str | None:
         if ref.startswith(FETCHED):
             return self.fetched.get(ref.removeprefix(FETCHED))
+        if ref.startswith(TAGS):
+            return self.tags.get(ref.removeprefix(TAGS))
         return self.branches.get(ref.removeprefix(HEADS))
 
     def holding(self, where: Path, path: str) -> tuple[str, ...]:
@@ -917,6 +925,17 @@ class ModelGit:
         self.branches[self.worktree(checkout).branch] = target
         self.lay(checkout, self.objects[target].tree)
         return target
+
+    # ---- GitTags ----
+
+    def tag(self, checkout: Path, name: str, commit: str) -> GitRefused | None:
+        wanted = self.resolve(checkout, commit)
+        if wanted is None:
+            return GitRefused(said=f"{commit} names no commit")
+        there = self.tags.setdefault(name, wanted)
+        if there != wanted:
+            return GitRefused(said=f"the tag {name} is at {there}, not at {wanted}")
+        return None
 
     # ---- Remote, for LocalForge ----
 

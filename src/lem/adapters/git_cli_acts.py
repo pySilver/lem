@@ -1,5 +1,5 @@
 """The acts of the `Git` port through real git: a task branch's rewrite (`GitRewrite`) and the
-worktrees and branches (`GitBranches`).
+worktrees and branches (`GitBranches`), and a tag (`GitTags`).
 
 A merge makes a merge commit of the ref named, never a fast-forward and never a rebase; one that
 stops on a conflict stays for a builder to resolve, and one git refuses leaves nothing behind. A
@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from lem.ports.git_worktree import Registered
 
 HEADS = "refs/heads/"
+TAGS = "refs/tags/"
 MERGE_IN_PROGRESS = (
     "a merge is in progress (MERGE_HEAD exists), and it was left as it is"
 )
@@ -112,12 +113,33 @@ class Rewrite(Shell):
         return listed.split("\t", 1)[0]
 
 
-class Branches(Shell):
+class Tags(Shell):
+    """A tag at the commit named, made only where no ref of its name is (`update-ref` with an
+    empty old value), so that a tag made in between is never moved; one at that commit
+    already is left as it is."""
+
+    def tag(self, checkout: Path, name: str, commit: str) -> GitRefused | None:
+        wanted = self.commit_at(checkout, commit)
+        if wanted is None:
+            return GitRefused(said=f"{commit} names no commit")
+        ref = TAGS + name
+        if self.commit_at(checkout, ref) == wanted:
+            return None
+        ran = self.tried(checkout, "update-ref", ref, wanted, "")
+        there = self.commit_at(checkout, ref)
+        if there == wanted:
+            return None
+        if there is not None:
+            return GitRefused(said=f"the tag {name} is at {there}, not at {wanted}")
+        return GitRefused(said=last_words(ran))
+
+
+class Branches(Tags):
     """Add and remove a worktree (on a new branch, which git refuses over a head that is there,
     or on a head as it is), add a branch, move a branch back and delete one at the
     commit named, and fast-forward a checkout that is on the branch of the ref (`origin/main`
     moves `main` only) to the commit the ref named when the call read it; a checkout that
-    ends anywhere else, as one with a commit of its own does, is refused."""
+    ends anywhere else, as one with a commit of its own does, is refused; and a tag (`Tags`)."""
 
     def worktree_add(
         self, checkout: Path, path: Path, branch: str, start: str | None
