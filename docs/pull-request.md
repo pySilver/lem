@@ -16,6 +16,10 @@ The `autonomous` label and the notice above the result mean the merge is yours.
   “Round 3 read the owner’s repair at the merge (commit e4f5a6b12), ‘the map shows two copies of
   the legend’: no must-fix.” The results show the newest review, and this round too when it is
   another round.
+- **Repairs**. Each repair of a must-fix or of your [repair at the merge](merge.md#repair-it) has a line.
+  The line gives the rule, the search and each place of the rule, “fixed” or “keeps it.”
+- **Removed tests**. Each file that lost a test has a line with its count of removed tests.
+  The line gives the builder’s reason and the review’s verdict.
 - **Decided without a person**. See who chose what for you and why.
 - **Decided with the owner**. Check your answers about the track, review, plan and brainstorm.
   Run `lem decisions list <task>` for the story of each decision.
@@ -35,7 +39,8 @@ The [merge review](merge.md#the-merge-review) and the board’s **Timeline** sho
 
 Read each reason before you [merge](merge.md#merge-it).
 
-- **Tests**. Check for weaker or skipped tests. Check that each new test ran on the branch and failed on the old code.
+- **Tests**. Check for weaker, skipped or removed tests. The details count them by file and say how many are removed tests.
+  Check that each new test ran on the branch and failed on the old code.
   A project’s first checks also need your read.
 - **Review**. Look for an open must-fix or a review that got no answer.
   If you chose **Merge** at [the review’s stop](when-lem-needs-you.md#the-reviews-stop),

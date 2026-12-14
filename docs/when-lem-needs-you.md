@@ -64,6 +64,7 @@ To get a page for another question, type “explain this” alone. The question 
 ### A plan to read
 
 If you asked for the plan first, read it in the Inbox. Choose **Build** or **Drop**.
+Check that the plan lists every place of each rule that the change adds or changes.
 
 <details>
 <summary>See the plan in the Inbox with demo data</summary>

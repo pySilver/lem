@@ -71,6 +71,7 @@ If they agree, your own complete request can go straight to the plan.
 [Autonomous tasks](when-lem-needs-you.md#an-autonomous-task) follow a different rule.
 
 If you name a library or an approach, the plan uses it. A fresh builder takes each part.
+For each rule that the change adds or changes, the plan lists every place in the code that must keep it.
 A tester writes the tests. A writer writes the docs. For a large change, Lem can propose
 [a feature in parts](features.md).
 
@@ -97,7 +98,8 @@ or a compatibility rule. If one of your tests catches the defect, Lem uses it.
 Each criterion without a test gives the reason.
 
 An agent who did not build the change checks the evidence. The reviewer marks each finding as
-a **must-fix**, a **should** or a **nit**. Only a must-fix blocks the merge. A builder repairs it.
+a **must-fix**, a **should** or a **nit**. Only a must-fix blocks the merge. A builder finds the rule that it breaks
+and repairs every place of that rule. The next round checks each place.
 
 For a **should** [over the bar](pull-request.md#what-lem-saw-outside-the-task), check the pull request details.
 The line names the backlog item or the branch commit that fixed the defect.

@@ -70,7 +70,8 @@ A word that an agent or a comment on the pull request passes on also starts noth
 One builder makes the repair. Until it ends, nothing merges that commit: not the merge agent’s
 read, not your earlier approval and not your **Merge**. **Waits for you** shows no merge rows,
 and the task’s card says “A builder makes your repair, then one review round reads it.”
-After the builder commits, the checks run and one review round reads the repair.
+The builder finds the rule in your words and repairs each place of it, inside the approved criteria.
+After the builder commits, the checks run and one review round reads the repair and each place it lists.
 With no must-fix, Lem proposes the pull request again and a fresh merge agent reads it.
 A must-fix goes to a builder, and another round reads the fix.
 The round of your repair counts toward [the review’s stop](when-lem-needs-you.md#the-reviews-stop).
