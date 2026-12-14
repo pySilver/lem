@@ -84,10 +84,12 @@ def dropped(slug: str, after: tuple[str, ...]) -> str:
 
 
 def breaker(slug: str) -> str:
-    """Where he answers a breaker."""
+    """Where he answers a breaker: his help or his start again in the task's session, or his
+    drop."""
     return (
         "Read its document, first on the task’s Overview. Then help in the task’s "
-        f"session. Or type /lem drop {slug} to end it."
+        "session, or type “start it again” there to start the task over from the base. "
+        f"Or type /lem drop {slug} to end it."
     )
 
 

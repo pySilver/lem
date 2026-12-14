@@ -57,7 +57,9 @@ Say its `why` in one line, with its `fix`.
   the line in one line here and in the thread, and run `lem task again SLUG --ask` for his next
   pick there.
 - **Merged meanwhile** (`merged`): the task is merged, not started again. Say so in one line and
-  take the step `lem land next SLUG` names, as the drop does (`stages/correct.md`, "drop").
+  run its `fix`, `lem land merged SLUG`, which lands it.
+- **Under way** (`again-under-way`, from `--ask`): his word is in `again.json` already. Run its
+  `fix`, `lem task again SLUG`, which finishes the start again.
 - **The rest** (a feature whose parts have not ended, named one by one; a branch that is the base
   or protected; a worktree in use; a probe of the task that stands; a tag of that name at another
   commit): say its line and its `fix`. When the fix is yours, take it and put the start again to
