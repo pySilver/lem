@@ -18,6 +18,11 @@ that `task.md` holds (review 2 of the task, should 1). So does each explainer pa
 keeps, which shows a picture of `media/` by its path (`../../media/NAME.png`, or in its caption).
 The run reads those documents at the folder's top, in `reports/`, in `reviews/` and in
 `explainer/`.
+
+A task's `directions.md` names one path that stays, by its one line of the approved mockup
+(`model/task/mockups.py`): the version the owner called right, at the folder's top. As a kept
+document it names its pictures too; no other path of it stays, since it holds his words and no
+proof.
 """
 
 from collections import defaultdict
@@ -25,6 +30,7 @@ from itertools import chain
 from typing import TYPE_CHECKING
 
 from lem.model.retention import permitted, record_files
+from lem.model.task import mockups
 from lem.store.retention.old import TASKS
 
 if TYPE_CHECKING:
@@ -79,7 +85,19 @@ def pairs_of(top: Path, record: Record, slugs: Slugs) -> frozenset[Pair]:
     named = (
         pair for text in texts for pair in permitted.named_proof(text, slug, slugs)
     )
-    return frozenset((*named, *pictures_of(folder, record, slugs)))
+    return frozenset(
+        (*named, *pictures_of(folder, record, slugs), *approved_of(folder, slug))
+    )
+
+
+def approved_of(folder: Path, slug: str) -> frozenset[Pair]:
+    """The approved version of the mockup that the line of the task's `directions.md` names, as
+    the task `slug` and its name at the folder's top."""
+    text = text_of(folder, mockups.DIRECTIONS)
+    name = None if text is None else mockups.approved(text)
+    if name is None:
+        return frozenset()
+    return frozenset(((slug, name),))
 
 
 def pictures_of(folder: Path, record: Record, slugs: Slugs) -> frozenset[Pair]:

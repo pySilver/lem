@@ -10,10 +10,11 @@ the texts a later step reads, the reviews and their results, the log of each com
 in any run (and each log the record does not place, once a failed command on record names no
 log), the explainer pages and the record beside each merge page, the owner's pictures (each
 picture a kept document or a kept explainer page of the task names too, `named_pictures`), each
-ask whose questions still wait or that waits for its send, and the proof a kept document of any
-task names (`named_proof`, `proof.py`). A dropped task adds what a resume reads
-(`model/task/resume_reads.py`), its brief too. A landed or answered task adds nothing: its brief
-has no later reader.
+ask whose questions still wait or that waits for its send, the proof a kept document of any task
+names (`named_proof`, `proof.py`), and the approved version of the mockup that the line of
+`directions.md` names (`model/task/mockups.py`), which the cut gets among the named paths. A
+dropped task adds what a resume reads (`model/task/resume_reads.py`), its brief too. A landed or
+answered task adds nothing: its brief has no later reader.
 
 The rule takes paths only: it reads no file. `kept(record, files, named)` takes the task's
 record, each path of its folder (relative, in POSIX form), and the paths of its folder that a
@@ -48,6 +49,7 @@ COMMON = frozenset(
         "report.md",  # the retro's step 2 (`skills/lem/stages/learn.md`)
         "notes.md",  # the landing's notes the retro reads (`skills/lem/stages/land.md`)
         "interview-notes.md",  # the owner's words of the interview (`stages/interview.md`)
+        "directions.md",  # the approved mockup's line at each cut (`app/retention/named.py`)
         "handoff.md",  # the next session's start (`skills/lem/stages/start.md`)
         "investigation.md",  # the Overview's report (`board/views/panel/now.py`)
         "merge-review.md",  # Artifacts' first file (`board/views/artifacts/front.py`)

@@ -8,7 +8,8 @@ PAGES = frozenset(("html", "htm"))
 
 
 def page(path: str) -> Spot | None:
-    """An HTML page at the top of the folder: a document of the pull request."""
+    """An HTML page at the top of the folder: a document of the pull request; not a version of
+    the mockup, which the tab knows by its name (`spots.mockup`)."""
     suffix = path.rpartition(".")[2].lower()
     if "/" in path or suffix not in PAGES:
         return None
