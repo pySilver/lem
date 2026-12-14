@@ -6,12 +6,13 @@ careful: no. No topic of `flow.topics` is in reach: the change is one read of th
 
 Size: full, because the change removes a group, its counts and its marks from several parts of the board's backlog page, and the guides that describe that group.
 
-1. The backlog page lists, counts and searches only the items in `docs/backlog`: its top line and chips match that folder, and a search for a title that exists only in Lem's own state folder, `.lem/state/backlog`, finds nothing.
-   1. `docs/backlog` holds 39 items, and `.lem/state/backlog` holds 31 old proposal files of the night, the retro and the scan.
+1. The backlog page lists, counts and searches only the items in `docs/backlog` and the items the owner's Keep wrote: its top line and chips match them, and a search for a title that exists only in an old proposal file of Lem's own state folder, `.lem/state/backlog`, finds nothing.
+   1. `docs/backlog` holds 39 items, and `.lem/state/backlog` holds 31 old proposal files of the night, the retro and the scan, which no Keep wrote.
    2. The owner opens the board's backlog page.
    3. The line at the top says "39 items in docs/backlog".
    4. The chip All says 39, and the chips Worth doing, Later, No verdict in the item and Decided against add up to 39.
    5. A search for the title of an old file that no item of `docs/backlog` has finds nothing.
+   6. The owner answers Keep on a finding of the next review: the page shows its item under Later, and the chip All says 40.
 2. The backlog page shows only the groups Worth doing, Later, No verdict in the item and Decided against: each item sits in the group that its own file names, or in No verdict in the item when its file names none, and no group or mark is left for the old proposals.
 3. The change deletes, moves and edits none of the 31 old files in `.lem/state/backlog`, so all 31 are still there after it and the owner does nothing for them; their removal is a later change of its own.
 
@@ -23,6 +24,7 @@ Size: full, because the change removes a group, its counts and its marks from se
    - `src/lem/board/inputs/backlog.py`: the docstrings that name the reviewer's items, `Holds.drop` and `Added` when nothing fills them any more.
    - `src/lem/board/prefs.py`: the key `reviewer` of `SHELVES` goes only when a fold cookie that still names it reads as before (the cookie of the release before); else it stays, with one line of why.
    - The template of the backlog page under `src/lem/board/`, where it draws the drop line, the added line or the reviewer's group.
+   - After breaker 4 (decision 4): the read adds each item of `.lem/state/backlog` that the review's record names as kept, as an ordinary item, and the stamp of the kept view covers that record and those files, so a Keep shows at the next page.
    - It changes nothing under `src/lem/addons/proposals/`, `src/lem/store/reviewer_items.py`, `src/lem/app/tasks/named_item.py` or `src/lem/store/workspace.py`: those commands keep the old files' use for one release (decision 2).
    - Proved by: the board's backlog page on demo data (`tests/fixtures/board/beside.py`) and the unit cases of `tests/unit/board/views/test_backlog_view.py`, which the tester corrects.
 2. **The documents.** The writer's task, last. Each document that the change makes false, at least:
@@ -35,7 +37,8 @@ Size: full, because the change removes a group, its counts and its marks from se
 
 1. **The removal of the 31 old files, and of the code that still reads them, is the work of the release after this one.** The owner's ask: "the old files stay on disk for one release, by the two-release rule, and the release after removes them". This task removes no file; its report names the follow-up task, which the maintaining session opens after the next release: remove `.lem/state/backlog`, `lem proposals drop`, a task's hold of a reviewer's item (`src/lem/app/tasks/named_item.py`, `src/lem/store/workspace.py`) and `src/lem/store/reviewer_items.py` where nothing else needs it.
 2. **The commands that read the old folder stay in this release.** `lem proposals drop` and `lem task open` of a reviewer's item still work, so a task that holds such an item lands and cleans up as before. Only the board stops reading the folder. It rests on the two-release rule of `AGENTS.md`: a task that the release before opened with a reviewer's item still lands in this one.
-3. **A task that holds an old reviewer's item keeps it.** The task's panel shows its item's path as before; the backlog page no longer lists the item. Nothing writes a new reviewer's item since b8e9af98e (`src/lem/addons/proposals/verdicting.py`: "A pass writes no item").
+3. **A task that holds an old reviewer's item keeps it.** The task's panel shows its item's path as before; the backlog page no longer lists the item. A verdict writes no new reviewer's item since b8e9af98e (`src/lem/addons/proposals/verdicting.py`: "A pass writes no item"), but the owner's Keep does (`src/lem/addons/proposals/review_keep.py:kept`, into `.lem/state/backlog`): breaker 4 found it in the build.
+4. **The page shows the items the owner's Keep wrote (breaker 4, his pick A, decision 5 of the record).** His ruling puts a kept item on the Backlog ("nothing is on the Backlog before his Keep"; "the backlog item his Keep writes and that he starts as a task"). The board reads, beside `docs/backlog`, each item of `.lem/state/backlog` that the review's record names as kept (`review/findings.json` of the state folder, a finding in the state `kept` with its item's path, `src/lem/addons/proposals/review_findings.py`), and no other file of that folder. A kept item is an ordinary item on the page: its worth (`worth: later`) puts it in its group, with no group or mark of its own. Criterion 1 changed with its record (change 6).
 
 ## What it will not verify
 
