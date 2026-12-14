@@ -7,8 +7,8 @@ talk's page (`Ask.at_mac`) never counts: it waits in his Inbox, but it is a ques
 with him at the Mac, as it was while it waited in the session, where it had no receipt
 (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, decision 7 of the task). The
 fact is taken at the receipt's write, when it is true, and kept on the ask (`Ask.after_yes`):
-the prune that clears an old task's criteria keeps its asks (`store/retention/rules.py`
-`cleared`), so the fact stays after it.
+it stays there until the prune deletes the task whole after `state.keep_days`
+(`store/retention/wipe.py`).
 
 An ask whose every question was withdrawn while its first send was under way reached his Inbox
 with nothing that waited: its withdrawal runs in the command that wrote the receipt

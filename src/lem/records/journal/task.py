@@ -1,5 +1,6 @@
 """The journal's entries of a task's life outside the landing: a span's mark, a state, a
-decision, an act of the owner, and the summary that retention folds an old journal into.
+decision, an act of the owner, and the summary that the retention of a release before folded an
+old journal into (this release deletes an old task whole, `store/retention/wipe.py`).
 
 The journal is what views render and what the Activity chart, the Timeline and the retro read.
 Rules of the landing read it too: its state lines and the ends of the checks
@@ -66,10 +67,11 @@ class Total(Frozen, frozen=True, kw_only=True):
 
 
 class Summary(Tagged, tag="summary", frozen=True, kw_only=True):
-    """What retention keeps of a folded journal (`project.summary_of` on `main`): the run of
-    statuses, the last state with its line (why a task ended), the first and last moments, the
-    pull request, the proposal, the plan talk, and the totals of spans and waits. The task's own
-    fields (type, track, lead, careful, investigation, night) stay on the task."""
+    """What the retention of a release before kept of a folded journal (`project.summary_of` on
+    `main`): the run of statuses, the last state with its line (why a task ended), the first and
+    last moments, the pull request, the proposal, the plan talk, and the totals of spans and
+    waits. The task's own fields (type, track, lead, careful, investigation, night) stay on the
+    task."""
 
     at: Moment
     statuses: tuple[str, ...]

@@ -81,6 +81,6 @@ def start_over_line(why: str) -> str:
 
 
 def summarized(record: Record) -> bool:
-    """Whether retention folded the task's journal into its summary: the files a resumed task
-    would go on from are gone."""
+    """Whether the retention of a release before folded the task's journal into its summary:
+    the files a resumed task would go on from are gone."""
     return any(isinstance(entry, Summary) for entry in record.journal)

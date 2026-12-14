@@ -2,7 +2,8 @@
 on `main`): with no file beside its small record, what stayed and the rule that removed the rest,
 with `state.keep_days` as the settings give it now; with files beside it, only how many.
 
-The small record is what retention keeps (`store/retention/rules.py`): `task.json`, whose fields
+The small record is what the retention of a release before kept (`store/retention/rules.py`;
+this release deletes an old task whole, `store/retention/wipe.py`): `task.json`, whose fields
 hold the task's state, its pull request, its ticket and the task it was resumed from, and beside
 it the request, `task.md`, the criteria, `criteria.md`, and the merge review, `merge-review.md`,
 each named when the folder holds it.
