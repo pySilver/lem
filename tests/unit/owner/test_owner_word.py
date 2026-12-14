@@ -17,6 +17,7 @@ proof; these hold the rest of each rule:
   or the breaker, as the board's record of the Inbox holds it (criterion 4, decision 30).
 """
 
+import json
 import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -24,7 +25,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from fakes.owner_turns import Session
+from fakes.owner_turns import NO_TASK_MARK, Session
 from fakes.plannotator import FakePlannotator
 from fakes.records import MOMENT
 from lem.addons.inbox import asked_for, store
@@ -42,6 +43,8 @@ from lem.store import places, sessions
 from unit.task.spaces import made, workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.addons.inbox.records import Stored
     from lem.app.owner.word import Kind
 
@@ -307,6 +310,91 @@ def test_his_answer_typed_in_a_codex_leads_terminal_proves_his_word_and_lems_lin
             act(task=OTHER), CODEX_TYPED, state=state, environ=environ
         )
     assert other.value.code == "owner-word-other-task"
+
+
+# The kind of a Codex message that holds a hook's context, and how Codex writes a moment.
+HOOKED = "hooks.additional_context"
+CODEX_STAMP = "%Y-%m-%dT%H:%M:%S.%fZ"
+
+
+def codex_row(at: datetime, kind: str, payload: Mapping[str, object]) -> str:
+    """One record of a Codex rollout, as the CLI writes it."""
+    return json.dumps(
+        {"timestamp": at.strftime(CODEX_STAMP), "type": kind, "payload": payload}
+    )
+
+
+def codex_turn(at: datetime, turn: str) -> str:
+    """The start of the turn `turn`, which the owner's input started."""
+    trigger = {"turn_id": turn, "turn_trigger": "user"}
+    payload = {"type": "task_started", "turn_id": turn, "turn_attribution": trigger}
+    return codex_row(at, "event_msg", payload)
+
+
+def codex_said(at: datetime, turn: str, words: str, *, hooked: bool = False) -> str:
+    """A text of the turn `turn`: one the owner typed, or, when `hooked`, the context of
+    the session-start hook, which Codex keeps as a `developer` message."""
+    kind, role, source = (
+        (HOOKED, "developer", "harness") if hooked else ("user.text", "user", "user")
+    )
+    meta = {
+        "turn_id": turn,
+        "content_item_kinds": [kind],
+        "content_item_metadata": [{"provenance": {"type": source}}],
+    }
+    payload = {
+        "type": "message",
+        "role": role,
+        "content": [{"type": "input_text", "text": words}],
+        "internal_chat_message_metadata_passthrough": meta,
+    }
+    return codex_row(at, "response_item", payload)
+
+
+def codex_thread(tmp_path: Path, rows: list[str]) -> dict[str, str]:
+    """The environment of a shell in the Codex CLI thread whose rollout holds `rows` after
+    its header, with no `LEM_TASK`: no process holds the rollout, as after a resume in a new
+    process, so its first prompt reads as one of unknown origin (`codex_start.typed_first`)."""
+    home = tmp_path / "codex"
+    day = home / "sessions" / "2026" / "12" / "10"
+    day.mkdir(parents=True)
+    meta = {"id": THREAD, "source": "cli", "thread_source": "user"}
+    header = codex_row(minutes(-90), "session_meta", meta)
+    rollout = day / f"rollout-2026-12-10T22-11-11-{THREAD}.jsonl"
+    rollout.write_text("\n".join((header, *rows)) + "\n", encoding="utf-8")
+    return {"HOME": str(tmp_path), "CODEX_HOME": str(home), "CODEX_THREAD_ID": THREAD}
+
+
+@pytest.mark.parametrize("first", ["prompt", "mark"])
+def test_criterion_4_a_codex_thread_whose_first_prompt_lem_cannot_attribute_is_unmarked(
+    tmp_path: Path, first: str
+) -> None:
+    """A Codex thread of a deleted task, started before the mark by a prompt the owner
+    typed, is resumed in a new process with no `LEM_TASK`: its first prompt reads as one of
+    unknown origin, so the resume's mark of a session with no task is not its first start's,
+    and "Merge it." typed there proves no merge of `other-task`. A thread whose first start
+    Lem marked as one with no task, before that prompt, keeps his standing word."""
+    state = workspace(tmp_path / "shop").state
+    asked = codex_said(minutes(-60), "t1", "look at the export of the notes")
+    free = codex_said(minutes(-60), "t1", NO_TASK_MARK, hooked=True)
+    opening = [asked] if first == "prompt" else [free, asked]
+    rows = [
+        codex_turn(minutes(-60), "t1"),
+        *opening,
+        codex_turn(minutes(20), "t2"),
+        codex_said(minutes(20), "t2", NO_TASK_MARK, hooked=True),
+        codex_said(minutes(20), "t2", MERGE_IT),
+    ]
+    environ = codex_thread(tmp_path, rows)
+    if first == "mark":
+        word = word_typed.typed_word(
+            merge(ELSE), MERGE_IT, state=state, environ=environ
+        )
+        assert (word.quote, word.standing) == (MERGE_IT, True)
+        return
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+    assert refused.value.code == "owner-word-unplaced"
 
 
 QUESTION = f":::question\nMerge the pull request of {SLUG}?\n\n- [ ] Merge\n- [ ] Not now\n:::\n"
