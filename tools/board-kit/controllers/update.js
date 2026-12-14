@@ -10,13 +10,14 @@
 // that one, and "The update starts." until then. Each step shows its command and its state; a failed
 // step shows the words its command printed, the steps after it are "not run", and the overlay stays
 // there, whatever release a board answers with. A refusal shows in its words; on `update-changed` the
-// body is read again, with its own confirm. After the step of Lem's app the board restarts on the new
-// release once its merges end, and the overlay says so while the old board answers with merges; once
-// every step ended done, a board answers as the new release and its notice rests on the installs
-// after the update (`noticed`), the page reloads. When no board
-// answers for WAIT_MS, or the old board still answers WAIT_MS after the step of Lem's app with no
-// merge of its own, the overlay says that the board did not restart and gives the command that
-// starts it.
+// body is read again, with its own confirm. After the step of Lem's app, or after a run with no such
+// step that ended done while the board still answers as an older release (the app was at the new
+// release already, and the old board waits for its merges), the board restarts on the new release
+// once its merges end, and the overlay says so while the old board answers with merges. The page
+// reloads only once every step ended done, a board answers as the new release and its notice rests
+// on the installs after the update (`noticed`). When no board answers for WAIT_MS, or the old board
+// still answers WAIT_MS after the overlay first saw it due to restart with no merge of its own, the
+// overlay says that the board did not restart and gives the command that starts it.
 //
 // The overlay is permanent (data-turbo-permanent), so a push or a refresh of the page, which an
 // update's record moves, keeps what it shows. Its open state is data-js-open. While it is open, Escape
@@ -48,11 +49,11 @@ export default class extends Controller {
   static targets = ['body', 'close']
 
   connect () {
-    // the attempt the overlay follows, the release it updates to, when it first saw the step of Lem's
-    // app done, when a board last answered, and the timer of its next read
+    // the attempt the overlay follows, the release it updates to, when it first saw the old board due
+    // to restart on that release, when a board last answered, and the timer of its next read
     this.attempt = null
     this.target = null
-    this.brewedAt = null
+    this.restartsFrom = null
     this.answeredAt = null
     this.timer = null
     this.onOpen = ev => {
@@ -130,7 +131,7 @@ export default class extends Controller {
     }
     this.attempt = answer.attempt
     this.target = to
-    this.brewedAt = null
+    this.restartsFrom = null
     this.answeredAt = Date.now()
     this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${to}`), made('p', 'up-said', 'The update starts.'))
     this.poll()
@@ -173,7 +174,6 @@ export default class extends Controller {
     }
     const steps = run.steps ?? []
     const failed = steps.some(step => stateOf(step) === 'failed')
-    if (state.brewed && this.brewedAt === null) this.brewedAt = now
     this.draw(run, steps)
     if (run.refusal) {
       // the update stopped: a click on Update again reads the body anew, with its confirm
@@ -184,7 +184,7 @@ export default class extends Controller {
     const done = Boolean(run.ended) && steps.every(step => stateOf(step) === 'done')
     const target = run.target ?? this.target
     const moved = state.release === target
-    if (done && (moved || !state.brewed)) {
+    if (done && moved) {
       if (!state.noticed) {
         this.line(`Lem ${target} is in each place the update takes. The board reads them again.`)
         return true
@@ -193,9 +193,12 @@ export default class extends Controller {
       window.location.reload()
       return false
     }
-    if (state.brewed && !moved) {
+    // the old board restarts on the target after the step of Lem's app, and after a run with no such
+    // step, whose app was at the target already
+    if (!moved && (state.brewed || done)) {
+      if (this.restartsFrom === null) this.restartsFrom = now
       if (state.merges.length) this.line(`The board restarts on Lem ${target} once its merges end: ${state.merges.join(', ')}.`)
-      else if (now - this.brewedAt >= WAIT_MS) this.stalled()
+      else if (now - this.restartsFrom >= WAIT_MS) this.stalled()
       else this.line(`The board restarts on Lem ${target}.`)
     }
     return true
