@@ -7,34 +7,46 @@ careful: yes, because the confirm runs `brew upgrade` and `claude plugin update`
 Size: full, because the board gets a notice, an overlay and an act, the server gets a look at GitHub, and a new command runs the install steps.
 
 1. When GitHub has a release of Lem newer than Lem on this Mac (its app, or an install of its plugin that the update takes), the board's sidebar shows a notice with the newest number and an Update button: this Mac runs 0.4.32, GitHub has 0.4.33, and the sidebar shows "Lem 0.4.33 is ready" with the button Update. When this Mac has the newest release in each of them, the board shows no such notice.
+   - no test: the notice is a row of the board's sidebar, a view; a wrong notice installs nothing, because only the owner's confirm starts the update (criterion 3's test), and it reaches no topic; `03-notice.png` in `media/` shows it
 2. A click on Update opens an overlay with the notes of each release newer than Lem's app on this Mac, newest first, then the list of the commands the update will run, and a confirm button:
    1. This Mac runs 0.4.31; GitHub has 0.4.31, 0.4.32 and 0.4.33.
    2. The owner clicks Update.
    3. The overlay shows "Lem 0.4.33" with the body of its GitHub release, then "Lem 0.4.32" with its body, and nothing of 0.4.31.
    4. Under them are the commands the update will run, in their order, and the button "Update to 0.4.33".
+   - no test: the overlay's notes, newest first, and its list of commands are a view; the commands it lists are the plan of criterion 4, whose test holds their order, and the confirm names that plan's digest; it reaches no topic; `03-overlay.png` in `media/` shows it
 3. Nothing installs before the owner's confirm: a click on Update, and the overlay closed with no confirm, run no install step, and only the confirm starts the update.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/board/service/test_read_contract.py::test_only_the_owners_confirm_starts_the_update"` in `tests/unit/board/service/test_read_contract.py`, `tests/unit/board/service/given.py`, `tests/unit/board/service/conftest.py`
 4. The confirm runs one step for each install of Lem this Mac has that is behind, in a fixed order, shows each step with its command and "done" as it ends, and no task that runs stops:
    1. This Mac has Lem 0.4.32 from Homebrew, `lem@lem` from Lem's own marketplace installed for the user and for the projects of the repositories `shop` and `blog`, and Lem in Codex.
    2. The owner confirms "Update to 0.4.33".
    3. The steps run in this order: `brew upgrade pySilver/tap/lem`; `claude plugin marketplace update lem`; `claude plugin update lem@lem --scope user`; `claude plugin update lem@lem --scope project` in the folder of `shop`, then in the folder of `blog`; Codex's install of Lem at the tag `v0.4.33`.
    4. The overlay shows each step with its command and "done" as it ends, and the tasks that run in `shop` go on.
    5. A step for an install this Mac does not have is not in the list: with no Lem in Codex, the Codex step is absent.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_update.py::test_the_steps_come_in_one_order_one_for_each_install_behind"` in `tests/unit/cli/test_update.py`, `tests/unit/cli/update_mac.py`, `tests/fakes/records.py`
 5. A step that fails stops the update: the overlay shows that step's command, marked failed, with the error the command printed, and the steps after it as not run; the notice and the steps follow each install the update takes:
    1. This Mac has Lem 0.4.32; the owner confirms "Update to 0.4.33".
    2. `brew upgrade` and the marketplace update end; the app is 0.4.33.
    3. `claude plugin update lem@lem --scope user` exits 1 and prints "Plugin not found".
    4. The overlay shows that command as failed with "Plugin not found", and the project steps and the Codex step as not run.
    5. The notice still shows "Lem 0.4.33 is ready", because Lem's plugin for the user is still 0.4.32, and a confirm again runs only the steps of the installs still behind.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_update.py::test_a_failed_step_stops_the_update_and_the_installs_behind_keep_the_notice"` in `tests/unit/cli/test_update.py`, `tests/unit/cli/update_mac.py`, `tests/fakes/records.py`
 6. The update changes only installs of Lem from Lem's own GitHub repository `pySilver/lem`: the user install and each project install whose folder is there. The overlay lists each other install as left as it is: a fork with the command that updates it by hand, and a project install whose folder is gone with the words that its folder is gone.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_update.py::test_the_update_takes_only_lems_own_installs_and_names_each_other"` in `tests/unit/cli/test_update.py`, `tests/unit/cli/update_mac.py`, `tests/fakes/records.py`
 7. After the brew step the board restarts on the new release by itself, once its merges end, and the overlay goes on showing the steps:
    1. After the last step, the page reloads once the board answers as 0.4.33, and then shows "Lem 0.4.33" with no notice.
    2. While the old board waits for its merges, the overlay says so.
    3. When no board answers for two minutes, or the old board still answers two minutes after the brew step with no merge of its own running, the page says that the board did not restart on 0.4.33 and gives the command that starts it, `lem serve ensure`.
+   - no test: the overlay's words after the brew step and the page's reload are a view of `update.json` and of the server's release; the restart is the hand-over of `board/handover.py` and the rule of `board/replaced.py`, whose behavior the change keeps (only `keg_of` moved to `kernel/paths.py`); it reaches no topic; `03-overlay-failed.png` in `media/` shows the overlay that stays on a failed step
 8. One update runs at a time: a second confirm while an update runs starts no second one, and the overlay shows the steps of the one that runs.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_update.py::test_a_second_start_while_an_update_runs_starts_nothing"` in `tests/unit/cli/test_update.py`, `tests/unit/cli/update_mac.py`, `tests/fakes/records.py`
 9. The board asks GitHub for a new release at most once an hour and never while a page loads; when GitHub does not answer, the page shows no error and keeps what the last answer showed; `lem update`, typed by the owner in a terminal, asks GitHub at its start.
+   - no test: the look reads GitHub's public list of Lem's releases at most once an hour, sends nothing of the owner's and changes no file of his, and a look with no answer keeps the last answer; it reaches no topic (the ask at the start of `lem update` is a row of criterion 12's test)
 10. On a Mac that runs Lem's development line (after `lem use main`), or when Lem runs from a clone of Lem's own source repository, Lem asks GitHub for no release and shows no notice.
+   - no test: on a Mac that runs `main` or from a clone of Lem's source, Lem asks GitHub nothing and shows no notice (`app/update/look.quiet`), a read and a view; it reaches no topic
 11. When Lem's command on this Mac was not installed with Homebrew, the overlay shows the release notes and the exact commands for the owner to run by hand, and no confirm button.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_update.py::test_an_app_that_is_no_keg_gets_the_commands_by_hand_and_no_confirm"` in `tests/unit/cli/test_update.py`, `tests/unit/cli/update_mac.py`, `tests/fakes/records.py`
 12. The same update runs from a terminal: `lem update` prints the notes of each newer release and the commands it will run, asks the owner for his yes, then takes the same steps in the same order as the board, says each step as it ends and stops at the first failed one. It asks GitHub at its start; with Lem's app and each install of its plugin that it takes at the newest release, it says so and runs nothing, and otherwise it runs only the steps of the installs still behind.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_update.py::test_lem_update_in_a_terminal_runs_its_steps_only_after_his_yes"` in `tests/unit/cli/test_update.py`, `tests/unit/cli/update_mac.py`, `tests/fakes/records.py`
 
 ## How it works
 
