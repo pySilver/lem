@@ -93,9 +93,10 @@ met his order: go on.
      the criteria it serves and the files it expects to touch. Point to the case that proves the
      outcome. Leave local steps to the builder; the places of a rule are not local, and its task
      owns each one the part above lists. Cite the caller, permission or event order behind each
-     shared rule or irreversible step. The landing
-     counts the numbered lines under that heading: a plan of more than three is large, gets a plan talk before any code (step 4) and a review
-     round at the least, and a plan with no such list is refused there. Mark each code task
+     shared rule or irreversible step. You give the count of the numbered lines under that
+     heading to `lem task planned` (below): a plan of more than three is large, gets a plan talk
+     before any code (step 4) and a review round at the least, and a count under one is refused
+     there. Mark each code task
      "tests first" or "tests after", with its reason in one line: tests first when its criteria's
      tests can be written before its code and a red test tells its builder what to make, tests
      after when the code's shape decides where its tests belong. The tester starts by these
