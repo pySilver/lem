@@ -11,12 +11,12 @@ Size: full, because the pitch gets four new parts, a chart, two pictures and a t
 2. The part "The problem" states the problem in the words the owner approved for the landing page: a newcomer reads "A lone coding agent writes the code, tests it and calls it done. You become the only reviewer, and every doubt waits for you." or the same words in a shorter form, with no new claim.
    - no test: a sentence of the README, which no topic and no compatibility rule reaches.
 3. The part 'The problem' has a small chart that GitHub draws: on one side a single agent writes, tests and approves its own work, and on the other side Lem has a second agent review the change.
-   - no test: GitHub's render is seen only on the pushed branch, in the look of criterion 9.
+   - no test: GitHub's render is seen only on the pushed branch, in the look of criterion 9. No picture: only GitHub draws the README's chart (the docs site does not build the README), and it draws the branch only after `lem land propose` pushes it; the landing's session looks at the chart on GitHub there, before the merge.
 4. "How Lem helps" has short lines, each saying what Lem does and which command or step does it, with a link to that step's docs page, then a light and a dark picture of the board with a caption that says it shows demo data.
    1. A visitor with GitHub in the light theme sees `docs/assets/screens/board-light.png`.
    2. A visitor with GitHub in the dark theme sees `docs/assets/screens/board-dark.png`.
    3. Under it he reads a caption that says the board shows demo data.
-   - no test: GitHub's render is seen only on the pushed branch, in the look of criterion 9.
+   - no test: GitHub's render is seen only on the pushed branch, in the look of criterion 9. No picture: GitHub picks the light or the dark picture of the README only on its own render of the pushed branch, which comes after `lem land propose`; the landing's session looks at both themes on GitHub there, before the merge.
 5. The part 'What you use it for' is a four-row table (a typo, a feature, no time, a Linear ticket), and each row shows a command that works in the current Lem and what it gives back, for example `/lem new <request> --auto` gives a pull request that lists each decision taken for you.
    - no test: a table of the README, which no topic and no compatibility rule reaches; the writer checks each command against `docs/index.md` and `docs/tickets.md`.
 6. The part "A task from start to end" shows the same short example talk as the docs home page and says it is an illustration, not a real run.
@@ -26,7 +26,7 @@ Size: full, because the pitch gets four new parts, a chart, two pictures and a t
 8. The README keeps the owner's rulings on it: ASD-STE100, no run of Lem reported (no count of tests or pull requests, no pySilver/lem#355), no operating system named, no history and no reasons, and no word only Lem uses as a noun.
    - no test: the review reads the diff against these rulings, and the landing's note names each sentence over 25 words (`tests/sentences.py`).
 9. The README reads correctly on GitHub's render at a desktop width and at a phone width of 390: the chart draws, the pictures show, and the table fits or scrolls.
-   - no test: GitHub draws the README only on the pushed branch, so the look comes after `lem land propose` and before the merge.
+   - no test: GitHub draws the README only on the pushed branch, so the look comes after `lem land propose` and before the merge. No picture: no builder pushes the branch, and nothing here draws the README as GitHub does; the landing's session looks at the branch's README on GitHub after `lem land propose`, at a desktop width and at 390, light and dark, before the merge.
 
 ## Tasks
 
