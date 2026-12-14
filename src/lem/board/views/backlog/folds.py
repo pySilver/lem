@@ -1,7 +1,7 @@
 """Whether a group of the backlog is open as the page draws it: as the owner left it on his
 device, which the board's cookie keeps (`board/prefs.py`), else as it opens first. The reviewer's
 items and Worth doing open first; Later, No verdict and Decided against open folded, since the
-backlog held 170 items in five groups on 2026-12-06 and Decided against grows with each retro
+backlog held 170 items in five groups on 2026-12-06
 (criterion 12 of `docs/plans/2026-12-06-board-quirks-copy-mark-and-spacing.md`)."""
 
 from typing import TYPE_CHECKING
