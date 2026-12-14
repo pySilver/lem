@@ -8,20 +8,30 @@ in Claude Code's list of known marketplaces or in a settings file's `extraKnownM
 GitHub address over HTTPS or SSH names one; owner and name compare with no regard to case, and a
 trailing `.git` or `/` does not count. A source of another kind (`directory`, `file`) or of another
 host names none, and is never Lem's.
+
+A row of Claude Code's list of installs names no source, so a scope is judged by every source its
+items can come from (`held_by`): the machine's entry `lem` of the list of known marketplaces, and
+the scope's own declaration, `extraKnownMarketplaces.lem` of its settings file. `lem uninstall`
+and `lem update` judge by it.
 """
 
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 
 import msgspec
 
-from lem.kernel import paths
+from lem.kernel import fence, paths
 from lem.kernel.errors import Refusal
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 HOST = "github.com"
 SCP = f"git@{HOST}:"
 SCHEMES = frozenset(("https", "ssh"))
 # `owner/name`: the two parts of a repository's path on GitHub.
 PARTS = 2
+MARKET = "lem"
 
 
 class Manifest(msgspec.Struct, kw_only=True):
@@ -30,27 +40,61 @@ class Manifest(msgspec.Struct, kw_only=True):
     repository: str | None = None
 
 
-def lems() -> str:
+def lems(command: str = "uninstall") -> str:
     """`owner/name` of Lem's own GitHub repository, as the manifest the app ships names it;
-    refused when it names none."""
+    refused, with the code and the fix of `lem COMMAND`, when it names none."""
     path = paths.root() / ".claude-plugin" / "plugin.json"
+    fix = f"the owner installs Lem again, then runs lem {command} again"
     try:
         named = msgspec.json.decode(path.read_bytes(), type=Manifest).repository
     except (OSError, msgspec.DecodeError) as error:
         raise Refusal(
-            "uninstall-manifest",
+            f"{command}-manifest",
             f"Lem cannot read its own GitHub repository from {path}: {error}",
-            "the owner installs Lem again, then runs lem uninstall again",
+            fix,
         ) from error
     found = repository_at(named or "")
     if found is None:
         raise Refusal(
-            "uninstall-manifest",
+            f"{command}-manifest",
             f"{path} names no GitHub repository of Lem's, so Lem cannot tell its own "
             "marketplace from another of the same name",
-            "the owner installs Lem again, then runs lem uninstall again",
+            fix,
         )
     return found
+
+
+def object_of(path: Path) -> dict[str, object]:
+    """The JSON object of a settings file; empty when there is no file. One that does not read
+    as an object is `msgspec.DecodeError`, which the caller says."""
+    fence.inside_test_root(path)
+    try:
+        return msgspec.json.decode(path.read_bytes(), type=dict[str, object])
+    except FileNotFoundError:
+        return {}
+
+
+def declared(path: Path) -> object:
+    """The entry `lem` of a file's `extraKnownMarketplaces`; None when it has none."""
+    extra = object_of(path).get("extraKnownMarketplaces")
+    return extra.get(MARKET) if isinstance(extra, dict) else None
+
+
+def held_by(found: tuple[object, ...], lem: str) -> str:
+    """Why the items of a scope whose sources are `found` are not Lem's to change, in the
+    owner's words; empty when at least one is there and each names the repository `lem`."""
+    if not found:
+        return f"no source of the marketplace {MARKET} names Lem's own GitHub repository {lem}"
+    named = (said(one) for one in found if not is_lems(one, lem))
+    others = tuple(dict.fromkeys(named))
+    if not others:
+        return ""
+    if len(others) == 1:
+        return f"the marketplace's source {others[0]} is not Lem's own GitHub repository {lem}"
+    named = " and ".join(others)
+    return (
+        f"the marketplace's sources {named} are not Lem's own GitHub repository {lem}"
+    )
 
 
 def is_lems(source: object, lem: str) -> bool:

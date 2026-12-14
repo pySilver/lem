@@ -906,6 +906,23 @@
               "count": "1"
             }
           ]
+        },
+        "wait-app": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
         }
       },
       "subcommand_required": true
@@ -1915,6 +1932,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--front": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [
@@ -2545,6 +2567,38 @@
             }
           ]
         },
+        "line": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--order": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--ask": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            },
+            "--off": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "request",
+              "count": "?"
+            }
+          ]
+        },
         "open": {
           "options": {
             "--help": {
@@ -2598,11 +2652,6 @@
               "required": false
             },
             "--same": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            },
-            "--update": {
               "aliases": [],
               "value": false,
               "required": false
@@ -3524,6 +3573,33 @@
         "--force": {
           "aliases": [],
           "value": false,
+          "required": false
+        }
+      },
+      "positionals": []
+    },
+    "update": {
+      "options": {
+        "--help": {
+          "aliases": [
+            "-h"
+          ],
+          "value": false,
+          "required": false
+        },
+        "--yes": {
+          "aliases": [],
+          "value": false,
+          "required": false
+        },
+        "--to": {
+          "aliases": [],
+          "value": true,
+          "required": false
+        },
+        "--plan": {
+          "aliases": [],
+          "value": true,
           "required": false
         }
       },

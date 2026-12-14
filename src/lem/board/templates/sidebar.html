@@ -21,6 +21,8 @@
 <div class="notice {{ notice.kind }}{% if notice.look %} a-{{ notice.look }}{% endif %}" id="{{ notice.id }}">
 {{ p.icon(notice.icon) }}<div>{% if notice.head %}<b>{{ notice.head }}</b> {% endif %}{{ notice.said | inline | safe }}
 {% if notice.task %}<a href="{{ notice.task | address }}"{{ p.frame_attrs(native) }}>{{ notice.task_title }}</a>{% endif %}
+{# the Update button opens the update's overlay (update.html), whose controller reads every click on data-update-open #}
+{% if notice.kind == 'update' %}<button class="btn go n-update" id="notice-update-open" type="button" data-update-open aria-haspopup="dialog" aria-controls="update">Update</button>{% endif %}
 </div></div>
 {% endif %}
 {% endfor %}

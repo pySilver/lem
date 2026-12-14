@@ -32,7 +32,8 @@ a line or the criteria in the task's session, until he is away from the Mac, whe
 server moves them once to the task's thread in his Inbox and nothing moves back, and a page of
 questions in the task's thread in his Inbox, shown alone over that session; a stop and each question
 past his yes in its thread in his Inbox, where his words typed in that session answer too. The
-board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
+board shows; a click on a row there goes to the task's session, and its one button installs a
+newer release of Lem on his confirm. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
 Lem names the type of each request from its words, a Conventional Commits type (`feat`, `fix`,

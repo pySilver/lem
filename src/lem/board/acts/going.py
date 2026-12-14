@@ -1,4 +1,4 @@
-"""What the board's one act does (`session.py` is its address): go to a task's session, and open
+"""What the board's first act does (`session.py` is its address): go to a task's session, and open
 one first when none carries it.
 
 At the Mac the session that carries the task (`log.carrier`) is selected in agterm

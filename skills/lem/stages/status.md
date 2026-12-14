@@ -90,8 +90,9 @@ gives them above; "Backlog", the reviewer's items of `.lem/state/backlog/` in a 
 counted), then the items of the backlog path by their own `worth`, each group folded or open as
 the owner left it on that device, each item with its path and the buttons that copy `/lem new
 PATH` and, on an undecided reviewer's item, `lem proposals drop PATH`, with the count of the
-undecided ones on its key; and "Activity". The board only shows: it takes no answer, starts no
-task and merges nothing (the owner, 2026-12-01).
+undecided ones on its key; and "Activity". The board shows: it takes no answer, starts no task
+and merges nothing (the owner, 2026-12-01); its one button installs a newer release of Lem on his
+confirm (2026-12-13).
 
 Each row that waits says where he answers: at the Mac a click on the row, a card or the task's
 header goes to the task's session in agterm, and opens one first when none carries it; on the

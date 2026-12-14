@@ -56,9 +56,20 @@ it pans and zooms) and `copy`. One more, `pictures`, stands on the page's body a
 a click on a task's picture opens it large over the board in PhotoSwipe, with the pictures beside it
 as its gallery, and no key reaches the board's own until it closes.
 
+## The update of Lem
+
+`update` stands on the overlay `#update` of each page (`board/templates/update.html`), which
+`data-turbo-permanent` keeps through a morph. A click on the sidebar's Update (`data-update-open`)
+opens it and fills its body from `GET /api/update`: the notes of each newer release, the commands
+of the update and the confirm. The confirm posts the release and the plan's digest to
+`/api/update`, and the server starts `lem update` and answers with its attempt. The overlay then
+reads `GET /api/update/state` every 2 seconds and shows the record of that attempt alone. Escape
+or a click beside the box closes it, and while it is open no key reaches the board.
+
 ## What only agterm does
 
-The board takes one act: a click that goes to a task's session. agterm gives a page served over http no
+The board takes two acts: a click that goes to a task's session, and the update of Lem on the owner's
+confirm (`controllers/update.js`). For the first, agterm gives a page served over http no
 bridge, so the `agterm` controller asks the server: a page the server drew for this Mac posts to
 `/HOST/WORKSPACE/tasks/SLUG/session`, and the server selects the task's session, or opens one first when
 none carries it. Through the tailnet door the same address only opens the session a task lacks, at the Mac.

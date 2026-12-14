@@ -37,8 +37,10 @@ NOTES = ".md"
 # The folder of the lines of an open that wait, one file for each pane (`store/open_lines.py`).
 LINES = "lines"
 PANE_FILE = ".json"
-# The list of workspaces.
-HOME = ("workspaces.json",)
+# The files of Lem's home folder that every page reads: the list of workspaces, the record of
+# the look at Lem's releases (`release_look.py`), whose hourly write of `asked` also moves a page
+# after a change of an install that no record shows, and the record of the update of Lem.
+HOME = ("workspaces.json", "release-look.json", "update.json")
 # The entry that makes a folder in a task's folder a copy of a repository, which no stamp reads.
 CHECKOUT = ".git"
 
@@ -66,7 +68,8 @@ def files(state: Path, home: Path) -> Iterable[Path]:
     """The files shared by the pages of this workspace: each task folder's `task.json`,
     `sessions.jsonl` and `session-acts.jsonl`, the state folder's shared files, the file of
     each pane with a line of an open that waits, and its backlog notes, the list of
-    workspaces, the settings' inputs and the repository's backlog notes. A path whose file is
+    workspaces and the records of the look at Lem's releases and of its update, the settings'
+    inputs and the repository's backlog notes. A path whose file is
     not there stamps as nothing."""
     yield from LISTINGS.paths(state / TASKS, task_paths)
     for name in SHARED:

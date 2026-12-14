@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.adapters.claude_checkouts import files_of, table_of
+from lem.hooks import versions
 from lem.kernel import fence
 
 if TYPE_CHECKING:
@@ -93,6 +94,15 @@ def installs(home: Path) -> tuple[Install, ...]:
         for entry in entries
     )
     return tuple(one for one in found if one is not None)
+
+
+def release(found: Install) -> str | None:
+    """The release of an install: its folder's manifest, else the list's version; None when
+    neither names one. A manifest that does not read is named as such (`versions.version_of`)."""
+    manifest = Path(found.folder or "") / versions.MANIFEST
+    if found.folder and manifest.is_file():
+        return versions.version_of(found.folder)
+    return found.version
 
 
 def reaching(found: Iterable[Install], roots: Roots) -> tuple[Install, ...]:

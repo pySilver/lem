@@ -1,4 +1,4 @@
-"""`POST /HOST/WORKSPACE/tasks/SLUG/session`: "Open the session", the board's one act, on the
+"""`POST /HOST/WORKSPACE/tasks/SLUG/session`: "Open the session", the board's first act, on the
 owner's click on a row, a card or a task's header (`serve.act_session` and `serve.agterm_act` on
 `main`). agterm gives a page served over http no bridge, so the page asks the server, which goes to
 the task's session (`going.py`).

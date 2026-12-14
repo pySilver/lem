@@ -19,6 +19,7 @@ NOUNS = (
     ("init", "lem.cli.init.command"),
     ("doctor", "lem.cli.doctor.command"),
     ("uninstall", "lem.cli.uninstall.command"),
+    ("update", "lem.cli.update.command"),
     ("use", "lem.cli.use.command"),
     ("issue", "lem.cli.issue.verbs"),
     ("serial", "lem.cli.serial.command"),
