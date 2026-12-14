@@ -22,6 +22,24 @@ Size: full, because the bar of rule 6 changes in the builder's standing rules, a
    - Touch nothing in `src/` but for that check's fail, no score threshold, and no other filing rule.
 2. **The documentation of the bar** (criterion 1). The writer. `docs/pull-request.md`, "What Lem saw outside the task", defines over the bar as a defect that "occurs today and confuses a user, breaks a contract, damages data or costs money": the change makes it false. Write the new condition and what makes an input realistic, in ASD-STE100 as the page is, and say that a line of "Seen, not filed" gives who meets the input, how, what happens and what limits the harm, if the page's "Seen, not filed" bullet needs it to stay true. Check every other page of `docs/` that the site builds, `README.md` and `landing/` for a sentence the change makes false (a search for "over the bar", "happens today", "occurs today" and "costs money").
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`). Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+The say-back of both paragraphs agreed with the criteria and the code, so the list has no question 1. The talk had four turns and four questions; each ended settled.
+
+2. **Does a longer `what` add a model call against criterion 5?** Settled, refuted: criterion 5 counts the questions Lem asks Jev, one bar question for each defect under the bar and one "same item" question for each item, and they stay the same; `src/lem/adapters/judge_jev_ask.py`, `split`, packs them into as many requests as fit under `wire.LIMIT_BYTES` (32,000), and the count of requests follows the length of each `what` today. The reviewer ran `Asker.same` with a stand-in for `Asker.sent`: 47 questions in both runs, one request without "Criteria shows it." and two with it; it notes that one more request to the provider can cost a wait. Settled by the two, not checked by the review.
+3. **An entry that an earlier round named, and the new sentence of `what`.** Settled, repaired in c654da59f: task 1 says the sentence holds for an entry that this round writes first; an entry an earlier round named keeps its words (`skills/lem/prompts/review.md`, "Outside this change" and step 8), so `src/lem/model/landing/alike.py`, `key_of`, gives the same key and `src/lem/app/landing/propose_jev.py`, `gathered`, keeps its score. Settled by the two, not checked by the review.
+4. **The last sentence on Jev in the bullet "Under the bar?" of rule 6.** Settled, repaired in c654da59f: task 1 writes it as the code does it, an item for a defect of the review (`src/lem/model/landing/filing_jev.py`, `written`), and for a line of `report.md` one stop of the review's read, after which the defect gets an item or the line stays with its reason (`src/lem/model/landing/jev_stops.py`, `held_back` and `LINE_FIX`). Settled by the two, not checked by the review.
+5. **A TITLE that quotes `under:`.** Settled, refuted: no record shows the input; of 267 task reports in `.lem/state/tasks/` on the owner's Mac, 35 lines carry `under:` and none carries it twice, and the change touches neither `propose_jev.UNDER` nor the form of the line. Settled by the two, not checked by the review.
+
+Mechanisms added by a repair: none; both repairs are text of task 1, and the reviewer answered each "closed, at the cause". No question was raised after the first turn, and no addition was refused.
+
+What changed in the plan: task 1 only. Its bullet on `agents/lem-builder.md` now rewrites the last sentence on Jev of "Under the bar?" (question 4); its bullet on `skills/lem/prompts/review.md` now says the new sentence holds for an entry the round writes first (question 3). Task 2, the decisions and the criteria stay as they were.
+
 ## Decisions of the plan
 
 - **The definition of a realistic input is a sentence of its own, after the condition, and Jev does not read it.** The ask gives the condition word for word, ending at "the owner requested the item.", and the definition after it; `jev_bar.condition` reads up to the first full stop, so Jev reads the condition alone, as the backlog growth review proposed ("Define realistic once for the agents in the next sentence"). Rests on: the ask's words and `src/lem/model/landing/jev_bar.py`.
