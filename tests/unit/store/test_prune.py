@@ -14,10 +14,10 @@ from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
-import msgspec
 from fakes.records import MOMENT, record
 from lem.app.landing import merge_line
 from lem.app.retention.run import pruned
