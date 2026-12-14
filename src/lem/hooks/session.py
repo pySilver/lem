@@ -18,6 +18,12 @@ session, while a task's shape runs there, is that task's session too: it has no 
 `where.task_folder` finds its task by its agterm session and pane (`hooks.here`), so its
 `/clear`, compaction and resume go on record as a task's session's do.
 
+At each start of every session in a checkout with Lem's state, its context begins with the mark
+of `start_mark`: one line that names the task `LEM_TASK` names, or says that the session holds
+no task (the owner's own session of a here shape too, which has no `LEM_TASK`). The agent keeps
+it in the session's transcript, where it names the session's task after the task's folder is
+gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4).
+
 In every session whose agterm pane holds a line of an open that waits, a start of another
 conversation than the one that asked it takes the line off (`open_lines`): a `/clear`, or the
 agent started again in that pane, asks none of it.
@@ -48,7 +54,16 @@ reference, read 2026-11-25: a SessionStart hook's plain stdout is context for Cl
 import os
 import time
 
-from lem.hooks import open_lines, other, precompact, raw, reloads, switch, where
+from lem.hooks import (
+    open_lines,
+    other,
+    precompact,
+    raw,
+    reloads,
+    start_mark,
+    switch,
+    where,
+)
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -84,16 +99,27 @@ def another_lem(environ: Mapping[str, str]) -> str | None:
 
 def started(environ: Mapping[str, str], *, read: bool = False) -> Started:
     """Take off the lines of an open of the pane when a new conversation starts there
-    (`open_lines`), and put a task's session on record; the event and the task's context it
-    gives. The event is read only for a pane that holds a line, a session that may be a
-    task's, or when `read` asks for it (the folder of the reload records in Lem's home)."""
+    (`open_lines`), and put a task's session on record; the event and the context it gives,
+    the session's mark first (`marked`). The event is read only for a pane that holds a line,
+    a session that may be a task's, or when `read` asks for it (the folder of the reload
+    records in Lem's home)."""
     pane_file = open_lines.file_of(environ)
     carries = where.may_carry(environ)
     found = raw.event() if pane_file or carries or read else {}
     if pane_file:
         open_lines.taken_off(pane_file, found, environ)
     context = recorded(found, environ) if carries else ""
-    return found, context
+    return found, marked(found, environ, context)
+
+
+def marked(found: raw.Event, environ: Mapping[str, str], context: str) -> str:
+    """The context of a start: in a checkout with Lem's state, the mark of the session first
+    (`start_mark`), then `context`; elsewhere `context` alone. The checkout is the event's when
+    it was read, else Claude Code's project or this process's own folder (`where.checkout_here`),
+    so that a session with no task reads no event for its mark."""
+    if where.checkout_here(found, environ) is None:
+        return context
+    return "\n\n".join(filter(None, (start_mark.mark(environ), context)))
 
 
 def agent_environ(environ: Mapping[str, str]) -> Mapping[str, str] | None:

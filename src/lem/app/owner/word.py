@@ -154,6 +154,7 @@ def missing(act: Act) -> Refusal:
         "sentence he typed or his reply",
         f"give one whole sentence of a message the owner typed in this session after "
         f"{shown(act.since)} with --typed SENTENCE, or the id of his reply on Lem's question "
-        f"in the Inbox thread of {act.task} with --reply ID; with neither, ask the owner and "
-        "wait for his answer",
+        f"in the Inbox thread of {act.task} with --reply ID (the one proof of a merge from a "
+        "session of no task that Lem did not mark as such when it started); with neither, ask "
+        "the owner and wait for his answer",
     )

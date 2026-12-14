@@ -1,6 +1,10 @@
 """The owner's conversation in the exact current Codex CLI thread, before or during a task, and
 the messages he typed there, the proof of his typed word on a command in his name
-(`own_turns`)."""
+(`own_turns`), with what Lem wrote there about the thread's task (`placing`): its launch brief as
+the thread's first prompt, and the session-start hook's mark at each start, which Codex keeps as
+a `developer` message whose `content_item_kinds` is `hooks.additional_context`, for a hook that
+prints plain text and one that prints JSON alike; a resume appends its mark to the same rollout
+(codex-cli 0.177.3, 2026-12-14; `hooks/start_mark.py`)."""
 
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -13,17 +17,22 @@ import msgspec
 
 from lem.adapters import (
     claude_talk,
+    claude_transcript,
     codex_messages,
     codex_rollout,
     codex_start,
     codex_turns,
 )
-from lem.hooks import codex_transcript
+from lem.hooks import codex_transcript, start_mark
 from lem.kernel.errors import Refusal
+from lem.model.owner.placed import Named, Placing
 from lem.ports.said import Said
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+# The kind of a message that holds a hook's context.
+HOOKED = "hooks.additional_context"
 
 
 def own_transcript(environ: Mapping[str, str]) -> Path:
@@ -69,6 +78,10 @@ class Reader:
     attending: bool = False
     unknown: bool = False
 
+    def typed(self) -> bool:
+        """Whether the owner typed a message of the rows taken so far."""
+        return any(turn.who == "owner" for turn in self.turns)
+
     def take(self, row: codex_rollout.Row) -> None:
         """A new turn closes the previous conversation until a human prompt opens one."""
         if row.kind == "event_msg":
@@ -106,16 +119,8 @@ def talk(environ: Mapping[str, str]) -> tuple[claude_talk.Turn, ...]:
     """Read the thread of the command. Do not silently drop initial words with unknown origin."""
     path = own_transcript(environ)
     reader = Reader(codex_turns.Triggers(partial(codex_start.typed_first, path)))
-    try:
-        with path.open("rb") as stream:
-            for row in codex_rollout.rows(stream):
-                reader.take(row)
-    except OSError as error:
-        raise Refusal(
-            "no-transcript",
-            f"cannot read {path}: {error}",
-            "the owner gives the new session the talk by hand",
-        ) from error
+    for row in rows_of(path):
+        reader.take(row)
     if reader.unknown and not reader.turns:
         raise Refusal(
             "transcript-origin",
@@ -143,3 +148,81 @@ def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
         for turn in turns
         if turn.who == "owner" and turn.at
     )
+
+
+def rows_of(path: Path) -> list[codex_rollout.Row]:
+    """The records of the rollout `path`; refused when it does not read."""
+    try:
+        with path.open("rb") as stream:
+            return list(codex_rollout.rows(stream))
+    except OSError as error:
+        raise Refusal(
+            "no-transcript",
+            f"cannot read {path}: {error}",
+            "the owner gives the new session the talk by hand",
+        ) from error
+
+
+def placing(environ: Mapping[str, str]) -> Placing:
+    """What Lem wrote about its task into the Codex CLI thread this command runs in: the task
+    its launch brief and its marks name, and whether its first mark, before any message the
+    owner typed, is the mark of a session with no task (`model/owner/placed.py`)."""
+    return placing_in(own_transcript(environ))
+
+
+def placing_in(path: Path) -> Placing:
+    """What Lem wrote about its task into the rollout `path`."""
+    reader = Reader(codex_turns.Triggers(partial(codex_start.typed_first, path)))
+    marks = Marks()
+    for row in rows_of(path):
+        reader.take(row)
+        marks.take(row, typed=reader.typed())
+    return Placing(names=tuple(marks.names), free=marks.free is True)
+
+
+@dataclass
+class Marks:
+    """What Lem wrote about the thread's task, read row by row: the tasks it named, whether the
+    first mark is of a session with no task before any message the owner typed (None before the
+    first mark), and whether the thread's first message is past."""
+
+    names: list[Named] = field(default_factory=list)
+    free: bool | None = None
+    opened: bool = False
+
+    def take(self, row: codex_rollout.Row, *, typed: bool) -> None:
+        """Take the launch brief of the thread's first message, and each mark; `typed` when
+        the owner typed a message at this row or before it."""
+        said = codex_messages.message(row) if row.kind == "response_item" else None
+        if said is not None and not self.opened:
+            self.names.extend(launched(row, said.words))
+        self.opened = self.opened or said is not None
+        task = mark_of(row)
+        if task is None:
+            return
+        if self.free is None:
+            self.free = not task and not typed
+        if task:
+            self.names.append(Named(at=row.timestamp, task=task))
+
+
+def mark_of(row: codex_rollout.Row) -> str | None:
+    """The task the session-start hook's mark in `row` names (empty for a session with no
+    task); None for a row that holds no mark."""
+    if row.kind != "response_item":
+        return None
+    given = codex_rollout.decoded(row.payload, codex_messages.Input)
+    if given is None or given.kind != "message" or given.role != "developer":
+        return None
+    meta = codex_rollout.decoded(given.metadata, codex_messages.Metadata)
+    hooked = meta is not None and set(meta.content_item_kinds) == {HOOKED}
+    if not hooked:
+        return None
+    return start_mark.named("\n".join(part.text for part in given.body))
+
+
+def launched(row: codex_rollout.Row, words: str) -> tuple[Named, ...]:
+    """The task Lem's launch brief `words` names, at the moment of `row`; none for other
+    words."""
+    found = claude_transcript.LAUNCH.fullmatch(words.strip())
+    return (Named(at=row.timestamp, task=found["slug"]),) if found else ()
