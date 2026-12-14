@@ -41,5 +41,8 @@ def test_the_stage_looks_for_what_came_back_and_names_a_filed_cause() -> None:
     ):
         assert sought in looks
     assert "one proposal for one cause, never one for each repository" in looks
-    assert "stays in the report, since its item waits" in looks
+    assert (
+        "stays in the report, since that cause waits for the owner's pick or its item waits"
+        in looks
+    )
     assert "with `new_fact`, the fact the reviewer's reason did not know" in looks
