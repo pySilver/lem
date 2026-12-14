@@ -1,6 +1,7 @@
 """What a resume reads of a dropped task's folder, by the paths in it: the documents a fresh agent
-goes on from (`NOTES`), each breaker's document (`BREAKERS`), the explainer pages of the task's
-approvals and stops (`approval_page`), the pictures of `MEDIA` whole, and the brief (`BRIEF`).
+goes on from (`NOTES`, with `learned.md` of a start again, `model/task/learned.py`), each
+breaker's document (`BREAKERS`), the explainer pages of the task's approvals and stops
+(`approval_page`), the pictures of `MEDIA` whole, and the brief (`BRIEF`).
 
 `app/tasks/carry.py` reads these files from the folder, and the list of the files an ended task
 keeps (`model/retention/permitted.py`) keeps them for a dropped task: the resume and the list read
@@ -12,6 +13,7 @@ from fnmatch import fnmatchcase
 from lem.model.landing.explainer import FOLDER
 from lem.model.task import explainers
 
+LEARNED = "learned.md"
 NOTES = (
     "task.md",
     "talk.md",
@@ -23,6 +25,7 @@ NOTES = (
     "criteria.md",
     "criteria-read.md",
     "handoff.md",
+    LEARNED,
 )
 BREAKERS = "breaker-*.md"
 MEDIA = "media"
