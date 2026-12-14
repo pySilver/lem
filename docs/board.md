@@ -252,7 +252,8 @@ Run that line to drop the item. The buttons only copy, and run nothing.
 ## The reviewer's items
 
 A reviewer agent writes these items from the proposals of the night, the retro and
-[the scan](scan.md). **Backlog** shows the items that passed first, and the refuted items under
-"Decided against".
+[the scan](scan.md). **Backlog** shows the items that passed first. A refuted proposal gets no
+item. A reviewer's item with `worth: no` from an older release of Lem shows under "Decided
+against".
 [The night and the retro](night.md#the-retro) says how Lem counts these items, how a
 task holds one and how you drop one.

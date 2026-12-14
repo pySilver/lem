@@ -32,7 +32,7 @@ a channel, that channel is a proposal too, so its message to your Inbox tells yo
 `AGENTS.md` asks for it, a night also writes proposals.
 
 After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
-proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
+proposals that pass. A refuted proposal gets no item, and its reason stays with the proposal.
 These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git holds
 `docs/backlog/`, and ignores `.lem/state/backlog/`, the folder of these items.
 
@@ -46,15 +46,18 @@ These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git
 
 Then the retro sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each night
 and retro whose proposals all have a verdict. The message attaches a file with each proposal, its
-verdict and its item. The message of a retro also gives the count of the retro in one line:
+verdict and, for a proposal that passed, its item. The message of a retro also gives the count
+of the retro in one line:
 
 > builder decisions the plan did not take: 23 in 9 tasks (gift-note-in-export 3, ...)
 
 A task whose reports Lem removed shows "reports gone" in place of its number, and a task with no
 reports shows "no build". A retro with no new proposal sends a message with this line only. Put a
 note on the lines of a proposal in the file. The board server takes the note, also when the
-session of the retro is closed. The item on the Backlog shows it under "The owner's notes", and the
-next retro reads it. A note starts no task and drops no item.
+session of the retro is closed. The item of a passed proposal shows the note on the Backlog under
+"The owner's notes". A note on a refuted proposal stays with the proposal. The next retro reads
+both. When the reviewer refuted each proposal of a file, Lem reads no note on that file. A note
+starts no task and drops no item.
 
 ## The correction queue
 

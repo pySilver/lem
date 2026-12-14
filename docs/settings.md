@@ -427,7 +427,7 @@ Not in git:
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
   them: `told/`, each file of proposals that a
   retro sent, with a record of its message; `notes.json`, the replies whose notes Lem took from
-  these files; `refuted-notes.json`, your notes on a refuted proposal whose item is gone.
+  these files; `refuted-notes.json`, your notes on a refuted proposal with no item.
 
 In `~/.config/lem/`, for all repositories:
 

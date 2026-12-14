@@ -259,8 +259,8 @@ Each other finding is a should or a nit:
 
 - A should is worth a fix, but it never blocks. It is a line in the details of the pull request,
   green or not green. When it is [over the bar](pull-request.md#what-lem-saw-outside-the-task),
-  the line names its item in the backlog. A defect that occurs only when a person clicks two
-  times in the same second is a should.
+  the line names its item in the backlog, or the commit of the branch that fixed it. A defect
+  that occurs only when a person clicks two times in the same second is a should.
 - A should can also be a test that the branch adds for a criterion that can affect no topic and
   no compatibility rule. It is not a line in the pull request. The landing deletes only that test
   and the imports and helpers that only that test used, and puts the `- no test:` line in its
