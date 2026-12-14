@@ -87,6 +87,7 @@ Read [the merge review](merge.md#the-merge-review). Choose **Merge** to approve 
 Choose **Repair** with a note that says what to change ([Repair it](merge.md#repair-it)),
 or **Not now** to leave the pull request open.
 If Lem asks again for a new commit, the page opens with what changed since your last look.
+Each change has its reason and commit, such as a review finding or your repair at the merge.
 If the builder of your repair made no commit, a line gives the builder’s reason.
 When the merge agent merges, the task goes to **Done** without a message.
 
