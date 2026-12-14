@@ -67,32 +67,60 @@ class Session:
         """A turn the owner typed at `at`."""
         self.prompt(at, words)
 
-    def marked(self, at: datetime, source: str, task: str | None) -> None:
+    def marked(
+        self, at: datetime, source: str, task: str | None, *, printed: bool = False
+    ) -> None:
         """The session-start hook's mark at a start of the session from `source` (`startup`,
         `resume`, `clear`, `compact`): the line of context that names the task `task`, or says
         that the session holds no task. Claude Code keeps a SessionStart hook's plain output
         as an `attachment` record of type `hook_success` with `hookEvent` `SessionStart`
         (Claude Code 2.1.340 and 2.1.346, this Mac's transcripts, 2026-12-14), which no
-        message the owner types can write."""
+        message the owner types can write. A hook that `printed` JSON, as Lem's hook prints it
+        when it has a line for the owner, leaves that record with an empty `content`, then a
+        `hook_additional_context` record whose `hookName` names no source and whose `content`
+        lists the context (Claude Code 2.1.346, `claude -p` with such a hook, 2026-12-14)."""
         said = NO_TASK_MARK if task is None else MARK_OF.format(slug=task)
-        record = {
+        output = said
+        if printed:
+            context = {"hookEventName": "SessionStart", "additionalContext": said}
+            output = json.dumps({"hookSpecificOutput": context})
+        self.write(
+            self.started(
+                at,
+                {
+                    "type": "hook_success",
+                    "hookName": f"SessionStart:{source}",
+                    "hookEvent": "SessionStart",
+                    "content": "" if printed else said,
+                    "stdout": f"{output}\n",
+                    "stderr": "",
+                    "exitCode": 0,
+                },
+            )
+        )
+        if printed:
+            added = {
+                "type": "hook_additional_context",
+                "content": [said],
+                "hookName": "SessionStart",
+                "toolUseID": "SessionStart",
+                "hookEvent": "SessionStart",
+            }
+            self.write(self.started(at, added))
+
+    def started(
+        self, at: datetime, attachment: Mapping[str, object]
+    ) -> dict[str, object]:
+        """A record of a session-start hook's `attachment` at `at`."""
+        return {
             "type": "attachment",
             "isSidechain": False,
             "timestamp": at.strftime(STAMP),
             "cwd": str(self.cwd),
             "sessionId": self.claude,
             "uuid": f"start-{len(self.lines) + 1}",
-            "attachment": {
-                "type": "hook_success",
-                "hookName": f"SessionStart:{source}",
-                "hookEvent": "SessionStart",
-                "content": said,
-                "stdout": f"{said}\n",
-                "stderr": "",
-                "exitCode": 0,
-            },
+            "attachment": attachment,
         }
-        self.write(record)
 
     def prompt(self, at: datetime, words: str) -> None:
         """One typed prompt, written at once."""

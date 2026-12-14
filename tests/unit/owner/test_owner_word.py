@@ -267,6 +267,27 @@ def test_criterion_4_a_session_unmarked_at_its_first_start_gives_no_standing_wor
     assert ELSE in refused.value.fix
 
 
+@pytest.mark.parametrize("source", ["startup", "resume"])
+def test_criterion_4_a_mark_the_hook_printed_as_json_is_a_first_start_by_its_own_start(
+    tmp_path: Path, source: str
+) -> None:
+    """Lem's hook prints JSON when it has a line for the owner (an update not yet reloaded):
+    Claude Code keeps the mark in a record that names no source, after the record of the same
+    hook that names it. His "Merge it.", typed before the act in a session of no task, is his
+    standing word when that start is a startup, and proves nothing when it is a resume."""
+    talk, state = gone_session(tmp_path, None)
+    talk.marked(minutes(-60), source, None, printed=True)
+    talk.typed(minutes(-20), MERGE_IT)
+    environ = no_task_named(talk)
+    if source == "resume":
+        with pytest.raises(Refusal) as refused:
+            word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+        assert refused.value.code == "owner-word-unplaced"
+        return
+    word = word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+    assert (word.quote, word.standing) == (MERGE_IT, True)
+
+
 # A Codex lead's rollout (`tests/fixtures/codex/rollout-typed-and-queued.jsonl`): Lem's launch
 # brief, a turn the owner typed, then a turn the mailbox recipe queued with Lem's line.
 ROLLOUT = (

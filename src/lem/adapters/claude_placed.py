@@ -11,10 +11,14 @@ it by their `timestamp`, and a resume appends to the same transcript (Claude Cod
 probe on the owner's Mac, 2026-12-14). So the first start is told by the order of the lines, not
 by the moments: its mark comes before any prompt, of whatever origin.
 
-The attachment names its start as `hookName` `SessionStart:SOURCE`, with `startup`, `resume`,
-`compact` or `clear` as SOURCE (the owner's transcripts, 2026-12-14: 37 `startup`, 2 `resume` and
-346 `compact`). A resume or a compaction is no first start: a conversation that `/clear` started
-before Lem wrote a mark holds no mark, and a resume of it writes the first.
+A `hook_success` record names its start as `hookName` `SessionStart:SOURCE`, with `startup`,
+`resume`, `compact` or `clear` as SOURCE (the owner's transcripts, 2026-12-14: 37 `startup`, 2
+`resume` and 346 `compact`). A `hook_additional_context` record names no source (`hookName`
+`SessionStart`): it comes after the `hook_success` record, with an empty `content`, of each hook of
+the same start, so it takes the source of the last record before it that names one (Claude Code
+2.1.346, `claude -p` with a hook that printed JSON, 2026-12-14). A resume or a compaction is no
+first start: a conversation that `/clear` started before Lem wrote a mark holds no mark, and a
+resume of it writes the first.
 """
 
 from typing import TYPE_CHECKING, NamedTuple
@@ -47,8 +51,9 @@ PROMPTS = (b'"user"', b'"queued_command"')
 
 
 class Hooked(msgspec.Struct, frozen=True, kw_only=True):
-    """A hook's attachment: its type, its event, its hook's name (`SessionStart:SOURCE`), and
-    the context it kept (a text, or a list of texts)."""
+    """A hook's attachment: its type, its event, its hook's name (`SessionStart:SOURCE`, or
+    `SessionStart` alone for a JSON hook's context), and the context it kept (a text, or a list
+    of texts)."""
 
     kind: str = msgspec.field(default="", name=TYPE)
     event: str = msgspec.field(default="", name="hookEvent")
@@ -109,9 +114,16 @@ class Mark(NamedTuple):
 
 
 def marks_in(lines: list[bytes]) -> Iterator[Mark]:
-    """Each mark of the session-start hook in `lines`, in order."""
+    """Each mark of the session-start hook in `lines`, in order, each with the start the last
+    record of a session-start hook that names its source names."""
+    start = ""
     for index, line in enumerate(lines):
-        found = mark_in(line)
+        record = started_of(line)
+        if record is None or record.attachment is None:
+            continue
+        if record.attachment.name != START:
+            start = record.attachment.name
+        found = mark_of(record, start)
         if found is not None:
             yield Mark(index, *found)
 
@@ -126,18 +138,15 @@ def free(marks: tuple[Mark, ...], lines: list[bytes]) -> bool:
     return not first.task and first.first_start and not any(map(prompted, before))
 
 
-def mark_in(line: bytes) -> tuple[datetime, str, bool] | None:
-    """The moment of the session-start hook's mark the line `line` keeps, the task it names
-    (empty for a session with no task), and whether a start of a conversation wrote it; None
-    for any other line."""
-    record = started_of(line)
-    if record is None or record.attachment is None:
-        return None
+def mark_of(record: Started, start: str) -> tuple[datetime, str, bool] | None:
+    """The moment of the session-start hook's mark the record `record` keeps, the task it names
+    (empty for a session with no task), and whether `start`, the hook's name of the start that
+    wrote it, starts a conversation; None for a record with no mark."""
     at = Window(since=None).kept(record.timestamp)
     task = start_mark.named(context_of(record))
     if at is None or task is None:
         return None
-    return at, task, record.attachment.name in FIRST_STARTS
+    return at, task, start in FIRST_STARTS
 
 
 def started_of(line: bytes) -> Started | None:
