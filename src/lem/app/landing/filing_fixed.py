@@ -1,7 +1,9 @@
 """The places `lem land file --fixed` and `--seen` record (`model/landing/filing_marks.py`), with
 git's word on the commit of `--fixed`: a commit after the tip of the review that found the
 finding, up to the branch's tip, that changes a path outside the backlog folder, so that the
-commit that filed or removed the item is never the fix. The merge agent still reads the line
+commit that filed or removed the item is never the fix. After a rebase or a merge of the base
+since that review, a commit of the base and the rebased copy of a commit the review read are
+none (`git.commits_after`, as `runs_seen.after` reads them). The merge agent still reads the line
 against that commit's diff; neither word writes a file or asks Jev.
 """
 
@@ -20,24 +22,28 @@ if TYPE_CHECKING:
 
 
 def after_review(context: frame.Context, review: Reviewed) -> frozenset[str]:
-    """The sha of each commit of the branch after the tip of `review`, up to the branch's
-    tip."""
+    """The sha of each commit of the task's own after the tip of `review`, up to the branch's
+    tip: no commit of origin's base, no merge, and no rebased copy of a commit the review
+    read."""
     tip = context.world.tip or "HEAD"
-    found = context.ports.git.commits(context.worktree, review.tip, tip)
+    git, base = context.ports.git, context.world.base
+    found = git.commits_after(context.worktree, review.tip, tip, base)
     return frozenset(commit.sha for commit in found)
 
 
 def commit_of(context: frame.Context, review: Reviewed, given: str) -> Refusal | str:
     """The full sha of the commit `given`, or why it is no fix of a finding that `review`
-    found: no commit of the branch after the review's tip, or one that changes the backlog
-    folder alone."""
+    found: no commit of the task's own after the review's tip (`after_review`), or one that
+    changes the backlog folder alone."""
     git, worktree = context.ports.git, context.worktree
     sha = git.tip(worktree, given)
     if sha is None or sha not in after_review(context, review):
         return Refusal(
             "fixed",
             f"--fixed names {given}, which is no commit of the branch after the tip "
-            f"{review.tip} of the review that found the finding, up to the branch's tip",
+            f"{review.tip} of the review that found the finding, up to the branch's tip: "
+            "a commit of the base, a merge or the rebased copy of a commit that review read "
+            "is none",
             "name the commit that fixed the finding's defect, made after that review",
         )
     paths = git.changed_paths(worktree, f"{sha}^", sha)
