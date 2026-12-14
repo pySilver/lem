@@ -21,6 +21,7 @@ Size: full, because the interview gets a new round, the criteria page and the br
 3. When Lem cannot show the outcome with made-up data, it says why in one line in the task's session, makes no mockup, and the interview goes on as after "no mockup": an outcome that needs a real repository's merge state gets "No mockup: the outcome needs a real repository's state".
    - no test: a rule of a stage file, whose test is a real task.
 4. After his yes to a mockup, and after the brainstorm when one ran, Lem makes the mockup before any criterion, from his ask, the scout's report and the brainstorm's pick: `mockup-1.html` with made-up data, marked "Mockup, not the product" on the page, opened as a Plannotator review over the task's session and put in the task's Inbox thread. In the Update task he clicks "Update to 0.4.34" in that review, and the confirm opens.
+   - no test: the making and the showing of a version, no topic: the version is made by a stage rule (`skills/lem/stages/mockup.md`), whose test is a real task, and what the owner sees of it in his Inbox thread is shown by the pictures of task 1's proof in `media/` of the task's folder (`proof-c-thread-desktop.png`, `proof-c-confirm-after-tap-375.png`); the put of the ask takes no answer of his: the reading of his answer is criterion 5's test, and the key `Ask.mockup` it writes is criterion 7's.
 5. His notes on a version give the next version, and each version stays in the task's folder, until his "it is right" or his "cancel the task".
    1. He notes "name the version" on the confirm of `mockup-1.html`.
    2. Lem makes `mockup-2.html` with the confirm "Install Lem 0.4.34?", and opens it in a new review.
@@ -34,13 +35,14 @@ Size: full, because the interview gets a new round, the criteria page and the br
      B -->|"it is right"| D["The questions on the thing start"]
      B -->|"cancel the task"| E["The task ends, nothing is built"]
    ```
-   - test (task 2): the reading of a version's answer is code, not a stage rule: notes on the
-     version with no pick read as "change it", on the page and in an Inbox reply, and never as "it
-     is right" ("A decision that is the owner's is taken without him"); a unit case of that
-     reading. The rest of the round is a stage rule, whose test is a real task.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_mockup_end.py` in `tests/unit/asks/test_mockup_end.py`
 6. After "it is right", the interview asks only what the approved mockup does not answer, Lem writes the criteria from the mockup and his notes, and the criteria page shows the approved mockup, clickable as in its review, in the place of the sketch: in the Update task the criteria page holds `mockup-2.html` with "Install Lem 0.4.34?", and no static sketch.
+   - no test: what the owner sees on the criteria page (the explainer, then the approved version, then the questions with the Esc line), no topic: his yes to the criteria is still his own pick on that page, the criteria are written from the mockup by a stage rule (`skills/lem/stages/interview.md`, step 4), whose test is a real task, and the form of that review is shown by the picture of task 1 (b) in `media/` of the task's folder (`proof-b-explainer-first-note-on-the-confirm.png`).
 7. The approved mockup is a file of the task that stays after the task ends and that the board lists: after the merge and the cleanup of the Update task, `mockup-2.html` is still in its folder, and the board's Artifacts tab shows it. A task folder that the release before wrote still reads in this release, and one this release writes still reads in the release before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_young_cut.py::test_the_approved_mockup_stays_at_each_cut_and_the_earlier_versions_go` in `tests/unit/store/test_young_cut.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_mockup_read_by_release.py` in `tests/contract/test_mockup_read_by_release.py`
 8. The lead's brief and each builder's brief name the approved mockup by its path as the design input, and the merge agent reads it as what the owner saw before the build: the builder of the confirm reads `mockup-2.html`. The mockup is never evidence: it is never in `media/`, a report, the pull request or its explainer page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_facts.py::test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar` in `tests/unit/landing/test_merge_facts.py`
 9. A task on the fast track, an autonomous task and a task with no interview get no mockup and no mockup question: "fix the typo in the README" on the fast track and the night's task "the board's Update button" both run as today.
    - no test: a rule of stage files, whose test is a real task.
 10. The sketch ruling of 2026-12-07 in `docs/rulings/rulings.md` says the new rule, from the owner's pick of 2026-12-14, and the docs page that describes the sketch for a developer describes the mockup.
