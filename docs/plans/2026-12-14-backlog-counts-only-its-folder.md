@@ -1,0 +1,43 @@
+# The board's backlog shows and counts only docs/backlog
+
+careful: no. No topic of `flow.topics` is in reach: the change is one read of the board, which writes nothing, removes no file and changes no record; the owner's design of b8e9af98e already stops every new reviewer's item, and the owner asked for this change himself.
+
+## Acceptance criteria
+
+Size: full, because the change removes a group, its counts and its marks from several parts of the board's backlog page, and the guides that describe that group.
+
+1. The backlog page lists, counts and searches only the items in `docs/backlog`: its top line and chips match that folder, and a search for a title that exists only in Lem's own state folder, `.lem/state/backlog`, finds nothing.
+   1. `docs/backlog` holds 39 items, and `.lem/state/backlog` holds 31 old proposal files of the night, the retro and the scan.
+   2. The owner opens the board's backlog page.
+   3. The line at the top says "39 items in docs/backlog".
+   4. The chip All says 39, and the chips Worth doing, Later, No verdict in the item and Decided against add up to 39.
+   5. A search for the title of an old file that no item of `docs/backlog` has finds nothing.
+2. The backlog page shows only the groups Worth doing, Later, No verdict in the item and Decided against: each item sits in the group that its own file names, or in No verdict in the item when its file names none, and no group or mark is left for the old proposals.
+3. The change deletes, moves and edits none of the 31 old files in `.lem/state/backlog`, so all 31 are still there after it and the owner does nothing for them; their removal is a later change of its own.
+
+## Tasks
+
+1. **The board reads only the backlog folder.** Serves criteria 1, 2 and 3. Tests after: the change removes code, and the cases it makes false are the board's existing cases of the reviewer's group, which the tester corrects after the code.
+   - `src/lem/board/views/backlog/read.py`: `read` reads `place.backlog` alone; `REVIEWER` and the `reviewer` argument go.
+   - `src/lem/board/views/backlog_read.py`: `Entry.reviewer` and `Shelved.reviewer` go, with every reader of them: `groups.py` (`REVIEWER`, `refuted`, `reviewer_entries`, `undecided`, and the reviewer's part of `worth_entries`), `view.py` (`reviewer_shelf`, the `REVIEWER` title, the reviewer's words in `NONE`), `summary.py` (the reviewer's part of `holding`), `search.py` (`reviewer_said` and the reviewer's rows), `tags.py` (the mark `undecided`), `holds.py` (the drop line and `HELD_REVIEWER`), `added.py` (the line of who added it, which only a reviewer's item has), `entry.py`, `kept.py` (the reviewer's folder in the stamp and in `Shelved`) and `counts.py` (its docstring).
+   - `src/lem/board/inputs/backlog.py`: the docstrings that name the reviewer's items, `Holds.drop` and `Added` when nothing fills them any more.
+   - `src/lem/board/prefs.py`: the key `reviewer` of `SHELVES` goes only when a fold cookie that still names it reads as before (the cookie of the release before); else it stays, with one line of why.
+   - The template of the backlog page under `src/lem/board/`, where it draws the drop line, the added line or the reviewer's group.
+   - It changes nothing under `src/lem/addons/proposals/`, `src/lem/store/reviewer_items.py`, `src/lem/app/tasks/named_item.py` or `src/lem/store/workspace.py`: those commands keep the old files' use for one release (decision 2).
+   - Proved by: the board's backlog page on demo data (`tests/fixtures/board/beside.py`) and the unit cases of `tests/unit/board/views/test_backlog_view.py`, which the tester corrects.
+2. **The documents.** The writer's task, last. Each document that the change makes false, at least:
+   - `docs/board.md`: the key `B` line ("See the reviewer's items") and the part `## The reviewer's items`.
+   - `docs/night.md`, line 13: the link to the reviewer's items on the board.
+   - `skills/lem/stages/status.md`, lines 89, 123 and 127: the board's "Backlog" with the reviewer's items in a group of their own, and the owner's drop of an item there.
+   - Any other guide, stage or prompt text that says the board shows the reviewer's items (a search for "reviewer's item", "state/backlog" and "undecided").
+
+## Decisions
+
+1. **The removal of the 31 old files, and of the code that still reads them, is the work of the release after this one.** The owner's ask: "the old files stay on disk for one release, by the two-release rule, and the release after removes them". This task removes no file; its report names the follow-up task, which the maintaining session opens after the next release: remove `.lem/state/backlog`, `lem proposals drop`, a task's hold of a reviewer's item (`src/lem/app/tasks/named_item.py`, `src/lem/store/workspace.py`) and `src/lem/store/reviewer_items.py` where nothing else needs it.
+2. **The commands that read the old folder stay in this release.** `lem proposals drop` and `lem task open` of a reviewer's item still work, so a task that holds such an item lands and cleans up as before. Only the board stops reading the folder. It rests on the two-release rule of `AGENTS.md`: a task that the release before opened with a reviewer's item still lands in this one.
+3. **A task that holds an old reviewer's item keeps it.** The task's panel shows its item's path as before; the backlog page no longer lists the item. Nothing writes a new reviewer's item since b8e9af98e (`src/lem/addons/proposals/verdicting.py`: "A pass writes no item").
+
+## What it will not verify
+
+- The removal of the files in the release after: it is no part of this change.
+- The owner's own board on his state: the demo data of the browser case and the unit cases stand for it.
