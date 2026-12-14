@@ -54,6 +54,63 @@ flowchart TD
 5. **A slug the wipe frees** (criterion 1), tests after: each rule is a call with facts in. After the wipe a new task may take the slug of a gone one: `app/tasks/open_again.py` `again` refuses it only while the record exists, and `app/tasks/taken.py` `refused` only for a branch on origin or a local one. Two leftovers outside the folder still name the slug, and `app/tasks/taken.py` `refused` refuses the slug for each, with the fix of today's `task-ended` ("add a word to the slug"): a plan of the base's plans folder whose name holds the slug (`model/task/plans.py` `newest`), which `app/criteria/show.py` `source` (through `app/criteria/where.py` `plan_of`) and `app/tasks/building.py` would take as the new task's; and, for a task with an issue, a comment on that issue whose last line is `lem: SLUG` and an end word (`app/tasks/issues/comment.py` `commented`), which the end step would take as the new task's own comment and post none (question 6). The second reads the issue's comments once at the open, with the port `commented` uses. `app/criteria/where.py` `plan_of` takes a gone task in a line of resumes as the line's end, as `model/task/plans.py` `chain` does, so that `gift-note-3`, resumed from `gift-note-2` after `gift-note` went, reads its criteria (question 7). The case: a unit case for each refusal, and one for the line with its first task gone.
 6. **The documents** (criterion 5), the writer's task. `docs/rulings/rulings.md`: one bullet under "The settings, the seats and the tracker", beside the bullet of 2026-12-13 that the predecessor wrote, for the whole wipe after `state.keep_days` with the five live readers in a few words, and a check that the thin-artifacts bullet is there. `docs/settings.md`, `[state]`: the paragraph of the small record becomes the wipe, the five cases, the two logs, and that a ticket act still owed past `state.keep_days` goes with the record. `docs/when-lem-needs-you.md`: the sentence that keeps each explainer page in the task's folder after `state.keep_days`. `docs/when-lem-needs-you.md`, `skills/lem/stages/investigate.md`, `skills/lem/stages/learn.md`, `skills/lem/stages/park.md` and `skills/lem-ask-expert/SKILL.md`: each sentence that promises the small record, a summary event, or `/lem resume` after `state.keep_days`. The docstrings of the changed modules are the builders'.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra at high (its pane's status line), on the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; another family than the defender's;
+- the defender: Claude Code, Opus 5.5 at high (its pane's status line).
+
+The talk had 6 turns (`talk-turns.md` in the task directory) and a closed list of 17 questions, 2 to 18. Both paragraphs of the reviewer's say-back agreed with the criteria and the code, so there is no question 1. The repairs are in commits 62713a00b and fd792ac3c.
+
+Settled (each settled by the two, not checked by the review):
+
+- 2. A launch line of an earlier task of a reused slug: task 4 takes the line's moment against the task's `opened`. Layer over the decision "The session of a deleted task is known by its launch line", which rests on criterion 4.
+- 4. The order of the removal: task 2 renames to `gone/SLUG@STAMP`, removes the log lines, then deletes, and each run finishes `gone/` first. Root, at the cause. Task 2's order controls the build; the chart of "How it works" is the approved criteria's own and is not edited.
+- 8. A started task that keeps `after`: task 1 reads the `after` of every task that has not ended (`holds.moved`, `queue.start_refusal`). Root, at the cause.
+- 9. An open with `--after` that names a gone task: task 3 refuses it in `open.created`, under the workspace lock. Layer over criterion 3.
+- 10. A parked red-base hold: task 1 reads `Parked.held` too. At the cause.
+- 12. An owed ticket act: no live step, by criterion 2's five cases; a decision, and task 6 says so in `docs/settings.md`.
+- 13. The records of the last check: `tasks.every` under the workspace lock; a record that does not read stops the run's removals. Root, at the cause.
+- 15. A folder gone between a list and a read: `task_file.required` and both survey reads take it as no task. Layer over the one-rename decision, which rests on criterion 3.
+- 16. The readers and texts of the small record: `rules.kept` stays for `folder_line.files_line`; the texts that promise the small record are named in task 2.
+- 17. The cases of the fold that change: named in tasks 2 and 4.
+- 18. Task 3's case: a recording fake of the lock and the write, both orders, the command's required options. At the cause.
+
+Design choices, each with its two positions; step 5 of the plan stage takes each up the ladder after the talk, and its decision is logged in the next section:
+
+- 3. A conversation after `/clear` in a task's pane, resumed after the wipe with no `LEM_TASK`. The plan, after its repair in fd792ac3c: the session-start hook marks each start of a session that `LEM_TASK` names, and task 4 reads the mark as it reads the launch line (Claude Code keeps a SessionStart hook's context as an `attachment` line: 112 lines on this Mac, Claude Code 2.1.346, 2026-12-14; none from a `/clear` seen). The reviewer: a `/clear` made before this release has no mark, its `sessions.jsonl` goes with the wipe, so after the wipe such a transcript reads as a session with no task, and his sentence there gives the standing word for another task's merge (`hooks/where.py` `may_carry`, `app/owner/word_typed.py` `typed_word`).
+- 5. The bound of the log lines at `STAMP`. The plan: a line goes when its `at` is not after `STAMP`; a new task of the slug opens after the rename under the workspace lock, and the open fetches origin first (`app/tasks/open.py` `published`, `taken.seen`). The reviewer: in a repository with no origin the fetch is skipped (`app/tasks/remote.py` `fetch_warning`); an open and a `lem decisions log --by lem` in the second of a rename that a stopped run left, with the whole seconds of `kernel/clock.py`, give `at == STAMP`, and the recovery removes the new line.
+- 6. A slug freed by the wipe meets an old plan or an old end comment. The plan: task 5 refuses such a slug in `app/tasks/taken.py` `refused`. The reviewer: a resume (`app/tasks/resume_claim.py` `checked`, `resumes.next_slug`) and a split (`app/tasks/split.py` `parts_written`) publish a slug without that check, so a resume of `gift-note` can take `gift-note-2`, whose unrelated plan of a landed task is on the base; and the Linear skill's "land" step (`skills/lem-linear/SKILL.md`) reads the old marker with no check of the app.
+- 7. A line of resumes whose first tasks are gone. The plan: criterion 2, case 4 keeps a line only for a resumed task that has not ended; `where.plan_of` takes a gone task as the line's end, and a criteria read that finds no plan fails loud (`app/criteria/show.py` `source`, `no-plan`). The reviewer: in the `gift-note-3` case `plans.plan_file` finds none, a resumed task's full `criteria.md` from `model/task/resume_reads.py` reads as the fast track's, and `model/criteria/plan.py` `checked` refuses with `not-small`, while the branch still holds the line's plan that `skills/lem/stages/park.md` says both commands read.
+- 11. A worktree added after the run's list of git's worktrees. The plan: one list in each run, the cleanup's own fact; no stage runs `lem task worktree` for an ended task. The reviewer: the owner can run `git worktree add ../inspect fix/odd-branch` on a dropped task's branch after the list and before the rename; `git.registered` would find it, but task 2 takes the earlier list and deletes the record.
+- 14. A session start between the last activity read and the rename. The plan: the check holds at its moment, a hook never waits on a lock, and a start in that window is the session of a deleted task, which task 4 takes. The reviewer: a compact start in that window appends a start that `activity.active` counts as new, and the record goes with fresh activity; the point is whether criterion 1 measures the quiet at the read or at the removal.
+
+Mechanisms a repair added, with the decision each sits on and the reviewer's word:
+
+- the age of a launch line against `opened` (question 2): a layer over the launch-line decision, cited by criterion 4;
+- the session-start hook's mark (question 3): a layer over the launch-line decision, cited by criterion 4; it held, a design choice;
+- the refusals of a freed slug at the open (question 6): a layer over the whole wipe, cited by the owner's ruling; it held, a design choice;
+- the refusal of an `--after` that names no task (question 9): a layer over criterion 3;
+- the read of a vanished folder as no task (question 15): a layer over the one rename, cited by criterion 3;
+- the order and the bound of the log removal (questions 4 and 5), the `after` of every task (8, 10), the line's end at a gone task (7), the git list (11), the strict read of the last check (13): changed decisions, at the cause.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task:
+
+- task 1: the `after` of every task that has not ended (8), a parked red-base hold (10), git's worktree list as the fifth case (11);
+- task 2: `tasks.every` for the last check (13), `gone/SLUG@STAMP`, the logs before the delete and the bound at `STAMP` (4, 5), a vanished folder read as no task (15), `rules.kept` kept for its reader and the texts named (16), the cases that change (17);
+- task 3: `open.created` refuses an `--after` of no task (9), the case with a recording fake and both orders (18);
+- task 4: the launch line's age against `opened` (2), the session-start hook's mark (3), the "neither" case of `SESSIONS` (17);
+- task 5, new: a slug the wipe frees, refused at the open for a base plan or an end comment (6), and `where.plan_of` with a gone task at a line's end (7);
+- task 6, the documents (task 5 before): an owed ticket act and the explainer sentence of `docs/when-lem-needs-you.md` (12);
+- decisions: the worktree fact as git lists it (11), an owed ticket act is no live step (12).
+
+## Decisions of the ladder after the talk
+
+(The ladder's picks for questions 3, 5, 6, 7, 11 and 14 follow here.)
+
 ## Decisions
 
 - **"A drop that can resume" is a dropped task in the line of a resumed task that has not ended.** A dropped task nobody resumed goes at `state.keep_days`. It rests on the code: today's fold already makes `/lem resume` refuse a dropped task past `state.keep_days` (`app/tasks/resume.py`, `model/task/ending.py`; `docs/settings.md`, `[state]`), and the criteria reader of a resumed task reads every task of its line (`app/criteria/where.py`). Keeping every unresumed drop would keep it for ever, against "We will wipe whole tasks history after `state.keep_days`".
