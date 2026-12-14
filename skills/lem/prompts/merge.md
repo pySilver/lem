@@ -119,8 +119,9 @@ prints).
    names? A line that ends "fixed in this change by C" is a finding of the review whose item the
    branch removed: read the diff of C (`git -C WORKTREE show C`), and does it fix that defect? A
    line whose finding `--seen` set aside ends with the owner's reason after `under:`: when a
-   decision of the owner's in `lem decisions list SLUG` (`--by owner`) names that finding and, by
-   his `chose` and his words, sets it aside as under the bar, the call on it is his, not yours.
+   decision of the owner's in `decisions_listed` (its `decision.by` is `owner`) names that
+   finding and, by his `chose` and his words, sets it aside as under the bar, the call on it is
+   his, not yours.
 7. When `moved` is not null: what moved, below.
 
 ## A moved base
