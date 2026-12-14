@@ -327,6 +327,10 @@ def his_commands(made: Session) -> tuple[str, ...]:
         f"python -m lem land merge {SLUG} --by owner --tip {TIP}",
         f"if lem land merge {SLUG} --by owner --tip {TIP}; then echo; fi",
         f"lem criteria approve {SLUG} --shown D --question Q --source page",
+        # The owner's repair at the merge call, and the end of its builder with no commit
+        # (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 2).
+        f'lem land repair {SLUG} --tip {TIP} --typed "repair it: the legend shows twice"',
+        f'lem land repair {SLUG} --none "the legend shows once already"',
     )
 
 

@@ -29,11 +29,19 @@ from lem.model.landing import (
     phases,
 )
 from lem.model.landing.merge_asked import Asked
-from lem.model.owner import merging
+from lem.model.owner import merges, merging
 from lem.model.owner.looks import Look, MergeBasis
 from lem.records.record import Record
 from unit.landing.front_line import GIFT, cleared
-from unit.landing.merges import BY_MERGER, SUBJECT, code_of, facing, moved, opened
+from unit.landing.merges import (
+    BY_MERGER,
+    BY_OWNER,
+    SUBJECT,
+    code_of,
+    facing,
+    moved,
+    opened,
+)
 from unit.landing.owner_repairs import at, building, repair, repaired
 from unit.landing.test_review_stop_front import approved
 from unit.landing.worlds import BASE, READ, TREE
@@ -93,6 +101,27 @@ def test_while_his_repair_runs_his_approval_of_the_tip_does_not_stand(
     assert front_authority.of(record, "agent") is None
     assert code_of(merge.decide(record, facing(), STANDING, TREE)) == "tip"
     assert merge_front.resumes(record, moved(front=slug)) is None
+
+
+@pytest.mark.parametrize("state", RUNNING)
+def test_while_his_repair_runs_his_own_merge_word_merges_nothing_and_no_merge_waits(
+    state: str,
+) -> None:
+    """Criterion 3 on a read that calls him: his own merge word of the tip he asked to
+    repair is refused (decision 14 of the task), and no merge of that tip waits for him in
+    "Waits for you" or in his Inbox; the one row, while his repair waits for its words, is
+    the question of what to repair."""
+    called = opened(reads=(replace(READ, at=READ_AT, verdict="call"),))
+    # with no repair, his merge waits for him, and his word merges the tip
+    assert [row.kind for row in merges.merge_rows(look_at(called))].count("merge") == 1
+    assert isinstance(
+        merge.decide(called, facing(), BY_OWNER, TREE), merge_call.Merging
+    )
+    record = RUNNING[state](called)
+    assert code_of(merge.decide(record, facing(), BY_OWNER, TREE)) == "repair"
+    rows = merges.merge_rows(look_at(record))
+    slug = record.task.slug
+    assert [row for row in rows if row.key != f"repair:{slug}"] == []
 
 
 def test_a_repair_that_ended_with_no_commit_gives_the_merge_of_its_tip_to_him() -> None:
