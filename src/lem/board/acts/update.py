@@ -14,8 +14,10 @@ page updates the Mac whose board serves it.
   the lock. A start that failed, or said no first line in time, answers `{"said": WHY}`.
 - `GET /api/update/state`: the record of the last update (`update.json`, null with none), the
   release of the Lem that serves this board, the merges it runs in every workspace (the set its
-  hand-over waits for, `handover.py`), and whether the update's step of Lem's app ended done,
-  after which the board restarts on the new release.
+  hand-over waits for, `handover.py`), whether the update's step of Lem's app ended done, after
+  which the board restarts on the new release, and, once the update ended, whether the sidebar's
+  notice rests on the installs after it (`release_look.Looker.caught_up`, which reads them again
+  when it does not), so that the page the overlay reloads shows the notice of those installs.
 """
 
 from http import HTTPStatus
@@ -26,7 +28,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from lem.app.update import offer, record
-from lem.board import listener
+from lem.board import listener, release_look
 from lem.board.acts import update_start
 from lem.board.duties.memory import MEMORY
 from lem.board.pages import render
@@ -58,6 +60,7 @@ class State(msgspec.Struct, frozen=True, kw_only=True):
     release: str
     merges: tuple[str, ...]
     brewed: bool
+    noticed: bool
 
 
 async def offered(request: Request) -> Response:
@@ -88,14 +91,20 @@ async def confirmed(request: Request) -> Response:
 
 
 async def state_of(request: Request) -> Response:
-    """The update's state: its record, this server's release, its merges, and whether the
-    step of Lem's app ended done."""
-    run = await run_in_threadpool(record.read, request.app.state.home)
+    """The update's state: its record, this server's release, its merges, whether the step
+    of Lem's app ended done, and whether the notice rests on the installs after its end."""
+    state = request.app.state
+    run = await run_in_threadpool(record.read, state.home)
+    noticed = False
+    if run is not None and run.ended is not None:
+        looker = release_look.Looker(home=state.home, environ=state.environ)
+        noticed = await run_in_threadpool(looker.caught_up)
     found = State(
         run=run,
         release=release.running(),
         merges=tuple(sorted(MEMORY.merges())),
         brewed=brewed(run),
+        noticed=noticed,
     )
     return Response(msgspec.json.encode(found), media_type=JSON, headers=render.HEADERS)
 

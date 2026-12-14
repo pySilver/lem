@@ -12,7 +12,8 @@
 // there, whatever release a board answers with. A refusal shows in its words; on `update-changed` the
 // body is read again, with its own confirm. After the step of Lem's app the board restarts on the new
 // release once its merges end, and the overlay says so while the old board answers with merges; once
-// every step ended done and a board answers as the new release, the page reloads. When no board
+// every step ended done, a board answers as the new release and its notice rests on the installs
+// after the update (`noticed`), the page reloads. When no board
 // answers for WAIT_MS, or the old board still answers WAIT_MS after the step of Lem's app with no
 // merge of its own, the overlay says that the board did not restart and gives the command that
 // starts it.
@@ -20,7 +21,8 @@
 // The overlay is permanent (data-turbo-permanent), so a push or a refresh of the page, which an
 // update's record moves, keeps what it shows. Its open state is data-js-open. While it is open, Escape
 // closes it and no key reaches the board behind it. An update it follows goes on being read while
-// the overlay is closed, and a click on Update again shows its steps.
+// the overlay is closed, and a click on Update again shows its steps; once it stopped, at a failed
+// step or a refusal, a click on Update again reads the body anew, with its confirm.
 import { Controller } from '@hotwired/stimulus'
 
 const POLL_MS = 2000
@@ -174,6 +176,8 @@ export default class extends Controller {
     if (state.brewed && this.brewedAt === null) this.brewedAt = now
     this.draw(run, steps)
     if (run.refusal) {
+      // the update stopped: a click on Update again reads the body anew, with its confirm
+      this.attempt = null
       this.line(failed ? 'The update stopped at the failed step. Update runs the steps of the installs still behind.' : `The update did not run: ${run.refusal.why}; ${run.refusal.fix}.`, true)
       return false
     }
@@ -181,6 +185,10 @@ export default class extends Controller {
     const target = run.target ?? this.target
     const moved = state.release === target
     if (done && (moved || !state.brewed)) {
+      if (!state.noticed) {
+        this.line(`Lem ${target} is in each place the update takes. The board reads them again.`)
+        return true
+      }
       this.line(`Lem ${target} is in each place the update takes. The page reloads.`)
       window.location.reload()
       return false

@@ -11,13 +11,20 @@ request. The ask, its record and the rule of where Lem asks nothing are `app/upd
 through which `lem update` asks at its start too; a failed ask here is one line in the server's
 log.
 
-The sidebar's notice of a newer release (`views/frame/notices.py`) reads what the loop holds,
+The sidebar's notice of a newer release (`views/frame/notices.py`) reads what the server holds,
 `HELD`, and never the installs or GitHub: a read of the installs runs Codex's lists as processes
-(`app/update/installs.py`), which no page load waits for. The loop reads the installs again only
-when what they rest on moved: at its first step, after each ask (the record's `asked`: the
+(`app/update/installs.py`), which no page load waits for. The installs are read again only when
+what they rest on moved: at the loop's first step, after each ask (the record's `asked`: the
 look's own once an hour, and the ask of `lem update` at its start), and at the start and the end
-of each update (the attempt and the end in `update.json`). A change of an install that no record
-shows, such as a plugin update typed by hand, reaches the notice at the next hourly ask.
+of each update (the attempt and the end in `update.json`). What they rest on is read before
+them, so that facts read before an update ended are never held under its end, and one read runs
+at a time (`Held.reading`). A change of an install that no record shows, such as a plugin update
+typed by hand, reaches the notice at the next hourly ask.
+
+The update's state, which the overlay reads every 2 seconds (`acts/update.py`), reads the
+installs again once the update ended (`Looker.caught_up`), and says whether the notice rests on
+them: the overlay reloads the page only then, so that the page it reloads shows no notice of the
+release the update installed, with no wait for the loop's next step, up to EVERY seconds away.
 """
 
 import os
@@ -58,12 +65,13 @@ type Key = tuple[object, ...]
 @dataclass(eq=False)
 class Held:
     """What the server holds for the notice: the newer release with the installs it was read
-    from (None with none), and what those installs were read on. One is the server's (`HELD`),
-    told apart by its identity."""
+    from (None with none), what those installs were read on, and the lock of one read of the
+    installs at a time. One is the server's (`HELD`), told apart by its identity."""
 
     key: Key | None = None
     ready: Ready | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
+    reading: threading.Lock = field(default_factory=threading.Lock)
 
     def kept(self, key: Key | None, ready: Ready | None) -> None:
         """Hold `ready`, read on `key`."""
@@ -129,20 +137,39 @@ class Looker:
     def step(self) -> None:
         """One step: ask when the look is due here, a failed ask one line in the log; then
         read the installs again for the notice when what they rest on moved."""
-        if release_record.quiet(self.home, self.environ, self.package):
-            self.held.kept(None, None)
+        if self.quiet():
             return
         moment = self.now()
-        facts = None
         if due(release_record.read(self.home), moment):
-            facts = installs.read(self.environ)
-            self.asked(facts, moment)
-        look = release_record.read(self.home)
-        key = key_of(look, update_record.read(self.home))
-        if not self.held.stale(key):
-            return
-        facts = facts or installs.read(self.environ)
-        self.held.kept(key, ready_of(look, facts))
+            self.asked(installs.read(self.environ), moment)
+        self.read_again()
+
+    def caught_up(self) -> bool:
+        """Whether the notice rests on what the records say now, after a read of the installs
+        here when it does not and no other read runs: the update's state asks it once an
+        update ended. Where Lem asks nothing, the notice is none, and so up to date."""
+        return self.quiet() or self.read_again(wait=False)
+
+    def quiet(self) -> bool:
+        """Whether Lem asks nothing here (`look.quiet`); then the notice shows nothing."""
+        if release_record.quiet(self.home, self.environ, self.package):
+            self.held.kept(None, None)
+            return True
+        return False
+
+    def read_again(self, *, wait: bool = True) -> bool:
+        """Read the installs again for the notice when what they rest on moved, the key first
+        and the installs after it. With `wait` false, a read that runs already is left to end,
+        and the answer is False; else True, the notice resting on the key read here. Two
+        reads that start at one moment both run, one after the other."""
+        if not wait and self.held.reading.locked():
+            return False
+        with self.held.reading:
+            look = release_record.read(self.home)
+            key = key_of(look, update_record.read(self.home))
+            if self.held.stale(key):
+                self.held.kept(key, ready_of(look, installs.read(self.environ)))
+        return True
 
     def asked(self, facts: Installs, moment: datetime) -> None:
         """Ask GitHub at `moment` for the releases down to the oldest of `facts`; a failed ask
