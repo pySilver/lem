@@ -1,11 +1,12 @@
 """The claims of a new task, over every record under the workspace lock (the design's part 3,
 "Locks"): one ticket is one task, and one backlog item is one open task.
 
-A ticket stays claimed by a landed task for good, and by a dropped or answered task while it owes
-the ticket a step (`project.released`, `holder_refusal` on `main`). A resumed task takes the
-ticket of the task it goes on from. A backlog item is claimed by any open task that started from
-it. The scan of every record and the publication of the new one are under one lock, so of two
-opens at one moment one takes the ticket.
+A ticket stays claimed by a landed task while its record stays, and by a dropped or answered task
+while it owes the ticket a step (`project.released`, `holder_refusal` on `main`); once the prune
+deletes an ended task's record after `state.keep_days`, a new task may take its ticket. A resumed
+task takes the ticket of the task it goes on from. A backlog item is claimed by any open task that
+started from it. The scan of every record and the publication of the new one are under one lock,
+so of two opens at one moment one takes the ticket.
 """
 
 from typing import TYPE_CHECKING

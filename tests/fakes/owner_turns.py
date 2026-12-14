@@ -6,7 +6,8 @@ then each turn the owner typed, with its moment, and the environment of that ses
 A turn is written in the form Claude Code 2.1.337 writes a typed prompt (`claude_prompts.py`):
 a `user` record, `turnOrigin` and `origin.kind` `human`, with its own `promptId`. A task's
 session is on record in the task's `sessions.jsonl`, as the `session-start` hook writes it
-(`records/sessions.py`).
+(`records/sessions.py`), and the hook's mark at each start of the session names its task, or says
+that it holds none, in the transcript (`marked`).
 
 A case of another rule that runs an act in his name gives `heard` as the check of his word: his
 word a minute after Lem put the act to him, as Lem would keep it, so that the case reaches the
@@ -22,6 +23,7 @@ from lem.records.sessions import SessionLine
 from lem.store import places
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
     from pathlib import Path
 
@@ -33,6 +35,10 @@ SESSION = "5f0c1e9a-7b2d-4c3e-9a1f-0d2b3c4e5f60"
 STAMP = "%Y-%m-%dT%H:%M:%S.000Z"
 # What the owner typed for an act in his name in a case of another rule.
 SAID = "go ahead"
+# The session-start hook's mark of a task's session, and of a session that holds no task: the
+# one form the hook writes and the reader of the transcript reads.
+MARK_OF = "lem: the session of the task {slug}"
+NO_TASK_MARK = "lem: a session with no task"
 
 
 @dataclass
@@ -61,6 +67,61 @@ class Session:
         """A turn the owner typed at `at`."""
         self.prompt(at, words)
 
+    def marked(
+        self, at: datetime, source: str, task: str | None, *, printed: bool = False
+    ) -> None:
+        """The session-start hook's mark at a start of the session from `source` (`startup`,
+        `resume`, `clear`, `compact`): the line of context that names the task `task`, or says
+        that the session holds no task. Claude Code keeps a SessionStart hook's plain output
+        as an `attachment` record of type `hook_success` with `hookEvent` `SessionStart`
+        (Claude Code 2.1.340 and 2.1.346, this Mac's transcripts, 2026-12-14), which no
+        message the owner types can write. A hook that `printed` JSON, as Lem's hook prints it
+        when it has a line for the owner, leaves that record with an empty `content`, then a
+        `hook_additional_context` record whose `hookName` names no source and whose `content`
+        lists the context (Claude Code 2.1.346, `claude -p` with such a hook, 2026-12-14)."""
+        said = NO_TASK_MARK if task is None else MARK_OF.format(slug=task)
+        output = said
+        if printed:
+            context = {"hookEventName": "SessionStart", "additionalContext": said}
+            output = json.dumps({"hookSpecificOutput": context})
+        self.write(
+            self.started(
+                at,
+                {
+                    "type": "hook_success",
+                    "hookName": f"SessionStart:{source}",
+                    "hookEvent": "SessionStart",
+                    "content": "" if printed else said,
+                    "stdout": f"{output}\n",
+                    "stderr": "",
+                    "exitCode": 0,
+                },
+            )
+        )
+        if printed:
+            added = {
+                "type": "hook_additional_context",
+                "content": [said],
+                "hookName": "SessionStart",
+                "toolUseID": "SessionStart",
+                "hookEvent": "SessionStart",
+            }
+            self.write(self.started(at, added))
+
+    def started(
+        self, at: datetime, attachment: Mapping[str, object]
+    ) -> dict[str, object]:
+        """A record of a session-start hook's `attachment` at `at`."""
+        return {
+            "type": "attachment",
+            "isSidechain": False,
+            "timestamp": at.strftime(STAMP),
+            "cwd": str(self.cwd),
+            "sessionId": self.claude,
+            "uuid": f"start-{len(self.lines) + 1}",
+            "attachment": attachment,
+        }
+
     def prompt(self, at: datetime, words: str) -> None:
         """One typed prompt, written at once."""
         record = {
@@ -73,6 +134,10 @@ class Session:
             "origin": {"kind": "human"},
             "message": {"role": "user", "content": words},
         }
+        self.write(record)
+
+    def write(self, record: Mapping[str, object]) -> None:
+        """One record of the transcript, written at once."""
         self.lines.append(json.dumps(record))
         self.transcript.parent.mkdir(parents=True, exist_ok=True)
         self.transcript.write_text("\n".join(self.lines) + "\n", encoding="utf-8")

@@ -3,8 +3,10 @@ box for each part and the last line `lem: NAME parts`, written from the records
 (`model/task/parts_comment.py`; `docs/plans/2026-11-27-a-feature-in-parts.md`, "A part's ticket
 step"). It runs at the split, after each part lands, and after the feature lands.
 
-The step finds its comment by that last line, as an end's comment is found (`comment.py`): with
-none it posts the comment, with one it edits it only when its text differs (`tick_due.py`). It
+The step finds its comment by that last line, as an end's comment is found (`comment.py`), and
+only among the comments made since the feature opened, so that the comment of a gone feature of
+the same slug is not its own: with none it posts the comment, with one it edits it only when its
+text differs (`tick_due.py`). It
 writes no ticket step: a run again, or one after a tick that a stop cut off after its edit, finds
 the same text and writes nothing.
 """

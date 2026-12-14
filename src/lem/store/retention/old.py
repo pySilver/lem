@@ -1,21 +1,17 @@
-"""An old ended task, kept to its small record: its journal folded into its summary with its
-citations cleared, under the record's lock and at the revision read, then every other file of
-its folder removed (`project.cmd_prune` on `main`). The record is written before any file goes,
-so a run cut off between the two leaves files that nothing cites, which the next run removes.
+"""The task records of the state folder that one run of retention reads, and an old ended task
+read again under its lock before anything of it goes (`rechecked`): the same record, at the
+revision the run read, and still old by its sessions, else it stays. The whole wipe of an old
+task (`wipe.py`) and the cut of a young one (`app/retention/cut.py`) take both.
 """
 
-from contextlib import nullcontext
-from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.kernel import locks, release
+from lem.kernel import release
 from lem.kernel.errors import Fault, Refusal
 from lem.store import tasks
-from lem.store.retention import activity, answer, files, fold, rules
-from lem.store.retention.trees import files_in
+from lem.store.retention import activity, files
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
     from datetime import datetime
     from pathlib import Path
 
@@ -59,21 +55,6 @@ def read(removal: files.Removal, folder: Path) -> Record | None:
     return record
 
 
-def keep(
-    removal: files.Removal, record: Record, cutoff: datetime, now: datetime
-) -> tuple[answer.Folded | None, answer.Kept | None]:
-    """Recheck the old task and keep it to its small record under the task lock."""
-    folder = removal.top / TASKS / record.task.slug
-    path = folder / tasks.LOCK
-    if removal.link(folder) or not removal.inside(path):
-        return None, None
-    with nullcontext() if removal.dry else locks.held(path):
-        current = rechecked(removal, folder, record, cutoff)
-        if current is None:
-            return None, None
-        return folded(removal, current, folder, now), files_of(removal, current, folder)
-
-
 def rechecked(
     removal: files.Removal, folder: Path, record: Record, cutoff: datetime
 ) -> Record | None:
@@ -90,43 +71,3 @@ def rechecked(
     if activity.call_of(removal.top, current, cutoff) != "old":
         return None
     return current
-
-
-def folded(
-    removal: files.Removal, record: Record, folder: Path, now: datetime
-) -> answer.Folded | None:
-    """Fold the journal into its summary and clear its citations; what was folded."""
-    if rules.folded_already(record) and record == rules.cleared(record):
-        return None
-    task = record.task
-    if not removal.dry:
-        change = partial(rules.folded_into, summary=fold.summary_of(record, now))
-        tasks.update_held(folder, record, change)
-    return answer.Folded(
-        task=task.slug, status=task.status, entries=len(record.journal)
-    )
-
-
-def files_of(
-    removal: files.Removal, record: Record, folder: Path
-) -> answer.Kept | None:
-    """Remove every file of the task's folder but its small record; what went."""
-    task = record.task
-    gone = dict(removed_in(removal, folder))
-    files.emptied(removal, folder)
-    if not gone:
-        return None
-    paths = tuple(gone)
-    return answer.Kept(
-        task=task.slug, status=task.status, files=paths, bytes=sum(gone.values())
-    )
-
-
-def removed_in(removal: files.Removal, folder: Path) -> Iterator[tuple[str, int]]:
-    """Remove each file of the task's folder but the small record: its path in the folder,
-    and its bytes."""
-    for path in files_in(removal, folder):
-        shown = path.relative_to(folder).as_posix()
-        size = None if rules.kept(shown) else removal.removed(path)
-        if size is not None:
-            yield shown, size

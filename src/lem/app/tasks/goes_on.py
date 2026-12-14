@@ -55,9 +55,9 @@ def placed(
 
 
 def gathered(where: places.Workspace, record: Record) -> tuple[carry.Taken, str]:
-    """The files the resume carries, read whole, and the new task's slug; refused when
-    retention folded the dropped task while they were read (it removes the files after the
-    fold), so no successor goes on from half its files."""
+    """The files the resume carries, read whole, and the new task's slug; refused when the
+    dropped task's record holds the summary of a fold, which the retention of a release before
+    made (it removed the files after the fold), so no successor goes on from half its files."""
     slug, ask = record.task.slug, record.task.ask
     taken = carry.taken(places.task_folder(where.state, slug))
     if ending.summarized(tasks.read(where.state, slug)):

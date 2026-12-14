@@ -1,8 +1,9 @@
 """The proofs of the owner's word on a merge in his name and on his answer to the review's stop
 (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2; criteria 2 to 6):
 one whole sentence of a message he typed in the session (`--typed`), after the pull request was
-proposed in a task's session, or any time before in a session that holds no task, which is then
-his standing word; or his reply in the task's Inbox thread that picks Merge on Lem's merge
+proposed in a task's session, or any time before in a session that holds no task and that Lem's
+session-start hook marked as one with no task at its first start, which is then his standing
+word; or his reply in the task's Inbox thread that picks Merge on Lem's merge
 question (`--reply`). The merged pull request, its one commit and the task's record show his
 whole message, or his reply, and its time. Each case first imports the record of his word that
 the change adds (`lem.records.owner_word`), which it reads on the task's record: on the code
@@ -196,6 +197,7 @@ def test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows(
 
     made = shop(tmp_path, monkeypatch)
     talk = in_session(made, monkeypatch, None)
+    talk.marked(minutes(-80), "startup", None)
     message = (
         "You are in charge now. Monitor the board for merges and approve in my name."
     )

@@ -17,20 +17,33 @@ task's session sets it, `claude_launch.launch_words`, `codex_launch`), so that n
 `LEM_TASK` nor a missed line of the record makes a task's session read as one with no task
 (decision 24). Such a session proves only
 an act on its own task, and only with a message after the moment Lem put the act to him. A session
-that neither names holds no task: there any message of his proves a merge, as his standing word
-(criterion 5), and every other act still takes its moment.
+that nothing names holds no task: there any message of his proves a merge, as his standing word
+(criterion 5), when Lem marked the session as one with no task (below), and every other act still
+takes its moment.
+
+A session also holds the task that Lem named in its own transcript, which stays after the task's
+folder is gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4;
+criterion 4): Lem's launch line and the session-start hook's marks (`model/owner/placed.py`, read
+by `adapters/claude_placed.py` and `adapters/codex_talk.py`).
+A name written before the task that holds its slug now opened holds the earlier, gone task of
+that slug, which no act names. So the old session of a deleted task, opened again with no
+`LEM_TASK`, proves no act of another task. And the standing word needs a session that Lem placed
+as one with no task, by the mark of its first start before any prompt: in a session
+with no task and no such mark, as each one started before the mark, a merge is proved only by
+his reply in the task's Inbox thread (`unplaced`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.adapters import claude_typed, codex_talk
+from lem.adapters import claude_placed, claude_typed, codex_talk
 from lem.kernel.errors import Refusal
+from lem.model.owner import placed
 from lem.model.owner.sentences import sentence_of
 from lem.records.owner_word import OwnerWord, shown
-from lem.store import sessions
+from lem.store import sessions, task_file
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from lem.app.owner.word import Act
@@ -49,10 +62,7 @@ def typed_word(
 ) -> OwnerWord:
     """His word that the sentence `quote` proves for `act`, from the session `environ` names, in
     the workspace whose state folder is `state`."""
-    tasks = held(state, environ)
-    if tasks and act.task not in tasks:
-        raise other_task(act, tasks)
-    standing = not tasks and act.kind == "merge"
+    standing = standing_word(act, state, environ)
     since = None if standing else act.since
     turns = tuple(
         said for said in own_turns(environ) if since is None or said.at > since
@@ -61,6 +71,22 @@ def typed_word(
     if word is None:
         raise unheard(act, quote, since, len(turns))
     return word
+
+
+def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
+    """Whether the session `environ` names gives his standing word for `act`: a merge, in a
+    session that holds no task and that Lem marked as one with no task at its first start.
+    Refused for an act of a task the session does not hold, and for a merge in a session of no
+    task that Lem did not mark so."""
+    placing = placing_of(environ)
+    named = placed.held(placing, opened(state, placing))
+    tasks = held(state, environ) | named
+    if tasks and act.task not in tasks:
+        raise other_task(act, tasks)
+    standing = not tasks and act.kind == "merge"
+    if standing and not placing.free:
+        raise unplaced(act)
+    return standing
 
 
 def newest(turns: tuple[Said, ...], quote: str, *, standing: bool) -> OwnerWord | None:
@@ -86,6 +112,20 @@ def held(state: Path, environ: Mapping[str, str]) -> frozenset[str]:
     named = environ.get("LEM_TASK", "").strip()
     on_record = recorded(state, session_of(environ))
     return frozenset({named} - {""}) | on_record
+
+
+def opened(state: Path, placing: placed.Placing) -> dict[str, Moment]:
+    """The moment each task that the names of `placing` name opened, for each such task whose
+    record reads now. A folder whose record does not read gives no moment, so that its name
+    holds the task of its slug: the proof is refused for any other task all the same."""
+    found: dict[str, Moment] = {}
+    for slug in sorted({name.task for name in placing.names}):
+        try:
+            records = task_file.named(state, (slug,))
+        except Refusal:
+            continue
+        found.update((record.task.slug, record.task.opened) for record in records)
+    return found
 
 
 def session_of(environ: Mapping[str, str]) -> str:
@@ -114,12 +154,35 @@ def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
     """The messages he typed in the session, Claude Code's or, in a Codex thread's shell with
     no Claude Code session id, the Codex thread's; or a refusal that says where to run the
     command when Lem cannot read the session."""
-    codex = environ.get("CODEX_THREAD_ID") and not environ.get("CLAUDE_CODE_SESSION_ID")
-    reader = codex_talk.own_turns if codex else claude_typed.own_turns
+    reader = codex_talk.own_turns if codex(environ) else claude_typed.own_turns
+    return session_read(reader, environ)
+
+
+def placing_of(environ: Mapping[str, str]) -> placed.Placing:
+    """What Lem wrote about its task into the session, Claude Code's or the Codex thread's; or
+    a refusal that says where to run the command when Lem cannot read the session."""
+    reader = codex_talk.placing if codex(environ) else claude_placed.placing
+    return session_read(reader, environ)
+
+
+def session_read[Read](
+    reader: Callable[[Mapping[str, str]], Read],
+    environ: Mapping[str, str],
+) -> Read:
+    """What `reader` reads of the session `environ` names; its refusal with the fix that says
+    where to run the command."""
     try:
         return reader(environ)
     except Refusal as refusal:
         raise Refusal(refusal.code, refusal.why, FIX) from refusal
+
+
+def codex(environ: Mapping[str, str]) -> bool:
+    """Whether the command runs in a Codex thread's shell: a thread id and no Claude Code
+    session id."""
+    return bool(environ.get("CODEX_THREAD_ID")) and not environ.get(
+        "CLAUDE_CODE_SESSION_ID"
+    )
 
 
 def other_task(act: Act, tasks: frozenset[str]) -> Refusal:
@@ -131,6 +194,20 @@ def other_task(act: Act, tasks: frozenset[str]) -> Refusal:
         f"{act.task}: {act.what} is refused",
         f"run it from the session of {act.task} with his words there, or give the id of his "
         f"reply in the Inbox thread of {act.task} with --reply",
+    )
+
+
+def unplaced(act: Act) -> Refusal:
+    """The refusal of a typed word for a merge in a session that Lem did not place as one with
+    no task when it started: his standing word holds only in such a session."""
+    return Refusal(
+        "owner-word-unplaced",
+        "this session holds no task, and Lem did not mark it as a session with no task when "
+        "it started (a session started before that mark, or the session of a task whose "
+        f"folder is gone): the owner's words in it prove no merge, so {act.what} is refused",
+        f"give the id of the owner's reply in the Inbox thread of {act.task} with --reply, "
+        "or run it with his words from the session of the task or from a session he started "
+        "after Lem's mark",
     )
 
 

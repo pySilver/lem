@@ -1,7 +1,7 @@
 """The owner's line of one run of retention, and the server's log line of its hourly run
-(`project.cmd_prune` and `serve.prune_line` on `main`): what the fold of the old tasks and the
-removal of the old folders did, then the counts of the tasks, files and bytes of the cut of the
-young ended tasks."""
+(`project.cmd_prune` and `serve.prune_line` on `main`): the old ended tasks deleted whole with
+their lines in the two logs, those a live step still needs, and the removal of the old folders,
+then the counts of the tasks, files and bytes of the cut of the young ended tasks."""
 
 from typing import TYPE_CHECKING
 
@@ -18,15 +18,16 @@ MEGABYTE = 1_000_000
 def said(run: Pruned) -> str:
     """What the run did, or would do."""
     verb = "would remove" if run.dry_run else "removed"
-    replace = "would replace" if run.dry_run else "replaced"
+    delete = "would delete" if run.dry_run else "deleted"
+    keep = "would keep" if run.dry_run else "kept"
     day = clock.minute(run.before)[:10]
     size = run.bytes / MEGABYTE
     return (
-        f"{verb} {run.files} files of {len(run.tasks)} ended tasks with nothing new since "
-        f"{day}, so that each keeps only its small record (its record, its sessions, its "
-        f"request and the aside of a park), {replace} the {run.entries} journal entries of "
-        f"{len(run.summarized)} such tasks with one summary each, and {verb} "
-        f"{len(run.folders)} old folders and copies, {size:.1f} MB{cut_said(run)}"
+        f"{delete} {len(run.deleted)} ended tasks with nothing new since {day} whole, "
+        f"{run.files} files, with their {run.lines} lines of settled.jsonl and "
+        f"merge-line.jsonl, {keep} {len(run.needed)} such tasks whole that a live step "
+        f"still needs, and {verb} {len(run.folders)} old folders and copies, "
+        f"{size:.1f} MB{cut_said(run)}"
     )
 
 
@@ -44,11 +45,12 @@ def cut_said(run: Pruned) -> str:
 
 
 def quiet(run: Pruned) -> bool:
-    """Whether the run removed, folded, skipped and failed nothing: the server logs no line
-    for it. A file removed counts when it was empty too."""
+    """Whether the run deleted, removed, skipped and failed nothing: the server logs no line
+    for it. A file removed counts when it was empty too, and a task a live step keeps does
+    not, so that a task kept for weeks fills no log."""
     cut = run.cut
-    counts = (run.files, run.bytes, run.entries, cut.files, cut.bytes)
-    lists = (run.folders, run.skipped, run.failed)
+    counts = (run.files, run.bytes, run.lines, cut.files, cut.bytes)
+    lists = (run.deleted, run.folders, run.skipped, run.failed)
     return not any(counts) and not any(lists)
 
 

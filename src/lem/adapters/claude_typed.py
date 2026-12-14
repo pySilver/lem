@@ -11,7 +11,8 @@ of 2026-12-07) is no words of his, and is left out.
 
 The proof of his typed word on a command in his name reads the same turns of the session the
 command runs in, whatever folder they name and at any moment (`own_turns`): the session is the
-command's own, and the moment is the proof's to judge.
+command's own, and the moment is the proof's to judge. What Lem wrote there about the session's
+task, `claude_placed` reads.
 """
 
 from typing import TYPE_CHECKING

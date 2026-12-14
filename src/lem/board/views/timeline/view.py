@@ -11,8 +11,8 @@ makes its own rows from the feed's output, which the Activity keeps as it is: a 
 the command, its result and its run's start, with its last line in a closed fold; a new round of
 the landing says why the checks run again; a refused run's end gives its reason.
 
-A task whose journal retention folded into one summary has neither: its tab says that they went
-with its events, and links to its Artifacts.
+A task whose journal the retention of a release before folded into one summary has neither: its
+tab says that they went with its events, and links to its Artifacts.
 """
 
 from typing import TYPE_CHECKING, NamedTuple

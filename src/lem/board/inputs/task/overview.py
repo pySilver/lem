@@ -1,5 +1,5 @@
 """The tab Overview of a task, `/HOST/WORKSPACE/tasks/SLUG`: its cards in their order; and what
-a task whose events became one summary (`lem prune`) says in their place."""
+a task whose events the `lem prune` of a release before made one summary says in their place."""
 
 from lem.board.inputs.explainer import Explainers
 from lem.board.inputs.parts import Input, Link

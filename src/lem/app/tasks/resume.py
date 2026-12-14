@@ -2,8 +2,9 @@
 
 A parked task comes back as it was. A dropped task goes on in a new task: from its breaker's
 handoff, or, when it was dropped under the release stop of an older Lem, as a new request on
-this release. A dropped task whose journal retention folded into its summary is refused with its
-ask: the files a new task would go on from are gone.
+this release. A dropped task whose journal a release before folded into its summary is refused
+with its ask: the files a new task would go on from are gone. A dropped task that nobody resumed
+is deleted whole after `state.keep_days`, and then no task of its name is there to resume.
 """
 
 from typing import TYPE_CHECKING
@@ -12,7 +13,6 @@ from lem.app.tasks import goes_on, park, ports, release, where
 from lem.app.tasks.worktree import made
 from lem.kernel.errors import Refusal
 from lem.model.task import claim, ending, resumes
-from lem.records.decisions import Breaker, Taken
 from lem.records.holds import BreakerHold, Parked, ReleaseHold
 from lem.settings.load import settings_of
 from lem.store import places, tasks
@@ -21,14 +21,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.record import Record
-
-
-def waiting_breaker(record: Record) -> Breaker | None:
-    """The newest breaker of the task that no help of the owner's answered."""
-    decisions = record.task.decisions
-    helped = {one.breaker for one in decisions if isinstance(one, Taken)}
-    breakers = [one for one in decisions if isinstance(one, Breaker)]
-    return next((one for one in reversed(breakers) if one.id not in helped), None)
 
 
 def refusal(record: Record, why: str) -> Refusal:
@@ -47,14 +39,14 @@ def dropped(where: places.Workspace, record: Record) -> park.Resumed:
     if ending.summarized(record):
         raise refusal(
             record,
-            "was dropped long ago: its journal became one summary past state.keep_days, "
-            "and the files a new task would go on from are gone",
+            "was dropped long ago: an earlier release of Lem kept only its small record past "
+            "state.keep_days, and the files a new task would go on from are gone",
         )
     tracker = settings_of(where.checkout).settings.tracker
     kind = tracker.kind if tracker else None
     if isinstance(record.task.hold, ReleaseHold):
         return goes_on.as_request(where, record, kind)
-    breaker = waiting_breaker(record)
+    breaker = resumes.waiting_breaker(record.task)
     handoff = places.task_folder(where.state, record.task.slug) / "handoff.md"
     if breaker is None or not handoff.is_file():
         raise refusal(

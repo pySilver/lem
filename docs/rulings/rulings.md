@@ -380,7 +380,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A page that needs his read is a short, beautiful explainer with charts, made with
   plannotator-visual-explainer at the criteria, a changed criterion, a breaker and each pull
   request, and nowhere else unless he asks, and kept in the task with its Markdown for agents
-  inside.** "Walls of text are boring and causes blind accepts"; "Every stage where my approval is
+  inside until the task goes after `state.keep_days`.** "Walls of text are boring and causes blind accepts"; "Every stage where my approval is
   needed - I want visual explaination to be used". The board shows a task's one current page (a
   decision's that waits for him, else a landed task's page of its merged commit, else the newest,
   labeled "last proposal" while a new round runs) and keeps the others in an "Earlier pages" fold;
@@ -417,6 +417,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   `.lem/settings.local.toml`, not in `machine.toml`. (2026-11-21, 2026-12-05)
 - **A task's folder keeps a file only when a later step of Lem reads it.** "Artifacts in general
   should be thinner unless its proven value for other Agents and processes". (2026-12-13)
+- **An ended task goes whole after `state.keep_days`, its folder and its lines in `settled.jsonl`
+  and `merge-line.jsonl`, unless a live step still needs it.** "We will wipe whole tasks history
+  after `state.keep_days`. It's not an issue tracker". A live step: a feature that has not ended,
+  a task, or a drop its breaker can still resume, that waits for it, the red base it repairs, a
+  resumed task that goes on from its drop, and a worktree that git still lists. (2026-12-13)
 - **`[tracker]` has one key**, `kind`: the team comes from the ticket's id, the agent reads the
   team's statuses by their type, and a connection that fails points to Linear's MCP help page.
   (2026-11-18, 2026-11-19)

@@ -3,7 +3,12 @@ before is read in the form this release writes where the two differ (`night_form
 release stop of an older Lem is read gone (`old_stop.py`), and so is a hold that waits for a
 release of Lem older than the one that runs (`release_wait.py`). A body that does not decode as a
 record of this release is the fault `Unread` (`unread.py`), whose fix is the repair by the task's
-own session."""
+own session.
+
+A task folder that went away between the list of `tasks/` and the read of its record (the
+prune's rename of an ended task out of `tasks/`, `store/retention/wipe.py`) is no task, as one
+that was never listed (`present`); a folder that is there with no record that reads is damaged,
+and refused, as before."""
 
 from typing import TYPE_CHECKING
 
@@ -106,6 +111,24 @@ def required(path: Path) -> Record:
         ) from error
 
 
+def present(path: Path) -> Record | None:
+    """The record of `path`, or None when its folder holds no task now: it went away after the
+    list that named it. Refused as `required` refuses when the folder is there and its record
+    does not read."""
+    try:
+        return required(path)
+    except Refusal:
+        if published(path):
+            raise
+        return None
+
+
+def every(state: Path) -> tuple[Record, ...]:
+    """The record of each task folder of `state` that holds a task when it is read, or the
+    refusal of the first one that does not read (`tasks.every`)."""
+    return tuple(filter(None, map(present, paths(state))))
+
+
 def named(state: Path, slugs: Iterable[str]) -> tuple[Record, ...]:
     """The records of the tasks `slugs` names that exist, for a decision about one task that
     reads only the tasks it names; refused when one of them does not read."""
@@ -114,4 +137,4 @@ def named(state: Path, slugs: Iterable[str]) -> tuple[Record, ...]:
         if places.SLUG.fullmatch(name) and name not in valid:
             valid.append(name)
     paths = (places.task_folder(state, slug) / RECORD for slug in valid)
-    return tuple(map(required, filter(published, paths)))
+    return tuple(filter(None, map(present, filter(published, paths))))

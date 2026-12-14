@@ -8,12 +8,16 @@ proof; these hold the rest of each rule:
 - which session holds a task, by its record or by `LEM_TASK` (decision 24), and the moment of
   each act: a word before it counts only as a standing word of a session of no task, and only for
   a merge (criteria 3 and 5);
+- the session of a deleted task, which its launch line or the session-start hook's mark still
+  names, and a session with no mark at its first start, which gives no standing word
+  (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4; criterion 4);
 - his reply, which proves only his own message in the thread of Lem's question, after Lem put the
   act to him (criterion 4);
 - the question his reply answers, bound to the tip of the merge, the round of the review's stop,
   or the breaker, as the board's record of the Inbox holds it (criterion 4, decision 30).
 """
 
+import json
 import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -21,7 +25,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from fakes.owner_turns import Session
+from fakes.owner_turns import NO_TASK_MARK, STAMP, Session
 from fakes.plannotator import FakePlannotator
 from fakes.records import MOMENT
 from lem.addons.inbox import asked_for, store
@@ -36,9 +40,11 @@ from lem.ports.plannotator_messages import Put
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.sessions import SessionLine
 from lem.store import places, sessions
-from unit.task.spaces import workspace
+from unit.task.spaces import made, workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.addons.inbox.records import Stored
     from lem.app.owner.word import Kind
 
@@ -93,7 +99,9 @@ def act(kind: Kind = "merge", task: str = SLUG, pick: str | None = "Merge") -> A
 
 # How the session names its task (by its record, `LEM_TASK`, both, or neither), the act, the
 # minute he typed his words at, and the refusal's code, or the word taken: `standing`, or
-# `word` for his word since the act's moment.
+# `word` for his word since the act's moment. A session that names neither has no launch line,
+# since a launch line names a task, and the hook's mark of a session with no task at its first
+# start, since only that mark gives the standing word.
 SESSIONS = [
     pytest.param("record", act(), -20, "owner-word-typed", id="record-only-before"),
     pytest.param("lem-task", act(), -20, "owner-word-typed", id="lem-task-only-before"),
@@ -115,7 +123,10 @@ def test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_an
 ) -> None:
     state = workspace(tmp_path / "shop").state
     talk = Session(config=tmp_path / "claude", cwd=tmp_path / "shop", task=SLUG)
-    talk.launched(minutes(-60))
+    if names == "neither":
+        talk.marked(minutes(-60), "startup", None)
+    else:
+        talk.launched(minutes(-60))
     talk.typed(minutes(typed_at), f"I read the diff. {WORDS}")
     if names in {"record", "both"}:
         talk.recorded(state, minutes(-60))
@@ -135,6 +146,146 @@ def test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_an
         then == "standing",
     )
     assert word.message == f"I read the diff. {WORDS}"
+
+
+DELETED = "old-fix"
+ELSE = "other-task"
+MERGE_IT = "Merge it."
+
+
+def merge(task: str) -> Act:
+    """The merge of `task` that Lem put to the owner at `MOMENT`."""
+    return act(task=task)
+
+
+def gone_session(tmp_path: Path, task: str | None) -> tuple[Session, Path]:
+    """A Claude Code session of the task `task` (None for one of no task) in a workspace with
+    no folder of it, and the workspace's state folder."""
+    state = workspace(tmp_path / "shop").state
+    talk = Session(config=tmp_path / "claude", cwd=tmp_path / "shop", task=task)
+    return talk, state
+
+
+def no_task_named(talk: Session) -> dict[str, str]:
+    """The environment of the session's Bash tool with no `LEM_TASK`: an old agterm session
+    of the task opened again."""
+    environ = talk.environ()
+    environ.pop("LEM_TASK", None)
+    return environ
+
+
+def test_criterion_4_the_launch_line_of_a_deleted_task_holds_that_task(
+    tmp_path: Path,
+) -> None:
+    """The folder of `old-fix` is gone and its old session has no `LEM_TASK`: the launch line
+    still names `old-fix`, so "Merge it." typed there proves no merge of `other-task`; and
+    once a new `old-fix` opens after that launch, the line names the earlier task of the slug,
+    so it proves no merge of the new one either."""
+    talk, state = gone_session(tmp_path, DELETED)
+    talk.launched(minutes(-60))
+    talk.typed(minutes(20), MERGE_IT)
+    environ = no_task_named(talk)
+    assert not places.task_folder(state, DELETED).exists()
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+    assert refused.value.code == "owner-word-other-task"
+
+    made(places.workspace(tmp_path / "shop"), DELETED, opened=MOMENT)
+    for task in (ELSE, DELETED):
+        with pytest.raises(Refusal) as again:
+            word_typed.typed_word(merge(task), MERGE_IT, state=state, environ=environ)
+        assert again.value.code == "owner-word-other-task", task
+
+
+def test_criterion_4_the_hooks_mark_of_a_deleted_task_holds_it_after_a_clear(
+    tmp_path: Path,
+) -> None:
+    """A conversation that `/clear` started in the pane of `old-fix` has no launch line: the
+    session-start hook's mark of `old-fix` names the task, so "Merge it." typed there proves no
+    merge of `other-task` after the folder is gone."""
+    talk, state = gone_session(tmp_path, DELETED)
+    talk.marked(minutes(-60), "clear", DELETED)
+    talk.typed(minutes(20), MERGE_IT)
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(
+            merge(ELSE), MERGE_IT, state=state, environ=no_task_named(talk)
+        )
+    assert refused.value.code == "owner-word-other-task"
+
+
+def opened_unmarked(talk: Session, first: str) -> None:
+    """What a conversation that `/clear` started before this release holds before a resume:
+    a prompt the owner typed, nothing, a prompt with a picture and no text, or a task's
+    notification, sent while a turn ran; none of them with a mark."""
+    at = minutes(-60)
+    if first == "typed":
+        talk.typed(at, "look at the export of the notes")
+    picture = {"type": "image", "source": {"type": "base64", "data": "iVBORw0KGgo="}}
+    pictured = {
+        "type": "user",
+        "timestamp": at.strftime(STAMP),
+        "sessionId": talk.claude,
+        "promptId": "prompt-picture",
+        "turnOrigin": "human",
+        "origin": {"kind": "human"},
+        "message": {"role": "user", "content": [picture]},
+    }
+    notified = {
+        "type": "attachment",
+        "timestamp": at.strftime(STAMP),
+        "sessionId": talk.claude,
+        "attachment": {
+            "type": "queued_command",
+            "prompt": "<task-notification>done</task-notification>",
+            "commandMode": "task-notification",
+            "origin": {"kind": "task-notification", "producer": "session-task"},
+        },
+    }
+    written = {"picture": pictured, "notification": notified}.get(first)
+    if written is not None:
+        talk.write(written)
+
+
+@pytest.mark.parametrize("first", ["typed", "nothing", "picture", "notification"])
+def test_criterion_4_a_session_unmarked_at_its_first_start_gives_no_standing_word(
+    tmp_path: Path, first: str
+) -> None:
+    """A session with no mark at its first start, as one started before this release, that a
+    later resume marks as one with no task, whatever it held before: Lem cannot place it, so his
+    typed "Merge it." proves no merge, also after the act's moment, and the refusal names his
+    reply in the task's Inbox thread as the proof. The resume's mark is no first start's, also
+    as the transcript's first line."""
+    talk, state = gone_session(tmp_path, None)
+    opened_unmarked(talk, first)
+    talk.marked(minutes(-30), "resume", None)
+    talk.typed(minutes(20), MERGE_IT)
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(
+            merge(ELSE), MERGE_IT, state=state, environ=no_task_named(talk)
+        )
+    assert "--reply" in refused.value.fix
+    assert ELSE in refused.value.fix
+
+
+@pytest.mark.parametrize("source", ["startup", "resume"])
+def test_criterion_4_a_mark_the_hook_printed_as_json_is_a_first_start_by_its_own_start(
+    tmp_path: Path, source: str
+) -> None:
+    """Lem's hook prints JSON when it has a line for the owner (an update not yet reloaded):
+    Claude Code keeps the mark in a record that names no source, after the record of the same
+    hook that names it. His "Merge it.", typed before the act in a session of no task, is his
+    standing word when that start is a startup, and proves nothing when it is a resume."""
+    talk, state = gone_session(tmp_path, None)
+    talk.marked(minutes(-60), source, None, printed=True)
+    talk.typed(minutes(-20), MERGE_IT)
+    environ = no_task_named(talk)
+    if source == "resume":
+        with pytest.raises(Refusal) as refused:
+            word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+        assert refused.value.code == "owner-word-unplaced"
+        return
+    word = word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+    assert (word.quote, word.standing) == (MERGE_IT, True)
 
 
 # A Codex lead's rollout (`tests/fixtures/codex/rollout-typed-and-queued.jsonl`): Lem's launch
@@ -215,6 +366,134 @@ def test_his_answer_typed_in_a_codex_leads_terminal_proves_his_word_and_lems_lin
             act(task=OTHER), CODEX_TYPED, state=state, environ=environ
         )
     assert other.value.code == "owner-word-other-task"
+
+
+# The kind of a Codex message that holds a hook's context, and how Codex writes a moment.
+HOOKED = "hooks.additional_context"
+CODEX_STAMP = "%Y-%m-%dT%H:%M:%S.%fZ"
+
+
+def codex_row(at: datetime, kind: str, payload: Mapping[str, object]) -> str:
+    """One record of a Codex rollout, as the CLI writes it."""
+    return json.dumps(
+        {"timestamp": at.strftime(CODEX_STAMP), "type": kind, "payload": payload}
+    )
+
+
+def codex_turn(at: datetime, turn: str, trigger: str = "user") -> str:
+    """The start of the turn `turn`, which the owner's input started, or the `trigger` that
+    started it."""
+    started = {"turn_id": turn, "turn_trigger": trigger}
+    payload = {"type": "task_started", "turn_id": turn, "turn_attribution": started}
+    return codex_row(at, "event_msg", payload)
+
+
+def codex_said(at: datetime, turn: str, words: str, *, hooked: bool = False) -> str:
+    """A text of the turn `turn`: one the owner typed, or, when `hooked`, the context of
+    the session-start hook, which Codex keeps as a `developer` message."""
+    kind, role, source = (
+        (HOOKED, "developer", "harness") if hooked else ("user.text", "user", "user")
+    )
+    block = {"type": "input_text", "text": words}
+    return codex_input(at, turn, role, ((block, kind),), source)
+
+
+def codex_input(
+    at: datetime,
+    turn: str,
+    role: str,
+    blocks: tuple[tuple[Mapping[str, str], str], ...],
+    source: str,
+) -> str:
+    """A message of the turn `turn` in the role `role`, each of its `blocks` with its kind of
+    content, and `source` the provenance of each."""
+    meta = {
+        "turn_id": turn,
+        "content_item_kinds": [kind for _, kind in blocks],
+        "content_item_metadata": [{"provenance": {"type": source}} for _ in blocks],
+    }
+    payload = {
+        "type": "message",
+        "role": role,
+        "content": [block for block, _ in blocks],
+        "internal_chat_message_metadata_passthrough": meta,
+    }
+    return codex_row(at, "response_item", payload)
+
+
+def codex_thread(tmp_path: Path, rows: list[str]) -> dict[str, str]:
+    """The environment of a shell in the Codex CLI thread whose rollout holds `rows` after
+    its header, with no `LEM_TASK`: no process holds the rollout, as after a resume in a new
+    process, so its first prompt reads as one of unknown origin (`codex_start.typed_first`)."""
+    home = tmp_path / "codex"
+    day = home / "sessions" / "2026" / "12" / "10"
+    day.mkdir(parents=True)
+    meta = {"id": THREAD, "source": "cli", "thread_source": "user"}
+    header = codex_row(minutes(-90), "session_meta", meta)
+    rollout = day / f"rollout-2026-12-10T22-11-11-{THREAD}.jsonl"
+    rollout.write_text("\n".join((header, *rows)) + "\n", encoding="utf-8")
+    return {"HOME": str(tmp_path), "CODEX_HOME": str(home), "CODEX_THREAD_ID": THREAD}
+
+
+def codex_opening(first: str) -> list[str]:
+    """The first turn of a Codex thread of a deleted task, before a resume: a prompt the owner
+    typed, whose origin a new process cannot tell (`unseen`), one the mailbox queued, a picture,
+    or a goal, each before any mark; or the mark of a session with no task before his prompt."""
+    at = minutes(-60)
+    asked = codex_said(at, "t1", "look at the export of the notes")
+    picture = {"type": "input_image", "image_url": "data:image/png;base64,iVBORw0KGgo="}
+    pictured = (
+        ({"type": "input_text", "text": "<image>"}, "user.text"),
+        (picture, "user.image"),
+    )
+    goal = {"type": "input_text", "text": '<codex_internal_context source="user_goal">'}
+    openings = {
+        "unseen": [codex_turn(at, "t1"), asked],
+        "queued": [codex_turn(at, "t1", "queue"), asked],
+        "image": [
+            codex_turn(at, "t1"),
+            codex_input(at, "t1", "user", pictured, "user"),
+        ],
+        "goal": [
+            codex_turn(at, "t1", "goal"),
+            codex_input(at, "t1", "user", ((goal, "user.goal"),), "harness"),
+        ],
+        "mark": [
+            codex_turn(at, "t1"),
+            codex_said(at, "t1", NO_TASK_MARK, hooked=True),
+            asked,
+        ],
+    }
+    return openings[first]
+
+
+@pytest.mark.parametrize("first", ["unseen", "queued", "image", "goal", "mark"])
+def test_criterion_4_a_codex_thread_whose_first_prompt_lem_cannot_attribute_is_unmarked(
+    tmp_path: Path, first: str
+) -> None:
+    """A Codex thread of a deleted task, started before the mark by a prompt (one the owner
+    typed, whose origin a new process cannot tell, one the mailbox queued, a picture or a goal),
+    is resumed in a new process with no `LEM_TASK`: the resume's mark of a session with no task
+    is not its first start's, so "Merge it." typed there proves no merge of `other-task`. A
+    thread whose first start Lem marked as one with no task, before that prompt, keeps his
+    standing word."""
+    state = workspace(tmp_path / "shop").state
+    rows = [
+        *codex_opening(first),
+        codex_turn(minutes(20), "t2"),
+        codex_said(minutes(20), "t2", NO_TASK_MARK, hooked=True),
+        codex_said(minutes(20), "t2", MERGE_IT),
+    ]
+    environ = codex_thread(tmp_path, rows)
+    if first == "mark":
+        word = word_typed.typed_word(
+            merge(ELSE), MERGE_IT, state=state, environ=environ
+        )
+        assert (word.quote, word.standing) == (MERGE_IT, True)
+        return
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+    assert refused.value.code == "owner-word-unplaced", first
 
 
 QUESTION = f":::question\nMerge the pull request of {SLUG}?\n\n- [ ] Merge\n- [ ] Not now\n:::\n"

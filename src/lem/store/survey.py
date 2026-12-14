@@ -9,6 +9,10 @@ record with the stamp its file had, and parses again only a file whose stamp mov
 wrote it. A record whose file does not read is read again at each read, so it reads as fresh
 as a read of its own would. It lists the folder `tasks/` again only when that folder's stamp
 moved, and stamps each record's file at every read.
+
+A task folder that went away between the list and the read (the prune's rename of an ended task
+out of `tasks/`) is no task in either read, never one whose record does not read
+(`task_file.present`).
 """
 
 import stat
@@ -51,8 +55,14 @@ def records(state: Path) -> Survey:
         try:
             found.append(task_file.read(path))
         except Fault, OSError:
-            unread.append(path.parent.name)
+            unread.extend(damaged(path))
     return Survey(tuple(found), tuple(unread))
+
+
+def damaged(path: Path) -> tuple[str, ...]:
+    """The slug of the record path `path` that did not read, when its folder still holds a
+    task; none when the folder went away after the list."""
+    return (path.parent.name,) if task_file.published(path) else ()
 
 
 @dataclass
@@ -71,15 +81,16 @@ class Parsed:
             try:
                 found.append(self.read(path, stamp))
             except Fault, OSError:
-                unread.append(path.parent.name)
+                unread.extend(damaged(path))
         return Survey(tuple(found), tuple(unread))
 
     def every(self, state: Path) -> tuple[Record, ...]:
         """What `tasks.every` gives for `state`, each file whose stamp moved parsed again: a
         record that does not read is read once more, and refused in the words of
-        `task_file.required`."""
+        `task_file.required`, or left out when its folder went away after the list."""
         listed = self.stamped(state)
-        return tuple(self.required(path, stamp) for path, stamp in listed)
+        found = (self.present(path, stamp) for path, stamp in listed)
+        return tuple(filter(None, found))
 
     def stamped(self, state: Path) -> list[Stamped]:
         """The record path of each task folder of `state` that holds a task, as
@@ -109,13 +120,13 @@ class Parsed:
         self.listing = None if stamp is None else (stamp, found)
         return found
 
-    def required(self, path: Path, stamp: Stamp | None) -> Record:
-        """The record of `path`, whose file had the stamp `stamp`, or the refusal of a step
-        that needs it."""
+    def present(self, path: Path, stamp: Stamp | None) -> Record | None:
+        """The record of `path`, whose file had the stamp `stamp`; None when its folder went
+        away after the list, else the refusal of a step that needs it."""
         try:
             return self.read(path, stamp)
         except Fault, OSError:
-            return task_file.required(path)
+            return task_file.present(path)
 
     def read(self, path: Path, stamp: Stamp | None) -> Record:
         """The record of `path`, whose file had the stamp `stamp` just now, kept while that

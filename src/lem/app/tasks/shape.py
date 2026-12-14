@@ -3,6 +3,12 @@ queue and what waits for the owner (`model/task/read.py`), and the first line it
 
 The place of the question of a hold the read puts (the session in a talk, the Inbox otherwise) is
 read in the same write (`model/asks/place.py`, `hold_placed`).
+
+The read of the tasks its queue names and the write that names them run under the workspace lock
+(`store/workspace.py`), which the hourly prune holds over its last check of what a live step needs
+and the rename of an ended task's folder: either the read writes first and the prune sees the queue
+wait for the task, or the prune moves the task out first and the read is refused with no task.
+The lock comes before the task's lock, which `tasks.update` takes inside it.
 """
 
 from functools import partial
@@ -14,7 +20,7 @@ from lem.app.tasks import alone_read, first_line, read_checks, read_facts, relea
 from lem.kernel import clock
 from lem.model.task import first_line as opening
 from lem.model.task import read as reading
-from lem.store import places, tasks
+from lem.store import places, tasks, workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,20 +39,24 @@ def shaped(
     owner_wrote: bool = False,
 ) -> Record:
     """Record the read of the task `slug`, with what it keeps of the read before
-    (`read_facts.shape_of`), and give its record as written."""
+    (`read_facts.shape_of`), and give its record as written; the read of the tasks it names and
+    its write hold the workspace lock."""
     where = places.workspace(folder)
     record = release.checked(where.state, slug)
-    parts = read_checks.checked(where, record, queue)
-    words = first_line.gathered(where, record.task)
-    whole = read_facts.shape_of(
-        where, record, shape, (queue, parts), owner_wrote=owner_wrote
-    )
-    return tasks.update(
-        where.state,
-        slug,
-        partial(read_with_line, shape=whole, ask=(queue, parts, clock.now(), words)),
-        record.revision,
-    )
+    with workspace.held(where.state):
+        parts = read_checks.checked(where, record, queue)
+        words = first_line.gathered(where, record.task)
+        whole = read_facts.shape_of(
+            where, record, shape, (queue, parts), owner_wrote=owner_wrote
+        )
+        return tasks.update(
+            where.state,
+            slug,
+            partial(
+                read_with_line, shape=whole, ask=(queue, parts, clock.now(), words)
+            ),
+            record.revision,
+        )
 
 
 def read_with_line(

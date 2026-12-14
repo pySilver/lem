@@ -109,8 +109,9 @@ A session can also be cut off between the two: the server took a comment, and th
 written down yet. So each comment of Lem's ends with a line of its own, `lem: SLUG landed`,
 `lem: SLUG dropped` or `lem: SLUG answered`, and before a comment is posted, `list_comments` on the ticket is read for
 that line. When it is there, the comment was posted: write the step down and post nothing. A
-status change needs no such line, because a ticket that already has the status is left as it
-is.
+comment that ends with `lem: SLUG landed` counts only when it also names this task's pull request
+or landed range ("land", step 1). A status change needs no such line, because a ticket that
+already has the status is left as it is.
 
 ## start
 
@@ -126,11 +127,15 @@ When the task's lead starts (`stages/start.md`).
 After the task's state is `landed` (`stages/land.md`), which the landing writes when the pull
 request is merged or the ready branch is on the base branch, and not before.
 
-1. Unless `commented` is written down, or a comment on the ticket ends with `lem: SLUG landed`:
-   `save_comment` on the ticket, in plain words: what the owner gets, the pull request's address or the landed range, the
-   base branch, and the last line of each gate command. A decision Lem
-   took alone is written as Lem's ("decided without the owner: ..."), never as his. Its last
-   line is `lem: SLUG landed`. Then write the step `commented` down.
+1. Unless `commented` is written down, or a comment on the ticket ends with `lem: SLUG landed`
+   and names the pull request's address or the landed range that this comment gives:
+   `save_comment` on the ticket, in plain words: what the owner gets, the pull request's
+   address or the landed range, the base branch, and the last line of each gate command. A
+   decision Lem took alone is written as Lem's ("decided without the owner: ..."), never as
+   his. Its last line is `lem: SLUG landed`. Then write the step `commented` down. A comment
+   that ends with that line and names another pull request or range is the comment of an
+   earlier task of the same slug, which the prune deleted after `state.keep_days`: it does not
+   count.
 2. Unless `landed` is written down: the status of the type `completed`, as above. A ticket
    already there (an automation of Linear moves it when its pull request merges) is left as it
    is; otherwise `save_issue` with that status. Then write the step `landed` down.
@@ -176,7 +181,10 @@ own "land".
    landed is `- [x] PART: WHAT IT DOES`, and every other part is `- [ ] PART: WHAT IT DOES`, with
    ` (dropped)` or ` (answered)` at its end when it ended so. What it does is the first line of
    the part's ask. Then an empty line, and the last line `lem: NAME parts`.
-2. Read the ticket's comments. With no comment whose last line is `lem: NAME parts`, post the
+2. Read the ticket's comments. A comment counts only when its last line is `lem: NAME parts` and
+   it was made at or after the feature opened (`task.opened` in
+   `.lem/state/tasks/NAME/task.json`): an earlier one is the comment of an earlier feature of the
+   same slug, which the prune deleted after `state.keep_days`. With no such comment, post the
    text as a comment. With one, edit the first such comment to the text, and only when its text
    differs; when it is the same, write nothing. An edit replaces what was there, a change a
    person made by hand too: tell the owner that the comment was written again from the records.

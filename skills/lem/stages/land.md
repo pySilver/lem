@@ -27,8 +27,12 @@ agent of a step). `/lem land`, typed by the owner for a task that is `open`, is 
 it: `stages/land-owner.md`, with `--by owner` and his line as its proof, as he typed it:
 `--typed "/lem land"`, or `--typed "/lem land SLUG"` when he named the task. Typed as
 `/lem land SLUG` in a session that holds no task, that session runs step 8 with
-`--typed "/lem land SLUG"` and then `lem session wake SLUG --why merged`. Typed in the session of
-another task, it proves nothing for this one: say so in one line, and name this task's session.
+`--typed "/lem land SLUG"` and then `lem session wake SLUG --why merged`. When Lem refuses that
+proof with `owner-word-unplaced` (no session-start mark placed the session as one with no task),
+say so in one line, name the task's session, where his typed word counts, and wait: on his reply
+that picks Merge in the task's Inbox thread, run step 8 with `--reply ID` in place of `--typed`.
+Typed in the session of another task, it proves nothing for this one: say so in one line, and
+name this task's session.
 
 GitHub tells nobody when the owner merges or closes a pull request there. The board's server asks
 it, runs `lem land merged SLUG` and the cleanup of step 9, and wakes this session

@@ -2,7 +2,9 @@
 `after` name (`model/task/read.py`), and, for a read whose wait is the owner's yes to the
 criteria, a `criteria.md` that his Inbox would read with a code fence left open
 (`model/criteria/inbox_fences.py`): the fast track's criterion for a request someone else wrote and
-a lead's doubt reach him through this wait."""
+a lead's doubt reach him through this wait. The caller holds the workspace lock over this check
+and the read's write (`shape.py`), so a task the queue names is one the hourly prune has not
+moved out, and it sees the read's queue at its own last check."""
 
 from typing import TYPE_CHECKING
 

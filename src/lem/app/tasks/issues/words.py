@@ -37,17 +37,26 @@ def what_changed(state: Path, record: Record) -> str:
     return outcome or first_sentence(task.ask or task.slug)
 
 
+def pull_head(record: Record) -> str | None:
+    """How the line of the task's pull request starts, its address whole up to the comma after
+    it, so that it tells the task's own pull request from one whose address only starts the
+    same; None when no pull request is on record."""
+    landing = record.landing
+    pull = landing.pull if landing else None
+    return None if pull is None else f"The pull request: {pull.url},"
+
+
 def pull_line(record: Record) -> str:
     """The pull request, green or not green when it was proposed, or the task's state when
     none is on record."""
     landing = record.landing
-    pull = landing.pull if landing else None
-    if landing is None or pull is None:
+    head = pull_head(record)
+    if landing is None or head is None:
         said = first_line(record)
         return f"No pull request is on record; the task's state says: {said}."
     green = landing.proposed is not None and landing.proposed.green
     verdict = "green" if green else "not green"
-    return f"The pull request: {pull.url}, {verdict} when it was proposed."
+    return f"{head} {verdict} when it was proposed."
 
 
 def landed(state: Path, record: Record) -> str:

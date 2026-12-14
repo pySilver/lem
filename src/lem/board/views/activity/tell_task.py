@@ -1,6 +1,6 @@
 """The feed's words of a task's own entries: a move of its state, an act of the owner, and the
-summary retention folded its journal into (`describe`, `acted_head` and `summary_said` on
-`main`)."""
+summary that the retention of a release before folded its journal into (`describe`,
+`acted_head` and `summary_said` on `main`)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -39,7 +39,8 @@ ACTED = MappingProxyType(
 SUMMARY_HEAD = "Its events became one summary"
 SUMMARY_SAID = (
     "{events} in one event that keeps the task's status, its end and its pull request: "
-    "nothing of the task happened for state.keep_days days after its end"
+    "an earlier release of Lem folded them when nothing of the task happened for "
+    "state.keep_days days after its end"
 )
 
 

@@ -143,5 +143,6 @@ def update_held(folder: Path, record: Record, change: Change) -> Record:
 
 
 def every(state: Path) -> tuple[Record, ...]:
-    """Every task record, or a refusal before a decision gets an incomplete set."""
-    return tuple(map(task_file.required, task_file.paths(state)))
+    """Every task record, or a refusal before a decision gets an incomplete set; a folder that
+    went away between the list and the read is no task (`task_file.every`)."""
+    return task_file.every(state)

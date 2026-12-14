@@ -248,7 +248,11 @@ background and a wake-up from the board's server.
   refusal of it, the stop, the breaker, the ask): his word from before does not count, and the
   question to him says so. A session that holds a task proves only an act of that task. Two
   exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
-  from a session that holds no task takes his standing word typed there before. With `--reply`, a
+  from a session that holds no task takes his standing word typed there before, but only when
+  Lem's session-start mark placed the session as one with no task at its first start; in any
+  other session of no task, Lem refuses his typed word for a merge (`owner-word-unplaced`), and
+  the proof is `--reply ID`. A session holds the task that its launch line or a mark names also
+  after that task's folder is gone. With `--reply`, a
   decision's `--chose` is the option he picked, as its label says: on a breaker, its question; on
   no breaker, the ask of the task whose message his reply answers, or one whole sentence of his
   note on his answer to it, with case, spaces and the end mark left out: his Yes to the criteria

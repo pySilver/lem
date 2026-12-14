@@ -1,9 +1,10 @@
 """A duty of the board server: the hourly keeping of the state folder (`serve.prune_once` on
 `main`): what `lem prune` does, at the server's first tick for the workspace and then each
-SECONDS, with the days of `state.keep_days`: the fold of the old tasks, the cut of the young
-ended tasks to their permitted files, and the removal of the old folders (`app/retention/`). A
-run that removed, folded, skipped and failed nothing says nothing; any other run is one line in
-the server's log, with the tasks, files and bytes of the cut, each skip and each failure.
+SECONDS, with the days of `state.keep_days`: the whole wipe of the old ended tasks that no live
+step needs, the cut of the young ended tasks to their permitted files, and the removal of the
+old folders (`app/retention/`). A run that deleted, removed, skipped and failed nothing says
+nothing; any other run is one line in the server's log, with the tasks, files and bytes of the
+cut, each skip and each failure.
 """
 
 from datetime import timedelta

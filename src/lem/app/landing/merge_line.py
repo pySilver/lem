@@ -10,23 +10,23 @@ more at 19; an agent that sets the order is worth its cost when this file shows 
 with three or more waiting.
 
 A writer appends a line end, the JSON and a line end in one `os.write`, so two writers never
-mix their bytes; a reader skips an empty line and a damaged one.
+mix their bytes, under the log's short lock, which the prune's removal of a deleted task's lines
+takes too (`store/task_logs.py`); a reader skips an empty line and a damaged one.
 """
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.kernel import files
 from lem.records.base import Frozen, Moment, Sha, Slug
 from lem.records.landing.merge import Merger
-from lem.store import guard
+from lem.store import guard, task_logs
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-LINE = "merge-line.jsonl"
+LINE = task_logs.MERGE_LINE
 
 
 class Waited(Frozen, frozen=True, kw_only=True):
@@ -43,9 +43,9 @@ class Waited(Frozen, frozen=True, kw_only=True):
 
 
 def noted(state: Path, waited: Waited) -> None:
-    """Append one merge's line to the state folder's file."""
+    """Append one merge's line to the state folder's file, under the log's lock."""
     guard.writable(state)
-    files.append_frame(state / LINE, msgspec.json.encode(waited))
+    task_logs.appended(state, LINE, msgspec.json.encode(waited))
 
 
 def read(state: Path) -> tuple[Waited, ...]:
