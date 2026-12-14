@@ -411,8 +411,8 @@ above:
   keeps the first block.
 - **Question 6**, decision 15, by the experts (Fable and GPT 6.3 Astra, both B, after the
   personas' C met two confirmed breaks in the dialectic): B. The feature's first round judges
-  every removed row, the parts' rows too (task 5). Not green by Lem's rule: a pick that the
-  dialectic or the experts settled carries its story.
+  every removed row, the parts' rows too (task 5). Experts of two families keep the pull request
+  green; the decision carries its story.
 - **Question 7**, decision 13, by the gate (checkable): C. Step 8's example takes the opening
   `removed test`, and `Group.shown` stays as today (tasks 4 and 5).
 - **Question 9**, decision 11, by the gate (cheap): A, the plan as the talk left it. A wrong pick
