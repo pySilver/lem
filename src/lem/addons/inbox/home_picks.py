@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 import httpx
 
-from lem.addons.inbox import client, digest_store, door, effects, notes
+from lem.addons.inbox import client, door, effects, notes
 from lem.addons.proposals import review_picks, review_sent
 from lem.addons.scan import picks
 from lem.kernel.errors import Fault, Refusal
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 STEP = "the owner's picks on the scan's review"
-SAID = digest_store.Said()
+SAID = notes.Said()
 
 
 def step(
