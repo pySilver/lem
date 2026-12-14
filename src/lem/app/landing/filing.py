@@ -109,8 +109,8 @@ def decided(
     """The places of the findings `--fixed` and `--seen` record, which `decide` reads as
     given, then the place of each waiting defect; or the first refusal, raised."""
     marks = marked(context, shelf, flags)
-    seen = filed(context.record, places=marks, written=())
-    placed = filing.decide(seen, context.world, shelf, flags)
+    record = filed(context.record, places=marks, written=())
+    placed = filing.decide(record, context.world, shelf, flags)
     if isinstance(placed, Refusal):
         raise placed
     return replace(placed, filed=(*marks, *placed.filed))

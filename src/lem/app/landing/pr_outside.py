@@ -122,13 +122,11 @@ def seen(landing: Landing, fixed: str) -> Lines:
     return tuple(dict.fromkeys(lines))
 
 
-def defects_of(landing: Landing, places: Places | None = None) -> Iterator[Finding]:
+def defects_of(landing: Landing, places: Places) -> Iterator[Finding]:
     """Each defect outside the change of each review that someone answered, and each should
     of the change over the bar whose place in `places` is seen."""
     seen_places = {
-        finding
-        for finding, place in (places or {}).items()
-        if place.disposition == "seen"
+        finding for finding, place in places.items() if place.disposition == "seen"
     }
     for review in landing.reviews:
         if review.answered:
