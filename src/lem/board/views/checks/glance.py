@@ -9,7 +9,9 @@ board draws the page, in this order:
    and who merged the change or who merges it: the owner once the merge waits for him (a merge
    review that calls him, a refusal by GitHub or by Lem's rules; `model/owner/merging.py`),
    while his approval stands or a reason of his holds the merge; who asked for a merge that
-   GitHub's queue holds; else who acts on the proposal;
+   GitHub's queue holds; else who acts on the proposal; while the owner's repair at the merge call
+   of the proposed tip runs, that nobody merges it, and that a builder makes his repair or that it
+   waits for what it should change (`repair_step`);
 3. the exceptions in view: a refused run's reason, each command that did not pass, a stop before
    the first command, a must-fix of the newest round, and a proposal that is not green with its
    reasons;
@@ -57,6 +59,14 @@ MERGES = MappingProxyType(
     {"merger": "The merge agent merges it", OWNER: "You merge it"}
 )
 FOLD = "Every round of the review, and the proposal"
+# The icon of the merge's step.
+MERGE_ICON = "code-pull-request"
+# The step of the merge while the owner's repair at the merge call of the proposed tip runs
+# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3), and what
+# it waits for: its builder, or his words of what to repair.
+REPAIRING = "Nothing merges it while your repair runs"
+REPAIRS = "a builder makes your repair, then one review round reads it"
+ASKS = "your repair waits for what it should change, in the task's thread"
 
 
 def glance_of(world: World, seen: Seen, run: checks_result.RunResult | None) -> Glance:
@@ -154,7 +164,7 @@ def merge_step(seen: Seen) -> Step:
             label=MERGED[merged.by],
             sub=f"on `{short(merged.commit)}`",
             look="done",
-            icon="code-pull-request",
+            icon=MERGE_ICON,
         )
     status = seen.record.task.status
     if status in {"answered", "dropped"}:
@@ -162,13 +172,26 @@ def merge_step(seen: Seen) -> Step:
     proposed = landing.proposed if landing else None
     if proposed is None:
         return Step(label="Merge", sub="after the proposal")
-    return merges_step(actor_of(seen, proposed))
+    return repair_step(seen) or merges_step(actor_of(seen, proposed))
+
+
+def repair_step(seen: Seen) -> Step | None:
+    """The step of the merge while the owner's repair at the merge call of the proposed tip
+    has not ended (`merging.repairing`): no merge of that tip is anyone's, and a builder makes
+    his repair, or the repair waits for his words of what to repair, in his look; None while
+    none runs."""
+    repair = merging.repairing(seen.merge_look())
+    if repair is None:
+        return None
+    if repair.what is None:
+        return Step(label=REPAIRING, sub=ASKS, look="you", icon=MERGE_ICON)
+    return Step(label=REPAIRING, sub=REPAIRS, icon=MERGE_ICON)
 
 
 def merges_step(actor: str) -> Step:
     """The step of who merges the proposed change, in the owner's look when it is he."""
     look: Look = "you" if actor == OWNER else "quiet"
-    return Step(label=MERGES[actor], look=look, icon="code-pull-request")
+    return Step(label=MERGES[actor], look=look, icon=MERGE_ICON)
 
 
 def actor_of(seen: Seen, proposed: Proposed) -> str:
