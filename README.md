@@ -11,8 +11,8 @@ Come back to a reviewed pull request.
 
 ## The problem
 
-A lone coding agent writes the code, tests it and calls it done. You become the only reviewer,
-and every doubt waits for you.
+When one coding agent writes, tests and approves its own code, you are the only reviewer.
+You also have to settle every question.
 
 With Lem, a second agent reviews the change.
 
@@ -23,18 +23,13 @@ With Lem, a second agent reviews the change.
 
 ## How Lem helps
 
-- **[The criteria](https://pysilver.github.io/lem/docs/when-lem-needs-you/#your-yes-to-the-criteria)**:
-  after the interview, the build waits for your yes.
-- **[The build](https://pysilver.github.io/lem/docs/flow/#the-standard-track)**: then one agent writes
-  the code, and another writes the tests.
-- **[The models](https://pysilver.github.io/lem/docs/settings/#seats)**: one model family can build,
-  and another can review.
-- **[The pull request](https://pysilver.github.io/lem/docs/pull-request/)**: it says green or not
-  green, and lists each decision Lem made for you.
-- **[The merge](https://pysilver.github.io/lem/docs/merge/)**: Lem merges a safe green change when
-  your settings permit it.
-- **[The board](https://pysilver.github.io/lem/docs/board/)**: it shows what waits for you. Answer in
-  [the Inbox](https://pysilver.github.io/lem/docs/phone/#answer-from-the-inbox), also on your phone.
+- After the interview, Lem waits for you to approve [the criteria](https://pysilver.github.io/lem/docs/when-lem-needs-you/#your-yes-to-the-criteria).
+- During [the build](https://pysilver.github.io/lem/docs/flow/#the-standard-track), one agent writes the code and another writes the tests.
+- You can choose [the models](https://pysilver.github.io/lem/docs/settings/#seats). One model family can build and another can review.
+- [The pull request](https://pysilver.github.io/lem/docs/pull-request/) says green or not green and lists each decision Lem made for you.
+- Lem can [merge](https://pysilver.github.io/lem/docs/merge/) a safe green change if your settings permit it.
+- [The board](https://pysilver.github.io/lem/docs/board/) shows what waits for you. You can answer in
+  [the Inbox](https://pysilver.github.io/lem/docs/phone/#answer-from-the-inbox), even on your phone.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/board-dark.png">
@@ -47,18 +42,18 @@ With Lem, a second agent reviews the change.
 
 | You have | You type | You get |
 | --- | --- | --- |
-| A typo | `/lem <request>` | One builder and a reviewed pull request, after your “y”. |
+| A typo | `/lem <request>` | After you answer “y”, you get one builder and a reviewed pull request. |
 | A feature | `/lem <request>` | An interview, your yes to the criteria, a reviewed pull request. |
-| No time | `/lem new <request> --auto` | A pull request that lists each decision made for you. |
+| No time | `/lem new <request> --auto` | A pull request that lists each decision Lem made for you. |
 | A Linear ticket | `/lem new ABC-12` | A pull request. The ticket moves to `completed` when the task lands. |
 
-For a developer who works alone, and for a team on Linear or GitHub Issues.
+You can use Lem alone or with a team on Linear or GitHub Issues.
 
 In Codex, type `$lem` in place of `/lem`.
 
 ## A task from start to end
 
-This brief exchange is an illustration, not a real run.
+This brief exchange is an illustration.
 
 ```text
 you  /lem the footer says Terms,
@@ -74,14 +69,14 @@ lem  The pull request is green.
      Lem merged it.
 ```
 
-**The documentation is on the site: [pysilver.github.io/lem](https://pysilver.github.io/lem/).**
+**Read the docs at [pysilver.github.io/lem](https://pysilver.github.io/lem/).**
 
 ## Install
 
-Lem is a plugin that works closely with [agterm](https://agterm.com) and runs in its sessions, and
-needs a repository on GitHub and the tools of [Install](https://pysilver.github.io/lem/docs/install/).
+The Lem plugin works closely with [agterm](https://agterm.com) and runs in its sessions.
+You need a GitHub repository and the tools in [Install](https://pysilver.github.io/lem/docs/install/).
 
-Install the app one time. Then install the plugin for Claude Code at the root of your repository:
+Run the first command once to install the app. For Claude Code, run the other two at the root of your repository.
 
 ```bash
 brew install pySilver/tap/lem
@@ -89,11 +84,10 @@ claude plugin marketplace add pySilver/lem --scope project
 claude plugin install lem@lem --scope project
 ```
 
-For Codex, do the steps of [Set up Codex](https://pysilver.github.io/lem/docs/install/#set-up-codex)
-after the first command.
+For Codex, follow [Set up Codex](https://pysilver.github.io/lem/docs/install/#set-up-codex) after the first command.
 
-Then open one of those sessions at the root of your repository, and start Claude Code or Codex in
-it. Type `/lem init` in Claude Code, or `$lem init` in Codex.
+Open an agterm session at the root of your repository. Start Claude Code or Codex.
+Type `/lem init` in Claude Code or `$lem init` in Codex.
 
 ## Guides
 
@@ -107,7 +101,7 @@ The source of each page is a file of [`docs/`](docs/).
 
 ## Develop Lem
 
-[AGENTS.md](AGENTS.md) gives the rules and the steps for a person who changes Lem itself.
+If you want to change Lem itself, follow the rules and steps in [AGENTS.md](AGENTS.md).
 
 ## License
 
