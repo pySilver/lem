@@ -38,7 +38,7 @@ import msgspec
 
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
-from lem.store import places, task_logs, tasks, workspace
+from lem.store import task_logs, tasks, workspace
 from lem.store.retention import gone, old
 from lem.store.retention.answer import Deleted, Needed
 
@@ -129,7 +129,7 @@ def held(removal: Removal) -> AbstractContextManager[object]:
     """The workspace lock, or nothing in a dry run."""
     if removal.dry:
         return nullcontext()
-    return locks.held(places.locks_folder(removal.top) / workspace.LOCK)
+    return workspace.held(removal.top)
 
 
 def checks_of(

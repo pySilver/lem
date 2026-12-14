@@ -43,7 +43,7 @@ from lem.records.owner_word import OwnerWord, shown
 from lem.store import sessions, task_file
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from lem.app.owner.word import Act
@@ -155,16 +155,22 @@ def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
     no Claude Code session id, the Codex thread's; or a refusal that says where to run the
     command when Lem cannot read the session."""
     reader = codex_talk.own_turns if codex(environ) else claude_typed.own_turns
-    try:
-        return reader(environ)
-    except Refusal as refusal:
-        raise Refusal(refusal.code, refusal.why, FIX) from refusal
+    return session_read(reader, environ)
 
 
 def placing_of(environ: Mapping[str, str]) -> placed.Placing:
     """What Lem wrote about its task into the session, Claude Code's or the Codex thread's; or
     a refusal that says where to run the command when Lem cannot read the session."""
     reader = codex_talk.placing if codex(environ) else claude_placed.placing
+    return session_read(reader, environ)
+
+
+def session_read[Read](
+    reader: Callable[[Mapping[str, str]], Read],
+    environ: Mapping[str, str],
+) -> Read:
+    """What `reader` reads of the session `environ` names; its refusal with the fix that says
+    where to run the command."""
     try:
         return reader(environ)
     except Refusal as refusal:
