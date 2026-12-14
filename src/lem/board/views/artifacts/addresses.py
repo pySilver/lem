@@ -40,8 +40,8 @@ def tab_href(world: World, slug: str, path: str | None = None) -> Href:
 
 
 def list_href(world: World, slug: str) -> Href:
-    """The list of all the files of task `slug` on the tab Artifacts, with no file shown, over
-    the page's view."""
+    """The tab Artifacts of task `slug` with its fold "All files" open and no file named, so
+    that a wide screen shows the file the tab opens on beside it, over the page's view."""
     tab = tab_href(world, slug)
     joint = "&" if "?" in tab else "?"
     return f"{tab}{joint}{LIST_KEY}={LIST_VALUE}"
