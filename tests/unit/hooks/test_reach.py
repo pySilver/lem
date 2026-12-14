@@ -14,6 +14,9 @@ session started is the event's `agent_id`.
 Criteria 1 to 4 of `docs/plans/2026-12-13-the-reach-rule-recognizes-the-checkout-in-either-case.md`
 hold the rule where letter case does not tell two names apart: the main checkout, the task's
 folder and another task's worktree, named in another case, are the same places.
+
+Criterion 1 of `docs/plans/2026-12-14-start-again-with-what-was-learned.md` (task 4): `lem task
+again`, his start again of a task, is a command in the owner's name in any form.
 """
 
 import json
@@ -331,6 +334,8 @@ def his_commands(made: Session) -> tuple[str, ...]:
         # (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 2).
         f'lem land repair {SLUG} --tip {TIP} --typed "repair it: the legend shows twice"',
         f'lem land repair {SLUG} --none "the legend shows once already"',
+        f'lem task again {SLUG} --typed "Start again."',
+        f"lem task again {SLUG} --ask",
     )
 
 

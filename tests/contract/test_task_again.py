@@ -502,6 +502,25 @@ def test_criterion_4_changes_in_the_old_worktree_refuse_it_by_name_and_spend_his
     refused(again(capsys, made, "--typed", "Start again."))
     assert kept(made) == cleaned
     assert not made.has(NEW)
+
+    # A commit on a detached HEAD in the old worktree: the worktree is in use, and its removal
+    # would lose that commit.
+    run_git(made.worktree, "checkout", "--quiet", "--detach")
+    write(made.worktree, {"export/part_7.py": b"PART = 7\n"})
+    run_git(made.worktree, "add", "--all")
+    run_git(
+        made.worktree, "commit", "--quiet", "--message", "feat: part 7 on no branch"
+    )
+    detached = run_git(made.worktree, "rev-parse", "HEAD")
+    held = kept(made)
+    made.typed("Start again.")
+    refusal = refused(again(capsys, made, "--typed", "Start again."))
+    assert refusal["code"] == "in-use", refusal
+    assert kept(made) == held
+    assert run_git(made.worktree, "rev-parse", "HEAD") == detached
+    assert not made.has(NEW)
+    run_git(made.worktree, "checkout", "--quiet", BRANCH)
+
     started(capsys, made)
     assert made.record().task.status == "dropped"
 
@@ -521,6 +540,18 @@ def test_criterion_5_its_open_pull_request_closes_with_a_comment_that_names_the_
         shown = made.forge.pulls[PULL]
         made.forge.pulls[PULL] = replace(shown, queued="the merge queue")
     words = asked_first(capsys, made)
+    if queued:
+        # A removal from the queue that GitHub does not carry out: the read back finds the
+        # request still queued, and nothing is closed, so no merge can come after the drop.
+        unqueue = made.forge.unqueue
+        monkeypatch.setattr(made.forge, "unqueue", lambda number: None)
+        refusal = refused(again(capsys, made, "--typed", words))
+        assert refusal["code"] == "again-queued", refusal
+        pull = made.forge.pulls[PULL]
+        assert (pull.state, pull.queued) == ("open", "the merge queue"), pull
+        assert made.forge.closes == []
+        assert made.record().task.status == "open"
+        monkeypatch.setattr(made.forge, "unqueue", unqueue)
     done(again(capsys, made, "--typed", words))
     pull = made.forge.pulls[PULL]
     assert (pull.state, pull.merge_commit) == ("closed", None)

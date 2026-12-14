@@ -148,8 +148,14 @@ def commented(forge: LocalForge, words: list[str]) -> object:
 
 def posted(forge: LocalForge, number: int, words: list[str]) -> object:
     """What gh prints for `pr comment`: the comment's text, with the picture `--attach` names
-    appended at its end, as gh does with an attachment the text does not name."""
-    attached = option(words, "--attach") or ""
+    appended at its end, as gh does with an attachment the text does not name; with no
+    picture, the text alone, which the comments list as the forge's own login gives it."""
+    attached = option(words, "--attach")
+    if attached is None:
+        forge.comment_ids += 1
+        said = Comment(id=forge.comment_ids, body=body_of(words), author=forge.login)
+        forge.notes.setdefault(number, []).append(said)
+        return forge.url(number)
     picture, _, alt = attached.partition("#")
     shown = f"![{alt}](https://github.com/user-attachments/assets/{Path(picture).name})"
     body = f"{body_of(words)}\n\n{shown}"
@@ -365,6 +371,9 @@ def one_pull(forge: LocalForge, state: State, number: int, words: list[str]) -> 
         return merged(forge, state, number, words)
     if words[1] == "comment":
         return posted(forge, number, words)
+    if words[1] == "close":
+        forge.close_pull(number, None)
+        return ""
     raise Unanswered("gh", f"unknown command {' '.join(words)}")
 
 
