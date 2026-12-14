@@ -1,7 +1,8 @@
 """The backlog as the board server keeps it between its pages: its items read again only when a
-file their read reads moved, the items of both folders and each file an item's `where` names
-(`read.py`). A page's read of the whole backlog took 9.7 ms of a panel's 113 ms on the owner's
-board (measured 2026-12-01); a page with nothing moved takes a `stat` of each of those files.
+file their read reads moved, the items of the backlog folder and each file an item's `where`
+names (`read.py`). A page's read of the whole backlog took 9.7 ms of a panel's 113 ms on the
+owner's board (measured 2026-12-01); a page with nothing moved takes a `stat` of each of those
+files.
 
 Each stamp is read before the items it stands for, so a write between the two leaves the kept
 stamp older than the items, and the next page reads them again. The files an item names come
@@ -51,9 +52,7 @@ class Shelf:
             shelved = reading.read(checkout, place, now)
             self.kept = (stamp, shelved.entries)
             return shelved
-        return Shelved(
-            folder=place.backlog, reviewer=reading.REVIEWER, entries=before[1], read=now
-        )
+        return Shelved(folder=place.backlog, entries=before[1], read=now)
 
 
 def shelved(checkout: Path, ask: Ask) -> Shelved:
@@ -64,17 +63,16 @@ def shelved(checkout: Path, ask: Ask) -> Shelved:
 
 
 def stamp_of(checkout: Path, folder: str, entries: Iterable[Entry]) -> Stamp:
-    """The stamp of the backlog's items in `folder` and the reviewer's, and of each file that
-    an item of `entries` names in its `where`."""
+    """The stamp of the backlog's items in `folder`, and of each file that an item of
+    `entries` names in its `where`."""
     found = map(stamped, paths(checkout, folder, entries))
     return tuple(sorted(filter(None, found)))
 
 
 def paths(checkout: Path, folder: str, entries: Iterable[Entry]) -> Iterator[Path]:
-    """The files the read of the backlog reads: the items of both folders, and the file each
+    """The files the read of the backlog reads: the items of `folder`, and the file each
     item's `where` names."""
-    for each in (folder, reading.REVIEWER):
-        yield from (checkout / each).glob(reading.PATTERN)
+    yield from (checkout / folder).glob(reading.PATTERN)
     for entry in entries:
         named = (entry.where or "").partition(":")[0].strip()
         if named:

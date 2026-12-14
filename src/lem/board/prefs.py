@@ -38,8 +38,10 @@ HERE = "Lem-Agterm"
 NATIVE = re.compile(r"\b(Turbo|Hotwire) Native\b")
 # The columns a fold may name (`board_model.LANE` on `main`).
 COLUMNS = ("you", "build", "checks", "done")
-# The backlog's groups the owner may open or fold, by their keys (`views/backlog/view.py`).
-SHELVES = ("reviewer", "yes", "later", "unset", "no")
+# The backlog's groups the owner may open or fold, by their keys (`views/backlog/groups.py`). A
+# cookie that names a key outside them (`reviewer`, the group of an older release) reads as one
+# that does not name it.
+SHELVES = ("yes", "later", "unset", "no")
 
 
 class Prefs(msgspec.Struct, frozen=True, kw_only=True):

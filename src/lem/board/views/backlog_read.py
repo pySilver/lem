@@ -1,6 +1,6 @@
-"""The backlog as the views read it (`board.backlog` on `main`): the items of the backlog folder
-and the reviewer's items of the state folder, each with its head, its title and text, and
-whether the place in the code it names is still there.
+"""The backlog as the views read it (`board.backlog` on `main`): the items of the backlog folder,
+each with its head, its title and text, and whether the place in the code it names is still
+there.
 
 A file that does not read is an item that says so, never a backlog that stops.
 """
@@ -9,14 +9,12 @@ from lem.records.base import Frozen, Moment
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
-    """One item: its path from the main checkout's root, its key on the page (the file's stem,
-    `-STEM` for a reviewer's item), whether it is the reviewer's, its head's `worth`, `where`
-    and `added`, its title and text, why its `where` no longer resolves, and why it does not
-    read."""
+    """One item: its path from the main checkout's root, its key on the page (the file's stem),
+    its head's `worth`, `where` and `added`, its title and text, why its `where` no longer
+    resolves, and why it does not read."""
 
     path: str
     key: str
-    reviewer: bool = False
     worth: str | None = None
     where: str | None = None
     added_on: str | None = None
@@ -27,11 +25,10 @@ class Entry(Frozen, frozen=True, kw_only=True):
 
 
 class Shelved(Frozen, frozen=True, kw_only=True):
-    """The read of the backlog: its folder, the reviewer's folder, the items in the order
-    read, when, and why it did not read."""
+    """The read of the backlog: its folder, the items in the order read, when, and why it did
+    not read."""
 
     folder: str
-    reviewer: str
     entries: tuple[Entry, ...] = ()
     read: Moment
     problem: str | None = None

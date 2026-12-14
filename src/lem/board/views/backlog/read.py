@@ -1,6 +1,7 @@
 """The read of the backlog (`board.backlog` on `main`): the items of the backlog folder of the
-main checkout, and beside them the reviewer's items of its state folder, each with its head and
-whether the place in the code it names is still there.
+main checkout, each with its head and whether the place in the code it names is still there.
+It reads that folder alone: an old file of Lem's state folder (`.lem/state/backlog/`) is no item
+of the backlog.
 
 It is one of the views' reads, like `gather.py`, and changes nothing. A file that does not read
 is an entry that says why, never a read that stops.
@@ -13,7 +14,6 @@ from msgspec.structs import replace
 
 from lem.board.views.backlog import head
 from lem.board.views.backlog_read import Entry, Shelved
-from lem.store.places import STATE
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -21,8 +21,6 @@ if TYPE_CHECKING:
 
     from lem.board.views.world import Place
 
-# The reviewer's items: `.lem/state/backlog/` of the main checkout, which git never sees.
-REVIEWER = (STATE / "backlog").as_posix()
 MARKDOWN = ".md"
 PATTERN = f"*{MARKDOWN}"
 LEAVES = "the path leaves the repository"
@@ -34,30 +32,25 @@ NO_HEADING = "the heading is not in the file"
 def read(checkout: Path, place: Place, now: datetime) -> Shelved:
     """The backlog of the main checkout `checkout` at the minute `now`."""
     folder = place.backlog
-    mine = entries(checkout, folder, reviewer=False)
-    theirs = entries(checkout, REVIEWER, reviewer=True)
-    found = (*mine, *theirs)
-    return Shelved(folder=folder, reviewer=REVIEWER, entries=found, read=now)
+    return Shelved(folder=folder, entries=entries(checkout, folder), read=now)
 
 
-def entries(checkout: Path, folder: str, *, reviewer: bool) -> tuple[Entry, ...]:
-    """The items of `folder`, by name: of the backlog folder, or the reviewer's. A file named
-    `.md` alone is no item."""
+def entries(checkout: Path, folder: str) -> tuple[Entry, ...]:
+    """The items of the backlog folder `folder`, by name. A file named `.md` alone is no
+    item."""
     place = checkout / folder
     if not place.is_dir():
         return ()
     found = (path.name for path in place.glob(PATTERN))
     names = sorted(name for name in found if name != MARKDOWN)
     paths = (f"{folder}/{name}" for name in names)
-    return tuple(entry(checkout, path, reviewer=reviewer) for path in paths)
+    return tuple(entry(checkout, path) for path in paths)
 
 
-def entry(checkout: Path, path: str, *, reviewer: bool) -> Entry:
-    """The item at `path`, which may not read: a reviewer's item, in the state folder, has
-    the key `-STEM`, and an item of the backlog folder its stem."""
+def entry(checkout: Path, path: str) -> Entry:
+    """The item at `path`, which may not read, under the key of its stem."""
     stem = stem_of(path)
-    key = f"-{stem}" if reviewer else stem
-    whose = Entry(path=path, key=key, reviewer=reviewer)
+    whose = Entry(path=path, key=stem)
     try:
         raw = (checkout / path).read_text(encoding="utf-8", errors="replace")
     except OSError as error:

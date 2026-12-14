@@ -1,4 +1,5 @@
-"""The backlog items that count as work, from both folders."""
+"""The backlog items that count as work: each item of the backlog folder but those that say
+`worth: no`."""
 
 from typing import TYPE_CHECKING
 
