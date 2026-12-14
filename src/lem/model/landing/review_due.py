@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Literal
 
 from msgspec.structs import replace
 
-from lem.model.landing import carry, review_run
+from lem.model.landing import carry, owner_repair, review_run
 from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -60,25 +60,33 @@ def rounds(landing: Landing) -> tuple[Reviewed, ...]:
     )
 
 
-def counted(landing: Landing, stop: Moment | None = None) -> tuple[Reviewed, ...]:
-    """The rounds that the limit of `ROUNDS` counts: those after the task's gap round, so
-    that the fix of a gap the merge agent named gets a review of its own
-    (`model/landing/merge_gap.py`), those after the owner's newest "repair once more" at
-    the stop after review rounds that keep leaving a must-fix, so that the fix he asked for
-    gets one more round (`model/landing/stop_answer.py`), and those after the newest stop of
-    the server's run of the front for a changed tree or a red run (`stop`, the moment of its
-    line in the task's journal, `front_stop.since`), so that the changed change gets a review
-    of its own also after two rounds."""
+def since(landing: Landing, stop: Moment | None = None) -> Moment | None:
+    """The one mark after which the limits of `ROUNDS` and `SILENT_REVIEWS` count again: the
+    newest of the task's gap round, so that the fix of a gap the merge agent named gets a review
+    of its own (`model/landing/merge_gap.py`), the owner's "repair once more" answers at the stop
+    after review rounds that keep leaving a must-fix, so that the fix he asked for gets one more
+    round (`model/landing/stop_answer.py`), his repairs at the merge call that did not end with
+    no commit, so that his repair gets its round whatever rounds came before
+    (`model/landing/owner_repair.py`), and the newest stop of the server's run of the front for a
+    changed tree or a red run (`stop`, the moment of its line in the task's journal,
+    `front_stop.since`), so that the changed change gets a review of its own also after two
+    rounds. None when there is none."""
     gap = landing.gap_round
     marks = [answer.at for answer in landing.answers if answer.answer == "repair"]
+    marks.extend(owner_repair.marks(landing))
     if gap is not None:
         marks.append(gap.at)
     if stop is not None:
         marks.append(stop)
-    if not marks:
+    return max(marks) if marks else None
+
+
+def counted(landing: Landing, stop: Moment | None = None) -> tuple[Reviewed, ...]:
+    """The rounds that the limit of `ROUNDS` counts: those after the mark of `since`."""
+    mark = since(landing, stop)
+    if mark is None:
         return rounds(landing)
-    since = max(marks)
-    return tuple(one for one in rounds(landing) if one.at > since)
+    return tuple(one for one in rounds(landing) if one.at > mark)
 
 
 def after_merge(landing: Landing) -> Landing:
@@ -95,12 +103,13 @@ def after_merge(landing: Landing) -> Landing:
 
 
 def silent_run(landing: Landing, stop: Moment | None = None) -> int:
-    """How many attempts in a row, the newest last, no source answered; with `stop`, the
-    moment of the newest stop of the server's run of the front for a changed tree or a red run
-    (`front_stop.since`), only the attempts after it."""
+    """How many attempts in a row, the newest last, no source answered, after the mark of
+    `since` (with `stop`, the moment of the newest stop of the server's run of the front for a
+    changed tree or a red run, `front_stop.since`)."""
+    mark = since(landing, stop)
     count = 0
     for review in reversed(landing.reviews):
-        if review.answered or (stop is not None and review.at <= stop):
+        if review.answered or (mark is not None and review.at <= mark):
             break
         count += 1
     return count
@@ -132,6 +141,33 @@ def resolution_due(landing: Landing, world: World) -> Resolution | None:
     return found
 
 
+def repaired(landing: Landing) -> bool:
+    """Whether the owner's newest repair at the merge call that did not end with no commit has
+    no answered round of the change after it yet: the round of his repair is due."""
+    found = owner_repair.newest_open(landing)
+    if found is None:
+        return False
+    return all(one.at <= found.at for one in rounds(landing))
+
+
+def round_after(landing: Landing, accepted: Reviewed | None) -> str | None:
+    """Why the change gets a round at the least after an earlier review: a must-fix of an
+    answered review but `accepted`, the owner's newest "repair once more" at the review's stop
+    (`review_run.repairing`), or his repair at the merge call (`repaired`); None otherwise."""
+    answered = (
+        review for review in landing.reviews if review.answered and review != accepted
+    )
+    if any(review.counts.must_fix for review in answered) or review_run.repairing(
+        landing
+    ):
+        return "an earlier review found a must-fix: after its fix a round reviews the change"
+    if repaired(landing):
+        return (
+            "the owner answered the merge call with Repair: a round reviews his repair"
+        )
+    return None
+
+
 def floor(
     record: Record,
     careful: tuple[str, ...],
@@ -141,7 +177,8 @@ def floor(
 ) -> Floor:
     """The least review the change gets now, and why. A review whose findings the owner
     chose to file cannot raise its own floor. A new review after Repair gets a round,
-    also when the stopped review is in the archive."""
+    also when the stopped review is in the archive, and so does the review of the owner's
+    repair at the merge call (`repaired`)."""
     if resolution:
         kind: Literal["read", "full"] = "full" if careful else "read"
         return Floor(kind=kind, why="a builder resolved a conflict with the base")
@@ -151,17 +188,9 @@ def floor(
     tasks = None if plan is None else plan.tasks
     if tasks is not None and tasks > LARGE_AFTER:
         return Floor(kind="round", why=f"the plan has {tasks} tasks, more than three")
-    landing = record.landing or Landing()
-    answered = (
-        review for review in landing.reviews if review.answered and review != accepted
-    )
-    if any(review.counts.must_fix for review in answered) or review_run.repairing(
-        landing
-    ):
-        return Floor(
-            kind="round",
-            why="an earlier review found a must-fix: after its fix a round reviews the change",
-        )
+    after = round_after(record.landing or Landing(), accepted)
+    if after is not None:
+        return Floor(kind="round", why=after)
     return Floor(
         kind="read",
         why="nothing asks for more than one read: the diff and what each profile is for decide",

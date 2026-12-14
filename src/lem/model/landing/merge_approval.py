@@ -31,7 +31,10 @@ compared by key (`merge_approval_keys.py`), and, for an approval that his answer
 stop granted, the merge agent's newest read of the proposed tip says merge and no earlier read
 of it called him (`merge_approval_keys.merge_read`): before the first read, and after a call, it
 does not stand, so the board's server merges it in his name only on a read that says merge, and
-a call asks him (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2). An approval
+a call asks him (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2). While his
+repair at the merge call of the proposed tip has not ended, no approval of that tip stands, and
+after its end with no commit only an approval he gave after his repair stands
+(`owner_repair.held`). An approval
 with no keys (granted by Lem 0.4.9 or before, or on a proposal of those) or with keys of the
 first form, which hold no facts (Lem 0.4.10 to 0.4.12), is judged by the digest of the reasons'
 words, as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red
@@ -47,6 +50,7 @@ from lem.model.landing import (
     merge_approval_keys,
     merge_approval_why,
     merge_texts,
+    owner_repair,
 )
 from lem.records.landing.propose import OwnerMerge, Standing
 from lem.records.landing.record import Landing
@@ -64,8 +68,9 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
     """Whether his approval of this task's merge stands now, for a reader with the look
     `world` at the repository or with none, and why not when it does not."""
     landing = record.landing or Landing()
+    held = merge_approval_keys.held(landing) or owner_repair.held(landing)
     why = (
-        merge_approval_keys.held(landing)
+        held
         or merge_approval_keys.heard(record)
         or merge_approval_keys.against(record, world)
         or merge_approval_keys.merge_read(record)

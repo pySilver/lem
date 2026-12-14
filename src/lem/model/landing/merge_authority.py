@@ -16,6 +16,7 @@ from lem.model.landing import (
     merge_asked,
     merge_careful,
     merge_gap,
+    owner_repair,
 )
 from lem.model.landing.merge_approval_keys import not_green
 from lem.model.landing.review import newest
@@ -62,7 +63,10 @@ def authority(
     settings, an earlier read of the tip that called him (`kept_read.called`), which no later
     read of any base undoes, a careful request whose merge was his before a builder's
     resolution of a conflict moved its proposed tip (`kept_read.before_resolution`: his
-    approval on record then, or a read of the tip before it that called him), and, with
+    approval on record then, or a read of the tip before it that called him), the owner's
+    repair at the merge call of the proposed tip, first of all while it has not ended, when
+    nothing merges the tip, and after its builder committed nothing, when the merge of the tip
+    is his whatever the settings say now (`owner_repair.py`), and, with
     `verdict`, the read that counts on origin's base now (`kept_read.counts`: the read that
     covers it, else the read kept there), one read for the tip and that base, which an open
     gap round on the tip holds (`merge_gap.held`). A careful request is no reason by itself.
@@ -78,6 +82,7 @@ def authority(
     read = kept_read.counts(landing, world.base_tree if world else None, owners=False)
     current_land = world.rules.land if world else known.land
     found = (
+        (owner_repair.running(landing) is not None, owner_repair.HELD),
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
         (merge_careful.runs_without(record), WITHOUT),
         (record.task.owner_review is not None, REVIEWS),
@@ -96,6 +101,7 @@ def authority(
             CALLED,
         ),
         (kept_read.resolved_his(record), RESOLVED),
+        (owner_repair.ended(landing) is not None, owner_repair.ENDED),
         (verdict and (read is None or read.verdict != "merge"), CALLS),
         (verdict and merge_gap.held(landing, read), merge_gap.HELD),
     )

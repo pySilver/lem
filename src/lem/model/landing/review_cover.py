@@ -101,10 +101,11 @@ def gone_on(
     floor: review_said.Kind | None = None,
     stop: Moment | None = None,
 ) -> Held | None:
-    """The request goes on to the owner, not green: two rounds were used (after the gap round,
-    the owner's newest repair at the stop and the newest stop of the server's run of the front
-    for a changed tree or a red run, `stop`: `review_due.counted`), or two attempts in a row
-    after that stop were silent. None while another review is due."""
+    """The request goes on to the owner, not green: two rounds were used, or two attempts in
+    a row were silent, after the one mark of `review_due.since` (the gap round, the owner's
+    newest repair at the stop, his repairs at the merge call and the newest stop of the
+    server's run of the front for a changed tree or a red run, `stop`). None while another
+    review is due."""
     if floor is not None and not any(
         one.kind == floor for one in review_due.rounds(landing)
     ):

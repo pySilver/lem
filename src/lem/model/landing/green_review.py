@@ -47,7 +47,8 @@ type Cause = tuple[str, tuple[str, ...]]
 
 def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ...]:
     """The reasons of the review: none answered, two attempts after the newest answered one
-    nobody answered (`main:land.due_of`), or the must-fix and the coverage of the newest."""
+    nobody answered since the mark of `review_due.since` (`main:land.due_of`), or the must-fix
+    and the coverage of the newest."""
     landing = record.landing or Landing()
     last = newest(landing)
     stop = front_stop.since(record)
@@ -65,9 +66,10 @@ def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ..
 def fixes(
     landing: Landing, last: Reviewed, *, worded: bool, stop: Moment | None = None
 ) -> tuple[green_reason.Reason, ...]:
-    """The must-fix the newest review left, the last of two rounds after the gap round and the
-    owner's newest repair at the stop (`review_due.counted`) or not; with no words when the
-    coverage's reason names it."""
+    """The must-fix the newest review left, the last of two rounds after the one mark of
+    `review_due.since` (the gap round, the owner's newest repair at the stop, his repairs at
+    the merge call, the front's stop) or not; with no words when the coverage's reason names
+    it."""
     count = must_fix(last)
     if not count:
         return ()
