@@ -8,7 +8,8 @@ one builder of his repair, whose job is his own words; a word from before it, an
 with no note, start none (the pick asks him what to repair). When that builder commits nothing,
 `--none` ends the repair with its reason, and the merge question of the tip goes to him again
 with that reason. On the code before the change the command does not exist: each case fails on
-its exit code."""
+its exit code, but the case of criterion 5, which fails on his merge question with no reason in
+it."""
 
 from typing import TYPE_CHECKING
 
@@ -154,22 +155,25 @@ def test_criterion_5_a_repair_with_no_commit_gives_his_merge_question_back_with_
 ) -> None:
     """The builder of his repair committed nothing: `--none` ends the repair with its reason
     and the builder's span in one write; the merge of the tip is his again, and his merge
-    question comes back since that end, with the builder's reason in it."""
+    question comes back since that end, with the builder's reason in it. What the end gives
+    him is asserted first, and the exit codes after it: on the code before the change the
+    command does not exist, and the case fails on his merge question, which carries no
+    reason."""
     made = called(tmp_path, monkeypatch)
     talk = in_session(made, monkeypatch, SLUG)
     talk.typed(minutes(20), MESSAGE)
-    code, said = repair(capsys, made, "--tip", TIP, "--typed", SENTENCE)
-    assert code == 0, said
-    code, said = repair(capsys, made, "--none", NO_COMMIT)
-    assert code == 0, said
-    (found,) = repairs_of(made)
-    assert found.ended is not None, found
-    assert found.ended.why == NO_COMMIT
-    assert builders(made.record()) == [(JOB, False)]
+    begun = repair(capsys, made, "--tip", TIP, "--typed", SENTENCE)
+    ended = repair(capsys, made, "--none", NO_COMMIT)
     look = look_at(made.record())
     rows = [row for row in merges.merge_rows(look) if row.key != f"repair:{SLUG}"]
     merge = [row for row in rows if row.kind == "merge"]
     assert len(merge) == 1, rows
+    facts = RowFacts(row=merge[0], look=look, claude=None, now=merge[0].since)
+    assert NO_COMMIT in body.question(facts), (begun, ended)
+    assert begun[0] == 0, begun
+    assert ended[0] == 0, ended
+    (found,) = repairs_of(made)
+    assert found.ended is not None, found
+    assert found.ended.why == NO_COMMIT
     assert merge[0].since == found.ended.at
-    facts = RowFacts(row=merge[0], look=look, claude=None, now=found.ended.at)
-    assert NO_COMMIT in body.question(facts)
+    assert builders(made.record()) == [(JOB, False)]

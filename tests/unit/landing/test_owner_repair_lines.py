@@ -1,7 +1,7 @@
 """The round of the owner's repair at the merge in the pull request (criterion 6 of
 `docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 4): the review part
 lists, after the rounds before it, the round that read his repair, with the commit it read, his
-words and what it found; the results of the body name that round too, beside a newer one.
+words and what it found ("no must-fix"); the results of the body name that round too, beside a newer one.
 
 The story is the one of criterion 1: rounds 1 and 2 read the tip he asked to repair, `TIP`, he
 answered the merge call with Repair, and round 3 read the builder's commit `REPAIRED` with no
@@ -32,6 +32,7 @@ def test_the_round_of_his_repair_names_its_number_commit_and_his_words() -> None
     landing = landing_of(repaired(before, repair(at(3))))
     said = pr_reviews.lines(landing, "", full=False)
     assert len(said) == 4, said
+    assert "no must-fix" in said[3], said
     named = [line for line in said if SHORT in line and WHAT in line]
     assert named == [said[3]], said
     assert re.findall(r"\d+", said[3].split(SHORT)[0]) == ["3"], said
