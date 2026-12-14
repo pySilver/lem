@@ -204,18 +204,17 @@ def test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home(
     ]
 
 
-@pytest.mark.parametrize("case", ["no removal", "refused", "his file"])
+@pytest.mark.parametrize("case", ["no removal", "open", "refused", "his file"])
 def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
     tmp_path: Path, case: str
 ) -> None:
-    """C137: `repos.cleaned` keeps the task's state and its worktree when no removal was asked,
-    and the state when git refuses its worktree's removal and when a file of his is in the
-    worktrees folder as it is emptied; no branch is deleted in any case. The branch of an open
-    task is no row: two steps of `repos.cleaned` keep it, and no break of one of them removes
-    the state."""
-    slug = ENDED
+    """C137: `repos.cleaned` keeps the task's state when no removal was asked, when the task
+    is open under `--force`, when git refuses its worktree's removal, and when a file of his
+    is in the worktrees folder as it is emptied; no branch is deleted in any case."""
+    slug = OPEN if case == "open" else ENDED
     state = tmp_path / "repo" / places.STATE
-    kept = tasks.create(state, record(slug, status="dropped", branch=f"lem/{slug}"))
+    status = "queued" if case == "open" else "dropped"
+    kept = tasks.create(state, record(slug, status=status, branch=f"lem/{slug}"))
     path = places.task_folder(state, kept.task.slug) / tasks.RECORD
     before = path.read_bytes()
     trees = tmp_path / "repo" / ".lem" / "worktrees"
@@ -230,7 +229,7 @@ def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
         (trees / "notes.md").write_text("mine\n", encoding="utf-8")
     repo = repos.Repo(
         root=tmp_path / "repo",
-        open=(),
+        open=(OPEN,) if case == "open" else (),
         trees=(tree,),
         branches=(f"lem/{slug}",),
     )

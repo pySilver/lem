@@ -1,6 +1,7 @@
 """What the forge reports after a merge call, as `lem land merged` and a second `lem land merge`
 read it (`model/landing/reconcile.py`, `reconcile_queue.queued`; `merge_step.allowed`;
-`board/duties/merge.py`, `merger_of`): a queue's receipt keeps the task open, refuses a
+`board/duties/merge.py`, `merger_of`): a merge reported into another base keeps the task open
+with `target` and makes no cleanup due (C041); a queue's receipt keeps the task open, refuses a
 second merge as not due, names no merger for the server and refuses `merged` with `queued`, until
 the forge reports the merge, which `merged` records, and the cleanup is due (C042).
 
@@ -14,6 +15,7 @@ import pytest
 from lem.app.landing import merge, merge_world, merged
 from lem.app.landing import next as landing_next
 from lem.app.owner import forge
+from lem.app.tasks import where
 from lem.board.duties import merge as duty
 from lem.kernel.errors import Refusal
 from lem.model.landing.merge_asked import Asked
@@ -26,6 +28,26 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 MERGER = Asked(by="merger", via="session", subject=SUBJECT)
+
+
+def test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shop = shop_of(tmp_path, monkeypatch, TEAM.format(land="agent"), None)
+    branch = where.branch(shop.record)
+    tip = shop.git.head_of(branch)
+    shop.git.remote["release"] = shop.git.remote["main"]
+    shop.forge.retarget(1, "release")
+    shop.forge.outside_merge(1)
+    with pytest.raises(Refusal) as refused:
+        merged.run(shop.space.checkout, SLUG)
+    assert refused.value.code == "target"
+    record = shop.record
+    landing = record.landing or Landing()
+    assert (record.task.status, landing.merged) == ("open", None)
+    assert landing_next.due_of(shop.space, record).step != "clean"
+    assert shop.git.head_of(branch) == tip
+    assert where.worktree(shop.space, SLUG).is_dir()
 
 
 def test_reconcile_a_queue_receipt_keeps_the_task_until_the_forge_reports_the_merge(
