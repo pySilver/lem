@@ -27,7 +27,6 @@ Size: full, because it adds an answer to the breaker, a word of the owner, a tag
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_forge_gh.py` in `tests/contract/test_forge_gh.py` and `tests/contract/gh_standin.py`
 6. The old task ends `dropped` with a state line that names the new task, and keeps its decisions and its approved criteria: `lem task show gift-note-export` gives `dropped` and the line "started again as gift-note-export-2", and its decisions list is as before.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_again_parts.py` in `tests/unit/task/test_again_parts.py`
 7. The new task has the same ask, a record that names the old task, and a worktree from the base with no commit of the old branch: `gift-note-export-2` opens in `shaping` from `main`, and `git log main..feat/gift-note-export-2` shows no commit of the old branch.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/forge.py`
 8. The new task's directory holds `learned.md`, a short file of what the first attempt tried, what stopped it and what still holds, written from the old task's files, with or without a breaker.
