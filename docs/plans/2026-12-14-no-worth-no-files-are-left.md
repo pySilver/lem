@@ -53,15 +53,20 @@ Size: full, because the change touches the landing's filing step, the reviewer's
    item stays with `worth: no`" (`src/lem/model/landing/propose_filed.py:gone`), which commit
    278adae77 of #387 took. Add two words to `lem land file`, which run where `file` or `propose`
    is due, as `--again` does (`app/landing/filing_step.py`):
-   - `--fixed rN.M=COMMIT`: refused unless rN.M has a place `item` or `same` of this landing,
-     its item is not at the tip, and COMMIT is a commit of the task's branch (between the merge
-     base and the tip). The place becomes `Filed(disposition="seen", commit=COMMIT, line=...)`,
+   - `--fixed rN.M=COMMIT`: refused unless rN.M has a place `item` or `same` of this landing
+     whose item is not held now, and COMMIT is a commit after the tip of the review that found
+     rN.M, up to the branch's tip, that changes a path outside the backlog folder (so the commit
+     that filed or removed the item is never the fix; talk question 2). "Not held now" is one
+     rule for both words and both steps: `Holders.holds(filed_key(place))` is false, the rule
+     `propose_filed.kept` and `Shelf.holds` share, so a `same` place whose item another open
+     task's branch still adds is held, and a file the own branch adds at a landed item's path
+     holds nothing (talk question 3). The place becomes `Filed(disposition="seen", commit=COMMIT, line=...)`,
      the line ending "fixed in this change by COMMIT", which the pull request shows under "Seen,
      not filed" (decision 6: "Fixed on the way" holds only cheap defects). `pr_outside.worded`
      uses the recorded line, and `pr_outside.defects_of` takes a should of the change whose place
      is `seen`, which it drops today: the case of #387 was a should over the bar.
    - `--seen rN.M --why "REASON"`: refused unless rN.M has a place `item` or `same` of this
-     landing and its item is not at the tip, and refused with an empty reason. The place becomes
+     landing whose item is not held now (the rule above), and refused with an empty reason. The place becomes
      `Filed(disposition="seen", line=...)` with the reason after `under:`, under "Seen, not
      filed".
    Neither writes or commits a file, and neither asks Jev. Both keep the record's form: the
@@ -82,6 +87,15 @@ Size: full, because the change touches the landing's filing step, the reviewer's
    `addons/proposals/told_text.py` (`HEAD`, `refuted_of`), `told_message.py` (`message_of`) and
    `addons/scan/told.py` (`INTRO`, `message_of`), so that each names a refuted proposal with no
    item; the scan's message promises no note, since the scan's notes are never imported. The
+   night's and the retro's message promise a note on a refuted proposal only in a send that
+   `notes_open.opened` reads, one with a proposal that an undecided item names; a send whose
+   proposals were all refuted promises no note, as today no such thread is read (talk question
+   6). The existing case
+   `tests/unit/addons/flow/test_refuted_notes.py::test_his_note_on_a_refuted_proposal_whose_item_is_gone_is_kept_and_listed`
+   is this task's: its setup that finds and unlinks the refuted item
+   (`heads.refuted_items(...)[THIRD]`) goes, since no item is written, and it checks that no
+   file of the reviewer's backlog folder names THIRD; its check that the note reaches
+   `lem proposals list` stays (talk question 7). The
    item's text names the readers and the notes' store (`refuted_notes.py`). Lem 0.4.33 is the
    release before (its `src/lem/addons/proposals` and `src/lem/addons/scan` are those of 0.4.32,
    by `git diff v0.4.32 v0.4.33`). The landing removes the item itself (the task's own item).
@@ -90,7 +104,20 @@ Size: full, because the change touches the landing's filing step, the reviewer's
    - `skills/lem/stages/land.md`, step 5 (around "An item the owner does not want stays, with
      `worth: no`"): the item leaves, and `--fixed` or `--seen` records its finding; and the
      sentence that a should over the bar is "never under Seen, not filed" makes room for a
-     should whose item the change fixed or the owner set aside;
+     should whose item the change fixed or the owner set aside; before `--seen`, the session
+     logs his word as his decision, `lem decisions log SLUG --by owner` with its proof
+     (`--typed` or `--reply`), which names rN.M (talk question 5);
+   - `skills/lem/stages/land.md`, step 6, `## Left open` (and the fast track's lines before the
+     first heading, which `propose_lines.called` reads too): a should whose finding was recorded
+     with `--fixed` or `--seen` is no longer left open, so its entry leaves the notes, and the
+     pull request's "Seen, not filed" gives its line from the record; an entry kept there names
+     an item that is gone, and `propose_lines.bare` refuses it (`no-bar-call`), which is right
+     (talk question 4);
+   - `skills/lem/prompts/merge.md`, step 6 and its Call rule on "Seen, not filed": a line that
+     ends "fixed in this change by C" is checked against the diff of C, and a C that does not fix
+     that defect is a call; a line recorded with `--seen` whose finding a decision of the
+     owner's in the record names (`--by owner`) is his call, not a call of the merge agent's
+     (talk questions 2 and 5);
    - `skills/lem/prompts/landing-item.md`, step 1: the same sentence;
    - `agents/lem-builder.md`, rule 6, "The item format": "or asks an agent to file" goes, so an
      item that an agent writes says `worth: later`, and a person's own item may say `worth: no`;
