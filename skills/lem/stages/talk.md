@@ -39,8 +39,10 @@ rules:
   and how the code works today as the plan says it. Then comes a numbered list of questions from
   2, the most expensive first, each with the position of the plan it challenges, its mechanism,
   and its place (a section of the plan, or a file and symbol); number 1 is kept for a wrong
-  paragraph. Keep the list as it came, before you change anything: the next two rules are
-  checked against it.
+  paragraph. The reviewer runs its own search for each rule of the plan's `## Rules and their
+  places`: a place that part misses, or a rule the plan adds or changes and does not list, is a
+  question of that turn, whose repair adds it to the part. Keep the list as it came, before you
+  change anything: the next two rules are checked against it.
   Check the say-back before you answer: the first paragraph against the acceptance criteria, the
   second against the code of the worktree, with the task's `scout.md`, when there is one, as
   where to look. The code wins where the two differ: the scout read the main checkout before the

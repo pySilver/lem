@@ -30,11 +30,12 @@ repair, as `lem land repair` gave them, and the merge agent's review (the file i
 The pull request is open, and the tip he asked to repair merges by no route until your job ends.
 One review round reads your commit.
 
-1. Read his words, the plan's criteria, the review, and the code his words name. Repair what his
-   words name, inside the approved criteria, and nothing else, with the test that holds it where
-   rule 2 of "The rules of a test" in the tester's file gives one.
-2. When his words ask for a change that a criterion does not allow, or a choice that is not yours,
-   change nothing: stop, and say which criterion it would change. The session ends his repair
+1. Read his words, the plan's criteria, the review, and the code his words name. Name the rule his
+   words ask the code to keep, search its places, and repair each that breaks it, with its test,
+   as step 1 of `landing-findings.md` says, inside the approved criteria and nothing else. Your
+   commit's message carries that step's block, with `repair of: the owner's repair at the merge`.
+2. When his words or a place of their rule ask for a change that a criterion does not allow, or a
+   choice that is not yours, change nothing: stop, and say which criterion it would change. The session ends his repair
    with your reason, and the merge question goes back to him.
 3. Run the tests of the files you touched, and commit on the task's branch, in the project's form
    of a message, with a subject that names his repair. The checks, one review round and a fresh

@@ -84,13 +84,19 @@ met his order: go on.
    - `## How it holds the load`, when `load` in `lem criteria approved SLUG` gives numbers: a
      short paragraph of how the plan holds them at that size. The load stays in his approval:
      `lem criteria record` refuses a plan with a `## The load` part;
+   - `## Rules and their places`, only when the change adds or changes a rule the code must
+     follow, a rule two tasks share among them: each rule in one sentence, in bold; the search
+     that found its places, by three spellings and one layer up or down (its callers, its
+     readers); each place by `path` and symbol, with the task that owns it;
    - `## Tasks`: a numbered list of one to seven tasks, or more only as step 2 says, each an
      outcome a reviewer can check alone and one builder can finish in a context of its own, with
      the criteria it serves and the files it expects to touch. Point to the case that proves the
-     outcome. Name any rule two tasks must share. Leave local steps to the builder. Cite the
-     caller, permission or event order behind each shared rule or irreversible step. The landing
-     counts the numbered lines under that heading: a plan of more than three is large, gets a plan talk before any code (step 4) and a review
-     round at the least, and a plan with no such list is refused there. Mark each code task
+     outcome. Leave local steps to the builder; the places of a rule are not local, and its task
+     owns each one the part above lists. Cite the caller, permission or event order behind each
+     shared rule or irreversible step. You give the count of the numbered lines under that
+     heading to `lem task planned` (below): a plan of more than three is large, gets a plan talk
+     before any code (step 4) and a review round at the least, and a count under one is refused
+     there. Mark each code task
      "tests first" or "tests after", with its reason in one line: tests first when its criteria's
      tests can be written before its code and a red test tells its builder what to make, tests
      after when the code's shape decides where its tests belong. The tester starts by these
@@ -266,9 +272,10 @@ met his order: go on.
    review reads the code that exists.
 5. **A decision of the plan in doubt climbs the ladder, and the work goes on.** A decision the
    lead may take is logged with `--by lead` (`stages/build.md`, "A choice in the build", step 1).
-   One in doubt takes `stages/ladder.md`, whose pick is taken at once and written into the plan;
-   only a pick the breaker stops (`stages/breaker.md`) holds the task. Then go on to step 6. A
-   plan whose talk is due takes this step after the talk, for its own decisions.
+   One in doubt takes `stages/ladder.md`, whose pick is taken at once and written into the plan,
+   with the part of `## Rules and their places` of each rule or task it changes, that rule's
+   search run again; only a pick the breaker stops (`stages/breaker.md`) holds the task. Then go
+   on to step 6. A plan whose talk is due takes this step after the talk, for its own decisions.
    A question the plan talk left open climbs the ladder like any other, with the two positions as
    its facts, and the defender takes it before it stops. A design choice about a decision of the
    plan (a layer over a decision with no cite, a decision two questions named, or a changed

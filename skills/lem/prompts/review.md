@@ -17,8 +17,8 @@ branch adds to the backlog (`filed`), each defect a builder saw under the bar an
 (`seen`, its `under:` line), `lists`, the path of a JSON file beside the brief that holds
 the items of the base's backlog folder (`backlog`) and the items other open tasks' branches add
 (`elsewhere`, each with its `task`, its whole `text` and the `open` that names it; read it there,
-never in that task's branch or worktree), or null when both are empty, each file the change deleted or moved (`gone`: its `path`, and for a move the path it went `to`), `review`,
-the folder of the project's review tool, and the proof of the criteria: `proof`, one entry for
+never in that task's branch or worktree), or null when both are empty, each file the change deleted or moved (`gone`: its `path`, and for a move the path it went `to`),
+`removed` (step 7), `repairs` (step 5), `review`, the folder of the project's review tool, and the proof of the criteria: `proof`, one entry for
 each test of a criterion that passed on the branch and failed on the base (its `criterion`, its
 `command`, the `files` of its line, its exit on the base `on_base`, `printed`, the file that
 keeps the end of what it printed on the base, `branch_printed`, the same on the branch, and
@@ -160,7 +160,8 @@ none of steps 1 to 6 and none of step 7 but the proof:
 4. **Run the tool only if you chose it.** If you chose your own read, do it and go to step 5.
    Otherwise, `load-skill` the review tool and run one round over `range` with what you chose.
    You write the round's context, in the form the tool's skill gives: it holds the owner's
-   words, the criteria, the rule files (as paths to read first), `gone`, and the ask of step 7:
+   words, the criteria, the rule files (as paths to read first), `gone`, `removed`, each block of
+   `repairs` with the ask of step 5, and the ask of step 7:
    name each place where the change lowers the bar, with its file and line. Before you write
    `bar`, check each reduction a source reported, whatever its confidence. The round reads the
    worktree and writes nothing into it: the tool's own files, its output and its log go into
@@ -169,77 +170,74 @@ none of steps 1 to 6 and none of step 7 but the proof:
    user something, offers a next step or reports a status to a person, you decide and go on.
    One round at a time.
 5. **Confirm and label.** A finding counts when the code confirms it: open what it cites. Label
-   each one that counts `must-fix`, `should` or `nit`. A finding is a must-fix in one of three
-   cases, and your file names its case:
-   - *the criterion*: it breaks an approved criterion, whatever the base commit holds and
-     whatever item names it. It quotes the criterion's words, and says when the base commit has
-     the same defect.
+   each `must-fix`, `should` or `nit`. A must-fix meets one of three cases, which your file names:
+   - *the criterion*: it breaks an approved criterion, whatever the base holds or an item names.
+     It quotes the criterion, and says when the base has the same defect.
    - *the topic*: it reaches one of `topics` (step 2), and names the topic and how it reaches it.
    - *the normal use*: a person meets it in the normal use of the change, and it names the input
      of that use that fails. A board whose cards are cut at a phone's width is one; a note of
-     50,000 characters cut at 10,000, where nobody writes such a note, is not.
+     50,000 characters cut at 10,000, where nobody writes one, is not.
 
-   A confirmed secret in the change is a must-fix in every round. Give its file, line and commit.
-   Never give its value. A lowered bar whose reason does not hold, a proof judged "no", a
+   A confirmed secret in the change is a must-fix in every round. Give its file, line and commit,
+   never its value. A lowered bar whose reason does not hold, a proof judged "no", a
    `no test` reason that denies a reach and a `caught by` line that does not stand (step 7) are
-   must-fixes in every project too. For other findings a source calls must-fix
-   without an input or a criterion, look for the input yourself. If you cannot name one, it is a
-   should. A builder is never sent after a must-fix that nobody can make fail. Every other finding is a
-   `should`, or a `nit` when it is a small point. In your file each should ends with its call by
-   the bar of rule 6 of your standing rules: `under:` or `cheap:` with its reason, or `over` when
-   it passes the bar (a rare input of the normal path that loses data is one), with `open` when an item of `backlog`
-   or `elsewhere` in the file of `lists` holds it, as below. The pull request's details name each should under "Left open" with
-   that call, and Lem files an item `worth: later` for each should over the bar (step 8).
-   Read each existing test, snapshot and configuration of the tests that the diff edits against
-   the acceptance criteria. A change that makes a test weaker with no criterion that asks for it
-   (a regenerated snapshot, a lowered threshold, a mock that makes the test assert itself, an
-   expectation that now accepts more outputs or fewer cases) is a lowered bar of step 7: with no
-   reason that holds, it is in its file's must-fix (step 7), which names the test and the
-   criterion that is missing. A changed expectation that asks no less of the code (from "at
-   least one result" to "exactly one") lowers no bar: it is a should that names the test and
-   says that no criterion asks for it, unless it breaks a criterion or reaches a topic.
-   A defect of the base commit that breaks no approved criterion is no finding of this change:
-   run the input on the base to tell. List it apart, under "Outside this change", with its number
+   must-fixes too. For a finding a source calls must-fix with no input or criterion, look for
+   the input yourself; with none, it is a should. A builder is never sent after a must-fix that
+   nobody can make fail. Every other finding is a `should`, or a `nit` when small. In your file
+   each should ends with its call by rule 6 of your standing rules: `under:` or `cheap:` with its
+   reason, or `over` (a rare input of the normal path that loses data is over), with `open` when
+   an item of `backlog` or `elsewhere` holds it, as below. The pull request's details name each
+   should under "Left open" with that call, and Lem files an item `worth: later` for each should
+   over the bar (step 8).
+   Read each test, snapshot and test configuration that the diff edits against the criteria. A
+   change that makes a test weaker with no criterion that asks for it (a regenerated snapshot, a
+   lowered threshold, a mock that makes the test assert itself, an expectation that now accepts
+   more outputs or fewer cases) is a lowered bar of step 7: with no reason that holds, its file's
+   must-fix names the test and the missing criterion. A changed expectation that asks no less of
+   the code (from "at least one result" to "exactly one") lowers no bar: it is a should that
+   names the test and says that no criterion asks for it, unless it breaks a criterion or reaches
+   a topic.
+   A defect of the base that breaks no approved criterion is no finding of this change: run the
+   input on the base to tell. List it apart, under "Outside this change", with its number
    (`rN.1`, `rN.2` in the order of the list, N being `attempt`), its `where` (the file, or
    `file:symbol`, never a line number), a one-line title, the run that shows it (who meets the
-   input, how it occurs, what happens and what limits the harm), and your call on it by the bar of
-   rule 6: `over`, `under` or `cheap`, with one line of why for `under` and `cheap`, which gives
-   the reason of that call and leaves the facts in the run. Before you give the `open` of a
-   should or of a defect outside the change, read the file that `lists` in your inputs names, once in the review, and
-   check every such candidate against its two lists; when `lists` is null, no item holds any of
-   them. A review with neither a should nor a defect outside the change does not read that file.
-   When an item of the base's backlog folder already holds the defect (`backlog` in the file of
-   `lists`, each item with its path, its `where` and its title; read the item: the same `where`
-   alone is no proof), name its path as `open`; when an item of `elsewhere` holds it, give its
+   input, how it occurs, what happens and what limits the harm), and your call by rule 6: `over`,
+   `under` or `cheap`, with one line of why for `under` and `cheap`, the call's reason, never the
+   run's facts. Before you give the `open` of a should or of a defect outside the change, read
+   the file of `lists` once and check each against its two lists; when `lists` is null, no item
+   holds any of them. A review with neither a should nor a defect outside the change does not
+   read that file. When an item of the base's backlog folder already holds the defect
+   (`backlog`, each item with its path, `where` and title; read the item: the same `where` alone
+   is no proof), name its path as `open`; when an item of `elsewhere` holds it, give its
    `open`, `SLUG:PATH`: no second item is filed for it. Lem files a `worth: later` item for each
-   `over` defect that no open item holds, and for an `under` one only when the Jev model reads it over; the
-   pull request's details name each other one on a line under "Seen, not filed", and a cheap one
+   `over` defect that no open item holds, and for an `under` one only when the Jev model reads it
+   over; the pull request's details name each other one under "Seen, not filed", and a cheap one
    is fixed only by a builder that fixes a must-fix of this review, whose brief names it by its
-   number. The record's `outside` names the same defects in the same words and in the same order.
-   A defect that an earlier round of this task named (the `reads` of the brief hold them, each with
-   its number) and that you see again keeps that round's `where`, `title`, `what` and call word for
-   word, also when its run lacks those facts. A defect that breaks no approved criterion and that
-   an item this branch adds to the backlog already names (`filed` in your inputs, each item with its `where` and its title) is
-   filed already: it is no finding and no line under "Outside this change". Read the item when you
-   are not sure it is the same defect; one of another place or another run is a defect of its own.
-   A defect that a line of `seen` names is no finding, unless your own call on it is `over`: then
-   it goes under "Outside this change".
+   number. The record's `outside` names the same defects in the same words and order.
+   A defect that an earlier round of this task named (`reads` holds them, each with its number)
+   and that you see again keeps that round's `where`, `title`, `what` and call word for word,
+   also when its run lacks those facts. A defect that breaks no approved criterion and that an
+   item this branch adds to the backlog already names (`filed`, each with its `where` and title)
+   is filed already: it is no finding and no line under "Outside this change". Read the item
+   when unsure it is the same defect; one of another place or another run is a defect of its
+   own. A defect that a line of `seen` names is no finding, unless you call it `over`: then it
+   goes under "Outside this change".
 
    **A later round**, when `reads` holds an entry whose `of` is `change` and whose `answered` is
    not empty. Take the newest such entry, a silent one never: it is review M, M being its
    `attempt`, and its file `reviews/review-M.md` in the task directory holds its findings. What
    that round accepted stays: a should or a nit it labeled, a builder's reason it held, a
    decision of the plan it read and did not call a must-fix. Reopen one only when the lines it
-   rests on changed or new evidence shows it wrong, and name that evidence. A confirmed secret is
-   always a must-fix. Each remaining should and nit of that review that the code at the tip still
-   holds, your file lists again under its round and number, word for word, as carried and not
-   judged again, and it counts in `should` or `nit`. One a builder fixed is not carried, and a
+   rests on changed or new evidence shows it wrong, and name that evidence. Each remaining
+   should and nit of that review that the code at the tip still holds, your file lists again
+   under its round and number, word for word, carried and not judged again, and counted in
+   `should` or `nit`. One a builder fixed is not carried, and a
    read of a resolution carries none. When review M left no must-fix, read the whole change by
    the bar above, or only the resolution when step 1 says so. When it left one:
    - Your file opens with each must-fix of review M, one line each with its why: resolved, with
      the line of code that shows it ("must-fix 1 of round 1, the note is lost when the task
-     moves: resolved"); open, which counts in `must_fix`; or declined, your own call, when you
-     find that it meets no must-fix case above, and you name the case it no longer meets. A
+     moves: resolved"); open, which counts in `must_fix`; or declined, when it meets no must-fix
+     case above: name the case it no longer meets. A
      declined one stays a should of this round, with its why. A must-fix that an older round
      left and a later one resolved is not listed again. The must-fix of review M for lowered
      bars are judged by file, by step 7: those of one file, one or more (a review of an older
@@ -257,6 +255,12 @@ none of steps 1 to 6 and none of step 7 but the proof:
      makes a must-fix.
      Any other is a should, though a person meets it (a typo in a message), and so is a repair
      defeated only by a rare input.
+
+   **A repair's list.** Each block of `repairs` lists a repair commit's places of one `rule` (read
+   one not `in_form` by its `text`). In every round that takes this step, the first too, open
+   each place at the tip and run the block's `search` again. A place that breaks the rule, and
+   one the list missed, is a finding by the bar above, as any other. Your file gives each place
+   its verdict.
 6. **Who answered.** A source of the round that died (a usage limit, a model at capacity) is
    named with what stopped it; the round still counts, and you do not run it again for that.
    When no source answered, write the two files of step 8 all the same, `review-N.json` with
@@ -264,8 +268,8 @@ none of steps 1 to 6 and none of step 7 but the proof:
    of step 2; then say so and stop. An early read writes its two files the same way, and the
    review after the checks then reads the whole change.
 7. **The bar and the proof.** Find each place where the change lowers the bar, in any file and
-   language: a new suppression of a checker's finding (such as a comment that tells a linter to
-   skip a line), a test skipped, deleted, moved out of what runs (`gone`), left out by a setting
+   language: a new suppression of a checker's finding (a comment that tells a linter to skip a
+   line), a test skipped, deleted, moved out of what runs (`gone`), left out by a setting
    or run again until it passes, a weaker or missing assertion, a lower coverage threshold, an
    edited snapshot or test configuration. For each, find the builder's reason (`- PATH: REASON`
    under `## The bar` in the plan, or on the fast track a comment at the line or the commit's
@@ -274,15 +278,20 @@ none of steps 1 to 6 and none of step 7 but the proof:
    or with no reason found, it does not hold.
 
    Each place is one entry of `bar` (step 8), with its own verdict: one for each test deleted or
-   skipped, also when one file loses many. The must-fix of the lowered bars is one for each file
-   with an entry that does not hold, never one for each test: its `where` is the file, its title
-   is exactly "lowered bar in FILE" with the file's path, and its `what` and your file name each
-   of its entries not held, with its line where it has one.
+   skipped, also when one file loses many. `removed`, unless null, is a JSON file of each line the
+   change removes, by file; read a file with no lines, one git diffs as binary, in the diff.
+   Each test whose lines it holds, removed and not moved (a deleted file's cases, a case or a row
+   gone from a kept file), is such an entry, its `what` opening `removed test`, all in the first
+   round that gets the file. Lines of `removed` that lower no bar need no entry. The must-fix of
+   the lowered bars is one for each file with an entry that does not hold, never one for each
+   test: its `where` is the file, its title is exactly "lowered bar in FILE" with the file's
+   path, and its `what` and your file name each of its entries not held, with its line where it
+   has one.
 
    Then judge each entry of `proof`, in every review, a read of a resolution too. Each test ran
    on the base with the files of every test line laid over it; those in `overlaid` carried the
-   change onto the base. Read the end of what the test printed on the base (`printed`) beside its
-   command and its files: does that failure show that the behavior of its criterion is absent?
+   change onto the base. Read the end of what it printed there (`printed`) beside its command
+   and its files: does that failure show its criterion's behavior absent?
    Judge each entry for its own criterion, also where one command stands under two. Yes only
    when what failed is what the criterion is about: an assertion about that behavior, or a
    compile or import error that names a unit the change adds. A test of a unit the base has
@@ -291,28 +300,28 @@ none of steps 1 to 6 and none of step 7 but the proof:
    module the criterion does not name), and for a setup error that the criterion's behavior
    does not cause, a missing tool, a selector that ran no test, or an assertion about something
    else. No too when a file in `overlaid` holds a part of the change and not only the test. Say
-   why in one sentence; in doubt, no. Your verdict decides: a "no", and a test with no verdict,
-   keeps the request not green. A "no" is also a must-fix that names the criterion and its test
+   why in one sentence; in doubt, no. A "no", and a test with no verdict, keeps the request not
+   green, and a "no" is a must-fix that names the criterion and its test
    and says the repair: name on the test line the file that the base lacked for the test to
    start, take off it a file of `overlaid` that holds the change, or repair the test.
 
    Read also what the test printed on the branch (`branch_printed`): exit 0 there is no proof
    that it ran. No when it shows that the test was skipped or ran no case (a skip, no test
-   collected, deselected, a runner that says it ran nothing), with that as your why ("the test
-   was skipped on the branch"). An empty file shows neither a run nor its absence: judge that
-   test from its exits and `printed` alone. An entry with no `branch_printed` kept no branch
-   output, which is no proof: no, with that as your why. One test under two criteria is yes for
-   each only when you name the check of each and `printed` shows that check failing on the base.
+   collected, deselected, a runner that says it ran nothing), with that as your why. An empty
+   file shows neither a run nor its absence: judge that test from its exits and `printed` alone.
+   An entry with no `branch_printed` is no proof either: no, with that as your why. One test
+   under two criteria is yes for each only when you name the check of each and `printed` shows
+   that check failing on the base.
 
-   Then read each criterion whose line is `- no test: REASON` against `topics` and against the
+   Then read each criterion whose line is `- no test: REASON` against `topics` and the
    compatibility rule that the project's `AGENTS.md` names (read it in `worktree`; such a rule
    says that an older release still reads what a new one writes). Judge the change, not the
    reason's words or the plan's call: a change that renames or removes a key an older release
-   reads reaches that rule, whatever its reason says. A reason that denies a reach that is there
+   reads reaches that rule. A reason that denies a reach that is there
    is a must-fix that names the criterion and the topic or the rule. For each such criterion,
    `review-N.md` gets one line with the evidence you read and your verdict. For a criterion
-   about what a person sees, the evidence is its pictures before and after (step 1); pictures
-   that are missing with no `No picture: REASON` in its line are a must-fix. With that line, or
+   about what a person sees, the evidence is its pictures before and after (step 1); missing
+   pictures with no `No picture: REASON` in its line are a must-fix. With that line, or
    for a criterion that shows nothing on a screen, the evidence is a run you made (its command
    and the lines it printed) or, where no run is possible here, the lines of code that do what
    the criterion says. Evidence that shows the criterion unmet is a must-fix of *the criterion*;
@@ -326,11 +335,10 @@ none of steps 1 to 6 and none of step 7 but the proof:
    run (step 1). WORKTREE, TASK_DIR, TIP and RANGE are the worktree, the task directory, `tip`
    and `range` of the brief. An early read runs each command below in its clone, `FOLDER/copy`,
    in the place of `TASK_DIR/review-copy`, and in the place of WORKTREE in each `git` command.
-   It keeps WORKTREE as the `--repo` of `lem settings show` and of `lem serial`: the clone is a
-   checkout of its own, so `lem --repo FOLDER/copy serial` would take the clone's lock, not the
-   one the checks of the run hold while the early read runs. It makes no second copy: it runs
-   the setup in its clone once, before the first line, and removes the clone only before its
-   reply.
+   It keeps WORKTREE as the `--repo` of `lem settings show` and of `lem serial`:
+   `lem --repo FOLDER/copy serial` would take the clone's own lock, not the one the run's checks
+   hold. It makes no second copy: it runs the setup in its clone once, before the first line,
+   and removes the clone only before its reply.
    - NAME is on the base only when the branch does not change its file:
      `git -C WORKTREE diff --quiet RANGE -- FILE` exits 0.
    - Make the copy once for all such lines: `git clone --quiet WORKTREE TASK_DIR/review-copy`,
@@ -344,7 +352,7 @@ none of steps 1 to 6 and none of step 7 but the proof:
    - Apply the patch (`git -C TASK_DIR/review-copy apply TASK_DIR/breaks/criterion-N.patch`),
      run COMMAND again the same way, and read what it printed. When the patch no longer applies
      (a repair or a rebase moved its lines) or is missing, break the criterion's lines again at
-     the tip in the copy, as that rule says, and run COMMAND on that break: never a pass and
+     the tip in the copy, as that rule says, and run COMMAND on it: never a pass and
      never a must-fix for the patch alone. Then `git -C TASK_DIR/review-copy reset --hard TIP`
      before the next line.
    - After the last line, `rm -rf TASK_DIR/review-copy`.
@@ -389,11 +397,11 @@ none of steps 1 to 6 and none of step 7 but the proof:
      `cheap` (the reason of that call), and `open` where an item of the base or of `elsewhere` holds
      it; `careful` and `careful_why` from step 2; `bar`, the list of step 7, `[]` when you found
      no lowered bar: for each one its file as `name`, its `line` (null for a file deleted or
-     moved), `what` it is (for a test deleted or skipped, the test by its name: "`test_c`
-     deleted"), the `reason` the builder gave as you found it (null for none), `holds`, true or
-     false, and `why`, your sentence; and `proof`, one entry for each entry of `proof` in your
-     inputs (`[]` when the brief has none): its `evidence` as the brief gives it, `shows`, true
-     or false by step 7, and `why`, your sentence. Each name, each what, each reason and each
+     moved), `what` it is (a test deleted or skipped by its name: "removed test `test_c`",
+     "`test_d` skipped"), the `reason` the builder gave as you found it (null for none), `holds`,
+     true or false, and `why`, your sentence; and `proof`, one entry for each entry of `proof` in
+     your inputs (`[]` when the brief has none): its `evidence` as the brief gives it, `shows`,
+     true or false by step 7, and `why`, your sentence. Each name, each what, each reason and each
      why is one line.
      The landing refuses a record with a key it does not list, one with no careful call, a
      careful one whose kind is not `full`, and an answered one with no `bar` or no `must`, with

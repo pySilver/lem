@@ -129,10 +129,13 @@ owner's decision only.
   fix of a review's findings", and as its paths the report when you have it
   (`reviews/review-N.md` for a usual repair), the task's plan, and each finding of the record
   outside the change that the review called `cheap`, by its id, its `where` and its title
-  (`r1.3 src/app.py:load "the docstring says the opposite"`). It fixes each must-fix, and each
-  should that is cheap, with a test for what was wrong only where rule 2 of "The rules of a test"
-  in the tester's file gives one, and each cheap entry in a commit of its own, which it names in
-  its reply by its id. Beside the must-fix, it deletes each test out of reach that the same review
+  (`r1.3 src/app.py:load "the docstring says the opposite"`). For each must-fix, it names the
+  rule the must-fix breaks, searches every place of that rule in the branch, fixes each place that
+  breaks it, and lists the rule, its search and its places as a block in the message of each
+  commit that fixes one (`landing-findings.md`, step 1): you write no list, and the next round
+  gets the blocks from the commits. It fixes each should that is cheap too, with a test for what
+  was wrong only where rule 2 of "The rules of a test" in the tester's file gives one, and each
+  cheap entry in a commit of its own, which it names in its reply by its id. Beside the must-fix, it deletes each test out of reach that the same review
   named (`out_of_reach`). Then `lem land next SLUG` names the checks and the next round, which is a
   round of the review tool at the least and reads both. After his repair at the review's stop, add
   to its paths each item its `next.why` names. The builder removes an item named there when it

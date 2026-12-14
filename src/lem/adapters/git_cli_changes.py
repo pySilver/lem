@@ -1,18 +1,19 @@
 """The facts of paths of the `Git` port through real git (`GitChanges`): the paths a range
 changed, those it deleted or moved, the lines of its hunks in one path and its whole diff, the
 commits a base holds already by their patch and the commits of a tip after an earlier one
-(`GitPatches`), a merge commit's diff against git's own merge of its parents, and the tip of
-every local branch.
+(`GitPatches`), a merge commit's diff against git's own merge of its parents, the message of
+each commit of a range, and the tip of every local branch.
 Paths keep the names git wrote (`-z`), so they can name a file again."""
 
 import os
 import re
+from itertools import batched
 from operator import attrgetter
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_facts import LOG_FIELDS, commit_of
 from lem.adapters.git_cli_shell import Shell
-from lem.ports.git_changes import Gone
+from lem.ports.git_changes import Gone, Message
 from lem.ports.git_facts import Lines
 
 if TYPE_CHECKING:
@@ -43,11 +44,19 @@ PLAIN = f"--format={LOG_FIELDS}"
 # One local branch on each line of `git for-each-ref`: its commit, then its name after
 # `refs/heads/`. A branch's name holds no space and no line end (git-check-ref-format).
 HEADS = ("for-each-ref", "--format=%(objectname) %(refname:lstrip=2)", "refs/heads")
+# Each commit of a range, oldest first, as a NUL, its sha, a NUL and its whole message: git
+# keeps no NUL in a message, so the NULs part the commits.
+BODIES = ("log", "--reverse", "--format=%x00%H%x00%B")
 
 
 class Patches(Shell):
     """The commits a rebase leaves out because the base holds their patch, and the commits of a
-    tip after an earlier one, each a `git log` of the two sides by their patch."""
+    tip after an earlier one, each a `git log` of the two sides by their patch; and the message
+    of each commit of a range."""
+
+    def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]:
+        span = f"{since}..{until}"
+        return messages_of(self.said(where, *BODIES, span, "--"))
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
         marks = ("log", "--cherry-mark", "--right-only", "--no-merges", "--reverse")
@@ -105,6 +114,19 @@ def listed_paths(shell: Shell, where: Path, *args: str) -> tuple[str, ...]:
     """The names of a `-z` list git gives for `args`, as filesystem paths."""
     paths = shell.output(where, *args).split(b"\0")
     return tuple(os.fsdecode(path) for path in paths if path)
+
+
+def messages_of(found: str) -> tuple[Message, ...]:
+    """The commits of a `BODIES` log, each its sha and its message with no line end after
+    it."""
+    fields = found.split("\0")[1:]
+    pairs = batched(fields, 2, strict=True)
+    return tuple(message_of(*pair) for pair in pairs)
+
+
+def message_of(sha: str, body: str) -> Message:
+    """One commit of a `BODIES` log."""
+    return Message(sha=sha, body=body.rstrip("\n"))
 
 
 def row_of(status: bytes, fields: Iterator[bytes]) -> Gone:

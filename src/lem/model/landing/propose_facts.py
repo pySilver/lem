@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from lem.model.landing.items import BacklogItem
 from lem.model.landing.propose_runs import Runs
+from lem.model.landing.repair_list import Repair
 from lem.records.base import Frozen
 from lem.records.landing.explainer import Page
 
@@ -64,7 +65,9 @@ class Facts(Frozen, frozen=True, kw_only=True):
     its diff from the base the request lands on (`repaired`, `app/landing/pr_repaired.py`); and
     the page record of the merge page of the tip (`merge_page`, None while none is there), whose
     keys say whether the page stood through a clean rebase or why a new one came, or which
-    parts a builder made again after a repair of a conflict (`app/landing/pr_page.py`). The
+    parts a builder made again after a repair of a conflict (`app/landing/pr_page.py`); and each
+    block of a repair's list in the messages of the branch's commits, oldest first, with its
+    commit (`repairs`, `model/landing/repair_list.py`, `app/landing/pr_repair_lists.py`). The
     items under the bar carry their text and any reason."""
 
     changed: tuple[str, ...] = ()
@@ -84,6 +87,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     part: str = ""
     repaired: tuple[FileDiff, ...] = ()
     merge_page: Page | None = None
+    repairs: tuple[Repair, ...] = ()
 
 
 def small(record: Record) -> bool:

@@ -46,6 +46,9 @@ and copies no topic.
    goes back to the builder whose task names it. Its brief names, by path:
    - the worktree;
    - the plan file and the task's section, with the acceptance criteria the task serves;
+   - when the plan has `## Rules and their places`, each rule whose places its task owns, with
+     those places, its search, and that a place of the rule the search missed is its own too,
+     named in its report;
    - that it writes code only: the tests are the tester's and the documents the writer's (rules 3
      and 14 of its standing rules), and its code makes pass each test the tester wrote first for
      its task;

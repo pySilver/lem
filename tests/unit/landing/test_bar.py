@@ -139,3 +139,27 @@ def test_a_file_with_one_reason_held_and_one_not_stays_at_the_head_and_not_green
     lowered = [one for one in green.found(record, ()) if one.key.kind == "lowered"]
     assert [DATES in (one.text or "") for one in lowered].count(True) == 1
     assert green.reasons(record, ()) != ()
+
+
+# ---- removed tests on a file's line (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`,
+# criterion 4, task 4) ----
+
+# Two removed tests of one file whose reasons the review holds, and a skip in the same file whose
+# reason it does not hold: an entry whose `what` opens with `removed test` is a removed test.
+REMOVED_A = replace(
+    TEST_A, what="removed test `test_a`", holds=True, why="the parser is gone"
+)
+REMOVED_B = replace(
+    TEST_B, what="removed test `test_b`", holds=True, why="the leap day moved"
+)
+SKIP_IN_DATES = replace(SKIPPED, name=DATES)
+
+
+def test_a_file_line_counts_its_removed_tests_and_shows_the_reason_not_held() -> None:
+    record = reviewed(full(), REMOVED_A, REMOVED_B, SKIP_IN_DATES)
+    [dates] = file_lines(record.landing or Landing())
+    # 3 lowered bars, 2 of them removed tests, 1 not held
+    assert {"3", "2", "1"} <= counts_of(dates)
+    # the reason it shows stays the first entry the review does not hold: the skip's
+    assert SKIPPED.why in dates
+    assert REMOVED_A.why not in dates

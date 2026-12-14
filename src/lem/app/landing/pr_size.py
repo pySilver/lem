@@ -4,9 +4,10 @@
 `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2): GitHub refuses a body over
 65,536 characters, and a send it refuses leaves nothing, so a body over the limit is refused
 before the send, never cut. The refusal gives the body's size, the limit, its largest part, each
-part named where it is made, and what to cut: at the proposal the head, the results and each
-fold of the decisions (`pr_text.parts`); at the merge's edit the text on GitHub and the merge's
-lines (`merge_text.fits`).
+part named where it is made, and what to cut: at the proposal the head, the results, the lines
+of the criteria's tests the base broke, the fold of the repairs' lists, the fold of the files
+that lost a test and each fold of the decisions (`pr_text.parts`); at the merge's edit the
+text on GitHub and the merge's lines (`merge_text.fits`).
 
 The text on GitHub is the larger part of an edit when the owner wrote long words there, or when
 an earlier release of Lem wrote the body whole. No proposal is due on an open pull request

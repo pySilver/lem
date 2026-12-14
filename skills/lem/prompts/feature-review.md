@@ -44,5 +44,9 @@ hold for this review too, with the differences below. The brief has one key more
    `caught by NAME` line was replayed by that part's review, against the part's base and with the
    part's own numbers and patch, and that review is its evidence; a later part that changes or
    deletes NAME lowers the bar, which that part's review judged.
+   Your first round judges every removed test of `removed`, by step 7 of `review.md`, the parts'
+   too, though step 1 reads no part's diff. For a part's test, the entry of `bar` in that part's
+   `reviews/review-N.json` that judged the same test may be your evidence, as for a
+   `- no test: REASON` line above; with no such entry, judge it from the diff of `range`.
 
 Your reply is the one `review.md` gives.

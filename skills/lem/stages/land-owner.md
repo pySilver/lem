@@ -55,7 +55,8 @@ of `stages/land.md`.
   with a commit, `lem land next SLUG` names `start`: run `lem land start SLUG` first, then `lem
   task span SLUG builder end --job "the owner's repair at the merge"`, then the round as for a
   moved tip (`base`, `checks`, the review that is due, `propose`): one review round reads the
-  repair whatever rounds came before, it counts toward the review's stop after three rounds in a
+  repair whatever rounds came before, with the places of his repair's rule that the block in its
+  commit's message lists (`landing-gap.md`), and you write no list of them; it counts toward the review's stop after three rounds in a
   row with a must-fix (`stages/land.md`, step 5), and with no must-fix a fresh merge agent reads
   the new tip. When it commits nothing, `lem land repair SLUG --none "REASON"`, with the builder's
   reason, ends the repair and its span: his merge question of the tip goes again with that
