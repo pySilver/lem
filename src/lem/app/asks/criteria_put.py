@@ -18,6 +18,10 @@ Inbox that must run; otherwise the task's thread in his Inbox, which gives every
 for his note, with a copy of the same criteria attached, so a note on a line comes back with that
 line. The page carries the explainer the session made for it (`explained.py`): its line under the
 title, and in the Inbox the page attached beside the copy; the write refuses a page without it.
+When the owner approved a version of the mockup (`--mockup NAME`), the ask keeps it
+(`Ask.mockup`): the one check of a version refuses it before anything is written
+(`mockup_checks.py`), its page opens it after the explainer, and an ask of the Inbox attaches it
+beside the explainer (`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3).
 It is written before its send (`criteria_ask.py`), which reads its place in that write; sent,
 when its place is the Inbox, as the session that runs the command; and each effect an older
 criteria's ask owes runs after it.
@@ -30,7 +34,14 @@ it is refused the same way while they wait there (`model/asks/moved_line.py`).
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import criteria_ask, criteria_parts, due, recorded, send
+from lem.app.asks import (
+    criteria_ask,
+    criteria_parts,
+    due,
+    mockup_checks,
+    recorded,
+    send,
+)
 from lem.app.asks import inbox as inboxes
 from lem.app.asks.put import Put, said
 from lem.app.criteria import texts, where
@@ -65,18 +76,18 @@ def put(
     given: criteria_ask.Given = criteria_ask.NOTHING,
 ) -> Put:
     """Ask the owner's yes to the criteria that wait for it, with the session's cards of
-    `given` after them and its explainer, in its one place: sent as the session when that is
-    the Inbox, which must run then."""
+    `given` after them, its explainer and the version of the mockup he approved, in its one
+    place: sent as the session when that is the Inbox, which must run then."""
     here = where.acting_of(folder, slug)
     asked_of_him(here)
+    if given.mockup is not None:
+        mockup_checks.checked(here.folder, slug, given.mockup)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
     checked_cards = criteria_parts.checked(here, raw, given.cards)
     if not place.talk(here.read().task):
         inboxes.running(plannotator)
     with locks.held(here.folder / recorded.LOCK):
-        done = criteria_ask.written(
-            here, here.read(), raw, checked_cards, given.explainer
-        )
+        done = criteria_ask.written(here, here.read(), raw, checked_cards, given)
     if done.place == place.IN_INBOX:
         done = send.sent(
             plannotator,

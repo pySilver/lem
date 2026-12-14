@@ -10,12 +10,17 @@ the Inbox with the copy attached. The check of a task that runs without the owne
 there (`criteria_put.asked_of_him`): it refuses the ask in the write, and nothing
 of it goes on record but its stored file. The standard track's page carries the explainer the
 session names, whose line its stored file holds under its title, and which an ask of the Inbox
-attaches (`explained.py`); a write that refuses it for its explainer leaves no stored file."""
+attaches (`explained.py`); a write that refuses it for its explainer leaves no stored file. When
+the owner approved a version of the mockup, the ask keeps its name (`Ask.mockup`), which its page
+opens after the explainer and an ask of the Inbox attaches beside it
+(`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3)."""
 
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from lem.app.asks import (
     criteria_draft,
@@ -38,11 +43,13 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Given:
-    """What the session gives beside the criteria: the file of its cards, and the explainer
-    page of the standard track's set."""
+    """What the session gives beside the criteria: the file of its cards, the explainer page of
+    the standard track's set, and the version of the mockup the owner approved, none when he
+    tried none."""
 
     cards: Path | None = None
     explainer: explained.Named = explained.NONE
+    mockup: str | None = None
 
 
 # A call that gives no cards and names no explainer.
@@ -75,16 +82,16 @@ def written(
     record: Record,
     raw: bytes,
     cards: Cards | None = None,
-    named: explained.Named = explained.NONE,
+    given: Given = NOTHING,
 ) -> Ask:
     """The criteria's ask on record with its stored file and its copy, in its place, before
-    any send; the session's cards `cards` after the criteria, and the explainer `named`
-    names."""
+    any send; the session's checked cards `cards` after the criteria, and the explainer and
+    the approved version of the mockup that `given` names."""
     draft = criteria_draft.drafted(here, record, raw, cards)
     wait = criteria_text.wait_of(record.task, draft.shown)
-    ask, digested = stored_ask(here, record, draft, named)
+    ask, digested = stored_ask(here, record, draft, given.explainer)
     bound = made.bound(ask, digested, replaces=None, criteria=wait)
-    return kept_in_place(here, bound)
+    return kept_in_place(here, replace(bound, mockup=given.mockup))
 
 
 def kept_in_place(here: Here, ask: Ask) -> Ask:

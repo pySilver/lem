@@ -14,12 +14,15 @@ whose program is gone (a `lem ask page` that was killed) holds no other page bac
 has no program but its `lem ask page`, so it runs while that process runs (`hooks/page_mark.py`,
 `alive`); an annotate page runs while Plannotator's program runs with no decision. An ask whose
 explainer page is gone from the task's folder opens no page (`model/asks/explaining.py`); one that
-names none, as each ask of Lem 0.4.26, opens as before.
+names none, as each ask of Lem 0.4.26, opens as before. Nor does the criteria's ask whose version
+of the mockup (`Ask.mockup`) the one check of a version refuses now, its file gone, past the size a
+review opens or with no mark (`mockup_checks.py`;
+`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import explainer_checks, taking
+from lem.app.asks import explainer_checks, mockup_checks, taking
 from lem.app.asks.due import page_of
 from lem.app.asks.page_stop import runs
 from lem.app.tasks import release
@@ -91,6 +94,25 @@ def in_inbox(ask: Ask, slug: str) -> None:
     )
 
 
+def version_shown(where: Where, ask: Ask) -> None:
+    """Refuse the page of the criteria's `ask` whose version of the mockup the one check of a
+    version refuses now; an ask that shows none, as each of the release before, opens as it
+    did."""
+    if ask.criteria is None or ask.mockup is None:
+        return
+    fault = mockup_checks.fault_of(where.folder, ask.mockup)
+    if fault is None:
+        return
+    code, why = fault
+    raise Refusal(
+        code,
+        f"the version {ask.mockup!r} that the ask {ask.id} of {where.slug} shows {why}, so "
+        "its page does not open",
+        f'run lem ask close {where.slug} {ask.id} --why "asked again", then '
+        + mockup_checks.FIX,
+    )
+
+
 def checked(where: Where, ask_id: str, plannotator: Plannotator, *, again: bool) -> Ask:
     """The ask, once it may open a page now; `again` is the owner's word to open it again."""
     record = release.checked(where.state, where.slug)
@@ -98,6 +120,7 @@ def checked(where: Where, ask_id: str, plannotator: Plannotator, *, again: bool)
     moved_away(record.task, ask)
     in_inbox(ask, where.slug)
     explainer_checks.opens(where.folder, where.slug, ask)
+    version_shown(where, ask)
     refused = page_open.refusal(ask, where.slug, again=again)
     if refused is not None:
         raise refused

@@ -66,10 +66,10 @@ def placed(record: Record, ask: Ask, *, found: bool) -> tuple[Record, Placed]:
 def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record:
     """The record with the criteria's ask `ask` kept in its place as the task stands in this
     write: the session in a talk, with nothing attached, and the Inbox otherwise, with the copy
-    of the criteria `copy` and the explainer attached; refused when the task runs without the
-    owner, when the standard track's page lacks its explainer or names
-    one whose file is not there (`found` False), and in a talk whose questions a move took to
-    his Inbox while they wait there (`moved_line.asked_anew`)."""
+    of the criteria `copy`, the explainer and the approved version of the mockup attached;
+    refused when the task runs without the owner, when the standard track's page lacks its
+    explainer or names one whose file is not there (`found` False), and in a talk whose
+    questions a move took to his Inbox while they wait there (`moved_line.asked_anew`)."""
     task = record.task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:
@@ -81,6 +81,6 @@ def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record
             raise moved_away
         ask = replace(ask, place=place.IN_SESSION, attachments=())
     else:
-        attached = (copy, *explaining.attached(ask))
-        ask = replace(ask, place=place.IN_INBOX, attachments=attached)
+        pages = (*explaining.attached(ask), *mockup_end.attached(ask))
+        ask = replace(ask, place=place.IN_INBOX, attachments=(copy, *pages))
     return criteria_text.kept_with(record, ask)

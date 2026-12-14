@@ -2,9 +2,10 @@
 
 The document is checked for a heading of its own before any page starts (criterion 6): its first
 line is a `# ` heading. The documents the page shows before it (`PageFile.before`, the explainer of
-the criteria's page) come first in the same review, each from where it is. `--tailscale` is a
-parameter of the open, for a page of a second Mac, which Plannotator 0.29.17 takes for `annotate`
-(its `apps/hook/server/index.ts`, `TAILSCALE_COMMANDS`).
+the criteria's page and the version of the mockup the owner approved) come first in the same
+review, each from where it is. `--tailscale` is a parameter of the open, for a page of a second
+Mac, which Plannotator 0.29.17 takes for `annotate` (its `apps/hook/server/index.ts`,
+`TAILSCALE_COMMANDS`).
 """
 
 from dataclasses import dataclass, field

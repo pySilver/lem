@@ -33,7 +33,8 @@ class PageFile(Frozen, frozen=True, kw_only=True):
     word of small letters, digits and dashes. Each open makes a new folder `NAME-N` in it, so no
     page reads or writes another's file. `before` are the documents the page shows before its
     text, each by its absolute path where it is, never a copy: the explainer of the criteria's
-    page (`app/asks/page_made.py`); none for every other page."""
+    page, then the version of the mockup the owner approved (`app/asks/page_made.py`); none for
+    every other page."""
 
     folder: str
     name: str
