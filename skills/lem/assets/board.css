@@ -596,8 +596,8 @@ pre.code, pre.art-text { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-
 /* ---- a phone ---- */
 /* Under 700 px the sidebar is a drawer behind a bar at the top, whose count opens it on "Waits for
    you", and a sidebar folded to its rail is the rail there, with the arrow that unfolds it; the kanban shows one column at a time, which a strip of tabs above it names and a swipe
-   changes; a task's panel takes the whole screen with a back control; the artifacts are the task's
-   page, then the list, then the file. Nothing here applies to a wider page. */
+   changes; a task's panel takes the whole screen with a back control; the artifacts are the map
+   with its fold, then the file. Nothing here applies to a wider page. */
 .mbar, .ktabs, .scrim, .av-back { display: none; }
 @media (max-width: 700px) {
   .shell, .shell.railed { grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; }
