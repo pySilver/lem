@@ -1,7 +1,9 @@
 """`lem task open`: a task's record and its folder, under the workspace's claim lock.
 
 The task opens `shaping`, or `queued` behind the tasks `--after` names, with the owner's words as
-he gave them and his pictures (`--image`) in its `media/` folder (`pictures.py`). A ticket, a
+he gave them and his pictures (`--image`) in its `media/` folder (`pictures.py`). Each task
+`--after` names is one of the records read under the workspace lock, so that no queue waits for a
+task that never was or that the hourly prune moved out (`app/sessions/queued.py`). A ticket, a
 backlog item and the dropped task it goes on from are claimed under the lock with the scan of
 every record (`model/task/claim.py`); a part joins its feature's `after` there too, before its
 own record is published (`feature.py`). The same words again under the same slug are a retry and
@@ -27,7 +29,8 @@ from lem.app.tasks import (
     where,
 )
 from lem.app.tasks.opening import Asked, autonomous_of, fresh
-from lem.kernel import clock, locks
+from lem.kernel import clock
+from lem.kernel.errors import Refusal
 from lem.model.task import claim, part_of
 from lem.records.base import Frozen
 from lem.settings.load import settings_of
@@ -37,6 +40,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from lem.records.record import Record
     from lem.records.task import Task
     from lem.records.tickets import Tracker
 
@@ -86,7 +90,7 @@ def recorded(folder: Path, asked: Asked) -> Opened:
     if asked.part_of is not None and asked.ticket is not None:
         raise part_of.ticketed(asked.slug)
     autonomous_of(asked)
-    with locks.held(places.locks_folder(state) / workspace.LOCK):
+    with workspace.held(state):
         retry = open_again.done(tasks.every(state), asked, kind)
         if retry is not None:
             return made_by(state, retry, made=False)
@@ -99,7 +103,7 @@ def published(found: places.Workspace, asked: Asked, kind: Tracker | None) -> Op
     """Fetch origin for the new task's branch, then claim and write its record."""
     seen = taken.seen(found, asked.slug, asked.branch)
     branch = feature.fetched(found, asked)
-    with locks.held(places.locks_folder(found.state) / workspace.LOCK):
+    with workspace.held(found.state):
         return created(found, asked, kind, (seen, branch))
 
 
@@ -109,21 +113,36 @@ def created(
     kind: Tracker | None,
     seen: tuple[taken.Seen, str | None],
 ) -> Opened:
-    """Under the claim lock, return a prior start, or refuse a branch that is taken, check the
-    item, join a part's feature, and publish; `seen` is what origin's fetch saw and the
-    feature's branch on origin."""
+    """Under the claim lock, return a prior start, or refuse a branch that is taken and an
+    `--after` that names no other task, check the item, join a part's feature, and publish;
+    `seen` is what origin's fetch saw and the feature's branch on origin."""
     every = tasks.every(found.state)
     retry = open_again.existing(every, asked, kind)
     if retry is not None:
         feature.joined(found, retry, asked, seen[1])
         return made_by(found.state, retry, made=False)
     taken.refused(found, (asked.slug, asked.branch), every, seen[0])
+    after_refused(asked, every)
     opening = fresh(found, asked, kind, clock.now())
     record = claim.claimed(opening, every, kind)
     pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])
     written = workspace.published(found.state, record)
     return made_by(found.state, written.task, said=seen[0].said)
+
+
+def after_refused(asked: Asked, every: tuple[Record, ...]) -> None:
+    """Refuse an `--after` that names the new task itself or no task of `every`, the records
+    read under the workspace lock: a queue behind a task that is gone would wait for ever."""
+    slugs = frozenset(record.task.slug for record in every)
+    for one in asked.after:
+        if one == asked.slug or one not in slugs:
+            raise Refusal(
+                "after",
+                f"--after names the task {asked.slug} waits for, and {one} is no other "
+                "task here",
+                "lem task list names the tasks",
+            )
 
 
 def made_by(
