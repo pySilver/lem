@@ -19,9 +19,10 @@ INSTALL = (
 )
 # The landing page holds the pitch, the install, the names of the guides and short sections with
 # their figures, each a pitch line that links to a guide: 190 words on 2026-11-27, 231 on
-# 2026-12-07 with the line on a decision, 1033 on 2026-12-13 with the sections. The bound leaves 10
-# words: a short paragraph fits, and a paragraph of a guide longer than that takes the page over.
-LANDING_WORDS = 1043
+# 2026-12-07 with the line on a decision, 1033 on 2026-12-13 with the sections, 968 on 2026-12-14
+# with the path. The bound leaves 10 words: a short paragraph fits, and a paragraph of a guide
+# longer than that takes the page over.
+LANDING_WORDS = 978
 CONFIG = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))
 NAV = [next(iter(entry.values())) for entry in CONFIG["project"]["nav"]]
 

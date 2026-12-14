@@ -38,6 +38,7 @@ jobs:
           uv sync --locked --only-dev
           .venv/bin/zensical build --clean --strict
           cp landing/index.html landing/style.css _site/
+          cp _site/docs/llms.txt _site/docs/llms-full.txt _site/
           cp _site/docs/404.html _site/404.html
           .venv/bin/python -I landing/redirects.py _site
       - uses: actions/upload-pages-artifact@v5

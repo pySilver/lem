@@ -116,9 +116,15 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
   background: linear-gradient(to bottom, transparent var(--fog-from), color-mix(in srgb, var(--bg) var(--fog-foot), transparent) 86%, var(--bg));
 }
 .words {
-  position: relative; display: flex; flex-direction: column; align-items: center;
-  width: 100%; max-width: 1080px; margin-top: calc(var(--scene) * -.1); padding: 0 var(--gutter);
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 1320px;
+  padding-inline: var(--gutter);
+  gap: 24px;
+  text-align: left;
 }
+.pitch, .setup { min-width: 0; width: 100%; max-width: 640px; margin-inline: auto; }
 .lead {
   margin: 0; max-width: 22em;
   font-size: clamp(26px, 15px + 3vw, 44px); line-height: 1.16; font-weight: 750; letter-spacing: -.022em;
@@ -127,13 +133,13 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
 .green { color: var(--ok-ink); }
 .not-green { color: var(--bad-ink); }
 .for { margin: 14px 0 0; max-width: 34em; font-size: 17px; line-height: 1.45; font-weight: 600; text-wrap: balance; }
-.sub { margin: 10px 0 0; max-width: 40em; font-size: 16px; line-height: 1.55; color: var(--dim); text-wrap: balance; }
+.sub { margin: 10px 0 0; max-width: 40em; font-size: 16px; line-height: 1.55; color: var(--dim); text-wrap: pretty; }
 
 /* the three install lines, each with its copy button. A line too long for a phone wraps at a space,
    and its second part stands under the first, after the prompt. A browser also breaks a line after
    a hyphen, so an option such as --scope stands in a span.word that does not wrap. */
 .install {
-  width: 100%; max-width: 640px; margin-top: 26px; text-align: left;
+  width: 100%; max-width: 640px;
   background: var(--card); border: 1px solid var(--line-strong); border-radius: 14px; padding: 6px;
   display: flex; flex-direction: column; gap: 2px;
 }
@@ -147,13 +153,11 @@ p code { padding: 1px 6px; border-radius: 6px; background: var(--card-hi); borde
   padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg);
 }
 .copy:hover { color: var(--fg); border-color: color-mix(in srgb, var(--you) 60%, transparent); }
-.needs { margin: 14px 0 0; max-width: 40em; font-size: 14px; line-height: 1.55; color: var(--dim); text-wrap: balance; }
+.needs { margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: var(--dim); text-wrap: pretty; }
 .needs code { font-size: 13px; color: var(--fg); }
-/* where each thing happens, in one line under the install */
-.where { margin: 18px 0 0; max-width: 36em; font-size: 16px; line-height: 1.5; font-weight: 600; text-wrap: balance; }
 
 /* the way into the docs */
-.actions { margin: 24px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.actions { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .button {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px;
   font-size: 15px; font-weight: 600; text-decoration: none; color: var(--fg);
@@ -212,12 +216,8 @@ footer p { margin: 0; }
   .guides { margin-top: 84px; }
   .guides h2 { font-size: 30px; }
 }
-/* a computer: the scene is cut at the bottom on a short window, so that the install stands on the
-   first screen; the docs groups stand in one row */
 @media (min-width: 1000px) {
-  .scene img { max-height: max(26vw, 42vh); }
   .groups { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .words { margin-top: calc(min(var(--scene), max(26vw, 42vh)) * -.1); }
 }
 @media (prefers-reduced-motion: reduce) { .scene img { animation: none; } }
 
@@ -248,10 +248,22 @@ footer p { margin: 0; }
   --fog-from: 76%;
 }
 .landing .scene img {
-  max-height: none;
   mask-image: linear-gradient(transparent, black min(5vw, 46px));
 }
 .landing .words { margin-top: calc(var(--scene) * -.08); }
+@media (min-width: 980px) {
+  .landing .words {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+    gap: clamp(32px, 5vw, 72px);
+    margin-top: calc(var(--scene) * -.045);
+  }
+  .pitch .lead { font-size: clamp(35px, 3.5vw, 46px); line-height: 1.1; }
+  .pitch .marker { display: inline-block; }
+  .pitch .for { font-size: clamp(17px, 1.45vw, 20px); }
+  .pitch .sub { font-size: clamp(16px, 1.3vw, 18px); }
+  .setup .cmd code { font-size: clamp(13px, 1.04vw, 14px); }
+}
 @media (max-width: 430px) {
   .landing .top { gap: 12px; padding-inline: 14px; }
   .landing .brand { gap: 5px; }
@@ -280,9 +292,7 @@ footer p { margin: 0; }
   border-top: 1px solid var(--line);
   padding-block: clamp(44px, 6vw, 80px);
 }
-/* The first section holds three parts under its one heading: what is different, the touches and
-   the page before a yes. A thin line parts them, as it parts the sections. */
-.routine > .story { text-align: center; }
+/* The two questions for the owner share one heading. */
 .routine > .part { padding-top: clamp(20px, 3vw, 36px); }
 .routine > .part + .part {
   margin-top: clamp(44px, 6vw, 80px);
@@ -329,7 +339,7 @@ strong:is(.emphasis, .accent, .marker) {
 }
 
 /* The check result and the verdict keep their own ink. */
-.where .green, .board-story .green { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
+.board-story .green { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
 .not-green { color: color-mix(in srgb, var(--bad-ink) 88%, var(--fg)); white-space: nowrap; }
 .landing :is(h2, h3)[id] { scroll-margin-top: 16px; }
 .icon, .sketch, .cord {
@@ -376,59 +386,6 @@ strong:is(.emphasis, .accent, .marker) {
 }
 .prompt b { color: var(--accent-ink); white-space: nowrap; }
 .receipt p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; text-wrap: pretty; color: var(--dim); }
-
-/* Four links from the opening to the cases below. Each picture shares the field's palette. */
-.difference .story { text-align: center; }
-.difference .story p {
-  margin-inline: auto;
-  max-width: 68ch;
-  text-wrap: balance;
-}
-.examples {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 24px;
-  margin: clamp(26px, 3vw, 42px) 0 0;
-}
-.examples li {
-  --art-width: clamp(92px, 28vw, 150px);
-  position: relative;
-  padding-left: calc(var(--art-width) + 12px);
-  align-content: center;
-  min-height: calc(var(--art-width) * .58);
-}
-.examples a {
-  display: block;
-  color: var(--fg);
-  text-decoration-color: var(--line-strong);
-}
-.examples a:is(:hover, :focus-visible) { color: var(--link); text-decoration-color: currentColor; }
-.examples svg {
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--accent-ink);
-  width: var(--art-width);
-}
-.examples li:nth-child(2) svg { color: var(--link); }
-.examples li:nth-child(3) svg { color: color-mix(in srgb, var(--lead) 60%, var(--fg)); }
-.examples .object { stroke: currentColor; stroke-width: 1.6; fill: var(--card); stroke-linejoin: round; }
-.examples h4 { margin: 0; font-size: 17px; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
-.examples p { margin: 7px 0 0; font-size: 15px; line-height: 1.45; color: var(--dim); text-wrap: pretty; }
-.examples .not-green { font-weight: 630; }
-@media (min-width: 690px) {
-  .examples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; }
-  .examples li { --art-width: 106px; }
-}
-@media (min-width: 980px) {
-  .examples { grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
-  .examples li { padding: 0; align-content: start; }
-  .examples svg { position: static; transform: none; width: 158px; margin: 0 auto 12px; }
-  .examples p { text-wrap: balance; }
-}
 
 /* A terminal session works between the points where the owner can step in. */
 .attention .story:last-child p:first-child, .approval .story:last-child p:first-child { margin-top: 0; }
@@ -555,40 +512,64 @@ strong:is(.emphasis, .accent, .marker) {
   100% { stroke-dashoffset: -46; opacity: 0; }
 }
 
-/* The same line and coats as in the field. The line joins the people on one row. */
-.review .story, .board-story > .story { text-align: center; }
-.review .story p, .board-story > .story p {
-  max-width: 42em;
-  margin-inline: auto;
-  text-wrap: balance;
-}
+/* A short task on the same line as the agents in the field. */
+.story.spread > p, .story.spread > div > p:first-child, .review .spread .story p:first-child { margin: 0; }
+.review .spread, .case-study .spread { align-items: start; }
 .people {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   padding: 0;
-  margin: 36px 0 0;
-  row-gap: 32px;
-  text-align: center;
+  margin: 28px 0;
 }
-.people li { position: relative; padding-inline: 8px; }
+.people li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  column-gap: 16px;
+  align-items: end;
+}
 .people li::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 4px;
+  top: 3px;
   height: 1px;
   background: var(--line-strong);
 }
-.people li:nth-child(odd)::before { left: 12%; }
-.people li:nth-child(even)::before { right: 12%; }
-.portrait { position: relative; display: block; width: 116px; margin: 0 auto; color: var(--accent-ink); }
+.portrait { position: relative; display: block; grid-row: 1 / 3; width: 90px; color: var(--accent-ink); }
 .people li:nth-child(2) .portrait { color: color-mix(in srgb, var(--lead) 68%, var(--fg)); }
 .people li:nth-child(3) .portrait { color: var(--link); }
 .people li:nth-child(4) .portrait { color: color-mix(in srgb, var(--lem) 68%, var(--fg)); }
-.people h3 { margin: 8px 0 0; font-size: 16px; line-height: 1.3; font-weight: 660; }
-.people p { margin: 8px auto 0; max-width: 26ch; font-size: 14px; line-height: 1.5; color: var(--dim); text-wrap: pretty; }
+.people h3 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 660; }
+.people h3 a { color: inherit; text-decoration-color: var(--line-strong); }
+.people h3 a:is(:hover, :focus-visible) { color: var(--link); text-decoration-color: currentColor; }
+.people p { align-self: start; margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--dim); }
+@media (min-width: 880px) {
+  .people { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-block: 36px; }
+  .people li { display: block; }
+  .people li::before { top: 4px; }
+  .portrait { width: 116px; }
+  .people h3 { margin-top: 8px; }
+}
+
+/* Play once when the list enters view. The whole example reads without the light. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-trigger: --path play-once) and (timeline-trigger: --path view()) {
+    .people { timeline-trigger: --path view() entry 95% exit 100%; }
+    .people li:nth-child(2) { --delay: .7s; }
+    .people li:nth-child(3) { --delay: 1.4s; }
+    .people li:nth-child(4) { --delay: 2.1s; }
+    .people li::before, .people .portrait {
+      animation: handoff .9s ease-in-out var(--delay, 0s);
+      animation-trigger: --path play-once;
+    }
+  }
+}
+@keyframes handoff {
+  45% { filter: drop-shadow(0 0 6px var(--you)) brightness(1.25); }
+}
 
 /* A case from the repository. The test result and the verdict answer different questions. */
 .receipt table {
@@ -609,12 +590,13 @@ strong:is(.emphasis, .accent, .marker) {
 .receipt code { color: var(--accent-ink); font-size: 13px; }
 .passed { color: color-mix(in srgb, var(--ok) 55%, var(--fg)); }
 /* Show the verdict before the test case. Use the native disclosure for its proof. */
-.case-study { text-align: center; }
+.case-study .spread { margin-top: 24px; }
+.case-study h3 { margin: 0; font-size: 21px; line-height: 1.3; }
 .two-readings {
   display: grid;
-  grid-template-columns: 1fr 124px 1fr;
-  max-width: 760px;
-  margin: 22px auto 16px;
+  grid-template-columns: 1fr 19% 1fr;
+  text-align: center;
+  margin-bottom: 16px;
   align-items: center;
 }
 .two-readings svg {
@@ -624,24 +606,20 @@ strong:is(.emphasis, .accent, .marker) {
 .contrast p { margin: 0; }
 .contrast .label { font-weight: 580; }
 .contrast .passed, .contrast .not-green {
-  font-size: clamp(20px, 3.2vw, 42px);
+  font-size: clamp(18px, 2.5vw, 28px);
   letter-spacing: -.025em;
   font-weight: 715;
   line-height: 1.25;
 }
-.reason { text-wrap: balance; margin: 0 auto; max-width: 44ch; }
+.reason { text-wrap: pretty; margin: 0; }
+.reason .accent { display: inline; }
 .case-study .source {
-  margin: 10px auto 0;
+  margin: 10px 0 0;
   color: var(--dim);
   font-size: 15px;
-  max-width: 54ch;
-  text-wrap: balance;
 }
-.case-study .source a, .landing .where a { white-space: nowrap; }
 .case-study .receipt {
-  max-width: 620px;
-  text-align: left;
-  margin: 28px auto 0;
+  margin-top: 18px;
   padding-block: 14px;
 }
 .case-study .receipt a {
@@ -673,14 +651,8 @@ summary::marker { color: var(--accent-ink); }
   .criteria { grid-row: 1 / 3; grid-column: 1; }
   .branches figure { grid-row: 1; grid-column: 1; }
   .story p { font-size: 17px; }
-  .people { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 44px; }
-  .people li:nth-child(n)::before { left: 0; right: 0; }
-  .people li:first-child::before { left: 24%; }
-  .people li:last-child::before { right: 24%; }
   .board-story .showcase { margin-top: 44px; }
 }
 @media (max-width: 370px) {
   .receipt code { font-size: 12px; }
-  .people { grid-template-columns: minmax(0, 1fr); }
-  .people li:nth-child(n)::before { left: 25%; right: 25%; }
 }
