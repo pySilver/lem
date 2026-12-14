@@ -32,7 +32,9 @@ command exits 1 with the answers on record. A question answered before records n
 answer on record is printed with where it came from; for a question a move took to the Inbox, with
 the line the session says of the answer that stands (`stands`). His words typed for a question of an
 ask the Inbox took read its thread first, and are refused (`inbox-answer-first`) while the Inbox
-holds his earlier answer to it, which the session takes first. The criteria's ask records his yes
+holds his earlier answer to it, which the session takes first; after his bare "Change it" on a
+version of the mockup, which is no answer, they are read with that pick, and "Change it" alone
+again is refused (`mockup-notes`). The criteria's ask records his yes
 with no note through `lem criteria approve`, his No with no note through `lem criteria change
 --typed`, and prints a note for the session's read.
 """

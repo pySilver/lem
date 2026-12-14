@@ -197,8 +197,11 @@ reading:
 - his notes on the version with no pick are "Change it" with those notes, and Lem withdraws the
   question that the Inbox still holds open then;
 - a pick of "It is right" or "Cancel the task" is that answer, with his notes beside it;
-- a pick of "Change it" with no note is no answer, and the question still waits: say in one line,
-  where he answered, that "Change it" needs his notes on the version.
+- a pick of "Change it" with no note is no answer, and the question still waits: `took` gives it
+  among the answers Lem could not read, and you say in one line, where he answered, that "Change
+  it" needs his notes on the version. His notes in a later reply there, or typed here with the
+  line that fault names, make it "Change it" with them; typed here, an option's label is that
+  answer, and "Change it" alone again is refused (`mockup-notes`).
 
 `took` gives his answer with his notes, each under the part of the version it sits on
 (`Feedback on: "Refund 30 EUR?"`). His words typed here take `lem ask took SLUG --typed "HIS

@@ -6,12 +6,27 @@ with no note is no answer, so the question still waits.
 
 The ask is the version's of the Update task, `mockup-1.html`, with its one question and its three
 options; the page's feedback holds only his note on the confirm, "name the version", as
-Plannotator exports a review with no part of answers."""
+Plannotator exports a review with no part of answers.
+
+His bare "Change it" picked in the Inbox is no answer, which `lem ask took --inbox` tells the
+session, and his notes typed in the session then complete that pick, though the Inbox holds his
+sent answer, with no withdrawal owed of the question the Inbox closed at his pick (must-fix 1 of
+the task's review 1)."""
+
+from typing import TYPE_CHECKING
 
 import msgspec
 
+from fakes.plannotator import FakePlannotator
+from lem.app.asks import put, recorded, took_inbox, took_typed
+from lem.app.asks.took_out import Typed
 from lem.model.asks import mockup_end, page_end, page_read, picked
+from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.asks import Ask
+from unit.asks import world
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 SLUG = "board-update-button"
 NOTE = "name the version"
@@ -85,3 +100,71 @@ def test_his_notes_with_no_pick_read_as_change_it_and_change_it_with_no_note_is_
     # "Change it" with nothing to change answers nothing: the question still waits
     bare = picked.Pick(number=1, picked=(mockup_end.CHANGE,), words=mockup_end.CHANGE)
     assert mockup_end.read(question, bare, ()) is None
+
+
+# The version's ask as the session writes it (`stages/mockup.md`, step 3).
+VERSION_ASK = """# Is the mockup of the Update button right?
+
+:::question
+Is the mockup right? mockup-1.html
+
+Click it, and note on it; your notes with no pick are "Change it".
+
+1. You click "Update to 0.4.34" on the board.
+2. The confirm asks "Install the update?".
+
+- [ ] It is right — pro: the questions start; cost: a later change of the look changes a criterion
+- [ ] Change it — pro: your notes make the next version; cost: one more round before the questions
+- [ ] Cancel the task — pro: nothing is built; cost: the task ends, as your drop
+
+Recommended: It is right
+
+Why: step 2 opens the confirm
+:::
+"""
+# The version itself, as the session makes it.
+MOCKUP = "<!DOCTYPE html><html><body><p>Mockup, not the product</p></body></html>\n"
+
+
+def version_put(checkout: Path, fake: FakePlannotator) -> Ask:
+    """The version `mockup-1.html` of the task in its interview, put to the owner as
+    `lem ask put SLUG --file FILE --mockup mockup-1.html` puts it: in the task's Inbox thread."""
+    (world.folder_of(checkout) / "mockup-1.html").write_text(MOCKUP, encoding="utf-8")
+    path = world.ask_file(checkout.parent / "session", VERSION_ASK)
+    asked = recorded.Asked(path=path, claude=world.SESSION, mockup="mockup-1.html")
+    assert isinstance(put.put(checkout, world.SLUG, asked, fake), put.Put)
+    return world.ask_of(checkout)
+
+
+# Must-fix 1 of review 1: his bare "Change it" picked in the Inbox is no answer, which the take
+# tells the session, and his notes typed in the session then complete it, with no withdrawal
+# owed of the question the Inbox closed at his pick.
+def test_a_bare_change_it_in_the_inbox_is_told_and_his_typed_notes_complete_it(
+    tmp_path: Path,
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    world.task(checkout)
+    fake = FakePlannotator(session=world.SESSION)
+    version = version_put(checkout, fake)
+    assert version.receipt is not None
+    sent = f"{version.receipt.message_id}/{version.questions[0].key}"
+    bare = ThreadAnswer(selected=(mockup_end.CHANGE,))
+    reply = fake.owner_answers(version.receipt.thread_id, {sent: bare}, "")
+
+    told = took_inbox.took(checkout, world.SLUG, reply, fake)
+
+    assert told.recorded == ()
+    assert len(told.unread) == 1
+    assert f"--question {version.id}/1" in told.unread[0]
+    typed = Typed(question=f"{version.id}/1", words=NOTE)
+    took = took_typed.took(checkout, world.SLUG, typed, fake)
+    answer = world.ask_of(checkout).questions[0].answer
+    assert answer is not None
+    assert [one.number for one in took.recorded] == [1]
+    assert (answer.picked, answer.note, answer.reply) == (
+        (mockup_end.CHANGE,),
+        NOTE,
+        reply,
+    )
+    assert world.ask_of(checkout).due == ()
+    assert reply in world.ask_of(checkout).handled

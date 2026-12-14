@@ -51,6 +51,7 @@ from lem.store import places
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.model.asks import picked, unread
     from lem.ports.plannotator import Plannotator
     from lem.ports.plannotator_threads import ThreadMessage
     from lem.records.asks import Ask
@@ -136,10 +137,24 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     return merged(now.where.slug, [criteria, questions_of(now, rest, message)], ())
 
 
+def told_of(
+    slug: str, ask: Ask, read: inbox_read.InboxRead, bare: picked.Pick | None
+) -> tuple[unread.Unread, ...]:
+    """The faults of the version `ask`'s answer that the session reads: each of `read` but his
+    words, which the version's rule reads as his notes, and his bare "Change it" `bare` on the
+    question that waits (`mockup_end.unnoted`) of the task `slug`."""
+    faults = tuple(one for one in read.faults if one.typed is None)
+    if bare is None or ask.questions[0].state != answering.OPEN:
+        return faults
+    return (*faults, mockup_end.unnoted(ask, slug, bare))
+
+
 def version_of(now: Taking, ask: Ask, read: inbox_read.InboxRead) -> Versioned:
     """The Inbox's answer to the version `ask` shows, read by the version's rule
     (`mockup_end.read`): his notes with no pick are "Change it", his words in the answer's box
-    among them; and whether the Inbox still holds its question open, which Lem withdraws then."""
+    among them, and his bare "Change it" on the question that waits is a fault the session
+    reads (`told_of`); and whether the Inbox still holds its question open, which Lem withdraws
+    then."""
     notes = now.notes_on(ask, read)
     pick = read.picks[0] if read.picks else None
     reply = notes[-1].reply if notes else None
@@ -148,7 +163,7 @@ def version_of(now: Taking, ask: Ask, read: inbox_read.InboxRead) -> Versioned:
     )
     versioned = inbox_read.InboxRead(
         picks=() if taken is None else (taken,),
-        faults=tuple(one for one in read.faults if one.typed is None),
+        faults=told_of(now.where.slug, ask, read, pick if taken is None else None),
         explain=read.explain,
     )
     return versioned, pick is None and taken is not None

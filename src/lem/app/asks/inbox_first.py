@@ -12,6 +12,11 @@ then a second answer, which records nothing and says which one stands (`moved_sa
 criteria's typed yes or No reads the thread of each criteria's ask of the wait the Inbox took the
 same way, a moved ask that carries the criteria's question too (`model/asks/moved_criteria.py`).
 
+The one exception is his bare "Change it" on a version of the mockup (`Ask.mockup`), which
+the version's rule reads as no answer and the Inbox holds closed: his typed words are then read
+with that pick (`model/asks/mockup_end.py`, `typed`), so the notes he types in the session are
+taken, where a refusal would send him back to an Inbox answer that records nothing.
+
 A line or the criteria of a talk that no move took have no receipt, so his typed words there read
 no thread and need no Inbox that runs; a talk's page has its receipt (`Ask.at_mac`), so his words
 for it read its thread first, as for any ask the Inbox took.
@@ -21,9 +26,10 @@ from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_read
 from lem.kernel.errors import Refusal
-from lem.model.asks import criteria_asks, made, moved_criteria
+from lem.model.asks import criteria_asks, made, mockup_end, moved_criteria
 
 if TYPE_CHECKING:
+    from lem.model.asks.picked import Pick
     from lem.ports.plannotator import Plannotator
     from lem.ports.plannotator_threads import Thread, ThreadQuestion
     from lem.records.asks import Ask, Question
@@ -58,14 +64,33 @@ def refusal(slug: str, key: str, found: ThreadQuestion) -> Refusal:
     )
 
 
-def checked(task: Task, ask: Ask, question: Question, plannotator: Plannotator) -> None:
+def bare_change(ask: Ask, question: Question, found: ThreadQuestion) -> Pick | None:
+    """His sent answer `found` to the question of a version of the mockup, when it is his bare
+    "Change it", which answers nothing (`mockup_end.bare`); None for any other answer or ask."""
+    if ask.mockup is None or found.answer is None:
+        return None
+    said = inbox_read.said_of(found.answer)
+    read = inbox_read.read_said(question, said, found.sent_reply_id, bare=False)
+    pick = read.picks[0] if read.picks else None
+    return pick if mockup_end.bare(pick, question) else None
+
+
+def checked(
+    task: Task, ask: Ask, question: Question, plannotator: Plannotator
+) -> Pick | None:
     """Refuse his typed words for `question` of `ask` while the Inbox holds his sent answer to
-    it; a question that no longer waits, or an ask the Inbox never took, reads no thread."""
+    it, but his bare "Change it" on a version of the mockup, which it gives, for his typed
+    words to complete; a question that no longer waits, or an ask the Inbox never took, reads
+    no thread."""
     if ask.receipt is None or question.state != OPEN:
-        return
+        return None
     found = sent_in(plannotator.thread(ask.receipt.thread_id), ask, question)
-    if found is not None:
+    if found is None:
+        return None
+    sent = bare_change(ask, question, found)
+    if sent is None:
         raise refusal(task.slug, f"{ask.id}/{question.number}", found)
+    return sent
 
 
 def criteria_bound(task: Task, question: str | None) -> tuple[Ask, ...]:

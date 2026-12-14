@@ -26,9 +26,14 @@ refused (`model/asks/bare_answer.py`). A question of the session that a move too
 refused with the key of the moved ask's question that carries it (`ask-moved`), so the session
 takes his words there and the first answer, wherever he gave it, is the one that stands. So his
 words typed in the session for a question of an ask the Inbox took read its thread once first,
-and are refused while the Inbox holds his sent answer to it (`inbox_first.py`).
+and are refused while the Inbox holds his sent answer to it (`inbox_first.py`), but his bare
+"Change it" on a version of the mockup: his typed words are read with that pick, his notes making
+it "Change it" with them, and recorded with no withdrawal owed, since the Inbox closed the question
+at his pick; "Change it" alone again is refused (`mockup-notes`), since it still names nothing to
+change (`model/asks/mockup_end.py`).
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_first, inbox_read, taking
@@ -38,6 +43,7 @@ from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.asks import (
     bare_answer,
+    mockup_end,
     moved,
     moved_criteria,
     page_end,
@@ -166,12 +172,45 @@ def refused(task: Task, ask: Ask, typed: Typed) -> None:
 
 def answered_first(
     task: Task, ask: Ask, typed: Typed, plannotator: Plannotator
-) -> None:
+) -> picked.Pick | None:
     """Refuse his words typed in the session while the Inbox holds his earlier answer to their
-    question (`inbox_first.py`); words from an Inbox reply read no thread for it."""
-    if typed.reply is None:
-        question = question_of(ask, typed.number, task.slug)
-        inbox_first.checked(task, ask, question, plannotator)
+    question (`inbox_first.py`), but his bare "Change it" on a version of the mockup, which it
+    gives; words from an Inbox reply read no thread for it."""
+    if typed.reply is not None:
+        return None
+    question = question_of(ask, typed.number, task.slug)
+    return inbox_first.checked(task, ask, question, plannotator)
+
+
+def completed_of(ask: Ask, typed: Typed, slug: str, sent: picked.Pick) -> taking.Step:
+    """The step that records his typed words on the version's question, read with his bare
+    "Change it" `sent` in the Inbox (`mockup_end.typed`); refused when they are "Change it"
+    alone again, which still names nothing to change."""
+    question = question_of(ask, typed.number, slug)
+    pick = mockup_end.typed(question, sent, pick_of(question, typed.words))
+    if pick is None:
+        raise Refusal(
+            "mockup-notes",
+            f'the owner answered "{mockup_end.CHANGE}" on the version {ask.mockup} of {slug} '
+            "with no note, which names nothing to change",
+            f"ask the owner for his notes on the version, and take them: lem ask took {slug} "
+            f'--typed "HIS NOTES" --question {typed.question}',
+        )
+    return partial(mockup_end.completed, pick, clock.now())
+
+
+def typed_step(
+    ask: Ask,
+    typed: Typed,
+    slug: str,
+    sent: picked.Pick | None,
+    plannotator: Plannotator,
+) -> taking.Step:
+    """The step that records his words `typed`: read with his bare "Change it" `sent` in the
+    Inbox on a version of the mockup (`completed_of`), or as any typed answer."""
+    if sent is None:
+        return step_of(ask, typed, slug, thread_of(ask, typed, plannotator))
+    return completed_of(ask, typed, slug, sent)
 
 
 def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Took:
@@ -180,11 +219,12 @@ def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Too
     record = release.checked(state, slug)
     ask = taking.found(record, typed.ask)
     refused(record.task, ask, typed)
-    answered_first(record.task, ask, typed, plannotator)
+    sent = answered_first(record.task, ask, typed, plannotator)
     if ask.change is not None:
         bare_answer.checked(slug, ask, typed.question, typed.words, typed.reply)
-    step = step_of(ask, typed, slug, thread_of(ask, typed, plannotator))
-    done = taking.wrote(state, slug, ask.id, step)
+    done = taking.wrote(
+        state, slug, ask.id, typed_step(ask, typed, slug, sent, plannotator)
+    )
     return taking.settled(
         state,
         slug,

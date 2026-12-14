@@ -14,18 +14,23 @@ plan, `reports/01-proof.md` of its task), so Lem withdraws it there once it took
 "Change it" (`withdrawn`): no old version's question stays answerable beside the next version's.
 An answer the owner picked in the Inbox owes no withdrawal there, as any Inbox answer
 (`answer_owes.withdrawal_of`).
+
+His bare "Change it" sent from the Inbox is no answer, which the take of the Inbox tells the
+session (`unnoted`), and the Inbox holds its question closed at his pick: so his words typed in
+the session after it are read with that pick (`typed`), his notes making it "Change it" with them,
+and recorded with no withdrawal owed (`completed`), where his typed words for any other question
+the Inbox holds his sent answer to wait for it (`app/asks/inbox_first.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import answer_owes, owed, page_read, picked
+from lem.model.asks import answer_owes, answering, owed, page_read, picked, unread
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from lem.model.asks.answering import Applied, Step
     from lem.model.asks.reading import Parsed
     from lem.records.asks import Ask, Question
     from lem.records.base import Moment
@@ -101,7 +106,7 @@ def on_page(question: Question, page: page_read.PageRead) -> page_read.PageRead:
     )
 
 
-def withdrawn(step: Step, now: Moment, ask: Ask) -> Applied:
+def withdrawn(step: answering.Step, now: Moment, ask: Ask) -> answering.Applied:
     """The step `step` on the version's `ask`, with the withdrawal in the Inbox of each question
     it recorded, which the Inbox still holds open: his reply with notes and no pick, taken as
     "Change it" at `now`."""
@@ -113,6 +118,49 @@ def withdrawn(step: Step, now: Moment, ask: Ask) -> Applied:
     words = (answer_owes.told("inbox", lines), "answered")
     due = owed.withdrawal(done.ask, numbers, words, now)
     return replace(done, ask=owed.owing(done.ask, due))
+
+
+def bare(pick: picked.Pick | None, question: Question) -> bool:
+    """Whether `pick` is his bare "Change it" on the version's `question`, which names nothing
+    to change and so answers nothing (`read`)."""
+    return pick is not None and read(question, pick, ()) is None
+
+
+def unnoted(ask: Ask, slug: str, pick: picked.Pick) -> unread.Unread:
+    """His bare "Change it" `pick` on the version's `ask` of the task `slug`, as the session
+    reads it: no answer, which needs his notes on the version, with the line that takes the
+    notes he types in the session."""
+    question = ask.questions[0]
+    key = answering.key_of(ask, question)
+    found = (
+        f'"{CHANGE}" with no note names nothing to change, and needs the owner\'s notes on the '
+        f"version {ask.mockup}; his notes typed in the session: lem ask took {slug} --typed "
+        f'"HIS NOTES" --question {key}'
+    )
+    return unread.Unread(
+        number=question.number, why=unread.why_of(question, found), reply=pick.reply
+    )
+
+
+def typed(
+    question: Question, sent: picked.Pick, said: picked.Pick
+) -> picked.Pick | None:
+    """His typed words `said` on the version's `question`, read with his bare "Change it" `sent`
+    in the Inbox: an option he names is that answer, his other words are his notes, which make
+    `sent` "Change it" with them; "Change it" alone again is no answer. The answer keeps the
+    Inbox reply of `sent`, so no later read of the thread gives that pick again."""
+    if said.picked:
+        return read(question, replace(said, reply=sent.reply), ())
+    return read(question, sent, (said.words,))
+
+
+def completed(pick: picked.Pick, now: Moment, ask: Ask) -> answering.Applied:
+    """The version's `ask` with his typed answer `pick` (`typed`) recorded at `now`, and the
+    Inbox reply of his bare "Change it" handled: it owes what an Inbox answer owes, no
+    withdrawal, since the Inbox closed the question at his pick."""
+    done = answering.applied(ask, (pick,), ("typed", now, None))
+    handled = (pick.reply,) if pick.reply else ()
+    return answer_owes.owes(done, ("inbox", now, None), handled)
 
 
 def attached(ask: Ask) -> tuple[str, ...]:
