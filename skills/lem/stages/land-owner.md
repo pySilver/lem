@@ -48,9 +48,10 @@ of `stages/land.md`.
   starts one builder, `spawn-builder` with the brief at the end of `stages/land.md`, the job "the
   owner's repair at the merge", its `paths` and his words on the line `owner's words`; the command
   started its span. Tell him in one line that a builder makes his repair, with his words. While it
-  runs, that tip merges by no route, his own Merge of it too (refused `repair`), and "Waits for
-  you" shows no merge of it. Until the builder commits, no new round of that tip starts, for a
-  moved base or a conflict too (`lem land start` is refused `repair`). When the builder replies
+  runs, that tip merges by no route, his own Merge of it too (`lem land merge` is refused), and
+  "Waits for you" shows no merge of it. Until the builder commits, no new round of that tip
+  starts, for a moved base or a conflict too (`lem land start` is refused `repair`). When the
+  builder replies
   with a commit, `lem land next SLUG` names `start`: run `lem land start SLUG` first, then `lem
   task span SLUG builder end --job "the owner's repair at the merge"`, then the round as for a
   moved tip (`base`, `checks`, the review that is due, `propose`): one review round reads the
@@ -129,9 +130,10 @@ for his word in his Inbox. Omit `--message` when `branch.history` is `keep`.
 - When the owner says to land it in his own words in the session, run `lem land next SLUG` first,
   then `lem land merge SLUG --by owner --tip TIP --typed "SENTENCE"`. `SENTENCE` is one whole
   sentence of his message, as he typed it ("ok, merge it please", not "merge it"), in a message he
-  typed after the proposal or a later refusal of it: a word he gave before, "merge it when it is
-  green" at the task's open too, does not count. Lem refuses the merge with what it searched and
-  since when; say in one line that his word came before the pull request, and wait for his word
+  typed after the proposal or a later refusal of it, and after his Repair of that tip and its end
+  with no commit: a word he gave before, "merge it when it is green" at the task's open too, does
+  not count. Lem refuses the merge with what it searched and since when; say in one line that his
+  word came before that moment (the pull request, a refusal, or his Repair), and wait for his word
   again. `TIP` is the whole commit the owner saw: the
   `result.inbox_tip` of `lem land next`, the tip of the merge question his Inbox holds now, or the
   proposed tip when a refusal of it is kept (GitHub refused his merge, and his Inbox holds the

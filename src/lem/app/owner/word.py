@@ -52,7 +52,8 @@ type Kind = Literal["merge", "stop", "breaker", "criteria", "question", "repair"
 
 class Act(Frozen, frozen=True, kw_only=True):
     """One act in the owner's name: its task, its kind, the moment Lem put it to him (the
-    proposal or a later refusal or intent of a merge, the stop, the breaker, the newest ask),
+    proposal or a later refusal or intent of a merge, or his Repair of the proposed tip and its
+    end with no commit, the stop, the breaker, the newest ask),
     the act in a refusal's words (`the merge of fix-the-login at 4f2a91c`), the option of
     Lem's question that the act carries out (`Merge`; None where any answer of his is the
     act's), whether a reply of his own words with no pick proves the session's reading of
