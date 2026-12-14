@@ -44,9 +44,11 @@ def chosen(opened: Iterable[Open]) -> tuple[Open, ...]:
 
 def asked_of(choice: Iterable[Open]) -> tuple[review_sent.Asking, ...]:
     """The questions of the scan's review on the findings of `choice`, each by its checkout's
-    path and its proposal's name."""
+    path and its proposal's name, with the label its page and its prompt name it by."""
     return tuple(
-        review_sent.Asking(finding=one.finding.name, checkout=one.checkout)
+        review_sent.Asking(
+            finding=one.finding.name, checkout=one.checkout, label=one.label
+        )
         for one in choice
     )
 

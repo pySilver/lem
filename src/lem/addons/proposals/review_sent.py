@@ -35,7 +35,10 @@ withdrawal ends it, after which no review is current (`Entries.current`). Writin
 
 A question of the scan's review also names the checkout of its finding (`Asking.checkout`), None in
 a repository's review, since two repositories may each hold a finding of one name: the questions
-compare by that pair (`Asking.pair`). A read of the owner's picks (`review_picks.py`) saves his
+compare by that pair (`Asking.pair`). It keeps the label its page and its prompt name it by,
+`NAME in REPOSITORY` (`Asking.label`), as `lem scan review` printed it, so the tell checks the page
+against the label the agent was given; a repository's question has none and is named by its
+proposal's name (`Asking.shown`). A read of the owner's picks (`review_picks.py`) saves his
 answer to each question on that question (`Asking.pick`), and closes each review that was
 `replaced` or `withdrawn` when it began (`Entry.closed`): a closed review is read no more. Every
 move above keeps both, since it changes an entry with `msgspec.structs.replace`, and only `keyed`
@@ -88,18 +91,25 @@ class Asking(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One question of a review: the finding it asks, by its proposal's name, and by the path
     of its checkout as the machine's list gives it in the scan's review, None in a
     repository's; the key the Inbox gave its question block, None until the Inbox took the
-    review; and the owner's answer to it once a read saved it (`review_saved.py`), None until
-    then."""
+    review; the owner's answer to it once a read saved it (`review_saved.py`), None until
+    then; and its label in the scan's review, `NAME in REPOSITORY`, None in a repository's."""
 
     finding: str
     checkout: str | None = None
     key: str | None = None
     pick: Saved | None = None
+    label: str | None = None
 
     @property
     def pair(self) -> Pair:
         """The finding it asks, by its checkout and its proposal's name."""
         return self.checkout, self.finding
+
+    @property
+    def shown(self) -> str:
+        """What its page and its prompt name its finding by: its label, or its proposal's
+        name when it has none."""
+        return self.finding if self.label is None else self.label
 
 
 class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -137,6 +147,16 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
         """The names of the findings it asks, in the order of its questions."""
         return tuple(one.finding for one in self.findings)
 
+    @property
+    def shown(self) -> tuple[str, ...]:
+        """What its page names each finding it asks by, in the order of its questions."""
+        return tuple(one.shown for one in self.findings)
+
+    @property
+    def labeled(self) -> bool:
+        """Whether its questions name their findings by their labels: the scan's review."""
+        return any(one.label is not None for one in self.findings)
+
     def keyed(self, questions: tuple[Asked, ...]) -> tuple[Asking, ...]:
         """Its questions with the keys the Inbox gave their blocks, `questions` in their order;
         a count's or a withdrawal's, which has none, as they are."""
@@ -150,7 +170,7 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
         keys = tuple(block.key for block in questions)
         pairs = zip(self.findings, keys, strict=True)
         return tuple(
-            Asking(finding=one.finding, checkout=one.checkout, key=key)
+            Asking(finding=one.finding, checkout=one.checkout, key=key, label=one.label)
             for one, key in pairs
         )
 
@@ -262,7 +282,8 @@ def opened(
         day=day,
         thread_name=place.thread,
         findings=tuple(
-            Asking(finding=one.finding, checkout=one.checkout) for one in asked
+            Asking(finding=one.finding, checkout=one.checkout, label=one.label)
+            for one in asked
         ),
     )
 
@@ -284,11 +305,11 @@ def chosen(
 def narrowed(entries: Entries, number: int, kept: Iterable[Pair]) -> Entries:
     """`entries` with the `chosen` review `number` asking only the findings whose pairs are in
     `kept`, the others left out (a pick or the judge decided them before its send) and named in
-    its `left`, so that its page may no longer name them."""
+    its `left` as its page names them, so that its page may no longer name them."""
     keep = set(kept)
     entry = entries.of(number)
     asked = tuple(one for one in entry.findings if one.pair in keep)
-    left = tuple(one.finding for one in entry.findings if one.pair not in keep)
+    left = tuple(one.shown for one in entry.findings if one.pair not in keep)
     narrow = msgspec.structs.replace(entry, findings=asked, left=entry.left + left)
     return entries.put(narrow)
 

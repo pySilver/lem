@@ -14,6 +14,10 @@ name, so a `pending` entry goes again in its own thread from the entry alone. A 
 scan's review names its finding's checkout as well (`review_sent.Asking.checkout`), since two
 repositories may each hold a finding of one name: every comparison of a review's questions is by
 the pair of that checkout, None in a repository's review, and the proposal's name (`pairs_of`).
+
+Each place has its own words for the owner and for the agent (`words_of`, by the entry's thread):
+the command that runs it, `lem proposals` or `lem scan`, what the page names each finding by, its
+name or its label `NAME in REPOSITORY` (decision 4), and what its review asks.
 """
 
 from pathlib import Path
@@ -29,6 +33,31 @@ if TYPE_CHECKING:
 
 # The scan's review thread, in the Inbox project of Lem's home folder.
 HOME_THREAD: Final = "proposals-scan-review"
+
+
+class Words(msgspec.Struct, frozen=True, kw_only=True):
+    """A place's words: the command that runs its review; what its page names each finding
+    by; whose findings its review asks; and what a kept one becomes."""
+
+    command: str
+    by: str
+    passed: str
+    kept: str
+
+
+# The words of a repository's review, and those of the scan's review in Lem's home folder.
+REPOSITORY: Final = Words(
+    command="lem proposals",
+    by="name",
+    passed="of the night and the retro",
+    kept="a backlog item",
+)
+HOME: Final = Words(
+    command="lem scan",
+    by="label",
+    passed="of the scan, each in the repository that owns its cause",
+    kept="a backlog item of its repository",
+)
 
 
 class Place(msgspec.Struct, frozen=True, kw_only=True):
@@ -56,3 +85,9 @@ def pairs_of(names: Iterable[str]) -> frozenset[review_sent.Pair]:
     """The findings of a repository's review, by their proposals' names `names`, as the pairs
     its questions compare by: no checkout, and the name."""
     return frozenset((None, name) for name in names)
+
+
+def words_of(thread: str) -> Words:
+    """The words of the review whose thread is named `thread`: the scan's for its thread, a
+    repository's for any other."""
+    return HOME if thread == HOME_THREAD else REPOSITORY

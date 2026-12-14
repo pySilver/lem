@@ -16,8 +16,8 @@ its own moment (the plan of 2026-12-11, task 2). So two runs of a day before one
 file with the proposals and the lines of both, and a second plan of that day gives no new file.
 A record with a proposal that has no verdict yet gives nothing and says which ones wait, so a
 night judged a day later is told by the first retro after its verdicts. A record of `scans/` is
-not told here: the scan that filed its proposals tells them in its own message, so none reaches
-the owner twice.
+not told here: the scan's review in Lem's home folder asks its findings and carries its own told
+files (`addons/scan/sending.py`), so none reaches the owner twice.
 """
 
 from pathlib import Path

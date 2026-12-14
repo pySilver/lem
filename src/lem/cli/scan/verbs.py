@@ -17,6 +17,6 @@ VERBS = (
 COMMAND = LazyGroup(
     "scan",
     "The one scan of the task sessions of every repository Lem knows on this Mac: its "
-    "claim, its findings, and the owner's one message.",
+    "claim, its findings, and its one review in the owner's Inbox.",
     VERBS,
 )

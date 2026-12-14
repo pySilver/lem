@@ -33,6 +33,7 @@ from lem.addons.proposals import (
     told_plan,
 )
 from lem.addons.proposals.review_place import of_repository, pairs_of
+from lem.addons.proposals.review_send import Again
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -55,12 +56,13 @@ class Prepared(Frozen, frozen=True, kw_only=True):
     """What a tell sends: the `pending` entry, or None when nothing is due; whether it waited
     from a tell before, to go again as it is; each record a verdict still holds back; and, for
     a review that waited and asks a finding no longer open, the newest entry that went before
-    it, whose thread the tell reads before it sends that review again."""
+    it, whose thread the tell reads before it sends that review again, with the findings no
+    longer open."""
 
     entry: review_sent.Entry | None
     again: bool
     held: tuple[told_plan.Held, ...]
-    before: review_sent.Entry | None = None
+    before: Again | None = None
 
 
 class Page(Frozen, frozen=True, kw_only=True):
@@ -176,7 +178,8 @@ def prepared(
     if waiting is not None and explainer is not None:
         raise review_page.waiting(waiting)
     if waiting is not None:
-        before = before_of(state, entries, waiting)
+        opened = pairs_of(one.name for one in review_findings.open_of(state))
+        before = before_of(entries, waiting, opened)
         return Prepared(entry=waiting, again=True, held=(), before=before)
     if explainer is not None:
         return reviewed(state, entries, explainer)
@@ -184,19 +187,23 @@ def prepared(
 
 
 def before_of(
-    state: Path, entries: review_sent.Entries, waiting: review_sent.Entry
-) -> review_sent.Entry | None:
+    entries: review_sent.Entries,
+    waiting: review_sent.Entry,
+    opened: frozenset[review_sent.Pair],
+) -> Again | None:
     """The newest entry of `entries` that went before the `pending` review `waiting`, when that
-    review asks a finding no longer open; None for a count, a withdrawal, a review whose
-    findings are all open, or one with no entry that went before it."""
+    review asks a finding whose pair is not in `opened`, with those findings; None for a count,
+    a withdrawal, a review whose findings are all open, or one with no entry that went before
+    it. The rule of either place, whose caller gives its open findings."""
     if waiting.kind != review_sent.REVIEW:
         return None
-    opened = {one.name for one in review_findings.open_of(state)}
-    if all(name in opened for name in waiting.asked):
+    decided = tuple(one.shown for one in waiting.findings if one.pair not in opened)
+    if not decided:
         return None
     went = (
         one
         for one in entries.entries
         if one.number < waiting.number and one.message and one.thread
     )
-    return max(went, key=lambda one: one.number, default=None)
+    before = max(went, key=lambda one: one.number, default=None)
+    return None if before is None else Again(before=before, decided=decided)
