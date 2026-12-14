@@ -89,11 +89,18 @@ When the merge agent merges, the task goes to **Done** without a message.
 
 ## What Lem tells you
 
-[The retro](night.md#the-retro) and [the scan](scan.md) send proposals to the Inbox.
-These messages need no reply. Open the attachment for each verdict.
-For a night or retro, a [note](night.md#the-retro) on a proposal that passed goes to its backlog item.
-A refuted proposal gets no item and keeps its note. The next retro reads both kinds of notes.
-Lem reads no notes on a scan attachment or a file where the reviewer refuted every proposal.
+Outside a task, check [your Inbox](phone.md#answer-from-the-inbox) for two kinds of review.
+
+- [The night and retro](night.md#the-review) share one thread per repository.
+  If the questions stay the same, the retro sends only its count of decisions outside the plan.
+- [The scan](scan.md#the-review-of-the-scan) has one thread for all repositories under `~/.config/lem/`.
+  Check the repository in each question.
+
+Open the explainer page. Each review asks about up to five findings with the highest harm.
+**Keep** adds one item to that repository’s [**Backlog**](board.md#the-reviewers-items). You start the task yourself.
+**Drop** rules out the same change in later reviews.
+Send any note with your choice. A text reply alone leaves the finding open.
+The board checks the Inbox for answers between runs.
 
 ## If the task stops
 

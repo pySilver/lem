@@ -30,19 +30,37 @@ For several repositories, use [the scan](scan.md).
 The retro changes no file that Git tracks. It proposes changes such as a lesson, ruling or topic.
 If Lem cannot read a channel, it reports the problem as a proposal.
 
-- In [your Inbox](phone.md#answer-from-the-inbox), open the attachment for each proposal and the reviewer’s verdict.
-  For a proposal that passed, you see its backlog item. For a refuted proposal, you see the reason and no item.
-  For the standard track, the retro counts decisions the agents made outside the plan.
-  With no new proposal, you get only the count.
-- Add a note to a proposal while at least one item in the attachment stays open.
-  For a proposal that passed, look under **The owner’s notes** on its item.
-  A note on a refuted proposal stays with that proposal. The next retro reads both kinds of notes.
-  If the reviewer refuted every proposal in the file, Lem reads no notes on it.
-  A note starts no task and drops no item.
-- Open [**Backlog**](board.md#the-reviewers-items) to start or drop a reviewer’s item.
-  To drop one, run `lem proposals drop <item>`. Later reviews skip that proposal.
-  While a task builds an item, you cannot drop it. A merge removes it.
-  If you drop the task, the item becomes **undecided** again.
+## The review
+
+After the retro, check the repository’s thread in [your Inbox](phone.md#answer-from-the-inbox).
+It covers the night and the retro. [The scan](scan.md#the-review-of-the-scan) has its own thread.
+
+A refuted proposal has a reason and no item. Each proposal that passes becomes an open **finding**.
+The reviewer checks the code and closes findings for problems that no longer occur.
+
+Open the attached page for up to five findings with the highest harm. The others wait.
+Each question gives the reviewer’s score from 1 to 5 and the reason. Send one choice per question.
+
+- **Keep** puts one item on [**Backlog**](board.md#the-reviewers-items). You start the task yourself.
+- **Drop** records your decision. Lem rules out the same change in later reviews.
+- A skip, a text answer or no reply leaves the finding open without an item.
+
+To comment, add a note to your choice. **Keep** puts it on the item. **Drop** saves it as your reason.
+A note on the attachment never reaches the item.
+
+When the chosen findings change, a new review replaces the old one in the same thread.
+Otherwise, Lem sends no new questions. With no open findings, Lem withdraws the questions.
+Lem takes each answer once, even one you sent before a replacement. Answers to closed findings have no effect.
+
+Lem attaches the records of runs you did not see in earlier messages.
+They list proposals, verdicts, harm scores and review status. A run with no proposals gets one line.
+Each retro counts decisions outside the plan for each task on the standard track.
+`reports gone` means Lem removed the reports. `no build` means the task had none.
+If the questions stay the same, you get the count alone.
+
+While a kept item is on the Backlog, the reviewer refutes the same change. To drop the item, run `lem proposals drop <item>`. Later reviews skip that proposal.
+While a task builds it, you cannot drop the item. If you drop the task, the item becomes **undecided** again.
+A merge removes the item. If the problem returns, the question names the earlier work.
 
 ## The correction queue
 
@@ -61,9 +79,12 @@ Use `JEV_API_URL` for another provider.
 To turn the queue off, run `lem settings set corrections.collect no --machine`.
 To turn it on, run `lem settings set corrections.collect yes --machine`.
 
-## If the night starts nothing
+## If a step stops
 
-Read the report. Lem starts no task if two or more night pull requests await your merge.
+If the Inbox missed a message, the next retro retries it first. Lem skips questions you already decided.
+Check `~/.config/lem/serve.log` for answers the board rejected and why.
+
+Read the night report. Lem starts no task if two or more night pull requests await your merge.
 It also skips a night if another task builds or this Mac [waits for the plan limit](board.md#the-plan-limit).
 A task that waits for you or its merge does not stop a night.
 A stopped build session blocks each night until you [check the task](when-lem-needs-you.md#other-waits).

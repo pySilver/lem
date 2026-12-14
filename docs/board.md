@@ -72,13 +72,16 @@ A page of a [joined computer](#two-computers) shows no notice. Run `lem update` 
 
 ## The reviewer's items
 
-**Backlog** lists items for accepted proposals first. A refuted proposal gets no item.
+**Backlog** lists the items you kept first. An item that no task holds yet comes before one that a task builds.
+An item gets there when you choose **Keep** in the
+[review of the night and retro](night.md#the-review) or [the scan review](scan.md#the-review-of-the-scan).
+A refuted proposal gets no item.
 **Decided against** includes the reviewer’s `worth: no` items from older releases.
 Click a group to fold it. The board remembers your folds on this device.
 
 - **Copy start command** copies `/lem new <item>`. Paste it into a session to start the task.
 - **Copy drop command** copies `lem proposals drop <item>`. Run it to drop a
-  [reviewer’s item](night.md#the-retro). Later reviews skip that proposal.
+  [reviewer’s item](night.md#the-review). Later reviews skip that proposal.
 
 ## Two computers
 

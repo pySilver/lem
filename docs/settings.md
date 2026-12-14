@@ -180,13 +180,15 @@ You can change the [paths](#paths) for plans and rulings.
 
 - `.lem/settings.local.toml` holds your settings for this repository.
 - `.lem/worktrees/` contains the task worktrees.
-- `.lem/state/` holds tasks, the board, the reviewer’s items and [notes on refuted proposals](night.md#the-retro).
+- `.lem/state/` holds tasks, the board and the items you keep.
+  Its `review/` folder holds findings and the [repository review](night.md#the-review) messages and pages.
 
 **In `~/.config/lem/`**
 
 - `settings.toml` and `machine.toml` apply to all repositories on this computer.
 - `serve.log` records the board server’s output. `lem.log` records faults.
 - `scan/` holds the [scan reports and records](scan.md#what-it-writes).
+- `review/` holds the [scan review](scan.md#the-review-of-the-scan) messages and pages. They stay when you remove the reports.
 
 ## If a step stops
 
