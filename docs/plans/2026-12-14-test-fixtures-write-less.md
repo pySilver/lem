@@ -87,6 +87,41 @@ flowchart TD
    - the contract files of the 34 cases on four pytest-xdist workers too (`-p xdist --numprocesses 4`, as `tests/levels.py` `parallel` gives the unit level), since `release_src` is made once in each worker;
    - two probes at the branch's tip, made by the run and removed after it, each running the 201 unit cases and the 34 contract cases at the same time as the other; both pass, and each temporary parent is empty after. Write `measurements.md` in the task directory, each number marked measured or estimated, and remove the probe before the reply.
 
+## Plan talk
+
+**Who argued the plan.** The reviewer: Codex, `gpt-6.3-astra` at `high` (its pane's status line: "GPT 6.3 Astra high"), the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; one reviewer sat, with no stand-in. A different model family from the defender. The defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high"). Four turns; the turns are in `talk-turns.md` of the task directory.
+
+**The say-back** agreed with the criteria and with the code (`RealRepo.init`, `test_move_before.tagged`, `before_tree.tree`): no question 1.
+
+**The list**, as the reviewer gave it:
+
+2. *Who edits the existing tests in tasks 1 and 2* (builder rule 3: "you commit and edit no test"). Settled: the paragraph "Who edits the tests" gives the fixtures and each case's setup lines to the builders, with no assertion, name or row changed, and the tester's run 2 writes no test. Cite: `agents/lem-builder.md` rule 3 is about a test that proves a criterion; no criterion here gets one. Settled by the two, not checked by the review.
+3. *How the review replays every break of criterion 7.* A design choice, open: `stages/plan.md`, step 5, takes it after the talk, and its pick is below under "The talk's open question".
+   - The plan's position: criterion 7's line names the record `breaks/record.md` (case, patch, command, last line on the base and on the branch) and the review's own run, a patch applied at the tip in its copy (`prompts/review.md`, step 7, a `no test` line with a reason, whose evidence is "a run you made").
+   - The reviewer's position: the opening of `prompts/review.md` allows the review a patched copy only for the step 7 replay of `caught by` lines, so a review of this plan has no copy to patch; and the "last line" of a run is `tests/levels.py` `time_line` ("level NAME: TIME"), which does not tell a fixture error from the assertion's failure, while `tests/conftest.py` `Lines.say_result` prints `FAIL NAME: WHY` before it.
+4. *Which cases get the before and after break.* Settled: "A break for each changed case" defines a changed case and gives each its own break; the `dirty` row of `test_a_reset_refuses_and_keeps_the_bytes` loses the clean check of `Branches.reset`, which the `ignored` row's break (`ignored_collision`) does not reach. Cite: `src/lem/adapters/git_cli_acts.py` `Branches.reset`. Settled by the two, not checked by the review.
+5. *How task 3 proves criterion 1 for each changed file.* Settled: task 3 lists the runs on the branch's tip, the callers of `ranges.Real` and `test_forge_gh.py` among them, the contract files on four workers, and two probes at the tip at the same time. The reviewer's note: the four-worker run of the contract files takes the form `tests/__main__.py` `run_level` passes, since the entry's own parser refuses `-p xdist --numprocesses 4`. Settled by the two, not checked by the review.
+6. *Criterion 3 and the tests that call git directly.* Settled: `isolate` in `tests/conftest.py` sets `GIT_TEMPLATE_DIR` empty after its cut of `GIT_*`. Cite: `tests/unit/landing/machines.py` `made`, `test_lent_place.py` and `test_two_counts.py` run `git init` with no `git_env()`. Settled by the two, not checked by the review.
+7. *Which instruction rules the missing-tag case.* Settled: criterion 4, over the sentence of `task.md`, Outcome, After 2, which is the valid-tag case of criterion 5. Cite: `tests/unit/store/move_before.py` checks the tag before it extracts. Settled by the two, not checked by the review.
+8. *Where the builder of task 2 gets `release_src`.* Settled: `trial.diff` of the task directory is the one source (byte for byte the trial's `git diff`, checked by both), and task 2 holds the whole text of `tests/contract/conftest.py`. Settled by the two, not checked by the review.
+9. *What removes the untracked backlog item.* Settled: nothing does; the Decisions line leaves it with the owner, also after a drop. Cite: `src/lem/app/landing/merge_item.py` `removed` and `src/lem/store/reviewer_items.py` `relative` take only `.lem/state/backlog`. Settled by the two, not checked by the review.
+
+**Mechanisms a repair added.**
+- `GIT_TEMPLATE_DIR` empty in `isolate` of `tests/conftest.py` (question 6). It sits on criterion 3, which the owner approved ("no test repository gets Git's sample hooks"), and changes the plan's decision to set it in `git_env` alone. The reviewer: closed, at the cause.
+- The record `breaks/record.md` (questions 3 and 4). It sits on criterion 7 and the `task.md` line "Each deliberate break of the trial's notes still makes its case fail". The reviewer: closed, at the cause, for question 4; question 3 held over its "last line" and its patched copy.
+
+**Raised, not argued:** none. **Refused as unpriced:** none.
+
+**What changed in the plan,** commit `fd3fd948`:
+- before the tasks: the paragraphs "Who edits the tests" (question 2), "Where the trial's edits come from" (question 8) and "A break for each changed case" (question 4);
+- criterion 7: its `no test` line (question 3);
+- task 1: `GIT_TEMPLATE_DIR` in `isolate` with a count of one direct `git init` (question 6), the breaks in probes, and one break for each reset row (question 4);
+- task 2: the missing-tag case under criterion 4 (question 7), and the whole text of `tests/contract/conftest.py` (question 8);
+- task 3: the runs of criterion 1 on the branch's tip (question 5);
+- Decisions: the untracked backlog item stays with the owner (question 9).
+
+Agreement carries no authority: the review before the pull request reads each settled position as a claim.
+
 ## Decisions
 
 - The trial's edits are the start, as the backlog item asks: the builders bring them onto the branch and check them, and change them only where a break or a run shows a defect. The trial and this branch are at the same base, `3848ebe9e`.
