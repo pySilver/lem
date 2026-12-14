@@ -13,6 +13,7 @@ from lem.model.landing import green
 
 if TYPE_CHECKING:
     from lem.board.views.world import World
+    from lem.records.landing.record import Landing
     from lem.records.landing.review import Named, Reviewed
     from lem.records.record import Record
 
@@ -46,23 +47,24 @@ def sub_of(review: Reviewed) -> str:
     return " · ".join(parts)
 
 
-def round_row(world: World, review: Reviewed, at: int) -> Row:
-    """The round `at` of the review, numbered from 0."""
+def round_row(world: World, landing: Landing, review: Reviewed, at: int) -> Row:
+    """The attempt `at` of the review of `landing`, numbered from 0, with its head named by its
+    round across the task (`rounds.head`)."""
     clean = rounds.verdict(review) == "clean"
     return Row(
         id=f"review-{at}",
         look="done" if clean else "bad",
         icon="check" if clean else "eye",
-        head=rounds.line(review),
+        head=rounds.line(review, landing),
         subs=(sub_of(review),),
         time=stamp(review.at, world.clock.now, world.clock.zone),
     )
 
 
-def rows(world: World, rounds: tuple[Reviewed, ...]) -> tuple[Row, ...]:
-    """Each round of the review, in order."""
-    numbered = enumerate(rounds)
-    return tuple(round_row(world, one, at) for at, one in numbered)
+def rows(world: World, landing: Landing) -> tuple[Row, ...]:
+    """Each attempt of the review of `landing`, in order."""
+    numbered = enumerate(landing.reviews)
+    return tuple(round_row(world, landing, one, at) for at, one in numbered)
 
 
 def proposal(world: World, record: Record) -> Row | None:

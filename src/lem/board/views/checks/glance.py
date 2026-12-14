@@ -26,6 +26,7 @@ from lem.board.views.glance import short, word_of
 from lem.board.views.reasons import reasons
 from lem.model.landing import checks_result, merge_approval, reconcile_queue
 from lem.model.owner import merging
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -77,8 +78,7 @@ def glance_of(world: World, seen: Seen, run: checks_result.RunResult | None) -> 
 def fold_of(world: World, record: Record) -> Fold | None:
     """The fold of the details: every round of the review, then the proposal; None with
     neither."""
-    landing = record.landing
-    rows = reviews.rows(world, landing.reviews if landing else ())
+    rows = reviews.rows(world, record.landing or Landing())
     proposed = reviews.proposal(world, record)
     folded = (*rows, proposed) if proposed else rows
     if not folded:
@@ -121,8 +121,8 @@ def checks_step(run: checks_result.RunResult | None) -> Step:
 
 def review_step(record: Record) -> Step:
     """The step of the review: its newest round with its verdict and what it covered."""
-    landing = record.landing
-    reviewed = landing.reviews if landing else ()
+    landing = record.landing or Landing()
+    reviewed = landing.reviews
     if not reviewed:
         return Step(label="Review", sub="after the checks, before the proposal")
     newest = reviewed[-1]
@@ -131,11 +131,11 @@ def review_step(record: Record) -> Step:
     if verdict == "not reviewed":
         look = "quiet"
     return Step(
-        label=f"Review {rounds.head(newest)}: {verdict}",
+        label=f"Review {rounds.head(newest, landing)}: {verdict}",
         sub=covered(newest),
         look=look,
         icon="eye",
-        title=rounds.line(newest),
+        title=rounds.line(newest, landing),
     )
 
 
@@ -218,7 +218,7 @@ def must_fix(record: Record) -> tuple[Flag, ...]:
     must = rounds.counts(newest)[0]
     if not must:
         return ()
-    head = rounds.head(newest)
+    head = rounds.head(newest, landing)
     return (Flag(said=f"The review’s {head} left {must} must-fix"),)
 
 

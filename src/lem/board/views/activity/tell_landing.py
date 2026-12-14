@@ -16,12 +16,14 @@ if TYPE_CHECKING:
         NotGreen,
         ReviewRound,
     )
+    from lem.records.landing.record import Landing
 
 
-def review(entry: ReviewRound) -> Told:
-    """A review round: its kind, its verdict and its counts."""
+def review(entry: ReviewRound, landing: Landing) -> Told:
+    """A review round: its round across the task's landing `landing`, its kind, its verdict
+    and its counts."""
     look = DONE if rounds.verdict(entry.review) == "clean" else BAD
-    return Told(look, EYE, "Review", rounds.line(entry.review))
+    return Told(look, EYE, "Review", rounds.line(entry.review, landing))
 
 
 def careful(entry: CarefulMissed) -> Told:

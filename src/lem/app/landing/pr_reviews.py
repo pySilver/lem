@@ -4,7 +4,7 @@ a later run's output and the read of a resolution in their own words), what it f
 change and what it saw outside it, and on the standard track why each profile ran or was left
 out.
 
-A round is named by its place across the task (`review_run.numbered`), never by
+A round is named by its place across the task (`review_run.place`), never by
 `Reviewed.attempt`, which counts the attempts that no source answered too, so that no two lines
 name one round; such an attempt keeps its line with no round number. The round that read a
 repair of the owner's at the merge call (`read_repair`) says so, with the commit it read and his
@@ -67,29 +67,27 @@ def profiles(review: Reviewed) -> Lines:
     return ran + tuple(map(LEFT.format, review.left_out))
 
 
-def number(review: Reviewed, landing: Landing) -> int | None:
-    """The place of a review among the task's rounds (`review_run.rounds`), from 1; None for
-    an attempt that no source answered, which is no round."""
-    found = review_run.rounds(landing)
-    return next(
-        (place for place, one in enumerate(found, start=1) if one is review), None
-    )
-
-
 def read_repair(review: Reviewed, landing: Landing) -> OwnerRepair | None:
     """The repair of the owner's at the merge call that a review read: the review is the first
     answered round of the change after his newest repair before it, one that did not end with
-    no commit, and it read a tip other than the one he asked to repair; None otherwise."""
+    no commit (`review_run.first_after`), and it read a tip other than the one he asked to
+    repair; None otherwise."""
     if review.of != "change" or not review.answered:
         return None
-    before = [
-        one for one in landing.repairs if one.ended is None and one.at < review.at
-    ]
-    if not before or before[-1].tip == review.tip:
+    repair = repair_before(review, landing)
+    if repair is None or repair.tip == review.tip:
         return None
-    repair = before[-1]
-    after = (one for one in review_run.rounds(landing) if one.at > repair.at)
-    return repair if next(after, None) is review else None
+    first = review_run.first_after(landing, repair.at)
+    read = first is not None and first == review_run.place(landing, review)
+    return repair if read else None
+
+
+def repair_before(review: Reviewed, landing: Landing) -> OwnerRepair | None:
+    """His newest repair at the merge call before `review` that did not end with no commit;
+    None with none."""
+    before = [one for one in landing.repairs if one.ended is None]
+    found = [one for one in before if one.at < review.at]
+    return found[-1] if found else None
 
 
 def repaired_line(review: Reviewed, landing: Landing, fixed: str) -> str | None:
@@ -99,10 +97,9 @@ def repaired_line(review: Reviewed, landing: Landing, fixed: str) -> str | None:
     repair = read_repair(review, landing)
     if repair is None:
         return None
-    place, tip = number(review, landing), review.tip[:SHORT]
-    return REPAIRED.format(
-        place, tip, quoted(repair), must_said(review, landing, fixed)
-    )
+    place = review_run.place(landing, review)
+    said = must_said(review, landing, fixed)
+    return REPAIRED.format(place, review.tip[:SHORT], quoted(repair), said)
 
 
 def quoted(repair: OwnerRepair) -> str:
@@ -159,7 +156,7 @@ def review_line(review: Reviewed, landing: Landing, fixed: str, *, full: bool) -
 def named(review: Reviewed, landing: Landing) -> str:
     """How a review's line names it: its round across the task, or an attempt with no round
     number when no source answered it."""
-    place = number(review, landing)
+    place = review_run.place(landing, review)
     return "an attempt with no round number" if place is None else f"round {place}"
 
 

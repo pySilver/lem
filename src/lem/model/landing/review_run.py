@@ -26,6 +26,7 @@ from lem.model.landing.world import Due
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
+    from lem.records.base import Moment
     from lem.records.landing.record import Landing, StopAnswer
     from lem.records.landing.review import Reviewed
 
@@ -76,6 +77,28 @@ def numbered(landing: Landing) -> tuple[Round, ...]:
         Round(number=place, must_fix=count)
         for place, count in enumerate(counts, start=1)
     )
+
+
+def place(landing: Landing, review: Reviewed) -> int | None:
+    """The number of `review` among the task's rounds (`rounds`), from 1, as the pull request
+    and the board name it; None for a review that is no round: an attempt that no source
+    answered, or a read of a resolution. A review is found by its moment, its attempt and its
+    tip, so that the copy a journal entry keeps finds its round too."""
+    key = (review.at, review.attempt, review.tip)
+    found = (
+        number
+        for number, one in enumerate(rounds(landing), start=1)
+        if (one.at, one.attempt, one.tip) == key
+    )
+    return next(found, None)
+
+
+def first_after(landing: Landing, moment: Moment) -> int | None:
+    """The number of the task's first round after `moment` (`rounds`); None while there is
+    none."""
+    numbered = enumerate(rounds(landing), start=1)
+    after = (number for number, one in numbered if one.at > moment)
+    return next(after, None)
 
 
 def run(landing: Landing) -> tuple[Round, ...]:
