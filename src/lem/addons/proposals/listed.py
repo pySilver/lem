@@ -1,6 +1,6 @@
 """What `lem proposals list` gives: each proposal with its name, kind, day, fields and record,
 its verdict and drop where it has them, the owner's notes on it where its item, or for a refuted
-one whose item is gone `refuted-notes.json`, keeps them, the newest run of each kind, and what the
+one with no item `refuted-notes.json`, keeps them, the newest run of each kind, and what the
 import of his notes before the list did."""
 
 import msgspec
@@ -28,7 +28,7 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 class RefutedOne(Listed, frozen=True, kw_only=True, omit_defaults=False):
     """A refuted proposal: the reviewer's reason and day, and the owner's notes on it that its
-    item keeps, or `refuted-notes.json` when the item is gone."""
+    item keeps, or `refuted-notes.json` when it has no item."""
 
     reason: str
     day: Day

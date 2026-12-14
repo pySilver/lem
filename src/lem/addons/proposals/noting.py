@@ -1,5 +1,5 @@
 """The owner's notes on the night's and the retro's told files, taken back from his Inbox into
-the proposals' items, or for a refuted proposal whose item is gone into `refuted_notes.py` (the
+the proposals' items, or for a refuted proposal with no item into `refuted_notes.py` (the
 plan of 2026-12-05, task 6; criterion 8).
 
 Each told send with an undecided item (`notes_open.py`) is read by its thread's id, and each
