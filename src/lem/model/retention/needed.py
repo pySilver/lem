@@ -4,7 +4,7 @@ ended task whole once it has had no activity for `state.keep_days` days, but kee
 folder while a live step still needs it, and deletes it at the first run after that need ends
 (criterion 2).
 
-A live step needs an ended task in five cases, each read with the rule that already holds it:
+A live step needs an ended task in six cases, each read with the rule that already holds it:
 
 - it is a part of a feature that has not ended (`Task.part_of`, `model/task/feature_parts.py`);
 - a task that has not ended, in any status, names it in its `after`: `model/task/holds.py`
@@ -15,6 +15,10 @@ A live step needs an ended task in five cases, each read with the rule that alre
   (`holds.resumed`);
 - it is a dropped task in the line of a resumed task that has not ended (`Task.resumed_from`,
   `model/task/resumes.py`), since the criteria of a resumed task read every task of its line;
+- a dropped task that its resume still opens from its breaker names it in its `after`
+  (`resumes.from_breaker`): the resume copies that `after` into the task it opens
+  (`resumes.breaker_task`), which `behind.waited` reads; the need ends when that drop goes on,
+  or when the prune deletes the drop at its own `state.keep_days`;
 - git still lists a worktree of the task, at its path or on its branch: the fact the cleanup
   refuses on (`app/landing/clean.py` `place_facts`), which the caller reads and gives.
 
@@ -24,7 +28,7 @@ the worktree git lists, or None.
 
 from typing import TYPE_CHECKING
 
-from lem.model.task import red_base
+from lem.model.task import red_base, resumes
 from lem.model.task.claim import ENDED
 from lem.records.holds import Blocked, Parked
 
@@ -47,7 +51,7 @@ def why(old: Record, every: Records, *, worktree: str | None) -> str | None:
     going = tuple(one for one in tasks if one.status not in ENDED)
     found = (
         feature_of(task, going)
-        or waiting_for(task, going)
+        or waiting_for(task, every)
         or repaired_by(task, going)
         or line_of(task, every, going)
     )
@@ -70,10 +74,14 @@ def feature_of(task: Task, going: Iterable[Task]) -> str | None:
     return None
 
 
-def waiting_for(task: Task, going: Iterable[Task]) -> str | None:
-    """The reason when a task that has not ended names `task` in its `after`."""
-    for one in going:
-        if task.slug in one.after:
+def waiting_for(task: Task, every: Records) -> str | None:
+    """The reason when a task that has not ended names `task` in its `after`, or a dropped
+    one that its resume still opens from its breaker (`resumes.from_breaker`)."""
+    for record in every:
+        one = record.task
+        if task.slug not in one.after:
+            continue
+        if one.status not in ENDED or resumes.from_breaker(one, every):
             return f"{one.slug}, which is {one.status}, waits for {task.slug}"
     return None
 

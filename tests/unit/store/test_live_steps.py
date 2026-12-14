@@ -6,10 +6,11 @@ first run after that need ends (criterion 2 of
 The rule takes the ended record, every record of the read (the ended one too) and the worktree
 git lists for the task, at its path or on its branch (None when it lists none), and gives why a
 live step needs the task, naming the task that needs it or the worktree, or None. A live step
-needs it in five cases: a part of a feature that has not ended; the task in the `after` of a
+needs it in six cases: a part of a feature that has not ended; the task in the `after` of a
 task that has not ended, in any status; the repair of a red-base hold, also one a park put
-aside; a dropped task in the line of a resumed task that has not ended; and a worktree that git
-still lists.
+aside; a dropped task in the line of a resumed task that has not ended; the task in the `after`
+of a dropped task that its resume still opens from its breaker; and a worktree that git still
+lists.
 """
 
 from typing import TYPE_CHECKING
@@ -19,6 +20,7 @@ import pytest
 from fakes.records import MOMENT, record
 from lem.model.retention import needed
 from lem.model.task import red_base
+from lem.records.decisions import Breaker
 from lem.records.holds import Blocked, Parked
 
 if TYPE_CHECKING:
@@ -32,6 +34,16 @@ def red(after: str) -> Blocked:
     """The block of a landing that waits for the repair `after` of a red base."""
     return Blocked(why=red_base.WHY, fix="lem task move ...", after=after, since=MOMENT)
 
+
+# The stop of a build at the breaker, which waits for the owner's help or drop.
+STOPPED = Breaker(
+    id=1,
+    at=MOMENT,
+    cause="criteria",
+    what="The note has no place that keeps criterion 1",
+    document="breaker.md",
+    handoff="handoff.md",
+)
 
 # Each case: the slug of the ended task, every record of the read, the worktree git lists, and
 # the value the reason must carry (the task that needs it, or the worktree), None for no need.
@@ -158,6 +170,36 @@ CASES = [
         None,
         None,
         id="drop-nobody-resumed",
+    ),
+    pytest.param(
+        "old-fix",
+        (
+            record("old-fix", status="landed"),
+            record(
+                "next-step", status="dropped", after=("old-fix",), decisions=(STOPPED,)
+            ),
+        ),
+        None,
+        "next-step",
+        id="after-of-a-drop-its-breaker-resumes",
+    ),
+    pytest.param(
+        "old-fix",
+        (
+            record("old-fix", status="landed"),
+            record(
+                "next-step", status="dropped", after=("old-fix",), decisions=(STOPPED,)
+            ),
+            record(
+                "next-step-2",
+                status="landed",
+                after=("old-fix",),
+                resumed_from="next-step",
+            ),
+        ),
+        None,
+        None,
+        id="after-of-a-drop-that-went-on",
     ),
     pytest.param(
         "odd-branch",

@@ -12,7 +12,8 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.owner import way
 from lem.model.task import span_marks
-from lem.records.holds import BreakerHold
+from lem.records.decisions import Breaker, Taken
+from lem.records.holds import BreakerHold, ReleaseHold
 from lem.records.task import Task
 
 if TYPE_CHECKING:
@@ -60,6 +61,27 @@ def went_on_in(slug: str, every: tuple[Record, ...]) -> str | None:
     """The task a dropped `slug` went on in already, or None."""
     return next(
         (record.task.slug for record in every if record.task.resumed_from == slug), None
+    )
+
+
+def waiting_breaker(task: Task) -> Breaker | None:
+    """The newest breaker of `task` that no help of the owner's answered."""
+    decisions = task.decisions
+    helped = {one.breaker for one in decisions if isinstance(one, Taken)}
+    breakers = [one for one in decisions if isinstance(one, Breaker)]
+    return next((one for one in reversed(breakers) if one.id not in helped), None)
+
+
+def from_breaker(task: Task, every: tuple[Record, ...]) -> bool:
+    """Whether a resume of `task` still opens a task from its breaker (`breaker_task`), which
+    takes its `after` as it is: a dropped task under no release stop, with a breaker that
+    waits, that went on in no task yet. It stops being one when it goes on, or when the prune
+    deletes it whole."""
+    return (
+        task.status == "dropped"
+        and not isinstance(task.hold, ReleaseHold)
+        and waiting_breaker(task) is not None
+        and went_on_in(task.slug, every) is None
     )
 
 
