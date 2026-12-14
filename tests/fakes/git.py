@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from lem.ports.faults import Unanswered
-from lem.ports.git_changes import Gone
+from lem.ports.git_changes import Gone, Message
 from lem.ports.git_facts import (
     LEASE,
     Commit,
@@ -548,6 +548,13 @@ class ModelGit:
         )
         return "".join(
             file_diff(path, before.get(path), after.get(path)) for path in changed
+        )
+
+    def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]:
+        found = self.commits_of(self.must(where, since), self.must(where, until))
+        return tuple(
+            Message(sha=sha, body=self.objects[sha].message.rstrip("\n"))
+            for sha in found
         )
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:

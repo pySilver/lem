@@ -6,8 +6,9 @@ each keyed `SLUG:PATH` (`elsewhere`, read now, at the proposal), which a notes l
 held by such an item rely on, where the checks ran (`runs_seen.py`), the explainer pages of
 the task's folder that the text names (`pr_explainers.py`) with the page record of the tip's
 merge page (`pr_page.py`), for a part of a feature the line that names the feature and its other
-parts (`pr_feature.py`), and the diff of each file of a criterion's test the base broke from the
-base the request lands on (`pr_repaired.py`)."""
+parts (`pr_feature.py`), the diff of each file of a criterion's test the base broke from the
+base the request lands on (`pr_repaired.py`), and each block of a repair's list in the messages
+of the branch's commits (`repairs`, which the review's inputs read too)."""
 
 from operator import attrgetter
 from pathlib import Path
@@ -29,6 +30,7 @@ from lem.kernel.errors import Refusal
 from lem.model.landing.careful import LOCAL_SETTINGS_FILE, SETTINGS_FILE
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.model.landing.propose_lines import named
+from lem.model.landing.repair_list import Repair, blocks
 
 PATH = attrgetter("path")
 
@@ -103,6 +105,19 @@ def gathered(context: Context, notes: str) -> Facts:
         repaired=pr_repaired.diffs(
             context.ports.git, context.worktree, commits, context.record
         ),
+        repairs=repairs(context, commits),
+    )
+
+
+def repairs(context: Context, commits: tuple[str, str]) -> tuple[Repair, ...]:
+    """Each block of a repair's list in the messages of the commits of `commits` (`span`),
+    oldest first, each with its commit (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`,
+    rule C)."""
+    found = context.ports.git.bodies(context.worktree, *commits)
+    return tuple(
+        replace(one, commit=message.sha)
+        for message in found
+        for one in blocks(message.body)
     )
 
 

@@ -24,6 +24,7 @@ from lem.app.landing import (
 )
 from lem.kernel import files
 from lem.model.landing import early_taken, review, review_due
+from lem.model.landing.repair_list import Repair
 from lem.ports.git_changes import Gone
 from lem.records.base import Frozen, Moment
 from lem.records.landing.record import Landing
@@ -67,9 +68,12 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     items the branch adds, the lines of the report's `## Seen, not filed` that carry `under:`
     (`seen`: a defect a builder or the polish pass saw and gave no item), the path of the file
     of the base's items and of those other open tasks' branches add (`lists`, null when both
-    are empty), each path the change deleted or moved (`gone`), the review tool's folder, the
-    load the owner approved (`load_part.py`), read as a criterion, and each test of the proof
-    on record with the files laid over the base that the branch changed (`review_proof.py`).
+    are empty), each path the change deleted or moved (`gone`), each block of a repair's list in
+    the messages of the range's commits, oldest first, with its commit (`repairs`,
+    `model/landing/repair_list.py`), which the round checks place by place, the review tool's
+    folder, the load the owner approved (`load_part.py`), read as a criterion, and each test of
+    the proof on record with the files laid over the base that the branch changed
+    (`review_proof.py`).
     No list of the lowered bar: the reviewer finds each one in the diff (`prompts/review.md`,
     step 7)."""
 
@@ -84,6 +88,7 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     seen: tuple[str, ...] = ()
     lists: str | None = None
     gone: tuple[Gone, ...] = ()
+    repairs: tuple[Repair, ...] = ()
     review: str = REVIEW_TOOL
     load: str | None = None
     proof: tuple[review_proof.Proven, ...] = ()
@@ -140,24 +145,25 @@ def inputs(
     context: Context, found: review_facts.Gathered, topics: tuple[str, ...]
 ) -> Inputs:
     """The reviewer's inputs, each file of the task's folder that is there; the plan, or the
-    fast track's criterion file; and the path of the backlog's lists, which `published`
-    writes."""
+    fast track's criterion file; the path of the backlog's lists, which `published` writes;
+    and each repair's list of the range."""
     folder, task = context.folder, context.record.task
     approvals = task.criteria.approvals
-    span = "..".join(propose_seen.span(context))
+    commits = propose_seen.span(context)
     lists = listed(found)
     return Inputs(
         ask=task.ask,
         request=there(folder / "task.md"),
         plan=task.plan.path if task.plan else there(folder / "criteria.md"),
-        range=span,
-        rules=review_facts.rules_of(context.worktree, span),
+        range="..".join(commits),
+        rules=review_facts.rules_of(context.worktree, "..".join(commits)),
         worktree=str(context.worktree),
         topics=topics,
         filed=found.filed,
         seen=found.seen,
         lists=str(folder / lists[0]) if lists else None,
         gone=found.gone,
+        repairs=propose_seen.repairs(context, commits),
         load=approvals[-1].load if approvals else None,
         proof=found.proof.tests,
         overlaid=found.proof.overlaid,

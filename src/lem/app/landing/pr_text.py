@@ -8,14 +8,16 @@ after a builder's repair of a conflict, that the page carries over and which par
 again (`pr_page.py`, through `pr_results.decision_end`); then the results in at most five lines, the
 first naming the tip the checks ran on; then the paths of the task's explainer pages; then the
 line of the issue of a task from one; then a few lines for each criterion's test the
-base broke and the landing repaired (`pr_repaired.py`); then, in two closed folds, each decision
+base broke and the landing repaired (`pr_repaired.py`); then, in a closed fold, one line for
+each block of a repair's list in the branch's commits, its rule, its search and its places
+(`pr_repair_lists.py`); then, in two closed folds, each decision
 taken without a person and each one the owner took, one line each with who took it and why, with
 no story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
 decision, the results and the explainers, then, each in a closed fold, the request in the owner's
 words, each criterion's test the base broke with its diff from the base, a feature's parts with
 their pull requests and reviews, the criteria with their tests, each check with what it
 returned, each decision with its story, and the agent's notes with what was seen outside the
-change.
+change; and last, under a heading of their own, the lines of the repairs' lists.
 
 Each text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
@@ -41,6 +43,7 @@ from lem.app.landing import (
 )
 from lem.app.landing.pr_front import rebased
 from lem.app.landing.pr_inputs import Block, Text, block
+from lem.app.landing.pr_repair_lists import folded_repairs, headed_repairs
 from lem.kernel import files
 from lem.model.landing import green_owner
 from lem.model.landing.propose_facts import small
@@ -117,15 +120,21 @@ def decided(record: Record, proposal: Proposal) -> tuple[Block, ...]:
     return pr_folds.blocks(record, one_lab, noted, pr_folds.lined)
 
 
+def listed(record: Record, facts: Facts) -> tuple[Block, ...]:
+    """The body's lists of the landing's repairs: the lines of each criterion's test the base
+    broke, then the fold of the repairs' lists."""
+    return (*pr_repaired.block(record, facts), *folded_repairs(facts))
+
+
 def framed(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
     """The blocks of the body: its decision, its results and its explainers, the line of its
-    issue, the lines of each criterion's test the base broke, then the folds of its
-    decisions."""
+    issue, the lines of each criterion's test the base broke, the fold of the repairs' lists,
+    then the folds of its decisions."""
     return (
         *head(record, proposal, facts),
         *outcome(record, proposal, facts),
         *issued(record),
-        *pr_repaired.block(record, facts),
+        *listed(record, facts),
         *decided(record, proposal),
     )
 
@@ -137,12 +146,14 @@ def body(record: Record, proposal: Proposal, facts: Facts) -> str:
 
 def details(record: Record, proposal: Proposal, facts: Facts) -> str:
     """The whole text of the proposal, which the merge agent reads: its decision, its results
-    and its explainers, then its folds, each decision with its story."""
+    and its explainers, then its folds, each decision with its story, then the repairs'
+    lists under their heading."""
     return printed(
         (
             *head(record, proposal, facts),
             *outcome(record, proposal, facts),
             *folds(record, proposal, facts),
+            *headed_repairs(facts),
         )
     )
 
@@ -156,7 +167,8 @@ def parts(record: Record, proposal: Proposal, facts: Facts) -> tuple[Part, ...]:
     """The parts of the body with their sizes, for the refusal of a body over GitHub's
     limit: the head, with each fold of a pick by time's event it holds; the results, with the
     explainers and the issue's line; the criteria's tests the base broke, when the task has
-    one; and each fold of the decisions by its name."""
+    one; the fold of the repairs' lists, when the branch has one; and each fold of the
+    decisions by its name."""
     shown = (*outcome(record, proposal, facts), *issued(record))
     found: list[Part] = [
         (pr_head.PART, len(printed(head(record, proposal, facts)))),
@@ -165,11 +177,14 @@ def parts(record: Record, proposal: Proposal, facts: Facts) -> tuple[Part, ...]:
     repairs = pr_repaired.block(record, facts)
     if repairs:
         found.append((pr_repaired.PART, len(printed(repairs))))
-    found.extend(
-        (pr_folds.named(one) or OTHER, len(printed((one,))))
-        for one in decided(record, proposal)
-    )
+    closed = (*folded_repairs(facts), *decided(record, proposal))
+    found.extend(map(part_of, closed))
     return tuple(found)
+
+
+def part_of(fold: Block) -> Part:
+    """A fold of the body as a part: its summary, and its size."""
+    return (pr_folds.named(fold) or OTHER, len(printed((fold,))))
 
 
 def published(folder: Path, number: int, text: str) -> str:
