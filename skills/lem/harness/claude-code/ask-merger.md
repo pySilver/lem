@@ -17,11 +17,13 @@ base is another read. Start it with the `Bash` tool, `run_in_background`:
 lem seat run SLUG merger --brief BRIEF --report ANSWER
 ```
 
-Lem starts the seat's agent, model and effort in the task's worktree, read-only: a Claude merge
-agent gets the file tools and a shell in Claude Code's sandbox, which writes no file of the
-worktree, of its git folder or of the common git folder, so that no `git branch -f` of it moves a
-branch; a Codex one runs in Codex's read-only sandbox. Not a subagent of the `Agent` tool: its
-Bash has no sandbox, and the reach rule lets an agent you start write the task's worktree and move
+Lem starts the seat's agent, model and effort in the task's worktree, read-only. It reads the
+main checkout too, which holds the task folder, and Lem's root, which holds its standing text, and
+its brief gives what a `lem` command would print, so it runs none. A Claude merge agent gets the
+file tools and a shell in Claude Code's sandbox, which writes no file of the worktree, of its git
+folder, of the common git folder, of the main checkout or of Lem's root, so that no `git branch -f`
+of it moves a branch; a Codex one runs in Codex's read-only sandbox. Not a subagent of the
+`Agent` tool: its Bash has no sandbox, and the reach rule lets an agent you start write the task's worktree and move
 the task's branch. The command writes the agent's reply into `ANSWER`, unless the agent wrote that
 file in its run, and prints it as its reply.
 

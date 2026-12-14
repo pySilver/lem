@@ -1,9 +1,10 @@
 """The brief of a grilling and each agent's answer file (`lem criteria grill SLUG start`).
 
 One brief for every agent, `grilling/brief.md` in the task's folder: its first line names
-`prompts/grilling.md` by its place under the root that `lem version` prints, never by the folder
-of the Lem that wrote it, which an update replaces; then the files to read, and what must never go
-wrong here (`flow.topics`), so that an agent in a read-only sandbox runs no command for them.
+`prompts/grilling.md` by its absolute path under Lem's root, named through Homebrew's `opt` link
+where one holds it (`paths.lasting`), never by the folder of the Lem that wrote it, which an
+update removes; then the files to read, and what must never go wrong here (`flow.topics`), so
+that an agent with no shell, or in a read-only sandbox, runs no command for them.
 """
 
 from pathlib import Path
@@ -12,7 +13,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import asdict
 
 from lem.app.criteria import grill_seats
-from lem.kernel import files
+from lem.kernel import files, paths
 from lem.kernel.errors import Refusal
 from lem.model.criteria import grill_rows
 from lem.model.criteria.grilling import BOUND
@@ -24,11 +25,12 @@ if TYPE_CHECKING:
     from lem.app.criteria.where import Here
 
 FOLDER = "grilling"
+ROOT = paths.lasting(paths.root())
+STANDING = ROOT / "skills" / "lem" / "prompts" / "grilling.md"
 FOLLOW = (
-    "Read `skills/lem/prompts/grilling.md` in the folder that `lem version` prints as `root`, "
-    "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
-    "with `lem doctor` as the check. Your reply is your answer, in the form that file gives, "
-    "and nothing else."
+    f"Read `{STANDING}` and follow it; Lem's root, which holds each file of Lem that it names, "
+    f"is `{ROOT}`. When you cannot read it, stop and say so. Your reply is your answer, in the "
+    "form that file gives, and nothing else."
 )
 BODY = """{follow}
 

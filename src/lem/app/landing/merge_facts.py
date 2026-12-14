@@ -11,6 +11,14 @@ answer "merge with the findings filed" to the review's stop when its approval is
 (`stop_answer`): the reasons the stop listed, which he approved, and each must-fix he accepted,
 with its backlog item.
 
+What the agent would otherwise look for in the task's folder or ask a `lem` command for, which
+its sandbox may not reach, the facts give by path or whole: each review's own file,
+`reviews/review-N.md` (`review_texts`, beside `reviews`, the records), each decision with its
+story as `lem decisions list` prints it (`decisions_listed`, beside `decisions`, the command,
+which a brief of the release before gave alone), the path of each explainer page the pull
+request's text names (`explainers`), what must never go wrong (`topics`, `flow.topics` of
+the main checkout's settings), and the bar file by its path (`bar_file`).
+
 The gap round (`gap_round`) is the one way the agent has to it: `reviews` are the code reviews of
 `landing.reviews`, while the merge reads, the gap's among them, are in `landing.reads`, which no
 other fact names. With a round on record, a gap the agent names is the owner's call."""
@@ -25,9 +33,14 @@ from lem.app.landing import (
     merge_compared,
     merge_time,
     merge_world,
+    pr_explainers,
+    review_files,
     stand_ins,
 )
+from lem.kernel import paths
+from lem.model.decisions import book
 from lem.model.landing import (
+    jev_bar,
     merge,
     merge_approval_given,
     merge_approval_keys,
@@ -35,9 +48,11 @@ from lem.model.landing import (
     stop_list,
     stop_merged,
 )
+from lem.model.landing.explainer import FOLDER
 from lem.records.base import Frozen, Sha
 from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Landing, Pull
+from lem.settings.load import team_of
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -107,7 +122,12 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     track: str
     files: dict[str, str]
     reviews: tuple[str, ...]
+    review_texts: tuple[str, ...]
     decisions: str
+    decisions_listed: tuple[book.Listed, ...]
+    explainers: tuple[str, ...]
+    topics: tuple[str, ...]
+    bar_file: str
     green: bool
     not_green: tuple[str, ...]
     careful: bool
@@ -142,6 +162,41 @@ def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
     return texts
 
 
+def review_texts_of(folder: Path, landing: Landing) -> tuple[str, ...]:
+    """The absolute path of each review's own file, `reviews/review-N.md` of the task's folder
+    `folder`, beside the answer whose bytes Lem accepted (`review_files.matching_report`), for
+    each review of `landing` that has one."""
+    found = (
+        review_files.matching_report(
+            folder, (folder / "reviews",), one.attempt, one.review
+        )
+        for one in landing.reviews
+        if one.review
+    )
+    return tuple(str(folder / one) for one in found if one is not None)
+
+
+def explainers_of(folder: Path, tip: Sha) -> tuple[str, ...]:
+    """The absolute path of each explainer page of the task's folder `folder` that the pull
+    request's text of `tip` names (`pr_explainers.names`); the Markdown version of each is
+    inside the page (`model/task/explainer_fold.py`)."""
+    return tuple(
+        str(folder / FOLDER / name) for name in pr_explainers.names(folder, tip)
+    )
+
+
+def bar_of(checkout: Path) -> Path:
+    """The bar file, whose rule 6 the project's builders read: the project's own
+    `.claude/agents/lem-builder.md` in the main checkout `checkout` when it is there, else
+    Lem's `agents/lem-builder.md` (the two places of `adapters/judge_jev.py`), here under Lem's
+    root by the name an update leaves in place (`paths.lasting`), which a brief kept for a
+    repeated start still reads."""
+    own = checkout / jev_bar.OWN
+    if own.is_file():
+        return own
+    return paths.lasting(paths.root()) / jev_bar.LEMS
+
+
 def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) -> Facts:
     """The facts of the proposed tip (`read`: its pull request and proposal) on origin's base
     now; `range` starts at the base the checks ran on."""
@@ -165,7 +220,12 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         reviews=tuple(
             str(context.folder / one.review) for one in landing.reviews if one.review
         ),
+        review_texts=review_texts_of(context.folder, landing),
         decisions=f"lem decisions list {task.slug}",
+        decisions_listed=book.listed(task),
+        explainers=explainers_of(context.folder, proposed.tip),
+        topics=tuple(team_of(context.workspace.checkout).flow.topics),
+        bar_file=str(bar_of(context.workspace.checkout)),
         green=not merge_texts.reasons_now(context.record, context.world),
         not_green=merge_texts.reasons_now(context.record, context.world),
         careful=proposed.careful,

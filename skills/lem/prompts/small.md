@@ -92,8 +92,10 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    removal of code outside your change is never a fix: over the bar it is one of those items.
    Commit the items in one commit of their own, after the change's: `docs(backlog): what the
    builder of SLUG saw outside it`. One under the bar you neither fix nor file: it is a bullet of
-   its own in your reply (step 9), in the one form `` - `PLACE`: TITLE; under: REASON ``. You
-   file no item with `worth: no`. You ask nobody; the pull request's details list them all.
+   its own in your reply (step 9), in the one form `` - `PLACE`: TITLE; under: REASON ``: the
+   TITLE gives who meets the input, how it occurs, what happens and what limits the harm, since
+   the Jev model reads the line only up to `under:`, and the REASON says why it stays under the
+   bar. You file no item with `worth: no`. You ask nobody; the pull request's details list them all.
 8. **The criterion's line.** Under the criterion in `criteria.md`, three spaces in: `- test:
    `COMMAND` in `FILE``, each file of the test in its own backticks, or the `- no test:` line of
    step 3. Never name a file that carries your change: the landing lays each named file over the
@@ -121,9 +123,10 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
      when neither check listed a task.
 
    After the eight lines, each defect you called under the bar (step 7) is a bullet of its own,
-   `` - `PLACE`: TITLE; under: REASON ``, as `` - `src/app/views.py:badge`: the badge has no
-   title; under: only a screen reader meets it ``. The task's session copies each bullet word for
-   word into `report.md` under `## Seen, not filed`, and from there into the notes of the pull
+   `` - `PLACE`: TITLE; under: REASON ``, as `` - `src/app/views.py:badge`: a person who uses a
+   screen reader meets a status badge with no `title`, and the reader speaks the badge's text,
+   which names the status; under: that person still hears the status ``. The task's session
+   copies each bullet word for word into `report.md` under `## Seen, not filed`, and from there into the notes of the pull
    request; before the review reads the tip, the review's read gives each one to the Jev model,
    and one it reads over the bar stops the read once.
 

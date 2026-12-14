@@ -15,11 +15,15 @@ if TYPE_CHECKING:
 
 class Access(Frozen, frozen=True, kw_only=True):
     """A one-shot read by default, or a worker with its reach, or a persistent pair seat. A
-    reader that runs read-only commands (the merge agent) names its working directory in
-    `shell`, which its shell may read and not write, and in `git` the worktree's own git folder
-    and the common git folder, which its shell may not write either."""
+    reader names in `read` the folders outside its working directory that its brief names
+    files in (the main checkout, which holds the task's folder, and Lem's root, which holds its
+    standing text), which it reads and does not write. A reader that runs read-only commands
+    (the merge agent) names its working directory in `shell`, which its shell may read and not
+    write, and in `git` the worktree's own git folder and the common git folder, which its shell
+    may not write either."""
 
     reach: seat_profile.Reach | None = None
+    read: tuple[str, ...] = ()
     shell: str | None = None
     git: tuple[str, ...] = ()
     keep: bool = False
@@ -74,7 +78,8 @@ def codex(seat: Seat, access: Access, servers: tuple[str, ...]) -> list[str]:
 
 
 def codex_reach(access: Access) -> list[str]:
-    """A worker's write profile (`seat_profile`), with no network; none for a reader."""
+    """A worker's write profile (`seat_profile`), with no network; none for a reader, whose
+    read-only sandbox reads the whole machine, the folders of its `read` too."""
     if access.reach is None:
         return []
     table = seat_profile.filesystem(access.reach)
@@ -116,7 +121,8 @@ def claude(seat: Seat, access: Access) -> list[str]:
 
 
 def claude_reach(access: Access) -> list[str]:
-    """A reader runs restricted: its file tools stay inside its working directory. A worker
+    """A reader runs restricted: its file tools stay inside its working directory and the
+    folders of its `read` (`claude_reader`), and it has no tool that writes. A worker
     runs with neither `--restricted` nor `--safe-mode`, which turn off the user's and the
     project's settings, or CLAUDE.md, skills, plugins and hooks, and with no `--tools`, whose
     list would leave out the `Skill` tool and a plugin's agents: it keeps Claude Code's default
@@ -137,25 +143,29 @@ def claude_reach(access: Access) -> list[str]:
 
 
 def claude_reader(access: Access) -> list[str]:
-    """A reader's tools: the file tools, and for a reader with a shell the shell too, in Claude
-    Code's sandbox, which allows each command and writes no file of `shell`, of the worktree's
-    own git folder or of the common git folder (`git`), which that sandbox would otherwise write
-    for a linked worktree, so that no `git branch -f` of the reader moves a branch; with no
-    `excludedCommands`, its `lem` runs in the sandbox too, as a Codex reader's does."""
+    """A reader's tools: the file tools, with an `--add-dir` for each folder of its `read`, and
+    for a reader with a shell the shell too, in Claude Code's sandbox, which allows each command
+    and writes no file of `shell`, of the worktree's own git folder or of the common git folder
+    (`git`), which that sandbox would otherwise write for a linked worktree, so that no `git
+    branch -f` of the reader moves a branch, nor of a folder of `read`, which it would otherwise
+    write since `--add-dir` adds it; with no `excludedCommands`, its `lem` runs in the sandbox
+    too, as a Codex reader's does."""
+    added = [word for folder in access.read for word in ("--add-dir", folder)]
     if access.shell is None:
-        return ["--tools", "Read,Glob,Grep"]
+        return ["--tools", "Read,Glob,Grep", *added]
     sandbox = {
         "enabled": True,
         "failIfUnavailable": True,
         "allowUnsandboxedCommands": False,
         "autoAllowBashIfSandboxed": True,
-        "filesystem": {"denyWrite": [access.shell, *access.git]},
+        "filesystem": {"denyWrite": [access.shell, *access.git, *access.read]},
     }
     return [
         "--tools",
         "Read,Glob,Grep,Bash",
         "--settings",
         json.dumps({"sandbox": sandbox}),
+        *added,
     ]
 
 

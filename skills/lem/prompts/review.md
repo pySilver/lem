@@ -187,7 +187,7 @@ none of steps 1 to 6 and none of step 7 but the proof:
    should. A builder is never sent after a must-fix that nobody can make fail. Every other finding is a
    `should`, or a `nit` when it is a small point. In your file each should ends with its call by
    the bar of rule 6 of your standing rules: `under:` or `cheap:` with its reason, or `over` when
-   it passes the bar (a rare input that loses data is one), with `open` when an item of `backlog`
+   it passes the bar (a rare input of the normal path that loses data is one), with `open` when an item of `backlog`
    or `elsewhere` in the file of `lists` holds it, as below. The pull request's details name each should under "Left open" with
    that call, and Lem files an item `worth: later` for each should over the bar (step 8).
    Read each existing test, snapshot and configuration of the tests that the diff edits against
@@ -201,10 +201,11 @@ none of steps 1 to 6 and none of step 7 but the proof:
    A defect of the base commit that breaks no approved criterion is no finding of this change:
    run the input on the base to tell. List it apart, under "Outside this change", with its number
    (`rN.1`, `rN.2` in the order of the list, N being `attempt`), its `where` (the file, or
-   `file:symbol`, never a line number), a one-line title, the run that shows it (what happens,
-   with the input), and your call on it by the bar of rule 6: `over`, `under` or `cheap`, with one
-   line of why for `under` and `cheap`. Before you give the `open` of a should or of a defect
-   outside the change, read the file that `lists` in your inputs names, once in the review, and
+   `file:symbol`, never a line number), a one-line title, the run that shows it (who meets the
+   input, how it occurs, what happens and what limits the harm), and your call on it by the bar of
+   rule 6: `over`, `under` or `cheap`, with one line of why for `under` and `cheap`, which gives
+   the reason of that call and leaves the facts in the run. Before you give the `open` of a
+   should or of a defect outside the change, read the file that `lists` in your inputs names, once in the review, and
    check every such candidate against its two lists; when `lists` is null, no item holds any of
    them. A review with neither a should nor a defect outside the change does not read that file.
    When an item of the base's backlog folder already holds the defect (`backlog` in the file of
@@ -217,8 +218,8 @@ none of steps 1 to 6 and none of step 7 but the proof:
    number. The record's `outside` names the same defects in the same words and in the same order.
    A defect that an earlier round of this task named (the `reads` of the brief hold them, each with
    its number) and that you see again keeps that round's `where`, `title`, `what` and call word for
-   word. A defect that breaks no approved criterion and that an item this branch adds to the
-   backlog already names (`filed` in your inputs, each item with its `where` and its title) is
+   word, also when its run lacks those facts. A defect that breaks no approved criterion and that
+   an item this branch adds to the backlog already names (`filed` in your inputs, each item with its `where` and its title) is
    filed already: it is no finding and no line under "Outside this change". Read the item when you
    are not sure it is the same defect; one of another place or another run is a defect of its own.
    A defect that a line of `seen` names is no finding, unless your own call on it is `over`: then
@@ -383,8 +384,9 @@ none of steps 1 to 6 and none of step 7 but the proof:
      `title` and `what` as `outside` has them, and for the lowered bars one entry for each file
      whose entries of `bar` do not all hold, its title in the form step 7 gives; `outside`, the
      list of the defects outside the change in the order of "Outside this change" (`[]` when
-     there is none), each with `where`, `title`, `what` and `bar` (`over`, `under` or `cheap`),
-     `why` for `under` and `cheap`, and `open` where an item of the base or of `elsewhere` holds
+     there is none), each with `where`, `title`, `what` (the run with its four facts of step
+     5, which the Jev model reads) and `bar` (`over`, `under` or `cheap`), `why` for `under` and
+     `cheap` (the reason of that call), and `open` where an item of the base or of `elsewhere` holds
      it; `careful` and `careful_why` from step 2; `bar`, the list of step 7, `[]` when you found
      no lowered bar: for each one its file as `name`, its `line` (null for a file deleted or
      moved), `what` it is (for a test deleted or skipped, the test by its name: "`test_c`
@@ -401,8 +403,8 @@ none of steps 1 to 6 and none of step 7 but the proof:
 
      Two more keys are among those it lists, each left out or `[]` when it has nothing:
      `should_items`, the shoulds of the change that you call `over` (step 5), each in the form of
-     an entry of `outside`, numbered on after them (`rN.M`), and one that an earlier round named
-     keeps its `where`, `title`, `what` and call word for word; and `out_of_reach`, one entry for
+     an entry of `outside`, its `what` with the same four facts, numbered on after them (`rN.M`),
+     and one that an earlier round named keeps its `where`, `title`, `what` and call word for word; and `out_of_reach`, one entry for
      each test out of reach of step 7, with its `criterion` (the criterion's number), its `file`,
      its `test` (the test's or the case's name), and for a case under two criteria its `check`,
      the first line of that criterion's check in the case; beside the should that names it.

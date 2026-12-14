@@ -10,10 +10,11 @@ Markdown version: Lem folds the Markdown into the page and writes it whole as
 `explainer/KIND-N.html` (`app/tasks/explainers.py`), then says its name, its absolute path and
 the board's addresses of it.
 
-With `--read`, an agent that reads an explainer page (the merge agent) takes its Markdown version
-word for word: NAME is the page's name inside the task's `explainer/` folder (`criteria-1.html`,
-`TIP/explainer.html`), and a page that holds none is refused. `--read` takes none of the three
-words of a page to keep, and a page to keep needs all three: either is a wrong call.
+With `--read`, an agent with a shell takes the Markdown version of an explainer page word for
+word (the merge agent reads the fold in the page itself, `prompts/merge.md`): NAME is the page's
+name inside the task's `explainer/` folder (`criteria-1.html`, `TIP/explainer.html`), and a page
+that holds none is refused. `--read` takes none of the three words of a page to keep, and a page
+to keep needs all three: either is a wrong call.
 """
 
 from pathlib import Path
