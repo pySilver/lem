@@ -1779,10 +1779,72 @@ too; the form of the table keeps the read's words, a first review.
 
 | Row | Break | File and line | Failed alone | The row's file with the break |
 |---|---|---|---|---|
-| the board's columns (BR2) | the column `checks` keeps only the tasks whose status is `landing`, so each ready task leaves the board, against the ruling that the board is a view with one row for each task (topic 6; review 7, must-fix 2) | `src/lem/board/views/kanban_order.py:60` `ordered` | passed clean in the task's worktree (`61 passed` with the two unit files) | `1 failed, 4 passed in 187.62s`, at line 111, the first card of the afternoon in the column `checks` |
+| the board's columns (BR2) | the column `checks` keeps only the tasks whose status is `landing`, so each ready task leaves the board, against the ruling that the board is a view with one row for each task (topic 6; review 7, must-fix 2) | `src/lem/board/views/kanban_order.py:60` `ordered` | passed clean in the task's worktree (`61 passed` with the two unit files) | `1 failed, 4 passed in 187.62s`, at line 111 of the file at 0045e2368, which waits for `MOVED`, `export-notes`, in the column `checks` after the case writes it `ready` |
 | `c005-empty-list` | `bar_listed` is true only when the list of lowered bars holds one, a finding outside the change is listed, or an earlier review is on record, so a first review with an empty list and no finding outside records no list, and the record loses the reviewer's answer (topic 5) | `src/lem/model/landing/review.py:238` `decide` | `1 failed in 0.45s` | `1 failed, 34 passed in 0.55s` |
 | `main-deletes` | the base's check is skipped for a delete when the protected list names a branch with no slash, so Lem deletes the base in a project that protects `stable` (topic 2) | `src/lem/model/landing/invariants.py:31` `protected` | `1 failed in 0.57s` | `1 failed, 20 passed in 0.82s` |
 
 Each row fails under its break, and no kept case of the five fast levels fails on any of the three.
 The review's own run of `tests/browser` whole on the break of BR2, before the case came back,
 gave `13 passed`.
+
+## The rows of review 8 and the owner's repair
+
+Review 8, of 0a2296ed5 on the base bb28670bf, found that the rows `C196` and `X086-oserror` of
+`tests/unit/board/duties/test_server_contract.py::test_duties` alone catch a break of a topic
+(must-fix 1): its two breaks, both at once, failed no kept case of the five fast levels
+(`1972 passed, 8 warnings`) and failed those rows and `X086-runtimeerror` of the base's file
+(`3 failed, 12 passed`). That reverses the session's choice after review 3 that the read's cut
+of the Inbox look wins over the edit of `main` that the rebase's resolution had kept: the three
+rows come back from bb28670bf, which holds that edit.
+
+The two breaks ran again in a probe with the tree of a6633c5b2 (`lem probe add`, removed after
+the runs), with the probe's `.venv/bin/python -I -B -m pytest -q -p no:cacheprovider` and
+`LEM_SERVE=off`, and each broken file written back from its clean text after its run. The file
+clean gave `15 passed`; with the `return` after a failed duty in `src/lem/board/duties/runner.py`
+`ticked` alone, `1 failed, 14 passed`, the row `C196`; with `except (Fault, Refusal)` in the place
+of `except Exception` in `src/lem/addons/inbox/schedule.py` `problem_of` alone, `2 failed, 13
+passed`, the rows `X086-oserror` and `X086-runtimeerror`. With both at once, the five fast levels
+by the test entry, `.venv/bin/python -I -B tests --level LEVEL`: unit `collected 1810, passed
+1807, skipped 0, failed 3`, the three rows of `test_duties`; model, histories, contract and hooks
+with no failure (`33`, `16`, `92` and `67` passed).
+
+| Row | Break | File and line | The five fast levels with both breaks | The row's file with its break alone |
+|---|---|---|---|---|
+| `C196` | the duties' runner returns after a duty that failed, so while one pull request's text waits for GitHub (`text.tick` refuses with `text-waits`) the server runs no cleanup and no `lem land merged` in that workspace (topic 6; review 8, must-fix 1) | `src/lem/board/duties/runner.py:188` `ticked` | unit `failed 3`, this row among them | `1 failed, 14 passed in 1.12s` |
+| `X086-oserror` | the look takes only a `Fault` or a `Refusal` as one workspace's problem, so an `OSError` of one workspace's look goes up and his Inbox reply reaches no task of a later workspace (topic 6; review 8, must-fix 1) | `src/lem/addons/inbox/schedule.py:89` `problem_of` | unit `failed 3`, this row among them | `2 failed, 13 passed in 1.00s`, with `X086-runtimeerror` |
+
+The owner's repair after it widened the fix: the maintaining session's list,
+`fix/repair-list-10.md` in the task directory, names the 50 rows and cases that the lens-holes
+read (`holes.tsv`) cut for no topic after a read alone, with no break run, outside the 164
+`--help` cases of `tests/unit/cli/test_commands.py`, which stay cut. Each comes back word for
+word from bb28670bf, with what it needs, and gets its record line `kept: no break run, WHAT`, or
+its place in the line of its kept function. The list asks no break for them, and none ran but
+review 8's two.
+
+| File | Rows and cases | Back in |
+|---|---|---|
+| `tests/browser/test_board_screens.py` | `test_the_index_lists_each_workspace_once_and_links_to_its_board` (BR1); `test_each_card_stands_in_its_column_and_a_write_moves_one_with_its_panel_open` (BR2) | a6633c5b2; BR2 in 0045e2368 |
+| `tests/browser/test_panel_screens.py` | `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` (back in 5cba6f558); `test_the_overview_keeps_its_task_through_an_outage_and_catches_up_by_its_stream` (BR7), with `ROUNDING` of `tests/browser/board_ui.py` | a6633c5b2 |
+| `tests/hooks/test_entry.py` | `test_a_selector_lem_has_not_says_nothing` | a6633c5b2 |
+| `tests/unit/addons/flow/test_corrections.py` | `test_a_request_of_32000_bytes_goes_to_jev_and_one_byte_more_is_queued_unjudged`, rows `32000-True` and `32001-False`; `test_a_time_out_of_jev_is_one_line_of_the_log_and_queues_nothing` | a6633c5b2 |
+| `tests/unit/asks/test_inbox_wakes.py` | `test_inbox[C175-status]` | a6633c5b2 |
+| `tests/unit/board/duties/test_merge_duty.py` | rows `a conflict at the proposed tip`, `a merge call on record`, `his park` and `the server runs another task's merge` | a6633c5b2 |
+| `tests/unit/board/duties/test_server_contract.py` | rows `C196`, `X086-oserror` and `X086-runtimeerror` | a6633c5b2 |
+| `tests/unit/board/service/test_read_contract.py` | `test_a_task_file_reaches_no_file_outside_the_task`, rows `absolute`, `dot-dot`, `link` and `plain` | a6633c5b2 |
+| `tests/unit/board/test_server_start.py` | rows `another-install-at-the-same-release` and `the-same-install-with-the-same-code-and-settings` of `test_replaces` | a6633c5b2 |
+| `tests/unit/cli/test_agent_commands.py` | `test_each_command_in_the_skills_and_agent_definitions_parses`, with `ROOT`, `lines_in` and its readers of `tests/unit/cli/reading.py` and `complete` of `tests/unit/cli/parsing.py` | a6633c5b2 |
+| `tests/unit/criteria/test_contract.py` | row `spaces-and-a-test-line-keep-it` | a6633c5b2 |
+| `tests/unit/criteria/test_decisions.py` | row `C104-proposal-after-his-help` of `test_breaker` | a6633c5b2 |
+| `tests/unit/landing/green/test_checks.py` | rows `c018-same-inputs-and-digest`, `c023-other-spaces-only`, `c023-the-approved`, `c009-moved-base-no-strict-rule` and `c009-same-tip-and-inputs` | a6633c5b2 |
+| `tests/unit/landing/green/test_proof.py` | rows `c019-the-same-line-two-times-one-verdict`, `c020-no-proof-and-no-verdict` and `c021-other-words-of-the-output` | a6633c5b2 |
+| `tests/unit/landing/green/test_review.py` | row `c007-same-tip-no-rebase` | a6633c5b2 |
+| `tests/unit/landing/test_git_acts.py` | rows `docs-fix-the-login-deletes`, `docs-fix-the-login-merges`, `docs-fix-the-login-pushes` and `main-merges` of the invariants; row `main-checkout` of the base's checkout | a6633c5b2 |
+| `tests/unit/landing/test_merge_authority.py` | `test_merge_authority_with_no_reason_the_merge_agent_merges`; `test_with_his_own_files_unread_the_same_merge_reaches_the_forge` | a6633c5b2 |
+| `tests/unit/landing/test_merge_calls.py` | rows `none on record` and `his word for the call's moment and commit` | a6633c5b2 |
+| `tests/unit/landing/test_merge_lock.py` | `test_merge_lock_a_holder_whose_process_died_reads_as_none` | a6633c5b2 |
+| `tests/unit/landing/test_tool_answers.py` | rows `agtermctl-absent`, `agtermctl-sleeps`, `plannotator-absent`, `plannotator-sleeps`, `tracker-absent` and `tracker-sleeps` | a6633c5b2 |
+
+Each file of the table ran clean in the task's worktree before the commit, with the text it has
+in a6633c5b2: the unit and hooks files, with `tests/unit/cli/test_commands.py` and
+`tests/journeys/test_skeleton.py`, which read `tests/unit/cli/reading.py` and `parsing.py` too,
+`323 passed, 1 warning in 249.59s`; the two browser files, `10 passed in 51.30s`.

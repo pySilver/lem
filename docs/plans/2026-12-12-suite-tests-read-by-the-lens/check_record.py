@@ -17,6 +17,8 @@ in one of the forms of the plan's chart. A `kept:` verdict may carry more words 
 - `kept: main screen NAME`
 - `kept: the one case of level NAME`, NAME a level of `tests/levels.py`
 - `kept: topic N, WHAT`, N a topic of `flow.topics` in `.lem/settings.toml`
+- `kept: no break run, WHAT`: the read cut it for no topic after a read alone, with no break
+  run, and it came back on the owner's repair after review 8
 - `removed: WHAT, no topic`
 - `removed: red on the clean branch, CAUSE`
 - `removed: by main in COMMIT, WHAT`: a merge of `main` that the branch was rebased onto took
@@ -81,6 +83,7 @@ KEPT_FORMS = (
         re.compile(r"kept: the one case of level (?P<level>[a-z]+)(?:\b.*)?"),
     ),
     ("kept: topic", re.compile(r"kept: topic (?P<topic>\d+), \S.*")),
+    ("kept: no break run", re.compile(r"kept: no break run, \S.*")),
 )
 REMOVED_FORMS = (
     ("removed: by main", re.compile(r"removed: by main in [0-9a-f]{7,40}, \S.*")),
