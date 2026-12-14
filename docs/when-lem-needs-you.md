@@ -10,7 +10,7 @@ On your phone, follow the row’s [Inbox link](phone.md#answer-from-the-inbox) i
 ## Three points
 
 Lem usually needs you at the interview and criteria review, when work stops or at the merge.
-Lem decides routine questions during the build. On the [fast track](flow.md#the-fast-track), answer one line before the builder starts.
+During the build, Lem asks you nothing. On the [fast track](flow.md#the-fast-track), answer one line before the builder starts.
 
 ### How a task asks you
 
