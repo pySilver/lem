@@ -43,8 +43,8 @@ OPENS = (review.NAME, REPORT_DOC, TASK_DOC)
 
 
 def front_of(seen: Seen, entries: Entries) -> Entries:
-    """The map's files of the task `seen`, of its files on the map `entries`, in the map's
-    order, each with the words of its row."""
+    """The map's files of the task `seen`, of its files on the tab `entries`
+    (`listing.entries_of`), in the map's order, each with the words of its row."""
     by_path = {entry.path: entry for entry in entries}
     plan = next((entry for entry in entries if entry.first), None)
     criteria = by_path.get(CRITERIA_DOC)

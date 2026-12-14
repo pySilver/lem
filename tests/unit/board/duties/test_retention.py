@@ -1,5 +1,5 @@
 """What an old ended task keeps after retention's cut (`lem prune` and the server's hourly run):
-its small record, which holds what its Artifacts page reads, the request, the criteria and the
+its small record, which holds what its tab Artifacts shows, the request, the criteria and the
 merge review, and the approved criteria with each change recorded after the approval, so that
 the criteria the board shows are the same before and after the cut."""
 

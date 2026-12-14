@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
 # The tab whose map of the task's files the page reads.
 ARTIFACTS = "artifacts"
-# The task's files on the map of the tab Artifacts.
+# The task's files on the tab Artifacts, its map's and its fold's.
 type Entries = tuple[Entry, ...]
 # Paths in the task's folder.
 type Names = tuple[str, ...]
@@ -170,8 +170,8 @@ def made_at(where: Path, paths: Names) -> Made:
 
 
 def mapped(seen: Seen, viewer: Viewer) -> Entries:
-    """The task's files on the map (`listing.entries_of`) when the page of `viewer` is the
-    tab Artifacts; none for any other page."""
+    """The task's files on the tab Artifacts (`listing.entries_of`) when the page of
+    `viewer` is that tab; none for any other page."""
     return listing.entries_of(seen) if viewer.tab == ARTIFACTS else ()
 
 
@@ -202,8 +202,8 @@ def shown_texts(names: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def names_of(seen: Seen, viewer: Viewer, entries: Entries) -> tuple[str, ...]:
-    """The task folder's files this page uses, in their folder's order; `entries` is the map
-    of the task's files when the page reads it (`mapped`)."""
+    """The task folder's files this page uses, in their folder's order; `entries` is the
+    task's files on the tab Artifacts when the page reads them (`mapped`)."""
     task = seen.record.task
     names: set[str] = set()
     if viewer.tab == "criteria" and waits.hold_of(task) is not None:
@@ -232,7 +232,7 @@ def overview(seen: Seen) -> tuple[str, ...]:
 
 
 def picked(seen: Seen, entries: Entries, path: str | None) -> Entry | None:
-    """The file the tab Artifacts shows of the task's files on the map `entries`: the one its
+    """The file the tab Artifacts shows of the task's files on the tab `entries`: the one its
     address names, else the one it opens on (`front.opening`); None for any other page."""
     named = next((one for one in entries if one.path == path), None)
     if named is not None or not entries:
@@ -242,7 +242,7 @@ def picked(seen: Seen, entries: Entries, path: str | None) -> Entry | None:
 
 def artifacts(seen: Seen, viewer: Viewer, entries: Entries) -> tuple[str, ...]:
     """The file the tab shows, and the documents of the fold "All files" that place the
-    pictures of `media/` on it, of the task's files on the map `entries`."""
+    pictures of `media/` on it, of the task's files on the tab `entries`."""
     selected = picked(seen, entries, viewer.path)
     names = [selected.path] if selected is not None and not selected.first else []
     if placed(seen, viewer):

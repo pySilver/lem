@@ -1,6 +1,7 @@
-"""The map of a task's files (`artifacts.arrange` on `main`): the seven sections, always all of
-them, each with its documents and each document with what hangs on it (its records, the pictures
-it shows), and the working files by their folder.
+"""The fold "All files" of a task's files (`artifacts.arrange` on `main`): the seven sections,
+always all of them (the tab leaves out one with no file, `tab.sections_of`), each with its
+documents and each document with what hangs on it (its records, the pictures it shows), and the
+working files by their folder.
 
 A record whose document is not listed, and a picture that no document shows, is a working file.
 """
@@ -47,7 +48,7 @@ def records_of(entries: Entries, listed: frozenset[str]) -> list[tuple[str, str]
 
 
 def arrange(entries: Entries, shows: Shows) -> Map:
-    """The map of `entries`, in their order; `shows` gives the pictures each document's text
+    """The fold of `entries`, in their order; `shows` gives the pictures each document's text
     names, by the document's path."""
     hung = owners(entries, shows)
     free = tuple(entry for entry in entries if entry.path not in hung)
