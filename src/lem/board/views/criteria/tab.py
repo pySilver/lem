@@ -52,8 +52,10 @@ def how_of(seen: Seen) -> Document | None:
 def criteria(world: World, seen: Seen) -> Criteria:
     """The tab Criteria and decisions of the task `seen`."""
     if pruned.summary_of(seen) is not None:
-        went = pruned.went(world, seen, "criteria")
-        return Criteria(went=went, criteria=criteria_rows(seen.record))
+        return Criteria(
+            went=pruned.went(world, seen, "criteria"),
+            criteria=criteria_rows(seen.record),
+        )
     found = (heads.read_row(world, seen), approved.approval_row(world, seen))
     reads = tuple(row for row in found if row is not None)
     reads += approved.change_rows(world, seen)
