@@ -8,7 +8,8 @@ before the owner's word over a kept intent is noted (`merge_word.heard`) and bef
 keeps his approval (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`); the answer
 under the task's step lock, before it files anything or keeps the answer that the grant of his
 approval reads (`stop_grant.granted`). The moment Lem put the act to him is read from that
-record: for a merge, the proposal, or a later refusal or merge call on record; for the answer,
+record: for a merge, the proposal, or a later refusal, merge call, or repair of his of the
+proposed tip on record, or that repair's end with no commit; for the answer,
 the stop's hold, or the stopped round where the hold is not on the task.
 
 The command line gives the check (`Hear`): the proof the call carries, read against the act
@@ -23,7 +24,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.owner import word
-from lem.model.landing import merge_standing, review_run, review_stop
+from lem.model.landing import merge_standing, owner_repair, review_run, review_stop
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -45,11 +46,18 @@ def unheard(act: word.Act) -> OwnerWord:
 
 def merge_since(landing: Landing) -> Moment | None:
     """The moment Lem put the merge to the owner: the proposal, or a later refusal or merge
-    call on record; None with no proposal, which the merge refuses by itself."""
+    call on record, or his newest repair of the proposed tip and its end with no commit, since
+    his Repair answered each word of his before it; None with no proposal, which the merge
+    refuses by itself."""
     proposed = landing.proposed
     if proposed is None:
         return None
-    later = (one.at for one in (landing.refused, landing.intent) if one is not None)
+    later = [one.at for one in (landing.refused, landing.intent) if one is not None]
+    repaired = owner_repair.of_tip(landing)
+    if repaired is not None:
+        later.append(repaired.at)
+        if repaired.ended is not None:
+            later.append(repaired.ended.at)
     return max((proposed.at, *later))
 
 

@@ -12,6 +12,7 @@ from lem.board.views.panel.common import closed, stamp
 from lem.board.views.panel.decided import decisions
 from lem.board.views.panel.leads import lead_of
 from lem.model.landing import checks_result
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -108,22 +109,23 @@ def under_checks(run: checks_result.RunResult) -> str:
 
 def review(record: Record) -> Stat:
     """Its newest review: its verdict, its round and its kind."""
-    reviews = record.landing.reviews if record.landing else ()
-    if not reviews:
+    landing = record.landing or Landing()
+    if not landing.reviews:
         answered = record.task.status == "answered"
         said = REPORT if answered else "after the checks, before the proposal"
         return Stat(label="Review", shown=NONE, said=said)
-    newest = reviews[-1]
+    newest = landing.reviews[-1]
     verdict = rounds.verdict(newest)
     return Stat(
         label="Review",
         shown=verdict,
-        said=round_of(newest),
+        said=round_of(newest, landing),
         look="ok" if verdict == "clean" else "bad",
     )
 
 
-def round_of(newest: Reviewed) -> str:
-    """`round 2, a round with the profiles that fit`."""
+def round_of(newest: Reviewed, landing: Landing) -> str:
+    """`round 2, a round with the profiles that fit`, the round by its place across the task
+    (`rounds.named`)."""
     kind = rounds.KIND[newest.kind]
-    return f"round {newest.attempt}, {kind}"
+    return f"{rounds.named(newest, landing)}, {kind}"

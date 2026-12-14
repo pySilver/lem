@@ -12,7 +12,9 @@ lock, before an intent goes on record, nor a tip that an earlier read called the
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
 of this one goes (`merge_front.py`), whoever asks, and its next step is the wait that names that
-task; the owner's own word refused for it stands, as his approval in the line.
+task; the owner's own word refused for it stands, as his approval in the line. While the owner's
+repair at the merge call of the proposed tip has not ended, nothing merges that tip, his own word
+neither (`owner_repair.py`).
 `branch.history` squashes the branch into one commit, or lands its own commits (a rebase on the
 forge). A feature is the owner's to merge, as one squashed commit, and not while an open pull
 request goes into its branch (`feature.py`).
@@ -34,6 +36,8 @@ from lem.model.landing import (
 from lem.model.landing.front_refusal import refusal as front_refusal
 from lem.model.landing.merge_approval_given import given
 from lem.model.landing.merge_standing import word
+from lem.model.landing.owner_repair import refusal as repair_refusal
+from lem.model.landing.owner_repair import session_step as repair_step
 from lem.model.landing.world import Due, Merger, World
 from lem.records.landing.record import Landing
 
@@ -101,7 +105,12 @@ def front_wait(record: Record, world: World) -> Due | None:
 
 def lined(record: Record, world: World) -> Due:
     """The merge step of `due`, or the gap and its builder's wait, as if no other task held
-    the front of the merge line."""
+    the front of the merge line; first of all, while the owner's repair at the merge call of
+    the proposed tip has not ended, the wait for it (`owner_repair.session_step`), since
+    nothing merges that tip meanwhile."""
+    repairing = repair_step(record)
+    if repairing is not None:
+        return repairing
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
@@ -162,12 +171,16 @@ def decide(
     """The merge to call for `asked`, or why it may not go to the forge with the world as it
     is now; `checks_tree` is the tree of the base the checks ran on. What was asked (the tip
     the owner saw, his standing merge) is checked before any evidence, so that no refusal of
-    an ask that does not hold can keep his merge standing (`main:land.cmd_merge`)."""
+    an ask that does not hold can keep his merge standing (`main:land.cmd_merge`); then, for
+    the owner's merge, his repair at the merge call of that tip while it has not ended
+    (`owner_repair.refusal`)."""
     proposed = merge_evidence.new_call_refusal(record) or opened(record)
     if isinstance(proposed, Refusal):
         return proposed
-    asked_now = merge_asked.refusal(record, world, asked) or feature.targeting(
-        record, world
+    asked_now = (
+        merge_asked.refusal(record, world, asked)
+        or feature.targeting(record, world)
+        or repair_refusal(record, owner=asked.by == OWNER)
     )
     landing = record.landing or Landing()
     approved = asked.by == OWNER or given(landing) is not None

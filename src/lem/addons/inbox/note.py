@@ -17,6 +17,13 @@ QUIET = QUIET_SECONDS // 60
 ANSWERED = ANSWER_SECONDS // 60
 
 
+# The note of the question of what to repair while no session of the task can take his answer.
+REPAIR = (
+    "The owner answered the merge question with Repair and no note. Its question of what to "
+    "repair goes to him when a session of the task runs."
+)
+
+
 def note(found: RowFacts) -> str:
     """Say what prevents the task from taking an Inbox answer."""
     row = found.row
@@ -79,8 +86,11 @@ def lacks(found: RowFacts) -> str | None:
 
 def merge_note(found: RowFacts) -> str:
     """A refused merge says why; a merge of a pull request that GitHub shows conflicting says
-    that its session resolves the conflict (`board/duties/conflict.py` wakes it); any other
-    unreviewed merge provides a board link only."""
+    that its session resolves the conflict (`board/duties/conflict.py` wakes it); the question
+    of what to repair says that it waits for a session; any other unreviewed merge provides a
+    board link only."""
+    if merges.repairs(found):
+        return REPAIR
     refused = merges.refusal_of(found)
     if refused:
         return f"The merge did not go through: {refused.line}"

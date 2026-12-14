@@ -6,6 +6,11 @@ decision 30). The command line reads it and passes it to the app, which imports 
 - A merge: the entry of kind `merge` for the task whose `wait.tip` is the tip the call merges.
   No compare of `wait.review_digest`: a newer read withdraws the old entry, which then leaves the
   record (`delivery.withdraw`), and no fresh read of the merge agent runs while his merge waits.
+  His Repair on that question is a pick of the same question.
+- The question of what to repair, after his Repair with no note: the entry of kind `merge` for
+  the task at the tip of his repair whose key is the question's own (`merges.repair_key`), which
+  the merge question never has
+  (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, decision 10 of the task).
 - The review's stop: the entry of kind `blocked` (a review stop's row keeps that kind,
   `source.wait_of`) whose `wait.stop_round` is the round the call answers.
 - A breaker: the entry of kind `breaker` for the task.
@@ -18,6 +23,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import store
+from lem.model.owner import merges
 from lem.ports.plannotator_messages import Put
 
 if TYPE_CHECKING:
@@ -33,7 +39,23 @@ def merge_put(state: Path, slug: str, tip: str) -> Put | None:
 
 
 def merge_at(tip: str, wait: Wait) -> bool:
-    """Whether `wait` is a merge's at the tip `tip`."""
+    """Whether `wait` is a merge's at the tip `tip`, and not the question of what to repair."""
+    return at_tip(tip, wait) and wait.key != merges.repair_key(wait.task)
+
+
+def repair_put(state: Path, slug: str, tip: str) -> Put | None:
+    """Lem's question of what to repair, after the owner's Repair with no note on the merge
+    question of the task `slug` at the tip `tip`."""
+    return put_of(state, slug, partial(repair_at, tip))
+
+
+def repair_at(tip: str, wait: Wait) -> bool:
+    """Whether `wait` is the question of what to repair at the tip `tip`."""
+    return at_tip(tip, wait) and wait.key == merges.repair_key(wait.task)
+
+
+def at_tip(tip: str, wait: Wait) -> bool:
+    """Whether `wait` is of the kind `merge` at the tip `tip`."""
     return wait.kind == "merge" and wait.tip == tip
 
 

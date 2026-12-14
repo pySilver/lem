@@ -31,18 +31,21 @@ from lem.records.journal.task import (
     StateNoted,
     Summary,
 )
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.board.views.activity.told import Told
     from lem.records.journal.entry import Entry
-    from lem.records.task import Task
+    from lem.records.record import Record
 
 
 type Rows = tuple[Told, ...]
 
 
-def told_of(entry: Entry, task: Task) -> Rows:
-    """The rows of one entry of the task's journal."""
+def told_of(entry: Entry, record: Record) -> Rows:
+    """The rows of one entry of the journal of the task of `record`, whose landing names a
+    review round by its place across the task (`tell_landing.review`)."""
+    task = record.task
     found: tuple[Told, ...]
     match entry:
         case StateNoted():
@@ -60,7 +63,7 @@ def told_of(entry: Entry, task: Task) -> Rows:
         case Summary():
             found = (tell_task.summary(entry),)
         case _:
-            found = landing_told(entry)
+            found = landing_told(entry, record.landing or Landing())
     return found
 
 
@@ -78,14 +81,14 @@ def marked(row: Told, said: str) -> Told:
     return row._replace(sub=sub)
 
 
-def landing_told(entry: Entry) -> tuple[Told, ...]:
-    """The rows of an entry of the landing."""
+def landing_told(entry: Entry, landing: Landing) -> tuple[Told, ...]:
+    """The rows of an entry of the landing `landing`."""
     found: Told
     match entry:
         case CheckEnd():
             return tell_checks.ended(entry)
         case ReviewRound():
-            found = tell_landing.review(entry)
+            found = tell_landing.review(entry, landing)
         case CarefulMissed():
             found = tell_landing.careful(entry)
         case NotGreen():

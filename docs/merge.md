@@ -34,7 +34,8 @@ To reserve every merge, set
 - On GitHub, use **Merge**. The GitHub button sets the merge method.
   [`branch.history`](settings.md#branch) sets the method for Lem.
 - In the [Inbox](phone.md#answer-from-the-inbox), check the commit, review, explainer page and pictures.
-  Reply **Merge** to approve that commit.
+  Reply **Merge** to approve that commit, **Repair** to [ask for a repair](#repair-it) first,
+  or **Not now** to leave the pull request open.
 - In the task’s session, type “merge” or `/lem land <task>` for the commit in the Inbox question.
   If the latest question has yet to arrive, wait and type “merge” again.
 
@@ -47,6 +48,30 @@ In a session with no task, your instruction can apply to each later merge from t
 The pull request calls this a standing word. Only the session can act in your name.
 
 The merged pull request shows your words and the time.
+
+## Repair it
+
+When the merge is yours, you can ask for a repair of the commit in the merge question.
+
+- In the Inbox, answer **Repair** with a note that says what to change.
+- In the task’s session, type a full sentence, such as
+  “repair it: the map shows two copies of the legend.”
+
+The builder gets only your words. A word from before Lem asked you starts nothing.
+A word that an agent or a comment on the pull request passes on also starts nothing.
+
+One builder makes the repair. Until it ends, nothing merges that commit: not the merge agent’s
+read, not your earlier approval and not your **Merge**. **Waits for you** shows no merge rows,
+and the task’s card says “A builder makes your repair, then one review round reads it.”
+After the builder commits, the checks run and one review round reads the repair.
+With no must-fix, Lem proposes the pull request again and a fresh merge agent reads it.
+A must-fix goes to a builder, and another round reads the fix.
+The round of your repair counts toward [the review’s stop](when-lem-needs-you.md#the-reviews-stop).
+
+- **Repair with no note**. Lem asks in the task’s thread what to change. **Waits for you** shows
+  “Say what your repair of the pull request should change.” Answer there or in the session.
+- **No commit**. The merge question comes again with “Lem asks again, since the repair ‘…’ made
+  no commit” and the builder’s reason.
 
 ## One merge at a time
 

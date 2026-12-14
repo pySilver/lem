@@ -224,8 +224,10 @@ last run that passed.
      run was red until a new commit of the task (`held`).
 5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
    that covers the change as it is now, with no must-fix left, makes `next` name the step after
-   it; so do two rounds used, and two attempts in a row that nobody answered: the request then
-   goes on to `propose`, not green, and its first lines say why.
+   it; so do two rounds used, and two attempts in a row that nobody answered, each counted after
+   the newest gap round, the owner's newest Repair at the review's stop or at the merge call, and
+   the newest stop of the server's run of the front: the request then goes on to `propose`, not
+   green, and its first lines say why.
    - `lem land read SLUG` publishes the brief of the review that is due in the task directory
      (`reviews/read-N-DIGEST.json`, its `result.path`): its `attempt` N, the `tip` it reads, its
      `floor` and `floor_why`, the least it may be, and what a reviewer gets. Its `next` starts the
@@ -488,7 +490,8 @@ last run that passed.
      one comes when it stops, or when the server leaves the run to you, and then you take the steps
      `lem land next SLUG` names.
    - It is a wait, with a why that the owner merges it: read `stages/land-owner.md` now and
-     follow it.
+     follow it. His Repair at that call, typed here or in his Inbox, is there too: one builder
+     and one review round of the repair, with no question to him about them.
 
    A first line with no verdict is refused: start the agent once more on the same brief. On a moved
    base, so is a second line with no call on the move, or a call with no sentence of why. On a base
@@ -594,12 +597,13 @@ The brief for each builder of this stage is these lines and nothing more. Its st
 
 ```
 Read `skills/lem/prompts/landing.md`, then the job's file below, both in the folder that `lem version` prints as `root`, and do the job named here; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
-job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap | the explainer page | the early page
-job's file: `skills/lem/prompts/landing-NAME.md`, with the NAME of the job above, in its order: conflict | polish | check | findings | item | gap | explainer | explainer
+job: the repair of a conflict with the base | the polish pass | the repair of a failed check | the fix of a review's findings | the removal of the task's item | the close of a gap | the owner's repair at the merge | the explainer page | the early page
+job's file: `skills/lem/prompts/landing-NAME.md`, with the NAME of the job above, in its order: conflict | polish | check | findings | item | gap | gap | explainer | explainer
 task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
+owner's words: for the owner's repair at the merge only, his words of what to repair, as `lem land repair` gives them
 request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it
 old page: for the explainer page only, when step 6 names it
@@ -613,6 +617,9 @@ its brief, and when it replies, `lem task span SLUG builder end --job "JOB"` wit
 polish pass is the one builder job whose span `lem land polish` marks itself, as `checks` and
 `read` mark the span of the checks and of a review that is due. The close of a gap takes only the
 end: `lem land gap` marks its start, and when its builder committed, the end comes after
-`lem land start` (`stages/land-again.md`). The early read, whose brief is the review's, and the
-early page take the spans of the jobs "the early read" and "the early page", which a run's end
+`lem land start` (`stages/land-again.md`). The owner's repair at the merge takes only the end
+too, after a commit: `lem land repair` marks its start, and the end comes after `lem land start`,
+as for a gap; when its builder committed nothing, `lem land repair SLUG --none "REASON"` ends the
+repair and its span in one write. The early read, whose brief is the review's, and the early page
+take the spans of the jobs "the early read" and "the early page", which a run's end
 that voids them ends at once (step 4, "The early work").

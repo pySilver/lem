@@ -145,7 +145,7 @@ def test_criterion_2_the_overview_of_checks_says_the_run_then_the_review_then_th
     checks, review, merge = glance.steps
     assert checks.look == "done"
     assert found.landing is not None
-    assert review.title == rounds.line(found.landing.reviews[-1])
+    assert review.title == rounds.line(found.landing.reviews[-1], found.landing)
     assert MERGE[:9] in (merge.sub or ""), "the last step does not name the merge"
     assert merge.look == "done"
 

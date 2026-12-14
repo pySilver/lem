@@ -21,6 +21,7 @@ from lem.records.landing.propose import (
     ReasonKey,
     Standing,
 )
+from lem.records.landing.repair import OwnerRepair
 from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import (
     BaseBroken,
@@ -132,7 +133,10 @@ class Landing(Frozen, frozen=True, kw_only=True):
     (`merge_approval.first_of`), by which his next approval ranks in the merge line
     (`front_authority.of`), so that the task comes back before each task approved after it; a
     start over clears it (a key the release before reads past; none in a record it wrote, whose
-    next approval ranks by its own moment)."""
+    next approval ranks by its own moment); `repairs` keeps each repair of the owner's at the
+    merge call, oldest first, which no new round and no start over clears
+    (`model/landing/owner_repair.py`; a key Lem 0.4.33 reads past, and none in a record it
+    wrote)."""
 
     round: int = 1
     relands: int = 0
@@ -168,3 +172,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     stop_lists: tuple[StopList, ...] = ()
     base_broken: tuple[BaseBroken, ...] = ()
     first_approval: Moment | None = None
+    repairs: tuple[OwnerRepair, ...] = ()

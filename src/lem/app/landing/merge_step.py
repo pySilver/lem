@@ -1,6 +1,6 @@
-"""One step of the merge's end of the landing (`merge-review`, `merge`, `merged`, `clean`): the
-step lock, the record and the world read fresh, the step refused unless it is the due one, its
-act, and what comes next (`app/landing/following.py`).
+"""One step of the merge's end of the landing (`merge-review`, `gap`, `repair`, `merge`,
+`merged`, `clean`): the step lock, the record and the world read fresh, the step refused unless it
+is the due one, its act, and what comes next (`app/landing/following.py`).
 
 A step that the record alone refuses (a landing that ended, a task not ready) is refused before
 any look at git or the forge, so it answers at once; a step that runs reads the world, since

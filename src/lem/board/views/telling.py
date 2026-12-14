@@ -1,7 +1,7 @@
 """What a task's card says of it in one line, and that line's hover (`board_model.card_line` on
-`main`): a wait of its checks or its merge, an answered question's answer, else its newest state's
-line in the board's words, with its state's label before it where the column does not say it
-already.
+`main`): a wait of its checks or its merge, the owner's repair at the merge call while it runs
+(`repairing`), an answered question's answer, else its newest state's line in the board's words,
+with its state's label before it where the column does not say it already.
 
 Its hover is `hovers.py`'s.
 """
@@ -10,9 +10,11 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.views import merge_state, stopped, turns, words
+from lem.model.landing import owner_repair
 from lem.records.journal.landing import CheckEnd, CheckWait, MergeWait
 from lem.records.journal.merge import LandAgain
 from lem.records.journal.task import SpanMark, StateNoted, Summary
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.board.views.standing import Standing
@@ -40,6 +42,11 @@ BEHIND = MappingProxyType(
     }
 )
 WAITING = frozenset(("landing", "open"))
+# The card's line while the owner's repair at the merge call of the proposed tip runs
+# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3): its builder
+# works, or it waits for his words of what to repair.
+REPAIRS = "A builder makes your repair, then one review round reads it"
+ASKS = "Your repair waits for what it should change: answer in the task's thread"
 
 
 def line(record: Record, standing: Standing, title: str) -> str:
@@ -47,7 +54,12 @@ def line(record: Record, standing: Standing, title: str) -> str:
     end = stopped.ended(record)
     if end is not None:
         return words.capital(stopped.line(record, end))
-    waits = waiting(record) or merge_state.said(record) or answered(record.task)
+    waits = (
+        waiting(record)
+        or merge_state.said(record)
+        or repairing(record)
+        or answered(record.task)
+    )
     if waits is not None:
         return waits
     shown = turns.said(record, standing.label) or said(record)
@@ -56,6 +68,18 @@ def line(record: Record, standing: Standing, title: str) -> str:
     label = standing.label
     repeats = label == title or shown.lower().startswith(label.lower())
     return words.capital(shown) if repeats else f"{label}: {shown}"
+
+
+def repairing(record: Record) -> str | None:
+    """While the owner's repair at the merge call of the proposed tip of an open pull request
+    has not ended (`owner_repair.running`): that a builder makes it, or that it waits for his
+    words of what to repair; else None. Nothing merges that tip meanwhile."""
+    if record.task.status != "open":
+        return None
+    found = owner_repair.running(record.landing or Landing())
+    if found is None:
+        return None
+    return ASKS if found.what is None else REPAIRS
 
 
 def answered(task: Task) -> str | None:
@@ -92,20 +116,30 @@ def newest_state(journal: tuple[Entry, ...]) -> StateNoted | None:
 def waiting(record: Record) -> str | None:
     """What a landing or an open task waits for now, when its newest checks' or merge's entry
     is a wait; else None, also after the end of the checks' wait for the tests that run one at a
-    time."""
+    time, and for a merge's wait that `merge_wait` takes as over."""
     if record.task.status not in WAITING:
         return None
     entries = filter(wait_mark, reversed(record.journal))
     newest = next(entries, None)
     if isinstance(newest, MergeWait):
-        called = merge_state.current(record)
-        if called is not None and called.at >= newest.at:
-            return None
-        behind = newest.behind or "another task"
-        return f"Waits for the merge of {behind}"
+        return merge_wait(record, newest)
     if isinstance(newest, CheckWait) and newest.serial != "end":
         return checks_wait(newest)
     return None
+
+
+def merge_wait(record: Record, wait: MergeWait) -> str | None:
+    """The words of the merge's wait `wait` for another task's merge; None once a merge
+    call on record came at or after it, or while the owner's repair of the proposed tip that
+    he asked for at or after it runs (`repairing` says that repair)."""
+    called = merge_state.current(record)
+    if called is not None and called.at >= wait.at:
+        return None
+    found = owner_repair.running(record.landing or Landing())
+    if found is not None and found.at >= wait.at:
+        return None
+    behind = wait.behind or "another task"
+    return f"Waits for the merge of {behind}"
 
 
 def wait_mark(entry: Entry) -> bool:

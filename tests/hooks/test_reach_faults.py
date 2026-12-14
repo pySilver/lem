@@ -104,6 +104,8 @@ def test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_f
         f"cd /repo\nlem land merge {SLUG} --by owner",
         f"cd /repo &&\tlem\tland merge {SLUG} --by\towner",
         f"cd /repo &&\rlem land merge {SLUG} --by owner",
+        # The end of the owner's repair at the merge call, which takes no proof.
+        f'lem land repair {SLUG} --none "the legend shows once already"',
     )
     for name, hook in faulty(tmp_path).items():
         for command in in_his_name:

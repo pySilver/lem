@@ -18,6 +18,7 @@ VERBS = (
     ("propose", "lem.cli.land.propose"),
     ("merge-review", "lem.cli.land.merge_review"),
     ("gap", "lem.cli.land.gap"),
+    ("repair", "lem.cli.land.repair"),
     ("explainer", "lem.cli.land.explainer"),
     ("merge", "lem.cli.land.merge"),
     ("merged", "lem.cli.land.merged"),

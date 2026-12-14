@@ -1,23 +1,47 @@
 """The rows of an open pull request whose merge waits for the owner (`board_model.waits_of` on
 `main`), by the rule of who takes a due step (`model/owner/due.py`): the merge review that calls
 him first, when the merge agent's read calls him, then his merge, which says whether the forge
-calls the request conflicting."""
+calls the request conflicting.
+
+While his repair at the merge call of the proposed tip has not ended, no merge of that tip waits
+for him (`merging.repairing`; `docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`,
+task 3): the one row is the question of what to repair, while the repair has no words of his, and
+none while its builder works. Once its builder ended with no commit, his merge row comes back
+with the moment of that end as its `since`, so that the Inbox sends his merge question again
+in place of the one before, also when the builder's reason is the one it gave last time."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_approval, merge_why, taker
+from lem.model.landing import merge_approval, merge_why, owner_repair, taker
 from lem.model.owner import due, merge_calls, merging
 from lem.model.owner.looks import Row
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.owner.looks import Look, Rows
+    from lem.records.base import Moment
     from lem.records.landing.propose import MergeRead
+    from lem.records.landing.repair import OwnerRepair
+
+# The key of the row of the question of what to repair, which the Inbox stores under the kind
+# `merge` with the tip, so that the release before reads it
+# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, decision 10 of the
+# task): its own key tells it from the merge question of that tip (`asked_for.repair_put`).
+REPAIR_KEY = "repair:{slug}"
+
+
+def repair_key(slug: str) -> str:
+    """The key of the row of the question of what to repair of the task `slug`."""
+    return REPAIR_KEY.format(slug=slug)
 
 
 def merge_rows(look: Look) -> Rows:
-    """The merge review that calls the owner, and the merge that waits for him."""
+    """The merge review that calls the owner, and the merge that waits for him; in their
+    place, the question of what to repair while his repair of the proposed tip waits for it."""
     record = look.record
+    repair = merging.repairing(look)
+    if repair is not None:
+        return (repair_row(look, repair),) if repair.what is None else ()
     if due.actor_of(look) != taker.OWNER:
         return ()
     merge = merge_row(look)
@@ -50,13 +74,33 @@ def merge_row(look: Look) -> Row:
         kind="merge",
         key=key,
         task=task.slug,
-        since=task.since if intent is None else intent.at,
+        since=merge_since(look) if intent is None else intent.at,
         conflict=look.conflict,
         base_tree=look.basis.tree,
         read_after_refusal=look.read_after_refusal,
         approval=None if answer.approval is None else answer.why,
         why=why,
     )
+
+
+def merge_since(look: Look) -> Moment:
+    """The moment his merge row waits since, with no merge call on record: the task's, or,
+    once the builder of his repair of the proposed tip ended with no commit, the moment of
+    that end when it is later."""
+    landing = look.record.landing or Landing()
+    since = look.record.task.since
+    found = owner_repair.ended(landing)
+    if found is None or found.ended is None:
+        return since
+    return max(since, found.ended.at)
+
+
+def repair_row(look: Look, repair: OwnerRepair) -> Row:
+    """The question of what to repair, after his Repair with no note on the merge question of
+    the tip `repair.tip`: a row of the kind `merge` with its own key (`repair_key`), which the
+    Inbox stores under that kind with the tip, since the moment of his Repair."""
+    slug = look.record.task.slug
+    return Row(kind="merge", key=repair_key(slug), task=slug, since=repair.at)
 
 
 def review_row(slug: str, read: MergeRead, reads: tuple[MergeRead, ...]) -> Row:

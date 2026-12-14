@@ -224,7 +224,7 @@ def review(record: Record) -> Chip | None:
     must = rounds.counts(newest)[0]
     if not must:
         return None
-    title = "\n".join(rounds.line(one) for one in landing.reviews)
+    title = "\n".join(rounds.line(one, landing) for one in landing.reviews)
     return Chip(label=f"{must} must-fix", icon="eye", look=BAD, title=title)
 
 

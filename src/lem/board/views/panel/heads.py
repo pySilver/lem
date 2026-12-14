@@ -38,6 +38,17 @@ PROPOSED = MappingProxyType(
     }
 )
 GAP = "Proposed: a builder closes the gap the merge agent named, and Lem lands it again"
+# While the owner's repair at the merge call of the proposed tip runs
+# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3): its builder
+# works, or it waits for his words of what to repair.
+REPAIR = (
+    "Proposed: a builder makes your repair, then one review round reads it, and Lem proposes "
+    "it again"
+)
+REPAIR_ASKS = (
+    "Proposed: your repair waits for what it should change, in the task's thread; "
+    "nothing merges meanwhile"
+)
 
 
 def now_head(seen: Seen, after: tuple[str, ...] = ()) -> str:
@@ -86,7 +97,8 @@ def status_head(seen: Seen, after: tuple[str, ...]) -> str:
     if task.status == "planned":
         return planned(record)
     if task.status in {"landing", "open"}:
-        return telling.waiting(record) or merge_state.said(record) or moving(seen)
+        said = telling.waiting(record) or merge_state.said(record)
+        return said or repairing(seen) or moving(seen)
     return PLAIN.get(task.status, f"Status “{task.status}”")
 
 
@@ -112,6 +124,16 @@ def building(record: Record) -> str:
         return "Its investigator examines it, before any criterion"
     lead = lead_of(record)
     return lead.head if lead else "An agent plans and builds it"
+
+
+def repairing(seen: Seen) -> str | None:
+    """The owner's repair at the merge call of the proposed tip while it runs
+    (`merging.repairing`): a builder makes it, or it waits for his words of what to repair;
+    None otherwise."""
+    repair = merging.repairing(seen.merge_look())
+    if repair is None:
+        return None
+    return REPAIR_ASKS if repair.what is None else REPAIR
 
 
 def moving(seen: Seen) -> str:

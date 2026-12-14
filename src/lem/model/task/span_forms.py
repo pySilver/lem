@@ -18,6 +18,9 @@ FIELDS: tuple[Field, ...] = get_args(Field.__value__)
 JOB: Field = "job"
 # The builder's job of the gap round, whose start `lem land gap` marks (`app/landing/gap.py`).
 GAP_JOB = "the close of a gap"
+# The builder's job of the owner's repair at the merge call, whose start the write of his repair
+# with what to repair marks (`model/landing/owner_repair.py`).
+OWNER_REPAIR_JOB = "the owner's repair at the merge"
 # The builder's job of the explainer page of a merge that is the owner's, which `lem land
 # explainer` names (`app/landing/explainer_said.py`).
 EXPLAINER_JOB = "the explainer page"
@@ -39,6 +42,7 @@ BUILDER_JOBS = (
     "the fix of a review's findings",
     "the removal of the task's item",
     GAP_JOB,
+    OWNER_REPAIR_JOB,
     EXPLAINER_JOB,
     EARLY_READ_JOB,
     EARLY_PAGE_JOB,

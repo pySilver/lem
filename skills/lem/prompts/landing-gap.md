@@ -20,3 +20,26 @@ agent from its merge. A task gets one such job: a second gap goes to the owner.
 
 Your reply: what you did for the gap, the commit by its subject, or that you made none and why;
 the tip (`git rev-parse HEAD`); the output of `git status --short`.
+
+## The owner's repair at the merge
+
+A part of `landing.md`, which you read first: its rules hold for this job too.
+
+The owner answered the merge agent's call with Repair. The brief gives his words of what to
+repair, as `lem land repair` gave them, and the merge agent's review (the file its `paths` give).
+The pull request is open, and the tip he asked to repair merges by no route until your job ends.
+One review round reads your commit.
+
+1. Read his words, the plan's criteria, the review, and the code his words name. Repair what his
+   words name, inside the approved criteria, and nothing else, with the test that holds it where
+   rule 2 of "The rules of a test" in the tester's file gives one.
+2. When his words ask for a change that a criterion does not allow, or a choice that is not yours,
+   change nothing: stop, and say which criterion it would change. The session ends his repair
+   with your reason, and the merge question goes back to him.
+3. Run the tests of the files you touched, and commit on the task's branch, in the project's form
+   of a message, with a subject that names his repair. The checks, one review round and a fresh
+   merge agent then run on the new tip.
+
+Your reply: what you did, the commit by its subject, or that you made none and why, in one
+sentence the session passes to him as the builder's reason; the tip (`git rev-parse HEAD`); the
+output of `git status --short`.

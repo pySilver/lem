@@ -147,7 +147,7 @@ def passed_or_stopped(entry: Entry) -> bool:
 
 def keyed(entry: Entry, place: int, journal: Journal) -> Iterator[tuple[Key, Mark]]:
     """Each row of the entry at `place` of the journal by its key, with its mark."""
-    rows = journal_told.told_of(entry, journal.record.task)
+    rows = journal_told.told_of(entry, journal.record)
     found = marks(entry, place, journal, len(rows))
     for told, mark in zip(rows, found, strict=True):
         yield (entry.at, told), mark

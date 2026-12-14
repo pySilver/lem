@@ -33,7 +33,7 @@ def marks(record: Record) -> Iterator[shapes.Moment]:
     """The task's moments, each on its lane."""
     for entry in record.journal:
         lane = lane_of(entry)
-        told = journal_told.told_of(entry, record.task) if lane else ()
+        told = journal_told.told_of(entry, record) if lane else ()
         if lane and told:
             yield moment(lane, entry, told[-1])
 

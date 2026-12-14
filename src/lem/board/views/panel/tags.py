@@ -10,6 +10,7 @@ from lem.board.views import cards, chips, hovers, marks, rounds
 from lem.board.views.panel.stopped import stopped
 from lem.model.landing import checks_result
 from lem.records.holds import BreakerHold, Parked
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.board.views.world import Clock, Seen
@@ -100,15 +101,17 @@ def checks_chip(record: Record) -> Chip | None:
 
 def review_chip(record: Record) -> Chip | None:
     """The newest review: clean, its must-fix, or not reviewed; every round in the hover."""
-    reviews = record.landing.reviews if record.landing else ()
-    if not reviews:
+    landing = record.landing or Landing()
+    if not landing.reviews:
         return None
-    newest = reviews[-1]
+    newest = landing.reviews[-1]
     said = review_word(newest)
-    title = "\n".join(rounds.line(one) for one in reviews)
-    look = "ok" if said == "clean" else "bad"
+    title = "\n".join(rounds.line(one, landing) for one in landing.reviews)
     return Chip(
-        label=f"review {newest.attempt}: {said}", icon="eye", look=look, title=title
+        label=f"review {rounds.named(newest, landing)}: {said}",
+        icon="eye",
+        look="ok" if said == "clean" else "bad",
+        title=title,
     )
 
 

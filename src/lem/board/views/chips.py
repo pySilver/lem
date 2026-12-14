@@ -8,10 +8,11 @@ from typing import TYPE_CHECKING
 
 from lem.board.inputs import names
 from lem.board.inputs.parts import Chip
-from lem.board.views import marks
+from lem.board.views import marks, rounds
 from lem.records.decisions import Breaker
 from lem.records.holds import BreakerHold
 from lem.records.journal.landing import CarefulMissed
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.board.views.world import Clock, Seen
@@ -124,13 +125,13 @@ def careful(record: Record) -> Chip | None:
         return careful_chip(
             f"the review called it careful, and the plan did not: {why}"
         )
-    reviews = record.landing.reviews if record.landing else ()
-    called = [one for one in reviews if one.careful is not None]
+    landing = record.landing or Landing()
+    called = [one for one in landing.reviews if one.careful is not None]
     newest = called[-1] if called else None
     if newest is None or not newest.careful:
         return None
     why = newest.careful_why or ""
-    return careful_chip(f"the review of round {newest.attempt}: {why}")
+    return careful_chip(f"the review of {rounds.named(newest, landing)}: {why}")
 
 
 def careful_chip(by: str) -> Chip:

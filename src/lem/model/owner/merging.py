@@ -13,14 +13,18 @@ once a read of the tip said that the moved base needs another round, while the o
 stands on a moved base, or the merge agent's read that says merge holds the task's place in the
 merge line on a moved base (`front_authority.py`), or while a read names a
 gap a builder closes, or that builder works, in a careful change, when nothing but its call
-makes the owner merge (`merge_gap.py`).
+makes the owner merge (`merge_gap.py`), or while the builder of the owner's repair at the merge
+call of the proposed tip works on it, or waits for its end (`model/landing/owner_repair.py`;
+`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3).
 `front`: the task at the front of the merge line, while the authority of this task (the
 owner's approval that stands, or the merge agent's read that says merge) waits behind it, with
 its base moved or a read that counts for its tip (`model/landing/merge_front.py`,
 `merge_behind.py`). `owner`: an open task with no proposal,
 any other refusal by GitHub, a refusal by Lem's rules, a read that calls him, and a read that
-came after Lem's refusal for the base and gave no verdict. A merge intent with no outcome on
-record asks the owner to check GitHub. A parked task waits for no new merge.
+came after Lem's refusal for the base and gave no verdict, and his repair at the merge call of the
+proposed tip while it waits for his words of what to repair (`repairing`): the question of what
+to repair is then his wait in place of his merge. A merge intent with no outcome on record asks
+the owner to check GitHub. A parked task waits for no new merge.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -37,6 +41,7 @@ from lem.model.landing import (
 )
 from lem.model.landing.front_authority import of as authority_of
 from lem.model.landing.kept_read import counts
+from lem.model.landing.owner_repair import running
 from lem.model.owner import merge_behind
 from lem.records.holds import Parked
 from lem.records.landing.record import Landing
@@ -45,6 +50,7 @@ if TYPE_CHECKING:
     from lem.model.owner.looks import Look
     from lem.records.landing.merge import Refused
     from lem.records.landing.propose import MergeRead
+    from lem.records.landing.repair import OwnerRepair
 
 type Wait = Literal["owner", "reads", "merges", "relands", "front"]
 
@@ -57,17 +63,13 @@ FRONT: Wait = "front"
 def merge_wait(look: Look) -> Wait | None:
     """Who the merge waits for, if it is still pending."""
     record = look.record
-    task = record.task
     landing = record.landing or Landing()
     proposed = landing.proposed
-    if (
-        task.status != "open"
-        or isinstance(task.hold, Parked)
-        or landing.phase in {"merged", "ended"}
-    ):
+    if not pending(look):
         return None
-    if proposed is None or landing.intent is not None:
-        return OWNER
+    held = held_wait(look)
+    if held is not None or proposed is None:
+        return held or OWNER
     if landing.accepted is not None or careful_words.after_proposal(record):
         return RELANDS if landing.accepted is None else MERGES
     refused = landing.refused
@@ -78,6 +80,46 @@ def merge_wait(look: Look) -> Wait | None:
         if refused is not None and refused.tip == proposed.tip
         else proposed_wait(look, landing)
     )
+
+
+def pending(look: Look) -> bool:
+    """Whether the merge of the task of `look` is still pending: an open task that is not
+    parked, whose landing neither merged nor ended."""
+    record = look.record
+    task = record.task
+    landing = record.landing or Landing()
+    return (
+        task.status == "open"
+        and not isinstance(task.hold, Parked)
+        and landing.phase not in {"merged", "ended"}
+    )
+
+
+def held_wait(look: Look) -> Wait | None:
+    """Who a pending merge waits for before any read counts: the owner, with no proposal or
+    with a merge call on record, which asks him to check GitHub; while his repair at the merge
+    call of the proposed tip has not ended (`repairing`), the owner for his words of what to
+    repair, else the task's session, whose builder makes it. None otherwise."""
+    landing = look.record.landing or Landing()
+    if landing.proposed is None or landing.intent is not None:
+        return OWNER
+    repair = repairing(look)
+    if repair is None:
+        return None
+    return OWNER if repair.what is None else RELANDS
+
+
+def repairing(look: Look) -> OwnerRepair | None:
+    """The owner's repair at the merge call of the proposed tip while it has not ended, on a
+    pull request whose merge is pending with no merge call on record
+    (`owner_repair.running`): the question of what to repair waits for his answer while it has
+    no words of his, which is his wait in place of his merge; else its builder works, or the
+    session ends it, which is the task's session's, as the gap's builder is. None otherwise,
+    also once it ended with no commit, when the merge of the tip is his again."""
+    landing = look.record.landing or Landing()
+    if not pending(look) or landing.intent is not None or landing.accepted is not None:
+        return None
+    return running(landing)
 
 
 def proposed_wait(look: Look, landing: Landing) -> Wait:

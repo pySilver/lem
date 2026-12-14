@@ -11,7 +11,9 @@ shows the pull request behind its base, GitHub refused the merge agent's merge f
 commit hook changed the one commit): its reviews
 and its pull request stay its own, and each new landing counts in the record's `relands`. That is
 the one way back for it: `lem task may-start` refuses a lead for a task in `landing` or `open`, and
-a change the owner asks for after the build is a new ask.
+a change the owner asks for after the build is a new ask, but for his Repair at the merge call:
+`lem land repair` takes it on the open task, and its builder's commit lands again by `start`
+(`stages/land-owner.md`, step 7).
 
 A task that was proposed before goes on with what its landing carried after a wait or a stop:
 `start` keeps its record whole, and its reviews, its merge agent's read, the owner's standing merge

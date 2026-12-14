@@ -8,9 +8,10 @@ results, each the short form of a line the fold of the checks of the proposal's 
 exit, else the command that passed or each command's name when more than one did, and under it
 the last line of each failed command, else of the last command, whole in a closed fold
 (`model/landing/checks_fold.py`, `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`,
-criteria 5 and 9); the criteria's tests, the newest review, the bar and the size. The bar's line
-counts its places: the reason of each one the review does not hold is at the head already
-(`pr_head.verdict`)."""
+criteria 5 and 9); the criteria's tests, the newest review (with the round that read the
+owner's newest repair at the merge call, when that is another round), the bar and the size. The
+bar's line counts its places: the reason of each one the review does not hold is at the head
+already (`pr_head.verdict`)."""
 
 from typing import TYPE_CHECKING
 
@@ -98,11 +99,18 @@ def names_of(commands: tuple[checks_result.Ran, ...]) -> str:
 
 
 def review_line(landing: Landing, fixed: str) -> str:
-    """The newest review, as the line of the checks gives it, with no profile under it."""
+    """The newest review, as the line of the checks gives it, with no profile under it; and
+    while a repair of the owner's at the merge call is on record, in the same line, the round
+    that read his newest repair when that is another review, so that the results keep their
+    five lines."""
     if not landing.reviews:
         return NO_REVIEW
     newest = landing.reviews[-1]
-    return pr_reviews.review_line(newest, landing, fixed, full=False)[0]
+    line = pr_reviews.review_line(newest, landing, fixed, full=False)[0]
+    repaired = pr_reviews.newest_repair_line(landing, fixed)
+    if repaired is None or pr_reviews.read_repair(newest, landing) is not None:
+        return line
+    return f"{line}. {repaired}"
 
 
 def bar_line(landing: Landing) -> str:

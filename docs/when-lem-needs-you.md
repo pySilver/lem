@@ -84,7 +84,11 @@ The pull request lists the decisions Lem made for you and gives its reasons.
 ## A merge that is yours
 
 Read [the merge review](merge.md#the-merge-review). Choose **Merge** to approve the commit in the question.
+Choose **Repair** with a note that says what to change ([Repair it](merge.md#repair-it)),
+or **Not now** to leave the pull request open.
 If Lem asks again for a new commit, the page opens with what changed since your last look.
+Each change has its reason and commit, such as a review finding or your repair at the merge.
+If the builder of your repair made no commit, a line gives the builder’s reason.
 When the merge agent merges, the task goes to **Done** without a message.
 
 ## What Lem tells you
@@ -118,6 +122,7 @@ Type `/lem resume <task>` to return to a dropped task before [`state.keep_days`]
 ### The review's stop
 
 After three review rounds in a row with a must-fix, choose one answer.
+The round that reads your [repair at the merge](merge.md#repair-it) counts too.
 
 - **Repair** permits one more repair and review.
 - **Merge** puts the open findings in the backlog and approves the merge for the reasons you see.

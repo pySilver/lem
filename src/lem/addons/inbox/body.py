@@ -4,7 +4,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merge_reasons, merges, recommend, stops
-from lem.model.landing import merge_careful
+from lem.model.landing import merge_careful, owner_repair
 from lem.model.landing.merge import REVIEWS, WITHOUT
 from lem.records.holds import Blocked, OwnerHold
 
@@ -37,6 +37,24 @@ FILED = (
     "new one after this answer, or a call of the merge agent) brings the merge question to "
     "the owner"
 )
+# The owner's Repair on the merge question
+# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3): his note on it
+# is what to repair, which `lem land repair` takes as his word; with no note, the question of
+# what to repair asks it (`ASK_REPAIR`). The bare label is the pick the proof reads.
+MERGE_REPAIR = (
+    "Repair — one builder makes the repair your note names, then one review round reads it; "
+    "the tip does not merge"
+)
+# The question of what to repair after his Repair with no note, a question in words, and what
+# comes of his answer.
+ASK_REPAIR = "What should the repair of {slug} at commit {tip} change?"
+REPAIRS = (
+    "The owner answered the merge question with Repair and no note. One builder makes the "
+    "repair his answer here names, then one review round reads it; the tip does not merge."
+)
+# The line of the merge question that goes to him again after the builder of his repair of
+# its tip committed nothing, with the words of criterion 5 of that plan.
+NO_COMMIT = "Lem asks again, since the repair '{what}' made no commit: {why}"
 # The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
 # `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
 # gives back the bare label of a choice written `- [ ] LABEL — WHAT HAPPENS` (the probe of that
@@ -44,7 +62,7 @@ FILED = (
 CHOICES = MappingProxyType(
     {
         "breaker": (HELP, DROP),
-        "merge": ("Merge", "Not now"),
+        "merge": ("Merge", MERGE_REPAIR, "Not now"),
         "plan": (
             "Build — builders start on the task's branch",
             "Drop — the task ends, and nothing is built or merged",
@@ -67,12 +85,21 @@ def question(found: RowFacts, places: str = "") -> str:
     breaker's and a plan's question hold their prompt and their choices alone: the lines of the
     case stand above the block, and what the owner reads to choose under it
     (`payload.asked`). The review's stop's holds them alone too, and what the owner reads to
-    choose follows the block."""
-    choices = CHOICES.get(stops.kind_of(found), ())
+    choose follows the block. The question of what to repair asks his words, with no choice
+    (`merges.repairs`)."""
+    choices = choices_of(found)
     fence = "question" if choices else "question-text"
     label, context = words(found)
     inside = inside_of((context, places), choices, recommend.merge(found))
     return f":::{fence}\n{label}\n\n{inside}\n:::"
+
+
+def choices_of(found: RowFacts) -> Lines:
+    """The choices of the question of `found`; none for a question in words, as the question
+    of what to repair is (`merges.repairs`)."""
+    if merges.repairs(found):
+        return ()
+    return CHOICES.get(stops.kind_of(found), ())
 
 
 def inside_of(parts: Lines, choices: Lines, after: Lines = ()) -> str:
@@ -117,12 +144,24 @@ def common(found: RowFacts) -> tuple[str, str]:
 
 
 def merge(found: RowFacts) -> tuple[str, str]:
-    """Name the full tip, and why the merge is the owner's."""
+    """Name the full tip, and why the merge is the owner's; of the question of what to repair,
+    its own words (`repair`)."""
+    if merges.repairs(found):
+        return repair(found)
     record = found.look.record
     tip = merges.tip_of(found)
     said = merge_said(found)
     slug = record.task.slug
     return f"Merge {slug} at commit {tip}?", merge_context(record.landing, said)
+
+
+def repair(found: RowFacts) -> tuple[str, str]:
+    """The question of what to repair: the full tip of his repair, and what his answer
+    starts."""
+    record = found.look.record
+    tip = merges.tip_of(found)
+    asked = ASK_REPAIR.format(slug=record.task.slug, tip=tip)
+    return asked, merge_context(record.landing, REPAIRS)
 
 
 def merge_said(found: RowFacts) -> str:
@@ -132,7 +171,9 @@ def merge_said(found: RowFacts) -> str:
     his mark that he reviews the task beside a call, with its reason (a task that ran without
     him, or his word); then each reason the pull request is not green, and last, under a safe
     read on a moved base, the move of the base in a line of its own (`merge_reasons.after`). No
-    text of a file stands in the block."""
+    text of a file stands in the block. After the builder of his repair of the tip committed
+    nothing, the line that says so, with the builder's reason, follows Lem's line
+    (`NO_COMMIT`)."""
     read = merges.review_of(found)
     record = found.look.record
     reads = record.landing.reads if record.landing else ()
@@ -144,7 +185,20 @@ def merge_said(found: RowFacts) -> str:
         if record.task.owner_review is not None:
             why = WITHOUT if merge_careful.runs_without(record) else REVIEWS
             said = f"{said}\n\nThe merge is the owner's: {why}."
-    return "\n\n".join((said, *merge_reasons.after(found.look)))
+    return "\n\n".join((said, *after_said(found)))
+
+
+def after_said(found: RowFacts) -> Lines:
+    """The lines after Lem's line of why the merge is the owner's: the line that says the
+    builder of his repair of the proposed tip committed nothing, with the builder's reason,
+    when it did; then the lines of `merge_reasons.after`."""
+    landing = found.look.record.landing
+    ended = None if landing is None else owner_repair.ended(landing)
+    after = merge_reasons.after(found.look)
+    if ended is None or ended.ended is None:
+        return after
+    said = NO_COMMIT.format(what=ended.what or "", why=ended.ended.why)
+    return (said, *after)
 
 
 def merge_context(landing: Landing | None, said: str) -> str:

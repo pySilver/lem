@@ -1,5 +1,10 @@
 """The proposal, refusal, review and documents an Inbox merge message is about: the merge
-agent's review, and each event document of a pick by time that a line of the question names."""
+agent's review, and each event document of a pick by time that a line of the question names.
+
+The question of what to repair, after the owner's Repair with no note, is a message of the kind
+`merge` too, bound to the tip of his repair, with a key of its own (`model/owner/merges.py`,
+`repair_key`); it asks his words alone, with no review, no document and no choice (`repairs`;
+`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3)."""
 
 from typing import TYPE_CHECKING
 
@@ -8,6 +13,7 @@ import msgspec
 from lem.addons.inbox import merge_reasons
 from lem.kernel.files import digest
 from lem.model.owner import merge_calls, picked
+from lem.model.owner.merges import repair_key
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
@@ -28,6 +34,13 @@ def tip_of(found: RowFacts) -> str | None:
     return None
 
 
+def repairs(found: RowFacts) -> bool:
+    """Whether the row of `found` is the question of what to repair, not the merge
+    question."""
+    row = found.row
+    return row.kind == "merge" and row.key == repair_key(row.task)
+
+
 def refusal_of(found: RowFacts) -> Refused | None:
     """Only a refusal of the proposal in view holds its merge."""
     landing = found.look.record.landing
@@ -36,8 +49,11 @@ def refusal_of(found: RowFacts) -> Refused | None:
 
 
 def review_of(found: RowFacts) -> MergeRead | None:
-    """The Inbox asks only for a reviewed proposal that the owner can merge."""
-    if not tip_of(found) or found.row.conflict or refusal_of(found):
+    """The Inbox asks only for a reviewed proposal that the owner can merge; the question of
+    what to repair carries no review."""
+    if repairs(found) or not tip_of(found):
+        return None
+    if found.row.conflict or refusal_of(found):
         return None
     return merge_calls.calling(found.look)
 

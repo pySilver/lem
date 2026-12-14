@@ -30,14 +30,15 @@ It shows no code, but in its last fold.
    - **What changed since your last look**, only when the brief names a last look. With the line
      that says what changed cannot be shown, the page opens with that line, word for word, and is
      then a first look. Else run the `git range-diff` command in the worktree, and read the page
-     he got (its Markdown version is in its last, closed fold). Put each change of the task's own
+     he got (its Markdown version is in its last, closed fold). Put each change of the task's
      commits under its reason, one short section each, with the commit that made it: a review
-     finding, a gap the merge agent found, a repair of a failed check, a repair of a conflict. The
-     commits' subjects and the round's review give the reasons. Then, apart, what the base brought
-     in: `git log --oneline OLD_BASE..NEW_BASE`, the two bases of the command, told in one line
-     ("From the base: 3 commits of other tasks"). Then a link to the whole diff: GitHub's compare
-     view of `NEW_BASE...TIP` in the repository of `origin`. Say nothing of his earlier approval:
-     the page is made before `propose`, and only `propose` judges whether it stands.
+     finding, a gap the merge agent found, his repair at the merge, a repair of a failed check or a
+     conflict. The commits' subjects and the round's review give the reasons. Then, apart, what
+     the base brought in: `git log --oneline OLD_BASE..NEW_BASE`, the two bases of the command,
+     told in one line ("From the base: 3 commits of other tasks"). Then a link to the whole diff:
+     GitHub's compare view of `NEW_BASE...TIP` in the repository of `origin`. Say nothing of his
+     earlier approval: the page is made before `propose`, and only `propose` judges whether it
+     stands.
    - **The verdict**, the lines' first part: `Green.`, or `Not green:` and each reason on a line
      of its own, as the lines give them.
    - **The checks**, the lines' second part: its one line.

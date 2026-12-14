@@ -66,8 +66,9 @@ def prepare(
 def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
     """What the message of `wait` shows and attaches: of a merge, its files, pictures and
     explainer page; of a plan, the plan and the lead's summary of it; of the breaker, its
-    document."""
-    if wait.kind == "merge":
+    document. The question of what to repair, of the kind `merge`, carries none of a merge's
+    parts (`merges.repairs`)."""
+    if wait.kind == "merge" and not merges.repairs(found):
         return merged(called, found)
     planned = wait.kind == "plan"
     folder = called.folder(found.row.task)

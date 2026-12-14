@@ -15,8 +15,9 @@ Three acts write it:
   now, which is the tip's tree: `carry.proposed_carries`), the criteria are the same and each
   reason is one he approved; else why not (`merge_approval_why.py`). It moves to the new tip
   while the change and the criteria carry, a new reason too, which holds it only while it is
-  there; it goes when the change or the criteria are not his, or, for an approval with no keys
-  or keys of the first form, when the reasons' words changed (`moved`);
+  there; it goes when the change or the criteria are not his, when he answered the merge call
+  of the tip proposed before with Repair after it, or, for an approval with no keys or keys of
+  the first form, when the reasons' words changed (`moved`);
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
 When a proposal after a conflict's resolution ends it, the landing keeps the moment of his first
@@ -31,7 +32,11 @@ compared by key (`merge_approval_keys.py`), and, for an approval that his answer
 stop granted, the merge agent's newest read of the proposed tip says merge and no earlier read
 of it called him (`merge_approval_keys.merge_read`): before the first read, and after a call, it
 does not stand, so the board's server merges it in his name only on a read that says merge, and
-a call asks him (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2). An approval
+a call asks him (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2). While his
+repair at the merge call of the proposed tip has not ended, no approval of that tip stands, and
+after its end with no commit only an approval he gave after his repair stands
+(`owner_repair.held`); an approval that does not stand for that reason moves to no new tip
+(`judgment`). An approval
 with no keys (granted by Lem 0.4.9 or before, or on a proposal of those) or with keys of the
 first form, which hold no facts (Lem 0.4.10 to 0.4.12), is judged by the digest of the reasons'
 words, as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red
@@ -47,6 +52,7 @@ from lem.model.landing import (
     merge_approval_keys,
     merge_approval_why,
     merge_texts,
+    owner_repair,
 )
 from lem.records.landing.propose import OwnerMerge, Standing
 from lem.records.landing.record import Landing
@@ -64,8 +70,9 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
     """Whether his approval of this task's merge stands now, for a reader with the look
     `world` at the repository or with none, and why not when it does not."""
     landing = record.landing or Landing()
+    held = merge_approval_keys.held(landing) or owner_repair.held(landing)
     why = (
-        merge_approval_keys.held(landing)
+        held
         or merge_approval_keys.heard(record)
         or merge_approval_keys.against(record, world)
         or merge_approval_keys.merge_read(record)
@@ -137,9 +144,10 @@ def judged(
 def moved(landing: Landing, made: Proposed, *, carried: bool) -> Standing | None:
     """His approval after the new proposal `made`: moved to its tip while the change carried
     and the criteria are the same, also while a new reason holds it (it stands again when the
-    reason goes); gone when the change or the criteria are not the ones he approved, or, for
-    an approval with no keys or keys of the first form, when the reasons' words changed. None
-    with no approval."""
+    reason goes); gone when the change or the criteria are not the ones he approved, when his
+    repair at the merge call of the tip proposed before came after it (`owner_repair.held`),
+    or, for an approval with no keys or keys of the first form, when the reasons' words
+    changed. None with no approval."""
     kept = landing.standing
     if kept is None:
         return None
@@ -151,10 +159,14 @@ def judgment(
     landing: Landing, made: Proposed, *, carried: bool
 ) -> tuple[str | None, bool]:
     """Why his approval does not stand at the proposal `made` (None: it stands), and whether
-    it moves to its tip: the change and the criteria, then the reasons, by key, or by the
-    digest of their words for an approval with no keys or keys of the first form."""
+    it moves to its tip: the change and the criteria, his repair at the merge call of the tip
+    proposed before, which his approval from before that repair does not outlive
+    (`owner_repair.held`), then the reasons, by key, or by the digest of their words for an
+    approval with no keys or keys of the first form."""
     kept, proposed = landing.standing, landing.proposed
-    changed = merge_approval_why.changed(landing, made.tip, carried=carried)
+    changed = merge_approval_why.changed(
+        landing, made.tip, carried=carried
+    ) or owner_repair.held(landing)
     if changed is not None or kept is None or proposed is None:
         return changed, False
     if not merge_texts.current(kept.reason_keys) or not merge_texts.current(

@@ -59,7 +59,7 @@ def by_entry(record: Record) -> Iterator[Happening]:
     """The rows of the journal's entries."""
     for entry in record.journal:
         state = isinstance(entry, StateNoted)
-        for told in journal_told.told_of(entry, record.task):
+        for told in journal_told.told_of(entry, record):
             yield Happening(entry.at, ENTRY, told, state=state)
 
 

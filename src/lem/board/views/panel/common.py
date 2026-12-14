@@ -6,8 +6,10 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.inputs import clock
+from lem.board.views import rounds
 from lem.board.views.rule import ENDED
 from lem.records.journal.landing import CarefulMissed
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -51,15 +53,15 @@ def careful_of(record: Record) -> Careful | None:
             why=missed.why,
             by="the review called it careful, and the plan did not",
         )
-    reviews = record.landing.reviews if record.landing else ()
-    made = [review for review in reviews if review.careful is not None]
+    landing = record.landing or Landing()
+    made = [review for review in landing.reviews if review.careful is not None]
     if not made:
         return None
     newest = made[-1]
     return Careful(
         careful=bool(newest.careful),
         why=newest.careful_why or "",
-        by=f"the review of round {newest.attempt}",
+        by=f"the review of {rounds.named(newest, landing)}",
     )
 
 

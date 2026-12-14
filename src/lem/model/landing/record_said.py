@@ -40,6 +40,7 @@ STEPS = MappingProxyType(
         "propose": "proposes the change in its pull request",
         "merge-review": "starts the merge agent's read",
         "gap": "starts the builder of the gap the merge agent named",
+        "repair": "starts the builder of the owner's repair at the merge",
         "merge": "merges it",
         "merged": "books the merge that GitHub's merge queue took",
         "clean": "cleans up the task",
