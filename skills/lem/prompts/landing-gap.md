@@ -37,9 +37,8 @@ One review round reads your commit.
    change nothing: stop, and say which criterion it would change. The session ends his repair
    with your reason, and the merge question goes back to him.
 3. Run the tests of the files you touched, and commit on the task's branch, in the project's form
-   of a message, with a subject that names his repair: a new round on a moved base gives your
-   commit a new sha, and the next round finds it by its subject. The checks, one review round and
-   a fresh merge agent then run on the new tip.
+   of a message, with a subject that names his repair. The checks, one review round and a fresh
+   merge agent then run on the new tip.
 
 Your reply: what you did, the commit by its subject, or that you made none and why, in one
 sentence the session passes to him as the builder's reason; the tip (`git rev-parse HEAD`); the
