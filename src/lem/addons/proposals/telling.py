@@ -15,6 +15,15 @@ receipt after the send (`review_send.py`). A scan's proposals go in the scan's o
 
 With no Inbox that runs, it is refused before it writes anything. When the Inbox does not take the
 message, the entry stays `pending`, and the next tell sends it again as it is, under the same key.
+A `pending` review that asks a finding no longer open is not sent again blind: the tell reads the
+review thread first, and records it sent from the Inbox's own message of it, or sets it aside and
+refuses (`review_send.found`).
+
+It reads no pick of the owner before its send: `lem proposals review` read them before its choice.
+After a message went, it reads the review thread once (`review_picks.taken`), which reads the
+review the send replaced or withdrew a last time and closes it, and its result gives each pick
+that read saved and each answer not taken, with why; so no pick is saved in a call that then
+refuses (the plan of the picks, `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decision 7).
 """
 
 from pathlib import Path
@@ -22,7 +31,13 @@ from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
-from lem.addons.proposals import review_send, review_written, told_files, told_plan
+from lem.addons.proposals import (
+    review_picks,
+    review_send,
+    review_written,
+    told_files,
+    told_plan,
+)
 from lem.app.asks import inbox as inboxes
 from lem.records.base import Frozen
 from lem.store import reviewer_items
@@ -49,7 +64,9 @@ class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """What a tell sent: the kind of its message, or `nothing`; whether that message waited as
     `pending` and went again as it was, after which the retro runs `lem proposals review`
     again; its number in the review thread and the thread's link; the findings it asks; each
-    told file it carried; and each record a verdict still holds back, with why."""
+    told file it carried; each record a verdict still holds back, with why; and each pick of
+    the owner that the read after its send saved, and each of his answers it saved as not taken,
+    with why."""
 
     went: Went
     again: bool
@@ -58,6 +75,8 @@ class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     asked: tuple[str, ...]
     sent: tuple[SentOne, ...]
     held: tuple[told_plan.Held, ...]
+    picks: tuple[review_picks.Took, ...] = ()
+    not_taken: tuple[review_picks.NotTaken, ...] = ()
 
 
 def sent_one(path: str, receipt: Sent) -> SentOne:
@@ -75,8 +94,8 @@ def told(
     inbox: Inbox, checkout: Path, state: Path, now: Moment, explainer: str | None = None
 ) -> Telling:
     """Send the one message the review thread of `checkout` owes the owner's Inbox now, the
-    review with its explainer page `explainer` when one is given; refused before any write when
-    the Inbox does not run."""
+    review with its explainer page `explainer` when one is given, then read the owner's picks
+    once; refused before any write when the Inbox does not run."""
     inboxes.running(inbox)
     with reviewer_items.held(state):
         ready = review_written.prepared(state, checkout, now.date(), explainer)
@@ -90,7 +109,11 @@ def told(
             sent=(),
             held=ready.held,
         )
-    entry, receipt = review_send.sent(inbox, state, ready.entry, now)
+    if ready.before is None:
+        entry, receipt = review_send.sent(inbox, state, ready.entry, now)
+    else:
+        entry, receipt = review_send.found(inbox, state, ready.entry, ready.before, now)
+    taken = review_picks.taken(inbox, state, now.date())
     return Telling(
         went=entry.kind,
         again=ready.again,
@@ -99,4 +122,6 @@ def told(
         asked=entry.asked,
         sent=tuple(sent_one(path, receipt) for path in entry.told),
         held=ready.held,
+        picks=taken.picks,
+        not_taken=taken.not_taken,
     )

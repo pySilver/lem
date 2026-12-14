@@ -2,7 +2,8 @@
 the proposals' items, or for a refuted proposal whose item is gone into `refuted_notes.py` (the
 plan of 2026-12-05, task 6; criterion 8).
 
-Each told send with an undecided item (`notes_open.py`) is read by its thread's id, and each
+Each told send with an undecided item (`notes_open.py`), but one the review thread carried, whose
+notes come with the owner's picks (`review_picks.py`), is read by its thread's id, and each
 reply of his in it that `notes.json` does not hold yet gives his notes on the told file
 (`model/asks/file_notes.py`). The reads go before the records' lock, the writes under it
 (`note_writes.py`). Each reply is read on its own: a reply in a form Lem does not read is one

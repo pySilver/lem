@@ -10,6 +10,13 @@ that is a count or a withdrawal, and refuses a due review. Either way the run's 
 (`told_plan.plan_of`) are written only here, in the hold of the lock in which they were planned,
 and only for the message that carries them; the entry is written whole as `pending` with its
 message, its explainer and its told files, so a send whose reply was lost goes again as it is.
+
+A `pending` review that asks a finding no longer open, after an entry that went, names that entry
+(`Prepared.before`): the tell reads the review thread before it sends such a review again, and
+records it sent from the Inbox's own message of it, or sets it aside when the Inbox holds none, so
+nothing asks a finding the owner decided since it was written (`review_send.found`; the plan of the
+picks, `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decision 6). Any other `pending`
+entry goes again as written.
 """
 
 from types import MappingProxyType
@@ -45,11 +52,14 @@ PLAIN: Final[Mapping[str, review_sent.Kind]] = MappingProxyType(
 
 class Prepared(Frozen, frozen=True, kw_only=True):
     """What a tell sends: the `pending` entry, or None when nothing is due; whether it waited
-    from a tell before, to go again as it is; and each record a verdict still holds back."""
+    from a tell before, to go again as it is; each record a verdict still holds back; and, for
+    a review that waited and asks a finding no longer open, the newest entry that went before
+    it, whose thread the tell reads before it sends that review again."""
 
     entry: review_sent.Entry | None
     again: bool
     held: tuple[told_plan.Held, ...]
+    before: review_sent.Entry | None = None
 
 
 class Page(Frozen, frozen=True, kw_only=True):
@@ -164,7 +174,27 @@ def prepared(
     if waiting is not None and explainer is not None:
         raise review_page.waiting(waiting)
     if waiting is not None:
-        return Prepared(entry=waiting, again=True, held=())
+        before = before_of(state, entries, waiting)
+        return Prepared(entry=waiting, again=True, held=(), before=before)
     if explainer is not None:
         return reviewed(state, entries, explainer)
     return plain(state, checkout, entries, today)
+
+
+def before_of(
+    state: Path, entries: review_sent.Entries, waiting: review_sent.Entry
+) -> review_sent.Entry | None:
+    """The newest entry of `entries` that went before the `pending` review `waiting`, when that
+    review asks a finding no longer open; None for a count, a withdrawal, a review whose
+    findings are all open, or one with no entry that went before it."""
+    if waiting.kind != review_sent.REVIEW:
+        return None
+    opened = {one.name for one in review_findings.open_of(state)}
+    if all(name in opened for name in waiting.asked):
+        return None
+    went = (
+        one
+        for one in entries.entries
+        if one.number < waiting.number and one.message and one.thread
+    )
+    return max(went, key=lambda one: one.number, default=None)

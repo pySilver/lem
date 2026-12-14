@@ -1,6 +1,6 @@
 """What `lem proposals verdict` gives: its day, the proposals it refuted, each pass with the path
-its kept item will get, its harm and its why, the open findings it closed as fixed, and the
-`worth: no` item of each refuted proposal."""
+its kept item will get, its harm, its why and the kept finding it came back after, the open
+findings it closed as fixed, and the `worth: no` item of each refuted proposal."""
 
 import datetime as dt
 
@@ -11,13 +11,15 @@ from lem.records.base import Frozen
 
 class PassMade(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One pass: the proposal, its area, the path its item will get at the owner's Keep (no
-    file is there yet), and the judge's harm and line of why."""
+    file is there yet), the judge's harm and line of why, and the kept finding it came back
+    after, null for a pass that names none."""
 
     proposal: str
     area: str
     item_path: str = msgspec.field(name="item")
     harm: int
     why: str
+    again: str | None = None
 
 
 class Against(Frozen, frozen=True, kw_only=True, omit_defaults=False):

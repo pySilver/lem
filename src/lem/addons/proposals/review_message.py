@@ -106,14 +106,16 @@ def block_of(
     named: dict[str, Path],
 ) -> str:
     """The question block of the finding `text`: its prompt with the review's day `day`, the
-    ids it replaces of `replaced`, the judge's harm and why, its place, its run's record of
-    `named`, and Keep or Drop."""
+    ids it replaces of `replaced`, the judge's harm and why, the line that says it came back
+    when it did, its place, its run's record of `named`, and Keep or Drop."""
     where = " ".join(text.where.split())
     parts = [
         prompt_of(day, text, replaced.get(text.name, ())),
         f"{text.name}, harm {text.harm} of 5: {text.why}",
-        f"Area: `{text.area}`. Where it would change: {where}.",
     ]
+    if text.came_back is not None:
+        parts.append(text.came_back)
+    parts.append(f"Area: `{text.area}`. Where it would change: {where}.")
     told = named.get(text.name)
     if told is not None:
         link = review_carried.link_of(told)

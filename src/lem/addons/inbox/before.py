@@ -1,10 +1,10 @@
 """The steps of a look of the Inbox that run before the look and whatever waits, each with a
-fault of its own: the weekly digest when it is due (`digest.py`) and the owner's notes on the told
-files (`notes.py`)."""
+fault of its own: the weekly digest when it is due (`digest.py`), the owner's notes on the told
+files (`notes.py`), and his picks on the questions of the repository's review (`picks.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import digest, notes
+from lem.addons.inbox import digest, notes, picks
 
 if TYPE_CHECKING:
     import httpx
@@ -22,4 +22,5 @@ def steps(
     return (
         digest.step(workspace, local, transport),
         notes.step(workspace, local.at.date(), transport),
+        picks.step(workspace, local.at.date(), transport),
     )

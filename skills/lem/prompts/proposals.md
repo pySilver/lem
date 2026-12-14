@@ -35,9 +35,9 @@ not finish is read on the next one), and beside them every one that was `refuted
 #3`, `night of 2026-11-24 #1`, `scan of 2026-12-08 #1`), and has its `area`, its `move` in one line, its `body`, its
 `source` (the records it rests on) and its `where` (the file it would change). Each `passed` one
 also gives its `review`, the state of its finding (`open` while it waits for the owner's pick,
-`fixed` when a judge closed it), the `harm` and the `why` its judge gave, its `item`, the path his
-Keep will write, and `there`, whether that item exists. `review`, `harm` and `why` are null for a
-pass an earlier release wrote, which got its item at the verdict. When the read
+`fixed` when a judge closed it, `kept` when his Keep wrote its item), the `harm` and the `why` its
+judge gave, its `item`, the path his Keep writes, and `there`, whether that item exists. `review`,
+`harm` and `why` are null for a pass an earlier release wrote, which got its item at the verdict. When the read
 refuses, it names the file and the fix: stop, write nothing, and say the refusal as it is. When
 `undecided` is empty, there is nothing to judge: say so, and write nothing.
 
@@ -52,9 +52,12 @@ its reason.
    retro of 2026-11-23 #7: ...", "the owner dropped it on 2026-11-24, as night of 2026-11-24
    #1"). Nor is it among the `passed` ones whose `review` is `open`, whatever their `there`:
    refute it as "open as NAME since DAY, waiting for the owner's pick". Nor is it among the
-   `passed` ones whose item is still there (`there`): refute it as "in the item PATH of DAY
-   already". This holds across the kinds: an open finding or an item of the retro holds a scan's
-   cause as well as one of the scan does. Nor is it the same change as another undecided proposal
+   `passed` ones whose item is still there (`there`): refute it as "kept as NAME, in the item
+   PATH" when their `review` is `kept`, else as "in the item PATH of DAY already". A `passed` one
+   whose `review` is `kept` and whose item is gone had its work land (only a landing removes an
+   item he kept), so the same change found again is new: when it passes, its verdict names that
+   proposal as `again` (below), and his review says it came back. This holds across the kinds:
+   an open finding or an item of the retro holds a scan's cause as well as one of the scan does. Nor is it the same change as another undecided proposal
    of this read: keep the first, and refute the later one as "the same change as NAME, judged in
    this read", so that one cause never becomes two findings.
    Judge the same change by what it would change and where, never by its words alone. A drop is
@@ -139,6 +142,9 @@ JSON
 
 Each verdict has `proposal` and exactly one of `refuted` (its reason) or `passed` (its area); a
 pass also has `harm`, from 1 to 5, and `why`, one line, which a refute never has (`verdict-harm`).
+A pass of a change that came back after his kept item went (rule 1) also has `again`, the name of
+that earlier proposal, as `"again": "night of 2026-11-20 #2"`; the command refuses it on a refute
+and on a name the list does not give as `kept` with `there` false (`verdict-came-back`).
 `fixed` names each open finding you closed, with its `reason`; leave it out when you closed none.
 The command checks every verdict before it writes one. It writes no item for a pass: it writes
 each pass into the review's findings as `open`, with its harm and why, then into its day's file
@@ -146,8 +152,8 @@ with the path its item will take at the owner's Keep. It keeps each refuted one 
 with its reason and writes it as an item of the state folder's `backlog/`, `worth: no`, its move as
 the title and your reason as its last line, `Decided against: REASON`. It closes each finding of
 `fixed` with your reason. Its result gives `passed` (each with its `proposal`, `area`, `item`,
-`harm` and `why`), `refuted`, `fixed` and `decided_against` (each refuted one's item path). Your
-reason is that line as you write it, so it reads alone. When nothing passed, no finding opens,
+`harm`, `why` and `again`), `refuted`, `fixed` and `decided_against` (each refuted one's item
+path). Your reason is that line as you write it, so it reads alone. When nothing passed, no finding opens,
 which is right: a morning with nothing over the bar adds nothing that waits for the owner. When it
 refuses, its message names the fix: correct the JSON and call it again, twice at most.
 
