@@ -180,7 +180,10 @@ own "land".
    landed is `- [x] PART: WHAT IT DOES`, and every other part is `- [ ] PART: WHAT IT DOES`, with
    ` (dropped)` or ` (answered)` at its end when it ended so. What it does is the first line of
    the part's ask. Then an empty line, and the last line `lem: NAME parts`.
-2. Read the ticket's comments. With no comment whose last line is `lem: NAME parts`, post the
+2. Read the ticket's comments. A comment counts only when its last line is `lem: NAME parts` and
+   it was made at or after the feature opened (`task.opened` in
+   `.lem/state/tasks/NAME/task.json`): an earlier one is the comment of an earlier feature of the
+   same slug, which the prune deleted after `state.keep_days`. With no such comment, post the
    text as a comment. With one, edit the first such comment to the text, and only when its text
    differs; when it is the same, write nothing. An edit replaces what was there, a change a
    person made by hand too: tell the owner that the comment was written again from the records.
