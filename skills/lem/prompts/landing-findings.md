@@ -40,7 +40,9 @@ fails, the criterion it breaks or the topic it reaches.
    each one that an open item holds and each other one under the bar, with its reason. An item of
    the backlog folder you leave as it is, but for an item your brief names: when you fix its
    finding, you remove that item, and your reply names the commit of the fix by the finding's
-   number, which `lem land file SLUG --fixed rN.M=COMMIT` records.
+   number, which `lem land file SLUG --fixed rN.M=COMMIT` records. The item of a must-fix
+   (`mN.M`) that the owner's "repair once more" at a stop sent back needs no record: that answer
+   dropped its place, and `--fixed` takes an `rN.M` only.
 4. Change nothing else. The next round reviews what you changed, and it is the last one; a
    trim alone (step 2) gets none.
 5. Hold your own lines to the list of "The polish pass" (`landing-polish.md`), items 1 to 4: the polish pass ran
