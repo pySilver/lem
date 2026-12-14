@@ -32,7 +32,9 @@ the input and the failure.
   comes a numbered list of questions from 2, the most expensive first: number 1 is kept for the
   defender's question on a wrong paragraph. Each names the position of the plan it challenges,
   its mechanism (the input and what happens to it), and its place: a section of the plan, or a
-  file and symbol. Put every question you have into it; the list closes with that turn. When you
+  file and symbol. Run your own search for each rule the plan lists under `## Rules and their
+  places`: a place that list misses, or a rule the plan adds or changes and does not list, is a
+  question. Put every question you have into it; the list closes with that turn. When you
   find no question, say so in that turn: the list is empty, and you add no turn unless the
   defender opens question 1, which you answer as any question.
 - A first message that names a list and the turns so far is no first read: a reviewer before you

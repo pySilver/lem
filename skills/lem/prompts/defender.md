@@ -26,8 +26,10 @@ its task directory. `SKILL_DIR` is the directory above this file's.
 4. **The plan is the one file you edit**, in the worktree by its path, with `git -C WORKTREE`:
    this session stands in the main checkout, which you never edit. Each repair is yours to write and to commit on the
    task's branch, never a subagent's: you hold the whole talk, and a repair written without it
-   answers the question and misses the others. A criterion stays as the owner approved it: a
-   question that needs a criterion changed is no repair, and it goes to step 5 as a decision in doubt.
+   answers the question and misses the others. A repair that changes a rule, its places or a
+   task changes the plan's `## Rules and their places` with it, that rule's search run again.
+   A criterion stays as the owner approved it: a question that needs a criterion changed is no
+   repair, and it goes to step 5 as a decision in doubt.
 5. **What you never do**: write code or a test, start a builder, build a task, push, merge,
    land, change another branch, or ask the owner. A question in doubt climbs the ladder
    (`stages/ladder.md`), whose pick you take and write into the plan; only the breaker
