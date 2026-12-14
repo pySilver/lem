@@ -11,23 +11,29 @@ Size: full, because the hourly prune gets a new rule that deletes whole task fol
    2. Its folder holds `task.json`, `task.md`, `criteria.md`, its locks and two explainer pages, and `settled.jsonl` and `merge-line.jsonl` each hold one line whose task is `old-fix`.
    3. The hourly prune runs.
    4. `.lem/state/tasks/old-fix` is gone, neither log holds a line whose task is `old-fix`, and the board and `lem task list --ended` do not show `old-fix`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_prune.py tests/unit/task/test_freed_slug.py` in `tests/unit/store/test_prune.py`, `tests/unit/task/test_freed_slug.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_freed_slug_line.py` in `tests/contract/test_freed_slug_line.py`
 2. The prune keeps the whole folder of an ended task past `state.keep_days` while a live step still needs it, and deletes it at the first run after that need ends. A live step needs the task in five cases:
    1. It is a part of a feature that has not ended: part `part-a` of feature `big-feat` landed 31 days ago, `big-feat` still builds, and `part-a` stays.
    2. A task that has not ended names it as the task it waits for: queued task `next-step` waits for `old-fix`, and `old-fix` stays.
    3. A task that has not ended waits for it as the repair of a red base: task `slow-page` is blocked with "the base is red" after `fix-base`, and `fix-base` stays.
    4. It is a dropped task in the line of a resumed task that has not ended: `gift-note` was dropped, `gift-note-2` goes on from it and still builds, and `gift-note` stays. A dropped task that nobody resumed is deleted at `state.keep_days`, as no resume can start it after that day today.
    5. Its worktree is still on the machine: landed task `odd-branch` keeps its worktree because the worktree has changes of its own, and `odd-branch` stays.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_live_steps.py tests/unit/store/test_prune.py` in `tests/unit/store/test_live_steps.py`, `tests/unit/store/test_prune.py`
 3. The last check of what a live step needs and the removal run under the workspace lock, which the writers of a queue, a feature's part and a red-base hold take too, and the folder leaves `tasks/` in one rename, so that a removal stopped half way leaves no task that reads as damaged.
    1. The prune finds `old-fix` past `state.keep_days`, with no live step.
    2. At the same moment `lem task read next-step --after old-fix` runs.
    3. Either the read writes first, and the prune sees `next-step` wait for `old-fix` and keeps it; or the prune moves `old-fix` out first, and the read is refused because no task `old-fix` exists.
    4. A prune stopped after the rename and before the delete leaves `tasks/` with no `old-fix` folder, nothing lists `old-fix` as a task whose record does not read, and the next prune deletes the files that stayed.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_wipe_stops.py tests/unit/task/test_dependency_lock.py tests/unit/task/test_open.py` in `tests/unit/store/test_wipe_stops.py`, `tests/unit/store/test_prune.py`, `tests/unit/task/test_dependency_lock.py`, `tests/unit/task/test_open.py`
 4. When the owner types "Merge it." in an old session of a deleted task, Lem doesn't take it as his approval to merge a different task, because the session belongs to the deleted task.
    1. The folder of `old-fix` is gone, and the owner opens its old agterm session again, where `LEM_TASK` is not set.
    2. He types "Merge it." there.
    3. A command in that session runs `lem land merge other-task --by owner --typed "Merge it."`.
    4. Lem refuses it, because the session's launch line names the task `old-fix`, and his words in it prove no act of `other-task`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word.py` in `tests/unit/owner/test_owner_word.py`, `tests/fakes/owner_turns.py`
 5. `docs/rulings/rulings.md` holds the owner's two rulings of 2026-12-13: an ended task goes whole after `state.keep_days`, and a task's folder keeps a file only when a later step of Lem reads it.
+   - no test: a text of the rulings list (`docs/rulings/rulings.md`), the writer's task 6; it changes no code, and its change adds the owner's own rulings, so it bends none
 
 ## How it works
 
