@@ -1,0 +1,244 @@
+// The update of Lem from the board (update.html; the server's side is board/acts/update.py). A click on
+// the Update button of the sidebar's notice (data-update-open, which stands outside the overlay and is
+// caught by a click on the document) opens the overlay and fills its body from GET /api/update: the
+// notes of each newer release, the commands of the update and the confirm "Update to NUMBER". Nothing
+// installs before the confirm: an overlay closed with no confirm started nothing.
+//
+// The confirm POSTs the release and the plan's digest the body showed, and the server answers with the
+// attempt of the update it started, or of the update that runs (one runs at a time). The overlay then
+// reads GET /api/update/state every POLL_MS and shows the update's record only when its attempt is
+// that one, and "The update starts." until then. Each step shows its command and its state; a failed
+// step shows the words its command printed, the steps after it are "not run", and the overlay stays
+// there, whatever release a board answers with. A refusal shows in its words; on `update-changed` the
+// body is read again, with its own confirm. After the step of Lem's app the board restarts on the new
+// release once its merges end, and the overlay says so while the old board answers with merges; once
+// every step ended done and a board answers as the new release, the page reloads. When no board
+// answers for WAIT_MS, or the old board still answers WAIT_MS after the step of Lem's app with no
+// merge of its own, the overlay says that the board did not restart and gives the command that
+// starts it.
+//
+// The overlay is permanent (data-turbo-permanent), so a push or a refresh of the page, which an
+// update's record moves, keeps what it shows. Its open state is data-js-open. While it is open, Escape
+// closes it and no key reaches the board behind it. An update it follows goes on being read while
+// the overlay is closed, and a click on Update again shows its steps.
+import { Controller } from '@hotwired/stimulus'
+
+const POLL_MS = 2000
+const ASK_MS = 5000
+const WAIT_MS = 120000
+const STATES = { waits: 'waits', runs: 'runs', done: 'done', failed: 'failed', 'not run': 'not run' }
+const ENSURE = 'lem serve ensure'
+
+// a step's state: the record leaves out a state at its default, `waits` (app/update/record.py)
+function stateOf (step) {
+  return step.state ?? 'waits'
+}
+
+// an element of `tag` with the class `cls` and the text `text`
+function made (tag, cls, text) {
+  const element = document.createElement(tag)
+  if (cls) element.className = cls
+  if (text !== undefined) element.textContent = text
+  return element
+}
+
+export default class extends Controller {
+  static targets = ['body', 'close']
+
+  connect () {
+    // the attempt the overlay follows, the release it updates to, when it first saw the step of Lem's
+    // app done, when a board last answered, and the timer of its next read
+    this.attempt = null
+    this.target = null
+    this.brewedAt = null
+    this.answeredAt = null
+    this.timer = null
+    this.onOpen = ev => {
+      const button = ev.target instanceof Element ? ev.target.closest('[data-update-open]') : null
+      if (button) { ev.preventDefault(); this.open() }
+    }
+    this.onKey = ev => {
+      if (!this.isOpen) return
+      if (ev.key === 'Escape') { ev.preventDefault(); this.close() }
+      ev.stopImmediatePropagation()
+    }
+    document.addEventListener('click', this.onOpen)
+    window.addEventListener('keydown', this.onKey, true)
+  }
+
+  disconnect () {
+    document.removeEventListener('click', this.onOpen)
+    window.removeEventListener('keydown', this.onKey, true)
+    clearTimeout(this.timer)
+  }
+
+  get isOpen () {
+    return this.element.hasAttribute('data-js-open')
+  }
+
+  open () {
+    this.element.setAttribute('data-js-open', '')
+    this.closeTarget.focus({ preventScroll: true })
+    if (!this.attempt) this.load()
+  }
+
+  close () {
+    this.element.removeAttribute('data-js-open')
+  }
+
+  // a click beside the box closes it
+  click (ev) {
+    if (ev.target === this.element) this.close()
+  }
+
+  // the body of the overlay, as the server renders it now; `note` is a line over it
+  async load (note) {
+    this.bodyTarget.replaceChildren(made('p', 'up-said', 'Reading what the update takes.'))
+    try {
+      const reply = await fetch('/api/update', { cache: 'no-store', signal: AbortSignal.timeout(30000) })
+      if (!reply.ok) throw new Error(await reply.text() || `the server answered ${reply.status}`)
+      // the server's own markup, every text in it escaped by its template
+      this.bodyTarget.innerHTML = await reply.text()
+      if (note) this.bodyTarget.prepend(made('p', 'up-said up-bad', note))
+    } catch (err) {
+      this.bodyTarget.replaceChildren(made('p', 'up-said up-bad', `The board did not answer: ${err?.message ?? err}`))
+    }
+  }
+
+  async confirm (ev) {
+    const at = ev.currentTarget
+    const offer = this.bodyTarget.querySelector('[data-update-to]')
+    if (!offer || at.disabled) return
+    at.disabled = true
+    const to = offer.dataset.updateTo
+    let answer = null
+    try {
+      const reply = await fetch('/api/update', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to, plan: offer.dataset.updatePlan })
+      })
+      try { answer = await reply.json() } catch { /* the server said no JSON */ }
+      if (!reply.ok) throw new Error(answer?.said ?? `the server answered ${reply.status}`)
+    } catch (err) {
+      at.disabled = false
+      at.after(made('p', 'up-said up-bad', `The update did not start: ${err?.message ?? err}`))
+      return
+    }
+    this.attempt = answer.attempt
+    this.target = to
+    this.brewedAt = null
+    this.answeredAt = Date.now()
+    this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${to}`), made('p', 'up-said', 'The update starts.'))
+    this.poll()
+  }
+
+  // one read of the update's state, then the next one, until the update ended in a way that needs none
+  async poll () {
+    clearTimeout(this.timer)
+    let state = null
+    try {
+      const reply = await fetch('/api/update/state', { cache: 'no-store', signal: AbortSignal.timeout(ASK_MS) })
+      if (reply.ok) state = await reply.json()
+    } catch {
+      // no board answers now: the board restarts, or it is down
+    }
+    const now = Date.now()
+    let again = true
+    if (state) {
+      this.answeredAt = now
+      again = this.show(state, now)
+    } else if (now - this.answeredAt >= WAIT_MS) {
+      this.stalled()
+    }
+    if (again) this.timer = setTimeout(() => this.poll(), POLL_MS)
+  }
+
+  // shows the state; whether the overlay reads it again
+  show (state, now) {
+    const run = state.run
+    // a start that found the lock held by a run that named no id follows the run that is there
+    if (this.attempt === 'unknown' && run && !run.ended) this.attempt = run.attempt
+    if (!run || run.attempt !== this.attempt) {
+      this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'The update starts.'))
+      return true
+    }
+    if (run.refusal && run.refusal.code === 'update-changed') {
+      this.attempt = null
+      this.load(`The update did not run: ${run.refusal.why}. Here is the update as it stands now.`)
+      return false
+    }
+    const steps = run.steps ?? []
+    const failed = steps.some(step => stateOf(step) === 'failed')
+    if (state.brewed && this.brewedAt === null) this.brewedAt = now
+    this.draw(run, steps)
+    if (run.refusal) {
+      this.line(failed ? 'The update stopped at the failed step. Update runs the steps of the installs still behind.' : `The update did not run: ${run.refusal.why}; ${run.refusal.fix}.`, true)
+      return false
+    }
+    const done = Boolean(run.ended) && steps.every(step => stateOf(step) === 'done')
+    const target = run.target ?? this.target
+    const moved = state.release === target
+    if (done && (moved || !state.brewed)) {
+      this.line(`Lem ${target} is in each place the update takes. The page reloads.`)
+      window.location.reload()
+      return false
+    }
+    if (state.brewed && !moved) {
+      if (state.merges.length) this.line(`The board restarts on Lem ${target} once its merges end: ${state.merges.join(', ')}.`)
+      else if (now - this.brewedAt >= WAIT_MS) this.stalled()
+      else this.line(`The board restarts on Lem ${target}.`)
+    }
+    return true
+  }
+
+  // the steps of the run, each with its command, its install and its state
+  draw (run, steps) {
+    const list = made('ol', 'up-steps up-run')
+    list.id = 'update-run'
+    for (const step of steps) {
+      const state = stateOf(step)
+      const item = made('li', `up-${state.replace(' ', '-')}`)
+      item.append(made('span', 'up-state', STATES[state] ?? state), made('code', '', step.command), made('small', '', step.name))
+      if (state === 'failed') {
+        if (step.why) item.append(made('p', 'up-why', step.why))
+        if (step.said?.length) item.append(made('pre', 'up-out', step.said.join('\n')))
+      }
+      list.append(item)
+    }
+    const parts = [made('h2', 'up-title', `Updating to Lem ${run.target ?? this.target}`), list]
+    if (run.left?.length) {
+      parts.push(made('p', 'up-said', 'The update leaves these as they are:'))
+      const left = made('ul', 'up-left')
+      for (const one of run.left) left.append(made('li', '', one.command ? `${one.name}: ${one.why}. ${one.command}` : `${one.name}: ${one.why}`))
+      parts.push(left)
+    }
+    if (run.hand?.length) {
+      parts.push(made('p', 'up-said', 'Run these by hand, in this order:'))
+      const hand = made('ol', 'up-steps up-hand')
+      for (const one of run.hand) {
+        const item = made('li')
+        if (one.command) item.append(made('code', '', one.command))
+        item.append(made('small', '', one.said))
+        hand.append(item)
+      }
+      parts.push(hand)
+    }
+    this.bodyTarget.replaceChildren(...parts)
+  }
+
+  // a line under the steps
+  line (text, bad = false) {
+    this.bodyTarget.append(made('p', bad ? 'up-said up-bad' : 'up-said', text))
+  }
+
+  // no board answers, or the old one still does after the step of Lem's app with no merge
+  stalled () {
+    const target = this.target
+    this.bodyTarget.querySelector('.up-stalled')?.remove()
+    const note = made('p', 'up-said up-bad up-stalled', `The board did not restart on Lem ${target}. Run this in a terminal: `)
+    note.append(made('code', '', ENSURE))
+    this.bodyTarget.append(note)
+  }
+}

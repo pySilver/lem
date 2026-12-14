@@ -1,0 +1,8 @@
+{# The update's overlay, drawn closed and empty on every page; the update controller opens it on a click
+of the notice's Update button (data-update-open), fills its body from GET /api/update and, after the
+confirm, shows the steps of the update from GET /api/update/state. It is permanent, so neither a push nor
+a refresh of the page takes away what the browser put in it while an update runs. #}
+<div class="update-layer" id="update" data-turbo-permanent data-controller="update" data-action="click->update#click" role="dialog" aria-modal="true" aria-labelledby="update-title"><div class="update-box">
+<div class="update-head"><b id="update-title">Update Lem</b><button class="ibtn update-close" type="button" data-update-target="close" data-action="update#close" title="Close" aria-label="Close the update">{{ p.icon('xmark') }}</button></div>
+<div class="update-body" data-update-target="body"></div>
+</div></div>

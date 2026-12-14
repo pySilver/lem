@@ -10,12 +10,13 @@ from lem.board.inputs.text import Href, Icon, Inline, Look, Plain
 
 
 class Notice(Input, frozen=True, kw_only=True):
-    """A notice at the top of the sidebar: its id and kind (demo data, or a task that is
+    """A notice at the top of the sidebar: its id and kind (demo data, a newer release of Lem,
+    whose notice holds the Update button that opens the update's overlay, or a task that is
     blocked), its look and icon, its first words in bold, what it says, and the task it
     names."""
 
     id: Plain
-    kind: Literal["demo", "blocked"]
+    kind: Literal["demo", "update", "blocked"]
     look: Look | None = None
     icon: Icon | None = None
     head: Plain | None = None

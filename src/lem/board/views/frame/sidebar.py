@@ -58,8 +58,9 @@ def waits_title(counts: counted.Counted) -> str:
 
 
 def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:
-    """The marks of the folded rail: demo data, the tasks stopped."""
+    """The marks of the folded rail: demo data, a newer release of Lem, the tasks stopped."""
     marks = [flag_of(notice) for notice in found if notice.kind == "demo"]
+    marks.extend(ready_flag(notice) for notice in found if notice.kind == "update")
     bad = sum(1 for notice in found if notice.kind == "blocked")
     if bad:
         title = f"{plural(bad, 'task')} stopped: unfold the sidebar"
@@ -72,6 +73,17 @@ def flag_of(notice: Notice) -> Flag:
     said = notice.said
     lowered = said[:1].lower() + said[1:]
     return Flag(kind="demo", title=f"Demo data: {lowered}")
+
+
+def ready_flag(notice: Notice) -> Flag:
+    """The rail's mark of a newer release of Lem: `Lem 0.4.33 is ready: unfold the
+    sidebar`."""
+    return Flag(
+        kind="update",
+        look=notice.look,
+        icon=notice.icon or "bell",
+        title=f"{notice.head}: unfold the sidebar",
+    )
 
 
 def says(counts: counted.Counted) -> str:
