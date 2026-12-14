@@ -8,8 +8,8 @@ the open request whose head is the old branch at Lem's recorded push, as `model/
 `adopted` adopts one; a request at another head is somebody else's and stays open, and the line
 names it. A request the forge shows queued is taken out of the queue first and read back out of
 it, since GitHub's docs do not say that a close alone takes it out. A request the forge shows merged
-is refused with the drop's code, `merged`, and its fix: the task lands. A run cut between the close's comment and the close
-finds Lem's own comment and posts no second one.
+is refused with the drop's code, `merged`, and its fix: the task lands. A run cut between the
+close's comment and the close finds Lem's own comment and posts no second one.
 """
 
 from typing import TYPE_CHECKING, NamedTuple
