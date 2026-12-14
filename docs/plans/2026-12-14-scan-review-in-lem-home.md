@@ -7,8 +7,9 @@ careful: yes, because the owner called the feature careful on 2026-12-13, and th
 Size: full, because the records of the night, the retro and the scan change form over two releases, a new reader takes his picks from the Inbox, and the scan's message moves, in three parts.
 
 1. The scan's findings get one review of their own in the Inbox project of Lem's home folder, by the rules of criteria 2 to 6, on every Mac, also on one with no lem repository: Joe has Lem and the repositories shop and blog; the scan finds a cause in both, and his Inbox shows the scan's review under Lem's home folder.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_home_review.py` in `tests/unit/scan/test_home_review.py` and `tests/fakes/plannotator.py`
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py` in `tests/contract/test_review_read_by_release.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_home_review.py` in `tests/unit/scan/test_home_review.py` and `tests/unit/scan/world.py` and `tests/fakes/plannotator.py` and `tests/fakes/inbox.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_repository_review.py` in `tests/unit/addons/flow/test_repository_review.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py` in `tests/contract/test_review_read_by_release.py` and `tests/unit/scan/world.py`
 2. A Keep on a scan's finding writes the item in the repository that owns its cause: Joe keeps the scan's finding whose cause is in shop, and the item goes to shop's Backlog.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_home_picks.py` in `tests/unit/scan/test_home_picks.py` and `tests/fakes/plannotator.py`
 
