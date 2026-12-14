@@ -253,15 +253,13 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     assert sandbox["enabled"] is True
     assert sandbox["autoAllowBashIfSandboxed"] is True
     assert sandbox["allowUnsandboxedCommands"] is False
-    assert sorted(sandbox["filesystem"]["denyWrite"]) == sorted(
-        [
-            str(tree),
-            str(checkout / ".git" / "worktrees" / "one"),
-            str(checkout / ".git"),
-            str(checkout),
-            lem_root,
-        ]
-    )
+    assert sandbox["filesystem"]["denyWrite"] == [
+        str(tree),
+        str(checkout / ".git" / "worktrees" / "one"),
+        str(checkout / ".git"),
+        str(checkout),
+        lem_root,
+    ]
     assert "excludedCommands" not in sandbox
     codex_merger = seat_command.codex(CODEX, access, ())
     assert codex_merger[codex_merger.index("--sandbox") + 1] == "read-only"
