@@ -14,6 +14,7 @@ from lem.addons.inbox import (
     stop_parts,
     summary,
 )
+from lem.addons.inbox.merges import repairs
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
@@ -127,7 +128,8 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
     question comes first, and under it why it stopped, the run's counts, the open must-fix, the
     other reasons of its list and the line of the diff of its commit (`stop_parts.py`). A merge
     question follows the line of each file, and under it the options Lem took for the owner,
-    then the criteria and the other decisions taken for him folded (`alone_plan.merged`); any
+    then the criteria and the other decisions taken for him folded (`alone_plan.merged`); the
+    question of what to repair, of the kind `merge`, stands alone (`merges.repairs`); any
     other question follows the line of each file."""
     places = framed.places(written.pictures)
     if wait.kind == "breaker":
@@ -140,8 +142,14 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
         first, rest = summary.shown(written.summary)
         return (first, said, rest, *alone_plan.parts(found))
     if wait.kind == "merge":
-        return (*written.named(), said, *alone_plan.merged(found))
+        return (*written.named(), said, *merged_under(found))
     return (*written.named(), said)
+
+
+def merged_under(found: RowFacts) -> tuple[str, ...]:
+    """The parts under a merge question (`alone_plan.merged`); none under the question of what
+    to repair, of the kind `merge` too (`merges.repairs`)."""
+    return () if repairs(found) else alone_plan.merged(found)
 
 
 def noted(found: RowFacts, written: Material) -> tuple[str, ...]:

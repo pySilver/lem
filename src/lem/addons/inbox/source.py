@@ -141,7 +141,9 @@ def shaped_rows(
 
 def wait_of(found: RowFacts) -> Wait | None:
     """A live session can take an answer. A review stop asks even without a session.
-    Other waits get a note then. The interview's and criteria's waits go through `shaped`."""
+    Other waits get a note then. The interview's and criteria's waits go through `shaped`. A
+    merge asks on the merge agent's review; the question of what to repair asks with none
+    (`merges.repairs`)."""
     if shaped(found.row, found.look.record.task):
         return None
     row = found.row
@@ -149,7 +151,7 @@ def wait_of(found: RowFacts) -> Wait | None:
     asks = (
         row.kind not in OWN_NOTE
         and not row.say
-        and (row.kind != "merge" or review is not None)
+        and (row.kind != "merge" or review is not None or merges.repairs(found))
     )
     stop = review_hold.review(found) if asks else None
     if asks and stop is None and still_opening(found):

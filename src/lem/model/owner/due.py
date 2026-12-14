@@ -6,8 +6,10 @@ What the record alone decides is `phases.settled`, the rule of `lem land next`. 
 pull request follows who its merge waits for (`merging.merge_wait`), which reads origin's base as
 it was last fetched and takes the proposed tip as the tip: `reads` is the merge agent's read,
 `relands` a new round or the gap a read names, `merges` the server's merge, `owner` his merge, and
-`front` a wait behind the front of the merge line. Three cases are kept as `lem land next` names
-them: the gap a read names is `gap` while it is due and a `wait` while its builder works; a merge
+`front` a wait behind the front of the merge line. Four cases are kept as `lem land next` names
+them: the owner's repair at the merge call of the proposed tip is a `wait` while it has not ended
+(`owner_repair.session_step`), for his words of what to repair or for its builder, and no merge
+of his; the gap a read names is `gap` while it is due and a `wait` while its builder works; a merge
 call that GitHub's merge queue took is `merged`, the server's bookkeeping; a merge call on record
 with no answer (the reply was lost) stays his merge, whose row asks him to check GitHub. A landing
 that prepares has a step that only the world names (None here), and it is the session's; but a
@@ -28,6 +30,7 @@ from lem.model.landing import (
     taker,
     waits_for,
 )
+from lem.model.landing.owner_repair import session_step as repair_step
 from lem.model.landing.record_step import preparing
 from lem.model.landing.world import Due
 from lem.model.owner import merging
@@ -59,14 +62,17 @@ def due_of(look: Look) -> Due | None:
     server's run opened (`front_round.opened`). The wait on a hold of a refusal that only the
     owner clears (`waits_for.due`), then the stop after review rounds that keep leaving a
     must-fix, come before the due step of an open request (`opened`), so that no merge of the
-    owner's or the server's is due beside the hold."""
+    owner's or the server's is due beside the hold; then the wait of the owner's repair at the
+    merge call of the proposed tip while it has not ended (`repair`), so that no merge of that
+    tip is due."""
     record = look.record
     settled = phases.settled(record)
     if settled is None and front_round.opened(record) is not None:
         return preparing(record)
     if settled is not None or record.task.status != "open":
         return settled
-    return waits_for.due(record) or review_stop.stopped(record) or opened(look)
+    held = waits_for.due(record) or review_stop.stopped(record)
+    return held or repair(look) or opened(look)
 
 
 def opened(look: Look) -> Due:
@@ -87,6 +93,16 @@ def opened(look: Look) -> Due:
     if wait == "reads":
         return READS
     return OWNER if wait == merging.OWNER else WAITS
+
+
+def repair(look: Look) -> Due | None:
+    """The wait of the owner's repair at the merge call of the proposed tip while it has not
+    ended (`merging.repairing`): for his words of what to repair, for its builder, or for the
+    session's end of it, as `lem land next` names it (`owner_repair.session_step`); None while
+    none runs. Nothing merges the tip meanwhile, so no merge of his is due."""
+    if merging.repairing(look) is None:
+        return None
+    return repair_step(look.record)
 
 
 def gap(look: Look) -> Due | None:

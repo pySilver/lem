@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from lem.model.landing import review_stop, waits_for
 from lem.model.owner import merging
+from lem.model.owner.merges import repair_key
 from lem.records.holds import OwnerHold
 from lem.records.landing.record import Landing
 
@@ -23,6 +24,9 @@ OLDER_RELEASE = "It began on an older release of Lem"
 REVIEW_STOP = (
     "Answer the review's stop: repair once more, merge with the findings filed, or drop"
 )
+# The verb of the question of what to repair, after the owner's Repair with no note on the merge
+# question (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3).
+REPAIR = "Say what your repair of the pull request should change"
 # The verbs that follow from the kind alone.
 PLAIN = MappingProxyType(
     {
@@ -42,7 +46,9 @@ CLEANS = MappingProxyType(
 
 
 def verb(row: Row, task: Task, landing: Landing | None) -> str:
-    """The row's verb."""
+    """The row's verb; of the question of what to repair, after the owner's Repair with no
+    note on the merge question, a row of the kind `merge` with its own key
+    (`merges.repair_key`), his words of it."""
     blocked = row.kind == "blocked"
     plain = blocked_verb(row, task) if blocked else PLAIN.get(row.kind)
     if row.say is not None:
@@ -52,7 +58,8 @@ def verb(row: Row, task: Task, landing: Landing | None) -> str:
     if row.kind in {"session", "stopped"}:
         return session_verb(row, task)
     if row.kind == "merge":
-        return merge_verb(row, landing or Landing())
+        repairs = row.key == repair_key(row.task)
+        return REPAIR if repairs else merge_verb(row, landing or Landing())
     return asked_verb(row, task)
 
 
