@@ -46,31 +46,43 @@ Size: full, because the change adds a check that fails a landing, a note on the 
 
 ## How it works
 
-Criteria 2 and 3 together give each guide page one of three results, by its count of words.
+Criteria 2 and 3 together give each guide page one of three results, by its count of words, and
+give the sum of the guides the same three results against their total. The two checks are apart:
+a page within its line can still take the sum over the total, and the sum can fail while each page
+is within its ceiling. This is the chart of the approved criteria with the guides' sum drawn in
+beside the page; no criterion changes.
 
 ```mermaid
 flowchart TD
-  A["A task changes a guide page"] --> B{"Words over the page's line?"}
-  B -->|"no"| C["Nothing is said"]
-  B -->|"yes"| D{"Words over two times the line?"}
-  D -->|"no"| E["The landing's last line names the page, and the landing goes on"]
-  D -->|"yes"| F["The unit level fails, and the writer cuts the page or the owner raises the line"]
+  A["A task changes a guide page"] --> P{"The page's words over its line?"}
+  A --> S{"All guides' words over their total?"}
+  P -->|"no"| C["Nothing is said of the page"]
+  P -->|"yes"| PD{"Over two times the line?"}
+  PD -->|"no"| PE["The landing's last line names the page, and the landing goes on"]
+  PD -->|"yes"| F["The unit level fails, and the writer cuts the page or the owner raises the line"]
+  S -->|"no"| SC["Nothing is said of the sum"]
+  S -->|"yes"| SD{"Over two times the total?"}
+  SD -->|"no"| SE["The landing's last line names all guides, and the landing goes on"]
+  SD -->|"yes"| SF["The unit level fails, and the writer cuts words or the owner raises the total"]
 ```
 
 ## Tasks
 
 1. **The guides join the soft word limits, and the landing names a changed page past its line**
    (criteria 1, 2 and 3). Tests after: the shape of the counts and of the band, which the builder
-   picks, decides where the cases go.
+   picks, decides where the cases go. The builder edits no test (rule 3 of
+   `agents/lem-builder.md`); the tester's run 2 takes the test and its proof (the last bullet).
    - `tests/words.py` counts the guide pages too: the pages of the nav of `zensical.toml`, read
      in one place for both this file and `tests/sentences.py` (`sentences.guides`, without
      `README.md`), never a second reader of the nav. A word is a whitespace split, as for the
      texts for agents. `findings` gives a page past two times its line, a nav page with no line,
      a line with no page and the guides' sum past two times their total, each with the act it
      asks for, as the messages of the texts for agents do. The message of a page with no line
-     says to add its line at 800, or at its count when that is higher, and to lower the line of
-     each page its words came from, as the agent texts' message says. `soft` gives the guides'
-     soft band beside the agent texts' band.
+     says to add its line at 800, or at its count when that is higher, and nothing more: no other
+     page's line changes, since criterion 1 keeps each line at 800 or the page's count on the
+     base, and the guides' total, which does not go up (decision 4), holds the words that moved.
+     The agent texts' message, which lowers the lines a new text's words came from, stays theirs.
+     `soft` gives the guides' soft band beside the agent texts' band.
    - `tests/unit/texts/word_limits.toml` holds the guides in a table of their own, `[guides]`,
      with its own `total`, after the agent texts' lines; the header comment says which texts
      each part counts and the rule of a line. The agent texts' lines and `total` do not change.
@@ -78,11 +90,19 @@ flowchart TD
      band that the diff changes, then the guides' sum as `all guides W of T, ceiling C` when it
      is over the total and the diff changes a guide page; with a diff it cannot read, every page
      of the band and the sum, as for the texts for agents. The module docstrings say so.
-   - `tests/unit/texts/test_word_counts.py` checks the guides on the real tree; its docstring says
-     so. Before the commit, break it in a throwaway copy (a guide page past two times its line)
-     and give the failing line in the report (the "done when" of `task.md`).
+   - The order of the last line: the note of the soft word limit comes last, after the note of
+     the 25-word rule, and in it the guide pages and `all guides` come after the texts for agents
+     and their sum. Criterion 3 says the line "ends with" the guides' part, and `docs/merge.md`
+     has a sentence of 37 words today (`sentences.long_of`), so a task that changes that page
+     names it in the 25-word note too: with the order of today, `landing_line` puts that note
+     last. The docstrings of `landing_line`, `levels` and `tests/__main__.py` say the new order.
    - Files: `tests/words.py`, `tests/sentences.py`, `tests/unit/texts/word_limits.toml`,
-     `tests/unit/texts/test_word_counts.py`, `tests/levels.py`, `tests/__main__.py`.
+     `tests/levels.py`, `tests/__main__.py`.
+   - The test, the tester's in run 2: `tests/unit/texts/test_word_counts.py` checks the guides on
+     the real tree, and its docstring says so. The proof of the "done when" of `task.md` is the
+     tester's break of rule 2 of "The rules of a test", with a page in place of code: in its
+     throwaway copy, a guide page past two times its line, and the failing line of
+     `.venv/bin/python -I -B tests --level unit tests/unit/texts` in its report.
 2. **The writer's rule** (criterion 4). No mark: a text for agents, whose test is a real task.
    - In "The rules of a document" of `agents/lem-writer.md`, a rule that a writer changes a
      sentence before it adds one; that a page past the word limit the project's docs rules give it
@@ -98,8 +118,7 @@ flowchart TD
      a developer does, sees or types, and the fix when a step stops; state files, locks, timers,
      retries and record fields go to the stage files and the docstrings. Say there too that each
      page has a soft line in `tests/unit/texts/word_limits.toml`, where the aim of 800 words now
-     stands. The "Checks" part, where it names the word-count test, says that it counts the guides
-     too.
+     stands. The "Checks" part names no test by its file, and it gets no new sentence.
    - `docs/rulings/rulings.md`: one bullet under "The README, the guides and the logo", in the
      form of "Rules for a change here" of `AGENTS.md`, with his day 2026-12-14 and his words "I
      agree" only where they are the rule's limit. The bullet of 2026-11-22 on the 800-word aim
