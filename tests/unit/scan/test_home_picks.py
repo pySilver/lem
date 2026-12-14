@@ -98,7 +98,8 @@ def reviewed(mac: Mac, asked: tuple[tuple[str, Path], ...]) -> Sent:
     """The home review of `DAY` that asks each finding of `asked`, by its name and its
     checkout, as the Inbox took it and `review/sent.json` of Lem's home folder holds it; the
     Inbox's receipt."""
-    key = review_sent.key_of(mac.home, 1)
+    made = review_sent.read(mac.home).folder_id
+    key = review_sent.key_of(mac.home, made, 1)
     body = "".join(block(name, checkout) for name, checkout in asked)
     subject = f"The scan's review of {DAY.isoformat()}"
     message = Message(thread=THREAD, body=body, subject=subject, idempotency_key=key)
@@ -120,7 +121,9 @@ def reviewed(mac: Mac, asked: tuple[tuple[str, Path], ...]) -> Sent:
         "thread": receipt.thread_id,
         "link": receipt.url,
     }
-    entries = msgspec.convert({"entries": [entry]}, review_sent.Entries)
+    entries = msgspec.convert(
+        {"entries": [entry], "folder_id": made}, review_sent.Entries
+    )
     review_sent.write(mac.home, entries)
     return receipt
 
@@ -128,7 +131,8 @@ def reviewed(mac: Mac, asked: tuple[tuple[str, Path], ...]) -> Sent:
 def withdrawn(mac: Mac, review: Sent) -> None:
     """The withdrawal of the home review `review` on `TUE`, as the Inbox took it and
     `review/sent.json` of Lem's home folder holds it."""
-    key = review_sent.key_of(mac.home, 2)
+    entries = review_sent.read(mac.home)
+    key = review_sent.key_of(mac.home, entries.folder_id, 2)
     body = "No scan finding is open; the questions of the review wait for no answer."
     message = Message(
         thread=THREAD,
@@ -138,7 +142,6 @@ def withdrawn(mac: Mac, review: Sent) -> None:
         idempotency_key=key,
     )
     receipt = mac.inbox.send(message)
-    entries = review_sent.read(mac.home)
     ended = msgspec.structs.replace(entries.of(1), state="withdrawn")
     withdrawal = review_sent.Entry(
         kind="withdraw",

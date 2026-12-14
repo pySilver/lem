@@ -10,6 +10,7 @@ it asks, as the retro's agent makes it.
 """
 
 import datetime as dt
+import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -262,3 +263,25 @@ def test_a_review_narrowed_to_the_questions_of_the_current_one_is_set_aside_unse
     assert len(lem.inbox.sends) == sends
     assert lem.states() == [(1, "review", "sent"), (2, "review", "set aside")]
     assert lem.reviewed(TUE).due == "nothing"
+
+
+def test_a_new_state_folder_sends_its_first_message_under_a_key_the_old_one_did_not_use(
+    tmp_path: Path,
+) -> None:
+    """The old state folder sent its review as message 1; the folder is removed and made
+    again, as `lem uninstall` with its all choice and an install leave it, and the new
+    folder's message 1 goes under a key of its own, which the Inbox takes."""
+    lem = Lem(tmp_path)
+    monday(lem)
+    old = review_sent.read(lem.state).of(1).key
+    shutil.rmtree(lem.state)
+    workspace(lem.checkout)
+    (tue,) = lem.ran("retro", TUE, ("Log the port",))
+    lem.judged(TUE, {tue: 2})
+
+    told = lem.told(TUE)
+
+    assert told.went == "review"
+    new = review_sent.read(lem.state).of(1).key
+    assert new != old
+    assert [message.idempotency_key for _, message in lem.inbox.messages] == [old, new]

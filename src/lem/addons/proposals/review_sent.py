@@ -6,15 +6,18 @@ the folder is the one every function here takes (`path_of`).
 
 An entry is of the kind `review` (the questions on the chosen findings), `count` (the retro's count
 of builder decisions alone, with no question) or `withdraw` (the message that withdraws the open
-questions when no finding is open). Each has its number and its key, `lem-review-HASH-N`, `HASH`
-the first characters of the hash of the place's keyed folder (the checkout, or Lem's home folder),
-as the told sends of the release before keyed their messages, so no two messages of a thread share
-a key; the key is the message's idempotency key in the Inbox. Each keeps the name of its thread,
-which the place gave when it was opened, so its message is made from the entry alone; an entry the
-release before wrote has no such key and reads as the repository's thread, the one thread it
-knew. A message that follows one that went answers it (`reply_to`), so the review stays in its
-one thread also after the owner archived it (`plannotator inbox --help`: "a send with a resolved
-thread's name starts a new thread, while `reply_to` still reaches it").
+questions when no finding is open). Each has its number and its key, `lem-review-HASH-ID-N`,
+`HASH` the first characters of the hash of the place's keyed folder (the checkout, or Lem's home
+folder), as the told sends of the release before keyed their messages, and `ID` the id of the file
+(`Entries.folder_id`), made at random when the file has none and written with its first entry, so
+no two messages of a thread share a key, also after the folder is removed and made again (`lem
+uninstall` with its all choice, then an install), when `N` starts from 1 again; the key is the
+message's idempotency key in the Inbox, and an entry keeps the key it was written with. Each keeps
+the name of its thread, which the place gave when it was opened, so its message is made from the
+entry alone; an entry the release before wrote has no such key and reads as the repository's
+thread, the one thread it knew. A message that follows one that went answers it (`reply_to`), so
+the review stays in its one thread also after the owner archived it (`plannotator inbox --help`:
+"a send with a resolved thread's name starts a new thread, while `reply_to` still reaches it").
 
 A review moves `chosen` (`lem proposals review` wrote its findings), `pending` (its body and keys
 written before the send), `sent` (the Inbox took it), then `replaced` (a newer review went) or
@@ -51,6 +54,8 @@ No reader of the release before opens `review/` (it globs `night/`, `retros/`, `
 `reviewer_items.held`, which the caller holds.
 """
 
+import secrets
+from functools import partial
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final, Literal
 
@@ -73,6 +78,9 @@ if TYPE_CHECKING:
 RECORD = "sent.json"
 # The characters of the checkout's hash in a key: one repository's apart from another's.
 NAMED = 12
+# The bytes of a file's id, written as twice as many hex characters: one file apart from the one
+# its place held before.
+FOLDER_ID = 6
 # The review thread of a repository, in its project of the Inbox.
 THREAD: Final = "proposals-review"
 REVIEW: Final = "review"
@@ -182,9 +190,13 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Entries(Frozen, frozen=True, kw_only=True):
-    """Every message of the review thread, oldest first."""
+    """Every message of the review thread, oldest first, and the id of the file that holds them,
+    which each new key carries: made when the file has none, and kept once it is written."""
 
     entries: tuple[Entry, ...] = ()
+    folder_id: str = msgspec.field(
+        default_factory=partial(secrets.token_hex, FOLDER_ID)
+    )
 
     @property
     def pending(self) -> Entry | None:
@@ -209,9 +221,9 @@ class Entries(Frozen, frozen=True, kw_only=True):
         """These entries with `entry` in the place of the entry of its number, or added after
         the others."""
         if all(one.number != entry.number for one in self.entries):
-            return Entries(entries=(*self.entries, entry))
+            return msgspec.structs.replace(self, entries=(*self.entries, entry))
         every = (entry if one.number == entry.number else one for one in self.entries)
-        return Entries(entries=tuple(every))
+        return msgspec.structs.replace(self, entries=tuple(every))
 
     def aside(self) -> Entries:
         """These entries with each `chosen` review `set aside`: nothing of it reached the
@@ -222,7 +234,7 @@ class Entries(Frozen, frozen=True, kw_only=True):
             else one
             for one in self.entries
         )
-        return Entries(entries=tuple(every))
+        return msgspec.structs.replace(self, entries=tuple(every))
 
     def of(self, number: int) -> Entry:
         """The entry of `number`; a fault when there is none."""
@@ -259,12 +271,13 @@ def write(folder: Path, entries: Entries) -> None:
     files.write_whole(path, b"".join((formatted, b"\n")))
 
 
-def key_of(keyed: Path, number: int) -> str:
+def key_of(keyed: Path, folder_id: str, number: int) -> str:
     """The idempotency key of the message `number` of the review thread whose place is keyed
-    by the folder `keyed`: a repository's checkout, or Lem's home folder."""
+    by the folder `keyed`, a repository's checkout or Lem's home folder, in the file whose id
+    is `folder_id`."""
     digest = sha256(str(keyed).encode()).hexdigest()
     named = digest[:NAMED]
-    return f"lem-review-{named}-{number}"
+    return f"lem-review-{named}-{folder_id}-{number}"
 
 
 def opened(
@@ -277,7 +290,7 @@ def opened(
     return Entry(
         kind=kind,
         number=number,
-        key=key_of(place.keyed, number),
+        key=key_of(place.keyed, entries.folder_id, number),
         state=CHOSEN if kind == REVIEW else PENDING,
         day=day,
         thread_name=place.thread,
