@@ -282,10 +282,11 @@ none of steps 1 to 6 and none of step 7 but the proof:
    change removes, by file; read a file with no lines, one git diffs as binary, in the diff.
    Each test whose lines it holds, removed and not moved (a deleted file's cases, a case or a row
    gone from a kept file), is such an entry, its `what` opening `removed test`, all in the first
-   round that gets the file. Name no file of `removed` that lost no test. The must-fix of the
-   lowered bars is one for each file with an entry that does not hold, never one for each test:
-   its `where` is the file, its title is exactly "lowered bar in FILE" with the file's path, and
-   its `what` and your file name each of its entries not held, with its line where it has one.
+   round that gets the file. Lines of `removed` that lower no bar need no entry. The must-fix of
+   the lowered bars is one for each file with an entry that does not hold, never one for each
+   test: its `where` is the file, its title is exactly "lowered bar in FILE" with the file's
+   path, and its `what` and your file name each of its entries not held, with its line where it
+   has one.
 
    Then judge each entry of `proof`, in every review, a read of a resolution too. Each test ran
    on the base with the files of every test line laid over it; those in `overlaid` carried the
