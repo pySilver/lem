@@ -32,6 +32,7 @@ from lem.addons.proposals import (
     review_sent,
     told_plan,
 )
+from lem.addons.proposals.review_place import of_repository, pairs_of
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -118,7 +119,7 @@ def reviewed(state: Path, entries: review_sent.Entries, explainer: str) -> Prepa
         raise review_page.not_chosen()
     found = review_findings.read(state)
     opened = {one.name: one for one in review_findings.open_of(state, found)}
-    review_page.kept(state, entries, entry, opened)
+    review_page.kept(state, entries, entry, pairs_of(opened))
     review_page.checked(explainer, entry)
     page = page_of(state, explainer, entry, opened)
     return pended(state, entries, entry, told_plan.plan_of(state, found), page)
@@ -161,7 +162,8 @@ def plain(
     if kind is None:
         return Prepared(entry=None, again=False, held=plan.held)
     left = entries.aside()
-    return pended(state, left, review_sent.opened(left, checkout, kind, today), plan)
+    place = of_repository(state, checkout)
+    return pended(state, left, review_sent.opened(left, place, kind, today), plan)
 
 
 def prepared(

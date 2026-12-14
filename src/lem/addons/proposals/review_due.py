@@ -43,6 +43,7 @@ from lem.addons.proposals import (
     told_sends,
 )
 from lem.addons.proposals.review_again import came_back_of
+from lem.addons.proposals.review_place import Place, of_repository
 from lem.records.base import Frozen
 from lem.store import reviewer_items
 
@@ -194,11 +195,10 @@ def chosen_of(state: Path, checkout: Path, today: dt.date) -> Reviewed:
     counts = counts_of(state)
     due = due_of(entries, choice, counting=bool(counts))
     entry = settled(
-        state,
+        of_repository(state, checkout),
         entries,
-        checkout,
         today,
-        tuple(one.name for one in choice) if due == review_sent.REVIEW else None,
+        asked_of(choice) if due == review_sent.REVIEW else None,
     )
     return Reviewed(
         due=due,
@@ -209,20 +209,27 @@ def chosen_of(state: Path, checkout: Path, today: dt.date) -> Reviewed:
     )
 
 
+def asked_of(
+    choice: tuple[review_findings.Finding, ...],
+) -> tuple[review_sent.Asking, ...]:
+    """The questions of a repository's review on the findings of `choice`, each by its
+    proposal's name alone: the repository's review holds one checkout."""
+    return tuple(review_sent.Asking(finding=one.name) for one in choice)
+
+
 def settled(
-    state: Path,
+    place: Place,
     entries: review_sent.Entries,
-    checkout: Path,
     today: dt.date,
-    asked: tuple[str, ...] | None,
+    asked: tuple[review_sent.Asking, ...] | None,
 ) -> review_sent.Entry | None:
-    """Write the review thread after the choice, and give the entry the due word is about: the
-    `chosen` review that asks the findings `asked` on `today` when a review is due, else the
-    `pending` entry, or none, with each `chosen` review set aside."""
+    """Write the review thread of the place `place` after the choice, and give the entry the
+    due word is about: the `chosen` review that asks the findings of `asked` on `today` when a
+    review is due, else the `pending` entry, or none, with each `chosen` review set aside."""
     if asked is None:
         written, entry = entries.aside(), entries.pending
     else:
-        written, entry = review_sent.chosen(entries, checkout, asked, today)
+        written, entry = review_sent.chosen(entries, place, asked, today)
     if written != entries:
-        review_sent.write(state, written)
+        review_sent.write(place.folder, written)
     return entry

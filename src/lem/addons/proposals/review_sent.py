@@ -1,13 +1,18 @@
-"""`review/sent.json` of the state folder: each message of the repository's review thread,
-`proposals-review`, in one numbered sequence (the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 4, 8 and 13).
+"""`review/sent.json` of a review's place: each message of its review thread in one numbered
+sequence (the plan of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`,
+decisions 4, 8 and 13). The place (`review_place.py`) is a repository's state folder with its
+thread `proposals-review`, or Lem's home folder with the scan's thread `proposals-scan-review`;
+the folder is the one every function here takes (`path_of`).
 
 An entry is of the kind `review` (the questions on the chosen findings), `count` (the retro's count
 of builder decisions alone, with no question) or `withdraw` (the message that withdraws the open
 questions when no finding is open). Each has its number and its key, `lem-review-HASH-N`, `HASH`
-the first characters of the checkout's hash, as the told sends of the release before keyed their
-messages, so no two messages of the thread share a key; the key is the message's idempotency key in
-the Inbox. A message that follows one that went answers it (`reply_to`), so the review stays in its
+the first characters of the hash of the place's keyed folder (the checkout, or Lem's home folder),
+as the told sends of the release before keyed their messages, so no two messages of a thread share
+a key; the key is the message's idempotency key in the Inbox. Each keeps the name of its thread,
+which the place gave when it was opened, so its message is made from the entry alone; an entry the
+release before wrote has no such key and reads as the repository's thread, the one thread it
+knew. A message that follows one that went answers it (`reply_to`), so the review stays in its
 one thread also after the owner archived it (`plannotator inbox --help`: "a send with a resolved
 thread's name starts a new thread, while `reply_to` still reaches it").
 
@@ -28,16 +33,19 @@ The current review is the newest `review` in the state `sent`: a count leaves it
 withdrawal ends it, after which no review is current (`Entries.current`). Writing an entry
 `sent` makes the rest of those moves at once (`went`).
 
-A read of the owner's picks (`review_picks.py`) saves his answer to each question on that question
-(`Asking.pick`), and closes each review that was `replaced` or `withdrawn` when it began
-(`Entry.closed`): a closed review is read no more. Every move above keeps both, since it changes an
-entry with `msgspec.structs.replace`, and only `keyed` makes the questions anew, at `went` from
-`pending`, before any of them can hold a pick.
+A question of the scan's review also names the checkout of its finding (`Asking.checkout`), None in
+a repository's review, since two repositories may each hold a finding of one name: the questions
+compare by that pair (`Asking.pair`). A read of the owner's picks (`review_picks.py`) saves his
+answer to each question on that question (`Asking.pick`), and closes each review that was
+`replaced` or `withdrawn` when it began (`Entry.closed`): a closed review is read no more. Every
+move above keeps both, since it changes an entry with `msgspec.structs.replace`, and only `keyed`
+makes the questions anew, with their checkouts, at `went` from `pending`, before any of them can
+hold a pick.
 
 No reader of the release before opens `review/` (it globs `night/`, `retros/`, `scans/` and
 `told/`), so the structs are not strict: a key a later release adds is read past
-(`lem.records.base`). Each write is under the records' lock, `reviewer_items.held`, which the
-caller holds.
+(`lem.records.base`). Each write is under the lock of the folder that holds the file,
+`reviewer_items.held`, which the caller holds.
 """
 
 from hashlib import sha256
@@ -56,6 +64,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
 
+    from lem.addons.proposals.review_place import Place
     from lem.ports.plannotator_inbox import Asked, Sent
 
 RECORD = "sent.json"
@@ -70,21 +79,33 @@ SENT: Final = "sent"
 
 type Kind = Literal["review", "count", "withdraw"]
 type State = Literal["chosen", "pending", "sent", "replaced", "withdrawn", "set aside"]
+# A question's finding: the checkout of a question of the scan's review, None in a repository's,
+# and the proposal's name.
+type Pair = tuple[str | None, str]
 
 
 class Asking(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One question of a review: the finding it asks, by its proposal's name, the key the
-    Inbox gave its question block, None until the Inbox took the review, and the owner's
-    answer to it once a read saved it (`review_saved.py`), None until then."""
+    """One question of a review: the finding it asks, by its proposal's name, and by the path
+    of its checkout as the machine's list gives it in the scan's review, None in a
+    repository's; the key the Inbox gave its question block, None until the Inbox took the
+    review; and the owner's answer to it once a read saved it (`review_saved.py`), None until
+    then."""
 
     finding: str
+    checkout: str | None = None
     key: str | None = None
     pick: Saved | None = None
 
+    @property
+    def pair(self) -> Pair:
+        """The finding it asks, by its checkout and its proposal's name."""
+        return self.checkout, self.finding
+
 
 class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One message of the review thread: its kind, number, key, state and day; a review's
-    questions, and the findings a tell left out of it before its send; the message's subject,
+    """One message of the review thread: its kind, number, key, state and day; the name of its
+    thread, which the place that opened it gave; a review's questions, and the findings a tell
+    left out of it before its send; the message's subject,
     body, the message it answers, withdrawn questions and attachments, written when it is
     `pending`; its explainer and its told files; the Inbox's message, thread and link, once it
     went; the number of the review that replaced it; and whether a read of the owner's picks
@@ -95,6 +116,7 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     key: str
     state: State
     day: Day
+    thread_name: str = THREAD
     findings: tuple[Asking, ...] = ()
     left: tuple[str, ...] = ()
     subject: str | None = None
@@ -126,12 +148,17 @@ class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
                 f"which asks {len(self.findings)}"
             )
         keys = tuple(block.key for block in questions)
-        pairs = zip(self.asked, keys, strict=True)
-        return tuple(Asking(finding=name, key=key) for name, key in pairs)
+        pairs = zip(self.findings, keys, strict=True)
+        return tuple(
+            Asking(finding=one.finding, checkout=one.checkout, key=key)
+            for one, key in pairs
+        )
 
-    def asks(self, asked: Iterable[str], day: Day) -> bool:
-        """Whether it is of `day` and asks the findings `asked`, in any order."""
-        return self.day == day and set(self.asked) == set(asked)
+    def asks(self, asked: Iterable[Asking], day: Day) -> bool:
+        """Whether it is of `day` and asks the findings of `asked`, by their pairs, in any
+        order."""
+        mine = {one.pair for one in self.findings}
+        return self.day == day and mine == {one.pair for one in asked}
 
 
 class Entries(Frozen, frozen=True, kw_only=True):
@@ -185,14 +212,15 @@ class Entries(Frozen, frozen=True, kw_only=True):
         return found
 
 
-def path_of(state: Path) -> Path:
-    """The file of the review's messages of the state folder `state`."""
-    return state / review_findings.FOLDER / RECORD
+def path_of(folder: Path) -> Path:
+    """The file of the review's messages of the place whose folder is `folder`: a repository's
+    state folder, or Lem's home folder."""
+    return folder / review_findings.FOLDER / RECORD
 
 
-def read(state: Path) -> Entries:
-    """Every entry of the file as written, none when there is no file."""
-    path = path_of(state)
+def read(folder: Path) -> Entries:
+    """Every entry of the file of `folder` as written, none when there is no file."""
+    path = path_of(folder)
     try:
         return msgspec.json.decode(path.read_bytes(), type=Entries)
     except FileNotFoundError:
@@ -203,59 +231,64 @@ def read(state: Path) -> Entries:
         ) from error
 
 
-def write(state: Path, entries: Entries) -> None:
-    """Write the file whole, its folder made when it is not there."""
-    path = path_of(state)
+def write(folder: Path, entries: Entries) -> None:
+    """Write the file of `folder` whole, its folder made when it is not there."""
+    path = path_of(folder)
     path.parent.mkdir(parents=True, exist_ok=True)
     formatted = msgspec.json.format(msgspec.json.encode(entries), indent=2)
     files.write_whole(path, b"".join((formatted, b"\n")))
 
 
-def key_of(checkout: Path, number: int) -> str:
-    """The idempotency key of the message `number` of the review thread of `checkout`."""
-    digest = sha256(str(checkout).encode()).hexdigest()
+def key_of(keyed: Path, number: int) -> str:
+    """The idempotency key of the message `number` of the review thread whose place is keyed
+    by the folder `keyed`: a repository's checkout, or Lem's home folder."""
+    digest = sha256(str(keyed).encode()).hexdigest()
     named = digest[:NAMED]
     return f"lem-review-{named}-{number}"
 
 
 def opened(
-    entries: Entries, checkout: Path, kind: Kind, day: Day, asked: Iterable[str] = ()
+    entries: Entries, place: Place, kind: Kind, day: Day, asked: Iterable[Asking] = ()
 ) -> Entry:
-    """A new entry of `kind` after the others, not yet in `entries`: a review `chosen` with the
-    findings `asked`, a count or a withdrawal `pending` with no body yet (`pending` writes it)."""
+    """A new entry of `kind` after the others in the place `place`, not yet in `entries`: a
+    review `chosen` with the findings of `asked`, a count or a withdrawal `pending` with no body
+    yet (`pending` writes it)."""
     number = max((one.number for one in entries.entries), default=0) + 1
     return Entry(
         kind=kind,
         number=number,
-        key=key_of(checkout, number),
+        key=key_of(place.keyed, number),
         state=CHOSEN if kind == REVIEW else PENDING,
         day=day,
-        findings=tuple(Asking(finding=name) for name in asked),
+        thread_name=place.thread,
+        findings=tuple(
+            Asking(finding=one.finding, checkout=one.checkout) for one in asked
+        ),
     )
 
 
 def chosen(
-    entries: Entries, checkout: Path, asked: tuple[str, ...], day: Day
+    entries: Entries, place: Place, asked: tuple[Asking, ...], day: Day
 ) -> tuple[Entries, Entry]:
-    """`entries` with the review that asks the findings `asked` on `day` `chosen`, and that
-    review: the `chosen` one already there when it asks the same findings on the same day, else
-    a new one, each other `chosen` review set aside."""
+    """`entries` with the review that asks the findings of `asked` on `day` `chosen` in the
+    place `place`, and that review: the `chosen` one already there when it asks the same
+    findings on the same day, else a new one, each other `chosen` review set aside."""
     there = entries.chosen
     if there is not None and there.asks(asked, day):
         return entries, there
     left = entries.aside()
-    entry = opened(left, checkout, REVIEW, day, asked)
+    entry = opened(left, place, REVIEW, day, asked)
     return left.put(entry), entry
 
 
-def narrowed(entries: Entries, number: int, kept: Iterable[str]) -> Entries:
-    """`entries` with the `chosen` review `number` asking only the findings of `kept`, the
-    others left out (a pick or the judge decided them before its send) and named in its
-    `left`, so that its page may no longer name them."""
+def narrowed(entries: Entries, number: int, kept: Iterable[Pair]) -> Entries:
+    """`entries` with the `chosen` review `number` asking only the findings whose pairs are in
+    `kept`, the others left out (a pick or the judge decided them before its send) and named in
+    its `left`, so that its page may no longer name them."""
     keep = set(kept)
     entry = entries.of(number)
-    asked = tuple(one for one in entry.findings if one.finding in keep)
-    left = tuple(name for name in entry.asked if name not in keep)
+    asked = tuple(one for one in entry.findings if one.pair in keep)
+    left = tuple(one.finding for one in entry.findings if one.pair not in keep)
     narrow = msgspec.structs.replace(entry, findings=asked, left=entry.left + left)
     return entries.put(narrow)
 
@@ -275,12 +308,13 @@ def pending(
 ) -> tuple[Entries, Entry]:
     """`entries` with `entry` written whole as `pending`, and that entry: its message's subject,
     body, the message it answers, withdrawn questions and attachments, its explainer and its
-    told files; `message` carries the entry's key as its idempotency key."""
-    if message.idempotency_key != entry.key or message.thread != THREAD:
+    told files; `message` carries the entry's key as its idempotency key, in the entry's
+    thread."""
+    if message.idempotency_key != entry.key or message.thread != entry.thread_name:
         raise Fault(
             f"the message of the review's entry {entry.number} carries the key "
             f"{message.idempotency_key} in the thread {message.thread}, not {entry.key} in "
-            f"{THREAD}"
+            f"{entry.thread_name}"
         )
     written = msgspec.structs.replace(
         entry,
@@ -297,11 +331,12 @@ def pending(
 
 
 def message_of(entry: Entry) -> Message:
-    """The message of a `pending` or a sent entry, made from the entry alone, under its key."""
+    """The message of a `pending` or a sent entry, made from the entry alone, under its key, in
+    its thread."""
     if entry.body is None:
         raise Fault(f"the review's entry {entry.number} holds no message yet")
     return Message(
-        thread=THREAD,
+        thread=entry.thread_name,
         body=entry.body,
         subject=entry.subject,
         reply_to=entry.reply_to,

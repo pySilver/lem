@@ -153,10 +153,10 @@ def message_of(
     parts: tuple[str, ...],
     attached: tuple[str, ...],
 ) -> Message:
-    """The message of `entry` in the review thread under its key, its body the parts `parts`
+    """The message of `entry` in its review thread under its key, its body the parts `parts`
     that have words, answering the newest message of `entries` that went."""
     return Message(
-        thread=review_sent.THREAD,
+        thread=entry.thread_name,
         body="\n\n".join(part for part in parts if part),
         subject=subject,
         reply_to=reply_of(entries),

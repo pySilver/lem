@@ -10,8 +10,14 @@ digit follows it, so `retro of 2026-12-14 #1` is not read inside `#10`.
 At the send a review leaves out each chosen finding that is no longer open (the judge read it as
 fixed, or the owner decided it): when it left out some, the page is refused with their names, and
 the agent makes it again for the rest; when it left out every one, the review is set aside, and
-`lem proposals review` prints what is due then (question 7 of the plan talk). Either way nothing
-went, and `review/sent.json` keeps what the tell left out.
+`lem proposals review` prints what is due then (question 7 of the plan talk). When the findings
+it leaves are those the current review asks, the review is set aside too, so no message replaces a
+review with the same questions: `review_due.due_of` gives the same word for that choice, the count
+when a retro's count waits, else nothing (criterion 4 of the plan of the whole; decision 10 of
+`docs/plans/2026-12-14-scan-review-in-lem-home.md`). Either way nothing went, and
+`review/sent.json` keeps what the tell left out. The findings compare by their pairs
+(`review_sent.Asking.pair`), so the same rule holds for the scan's review, whose questions name
+their checkouts.
 """
 
 import html
@@ -112,33 +118,85 @@ def checked(explainer: str, entry: review_sent.Entry) -> None:
     )
 
 
-def kept(
-    state: Path,
+def names_of(questions: Iterable[review_sent.Asking]) -> str:
+    """The proposals' names of the findings `questions` ask, joined for a refusal."""
+    return listed(one.finding for one in questions)
+
+
+def same(rest: tuple[review_sent.Asking, ...], current: review_sent.Entry) -> bool:
+    """Whether the questions `rest` ask the findings the current review `current` asks, by
+    their pairs, in any order: the rule of the choice (`review_choice.same`)."""
+    return {one.pair for one in rest} == {one.pair for one in current.findings}
+
+
+def aside_of(
+    current: review_sent.Entry | None,
+    left: tuple[review_sent.Asking, ...],
+    rest: tuple[review_sent.Asking, ...],
+) -> tuple[str, str] | None:
+    """Why a chosen review that leaves out the questions `left` and keeps `rest` is set aside,
+    and what `lem proposals review` prints then: it left out every one, or it keeps those the
+    current review `current` asks; None when it goes on narrowed."""
+    if not rest:
+        why = f"no finding the review chose is open any more ({names_of(left)})"
+        return why, "the withdrawal, the count or a new choice"
+    if current is None or not same(rest, current):
+        return None
+    why = (
+        f"the findings of the review still open ({names_of(rest)}) are those the review of "
+        f"{current.day} asks"
+    )
+    return why, "the count or nothing"
+
+
+def aside(
+    folder: Path,
     entries: review_sent.Entries,
     entry: review_sent.Entry,
-    opened: Iterable[str],
-) -> None:
-    """Leave out of the chosen review `entry` each finding not in `opened`; when it left one
-    out, write that and refuse the page with their names, or set the review aside when it left
-    out every one."""
-    keep = set(opened)
-    left = [name for name in entry.asked if name not in keep]
-    if not left:
-        return
-    if len(left) == len(entry.asked):
-        review_sent.write(state, review_sent.marked(entries, entry.number, "set aside"))
-        raise Refusal(
-            "review-set-aside",
-            f"no finding the review chose is open any more ({listed(left)}), so the review "
-            "is set aside and nothing was sent",
-            f"{AGAIN}: it prints the withdrawal, the count or a new choice",
-        )
-    review_sent.write(state, review_sent.narrowed(entries, entry.number, keep))
-    rest = listed(name for name in entry.asked if name in keep)
-    raise Refusal(
+    said: tuple[str, str],
+) -> Refusal:
+    """Write the chosen review `entry` `set aside` in the place whose folder is `folder`, and
+    give the refusal of the tell: why, and what `lem proposals review` prints then (`said`)."""
+    review_sent.write(folder, review_sent.marked(entries, entry.number, "set aside"))
+    why, prints = said
+    return Refusal(
+        "review-set-aside",
+        f"{why}, so the review is set aside and nothing was sent",
+        f"{AGAIN}: it prints {prints}",
+    )
+
+
+def left_out(
+    left: tuple[review_sent.Asking, ...], rest: tuple[review_sent.Asking, ...]
+) -> Refusal:
+    """The refusal of a page whose review left out the questions `left` and asks `rest`."""
+    asks = names_of(rest)
+    return Refusal(
         "review-left-out",
-        f"no longer open: {listed(left)}; so the review leaves them out and asks {rest}, and "
+        f"no longer open: {names_of(left)}; so the review leaves them out and asks {asks}, and "
         "nothing was sent",
-        f"make the explainer page again for {rest} alone, then run lem proposals tell "
+        f"make the explainer page again for {asks} alone, then run lem proposals tell "
         "--explainer PATH again",
     )
+
+
+def kept(
+    folder: Path,
+    entries: review_sent.Entries,
+    entry: review_sent.Entry,
+    opened: Iterable[review_sent.Pair],
+) -> None:
+    """Leave out of the chosen review `entry` each finding whose pair is not in `opened`, in
+    the place whose folder is `folder`; when it left one out, write that and refuse the page
+    with their names, or set the review aside when it left out every one, or when the findings
+    left are those the current review asks."""
+    keep = set(opened)
+    left = tuple(one for one in entry.findings if one.pair not in keep)
+    if not left:
+        return
+    rest = tuple(one for one in entry.findings if one.pair in keep)
+    said = aside_of(entries.current, left, rest)
+    if said is not None:
+        raise aside(folder, entries, entry, said)
+    review_sent.write(folder, review_sent.narrowed(entries, entry.number, keep))
+    raise left_out(left, rest)
