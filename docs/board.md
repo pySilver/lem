@@ -116,7 +116,9 @@ The footer shows one sign on its left. The sign is "live", or a warning or an er
 something is wrong, as "GitHub not checked for 12m". Hover over the sign, or tap it, to see when the board
 read the state and looked at GitHub. On its right, the footer shows the release of Lem that serves
 the board, as "Lem 0.4.25". The sign shows a warning when the board did not look at an open pull request
-for two of its look intervals. With no pull request open, the board asks GitHub nothing.
+for two of its look intervals. With no pull request open, the details of the sign say "no pull
+request is open; the board looks at none". The server also asks GitHub for the releases of Lem,
+one time in an hour at most ([Update from the board](update.md#from-the-board)).
 
 **Search** (`Cmd-K`, or `Ctrl-K` off a Mac) finds a task or backlog item by title.
 
@@ -209,9 +211,10 @@ the page. When the file hides the list, as on a phone, **The files** goes back t
 
 ## Where you answer
 
-The board only shows your tasks and what waits for you. It has no form and no button that answers, starts or merges.
-It sends no notifications: the [Plannotator Inbox](phone.md#answer-from-the-inbox) sends them to
-your phone.
+The board shows your tasks and what waits for you. It has no form and no button that answers,
+starts or merges. It takes two acts: it goes to the session of a task, and it updates Lem on this
+Mac after your confirm. The board sends no notifications: the
+[Plannotator Inbox](phone.md#answer-from-the-inbox) sends them to your phone.
 Each row of "Waits for you" says where you answer it. Each question has one place
 ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, a line or the
 criteria wait in the task's session at the Mac, until they move to your Inbox
@@ -236,6 +239,10 @@ thread in your Inbox.
 
 A question that a task asks after your yes to its criteria has no row. It is only in the task's
 thread in the Inbox, and the task's session shows one line with the link to the thread.
+
+When a newer release of Lem is out, the sidebar shows a notice, such as "Lem 0.4.33 is ready",
+with the button **Update** ([Update from the board](update.md#from-the-board)). The notice is only
+on the board of this Mac, and a page of a joined computer shows none.
 
 Each backlog item shows its path, and the button **Copy start command**, which copies
 `/lem new <item>`. Paste that line into a session to start a task from the item. A reviewer's

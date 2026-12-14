@@ -25,6 +25,8 @@ While the switch says `main`, on this Mac:
 - Each new Claude Code task session loads the plugin of the build. A Codex task session loads
   the plugin that Codex has installed.
 - No command stops because the plugin of a session and the app have different releases.
+- Lem asks GitHub for no release, and the board shows no notice of a new release.
+  [`lem update`](update.md#with-lem-update) stops: run `lem use release` first.
 
 ## A merge moves the build
 
