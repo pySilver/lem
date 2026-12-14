@@ -79,3 +79,30 @@ Each decision gives the answer it takes and what that answer rests on. The decis
 - The words on a replaced card in the real Inbox, as the plan of the whole says: the fake Inbox records the replacement.
 - The quality of the explainer page: Lem checks that the page exists and names each chosen finding's label.
 - A home look of a board server on a Mac with no repository on its list: the look reads `review/sent.json` of Lem's home folder alone, and the unit cases read it with a list of shop and blog.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed (seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; another family than the defender).
+- The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+The talk had 6 turns (the bound is 38) and 9 questions, numbered from 2. Both paragraphs of the say-back agreed with the criteria and the code, so there was no question 1. Agreement carries no authority: the review before the pull request reads each settled position as a claim.
+
+The list, and how each question ended:
+
+2. **The reset of the scan's folder loses the home review's keys** (decisions 1 and 7, task 6). Repaired in a23937aa4 (decision 9: `sent.json` in `review/` of Lem's home folder). It held after the repair: the reset still removes a `pending` entry's told attachments in `scan/told/`, and `review_due.due_of` sends a `pending` entry before anything else. Design choice: decision 9 as written, against a version that also keeps a `pending` entry's attachments outside `scan/` or sets a `pending` entry with a missing attachment aside. The ladder decides it (`stages/plan.md`, step 5).
+3. **A different checkout at the old path takes a Keep** (decision 2). Settled, refuted on realism: Lem knows a workspace by its path (`board/workspaces.listed`, `named`; `adapters/plannotator_inbox.InboxCalls.send`, `project_path`; `inbox/picks.taken`, `cwd`), and the input needs two listed checkouts with the same open name swapped at one path while a question waits. Settled by the two, not checked by the review.
+4. **A Keep while the checkout does not read is lost** (decision 3). Repaired in a23937aa4 (the answer stays unsaved while its review is current). It held after the repair: a checkout offline through a scan withdraws its question, and the closing read saves the Keep as not taken, so Joe answers again when shop comes back. Design choice, with what Joe sees for the personas. The ladder decides it.
+5. **The claim ends before the retry that step 7 asks for** (task 3, decision 6). Repaired in a23937aa4 (the claim stays after `again: true`, `review-set-aside`, `review-left-out` and `review-explainer-names`). It held after the repair: `review-explainer-gone` (`review_page.text_of`) also asks for another tell and is not in the list. Design choice. The ladder decides it.
+6. **A run held for blog's verdict gives shop's question no told file** (tasks 2 and 3). Repaired in a23937aa4 (a finding whose run a verdict holds back links none, as `review_carried.py`). Settled, at the cause (decision 1), with decision 5 of the whole for the told file's wait. Settled by the two, not checked by the review.
+7. **`in shop` is read in `in shop-2`** (decision 4). Repaired in a23937aa4 (no `[a-z0-9-]` after a label). It held after the repair: `workspaces.OTHER` is `[^a-z0-9._-]`, so `.` and `_` stay in a name too. Design choice. The ladder decides it.
+8. **A narrowed review replaces the same question** (task 3, decision 6). Repaired in a23937aa4 (decision 10: `review_page.kept` sets aside a narrowing equal to the current review, in both places). It held after the repair, and again after a refutation: decision 10 says `review` gives `nothing` after the set-aside, but with a retro count due `review_due.due_of` gives `count`. Design choice. The ladder decides it.
+9. **The scan's report calls an open cause an item that waits** (tasks 5 and 6). Repaired in a23937aa4 (`causes.cause_of` words; an open cause has `item` null in `records/scan_reads.Cause`). Settled, at the cause. Settled by the two, not checked by the review.
+10. **The case cannot see the project the command binds** (task 3). Repaired in a23937aa4 (the case reads the checkout of the adapter of `cli/scan/bound.inbox` and of the board's home look). It held after the repair: the board's look reads through `client.Inbox`, whose `cwd` `asks_port.thread_read` gives as `project_path`, which the check does not name. Design choice. The ladder decides it.
+
+Each repair that changed a decision, and the reviewer's word: decision 1's place and the new decision 9 (question 2), decision 3 (question 4), decision 6 (question 5), decision 4 (question 7) and the new decision 10 (question 8), each "at the cause" before its hold. The repair of question 6 follows decision 1, at the cause. No layer stayed. Decision 6 was named by two questions (5 and 8).
+
+No question was raised after the first turn, and no addition was refused as unpriced. The guard of question 3 (a stored identity compared at the pick) was not proposed as an addition: the question closed on realism.
+
+What changed in the plan, by task: task 1 (the review's place, decision 10's set-aside and its unit case), task 2 (the home folder's `review/sent.json`), task 3 (the claim's ends, a held run's link, the case of the Inbox's project), task 4 (an answer whose checkout does not read), task 5 (`causes.py`), task 6 (`review/` of Lem's home folder in `docs/scan.md`, and the page's path); decisions 1, 3, 4 and 6 changed, and decisions 9 and 10 are new.
