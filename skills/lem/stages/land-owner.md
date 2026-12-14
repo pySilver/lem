@@ -49,16 +49,17 @@ of `stages/land.md`.
   owner's repair at the merge", its `paths` and his words on the line `owner's words`; the command
   started its span. Tell him in one line that a builder makes his repair, with his words. While it
   runs, that tip merges by no route, his own Merge of it too (refused `repair`), and "Waits for
-  you" shows no merge of it. When the builder replies with a commit, `lem land next SLUG` names
-  `start`: run `lem land start SLUG` first, then `lem task span SLUG builder end --job "the owner's
-  repair at the merge"`, then the round as for a moved tip (`base`, `checks`, the review that is
-  due, `propose`): one review round reads the repair whatever rounds came before, it counts toward
-  the review's stop after three rounds in a row with a must-fix (`stages/land.md`, step 5), and
-  with no must-fix a fresh merge agent reads the new tip. When it commits nothing, `lem land repair
-  SLUG --none "REASON"`, with the builder's reason, ends the repair and its span: his merge
-  question of the tip goes again with that reason, and the wait above holds. Ask him nothing about
-  how the review of his repair runs, and start no landing over for it. Each later Repair of his
-  takes one builder and one round again.
+  you" shows no merge of it. Until the builder commits, no new round of that tip starts, for a
+  moved base or a conflict too (`lem land start` is refused `repair`). When the builder replies
+  with a commit, `lem land next SLUG` names `start`: run `lem land start SLUG` first, then `lem
+  task span SLUG builder end --job "the owner's repair at the merge"`, then the round as for a
+  moved tip (`base`, `checks`, the review that is due, `propose`): one review round reads the
+  repair whatever rounds came before, it counts toward the review's stop after three rounds in a
+  row with a must-fix (`stages/land.md`, step 5), and with no must-fix a fresh merge agent reads
+  the new tip. When it commits nothing, `lem land repair SLUG --none "REASON"`, with the builder's
+  reason, ends the repair and its span: his merge question of the tip goes again with that
+  reason, and the wait above holds. Ask him nothing about how the review of his repair runs, and
+  start no landing over for it. Each later Repair of his takes one builder and one round again.
 
 ## Step 8
 
