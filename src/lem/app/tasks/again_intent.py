@@ -4,7 +4,8 @@
 
 Step 1 runs with nothing written and no check stopped: the task ended, his word does not prove it,
 or a refusal of the task, its git or its probes (`again_refusals.py`). Step 2 runs under the old
-task's step lock: the refusals the record and the forge answer run again, the drop's `merged` too.
+task's step lock: the refusals the record and the forge answer run again, the drop's
+`merged_refusal` too.
 A refusal of step 1 or 2 in a run whose proof held spends that proof: it writes a new ask into
 `again.json`, and nothing else, so that only a word of his after that refusal proves the next run.
 
