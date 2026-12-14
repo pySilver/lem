@@ -6,15 +6,15 @@ The check of a typed proof proves only that he typed the sentence after the mome
 meaning (`app/owner/word_typed.py`). So a start again takes a typed sentence only when, folded as
 `model/owner/sentences.py` folds one, it is exactly one of the start again's own ("start again",
 "start it again", "start over", "start it over"), or exactly "yes" after the start again's own
-ask, and he did not type it with `?` as its end mark. "No.", "Do not start again.", "Start
-again?" and "Yes, start it again from main." prove nothing; nor does "Yes." when the start again
-was put to him by a breaker, whose question asks help, start again or drop.
+ask, and he typed no `?` among the marks at its end. "No.", "Do not start again.", "Start
+again?", "Start again?!" and "Yes, start it again from main." prove nothing; nor does "Yes." when
+the start again was put to him by a breaker, whose question asks help, start again or drop.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.owner.sentences import folded
+from lem.model.owner.sentences import ENDS, folded
 
 if TYPE_CHECKING:
     from lem.records.owner_word import OwnerWord
@@ -26,16 +26,19 @@ ASKED = "?"
 
 def said_start(word: OwnerWord, *, own_ask: bool) -> bool:
     """Whether the owner's typed word `word` says start again: one of its own sentences, or
-    "yes" after its own ask (`own_ask`), with no `?` at its end."""
-    if word.quote.rstrip().endswith(ASKED):
+    "yes" after its own ask (`own_ask`), with no `?` in the run of marks at its end, which
+    `folded` strips whole ("Start again?!")."""
+    typed = word.quote.rstrip()
+    if ASKED in typed[len(typed.rstrip(ENDS)) :]:
         return False
-    quote = folded(word.quote)
+    quote = folded(typed)
     return quote in STARTS or (own_ask and quote == AGREED)
 
 
 def refusal(word: OwnerWord, slug: str, *, own_ask: bool) -> Refusal | None:
     """Why the owner's typed word `word` proves no start again of `slug`; None for a reply,
-    whose pick the check of his reply read, and for a sentence of the start again's own."""
+    whose pick among the options `app/tasks/again_word.py` read, and for a sentence of the start
+    again's own."""
     if word.source != "typed" or said_start(word, own_ask=own_ask):
         return None
     after = ', or "yes" after its own ask' if own_ask else ""

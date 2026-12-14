@@ -96,6 +96,7 @@ NOT_HIS_START = (
     "No.",
     "Do not start again.",
     "Start again?",
+    "Start again?!",
     "Yes.",
     "Yes, start it again from main.",
 )
@@ -151,10 +152,15 @@ class Shop:
     def picked(self, label: str) -> str:
         """The owner's reply now that sends his pick `label` on Lem's question of the
         breaker: its id."""
+        return self.answered(ThreadAnswer(selected=(label,)), label)
+
+    def answered(self, answer: ThreadAnswer, body: str) -> str:
+        """The owner's reply now with the body `body` that sends `answer` on Lem's question
+        of the breaker: its id."""
         assert self.put is not None
         self.inbox.clock = clock.now()
-        answer = {f"{self.put.message_id}/q-1": ThreadAnswer(selected=(label,))}
-        return self.inbox.owner_answers(self.put.thread_id, answer, label)
+        sent = {f"{self.put.message_id}/q-1": answer}
+        return self.inbox.owner_answers(self.put.thread_id, sent, body)
 
 
 @dataclass(frozen=True)
@@ -418,6 +424,20 @@ def test_criterion_1_after_the_breaker_only_his_word_starts_it_again_and_stays_o
     assert (first.proof.source, first.proof.quote) == (proof, quote)
 
 
+def test_criterion_1_his_own_words_start_again_in_a_reply_pick_no_option_and_prove_nothing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    made = shop(tmp_path, monkeypatch)
+    before = kept(made)
+    reply = made.answered(ThreadAnswer(other="Start again?"), "Start again?")
+    refusal = refused(again(capsys, made, "--reply", reply))
+    assert refusal["code"] == "owner-word-reply", refusal
+    assert kept(made) == before
+    assert not made.has(NEW)
+
+
 def test_criterion_2_he_says_it_before_the_merge_and_an_ended_task_names_lem_new(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -443,6 +463,16 @@ def test_criterion_2_he_says_it_before_the_merge_and_an_ended_task_names_lem_new
     done(again(capsys, made, "--typed", "Yes."))
     assert made.record().task.status == "dropped"
     assert made.record(NEW).task.status == "shaping"
+
+    # The start again ran to its end: the old task is an ended task like any other.
+    went_on = made.raw(NEW)
+    refusal = refused(again(capsys, made, "--ask"))
+    assert "/lem new" in refusal["why"] + refusal["fix"], refusal
+    made.typed("Start it again.")
+    refusal = refused(again(capsys, made, "--typed", "Start it again."))
+    assert refusal["code"] == "again-ended", refusal
+    assert made.raw(NEW) == went_on
+    assert not made.has(f"{OLD}-3")
 
 
 @pytest.mark.parametrize("protected", [False, True])
@@ -620,3 +650,37 @@ def test_criterion_7_the_new_task_has_the_ask_names_the_old_one_and_starts_from_
     assert run_git(worktree, "rev-parse", "--abbrev-ref", "HEAD") == NEW_BRANCH
     assert made.record(QUEUED).task.after == (NEW,)
     assert f"lem session open {NEW} --why owner" in said["text"], said
+    # The old breaker's document goes under the old slug: the name the new task's first
+    # breaker takes, from its own decisions, is free.
+    folder = places.task_folder(made.space.state, NEW)
+    first = breaker.KEPT.format(number=len(new.decisions) + 1)
+    assert not (folder / first).exists(), first
+    assert (folder / OLD / "breaker-2.md").read_text(encoding="utf-8") == (
+        "The line breaks.\n"
+    )
+
+
+def test_a_branch_of_the_new_name_on_origin_refuses_it_before_its_pull_request_closes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    made = shop(tmp_path, monkeypatch, stopped=False)
+    pushed = f"main:refs/heads/{NEW_BRANCH}"
+    run_git(made.checkout, "push", "--quiet", "origin", pushed)
+    words = asked_first(capsys, made)
+    refusal = refused(again(capsys, made, "--typed", words))
+    assert refusal["code"] == "branch-taken", refusal
+    assert NEW_BRANCH in refusal["fix"], refusal
+    assert made.forge.pulls[PULL].state == "open"
+    assert made.forge.closes == []
+    assert made.record().task.status == "open"
+    assert made.record(QUEUED).task.after == (OLD,)
+    assert made.tip_of(f"refs/heads/{NEW_BRANCH}") is None
+    assert not made.has(NEW)
+
+    run_git(made.checkout, "push", "--quiet", "origin", "--delete", NEW_BRANCH)
+    words = asked_first(capsys, made)
+    done(again(capsys, made, "--typed", words))
+    assert made.record(QUEUED).task.after == (NEW,)
+    assert made.record(NEW).task.branch == NEW_BRANCH

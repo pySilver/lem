@@ -7,16 +7,20 @@ start again in `again.json`: his word counts only after it (`app/owner/word.py`)
 newest, his reply must pick Start again on Lem's question of the breaker, which the command
 reads from the board's record of the Inbox; with an ask of the start again newest, his reply must
 pick Start again on that ask's question, and an ask with no question (one a refusal wrote, or a
-line of a talk) takes his typed word alone. With neither, Lem did not put the start again to him,
-and nothing proves it: `--ask` puts it first. A typed word must be one of the start again's own
-sentences (`model/task/again_words.py`).
+line of a talk) takes his typed word alone. A reply proves it only when Start again is among the
+options he picked: his own words in the Other field, or his answer in words ("Start again?"),
+pick nothing. With neither, Lem did not put the start again to him, and nothing proves it:
+`--ask` puts it first. A typed word must be one of the start again's own sentences
+(`model/task/again_words.py`).
 """
 
 import os
 from typing import TYPE_CHECKING, NamedTuple
 
-from lem.app.owner import word
+from lem.app.asks import inbox
+from lem.app.owner import word, word_reply
 from lem.kernel.errors import Refusal
+from lem.model.owner.sentences import folded
 from lem.model.task import again_words
 from lem.ports.plannotator_messages import Put
 from lem.records.holds import BreakerHold
@@ -99,12 +103,30 @@ def act_of(slug: str, asking: Asking) -> word.Act:
     )
 
 
+def picked(folder: Path, act: word.Act, reply: str, put: Put | None) -> OwnerWord:
+    """The owner's word that his reply `reply` gives on Lem's question `put`, as the check of
+    his reply reads it, when Start again is among the options he picked; refused when it is
+    only in his own words."""
+    port = inbox.bound(folder, os.environ)
+    said, sent = word_reply.replied(act, reply, put, port)
+    labels = {folded(label) for answer in sent for label in answer.selected}
+    if folded(PICK) not in labels:
+        raise word_reply.refused(
+            act,
+            f"the owner's reply {reply} picks no option {PICK!r}: his own words beside the "
+            "options prove no start again",
+        )
+    return said
+
+
 def spoken(folder: Path, slug: str, asking: Asking, proof: Proof) -> OwnerWord:
     """The owner's word that `proof` gives for the act `asking` names, as the check of his word
-    reads it."""
+    reads it; a reply alone counts only with Start again among his picks."""
     typed, reply = proof
-    proved = word.Given(typed=typed, reply=reply, put=asking.put)
     act = act_of(slug, asking)
+    if typed is None and reply is not None:
+        return picked(folder, act, reply, asking.put)
+    proved = word.Given(typed=typed, reply=reply, put=asking.put)
     return word.heard(act, proved, folder=folder, environ=os.environ)
 
 

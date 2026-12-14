@@ -8,7 +8,7 @@ does, in the order of "How it works":
 1. The refusals, with nothing written and no check stopped (`again_intent.proven`).
 2. The old task's checks stop, as the drop stops them, and its step lock is taken; under it the
    refusals the record and the forge answer run again.
-3. The intent goes into `again.json` (`again_intent.intended`).
+3. The new branch is reserved, then the intent goes into `again.json` (`again_intent.intended`).
 4. `learned.md`, into the old task's folder while its worktree still holds its plan.
 5. The tag `lem/again/SLUG` on the old branch's tip, on this Mac only: Lem pushes nothing.
 6. The close of the old task's open pull request with its comment (`again_pull.py`).
@@ -17,7 +17,9 @@ does, in the order of "How it works":
 
 A run again on the old task, with an intent in its `again.json`, takes that case before the
 refusal of an ended task: it takes the owner's word from the intent and does each of steps 4 to
-10 that is not done. `lem task again SLUG --ask` puts the start again to him first
+10 that is not done. After step 10 the file marks the start again done, and from then on the old
+task is an ended task like any other: a word to start it again meets the line that names `/lem
+new`. `lem task again SLUG --ask` puts the start again to him first
 (`again_ask.py`).
 """
 
@@ -147,6 +149,7 @@ def finished(
     record = tasks.read(where.state, slug)
     tag, pull = kept(given, where, record, intent)
     stays = opened(given, where, record, intent)
+    again_file.ended(where, slug)
     done = Started(
         task=intent.new,
         origin=slug,
@@ -176,7 +179,7 @@ def started(folder: Path, slug: str, given: tuple[Proof, Put | None]) -> Started
     holds."""
     where = places.workspace(folder)
     record = release.checked(where.state, slug)
-    intent = again_file.read(where, slug).intent
+    intent = again_file.pending(where, slug)
     held = intent or again_intent.proven(folder, where, record, given)
     drop.stop_checks(where, slug)
     now = clock.now()

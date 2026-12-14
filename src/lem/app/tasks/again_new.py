@@ -6,16 +6,20 @@ run again after a cut does only what is not done
 7. Each queued task whose `after` names the old task names the new one in its place, under its own
    lock, before the drop, so that no reader sees the old task dropped with no successor. A feature
    whose part goes on keeps its `after` as it is: its part rejoins it (`feature.rejoined`).
-8. The new branch is reserved at the intent's start (one there at that commit already is taken),
-   the old task is dropped under the step lock the start again holds, with the line `started again
-   as NEW` (on a record the server's close-drop dropped first, the line alone), and the new task is
-   published with the owner's word as its first decision.
+8. The new branch, which step 3 reserved at the intent's start, is taken (one there at that
+   commit already is the start again's own), the old task is dropped under the step lock the start
+   again holds, with the line `started again as NEW` (on a record the server's close-drop dropped
+   first, the line alone), and the new task is published with the owner's word as its first
+   decision.
 9. The old notes and `learned.md` go into the new task's folder, each only when it is not there,
-   so a run again never writes over a file of the new interview; and the new worktree is made on
-   the reserved branch.
+   so a run again never writes over a file of the new interview; each breaker's document goes
+   under the old task's slug (`OLD/breaker-N.md`), where the numbers of the new task's own
+   breakers, counted from its own decisions, never reach it; and the new worktree is made on the
+   reserved branch.
 10. The old worktree goes, then the old branch, only at the tip its tag holds.
 """
 
+from fnmatch import fnmatchcase
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -32,7 +36,9 @@ from lem.app.tasks import (
     worktree,
 )
 from lem.kernel import clock, release
+from lem.kernel.errors import Refusal
 from lem.model.task import again_task, claim, holds
+from lem.model.task.resume_reads import BREAKERS
 from lem.records.journal.task import StateNoted
 from lem.records.record import Record
 from lem.settings.load import settings_of
@@ -71,15 +77,25 @@ def queued(state: Path, old: Record, new: str) -> None:
 
 
 def reserved(ports: Ports, checkout: Path, intent: Intent) -> None:
-    """Step 8: the new branch at the intent's start; one there at that commit is taken."""
+    """Steps 3 and 8: the new branch at the intent's start; one there at that commit is the
+    start again's own, and taken. A branch of that name that is somebody else's is refused with
+    the fix of a start again, whose new task takes that name."""
     if ports.git.tip(checkout, HEADS + intent.branch) == intent.start:
         return
-    heads.fresh(
-        ports,
-        checkout,
-        (intent.branch, intent.start),
-        origin_answered=intent.said is None,
-    )
+    try:
+        heads.fresh(
+            ports,
+            checkout,
+            (intent.branch, intent.start),
+            origin_answered=intent.said is None,
+        )
+    except Refusal as refused:
+        raise Refusal(
+            refused.code,
+            f"{refused.why}; the new task of the start again takes that name",
+            f"the owner moves the branch {intent.branch} out of the way, here and on origin, "
+            "then the start again runs again",
+        ) from refused
 
 
 def dropped(space: places.Workspace, slug: str, line: str, now: Moment) -> None:
@@ -125,11 +141,26 @@ def absent(target: Path, name: str) -> bool:
     return not (target / name).exists()
 
 
+def kept_as(old: str, name: str) -> str:
+    """The name the file `name` of the old task `old` takes in the new task's folder: a
+    breaker's document goes under the old task's slug, since the new task numbers its own
+    breakers from its own decisions (`app/decisions/breaker.py`, `made_of`) and its first one
+    would else take the name of a carried one."""
+    return f"{old}/{name}" if fnmatchcase(name, BREAKERS) else name
+
+
+def renamed_files(old: str, files: dict[str, bytes]) -> dict[str, bytes]:
+    """The files `files` of the old task `old`, each by the name it takes in the new task's
+    folder (`kept_as`)."""
+    return {kept_as(old, name): body for name, body in files.items()}
+
+
 def carried(space: places.Workspace, old: str, new: Record) -> None:
-    """Step 9: the old notes and `learned.md` that the new task's folder does not hold yet."""
+    """Step 9: the old notes and `learned.md` that the new task's folder does not hold yet,
+    each breaker's document under the old task's slug."""
     target = places.task_folder(space.state, new.task.slug)
     taken = carry.taken(places.task_folder(space.state, old))
-    found = taken.files
+    found = renamed_files(old, taken.files)
     files = {name: found[name] for name in found if absent(target, name)}
     goes_on.placed(space, new, carry.Taken(files=files, brief=None), "")
 

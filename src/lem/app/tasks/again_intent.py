@@ -11,8 +11,11 @@ A refusal of step 1 or 2 in a run whose proof held spends that proof: it writes 
 
 Step 3 writes the intent: the new slug, its branch, the commit of the base it starts from (origin's
 base after a fetch, as every resume takes it; the local base when the fetch fails, with the fetch's
-line), and his word. From then on a run again reads the intent and never his Inbox or his session.
-An intent that is there already is taken as it is.
+line), and his word. It reserves the new branch at that commit first, so that a branch of that
+name here or on origin refuses the start again before its pull request closes or a queued task
+names the new one, and spends his word as the refusals before it do. From then on a run again
+reads the intent and never his Inbox or his session, and takes the branch it reserved. An intent
+that is there already is taken as it is.
 """
 
 from functools import partial
@@ -20,6 +23,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.tasks import (
     again_file,
+    again_new,
     again_refusals,
     again_word,
     drop,
@@ -114,11 +118,13 @@ def intent_of(
 
 
 def intended(given: Ports, where: Workspace, slug: str, word: OwnerWord) -> Intent:
-    """Steps 2 and 3, under the step lock: the refusals again, then the intent; one on record
-    already is taken as it is."""
-    found = again_file.read(where, slug).intent
+    """Steps 2 and 3, under the step lock: the refusals again, then the new branch reserved
+    and the intent; one on record already is taken as it is."""
+    found = again_file.pending(where, slug)
     if found is not None:
         return found
     record = tasks.read(where.state, slug)
     spending(partial(rechecked, given, where, record), where, slug)
-    return again_file.intended(where, slug, intent_of(given, where, record, word))
+    intent = intent_of(given, where, record, word)
+    spending(partial(again_new.reserved, given, where.checkout, intent), where, slug)
+    return again_file.intended(where, slug, intent)

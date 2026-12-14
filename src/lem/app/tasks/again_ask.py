@@ -10,7 +10,8 @@ task that runs without him or whose questions a move took to his Inbox, since it
 word; so it does not go through `place.talk_asked`. Its receipt goes into `again.json`
 (`records/again.py`), never into the task's record: the moment, and for the Inbox the question
 his reply answers. A task that ended is refused with the line that names `/lem new`, and a start
-again under way asks nothing: its run again takes his word from its intent.
+again under way asks nothing: its run again takes his word from its intent. A start again that ran
+to its end is no longer under way: its old task ended, and the ask meets that line.
 """
 
 import os
@@ -104,7 +105,7 @@ def asked(folder: Path, slug: str) -> Put:
     """Put the start again of the task `slug` to the owner in its one place."""
     where = places.workspace(folder)
     record = release.checked(where.state, slug)
-    if again_file.read(where, slug).intent is not None:
+    if again_file.pending(where, slug) is not None:
         raise under_way(slug)
     again_refusals.ended(record)
     question = question_of(record)

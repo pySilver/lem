@@ -74,3 +74,16 @@ def learned(where: places.Workspace, slug: str) -> None:
     """The file with the mark that the start again wrote `learned.md`."""
     found = read(where, slug)
     written(where, slug, replace(found, learned=True))
+
+
+def pending(where: places.Workspace, slug: str) -> Intent | None:
+    """The intent of a start again of the task `slug` that has not run to its end; None with
+    no intent, or once it is done."""
+    found = read(where, slug)
+    return None if found.done else found.intent
+
+
+def ended(where: places.Workspace, slug: str) -> None:
+    """The file with the mark that the start again ran to its end."""
+    found = read(where, slug)
+    written(where, slug, replace(found, done=True))
