@@ -251,7 +251,8 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
 
    A tell refused with `review-left-out` names the findings no longer open: make the page again
    for the rest alone, and run the tell again. A tell refused with `review-explainer-names` names
-   what the page lacks or names too much: make it again as the refusal says. A tell refused with
+   what the page lacks or names too much, and one refused with `review-explainer-gone` a page
+   that does not read: make it again as the refusal says. A tell refused with
    `told-unsent` says that the Inbox did not take the message: it stays `pending`, and the next
    retro sends it again. Say that line in the closing report, and go on. Any other refusal names
    its fix: take it once, and when it refuses again, say its line in the closing report and go
