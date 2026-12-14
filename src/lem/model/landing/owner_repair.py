@@ -14,8 +14,8 @@ round would rebase the tip and leave the repair out. The builder's commit moves 
 new round's review counts its rounds from the repair's moment (`review_due.since`), at least a
 round (`review_due.floor`). A repair that ended with no commit holds nothing and counts nothing: the
 merge of its tip is his again, whatever `branch.land` says now (`ENDED`, decision 13 of the task),
-and an approval of his from before the repair does not stand for it, so that his merge question
-goes to him once more.
+and an approval of his from before the repair does not stand for it and moves to no new tip
+(`merge_approval.judgment`), so that his merge question goes to him once more.
 
 The writes of `lem land repair` (`app/landing/owner_repair.py`, task 2) are here too: his repair,
 with the start of its builder's span when it has his words (`begun`); his words on a repair that

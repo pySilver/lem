@@ -27,7 +27,6 @@ from lem.model.landing import (
     merge_approval,
     merge_call,
     merge_front,
-    owner_repair,
     phases,
     start,
 )
@@ -60,6 +59,8 @@ STANDING = Asked(by="owner", via="server", standing=True, subject=SUBJECT)
 # The merge agent read the tip at 11:00; he answered its merge call with Repair at 11:30.
 READ_AT = at(11)
 ASKED = at(11, 30)
+# The tip a clean rebase onto a base that moved makes of the tip he asked to repair.
+REBASED = "6" * 40
 # His repair as it runs: waiting for what it should change, or its builder at work.
 RUNNING: dict[str, Callable[[Record], Record]] = {
     "the question of what to repair waits": lambda record: repaired(
@@ -142,7 +143,13 @@ def test_while_his_repair_runs_with_no_commit_no_new_round_of_its_tip_starts(
     # with no repair, the pull request behind its base gets a new round
     assert phases.due(called, behind).step == "start"
     record = RUNNING[state](called)
-    assert phases.due(record, behind) == owner_repair.session_step(record)
+    found = phases.due(record, behind)
+    assert found.step == "wait", found
+    # the step is the repair's own; the module comes with the change, so the case imports it
+    # only after the assertion that the code before the change fails
+    from lem.model.landing import owner_repair
+
+    assert found == owner_repair.session_step(record)
     for conflicting in (False, True):
         refused = start.decide(record, behind, start.Facts(), conflicting=conflicting)
         assert code_of(refused) == "repair"
@@ -167,6 +174,33 @@ def test_a_repair_that_ended_with_no_commit_gives_the_merge_of_its_tip_to_him() 
     assert isinstance(
         merge.decide(merged, facing(), STANDING, TREE), merge_call.Merging
     )
+
+
+def test_his_approval_before_a_repair_with_no_commit_moves_to_no_rebased_tip() -> None:
+    """Criterion 5 after a base that moved: he approved the merge of the tip at 10:00 while
+    another task held the front of the merge line, answered its merge call with Repair at
+    11:30, and the builder committed nothing at 12:00; the round of the moved base rebases
+    the tip cleanly, and at its proposal his approval from before the repair moves to no new
+    tip, so that the server merges nothing in his name and his merge question goes again. An
+    approval he gave after that end moves as any other."""
+    given = approved(opened(), at(10))
+    landing = given.landing
+    assert landing is not None
+    assert landing.proposed is not None
+    rebased = replace(landing.proposed, tip=REBASED, at=at(13))
+    # with no repair, the clean rebase carries his approval to the new tip
+    carried = merge_approval.moved(landing, rebased, carried=True)
+    assert carried is not None
+    assert carried.tip == REBASED
+    ended = repaired(given, repair(ASKED, ended=at(12))).landing
+    assert ended is not None
+    assert merge_approval.moved(ended, rebased, carried=True) is None
+    judged = merge_approval.judged(ended, rebased, carried=True)
+    assert judged is not None
+    assert judged.state == "ended"
+    again = approved(repaired(given, repair(ASKED, ended=at(12))), at(12, 30)).landing
+    assert again is not None
+    assert merge_approval.moved(again, rebased, carried=True) is not None
 
 
 def test_a_record_of_the_release_before_takes_its_steps_and_keeps_its_keys() -> None:
