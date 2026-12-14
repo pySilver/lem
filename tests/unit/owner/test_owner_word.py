@@ -8,6 +8,9 @@ proof; these hold the rest of each rule:
 - which session holds a task, by its record or by `LEM_TASK` (decision 24), and the moment of
   each act: a word before it counts only as a standing word of a session of no task, and only for
   a merge (criteria 3 and 5);
+- the session of a deleted task, which its launch line or the session-start hook's mark still
+  names, and a session with no mark at its first start, which gives no standing word
+  (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4; criterion 4);
 - his reply, which proves only his own message in the thread of Lem's question, after Lem put the
   act to him (criterion 4);
 - the question his reply answers, bound to the tip of the merge, the round of the review's stop,
@@ -36,7 +39,7 @@ from lem.ports.plannotator_messages import Put
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.sessions import SessionLine
 from lem.store import places, sessions
-from unit.task.spaces import workspace
+from unit.task.spaces import made, workspace
 
 if TYPE_CHECKING:
     from lem.addons.inbox.records import Stored
@@ -93,7 +96,9 @@ def act(kind: Kind = "merge", task: str = SLUG, pick: str | None = "Merge") -> A
 
 # How the session names its task (by its record, `LEM_TASK`, both, or neither), the act, the
 # minute he typed his words at, and the refusal's code, or the word taken: `standing`, or
-# `word` for his word since the act's moment.
+# `word` for his word since the act's moment. A session that names neither has no launch line,
+# since a launch line names a task, and the hook's mark of a session with no task at its first
+# start, since only that mark gives the standing word.
 SESSIONS = [
     pytest.param("record", act(), -20, "owner-word-typed", id="record-only-before"),
     pytest.param("lem-task", act(), -20, "owner-word-typed", id="lem-task-only-before"),
@@ -115,7 +120,10 @@ def test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_an
 ) -> None:
     state = workspace(tmp_path / "shop").state
     talk = Session(config=tmp_path / "claude", cwd=tmp_path / "shop", task=SLUG)
-    talk.launched(minutes(-60))
+    if names == "neither":
+        talk.marked(minutes(-60), "startup", None)
+    else:
+        talk.launched(minutes(-60))
     talk.typed(minutes(typed_at), f"I read the diff. {WORDS}")
     if names in {"record", "both"}:
         talk.recorded(state, minutes(-60))
@@ -135,6 +143,90 @@ def test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_an
         then == "standing",
     )
     assert word.message == f"I read the diff. {WORDS}"
+
+
+DELETED = "old-fix"
+ELSE = "other-task"
+MERGE_IT = "Merge it."
+
+
+def merge(task: str) -> Act:
+    """The merge of `task` that Lem put to the owner at `MOMENT`."""
+    return act(task=task)
+
+
+def gone_session(tmp_path: Path, task: str | None) -> tuple[Session, Path]:
+    """A Claude Code session of the task `task` (None for one of no task) in a workspace with
+    no folder of it, and the workspace's state folder."""
+    state = workspace(tmp_path / "shop").state
+    talk = Session(config=tmp_path / "claude", cwd=tmp_path / "shop", task=task)
+    return talk, state
+
+
+def no_task_named(talk: Session) -> dict[str, str]:
+    """The environment of the session's Bash tool with no `LEM_TASK`: an old agterm session
+    of the task opened again."""
+    environ = talk.environ()
+    environ.pop("LEM_TASK", None)
+    return environ
+
+
+def test_criterion_4_the_launch_line_of_a_deleted_task_holds_that_task(
+    tmp_path: Path,
+) -> None:
+    """The folder of `old-fix` is gone and its old session has no `LEM_TASK`: the launch line
+    still names `old-fix`, so "Merge it." typed there proves no merge of `other-task`; and
+    once a new `old-fix` opens after that launch, the line names the earlier task of the slug,
+    so it proves no merge of the new one either."""
+    talk, state = gone_session(tmp_path, DELETED)
+    talk.launched(minutes(-60))
+    talk.typed(minutes(20), MERGE_IT)
+    environ = no_task_named(talk)
+    assert not places.task_folder(state, DELETED).exists()
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
+    assert refused.value.code == "owner-word-other-task"
+
+    made(places.workspace(tmp_path / "shop"), DELETED, opened=MOMENT)
+    for task in (ELSE, DELETED):
+        with pytest.raises(Refusal) as again:
+            word_typed.typed_word(merge(task), MERGE_IT, state=state, environ=environ)
+        assert again.value.code == "owner-word-other-task", task
+
+
+def test_criterion_4_the_hooks_mark_of_a_deleted_task_holds_it_after_a_clear(
+    tmp_path: Path,
+) -> None:
+    """A conversation that `/clear` started in the pane of `old-fix` has no launch line: the
+    session-start hook's mark of `old-fix` names the task, so "Merge it." typed there proves no
+    merge of `other-task` after the folder is gone."""
+    talk, state = gone_session(tmp_path, DELETED)
+    talk.marked(minutes(-60), "clear", DELETED)
+    talk.typed(minutes(20), MERGE_IT)
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(
+            merge(ELSE), MERGE_IT, state=state, environ=no_task_named(talk)
+        )
+    assert refused.value.code == "owner-word-other-task"
+
+
+def test_criterion_4_a_session_unmarked_at_its_first_start_gives_no_standing_word(
+    tmp_path: Path,
+) -> None:
+    """A session with no mark at its first start, as one started before this release, that a
+    later resume marks as one with no task: Lem cannot place it, so his typed "Merge it." proves
+    no merge, also after the act's moment, and the refusal names his reply in the task's Inbox
+    thread as the proof."""
+    talk, state = gone_session(tmp_path, None)
+    talk.typed(minutes(-60), "look at the export of the notes")
+    talk.marked(minutes(-30), "resume", None)
+    talk.typed(minutes(20), MERGE_IT)
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(
+            merge(ELSE), MERGE_IT, state=state, environ=no_task_named(talk)
+        )
+    assert "--reply" in refused.value.fix
+    assert ELSE in refused.value.fix
 
 
 # A Codex lead's rollout (`tests/fixtures/codex/rollout-typed-and-queued.jsonl`): Lem's launch
