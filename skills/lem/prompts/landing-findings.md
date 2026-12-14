@@ -6,8 +6,11 @@ The brief gives the review's file (`reviews/review-N.md` in the task directory) 
 plan. Each finding there was confirmed against the code, and each must-fix names the input that
 fails, the criterion it breaks or the topic it reaches.
 
-1. For each must-fix: write the test that fails on that input when rule 2 of "The rules of a
-   test" in the tester's file gives it one, then the fix. That rule takes the break first for a
+1. For each must-fix, first name the rule it breaks, in one sentence, and search the branch for
+   every place of that rule: at least three spellings of its words, and one layer up or down from
+   the place the must-fix names. Each place that breaks the rule is a part of the must-fix. For
+   each of them: write the test that fails on its input when rule 2 of "The rules of a test" in
+   the tester's file gives it one, then the fix. That rule takes the break first for a
    criterion's test: a criterion whose break a test on the base catches says `- no test: caught
    by NAME ...` and gets no new test. The test of the input a must-fix names takes no break: no
    test caught that input, so it gets its new test. A must-fix on a `caught by` line that does
@@ -22,6 +25,25 @@ fails, the criterion it breaks or the topic it reaches.
    reason for that file in the plan
    under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
    for a deleted file, in the commit's message; the next review judges that reason.
+
+   Each commit that fixes a place of a must-fix's rule lists that rule's places in the body of
+   its message, one block for each such rule, with no blank line inside it, since a blank line
+   ends a block:
+
+   ```
+   repair of: review N
+   rule: THE RULE IN ONE SENTENCE
+   search: THE COMMAND OR THE WORDS YOU SEARCHED
+   - PATH:SYMBOL: fixed
+   - PATH:SYMBOL: keeps it
+   ```
+
+   N is the number of the review whose must-fix it is. The block names, by path and symbol and
+   never by line number, each place this commit fixed (`fixed`) and, in the rule's first commit,
+   each place your search found that already keeps the rule (`keeps it`). Two must-fixes of one
+   rule share a block. Give `git commit` each block in one piece (a file you remove after the
+   commit, or one `-m`): each `-m` is a paragraph of its own. The next round checks each place of
+   each block, and a place of the rule that your list missed is its finding.
 2. A should that is cheap you fix too; the others you leave, and say which. Each should titled
    "a test out of reach:" you fix by deleting only the test it names, or only the check inside a
    case and that criterion's test line, with each import, helper or local that only they used,
@@ -43,12 +65,13 @@ fails, the criterion it breaks or the topic it reaches.
    number, which `lem land file SLUG --fixed rN.M=COMMIT` records. The item of a must-fix
    (`mN.M`) that the owner's "repair once more" at a stop sent back needs no record: that answer
    dropped its place, and `--fixed` takes an `rN.M` only.
-4. Change nothing else. The next round reviews what you changed, and it is the last one; a
+4. Change nothing else: for a must-fix, that is the places of its rule and no more. The next round reviews what you changed, and it is the last one; a
    trim alone (step 2) gets none.
 5. Hold your own lines to the list of "The polish pass" (`landing-polish.md`), items 1 to 4: the polish pass ran
    before the review, and no second one follows your fix. Before you commit, read your diff for
    a comment it made false, a leftover, a name that says another thing, and a document it made
    false.
 
-Your reply: for each finding, what you did; the tip (`git rev-parse HEAD`); the output of
+Your reply: for each finding, what you did, and for each must-fix its rule and the commits whose
+blocks list its places; the tip (`git rev-parse HEAD`); the output of
 `git status --short`.
