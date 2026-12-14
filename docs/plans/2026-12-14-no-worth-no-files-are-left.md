@@ -174,3 +174,66 @@ One rule the tasks share: the two words are `--fixed rN.M=COMMIT` and `--seen rN
 
 - That no session writes a `worth: no` item by hand against the texts: no check reads who wrote an
   item.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra at high (its pane's status line: "GPT 6.3 Astra high"), the
+  seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; another family than the defender's;
+- the defender: Claude Code, Opus 5.5 at high (its pane's status line: "Opus 5.5 high").
+
+Six turns, six questions; the reviewer's say-back agreed with the criteria and the code, so there
+is no question 1. The turns are in the task directory's `talk-turns.md`.
+
+The list, as the reviewer gave it:
+
+2. **`--fixed` takes any commit of the branch as the fix** (task 1). A design choice. The repair
+   (714b247be) took a COMMIT after the tip of the review that found rN.M that changes a path
+   outside the backlog folder, and gave the merge agent the check of a "fixed in this change by
+   C" line against C's diff (task 3, merge.md step 6). It held twice: after a rebase
+   (`base.py:decide`) R is no ancestor of C', and R..C' takes the base's commits. The two
+   positions: the plan's, the review's tip (carried by a rebase) as the lower bound; the smaller
+   one, the merge base with the base as the lower bound. Both keep the path test and the merge
+   agent's check. The review's coverage is no check of the claim past `review_due.ROUNDS`
+   (`review_cover.gone_on`), so the merge agent's check is the one that always runs. It goes to
+   `stages/plan.md`, step 5; its pick is under "The ladder after the talk" below.
+3. **"Its item is not at the tip" reads a `same` place of another task's branch wrong** (task 1).
+   Settled (714b247be): both words and both steps use `Holders.holds(filed_key(place))`, the rule
+   of `propose_filed.kept` and `Shelf.holds`; settled by the two, not checked by the review.
+4. **A should recorded as fixed leaves an entry under `## Left open` that `propose_lines.bare`
+   refuses** (tasks 1, 3). Settled (714b247be): land.md step 6 takes the entry of a should recorded
+   with `--fixed` or `--seen` out of the notes, on both tracks, and the pull request gives its line
+   from the record (`pr_notes.standard`, `tail`); settled by the two, not checked by the review.
+5. **The merge agent may call the owner on a defect he set aside** (criterion 3, task 3). Settled
+   (714b247be): before `--seen`, the session logs his word with `lem decisions log --by owner` and
+   its proof, and merge.md step 6 does not call on a `--seen` line whose finding his decision sets
+   aside, read by his `chose` and his words (`pr_decisions.line_of`, `OwnerWord.line`); a decision
+   that keeps the item gives no such exemption; settled by the two, not checked by the review.
+6. **The messages promise a note on a refuted proposal in a thread Lem never reads** (task 2).
+   Settled (714b247be): a send whose proposals were all refuted promises no note, since
+   `notes_open.opened` reads only a send with an undecided item, as today; settled by the two, not
+   checked by the review.
+7. **Task 2 breaks `test_refuted_notes.py`** (task 2). Settled (714b247be): task 2 owns the case,
+   drops its unlink of the refuted item, and checks that no file names the refuted proposal;
+   settled by the two, not checked by the review.
+
+The mechanisms the repairs added:
+
+- the COMMIT test of `--fixed` (question 2): a layer over the decision "Two words", which rests on
+  criterion 2; it stays in both positions of the design choice;
+- the owner's logged decision before `--seen` and the merge agent's read of it (question 5): a
+  layer over the owner's decision of criterion 3, which stays;
+- one "held now" rule for both words (question 3): at the cause.
+
+Raised after the first turn and not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task:
+
+- task 1: the COMMIT test of `--fixed` (question 2) and the one "held now" rule of both words
+  (question 3);
+- task 2: the note promise of the night's and the retro's messages (question 6) and the existing
+  case of the refuted notes (question 7);
+- task 3: land.md step 6, `## Left open` (question 4), the owner's logged decision before
+  `--seen` (question 5), and merge.md step 6 on a fixed line and a set-aside line (questions 2
+  and 5).
