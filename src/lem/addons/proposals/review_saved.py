@@ -1,13 +1,17 @@
-"""The owner's answer to one question of a repository's review, as a read of his picks saved it on
-that question in `review/sent.json` (`review_sent.Asking.pick`;
-`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decisions 1 and 4).
+"""The owner's answer to one question of a review, a repository's or the scan's in Lem's home
+folder, as a read of his picks saved it on that question in `review/sent.json`
+(`review_sent.Asking.pick`; `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decisions 1 and
+4).
 
 A question holds its saved answer from the first read that found it sent in the Inbox, so a second
 read of the same reply finds it there and writes nothing (criterion 1). It says the pick (`keep`,
 `drop`, or None for an answer that names neither), his note and his own words, the reply that sent
 it, the day it was saved, whether it was taken, and why when it was not. An answer is Keep or Drop
 only when it picks that one label alone, with no words of his under `Other` or in the text box: his
-own words, a skipped question or no label is no decision of his, and is saved as not taken.
+own words, a skipped question or no label is no decision of his, and is saved as not taken. A Keep
+or a Drop on a question of the scan's review whose checkout does not read is saved as waiting for
+it, not taken yet, and a later read writes it from this file alone (`review_waits.py`;
+`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 3).
 
 Here too are the moves of `sent.json` that a read makes, each on the entries as read under the
 records' lock: an answer saved on its question, and a review closed. Both change an entry with
@@ -37,19 +41,26 @@ DROP: Final = "Drop"
 
 
 class Question(Protocol):
-    """A question of a review that an answer was read for: the number of its review, and its
-    key in the review's message."""
+    """A question of a review that an answer was read for: the number of its review, its key
+    in the review's message, the finding it asks, and that finding's checkout in the scan's
+    review, None in a repository's."""
 
     @property
     def review(self) -> int: ...
     @property
     def key(self) -> str: ...
+    @property
+    def finding(self) -> str: ...
+    @property
+    def checkout(self) -> str | None: ...
 
 
 class Saved(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """His answer to one question as a read saved it: the pick it names, None when it names
     neither Keep nor Drop; whether it was taken, and the day it was saved; his note, his own
-    words under `Other` or in the text box, the reply that sent it, and why it was not taken."""
+    words under `Other` or in the text box, the reply that sent it, and why it was not taken;
+    and whether it waits for the checkout its question names, which did not read when it was
+    saved (`review_waits.py`): a Keep or a Drop not taken yet, which a later read writes."""
 
     pick: Picked | None
     taken: bool
@@ -58,6 +69,7 @@ class Saved(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     words: str | None = None
     reply: str | None = None
     why: str | None = None
+    waits: bool = False
 
 
 # Each answer a read saves, with the question it answers.

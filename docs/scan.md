@@ -42,12 +42,17 @@ The scan keeps its own files in `~/.config/lem/scan/`:
   also writes it.
 - `<day>.json`: the record of the day. The next scan of each repository starts from it.
 - `claim.json` and `scan.lock`: the one scan that runs on this computer.
-- `told/<run>.md` and `told/<run>.json`: the file of the message to your Inbox, and the record
-  that the Inbox received it.
+- `told/<run>.md` and `told/<run>.json`: the file of a run that
+  [the review of the scan](#the-review-of-the-scan) attaches, and the record of that message.
 
-Lem does not remove these files. They stay until you remove the folder. When no scan runs,
-`rm -r ~/.config/lem/scan` removes it. Then the next scan reads each repository again from its
-oldest kept session. `lem uninstall` also removes it, with all of `~/.config/lem/`.
+The review of the scan keeps its files in `~/.config/lem/review/`: `sent.json`, each message of
+the review, and `page-<n>.html`, the page of each review. `~/.config/lem/proposals.lock` is their
+lock.
+
+Lem does not remove these files. When no scan runs, `rm -r ~/.config/lem/scan` removes the
+folder of the scan. Then the next scan reads each repository again from its oldest kept session.
+This command keeps the review of the scan, and Lem still reads your answers to its questions.
+`lem uninstall` removes all of `~/.config/lem/`.
 
 ## A run
 
@@ -60,11 +65,8 @@ oldest kept session. `lem uninstall` also removes it, with all of `~/.config/lem
    the proposals, as [after a retro](night.md#the-retro). A refuted proposal becomes an item.
    A proposal that passes becomes an open finding, with no item. The review of the repository
    does not ask a finding of the scan.
-4. The scan sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each run whose
-   proposals all have a verdict. The message attaches a file with each repository, its
-   proposals, their verdicts and the item of each refuted proposal. A repository that the scan
-   cannot read, for example because its folder is gone, is in the file with the reason. A run
-   with no proposal sends nothing.
+4. The scan reads your answers, and then sends one message or none to
+   [the review of the scan](#the-review-of-the-scan).
 
 A run starts the agent of its session and one reviewer for each such repository. Lem has no
 measurement of how long a run takes.
@@ -72,11 +74,40 @@ measurement of how long a run takes.
 The retro of a repository files no second proposal for a cause that a scan filed. A scan does
 not change where the next retro starts.
 
+## The review of the scan
+
+The scan has one review for all the repositories, in one thread of
+[your Inbox](phone.md#answer-from-the-inbox). Its project in the Inbox is `~/.config/lem/`, and
+not a repository. It has the rules of [the review of a repository](night.md#the-review):
+
+- It asks Keep or Drop on the open findings of the scan with the highest harm, 5 or fewer, from
+  all the repositories.
+- Each question names its finding and the repository, for example
+  `scan of 2026-12-14 #1 in shop`. Two repositories can each have a finding with that name.
+- When the findings to ask change, a new review replaces the old review. When they do not
+  change, no message goes. When no finding of the scan is open, Lem withdraws the questions.
+- A message attaches a page that explains the findings. It also attaches the file of each run
+  that filed a proposal: each repository, its proposals, their verdicts and the item of each
+  refuted proposal. A repository that the scan cannot read is in the file with the reason. A
+  run waits for a later message until all its proposals have a verdict.
+
+Your answer writes in the repository of its finding:
+
+- **Keep**: Lem writes one item on the [**Backlog**](board.md#the-reviewers-items) of that
+  repository, and none in another repository.
+- **Drop**: Lem writes your no in the record of that repository.
+- When Lem cannot read that repository, for example because its folder is gone, Lem keeps your
+  answer. It writes the answer when the repository is on the list again. Lem does not ask that
+  question again.
+
+The board server reads your answers at each look at your Inbox. The scan also reads them before
+it chooses the findings to ask, and after it sends a message.
+
 ## What leaves this computer
 
-- The one message of each run to your Inbox. It holds the filed proposals with their verdicts,
-  the path of each repository that the scan cannot read with the reason, and no other finding.
-  A note on its file does not go to the item.
+- The messages of the review of the scan. They hold the findings that the review asks, the
+  filed proposals with their verdicts, the path of each repository that the scan cannot read
+  with the reason, and no other finding. A note on the file of a run does not go to the item.
 - The text of a finding, in the address of an issue link, when you open the link. The link
   holds the text as the agent of the scan wrote it, and not the paths of the sessions. The agent
   must not write a path of your computer in it, but no code checks this. Read the text before

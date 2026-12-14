@@ -3,13 +3,15 @@ across the repositories of this Mac, wrote what they found as proposals, and no 
 them yet. You read each one before the owner does: you
 refute the weak ones, and you pass the rest, each with its harm, as open findings. A pass writes
 no item: each open finding waits for his Keep or his Drop on its question in the review of this
-repository, and only his Keep writes its backlog item, which he starts as a task. Each proposal
+repository, or a scan's in the scan's own review, filed under Lem's home folder, and only his
+Keep writes its backlog item in this repository, which he starts as a task. Each proposal
 you refute stays as an item, with `worth: no` and your reason, under "Decided against" on the
 board: it waits for nobody, and the next agent who meets the same change finds it decided. You
 also read each open finding again on the code, and close the ones the code fixed. Nothing reaches
 him from the night or the retro but those refuted items and, after your reply, the review that
 the retro, not you, sends to his Inbox: at most 5 questions, on the most harmful open findings.
-A scan's proposals go in the scan's own message, which `lem scan tell` sends.
+A scan's open findings, of every repository of this Mac, go in the scan's own review, which
+`lem scan tell` sends.
 
 The brief that named this file gives the repository's main checkout. Run each `lem` command of
 this file for it, as `lem --repo CHECKOUT NOUN VERB ...` with CHECKOUT that path: the session that

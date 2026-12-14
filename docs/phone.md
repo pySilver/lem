@@ -88,9 +88,9 @@ it up for the Inbox, lets the phone open it.
   the pictures.
 - A reply that is only "go alone", "with me", "busy" or "back" is an answer like any other text.
   No word moves a task after its open ([An autonomous task](when-lem-needs-you.md#an-autonomous-task)).
-- One message asks you nothing: the proposals of [the scan](scan.md).
-  The [review](night.md#the-review) of the night and the retro asks you Keep or Drop on 5
-  findings or fewer. Your Keep writes an item on the Backlog of the board.
+- The [review](night.md#the-review) of the night and the retro, and
+  [the review of the scan](scan.md#the-review-of-the-scan), ask you Keep or Drop on 5 findings
+  or fewer. Your Keep writes an item on the Backlog of the board.
   [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
   message has no link to the board. In its place, one line says that `/lem serve tailscale` opens

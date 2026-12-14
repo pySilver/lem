@@ -11,10 +11,13 @@ withdrawal of the current review's questions when no finding is open, the count 
 review with no page, a page that does not name its findings, and a finding that is no longer open
 at the send are refused before anything goes (`review_page.py`). Each message carries the run's
 told files, attached and linked, written only for it (`review_carried.py`), and each gets its
-receipt after the send (`review_send.py`). A scan's proposals go in the scan's own message.
+receipt after the send (`review_send.py`). A scan's proposals go in the scan's own review, in Lem's
+home folder (`addons/scan/sending.py`).
 
 With no Inbox that runs, it is refused before it writes anything. When the Inbox does not take the
-message, the entry stays `pending`, and the next tell sends it again as it is, under the same key.
+message, the entry stays `pending`, and the next tell sends it again as it is, under the same key;
+when it refuses one attachment of it, the message goes again at once without that file, under a
+new key (`review_missing.py`).
 A `pending` review that asks a finding no longer open is not sent again blind: the tell reads the
 review thread first, and records it sent from the Inbox's own message of it, or sets it aside and
 refuses (`review_send.found`).
@@ -109,10 +112,11 @@ def told(
             sent=(),
             held=ready.held,
         )
+    sender = review_send.Sender(inbox=inbox, folder=state)
     if ready.before is None:
-        entry, receipt = review_send.sent(inbox, state, ready.entry, now)
+        entry, receipt = review_send.sent(sender, ready.entry, now)
     else:
-        entry, receipt = review_send.found(inbox, state, ready.entry, ready.before, now)
+        entry, receipt = review_send.found(sender, ready.entry, ready.before, now)
     taken = review_picks.taken(inbox, state, now.date())
     return Telling(
         went=entry.kind,

@@ -4,11 +4,12 @@ of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decisions
 It takes the open findings of the kinds `night` and `retro` (`told_plan.TOLD`, the kinds the retro
 tells), by the judge's harm, highest first, then the older pass, then the proposal's name in the
 order of its day, its kind and its number. A finding of the kind `scan` stays `open` in
-`review/findings.json`, and no review asks it yet: the home review of Lem's home folder is to ask
-it (decision 4 of that plan), never this one. The
-order reads nothing that moves with no new fact, so the same open findings give the same 5, and a
-choice that names the findings the current review asks sends nothing (`same`). The 5 is the
-owner's number from his interview of 2026-12-13; the order is the session's guess.
+`review/findings.json`, and this review never asks it: the home review of Lem's home folder asks
+it (decision 4 of that plan; `addons/scan/home_choice.py`, whose order takes this one's with the
+repository's name before the proposal's). The order reads nothing that moves with no new fact, so
+the same open findings give the same 5, and a choice that names the findings the current review
+asks sends nothing (`review_due.due_by`). The 5 is the owner's number from his interview of
+2026-12-13; the order is the session's guess.
 
 A repository holds tens of open findings, not thousands (59 passed in 12 runs in 10 days of Lem's
 own repository, the talk of 2026-12-13), so the choice is one sort.
@@ -45,8 +46,3 @@ def chosen(open_findings: Iterable[Finding]) -> tuple[Finding, ...]:
     order of `order_of`, the first `ASKED` of them."""
     asked = (one for one in open_findings if one.kind in told_plan.TOLD)
     return tuple(sorted(asked, key=order_of)[:ASKED])
-
-
-def same(choice: Iterable[Finding], asked: Iterable[str]) -> bool:
-    """Whether the findings of `choice` are those the names `asked` give, in any order."""
-    return {one.name for one in choice} == set(asked)

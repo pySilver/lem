@@ -53,7 +53,7 @@ Each repository has one review, in one thread of [your Inbox](phone.md#answer-fr
 After the reviewer agent, the retro sends one message to this thread, or none. A review asks Keep or Drop on
 the open findings of the night and the retro with the highest harm, 5 or fewer. The other open
 findings wait, and the review does not ask them. The findings of [the scan](scan.md) are not in
-this review.
+this review: they are in [the review of the scan](scan.md#the-review-of-the-scan).
 
 - When the findings to ask change, a new review goes, and it replaces the old review in the same
   thread. It attaches a page that explains its findings, by their names.

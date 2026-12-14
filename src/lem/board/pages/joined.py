@@ -12,6 +12,9 @@ if TYPE_CHECKING:
     from lem.board.views import world
 
 HOP = "Lem-Hop"
+# The problem line of the Inbox look at Lem's home folder, which every workspace's page shows, as
+# it shows the pass's own (`*`): the name `addons/inbox/schedule.HOME` reports it under.
+HOME_LOOK = "~"
 
 
 def local_rows(request: Request, current: counts.Row | None = None) -> counts.Rows:
@@ -52,12 +55,14 @@ def peer_problem(request: Request) -> str | None:
 
 
 def with_addons(request: Request, drawn: world.World) -> world.World:
-    """The workspace problems of the add-ons."""
+    """The workspace problems of the add-ons: the peers', the Inbox pass's, its home look's and
+    the workspace's own."""
     state = request.app.state
     problems = getattr(state, "inbox_problems", {})
     lines = (
         peer_problem(request),
         problems.get("*"),
+        problems.get(HOME_LOOK),
         problems.get(drawn.viewer.workspace),
     )
     return replace(

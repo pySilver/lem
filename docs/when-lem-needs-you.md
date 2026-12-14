@@ -520,8 +520,7 @@ merge agent makes sends you no message. Its task goes to the column **Done** of 
 
 ## What Lem tells you
 
-Lem sends two messages to your Inbox outside a task. The proposals of the scan ask you nothing.
-The review asks you Keep or Drop:
+Lem sends two messages to your Inbox outside a task. The two reviews ask you Keep or Drop:
 
 - **The review.** After its reviewer agent, each [retro](night.md#the-retro) sends one message
     or none to the [review](night.md#the-review) of the repository, in its one thread. The review
@@ -536,10 +535,13 @@ The review asks you Keep or Drop:
 
     When the findings to ask do not change, this line goes alone, with no question.
 
-- **The proposals of the scan.** Each run of [the scan](scan.md) that filed proposals sends one
-    message when all its proposals have a verdict. Its file lists each repository with its
-    proposals, their verdicts and the item of each refuted proposal. A note on this file does
-    not go to the item.
+- **The review of the scan.** After its reviewer agents, each run of [the scan](scan.md) sends
+    one message or none to [the review of the scan](scan.md#the-review-of-the-scan), in its one
+    thread. It asks Keep or Drop on the open findings of the scan in all the repositories, 5 or
+    fewer, as the review of a repository does. Your Keep writes the item in the repository of
+    its finding. A message also attaches the file of each run that filed proposals: each
+    repository with its proposals, their verdicts and the item of each refuted proposal. A note
+    on this file does not go to the item.
 
 ## What waits for you
 
@@ -565,8 +567,8 @@ wait comes first.
 A task is on the list only while it waits for you: not while its session works on your answer.
 A careful change that the merge agent merged is in **Done**, and its Overview shows the review of
 the merge agent. What the [night and the retro](night.md) propose waits in
-[the review](night.md#the-review) in your Inbox, and [a message](#what-lem-tells-you) tells you
-what [the scan](scan.md) proposes.
+[the review](night.md#the-review) in your Inbox, and what [the scan](scan.md) proposes waits in
+[the review of the scan](scan.md#the-review-of-the-scan).
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
 thing. Click a row to go to the session of its task, or to the session that asks a line of

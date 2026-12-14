@@ -1,6 +1,6 @@
-"""Connect the board's lifespan to the owner's Inbox: its look, the problems it reports, and this
-Mac's read of its idle time and its lock, which moves a talk's questions to the Inbox while the
-owner is away (`addons/inbox/moves.py`)."""
+"""Connect the board's lifespan to the owner's Inbox: its look at each workspace and at Lem's home
+folder, the problems it reports, and this Mac's read of its idle time and its lock, which moves a
+talk's questions to the Inbox while the owner is away (`addons/inbox/moves.py`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -59,5 +59,6 @@ def bind(app: Starlette) -> None:
             partial(targets, state.home, state.facts),
             partial(reported, state.inbox_problems),
             mac=Ioreg(),
+            home=state.home,
         ),
     )

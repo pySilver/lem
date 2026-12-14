@@ -1,9 +1,12 @@
 """What a run of the scan reads of the checkouts of the machine's list (`board/workspaces.py`):
 each checkout whose folder is there, with its `since`, its transcripts and its undecided
 proposals of the kind `scan`; each one it cannot read, with why; and the causes the scan filed in
-each, whose item waits or which the reviewer refuted.
+each, open and waiting for the owner's pick in the scan's review or kept with an item that waits,
+or which the reviewer refuted.
 
-It reads and writes nothing in a checkout. A cause whose item is done (gone) or dropped is not
+It reads and writes nothing in a checkout. An open cause is filed, so the scan files the same
+cause no second time while the owner has not answered (the plan of 2026-12-13, decision 11). A
+cause whose item is done (gone), or that he dropped, or that the judge closed as fixed, is not
 given, so a finding of that cause goes to the reviewer as any other (the plan of 2026-12-08,
 decisions 22 and 23).
 """
@@ -13,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from lem.addons.proposals import listing
 from lem.addons.proposals.listed import PassedOne, RefutedOne
+from lem.addons.proposals.review_findings import OPEN
 from lem.addons.scan import history, past, transcripts
 from lem.board import workspaces
 from lem.kernel.errors import Refusal
@@ -42,14 +46,22 @@ class Reads(Frozen, frozen=True, kw_only=True):
     refuted: tuple[Cause, ...]
 
 
+def filed_of(path: str, one: PassedOne) -> Cause | None:
+    """The cause of the scan's pass `one` of the checkout `path` while it is filed: open, with
+    no item, or with its item there (kept, or written by an earlier release); None else."""
+    if one.kind != KIND:
+        return None
+    if one.review == OPEN:
+        return cause_of(path, one, None, None)
+    return cause_of(path, one, one.item_path, None) if one.there else None
+
+
 def causes_of(path: str, listed: Read) -> tuple[Causes, Causes]:
-    """The scan's causes of the checkout `path` whose item waits, and those refuted."""
+    """The scan's causes of the checkout `path` that are filed (open, or whose item waits),
+    and those refuted."""
     passed = (one for one in listed.passed if isinstance(one, PassedOne))
-    waits = tuple(
-        cause_of(path, one, one.item_path, None)
-        for one in passed
-        if one.kind == KIND and one.there
-    )
+    filed = (filed_of(path, one) for one in passed)
+    waits = tuple(one for one in filed if one is not None)
     refuted = (one for one in listed.refuted if isinstance(one, RefutedOne))
     said = tuple(
         cause_of(path, one, None, one.reason) for one in refuted if one.kind == KIND

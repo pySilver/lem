@@ -1,14 +1,15 @@
-"""The one Inbox message of a run of the scan: its told file `scan/told/RUN.md` in Lem's home
-folder, written once and never changed after, the message made from that file alone, and its
-receipt `scan/told/RUN.json`, written after the Inbox took it (the plan of 2026-12-08, question
-9, in the form of `lem proposals tell`).
+"""The told file of a run of the scan, `scan/told/RUN.md` in Lem's home folder, its record for
+agents, written once and never changed after, and its receipt `scan/told/RUN.json`, written after
+the Inbox took the message of the scan's review that carried it (`sending.py`;
+`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 7).
 
-`RUN` is the run's moment, `20261208T030000Z`, and so are the message's key and thread: a send
-again of a file whose receipt was lost is the same message under the same key, and the Inbox
-gives back the first one. The file names first each repository the run could not read, or not
-whole, with why, also one where it filed no proposal (`not_read.py`); then each repository with
-the proposals the run filed there, each with its texts quoted, the reviewer's verdict and its
-item, and no finding the run did not file.
+`RUN` is the run's moment, `20261208T030000Z`. The file is written only for a message of the
+scan's review in Lem's home folder, which attaches and links it; no run has a message of its own.
+The receipt keeps its form, and names that message: its thread, `proposals-scan-review`, and its
+key. The file names first each repository the run could not read, or not whole, with why, also one
+where it filed no proposal (`not_read.py`); then each repository with the proposals the run filed
+there, each with its texts quoted, the reviewer's verdict and, for a pass, its state in the
+owner's review, and no finding the run did not file.
 """
 
 from pathlib import Path
@@ -16,15 +17,20 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import days, names, told_plan, told_text
+from lem.addons.proposals import (
+    days,
+    names,
+    review_findings,
+    told_plan,
+    told_text,
+)
 from lem.addons.scan import not_read
 from lem.kernel import clock, files
-from lem.ports.plannotator_inbox import Message
 from lem.records.scan_runs import Receipt
 from lem.store import places
 
 if TYPE_CHECKING:
-    from lem.ports.plannotator_inbox import Sent
+    from lem.ports.plannotator_inbox import Message, Sent
     from lem.records.base import Moment
     from lem.records.scan_runs import Run
 
@@ -32,9 +38,11 @@ FOLDER = "told"
 # The told file's first part, under its title.
 INTRO = (
     "Each repository the scan could not read, with why, and each proposal the scan filed, in "
-    "the repository that owns its cause, with the reviewer's verdict and the Backlog item it "
-    "became, or why its repository does not read. A finding the scan did not file is in its "
-    "report only."
+    "the repository that owns its cause, with the reviewer's verdict and, for a pass, its harm "
+    "and its state in the owner's review, or why its repository does not read. The owner keeps "
+    "or drops a pass in the scan's one review in the Inbox project of Lem's home folder, not on "
+    "this file, and this file goes with that review's message. A finding the scan did not file "
+    "is in its report only."
 )
 
 
@@ -54,7 +62,9 @@ def filed_of(run: Run) -> dict[str, list[str]]:
 
 def section_of(checkout: str, name: str, unread: str | None = None) -> str:
     """The part of one proposal: its heading, its repository, its texts quoted, and the
-    reviewer's verdict with its item; why its checkout does not read, when `unread` says."""
+    reviewer's verdict, with a pass's harm and its state in the owner's review that the
+    repository's `review/findings.json` holds, or its item when that file does not hold it (a
+    pass an earlier release wrote); why its checkout does not read, when `unread` says."""
     if unread is not None:
         return f"## {name}\n\nRepository: `{checkout}`; not read: {unread}."
     state = Path(checkout) / places.STATE
@@ -78,7 +88,12 @@ def section_of(checkout: str, name: str, unread: str | None = None) -> str:
         told_text.quoted(proposal.source),
         "Where it would change:",
         told_text.quoted(proposal.where),
-        told_text.verdict_of(record, named.number, told_plan.refuted_paths(state)),
+        told_text.verdict_of(
+            record,
+            named.number,
+            told_plan.refuted_paths(state),
+            review_findings.read(state),
+        ),
     )
     return "\n\n".join(parts)
 
@@ -113,30 +128,11 @@ def written(folder: Path, run: Run) -> Path:
     return path
 
 
-def message_of(run: Run, path: Path) -> Message:
-    """The message of the told file `path` of `run`: one line on what it holds, the file
-    attached."""
-    count = sum(map(len, filed_of(run).values()))
-    proposals = "1 proposal" if count == 1 else f"{count} proposals"
-    title = f"The scan of {clock.minute(run.at)}"
-    moment = clock.compact(run.at)
-    return Message(
-        thread=f"proposals-scan-{moment}",
-        body=(
-            f"{title}, {proposals}, each with the reviewer's verdict and the Backlog item it "
-            "became, or why its repository does not read, are in the attached file "
-            f"{path.name}. Each is in the repository that owns its cause."
-        ),
-        subject=f"{title}: {proposals} with the reviewer's verdicts",
-        attachments=(str(path),),
-        idempotency_key=f"lem-told-scan-{moment}",
-    )
-
-
 def receipt_written(
     run: Run, path: Path, message: Message, sent: Sent, now: Moment
 ) -> None:
-    """Write the receipt of the told file `path` beside it."""
+    """Write the receipt of the told file `path` of `run` beside it, naming the message
+    `message` of the scan's review that carried it, which the Inbox took as `sent`."""
     receipt = Receipt(
         run=run.at,
         path=path.name,

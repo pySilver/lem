@@ -438,5 +438,8 @@ In `~/.config/lem/`, for all repositories:
   shows, the server, its output and the faults of Lem.
 - `scan/`: the reports and records of [the scan](scan.md#what-it-writes). Lem does not remove
   them.
+- `review/` and `proposals.lock`: the messages and the pages of
+  [the review of the scan](scan.md#the-review-of-the-scan), and their lock. Lem does not remove
+  them.
 - `system-prompts/`: the instructions of Lem that each task session starts with, one file for each
   release that opened a task session. Lem does not remove them.
