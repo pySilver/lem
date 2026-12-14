@@ -3,9 +3,9 @@
 Criteria 6 and 7 of `docs/plans/2026-12-12-suite-tests-read-by-the-lens.md`, the plan's task 5.
 Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` or `hooks/`, made in
 a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
-`git checkout -- FILE` in the first runs, and in the runs of the last two parts by writing its text
+`git checkout -- FILE` in the first runs, and in the runs of the last three parts by writing its text
 back, since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
-`git diff --quiet 9eae02268 HEAD -- src skills agents .claude-plugin hooks` exits 0, 9eae02268
+`git diff --quiet a5b1d090d HEAD -- src skills agents .claude-plugin hooks` exits 0, a5b1d090d
 being the base the branch was rebased onto last, the pull request's base. The file and line of each
 break in the tables before "The breaks of decision 20" are those of the tree the break ran in;
 where a line moved since, that part's runs give the break again at a969e85d9.
@@ -1449,3 +1449,35 @@ run first: `1695 passed, 8 warnings in 58.49s`.
 
 The row `older-plugin` alone catches its break, so it came back in b9c31bf60. The row
 `one-version` stays cut: a test of `before.tsv` fails on its break.
+
+## The breaks of review 2 after the rebase
+
+Review 2 of the branch rebased onto 9277805515b (`reviews/review-2.md` in the task directory,
+must-fix 2 and 3) and the lens-holes check of its tip a63a09018
+(`.claude/reviews/2026-12-13/lens-holes/report-3.md` in the main checkout) named three breaks that
+fail a cut input and no kept case of the five fast levels. The two inputs came back from the base
+in 58d949999: the row `open` of
+`tests/unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed`
+with its setup, and
+`tests/unit/landing/test_merge_reconcile.py::test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing`.
+Each break ran from a probe at 58d949999 (`lem probe add`), on the five fast levels whole, by the
+line of "How each break ran" with absolute paths and `LEM_SERVE=off`, and the file was written
+back after each. The clean run first: `1775 passed, 8 warnings in 69.28s (0:01:09)`.
+
+| Break | File and line | Failed | Last line |
+|---|---|---|---|
+| `r2-open-tree-with-a-branch`: `if slug in repo.open and not repo.branches:` for `if slug in repo.open:`, so the worktree of an open task goes when the repository has a task branch (topic 2) | `src/lem/cli/uninstall/repos.py:162` `removed_trees` | `unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed[open]` | `1 failed, 1774 passed, 8 warnings in 76.44s (0:01:16)` |
+| `r2-open-state-removed`: `not repo.open` guards `emptied` alone, so `computer.removed` deletes the state of a repository with an open task under `--force` (topic 5) | `src/lem/cli/uninstall/repos.py:117` `cleaned` | `unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed[open]` | `1 failed, 1774 passed, 8 warnings in 72.70s (0:01:12)` |
+| `r2-target-returned`: `return found` after the refusal `target` is written, in its branch, so `lem land merged` answers ok on a merge into another base and the task is landed (topic 5, and topic 2 through the cleanup that follows) | `src/lem/app/landing/reconcile.py:89` `written` | `unit/landing/test_merge_reconcile.py::test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing` | `1 failed, 1774 passed, 8 warnings in 83.23s (0:01:23)` |
+
+Each break fails only the input that came back, so each input is the one fast catcher of its break.
+The wider break, `return found` for the `raise found` of every refusal at
+`src/lem/app/landing/reconcile.py:90`, fails four rows of the kept
+`unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it`
+too (`5 failed, 1770 passed, 8 warnings in 70.23s (0:01:10)`); the break of the table returns only
+the refusal `target`, as review 2 ran it.
+
+The break `c` of "The breaks of review 1" (`cleaned` without `not repo.open`) failed no case, the
+row `open` too: `computer.emptied` then refuses the worktrees folder that still holds the open
+task's worktree, and the state stays. The break `r2-open-state-removed` keeps the guard over
+`emptied` and lets the removal of the state past it.
