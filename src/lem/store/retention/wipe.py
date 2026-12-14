@@ -4,8 +4,8 @@ part, which `app/retention/run.py` gives the last check of a live step (`Need`).
 
 One run, under the workspace lock (`store/workspace.py`, `LOCK`):
 
-1. Each folder that a stopped run left in `gone/` is finished: the lines of its slug in the two
-   logs up to its STAMP, then its delete (`gone.py`).
+1. Each folder that a stopped run left in `gone/` is listed with its slug and its STAMP
+   (`gone.py`): its lines go in step 4, and step 5 deletes it.
 2. Every record is read again (`tasks.every`). A record that does not read stops every removal of
    the run, named under `skipped`, since it may name any task; a readable record of a newer
    release is one that may need a task.
@@ -14,9 +14,11 @@ One run, under the workspace lock (`store/workspace.py`, `LOCK`):
    (`old.rechecked`), and `Need` on the records of step 2 finds no live step (the rule of
    `model/retention/needed.py`, with git's worktree list read now); then its folder is renamed
    to `gone/SLUG@STAMP`, and the task's lock is left.
-4. The lines of each renamed task in the two logs up to its STAMP go (`task_logs.without`).
+4. The lines of each task of step 1 and of each task renamed in step 3, in the two logs up to its
+   STAMP, go (`task_logs.without`).
+5. Each folder of step 1 is deleted whole.
 
-Then the workspace lock is left, and each renamed folder is deleted whole.
+Then the workspace lock is left, and each folder renamed in step 3 is deleted whole.
 
 The order of the locks is the workspace's, then a task's: nothing here takes the workspace lock
 while it holds a task's lock, as `workspace.claimed` takes the workspace lock and then

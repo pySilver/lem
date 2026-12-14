@@ -15,7 +15,7 @@ it, and the proof of his typed word reads the task of a session whose task folde
 its marks (`app/owner/word_typed.py`).
 
 The texts are the one form the hook writes and the readers of a transcript read
-(`adapters/claude_typed.py`, `adapters/codex_talk.py`).
+(`adapters/claude_placed.py`, `adapters/codex_talk.py`).
 """
 
 from lem.hooks import where
