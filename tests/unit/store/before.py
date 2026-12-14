@@ -12,4 +12,4 @@ the three files of `records/` again with the code of the tag `vRELEASE`; C087 of
 read the tag it names.
 """
 
-BEFORE = "0.4.31"
+BEFORE = "0.4.32"
