@@ -5,17 +5,21 @@
 It opens the session of the phase the task's record now gives, after a check of `handoff.md`,
 and gives the line that closes the old one once the owner has left it
 (`app/sessions/handing.py`). `--same` is the owner's hand off inside a phase. It waits for the
-task's running work first. An update of Lem hands no task over: a live session goes on with its
-texts, and the session of the next phase takes the new ones.
+task's running work first. An update of Lem hands no task over by itself: a live session goes on
+with its texts, and the session of the next phase takes the new ones. But a session whose plugin
+folder an update removed (`plugin_gone.gone_of`) has no hooks, and its hand-over opens with the
+why `update`, an open that Lem starts by itself after a release, which waits while a session
+waits for the plan limit; else the why is `handoff`.
 """
 
+import os
 from typing import TYPE_CHECKING
 
 import click
 import msgspec
 
 from lem.app.sessions import handing, here
-from lem.cli import place
+from lem.cli import place, plugin_gone
 from lem.kernel import clock
 
 if TYPE_CHECKING:
@@ -31,14 +35,26 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def run(call: Call) -> Envelope:
     """Open the next session of the task."""
-    bound = here.bound(place.folder())
-    now = clock.now()
-    made = handing.hand_on(bound, call.slug, same=call.same, now=now)
+    made = handed(call)
     say = (
         f"{made.task} goes on in a fresh session for the phase {made.phase}; this one "
         "closes once the owner has left it"
     )
     return here.enveloped(made, say, made.close)
+
+
+def handed(call: Call) -> handing.Handed:
+    """The hand-over of the task, with the why `why_of` gives."""
+    bound = here.bound(place.folder())
+    now = clock.now()
+    why = why_of()
+    return handing.hand_on(bound, call.slug, same=call.same, now=now, why=why)
+
+
+def why_of() -> str:
+    """Why the fresh session opens: `update` when an update removed the caller's plugin
+    folder, else `handoff`."""
+    return handing.UPDATE if plugin_gone.gone_of(os.environ) else handing.HANDOFF
 
 
 COMMAND = click.Command(

@@ -24,9 +24,12 @@ the `session-start` hook wrote at the session's start, stays the start's folder 
 the session's shell: a reload fires no SessionStart hook, and that export wins over the module's
 `$.env.set` (Claude Code 2.1.346, 2026-12-13, task 4's live reload). For an install of `lem@lem`,
 whose folder names its release, that is the older release. So each module writes its own folder
-into the try as `root`, the one that tries and the one that checks in, and the session's try, by
-the id Claude Code gives the Bash tool (`CLAUDE_CODE_SESSION_ID`), names the folder of a newer
-release than the start's when a reload loaded one.
+into the session's record as `root`: the one that tries, the one that checks in, and every other
+one at its load, also after a `/reload-plugins` the person typed (a record of the status `loaded`
+where the session had none). The record, by the id Claude Code gives the Bash tool
+(`CLAUDE_CODE_SESSION_ID`), names the folder of a newer release than the start's when a reload
+loaded one. The same folder tells `lem` whether the session's hooks still have their files
+(`cli/plugin_gone.py`).
 
 The text is the module's, from the record: the app writes no copy of it. A hook reads it, so it is
 written with the standard library only. A file that does not read, of another form, or whose
@@ -62,8 +65,8 @@ LINE_MOST = 300
 
 
 def folder_of(environ: Mapping[str, str]) -> str | None:
-    """The folder of the tries in Lem's home when it is there; None otherwise, in Codex, which
-    has no module, and when the folder cannot be looked at."""
+    """The folder of the reload records in Lem's home, a try's or a load's, when it is there;
+    None otherwise, in Codex, which has no module, and when the folder cannot be looked at."""
     try:
         return tries_of(environ)
     except FAILURES:
@@ -71,7 +74,8 @@ def folder_of(environ: Mapping[str, str]) -> str | None:
 
 
 def tries_of(environ: Mapping[str, str]) -> str | None:
-    """The folder of the tries in Lem's home when it is there; None otherwise, and in Codex."""
+    """The folder of the reload records in Lem's home, a try's or a load's, when it is there;
+    None otherwise, and in Codex."""
     if environ.get("LEM_AGENT") == "codex":
         return None
     home = marker.home_of(environ)
@@ -102,8 +106,8 @@ def plugin_now(environ: Mapping[str, str]) -> str:
 
 
 def root_of(environ: Mapping[str, str]) -> str | None:
-    """The plugin folder that the try of the session of `environ` names as `root`; None where
-    Lem's home holds no try of that session, or the try names no absolute folder."""
+    """The plugin folder that the record of the session of `environ` names as `root`; None
+    where Lem's home holds no record of that session, or it names no absolute folder."""
     folder = tries_of(environ)
     session = environ.get("CLAUDE_CODE_SESSION_ID", "")
     if folder is None or not session or not set(session) <= SESSION_LETTERS:

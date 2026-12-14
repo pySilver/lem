@@ -14,7 +14,7 @@
  *    and a reload fires no SessionStart hook, so those commands still see the
  *    folder the session started on (Claude Code 2.1.346, 2026-12-13): they
  *    read the folder a reload loaded from the session's record, whose `root`
- *    this module writes when it tries and when it checks in;
+ *    this module writes when it tries, when it checks in, and at its load;
  *  - in a session a person is at, checks in when a reload of this session
  *    loaded it, then looks every `TICK_MS` whether a newer Lem is installed.
  *
@@ -114,6 +114,10 @@ function hostOf ($: Engine, root: string, loadedFrom: Install | null): Host {
       const path = await tryPath($, session)
       if (path === null) throw new Error(`no place for the record of session ${session}`)
       await $.fs.write(path, text)
+    },
+    homeMarked: async () => {
+      const home = await homeOf($)
+      return home !== null && (await textAt($, `${home}/lem-state.json`)) !== null
     },
     notice: async (text) => {
       const stored = await $.session.append({ message: { type: 'system', content: [{ type: 'text', text }] } })

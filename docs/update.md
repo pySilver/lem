@@ -61,6 +61,24 @@ A task session that runs during an update continues in its phase. Its `lem` comm
 hooks run the new app at once, and you do not restart the session. On a Mac that runs main, a merge
 also stops no session ([A live task at a merge](main.md#a-live-task-at-a-merge)).
 
+Lem 0.4.32 and older opened some task sessions with a part in the folder of their release, and
+`brew upgrade` removes that folder:
+
+- A Claude Code task session that loads Lem's plugin from the folder of the app. A session whose
+  project loads an install of `lem@lem` keeps its plugin, because the update of the app does not
+  remove that install.
+- A Codex task session. It keeps its plugin, but its hooks run the program `lem-hook` from the
+  folder of the app.
+
+After the update, no hook of such a session can start the app of Lem. In a Claude Code session,
+no hook of Lem runs. In a Codex session, the reach guard only refuses a command in your name from
+a subagent, and it lets all other calls continue with a warning. The next `lem` command of the
+session for the task stops with the code `plugin-gone`. Only the commands that show Lem or the
+task, remove Lem, change which Lem this Mac runs, or give the task to a new session continue.
+The session gives its task to a new session of the same phase, whose hooks run, and closes. The
+work of the task stays, and you do nothing. When a session
+[waits for the plan limit](board.md#the-plan-limit), the new session opens after that wait.
+
 An interactive Claude Code session, such as a task session in agterm, loads the new plugin by
 itself. When a newer release of the plugin is installed, no turn runs and the prompt box is empty,
 Lem's plugin runs `/reload-plugins lem` one time for that release. Claude Code shows the command

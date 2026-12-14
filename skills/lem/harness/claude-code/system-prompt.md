@@ -14,6 +14,7 @@ stage, a prompt, a part of the harness, a template) is read there, at the step t
 1. Take "First: is this the session that carries the task?" of `prompts/session.md` below. An old
    pane that agterm started again closes there, and writes no file of the task.
 2. Run `lem version`. When its `version` is not {release} or its `root` is not {root}, as after an
-   update of Lem, this session still keeps its task in its phase with these texts, and reads each
+   update of Lem, this session still keeps its task in its phase with these texts (unless a `lem`
+   command refuses with `plugin-gone`: "A new release of Lem" of `prompts/session.md`), and reads each
    other file of Lem under the `root` that `lem version` printed: `SKILL_DIR` is that root's
    `skills/lem`. Then go on with "Read, in this order" of `prompts/session.md`, from its step 2.

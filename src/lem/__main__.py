@@ -6,9 +6,10 @@ release should not block the work of ongoing tasks"). A session whose plugin is 
 runs on, and takes the new release at a reload or at its next phase; one whose plugin is newer
 runs every command the app has, and only a word the app lacks ends as Click's usage error, with
 the older app's line after it (`cli/older_app.py`). Lem's own build of `main` (`hooks/switch.py`)
-runs the same way. `refusal` is the one place a command would be refused before its dispatch, and
-refuses none. Then, for a command of the tree, read past the root's `--repo PATH`, it starts the
-board server when none lives (`board/look.py`).
+runs the same way. `refusal` is the one place a command is refused before its dispatch: only in
+a task's session whose hooks no longer reach this app, since an update removed the folder they run
+(`cli/plugin_gone.py`), with the hand-over to a fresh session. Then, for a command of the tree,
+read past the root's `--repo PATH`, it starts the board server when none lives (`board/look.py`).
 """
 
 import os
@@ -18,7 +19,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.board import look
-from lem.cli import lazy
+from lem.cli import lazy, plugin_gone
 from lem.launch import words_of
 
 if TYPE_CHECKING:
@@ -34,8 +35,10 @@ def first_word(argv: list[str]) -> str | None:
 
 
 def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
-    """The refusal of the command `argv` in the session of `environ` before its dispatch: none,
-    whatever the versions of the session's plugin and of this app."""
+    """The refusal of the command `argv` in the session of `environ` before its dispatch,
+    whatever the versions of the session's plugin and of this app: only in a task's session
+    whose hooks no longer reach this app (`cli/plugin_gone.py`)."""
+    return plugin_gone.refusal(argv, environ)
 
 
 def main() -> None:
