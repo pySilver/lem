@@ -2,13 +2,15 @@
 `item_lines`, `seen_line`): each item the branch adds to the backlog, or a review's finding was
 filed as, under the heading its `worth` at the tip gives, an item another open task's branch
 adds with that task, and a line for each defect a review saw that has no item and that no
-builder fixed on the way, ending with Jev's word when `file` asked Jev about it, each line once:
-two rounds that saw one defect word for word give it one line."""
+builder fixed on the way, ending with Jev's word when `file` asked Jev about it, and a line for
+each finding whose item left that `lem land file --fixed` or `--seen` recorded, a should of the
+change too, in the line it recorded; each line once: two rounds that saw one defect word for word
+give it one line."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import propose_marks
-from lem.app.landing.pr_words import mended, outside
+from lem.app.landing.pr_words import Places, mended, outside
 from lem.model.landing.elsewhere import filed_key, shown
 from lem.model.landing.propose_facts import Filing
 from lem.model.landing.propose_lines import FILED, NOT_WORTH
@@ -86,8 +88,21 @@ def seen_line(found: Finding) -> str:
     return line
 
 
+def recorded(found: Finding, place: Filed | None) -> bool:
+    """Whether the place is one that `lem land file --fixed` or `--seen` recorded, with its
+    own line: seen, with a line and no word of Jev's, for a finding that is not cheap, whose
+    place is seen only by those words (`model/landing/filing_marks.py`)."""
+    if place is None or place.disposition != "seen" or place.jev is not None:
+        return False
+    return bool(place.line) and found.against != "cheap"
+
+
 def worded(found: Finding, place: Filed | None) -> str:
-    """A defect's seen line, ending with Jev's word when `file` asked Jev about it."""
+    """A defect's seen line: the line `--fixed` or `--seen` recorded, "fixed in this change
+    by COMMIT" or the owner's reason after `under:`; else its seen line, ending with Jev's
+    word when `file` asked Jev about it."""
+    if place is not None and recorded(found, place):
+        return f"- {place.line}"
     line = seen_line(found)
     if place is None or place.jev is None:
         return line
@@ -96,21 +111,28 @@ def worded(found: Finding, place: Filed | None) -> str:
 
 def seen(landing: Landing, fixed: str) -> Lines:
     """Each defect a review saw outside the change that has no item and that a builder did
-    not fix on the way, each line once; a should of the change over the bar is filed, never
-    seen."""
+    not fix on the way, and each should of the change over the bar whose item left with its
+    finding recorded as fixed in this change or set aside, each line once; any other should
+    of the change over the bar is filed, never seen."""
     places = {found.finding: found for found in landing.filed}
     filed = {found.finding for found in landing.filed if found.path}
-    left = (found for found in defects_of(landing) if found.id not in filed)
+    left = (found for found in defects_of(landing, places) if found.id not in filed)
     kept = (found for found in left if not mended(fixed, places, found))
     lines = (worded(found, places.get(found.id)) for found in kept)
     return tuple(dict.fromkeys(lines))
 
 
-def defects_of(landing: Landing) -> Iterator[Finding]:
-    """Each defect outside the change of each review that someone answered."""
+def defects_of(landing: Landing, places: Places) -> Iterator[Finding]:
+    """Each defect outside the change of each review that someone answered, and each should
+    of the change over the bar whose place in `places` is seen."""
+    seen_places = {
+        finding for finding, place in places.items() if place.disposition == "seen"
+    }
     for review in landing.reviews:
         if review.answered:
             yield from outside(review)
+            shoulds = outside(review, should=True)
+            yield from (found for found in shoulds if found.id in seen_places)
 
 
 def parts(record: Record, facts: Facts, fixed: str) -> tuple[Headed, Lines]:

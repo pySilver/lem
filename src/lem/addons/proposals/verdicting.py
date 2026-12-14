@@ -3,8 +3,9 @@ lock (`project.cmd_proposals_verdict` on `main`).
 
 Every verdict is checked before any is written (`planning.py`). The items are written before
 the records, so that a cut-off leaves a proposal with no verdict, which the next list gives
-again, and never a verdict with no item; a refuted proposal's record entry keeps its form, since
-its item names it.
+again, and never a passed verdict with no item. A refuted proposal gets no item, and its record
+entry keeps its form. The judgment keeps `decided_against`, always empty now, since the release
+before reads it.
 """
 
 from typing import TYPE_CHECKING
@@ -37,20 +38,20 @@ def judged(state: Path, given: verdicts.VerdictsGiven, today: dt.date) -> Judgme
         day=today,
         refuted=tuple(refuted),
         items_made=tuple(made for made, _ in plan.made),
-        decided_against=tuple(against for against, _ in plan.against),
+        decided_against=(),
     )
 
 
 def removals(plan: planning.Plan) -> tuple[Path, ...]:
-    """The refuted items that a verdict that passes their proposal removes."""
+    """The refuted items of an older release that a verdict that passes their proposal
+    removes."""
     passing = (one.name for one in plan.judged if one.word == "passed")
     return tuple(path for name in passing for path in plan.left.get(name, ()))
 
 
 def changed_paths(plan: planning.Plan, leaving: tuple[Path, ...]) -> tuple[str, ...]:
     """The items the verdict can replace or remove, as paths from the checkout."""
-    writes = (*plan.made, *plan.against)
-    reused = (made.path for made, _ in writes)
+    reused = (made.path for made, _ in plan.made)
     return (*reused, *(item_files.recorded(path.name) for path in leaving))
 
 
@@ -60,7 +61,7 @@ def written(folder: Path, plan: planning.Plan) -> None:
     leaving = removals(plan)
     drop_checks.not_held(folder.parent, changed_paths(plan, leaving))
     folder.mkdir(parents=True, exist_ok=True)
-    for made, text in (*plan.made, *plan.against):
+    for made, text in plan.made:
         _, _, name = made.path.rpartition("/")
         files.write_whole(folder / name, text.encode())
     for path in leaving:

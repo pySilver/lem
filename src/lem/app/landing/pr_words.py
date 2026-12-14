@@ -1,9 +1,10 @@
 """What one review saw outside the change, in its line of the checks of the proposal's details
 (`main:land.outside_words`): how many defects, the items they were filed as, how many a builder
 fixed on the way (a cheap defect the notes' `## Fixed on the way` names by its number), and how
-many are seen and not filed; then how many shoulds of the change it called over the bar, and the
-items they were filed as. A should of the change is never counted outside it, nor as seen and
-not filed."""
+many are seen and not filed; then how many shoulds of the change it called over the bar, the
+items they were filed as, and how many are seen and not filed: a should whose item left, with its
+finding recorded as fixed in this change or set aside by the owner (`lem land file --fixed` and
+`--seen`). A should of the change is never counted outside it."""
 
 import re
 from functools import partial
@@ -69,7 +70,9 @@ class Tally(Frozen, frozen=True, kw_only=True):
             return ""
         noun = "should" if self.over == 1 else "shoulds"
         filed = filed_as(self.over_paths)
-        return f"; {self.over} {noun} of the change over the bar{filed}"
+        left = self.over - len(self.over_paths)
+        unfiled = f"; {left} seen, not filed" if left else ""
+        return f"; {self.over} {noun} of the change over the bar{filed}{unfiled}"
 
     def seen(self) -> str:
         """The words of the defects outside the change; nothing for none."""

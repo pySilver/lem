@@ -75,12 +75,13 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
 
 In the morning, after the retro, a fresh reviewer reads the night's proposals with the retro's
 against the backlog bar (`skills/lem/stages/learn.md`, "retro"). A proposal it refutes stays with its reason
-in the file that holds it: a night's proposal in the night's file, `.lem/state/night/DATE.json`,
-and as an item of its own in `.lem/state/backlog/`, `worth: no` with that reason. The board shows
-these items under "Decided against". The **Backlog** key excludes them. The reviewer writes the
-proposals that pass as backlog items there, one for each area. The view shows each one as undecided,
+in the file that holds it: a night's proposal in the night's file, `.lem/state/night/DATE.json`.
+It gets no backlog item. The reviewer writes the proposals that pass as backlog items in
+`.lem/state/backlog/`, one for each area. The view shows each one as undecided,
 with two buttons: **Copy start command** copies `/lem new PATH`, which starts a task from it in a
 session, and **Copy drop command** copies `lem proposals drop PATH`, which drops it. A task the owner starts from one lands as any task of Lem does, through its pull
 request. After the reviewer, the retro's `lem proposals tell` sends his Inbox one message with a
-file of the night's proposals, each with its verdict and its item; a note of his on a line of
-that file comes back to that proposal's item, and the next retro reads it.
+file of the night's proposals, each with its verdict and, for one that passed, its item; a note
+of his on a line of that file comes back to that proposal's item, or stays with a refuted
+proposal, and the next retro reads it. Lem reads no note on a file whose proposals were all
+refuted.

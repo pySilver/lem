@@ -57,12 +57,13 @@ oldest kept session. `lem uninstall` also removes it, with all of `~/.config/lem
    starts again. It says that it took over the scan it stopped.
 2. It reads the task sessions, and writes the report and the proposals.
 3. For each repository with a proposal of a scan that has no verdict, one reviewer agent reads
-   the proposals. It writes their items, as [after a retro](night.md#the-retro).
+   the proposals. It writes the items of the proposals that pass, as
+   [after a retro](night.md#the-retro). A refuted proposal gets no item.
 4. The scan sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each run whose
    proposals all have a verdict. The message attaches a file with each repository, its
-   proposals, their verdicts and their items. A repository that the scan cannot read, for
-   example because its folder is gone, is in the file with the reason. A run with no proposal
-   sends nothing.
+   proposals, their verdicts and the item of each proposal that passed. A repository that the
+   scan cannot read, for example because its folder is gone, is in the file with the reason. A
+   run with no proposal sends nothing.
 
 A run starts the agent of its session and one reviewer for each such repository. Lem has no
 measurement of how long a run takes.

@@ -99,7 +99,7 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    no second proposal here. When the read refuses, say its line, which names the file and the
    fix, and stop with no close, so that the session waits for the owner. The list first takes the
    owner's notes on the told files back from his Inbox into their items, and a note on a refuted
-   proposal whose item is gone into `refuted-notes.json` of the state folder: each `passed` and
+   proposal with no item into `refuted-notes.json` of the state folder: each `passed` and
    `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
    proposal (a note starts no task and drops no item), and `notes_read.problems` says what did
    not read, a line for the closing report.
@@ -198,14 +198,14 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    ```
 
    It judges each proposal with no verdict, the night's and a scan's too, against the bar of rule 6
-   of the builder's standing rules, refutes the weak ones with their reasons, each kept as a `worth:
-   no` item of the state folder's `backlog/`, and writes the rest as items there, one for each area,
-   all through `lem proposals verdict`. Wait for its reply, its report. With no `undecided`
-   proposal, no reviewer starts.
+   of the builder's standing rules, refutes the weak ones with their reasons, each kept with its
+   proposal and given no item, and writes the rest as items of the state folder's `backlog/`, one
+   for each area, all through `lem proposals verdict`. Wait for its reply, its report. With no
+   `undecided` proposal, no reviewer starts.
 7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: run `lem proposals
    tell`. Each record of the night and the retro, of any day, whose proposals all have a verdict
-   sends his Inbox one message, its file holding each proposal not told before with its verdict and
-   item; a file whose send did not go goes again as it is. The newest run's count line goes too,
+   sends his Inbox one message, its file holding each proposal not told before with its verdict,
+   and the item of each that passed; a file whose send did not go goes again as it is. The newest run's count line goes too,
    also from a retro with no proposal, once for each run. Its result's `sent` gives each file and
    its thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
    yet, or no proposal and no new line). A scan's records are not among them: `lem scan tell` sends

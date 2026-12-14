@@ -7,8 +7,10 @@ receipt `scan/told/RUN.json`, written after the Inbox took it (the plan of 2026-
 again of a file whose receipt was lost is the same message under the same key, and the Inbox
 gives back the first one. The file names first each repository the run could not read, or not
 whole, with why, also one where it filed no proposal (`not_read.py`); then each repository with
-the proposals the run filed there, each with its texts quoted, the reviewer's verdict and its
-item, and no finding the run did not file.
+the proposals the run filed there, each with its texts quoted, the reviewer's verdict and, for a
+passed one, its item, and no finding the run did not file. A refuted proposal gets no item, and
+neither text promises a note, since Lem never reads the owner's notes on the scan's message
+(`told_plan.TOLD`).
 """
 
 from pathlib import Path
@@ -32,9 +34,9 @@ FOLDER = "told"
 # The told file's first part, under its title.
 INTRO = (
     "Each repository the scan could not read, with why, and each proposal the scan filed, in "
-    "the repository that owns its cause, with the reviewer's verdict and the Backlog item it "
-    "became, or why its repository does not read. A finding the scan did not file is in its "
-    "report only."
+    "the repository that owns its cause, with the reviewer's verdict and, for a passed one, "
+    "the Backlog item it became, or why its repository does not read. A refuted proposal gets "
+    "no item. A finding the scan did not file is in its report only."
 )
 
 
@@ -123,9 +125,10 @@ def message_of(run: Run, path: Path) -> Message:
     return Message(
         thread=f"proposals-scan-{moment}",
         body=(
-            f"{title}, {proposals}, each with the reviewer's verdict and the Backlog item it "
-            "became, or why its repository does not read, are in the attached file "
-            f"{path.name}. Each is in the repository that owns its cause."
+            f"{title}, {proposals}, each with the reviewer's verdict and, for a passed one, "
+            "the Backlog item it became, or why its repository does not read, are in the "
+            f"attached file {path.name}. A refuted proposal gets no item. Each is in the "
+            "repository that owns its cause."
         ),
         subject=f"{title}: {proposals} with the reviewer's verdicts",
         attachments=(str(path),),

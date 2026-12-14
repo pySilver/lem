@@ -5,7 +5,9 @@ gives back the first one (`plannotator inbox --help`, `idempotency_key`).
 Its key is the repository's and the send's, `lem-told-HASH-KIND-DAY-N`; its thread is the send's
 own, so one thread holds one told file and the owner's notes on it. A retro's file that carries
 its line of builder decisions (`told_files.counted_in`) puts that line in the message's text, and
-one with that line only says that the retro holds no proposal to tell.
+one with that line only says that the retro holds no proposal to tell. A file whose first part
+says that the reviewer refuted each proposal (`told_text.REFUTED`) gives a message that promises
+no note, since Lem reads no note on it.
 """
 
 from hashlib import sha256
@@ -67,6 +69,25 @@ def alone_of(checkout: Path, path: Path, stem: told_files.Stem) -> Message:
     )
 
 
+def body_of(text: str, proposals: str, title: str, name: str) -> str:
+    """What the told file `text`, named `name`, holds: its proposals with their verdicts, and
+    where the owner's note goes, or that Lem reads none when the reviewer refuted each."""
+    if told_text.REFUTED in text.splitlines():
+        return (
+            f"{title}, {proposals}, each refuted by the reviewer with its reason, are in the "
+            f"attached file {name}. A refuted proposal gets no Backlog item, and Lem does not "
+            "read a note on this file."
+        )
+    return (
+        f"{title}, {proposals}, each with the reviewer's verdict, are in the attached file "
+        f"{name}: a passed proposal with the Backlog item it became, a refuted one with the "
+        "reviewer's reason and no item. The owner's note on the lines of a proposal comes back "
+        "to Lem: on a passed proposal it shows on its item on the board, and on a refuted one "
+        "it is kept with the proposal; the next retro reads both. A note starts no task and "
+        "drops no item."
+    )
+
+
 def message_of(checkout: Path, path: Path, stem: told_files.Stem) -> Message:
     """The message of the told file `path`, the send `stem`: one line on what the file holds,
     and the retro's line of builder decisions when the file carries it, the file attached."""
@@ -76,15 +97,10 @@ def message_of(checkout: Path, path: Path, stem: told_files.Stem) -> Message:
         return alone_of(checkout, path, stem)
     proposals = "1 proposal" if count == 1 else f"{count} proposals"
     title = told_text.title_of(stem)
-    body = (
-        f"{title}, {proposals}, each with the reviewer's verdict and the Backlog item it "
-        f"became, are in the attached file {path.name}. The owner's note on the lines of a "
-        "proposal comes back to Lem and shows on that proposal's item on the board; the "
-        f"next retro reads it. A note starts no task and drops no item.{counted_of(text)}"
-    )
+    body = body_of(text, proposals, title, path.name)
     return Message(
         thread=thread_of(stem),
-        body=body,
+        body=body + counted_of(text),
         subject=f"{title}: {proposals} with the reviewer's verdicts",
         attachments=(str(path),),
         idempotency_key=key_of(checkout, stem),
