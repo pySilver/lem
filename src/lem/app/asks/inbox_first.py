@@ -18,8 +18,8 @@ with that pick (`model/asks/mockup_end.py`, `typed`), so the notes he types in t
 taken, where a refusal would send him back to an Inbox answer that records nothing. And his
 reply with his own words and no pick after a version's message is his answer "Change it" by the
 version's rule (`mockup_end.read`), though the Inbox holds the question open with no sent answer:
-so his typed words wait for such a reply that no take handled too (`noted_reply`), and the
-refusal names that reply.
+so his typed words wait for such a reply that no take handled too (`noted_reply`), after his
+bare "Change it" as well, and the refusal names that reply.
 
 A line or the criteria of a talk that no move took have no receipt, so his typed words there read
 no thread and need no Inbox that runs; a talk's page has its receipt (`Ask.at_mac`), so his words
@@ -100,22 +100,20 @@ def checked(
 ) -> Pick | None:
     """Refuse his typed words for `question` of `ask` while the Inbox holds his sent answer to
     it, or, on a version of the mockup, his reply with his own words that no take handled
-    (`noted_reply`); but his bare "Change it" on a version, which it gives, for his typed words
-    to complete. A question that no longer waits, or an ask the Inbox never took, reads no
-    thread."""
+    (`noted_reply`), also after his bare "Change it"; but that bare pick, with no such reply,
+    it gives, for his typed words to complete. A question that no longer waits, or an ask the
+    Inbox never took, reads no thread."""
     if ask.receipt is None or question.state != OPEN:
         return None
     thread = plannotator.thread(ask.receipt.thread_id)
     key = f"{ask.id}/{question.number}"
     found = sent_in(thread, ask, question)
-    if found is None:
-        noted = noted_reply(task, thread, ask)
-        if noted is not None:
-            raise refusal(task.slug, key, noted)
-        return None
-    sent = bare_change(ask, question, found)
-    if sent is None:
+    sent = None if found is None else bare_change(ask, question, found)
+    if found is not None and sent is None:
         raise refusal(task.slug, key, found.sent_reply_id)
+    noted = noted_reply(task, thread, ask)
+    if noted is not None:
+        raise refusal(task.slug, key, noted)
     return sent
 
 
