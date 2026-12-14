@@ -63,6 +63,8 @@ flowchart LR
 | No time | `/lem new <request> --auto` | A pull request that lists each decision made for you. |
 | A Linear ticket | `/lem new ABC-12` | A pull request. The ticket moves to `completed` when the task lands. |
 
+For a developer who works alone, and for a team on Linear or GitHub Issues.
+
 In Codex, type `$lem` in place of `/lem`.
 
 ## A task from start to end
