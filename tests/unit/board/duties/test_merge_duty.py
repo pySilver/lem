@@ -1,7 +1,7 @@
 """Who the board server merges a task for (`board/duties/merge.py`, `merger_of`): none while a
-release hold stops the task, while a merge call waits in the forge's queue, while this server
-runs the task's merge, or while the forge calls the request conflicting at another head; else the
-merge agent, when its read says merge."""
+release hold stops the task, while a merge call waits in the forge's queue, or while this server
+runs the task's merge; else the merge agent, when its read says merge, also while the forge calls
+the request conflicting at a head that is not the tip Lem proposed."""
 
 from typing import TYPE_CHECKING
 
