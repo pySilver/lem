@@ -468,7 +468,8 @@ review's stop at round N, the blocked task, his order), and only while that thin
    `--by owner`: a breaker as "After it" in `stages/breaker.md` says, Help with the words of his
    note as his part of the talk. Each command takes `--reply ID`, the id of his reply, as the
    proof of his word. His pick of a breaker's option is `--chose` with that option's label as he
-   picked it; his Help ends no stop, and the decision of the talk that follows takes a sentence he
+   picked it; his pick of Start again is `lem task again SLUG --reply ID` alone, with no `lem
+   decisions log`, which refuses that pick (`owner-word-again`); his Help ends no stop, and the decision of the talk that follows takes a sentence he
    types. His "Merge" is `lem land merge SLUG --by owner --tip TIP --reply ID` alone, TIP the
    commit the question named, with no `lem decisions log`, as his typed Merge at the Mac logs none:
    the merge keeps his reply as the proof of his approval, and a logged decision is a new line of

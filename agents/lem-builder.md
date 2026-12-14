@@ -219,9 +219,9 @@ refuses:
   `git rebase --no-update-refs origin/BRANCH`;
 - a line it cannot split, such as a quote that does not close, that names `git`, `gh` or `lem`;
 - any command in the owner's name (`lem land merge --by owner`, `lem land answer`, `lem land
-  repair`, `lem decisions log --by owner`, his yes or No to the criteria, `lem ask took`), also
-  with his words as proof: only the task's session runs his word. When a step of yours needs one,
-  say so in your report.
+  repair`, `lem decisions log --by owner`, his yes or No to the criteria, `lem ask took`, `lem task
+  again`), also with his words as proof: only the task's session runs his word. When a step of
+  yours needs one, say so in your report.
 
 Its reason says what to do in place of the act: do that, and never write the same act in another
 form to get past it. A file that a shell command writes (`sed -i`, `cat >`) is not checked, and

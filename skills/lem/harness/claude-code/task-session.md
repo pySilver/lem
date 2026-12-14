@@ -248,9 +248,10 @@ own). The worktree is
 `cwd`. The hook denies, with a reason that names the act and the step to take in its place:
 
 - a command in the owner's name from any agent the session started, first and also when the
-  rest of the rule fails: `lem land answer`, `lem land repair` and `lem ask took` in any form,
-  `lem criteria approve` with no `--small`, `--read` or `--alone`, and `lem land merge`, `lem decisions log` and `lem criteria change` with
-  `--by owner`, `--typed` or `--reply`, wherever a word that names `lem` stands in the command
+  rest of the rule fails: `lem land answer`, `lem land repair`, `lem ask took` and `lem task
+  again` in any form, `lem criteria approve` with no `--small`, `--read` or `--alone`, and `lem
+  land merge`, `lem decisions log` and `lem criteria change` with `--by owner`, `--typed` or
+  `--reply`, wherever a word that names `lem` stands in the command
   (`.venv/bin/lem`, `uv run lem`, `python -m lem`) and past Lem's `--repo PATH` before the noun;
 - a `git push`, a `gh pr merge` (`gh -R OWNER/NAME pr merge` too) and a `gh api` call that writes (a `POST`, `PUT`, `PATCH` or
   `DELETE`, a field that makes `gh` send a `POST`, or a GraphQL `mutation`), and any `git stash`,
