@@ -37,6 +37,8 @@ PAGE = """<!doctype html>
 
 # A guide that went into another page: its old name, and the page and the heading that hold it.
 MOVED = {
+    "main": ("Run main", "update", "run-main"),
+    "two-computers": ("Two computers", "board", "two-computers"),
     "linear": ("Connect Linear", "tickets", "linear"),
     "github-issues": ("Connect GitHub Issues", "tickets", "github-issues"),
     "away": ("While you are away", "when-lem-needs-you", "when-you-do-not-answer"),

@@ -15,8 +15,8 @@ session of another repository never edits Lem (`skills/lem/stages/learn.md`).
 Every repository installs Lem as a plugin from the newest release tag of this repository: the
 `lem` entry of `.claude-plugin/marketplace.json` names it as its `ref`, and an update takes it when
 the `version` changed. A commit on `main` reaches no project until a release is cut from it,
-except on a Mac that runs `main` (`lem use main`, `docs/main.md`): there each merge of Lem that
-lands on that Mac reaches its app, its board and each task session opened after it, in every
+except on a Mac that runs `main` (`lem use main`, `docs/update.md`, "Run main"): there each
+merge of Lem that lands on that Mac reaches its app, its board and each task session opened after it, in every
 project. A release is one push of a commit and its tag, made nightly and by hand with
 `scripts/release.py` (`AGENTS.md`, "A release"): by hand on the owner's word, and at night by the
 night's job, a script with no session, once its full run on `main` is green. That release is the

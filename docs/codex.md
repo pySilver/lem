@@ -1,19 +1,80 @@
 # Codex as the agent of a task
 
-Claude Code in agterm is the default. Each job of a task can also run on Codex: the session of the
-task, the planner, the builder, the tester and the writer, as well as the reviewer, the merge agent
-and the experts. [`[seats]`](settings.md#seats) tells how to name a seat. When the seat of each
-of these jobs names Codex, Lem runs on a computer with no Claude Code. Only the optional
-[brainstorm](flow.md#the-brainstorm) needs Claude Code. Lem does not change to Codex by itself: on a
-computer with no Claude Code and no seat named, `lem doctor` gives the lines that name a Codex seat
-for each job. [Set up Codex](install.md#set-up-codex) gives the steps that install Codex for a
-job, and [Install](install.md) gives the other tools of a task.
+Use Codex for one job, such as the review, or for all the jobs of a task.
+[Install the Lem app](install.md#install) first.
 
 ## How each job runs
 
-Lem sends its messages to a Codex session through the mailbox recipe, and types nothing into the
-box where you type. A Codex builder, tester or writer starts with `codex exec`, with no plugin and
-no hooks, so it needs only steps 1 and 2 of [Set up Codex](install.md#set-up-codex). It writes
-only in the worktree of its task, in the git folders of that worktree, in the folder of the
-task and in its own temporary folder. Its sandbox has no network. A test command that it runs
-as `lem fence -- COMMAND` or `lem serial -- COMMAND` gets the network.
+In [Settings](settings.md#seats), a seat names the agent and model for a job.
+Claude Code in agterm is the default. To work without Claude Code, set each job to Codex.
+Only the optional [brainstorm](flow.md#the-brainstorm) needs Claude Code.
+
+Install Codex.
+
+```bash
+brew install --cask codex
+```
+
+For the merge agent or an expert, you need only the program.
+For each other job, follow the steps in its row.
+
+| Job on Codex | What to set up |
+| --- | --- |
+| Task session | [Command rule](#command-rule), [plugin](#plugin), [mailbox](#mailbox), [skills and Inbox](#skills-and-inbox) |
+| Planner | Command rule, plugin and mailbox |
+| Builder, tester or writer | Command rule |
+| Reviewer | Mailbox |
+
+## Command rule
+
+Let Codex run Lem commands.
+
+```bash
+mkdir -p ~/.codex/rules && printf '%s\n' 'prefix_rule(pattern=["lem"], decision="allow")' >> ~/.codex/rules/default.rules
+```
+
+A builder, tester or writer runs without the plugin or its hooks. Its sandbox has no network
+access. Tests that run through `lem fence -- COMMAND` or `lem serial -- COMMAND` have network access.
+
+## Plugin
+
+Replace `VERSION` with the release number from `lem version`.
+
+```bash
+codex plugin marketplace add pySilver/lem --ref vVERSION
+codex plugin add lem@lem
+```
+
+In Codex, open `/plugins`. Turn on Lem. Open `/hooks`.
+Trust Lem’s hooks for `SessionStart`, `UserPromptSubmit` and `PreToolUse`.
+
+## Mailbox
+
+Follow the Codex steps in the
+[mailbox-chat recipe](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup).
+Trust its `SessionStart` hook in `/hooks`. Add the reply rule in Codex. Add the `on message` hook in agterm.
+
+## Skills and Inbox
+
+Install the revmux plugin and the skills for the task session.
+
+```bash
+codex plugin marketplace add umputun/revmux && codex plugin add revmux@revmux
+mkdir -p ~/.agents/skills/backlog && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/backlog-picker/SKILL.md -o ~/.agents/skills/backlog/SKILL.md
+mkdir -p ~/.agents/skills/mailbox-chat && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/two-agent-mailbox-chat/SKILL-codex.md -o ~/.agents/skills/mailbox-chat/SKILL.md
+npx skills add backnotprop/plannotator/apps/skills/extra --global --agent codex --skill plannotator-visual-explainer --yes
+```
+
+[Start the Plannotator Inbox](install.md#set-up-plannotator). Connect it to Codex.
+
+```bash
+codex mcp add plannotator-inbox -- plannotator inbox mcp
+```
+
+Start a new Codex session. Check [the required tools](install.md#what-you-need).
+Use `$lem init` to [set up the repository](install.md#set-up-the-repository).
+
+## If a job cannot start
+
+Run `lem doctor`. It gives the commands for the steps you missed. On a Mac without Claude Code
+or a seat choice, it also gives the lines to select Codex.

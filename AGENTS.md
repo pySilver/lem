@@ -177,9 +177,9 @@ plugin), is no defect of a merge: the session puts the machine right with the st
 and runs the full level again. Only a red that stays after that is a defect.
 
 An update installs that tag, so a merge to `main` reaches no user of the release. A Mac runs
-`main` once its switch says so (`lem use main`, `docs/main.md`): each merge of Lem on that Mac
-moves Lem's own build of `main` in Lem's home folder, the board server and each new task session
-follow it, and `lem use release` takes the Mac back. A release reads the records of
+`main` once its switch says so (`lem use main`, `docs/update.md`, "Run main"): each merge
+of Lem on that Mac moves Lem's own build of `main` in Lem's home folder, the board server and each
+new task session follow it, and `lem use release` takes the Mac back. A release reads the records of
 the release before; a record that it cannot read, its task's own session repairs
 (`skills/lem/stages/record.md`). The owner's Mac takes each release first, and a newer one
 repairs a bad one.
