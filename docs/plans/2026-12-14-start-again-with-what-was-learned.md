@@ -34,7 +34,7 @@ Size: full, because it adds an answer to the breaker, a word of the owner, a tag
    1. With a breaker, Lem writes it from the old task's `handoff.md` and `breaker-1.md`.
    2. Without a breaker, from its `talk.md`, `criteria.md`, its plan and its decisions, and `handoff.md` when there is one.
    3. A file the old task does not have is left out, and `learned.md` names it as missing.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_learned.py` in `tests/unit/task/test_learned.py`
+   - no test: `learned.md` is a note beside the record, which the owner reads in the new interview before his yes, and no older release reads it: it reaches no topic and no compatibility rule.
 9. The new task's interview reads `learned.md` before its first question and puts the old task's approved criteria to the owner as the proposal: he changes only criterion 2 of the three, and approves the set.
    - no test: a stage file (`skills/lem/stages/new.md`), a text for agents whose test is a real task; the first real start again of a task with approved criteria is its proof.
 10. Lem 0.4.33, the release before this one, can still read everything this release writes: the stop-and-ask question with its new "Start again" answer, the old task's record and the new task's record.
