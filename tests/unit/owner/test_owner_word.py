@@ -324,10 +324,11 @@ def codex_row(at: datetime, kind: str, payload: Mapping[str, object]) -> str:
     )
 
 
-def codex_turn(at: datetime, turn: str) -> str:
-    """The start of the turn `turn`, which the owner's input started."""
-    trigger = {"turn_id": turn, "turn_trigger": "user"}
-    payload = {"type": "task_started", "turn_id": turn, "turn_attribution": trigger}
+def codex_turn(at: datetime, turn: str, trigger: str = "user") -> str:
+    """The start of the turn `turn`, which the owner's input started, or the `trigger` that
+    started it."""
+    started = {"turn_id": turn, "turn_trigger": trigger}
+    payload = {"type": "task_started", "turn_id": turn, "turn_attribution": started}
     return codex_row(at, "event_msg", payload)
 
 
@@ -337,15 +338,28 @@ def codex_said(at: datetime, turn: str, words: str, *, hooked: bool = False) -> 
     kind, role, source = (
         (HOOKED, "developer", "harness") if hooked else ("user.text", "user", "user")
     )
+    block = {"type": "input_text", "text": words}
+    return codex_input(at, turn, role, ((block, kind),), source)
+
+
+def codex_input(
+    at: datetime,
+    turn: str,
+    role: str,
+    blocks: tuple[tuple[Mapping[str, str], str], ...],
+    source: str,
+) -> str:
+    """A message of the turn `turn` in the role `role`, each of its `blocks` with its kind of
+    content, and `source` the provenance of each."""
     meta = {
         "turn_id": turn,
-        "content_item_kinds": [kind],
-        "content_item_metadata": [{"provenance": {"type": source}}],
+        "content_item_kinds": [kind for _, kind in blocks],
+        "content_item_metadata": [{"provenance": {"type": source}} for _ in blocks],
     }
     payload = {
         "type": "message",
         "role": role,
-        "content": [{"type": "input_text", "text": words}],
+        "content": [block for block, _ in blocks],
         "internal_chat_message_metadata_passthrough": meta,
     }
     return codex_row(at, "response_item", payload)
@@ -365,22 +379,51 @@ def codex_thread(tmp_path: Path, rows: list[str]) -> dict[str, str]:
     return {"HOME": str(tmp_path), "CODEX_HOME": str(home), "CODEX_THREAD_ID": THREAD}
 
 
-@pytest.mark.parametrize("first", ["prompt", "mark"])
+def codex_opening(first: str) -> list[str]:
+    """The first turn of a Codex thread of a deleted task, before a resume: a prompt the owner
+    typed, whose origin a new process cannot tell (`unseen`), one the mailbox queued, a picture,
+    or a goal, each before any mark; or the mark of a session with no task before his prompt."""
+    at = minutes(-60)
+    asked = codex_said(at, "t1", "look at the export of the notes")
+    picture = {"type": "input_image", "image_url": "data:image/png;base64,iVBORw0KGgo="}
+    pictured = (
+        ({"type": "input_text", "text": "<image>"}, "user.text"),
+        (picture, "user.image"),
+    )
+    goal = {"type": "input_text", "text": '<codex_internal_context source="user_goal">'}
+    openings = {
+        "unseen": [codex_turn(at, "t1"), asked],
+        "queued": [codex_turn(at, "t1", "queue"), asked],
+        "image": [
+            codex_turn(at, "t1"),
+            codex_input(at, "t1", "user", pictured, "user"),
+        ],
+        "goal": [
+            codex_turn(at, "t1", "goal"),
+            codex_input(at, "t1", "user", ((goal, "user.goal"),), "harness"),
+        ],
+        "mark": [
+            codex_turn(at, "t1"),
+            codex_said(at, "t1", NO_TASK_MARK, hooked=True),
+            asked,
+        ],
+    }
+    return openings[first]
+
+
+@pytest.mark.parametrize("first", ["unseen", "queued", "image", "goal", "mark"])
 def test_criterion_4_a_codex_thread_whose_first_prompt_lem_cannot_attribute_is_unmarked(
     tmp_path: Path, first: str
 ) -> None:
-    """A Codex thread of a deleted task, started before the mark by a prompt the owner
-    typed, is resumed in a new process with no `LEM_TASK`: its first prompt reads as one of
-    unknown origin, so the resume's mark of a session with no task is not its first start's,
-    and "Merge it." typed there proves no merge of `other-task`. A thread whose first start
-    Lem marked as one with no task, before that prompt, keeps his standing word."""
+    """A Codex thread of a deleted task, started before the mark by a prompt (one the owner
+    typed, whose origin a new process cannot tell, one the mailbox queued, a picture or a goal),
+    is resumed in a new process with no `LEM_TASK`: the resume's mark of a session with no task
+    is not its first start's, so "Merge it." typed there proves no merge of `other-task`. A
+    thread whose first start Lem marked as one with no task, before that prompt, keeps his
+    standing word."""
     state = workspace(tmp_path / "shop").state
-    asked = codex_said(minutes(-60), "t1", "look at the export of the notes")
-    free = codex_said(minutes(-60), "t1", NO_TASK_MARK, hooked=True)
-    opening = [asked] if first == "prompt" else [free, asked]
     rows = [
-        codex_turn(minutes(-60), "t1"),
-        *opening,
+        *codex_opening(first),
         codex_turn(minutes(20), "t2"),
         codex_said(minutes(20), "t2", NO_TASK_MARK, hooked=True),
         codex_said(minutes(20), "t2", MERGE_IT),
@@ -394,7 +437,7 @@ def test_criterion_4_a_codex_thread_whose_first_prompt_lem_cannot_attribute_is_u
         return
     with pytest.raises(Refusal) as refused:
         word_typed.typed_word(merge(ELSE), MERGE_IT, state=state, environ=environ)
-    assert refused.value.code == "owner-word-unplaced"
+    assert refused.value.code == "owner-word-unplaced", first
 
 
 QUESTION = f":::question\nMerge the pull request of {SLUG}?\n\n- [ ] Merge\n- [ ] Not now\n:::\n"

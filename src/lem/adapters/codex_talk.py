@@ -33,6 +33,10 @@ if TYPE_CHECKING:
 
 # The kind of a message that holds a hook's context.
 HOOKED = "hooks.additional_context"
+# The kind of a rollout's row that holds a message.
+RESPONSE = "response_item"
+# The start of each kind of the user's input in a message.
+PROMPTED = "user."
 
 
 def own_transcript(environ: Mapping[str, str]) -> Path:
@@ -89,7 +93,7 @@ class Reader:
             event = codex_rollout.decoded(row.payload, codex_rollout.Event)
             if event and event.kind == "task_started":
                 self.attending = False
-        elif row.kind == "response_item":
+        elif row.kind == RESPONSE:
             self.response(row)
 
     def response(self, row: codex_rollout.Row) -> None:
@@ -165,56 +169,71 @@ def rows_of(path: Path) -> list[codex_rollout.Row]:
 
 def placing(environ: Mapping[str, str]) -> Placing:
     """What Lem wrote about its task into the Codex CLI thread this command runs in: the task
-    its launch brief and its marks name, and whether its first mark, before any message the
-    owner typed and any one whose origin Lem cannot tell, is the mark of a session with no task
-    (`model/owner/placed.py`)."""
+    its launch brief and its marks name, and whether its first mark, before any prompt, is the
+    mark of a session with no task (`model/owner/placed.py`)."""
     return placing_in(own_transcript(environ))
 
 
 def placing_in(path: Path) -> Placing:
-    """What Lem wrote about its task into the rollout `path`. A prompt whose origin Lem
-    cannot tell counts as one the owner typed before a later mark: a thread's first prompt reads
-    so in a process that resumed the thread (`codex_start.holds_without_prompt`), and a resume's
-    mark of a session with no task is then no mark of its first start."""
-    reader = Reader(codex_turns.Triggers(partial(codex_start.typed_first, path)))
+    """What Lem wrote about its task into the rollout `path`. Any prompt before the first mark
+    makes that mark no mark of the thread's first start, whoever sent the prompt: one the owner
+    typed, one the mailbox queued, a picture, a goal, or one whose origin Lem cannot tell, as a
+    thread's first prompt reads in a process that resumed the thread
+    (`codex_start.holds_without_prompt`). A resume's mark of a session with no task is then no
+    standing word."""
     marks = Marks()
     for row in rows_of(path):
-        reader.take(row)
-        marks.take(row, typed=reader.typed() or reader.unknown)
+        marks.take(row)
     return Placing(names=tuple(marks.names), free=marks.free is True)
 
 
 @dataclass
 class Marks:
     """What Lem wrote about the thread's task, read row by row: the tasks it named, whether the
-    first mark is of a session with no task before any message the owner typed or of unknown
-    origin (None before the first mark), and whether the thread's first message is past."""
+    first mark is of a session with no task before any prompt (None before the first mark),
+    whether the thread's first message is past, and whether a prompt is past."""
 
     names: list[Named] = field(default_factory=list)
     free: bool | None = None
     opened: bool = False
+    prompted: bool = False
 
-    def take(self, row: codex_rollout.Row, *, typed: bool) -> None:
-        """Take the launch brief of the thread's first message, and each mark; `typed` when
-        the owner typed a message at this row or before it, or one whose origin Lem cannot tell
-        came there."""
-        said = codex_messages.message(row) if row.kind == "response_item" else None
+    def take(self, row: codex_rollout.Row) -> None:
+        """Take the launch brief of the thread's first message, each prompt and each mark."""
+        said = codex_messages.message(row) if row.kind == RESPONSE else None
         if said is not None and not self.opened:
             self.names.extend(launched(row, said.words))
         self.opened = self.opened or said is not None
+        self.prompted = self.prompted or prompt_in(row)
         task = mark_of(row)
         if task is None:
             return
         if self.free is None:
-            self.free = not task and not typed
+            self.free = not task and not self.prompted
         if task:
             self.names.append(Named(at=row.timestamp, task=task))
+
+
+def prompt_in(row: codex_rollout.Row) -> bool:
+    """Whether `row` is a prompt of the thread, whoever sent it: a `user` message with a kind of
+    the user's input (`user.text`, `user.image`, `user.goal`), or one whose kinds do not read.
+    The context Codex writes in the user's role (`agents_md.instructions`,
+    `environments.environment_context`) is none."""
+    if row.kind != RESPONSE:
+        return False
+    given = codex_rollout.decoded(row.payload, codex_messages.Input)
+    if given is None or given.kind != "message" or given.role != codex_messages.USER:
+        return False
+    meta = codex_rollout.decoded(given.metadata, codex_messages.Metadata)
+    if meta is None:
+        return True
+    return any(kind.startswith(PROMPTED) for kind in meta.content_item_kinds)
 
 
 def mark_of(row: codex_rollout.Row) -> str | None:
     """The task the session-start hook's mark in `row` names (empty for a session with no
     task); None for a row that holds no mark."""
-    if row.kind != "response_item":
+    if row.kind != RESPONSE:
         return None
     given = codex_rollout.decoded(row.payload, codex_messages.Input)
     if given is None or given.kind != "message" or given.role != "developer":
