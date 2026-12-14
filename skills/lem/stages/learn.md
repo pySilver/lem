@@ -241,8 +241,9 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
      `again: true`; with none, the tell sets it aside and refuses with `review-set-aside`.
 
    Run `lem proposals review` again only after a tell with `again: true`, or after a tell refused
-   with `review-set-aside` (no chosen finding is open any more, or the `pending` review asks one
-   no longer open), and act on what it prints. A
+   with `review-set-aside` (no chosen finding is open any more, the `pending` review asks one no
+   longer open, or the findings still open are those the review he has asks, after which it
+   prints `count` or `nothing`), and act on what it prints. A
    fresh review, count or withdrawal that goes ends this step. So a `pending` review of yesterday
    goes first, and today's own message goes after it in the same run; but when a fix or a pick
    closes a finding while the page is made, the finding that would take its place waits for the
@@ -262,7 +263,8 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    proposal with no verdict still holds back. After a message went, the tell reads his answers
    once more, which closes the review that message replaced or withdrew: its `picks` and
    `not_taken` give what that read saved, as `lem proposals review` gives them. A scan's records
-   are not among them: `lem scan tell` sends them in the scan's own message (`stages/scan.md`).
+   are not among them: `lem scan tell` sends them in the scan's own review, filed under Lem's
+   home folder (`stages/scan.md`).
 8. **The closing report**: what the run read, each proposal's name and move, from the reviewer's
    report each refuted one with its reason, each pass with its harm and why, and each finding it
    closed as fixed; each answer of his that a command of step 7 saved, by its finding, as kept
