@@ -167,6 +167,7 @@ def row_c089_an_old_task_goes_whole_with_its_log_lines_and_a_second_run_changes_
         "settled.jsonl": [LIVE],
         "merge-line.jsonl": [LIVE],
     }
+    assert (first.open, first.young, first.old) == (1, 0, 1)
     assert [(one.task, one.status) for one in first.deleted] == [(OLD, "landed")]
     assert first.lines == 2
     assert not any((state / "gone").glob("*"))
