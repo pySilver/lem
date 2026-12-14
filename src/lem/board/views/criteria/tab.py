@@ -3,7 +3,7 @@
 criteria wait for the owner's yes, that card; the plan's How it works; the card of the criteria
 (its line, the criteria); and the card of the decisions. A card of a task that ended with nothing
 in it is not drawn, and a tab with neither says so; a pruned task says what went with its
-journal."""
+journal, and shows the approved criteria its record kept."""
 
 from typing import TYPE_CHECKING
 
@@ -52,7 +52,8 @@ def how_of(seen: Seen) -> Document | None:
 def criteria(world: World, seen: Seen) -> Criteria:
     """The tab Criteria and decisions of the task `seen`."""
     if pruned.summary_of(seen) is not None:
-        return Criteria(went=pruned.went(world, seen, "criteria"))
+        went = pruned.went(world, seen, "criteria")
+        return Criteria(went=went, criteria=criteria_rows(seen.record))
     found = (heads.read_row(world, seen), approved.approval_row(world, seen))
     reads = tuple(row for row in found if row is not None)
     reads += approved.change_rows(world, seen)

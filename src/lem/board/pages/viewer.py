@@ -20,8 +20,8 @@ VIEWS: tuple[View, ...] = get_args(View.__value__)
 
 
 def viewer_of(request: Request) -> Viewer:
-    """The view under the panel and the task, tab and file it opens, or the list of all the
-    task's files (`artifacts/addresses.py`, `list_href`)."""
+    """The view under the panel and the task, tab and file it opens, and whether the tab
+    Artifacts opens its fold "All files" (`artifacts/addresses.py`, `list_href`)."""
     who = prefs.asker_of(request)
     route = request.state.page_route
     path = request.path_params

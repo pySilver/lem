@@ -50,7 +50,7 @@ COMMON = frozenset(
         "interview-notes.md",  # the owner's words of the interview (`stages/interview.md`)
         "handoff.md",  # the next session's start (`skills/lem/stages/start.md`)
         "investigation.md",  # the Overview's report (`board/views/panel/now.py`)
-        "merge-review.md",  # Artifacts' verdict (`board/views/artifacts/reads.py`)
+        "merge-review.md",  # Artifacts' first file (`board/views/artifacts/front.py`)
     )
 )
 # The locks at the top: a writer and the prune take the same file (`store/tasks.py`).

@@ -9,21 +9,23 @@
 {% macro group(name, count) %}
 {{ p.icon('chevron-right', 'ic chev') }}<span class="a-group">{{ name }}{% if count %} <em>{{ count }}</em>{% endif %}</span>
 {% endmacro %}
-{% if tab.page %}{% include 'task/artifacts_page.html' %}{% else %}
 <div class="arts{% if tab.chosen %} show-file{% endif %}{% if tab.wide %} wide{% endif %}" id="arts" data-controller="artifacts" data-artifacts-task-value="{{ panel.slug }}">
 <aside class="arts-side" id="arts-side" data-artifacts-target="side">
-<a class="a-page" id="a-page" href="{{ tab.paged | address }}"{{ p.frame_attrs(native) }}>{{ p.icon('arrow-left') }} The task’s page</a>
 <nav class="a-tree" aria-label="The files of the task">
-{% for section in tab.sections %}<details class="a-grp{% if not section.docs %} none{% endif %}" id="ag-{{ section.key }}" open>
+{% if tab.front %}<div class="a-map" id="a-map">{{ documents(tab.front) }}</div>
+{% else %}<p class="a-empty" id="a-nothing">{{ tab.nothing }}</p>{% endif %}
+{% if tab.count %}<details class="a-grp a-all" data-all-files{% if tab.open %} open{% endif %}>
+<summary>{{ group('All files', tab.count) }}</summary><div class="a-list">
+{% for section in tab.sections %}<details class="a-grp" id="ag-{{ section.key }}" open>
 <summary>{{ group(section.name, section.docs | length) }}</summary><div class="a-list">
-{{ documents(section.docs) }}
-{% if section.empty %}<div class="a-empty">{{ section.empty }}</div>{% endif %}</div></details>{% endfor %}
+{{ documents(section.docs) }}</div></details>{% endfor %}
 {% if tab.work %}<details class="a-grp a-work" id="ag-work"{% if tab.work | selectattr('open') | first is defined or tab.work | sum(attribute='docs', start=()) | selectattr('selected') | first is defined %} open{% endif %}>
 <summary>{{ group('Working files', tab.work_count) }}</summary><div class="a-list">
 {% for folder in tab.work %}
 {% if folder.name %}<details class="a-sub"{% if folder.id %} id="{{ folder.id }}"{% endif %}{% if folder.open %} open{% endif %}><summary>{{ p.icon('chevron-right', 'ic chev') }}{{ p.icon('folder') }}<span>{{ folder.name }}</span><em class="a-n">{{ folder.docs | length }}</em></summary><div class="a-list">{{ documents(folder.docs) }}</div></details>
 {% else %}{{ documents(folder.docs) }}{% endif %}
 {% endfor %}</div></details>{% endif %}
+</div></details>{% endif %}
 </nav>
 <p class="art-tally{% if tab.problem %} bad{% endif %}">{{ tab.said }}</p>
 </aside>
@@ -46,4 +48,3 @@
 {% elif tab.empty %}<p class="empty">{{ tab.empty }}</p>{% endif %}
 </div>
 </div>
-{% endif %}

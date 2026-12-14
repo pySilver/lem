@@ -8,12 +8,12 @@ A page is an approval's `KIND-N.html` (`model/task/explainers.py`) or a merge's
 and the tab Artifacts still lists it. A page's title is its `<title>` (`explainer_titles.py`),
 else its name.
 
-The Artifacts page takes the rows of `explainers_of`, each at the time its file changed. The
-Overview takes those of `placed_of` (`docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`,
-criterion 5): each at the time it was made, which a merge page's record says (`explainer.json`
-beside it, `records/landing/explainer.py:Page.at`), else at its file's time, since a later write
-(the quiz of `model/landing/read_questions.py`) moves the file's time and not the page's; and a
-merge page with its commit and its round. `current_explainer.py` picks the one it shows.
+The Overview takes the rows of `placed_of`
+(`docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`, criterion 5): each at the time it
+was made, which a merge page's record says (`explainer.json` beside it,
+`records/landing/explainer.py:Page.at`), else at its file's time, since a later write (the quiz of
+`model/landing/read_questions.py`) moves the file's time and not the page's; and a merge page with
+its commit and its round. `current_explainer.py` picks the one it shows.
 """
 
 from dataclasses import dataclass
@@ -98,20 +98,10 @@ def record_of(path: str) -> str | None:
     return f"{PREFIX}{tip}/{RECORD}"
 
 
-def explainers_of(world: World, seen: Seen) -> tuple[Explainer, ...]:
-    """The explainer pages of the task `seen`, newest first."""
-    titles = dict(seen.titles)
-    slug = seen.record.task.slug
-    rows = (row(world, slug, stat, titles) for stat in seen.stats)
-    found = [one for one in rows if one is not None]
-    found.sort(key=order, reverse=True)
-    return tuple(found)
-
-
 def order(one: Explainer) -> tuple[Moment, str]:
-    """The key of a row's place, oldest first, which `explainers_of` and `placed_of` reverse:
-    the row's time (when its file changed; on the Overview, when a merge page's record says it
-    was made), then its address."""
+    """The key of a row's place, oldest first, which `placed_of` reverses: the row's time
+    (when its file changed, or when a merge page's record says it was made), then its
+    address."""
     return one.at.at, one.href
 
 

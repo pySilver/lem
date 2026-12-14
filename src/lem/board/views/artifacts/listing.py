@@ -3,8 +3,8 @@
 the plan first in its section while the task's worktree holds it, and the pictures each of its
 documents names.
 
-`count` is the number of files the tab bar shows beside Artifacts and the Artifacts page's link
-to the list of all of them shows.
+`count` is the number of files the tab bar shows beside Artifacts: the map's and the fold's
+together.
 """
 
 from typing import TYPE_CHECKING

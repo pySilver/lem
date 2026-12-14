@@ -1,6 +1,7 @@
-"""The map on the tab Artifacts (`board_task.art_tree` on `main`): each section with its
-documents, each a row with its records and pictures as small links, an empty section with its
-gray line, and the working files by folder, the folder of the file shown open."""
+"""The rows of the tab Artifacts (`board_task.art_tree` on `main`): a file of the map with the
+words of its row, and in the fold "All files" each section with its documents, each a row with
+its records and pictures as small links, and the working files by folder, the folder of the file
+shown open."""
 
 import hashlib
 from typing import TYPE_CHECKING
@@ -8,7 +9,6 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.parts import Link
 from lem.board.inputs.task.artifacts import Doc, Folder, Section
 from lem.board.views.artifacts.addresses import tab_href
-from lem.board.views.artifacts.empty import empty_reason
 from lem.board.views.artifacts.kinds import ICONS
 
 if TYPE_CHECKING:
@@ -34,12 +34,13 @@ def doc_of(
     shown: str | None,
     hung: tuple[Entry, ...] = (),
 ) -> Doc:
-    """A file's row on the map, with what hangs on it."""
+    """A file's row, with the words of its row on the map (`front.py`) and what hangs on
+    it."""
     digest = hashlib.sha256(entry.path.encode()).hexdigest()[:DOC_ID]
     return Doc(
         id=f"af-{digest}",
         path=entry.path,
-        title=entry.spot.title or entry.path,
+        title=entry.label or entry.spot.title or entry.path,
         icon=ICONS[entry.kind],
         href=tab_href(world, slug, entry.path),
         selected=entry.path == shown,
@@ -48,13 +49,12 @@ def doc_of(
 
 
 def section_of(world: World, seen: Seen, shelf: Shelf, shown: str | None) -> Section:
-    """A section of the map; with no document, the line of why."""
+    """A section of the fold with its documents."""
     slug = seen.record.task.slug
     docs = tuple(
         doc_of(world, slug, one.doc, shown, one.attached) for one in shelf.docs
     )
-    empty = None if docs else empty_reason(seen.record, shelf.key)
-    return Section(key=shelf.key, name=shelf.name, docs=docs, empty=empty)
+    return Section(key=shelf.key, name=shelf.name, docs=docs)
 
 
 def folder_of(world: World, slug: str, pile: Pile, shown: str | None) -> Folder:
