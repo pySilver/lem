@@ -17,7 +17,7 @@ from lem.model.landing import merge, merge_call, merge_front, merge_texts, phase
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.propose import Standing
 from lem.records.work import Span
-from unit.landing.merges import BY_MERGER, MOVED, MOVED_TREE, moved, opened
+from unit.landing.merges import BY_MERGER, BY_OWNER, MOVED, MOVED_TREE, moved, opened
 from unit.landing.worlds import BASED, CHECKED, MOMENT, READ
 
 if TYPE_CHECKING:
@@ -135,6 +135,7 @@ def ready() -> Record:
 # merges.
 OTHERS: dict[str, tuple[Asked, str | None, bool | None]] = {
     "the merge agent's merge behind the front": (BY_MERGER, "task-z", False),
+    "his own word behind the front": (BY_OWNER, "task-z", True),
     "the merge agent's merge at the front": (BY_MERGER, "task-c", None),
 }
 

@@ -3,6 +3,7 @@ C015 of the merged list of the new suite. Each case reads the keys of what the c
 refusal's code, a flag, a reason's kind and subject), never its words; a text the pull request
 must hold comes from the record or from the module's own function or constant."""
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import Mock
 
@@ -144,6 +145,10 @@ FORMS = [
     ),
     pytest.param(FormCase(said(lowered=(BARE,)), "bar"), id="c005-held-with-no-reason"),
     pytest.param(
+        FormCase(said(lowered=(HELD,)), None, listed=True),
+        id="c005-held-with-its-reason",
+    ),
+    pytest.param(
         FormCase(replace(SILENT, lowered=()), None, listed=False),
         id="c005-silent-empty-list",
     ),
@@ -214,6 +219,7 @@ def test_an_edit_of_the_settings_gets_the_full_set_at_the_least(
 NEW = "2" * 40
 MOVED = "4" * 40
 ON_MOVED = world(tip=NEW, base=MOVED)
+LATER_REVIEW = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER + timedelta(minutes=1))
 
 
 class CarryCase(NamedTuple):
@@ -251,6 +257,16 @@ CARRIES = [
     pytest.param(
         CarryCase(TREE, TREE, carried=True, facing=world(tip=OTHER, base=MOVED)),
         id="c007-carry-on-another-tip",
+    ),
+    pytest.param(
+        CarryCase(
+            TREE,
+            TREE,
+            carried=True,
+            reviews=(REVIEWED, LATER_REVIEW),
+            review=LATER_REVIEW,
+        ),
+        id="c007-newer-review-of-another-tip",
     ),
 ]
 
