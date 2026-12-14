@@ -5,14 +5,14 @@ Each break is a change of one place under `src/`, `skills/`, `.claude-plugin/` o
 a probe of the task's worktree, the five fast levels run whole on it, and the file put back: with
 `git checkout -- FILE` in the first runs, and in the runs of the last three parts by writing its text
 back, since Lem's hook refuses a git write in a probe. No commit of the branch changes a file there:
-`git diff --quiet 430149347 HEAD -- src skills agents .claude-plugin hooks` exits 0, 430149347
+`git diff --quiet 3848ebe9e HEAD -- src skills agents .claude-plugin hooks` exits 0, 3848ebe9e
 being the base the branch was rebased onto last, the pull request's base. The file and line of each
 break in the tables before "The breaks of decision 20" are those of the tree the break ran in;
 where a line moved since, that part's runs give the break again at a969e85d9.
 
 ## How each break ran
 
-The run of each break, inside one place of the fence, from a probe at the branch's tip then (a08f08a58
+The run of each break, inside one place of the fence, from a probe at the branch's tip then (365f6dc79
 before the rebases, whose `tests/` were the branch's after the read):
 
 ```bash
@@ -34,7 +34,7 @@ each run of the last part.
 
 One break for each part of the lens task's
 `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/breaks.md` (its two tables and its parts
-not guarded), the two-release rule, and the four breaks of the reads whose catcher on 98cf227ae
+not guarded), the two-release rule, and the four breaks of the reads whose catcher on ce20d57fb
 before the rebases was a case the read changed (the `re-` rows; each still fails a kept case). Criterion 6's case is
 the row `two-release-went-on`.
 
@@ -91,7 +91,7 @@ the row `two-release-went-on`.
 ## The parts that no kept test fails on (criterion 7)
 
 A part is listed here when its break fails no case on the branch. Each was also run with every
-test of the suite: the breaks of the reads ran on 98cf227ae before the rebases, when its `tests/` and `src/`
+test of the suite: the breaks of the reads ran on ce20d57fb before the rebases, when its `tests/` and `src/`
 were those of 887ac9dae (`git diff --stat` of 887ac9dae and it, `-- tests src`, printed nothing), and the
 wrapper's break ran in a probe at 887ac9dae itself. A part that failed no test there was guarded
 by no test of the suite, so no test comes back and none is written: each is unprotected by a
@@ -120,18 +120,18 @@ gained since 887ac9dae run too ("The breaks of decision 20"). The wrapper's exit
 fast levels. `d28-holder-alive`, a dead holder of the merge lock read as alive
 (`src/lem/app/landing/merge_mutex.py` `holder_of`), left this list: it fails
 `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`,
-which came back in 049c3ae2b ("The breaks of review 9 and the owner's repair at round 11"). `t4-v-same` fails `hooks/test_corrections.py::test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read`
-at a6d51bdd3 before the rebases, a case that `main` gained (`1 failed, 1618 passed, 8 warnings in 43.54s`, and the
+which came back in b799b9e24 ("The breaks of review 9 and the owner's repair at round 11"). `t4-v-same` fails `hooks/test_corrections.py::test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read`
+at d4d437c24 before the rebases, a case that `main` gained (`1 failed, 1618 passed, 8 warnings in 43.54s`, and the
 same in a second run). `t4-fence-notask`, `t4-thread-camel`, `t3-s15-follow-link`,
 `t3-s25-inside-always`, `t3-w04-branch-unrecorded`, `t3-u06-state-goes` and
-`t3-se06-board-second-open` still fail no test of the five fast levels, at a6d51bdd3 before the rebases or at
+`t3-se06-board-second-open` still fail no test of the five fast levels, at d4d437c24 before the rebases or at
 a969e85d9.
 
 ## The breaks of review 1
 
 Review 1 named fourteen cuts whose removed case alone failed on a break of its own. Each case came
-back (6f2a73cda), and
-each break ran again from a probe at 6f2a73cda before the rebases, by the line of "How each break ran", with absolute
+back (9bd5fa096), and
+each break ran again from a probe at 9bd5fa096 before the rebases, by the line of "How each break ran", with absolute
 paths. The file and line of each break are those of a969e85d9. To spare runs, the breaks ran in four batches, each break of a
 batch in a place of its own; a batch's failures are exactly the cases named for its breaks. The
 clean run first: `1478 passed, 8 warnings in 36.28s`.
@@ -171,7 +171,7 @@ the read alone, with no run: no other test lays a pipe before a test run.
 
 ## The breaks of the reads
 
-Each read of tasks 2, 3 and 4 broke the parts of its record's lines on 98cf227ae before the rebases, with every test
+Each read of tasks 2, 3 and 4 broke the parts of its record's lines on ce20d57fb before the rebases, with every test
 of the suite there, before any cut: 381 breaks, of which 367 failed a case other than the one that
 also fails on clean runs. For each, a case that failed on it that the branch still collects (a
 row by its id, or its function where the read left one row of it), so that each part still has a
@@ -179,7 +179,7 @@ catcher after the cut. The rows the read changed were run again on the branch (t
 above). Their results are in the task's folder, `read2/results/`, `read3/results/` and
 `read4/results/`, and the logs beside them.
 
-| Break | File | A catcher the branch still collects | Failed on 98cf227ae | Last line there |
+| Break | File | A catcher the branch still collects | Failed on ce20d57fb | Last line there |
 |---|---|---|---:|---|
 | `a01-hold-tip` | `src/lem/model/landing/checks.py` | `histories/test_run_counts.py::test_a_green_run_whose_base_moved_with_a_conflict_runs_again_on_the_new_base` | 5 | `5 failed, 1710 passed, 4 warnings in 66.46s (0:01:06)` |
 | `a02-hold-strict` | `src/lem/model/landing/checks.py` | `unit/landing/green/test_checks.py::test_checks_hold[c009-moved-base-conflicting-start]` | 1 | `1 failed, 1714 passed, 4 warnings in 68.73s (0:01:08)` |
@@ -286,7 +286,7 @@ above). Their results are in the task's folder, `read2/results/`, `read3/results
 | `d24-word-tip` | `src/lem/app/landing/merge_word.py` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[his word for another commit than the call's]` | 1 | `1 failed, 1714 passed, 8 warnings in 45.97s` |
 | `d25-word-owner` | `src/lem/app/landing/merge_word.py` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[the merge agent with the call's moment]` | 1 | `1 failed, 1714 passed, 8 warnings in 45.72s` |
 | `d26-unchecked` | `src/lem/app/landing/merge_word.py` | `unit/landing/test_merge_calls.py::test_merge_intent_a_call_with_no_answer_is_called_again_only_on_his_word_for_it[his word with --checked and no call on record]` | 1 | `1 failed, 1714 passed, 8 warnings in 47.02s` |
-| `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py` | `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`, back in 049c3ae2b | 1 | `1 failed, 1714 passed, 8 warnings in 79.78s (0:01:19)` |
+| `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py` | `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`, back in b799b9e24 | 1 | `1 failed, 1714 passed, 8 warnings in 79.78s (0:01:19)` |
 | `d29-lock-noblock` | `src/lem/app/landing/merge_lock.py` | `unit/landing/test_merge_lock.py::test_merge_lock_admits_one_holder_and_the_waiter_waits_behind_it` | 1 | `1 failed, 1714 passed, 8 warnings in 78.25s (0:01:18)` |
 | `d30-reconcile-target` | `src/lem/model/landing/reconcile.py` | `model/test_reconcile.py::test_an_intent_is_replaced_only_by_what_the_forge_shows` | 2 | `2 failed, 1713 passed, 8 warnings in 68.54s (0:01:08)` |
 | `d31-accepted-due` | `src/lem/model/landing/reconcile.py` | `histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge` | 3 | `3 failed, 1712 passed, 8 warnings in 62.60s (0:01:02)` |
@@ -457,7 +457,7 @@ above). Their results are in the task's folder, `read2/results/`, `read3/results
 | `t3-s22-release-strings` | `src/lem/kernel/release.py` | `unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on` | 2 | `2 failed, 1713 passed, 8 warnings in 56.60s` |
 | `t3-s23-update-writes-newer` | `src/lem/store/tasks.py` | `unit/store/test_store.py::test_store[c083_a_record_of_a_newer_release_is_refused_for_writes_and_keeps_its_bytes]` | 2 | `2 failed, 1713 passed, 8 warnings in 52.52s` |
 | `t3-s26-live-call-old` | `src/lem/store/retention/rules.py` | `unit/store/test_prune.py::test_prune[c089_a_live_task_keeps_its_files_an_old_one_its_small_record_and_a_second_run_changes_nothing]` | 2 | `2 failed, 1713 passed, 8 warnings in 47.04s` |
-| `t3-s27-small-record-goes` | `src/lem/store/retention/rules.py` | none named: the catcher on 98cf227ae, `unit/board/duties/test_retention.py::test_an_old_task_keeps_its_documents_its_approval_and_the_change_after_it`, went with its file in `main`'s rewrite of the retention, bb28670bf, and this break did not run again after it | 3 | `3 failed, 1712 passed, 8 warnings in 67.43s (0:01:07)` |
+| `t3-s27-small-record-goes` | `src/lem/store/retention/rules.py` | none named: the catcher on ce20d57fb, `unit/board/duties/test_retention.py::test_an_old_task_keeps_its_documents_its_approval_and_the_change_after_it`, went with its file in `main`'s rewrite of the retention, bb28670bf, and this break did not run again after it | 3 | `3 failed, 1712 passed, 8 warnings in 67.43s (0:01:07)` |
 | `t3-s28-fold-drops-statuses` | `src/lem/store/retention/fold.py` | `unit/store/test_prune.py::test_prune[c089_a_live_task_keeps_its_files_an_old_one_its_small_record_and_a_second_run_changes_nothing]` | 1 | `2 failed, 1713 passed, 8 warnings in 90.32s (0:01:30)` |
 | `t3-se01-handoff-old` | `src/lem/app/sessions/handoff.py` | `unit/sessions/test_sessions.py::test_sessions[C180-stale]` | 1 | `2 failed, 1713 passed, 8 warnings in 69.30s (0:01:09)` |
 | `t3-se02-handoff-phase` | `src/lem/app/sessions/handoff.py` | `unit/sessions/test_sessions.py::test_sessions[C180-phase]` | 1 | `1 failed, 1714 passed, 8 warnings in 72.75s (0:01:12)` |
@@ -556,7 +556,7 @@ break of every function that reaches a topic and whose test or row the read cut,
 fast levels whole; each cut input that alone fails on such a break back on the branch; and each
 break and its result here.
 
-**How they ran.** From a probe at f1b203379 before the rebases, the branch after review 2's six cuts came back, whose
+**How they ran.** From a probe at 95cea471f before the rebases, the branch after review 2's six cuts came back, whose
 `src/` was a969e85d9's. For each break, the tests whose function ran a line of the changed text at
 the tip (the coverage contexts of one covered run of the five fast levels) ran first; when none of
 them failed, the five fast levels ran whole, by the line of "How each break ran" with absolute
@@ -569,11 +569,11 @@ row the coverage of the base reached and the tip's did not, one break for each h
 each break of the reads of tasks 2, 3 and 4 again. Five breaks whose text moved since were written
 again for the tip (`fixups`). The runs stopped on 2026-12-13, at 12:10 UTC or soon after, when `lem`
 refused each call for its version: the app on this Mac became 0.4.32 while the session's plugin
-was 0.4.31. The rest ran later that day, once both were 0.4.32, in a probe at a6d51bdd3 before the rebases, the tip
+was 0.4.31. The rest ran later that day, once both were 0.4.32, in a probe at d4d437c24 before the rebases, the tip
 of the fix of review 2's findings then, whose `src/` was a969e85d9's too (the clean run of the five fast
 levels there: `1619 passed, 8 warnings in 37.88s`): 184 breaks of the reads, the five of `fixups`,
 and the five of `fixups2`, which write again for the tip the six other breaks of the reads whose
-text moved since 98cf227ae (`t3-g03-raw-env` and `t3-g04-tried-env` are one call there). So 9
+text moved since ce20d57fb (`t3-g03-raw-env` and `t3-g04-tried-env` are one call there). So 9
 breaks of the reads and 2 of `parts` are `not run` in the last table, and each of them is written
 again in `fixups` or `fixups2`. One break, `t3-s12-tried-held`, made a case of
 `tests/unit/landing/test_two_counts.py` wait for ever: the run was stopped after 19 minutes, and it
@@ -595,42 +595,42 @@ counts as caught.
 | slice: the settings, the add-ons and the levels (`settings-addons-levels`) | 19 | 13 | 6 | 0 |
 | the breaks of the reads (`reads`) | 389 | 362 | 18 | 9 |
 
-**The breaks that no test of the branch at f1b203379 before the rebases fails.** Each one below fails a cut input
-alone. Each such input came back in a6088d3d2, but where the row says otherwise.
+**The breaks that no test of the branch at 95cea471f before the rebases fails.** Each one below fails a cut input
+alone. Each such input came back in 305f8c4ab, but where the row says otherwise.
 
 | Break | File and line | The cut input that alone fails on it | Last line on the branch | Then |
 |---|---|---|---|---|
-| `board-sessions-open-second-session` | `src/lem/app/sessions/opening.py:78` | `unit/sessions/test_sessions.py::test_sessions[C181-open]` | `1486 passed, 8 warnings in 39.15s` | came back in a6088d3d2 |
-| `board-sessions-talk-no-guard` | `src/lem/app/sessions/talking.py:97` | `unit/sessions/test_sessions.py::test_x079_the_copied_talk_writes_only_talk_md_in_the_state_folder` | `1486 passed, 8 warnings in 37.68s` | came back in a6088d3d2 |
-| `landing-merge-forge-behind-as-rule` | `src/lem/adapters/forge_gh_pulls.py:204` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[behind]` | `1486 passed, 8 warnings in 39.29s` | came back in a6088d3d2 |
-| `landing-merge-owner-protected-base` | `src/lem/model/landing/merge_evidence.py:142` | `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[a protected base]` | `1486 passed, 8 warnings in 36.61s` | came back in a6088d3d2 |
-| `landing-merge-front-lets-merger-by` | `src/lem/model/landing/merge_front.py:157` | `unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge behind the front]` | `1486 passed, 8 warnings in 39.34s` | came back in a6088d3d2 |
-| `landing-green-holds-stopped-run` | `src/lem/model/landing/checks.py:122` | `unit/landing/green/test_checks.py::test_checks_hold[c009-stopped-run]` | `1486 passed, 8 warnings in 37.39s` | came back in a6088d3d2 |
-| `landing-green-carry-merged-for-reviewed` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-reviewed-merge-is-another-tree]` | `1486 passed, 8 warnings in 37.90s` | came back in a6088d3d2 |
-| `landing-green-carry-no-merge-taken` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-no-merge]` | `1486 passed, 8 warnings in 38.13s` | came back in a6088d3d2 |
-| `landing-green-proved-both-sides-wrong` | `src/lem/app/landing/pr_criteria.py:79` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-fails-on-the-tip-passes-on-the-base]` | `1486 passed, 8 warnings in 37.32s` | came back in a6088d3d2 |
-| `landing-green-name-second-is-where` | `src/lem/model/landing/item_names.py:61` | `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `1486 passed, 8 warnings in 37.27s` | came back with its file, `unit/landing/test_filing_names.py`, in a6088d3d2 |
-| `landing-green-name-numbered-is-where` | `src/lem/model/landing/item_names.py:62` | `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `1486 passed, 8 warnings in 37.21s` | came back with its file in a6088d3d2 |
-| `landing-green-bar-count-by-folder` | `src/lem/model/landing/review_form.py:187` | `unit/landing/test_review.py::test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold` | `1486 passed, 8 warnings in 39.93s` | came back in a6088d3d2 |
-| `criteria-asks-alone-writes-his-yes` | `src/lem/model/criteria/approve.py:148` | `unit/criteria/test_approve.py::test_a_failed_inbox_withdrawal_keeps_the_approval_and_the_withdrawal_due[alone]` | `1486 passed, 8 warnings in 37.75s` | came back in a6088d3d2 |
-| `criteria-asks-approval-replaces-nothing` | `src/lem/model/criteria/approve.py:104` | `unit/criteria/test_approve.py::test_criteria_approve[C100-second-approval]` | `1486 passed, 8 warnings in 38.10s` | came back in a6088d3d2 |
-| `criteria-asks-his-no-keeps-the-change` | `src/lem/model/asks/change_back.py:75` | `unit/criteria/test_change.py::test_criteria_change[C105-his-no-after-his-yes]` | `1486 passed, 8 warnings in 38.20s` | came back in a6088d3d2 |
-| `criteria-asks-his-yes-backs-the-change` | `src/lem/model/asks/change_back.py:49` | `unit/criteria/test_change.py::test_criteria_change[C105-his-no-after-his-yes]` | `1486 passed, 8 warnings in 37.57s` | came back in a6088d3d2 |
-| `criteria-asks-contract-mark-drops-case` | `src/lem/model/criteria/contract.py:33` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-case-step-moves-it]` | `1486 passed, 8 warnings in 36.43s` | came back in a6088d3d2 |
-| `criteria-asks-contract-mark-drops-sentence` | `src/lem/model/criteria/contract.py:33` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-criterion-moves-it]` | `1486 passed, 8 warnings in 37.76s` | came back in a6088d3d2 |
-| `criteria-asks-breaker-document-not-kept` | `src/lem/app/decisions/breaker.py:71` | `unit/criteria/test_decisions.py::test_breaker[C103-document-under-its-number-and-one-hold]` | `1486 passed, 8 warnings in 36.80s` | came back in a6088d3d2 |
-| `criteria-asks-breaker-md-stays` | `src/lem/app/decisions/breaker.py:74` | `unit/criteria/test_decisions.py::test_breaker[C103-document-under-its-number-and-one-hold]` | `1486 passed, 8 warnings in 39.82s` | came back in a6088d3d2 |
-| `cli-store-task-returned-fault-exits-0` | `src/lem/cli/output.py:31` | `unit/cli/test_commands.py::test_cli[C203-returned-fault]` | `1486 passed, 8 warnings in 38.15s` | came back in a6088d3d2 |
-| `cli-store-task-wrong-call-exits-0` | `src/lem/cli/lazy.py:68` | `unit/cli/test_commands.py::test_cli[C203-wrong-call]` | `1486 passed, 8 warnings in 40.00s` | came back in a6088d3d2 |
-| `cli-store-task-create-no-read-back` | `src/lem/store/tasks.py:90` | `unit/store/test_store.py::test_store[c082_a_naive_time_is_a_fault_and_no_record_is_written]` | `1486 passed, 8 warnings in 36.71s` | came back in a6088d3d2 |
-| `cli-store-task-write-form-ignored` | `src/lem/store/tasks.py:51` | `unit/store/test_store.py::test_store[c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes]` | `1486 passed, 8 warnings in 37.59s` | came back in a6088d3d2 |
-| `cli-store-task-worktree-unread-head-taken` | `src/lem/app/tasks/heads.py:50` | `unit/task/test_worktree.py::test_a_worktree_on_another_branch_or_on_the_base_is_refused_and_nothing_moves[detached]`, `unit/task/test_worktree.py::test_a_plain_folder_at_the_path_is_refused_with_no_fetch_no_branch_and_no_worktree` | `1486 passed, 8 warnings in 37.28s` | came back in a6088d3d2 |
-| `sal-load-read-not-utf8` | `src/lem/settings/files.py:68` | `unit/settings/test_load.py::test_a_file_that_is_not_utf8_is_refused_by_name[local]` | `1486 passed, 8 warnings in 37.26s` | came back in a6088d3d2 |
-| `sal-load-home-branch-any` | `src/lem/settings/personal.py:105` | `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[base-main-home]`, `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[land-agent-home]`, `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[protected-main-home]` | `1486 passed, 8 warnings in 36.11s` | came back in a6088d3d2 |
-| `sal-corrections-other-repo-queue` | `src/lem/addons/corrections/switch.py:47` | `unit/addons/flow/test_corrections.py::test_the_worker_sends_nothing_for_a_worktree_of_another_repository` | `1486 passed, 8 warnings in 39.15s` | came back in a6088d3d2 |
-| `sal-yes-tables-branch` | `src/lem/hooks/machine_yes.py:6` | `hooks/test_machine_yes.py::test_the_hooks_machine_tables_are_the_apps_tables_of_the_machine_alone` | `1486 passed, 8 warnings in 39.50s` | came back in a6088d3d2 |
+| `board-sessions-open-second-session` | `src/lem/app/sessions/opening.py:78` | `unit/sessions/test_sessions.py::test_sessions[C181-open]` | `1486 passed, 8 warnings in 39.15s` | came back in 305f8c4ab |
+| `board-sessions-talk-no-guard` | `src/lem/app/sessions/talking.py:97` | `unit/sessions/test_sessions.py::test_x079_the_copied_talk_writes_only_talk_md_in_the_state_folder` | `1486 passed, 8 warnings in 37.68s` | came back in 305f8c4ab |
+| `landing-merge-forge-behind-as-rule` | `src/lem/adapters/forge_gh_pulls.py:204` | `unit/landing/test_forge_merge_answers.py::test_forge_merge_answers_each_answer_has_its_result[behind]` | `1486 passed, 8 warnings in 39.29s` | came back in 305f8c4ab |
+| `landing-merge-owner-protected-base` | `src/lem/model/landing/merge_evidence.py:142` | `unit/landing/test_merge_evidence.py::test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold[a protected base]` | `1486 passed, 8 warnings in 36.61s` | came back in 305f8c4ab |
+| `landing-merge-front-lets-merger-by` | `src/lem/model/landing/merge_front.py:157` | `unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front[the merge agent's merge behind the front]` | `1486 passed, 8 warnings in 39.34s` | came back in 305f8c4ab |
+| `landing-green-holds-stopped-run` | `src/lem/model/landing/checks.py:122` | `unit/landing/green/test_checks.py::test_checks_hold[c009-stopped-run]` | `1486 passed, 8 warnings in 37.39s` | came back in 305f8c4ab |
+| `landing-green-carry-merged-for-reviewed` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-reviewed-merge-is-another-tree]` | `1486 passed, 8 warnings in 37.90s` | came back in 305f8c4ab |
+| `landing-green-carry-no-merge-taken` | `src/lem/model/landing/base.py:145` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-no-merge]` | `1486 passed, 8 warnings in 38.13s` | came back in 305f8c4ab |
+| `landing-green-proved-both-sides-wrong` | `src/lem/app/landing/pr_criteria.py:79` | `unit/landing/green/test_review.py::test_a_criterion_is_proved_only_by_a_red_base_and_a_green_tip[c015-fails-on-the-tip-passes-on-the-base]` | `1486 passed, 8 warnings in 37.32s` | came back in 305f8c4ab |
+| `landing-green-name-second-is-where` | `src/lem/model/landing/item_names.py:61` | `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `1486 passed, 8 warnings in 37.27s` | came back with its file, `unit/landing/test_filing_names.py`, in 305f8c4ab |
+| `landing-green-name-numbered-is-where` | `src/lem/model/landing/item_names.py:62` | `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[../../etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[/etc/passwd]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[C:\\Users\\x\\y.py:f]`, `unit/landing/test_filing_names.py::test_an_items_names_are_plain_file_names_in_the_backlog_folder[a/b]` | `1486 passed, 8 warnings in 37.21s` | came back with its file in 305f8c4ab |
+| `landing-green-bar-count-by-folder` | `src/lem/model/landing/review_form.py:187` | `unit/landing/test_review.py::test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold` | `1486 passed, 8 warnings in 39.93s` | came back in 305f8c4ab |
+| `criteria-asks-alone-writes-his-yes` | `src/lem/model/criteria/approve.py:148` | `unit/criteria/test_approve.py::test_a_failed_inbox_withdrawal_keeps_the_approval_and_the_withdrawal_due[alone]` | `1486 passed, 8 warnings in 37.75s` | came back in 305f8c4ab |
+| `criteria-asks-approval-replaces-nothing` | `src/lem/model/criteria/approve.py:104` | `unit/criteria/test_approve.py::test_criteria_approve[C100-second-approval]` | `1486 passed, 8 warnings in 38.10s` | came back in 305f8c4ab |
+| `criteria-asks-his-no-keeps-the-change` | `src/lem/model/asks/change_back.py:75` | `unit/criteria/test_change.py::test_criteria_change[C105-his-no-after-his-yes]` | `1486 passed, 8 warnings in 38.20s` | came back in 305f8c4ab |
+| `criteria-asks-his-yes-backs-the-change` | `src/lem/model/asks/change_back.py:49` | `unit/criteria/test_change.py::test_criteria_change[C105-his-no-after-his-yes]` | `1486 passed, 8 warnings in 37.57s` | came back in 305f8c4ab |
+| `criteria-asks-contract-mark-drops-case` | `src/lem/model/criteria/contract.py:33` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-case-step-moves-it]` | `1486 passed, 8 warnings in 36.43s` | came back in 305f8c4ab |
+| `criteria-asks-contract-mark-drops-sentence` | `src/lem/model/criteria/contract.py:33` | `unit/criteria/test_contract.py::test_the_contract_mark[a-changed-criterion-moves-it]` | `1486 passed, 8 warnings in 37.76s` | came back in 305f8c4ab |
+| `criteria-asks-breaker-document-not-kept` | `src/lem/app/decisions/breaker.py:71` | `unit/criteria/test_decisions.py::test_breaker[C103-document-under-its-number-and-one-hold]` | `1486 passed, 8 warnings in 36.80s` | came back in 305f8c4ab |
+| `criteria-asks-breaker-md-stays` | `src/lem/app/decisions/breaker.py:74` | `unit/criteria/test_decisions.py::test_breaker[C103-document-under-its-number-and-one-hold]` | `1486 passed, 8 warnings in 39.82s` | came back in 305f8c4ab |
+| `cli-store-task-returned-fault-exits-0` | `src/lem/cli/output.py:31` | `unit/cli/test_commands.py::test_cli[C203-returned-fault]` | `1486 passed, 8 warnings in 38.15s` | came back in 305f8c4ab |
+| `cli-store-task-wrong-call-exits-0` | `src/lem/cli/lazy.py:68` | `unit/cli/test_commands.py::test_cli[C203-wrong-call]` | `1486 passed, 8 warnings in 40.00s` | came back in 305f8c4ab |
+| `cli-store-task-create-no-read-back` | `src/lem/store/tasks.py:90` | `unit/store/test_store.py::test_store[c082_a_naive_time_is_a_fault_and_no_record_is_written]` | `1486 passed, 8 warnings in 36.71s` | came back in 305f8c4ab |
+| `cli-store-task-write-form-ignored` | `src/lem/store/tasks.py:51` | `unit/store/test_store.py::test_store[c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes]` | `1486 passed, 8 warnings in 37.59s` | came back in 305f8c4ab |
+| `cli-store-task-worktree-unread-head-taken` | `src/lem/app/tasks/heads.py:50` | `unit/task/test_worktree.py::test_a_worktree_on_another_branch_or_on_the_base_is_refused_and_nothing_moves[detached]`, `unit/task/test_worktree.py::test_a_plain_folder_at_the_path_is_refused_with_no_fetch_no_branch_and_no_worktree` | `1486 passed, 8 warnings in 37.28s` | came back in 305f8c4ab |
+| `sal-load-read-not-utf8` | `src/lem/settings/files.py:68` | `unit/settings/test_load.py::test_a_file_that_is_not_utf8_is_refused_by_name[local]` | `1486 passed, 8 warnings in 37.26s` | came back in 305f8c4ab |
+| `sal-load-home-branch-any` | `src/lem/settings/personal.py:105` | `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[base-main-home]`, `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[land-agent-home]`, `unit/settings/test_load.py::test_his_own_file_says_of_the_branch_only_that_the_merge_is_his[protected-main-home]` | `1486 passed, 8 warnings in 36.11s` | came back in 305f8c4ab |
+| `sal-corrections-other-repo-queue` | `src/lem/addons/corrections/switch.py:47` | `unit/addons/flow/test_corrections.py::test_the_worker_sends_nothing_for_a_worktree_of_another_repository` | `1486 passed, 8 warnings in 39.15s` | came back in 305f8c4ab |
+| `sal-yes-tables-branch` | `src/lem/hooks/machine_yes.py:6` | `hooks/test_machine_yes.py::test_the_hooks_machine_tables_are_the_apps_tables_of_the_machine_alone` | `1486 passed, 8 warnings in 39.50s` | came back in 305f8c4ab |
 | `sal-plugin-name` | `.claude-plugin/plugin.json:2` | `journeys/test_plugin_load.py::test_the_plugin_loads_its_skills_and_builder_its_hooks_fire_and_lem_reads_the_transcript` | `1486 passed, 8 warnings in 48.70s` | the kept journey `journeys/test_plugin_agents.py` fails on it, so nothing comes back |
-| `sal-board-raw-html` | `skills/lem/assets/vendor/board-app.js:47` | `browser/test_panel_screens.py::test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` | `1486 passed, 8 warnings in 44.22s` | came back in a6088d3d2 |
+| `sal-board-raw-html` | `skills/lem/assets/vendor/board-app.js:47` | `browser/test_panel_screens.py::test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` | `1486 passed, 8 warnings in 44.22s` | came back in 305f8c4ab |
 | `d27-github-standing` | `src/lem/model/landing/merge_asked.py:130` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.69s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
 | `d28-holder-alive` | `src/lem/app/landing/merge_mutex.py:29` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 37.34s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
 | `e02-older-standing` | `src/lem/app/criteria/answer_yes.py:60` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 36.88s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
@@ -639,23 +639,23 @@ alone. Each such input came back in a6088d3d2, but where the row says otherwise.
 | `b32-pr-who` | `src/lem/app/landing/pr_decisions.py:56` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 45.37s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
 | `h11-dismissed-is-yes` | `src/lem/app/asks/criteria_read.py:45` | none of the suite (the unprotected table) | `1486 passed, 8 warnings in 42.98s` | in the unprotected table: no test of the suite failed on it at 887ac9dae |
 
-**The breaks that no test of the five fast levels at a6d51bdd3 before the rebases fails.** These ran after `lem` ran
-again, in a probe at a6d51bdd3 before the rebases, the tip of the fix of review 2's findings then. Each ran then at
+**The breaks that no test of the five fast levels at d4d437c24 before the rebases fails.** These ran after `lem` ran
+again, in a probe at d4d437c24 before the rebases, the tip of the fix of review 2's findings then. Each ran then at
 a969e85d9 too, in a probe of the base, on the five fast levels whole: no case that the branch cut
 failed there, so nothing comes back for them. The last two ran there with their files of the
 journeys or of the release level (`holes.py`), whose cases failed and are kept, and at the tip with
 the same files (`holes-tip`), where those cases fail too.
 
-| Break | File and line | Last line at a6d51bdd3 | Last line at a969e85d9 | Why no input comes back |
+| Break | File and line | Last line at d4d437c24 | Last line at a969e85d9 | Why no input comes back |
 |---|---|---|---|---|
-| `t3-s15-follow-link` | `src/lem/store/retention/files.py:79` | `1619 passed, 8 warnings in 38.17s` | `1936 passed, 8 warnings in 37.24s` | in the unprotected table, by its run on 98cf227ae |
-| `t3-s25-inside-always` | `src/lem/store/retention/files.py:79` | `1619 passed, 8 warnings in 38.68s` | `1936 passed, 8 warnings in 40.06s` | in the unprotected table, by its run on 98cf227ae |
-| `t3-w04-branch-unrecorded` | `src/lem/app/tasks/worktree.py:67` | `1619 passed, 8 warnings in 39.57s` | `1936 passed, 8 warnings in 38.19s` | in the unprotected table, by its run on 98cf227ae |
-| `t3-u06-state-goes` | `src/lem/cli/uninstall/repos.py:117` | `1619 passed, 8 warnings in 37.34s` | `1936 passed, 8 warnings in 37.96s` | in the unprotected table, by its run on 98cf227ae |
-| `t3-se06-board-second-open` | `src/lem/board/acts/going.py:99` | `1619 passed, 8 warnings in 37.49s` | `1936 passed, 8 warnings in 39.46s` | in the unprotected table, by its run on 98cf227ae; the two rows of the review round that failed there failed on clean runs too, before 67f682a56 |
-| `t4-app-whole` | `src/lem/hooks/main.py:68` | `1619 passed, 8 warnings in 36.92s` | `1936 passed, 8 warnings in 38.40s` | `src/lem/hooks/main.py` changed since 98cf227ae (bb79ec641, a969e85d9); the case that failed on it there, `hooks/test_entry.py::test_a_hook_that_fails_and_an_app_that_is_not_whole_say_nothing_and_exit_0`, is kept and fails on `t11-app-exit` |
-| `t4-fence-notask` | `src/lem/hooks/load_fence.py:51` | `1619 passed, 8 warnings in 36.62s` | `1936 passed, 8 warnings in 37.92s` | in the unprotected table, by its run on 98cf227ae |
-| `t4-thread-camel` | `src/lem/ports/plannotator_threads.py:35` | `1619 passed, 8 warnings in 38.68s` | `1936 passed, 8 warnings in 38.77s` | in the unprotected table, by its run on 98cf227ae; the kept real journey `journeys/test_real_inbox_and_terminal.py::test_plannotator_real[C178]` fails on it |
+| `t3-s15-follow-link` | `src/lem/store/retention/files.py:79` | `1619 passed, 8 warnings in 38.17s` | `1936 passed, 8 warnings in 37.24s` | in the unprotected table, by its run on ce20d57fb |
+| `t3-s25-inside-always` | `src/lem/store/retention/files.py:79` | `1619 passed, 8 warnings in 38.68s` | `1936 passed, 8 warnings in 40.06s` | in the unprotected table, by its run on ce20d57fb |
+| `t3-w04-branch-unrecorded` | `src/lem/app/tasks/worktree.py:67` | `1619 passed, 8 warnings in 39.57s` | `1936 passed, 8 warnings in 38.19s` | in the unprotected table, by its run on ce20d57fb |
+| `t3-u06-state-goes` | `src/lem/cli/uninstall/repos.py:117` | `1619 passed, 8 warnings in 37.34s` | `1936 passed, 8 warnings in 37.96s` | in the unprotected table, by its run on ce20d57fb |
+| `t3-se06-board-second-open` | `src/lem/board/acts/going.py:99` | `1619 passed, 8 warnings in 37.49s` | `1936 passed, 8 warnings in 39.46s` | in the unprotected table, by its run on ce20d57fb; the two rows of the review round that failed there failed on clean runs too, before 67f682a56 |
+| `t4-app-whole` | `src/lem/hooks/main.py:68` | `1619 passed, 8 warnings in 36.92s` | `1936 passed, 8 warnings in 38.40s` | `src/lem/hooks/main.py` changed since ce20d57fb (bb79ec641, a969e85d9); the case that failed on it there, `hooks/test_entry.py::test_a_hook_that_fails_and_an_app_that_is_not_whole_say_nothing_and_exit_0`, is kept and fails on `t11-app-exit` |
+| `t4-fence-notask` | `src/lem/hooks/load_fence.py:51` | `1619 passed, 8 warnings in 36.62s` | `1936 passed, 8 warnings in 37.92s` | in the unprotected table, by its run on ce20d57fb |
+| `t4-thread-camel` | `src/lem/ports/plannotator_threads.py:35` | `1619 passed, 8 warnings in 38.68s` | `1936 passed, 8 warnings in 38.77s` | in the unprotected table, by its run on ce20d57fb; the kept real journey `journeys/test_real_inbox_and_terminal.py::test_plannotator_real[C178]` fails on it |
 | `t4-pr-lay-all` | `src/lem/app/landing/checks_red_run.py:332` | `1619 passed, 8 warnings in 37.39s` | `6 failed, 1937 passed, 8 warnings in 45.99s` | the kept landing journeys fail on it at the tip: `t4-pr-lay-all-with-extra`, 6 failed |
 | `t4-thread-camel-real` | `src/lem/ports/plannotator_threads.py:35` | `1619 passed, 8 warnings in 37.55s` | `1936 passed, 8 warnings in 38.22s` | the same break as `t4-thread-camel`; the kept real journey C178 fails on it (the unprotected table), not run again, since it reads the owner's real Inbox |
 | `t4-pkg-hooks` | `pyproject.toml:128` | `1619 passed, 8 warnings in 37.14s` | `1 failed, 1936 passed, 8 warnings in 39.80s` | the kept release case `release/test_package.py::test_both_archives_contain_the_plugin_files_and_the_wheel_its_commands` fails on it at the tip: `t4-pkg-hooks-with-extra` |
@@ -663,7 +663,7 @@ the same files (`holes-tip`), where those cases fail too.
 **The lens-holes read of 2026-12-13.** An independent read of the 466 inputs the branch cut,
 asked for by the owner beside decision 20, broke the place each input guards and ran the tests of
 the branch on it. It found 136 inputs that alone fail on a break of a topic. Each came back in
-a6088d3d2. Its table is in the task's folder outside git; the breaks it ran, by its words, are
+305f8c4ab. Its table is in the task's folder outside git; the breaks it ran, by its words, are
 these, with the seven of this repair's runs last:
 
 | Input | Its file | The break | Where |
@@ -1388,10 +1388,10 @@ break failed only this case (`1 failed, 15 passed in 76.90s`). The break of the 
 ## The breaks of review 1 after the rebase
 
 Review 1 of the branch rebased onto 001a4087b (must-fix 1 to 3) and the lens-holes check of its tip
-06d183429 before the rebases (`.claude/reviews/2026-12-13/lens-holes/report-2.md` in the main checkout) named
+3f480359d before the rebases (`.claude/reviews/2026-12-13/lens-holes/report-2.md` in the main checkout) named
 narrower breaks than the ones the record's `the same break as` lines had read: each fails a cut
-input and no kept case of the five fast levels. The five inputs came back in b835b86e2, and each
-break ran from a probe at b835b86e2 before the rebases (`lem probe add`), on the five fast levels whole, by the line
+input and no kept case of the five fast levels. The five inputs came back in 2e5026ff5, and each
+break ran from a probe at 2e5026ff5 before the rebases (`lem probe add`), on the five fast levels whole, by the line
 of "How each break ran" with absolute paths and `LEM_SERVE=off`, the file written back after each.
 The clean run first: `1669 passed, 8 warnings in 60.29s (0:01:00)`.
 
@@ -1418,7 +1418,7 @@ and four rows of
 fail on it (`6 failed, 1663 passed, 8 warnings in 51.25s`), so the record no longer says that only
 the row catches it.
 
-The breaks of record lines 62 and 64 ran from a probe at cbe4086f0 before the rebases, the same way (clean
+The breaks of record lines 62 and 64 ran from a probe at 7fa36f272 before the rebases, the same way (clean
 `1669 passed, 8 warnings in 41.91s`), so the record no longer says that their rows alone catch them:
 
 | Break | File and line | Failed | Last line |
@@ -1440,7 +1440,7 @@ purpose, and no case comes back for it.
 The two rows of `tests/hooks/test_versions.py::test_the_line_names_the_half_behind_with_its_update`
 that the read cut as the same break as `test_on_two_versions_only_session_start_runs_and_it_gets_the_line`,
 a case 9eae02268 took out, were read again on 2026-12-13. Each row's break ran from a probe at the
-rebased tip 0077cef37 before the rebases (`lem probe add`), on the five fast levels whole, by the line of "How each
+rebased tip 51a77b3e5 before the rebases (`lem probe add`), on the five fast levels whole, by the line of "How each
 break ran" with absolute paths and `LEM_SERVE=off`, and the file was written back after each. The
 row itself ran from main's copy of the file, beside it in the probe and removed after. The clean
 run first: `1695 passed, 8 warnings in 58.49s`.
@@ -1450,20 +1450,20 @@ run first: `1695 passed, 8 warnings in 58.49s`.
 | `rb-plugin-behind-names-app-update`: `{APP_UPDATE}` for `{update}` in the line of a plugin behind | `src/lem/hooks/versions.py:166` `ordered` | none: `1695 passed, 8 warnings in 43.04s` | `[older-plugin]` fails: `1 failed, 2 passed in 0.08s` |
 | `rb-one-version-gets-a-line`: the two returns of None for one version deleted | `src/lem/hooks/versions.py:141` `behind` | `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git`: `1 failed, 1694 passed, 8 warnings in 41.79s` | `[one-version]` fails: `1 failed, 2 passed in 0.07s` |
 
-The row `older-plugin` alone catches its break, so it came back in 41b6fd6a8. The row
+The row `older-plugin` alone catches its break, so it came back in 42ecc0415. The row
 `one-version` stays cut: a test of `before.tsv` fails on its break.
 
 ## The breaks of review 2 after the rebase
 
 Review 2 of the branch rebased onto 9277805515b (`reviews/review-2.md` in the task directory,
-must-fix 2 and 3) and the lens-holes check of its tip ae4c1adc6 before the rebases
+must-fix 2 and 3) and the lens-holes check of its tip 5f777b52c before the rebases
 (`.claude/reviews/2026-12-13/lens-holes/report-3.md` in the main checkout) named three breaks that
 fail a cut input and no kept case of the five fast levels. The two inputs came back from the base
-in 59fdcb4b9: the row `open` of
+in 1b96fbf8b: the row `open` of
 `tests/unit/cli/test_uninstall_guards.py::test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed`
 with its setup, and
 `tests/unit/landing/test_merge_reconcile.py::test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing`.
-Each break ran from a probe at 59fdcb4b9 before the rebases, on the branch rebased onto a5b1d090d (`lem probe add`), on the five fast levels whole, by the
+Each break ran from a probe at 1b96fbf8b before the rebases, on the branch rebased onto a5b1d090d (`lem probe add`), on the five fast levels whole, by the
 line of "How each break ran" with absolute paths and `LEM_SERVE=off`, and the file was written
 back after each. The clean run first: `1775 passed, 8 warnings in 69.28s (0:01:09)`.
 
@@ -1485,15 +1485,15 @@ row `open` too: `computer.emptied` then refuses the worktrees folder that still 
 task's worktree, and the state stays. The break `r2-open-state-removed` keeps the guard over
 `emptied` and lets the removal of the state past it.
 
-## The breaks of the read of c04004640
+## The breaks of the read of 2ac7c58c1
 
-The read of the range `7ccdaf2b9..c04004640`, the branch before the rebases, which the review did not record because `main` moved
+The read of the range `7ccdaf2b9..2ac7c58c1`, the branch before the rebases, which the review did not record because `main` moved
 under it (`reviews/review-3-of-12bdf8ec9.md` in the task directory, must-fix 1 and 2), named two breaks that fail a cut row and no kept case of the five fast levels. The rows
-came back from the base 604181197 in 57d0fa5f4: `c023-the-text-before-the-recorded-change` of
+came back from the base 604181197 in e6bf1395b: `c023-the-text-before-the-recorded-change` of
 `tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`,
 and `c013-must-fix-beside-a-stale-review` of
 `tests/unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key`,
-the one row of that function now. Each break ran from a probe at a67907d5a before the rebases, on the branch rebased
+the one row of that function now. Each break ran from a probe at f5730f221 before the rebases, on the branch rebased
 onto 604181197 (`lem probe add`), whose `tests/` were the tip's then, on the five fast levels whole, by
 the line of "How each break ran" with absolute paths and `LEM_SERVE=off`, and the file was written
 back after each. The clean run first: `1777 passed, 8 warnings in 68.47s (0:01:08)`.
@@ -1507,14 +1507,14 @@ Each break fails only the row that came back, so each row is the one fast catche
 
 ## The breaks of review 3
 
-Review 3 of the range `604181197..1c3efe9ae`, the branch before the rebases (`reviews/review-3.md` in the task directory,
+Review 3 of the range `604181197..638639361`, the branch before the rebases (`reviews/review-3.md` in the task directory,
 must-fix 1) named one break that fails two cut rows and no kept case of the five fast levels. The
-rows came back from the base 604181197 in a37153a56: `c007-carry-on-another-base` and
+rows came back from the base 604181197 in 158883a64: `c007-carry-on-another-base` and
 `c007-carry-on-another-tip` of
 `tests/unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed`.
 The named catcher, `tests/unit/landing/test_carry.py::test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase`,
 builds its record with no reviewed tip, the form of an older record, so it passes on the break.
-The review ran the break in its throwaway clone at 1c3efe9ae before the rebases, with the base's copy of the file
+The review ran the break in its throwaway clone at 638639361 before the rebases, with the base's copy of the file
 beside the five fast levels; the results below are its own.
 
 | Break | File and line | Failed | Last line |
@@ -1525,19 +1525,19 @@ The break fails only the two rows that came back, so they are its one fast catch
 
 ## The breaks of review 4
 
-Review 4 of the range `ec45fdb91..5252a4ed6`, the branch before the rebases (`reviews/review-4.md` in the task directory,
+Review 4 of the range `ec45fdb91..a8548a4b1`, the branch before the rebases (`reviews/review-4.md` in the task directory,
 must-fix 1 and 2) named three breaks, each of which fails one cut row and no kept case of the five
-fast levels. The rows came back from the base ec45fdb91 in ddec24662: `his own word behind the
+fast levels. The rows came back from the base ec45fdb91 in e35a6491b: `his own word behind the
 front` of
 `tests/unit/landing/test_merge_line.py::test_merge_line_every_other_merge_waits_for_the_front`,
 `c007-newer-review-of-another-tip` of
 `tests/unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed`,
 and `c005-held-with-its-reason` of
 `tests/unit/landing/green/test_review.py::test_a_review_form_with_no_bar_list_or_too_few_must_fix_is_refused`.
-The review ran the three breaks together in its throwaway clone at 5252a4ed6 before the rebases, with the base's copy
+The review ran the three breaks together in its throwaway clone at a8548a4b1 before the rebases, with the base's copy
 of the two files beside the five fast levels: `3 failed, 1855 passed, 1 warning in 231.88s`, the
 three cut rows, and `tests/journeys` whole: `86 passed in 499.56s`. Then the three breaks ran
-together again from a probe at ddec24662 before the rebases (`lem probe add`), on the files of the rows and of their
+together again from a probe at e35a6491b before the rebases (`lem probe add`), on the files of the rows and of their
 named catchers (`tests/unit/landing/green/test_review.py tests/unit/landing/test_merge_line.py
 tests/unit/landing/test_carry.py tests/unit/landing/test_review.py`), and the files were written
 back after the run.
@@ -1561,12 +1561,12 @@ the repairs of review 2 and review 4: `open` of `test_the_state_stays_when_its_t
 `test_reconcile_a_merge_into_another_base_keeps_the_task_open_and_cleans_nothing`,
 `c013-must-fix-beside-a-stale-review`, `c007-newer-review-of-another-tip`,
 `c005-held-with-its-reason` and `his own word behind the front`. The other 56 came back word for
-word from the base b8e9af98e in 6c50f6d6e, with the imports and helpers they need: the files
+word from the base b8e9af98e in b1e6ff895, with the imports and helpers they need: the files
 `tests/contract/test_git_acts.py`, `tests/unit/criteria/test_approve.py`,
 `tests/unit/landing/test_forge_merge_answers.py`, `tests/unit/landing/test_merge_evidence.py` and
 `tests/unit/board/duties/world.py` whole, and the rows alone in the other files.
 
-Each break ran in a probe at 6c50f6d6e before the rebases (`lem probe add`, removed after the
+Each break ran in a probe at b1e6ff895 before the rebases (`lem probe add`, removed after the
 runs): the row alone on the clean code, then the row on the code with the break, then `git
 checkout` of the broken file. Each of the 62 rows passes on the clean code and fails under its
 break. The first try of the break of `refs/heads/main:.lem/settings.toml` returned no bytes where
@@ -1643,14 +1643,14 @@ repair ("The breaks of review 5").
 
 ## The breaks of review 5
 
-Review 5 of the range `b1886f72d..5f2b9a520` (`reviews/review-5.md` in the task directory,
+Review 5 of the range `b1886f72d..080e9b7c2` (`reviews/review-5.md` in the task directory,
 must-fix 1 to 3) named three breaks of a topic that fail four cut rows and no kept case of the
 five fast levels, and the lens-holes read 4 had by then marked eight more rows `HOLE` than the 62
 of the part before (`holes-4.tsv`, 70 rows `HOLE`; its `status.txt` still says `partial`). Three
 of the eight were back on the branch already: `c007-carry-on-another-base` and
-`c007-carry-on-another-tip` by review 3 (a37153a56), and `c023-the-text-before-the-recorded-change`
-by the read of c04004640 (57d0fa5f4). The seven others came back word for word from the base
-b1886f72d in 1ee456ada: `refs/heads/main` of
+`c007-carry-on-another-tip` by review 3 (158883a64), and `c023-the-text-before-the-recorded-change`
+by the read of 2ac7c58c1 (e6bf1395b). The seven others came back word for word from the base
+b1886f72d in 9d0855ab4: `refs/heads/main` of
 `tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused`,
 `X033-typed-withdraws` of `tests/unit/asks/test_questions.py::test_questions` with its helpers
 `typed_withdraws` and `withdrawals` (the file whole), `his word` and `his standing merge` of
@@ -1660,7 +1660,7 @@ with the import of `BY_OWNER`, `c019-one-verdict-for-each-test` and
 `tests/unit/landing/green/test_proof.py::test_proof_verdict`, and `c023-the-recorded-change` of
 `tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`.
 
-Each break ran in a probe at 1ee456ada (`lem probe add`, removed after the runs), by its row with
+Each break ran in a probe at 9d0855ab4 (`lem probe add`, removed after the runs), by its row with
 the probe's `.venv/bin/python -I -B -m pytest -q -p no:cacheprovider` and `LEM_SERVE=off`: the
 seven rows together on the clean code (`7 passed in 1.53s`), then each break's rows on the code
 with the break, then the broken file written back from its clean copy. The breaks of the three
@@ -1682,12 +1682,12 @@ and its line in the record names both.
 
 ## The breaks of review 6
 
-Review 6 of the range `54ed8bbdf..3c16c35ea` (`reviews/review-6.md` in the task directory,
+Review 6 of the range `54ed8bbdf..a6e168ef7` (`reviews/review-6.md` in the task directory,
 must-fix 2 to 5, and should 2) named breaks of a topic that fail cut rows and cases and no kept
 case of the five fast levels or of the journeys, and the lens-holes read 4 had by then marked 86
 rows `HOLE` (`holes-4.tsv` as it stood at 18:51 on 2026-12-14; its `status.txt` still says
 `partial`). Of those 86, 71 were on the branch already, `feature-report-notes-merges` among them.
-The other 15 came back word for word from the base 54ed8bbdf in cd07f2da0, with the two journey
+The other 15 came back word for word from the base 54ed8bbdf in fe70c7661, with the two journey
 cases of review 6:
 
 - `main-pushes`, `stable-pushes`, `stable-deletes` and `stable-merges` of
@@ -1712,7 +1712,7 @@ cases of review 6:
   `tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one` with
   `OWNER_NOTES` and `OWNER_WIP` (must-fix 5); both files whole.
 
-Each break ran in a probe at cd07f2da0 (`lem probe add`, removed after the runs), with the probe's
+Each break ran in a probe at fe70c7661 (`lem probe add`, removed after the runs), with the probe's
 `.venv/bin/python -I -B -m pytest -q -p no:cacheprovider` and `LEM_SERVE=off`, and each broken
 file written back from its clean copy after its run. First each break alone: its row on the clean
 code, its row with the break, and the row's file whole with the break. Then all the breaks at once,
@@ -1751,12 +1751,12 @@ read's verdict, and its line in the record names the break.
 
 ## The breaks of review 7
 
-Review 7 of the range `bb28670bf..120d606bd` (`reviews/review-7.md` in the task directory,
+Review 7 of the range `bb28670bf..598ebf247` (`reviews/review-7.md` in the task directory,
 must-fix 2) named a break of a topic that fails a cut browser case and no kept case of the five
 fast levels or of the browser level, and the lens-holes read 4, done by then with 90 rows `HOLE`
 (`holes-4.tsv`, its `status.txt` saying `Done`), had two more rows still cut. Of the 90, 88 were on
 the branch already. The case and the two rows came back word for word from the base bb28670bf in
-a20603cd1:
+6e5b6ae98:
 
 - `tests/browser/test_board_screens.py::test_each_card_stands_in_its_column_and_a_write_moves_one_with_its_panel_open`
   with `MOVED`, `live` and `written`, the fixture `tests/fixtures/board/columns.py`, `kind` and
@@ -1767,7 +1767,7 @@ a20603cd1:
 - `main-deletes` of
   `tests/unit/landing/test_git_acts.py::test_invariants_refuse_the_protected_branches_and_the_base_outside_its_merge`.
 
-Each break ran in a probe at a20603cd1 (`lem probe add`, removed after the runs), with the probe's
+Each break ran in a probe at 6e5b6ae98 (`lem probe add`, removed after the runs), with the probe's
 `.venv/bin/python -I -B -m pytest -q -p no:cacheprovider` and `LEM_SERVE=off`, and each broken
 file written back from its clean text after its run. First each break alone: the two rows on the
 clean code (`2 passed in 0.65s`), each row with its break, and the row's file whole with the break.
@@ -1782,7 +1782,7 @@ too; the form of the table keeps the read's words, a first review.
 
 | Row | Break | File and line | Failed alone | The row's file with the break |
 |---|---|---|---|---|
-| the board's columns (BR2) | the column `checks` keeps only the tasks whose status is `landing`, so each ready task leaves the board, against the ruling that the board is a view with one row for each task (topic 6; review 7, must-fix 2) | `src/lem/board/views/kanban_order.py:60` `ordered` | passed clean in the task's worktree (`61 passed` with the two unit files) | `1 failed, 4 passed in 187.62s`, at line 111 of the file at a20603cd1, which waits for `MOVED`, `export-notes`, in the column `checks` after the case writes it `ready` |
+| the board's columns (BR2) | the column `checks` keeps only the tasks whose status is `landing`, so each ready task leaves the board, against the ruling that the board is a view with one row for each task (topic 6; review 7, must-fix 2) | `src/lem/board/views/kanban_order.py:60` `ordered` | passed clean in the task's worktree (`61 passed` with the two unit files) | `1 failed, 4 passed in 187.62s`, at line 111 of the file at 6e5b6ae98, which waits for `MOVED`, `export-notes`, in the column `checks` after the case writes it `ready` |
 | `c005-empty-list` | `bar_listed` is true only when the list of lowered bars holds one, a finding outside the change is listed, or an earlier review is on record, so a first review with an empty list and no finding outside records no list, and the record loses the reviewer's answer (topic 5) | `src/lem/model/landing/review.py:238` `decide` | `1 failed in 0.45s` | `1 failed, 34 passed in 0.55s` |
 | `main-deletes` | the base's check is skipped for a delete when the protected list names a branch with no slash, so Lem deletes the base in a project that protects `stable` (topic 2) | `src/lem/model/landing/invariants.py:31` `protected` | `1 failed in 0.57s` | `1 failed, 20 passed in 0.82s` |
 
@@ -1792,7 +1792,7 @@ gave `13 passed`.
 
 ## The rows of review 8 and the owner's repair
 
-Review 8, of 3b5c87cf3 on the base bb28670bf, found that the rows `C196` and `X086-oserror` of
+Review 8, of af8586641 on the base bb28670bf, found that the rows `C196` and `X086-oserror` of
 `tests/unit/board/duties/test_server_contract.py::test_duties` alone catch a break of a topic
 (must-fix 1): its two breaks, both at once, failed no kept case of the five fast levels
 (`1972 passed, 8 warnings`) and failed those rows and `X086-runtimeerror` of the base's file
@@ -1801,8 +1801,8 @@ of the Inbox look wins over the edit of `main` that the rebase's resolution had 
 rows come back from bb28670bf, which holds that edit.
 
 The two breaks ran again in a probe (`lem probe add`, removed after the runs) with the branch's
-tree on bb28670bf, before the rebases onto 3f7c77949 and 430149347, at the commit that is
-049c3ae2b on the branch now, with the probe's `.venv/bin/python -I -B -m pytest -q -p no:cacheprovider` and
+tree on bb28670bf, before the rebases onto 3f7c77949, 430149347 and 3848ebe9e, at the commit that is
+b799b9e24 on the branch now, with the probe's `.venv/bin/python -I -B -m pytest -q -p no:cacheprovider` and
 `LEM_SERVE=off`, and each broken file written back from its clean text after its run. The file
 clean gave `15 passed`; with the `return` after a failed duty in `src/lem/board/duties/runner.py`
 `ticked` alone, `1 failed, 14 passed`, the row `C196`; with `except (Fault, Refusal)` in the place
@@ -1827,35 +1827,35 @@ review 8's two.
 
 | File | Rows and cases | Back in |
 |---|---|---|
-| `tests/browser/test_board_screens.py` | `test_the_index_lists_each_workspace_once_and_links_to_its_board` (BR1); `test_each_card_stands_in_its_column_and_a_write_moves_one_with_its_panel_open` (BR2) | 049c3ae2b; BR2 in a20603cd1 |
-| `tests/browser/test_panel_screens.py` | `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` (back in a6088d3d2); `test_the_overview_keeps_its_task_through_an_outage_and_catches_up_by_its_stream` (BR7), with `ROUNDING` of `tests/browser/board_ui.py` | 049c3ae2b |
-| `tests/hooks/test_entry.py` | `test_a_selector_lem_has_not_says_nothing` | 049c3ae2b |
-| `tests/unit/addons/flow/test_corrections.py` | `test_a_request_of_32000_bytes_goes_to_jev_and_one_byte_more_is_queued_unjudged`, rows `32000-True` and `32001-False`; `test_a_time_out_of_jev_is_one_line_of_the_log_and_queues_nothing` | 049c3ae2b |
-| `tests/unit/asks/test_inbox_wakes.py` | `test_inbox[C175-status]` | 049c3ae2b |
-| `tests/unit/board/duties/test_merge_duty.py` | rows `a conflict at the proposed tip`, `a merge call on record`, `his park` and `the server runs another task's merge` | 049c3ae2b |
-| `tests/unit/board/duties/test_server_contract.py` | rows `C196`, `X086-oserror` and `X086-runtimeerror` | 049c3ae2b |
-| `tests/unit/board/service/test_read_contract.py` | `test_a_task_file_reaches_no_file_outside_the_task`, rows `absolute`, `dot-dot`, `link` and `plain` | 049c3ae2b |
-| `tests/unit/board/test_server_start.py` | rows `another-install-at-the-same-release` and `the-same-install-with-the-same-code-and-settings` of `test_replaces` | 049c3ae2b |
-| `tests/unit/cli/test_agent_commands.py` | `test_each_command_in_the_skills_and_agent_definitions_parses`, with `ROOT`, `lines_in` and its readers of `tests/unit/cli/reading.py` and `complete` of `tests/unit/cli/parsing.py` | 049c3ae2b |
-| `tests/unit/criteria/test_contract.py` | row `spaces-and-a-test-line-keep-it` | 049c3ae2b |
-| `tests/unit/criteria/test_decisions.py` | row `C104-proposal-after-his-help` of `test_breaker` | 049c3ae2b |
-| `tests/unit/landing/green/test_checks.py` | rows `c018-same-inputs-and-digest`, `c023-other-spaces-only`, `c023-the-approved`, `c009-moved-base-no-strict-rule` and `c009-same-tip-and-inputs` | 049c3ae2b |
-| `tests/unit/landing/green/test_proof.py` | rows `c019-the-same-line-two-times-one-verdict`, `c020-no-proof-and-no-verdict` and `c021-other-words-of-the-output` | 049c3ae2b |
-| `tests/unit/landing/green/test_review.py` | row `c007-same-tip-no-rebase` | 049c3ae2b |
-| `tests/unit/landing/test_git_acts.py` | rows `docs-fix-the-login-deletes`, `docs-fix-the-login-merges`, `docs-fix-the-login-pushes` and `main-merges` of the invariants; row `main-checkout` of the base's checkout | 049c3ae2b |
-| `tests/unit/landing/test_merge_authority.py` | `test_merge_authority_with_no_reason_the_merge_agent_merges`; `test_with_his_own_files_unread_the_same_merge_reaches_the_forge` | 049c3ae2b |
-| `tests/unit/landing/test_merge_calls.py` | rows `none on record` and `his word for the call's moment and commit` | 049c3ae2b |
-| `tests/unit/landing/test_merge_lock.py` | `test_merge_lock_a_holder_whose_process_died_reads_as_none` | 049c3ae2b |
-| `tests/unit/landing/test_tool_answers.py` | rows `agtermctl-absent`, `agtermctl-sleeps`, `plannotator-absent`, `plannotator-sleeps`, `tracker-absent` and `tracker-sleeps` | 049c3ae2b |
+| `tests/browser/test_board_screens.py` | `test_the_index_lists_each_workspace_once_and_links_to_its_board` (BR1); `test_each_card_stands_in_its_column_and_a_write_moves_one_with_its_panel_open` (BR2) | b799b9e24; BR2 in 6e5b6ae98 |
+| `tests/browser/test_panel_screens.py` | `test_the_artifacts_map_each_file_and_show_its_raw_html_as_text` (back in 305f8c4ab); `test_the_overview_keeps_its_task_through_an_outage_and_catches_up_by_its_stream` (BR7), with `ROUNDING` of `tests/browser/board_ui.py` | b799b9e24 |
+| `tests/hooks/test_entry.py` | `test_a_selector_lem_has_not_says_nothing` | b799b9e24 |
+| `tests/unit/addons/flow/test_corrections.py` | `test_a_request_of_32000_bytes_goes_to_jev_and_one_byte_more_is_queued_unjudged`, rows `32000-True` and `32001-False`; `test_a_time_out_of_jev_is_one_line_of_the_log_and_queues_nothing` | b799b9e24 |
+| `tests/unit/asks/test_inbox_wakes.py` | `test_inbox[C175-status]` | b799b9e24 |
+| `tests/unit/board/duties/test_merge_duty.py` | rows `a conflict at the proposed tip`, `a merge call on record`, `his park` and `the server runs another task's merge` | b799b9e24 |
+| `tests/unit/board/duties/test_server_contract.py` | rows `C196`, `X086-oserror` and `X086-runtimeerror` | b799b9e24 |
+| `tests/unit/board/service/test_read_contract.py` | `test_a_task_file_reaches_no_file_outside_the_task`, rows `absolute`, `dot-dot`, `link` and `plain` | b799b9e24 |
+| `tests/unit/board/test_server_start.py` | rows `another-install-at-the-same-release` and `the-same-install-with-the-same-code-and-settings` of `test_replaces` | b799b9e24 |
+| `tests/unit/cli/test_agent_commands.py` | `test_each_command_in_the_skills_and_agent_definitions_parses`, with `ROOT`, `lines_in` and its readers of `tests/unit/cli/reading.py` and `complete` of `tests/unit/cli/parsing.py` | b799b9e24 |
+| `tests/unit/criteria/test_contract.py` | row `spaces-and-a-test-line-keep-it` | b799b9e24 |
+| `tests/unit/criteria/test_decisions.py` | row `C104-proposal-after-his-help` of `test_breaker` | b799b9e24 |
+| `tests/unit/landing/green/test_checks.py` | rows `c018-same-inputs-and-digest`, `c023-other-spaces-only`, `c023-the-approved`, `c009-moved-base-no-strict-rule` and `c009-same-tip-and-inputs` | b799b9e24 |
+| `tests/unit/landing/green/test_proof.py` | rows `c019-the-same-line-two-times-one-verdict`, `c020-no-proof-and-no-verdict` and `c021-other-words-of-the-output` | b799b9e24 |
+| `tests/unit/landing/green/test_review.py` | row `c007-same-tip-no-rebase` | b799b9e24 |
+| `tests/unit/landing/test_git_acts.py` | rows `docs-fix-the-login-deletes`, `docs-fix-the-login-merges`, `docs-fix-the-login-pushes` and `main-merges` of the invariants; row `main-checkout` of the base's checkout | b799b9e24 |
+| `tests/unit/landing/test_merge_authority.py` | `test_merge_authority_with_no_reason_the_merge_agent_merges`; `test_with_his_own_files_unread_the_same_merge_reaches_the_forge` | b799b9e24 |
+| `tests/unit/landing/test_merge_calls.py` | rows `none on record` and `his word for the call's moment and commit` | b799b9e24 |
+| `tests/unit/landing/test_merge_lock.py` | `test_merge_lock_a_holder_whose_process_died_reads_as_none` | b799b9e24 |
+| `tests/unit/landing/test_tool_answers.py` | rows `agtermctl-absent`, `agtermctl-sleeps`, `plannotator-absent`, `plannotator-sleeps`, `tracker-absent` and `tracker-sleeps` | b799b9e24 |
 
 Each file of the table ran clean in the task's worktree before the commit, with the text it has
-in 049c3ae2b: the unit and hooks files, with `tests/unit/cli/test_commands.py` and
+in b799b9e24: the unit and hooks files, with `tests/unit/cli/test_commands.py` and
 `tests/journeys/test_skeleton.py`, which read `tests/unit/cli/reading.py` and `parsing.py` too,
 `323 passed, 1 warning in 249.59s`; the two browser files, `10 passed in 51.30s`.
 
 ## The breaks of review 9 and the owner's repair at round 11
 
-Review 9, of 3ffd6e78e on the base 430149347, found that
+Review 9, of 3469dcb36 on the base 430149347, found that
 `tests/journeys/test_plugin_load.py::test_the_plugin_loads_its_skills_and_builder_its_hooks_fire_and_lem_reads_the_transcript`
 alone catches a break of topic 6 (must-fix 1). The owner's repair at round 11 then asked for a
 break of each other test that `check_record.py` gives as removed, and of each row or case that a
@@ -1867,8 +1867,9 @@ rows that the lens-holes read cut for no topic after a read alone, with no break
 their break gives.
 
 Each break ran alone in a probe at 430149347 (`lem probe add --at`, removed after the runs),
-whose `src/` is the branch's (`git diff --quiet 430149347 HEAD -- src skills agents
-.claude-plugin hooks` exits 0) and whose `tests/` hold every cut case. The five fast levels ran by
+whose `src/` was the branch's before the rebase onto 3848ebe9e (no commit of the branch changes
+a file there: `git diff --quiet 3848ebe9e HEAD -- src skills agents .claude-plugin hooks` exits
+0, as it did against 430149347 then) and whose `tests/` hold every cut case. The five fast levels ran by
 the test entry, `.venv/bin/python -I -B tests --level LEVEL`, with `LEM_SERVE=off`, through `lem
 fence`, and the break was written back from its clean text after the run (`git status --short`
 empty). Clean, they gave unit `collected 1993, passed 1993`, model 33, histories 16, contract 109
@@ -1889,7 +1890,7 @@ and hooks 69 passed. A case that fails and is not on the branch is a cut one; ea
 | no item-only commit carries the checks: `items_from` made always False | `src/lem/model/landing/world.py:150` | `test_only_a_commit_of_the_filed_items_carries_the_checks[x014-an-item-only-commit]` | unit `passed 1976, failed 17`; contract `passed 108, failed 1`, this row | `unit/landing/test_carry.py::test_only_git_proof_of_filed_items_extends_the_resolution_carry` and 16 more of the unit level | back from 430149347 by the list, no topic of its own |
 | the hook takes `collect = 'yes'` for the machine's yes | `src/lem/hooks/machine_yes.py:18` | `test_the_hook_and_the_app_say_yes_to_the_same_machine_files[collect-as-a-word]` | unit `passed 1992, failed 1`; hooks `passed 68, failed 1`, this row | `unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem` | stays cut |
 | `behind` gives a line for one version: its two `return None` made `pass` | `src/lem/hooks/versions.py:142` and `:145` | `test_the_line_names_the_half_behind_with_its_update[one-version]` | unit `passed 1992, failed 1`; hooks `passed 68, failed 1`, this row | `unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git` | stays cut |
-| the read's `d28-holder-alive`: a dead holder of the merge lock reads as alive (review 9, should 2) | `src/lem/app/landing/merge_mutex.py:29` | none | unit `passed 1992, failed 1` | `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`, back in 049c3ae2b | leaves the list of parts that no kept test fails on |
+| the read's `d28-holder-alive`: a dead holder of the merge lock reads as alive (review 9, should 2) | `src/lem/app/landing/merge_mutex.py:29` | none | unit `passed 1992, failed 1` | `unit/landing/test_merge_lock.py::test_merge_lock_a_holder_whose_process_died_reads_as_none`, back in b799b9e24 | leaves the list of parts that no kept test fails on |
 
 No break ran for these:
 

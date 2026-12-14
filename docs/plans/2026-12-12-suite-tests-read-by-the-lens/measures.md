@@ -31,8 +31,8 @@ changes what pytest collects.
 
 Counted on 2026-12-12 in the task's worktree before the rebases, when the branch stood on
 887ac9dae and its `tests/` were the base's (`git diff --stat 887ac9dae HEAD -- tests` printed
-nothing): the commits on 887ac9dae changed only the plan. The rebases made 847586f88 of the commit
-counted at, and it stands on 430149347 now, with other `tests/`. The count of functions is also
+nothing): the commits on 887ac9dae changed only the plan. The rebases made 929f74f3d of the commit
+counted at, and it stands on 3848ebe9e now, with other `tests/`. The count of functions is also
 that of `inventory.py list` on a copy of 887ac9dae's `tests/` (`git archive 887ac9dae tests`), 826,
 which `inventory.tsv` and `before.tsv` read.
 
@@ -54,36 +54,35 @@ which `inventory.tsv` and `before.tsv` read.
 All nine levels: 1,826 collected cases, the sum of the table. Without `release`, which a full run
 does not run: 1,822. No level reported an error of collection.
 
-## The branch and its base, 430149347
+## The branch and its base, 3848ebe9e
 
-The branch was rebased onto 430149347 after the read, and that base holds more tests than
-887ac9dae: the merges of `main` between the two. So the branch is counted against 430149347 too,
+The branch was rebased onto 3848ebe9e after the read, and that base holds more tests than
+887ac9dae: the merges of `main` between the two. So the branch is counted against 3848ebe9e too,
 the base of the pull request (`git merge-base HEAD origin/main`), by the same commands. Both were
-counted on 2026-12-14. The base was counted at 430149347 in a probe of its own (`lem probe add
---at`, removed after the count): its functions are `inventory.py list PROBE`, the script of the
-task's worktree on the probe's `tests/`, and each count of a level is pytest's `--collect-only`
-line of the command above, run in the probe with its own `.venv`, without `lem fence`, which
-changes no count. The branch was counted again in the task's worktree at 86351daf1, after the
-journey, the row and the rows of review 9 and the owner's repair at round 11 came back (the
-commits after it change only this folder and the plan, so its `tests/` are the tip's), by the
-same commands through `lem fence`.
+counted on 2026-12-14, each in a probe of its own (`lem probe add --at`, removed after the
+count): the base at 3848ebe9e, and the branch at 5dd5d0ecf, after the journey, the row and the
+rows of review 9 and the owner's repair at round 11 came back (the commits after it change only
+this folder and the plan, so its `tests/` are the tip's). The functions of each are
+`inventory.py list PROBE`, the script of the task's worktree on the probe's `tests/`, and each
+count of a level is pytest's `--collect-only` line of the command above, run in the probe with its
+own `.venv`, without `lem fence`, which changes no count.
 
-**Test functions: 1,114 on the branch, 1,116 on 430149347**: the 2 that the record's read
+**Test functions: 1,125 on the branch, 1,127 on 3848ebe9e**: the 2 that the record's read
 removes (`check_record.py`: 1 for no topic and 1 for the same break). The 4 lines `removed: by
 main in 9eae02268` are tests that neither side holds. The 186 kept functions of the record stay,
 some with fewer rows (decision 4 of the plan).
 
-| Level | Folders | The branch | 430149347 | 887ac9dae |
+| Level | Folders | The branch | 3848ebe9e | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,819 | 1,993 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,828 | 2,002 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
-| contract | `tests/contract` | 109 | 109 | 61 |
+| contract | `tests/contract` | 113 | 113 | 61 |
 | journeys | `tests/journeys` | 89 | 89 | 83 |
 | hooks | `tests/hooks` | 67 | 69 | 56 |
 | browser | `tests/browser` | 16 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 2,161 collected cases on the branch, against 2,337 on 430149347. Without
-`release`: 2,157, against 2,333. No level reported an error of collection.
+All nine levels: 2,174 collected cases on the branch, against 2,350 on 3848ebe9e. Without
+`release`: 2,170, against 2,346. No level reported an error of collection.
