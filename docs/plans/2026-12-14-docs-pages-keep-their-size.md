@@ -99,10 +99,12 @@ flowchart TD
    - Files: `tests/words.py`, `tests/sentences.py`, `tests/unit/texts/word_limits.toml`,
      `tests/levels.py`, `tests/__main__.py`.
    - The test, the tester's in run 2: `tests/unit/texts/test_word_counts.py` checks the guides on
-     the real tree, and its docstring says so. The proof of the "done when" of `task.md` is the
-     tester's break of rule 2 of "The rules of a test", with a page in place of code: in its
-     throwaway copy, a guide page past two times its line, and the failing line of
-     `.venv/bin/python -I -B tests --level unit tests/unit/texts` in its report.
+     the real tree, and its docstring says so. The tester takes its own break of rule 2 of "The
+     rules of a test" as written: it deletes the guide-counting lines in its break copy, finds no
+     base test that catches that, and writes the test. The run of the "done when" of `task.md`
+     (a guide page past two times its line, and
+     `.venv/bin/python -I -B tests --level unit tests/unit/texts` failing) is the review's check of
+     the pull request, not the tester's.
 2. **The writer's rule** (criterion 4). No mark: a text for agents, whose test is a real task.
    - In "The rules of a document" of `agents/lem-writer.md`, a rule that a writer changes a
      sentence before it adds one; that a page past the word limit the project's docs rules give it
@@ -118,7 +120,7 @@ flowchart TD
      a developer does, sees or types, and the fix when a step stops; state files, locks, timers,
      retries and record fields go to the stage files and the docstrings. Say there too that each
      page has a soft line in `tests/unit/texts/word_limits.toml`, where the aim of 800 words now
-     stands. The "Checks" part names no test by its file, and it gets no new sentence.
+     stands. The "Checks" part names no word-count test, and it gets no new sentence.
    - `docs/rulings/rulings.md`: one bullet under "The README, the guides and the logo", in the
      form of "Rules for a change here" of `AGENTS.md`, with his day 2026-12-14 and his words "I
      agree" only where they are the rule's limit. The bullet of 2026-11-22 on the 800-word aim
@@ -161,12 +163,17 @@ The list, as the reviewer gave it:
    page is no such break, and rule 4 forbids the folder run `task.md` names. No refutation: a
    design choice, between the repaired text (the tester proves the "done when" with an oversized
    page) and the tester's own rule 2 break with the "done when" left to the review. `stages/plan.md`,
-   step 5, takes it.
+   step 5, took it: the question gate judged it checkable, by rules 2 and 4 of "The rules of a
+   test" in `agents/lem-tester.md` and the ruling "A test only for a break worth catching" ("The
+   review proves that criterion"), so task 1 now gives the tester its own break and the review
+   the "done when" run (decision logged by the gate).
 6. **The "Checks" part of `AGENTS.md` names no word-count test.** Repaired (70abd39e7): "Checks"
    gets no new sentence. The reviewer held: the new clause "names no test by its file" is false,
    since `AGENTS.md` names `tests/unit/guides/test_rulings.py` there. No refutation: a design
    choice, between the clause as written and a sentence that says only that "Checks" gets no new
-   sentence. `stages/plan.md`, step 5, takes it.
+   sentence. `stages/plan.md`, step 5, took it: the question gate judged it checkable, the text
+   of `AGENTS.md` names test files in "Checks" (`tests/gates.py`, `tests/unit/guides/test_rulings.py`),
+   so task 3 now says that "Checks" names no word-count test (decision logged by the gate).
 
 No repair added a mechanism: the repair of 3 removed one (the lowered lines). No question was
 raised after the first turn, and no addition was refused.
@@ -175,9 +182,10 @@ What changed in the plan, by task:
 
 - "How it works": the chart has the guides' sum beside the page (question 2).
 - Task 1: the guides' no-line message (question 3); the order of the landing's last line
-  (question 4); the builder edits no test, and the tester's run 2 takes the test and its proof
-  (question 5).
-- Task 3: the "Checks" part of `AGENTS.md` gets no new sentence (question 6).
+  (question 4); the builder edits no test, the tester's run 2 takes the test with its own break,
+  and the review takes the "done when" run (question 5 and the gate's pick).
+- Task 3: the "Checks" part of `AGENTS.md`, which names no word-count test, gets no new sentence
+  (question 6 and the gate's pick).
 
 ## Decisions
 
