@@ -133,3 +133,7 @@ Each is logged in the task's decisions with its options, its levels and its undo
 - A real race of two processes on the workspace lock: the cases show the order of the two sides, not a timed race.
 - The retro, scan, night and digest after the wipe: out of scope by Lem's decision 2; they lose what is past `state.keep_days` by the owner's ruling.
 - A Codex task session on this machine: task 4's Codex part is a unit case on a rollout file.
+
+## The bar
+
+- tests/unit/board/duties/test_retention.py: `test_an_old_task_keeps_its_documents_its_approval_and_the_change_after_it` held the fold of an old task to its small record, which keeps its documents and approved criteria; the fold writer is gone (task 2), an old task that no live step needs now goes whole, and that rule is held by `row_c089_an_old_task_goes_whole_with_its_log_lines_and_a_second_run_changes_nothing` in `tests/unit/store/test_prune.py`, so a case that read its folder again would repeat it.

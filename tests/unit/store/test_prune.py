@@ -1,11 +1,13 @@
-"""`lem prune` over a state folder (`store/retention/run.py:pruned`, the store's part of the run
-that the command and the server's hourly run take through `app/retention/run.py`), one row of the table for each rule: a live task keeps its files, an old
-ended task keeps its small record with its journal folded, and a second run changes nothing
-(C089); a state folder that is a link is refused, and a link to a path outside the state folder
-stays with its target (C090); a live task's `experts/` and its dated panel folders stay, while an
-old ended task's panel goes (C091); and a task whose record this Lem cannot read, or may not
-write, counts as live, so its panel stays. The file times are set by the case, and no case
-waits."""
+"""`lem prune` over a state folder (`app/retention/run.py:pruned`, the run that the command and
+the server's hourly run take), one row of the table for each rule: a live task keeps its files,
+an old ended task that no live step needs goes whole, its folder and its lines in
+`settled.jsonl` and `merge-line.jsonl`, while the lines of other tasks stay, and a second run
+changes nothing; an old ended task that a live step needs stays whole (C089); a state folder
+that is a link is refused, and a link to a path outside the state folder stays with its target,
+a link inside an old task's folder going with the folder, unlinked (C090); a live task's
+`experts/` and its dated panel folders stay, while an old ended task's panel goes (C091); and a
+task whose record this Lem cannot read, or may not write, counts as live, so its panel stays.
+The file times are set by the case, and no case waits."""
 
 import os
 from datetime import timedelta
@@ -15,11 +17,14 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
+import msgspec
 from fakes.records import MOMENT, record
+from lem.app.landing import merge_line
+from lem.app.retention.run import pruned
 from lem.kernel.errors import Refusal
-from lem.records.journal.task import StateNoted, Summary
-from lem.store import guard, tasks
-from lem.store.retention.run import pruned
+from lem.records.counted import Settled
+from lem.records.journal.task import StateNoted
+from lem.store import count, guard, survey, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -28,11 +33,13 @@ if TYPE_CHECKING:
 
 LIVE = "export-notes"
 ENDED = "gift-note"
+OLD = "old-fix"
+WAITING = "next-step"
 # The run's moment and its days: every file of the case is dated MOMENT, 11 days before the
 # cutoff, so only the rule of a row keeps one.
 NOW = MOMENT + timedelta(days=41)
 KEEP = 30
-SMALL = ("task.json", "task.lock", "task.md")
+TIP = "0" * 40
 DAY = "2026-10-01"
 
 
@@ -113,30 +120,79 @@ def run(state: Path) -> None:
     pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
 
 
-def row_c089_a_live_task_keeps_its_files_an_old_one_its_small_record_and_a_second_run_changes_nothing(
+def logged(state: Path, slug: str) -> None:
+    """One line of `slug` in each of the two logs, as their writers append it."""
+    line = Settled(at=MOMENT, task=slug, by="lead", what="w", chose="c", why="y")
+    count.appended(state, (line,))
+    waited = merge_line.Waited(
+        at=MOMENT, task=slug, tip=TIP, by="merger", waiting=0, behind=()
+    )
+    merge_line.noted(state, waited)
+
+
+def logged_tasks(state: Path) -> dict[str, list[str]]:
+    """The task of each line of the two logs, by the log's name."""
+    found: dict[str, list[str]] = {}
+    for name in ("settled.jsonl", "merge-line.jsonl"):
+        lines = (state / name).read_bytes().split(b"\n")
+        decoded = (msgspec.json.decode(one) for one in lines if one.strip())
+        found[name] = [one["task"] for one in decoded]
+    return found
+
+
+def row_c089_an_old_task_goes_whole_with_its_log_lines_and_a_second_run_changes_nothing(
     tmp_path: Path,
 ) -> None:
     state = state_of(tmp_path)
     live(state)
-    landed(state)
+    landed(state, OLD)
+    folder = state / "tasks" / OLD
+    for name in ("criteria.md", "criteria.lock", "session.lock"):
+        written(folder / name, f"{name}\n")
+    for name in ("explainer.html", "explainer-criteria.html"):
+        written(folder / name, "<p>the page</p>\n")
+    logged(state, OLD)
+    logged(state, LIVE)
     aged(state)
     before = tree_of(state / "tasks" / LIVE)
 
     first = pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
 
+    assert not folder.exists()
     assert tree_of(state / "tasks" / LIVE) == before
-    assert sorted(tree_of(state / "tasks" / ENDED)) == sorted(SMALL)
-    (summary,) = tasks.read(state, ENDED).journal
-    assert isinstance(summary, Summary)
-    assert summary.statuses == ("building", "open", "landed")
-    assert (first.open, first.old) == (1, 1)
-    assert [(one.task, one.files) for one in first.tasks] == [(ENDED, ("handoff.md",))]
+    assert [one.task.slug for one in tasks.every(state)] == [LIVE]
+    read = survey.records(state)
+    assert ([one.task.slug for one in read.readable], read.unread) == ([LIVE], ())
+    assert logged_tasks(state) == {
+        "settled.jsonl": [LIVE],
+        "merge-line.jsonl": [LIVE],
+    }
+    assert [(one.task, one.status) for one in first.deleted] == [(OLD, "landed")]
+    assert first.lines == 2
+    assert not any((state / "gone").glob("*"))
     after = tree_of(state)
 
     second = pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
 
     assert tree_of(state) == after
-    assert (second.tasks, second.summarized, second.folders) == ((), (), ())
+    assert (second.deleted, second.lines, second.folders) == ((), 0, ())
+
+
+def row_c089_an_old_task_that_a_live_step_needs_stays_whole(tmp_path: Path) -> None:
+    state = state_of(tmp_path)
+    landed(state, OLD)
+    tasks.create(state, record(WAITING, after=(OLD,)))
+    logged(state, OLD)
+    aged(state)
+    before = tree_of(state / "tasks" / OLD)
+
+    run = pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
+
+    assert tree_of(state / "tasks" / OLD) == before
+    assert logged_tasks(state) == {"settled.jsonl": [OLD], "merge-line.jsonl": [OLD]}
+    assert run.deleted == ()
+    assert [one.task for one in run.needed] == [OLD]
+    assert WAITING in run.needed[0].why
 
 
 def row_c090_a_state_folder_that_is_a_link_is_refused_and_its_target_stays(
@@ -173,10 +229,12 @@ def row_c090_a_link_to_a_path_outside_the_state_folder_stays_with_its_target(
     swept = pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
 
     assert tree_of(tmp_path / "outside") == before
-    assert (state / "tasks" / ENDED / "notes.md").is_symlink()
+    assert not (state / "tasks" / ENDED).exists()
     assert (state / "panels" / f"{DAY}-elsewhere").is_symlink()
+    assert [one.task for one in swept.deleted] == [ENDED]
     skipped = {one.path for one in swept.skipped}
-    assert {f"tasks/{ENDED}/notes.md", f"panels/{DAY}-elsewhere"} <= skipped
+    assert f"panels/{DAY}-elsewhere" in skipped
+    assert f"tasks/{ENDED}/notes.md" not in skipped
 
 
 def row_c091_a_live_tasks_experts_and_dated_panels_stay_and_an_ended_tasks_panel_goes(
@@ -223,7 +281,8 @@ def row_c091_a_task_whose_record_does_not_read_keeps_its_panel(tmp_path: Path) -
 
 
 ROWS: tuple[Callable[[Path], None], ...] = (
-    row_c089_a_live_task_keeps_its_files_an_old_one_its_small_record_and_a_second_run_changes_nothing,
+    row_c089_an_old_task_goes_whole_with_its_log_lines_and_a_second_run_changes_nothing,
+    row_c089_an_old_task_that_a_live_step_needs_stays_whole,
     row_c090_a_state_folder_that_is_a_link_is_refused_and_its_target_stays,
     row_c090_a_link_to_a_path_outside_the_state_folder_stays_with_its_target,
     row_c091_a_live_tasks_experts_and_dated_panels_stay_and_an_ended_tasks_panel_goes,
