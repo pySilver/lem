@@ -184,9 +184,9 @@ Run Lem's commands only through it. The harness file says where it comes from, a
 where the shell does not find it.
 
 When the owner types a `/lem` command, or his plain words ask for a task (a new one, his drop,
-his careful word, his build, the standard track, a task set aside) or could mean two things, read
-`commands.md` in this skill's folder and follow it, and not before: it holds the subcommands'
-table, what his plain words reach, and the order his words are taken in.
+his start again, his careful word, his build, the standard track, a task set aside) or could mean
+two things, read `commands.md` in this skill's folder and follow it, and not before: it holds the
+subcommands' table, what his plain words reach, and the order his words are taken in.
 
 A task runs on from `new` to its pull request without the owner, unless a stage file names a stop.
 A question that waits for him stops only the work that needs its answer: the session goes on with
@@ -220,9 +220,9 @@ background and a wake-up from the board's server.
   families keep it green, and experts of one lab, one alone too, do where `branch.one_lab` says
   `agent`, the default. Two stops hold only their own task: the circuit breaker during the build,
   when the next step cannot be reversed by a later "no" or no option keeps the criteria he approved
-  (`stages/breaker.md`), where he helps or drops the task; and the review's stop, at its third
-  round in a row with a must-fix (`stages/land.md`, step 5), where he answers repair, merge or
-  drop. No question of his is answered for him while the task runs with him: it waits for his own
+  (`stages/breaker.md`), where he helps, starts the task again or drops it; and the review's stop,
+  at its third round in a row with a must-fix (`stages/land.md`, step 5), where he answers repair,
+  merge or drop. No question of his is answered for him while the task runs with him: it waits for his own
   answer. A task runs with him or autonomously, and only its open decides it: the bare key `--auto`
   at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an autonomous
   task, and no later word changes the way a task runs (`stages/correct.md`, "A word to go alone").
@@ -372,7 +372,7 @@ Beside its status, a hold keeps a task where it is:
 | Hold | Means | Who clears it |
 | --- | --- | --- |
 | `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner: in the task's session while it runs with him and waits on its interview, its criteria, a request or an order; else in its thread in his Inbox, or typed in that session |
-| `breaker` | breaker N waits for his help or his drop, with its document | the owner |
+| `breaker` | breaker N waits for his help, his start again or his drop, with its document | the owner |
 | `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, the review's stop waits for his answer, or a repair of a record Lem could not read lost a part of it (`stages/record.md`); its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it; for a repaired record, his go on in the task's session |
 | `parked` | the owner put it aside with a release before this one: its worktree, branch and files stay | nobody, until his `/lem resume` |
 | `release` | the stop of an older Lem, which only a task that ended may still hold: Lem 0.4.28 and the releases before it stopped a task begun two releases back. No release stops a task now, and a task that has not ended reads with no such hold | nobody; his `/lem resume` of a dropped one starts a new request |

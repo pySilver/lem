@@ -130,8 +130,8 @@ line again to match.
 
 ## drop
 
-A task that is not wanted, at any point before its landing, and one of his two answers to a
-breaker. An `open` task drops too: the line that tells him it is dropped names its pull request,
+A task that is not wanted, at any point before its landing, and one of his three answers to a
+breaker, beside his help and his start again (`stages/again.md`). An `open` task drops too: the line that tells him it is dropped names its pull request,
 which stays open on GitHub for him to close. Drop it with his reason in one line:
 
 ```bash
