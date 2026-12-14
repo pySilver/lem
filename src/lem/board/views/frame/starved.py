@@ -1,6 +1,7 @@
-"""The missed look of the status bar's live sign: whether the board asks GitHub now (a board of
-real tasks with a pull request open), the open pull requests a missed look starves by the one rule
-of `app/owner/forge_open.py` (no look for two look intervals), and the hover that names them.
+"""The missed look of the status bar's live sign: whether the board looks at its pull requests
+now (a board of real tasks with a pull request open), the open pull requests a missed look starves
+by the one rule of `app/owner/forge_open.py` (no look for two look intervals), and the hover that
+names them.
 
 It is read from the task records and `forge.json` at each draw, with no part of it from the
 server's duties, so it shows also while the duties do not run."""
@@ -23,14 +24,14 @@ WARNED = (
 
 
 def asking(world: World) -> bool:
-    """Whether the board asks GitHub now: a board of real tasks, with a pull request open."""
+    """Whether the board looks at its pull requests now: a board of real tasks, with one open."""
     records = (seen.record for seen in world.tasks)
     return not world.demo and bool(forge_open.numbered(records))
 
 
 def starved(world: World) -> dict[int, float]:
     """Each open pull request a missed look starves now, and the seconds it waited; none while
-    the board asks GitHub nothing."""
+    the board looks at no pull request."""
     if not asking(world):
         return {}
     records = tuple(seen.record for seen in world.tasks)
