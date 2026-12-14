@@ -18,7 +18,7 @@ of a comment sets its text and keeps the picture it holds, as GitHub keeps an up
 whose part of the text the edit gives back; `comment_edits` names each comment edited.
 
 Lem's own close of a pull request with a comment of text only (`close_pull`) posts the comment
-and closes the request, and keeps it in the queue when it was queued: GitHub's docs do not say
+(none when it is None) and closes the request, and keeps it in the queue when it was queued: GitHub's docs do not say
 that a close alone takes a request out of its merge queue (managing-a-merge-queue, read
 2026-12-14), so the fake takes the worst reading; `closes` names each close, and a close that
 fails is `fail_closes`. Lem's removal of a request from the queue (`unqueue`: its auto-merge
@@ -274,7 +274,7 @@ class LocalForge:
     def signed_in(self) -> str:
         return self.login
 
-    def close_pull(self, number: int, comment: str) -> None:
+    def close_pull(self, number: int, comment: str | None) -> None:
         if self.fail_closes:
             raise Unanswered("gh", "HTTP 502: the close of the pull request failed")
         pull = self.pull(number)
@@ -282,10 +282,11 @@ class LocalForge:
             raise Unanswered("gh", f"the pull request {number} is {pull.state}")
         from lem.ports.forge_comment import Comment
 
-        self.comment_ids += 1
-        self.notes.setdefault(number, []).append(
-            Comment(id=self.comment_ids, body=comment, author=self.login)
-        )
+        if comment is not None:
+            self.comment_ids += 1
+            self.notes.setdefault(number, []).append(
+                Comment(id=self.comment_ids, body=comment, author=self.login)
+            )
         self.pulls[number] = replace(self.pulls[number], state="closed")
         self.closes.append(number)
 

@@ -40,10 +40,12 @@ class ForgeEnds(Protocol):
     the merge queue removed, each only where the forge shows it), which its caller reads back
     through `pull`, since a close alone is not documented to take a request out of the queue;
     and its close with a comment of text only, which names where the work goes on, the comment
-    first. The close of a request that is not open is `Unanswered`, with no comment posted."""
+    first; with no comment (None) the close posts none, for a run again whose comment a cut run
+    posted already. The close of a request that is not open is `Unanswered`, with no comment
+    posted."""
 
     def unqueue(self, number: int) -> None: ...
-    def close_pull(self, number: int, comment: str) -> None: ...
+    def close_pull(self, number: int, comment: str | None) -> None: ...
 
 
 class ForgePulls(ForgeEnds, Protocol):

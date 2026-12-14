@@ -13,7 +13,9 @@ queue.
 
 The close reads the request first and posts nothing on one that is not open; then the comment
 goes to `gh pr comment` on its standard input (`--body-file -`), as every text of this adapter
-goes, and `gh pr close` closes the request.
+goes, and `gh pr close` closes the request. With no comment, only the close runs: a start again
+cut between the two calls finds its comment on the request, and its run again posts no second
+one.
 """
 
 import msgspec
@@ -64,11 +66,12 @@ class Closes(Gh):
         if found.merge_queue_entry is not None:
             mutated(self, DEQUEUED, found.id)
 
-    def close_pull(self, number: int, comment: str) -> None:
+    def close_pull(self, number: int, comment: str | None) -> None:
         state = packet(self, number).state
         if state != OPEN:
             raise Unanswered("gh", f"the pull request {number} is {state.lower()}")
-        self.said(PR, "comment", str(number), "--body-file", "-", given=comment)
+        if comment is not None:
+            self.said(PR, "comment", str(number), "--body-file", "-", given=comment)
         self.said(PR, "close", str(number))
 
 

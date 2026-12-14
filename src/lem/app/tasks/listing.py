@@ -24,6 +24,7 @@ from lem.records.holds import (
     Parked,
     ReleaseHold,
 )
+from lem.records.journal.task import StateNoted
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -84,6 +85,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     investigation: work.Investigation | None = None
     talk: work.Talk | None = None
     board_answer: shown_answer.BoardAnswer | None = None
+    # The line of the task's newest move, as its journal keeps it: `lem task show` alone.
+    state_line: str | None = None
     # Printed null too: the session compares the folder of a note on the attached copy of
     # `criteria.md` with it (`shown_answer.asked`).
     criteria_question: str | None
@@ -100,6 +103,16 @@ def hold_line(hold: Hold | None) -> str | None:
     if isinstance(hold, (Parked, ReleaseHold)):
         return hold.words if isinstance(hold, Parked) else hold.say
     return None
+
+
+def state_line(record: Record) -> str | None:
+    """The line of the task's newest move that carries one, as its journal keeps it."""
+    lines = (
+        entry.line
+        for entry in reversed(record.journal)
+        if isinstance(entry, StateNoted) and entry.line
+    )
+    return next(lines, None)
 
 
 def ticket_row(record: Record, read: task_reads.Shown) -> TicketRow | None:
@@ -183,6 +196,7 @@ def shown(folder: Path, slug: str) -> Row:
             place_kept.held_at(record.task),
         ),
         first_line=line,
+        state_line=state_line(record),
         shape=record.task.shape,
         lead=record.task.lead,
         plan=record.task.plan,
