@@ -1,9 +1,10 @@
 """The report of a day's scans for the owner, `scan/DAY.md` in Lem's home folder, written again
 whole from the day's record (`scan/DAY.json`) at each write of it, each run under its own time.
 
-Its first lines say what a proposal is, which files a run writes on this Mac, what the one
-message of `lem scan tell` carries to the owner's Inbox, and what an issue link sends to GitHub
-(the plan of 2026-12-08, question 12). Each run says what it read, each checkout it did not read,
+Its first lines say what a proposal is, which files a run writes on this Mac, what the scan's
+one review in the Inbox project of Lem's home folder carries to the owner, and what an issue link
+sends to GitHub (the plan of 2026-12-08, question 12; the plan of 2026-12-14, the scan's review in
+Lem's home folder). Each run says what it read, each checkout it did not read,
 and each finding with its repositories, its sessions, and whether it was filed and as which
 proposal, or why not; after `lem scan tell`, the reviewer's verdicts.
 """
@@ -22,10 +23,13 @@ HEAD = (
     "A proposal is one entry of `.lem/state/scans/DAY.json` in the repository that owns its "
     "cause, a folder that git ignores, on this Mac only. A run of the scan writes this report "
     "and the record beside it in Lem's home folder, its told files in `told/` there, and one "
-    "such entry for each proposal it files. The one message of `lem scan tell` goes to the "
-    "owner's Inbox with the filed proposals and their verdicts, the path of each repository "
-    "the scan could not read with why, and no other finding. An issue link sends its "
-    "finding's text to GitHub in its address when the owner opens it."
+    "such entry for each proposal it files. The scan's open findings are asked in one review "
+    "in the Inbox project of Lem's home folder, the thread `proposals-scan-review`, with at "
+    "most 5 questions, each a Keep or a Drop of one finding; a run's told file, with its filed "
+    "proposals, their verdicts and the path of each repository the scan could not read with "
+    "why, goes with that review's message, and no run has a message of its own. No other "
+    "finding leaves this Mac. An issue link sends its finding's text to GitHub in its address "
+    "when the owner opens it."
 )
 
 

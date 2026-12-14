@@ -6,8 +6,8 @@ Lem.
 An agent's free hour is a scheduled session with nobody at the terminal. Here it is the night's:
 the scheduled `/lem night` of this repository takes it, and the scheduled `/lem retro` takes none
 (`AGENTS.md`). The owner's ruling is short: the free hour searches and proposes, and makes no
-branch. What it finds reaches him only after the reviewer's read: as a backlog item, and in the
-retro's message to his Inbox, which gives each proposal with its verdict. This page is how. A
+branch. What it finds reaches him only after the reviewer's read: as a finding of the review in
+his Inbox, which he keeps or drops. This page is how. A
 session of another repository never edits Lem (`skills/lem/stages/learn.md`).
 
 ## Why the hour makes no branch
@@ -76,12 +76,14 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
 In the morning, after the retro, a fresh reviewer reads the night's proposals with the retro's
 against the backlog bar (`skills/lem/stages/learn.md`, "retro"). A proposal it refutes stays with its reason
 in the file that holds it: a night's proposal in the night's file, `.lem/state/night/DATE.json`.
-It gets no backlog item. The reviewer writes the proposals that pass as backlog items in
-`.lem/state/backlog/`, one for each area. The view shows each one as undecided,
-with two buttons: **Copy start command** copies `/lem new PATH`, which starts a task from it in a
-session, and **Copy drop command** copies `lem proposals drop PATH`, which drops it. A task the owner starts from one lands as any task of Lem does, through its pull
-request. After the reviewer, the retro's `lem proposals tell` sends his Inbox one message with a
-file of the night's proposals, each with its verdict and, for one that passed, its item; a note
-of his on a line of that file comes back to that proposal's item, or stays with a refuted
-proposal, and the next retro reads it. Lem reads no note on a file whose proposals were all
-refuted.
+It gets no backlog item. A proposal that passes gets no item either: the reviewer gives it a harm
+from 1 to 5 and a line of why, and it waits as an open finding in
+`.lem/state/review/findings.json`. After the reviewer, the retro's `lem proposals review` chooses
+at most 5 open findings of the night and the retro, the most harmful, and `lem proposals tell`
+sends them to his Inbox as the repository's one review, which asks Keep or Drop on each. The
+review replaces the one before it in the same thread, attaches the explainer page of its findings
+and the night's file, the record of the run for agents, and no new review goes when its 5 did not
+change. A reviewer's item that waits shows two buttons: **Copy start command** copies `/lem new PATH`, which
+starts a task from it in a session, and **Copy drop command** copies `lem proposals drop PATH`,
+which drops it. A task the owner starts from one lands as any task of Lem does, through its pull
+request.

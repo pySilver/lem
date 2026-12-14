@@ -1,7 +1,8 @@
-"""The cause a finding of the scan names, as `lem scan begin` printed it: one the scan filed whose
-item waits, which keeps the finding in the report, or one the reviewer refuted, which the finding
-files again only with the new fact its refutation did not know, as `proposals.md`, "It is new",
-asks of a refute (the plan of 2026-12-08, decisions 22 to 24).
+"""The cause a finding of the scan names, as `lem scan begin` printed it: one the scan filed, open
+and waiting for the owner's pick in the scan's review or kept with an item that waits, which keeps
+the finding in the report, or one the reviewer refuted, which the finding files again only with
+the new fact its refutation did not know, as `proposals.md`, "It is new", asks of a refute (the
+plan of 2026-12-08, decisions 22 to 24; the plan of 2026-12-13, decision 11).
 
 A finding names its cause and its new fact itself, or takes them from a held finding it names
 that named a refuted cause with a new fact: the session that shows the cause again need not
@@ -66,10 +67,7 @@ def cause_of(
         return None, None
     waits = keyed(claim.filed).get(key)
     if waits is not None:
-        return waits, (
-            f"the same cause as {waits.name} in {waits.checkout}, whose item {waits.item_path} "
-            "waits"
-        )
+        return waits, filed_why(waits)
     cause = keyed(claim.refuted).get(key)
     if cause is None or fact:
         return cause, None
@@ -77,6 +75,15 @@ def cause_of(
         f"the same cause as {cause.name} in {cause.checkout}, which the reviewer refuted "
         f"({cause.reason}), and no new fact"
     )
+
+
+def filed_why(cause: Cause) -> str:
+    """Why a finding stays in the report for the filed cause `cause`: it is open and waits for
+    the owner's pick, which gives it no item yet, or its item waits."""
+    same = f"the same cause as {cause.name} in {cause.checkout}"
+    if cause.item_path is None:
+        return f"{same}, open and waiting for the owner's pick in the scan's review"
+    return f"{same}, whose item {cause.item_path} waits"
 
 
 def named_of(claim: Claim, finding: FindingGiven) -> Named:

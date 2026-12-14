@@ -3,13 +3,18 @@
 2026-12-05, decision 13). An undecided item is a `worth: later` item of the reviewer's folder
 that names the proposal: the owner has neither dropped it nor seen its task land. So the reads
 are bounded by the open items, and no list of threads, with its limit, hides one.
+
+A receipt whose thread is the review thread (`review_sent.THREAD`) is left out: his notes there
+come with his picks, which `review_picks.py` reads, and a kept item names its proposal, so the
+look would read the review thread once for each such receipt and take his picks as notes (the
+plan of the whole, `docs/plans/2026-12-13-periodic-review-one-message.md`, decision 12).
 """
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import item_files, names, told_files
+from lem.addons.proposals import item_files, names, review_sent, told_files
 from lem.addons.proposals.told_record import ToldRecord
 from lem.kernel.errors import Fault
 from lem.records.base import Frozen
@@ -67,8 +72,13 @@ def told_of(path: Path, receipt: ToldRecord) -> Told:
 
 def opened(state: Path) -> tuple[Told, ...]:
     """Each told send of the state folder `state` with an undecided item, in the order of
-    their names; none when the folder has no told send."""
-    receipts = receipts_of(state)
+    their names, but one that the review thread carried; none when the folder has no told
+    send."""
+    receipts = [
+        (path, receipt)
+        for path, receipt in receipts_of(state)
+        if receipt.thread != review_sent.THREAD
+    ]
     if not receipts:
         return ()
     waiting = undecided(state)

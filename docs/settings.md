@@ -423,11 +423,13 @@ Not in git:
 - `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. Each hour,
   the board server removes the files of an ended task that no later step of Lem reads. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
-  and no pull request. Three parts of it are for
+  and no pull request. Four parts of it are for
   [your Inbox](when-lem-needs-you.md#what-lem-tells-you), and the board server removes none of
-  them: `told/`, each file of proposals that a
-  retro sent, with a record of its message; `notes.json`, the replies whose notes Lem took from
-  these files; `refuted-notes.json`, your notes on a refuted proposal with no item.
+  them: `told/`, the record of each run that a message of the [review](night.md#the-review)
+  attached, with a record of its message; `review/`, the findings of the review
+  (`findings.json`), each of its messages (`sent.json`) and the page of each review
+  (`page-N.html`); `notes.json`, the replies whose notes Lem took from the files of `told/`;
+  `refuted-notes.json`, your notes on a refuted proposal with no item.
 
 In `~/.config/lem/`, for all repositories:
 
@@ -435,6 +437,9 @@ In `~/.config/lem/`, for all repositories:
 - `workspaces.json`, `serve.json`, `serve.log`, `lem.log`: the repositories that the board server
   shows, the server, its output and the faults of Lem.
 - `scan/`: the reports and records of [the scan](scan.md#what-it-writes). Lem does not remove
+  them.
+- `review/` and `proposals.lock`: the messages and the pages of
+  [the review of the scan](scan.md#the-review-of-the-scan), and their lock. Lem does not remove
   them.
 - `system-prompts/`: the instructions of Lem that each task session starts with, one file for each
   release that opened a task session. Lem does not remove them.

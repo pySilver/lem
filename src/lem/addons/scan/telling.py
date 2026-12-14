@@ -1,24 +1,31 @@
-"""`lem scan tell`: after the reviewers, the verdicts of the scan's proposals into the report, one
-Inbox message for each run whose proposals all have a verdict, and the end of the claim.
+"""`lem scan tell`: after the reviewers, the verdicts of the scan's proposals into the report, at
+most one message of the scan's review in Lem's home folder, and the end of the claim
+(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 3; decisions 5 to 7).
 
-Each ended run that filed a proposal and whose message has no receipt gets the reviewer's
-verdicts read again into its record and its report. Then its told file goes, written first when
-every proposal has a verdict (`told.py`); a told file with no receipt goes again as it is, under
-the same key. A run with a proposal that waits sends nothing yet and says which, and the next
-scan's `tell` sends it; a proposal whose checkout does not read waits for no reviewer, and its
-run goes with why. A run with no proposal sends nothing. The Inbox is bound only for a send,
-and a send it refused is named at the end, after the claim ended, so a scan that cannot tell
-blocks no other.
+Each ended run that filed a proposal and whose told file has no receipt gets the reviewer's
+verdicts read again into its record and its report, as before. Then the one send of the scan's
+review (`sending.py`): a `pending` entry again as it is; with an explainer page, the review that
+`lem scan review` chose; with no page, the withdrawal when it is due; else nothing. Each message
+carries the told files of the runs that may go (`home_carried.py`); no run sends a message of its
+own.
+
+The claim ends after the tell, also when the Inbox did not take the message, so a scan that cannot
+tell blocks no other; but not after a tell that sends the agent back to `lem scan review` or to its
+page (decision 6): a `pending` entry that went again (`again`), which the agent follows with
+`lem scan review` and the tell again, and the refusals `review-set-aside`, `review-left-out`,
+`review-explainer-names`, `review-explainer-gone`, `review-explainer` (no page while a review is
+due), `review-not-chosen` (a page with no chosen review) and `review-pending` (a page while an
+entry waits), which `lem scan review`, a new page or the tell with no page, then the tell again,
+answer in the same run, since `lem scan review` needs the claim.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 import msgspec
 
 from lem.addons.scan import claims, history, past, saving, told, verdicts
-from lem.addons.scan.sending import HeldRun, SentRun, outcome_of
+from lem.addons.scan.sending import Telling, told_home
 from lem.kernel.errors import Refusal
-from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -28,17 +35,23 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.scan_runs import Run
 
-
-class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """What `tell` did: each run sent, each held, each send the Inbox refused."""
-
-    sent: tuple[SentRun, ...]
-    held: tuple[HeldRun, ...]
-    failed: tuple[str, ...]
+# The refusals of a tell after which the scan's claim stays: each sends the agent back to
+# `lem scan review`, to its page or to the tell, in the same run.
+KEEPS: Final = frozenset(
+    (
+        "review-set-aside",
+        "review-left-out",
+        "review-explainer-names",
+        "review-explainer-gone",
+        "review-explainer",
+        "review-not-chosen",
+        "review-pending",
+    )
+)
 
 
 def untold(folder: Path) -> tuple[Run, ...]:
-    """The ended runs that filed a proposal and whose message has no receipt."""
+    """The ended runs that filed a proposal and whose told file has no receipt."""
     runs = (run for _, run in past.ended_runs(history.kept(folder)))
     return tuple(
         run for run in runs if told.filed_of(run) and not received(folder, run)
@@ -46,7 +59,7 @@ def untold(folder: Path) -> tuple[Run, ...]:
 
 
 def received(folder: Path, run: Run) -> bool:
-    """Whether the run's message has its receipt."""
+    """Whether the run's told file has its receipt."""
     return told.path_of(folder, run).with_suffix(".json").is_file()
 
 
@@ -57,37 +70,31 @@ def judged(folder: Path, run: Run) -> Run:
     return done
 
 
-def told_all(folder: Path, bind: Callable[[], Inbox], now: Moment) -> Telling:
-    """Read the verdicts of each untold run, and send each that may go."""
-    runs = (judged(folder, run) for run in untold(folder))
-    outcomes = [outcome_of(folder, bind, run, now) for run in runs]
-    return Telling(
-        sent=tuple(one for one in outcomes if isinstance(one, SentRun)),
-        held=tuple(one for one in outcomes if isinstance(one, HeldRun)),
-        failed=tuple(one for one in outcomes if isinstance(one, str)),
-    )
-
-
-def unsent(telling: Telling) -> Refusal:
-    """The refusal of a `tell` with a send the Inbox did not take, with what did go."""
-    went = ", ".join(one.url for one in telling.sent) or "none"
-    missed = "; ".join(telling.failed)
-    return Refusal(
-        "told-unsent",
-        f"the owner's Inbox did not take {missed}; sent: {went}",
-        "each told file that did not go stays with no receipt, and the next lem scan tell "
-        "sends it again as it is, under the same key; run lem doctor for the Inbox",
-    )
+def judged_all(folder: Path) -> tuple[Run, ...]:
+    """Each run of the scan's folder `folder` with no receipt, its verdicts read now."""
+    return tuple(judged(folder, run) for run in untold(folder))
 
 
 def told_runs(
-    home: Path, caller: str | None, bind: Callable[[], Inbox], now: Moment
+    home: Path,
+    caller: str | None,
+    bind: Callable[[], Inbox],
+    now: Moment,
+    explainer: str | None = None,
 ) -> Telling:
-    """Tell the runs of the scan that may go, then end the claim of the session `caller`."""
+    """Read the verdicts of the scan's runs, send the one message the scan's review owes the
+    owner's Inbox, the review with its page `explainer` when one is given, then end the claim
+    of the session `caller`, unless the tell sends the agent back to `lem scan review`, to its
+    page or to the tell."""
     folder = claims.folder_of(home)
     claims.held_by(folder, caller)
-    telling = told_all(folder, bind, now)
+    try:
+        done = told_home(home, judged_all(folder), bind, now, explainer)
+    except Refusal as refusal:
+        if refusal.code not in KEEPS:
+            claims.ended(folder)
+        raise
+    if done.again:
+        return msgspec.structs.replace(done, ended=False)
     claims.ended(folder)
-    if telling.failed:
-        raise unsent(telling)
-    return telling
+    return done

@@ -38,9 +38,11 @@ def kept(state: Path, listed: tuple[str, ...], path: str, today: dt.date) -> Rec
     return records
 
 
-def with_drop(record: DayRecord, number: int, told: Told, today: dt.date) -> DayRecord:
-    """The record with the drop of proposal `number`, once; refused when it did not pass into
-    the item `told` names (its path, and the proposal's name)."""
+def with_drop(
+    record: DayRecord, number: int, told: Told, today: dt.date, said: str = SAID
+) -> DayRecord:
+    """The record with the drop of proposal `number`, once, saying `said`; refused when it did
+    not pass into the item `told` names (its path, and the proposal's name)."""
     path, name = told
     passed = any(
         entry.number == number and entry.item_path == path for entry in record.passed
@@ -50,7 +52,7 @@ def with_drop(record: DayRecord, number: int, told: Told, today: dt.date) -> Day
     if any(entry.number == number for entry in record.dropped):
         return record
     move = record.proposals[number - 1].move
-    entry = Dropped(number=number, text=move, said=SAID, day=today, item_path=path)
+    entry = Dropped(number=number, text=move, said=said, day=today, item_path=path)
     return msgspec.structs.replace(record, dropped=(*record.dropped, entry))
 
 

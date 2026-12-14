@@ -2,9 +2,10 @@
 archive` (no checkout, no worktree, no branch) into a folder the case gives, for a child Python
 that reads with the code of the release before.
 
-The cases of the release before read it: `tests/contract/test_open_line_read_by_release.py` and
-`tests/contract/test_split_read_by_release.py`. `move_before.py` keeps its own archive, since it
-reads the tag of the release it is given, not `BEFORE`.
+The cases of the release before read it: `tests/contract/test_open_line_read_by_release.py`,
+`tests/contract/test_split_read_by_release.py` and `tests/contract/test_review_read_by_release.py`.
+`move_before.py` keeps its own archive, since it reads the tag of the release it is given, not
+`BEFORE`.
 """
 
 import subprocess

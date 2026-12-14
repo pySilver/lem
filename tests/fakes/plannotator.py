@@ -13,7 +13,11 @@ idempotency key returns the first message, and the same key with another body is
 `messages` holds each message once, and `sends` holds each call of `send` as it came, one that
 returned the first message or was refused too, which is how a case tells a second send from a
 second message; each question block gets a key in its message, and `supersedes` makes a question
-`superseded` while it is open or picked, and leaves a sent one as it is. A thread gives each
+`superseded` while it is open or picked, and leaves a sent one as it is. A line `Replaces: ID, ID`
+of a question block does the same to each question it names by `MESSAGE/KEY`, as the Inbox's own
+rule says (`plannotator inbox --help`, "Only in the Inbox"); an id there that names no question
+of the message's thread refuses the whole send with the code `invalid_supersedes`, in the fake's
+own words, and changes nothing. A thread gives each
 message's attachments by their paths, as `read_thread` does, and the moment the Inbox took each
 message
 (`created_at`): the fake's clock, a minute later for each message, or the moment the test gives
@@ -55,6 +59,13 @@ INBOX = "http://localhost:4600"
 OPENER = re.compile(
     r"^:::question(?:-multi|-text)?[ \t]*\n+(?P<prompt>.*)$", re.MULTILINE
 )
+# The lines of a question block after its opener, up to its closing line or the next block.
+BLOCK = re.compile(
+    r"^:::question(?:-multi|-text)?[ \t]*\n(?P<inside>.*?)(?=^:::|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
+# A line of a question block that names the earlier questions it replaces.
+REPLACES = re.compile(r"^[ \t]*Replaces:(?P<ids>.*)$", re.MULTILINE)
 # The moment of the fake Inbox's first message.
 FIRST = datetime(2026, 12, 5, 7, 0, tzinfo=UTC)
 
@@ -158,7 +169,8 @@ class FakePlannotator:
             plannotator_inbox.Asked(key=f"q-{number}", prompt=found["prompt"].strip())
             for number, found in enumerate(OPENER.finditer(message.body), start=1)
         )
-        for named in message.supersedes:
+        replaced = self.replaced_of(message.body, thread_id)
+        for named in (*message.supersedes, *replaced):
             self.withdrawn(named)
         sent = Sent(
             message_id=message_id,
@@ -189,6 +201,35 @@ class FakePlannotator:
         self.messages.append((sent, message))
         self.posts.append((thread_id, shown))
         return sent
+
+    def replaced_of(self, body: str, thread_id: str) -> tuple[str, ...]:
+        """The questions `MESSAGE/KEY` that the `Replaces:` lines of the question blocks of
+        `body` name; refused, as the Inbox refuses the whole send, when one names no question
+        of the thread `thread_id`, which a message that starts a thread does not hold yet."""
+        named = tuple(
+            part.strip()
+            for block in BLOCK.finditer(body)
+            for line in REPLACES.finditer(block["inside"])
+            for part in line["ids"].split(",")
+            if part.strip()
+        )
+        messages = {
+            sent.message_id for sent, _ in self.messages if sent.thread_id == thread_id
+        }
+        known = {name for name in self.states if name.split("/")[0] in messages}
+        stray = [one for one in named if one not in known]
+        if stray:
+            waiting = [
+                name for name in known if self.states[name] in {"open", "picked"}
+            ]
+            raise Refusal(
+                "plannotator-invalid_supersedes",
+                "plannotator inbox call send_message was refused: Replaces: "
+                f"{', '.join(stray)} names no question of this thread; its open "
+                f"questions: {', '.join(waiting) or 'none'}.",
+                "read Plannotator's words",
+            )
+        return named
 
     def withdrawn(self, named: str) -> None:
         for name in [

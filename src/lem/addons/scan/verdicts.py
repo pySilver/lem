@@ -1,7 +1,10 @@
 """The reviewer's verdicts on the proposals a run of the scan filed, read in each checkout's
 records as `lem proposals list` reads them (`addons/proposals/listing.py`): refuted with its
-reason, passed into its item, dropped by the owner, or still waiting; a checkout that cannot be
-read now gives `unread` with why."""
+reason; passed and open, waiting for the owner's pick in the scan's review; passed and kept into
+its item, done once that item went; dropped by the owner; or still waiting for a verdict. A pass
+an earlier release wrote, which `review/findings.json` does not hold, gives its item as then. A
+checkout that cannot be read now gives `unread` with why (the plan of 2026-12-13, decision
+11)."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -17,6 +20,12 @@ if TYPE_CHECKING:
     from lem.records.scan_runs import Run
 
 type Lists = dict[str, Listed] | str
+
+# The text of a pass by its state in the owner's review: open, closed by the judge as fixed, or
+# dropped by his pick while its day record does not say so yet.
+OPEN = "open, waiting for the owner's pick in the scan's review"
+FIXED = "closed by the reviewer as fixed"
+DROPPED = "dropped by the owner in the scan's review"
 
 
 def lists_of(checkout: str) -> Lists:
@@ -41,15 +50,30 @@ def verdict_of(checkout: str, name: str, lists: Lists) -> Verdict:
             checkout=checkout, proposal=name, verdict="refuted", text=one.reason
         )
     if isinstance(one, PassedOne):
-        done = "" if one.there else ", which is done"
-        text = f"item {one.item_path}{done}"
-        return Verdict(checkout=checkout, proposal=name, verdict="passed", text=text)
+        return passed_of(checkout, one)
     if isinstance(one, DroppedOne):
-        text = f"item {one.item_path}, dropped by the owner: {one.said}"
+        text = f"dropped by the owner: {one.said}"
         return Verdict(checkout=checkout, proposal=name, verdict="dropped", text=text)
     return Verdict(
         checkout=checkout, proposal=name, verdict="waiting", text="no verdict yet"
     )
+
+
+def passed_of(checkout: str, one: PassedOne) -> Verdict:
+    """The verdict on the pass `one` of `checkout`, by its state in the owner's review."""
+    match one.review:
+        case "open":
+            text = OPEN
+        case "fixed":
+            text = FIXED
+        case "dropped":
+            return Verdict(
+                checkout=checkout, proposal=one.name, verdict="dropped", text=DROPPED
+            )
+        case _:
+            done = "" if one.there else ", which is done"
+            text = f"item {one.item_path}{done}"
+    return Verdict(checkout=checkout, proposal=one.name, verdict="passed", text=text)
 
 
 def verdicts_of(run: Run) -> tuple[Verdict, ...]:

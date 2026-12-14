@@ -11,7 +11,16 @@ from typing import TYPE_CHECKING
 import httpx
 import msgspec
 
-from lem.addons.inbox import asks, door, move_step, notes, reconcile, source, store
+from lem.addons.inbox import (
+    asks,
+    door,
+    move_step,
+    notes,
+    picks,
+    reconcile,
+    source,
+    store,
+)
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
@@ -33,12 +42,17 @@ def tick(
     *,
     away: Away,
 ) -> Record:
-    """Take the owner's notes on the told files as notes of the day of `now` in the machine's
-    local time, before the look and whatever waits (`notes.py`), then look at the workspace,
-    read the Mac as `away` does once for the pass; the fault of the notes' step is the problem
-    of the look's record beside the look's own, and stops no merge question."""
-    problem = notes.step(workspace, now.astimezone().date())
-    return joined(looked(workspace, now, link, away=away), problem)
+    """Take the owner's notes on the told files, then his picks on the review's questions, as
+    notes and picks of the day of `now` in the machine's local time, before the look and
+    whatever waits (`notes.py`, `picks.py`), then look at the workspace, read the Mac as `away`
+    does once for the pass; the fault of each step is the problem of the look's record beside
+    the look's own, and stops no merge question."""
+    today = now.astimezone().date()
+    problems = (notes.step(workspace, today), picks.step(workspace, today))
+    record = looked(workspace, now, link, away=away)
+    for problem in problems:
+        record = joined(record, problem)
+    return record
 
 
 def looked(

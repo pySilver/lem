@@ -1,38 +1,61 @@
-"""`lem proposals tell`: the night's and the retro's proposals, with the reviewer's verdicts, to
-the owner's Inbox, one message for each told file with the file attached (the plan of
-2026-12-05, task 5; criterion 7), and the retro's line of builder decisions, also from a retro
-with no proposal (the plan of 2026-12-11, task 2). A scan's proposals go in the scan's own
-message.
+"""`lem proposals tell`: one message a call in the repository's review thread of the owner's Inbox,
+the second of the retro's two commands at its step 7 (the plan of 2026-12-13,
+`docs/plans/2026-12-13-repository-review-one-message.md`, task 4; the plan of the whole,
+`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 8, 10 and 13).
 
-The retro's session runs it after its reviewer (`stages/learn.md`, "retro"). It takes no day:
-`told_plan.py` says which files go. Each send's receipt is `told/KIND-DAY-N.json` beside its
-file, written after the send (`told_record.py`). A send the Inbox refused writes no receipt, and
-the next run sends the same file again under the same key; the others of the run go all the
-same, and the run is refused at its end with each one that did not go. With no Inbox that runs,
-it is refused before it writes anything.
+What goes, in this order (`review_written.prepared`): an entry of `review/sent.json` that waits as
+`pending` goes again as it is, and the retro runs `lem proposals review` again after it; with an
+explainer page, the review that `lem proposals review` chose, which replaces the current one, the
+retro's count inside it; with no page, the count alone when the choice did not change, or the
+withdrawal of the current review's questions when no finding is open, the count inside it. A due
+review with no page, a page that does not name its findings, and a finding that is no longer open
+at the send are refused before anything goes (`review_page.py`). Each message carries the run's
+told files, attached and linked, written only for it (`review_carried.py`), and each gets its
+receipt after the send (`review_send.py`). A scan's proposals go in the scan's own review, in Lem's
+home folder (`addons/scan/sending.py`).
+
+With no Inbox that runs, it is refused before it writes anything. When the Inbox does not take the
+message, the entry stays `pending`, and the next tell sends it again as it is, under the same key;
+when it refuses one attachment of it, the message goes again at once without that file, under a
+new key (`review_missing.py`).
+A `pending` review that asks a finding no longer open is not sent again blind: the tell reads the
+review thread first, and records it sent from the Inbox's own message of it, or sets it aside and
+refuses (`review_send.found`).
+
+It reads no pick of the owner before its send: `lem proposals review` read them before its choice.
+After a message went, it reads the review thread once (`review_picks.taken`), which reads the
+review the send replaced or withdrew a last time and closes it, and its result gives each pick
+that read saved and each answer not taken, with why; so no pick is saved in a call that then
+refuses (the plan of the picks, `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decision 7).
 """
 
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
-from lem.addons.proposals import told_files, told_message, told_plan, told_record
+from lem.addons.proposals import (
+    review_picks,
+    review_send,
+    review_written,
+    told_files,
+    told_plan,
+)
 from lem.app.asks import inbox as inboxes
-from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
+from lem.store import reviewer_items
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
-    from lem.addons.proposals.told_sends import Send
     from lem.ports.plannotator import Inbox
-    from lem.ports.plannotator_messages import Messages
+    from lem.ports.plannotator_inbox import Sent
     from lem.records.base import Moment
+
+type Went = Literal["review", "count", "withdraw", "nothing"]
 
 
 class SentOne(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One told file the Inbox took: the file, its proposals, the thread's link, and whether
-    the Inbox gave back a message it took before."""
+    """One told file the message carried: the file, its proposals, the thread's link, and
+    whether the Inbox gave back a message it took before."""
 
     path: str = msgspec.field(name="file")
     proposals: tuple[str, ...]
@@ -41,61 +64,68 @@ class SentOne(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """What a run told: each file sent, and each record that sent nothing with why."""
+    """What a tell sent: the kind of its message, or `nothing`; whether that message waited as
+    `pending` and went again as it was, after which the retro runs `lem proposals review`
+    again; its number in the review thread and the thread's link; the findings it asks; each
+    told file it carried; each record a verdict still holds back, with why; and each pick of
+    the owner that the read after its send saved, and each of his answers it saved as not taken,
+    with why."""
 
+    went: Went
+    again: bool
+    entry: int | None
+    url: str | None
+    asked: tuple[str, ...]
     sent: tuple[SentOne, ...]
     held: tuple[told_plan.Held, ...]
+    picks: tuple[review_picks.Took, ...] = ()
+    not_taken: tuple[review_picks.NotTaken, ...] = ()
 
 
-def sent_one(inbox: Messages, checkout: Path, send: Send, now: Moment) -> SentOne:
-    """Send the told file of `send`, then write its receipt beside it."""
-    stem, path = send
-    message = told_message.message_of(checkout, path, stem)
-    sent = inbox.send(message)
-    told_record.write(send, message, sent, now)
+def sent_one(path: str, receipt: Sent) -> SentOne:
+    """The told file `path`, in the message the Inbox took as `receipt`."""
+    text = Path(path).read_text(encoding="utf-8")
     return SentOne(
-        path=str(path),
-        proposals=told_files.names_in(path.read_text(encoding="utf-8")),
-        url=sent.url,
-        replayed=sent.replayed,
+        path=path,
+        proposals=told_files.names_in(text),
+        url=receipt.url,
+        replayed=receipt.replayed,
     )
 
 
-def sent_all(
-    inbox: Messages, checkout: Path, sends: tuple[Send, ...], now: Moment
-) -> tuple[list[SentOne], list[str]]:
-    """Send each told file of `sends`: those the Inbox took, and each one it did not, with
-    why."""
-    done: list[SentOne] = []
-    failed: list[str] = []
-    for send in sends:
-        try:
-            done.append(sent_one(inbox, checkout, send, now))
-        except Refusal as refusal:
-            failed.append(f"{send[1].name} ({refusal.why})")
-    return done, failed
-
-
-def unsent(telling: Telling, failed: list[str]) -> Refusal:
-    """The refusal of a run with a send the Inbox did not take, with what did go."""
-    went = ", ".join(one.url for one in telling.sent) or "none"
-    missed = "; ".join(failed)
-    return Refusal(
-        "told-unsent",
-        f"the owner's Inbox did not take {missed}; sent: {went}",
-        "each told file that did not go stays with no receipt, and the next lem proposals "
-        "tell sends it again as it is, under the same key; run lem doctor for the Inbox",
-    )
-
-
-def told(inbox: Inbox, checkout: Path, state: Path, now: Moment) -> Telling:
-    """Send each told file that `told_plan` gives, and say each record that sends nothing;
-    refused before any write when the Inbox does not run, and at the end when a send did not
-    go."""
+def told(
+    inbox: Inbox, checkout: Path, state: Path, now: Moment, explainer: str | None = None
+) -> Telling:
+    """Send the one message the review thread of `checkout` owes the owner's Inbox now, the
+    review with its explainer page `explainer` when one is given, then read the owner's picks
+    once; refused before any write when the Inbox does not run."""
     inboxes.running(inbox)
-    sends, held = told_plan.planned(state)
-    done, failed = sent_all(inbox, checkout, sends, now)
-    telling = Telling(sent=tuple(done), held=held)
-    if failed:
-        raise unsent(telling, failed)
-    return telling
+    with reviewer_items.held(state):
+        ready = review_written.prepared(state, checkout, now.date(), explainer)
+    if ready.entry is None:
+        return Telling(
+            went="nothing",
+            again=False,
+            entry=None,
+            url=None,
+            asked=(),
+            sent=(),
+            held=ready.held,
+        )
+    sender = review_send.Sender(inbox=inbox, folder=state)
+    if ready.before is None:
+        entry, receipt = review_send.sent(sender, ready.entry, now)
+    else:
+        entry, receipt = review_send.found(sender, ready.entry, ready.before, now)
+    taken = review_picks.taken(inbox, state, now.date())
+    return Telling(
+        went=entry.kind,
+        again=ready.again,
+        entry=entry.number,
+        url=receipt.url,
+        asked=entry.asked,
+        sent=tuple(sent_one(path, receipt) for path in entry.told),
+        held=ready.held,
+        picks=taken.picks,
+        not_taken=taken.not_taken,
+    )

@@ -5,10 +5,13 @@ run a global cross-project (singleton) scan too" (the owner, 2026-12-07). It rea
 sessions of every repository Lem knows on this Mac, the board's list, and looks for what came back
 across sessions and repositories, which the retro of one repository cannot see. Each repository
 keeps its own retro (`stages/learn.md`, "retro"). Like the retro, the scan changes no file that git
-tracks, opens no task and asks the owner nothing, whether a scheduled job started it or he typed
-it: what comes back is a proposal in the repository that owns its cause, a fresh reviewer reads it
-before he does, and what passes reaches him as an item of the board's "Backlog". The rest stays in
-the scan's report in Lem's home folder, with no backlog file.
+tracks, opens no task and waits for no answer of the owner, whether a scheduled job started it
+or he typed it: what comes back is a proposal in the repository that owns its cause, a fresh
+reviewer reads it before he does, and what passes waits as an open finding of that repository,
+with no item, for his Keep or Drop in the scan's one review, which lives in Lem's home folder and
+asks the open findings of the scan of every repository (step 6), never in the repository's own
+review (`stages/learn.md`, retro step 7): only his Keep makes it an item of that repository's
+"Backlog". The rest stays in the scan's report in Lem's home folder, with no backlog file.
 
 It runs in any folder, a folder outside git too, and reads no project's settings and no lessons
 file: its repositories are the list's. One scan runs at a time on the Mac, and its claim holds
@@ -29,8 +32,10 @@ while its session's agent runs.
    - `held`: the findings of earlier runs that filed nothing, each with its `name` (`scan
      2026-12-07 #3`), its `cause`, its `sessions`, and `refuted`, the refuted cause it named
      with its new fact, or null;
-   - `filed`: each cause a scan filed whose item still waits, by its `checkout`, its `name`, its
-     `move` and its `item`; and `refuted`: each one the reviewer refuted, with its `reason`;
+   - `filed`: each cause a scan filed that is still open, waiting for the owner's pick in the
+     scan's review, or whose item still waits, by its `checkout`, its `name`, its `move` and its
+     `item`, null for an open one; and `refuted`: each one the reviewer refuted, with its
+     `reason`;
    - `took_over`: the scan whose session had ended, or the one this session ran before the
      owner stopped it, which this run took over, and `finished`: the moments of its runs whose
      filings this `begin` made first. Say that it took that scan over.
@@ -64,7 +69,8 @@ while its session's agent runs.
    `transcript` that `begin` printed. A finding owned by `lem` names each file by its path in
    Lem's source, and no path of this computer: its text can go into an issue link. A finding of
    a cause in `filed` names that cause (`filed`,
-   its `checkout` and `name`) and stays in the report, since its item waits. A finding of a
+   its `checkout` and `name`) and stays in the report, since that cause waits for the owner's
+   pick or its item waits. A finding of a
    cause in `refuted` names it too, with `new_fact`, the fact the reviewer's reason did not
    know, only when there is one: without one it stays in the report. A finding that names a
    held finding with `refuted` takes that cause and its fact when it gives none of its own.
@@ -110,19 +116,87 @@ while its session's agent runs.
    too, and writes its verdicts through `lem proposals verdict` into that repository's state
    folder; the reviewers of two repositories may run at the same time. Wait for each reply,
    which is its report. With no such proposal, no reviewer starts.
-6. **The owner's Inbox**, after the reviewers' replies or when none started: run `lem scan
-   tell`. It reads the verdicts into the report, and sends each run whose proposals all have a
-   verdict, or a repository that does not read with why, as one message, with a file attached that names each repository, its filed
-   proposals, their verdicts and their items, and no finding the run did not file. A run with no
-   proposal sends nothing. Then it ends the claim. Its result's `sent` gives each run's file and
-   its thread's link, and `held` each run that waits for a verdict, with why, which the next
-   scan sends. A refusal names each file the Inbox did not take, after the claim ended: the next
-   scan's `tell` sends it again as it is; say its line in the closing report, and go on.
+6. **The owner's Inbox**, after the reviewers' replies or when none started: the scan has one
+   review, in one thread of his Inbox filed under Lem's home folder, for the open findings of the
+   scan in every repository of the list, and a run sends at most one fresh message there. It
+   keeps the rules of a repository's review (`stages/learn.md`, retro step 7), with two words of
+   its own: a finding is known by its repository and its name, since two repositories may each
+   hold a `scan of 2026-12-14 #1`, and the page and the question name it by its label, `NAME in
+   REPOSITORY`, the repository's name being the list's (`scan of 2026-12-14 #1 in shop`); and the
+   review has no count. Run `lem scan review`. While his Inbox runs, it first reads his answers
+   to the review's questions and writes each in the repository its question names, so its choice
+   leaves out each finding he kept or dropped: its result's `picks` give each Keep or Drop it
+   saved (the `finding` and its `checkout`, the `pick`, `keep` or `drop`, the `review`'s number, a
+   Keep's `item_path`, his `note`), and `not_taken` each answer it saved as not taken, with
+   `why`, his words in it; one with `waits: true` waits for its repository, which does not read
+   now, and a later read writes it once that repository reads, with no new question. Its
+   result's `unread` gives each repository of the list that did not read, with why: no finding of
+   it is chosen. Its result's `due` says what the review owes his Inbox, and the run acts on it
+   with one `lem scan tell` a message:
+   - `nothing`: no message goes. Run `lem scan tell` with no page: it reads the verdicts into the
+     report, sends nothing and ends the claim.
+   - `review`: the 5 most harmful open findings of the scan across the repositories, or fewer,
+     are not the ones the review he has asks. Its `findings` give each chosen one with its
+     `label`, its `name`, its `repository` and `checkout`, harm, why, move, body, source and
+     `where`, and `came_back`, the line that says it came back after the work of a finding he
+     kept landed, null when it did not; the page gives that line too. Make the explainer page of
+     those findings with `load-skill` of plannotator-visual-explainer: one page that names each
+     finding by its label, and no other finding. Write it as `review/page-N.html` in Lem's home
+     folder (`$XDG_CONFIG_HOME/lem` when that is set, else `~/.config/lem`), beside the scan's
+     folder and never in it, N being the `number` of the result's `entry`, and leave it there: a
+     message that goes again reads its page from that path. Then run `lem scan tell --explainer
+     PATH`. The new review replaces the old one in the thread, asks Keep or Drop on each chosen
+     finding, and carries the page and the told files.
+   - `withdraw`: no finding of the scan is open, and the review he has still asks. Run `lem scan
+     tell` with no page: it withdraws the review's open questions.
+   - `pending`: a message of an earlier call was written and did not go. Run `lem scan tell` with
+     no page: it goes again as it is, under the same key, and its result says `again: true`. But
+     when it is a review that asks a finding no longer open, and a message of the review went
+     before it, the tell first reads the review thread: a message of it there means the Inbox
+     took it, so the tell records it sent and sends nothing, and its result says `again: true`;
+     with none, the tell sets it aside and refuses with `review-set-aside`.
+
+   Each tell first reads the reviewers' verdicts into the report. Any message whose attachment
+   the Inbox refuses, a told file the owner's reset of the scan's folder removed, goes again at
+   once without that file, under a new key, with a `Missing:` line that names it. The tell ends
+   the claim, except after a tell that sends you back to `lem scan review`, to the page or to
+   the tell, all in this run, since `lem scan review` needs the claim:
+   - `again: true`, or the refusal `review-set-aside` (no chosen finding is open any more, the
+     `pending` review asks one no longer open, or the findings still open are those the review he
+     has asks): run `lem scan review` again and act on what it prints. So a `pending` review of
+     yesterday goes first, and today's own message goes after it in the same run.
+   - `review-left-out`, which names the findings no longer open: make the page again for the
+     rest alone, and run the tell again. `review-explainer-names`, which names what the page
+     lacks or names too much, and `review-explainer-gone`, a page that does not read: make it
+     again as the refusal says, and run the tell again.
+   - `review-explainer` (no page while a review is due), `review-not-chosen` (a page with no
+     chosen review) and `review-pending` (a page while a message waits to go again): take the
+     refusal's fix, which runs `lem scan review` or the tell with no page.
+
+   Its result's `ended` says whether the claim ended. After any other end the claim is over, and
+   `lem scan review` and `lem scan tell` refuse with `not-claimed`: a fresh review, withdrawal or
+   nothing sent ends this step; a refusal `told-unsent` says that the Inbox did not take the
+   message, which stays `pending`, and the next scan's tell sends it again first; any other
+   refusal names its fix for the owner. Say its line in the closing report, and go on.
+
+   Each message carries the told file of each run not told yet that filed a proposal and whose
+   proposals all have a verdict, or a repository that does not read with why: the run's record,
+   which names each repository, its filed proposals, their verdicts and their items, and no
+   finding the run did not file. A run with no proposal has none, and no run sends a message of
+   its own. The result's `went` gives the kind of message (`review`, `withdraw` or `nothing`),
+   `entry` its number and `url` the thread's link, `asked` the findings it asks by their labels,
+   `sent` each run whose told file it carried, with its `file`, and `held` each run whose told
+   file waits for a verdict, with why, which a later message carries. After a message went, the
+   tell reads his answers once more, which closes the review that message replaced or withdrew:
+   its `picks` and `not_taken` give what that read saved, as `lem scan review` gives them.
 7. **The closing report**: what the run read (each repository with its `since` and `until`,
    each one `gone` or `unread` with why), each proposal it filed with its repository and its
    move, how many findings stay in the report and the report's path, from each reviewer's
-   report each refuted one with its reason and each item with its path and title, and each
-   message that `lem scan tell` sent or why none went.
+   report each refuted one with its reason and each pass with its harm and why; each answer of
+   his that `lem scan review` or `lem scan tell` saved, by its finding and repository, as kept
+   with the item's path, dropped, not taken with its `why`, or waiting for its repository; and
+   the message that `lem scan tell` sent, with what it asked or carried (the findings by label,
+   the withdrawal, the told files), or why none went.
 8. **The end.** `run-in-background` with `lem session close-job`, after the tell, or after the
    refusal of step 1. It closes the session once the owner is not looking at it, in any folder.
    A refusal says that the session is the owner's (no job started its agent for this run) or a

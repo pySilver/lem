@@ -72,10 +72,14 @@ the night, with this report (`stages/status.md`).
 Where the project's own `AGENTS.md` says that its night proposes, the night does the search that
 file names, and each thing it finds is a proposal, never a change: no branch, no worktree and no
 commit for it, and no file that git tracks changes. The morning's retro hands the proposals to its
-reviewer (`stages/learn.md`, "retro"), and what passes reaches the owner as an item of the board's
-"Backlog". After the reviewer, the retro's `lem proposals tell` sends the night's proposals with
-their verdicts to his Inbox as one message, with the file attached; the night sends nothing
-itself, since no verdict is there yet. The night adds its run to the day's file, with the night's date, also when it found
+reviewer (`stages/learn.md`, "retro"), and what passes waits as an open finding of the
+repository's review, with no item. The night's findings reach the owner in the next retro's
+review, which asks Keep or Drop on the most harmful open findings, the night's among them; the
+review's next message carries the night's told file. The night reads no earlier proposal before
+it proposes: the reviewer's rule 1 refutes a change that is decided or waits already, and passes
+again a change the owner kept whose item went with the work that landed, as a finding that came
+back. The night sends nothing itself, since no verdict is
+there yet, and runs neither `lem proposals review` nor `lem proposals tell`. The night adds its run to the day's file, with the night's date, also when it found
 nothing, on stdin as a quoted heredoc:
 
 ```bash

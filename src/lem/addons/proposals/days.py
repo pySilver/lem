@@ -1,7 +1,9 @@
 """The records of the proposals in the state folder: one file a day for each kind, read whole and
-checked, written whole, and the one lock over them and the reviewer's items.
+checked, written whole, and the one lock over them, the reviewer's items and the review's files
+(`review/`).
 
-The lock, `proposals.lock`, is held by add, verdict and drop over their read and their write, so
+The lock, `proposals.lock`, is held by add, verdict, drop, the import of the owner's notes, review
+and tell over their read and their write, so
 that two writers at one moment (a retro while the reviewer writes his verdicts, a drop from the
 board) never lose a write. A record that does not read is refused with its form: a reviewer that
 read half of it would judge again what was judged, or miss what was not.
