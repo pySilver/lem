@@ -458,8 +458,8 @@ His reply comes into the session it went as, or the server wakes the live sessio
 (`main checkout:` of `session.md`), lists the threads; the one whose `thread_name` is the slug is
 the task's, and `read_thread` with its `thread_id` reads it. Each answer stands under the words of
 the question it answers (`### Q2. <question>`); take it for the one thing that question named
-(breaker N, the merge of the commit TIP, the plan, the review's stop at round N, the blocked task,
-his order), and only while that thing still waits:
+(breaker N, the merge of the commit TIP, what his repair of TIP should change, the plan, the
+review's stop at round N, the blocked task, his order), and only while that thing still waits:
 
 1. Read `lem task show SLUG` before you act. When the task left that wait (his word at the Mac came
    first, the task is `parked`, a newer state block, another proposal than TIP), act on nothing:
@@ -474,8 +474,13 @@ his order), and only while that thing still waits:
    the merge keeps his reply as the proof of his approval, and a logged decision is a new line of
    his after the page was made, so the merge page would never stand through a rebase. The command
    refuses a merge of any other proposal, and nothing is merged that he did not read. His "Not
-   now" leaves the pull request open. His Repair, Merge or Drop at the review's stop is
-   `lem land answer SLUG --round N repair|merge|drop --reply ID`, his label in lower case. An
+   now" leaves the pull request open. His Repair on the merge question, and his answer to Lem's
+   question of what to repair, is `lem land repair SLUG --tip TIP --reply ID`, TIP the commit the
+   question named, with no `lem decisions log`: the repair keeps his reply as its proof and his
+   words in it as what to repair. Its builder then goes as `stages/land-owner.md`, step 7, says,
+   and `lem land repair SLUG --none "REASON"` ends it when it commits nothing. His Repair, Merge
+   or Drop at the review's stop is `lem land answer SLUG --round N repair|merge|drop --reply ID`,
+   his label in lower case. An
    answer that asks something back or thinks aloud is no pick: say in the thread what you read, and
    wait for his yes there or at the Mac.
 3. Clear the waiting mark (its reverse in `../claude-code.md`), and say in one line here and in one

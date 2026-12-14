@@ -488,7 +488,8 @@ last run that passed.
      one comes when it stops, or when the server leaves the run to you, and then you take the steps
      `lem land next SLUG` names.
    - It is a wait, with a why that the owner merges it: read `stages/land-owner.md` now and
-     follow it.
+     follow it. His Repair at that call, typed here or in his Inbox, is there too: one builder
+     and one review round of the repair, with no question to him about them.
 
    A first line with no verdict is refused: start the agent once more on the same brief. On a moved
    base, so is a second line with no call on the move, or a call with no sentence of why. On a base
