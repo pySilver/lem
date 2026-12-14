@@ -16,6 +16,15 @@ path. It reads each day record with no refusal; its list gives no proposal waiti
 so its judge judges none again, and each pass as one whose item is not there (decision 1 of the
 plan of the whole), since no pass wrote an item; its tell finds every run told, so it sends no
 message of its own; and it reads each told file's receipt.
+
+The scan's review lives in Lem's home folder (`docs/plans/2026-12-14-scan-review-in-lem-home.md`,
+criterion 1; decisions 7 and 9): Joe's scan files a proposal in shop and one in blog, each
+judge passes its own, `lem scan review` and `lem scan tell` send the one home review with the
+run's told file, and Joe keeps shop's finding. The tag's code then reads Lem's home folder and
+each repository's `scans/`: its next scan's read of the list reads both checkouts with no
+refusal and no undecided proposal, with shop's kept finding as a cause whose item waits, so it
+files that cause no second time; and its tell finds the run told by the home review's receipt,
+so it sends no message of its own.
 """
 
 import datetime as dt
@@ -27,6 +36,10 @@ from typing import TYPE_CHECKING
 from fakes.plannotator import FakePlannotator
 from lem.addons.proposals import adding, review_due, telling, verdicting, verdicts
 from lem.addons.proposals.given import Given, RunGiven
+from lem.addons.scan import picks
+from lem.ports.plannotator_threads import ThreadAnswer
+from lem.store import places
+from unit.scan.world import SCAN, SECOND, Mac, finding, run_of
 from unit.store.before_tree import tree
 from unit.task.spaces import workspace
 
@@ -161,3 +174,109 @@ def test_the_release_before_reads_the_records_of_the_review_with_no_refusal(
     ]
     assert read["sends"] == []
     assert read["receipts"] == 3
+
+
+# The child of the scan: what the tag's own code reads of Lem's home folder and of each checkout
+# of its list, as its `lem scan begin` and `lem scan tell` read them.
+SCAN_CHILD = """
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+src, home, until = sys.argv[1:]
+sys.path.insert(0, src)
+import lem
+from lem.addons.proposals import days
+from lem.addons.scan import claims, history, past, reading, telling
+
+if not Path(lem.__file__).resolve().is_relative_to(Path(src).resolve()):
+    raise SystemExit(f"the child read lem from {lem.__file__}, not from the tag's {src}")
+folder = claims.folder_of(Path(home))
+kept = history.kept(folder)
+reads = reading.reads_of(Path(home), kept, dt.datetime.fromisoformat(until))
+print(json.dumps({
+    "claim": claims.read(folder) is not None,
+    "runs": len(past.ended_runs(kept)),
+    "untold": len(telling.untold(folder)),
+    "checkouts": sorted([one.name, list(one.undecided)] for one in reads.checkouts),
+    "gone": [one.path for one in reads.gone],
+    "filed": sorted(f"{Path(one.checkout).name}: {one.name}" for one in reads.filed),
+    "records": sorted(
+        f"{Path(one.path).name}: {kind} of {record.date}"
+        for one in reads.checkouts
+        for kind, _, record in days.every(Path(one.path) / ".lem" / "state")
+    ),
+}))
+"""
+# The name the scan's first proposal of the day gets in each repository.
+SCANNED = "scan of 2026-12-08 #1"
+
+
+def came_back(mac: Mac, checkout: Path, cause: str) -> dict[str, object]:
+    """A finding of `cause`, owned by `checkout` and seen in two of its tasks."""
+    moment = dt.datetime(2026, 12, 7, 10, tzinfo=dt.UTC)
+    sessions = [
+        (checkout, mac.session(checkout, task, moment, f"{checkout.name}-{task}"))
+        for task in ("gift-note", "export-order")
+    ]
+    return finding(checkout, sessions, cause)
+
+
+def test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_review(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    shop = mac.checkout("shop")
+    blog = mac.checkout("blog")
+    found = (
+        came_back(mac, shop, "the checks ran from the main checkout"),
+        came_back(mac, blog, "the docs build skipped the plans"),
+    )
+    mac.begin(SCAN)
+    mac.end(run_of(*found), SCAN)
+    for checkout in (shop, blog):
+        given = verdicts.VerdictsGiven(verdicts=(passed(SCANNED, 4),))
+        verdicting.judged(places.state_of(checkout), given, SCAN.date())
+    due = mac.review(SECOND)
+    labels = "".join(f"<li>{one.label}</li>" for one in due.findings)
+    page = tmp_path / "page-1.html"
+    page.write_text(f"<html><body><ul>{labels}</ul></body></html>", "utf-8")
+    told = mac.tell(SECOND, str(page))
+    assert (told.went, len(told.sent)) == ("review", 1), told
+    ((sent, _),) = mac.inbox.messages
+    shops = next(one for one in sent.questions if f"{SCANNED} in shop" in one.prompt)
+    keep = {f"{sent.message_id}/{shops.key}": ThreadAnswer(selected=("Keep",))}
+    mac.inbox.owner_answers(sent.thread_id, keep, "Q Keep")
+    kept = picks.taken(mac.inbox, mac.home, SECOND.date())
+    assert [one.pick for one in kept.picks] == ["keep"], kept
+    src = tree(tmp_path / "tag", ("src",)) / "src"
+
+    ran = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-c",
+            SCAN_CHILD,
+            str(src),
+            str(mac.home),
+            SECOND.isoformat(),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+
+    assert ran.returncode == 0, ran.stderr
+    read = json.loads(ran.stdout)
+    assert read["claim"] is False
+    assert (read["runs"], read["untold"]) == (1, 0)
+    assert read["checkouts"] == [["blog", []], ["shop", []]]
+    assert read["gone"] == []
+    assert read["filed"] == [f"shop: {SCANNED}"]
+    assert read["records"] == [
+        "blog: scan of 2026-12-08",
+        "shop: scan of 2026-12-08",
+    ]

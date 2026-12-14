@@ -1,6 +1,6 @@
 """A Mac for the scan's cases: Lem's home folder with the machine's list, checkouts with Lem set up
-and their task sessions, the terminal the scan's session runs in, and the scan's three verbs as
-the stage runs them.
+and their task sessions, the terminal the scan's session runs in, and the scan's four verbs as
+the stage runs them: `begin`, `end`, `review` and `tell`.
 
 Each checkout is a folder of the test's own; a task session is one line of its task's
 `sessions.jsonl` and its transcript, whose file changed at the moment the case gives.
@@ -16,7 +16,7 @@ import msgspec
 from fakes.plannotator import FakePlannotator
 from fakes.records import record
 from fakes.terminal import FakeTerminal
-from lem.addons.scan import beginning, claims, ending, telling
+from lem.addons.scan import beginning, claims, ending, home_due, telling
 from lem.addons.scan.given import EndGiven
 from lem.board import workspaces
 from lem.ports.terminal import Pane
@@ -111,10 +111,16 @@ class Mac:
         run = msgspec.convert(given, EndGiven)
         return ending.ended(self.home, self.terminal.caller, lambda: run, now)
 
-    def tell(self, now: dt.datetime) -> telling.Telling:
-        """`lem scan tell` of the caller's run."""
+    def review(self, now: dt.datetime) -> home_due.Reviewed:
+        """`lem scan review` of the caller's run."""
+        return home_due.reviewed(
+            self.home, self.terminal.caller, now.date(), inbox=self.inbox
+        )
+
+    def tell(self, now: dt.datetime, explainer: str | None = None) -> telling.Telling:
+        """`lem scan tell` of the caller's run, with the explainer page `explainer`."""
         return telling.told_runs(
-            self.home, self.terminal.caller, lambda: self.inbox, now
+            self.home, self.terminal.caller, lambda: self.inbox, now, explainer
         )
 
     def closed(self, session: str = JOB) -> None:
