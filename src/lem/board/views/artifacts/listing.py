@@ -1,7 +1,7 @@
-"""A task's files on the map, from what the gather listed of its folder (`artifacts.files`,
-`pictures_named` and `board_task.artifact_map` on `main`): each file but a hidden one and a lock,
-the plan first in its section while the task's worktree holds it, and the pictures each of its
-documents names.
+"""A task's files on the tab Artifacts, from what the gather listed of its folder
+(`artifacts.files` and `board_task.artifact_map` on `main`): each file but a hidden one and a
+lock, the plan first in its section while the task's worktree holds it. The tab places them on
+its map and in its fold (`tab.py`).
 
 `count` is the number of files the tab bar shows beside Artifacts: the map's and the fold's
 together.
@@ -9,15 +9,12 @@ together.
 
 from typing import TYPE_CHECKING
 
-from lem.board.views.artifacts.arrange import arrange
 from lem.board.views.artifacts.kinds import MARKDOWN, kind_of
 from lem.board.views.artifacts.mapped import Entry
-from lem.board.views.artifacts.pictures import shows_of
 from lem.board.views.artifacts.scratch import place
 from lem.board.views.artifacts.spots import DOCS, GROUPS, PLAN, PR_DOC, Spot
 
 if TYPE_CHECKING:
-    from lem.board.views.artifacts.mapped import Map
     from lem.board.views.world import Seen
 
 THE_PLAN = Spot(group=PLAN, title="The plan")
@@ -54,12 +51,6 @@ def entry_of(path: str, confirmed: str | None) -> Entry:
 def order(entry: Entry) -> tuple[int, bool, str]:
     """An entry's place in the map's order: its section, the plan first, its path."""
     return GROUPS.index(entry.spot.group), not entry.first, entry.path
-
-
-def map_of(seen: Seen) -> Map:
-    """The task's files on the map of every task."""
-    entries = entries_of(seen)
-    return arrange(entries, shows_of(seen, entries))
 
 
 def count(seen: Seen) -> int:
