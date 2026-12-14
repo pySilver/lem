@@ -1364,7 +1364,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .backlog > .bl-bar input { flex: 1 1 0; min-width: 0; }
 }
 
-/* The board's one act, the click that goes to a task's session ("Open the session"): a `go` button, disabled
+/* The board's first act, the click that goes to a task's session ("Open the session"): a `go` button, disabled
    while its request runs (the agterm controller). On a phone a row's and a header's buttons are a full-width
    stack. */
 .btn[disabled] { opacity: .6; cursor: progress; pointer-events: none; }
