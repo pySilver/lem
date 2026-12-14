@@ -85,11 +85,15 @@ else `agents/lem-builder.md` in the folder that `lem version` prints as `root`.
 6. What the task saw outside its change. Read rule 6 of the bar file. Open each item the branch
    adds (`filed`) at the proposed `tip`, and read the items under both `## Filed in the backlog`
    and `## Filed as not worth it` in the details' notes of the build. Check each item's `worth`
-   against the bar of rule 6: `later` only over it, and `no` only on an item a person wrote or
-   asked for, since no agent of Lem files one for a defect outside its task. Read `## Fixed on the way` and `## Seen, not filed`
+   against the bar of rule 6: `later` only over it, and `no` only on an item a person wrote,
+   since no agent of Lem files one. Read `## Fixed on the way` and `## Seen, not filed`
    there too: a defect under the bar is a line there with its reason, never an item. For each
    line under "Seen, not filed", is its defect under that bar, or held by the open item the line
-   names?
+   names? A line that ends "fixed in this change by C" is a finding of the review whose item the
+   branch removed: read the diff of C (`git -C WORKTREE show C`), and does it fix that defect? A
+   line whose finding `--seen` set aside ends with the owner's reason after `under:`: when a
+   decision of the owner's in `lem decisions list SLUG` (`--by owner`) names that finding and, by
+   his `chose` and his words, sets it aside as under the bar, the call on it is his, not yours.
 7. When `moved` is not null: what moved, below.
 
 ## A moved base
@@ -153,10 +157,14 @@ whether his merge may go through on this base.
 - **Call** when a criterion must change for the change to be right, or when the change is not
   what the owner asked for (his `ask` and the criteria he approved): only he decides either.
 - **Call** when any new item under either backlog heading or in `filed` has a `worth` the bar of
-  rule 6 does not give it: the sentence after your verdict names that item by its path. An item the owner wrote, or asked an agent to file, meets it
-  whatever it says, as rule 6 gives.
+  rule 6 does not give it: the sentence after your verdict names that item by its path. An item the owner wrote meets it
+  whatever it says, and one he asked an agent to file meets it with `worth: later`, as rule 6 gives.
 - **Call** when a line under "Seen, not filed" names a defect you find over that bar, unless the
-  line names an open item of the backlog that holds that same defect.
+  line names an open item of the backlog that holds that same defect, or a decision of the
+  owner's sets that finding aside (step 6); a decision of his that keeps its item sets nothing
+  aside.
+- **Call** when a line ends "fixed in this change by C" and the diff of C does not fix that
+  defect.
 - **Gap** when `careful` is true, `owner_merges` is null, and the one thing that keeps you from
   merge is work a builder can do on the task's branch with no choice of the owner's: a
   criterion's test that is missing, a test that asserts less than its criterion requires, a defect

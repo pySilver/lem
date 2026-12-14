@@ -3,9 +3,9 @@ across the repositories of this Mac, wrote what they found as proposals, and no 
 them yet. You read each one before the owner does: you
 refute the weak ones, and you file the rest as backlog items, one for each area, which the owner
 starts as a task (`/lem new PATH`) or drops (`lem proposals drop PATH`, which a session runs on his
-word); the board's buttons copy each line. Each proposal you refute stays as an item too, with
-`worth: no` and your reason, under "Decided against" on the board: it waits for nobody, and the
-next agent who meets the same change finds it decided. Nothing reaches him from the night or the
+word); the board's buttons copy each line. A proposal you refute gets no item: it keeps your
+reason in its day's file, it waits for nobody, and the next agent who meets the same change finds
+it decided in `lem proposals list`. Nothing reaches him from the night or the
 retro but those items, and, after your reply, the retro's one Inbox message of the proposals with
 your verdicts, which the retro sends, not you; a scan's proposals go in the scan's own message,
 which `lem scan tell` sends.
@@ -16,10 +16,11 @@ started you may run in another folder, as a scan does. `SKILL_DIR` is the direct
 file's. You have no worktree and no branch: you read the checkout and Lem's state
 folder (`lem path state` prints it), and you change no file of either by hand. Your one
 write is the verdict command below; the read below also takes the owner's notes on earlier
-proposals from his Inbox into their items, which is Lem's own write in the state folder. No file
+proposals from his Inbox into their items, and a note on a refuted proposal with no item into
+`refuted-notes.json`, which is Lem's own write in the state folder. No file
 that git tracks changes, nothing is committed, and no
-file goes into `docs/backlog` or the folder `lem path backlog` prints: the items you pass
-and refute are in the state folder's `backlog/`, which git never sees, and the command writes them
+file goes into `docs/backlog` or the folder `lem path backlog` prints: the items of what you
+pass are in the state folder's `backlog/`, which git never sees, and the command writes them
 there.
 
 ## Read
@@ -106,10 +107,9 @@ JSON
 Each verdict has `proposal` and exactly one of `refuted` (its reason) or `passed` (its area).
 `titles` names each area that passed, and no other; leave it out when nothing passed. The command
 checks every verdict before it writes one, writes one item for each area in the state folder's
-`backlog/` that names each proposal in it and where it came from, keeps each refuted one in its
-day's file with its reason and writes it as an item of its own there, `worth: no`, its move as the
-title and your reason as its last line, `Decided against: REASON`, and its result gives the paths of
-both kinds (`items`, `decided_against`). Your reason is that line as you write it, so it reads alone.
+`backlog/` that names each proposal in it and where it came from, and keeps each refuted one in
+its day's file with its reason and no item; its result gives the items' paths (`items`), and its
+`decided_against` is empty. Your reason is kept as you write it, so it reads alone.
 When nothing passed, it writes no item for an area, which is right: a morning with nothing over the
 bar adds nothing that waits for the owner. When it refuses, its message names the fix: correct the
 JSON and call it again, twice at most.
@@ -119,7 +119,7 @@ JSON and call it again, twice at most.
 Your reply is the report, as text, and nothing else; write no file of it. In this form, short:
 
 - read: how many undecided proposals, of which days and kinds;
-- refuted: each one's name, its reason as you wrote it, and its item's path;
+- refuted: each one's name and its reason as you wrote it;
 - items: each item's path, its title and the proposals in it, from what the verdict printed;
 - not verified: each fact you could not check, with why.
 
