@@ -33,22 +33,20 @@ extra_javascript = ["assets/lem-transcripts.js"]
 
 nav = [
   { "Overview" = "index.md" },
-  { "How a task goes" = "flow.md" },
-  { "When Lem needs you" = "when-lem-needs-you.md" },
-  { "The pull request" = "pull-request.md" },
-  { "The merge" = "merge.md" },
-  { "A feature in parts" = "features.md" },
-  { "The night and the retro" = "night.md" },
-  { "The scan across repositories" = "scan.md" },
-  { "The board" = "board.md" },
-  { "The board on your phone" = "phone.md" },
-  { "Two computers" = "two-computers.md" },
   { "Install" = "install.md" },
   { "Codex" = "codex.md" },
-  { "Update and remove" = "update.md" },
-  { "Run main" = "main.md" },
-  { "Settings" = "settings.md" },
+  { "How a task goes" = "flow.md" },
+  { "When Lem needs you" = "when-lem-needs-you.md" },
+  { "The board" = "board.md" },
+  { "The pull request" = "pull-request.md" },
+  { "The merge" = "merge.md" },
   { "Start from a ticket" = "tickets.md" },
+  { "A feature in parts" = "features.md" },
+  { "The board on your phone" = "phone.md" },
+  { "The night and the retro" = "night.md" },
+  { "The scan across repositories" = "scan.md" },
+  { "Settings" = "settings.md" },
+  { "Update and remove" = "update.md" },
 ]
 
 [project.theme]
@@ -88,7 +86,7 @@ homepage = "../"
 [project.plugins.llmstxt]
 full_output = "llms-full.txt"
 markdown_description = "Lem coordinates a team of agents that can use Claude Code or Codex. Describe a change. The agents build, test and review it in your repository. Lem opens a pull request that says green or not green. Lem needs agterm and a GitHub repository. Start with Overview for the flow and Install for the tools."
-sections = { "Start" = ["index.md", "install.md", "codex.md", "update.md", "main.md"], "A task" = ["flow.md", "when-lem-needs-you.md", "pull-request.md", "merge.md", "features.md", "night.md", "scan.md"], "The board" = ["board.md", "phone.md", "two-computers.md"], "Settings and tickets" = ["settings.md", "tickets.md"] }
+sections = { "Start" = ["index.md", "install.md", "codex.md"], "A task" = ["flow.md", "when-lem-needs-you.md", "board.md", "pull-request.md", "merge.md", "tickets.md", "features.md"], "Away from the Mac" = ["phone.md", "night.md", "scan.md"], "Reference" = ["settings.md", "update.md"] }
 
 [project.markdown_extensions]
 admonition = {}

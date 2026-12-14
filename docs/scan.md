@@ -1,132 +1,70 @@
 # The scan across repositories
 
-A [retro](night.md#the-retro) reads one repository. `/lem scan` reads the task sessions of all the
-repositories that Lem knows on this computer. It looks for a problem that came back: in two or
-more tasks, or in two or more repositories. Type `/lem scan` in a Claude Code session in agterm
-that has the plugin `lem@lem`. It runs from any folder.
+Type `/lem scan` to find problems that recur across tasks or repositories on this computer.
+Use a Claude Code session in agterm with `lem@lem`, in any folder.
 
 ## What it reads
 
-- **The repositories of the board**, in `~/.config/lem/workspaces.json`. A `lem` command in a
-  repository where Lem is set up adds it to this list, and `lem serve add <folder>` adds one.
-  `lem serve remove <folder>` removes one, until the next `lem` command in it. The scan reads no
-  repository whose folder is gone, and its report names it.
-- **Only the sessions of tasks.** The folder of each task, `.lem/state/tasks/<task>/`, lists the
-  transcripts of its sessions, of Claude Code or of Codex. When the shape of a task ran `here`,
-  in your own session, the scan reads that session only from the open of the task until the
-  task left it. The scan reads no other session, and none of your words from other channels. In a transcript, it only
-  searches for some words.
-- **From where the last scan of that repository stopped.** The first scan of a repository reads
-  all the task sessions that its `.lem/state/` keeps.
+The scan uses the board’s list. Run `lem serve add <folder>` to add a repository.
+Run `lem serve remove <folder>` to leave one out until the next `lem` command there.
 
-The scan changes no file that git tracks, no branch and no worktree.
+The first scan searches the Claude Code and Codex task transcripts each repository still has.
+Later scans start where the last one stopped in each repository.
+For a task you started `here`, only the part of your session for that task counts.
+The scan skips other sessions and channels. It changes no tracked file, branch or worktree.
 
 ## What it writes
 
-A finding that came back becomes one **proposal**, in the repository that owns its cause. A
-finding of one task in one repository stays in the report only, and writes no file in a
-repository. In each repository, the scan writes only in `.lem/state/`, which git ignores:
+Open `~/.config/lem/scan/<day>.md` for the report, even if the scan found nothing.
+It names unreadable repositories and gives each finding with its sessions.
 
-- `.lem/state/scans/<day>.json`: the proposals of the day's scans, each named
-  `scan of <day> #<n>`.
-- `.lem/state/backlog/`: the items of the reviewer, as for the retro.
-
-A cause in Lem itself goes to the one clone of Lem where you run the tasks of Lem on this
-computer. With no such clone, or with two or more, the finding stays in the report. The report
-gives a link that opens a new issue on the project of Lem, and the scan does not open it.
-
-The scan keeps its own files in `~/.config/lem/scan/`:
-
-- `<day>.md`: the report of the day, for you. Each run adds what it read, and each finding with
-  its repositories, its sessions and its proposal, or why it has none. A run with no finding
-  also writes it.
-- `<day>.json`: the record of the day. The next scan of each repository starts from it.
-- `claim.json` and `scan.lock`: the one scan that runs on this computer.
-- `told/<run>.md` and `told/<run>.json`: the file of a run that
-  [the review of the scan](#the-review-of-the-scan) attaches, and the record of that message.
-
-The review of the scan keeps its files in `~/.config/lem/review/`: `sent.json`, each message of
-the review, and `page-<n>.html`, the page of each review. `~/.config/lem/proposals.lock` is their
-lock.
-
-Lem does not remove these files. When no scan runs, `rm -r ~/.config/lem/scan` removes the
-folder of the scan. Then the next scan reads each repository again from its oldest kept session.
-This command keeps the review of the scan, and Lem still reads your answers to its questions.
-`lem uninstall` removes all of `~/.config/lem/`.
-
-## A run
-
-1. The scan takes the claim. While another scan runs, it names that session and the start time,
-   and writes nothing. When the session of a scan closed before its end, the next scan takes
-   over and says so. When you stop a scan and type `/lem scan` again in its session, the scan
-   starts again. It says that it took over the scan it stopped.
-2. It reads the task sessions, and writes the report and the proposals.
-3. For each repository with a proposal of a scan that has no verdict, one reviewer agent reads
-   the proposals, as [after a retro](night.md#the-retro). A refuted proposal gets no item.
-   A proposal that passes becomes an open finding, with no item. The review of the repository
-   does not ask a finding of the scan.
-4. The scan reads your answers, and then sends one message or none to
-   [the review of the scan](#the-review-of-the-scan).
-
-A run starts the agent of its session and one reviewer for each such repository. Lem has no
-measurement of how long a run takes.
-
-The retro of a repository files no second proposal for a cause that a scan filed. A scan does
-not change where the next retro starts.
+A problem in two or more tasks or repositories gets a proposal where its cause belongs.
+A problem in one task alone stays in the report.
+A scan does not change what the next [retro](night.md#the-retro) reads.
 
 ## The review of the scan
 
-The scan has one review for all the repositories, in one thread of
-[your Inbox](phone.md#answer-from-the-inbox). Its project in the Inbox is `~/.config/lem/`, and
-not a repository. It has the rules of [the review of a repository](night.md#the-review):
+In [your Inbox](phone.md#answer-from-the-inbox), open the project `~/.config/lem/`.
+One thread covers all repositories on this computer.
+Each repository with scan proposals that need a verdict gets one reviewer.
+A refuted proposal gets no item. Each proposal that passes becomes an open finding.
 
-- It asks Keep or Drop on the open findings of the scan with the highest harm, 5 or fewer, from
-  all the repositories.
-- Each question names its finding and the repository, for example
-  `scan of 2026-12-14 #1 in shop`. Two repositories can each have a finding with that name.
-- When the findings to ask change, a new review replaces the old review. When they do not
-  change, no message goes. When no finding of the scan is open, Lem withdraws the questions.
-- A message attaches a page that explains the findings. It also attaches the file of each run
-  that filed a proposal: each repository, its proposals, their verdicts and the item of each
-  refuted proposal. A repository that the scan cannot read is in the file with the reason. A
-  run waits for a later message until all its proposals have a verdict.
+The scan asks about up to five open findings with the highest harm across all repositories.
+Read the repository name in each question. Two repositories can have findings with the same name.
 
-Your answer writes in the repository of its finding:
+- **Keep** adds one [backlog item](board.md#the-reviewers-items) in that repository. You start the task yourself.
+- **Drop** records your decision there. Lem leaves that change out of later reviews.
 
-- **Keep**: Lem writes one item on the [**Backlog**](board.md#the-reviewers-items) of that
-  repository, and none in another repository.
-- **Drop**: Lem writes your no in the record of that repository.
-- When Lem cannot read that repository, for example because its folder is gone, Lem keeps your
-  answer. It writes the answer when the repository is on the list again. Lem does not ask that
-  question again.
+The [rules for answers](night.md#the-review) apply here too.
+When the chosen findings change, a new review replaces the old one. With the same findings, the scan sends nothing.
+With no open findings, Lem withdraws the questions.
 
-The board server reads your answers at each look at your Inbox. The scan also reads them before
-it chooses the findings to ask, and after it sends a message.
+If a repository becomes unavailable, Lem saves your answer without another question.
+Lem applies it when the repository returns to the board’s list and Lem can read it.
 
 ## What leaves this computer
 
-- The messages of the review of the scan. They hold the findings that the review asks, the
-  filed proposals with their verdicts, the path of each repository that the scan cannot read
-  with the reason, and no other finding. A note on the file of a run does not go to the item.
-- The text of a finding, in the address of an issue link, when you open the link. The link
-  holds the text as the agent of the scan wrote it, and not the paths of the sessions. The agent
-  must not write a path of your computer in it, but no code checks this. Read the text before
-  you send the issue.
+- The Inbox gets the questions, the explainer page and the records of runs with proposals.
+  Each record lists the repositories, proposals and verdicts. It gives each unreadable repository’s path and the reason.
+  If a proposal still needs a verdict, the record goes with a later message.
+  The Inbox gets no findings outside these proposals.
+  Add notes to your answers. Notes on the file do not reach an item.
+- A problem in Lem goes to the one clone where you run Lem’s tasks.
+  With none or several, the report offers a GitHub issue link.
+  **The link sends the finding to GitHub when you open it.**
+  Inspect the address for local paths first. Only you submit the issue.
 
-## When it runs
+## Schedule a scan
 
-The scan runs only when you type `/lem scan`, or when a job of [cronn](https://cronn.umputun.dev)
-types it. Lem adds no such job. This line installs cronn, and its guide tells how its agent
-starts at login:
+Lem adds no job. To run a scan daily at 03:00, install [cronn](https://cronn.umputun.dev).
 
 ```bash
 brew install umputun/apps/cronn
 ```
 
-To add the job, copy the job template `agent-session-job.sh` of the cronn skill into
-`~/.config/cronn/jobs/`. Then add these lines under `jobs:` in `~/.config/cronn/crontab.yml`.
-Set `JOB_CWD` to a repository where you installed the plugin `lem@lem`, and which Claude Code
-trusts. This job starts at 03:00 each day:
+Copy `agent-session-job.sh` from the cronn skill into `~/.config/cronn/jobs/`.
+Add this example under `jobs:` in `~/.config/cronn/crontab.yml`.
+Set `JOB_CWD` to a repository that Claude Code trusts and that has `lem@lem`.
 
 ```yaml
   - spec: "0 3 * * *"
@@ -134,11 +72,12 @@ trusts. This job starts at 03:00 each day:
     name: "lem: scan"
 ```
 
-The session of the job closes itself at its end. cronn reads `crontab.yml` again in 10 seconds.
-To remove the job, delete its lines from `crontab.yml`. `lem uninstall` names each cronn job of
-Lem.
+Delete these lines to stop the schedule.
 
-## Back to Lem 0.4.27
+## Remove the reports
 
-Lem 0.4.27 shows an item of a scan's proposals on the board, but it cannot drop it. With that
-release, remove such an item by hand: delete its file from `.lem/state/backlog/`.
+Lem keeps the reports and records until you remove them.
+When no scan runs, `rm -r ~/.config/lem/scan` deletes both.
+The next scan starts at the oldest task sessions you still have.
+The review stays in `~/.config/lem/review/`. Lem still takes your answers.
+[Removal](update.md#remove) with `lem uninstall` deletes all of `~/.config/lem/`.

@@ -86,6 +86,6 @@ def table_key(key: str) -> tuple[str, str]:
         raise Refusal(
             "settings-key",
             f"{key!r} names no setting: a setting is TABLE.KEY",
-            "name it as docs/settings.md does, as seats.reviewer or load.start",
+            "name it as docs/settings.md does, as seats.reviewer or load.slots",
         )
     return table, name
