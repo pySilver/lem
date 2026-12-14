@@ -10,7 +10,8 @@ folder: an entry that waits as `pending`, as it is; with `--explainer PATH`, the
 open questions when no finding of the scan is open; else nothing. It refuses a due review with no
 page, and a page that does not name each chosen finding by its label, `NAME in REPOSITORY`. Its
 result says in `ended` whether the claim ended: not after a `pending` entry that went again
-(`again`), nor after a refusal that sends the agent back to `lem scan review` or to its page.
+(`again`), nor after a refusal that sends the agent back to `lem scan review`, to its page or to
+the tell (`telling.KEEPS`).
 """
 
 from typing import TYPE_CHECKING

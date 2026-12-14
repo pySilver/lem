@@ -13,8 +13,10 @@ The claim ends after the tell, also when the Inbox did not take the message, so 
 tell blocks no other; but not after a tell that sends the agent back to `lem scan review` or to its
 page (decision 6): a `pending` entry that went again (`again`), which the agent follows with
 `lem scan review` and the tell again, and the refusals `review-set-aside`, `review-left-out`,
-`review-explainer-names` and `review-explainer-gone`, which `lem scan review` or a new page and
-the tell again answer in the same run, since `lem scan review` needs the claim.
+`review-explainer-names`, `review-explainer-gone`, `review-explainer` (no page while a review is
+due), `review-not-chosen` (a page with no chosen review) and `review-pending` (a page while an
+entry waits), which `lem scan review`, a new page or the tell with no page, then the tell again,
+answer in the same run, since `lem scan review` needs the claim.
 """
 
 from typing import TYPE_CHECKING, Final
@@ -34,13 +36,16 @@ if TYPE_CHECKING:
     from lem.records.scan_runs import Run
 
 # The refusals of a tell after which the scan's claim stays: each sends the agent back to
-# `lem scan review` or to its page, in the same run.
+# `lem scan review`, to its page or to the tell, in the same run.
 KEEPS: Final = frozenset(
     (
         "review-set-aside",
         "review-left-out",
         "review-explainer-names",
         "review-explainer-gone",
+        "review-explainer",
+        "review-not-chosen",
+        "review-pending",
     )
 )
 
@@ -79,8 +84,8 @@ def told_runs(
 ) -> Telling:
     """Read the verdicts of the scan's runs, send the one message the scan's review owes the
     owner's Inbox, the review with its page `explainer` when one is given, then end the claim
-    of the session `caller`, unless the tell sends the agent back to `lem scan review` or to its
-    page."""
+    of the session `caller`, unless the tell sends the agent back to `lem scan review`, to its
+    page or to the tell."""
     folder = claims.folder_of(home)
     claims.held_by(folder, caller)
     try:
