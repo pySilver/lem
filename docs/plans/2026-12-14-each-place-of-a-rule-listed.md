@@ -298,3 +298,81 @@ adapter and `tests/fakes/git.py`, and run one after the other, 3 first.
   `model/landing/review_run.py:numbered` (decision 7 of the shape).
 - That a plan's search finds every place: a search is a judgment of the lead, which the plan talk
   checks by a search of its own.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra, effort high, as its pane's status line showed them (seat
+  `codex/gpt-6.3-astra:high`, from `.lem/settings.toml`). Another family than the defender.
+- The defender: Claude Code, Opus 5.5, effort high, as its pane's status line showed them.
+
+The reviewer's say-back agreed with the criteria and with the code: no question 1. The talk had
+7 turns and 10 questions (2 to 11), against the bound of 42.
+
+The list, as the reviewer gave it:
+
+2. **Where picks 2a and 4a reach the pull request.** Open, what a person sees. The plan puts the
+   repair lines and the removed tests by file in the details (`pr_text.details`), which reach
+   the board only; GitHub's body (`pr_text.framed`, sent by `propose.act` as `texts[0]`) shows a
+   total of lowered bars (`pr_results.bar_line`). Taken up by `stages/plan.md` step 5 after the
+   talk: see "Decisions after the talk".
+3. **The check of a repair's list after a start over.** Settled: task 5 checks each block of
+   `repairs` in every round that gets one, outside "A later round", since `started_over` clears
+   `reads` (`model/task/ending.py`). Settled by the two, not checked by the review.
+4. **What supplies the list when the session stops after the repair's commit.** A design choice.
+   The repair changed decision 2 (root): the list is a block in the message of the repair's
+   commit (04ccb7383). The reviewer held it twice: with two commits, rule C puts the blocks on the
+   last, and a stop after the first lets the round go with no block (`owner_repair.unmoved`); a
+   rebase with `reapply=False` (`base_rebuild.rebased`) can drop a commit whose patch the base
+   holds, with its block. The defender's position: a stop between two commits leaves the round
+   as it is today, since its file opens with each must-fix of review M, resolved or not
+   (`prompts/review.md` step 5); a dropped commit's places are in the base, outside the range
+   (`propose_seen.span`). See "Decisions after the talk".
+5. **One job with two rules.** Settled by the repair of question 4: one block for each rule.
+   Settled by the two, not checked by the review.
+6. **A part's removed rows that its answered review never saw.** A design choice. The repair
+   said in task 5 that rows of a part with no answered review are judged by the feature's
+   review. The reviewer held it twice: a part past two rounds (`review_cover.gone_on`) whose later
+   fix removed a row keeps a nonempty `feature_said.verdict`, so the feature credits the older
+   answer. The defender's position: that part reached the owner not green, and a row past
+   `review_due.ROUNDS` is today's rule, which this task does not change. See "Decisions after
+   the talk".
+7. **Removed tests beside other lowered bars in one file.** A design choice. The repair added the
+   opening `removed test` of an entry's `what` and a count of them on a file's line, over the
+   owner's pick 4a. The reviewer held it twice, and the defender agreed: `prompts/review.md` step
+   8 still gives "`test_c` deleted", and `Group.shown` as repaired shows a held removal's reason
+   over a rejected skip's (`pr_checks.reasoned`). See "Decisions after the talk".
+8. **Who writes the removed list before the early read.** Settled: one function of
+   `review_brief` writes every file beside a brief, and both `published` call it. Settled by the
+   two, not checked by the review.
+9. **A removed case in a file git diffs as binary.** A design choice. The repair lists such a
+   file by its path with no lines, over decision 1. The reviewer held it twice: neither the diff
+   nor the list shows the removed case, and no instruction asks the reviewer to compare the two
+   sides of a path with no lines. The defender's position: the reviewer has the worktree and git
+   (`Inputs.worktree`) and step 7 asks for a lowered bar "in any file and language". See
+   "Decisions after the talk".
+10. **Rule A after a ladder's pick.** Settled: task 1 edits `stages/plan.md` step 5, so a pick
+    that changes a rule changes its part, with its search again. Settled by the two, not checked
+    by the review.
+11. **The fake of the git port.** Settled: tasks 3 and 4 add their port methods to
+    `tests/fakes/git.py`, `ModelGit`. Settled by the two, not checked by the review.
+
+The mechanisms the repairs added:
+
+- The block of rule C in the repair commit's message (question 4): it changed decision 2, which
+  rested on the planner's choice alone. The reviewer: holds, at the cause.
+- The opening `removed test` and the count of removed tests on a file's line (question 7): a
+  layer over the owner's pick 4a (`directions.md`). The reviewer: holds, layer over 4a.
+- The entry of a binary file by its path (question 9): a layer over decision 1, which rests on
+  the owner's pick O2a (`directions.md`). The reviewer: holds, layer over decision 1.
+
+No question was raised after the first turn. No addition was refused.
+
+What changed in the plan (commit 04ccb7383): rule A gets the place `stages/plan.md` step 5
+(question 10, task 1); rules B and C put the list in the repair commit's message, one block for
+each rule, with a port method for commit bodies in the adapter and `ModelGit` (questions 4, 5 and
+11, tasks 2 and 3); rule D gets `early_brief.published`, `ModelGit`, binary files and the line
+of removed tests (questions 7, 8, 9 and 11, task 4); task 5 checks the blocks in every round,
+the feature's rows of an unanswered part, and the opening `removed test` (questions 3, 6 and 7);
+decisions 1 and 2 are written again.
