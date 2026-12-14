@@ -244,6 +244,14 @@ CARRIES = [
         CarryCase(OTHER, TREE, carried=False, unshown=("a.txt",), differ=("a.txt",)),
         id="c007-tip-before-not-shown",
     ),
+    pytest.param(
+        CarryCase(TREE, TREE, carried=True, facing=world(tip=NEW, base=BASE)),
+        id="c007-carry-on-another-base",
+    ),
+    pytest.param(
+        CarryCase(TREE, TREE, carried=True, facing=world(tip=OTHER, base=MOVED)),
+        id="c007-carry-on-another-tip",
+    ),
 ]
 
 
