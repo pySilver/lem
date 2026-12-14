@@ -1482,10 +1482,10 @@ row `open` too: `computer.emptied` then refuses the worktrees folder that still 
 task's worktree, and the state stays. The break `r2-open-state-removed` keeps the guard over
 `emptied` and lets the removal of the state past it.
 
-## The breaks of review 3
+## The breaks of the read of 12bdf8ec9
 
-Review 3 of the range `7ccdaf2b9..12bdf8ec9` (`reviews/review-3.md` in the task directory, must-fix
-1 and 2) named two breaks that fail a cut row and no kept case of the five fast levels. The rows
+The read of the range `7ccdaf2b9..12bdf8ec9`, which the review did not record because `main` moved
+under it (`reviews/review-3-of-12bdf8ec9.md` in the task directory, must-fix 1 and 2), named two breaks that fail a cut row and no kept case of the five fast levels. The rows
 came back from the base 604181197 in c315bf48c: `c023-the-text-before-the-recorded-change` of
 `tests/unit/landing/green/test_checks.py::test_a_plan_whose_criteria_are_not_the_approved_ones_is_refused`,
 and `c013-must-fix-beside-a-stale-review` of
@@ -1501,3 +1501,21 @@ back after each. The clean run first: `1777 passed, 8 warnings in 68.47s (0:01:0
 | `r3-floor-beside-stale`: `bool(floors and not causes)` for `bool(floors)`, so a stale review below the floor loses the key `uncovered/floor`, and the owner's approval over `{must-fix, stale}` stands past a floor he never saw (topic 1, topic 7) | `src/lem/model/landing/green_review.py:103` `uncovered` | `unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key[c013-must-fix-beside-a-stale-review]` | `1 failed, 1776 passed, 8 warnings in 47.61s` |
 
 Each break fails only the row that came back, so each row is the one fast catcher of its break.
+
+## The breaks of review 3
+
+Review 3 of the range `604181197..74e134718` (`reviews/review-3.md` in the task directory,
+must-fix 1) named one break that fails two cut rows and no kept case of the five fast levels. The
+rows came back from the base 604181197 in 107e23467: `c007-carry-on-another-base` and
+`c007-carry-on-another-tip` of
+`tests/unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed`.
+The named catcher, `tests/unit/landing/test_carry.py::test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase`,
+builds its record with no reviewed tip, the form of an older record, so it passes on the break.
+The review ran the break in its throwaway clone at 74e134718, with the base's copy of the file
+beside the five fast levels; the results below are its own.
+
+| Break | File and line | Failed | Last line |
+|---|---|---|---|
+| `r3-carry-any-destination`: the check `based.tip != target.tip or based.base != target.base` moved into the branch `if reviewed is None:`, so a record whose reviewed tip is set carries its review onto any tip and base, and `review_cover.covers` takes a review that no reviewer read for a later commit or a moved base (topic 1, topic 7) | `src/lem/model/landing/carry.py:50` `source` | `unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed[c007-carry-on-another-base]`, `[c007-carry-on-another-tip]` | only these two fail (`assert '1111111111111111111111111111111111111111' == None`); `tests/journeys` whole: `84 passed in 426.19s` |
+
+The break fails only the two rows that came back, so they are its one fast catcher.

@@ -64,7 +64,11 @@ and `c013-must-fix-beside-a-stale-review` of
 `tests/unit/landing/green/test_review.py::test_a_proposal_is_green_exactly_when_it_has_no_reason_key`
 came back (c315bf48c) and the Inbox look of `tests/unit/board/duties/test_server_contract.py`
 went again (49ef184aa; the commits after it change only this folder and the plan), and the base
-at 604181197.
+at 604181197. Then the rows `c007-carry-on-another-base` and `c007-carry-on-another-tip` of
+`tests/unit/landing/green/test_review.py::test_a_review_covers_a_new_tip_only_by_a_carry_git_showed`
+came back (107e23467, review 3, must-fix 1). That commit changes only `tests/unit`, so the unit
+level and the functions were counted again at 107e23467, in the worktree, by the same commands:
+1,011 functions and 1,580 unit cases. The other levels are the counts of 49ef184aa.
 
 **Test functions: 1,011 on the branch, 1,032 on 604181197**: the 21 that the record's read removes
 (`check_record.py`: 15 for no topic and 6 for the same break). The 4 lines `removed: by main in
@@ -74,7 +78,7 @@ with fewer rows (decision 4 of the plan).
 | Level | Folders | The branch | 604181197 | 887ac9dae |
 |---|---|---:|---:|---:|
 | gates | `tests/gates.py` | 8 | 8 | 8 |
-| unit | `tests/unit tests/ledger` | 1,578 | 1,876 | 1,549 |
+| unit | `tests/unit tests/ledger` | 1,580 | 1,876 | 1,549 |
 | model | `tests/model` | 33 | 33 | 33 |
 | histories | `tests/histories` | 16 | 16 | 16 |
 | contract | `tests/contract` | 84 | 89 | 61 |
@@ -83,5 +87,5 @@ with fewer rows (decision 4 of the plan).
 | browser | `tests/browser` | 13 | 16 | 16 |
 | release | `tests/release` | 4 | 4 | 4 |
 
-All nine levels: 1,886 collected cases on the branch, against 2,198 on 604181197. Without
-`release`: 1,882, against 2,194. No level reported an error of collection.
+All nine levels: 1,888 collected cases on the branch, against 2,198 on 604181197. Without
+`release`: 1,884, against 2,194. No level reported an error of collection.
