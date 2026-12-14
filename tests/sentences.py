@@ -4,7 +4,8 @@ The owner's ruling on the README (`docs/rulings/rulings.md`, "The README, the gu
 logo"; 2026-11-14, 2026-11-17) gives 25 words at most in a descriptive sentence, as ASD-STE100
 does. A sentence over it fails no run: a landing's last line names each one that its diff
 changes, as a note (`levels.sentences_named`, `levels.sentence_note`). The guides are the pages
-of the site's nav in `zensical.toml`, each a file of `docs/`, and `README.md` is read beside them.
+of the site's nav in `zensical.toml`, each a file of `docs/`, and `README.md` is read beside them;
+`pages` reads the nav, and tests/words.py counts the words of the same pages through it.
 
 A sentence is one of a paragraph, a list item or a table cell of the prose, which leaves out the
 front matter, the code blocks, the tags and the targets of the links. A bold run at the start of
@@ -90,18 +91,25 @@ def first_words(sentence: str) -> str:
     return " ".join([word for word in shown if word][:FIRST])
 
 
-def guides(root: Path) -> list[str]:
-    """The paths from `root` of the pages of the site's nav, then `README.md`.
+def pages(root: Path) -> list[str]:
+    """The paths from `root` of the pages of the site's nav, each a file of `docs/`, in the
+    nav's order: the one reader of the nav, for the 25-word note here and for the guides' word
+    counts of tests/words.py.
 
-    An entry with no page table makes the nav unreadable for the note.
+    An entry with no page table makes the nav unreadable.
     """
     config = tomllib.loads((root / CONFIG).read_text(encoding="utf-8"))
-    pages = []
+    found = []
     for entry in config["project"]["nav"]:
         if not isinstance(entry, dict) or not entry:
             raise ValueError(f"{CONFIG}: the entry {entry!r} needs a page table")
-        pages.append(f"{DOCS}/{next(iter(entry.values()))}")
-    return [*pages, README]
+        found.append(f"{DOCS}/{next(iter(entry.values()))}")
+    return found
+
+
+def guides(root: Path) -> list[str]:
+    """The paths from `root` of the pages of the site's nav (`pages`), then `README.md`."""
+    return [*pages(root), README]
 
 
 def long_sentences(root: Path) -> list[Long]:

@@ -16,17 +16,19 @@ runs only those files of its folder. The entry gives pytest only what this modul
 up the levels of a full run, a landing or a release with what this module reads of each child's
 end.
 
-A landing's last line also names, as a note that fails nothing, each text for agents that the
-task changes and that is over its soft word limit in `tests/unit/texts/word_limits.toml`, and
-the sum of the texts when it is over the table's `total` and the task changes a text for
-agents; of a diff the landing cannot read, every text over its soft word limit and the sum over
-`total` (`soft_named`, `soft_note`). The entry reads the counts through tests/words.py and
-passes them here as data, so this module never imports that file.
+A landing's last line also names, as a note that fails nothing, each sentence over 25 words of
+a guide or `README.md` that the task changes, and of a diff the landing cannot read every such
+sentence (`sentences_named`, `sentence_note`): the owner's ruling of 25 words in a description,
+which fails no run. The entry finds them through tests/sentences.py and passes them here as data.
 
-Last, as a note too, it names each sentence over 25 words of a guide or `README.md` that the
-task changes, and of a diff the landing cannot read every such sentence (`sentences_named`,
-`sentence_note`): the owner's ruling of 25 words in a description, which fails no run. The entry
-finds them through tests/sentences.py and passes them here as data, as it passes the counts.
+Last, as a note too, it names each text for agents that the task changes and that is over its
+soft word limit in `tests/unit/texts/word_limits.toml`, and the sum of the texts when it is over
+the table's `total` and the task changes a text for agents; then each guide page that the task
+changes and that is over its soft line in the table's `[guides]`, and the guides' sum, as
+`all guides W of T, ceiling C`, when it is over their `total` and the task changes a guide page.
+Of a diff the landing cannot read, it names every text and page over its line and each sum over
+its total (`soft_named`, `soft_note`). The entry reads the counts through tests/words.py and
+passes them here as data, as it passes the sentences, so this module never imports that file.
 
 Each level's line gives the seconds its child took against the level's budget in `BUDGETS`, and
 says `over its budget` when it took longer; the last line of a full run, a landing or a release
@@ -50,7 +52,7 @@ from typing import TYPE_CHECKING
 from lem.adapters.git_cli_shell import own
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Mapping, Sequence
+    from collections.abc import Collection, Generator, Mapping, Sequence
 
     from sentences import Long
     from words import Band
@@ -430,16 +432,20 @@ def case_files(paths: Sequence[str], level: str, root: Path) -> tuple[str, ...]:
     )
 
 
-def soft_named(band: Band, diff: Diff) -> Band:
+def soft_named(band: Band, diff: Diff, pages: Collection[str] | None = None) -> Band:
     """What a landing's last line names of the soft band `band` (tests/words.py, `soft`): each
-    text of it whose path is in the diff, and the sum when the diff holds a text for agents.
-    When the landing could not read the diff, every text of the band and its sum: the line then
-    says more, never less."""
+    text of it whose path is in the diff, and the sum when the diff holds a text of its kind: one
+    of `pages`, the guide pages, or with no `pages` a text for agents (`agent_text`). When the
+    landing could not read the diff, every text of the band and its sum: the line then says more,
+    never less."""
     if diff.paths is None:
         return band
     changed = set(diff.paths)
     texts = {path: over for path, over in band.texts.items() if path in changed}
-    touched = any(agent_text(path) for path in diff.paths)
+    if pages is None:
+        touched = any(agent_text(path) for path in changed)
+    else:
+        touched = not changed.isdisjoint(pages)
     return replace(band, texts=texts, total=band.total if touched else None)
 
 
@@ -450,23 +456,23 @@ def agent_text(path: str) -> bool:
     )
 
 
-def soft_note(over: Band | None) -> str:
-    """The part of a landing's last line that names each text of `over` with its words, its
-    soft limit and its ceiling, then the sum of all texts for agents with the total and its
-    ceiling; empty when `over` names nothing or is None. It asks for no act: the unit level's
-    word-count test fails a text only past its ceiling."""
-    if over is None:
-        return ""
-    named = [
-        f"{path} {one.words:,} of {one.limit:,}, ceiling {one.ceiling:,}"
-        for path, one in over.texts.items()
-    ]
-    if over.total is not None:
-        total = over.total
-        named.append(
-            f"all texts for agents {total.words:,} of {total.limit:,}, "
-            f"ceiling {total.ceiling:,}"
+def soft_note(over: Sequence[Band]) -> str:
+    """The part of a landing's last line that names, band by band in the order of `over` (the
+    texts for agents, then the guides), each text with its words, its soft limit and its ceiling,
+    then the band's sum by its name with the total and its ceiling; empty when no band names
+    anything. It asks for no act: the unit level's word-count test fails a text only past its
+    ceiling."""
+    named = []
+    for band in over:
+        named.extend(
+            f"{path} {one.words:,} of {one.limit:,}, ceiling {one.ceiling:,}"
+            for path, one in band.texts.items()
         )
+        if band.total is not None:
+            total = band.total
+            named.append(
+                f"{band.name} {total.words:,} of {total.limit:,}, ceiling {total.ceiling:,}"
+            )
     return f"over the soft word limit: {'; '.join(named)}" if named else ""
 
 
@@ -492,7 +498,7 @@ def landing_line(
     ended: Sequence[Ended],
     choice: Choice,
     waited: float,
-    over: Band | None = None,
+    over: Sequence[Band] = (),
     long: Sequence[Long] = (),
 ) -> str:
     """A landing's last line, each part only when it names something but `AT_NIGHT`: the total
@@ -502,8 +508,9 @@ def landing_line(
     files (`ended` holds the levels in the order of `choice.names`, up to the first that failed);
     that journeys and browser run each night and before a release; why no slow case file ran when
     the diff did not read, or else the ref of the diff; the wait for the browser lock when there
-    was one; the texts for agents of `over` (`soft_named`) over their soft word limit, with the
-    sum over the total; and last each sentence of `long` (`sentences_named`) over 25 words."""
+    was one; each sentence of `long` (`sentences_named`) over 25 words; and last the bands of
+    `over` (`soft_named`), the texts for agents over their soft word limit with their sum over the
+    total, then the guide pages over their line with `all guides` over the guides' total."""
     started = {one.name for one in ended}
     files = dict(choice.files)
     unrun = [
@@ -523,7 +530,7 @@ def landing_line(
         parts.append(f"against {choice.base}")
     if waited >= WAIT_SECONDS:
         parts.append(f"waited {round(waited)} s for the browser lock")
-    parts.extend(note for note in (soft_note(over), sentence_note(long)) if note)
+    parts.extend(note for note in (sentence_note(long), soft_note(over)) if note)
     return "; ".join(parts)
 
 
