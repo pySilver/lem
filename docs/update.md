@@ -1,29 +1,60 @@
 # Update and remove
 
-Update the app first, then the plugin in each repository.
-To try a change before its release, [run main](#run-main).
+Update the app and plugins on this Mac from the board or run [`lem update`](#with-lem-update).
+Both update only older installs from `pySilver/lem`, app first.
 
 ## Update
 
-```bash
-brew upgrade pySilver/tap/lem
-claude plugin marketplace update lem
-claude plugin update lem@lem --scope project
-```
+### From the board
 
-Run `lem doctor` to find repositories you missed.
-For [Codex](codex.md#plugin), run the install command it gives for the new release.
+1. At a sidebar notice such as **Lem 0.4.33 is ready**, click **Update**.
+2. Read the notes for releases newer than your app, newest first.
+   If only plugins need an update, check their list.
+   Review the commands and skipped installs. Close the window to cancel.
+3. Click **Update to 0.4.33**. Nothing installs before you confirm.
+4. Watch each command go from `waits` to `runs` to `done`.
+   The board lists any merges that must finish before it restarts.
+   After the update, the page reloads without the notice.
+
+If GitHub does not answer, the board keeps its last notice.
+For a [joined computer](board.md#two-computers), run `lem update` there.
+
+### With `lem update`
+
+Run `lem update` to check GitHub now. Read the notes, commands and skipped installs.
+If all installs are current, Lem says so and stops.
+Type `y` to start the update. Lem reports each result.
+Use `lem update --yes` to skip the question. Without a terminal, you need this form.
+
+### By hand
+
+Use this order. Skip current installs.
+
+1. **App**. Run `brew upgrade pySilver/tap/lem`.
+2. **Claude Code**. Run `claude plugin marketplace update lem`.
+   For a user install, run `claude plugin update lem@lem --scope user`.
+   In each repository, use the command for its scope.
+
+    - `claude plugin update lem@lem --scope project`
+    - `claude plugin update lem@lem --scope local`
+
+3. **[Codex](codex.md#plugin)**. If Codex lists the `lem` marketplace, run `codex plugin marketplace remove lem`.
+   Replace `VERSION` with the release number in `codex plugin marketplace add pySilver/lem --ref vVERSION`.
+   Run that command, then `codex plugin add lem@lem`.
+
+Run `lem doctor` for missed installs and the Codex command.
 
 - `lem version` shows the app’s version, commit and which copy runs.
 - `claude plugin list` shows **Version** under `lem@lem`.
 - `codex plugin list --json` and **Lem for Codex** in `lem doctor` show the Codex plugin’s version.
 
-Automatic plugin updates are off by default. In Claude Code, type `/plugin` to enable them.
+Automatic plugin updates are off by default. In Claude Code, type `/plugin`.
 Open **Marketplaces**, select `lem` and turn on auto-update. Update the app yourself.
 
 ## A live task at an update
 
 Leave the session open. Commands and hooks use the new app at once.
+The tasks that run continue. The older Homebrew release stays on disk until your next `brew cleanup`.
 An idle Claude Code session with an empty prompt shows `/reload-plugins lem` and its result.
 Agents and background commands continue. Codex keeps the plugin it started with.
 
@@ -43,7 +74,8 @@ Codex uses its installed plugin. The board switches after its merges end.
 A merge into Lem’s `main` on this Mac updates the build. Live tasks continue as at an update.
 For a merge on another computer, run `lem use main` again or wait for the next local merge.
 
-Run `lem use release` to return to Homebrew.
+On `main`, Lem skips release checks. The board shows no release notice and `lem update` stops.
+Run `lem use release` to return to Homebrew before you update.
 **When the release next saves a task, it removes fields that only `main` knows.**
 
 ## Remove
@@ -71,6 +103,26 @@ Run `lem use release` to return to Homebrew.
 7. Run `brew uninstall pySilver/tap/lem`.
 
 ## If a step stops
+
+### The update
+
+- **Update in progress**. A second attempt starts nothing. Watch the steps on the board.
+- **`failed`**. Read the command and its output. Later steps say `not run`.
+  The wrong version also counts as a failure.
+  If the app stays behind, run `brew update`.
+  If the Claude Code marketplace still lists the old release, try again later.
+  The notice stays while an install is behind. Retry with **Update** or `lem update`.
+- **No restart**. Wait for the listed merges. If the board shows `lem serve ensure` after two minutes, run it in a terminal.
+- **Skipped install**. For a fork or an unreadable version, use the command Lem gives.
+  Lem skips missing folders. It skips Codex if it cannot find `codex`.
+- **No confirmation button**. If Lem cannot read a plugin list, the update stops. Use the commands on the board.
+  For an app outside Homebrew, the board and `lem update` show the steps to take by hand.
+  Update the app with its original install method.
+  A second install with Homebrew leaves the first app ahead of it on your `PATH`.
+- **Source clone**. As on [main](#run-main), Lem skips release checks and `lem update` stops.
+  Use the installed app’s `lem update`.
+
+### Sessions and removal
 
 - **Repeated read requests**. Replace the old Claude Code `Read` rule with the one from `lem doctor`.
 - **New plugin command or team key**. Run `brew upgrade pySilver/tap/lem` if the app lacks it.

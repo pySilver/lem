@@ -30,13 +30,16 @@ For several repositories, use [the scan](scan.md).
 The retro changes no file that Git tracks. It proposes changes such as a lesson, ruling or topic.
 If Lem cannot read a channel, it reports the problem as a proposal.
 
-- In [your Inbox](phone.md#answer-from-the-inbox), open the attachment to see each proposal, verdict and backlog item.
+- In [your Inbox](phone.md#answer-from-the-inbox), open the attachment for each proposal and the reviewer’s verdict.
+  For a proposal that passed, you see its backlog item. For a refuted proposal, you see the reason and no item.
   For the standard track, the retro counts decisions the agents made outside the plan.
   With no new proposal, you get only the count.
-- Put a note on the lines of a proposal. Look under **The owner’s notes** on the item.
-  The next retro reads it. A note starts no task and drops no item.
+- Add a note to a proposal while at least one item in the attachment stays open.
+  For a proposal that passed, look under **The owner’s notes** on its item.
+  A note on a refuted proposal stays with that proposal. The next retro reads both kinds of notes.
+  If the reviewer refuted every proposal in the file, Lem reads no notes on it.
+  A note starts no task and drops no item.
 - Open [**Backlog**](board.md#the-reviewers-items) to start or drop a reviewer’s item.
-  **Decided against** shows proposals the reviewer refused, with `worth: no` and the reason.
   To drop one, run `lem proposals drop <item>`. Later reviews skip that proposal.
   While a task builds an item, you cannot drop it. A merge removes it.
   If you drop the task, the item becomes **undecided** again.

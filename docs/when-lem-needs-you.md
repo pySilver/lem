@@ -90,7 +90,10 @@ When the merge agent merges, the task goes to **Done** without a message.
 ## What Lem tells you
 
 [The retro](night.md#the-retro) and [the scan](scan.md) send proposals to the Inbox.
-These messages need no reply.
+These messages need no reply. Open the attachment for each verdict.
+For a night or retro, a [note](night.md#the-retro) on a proposal that passed goes to its backlog item.
+A refuted proposal gets no item and keeps its note. The next retro reads both kinds of notes.
+Lem reads no notes on a scan attachment or a file where the reviewer refuted every proposal.
 
 ## If the task stops
 

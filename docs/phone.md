@@ -23,6 +23,8 @@ Answer questions in the [Plannotator Inbox](#answer-from-the-inbox).
 
 ## Answer from the Inbox
 
+The board cannot take your answers. Its [**Update** button](update.md#from-the-board) updates Lem on the Mac after you confirm.
+
 Set up the [Plannotator Inbox](https://plannotator.ai/docs/reference/inbox/) with its own
 Tailscale address. Start the Inbox before the task sessions. For Claude Code, turn on the
 [Plannotator plugin](install.md#required) first. A session you started earlier can miss your

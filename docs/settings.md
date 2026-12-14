@@ -180,7 +180,7 @@ You can change the [paths](#paths) for plans and rulings.
 
 - `.lem/settings.local.toml` holds your settings for this repository.
 - `.lem/worktrees/` contains the task worktrees.
-- `.lem/state/` holds the tasks, the board and the reviewer’s items.
+- `.lem/state/` holds tasks, the board, the reviewer’s items and [notes on refuted proposals](night.md#the-retro).
 
 **In `~/.config/lem/`**
 

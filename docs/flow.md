@@ -99,6 +99,10 @@ Each criterion without a test gives the reason.
 An agent who did not build the change checks the evidence. The reviewer marks each finding as
 a **must-fix**, a **should** or a **nit**. Only a must-fix blocks the merge. A builder repairs it.
 
+For a **should** [over the bar](pull-request.md#what-lem-saw-outside-the-task), check the pull request details.
+The line names the backlog item or the branch commit that fixed the defect.
+If you set it aside, the line gives your reason.
+
 The [pull request](pull-request.md) lists the decisions Lem made for you.
 **Green** means nothing blocks the merge. The review can still have findings.
 

@@ -42,24 +42,36 @@ Read each reason before you [merge](merge.md#merge-it).
 
 ## What Lem saw outside the task
 
-Open the details to find work outside your request.
-A defect is over the bar if it occurs today and confuses a user, breaks a contract,
-damages data or costs money.
+Open the details to find defects outside your request.
+A defect is **over the bar** if a realistic input now confuses a user, breaks a contract,
+loses work, damages data or costs money.
+A record or run must show the input, or it must occur in normal use of a feature.
+A chain of rare conditions without such evidence does not count.
+A defect also qualifies if you request an item.
 
 | Heading | What to look for |
 | --- | --- |
 | Fixed on the way | A separate commit for a text fix or a fix the next check confirmed. |
 | Filed in the backlog | A defect over the bar in `docs/backlog/` with `worth: later`. |
-| Filed as not worth it | An item a person wrote or requested with `worth: no`. |
-| Seen, not filed | The path of an existing item or the reason Lem left the defect out. |
+| Filed as not worth it | An item a person wrote with `worth: no`. |
+| Seen, not filed | An existing item’s path, a reason after `under:` or `fixed in this change by COMMIT`. |
 | Left open | Each **should** the builder left open, with its item or why it can wait. |
 
-Lem always files an item you write or request. If its worth disagrees with the bar, the merge agent calls you.
-[Jev](settings.md#jev) checks for duplicates and gives a second opinion on defects below the bar.
-The details show its scores. See the settings for what Jev receives and how to turn it off.
+Lem files each item you write or request. Agents mark requested items `worth: later`.
+The merge agent reads the commit of each `fixed in this change` line.
+It calls you if that commit leaves the defect, or if the `worth` of an item disagrees with the bar.
+It accepts your decision to set a finding aside.
 
-## If the base changes or the text is too long
+[Jev](settings.md#jev) checks for duplicates and gives a second opinion on defects under the bar.
+Before `under:`, check who meets the input, how it occurs, what happens and what limits the harm.
+The details show Jev’s scores.
 
+## If a step stops
+
+- **`item-gone`**. If the branch removes a review item from the backlog, Lem stops before the pull request.
+  The session can restore it or name the fix without your help.
+  To set the finding aside, tell the session why it falls under the bar.
+  Look under **Seen, not filed** for the commit or your reason after `under:`.
 - **The base moved**. The pull request names the [new run](merge.md#one-merge-at-a-time)
   and any criterion test the base broke.
 - **A conflict**. Open **The repair** on the explainer page to see what the fix kept from each side.

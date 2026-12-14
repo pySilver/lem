@@ -10,7 +10,7 @@ The address `/laptop/shop/tasks/gift-note` names the computer, repository and ta
 Run `lem serve list` for repository paths. Run `lem serve remove <folder>` to remove a repository from the list.
 Its files stay. The next `lem` command there adds it again.
 
-The board updates itself. It uses agterm’s theme or, in a browser, your system’s light or dark mode.
+The board refreshes itself. It uses agterm’s theme or, in a browser, your system’s light or dark mode.
 
 ## The views
 
@@ -64,9 +64,16 @@ On your phone, follow the [Inbox link](phone.md#answer-from-the-inbox).
 After you approve the criteria, check the thread for questions that have no board row.
 The Inbox sends notifications. You cannot answer, start a task or merge from the board.
 
+## Update Lem
+
+Look for a sidebar notice such as **Lem 0.4.33 is ready**. Click [**Update**](update.md#from-the-board).
+Read the release notes and commands. Lem updates this Mac only after you confirm.
+A page of a [joined computer](#two-computers) shows no notice. Run `lem update` on that computer.
+
 ## The reviewer's items
 
-**Backlog** lists accepted proposals first. See **Decided against** for the others.
+**Backlog** lists items for accepted proposals first. A refuted proposal gets no item.
+**Decided against** includes the reviewer’s `worth: no` items from older releases.
 Click a group to fold it. The board remembers your folds on this device.
 
 - **Copy start command** copies `/lem new <item>`. Paste it into a session to start the task.
@@ -109,7 +116,9 @@ Only the local address shows this button. The session and its companions open in
 ### The server
 
 A new or resumed Claude Code or Codex session starts the board server in a Lem repository.
-Tap **live** or the warning in the footer to check when the board last read GitHub.
+Tap **live** or the warning in the footer to see when the board last checked open pull requests.
+With none open, the details say `no pull request is open; the board looks at none`.
+Lem can still check for a new release.
 Use `/lem serve restart` to restart at the same address. If Lem names a merge, wait for it to end.
 
 For an unavailable Mac, dim rows show names and paths without counts.

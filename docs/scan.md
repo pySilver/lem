@@ -19,15 +19,16 @@ Open `~/.config/lem/scan/<day>.md` for the report, even if the scan found nothin
 It names unreadable repositories and gives each finding with its sessions.
 
 A problem in two or more tasks or repositories gets a proposal where its cause belongs.
-Look for the reviewer’s items in [**Backlog**](board.md#the-reviewers-items).
+Look in [**Backlog**](board.md#the-reviewers-items) for proposals that passed. A refuted proposal gets no item.
 A problem in one task alone stays in the report.
 A scan does not change what the next [retro](night.md#the-retro) reads.
 
 ## What leaves this computer
 
-- For a run with proposals, the [Inbox](phone.md#answer-from-the-inbox) gets the proposals, verdicts and items.
+- For a run with proposals, the [Inbox](phone.md#answer-from-the-inbox) gets each proposal and verdict.
+  Only proposals that passed name a backlog item.
   The message includes each unreadable repository’s path and the reason.
-  A note on the attachment does not reach the item. With no proposal, Lem sends nothing.
+  Lem reads no notes on a scan attachment. With no proposal, Lem sends nothing.
 - A problem in Lem goes to the one clone where you run Lem’s tasks.
   With none or several, the report offers a GitHub issue link.
   **The link sends the finding to GitHub when you open it.**
