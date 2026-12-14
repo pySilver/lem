@@ -6,20 +6,20 @@ careful: no, because the change is a view of the board: it reads a task's folder
 
 Size: full, because the Artifacts tab gets a new first view on every width, its list of files moves into a fold, and the task's page of 2026-12-11 goes.
 
-1. The Artifacts tab of a task opens on one map: the files a person reads, in the order request, criteria or plan, report, proof pictures, current pull request text, merge review, with an entry only for a file the task has.
+1. The Artifacts tab opens on a short list of the files a person reads, in this order: the request, the criteria (or the plan when there are no criteria), the report, the proof pictures, the latest pull request text and the merge review, with an entry only for a file the task has.
    1. A landed task's folder holds `task.md`, `report.md`, `media/board-before.png`, `media/board-after.png`, `merge-review.md` and 15 other files, and no `criteria.md`, no plan in a worktree and no pull request text.
    2. The owner opens its Artifacts tab.
    3. The map lists "The request", "The report", the pictures `board-before.png` and `board-after.png`, and "The merge review", in that order.
    4. The map has no entry for the criteria, the plan or the pull request text.
-2. The task's page goes: the Artifacts tab has no link "The task's page" and no page with the merge review's verdict band, the request's quote, the criteria and the explainer cards; the criteria stay on the tab Criteria and decisions, and the explainer pages on the Overview.
+2. The Artifacts tab no longer has a separate summary page or a link to one; the criteria are on the Criteria and decisions tab, and the explainer pages are on the Overview tab.
 3. Every other file of the task is in one fold "All files", closed when the tab opens, with the count of the files in it: the task of criterion 1 shows "All files 15", and opened, the fold lists those 15 files in the sections of today's list (Request, Criteria, Plan, Build, Checks, Review, Pull request, Working files).
 4. A link to a file of the task still opens that file on the tab, and a file that is in the fold opens with the fold open and the file marked.
    1. On the tab Checks and review, the owner clicks the log of a failed check, `checks/landing-1.log`.
    2. The Artifacts tab opens with that log shown.
    3. The fold "All files" is open, and the log is marked in it.
 5. On a wide screen the tab shows a file beside the map from the start: the merge review when the task has one, else the report, else the request; on a phone width the tab opens on the map alone, and a file opened from it shows the link "The files" back to the map.
-6. A task whose folder holds no file of the map shows one line, "Nothing to read yet", in the map's place, with the fold "All files" under it: a task in its shape with only `brief.md` and `session.md` shows that line and "All files 2".
-7. At the widths 375, 390, 430, 768 and 1440, the line of the merge above the tab, the map, the fold and an opened file keep the page's side margins: no text touches the screen's edge, as it does in the owner's pictures `media/image-1.png` to `media/image-3.png` of the task directory, and nothing scrolls sideways.
+6. A task that has no file for the map yet (for example one that holds only `brief.md` and `session.md`) shows the line "Nothing to read yet" where the map would be, with "All files 2" under it, and on a wide screen nothing opens beside it.
+7. At widths 375, 390, 430, 768 and 1440, the merge status line above the tabs, the file list, the "All files" section and an opened file all keep the page's side margins, with no text touching the screen edge and no sideways scrolling.
 
 ## Tasks
 
@@ -48,7 +48,8 @@ Size: full, because the Artifacts tab gets a new first view on every width, its 
 - **The proof pictures are the before and after pictures of `media/`** (`media.paired`), the pictures the retention of a landed task keeps and the Overview shows; other pictures stay in the fold.
 - **The current pull request is the text the record names**, which the retention of a landed task cuts; a landed task then has no such entry, and the panel's head keeps the link to the pull request.
 - **A wide screen shows the merge review, else the report, else the request, beside the map.** The tab of 2026-12-11 opened on something to read; the newest verdict is what the owner reads first on a landed task.
-- **The fold keeps today's sections inside it**, so a file of 160 stays findable by its step.
+- **The fold keeps today's sections inside it, and leaves out a section with no file left**, so a file of 160 stays findable by its step (card 3a, which the owner's yes of 2026-12-14 took with Lem's read).
+- **"Marked" in criterion 4 is the selected look an opened file has today** (card 4a), and **a phone is 700 px or less**, the board's breakpoint, with the link "The files" as today (card 5a).
 
 ## What it will not verify
 
