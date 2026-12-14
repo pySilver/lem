@@ -1,10 +1,7 @@
 """The read of the backlog (`board.backlog` on `main`): the items of the backlog folder of the
-main checkout, and beside them each item the owner's Keep wrote in a review, each with its head
-and whether the place in the code it names is still there. His Keep writes its item into Lem's
-state folder (`.lem/state/backlog/`); the review's record of its findings names it as kept
-(`store/review_findings.py`), and no other file of that folder is an item of the backlog: an old
-proposal of the night, the retro or the scan stays out. A kept finding whose item is gone, as a
-task that built it removes it, names no item.
+main checkout, each with its head and whether the place in the code it names is still there.
+It reads that folder alone: an old file of Lem's state folder (`.lem/state/backlog/`) is no item
+of the backlog.
 
 It is one of the views' reads, like `gather.py`, and changes nothing. A file that does not read
 is an entry that says why, never a read that stops.
@@ -17,8 +14,6 @@ from msgspec.structs import replace
 
 from lem.board.views.backlog import head
 from lem.board.views.backlog_read import Entry, Shelved
-from lem.kernel.errors import Fault
-from lem.store import places, review_findings
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -32,47 +27,12 @@ LEAVES = "the path leaves the repository"
 GONE = "the file is not there"
 UNREADABLE = "the file cannot be read"
 NO_HEADING = "the heading is not in the file"
-# The title and the key of the review's record of its findings when it does not read.
-FINDINGS = "The review's findings"
-FINDINGS_KEY = "-findings"
-# The path of each item the review's record names as kept, and the item of each that is there.
-type Kept = tuple[tuple[str, ...], tuple[Entry, ...]]
 
 
 def read(checkout: Path, place: Place, now: datetime) -> Shelved:
-    """The backlog of the main checkout `checkout` at the minute `now`: the items of its
-    backlog folder, then the items the owner kept."""
+    """The backlog of the main checkout `checkout` at the minute `now`."""
     folder = place.backlog
-    named, kept = kept_entries(checkout)
-    found = (*entries(checkout, folder), *kept)
-    return Shelved(folder=folder, entries=found, kept=named, read=now)
-
-
-def kept_entries(checkout: Path) -> Kept:
-    """The path of each item that the review's record names as kept, and the item of each
-    that is there; a record that does not read is one item that says why."""
-    try:
-        found = review_findings.read(checkout / places.STATE)
-    except (Fault, OSError) as error:
-        return (), (unread(error),)
-    named = review_findings.kept_items(found)
-    there = (path for path in named if (checkout / path).is_file())
-    return named, tuple(kept_entry(checkout, path) for path in there)
-
-
-def kept_entry(checkout: Path, path: str) -> Entry:
-    """The item the owner kept at `path`, under the key `-STEM`, so that it meets no item of
-    the backlog folder."""
-    return entry(checkout, path, key=f"-{stem_of(path)}")
-
-
-def unread(error: Fault | OSError) -> Entry:
-    """The review's record of its findings as an item that says why it does not read."""
-    why = str(error)
-    if isinstance(error, OSError):
-        why = error.strerror or why
-    path = review_findings.path_of(places.STATE).as_posix()
-    return Entry(path=path, key=FINDINGS_KEY, title=FINDINGS, bad=why)
+    return Shelved(folder=folder, entries=entries(checkout, folder), read=now)
 
 
 def entries(checkout: Path, folder: str) -> tuple[Entry, ...]:
@@ -87,10 +47,10 @@ def entries(checkout: Path, folder: str) -> tuple[Entry, ...]:
     return tuple(entry(checkout, path) for path in paths)
 
 
-def entry(checkout: Path, path: str, key: str | None = None) -> Entry:
-    """The item at `path`, which may not read, under the key `key`, else of its stem."""
+def entry(checkout: Path, path: str) -> Entry:
+    """The item at `path`, which may not read, under the key of its stem."""
     stem = stem_of(path)
-    whose = Entry(path=path, key=key or stem)
+    whose = Entry(path=path, key=stem)
     try:
         raw = (checkout / path).read_text(encoding="utf-8", errors="replace")
     except OSError as error:

@@ -1,5 +1,5 @@
 """The backlog's rows of the search over every card (the items' part of `board_model.search_rows`
-on `main`): the items of the backlog by their worth. Each opens the Backlog view at its
+on `main`): the items of the backlog folder by their worth. Each opens the Backlog view at its
 item."""
 
 from typing import TYPE_CHECKING
