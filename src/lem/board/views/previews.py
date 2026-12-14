@@ -5,7 +5,7 @@ each merge page the Overview lists (`explainer/TIP/explainer.json`, the time the
 and its round), and the size and time of each file the page shows them of (`wanted_of`); the
 other files stay names. The tab Artifacts reads the file it shows, the one its address names or
 the one it opens on (`artifacts/front.py`, `opening`), and, when the task has a picture in
-`media/`, the documents of its fold "All files" that place the pictures on it.
+`media/`, the documents of its map and of its fold "All files" that place the pictures on them.
 
 The open task's stamp (`pages/stamps.py`) is `watched`: the stamps of the folders the names come
 from and of each file `wanted_of` names, by the same functions the read takes, so that a file the
@@ -176,8 +176,8 @@ def mapped(seen: Seen, viewer: Viewer) -> Entries:
 
 
 def placed(seen: Seen, viewer: Viewer) -> bool:
-    """Whether the page of `viewer` places the pictures of the task's `media/` in the fold
-    "All files", which reads the documents that name them."""
+    """Whether the page of `viewer` places the pictures of the task's `media/` on the map
+    and in the fold "All files", which reads the documents that name them."""
     if viewer.tab != ARTIFACTS:
         return False
     return any(name.startswith(spots.MEDIA_FOLDER) for name in seen.files)
@@ -241,11 +241,10 @@ def picked(seen: Seen, entries: Entries, path: str | None) -> Entry | None:
 
 
 def artifacts(seen: Seen, viewer: Viewer, entries: Entries) -> tuple[str, ...]:
-    """The file the tab shows, and the documents of the fold "All files" that place the
-    pictures of `media/` on it, of the task's files on the tab `entries`."""
+    """The file the tab shows, and the documents of the map and of the fold "All files" that
+    place the pictures of `media/` on them, of the task's files on the tab `entries`."""
     selected = picked(seen, entries, viewer.path)
     names = [selected.path] if selected is not None and not selected.first else []
     if placed(seen, viewer):
-        rest = front.rest_of(entries, front.front_of(seen, entries))
-        names.extend(entry.path for entry in rest if pictures.read(entry))
+        names.extend(entry.path for entry in entries if pictures.read(entry))
     return tuple(names)

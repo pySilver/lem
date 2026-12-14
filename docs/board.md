@@ -55,6 +55,7 @@ The label **last proposal** marks the prior round. Expand **Earlier pages** for 
 Open a page for **Copy path**, **Open on its own** and **Markdown for agents**.
 
 In **Artifacts**, a wide screen shows the merge review, the report or the request beside the map.
+A record or a picture of a file on the map, as `polish.json` of the report, is a small link on that file’s row.
 A link to a file on another tab opens it in **Artifacts**, and opens **All files** if necessary.
 On a phone, return to the map with **The files**. With no file for the map, you see **Nothing to read yet**.
 

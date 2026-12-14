@@ -1,9 +1,9 @@
 """The tab Artifacts of a task (`board_task.artifacts_tab` on `main`): at the left the map of the
-files a person reads (`front.py`), or the line `Nothing to read yet`, and under it every other
-file in the fold "All files" with their count, in the sections of every task and its working
-files, a section with no file left out; at the right the file the address names, else the first
-of the merge review, the report and the request (`front.opening`), which a phone does not show
-until a file is picked.
+files a person reads (`front.py`), each with the records and the pictures that hang on it, or
+the line `Nothing to read yet`, and under it every other file in the fold "All files" with their
+count, in the sections of every task and its working files, a section with no file left out; at
+the right the file the address names, else the first of the merge review, the report and the
+request (`front.opening`), which a phone does not show until a file is picked.
 
 The fold is open at the address `?files=all` (`addresses.list_href`) and when the file named is
 in it, which is marked there; the link "The files" over a file shown goes back to the map, with
@@ -17,7 +17,7 @@ from msgspec.structs import replace
 from lem.board.inputs.task.artifacts import Artifacts, Shown
 from lem.board.views.artifacts import front, kinds, meta
 from lem.board.views.artifacts.addresses import list_href, raw_href, tab_href
-from lem.board.views.artifacts.arrange import arrange
+from lem.board.views.artifacts.arrange import laid_out
 from lem.board.views.artifacts.body import body
 from lem.board.views.artifacts.chosen import chosen_of
 from lem.board.views.artifacts.listing import entries_of
@@ -70,7 +70,7 @@ def tabbed(
     entry = named or front.opening(mapped)
     shown = shown_of(world, seen, entry) if entry else None
     return replace(
-        fold_of(world, seen, mapped, front.rest_of(entries, mapped), named),
+        fold_of(world, seen, mapped, entries, named),
         shown=shown,
         empty=None if shown else empty_of(seen),
         chosen=named is not None,
@@ -79,24 +79,27 @@ def tabbed(
 
 
 def fold_of(
-    world: World, seen: Seen, mapped: Entries, rest: Entries, named: Entry | None
+    world: World, seen: Seen, mapped: Entries, entries: Entries, named: Entry | None
 ) -> Artifacts:
-    """The map `mapped` and the fold "All files" of the files `rest`, open at the address of
-    the fold or when the file `named` is in it, and marked there; the link "The files" goes
-    back to the map, the fold open when the file is in it."""
+    """The map `mapped` of the task's files `entries`, each of its rows with the records and
+    the pictures that hang on it, and the fold "All files" of the other files, open at the
+    address of the fold or when the file `named` is in it, and marked where it is; the link
+    "The files" goes back to the map, the fold open when the file is in it."""
     slug = seen.record.task.slug
     path = named.path if named else None
-    folded = named in rest
-    found = arrange(rest, shows_of(seen, rest))
+    laid = laid_out(mapped, entries, shows_of(seen, entries))
+    folded = named in laid.rest
     return Artifacts(
-        front=tuple(doc_of(world, slug, one, path) for one in mapped),
+        front=tuple(
+            doc_of(world, slug, one.doc, path, one.attached) for one in laid.front
+        ),
         nothing=None if mapped else NOTHING,
-        count=len(rest),
+        count=len(laid.rest),
         open=folded or world.viewer.all_files,
-        sections=sections_of(world, seen, found, path),
-        work=tuple(folder_of(world, slug, pile, path) for pile in found.work),
-        work_count=found.work_count,
-        said=meta.said_of(world, seen, documents_of(found, mapped)),
+        sections=sections_of(world, seen, laid.fold, path),
+        work=tuple(folder_of(world, slug, pile, path) for pile in laid.fold.work),
+        work_count=laid.fold.work_count,
+        said=meta.said_of(world, seen, documents_of(laid.fold, mapped)),
         files=list_href(world, slug) if folded else tab_href(world, slug),
     )
 

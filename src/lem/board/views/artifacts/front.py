@@ -11,9 +11,10 @@ when the task has it (`docs/plans/2026-12-13-artifacts-shows-one-map.md`, criter
   landed task cuts;
 - `merge-review.md`.
 
-Every other file of the task is in the fold "All files" (`tab.py`). With no file named in its
-address, the tab shows beside the map the first of the merge review, the report and the request
-that the task has (`opening`); a phone opens on the map alone.
+A record or a picture that hangs on a file of the map is on that file's row, and every other
+file of the task is in the fold "All files" (`tab.py`). With no file named in its address, the
+tab shows beside the map the first of the merge review, the report and the request that the task
+has (`opening`); a phone opens on the map alone.
 """
 
 from typing import TYPE_CHECKING
@@ -57,12 +58,6 @@ def front_of(seen: Seen, entries: Entries) -> Entries:
         titled(by_path.get(review.NAME), REVIEW),
     ]
     return tuple(entry for entry in found if entry is not None)
-
-
-def rest_of(entries: Entries, front: Entries) -> Entries:
-    """The files of `entries` that the map `front` does not hold: those of the fold."""
-    held = frozenset(entry.path for entry in front)
-    return tuple(entry for entry in entries if entry.path not in held)
 
 
 def opening(front: Entries) -> Entry | None:
