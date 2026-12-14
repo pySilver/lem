@@ -184,7 +184,8 @@ A part from the split opens with its read and its criteria on its record, approv
 feature's (`lem criteria approved PART`). It runs no read, no interview and no persona read:
 
 1. Write the lead's `brief.md` of step 6 of "The request", with `branch: TYPE/PART`, TYPE the
-   `type` of its shape.
+   `type` of its shape, and the line `mockup: mockup-N.html` when its copy of `directions.md` names
+   one (`The approved mockup:`).
 2. Steps 1 to 3 of `stages/start.md`. `lem task worktree PART` cuts the part's branch from origin's
    `feature/NAME`, not from the base. It refuses a part whose feature ended or has no branch on
    origin: tell the owner its `why` in one line, and stop.
