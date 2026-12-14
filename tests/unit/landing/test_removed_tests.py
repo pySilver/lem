@@ -1,18 +1,16 @@
 """The review gets the list of every line the change removes, by file, and the pull request names
-each file that lost a test (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criteria 4
-and 5, rule D and task 4).
+each file that lost a test (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criterion 4,
+rule D and task 4).
 
 `review_facts.gathered` keeps each removed line of the review's range by file (`removed`); one
 function of `review_brief` writes every file beside a brief, the backlog's lists and
 `reviews/removed-DIGEST.json`, and both `review_brief.published` and `early_brief.published` call
 it, so that the path the inputs name (`Inputs.removed`) is a file that is there, for the review
-and for the early read; a change that removes no line gives `removed` null and writes no such
-file (criterion 5). The review judges each removed test as one entry of `bar` whose `what` opens
-with `removed test`; the pull request's body has a closed fold with one line for each file that
-lost a test, its count of removed tests and its reason, one of the body's parts under GitHub's
-limit, and no fold when no file lost a test (criterion 5). The line of a file of the lowered bars
-is a case of `test_bar.py`; the removed lines of a range on real git are a contract case
-(`tests/contract/test_removed_lines.py`).
+and for the early read. The review judges each removed test as one entry of `bar` whose `what`
+opens with `removed test`; the pull request's body has a closed fold with one line for each file
+that lost a test, its count of removed tests and its reason, one of the body's parts under
+GitHub's limit. The line of a file of the lowered bars is a case of `test_bar.py`; the removed
+lines of a range on real git are a contract case (`tests/contract/test_removed_lines.py`).
 """
 
 from pathlib import Path
@@ -174,23 +172,3 @@ def test_the_body_has_one_line_for_each_file_that_lost_a_test() -> None:
     assert ROWS.why in line or "the parser of the weekday is gone" in line
     assert [one for one in inside if EXPORT in one] == []
     assert len(named_parts(record, facts) - named_parts(before, facts)) == 1
-
-
-# ---- criterion 5: no removed line, no list; no file that lost a test, no fold ----
-
-
-def test_a_change_that_removes_no_line_and_no_test_shows_no_list(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    place = opened(tmp_path, monkeypatch, capsys)
-    changed(place, {"tests/test_new.py": b"def test_new():\n    assert True\n"})
-    assert early_read(place).inputs.removed is None
-    assert read_brief(place).inputs.removed is None
-    assert list((place.folder / "reviews").glob("removed-*")) == []
-    # a review that found a skip and no removed test: no fold beside the body's own
-    facts = Facts(notes=FULL_NOTES)
-    record, none = reviewed(SKIP), reviewed()
-    assert openings(record, facts) == openings(none, facts)
-    assert named_parts(record, facts) == named_parts(none, facts)

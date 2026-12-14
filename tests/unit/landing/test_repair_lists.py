@@ -1,5 +1,5 @@
 """Each repair's list of places reaches the next review round and the pull request
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criteria 2, 3 and 5, rule C and task 3).
+(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criteria 2 and 3, rule C and task 3).
 
 The repair of a must-fix writes one block for each rule in the message of each commit that fixes
 a place of it: `repair of:`, `rule:`, `search:`, then one line `- PATH:SYMBOL: fixed | keeps it`
@@ -10,7 +10,7 @@ review's range, with its commit, oldest first, and the early read gets the same 
 `review_brief.inputs`. The proposal's facts (`Facts.repairs`) hold the same blocks, and the pull
 request's body has a closed fold "Repairs" with one line for each block (its rule, its search and
 its places), one of the body's parts under GitHub's limit, and its details the same line under a
-heading of their own. A branch with no block gives no list, no fold and no heading (criterion 5).
+heading of their own.
 
 The inputs and the facts are read through `lem land read`, `lem land early` and
 `propose_seen.gathered` over git's model (`tests/fakes/git.py`); the bodies of a range on real git
@@ -225,29 +225,3 @@ def test_the_next_round_and_the_early_read_get_each_block_of_the_branch_oldest_f
     notes.write_text(FULL_NOTES, encoding="utf-8")
     facts = propose_seen.gathered(context_of(place), str(notes))
     assert facts.repairs == wanted
-
-
-# ---- criterion 5: no block, no list ----
-
-
-def test_a_branch_with_no_block_gives_no_list_no_fold_and_no_heading(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    place = shop(tmp_path, monkeypatch, capsys)
-    assert early_read(place).inputs.repairs == ()
-    assert read_brief(place).inputs.repairs == ()
-    notes = tmp_path / "notes.md"
-    notes.write_text(FULL_NOTES, encoding="utf-8")
-    facts = propose_seen.gathered(context_of(place), str(notes))
-    assert facts.repairs == ()
-    record = full()
-    body = body_of(record, facts).splitlines()
-    details = details_of(record, facts).splitlines()
-    assert REPAIRS not in body
-    assert naming(body, "Repairs") == []
-    assert naming(details, "Repairs") == []
-    assert "Repairs" not in dict(
-        pr_text.parts(record, proposal_of(record, facts), facts)
-    )

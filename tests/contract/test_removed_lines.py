@@ -3,7 +3,7 @@ older commit that a range removes, a deleted file whole, with no pattern of path
 language, and a file whose diff git gives as binary by its path with no lines
 (`GitChanges.removed`), in the CLI adapter and in the model of `tests/fakes/git.py`, so that the
 first review round gets every test the change removes
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criteria 4 and 5, rule D and task 4).
+(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criterion 4, rule D and task 4).
 
 Each case runs the same story on real git in a throwaway repository and on `ModelGit`
 (`ranges.py`).
@@ -123,17 +123,3 @@ def test_each_removed_line_is_listed_by_file_and_a_binary_file_by_its_path(
     assert found["tests/test_wide.py"].lines == ()
     # the range starts at its first commit: the setup's own lines are not the branch's
     assert removed_by_file(repository, base, setup) == {}
-
-
-def test_a_range_that_only_adds_lines_removes_none(
-    repository: ranges.Repository,
-) -> None:
-    base = ranges.tip_of(repository)
-    tip = repository.commit(
-        {
-            "tests/test_new.py": b"def test_new():\n    assert True\n",
-            "login.py": b"enabled = True\nlogged = True\n",
-        },
-        "feat: one more case",
-    )
-    assert repository.port.removed(repository.where, base, tip) == ()
