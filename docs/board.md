@@ -8,7 +8,7 @@ On the same Mac, open `http://127.0.0.1:4536/`. Choose a repository. Click a tas
 The address `/laptop/shop/tasks/gift-note` names the computer, repository and task.
 
 Run `lem serve list` for repository paths. Run `lem serve remove <folder>` to remove a repository from the list.
-Its files stay. The next `lem` command there adds it again.
+You keep the files. Your next `lem` command in that repository adds it again.
 
 The board refreshes itself. It uses agterm’s theme or, in a browser, your system’s light or dark mode.
 
@@ -43,20 +43,20 @@ Press `Escape` to close the task panel. On a phone, each task has a page.
 - `2` **Criteria and decisions**. See who approved or changed each criterion.
 - `3` **Checks and review**. Check the commit, failed commands, exit codes and must-fix findings.
 - `4` **Timeline**. Check time per step, holds and retries. Expand **Every other event** for the rest.
-- `5` **Artifacts**. Read the map: request, criteria, report, pictures, pull request text and merge
-  review. Expand **All files** for the rest.
+- `5` **Artifacts**. The map shows your request, criteria, report, pictures, pull request text and merge review.
+  Expand **All files** for the rest.
 
 A refused run stays red even if every command passed. Expand **Last line** for the full text.
 An hour after cleanup, Lem removes the logs of checks that passed.
 [The results and last lines stay](settings.md#state).
 
-On **Overview**, **Explainers** shows a decision that waits for you first.
+On **Overview**, **Explainers** shows the decision that needs your answer first.
 The label **last proposal** marks the prior round. Expand **Earlier pages** for older copies.
 Open a page for **Copy path**, **Open on its own** and **Markdown for agents**.
 
 In **Artifacts**, a wide screen shows the merge review, the report or the request beside the map.
-A record or a picture of a file on the map, as `polish.json` of the report, is a small link on that file’s row.
-A link to a file on another tab opens it in **Artifacts**, and opens **All files** if necessary.
+Small links on each file’s row open its records and pictures. For example, the report’s row links to `polish.json`.
+When you follow a file link from another tab, **Artifacts** opens the file and expands **All files** if necessary.
 On a phone, return to the map with **The files**. With no file for the map, you see **Nothing to read yet**.
 
 ## Where you answer
@@ -77,12 +77,12 @@ A page of a [joined computer](#two-computers) shows no notice. Run `lem update` 
 
 ## The reviewer's items
 
-**Backlog** lists the items you kept first. An item that no task holds yet comes before one that a task builds.
-An item gets there when you choose **Keep** in the
+**Backlog** lists your kept items first. Items you can start come before those already in progress.
+To add an item, choose **Keep** in the
 [review of the night and retro](night.md#the-review) or [the scan review](scan.md#the-review-of-the-scan).
-A refuted proposal gets no item.
+Lem adds no item for a proposal the reviewer rejects.
 **Decided against** includes the reviewer’s `worth: no` items from older releases.
-Click a group to fold it. The board remembers your folds on this device.
+Click a group to collapse it. The board remembers your choice on this device.
 
 - **Copy start command** copies `/lem new <item>`. Paste it into a session to start the task.
 - **Copy drop command** copies `lem proposals drop <item>`. Run it to drop a
@@ -129,8 +129,8 @@ With none open, the details say `no pull request is open; the board looks at non
 Lem can still check for a new release.
 Use `/lem serve restart` to restart at the same address. If Lem names a merge, wait for it to end.
 
-For an unavailable Mac, dim rows show names and paths without counts.
-Check the age of its last answer. Until its first answer, it has no rows.
+If a Mac is unavailable, dim rows show names and paths without counts.
+Check when it last answered. Its rows appear only after its first answer.
 Run `lem doctor` to check joined Macs.
 
 ### The plan limit

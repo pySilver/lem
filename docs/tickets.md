@@ -4,7 +4,7 @@ Type `/lem new ABC-12` for a Linear ticket or `/lem new 42` for a GitHub issue.
 You can also give the ticket or issue address.
 
 Lem uses the description as your request, or the title if the description is empty.
-Comments stay out of the request. If the description refers to a file or picture, say whether it counts.
+Lem ignores comments. If the description refers to a file or picture, tell Lem whether to include it.
 
 Your team shares the [tracker settings](settings.md#tracker), tickets and pull requests.
 Each developer has a board for the tasks on their computer.
@@ -23,8 +23,7 @@ for example `lem: <task> landed`. Lem creates no tickets and copies no backlog i
 3. Sign in to Linear in the browser.
 4. Check the connection with `claude mcp list`.
 
-For a second workspace, add another server with a different name. Lem uses the server
-with the ticket’s team.
+For a second workspace, add another server with a different name. Lem uses the server for your ticket’s team.
 
 If your branch names or commit subjects show Linear keys, `/lem init` adds this table.
 To set it yourself, add it to `.lem/settings.toml` and commit the file.
@@ -35,11 +34,11 @@ kind = "linear"
 ```
 
 Type `/lem new ABC-12`. Lem uses the branch name from Linear.
-For a completed, canceled or duplicate ticket, Lem asks if you want the work again.
+For a completed, canceled or duplicate ticket, Lem asks if you want to repeat the work.
 
 - At the start of the build, Lem moves the ticket to the team’s `started` status.
 - When the task lands, Lem comments on the result and moves the ticket to `completed`.
-  Lem never moves a ticket back after a Linear automation moves it ahead.
+  If a Linear automation already advanced the ticket, Lem keeps the later status.
 - If you drop the task or it ends with an answer, Lem adds a comment. You decide whether to move the ticket.
 
 ## GitHub Issues
@@ -71,5 +70,5 @@ Use an issue from the repository that `origin` names. Lem refuses issues from ot
 - **Linear**. Check the workspace and follow [Linear’s connection steps](https://linear.app/docs/mcp).
 - **GitHub Issues**. Say “check the GitHub tracker.” Lem checks the program, account, issues and `origin`.
   It gives a fix for each problem and writes nothing.
-- **Closed issue**. Tell Lem whether you want the work again. One issue can have only one task at a time.
-  A task that landed keeps its issue. For new work on a reopened issue, type the request in your own words.
+- **Closed issue**. Tell Lem whether you want to repeat the work. Only one task at a time can use an issue.
+  A task keeps its issue after the merge. For new work on a reopened issue, type the request in your own words.

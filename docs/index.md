@@ -26,7 +26,7 @@ lem  The pull request is green.
      Lem merged it.
 ```
 
-Already set up? [See what waits for you](when-lem-needs-you.md#what-waits-for-you).
+If you already use Lem, [see what waits for you](when-lem-needs-you.md#what-waits-for-you).
 
 Lem needs [agterm](https://agterm.com) and a repository on GitHub.
 [Install Lem](install.md) for Claude Code or [Codex](codex.md).
@@ -46,7 +46,7 @@ In Codex, type `$lem` in place of `/lem`.
 | `/lem land <task>` | You merge an open pull request. |
 | `/lem drop <task>` | You stop the task. |
 | `/lem resume <task>` | You return to a task you dropped. |
-| `/lem again <task>` | You [start the task again](when-lem-needs-you.md#the-circuit-breaker) from the base with what it learned. |
+| `/lem again <task>` | You [start the task again](when-lem-needs-you.md#the-circuit-breaker) from the base. Lem uses what it learned. |
 | `where is <task>?` | During the landing, the task’s session tells you what waits and who acts next. |
 | `/lem serve tailscale` | You get [the board on your phone](phone.md). |
 | `/lem learn` | Lem puts your correction in the file for that step. |
@@ -56,7 +56,7 @@ Plain words work too. Say “make it careful” or “take the standard track.�
 | You type | When you use it |
 | --- | --- |
 | `/lem brainstorm the export` | You want to compare ways to get a result. |
-| `/lem root-cause <defect>` | A defect comes back after two fixes. |
+| `/lem root-cause <defect>` | A defect returns after two fixes. |
 | `/lem ask-expert` | You want expert models to answer a question. |
 | `/lem panel <file>` | You want personas to read a text. |
 
@@ -68,7 +68,7 @@ Plain words work too. Say “make it careful” or “take the standard track.�
 - A step that nobody can undo stops the task for your decision.
 - Lem never pushes over a commit it did not push.
 - [Agents of a task](flow.md#what-the-agents-of-a-task-can-do) never push or merge on GitHub.
-  Lem merges in your name only on your word.
+  Lem needs your approval to merge in your name.
 
 ## Who merges
 
@@ -79,8 +79,8 @@ When the merge agent calls you, [read the review](merge.md#the-merge-review) bef
 
 ## The board
 
-Each task has its own session and Git worktree. Follow several tasks at once on
-[the board](board.md), also [on your phone](phone.md).
+Each task has its own session and Git worktree. You can follow several tasks at once on
+[the board](board.md), even [on your phone](phone.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/board-dark.png">

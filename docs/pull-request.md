@@ -5,19 +5,19 @@ If the [merge agent](merge.md#the-merge-review) calls you, read its review even 
 
 ## What it says
 
-**Green** means nothing blocks the merge. **Not green** comes with each reason.
+**Green** means nothing blocks the merge. For **not green**, Lem lists each reason.
 The `autonomous` label and the notice above the result mean the merge is yours.
 
 - **Checks**. Check the commit and the latest result. A refusal gives the reason.
-  A failure names the command and exit code. Open the fold for the command’s full last line.
-- **Review rounds**. Each review line names its round across the task, such as “round 2.”
-  An attempt that no reviewer answered has no round number. The round that read your
-  [repair at the merge](merge.md#repair-it) names its commit and your words, such as
-  “Round 3 read the owner’s repair at the merge (commit e4f5a6b12), ‘the map shows two copies of
-  the legend’: no must-fix.” The results show the newest review, and this round too when it is
-  another round.
-- **Repairs**. Each repair of a must-fix or of your [repair at the merge](merge.md#repair-it) has a line.
-  The line gives the rule, the search and each place of the rule, “fixed” or “keeps it.”
+  A failure names the command and exit code. Expand the section to read the command’s full last line.
+- **Review rounds**. Lem numbers the rounds across the task, for example “round 2.”
+  An attempt without a reply has no round number. The review of your [repair at the merge](merge.md#repair-it) shows the commit and your words.
+  The results include that round and the latest review. Here is an illustration.
+
+    > Round 3 read the owner’s repair at the merge (commit e4f5a6b12), ‘the map shows two copies of the legend’: no must-fix.
+
+- **Repairs**. You see a line for each must-fix repair and each [repair at the merge](merge.md#repair-it) you requested.
+  It shows the rule and the search. Each place where the rule applies says “fixed” or “keeps it.”
 - **Removed tests**. Each file that lost a test has a line with its count of removed tests.
   The line gives the builder’s reason and the review’s verdict.
   When more than 20 files lost a test, the fold shows 20 lines and the count of the other files.
@@ -26,7 +26,7 @@ The `autonomous` label and the notice above the result mean the merge is yours.
 - **Decided with the owner**. Check your answers about the track, review, plan and brainstorm.
   Run `lem decisions list <task>` for the story of each decision.
 - **Feature**. A [part](features.md) names its target branch `feature/NAME` and the other parts with their status.
-  A plan over seven tasks that stayed whole gives the reason.
+  If Lem kept a plan with more than seven tasks together, you see why.
 - **Issue**. A line such as `Issue: #42` links to the [GitHub issue](tickets.md#github-issues).
 
 Open the explainer page at the path on the pull request.
@@ -43,12 +43,12 @@ Read each reason before you [merge](merge.md#merge-it).
 
 - **Tests**. Check for weaker, skipped or removed tests. The details count them by file and say how many are removed tests.
   Check that each new test ran on the branch and failed on the old code.
-  A project’s first checks also need your read.
+  Review your project’s first checks too.
 - **Review**. Look for an open must-fix or a review that got no answer.
   If you chose **Merge** at [the review’s stop](when-lem-needs-you.md#the-reviews-stop),
   each open must-fix goes to the backlog.
 - **Criteria**. Compare any change with your request. Approve the revised criteria to clear this reason.
-  A night or autonomous task approves its own criteria. A task on the fast track that became careful also needs your read.
+  A night or autonomous task approves its own criteria. Review any fast track task that became careful.
 - **Decisions**. Read the choices the agents could not settle.
   “Settled by one lab” can stay green. Set [`branch.one_lab`](settings.md#branch) to `"owner"`
   to reserve these merges for yourself.
@@ -56,7 +56,8 @@ Read each reason before you [merge](merge.md#merge-it).
 ## What Lem saw outside the task
 
 Open the details to find defects outside your request.
-A defect is **over the bar** if a realistic input now confuses a user, breaks a contract,
+A defect that is **over the bar** qualifies for an item.
+It is over the bar if a realistic input now confuses a user, breaks a contract,
 loses work, damages data or costs money.
 A record or run must show the input, or it must occur in normal use of a feature.
 A chain of rare conditions without such evidence does not count.
@@ -65,25 +66,25 @@ A defect also qualifies if you request an item.
 | Heading | What to look for |
 | --- | --- |
 | Fixed on the way | A separate commit for a text fix or a fix the next check confirmed. |
-| Filed in the backlog | A defect over the bar in `docs/backlog/` with `worth: later`. |
+| Filed in the backlog | A defect that qualifies for an item in `docs/backlog/` with `worth: later`. |
 | Filed as not worth it | An item a person wrote with `worth: no`. |
-| Seen, not filed | An existing item’s path, a reason after `under:` or `fixed in this change by COMMIT`. |
+| Seen, not filed | An existing item’s path, a reason after `under:` (under the bar) or `fixed in this change by COMMIT`. |
 | Left open | Each **should** the builder left open, with its item or why it can wait. |
 
 Lem files each item you write or request. Agents mark requested items `worth: later`.
 The merge agent reads the commit of each `fixed in this change` line.
-It calls you if that commit leaves the defect, or if the `worth` of an item disagrees with the bar.
-It accepts your decision to set a finding aside.
+It calls you if the defect remains or the item’s `worth` conflicts with the rule.
+It accepts your decision to defer a finding.
 
-[Jev](settings.md#jev) checks for duplicates and gives a second opinion on defects under the bar.
-Before `under:`, check who meets the input, how it occurs, what happens and what limits the harm.
+[Jev](settings.md#jev) checks for duplicates and gives a second opinion on defects the agents say do not qualify.
+Before `under:`, check who uses the input, how it occurs, what happens and what limits the harm.
 The details show Jev’s scores.
 
 ## If a step stops
 
 - **`item-gone`**. If the branch removes a review item from the backlog, Lem stops before the pull request.
   The session can restore it or name the fix without your help.
-  To set the finding aside, tell the session why it falls under the bar.
+  To defer the finding, tell the session why it does not qualify for an item.
   Look under **Seen, not filed** for the commit or your reason after `under:`.
 - **The base moved**. The pull request names the [new run](merge.md#one-merge-at-a-time)
   and any criterion test the base broke.

@@ -1,50 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 360 240"
-     font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.25"
-     stroke-linecap="round" stroke-linejoin="round">
-  <g fill="#ffffff" stroke="#d1d9e0">
-    <rect x="0.5" y="0.5" width="175" height="239" rx="10"/>
-    <rect x="184.5" y="0.5" width="175" height="239" rx="10" stroke="#a6cffb"/>
-  </g>
-
-  <g fill="#1f2328">
-    <text x="88" y="26" text-anchor="middle" font-size="16" font-weight="650">One agent alone</text>
-    <path d="M1 39.5H175" stroke="#d1d9e0"/>
-
-    <g fill="none" stroke="#59636e" stroke-width="1.6">
-      <path d="M18 66l-5 5 5 5m8-10 5 5-5 5m-2-12-4 14"/>
-      <path d="M22 89v30m-4-4 4 4 4-4"/>
-      <circle cx="22" cy="137" r="8.5"/>
-      <path d="M18 137l3 3 5-6"/>
-      <path d="M22 155v22m-4-4 4 4 4-4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="438" viewBox="0 0 360 438"
+     font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'Liberation Sans', sans-serif"
+     font-size="16" fill="#191919" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="agent">
+      <path d="M-9 0 11 0-5 5-24 5Z" fill="#cac8c4" opacity=".65"/>
+      <path d="M-9 0L-5-28C-4-31 3-32 5-29L11 0 4 2-2-1Z" fill="#b06f3e"/>
+      <path d="M5-29L11 0 4 2 2-28Z" fill="#84522f"/>
+      <path d="M1-27L12-43 14.5-41 6-22Z" fill="#b06f3e"/>
+      <path d="M-6-29C-10-37-8-46-1-49C4-51 9-47 9-41C9-36 7-32 4-29Z" fill="#c07d48"/>
+      <path d="M4-47C8-46 9.5-42 9-38C8.5-35 7-33 5-32C3-35 2-42 4-47Z" fill="#2a1d18"/>
+      <circle cx="6.3" cy="-40" r="1.6" fill="#ff2a1a"/>
     </g>
-    <text x="41" y="67">The agent writes <tspan x="41" dy="17">and tests the code</tspan></text>
-    <text x="41" y="133">It approves <tspan x="41" dy="17">its own work</tspan></text>
-
-    <path fill="#f6f8fa" d="M1 184H175V230a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9Z"/>
-    <path d="M1 184H175" stroke="#d1d9e0"/>
-    <text x="88" y="207" text-anchor="middle" font-weight="600">You are the <tspan x="88" dy="17">only reviewer</tspan></text>
-  </g>
-
-  <g fill="#055bc4">
-    <text x="272" y="26" text-anchor="middle" font-size="16" font-weight="650">With Lem</text>
-    <path d="M185 39.5H359" stroke="#a6cffb"/>
-
-    <g fill="none" stroke="#055bc4" stroke-width="1.6">
-      <path d="M202 66l-5 5 5 5m8-10 5 5-5 5m-2-12-4 14"/>
-      <path d="M206 89v30m-4-4 4 4 4-4"/>
-      <path d="M196.5 137q9.5-13 19 0-9.5 13-19 0Z"/>
-      <circle cx="206" cy="137" r="2.7"/>
-      <path d="M206 155v22m-4-4 4 4 4-4"/>
+    <g id="code" stroke-width="1.6">
+      <rect x="-16" y="-13" width="32" height="26" rx="4" fill="#fbf9f5" stroke="#62615e"/>
+      <path d="M-16-6H16M-11-9.5h1m3 0h1" fill="none" stroke="#62615e"/>
+      <path d="M-6 0l-4 3.5L-6 7M6 0l4 3.5L6 7M2-1l-4 9" fill="none" stroke="#191919"/>
     </g>
-    <text x="225" y="67" fill="#1f2328">Agents build and <tspan x="225" dy="17">test the change</tspan></text>
-    <text x="225" y="133" fill="#1f2328">A fresh agent <tspan x="225" dy="17">reviews it</tspan></text>
+    <g id="review" fill="none" stroke="#191919" stroke-width="2">
+      <circle cx="-2" cy="-2" r="10"/>
+      <path d="M5 5l7 7M-7-2l3.5 3.5 6-7"/>
+    </g>
+    <g id="pull" fill="none" stroke="#735e25" stroke-width="2">
+      <circle cx="-7" cy="-8" r="2.7"/>
+      <circle cx="-7" cy="8" r="2.7"/>
+      <circle cx="7" cy="8" r="2.7"/>
+      <path d="M-7-5V5M7 5V-4Q7-8 3-8H0M3-11 0-8l3 3"/>
+    </g>
+    <path id="next" d="M0 0v17m-4-4 4 4 4-4" fill="none" stroke="#62615e" stroke-width="1.6"/>
+  </defs>
 
-    <path d="M320 137H338a10 10 0 0 0 10-10V90a10 10 0 0 0-10-10h-5m4-4-4 4 4 4"
-          fill="none" stroke="#974b00" stroke-width="1.6"/>
-    <text x="335" y="109" text-anchor="end" font-size="13" font-weight="500" fill="#974b00">A defect to fix</text>
-
-    <path fill="#e8f3ff" d="M185 184H359V230a9 9 0 0 1-9 9H194a9 9 0 0 1-9-9Z"/>
-    <path d="M185 184H359" stroke="#a6cffb"/>
-    <text x="272" y="207" text-anchor="middle" font-weight="600">You read a reviewed <tspan x="272" dy="17">pull request</tspan></text>
+  <rect x=".5" y=".5" width="359" height="165" rx="14" fill="#fbf9f5" stroke="#cac8c4"/>
+  <text x="20" y="32" font-weight="700" font-size="20">One agent alone</text>
+  <path d="M192 25Q250 37 340 25" stroke="#cac8c4" fill="none"/>
+  <use href="#agent" transform="translate(43 90) scale(.9)"/>
+  <use href="#code" x="76" y="70"/>
+  <circle cx="90" cy="81" r="9" fill="#f1efeb" stroke="#62615e"/>
+  <path d="M86 81l3 3 5-6" fill="none" stroke="#191919" stroke-width="1.8"/>
+  <text x="118" y="65">The agent writes, tests and<tspan x="118" dy="21">approves its own code.</tspan></text>
+  <use href="#next" x="66" y="97"/>
+  <g stroke="#735e25" stroke-width="1.9" fill="none">
+    <circle cx="66" cy="128" r="5.5"/>
+    <path d="M55 146a11 9 0 0 1 22 0Z"/>
   </g>
+  <text x="118" y="141" font-weight="650">You are the only reviewer.</text>
+
+  <rect x=".5" y="178.5" width="359" height="259" rx="14" fill="#fbf9f5" stroke="#b4902e"/>
+  <text x="20" y="211" font-weight="700" font-size="20" fill="#735e25">With Lem</text>
+  <path d="M127 204Q210 216 340 204" stroke="#b4902e" fill="none"/>
+  <use href="#agent" transform="translate(37 267) scale(.78)"/>
+  <use href="#agent" transform="translate(95 267) scale(-.78 .78)"/>
+  <use href="#code" x="66" y="249"/>
+  <text x="118" y="244">One agent writes the code.<tspan x="118" dy="21">Another writes the tests.</tspan></text>
+  <use href="#next" x="66" y="274"/>
+  <path d="M38 323H30Q15 323 15 308V263Q15 249 25 249l-5-5m5 5-5 5"
+        stroke="#b4902e" stroke-width="1.8" fill="none"/>
+  <use href="#review" x="54" y="323"/>
+  <use href="#agent" transform="translate(87 343) scale(-.85 .85)"/>
+  <text x="118" y="308">A fresh agent reviews the<tspan x="118" dy="21">change and sends defects</tspan><tspan x="118" dy="21">back to the builders.</tspan></text>
+  <use href="#next" x="66" y="351"/>
+  <circle cx="66" cy="399" r="21" fill="#b4902e" fill-opacity=".12" stroke="#b4902e"/>
+  <use href="#pull" x="66" y="399"/>
+  <text x="118" y="394" font-weight="650">You read a reviewed<tspan x="118" dy="21">pull request.</tspan></text>
 </svg>

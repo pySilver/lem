@@ -6,7 +6,7 @@ Answer questions in the [Plannotator Inbox](#answer-from-the-inbox).
 ## Set it up one time
 
 1. Install [Tailscale](https://tailscale.com) on your computer and phone.
-2. Sign in to both with the same account. Only your Tailscale login gets access to the board.
+2. Sign in to both with the same account. Only your Tailscale account has access to the board.
 3. In the Tailscale admin console, turn on MagicDNS and HTTPS.
 4. Type `/lem serve tailscale` in Claude Code or `$lem serve tailscale` in Codex.
    This opens a second port for the board, 4537 by default.
@@ -23,14 +23,14 @@ Answer questions in the [Plannotator Inbox](#answer-from-the-inbox).
 
 ## Answer from the Inbox
 
-The board cannot take your answers. Its [**Update** button](update.md#from-the-board) updates Lem on the Mac after you confirm.
+The board cannot accept your answers. Its [**Update** button](update.md#from-the-board) updates Lem on the Mac after you confirm.
 
 Set up the [Plannotator Inbox](https://plannotator.ai/docs/reference/inbox/) with its own
 Tailscale address. Start the Inbox before the task sessions. For Claude Code, turn on the
 [Plannotator plugin](install.md#required) first. A session you started earlier can miss your
 reply until its next start or wake-up.
 
-The Inbox sends notifications. Open the thread with the task’s name from its row or task page.
+The Inbox sends notifications. From the board row or task page, open the thread with your task’s name.
 You can also type your reply in the task’s session. This removes the question from the Inbox. Lem takes the first answer after it asks.
 A reply such as “busy” counts as an answer. It cannot change the task to
 [autonomous](when-lem-needs-you.md#an-autonomous-task).
@@ -41,7 +41,7 @@ A reply such as “busy” counts as an answer. It cannot change the task to
 - **A stop or a plan**. [Choose what happens next](when-lem-needs-you.md#how-a-task-asks-you).
   A breaker includes its explainer page. A plan comes without one.
 - **A merge**. Read why the merge is yours, the reasons for **not green** and any note about a new base.
-  Check the review, explainer page and pictures. A `Missing:` line tells you what could not come through and why.
+  Check the review, explainer page and pictures. A `Missing:` line tells you what Lem could not send and why.
   **Merge** approves [the commit in the question](merge.md#merge-it).
   **Repair** starts [a repair](merge.md#repair-it) of that commit. **Not now** leaves it open.
 - **Proposals**. Open the [repository review](night.md#the-review) or [scan review](scan.md#the-review-of-the-scan).
@@ -64,5 +64,5 @@ In Codex, type `$lem` in place of `/lem`.
 - **No Inbox link**. Read the reason on the task page. A line or criteria can still wait at the Mac.
   For a question before the task exists, answer in the session the row names.
 - **No session**. Use **Open a session at the Mac** on the task page.
-- **Inbox unavailable**. Run `lem doctor`. Without a Tailscale address, only Cloudflare Access
-  for the Inbox lets your phone open it. Lem can still send to the Inbox on the Mac while it runs.
+- **Inbox unavailable**. Run `lem doctor`. If your Inbox has no Tailscale address, you need Cloudflare Access to open it on your phone.
+  Lem can still send messages to the Inbox while it runs on your Mac.

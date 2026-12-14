@@ -18,8 +18,8 @@ claude plugin marketplace add pySilver/lem --scope project
 claude plugin install lem@lem --scope project
 ```
 
-Each person installs the plugin in their own clone unless they have it for all repositories.
-`/lem init` commits `.claude/settings.json` only if Git does not track it and it holds only
+Install the plugin in your own clone unless you already have it for all repositories.
+`/lem init` commits `.claude/settings.json` only if Git does not track it and it contains only
 Lem’s two entries. Otherwise, commit your changes to that file yourself.
 
 ## Set up Codex
@@ -29,8 +29,7 @@ Then continue with [the required tools](#what-you-need).
 
 ## What you need
 
-Run `lem doctor` in your repository. It gives these Homebrew commands with only the programs
-you lack.
+Run `lem doctor` in your repository. Its Homebrew commands list only the programs you still need.
 
 ```bash
 brew install git gh
@@ -96,7 +95,7 @@ npx skills add backnotprop/plannotator/apps/skills/extra --global --agent claude
 
 If your session, planner or reviewer uses Claude Code, check the mailbox hook.
 Follow the [mailbox-chat recipe](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup)
-for Claude Code. Run `lem doctor`. It gives the block for each event that lacks the hook.
+for Claude Code. Run `lem doctor`. It shows you which block to add for each event without the hook.
 Add those blocks under `hooks` in `~/.claude/settings.json`. Include `StopFailure` so a session
 can wake after a [plan limit](board.md#the-plan-limit).
 
@@ -116,8 +115,8 @@ If your tests need a database or a local `.env` file, put the setup commands in
 
 ## If setup stops
 
-- **Claude Code asks to read Lem’s files.** Approve the request or add the rule from `lem doctor`
-  to `permissions.allow` in `~/.claude/settings.json`.
+- **Claude Code asks to read Lem’s files.** You can approve the request.
+  You can also add the rule from `lem doctor` to `permissions.allow` in `~/.claude/settings.json`.
 - **The Inbox thread does not open over the session.** Check `lem doctor` for a warning about
   `urlHost`. If it warns, remove `urlHost` from the Plannotator settings. Run `plannotator inbox restart`.
 - **Plannotator is too old.** Run `plannotator update`.

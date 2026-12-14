@@ -54,7 +54,7 @@ Open **Marketplaces**, select `lem` and turn on auto-update. Update the app your
 ## A live task at an update
 
 Leave the session open. Commands and hooks use the new app at once.
-The tasks that run continue. The older Homebrew release stays on disk until your next `brew cleanup`.
+Your tasks continue. The older Homebrew release stays on disk until your next `brew cleanup`.
 An idle Claude Code session with an empty prompt shows `/reload-plugins lem` and its result.
 Agents and background commands continue. Codex keeps the plugin it started with.
 
@@ -66,12 +66,12 @@ Different app and plugin versions alone do not stop a task. A task that
 ## Run main
 
 Put `git` and `uv` on your `PATH`. Run `lem use main` for the latest merged changes on this Mac.
-Lem builds its own copy and leaves your checkouts alone. Run `lem use` to check your choice.
+Lem builds a copy outside your checkouts. Run `lem use` to check your choice.
 
 Each new Claude Code task session uses the plugin from that build.
 Codex uses its installed plugin. The board switches after its merges end.
 
-A merge into Lem’s `main` on this Mac updates the build. Live tasks continue as at an update.
+Each merge into Lem’s `main` on this Mac updates the build. Your tasks continue.
 For a merge on another computer, run `lem use main` again or wait for the next local merge.
 
 On `main`, Lem skips release checks. The board shows no release notice and `lem update` stops.
@@ -94,10 +94,10 @@ Run `lem use release` to return to Homebrew before you update.
       **Both delete your settings and scan reports in `~/.config/lem/`.**
       Lem removes that folder and `$TMPDIR/lem-ask/`.
 
-4. Check what stayed. Lem closes the board and its Tailscale port.
+4. Check the list. Lem closes the board and its Tailscale port.
    It removes its Claude Code rules and the plugin and marketplace from `pySilver/lem`.
-   Installs from a fork stay. While any `lem@lem` stays, the marketplace stays.
-   The list gives the commands to remove them.
+   Lem keeps installs from forks and the marketplace for any remaining `lem@lem` install.
+   The list gives the removal commands.
 5. Commit each `.claude/settings.json` Lem names.
 6. Delete the listed cronn jobs from `crontab.yml`.
 7. Run `brew uninstall pySilver/tap/lem`.
@@ -109,9 +109,9 @@ Run `lem use release` to return to Homebrew before you update.
 - **Update in progress**. A second attempt starts nothing. Watch the steps on the board.
 - **`failed`**. Read the command and its output. Later steps say `not run`.
   The wrong version also counts as a failure.
-  If the app stays behind, run `brew update`.
+  If you still have the older app, run `brew update`.
   If the Claude Code marketplace still lists the old release, try again later.
-  The notice stays while an install is behind. Retry with **Update** or `lem update`.
+  The notice stays until all installs are current. Retry with **Update** or `lem update`.
 - **No restart**. Wait for the listed merges. If the board shows `lem serve ensure` after two minutes, run it in a terminal.
 - **Skipped install**. For a fork or an unreadable version, use the command Lem gives.
   Lem skips missing folders. It skips Codex if it cannot find `codex`.
@@ -142,7 +142,7 @@ With no session, run `lem session open <task> --why record`.
 
 If **Waits for you** names the task, check what the session lost.
 Restore the file from a copy, supply the missing information or tell the session to go on.
-Approve any criteria it made again. Without your yes, the pull request stays **not green**.
+Approve any criteria the session recreated. Otherwise, the pull request stays **not green**.
 
 To stop, type `/lem drop <task>`. Before [`state.keep_days`](settings.md#state) days pass,
 `/lem resume <task>` starts a new request from the branch, commits and notes. Approve its criteria again.

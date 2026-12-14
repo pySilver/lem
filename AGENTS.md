@@ -53,10 +53,13 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   soft line in `[guides]` of `tests/unit/texts/word_limits.toml`, with a ceiling of two times it.
   A page holds what a developer does, sees or types, and the fix when a step stops; internals
   (state files, locks, timers, retries, record fields) go to the stage files and the docstrings.
-  The landing page and `README.md` hold only what a visitor needs before them. A chart writes each
-  node's and each edge's text in double quotes, and is drawn once on the built site before it is
-  committed. A page that changes is looked at on the built site at the phone widths 375, 390 and
-  430, at a tablet's width and at a desktop's.
+  The landing page and `README.md` hold only what a visitor needs before them. The guides, the
+  landing page and `README.md` speak to “you” in a friendly tone within ASD-STE100. Use no
+  contractions or idioms. Use at most 25 words in a description and 20 in an instruction.
+  A flow picture on the site or in `README.md` is an SVG drawing in two files in `assets/`, one
+  light and one dark, shown in a `<picture>`. In plans and task documents, a chart writes each
+  node's and each edge's text in double quotes. A page that changes is looked at on the built
+  site at the phone widths 375, 390 and 430, at a tablet's width and at a desktop's.
 - **A maintainer's session with nobody at the terminal reads `docs/free-hour.md` first.** It changes
   no file that git tracks, makes no branch and no worktree, and never pushes; a task's own session
   is not one. Nor is the night's release ("A release"), a script with no session: its push of

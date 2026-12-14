@@ -16,7 +16,7 @@ brew install --cask codex
 ```
 
 For the merge agent or an expert, you need only the program.
-For each other job, follow the steps in its row.
+For other jobs, follow the steps in the table.
 
 | Job on Codex | What to set up |
 | --- | --- |
@@ -76,5 +76,5 @@ Use `$lem init` to [set up the repository](install.md#set-up-the-repository).
 
 ## If a job cannot start
 
-Run `lem doctor`. It gives the commands for the steps you missed. On a Mac without Claude Code
-or a seat choice, it also gives the lines to select Codex.
+Run `lem doctor`. It shows you the commands for any missing steps.
+If your Mac lacks Claude Code, it also shows you how to select Codex for jobs that use the default seat.
