@@ -137,9 +137,9 @@ why (`No picture: REASON`) stands alone, with no sketch in its place.
 
 ## Where a document goes
 
-The tab Artifacts opens on the task's page, which shows the `## Outcome` part of `task.md`, or
-`task.md` whole when it has no such heading. Its link "All N files" lists the task's documents in
-the same sections and order in every project:
+The tab Artifacts opens on its map: `task.md`, `criteria.md` (else the plan), `report.md`, the
+before and after pictures of `media/`, the pull request text and `merge-review.md`. Its fold "All
+files" lists every other file of the task in the same sections and order in every project:
 Request, Criteria, Plan, Build, Checks, Review, Pull request, then Working files. A document keeps
 the name its stage gives it: the board finds its section by it. A file you make that no stage
 names is a working file: give it a name that says what it holds.

@@ -43,7 +43,8 @@ Press `Escape` to close the task panel. On a phone, each task has a page.
 - `2` **Criteria and decisions**. See who approved or changed each criterion.
 - `3` **Checks and review**. Check the commit, failed commands, exit codes and must-fix findings.
 - `4` **Timeline**. Check time per step, holds and retries. Expand **Every other event** for the rest.
-- `5` **Artifacts**. Open **The whole merge review**, your request, criteria, pages or **All N files**.
+- `5` **Artifacts**. Read the map: request, criteria, report, pictures, pull request text and merge
+  review. Expand **All files** for the rest.
 
 A refused run stays red even if every command passed. Expand **Last line** for the full text.
 An hour after cleanup, Lem removes the logs of checks that passed.
@@ -52,7 +53,10 @@ An hour after cleanup, Lem removes the logs of checks that passed.
 On **Overview**, **Explainers** shows a decision that waits for you first.
 The label **last proposal** marks the prior round. Expand **Earlier pages** for older copies.
 Open a page for **Copy path**, **Open on its own** and **Markdown for agents**.
-In **Artifacts**, return with **The files** or **The task’s page**.
+
+In **Artifacts**, a wide screen shows the merge review, the report or the request beside the map.
+A link to a file on another tab opens it in **Artifacts**, and opens **All files** if necessary.
+On a phone, return to the map with **The files**. With no file for the map, you see **Nothing to read yet**.
 
 ## Where you answer
 
