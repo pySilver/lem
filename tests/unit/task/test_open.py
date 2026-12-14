@@ -117,6 +117,17 @@ def test_an_ended_task_keeps_its_slug(tmp_path: Path) -> None:
     assert refused.value.code == "task-ended"
 
 
+def test_an_open_after_a_task_that_is_gone_is_refused_and_nothing_is_made(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, "first", status="building")
+    after = ("--after", "first", "--after", "old-fix")
+    ran = lem("task", "open", "next-step", "--ask", "add a flag", *after, cwd=tmp_path)
+    assert refusal(ran)["code"] == "after"
+    assert not (where.state / "tasks" / "next-step").exists()
+
+
 def test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused(
     tmp_path: Path,
 ) -> None:
