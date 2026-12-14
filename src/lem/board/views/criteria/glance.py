@@ -12,6 +12,10 @@ board draws the page, in the shared part of the three tabs (`inputs/task/glance.
    and each important decision with its reason in a few words and a link to its row (`dec-N`);
 4. the fold: the personas' read, the approval and each change, as rows.
 
+A task whose journal became one summary has an overview of what its record kept (`kept_of`): the
+approval, each change after it and the flag of each one the owner did not take over, and no read,
+decision or breaker, which went with its events.
+
 The decisions stay rows of their own card under it, each closed until a click, so that a link to
 `dec-N` still opens its row (decision 8 of the plan, by the personas)."""
 
@@ -24,7 +28,7 @@ from lem.board.inputs.names import plural
 from lem.board.inputs.task.glance import Fold, Glance, Step
 from lem.board.views.criteria import says
 from lem.board.views.criteria.breakers import standing
-from lem.board.views.criteria.flags import flags_of, waiting, whom
+from lem.board.views.criteria.flags import change_flags, flags_of, waiting, whom
 from lem.board.views.criteria.terms import BY_WHOM, criteria_count
 from lem.model.asks import change_answer
 from lem.model.decisions.changes import changes_of
@@ -79,7 +83,6 @@ def glance_of(
     """The overview of the tab, with the card of the criteria's wait `approve` and the rows of
     the read, the approval and the changes, `reads`, which its fold holds."""
     look, icon, verdict = waits_of(seen, approve) or approved_of(seen)
-    fold = Fold(id="crit-more", said=FOLD, count=len(reads), rows=reads)
     return Glance(
         id=ID,
         look=look,
@@ -87,8 +90,36 @@ def glance_of(
         verdict=verdict,
         steps=steps_of(world, seen, approve),
         flags=flags_of(world, seen),
-        fold=fold if reads else None,
+        fold=fold_of(reads),
     )
+
+
+def kept_of(world: World, seen: Seen, reads: tuple[Row, ...]) -> Glance | None:
+    """The overview of the tab of a task whose journal became one summary: who approved the
+    criteria and how many changed after, the strip of the criteria and their changes, each
+    change the owner did not take over, and the fold of the approval and the changes, `reads`,
+    which its record kept; None with no approval on record. Its read, its decisions and its
+    breakers went with the events, so this overview names none of them."""
+    if not seen.record.task.criteria.approvals:
+        return None
+    look, icon, verdict = approved_of(seen)
+    found = (criteria_step(world, seen, None), changes_step(seen))
+    return Glance(
+        id=ID,
+        look=look,
+        icon=icon,
+        verdict=verdict,
+        steps=tuple(step for step in found if step is not None),
+        flags=change_flags(seen),
+        fold=fold_of(reads),
+    )
+
+
+def fold_of(reads: tuple[Row, ...]) -> Fold | None:
+    """The fold of the rows `reads`, or None with none."""
+    if not reads:
+        return None
+    return Fold(id="crit-more", said=FOLD, count=len(reads), rows=reads)
 
 
 def waits_of(seen: Seen, approve: Approve | None) -> tuple[Look, Icon, str] | None:

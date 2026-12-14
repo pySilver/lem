@@ -3,7 +3,8 @@
 criteria wait for the owner's yes, that card; the plan's How it works; the card of the criteria
 (its line, the criteria); and the card of the decisions. A card of a task that ended with nothing
 in it is not drawn, and a tab with neither says so; a pruned task says what went with its
-journal, and shows the approved criteria its record kept."""
+journal, and shows what its record kept: the approval, each change after it and the approved
+criteria."""
 
 from typing import TYPE_CHECKING
 
@@ -13,7 +14,7 @@ from lem.board.inputs.task.decisions import Criteria
 from lem.board.views.artifacts.documents import document
 from lem.board.views.criteria import approved, heads, ordered
 from lem.board.views.criteria.approve import approve
-from lem.board.views.criteria.glance import glance_of
+from lem.board.views.criteria.glance import glance_of, kept_of
 from lem.board.views.criteria.listed import criteria_rows
 from lem.board.views.criteria.terms import track_words
 from lem.board.views.panel import pruned
@@ -52,10 +53,7 @@ def how_of(seen: Seen) -> Document | None:
 def criteria(world: World, seen: Seen) -> Criteria:
     """The tab Criteria and decisions of the task `seen`."""
     if pruned.summary_of(seen) is not None:
-        return Criteria(
-            went=pruned.went(world, seen, "criteria"),
-            criteria=criteria_rows(seen.record),
-        )
+        return kept(world, seen)
     found = (heads.read_row(world, seen), approved.approval_row(world, seen))
     reads = tuple(row for row in found if row is not None)
     reads += approved.change_rows(world, seen)
@@ -77,6 +75,19 @@ def criteria(world: World, seen: Seen) -> Criteria:
         criteria_said=said_of(seen),
         criteria=rows,
         criteria_empty=None if reads or rows else NO_CRITERIA,
+    )
+
+
+def kept(world: World, seen: Seen) -> Criteria:
+    """The tab of a task whose journal became one summary: what went with its events, the
+    overview of the approval and of each change after it, which its record kept, and the
+    approved criteria."""
+    found = (approved.approval_row(world, seen), *approved.change_rows(world, seen))
+    reads = tuple(row for row in found if row is not None)
+    return Criteria(
+        glance=kept_of(world, seen, reads),
+        went=pruned.went(world, seen, "criteria"),
+        criteria=criteria_rows(seen.record),
     )
 
 
