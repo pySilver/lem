@@ -151,7 +151,8 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
 - `src/lem/model/landing/bar.py`, its docstring ("No code finds a lowered bar") and `counted`;
   `Group.shown` stays as it is: task 4 (question 7 of the talk).
 - `skills/lem/prompts/review.md`, steps 4 and 7: task 5.
-- `skills/lem/prompts/feature-review.md`, the rows a part's own review judged: task 5.
+- `skills/lem/prompts/feature-review.md`, which judges every removed row of the feature, the
+  parts' rows too: task 5 (question 6, option B).
 - The pull request's lines of the lowered bars by file (`bar.grouped`, `counted`, `Group.shown`,
   `pr_checks.located` and `reasoned`): task 4. A file's line names how many of its entries are
   removed tests beside its count of lowered bars; the reason it shows stays that of `Group.shown`
@@ -248,10 +249,12 @@ Search: `rg -n "gone|Gone|lowered bar|No code finds" src/lem skills/lem/prompts 
    as any other; step 7 judges each test whose lines `removed` holds as one entry of `bar` in the
    round that first gets the file, with a `what` that opens with `removed test`, and names no
    file of `removed` that lost no test, so that a change with no removed test writes no line of
-   it; step 8's example of a deleted test becomes "removed test `test_c`" (question 7, option C). Edit `skills/lem/prompts/feature-review.md`: the rows of `removed` in a part whose review
-   is on record with an answer were judged by that review; the rows of a part with no answered
-   review (`feature_said.verdict` is empty) are judged by the feature's review as any other row,
-   though `review_feature.by_parts` leaves the part's commits out of its read (question 6).
+   it; step 8's example of a deleted test becomes "removed test `test_c`" (question 7, option C).
+   Edit `skills/lem/prompts/feature-review.md`: the feature's first round judges every test whose
+   lines `removed` holds, the parts' rows too, though `review_feature.by_parts` leaves the parts'
+   commits out of its read; it may take a part's own `reviews/review-N.md` entry for a row as
+   evidence, as its step 4 does for a `- no test: REASON` line (the experts' pick on question 6,
+   option B: criterion 4's "The first round judges each listed test").
    `review.md` has 9
    words left under its ceiling (6,423 of 6,432): cut words of steps 5 and 7 to make room, and
    raise no limit.
@@ -394,3 +397,23 @@ each rule, with a port method for commit bodies in the adapter and `ModelGit` (q
 of removed tests (questions 7, 8, 9 and 11, task 4); task 5 checks the blocks in every round,
 the feature's rows of an unanswered part, and the opening `removed test` (questions 3, 6 and 7);
 decisions 1 and 2 are written again.
+
+### Decisions after the talk
+
+Each open question climbed the ladder (`stages/plan.md` step 5), and its pick is in the tasks
+above:
+
+- **Question 2**, decision 14, by the gate (checkable): B. The repair lines and the removed tests
+  by file go into GitHub's body too, as closed folds under the limit of `pr_size.py` (tasks 3 and
+  4), since the owner's approved picks 2a and 4a say "the pull request".
+- **Question 4**, decision 12, by the gate (checkable): C. Each repair commit that fixes a place
+  of a rule carries that rule's block (rule C, task 2), so a stop after the first of two commits
+  keeps the first block.
+- **Question 6**, decision 15, by the experts (Fable and GPT 6.3 Astra, both B, after the
+  personas' C met two confirmed breaks in the dialectic): B. The feature's first round judges
+  every removed row, the parts' rows too (task 5). Not green by Lem's rule: a pick that the
+  dialectic or the experts settled carries its story.
+- **Question 7**, decision 13, by the gate (checkable): C. Step 8's example takes the opening
+  `removed test`, and `Group.shown` stays as today (tasks 4 and 5).
+- **Question 9**, decision 11, by the gate (cheap): A, the plan as the talk left it. A wrong pick
+  costs one sentence of `review.md` step 7 later.
