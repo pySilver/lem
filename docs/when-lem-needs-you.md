@@ -516,21 +516,11 @@ before.
 
 To read the diff and put notes on its lines, type
 `plannotator review PR_URL` in a terminal, with the address of the pull request. A merge that the
-merge agent makes sends you no message. The weekly digest tells you about it.
+merge agent makes sends you no message. Its task goes to the column **Done** of the board.
 
 ## What Lem tells you
 
-Three messages in your Inbox ask you nothing:
-
-- **The weekly digest.** On Monday at 08:00 local time, or when it next starts, the board server
-  of each computer sends one message for each repository. It lists each task that merged on that
-  computer since the last digest: the pull request, who merged it and how, and why. Its last line
-  is about the tasks that waited on a question of yours after your yes to their criteria:
-
-    > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
-    > gift-note-in-export; 2 past 30 minutes.
-
-    A week with no merge and no such wait sends nothing.
+Two messages in your Inbox ask you nothing:
 
 - **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one
     message for each night and retro whose proposals all have a verdict. The message attaches a

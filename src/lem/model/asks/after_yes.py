@@ -1,4 +1,4 @@
-"""Whether an ask's wait counts in the weekly digest's line of the waits past the owner's yes
+"""Whether an ask's wait is a wait past the owner's yes to the task's criteria, kept on the ask
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 6, decision 13 of the task).
 
 It counts when the ask reached his Inbox after an approval of his own (`by` `owner`) and is no
@@ -8,7 +8,7 @@ with him at the Mac, as it was while it waited in the session, where it had no r
 (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, decision 7 of the task). The
 fact is taken at the receipt's write, when it is true, and kept on the ask (`Ask.after_yes`):
 the prune that clears an old task's criteria keeps its asks (`store/retention/rules.py`
-`cleared`), so it takes nothing from the count.
+`cleared`), so the fact stays after it.
 
 An ask whose every question was withdrawn while its first send was under way reached his Inbox
 with nothing that waited: its withdrawal runs in the command that wrote the receipt

@@ -40,7 +40,7 @@ flowchart TD
 
 Lem merges a **safe** change itself: it is green, the verdict is merge, and the
 [settings](settings.md#branch) let the merge agent merge it. Such a merge sends you no message,
-and [the weekly digest](when-lem-needs-you.md#what-lem-tells-you) lists it. With
+and its task goes to the column **Done** of [the board](board.md#the-views). With
 `branch.land = "owner"`, you merge every pull request after its merge review. Your own `~/.config/lem/settings.toml` or
 `.lem/settings.local.toml` can also say it, for the tasks on your computer
 ([Which file wins](settings.md#which-file-wins)). Until the verdict, the task stays in

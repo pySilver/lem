@@ -78,9 +78,7 @@ def one_inbox_fault_leaves_the_next_look(
     that same `error` when `raised`, for the server's loop to log its traceback, and nothing
     otherwise. The look is a stand-in, so that no Inbox command runs and the Mac is not read."""
     listed = tuple(
-        schedule.Target(
-            where=here_of(tmp_path / name).where, url=None, host="studio", name=name
-        )
+        schedule.Target(where=here_of(tmp_path / name).where, url=None, name=name)
         for name in ("first", "next")
     )
     looks = Mock(side_effect=(error, InboxRecord()))

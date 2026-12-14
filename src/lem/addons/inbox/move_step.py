@@ -5,7 +5,7 @@ and the server's log (`moves.py`; `docs/plans/2026-12-10-away-from-the-mac-moves
 task 3, criteria 8 and 9).
 
 The step has its own time for its calls (`effects.deadline`, one look's `door.SECONDS`), as the
-weekly digest and the owner's notes have (`before.py`), so the look after it spends none of it.
+owner's notes have (`notes.py`), so the look after it spends none of it.
 Each move is one line of the server's log (`serve.log` in Lem's home folder). Each problem of a
 task is a line the board shows at each pass while it lasts, and the log has it once for each
 change of its words, as the board's own problems (`board/duties/context.py`, `shown`): a move the

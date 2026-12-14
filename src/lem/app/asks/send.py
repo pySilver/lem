@@ -8,8 +8,7 @@ when the two senders differ); the receipt is written after
 it, with the sender and each question's key in the message, onto the ask as the record holds it
 then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
 record as it is: that one names the sender of the message. The receipt keeps when the ask reached
-the owner's Inbox, where the weekly digest's count of his waits starts each wait
-(`addons/inbox/waited.py`).
+the owner's Inbox.
 
 A line or the criteria of a talk wait in the task's session alone (`model/asks/place.py`), and
 no path sends them: their send is refused before anything reaches the Inbox. A talk's page
