@@ -19,7 +19,8 @@ His word counts only after Lem put the start again to him:
 - **A breaker waits** (`breaker N waits for the owner`): the breaker put it to him. His sentence
   typed here after the stop is the proof, `lem task again SLUG --typed "SENTENCE"`. His pick of
   Start again on the breaker's question in his Inbox is `lem task again SLUG --reply ID`, and no
-  `lem decisions log`, which refuses that pick as it refuses Help.
+  `lem decisions log`, which refuses that pick as it refuses Help. Only the option he picked
+  counts: his own words beside the options pick nothing.
 - **No breaker waits**: put it to him first, `lem task again SLUG --ask`. It says what the start
   again does to this task (its branch under the tag, its worktree gone, its pull request closed),
   and it puts the question in its one place: a line here while the task is in a talk he is in,
@@ -30,8 +31,8 @@ His word counts only after Lem put the start again to him:
 
 A typed proof is one of the start again's own sentences, one whole sentence as he typed it: "start
 again", "start it again", "start over" or "start it over", or "yes" after the start again's own
-ask, in any case. A sentence typed with `?` at its end, a "no", and a longer sentence ("Yes, start
-it again from main.") are refused, and nothing changes: ask him in one line for the short sentence.
+ask, in any case. A sentence with a `?` among the marks at its end, a "no", and a longer sentence
+("Yes, start it again from main.") are refused, and nothing changes: ask him in one line for the short sentence.
 
 Typed in another session, with the task named, that session runs only the ask. With a breaker that
 waits, say in one line that he answers Start again on the breaker's question, in his Inbox or
@@ -62,7 +63,8 @@ Say its `why` in one line, with its `fix`.
   `fix`, `lem task again SLUG`, which finishes the start again.
 - **The rest** (a feature whose parts have not ended, named one by one; a branch that is the base
   or protected; a worktree in use; a probe of the task that stands; a tag of that name at another
-  commit): say its line and its `fix`. When the fix is yours, take it and put the start again to
+  commit; a branch of the new task's name, here or on origin, that is not Lem's): say its line and
+  its `fix`. When the fix is yours, take it and put the start again to
   him once more as above.
 
 A run cut off before its end (a fault, a closed session) keeps his word in its own record of the
