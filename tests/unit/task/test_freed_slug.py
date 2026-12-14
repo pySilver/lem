@@ -4,7 +4,9 @@ old task's plan stays in the plans folder and its end comment stays on the issue
 tell the old task's leftovers from the new task's: a plan counts for a task only when the day its
 name holds is not before the day the task opened (`lem task plan-file`, `building.slug_of`), and
 a landing's end comment counts as the task's own only when it holds the task's own pull request
-(`issues.comment.commented`); a drop's comment is known by its last line alone, as before."""
+(`issues.comment.commented`); a drop's comment is known by its last line alone, as before; and a
+feature's parts comment counts as its own only when it was made after the feature opened
+(`issues.tick_due.written`)."""
 
 from typing import TYPE_CHECKING
 
@@ -14,7 +16,7 @@ from fakes.command import lem
 from fakes.records import record
 from lem.adapters.tracker_gh_facts import Checked, Comment, Issue
 from lem.app.tasks import building
-from lem.app.tasks.issues import comment
+from lem.app.tasks.issues import comment, tick_due
 from lem.app.tasks.issues.run import Run
 from lem.records.landing.record import Landing, Pull
 from lem.records.tickets import Ticket
@@ -36,6 +38,10 @@ REPO = "acme/shop"
 NUMBER = 42
 PULL = "https://github.com/acme/shop/pull/123"
 OLD_PULL = "https://github.com/acme/shop/pull/12"
+# The gone feature's parts comment, made long before the new feature of its slug opened, and the
+# new feature's own, made after it opened (`fakes.records` MOMENT, 2026-11-25 10:00 UTC).
+OLD_PARTS_AT = "2026-10-01T09:00:00Z"
+NEW_PARTS_AT = "2026-11-25T11:00:00Z"
 
 
 class Issues:
@@ -44,6 +50,7 @@ class Issues:
     def __init__(self, texts: tuple[str, ...]) -> None:
         self.found = tuple(Comment(id=one, text=text) for one, text in enumerate(texts))
         self.posted: list[str] = []
+        self.edited: list[int] = []
 
     def origin(self) -> str:
         return REPO
@@ -77,7 +84,7 @@ class Issues:
         return body
 
     def edit_comment(self, repo: str, comment: int, body: str) -> None:
-        return None
+        self.edited.append(comment)
 
     def close(self, repo: str, number: int) -> None:
         return None
@@ -148,3 +155,38 @@ def test_an_end_comment_of_another_pull_request_is_not_the_tasks_own(
     )
     comment.commented(again, "drop", "The work was dropped.")
     assert told.posted == []
+
+
+def test_a_parts_comment_of_the_slug_made_before_the_feature_opened_is_not_its_own(
+    tmp_path: Path,
+) -> None:
+    feature = record(SLUG, status="building")
+    marker = f"lem: {SLUG} parts"
+    issues = Issues(())
+    issues.found = (
+        Comment(
+            id=12, at=OLD_PARTS_AT, text=f"- [x] old-fix-1: the old part\n\n{marker}\n"
+        ),
+    )
+    run = Run(
+        state=tmp_path,
+        record=feature,
+        every=(feature,),
+        issues=issues,
+        repo=REPO,
+        number=NUMBER,
+    )
+    body = f"- [ ] old-fix-1: the new part\n\n{marker}\n"
+
+    tick_due.written(run, body, marker)
+
+    assert issues.edited == []
+    assert issues.posted == [body]
+    issues.found = (
+        *issues.found,
+        Comment(
+            id=13, at=NEW_PARTS_AT, text=f"- [ ] old-fix-1: a hand edit\n\n{marker}\n"
+        ),
+    )
+    tick_due.written(run, body, marker)
+    assert issues.edited == [13]

@@ -187,7 +187,9 @@ lem issue tick NAME
 1. One comment of Lem's own, from the records: a line with a box for each part of NAME, set for
    each part that landed, and the last line `lem: NAME parts`.
 2. With no such comment on the issue, it posts one; with one, it edits that comment only when its
-   text differs. It writes no step down, so a tick run again sets nothing twice.
+   text differs. It writes no step down, so a tick run again sets nothing twice. A comment made
+   before NAME opened is an earlier feature's of the same name, which the prune deleted after
+   `state.keep_days`: it does not count.
 3. An edit replaces what was there, a change a person made by hand too, and `say` tells the owner
    that the comment was written again from the records. A hand edit that removed the last line
    leaves no comment to find, so the next tick posts a second one.
