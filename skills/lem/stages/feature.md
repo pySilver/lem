@@ -129,8 +129,9 @@ lem task split NAME --file TASK_DIR/criteria.md
 The file is the text he approved, word for word, with its headings. The command cuts
 `feature/NAME` from origin's base, pushes it, makes the feature's worktree and one task for each
 part, with the part's criteria, the personas' read and his approval copied, and the feature's
-`directions.md`, `scout.md` and `investigation.md` when it has them. It keeps the file as NAME's
-`criteria.md`. NAME is then `queued` after every part, with its lead next. A refusal names its
+`directions.md`, `scout.md` and `investigation.md` when it has them, with the approved mockup
+that the line `The approved mockup:` of `directions.md` names, under its own name: each part's
+lead reads it in its own folder as the design input. It keeps the file as NAME's `criteria.md`. NAME is then `queued` after every part, with its lead next. A refusal names its
 fix: do it, and run the split again. A worktree of NAME on another branch (a lead's or an
 investigation's `TYPE/NAME`) is refused with the git commands that put it on `feature/NAME`, cut
 from origin's base, and, for a plan on record, that take the plan's commits there: run them, and

@@ -62,6 +62,11 @@ and copies no topic.
      works` chart. They are the builder's contract beside the prose: where its reading of the
      task's section and a story or a chart differ, the story and the chart are right, and it says
      so in its report;
+   - the approved mockup, when the line `The approved mockup:` of `directions.md` names one: the
+     line `mockup: PATH`, with the version's absolute path in the task directory, the design input
+     the owner clicked and approved before the criteria. A builder of what a person sees builds to
+     its screens, words and steps, with the product's own data; the version is never evidence of
+     the change, and no picture of it goes into its report;
    - the rule files that cover the files it will touch, as `lem rules FILE ...` prints them for
      the files the plan names for the task, and the project's lessons;
    - the other open tasks of Lem whose branches change its files, as `lem --repo WORKTREE task

@@ -23,7 +23,9 @@ The brief that named this file holds the facts of the task as JSON:
   `pull_request_text`, the text the owner reads on GitHub, a short frame; `pull_request_details`,
   the proposal's whole text, which holds what the frame leaves out: the request, the criteria with
   their tests, the checks with each lowered bar, the notes of the build and each decision's story;
-  `request`; `criteria`, the fast track's criterion; `report`; `notes`; `investigation`. A brief
+  `request`; `criteria`, the fast track's criterion; `report`; `notes`; `investigation`;
+  `directions`, the owner's picks of his interview, whose line `The approved mockup:` names the
+  mockup he approved before the build, `mockup-N.html` of `task_directory`. A brief
   with no `pull_request_details` (of a proposal that a release before the details made, or written
   before the update and kept for a repeated start) has each of these parts in `pull_request_text`,
   the whole text then: read them there wherever a step below names the details.
@@ -85,8 +87,9 @@ prints).
    wrong once you see the code. A lowered bar you see in the diff (a comment that tells a checker
    to skip a line, a test that no longer runs, a weaker assertion) that the review's `bar` list
    does not name is a reason to call. A sketch in a criteria explainer page or in a
-   choice question of a page ("Sketch, not the product") is what the owner saw before the build,
-   never a picture of the change.
+   choice question of a page ("Sketch, not the product"), and the approved mockup that the line of
+   `directions` names ("Mockup, not the product"), are what the owner saw before the build, never
+   a picture of the change: read the mockup as the design he approved, with made-up data.
 3. Each criterion's evidence. For each approved criterion with a test, open the test the details
    cite for it and check that it holds the assertion the criterion requires: the outcome its
    sentence names, with its values, asserted where the change makes it. A test that runs the code
