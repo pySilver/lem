@@ -20,7 +20,7 @@ The `autonomous` label and the notice above the result mean the merge is yours.
 Open the explainer page at the path on the pull request.
 A comment shows a picture of the page. **In a public repository, everyone can see it.**
 
-On [the board](board.md#the-views), open the task’s **Artifacts** → **All N files** → **Working files**.
+On [the board](board.md#the-views), open the task’s **Artifacts** → **All files** → **Working files**.
 Read the details there for your request, criteria, checks, decisions, obstacles and build notes.
 Each criterion gives its test or the reason for no test.
 The [merge review](merge.md#the-merge-review) and the board’s **Timeline** show the time and tokens.
