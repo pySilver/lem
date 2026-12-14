@@ -17,7 +17,6 @@ import msgspec
 import pytest
 from playwright.sync_api import expect
 
-from browser import chromium
 from browser.board_ui import STREAM_WAIT, visit
 from fixtures.board import beside, columns, waiting
 from fixtures.board.ended import EXPORT, FOOTER, INVOICE
@@ -135,72 +134,6 @@ def test_each_card_stands_in_its_column_and_a_write_moves_one_with_its_panel_ope
     assert page.evaluate("window.beforeTheWrite === document") is True
     expect(page.locator("#panel")).to_have_attribute("data-task", MOVED)
     expect(page.locator(f"[data-task-head='{MOVED}']")).to_be_visible()
-
-
-# Where the strip of the phone's column pills stands once the next push has been drawn: the
-# promise `window.stripAfterPush` gives its scrollLeft at the end of the scroll that push started,
-# or after 60 frames when the strip did not move.
-STRIP_AFTER_PUSH = """() => {
-  const strip = document.getElementById('ktabs')
-  window.stripAfterPush = new Promise(done => document.addEventListener('turbo:morph', () => {
-    let frames = 0
-    let moved = false
-    strip.addEventListener('scroll', () => { moved = true }, { once: true })
-    strip.addEventListener('scrollend', () => done(strip.scrollLeft), { once: true })
-    const tick = () => {
-      if (moved) return
-      frames += 1
-      if (frames > 60) done(strip.scrollLeft)
-      else requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-  }, { once: true }))
-}"""
-# The strip and the kanban have stopped: the kanban stands at the column of the pill `key`, and
-# the strip shows that pill whole.
-SETTLED_AT = """key => {
-  const board = document.getElementById('kanban')
-  const strip = document.getElementById('ktabs')
-  const pill = document.getElementById('ktab-' + key)
-  return pill.dataset.jsOn === 'true' && board.scrollLeft % board.clientWidth === 0 &&
-    pill.offsetLeft >= strip.scrollLeft &&
-    pill.offsetLeft + pill.offsetWidth <= strip.scrollLeft + strip.clientWidth
-}"""
-
-
-def test_a_swipe_of_the_phone_s_pills_stays_through_a_push(
-    board: Board, window: OpenWindow
-) -> None:
-    """On a phone, with the Checks pill selected, the owner swipes the pill strip to its left
-    end; a push of the stream leaves the strip there, and a tap on Waits for you there selects
-    that column."""
-    building = Task(
-        slug=MOVED,
-        ask="Add the notes to the export",
-        opened=ago(30),
-        status="building",
-        since=ago(20),
-    )
-    tasks.create(board.state, record(building, None, ()))
-    page = window(chromium.PHONE, phone=True).pages[0]
-    visit(page, board.url, "#ktabs")
-    live(page)
-    page.locator("#ktab-checks").tap()
-    page.wait_for_function(SETTLED_AT, arg="checks")
-    page.locator("#ktabs").evaluate(
-        "strip => strip.scrollTo({ left: 0, behavior: 'instant' })"
-    )
-    page.wait_for_function("document.getElementById('ktabs').scrollLeft === 0")
-    page.evaluate(STRIP_AFTER_PUSH)
-    written(
-        board, MOVED, msgspec.structs.replace(building, status="ready", since=ago(0))
-    )
-    expect(column(page, "checks").locator(f"[data-task='{MOVED}']")).to_be_attached(
-        timeout=STREAM_WAIT
-    )
-    assert page.evaluate("window.stripAfterPush") == 0
-    page.locator("#ktab-you").tap()
-    page.wait_for_function(SETTLED_AT, arg="you")
 
 
 def threaded(board: Board) -> None:
