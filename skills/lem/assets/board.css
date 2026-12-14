@@ -486,7 +486,8 @@ kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: 
 .art-where { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
 .art-tally { margin: 0; padding: 8px 8px 8px 28px; font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
 .av-body iframe { width: 100%; height: 100%; border: 0; background: var(--bg); display: block; }
-pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+/* a text file or a log wraps as code does, so a long line keeps inside the side space at a phone's width */
+pre.code, pre.art-text { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
 /* markdown as a document to read */
 .md { font-size: var(--text-body); line-height: 1.6; max-width: 80ch; overflow-wrap: anywhere; }
 .md > :first-child { margin-top: 0; }
