@@ -16,6 +16,7 @@ Size: full, because the change touches the landing's filing step, the reviewer's
    gone, or stays with `worth: later` when its defect is over the bar of the owner's ruling (it
    happens today and confuses a user, breaks a contract, damages data or costs money); the commit
    and the pull request name each of the eight with what happened to it and its reason.
+   - no test: the change deletes eight documents of docs/backlog/ and no code; the criterion's grep shows the result, and the eight reasons are words of the commit 362424dbb and of the landing's notes under "## Decisions", which the fold "Decided without a person" reads with code this change does not touch
 2. When a branch fixes a defect that its own review filed as a backlog item and removes that item,
    the task's session records which commit fixed it (`lem land file T --fixed r2.1=C`), with no
    question to the owner, and the pull request lists the defect under "Seen, not filed" with
@@ -29,20 +30,24 @@ Size: full, because the change touches the landing's filing step, the reviewer's
    4. The session runs `lem land file T --fixed r2.1=C`.
    5. `propose` goes on, and the pull request's "Seen, not filed" has the line of r2.1 with
       "fixed in this change by C".
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review.py::test_a_should_whose_item_left_stops_the_proposal_until_its_fix_or_his_reason_is_recorded[fixed]` in `tests/journeys/landing/test_review.py`
 3. When the owner says that a defect this branch's review filed as an item is under the bar, a
    builder removes the item, the task's session records his reason (`lem land file T --seen r1.4
    --why "the owner: under the bar, since the task page's Criteria tab already shows his
    answer"`), the pull request shows r1.4 as one line under "Seen, not filed" with a reason a
    reader of the pull request understands, no `worth: no` file is written, and the landing goes on
    with no stop.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review.py::test_a_should_whose_item_left_stops_the_proposal_until_its_fix_or_his_reason_is_recorded[seen]` in `tests/journeys/landing/test_review.py`
 4. A proposal of the night, the retro or the scan that the reviewer refutes (rejects) gets no
    backlog file: "retro of 2026-12-20 #3" ("Add a lesson on the plan talk"), refuted with the
    reason "a first-time lesson", writes no file in `.lem/state/backlog/`; `lem proposals list`
    still gives it with that reason and the owner's notes, the night's, the retro's and the scan's
    message name it as refuted with no item, and the release before this change (Lem 0.4.33) still
    reads what the new code writes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_refuted_notes.py::test_his_note_on_a_refuted_proposal_whose_item_is_gone_is_kept_and_listed` in `tests/unit/addons/flow/test_refuted_notes.py`
 5. No text of Lem tells an agent to write a `worth: no` item: an item that an agent files says
    `worth: later`, and only a person writes a `worth: no` item, by hand.
+   - no test: a change of texts for agents (agents/lem-builder.md rule 6, skills/lem/stages/land.md, learn.md, status.md, skills/lem/prompts/merge.md, landing-item.md, proposals.md); the test of a stage file is a real task, and #387 (278adae77) and #389 (b09812d8d) showed the need
 
 ## Tasks
 
