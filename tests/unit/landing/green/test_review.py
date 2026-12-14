@@ -205,6 +205,10 @@ FLOORS = [
         FloorCase(SETTINGS, said(kind="full", ran=RAN), None, floor="full"),
         id="c008-settings-edit-full-set",
     ),
+    pytest.param(
+        FloorCase(careful.Edits(), said(), None, floor="read"),
+        id="c008-no-edit-one-read",
+    ),
 ]
 
 
@@ -412,12 +416,16 @@ class TextCase(NamedTuple):
 
 TEXTS = [
     pytest.param(
+        TextCase(decided(full(), BY_HIM), green=True), id="c014-standard-green"
+    ),
+    pytest.param(
         TextCase(
             decided(checked(full(), criteria=()), BY_HIM, ONE_EXPERT, DIALECTIC),
             green=False,
         ),
         id="c014-standard-not-green",
     ),
+    pytest.param(TextCase(decided(small(), BY_HIM), green=True), id="c014-fast-green"),
     pytest.param(
         TextCase(decided(checked(small(), outcome="red"), DIALECTIC), green=False),
         id="c014-fast-not-green",

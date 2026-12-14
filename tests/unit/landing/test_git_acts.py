@@ -1,15 +1,16 @@
 """The rules of Lem's acts on git, at the unit level
 (`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`, task 3; area 3 of the merged list).
 
-C047 (`invariants`): a merge into a feature's branch that the protected list names is refused.
-C048: the step `propose` refuses a task whose branch is protected or is the base, before any
-push and any write on the forge. C049: a proposal adopts only the pull request whose head is
-Lem's recorded push. C050: the landing's push refuses a branch that moved after the step read
-it, and pushes nothing. C053, C054, C055 (`clean`): the cleanup keeps a detached, rebasing,
-merging, picking or elsewhere-registered worktree, a dropped task's branch with commits no base
-holds, and a landed branch with work past the merged head. C059: the checkout that follows the
-base is the owner's linked worktree on the base, and none when neither the main checkout nor a
-linked worktree is on it.
+C047 (`invariants`): each branch of the protected list is refused for a push, a delete and a
+merge; the base is refused for a push; a merge into a feature's branch that the protected list
+names is refused. C048: the step `propose` refuses a task whose branch is protected or is the
+base, before any push and any write on the forge. C049: a proposal adopts only the pull request
+whose head is Lem's recorded push. C050: the landing's push refuses a branch that moved after the
+step read it, and pushes nothing. C053, C054, C055 (`clean`): the cleanup keeps a detached,
+rebasing, merging, picking or elsewhere-registered worktree, a dropped task's branch with
+commits no base holds, and a landed branch with work past the merged head. C059: the checkout
+that follows the base is the owner's linked worktree on the base, and none when neither the main
+checkout nor a linked worktree is on it.
 """
 
 import dataclasses
@@ -66,10 +67,14 @@ if TYPE_CHECKING:
 NOW = clock.now()
 PAGE = "<!DOCTYPE html>\n<html><body><main>The change{0}</main></body></html>\n"
 MARKDOWN = "# The change of fix-the-login\n{0}"
+PROTECTED = replace(RULES, protected=("stable",))
 # A part's base is its feature's branch, which the owner may protect too.
 FEATURE = "feature/report-notes"
 FEATURE_BASE = Rules(base=FEATURE, commands=("true",), protected=(FEATURE,))
+ACTS = ("pushes", "deletes", "merges")
 INVARIANTS = [
+    *[("stable", PROTECTED, does, True) for does in ACTS],
+    ("main", PROTECTED, "pushes", True),
     (FEATURE, FEATURE_BASE, "merges", True),
 ]
 

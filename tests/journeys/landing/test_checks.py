@@ -34,11 +34,13 @@ from journeys.test_skeleton import (
 from lem.app.landing import (
     checks_criteria,
     checks_gate,
+    checks_place,
     pr_checks,
 )
 from lem.board.views.activity import tell_checks
+from lem.kernel import folders, locks
 from lem.model.criteria import digest, read
-from lem.model.landing import checks_result
+from lem.model.landing import checks_result, checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -54,6 +56,13 @@ TESTS = Path(__file__).resolve().parents[2]
 # How long a case waits for a child to reach a point, in seconds: a child starts Python, git
 # and a command on a machine other builders load (unmeasured estimate, with room).
 REACH = 60.0
+
+
+def machine(slots: int) -> Path:
+    """This machine's count of places of each kind, in the test's own home, which it gives."""
+    home = folders.home_for_writing(os.environ)
+    (home / "machine.toml").write_text(f"[load]\nslots = {slots}\n")
+    return home
 
 
 def settings(world: World, commands: str, serial: str = "[]") -> None:
@@ -304,6 +313,32 @@ def reached(look: object, what: str) -> None:
             return
         time.sleep(0.2)
     raise AssertionError(f"the child did not reach {what} in {REACH:g} s")
+
+
+def test_status_says_a_run_waits_for_a_place_while_the_one_landings_place_is_held(
+    world: World, capsys: pytest.CaptureFixture[str], child: Children
+) -> None:
+    # The one landings' place is held by a run of no process of this case, so the checks wait
+    # for a place (docs/plans/2026-12-12-fewer-test-runs-at-once.md, task 1). Main's 86534c506
+    # gave this check to a case that criterion 21 deleted; the check alone stays (decision 35).
+    places_folder = machine(1) / checks_place.FOLDER
+    places_folder.mkdir(exist_ok=True)
+    with locks.held(places_folder / f"1{checks_place.LOCK}"):
+        proc = running(world, child)
+
+        def waits() -> bool:
+            found = checks(capsys, world, "--status")["result"]
+            return bool(found["running"] and found.get("waits"))
+
+        reached(waits, "the gate")
+        status = checks(capsys, world, "--status")["result"]
+        wait = status["waits"]["wait"]
+        assert (wait["held"], wait["places"]) == (1, 1), status
+        assert status["waits"]["say"] == (
+            f"{SLUG}: the checks wait for a place: 1 of 1 are held; they start {checks_said.FREE}"
+        )
+        checks(capsys, world, "--stop")
+        proc.communicate(timeout=REACH)
 
 
 def test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped(

@@ -1,10 +1,9 @@
 """Who may merge (`model/landing/merge_authority.py`, `authority`, which `model/landing/merge.py`
-names beside its `decide`; `settings/landing.py`): a feature, not green, moved criteria, no
-careful call, an earlier call to him, a read that calls him and a gap each refuse the merge
-agent's merge with their own words; a feature's merge waits while a pull request goes into its
-branch, whoever asks; `branch.land = "owner"` in the team's file or in the owner's own refuses the
-merge agent's `lem land merge` before any call reaches the forge, and a line he writes while the
-merge reads git under its lock counts for that merge.
+names beside its `decide`; `settings/landing.py`): each reason of the authority table refuses
+the merge agent's merge with its own words; a feature's merge waits while a pull request goes
+into its branch, whoever asks; `branch.land = "owner"` in the team's file or in the owner's own
+refuses the merge agent's `lem land merge` before any call reaches the forge, and a line he
+writes while the merge reads git under its lock counts for that merge.
 
 The cases through the app run on a workspace in the case's folder, `ModelGit` and `LocalForge`
 (`wiring.bound` replaced), with the record of export-notes written over the shas the fake git
@@ -30,6 +29,7 @@ from lem.cli import lazy
 from lem.kernel.errors import Refusal
 from lem.model.landing import checks, feature, merge, merge_gap
 from lem.model.landing.feature_seen import Feature, Targeting
+from lem.model.landing.world import Rules
 from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Landing
 from lem.store import tasks
@@ -57,6 +57,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.store.places import Workspace
 
+PROJECT = Rules(base="main", land="owner", commands=("true",))
+OWN = Rules(base="main", land="owner", own_land=True, commands=("true",))
 CALL = replace(READ, verdict="call")
 INTO = Targeting(number=7, url="https://github.com/o/p/pull/7", head="docs/teammate")
 TEAM = (
@@ -67,9 +69,19 @@ OWNER_LINE = '[branch]\nland = "owner"\n'
 LOCAL = ".lem/settings.local.toml"
 
 
+def worded(record: Record, **task: object) -> Record:
+    """The record with the owner's words `task` on its task (`owner_review`)."""
+    return replace(record, task=replace(record.task, **task))
+
+
 # Each reason of the table: the record and the world that give it, and its words.
 REASONS: dict[str, tuple[Record, World, str]] = {
     "a feature": (opened(), facing(feature=Feature()), feature.OWNER),
+    "his review word": (
+        worded(opened(), owner_review=MOMENT),
+        facing(),
+        merge.REVIEWS,
+    ),
     "not green": (alone(), facing(), merge.NOT_GREEN),
     "criteria moved": (
         opened(proposed=replace(PROPOSED, contract="moved")),
@@ -81,6 +93,12 @@ REASONS: dict[str, tuple[Record, World, str]] = {
         facing(),
         merge.NO_CALL,
     ),
+    "land owner in the team's file": (
+        opened(),
+        facing(rules=PROJECT),
+        merge.LAND_OWNER,
+    ),
+    "land owner in his own file": (opened(), facing(rules=OWN), merge.LAND_OWN),
     "an earlier call to him": (opened(reads=(CALL, READ)), facing(), merge.CALLED),
     "a read that calls him": (opened(reads=(CALL,)), facing(), merge.CALLS),
     "a gap": (

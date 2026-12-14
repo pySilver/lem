@@ -11,8 +11,7 @@ tree no read covers: no fresh read of the merge agent runs for it (the owner's r
 approved, and ends on a new must-fix key or on GitHub's refusal of the tip, but not on Lem's own
 refusal for a moved base.
 
-The kept tests hold the rest of the rows: the reasons he approved
-(`unit/landing/test_stop_list.py`), a clean carry
+The kept tests hold the rest of the rows: a clean carry
 (`unit/landing/test_carry.py::test_the_owners_merge_stands_while_the_change_and_its_reasons_stay`)
 and a changed criterion (`::test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_read`,
 `model/test_approval.py::test_other_criteria_hold_it_with_the_same_reasons`)."""
@@ -205,6 +204,7 @@ MUST_FIX = replace(
 # Each change after his approval, and the one value the why it does not stand then carries:
 # the new key's subject, or GitHub's line; None: it stands.
 STANDS: dict[str, tuple[Record, str | None]] = {
+    "the approved reasons": (TWO, None),
     "a subset of the approved reasons": (one_decision(TWO), None),
     "a new must-fix key": (
         landed(GREEN, reviews=(REVIEWED, MUST_FIX)),
