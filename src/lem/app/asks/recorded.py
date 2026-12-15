@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.asks import checked, explained, explainer_checks, placing, stored
 from lem.app.decisions.writing import committed
 from lem.app.tasks import release
@@ -35,24 +37,25 @@ LOCK = "ask.lock"
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Asked:
     """What `lem ask put` asks: the session's file, the old card question it asks again, the
-    name of the session its shell gives (`app/sessions/identity.py`), and the explainer page it
-    names."""
+    name of the session its shell gives (`app/sessions/identity.py`), the explainer page it
+    names, and the version of the mockup it shows (`Ask.mockup`), none for any other ask."""
 
     path: Path
     replaces: str | None = None
     claude: str | None = None
     explainer: explained.Named = explained.NONE
+    mockup: str | None = None
 
 
 def ask_of(record: Record, asked: Asked, text: str) -> Ask:
     """The task's next ask, of the checked file `text`, written now, with the explainer it
-    names, which makes it a page."""
+    names, which makes it a page, and the version of the mockup it shows."""
     parsed = checked.checked(record, asked.path, text, asked.replaces)
     number = len(record.task.asks) + 1
     slug = record.task.slug
     ask_kind = kind.asked_kind(parsed, explainer=asked.explainer.name)
     ask = made.made(slug, number, parsed, ask_kind, clock.now())
-    return explained.on(ask, asked.explainer)
+    return replace(explained.on(ask, asked.explainer), mockup=asked.mockup)
 
 
 def stored_of(task: tuple[Record, Path], asked: Asked, ask: Ask, text: str) -> str:

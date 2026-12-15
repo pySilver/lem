@@ -17,10 +17,18 @@ of their own (`model/asks/moved.py`), and while that one waits there the talk pu
 owner's Inbox only, sent as the session that runs it: the Inbox must run, the ask, its stored file
 and its idempotency key go on record before the send, and the receipt after it, so an ask whose send
 did not happen is sent by the next `lem ask show`; the session says one line with the questions, the
-thread's link and that the owner may type his answer there. The sender is the session that runs the
+thread's link and that the owner may type his answer there, but for a version of the mockup, which
+he answers only on its card. The sender is the session that runs the
 command, by the name its shell gives it (`app/sessions/identity.py`: Claude Code's
 `CLAUDE_CODE_SESSION_ID`, or `codex:` and Codex's `CODEX_THREAD_ID`), which the server
 compares with the live session's.
+
+An ask put with `--mockup NAME` shows a version of the mockup (`Ask.mockup`): its version passes
+the one check of a version and its file the version's one form, or the put is refused with nothing
+written (`mockup_checks.py`); it is a page, a talk's page in a talk, and its Inbox message attaches
+the version (`model/asks/placed.py`), whose answer has its own reading (`model/asks/mockup_end.py`).
+The next version waits for his answer on the one before: its put is refused while that one still
+waits (`mockup_checks.read_first`).
 
 The place is read again in the write that records the ask (`recorded.py`). A task that runs
 without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its
@@ -31,11 +39,11 @@ Inbox that must run, and refuses it again in the write
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import checked, recorded, send
+from lem.app.asks import checked, mockup_checks, recorded, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import kind, made, place
+from lem.model.asks import kind, made, mockup_end, place
 from lem.records.asks import Kind
 from lem.records.base import Frozen
 from lem.store import places
@@ -57,6 +65,12 @@ AT_MAC = (
     "The questions wait in the task's Inbox thread ({2}); show it over the session: "
     "lem ask page {0} {1}"
 )
+# What the session says of every other ask of the Inbox: its questions, the thread's link, and
+# that his words typed in the session answer too, the one exception.
+INBOX = "{0} Answer in the Inbox ({1}), or type your answer here."
+# What it says of a version of the mockup outside a talk, which he answers only on its card
+# (`model/asks/mockup_end.py`): its question and the thread's link alone.
+CARD = "{0} Answer on its card in the Inbox ({1})."
 
 
 class Put(Frozen, frozen=True, kw_only=True):
@@ -84,8 +98,9 @@ def questions_of(ask: Ask) -> str:
 def said(slug: str, ask: Ask) -> str:
     """The line the session says in the terminal: in the session, a line's question, or where
     its page opens (the criteria's page); for a talk's page in the Inbox, the thread's link and
-    the command that shows it over the session, and none of its questions; for every other ask,
-    the questions, the thread's link, and that the owner may type his answer here."""
+    the command that shows it over the session, and none of its questions; for a version of the
+    mockup, its question and the thread's link, where he answers only on its card; for every
+    other ask, the questions, the thread's link, and that the owner may type his answer here."""
     if ask.place == place.IN_SESSION:
         if ask.kind == "line":
             return ask.questions[0].prompt
@@ -94,7 +109,8 @@ def said(slug: str, ask: Ask) -> str:
     if ask.at_mac:
         return AT_MAC.format(slug, ask.id, link)
     asked = questions_of(ask)
-    return f"{asked} Answer in the Inbox ({link}), or type your answer here."
+    line = CARD if mockup_end.is_version(ask) else INBOX
+    return line.format(asked, link)
 
 
 def kind_of(parsed: Parsed, asked: recorded.Asked) -> Kind:
@@ -106,15 +122,33 @@ def kind_of(parsed: Parsed, asked: recorded.Asked) -> Kind:
 def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
     Inbox, which must run then, before anything is written; refused in a task that runs without
-    the owner, a night's too, which asks him nothing."""
+    the owner, a night's too, which asks him nothing, for a version of the mockup that its
+    one check refuses, and for the next version while the version before waits for the
+    owner's answer (`mockup_checks.read_first`)."""
     workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)
     talk = place.talk_asked(record.task)
     parsed = checked.checked(record, asked.path, text, asked.replaces)
+    version_checked(places.task_folder(workspace.state, slug), slug, (asked, parsed))
     if place.ask_place_of(talk=talk, kind=kind_of(parsed, asked)) == place.IN_INBOX:
         inboxes.running(inbox, talk=talk)
+    if asked.mockup is not None:
+        mockup_checks.read_first(record.task)
     return put_in_place(workspace, slug, asked, text, inbox)
+
+
+def version_checked(
+    folder: Path, slug: str, given: tuple[recorded.Asked, Parsed]
+) -> None:
+    """Refuse the ask of a version of the mockup, `given` with its checked file, whose version
+    the one check of a version refuses, or whose file is not of the version's one form, before
+    anything is written (`mockup_checks.py`); an ask of no version passes."""
+    asked, parsed = given
+    if asked.mockup is None:
+        return
+    mockup_checks.checked(folder, slug, asked.mockup)
+    mockup_checks.asked(parsed, asked.path)
 
 
 def put_in_place(

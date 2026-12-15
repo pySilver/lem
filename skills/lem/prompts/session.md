@@ -284,8 +284,9 @@ put it right yourself, and say so in one line of your report.
 
 Nobody answers for him: a question waits for his own answer in its one place, and his words typed
 here also answer a question of his Inbox, the one exception, which withdraws it there
-(`ask-owner`). That holds while the task runs with him. An autonomous task (`autonomous` in `lem
-task show SLUG`) decides each question from the project's settings and notes, and logs each
+(`ask-owner`), but a version of the mockup, which he answers only on its card. That holds while
+the task runs with him. An autonomous task (`autonomous` in `lem task show SLUG`) decides each
+question from the project's settings and notes, and logs each
 decision with `lem decisions log SLUG --by lem` (`ask-owner`); its shape goes on as "Without him"
 of `SKILL_DIR/stages/interview.md`. A breaker, the review's stop, a plan he asked to read (only a
 task of the release before holds one), a block, and his order that names a task Lem does not have

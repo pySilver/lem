@@ -65,6 +65,13 @@ THREAD_CLOSED = (
     "where he answers, or he types his answer here; no page opens again until he asks for it "
     "(then {again})."
 )
+# What it says when he closed the thread's page of a version of the mockup, which he answers only
+# on its card there (`model/asks/mockup_end.py`).
+VERSION_CLOSED = (
+    "The owner closed the page with no answer. The version still waits on its card in the "
+    "thread ({link}), where he answers it; no page opens again until he asks for it "
+    "(then {again})."
+)
 ON_PAGE = "The owner answered on the page."
 # What the session says when Lem closed the page, by its cause.
 BY_LEM = (
@@ -154,20 +161,20 @@ def thread_said(
     where: Where, thread: thread_page.Thread, waited: thread_wait.Waited
 ) -> tuple[page_cause.Report, str]:
     """The thread's page's end written, and the line the session says: Lem's end by its cause
-    on record, his close as `dismissed`; a load that failed is written as Lem's stop, and
-    refused with the line of `thread_page.not_shown`."""
+    on record, his close as `dismissed`, with the card alone for a version of the mockup; a load
+    that failed is written as Lem's stop, and refused with the line of `thread_page.not_shown`."""
     if waited.how == "stopped":
         ask = taking.found(tasks.read(where.state, where.slug), thread.ask)
         cause = page_cause.cause_of(ask, thread.page.number)
         return cause, dict(BY_LEM)[cause]
     if waited.how == "failed":
         thread_page.stopped(where, thread)
-        asked = (thread.ask, thread.link)
-        raise thread_page.not_shown(where.slug, asked, waited.why or "")
+        raise thread_page.not_shown(where.slug, thread.asked(), waited.why or "")
     step = partial(page_end.ending, thread.page.number, page_end.DISMISSED, clock.now())
     taking.wrote(where.state, where.slug, thread.ask, step)
     again = f"lem ask page {where.slug} {thread.ask} --again"
-    return page_end.DISMISSED, THREAD_CLOSED.format(link=thread.link, again=again)
+    closed = VERSION_CLOSED if thread.version else THREAD_CLOSED
+    return page_end.DISMISSED, closed.format(link=thread.link, again=again)
 
 
 def thread_paged(

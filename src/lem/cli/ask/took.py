@@ -14,6 +14,8 @@ cannot read, his words with no pick too, comes back in `unread`, and its reply s
 reply with no pick (`--reply` names that reply, handled once no other question of the ask holds
 words of it that no take read).
 Any text of the owner's is a reply like any other, "go alone" or "with me" too.
+On a version of the mockup, `--inbox` takes his pick on its card with his notes in the same reply,
+and `--typed` is refused (`mockup-card`): he answers a version only on its card.
 
 `--typed` takes the proof of his word (`cli/owner_word.py`, criterion 9): with `--reply`, his
 reply that answers the question in the ask's Inbox thread, and when it picks an option the words

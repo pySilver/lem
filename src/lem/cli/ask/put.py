@@ -1,7 +1,7 @@
 """`lem ask put`: put a question to the owner, written once as Markdown.
 
-    lem ask put SLUG --file FILE [--explainer NAME] [--replaces QUESTION_ID]
-    lem ask put SLUG --criteria [--cards FILE] [--explainer NAME]
+    lem ask put SLUG --file FILE [--explainer NAME] [--mockup NAME] [--replaces QUESTION_ID]
+    lem ask put SLUG --criteria [--cards FILE] [--explainer NAME] [--mockup NAME]
 
 FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking the reviewer
 questions"): a first heading of its own, then one question block or more (`:::question`,
@@ -40,13 +40,28 @@ The stored question holds one line under its title, "Explainer:" with the board'
 at the Mac for an ask in the session, on the tailnet for the Inbox) and the page's absolute path; an
 ask of the Inbox attaches the page.
 
+`--mockup NAME` is a version of the mockup the owner tries before his criteria, `mockup-N.html` at
+the top of the task's folder, with made-up data and the words "Mockup, not the product" on it, at
+most 2,097,152 bytes; a version of another name, or one that is not there, past that size or with
+no such words, is refused, and nothing is written. With `--file`, FILE then holds one
+`:::question` block, "Is the mockup right?", whose options are `Change it`, `It is right` and
+`Cancel the task`. The ask is a page, a talk's page in a talk, and its Inbox message attaches the
+version. His pick on that card is his answer, with his notes in the same reply; his words with no
+pick, a skip and a pick of "Change it" with no note are no answer, and no `say` of it offers his
+typed answer. The ask of the next version is
+refused while the one before still waits (`mockup-waits`).
+
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
 decision first: one question with Yes and No, bound to the wait's own question, with Lem's line
 that a note naming a criterion is a No and, when they are asked again after his No, his note
 inside it; the one line of the personas' read or of its skip; the task's `criteria.md` whole as
 the Inbox draws it, each change of his marked in place; the session's cards; and his directions,
-the personas' own words and the grilling in closed folds. A line, the fast track's one
-criterion, holds the criteria and the bare question; a page holds the standard track's set. In a
+the personas' own words and the grilling in closed folds. With `--mockup NAME`, the version he
+approved: its page opens the explainer, then that version, then the questions, which hold the
+line "Press Esc, then click the mockup" under their title first, since the review opens in
+Annotate mode, and an ask of the Inbox attaches the version beside the explainer. A line, the
+fast track's one criterion, holds the criteria and the bare question; a page holds the standard
+track's set. In a
 talk it waits in the session alone, with no copy attached; otherwise it goes to the Inbox with a
 copy of the criteria attached. `--cards FILE` is the session's cards, Markdown with no `:::`
 line: each card a `### Criterion N: DOUBT` or `### Obstacle K: PLACE stops criterion N` section
@@ -87,13 +102,17 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     criteria: bool = False
     cards: str | None = None
     explainer: str | None = None
+    mockup: str | None = None
 
 
 def given_of(folder: Path, call: Call) -> criteria_ask.Given:
-    """What the call gives beside the criteria: its cards and its explainer."""
+    """What the call gives beside the criteria: its cards, its explainer and the version of
+    the mockup the owner approved."""
     cards = Path(call.cards).resolve() if call.cards else None
     return criteria_ask.Given(
-        cards=cards, explainer=board_bases.named_of(folder, call.explainer)
+        cards=cards,
+        explainer=board_bases.named_of(folder, call.explainer),
+        mockup=call.mockup,
     )
 
 
@@ -112,6 +131,7 @@ def run(call: Call) -> put.Put:
         replaces=call.replaces,
         claude=claude,
         explainer=named,
+        mockup=call.mockup,
     )
     return put.put(folder, call.slug, asked, bound)
 
@@ -120,10 +140,11 @@ def fitted(given: Given) -> Given:
     """Refuse a call that gives both a file and the criteria, or neither, `--replaces` with
     the criteria, or `--cards` without them."""
     exactly_one(given, "path", "criteria")
+    criteria = given["criteria"]
     said = None
-    if given["criteria"] and given["replaces"] is not None:
+    if criteria and given["replaces"] is not None:
         said = "--replaces goes with --file: the criteria's ask replaces no card"
-    if not given["criteria"] and given["cards"] is not None:
+    if not criteria and given["cards"] is not None:
         said = (
             "--cards goes with --criteria: a session's own ask holds its parts itself"
         )
@@ -157,6 +178,14 @@ COMMAND = click.Command(
             help=(
                 "the explainer page of the ask, the name lem task explainer printed; the "
                 "criteria's page needs one, and an ask of --file that names one is a page"
+            ),
+        ),
+        click.Option(
+            ["--mockup"],
+            help=(
+                "the version of the mockup the ask shows, mockup-N.html at the top of the "
+                'task\'s folder, marked "Mockup, not the product"; with --criteria, the one '
+                "the owner approved"
             ),
         ),
         click.Option(

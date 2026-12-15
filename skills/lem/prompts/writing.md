@@ -100,9 +100,9 @@ is shown with a screenshot, taken with `take-screenshot`:
   that is new has only its "after". Put the two side by side in a table of one row, or one under
   the other, and say in the caption what differs.
 - **The real thing.** The product as it runs, in the state the acceptance criterion names, started
-  the way the project's `AGENTS.md` says. Never a mock, a drawing or an edited picture: the one
-  drawing allowed is a sketch, only in the criteria's explainer page or a choice question of a
-  page ("A sketch").
+  the way the project's `AGENTS.md` says. Never a mock, a drawing or an edited picture: the
+  drawings allowed are a sketch, only in the criteria's explainer page or a choice question of a
+  page, and a mockup, only in the task directory and on the criteria page ("A sketch").
 - **Only what matters.** Crop to the part that changed, or mark it in the caption. A narrow screen
   and a dark theme get a picture of their own only when the change touches them. Three pictures
   for one change at most.
@@ -126,6 +126,14 @@ result he sees, inside its block, one short block of made-up data for each optio
 (`ask-owner`, "A choice on a page"). A sketch is never evidence of the change: never in `media/`,
 a report, the pull request or its explainer page. When no screenshot could be taken, the line of
 why (`No picture: REASON`) stands alone, with no sketch in its place.
+
+A mockup is a page of the outcome with made-up data that he clicked and noted before the
+criteria, marked "Mockup, not the product" (`stages/mockup.md`): `mockup-N.html` at the top of the
+task directory. The one he approved, which the line `The approved mockup:` of `directions.md`
+names, takes the sketch's place on the criteria page, and it is the design that the plan, the
+builders and the landing's jobs build to. Like a sketch, a mockup is never evidence of the change:
+never in `media/`, a report, the pull request or its explainer page, and never a picture in place
+of a screenshot.
 
 ## Emphasis
 

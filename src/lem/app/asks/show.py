@@ -9,7 +9,8 @@ plan's ladder). It lists each ask with the key `ASK/N`
 of each question that waits, the owner's replies that no `lem ask took` handled, by their ids, a
 late answer of his to an ask that no longer waits among them (`late_listed.py`), and the waits that
 no ask carries: an open card question of the release before, and the owner's hold of the
-interview or of the criteria with no ask open for it. A moved ask whose questions wait in the
+interview or of the criteria with no ask open for it. The ask of a version of the mockup comes
+with the version and his answer on record, with its note. A moved ask whose questions wait in the
 Inbox comes with the line the session says of the move, so that a session the board server woke
 after the move says it (`model/asks/moved_line.py`). It calls the Inbox only when an ask or an
 effect due needs it, and refuses an Inbox that does not run only when an ask is to be sent or
@@ -28,7 +29,7 @@ from lem.app.asks import due, late_listed, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import kept, made, moved_line, waits
+from lem.model.asks import kept, made, mockup_end, moved_line, waits
 from lem.records.asks import CriteriaWait, Kind
 from lem.records.base import Frozen
 from lem.store import places, tasks
@@ -43,8 +44,10 @@ if TYPE_CHECKING:
 class Listed(Frozen, frozen=True, kw_only=True):
     """One ask of the task: its id, its kind, its thread's link once sent, how many of its
     questions wait and the key `ASK/N` of each, the criteria's wait it is bound to, whose
-    question holds the owner's answer, and for a moved ask whose questions wait in the Inbox,
-    the line the session says of the move (`model/asks/moved_line.py`)."""
+    question holds the owner's answer, for a moved ask whose questions wait in the Inbox,
+    the line the session says of the move (`model/asks/moved_line.py`), and for the ask of a
+    version of the mockup, the version it shows, and his answer on record with its note, so
+    that a session after a hand-over acts on an answer the one before did not act on."""
 
     id: str
     kind: Kind
@@ -53,6 +56,9 @@ class Listed(Frozen, frozen=True, kw_only=True):
     open: tuple[str, ...] = ()
     criteria: CriteriaWait | None = None
     say: str | None = None
+    mockup: str | None = None
+    answer: str | None = None
+    note: str | None = None
 
 
 class Shown(Frozen, frozen=True, kw_only=True):
@@ -75,6 +81,8 @@ def listed(ask: Ask) -> Listed:
         for question in ask.questions
         if question.state == "open"
     )
+    version = mockup_end.is_version(ask)
+    answer = ask.questions[0].answer if version and ask.questions else None
     return Listed(
         id=ask.id,
         kind=ask.kind,
@@ -83,6 +91,9 @@ def listed(ask: Ask) -> Listed:
         open=keys,
         criteria=ask.criteria,
         say=moved_line.line_of(ask),
+        mockup=ask.mockup if version else None,
+        answer=answer.words if answer else None,
+        note=answer.note if answer else None,
     )
 
 

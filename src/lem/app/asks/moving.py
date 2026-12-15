@@ -7,12 +7,13 @@ its decision "A move is a moved ask").
 A move is two writes of the task's record, each under the task's lock, with the send between
 them. The freeze (`frozen`) writes the moved ask's text once into the task's folder, as `lem ask
 put` stores an ask, with its digest and its own idempotency key, under the task's lock of asks, so
-that no ask of the session takes its id; it attaches each explainer of the asks it carries and,
-when it carries the criteria's question, the copy of the criteria, and is bound to the criteria's
-wait. It changes nothing else. The send (`sent`) sends that stored text with that key, as Lem's
-server, and its receipt's write moves the questions (`model/asks/moved_receipt.py`); so does every
-later send of it, by the server, by `lem ask show`, or again after a failure, so a send whose
-receipt was lost returns the first message. A task with a moved ask that still waits gets no
+that no ask of the session takes its id; it attaches each explainer of the asks it carries, with
+the approved version of the mockup beside it (`Ask.mockup`), and, when it carries the criteria's
+question, the copy of the criteria, and is bound to the criteria's wait. It changes nothing else.
+The send (`sent`) sends that stored text with that key, as Lem's server, and its receipt's write
+moves the questions (`model/asks/moved_receipt.py`); so does every later send of it, by the
+server, by `lem ask show`, or again after a failure, so a send whose receipt was lost returns the
+first message. A task with a moved ask that still waits gets no
 second one.
 
 A moved ask the Inbox has not taken is withdrawn unsent (`withdrawn_unsent`) when no question it
@@ -33,6 +34,7 @@ from lem.model.asks import (
     explaining,
     kept,
     made,
+    mockup_end,
     moved,
     moved_made,
     moved_text,
@@ -85,14 +87,19 @@ def text_of(folder: Path, task: Task, space: str | None) -> str:
 
 
 def attachments_of(asks: tuple[Ask, ...]) -> tuple[str, ...]:
-    """The files the moved ask attaches: the explainer of each ask it carries, and the copy of
-    the criteria of a criteria's ask it carries."""
+    """The files the moved ask attaches: the explainer of each ask it carries, the version of
+    the mockup it shows after it, and the copy of the criteria of a criteria's ask it
+    carries."""
     copies = (
         str(PurePosixPath(ask.path).with_name(criteria_draft.COPY))
         for ask in asks
         if ask.criteria is not None
     )
-    pages = (path for ask in asks for path in explaining.attached(ask))
+    pages = (
+        path
+        for ask in asks
+        for path in (*explaining.attached(ask), *mockup_end.attached(ask))
+    )
     return tuple(dict.fromkeys((*pages, *copies)))
 
 

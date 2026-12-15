@@ -85,8 +85,9 @@ INBOX = Row(
 )
 BLOCKED = (
     "a talk's page of questions does not show over the task's session, and the owner answers "
-    "it in the Inbox or types his answer in the session: agterm loads plain http only from "
-    "localhost, a .local host or an IP address. The owner removes `urlHost` from his "
+    "it in the Inbox or types his answer in the session, but a version of the mockup only on "
+    "its card in the Inbox: agterm loads plain http only from localhost, a .local host or an "
+    "IP address. The owner removes `urlHost` from his "
     "Plannotator config, then restarts the Inbox (`plannotator inbox restart`)"
 )
 TAILNET = Row(

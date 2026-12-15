@@ -26,6 +26,8 @@ question alone to the criteria's rule, and its other questions are taken as any 
 His words that ask for an explainer of the page record no answer: the take keeps the reply as read
 on that question, which still waits, hands the reply, and gives the question as one that asks for
 an explainer (`Took.explain`; `model/asks/explain_asked.py`).
+The ask of a version of the mockup takes his answer by the version's rule (`took_version.py`): his
+pick on its card, with his notes in the same reply.
 """
 
 from dataclasses import dataclass
@@ -34,11 +36,25 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread, taking
+from lem.app.asks import (
+    criteria_read,
+    criteria_took,
+    inbox_read,
+    inbox_thread,
+    taking,
+    took_version,
+)
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import answering, explain_asked, made, moved_criteria, page_end
+from lem.model.asks import (
+    answering,
+    explain_asked,
+    made,
+    mockup_end,
+    moved_criteria,
+    page_end,
+)
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -48,6 +64,9 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_threads import ThreadMessage
     from lem.records.asks import Ask
     from lem.records.task import Task
+
+# The Inbox's answers to an ask, and the step that records them.
+type Stepped = tuple[inbox_read.InboxRead, taking.Step]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -114,10 +133,19 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     return merged(now.where.slug, [criteria, questions_of(now, rest, message)], ())
 
 
-def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
-    """What the Inbox holds for the questions of `ask`, recorded as any ask's."""
+def step_of(now: Taking, ask: Ask, message: ThreadMessage) -> Stepped:
+    """The Inbox's answers to the questions of `ask`, and the step that records them: as any
+    ask's, or by the version's rule for the ask of a version (`took_version.py`)."""
+    if mockup_end.is_version(ask):
+        return took_version.step_of(now, ask, message)
     read = inbox_read.read_ask(ask, message)
-    step = now.step(ask, read)
+    return read, now.step(ask, read)
+
+
+def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
+    """What the Inbox holds for the questions of `ask`, recorded as any ask's, or by the
+    version's rule for the ask of a version."""
+    read, step = step_of(now, ask, message)
     state = places.workspace(now.where.folder).state
     done = taking.wrote(state, now.where.slug, ask.id, step)
     return Took(

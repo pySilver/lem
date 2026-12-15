@@ -2,7 +2,8 @@
 `docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac").
 
 An ask whose place is the Inbox opens no page: its question waits in the owner's Inbox alone, and he
-may type his answer in the session (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 3).
+may type his answer in the session (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 3),
+but for a version of the mockup, which he answers only on its card (`model/asks/mockup_end.py`).
 So does an ask whose questions a move took to his Inbox while he was away from the Mac, and the
 moved ask itself: nothing moves back, and the refusal gives the move's line
 (`model/asks/moved_line.py`). A talk's page (`Ask.at_mac`) is the one ask of the Inbox that opens a
@@ -14,18 +15,21 @@ whose program is gone (a `lem ask page` that was killed) holds no other page bac
 has no program but its `lem ask page`, so it runs while that process runs (`hooks/page_mark.py`,
 `alive`); an annotate page runs while Plannotator's program runs with no decision. An ask whose
 explainer page is gone from the task's folder opens no page (`model/asks/explaining.py`); one that
-names none, as each ask of Lem 0.4.26, opens as before.
+names none, as each ask of Lem 0.4.26, opens as before. Nor does the criteria's ask whose version
+of the mockup (`Ask.mockup`) the one check of a version refuses now, its file gone, past the size a
+review opens or with no mark (`mockup_checks.py`;
+`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import explainer_checks, taking
+from lem.app.asks import explainer_checks, mockup_checks, taking
 from lem.app.asks.due import page_of
 from lem.app.asks.page_stop import runs
 from lem.app.tasks import release
 from lem.hooks import page_mark
 from lem.kernel.errors import Refusal
-from lem.model.asks import moved_line, page_open
+from lem.model.asks import mockup_end, moved_line, page_open
 
 if TYPE_CHECKING:
     from lem.app.asks.page_where import Where
@@ -77,17 +81,41 @@ def moved_away(task: Task, ask: Ask) -> None:
 
 
 def in_inbox(ask: Ask, slug: str) -> None:
-    """Refuse the page of an ask whose place is the Inbox, but a talk's page."""
+    """Refuse the page of an ask whose place is the Inbox, but a talk's page; for a version of
+    the mockup, the line names its card alone."""
     if ask.place != "inbox" or ask.at_mac:
         return
     link = ask.receipt.url if ask.receipt else f"the thread {ask.thread}"
+    said = (
+        "the owner answers only on the version's card in the Inbox"
+        if mockup_end.is_version(ask)
+        else "the owner answers in the Inbox, or types his answer in the session, which lem "
+        f"ask took {slug} --typed WORDS --question {ask.id}/N records"
+    )
     raise Refusal(
         "ask-in-inbox",
         f"the ask {ask.id} of {slug} waits in the owner's Inbox ({link}), its one place, and "
         "opens no page at the Mac",
-        "say its one line in the session: the owner answers in the Inbox, or types his "
-        f"answer in the session, which lem ask took {slug} --typed WORDS --question "
-        f"{ask.id}/N records",
+        f"say its one line in the session: {said}",
+    )
+
+
+def version_shown(where: Where, ask: Ask) -> None:
+    """Refuse the page of the criteria's `ask` whose version of the mockup the one check of a
+    version refuses now; an ask that shows none, as each of the release before, opens as it
+    did."""
+    if ask.criteria is None or ask.mockup is None:
+        return
+    fault = mockup_checks.fault_of(where.folder, ask.mockup)
+    if fault is None:
+        return
+    code, why = fault
+    raise Refusal(
+        code,
+        f"the version {ask.mockup!r} that the ask {ask.id} of {where.slug} shows {why}, so "
+        "its page does not open",
+        f'run lem ask close {where.slug} {ask.id} --why "asked again", then '
+        + mockup_checks.FIX,
     )
 
 
@@ -98,6 +126,7 @@ def checked(where: Where, ask_id: str, plannotator: Plannotator, *, again: bool)
     moved_away(record.task, ask)
     in_inbox(ask, where.slug)
     explainer_checks.opens(where.folder, where.slug, ask)
+    version_shown(where, ask)
     refused = page_open.refusal(ask, where.slug, again=again)
     if refused is not None:
         raise refused

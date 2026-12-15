@@ -8,6 +8,9 @@ the split, so a run cut off between a publish and its copy leaves no part withou
 file a part has of its own stays. The split returns, and its parts' sessions open, only after
 the copy.
 
+The approved mockup that the line of the feature's `directions.md` names goes to each part beside
+it, under its own name (`model/task/mockups.py`): the part's lead builds to it.
+
 The split's own file stays in the feature's folder as `criteria.md`, with the headings of its
 parts, the file the plan of the feature's end reads them from (`stages/feature.md`, "The end"):
 a lead that split another file gets it there too.
@@ -16,6 +19,7 @@ a lead that split another file gets it there too.
 from typing import TYPE_CHECKING
 
 from lem.kernel import files
+from lem.model.task import mockups
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -37,12 +41,24 @@ def filled(own: Path, kept: dict[str, Path]) -> None:
 
 
 def copied(where: places.Workspace, feature: str, found: tuple[Part, ...]) -> None:
-    """Each file of `CARRIED` the feature's folder holds, into the folder of each part of
-    `found` that has none."""
+    """Each file of `CARRIED` the feature's folder holds, and the approved mockup its
+    `directions.md` names, into the folder of each part of `found` that has none."""
     folder = places.task_folder(where.state, feature)
-    kept = {name: folder / name for name in CARRIED if (folder / name).is_file()}
+    names = (*CARRIED, *approved_of(folder))
+    kept = {name: folder / name for name in names if (folder / name).is_file()}
     for part in found:
         filled(places.task_folder(where.state, part.slug), kept)
+
+
+def approved_of(folder: Path) -> tuple[str, ...]:
+    """The approved mockup that the line of the feature's `directions.md` names, under the
+    same name, so that the line the part's copy of `directions.md` holds names a file of the
+    part's own folder (`model/task/mockups.py`); none when it names none."""
+    path = folder / mockups.DIRECTIONS
+    if not path.is_file():
+        return ()
+    name = mockups.approved(path.read_bytes().decode("utf-8", errors="replace"))
+    return () if name is None else (name,)
 
 
 def stays(where: places.Workspace, feature: str, path: Path) -> None:

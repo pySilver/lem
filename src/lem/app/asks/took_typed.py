@@ -26,7 +26,10 @@ refused (`model/asks/bare_answer.py`). A question of the session that a move too
 refused with the key of the moved ask's question that carries it (`ask-moved`), so the session
 takes his words there and the first answer, wherever he gave it, is the one that stands. So his
 words typed in the session for a question of an ask the Inbox took read its thread once first,
-and are refused while the Inbox holds his sent answer to it (`inbox_first.py`).
+and are refused while the Inbox holds his sent answer to it (`inbox_first.py`). His words for the
+question of a version of the mockup are refused (`mockup-card`), with nothing recorded: he answers a
+version only on its card in the Inbox (`took_version.py`;
+`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, "His answer on a version: one way in").
 """
 
 from typing import TYPE_CHECKING
@@ -38,6 +41,7 @@ from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.asks import (
     bare_answer,
+    mockup_end,
     moved,
     moved_criteria,
     page_end,
@@ -151,9 +155,24 @@ def carried_of(ask: Ask, typed: Typed, thread: Thread | None) -> tuple[int, ...]
     return inbox_read.carried(ask, typed.reply, thread)
 
 
+def card_refused(ask: Ask, typed: Typed, slug: str) -> Refusal:
+    """The refusal of his words for the question of the version `ask` shows, which he answers
+    only on its card in the Inbox."""
+    return Refusal(
+        "mockup-card",
+        f"the owner's words for {typed.question} of {slug} answer no version of the mockup, and "
+        f"nothing is recorded: he answers the version {ask.mockup} only on its card in the "
+        f'Inbox, with one pick, "{mockup_end.CHANGE}", "{mockup_end.RIGHT}" or '
+        f'"{mockup_end.CANCEL}", and his notes in the same reply',
+        f"tell him so in one line, with the link of the task's thread (lem ask show {slug})",
+    )
+
+
 def refused(task: Task, ask: Ask, typed: Typed) -> None:
-    """Refuse his words for a question a move took to the Inbox, or for the question the
-    criteria's wait answers."""
+    """Refuse his words for the question of a version of the mockup, for a question a move
+    took to the Inbox, or for the question the criteria's wait answers."""
+    if mockup_end.is_version(ask):
+        raise card_refused(ask, typed, task.slug)
     refusal = moved_refusal(task, typed.question)
     if refusal is not None:
         raise refusal

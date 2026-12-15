@@ -10,6 +10,7 @@ unreachable and nothing new makes a section of its own.
 from types import MappingProxyType
 from typing import Literal
 
+from lem.model.task import mockups
 from lem.records.base import Frozen
 
 type Role = Literal["doc", "record", "work"]
@@ -106,7 +107,16 @@ RECORDS = MappingProxyType(
 
 def known(path: str) -> Spot | None:
     """The place of a document or a record the tab knows by its name, or None."""
-    return DOCS.get(path) or recorded(path)
+    return DOCS.get(path) or recorded(path) or mockup(path)
+
+
+def mockup(path: str) -> Spot | None:
+    """The place of a version of the mockup at the folder's top, `mockup-N.html`: a document of
+    the criteria, which the owner clicked before them (`model/task/mockups.py`)."""
+    number = mockups.number_of(path)
+    if number is None:
+        return None
+    return Spot(group=CRITERIA, title=f"Mockup {number}")
 
 
 def recorded(path: str) -> Spot | None:

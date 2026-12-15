@@ -61,7 +61,8 @@ it in the write that records the ask, and no later word moves it.
   `ask-blocks` and stays on record unsent. Run its fix,
   `lem ask close SLUG ASK --why "asked again"`, and put a fixed ask.
 - **The one exception**: his words typed in this session answer an Inbox question of the task too
-  ("His answer", below).
+  ("His answer", below), but a version of the mockup, which he answers only on its card ("A
+  version of the mockup").
 - **A move.** When the Mac had no input for 10 minutes, or its screen stayed locked for 1 minute
   (the owner's plan of 2026-12-07, Slack's defaults, a first try), and no other Mac shows this
   session, Lem's board server moves the lines and the criteria that wait in this session once to the
@@ -144,9 +145,9 @@ Why: step 3, the shop reads both notes together.
 **The explainer.** A page that asks his approval comes with an explainer: the criteria's page
 (`stages/interview.md`, step 6, says what it tells), and a changed criterion's page
 (`stages/breaker.md`, "His decision"). A question page goes with none: the interview's, the
-brainstorm's ways, a choice, and every ask past his yes (his ruling of 2026-12-11). Make one
-with `load-skill` of plannotator-visual-explainer: the decision first, one story in steps,
-charts, the reasoning folded, then its Markdown version. Keep it with `lem task explainer
+brainstorm's ways, a choice, a version of the mockup, and every ask past his yes (his ruling of
+2026-12-11). Make one with `load-skill` of plannotator-visual-explainer: the decision first, one
+story in steps, charts, the reasoning folded, then its Markdown version. Keep it with `lem task explainer
 SLUG --kind interview|criteria|question --page HTML --markdown MD`, and put the ask with
 `--explainer NAME`, the name it prints. Lem puts "Explainer:", its link and path, under the
 title, and attaches it in the Inbox. Each question still holds its whole context. Without
@@ -181,6 +182,35 @@ A part over its limit refuses it by name (`question 2 has 150 words, 120 at most
 an unclosed fold (`ask-words`): shorten that part, or fold its detail, and put the ask again. The
 criteria's ask keeps its own limits ("The criteria").
 
+**A version of the mockup** (`stages/mockup.md`) is put with `lem ask put SLUG --file FILE
+--mockup mockup-N.html`, FILE one `:::question` block, "Is the mockup right?", whose options are
+exactly `Change it`, `It is right` and `Cancel the task`, in the form of "A choice on a page".
+Lem checks the version and the file before it writes anything, and refuses with `mockup-name` (no
+name `mockup-N.html` at the top of the task's folder), `mockup-missing`, `mockup-too-large` (past
+2,097,152 bytes), `mockup-unmarked` (no "Mockup, not the product" on it) or `mockup-ask` (a file of
+another form): make what its fix names, and put the ask again. In a talk it is a talk's page: its
+one place is the task's thread in his Inbox, with the version attached, which `lem ask page SLUG
+ID` shows over this session ("The page at the Mac"). There the version takes his first click at
+once, at the Mac and at a phone's width (Plannotator 0.29.31, at 375, 390 and 430 wide in a
+phone's emulation, task clickable-mockup-before-the-yes, 2026-12-14). He answers a version one
+way only: on its card, with one pick, "Change it", "It is right" or "Cancel the task", and his
+notes in the same reply, each under the part it sits on (`Feedback on: "Refund 30 EUR?"`). `lem
+ask took SLUG --inbox REPLY_ID` records his pick with those notes; "Change it" needs a note.
+Anything else records nothing, and `took` says in `unread` what to say to him, in one line with
+the thread's link:
+
+- his reply with words and no pick while the card waits ("looks good", "why is it blue?"): he
+  answers on the card;
+- "Change it" with no note, his words under Other with no pick, or his skip, sent on the card,
+  which the Inbox closed at his send: close the ask with the `lem ask close` line it gives, put
+  the version again with `lem ask put SLUG --file FILE --mockup mockup-N.html`, and tell him to
+  answer on the new card;
+- his words typed here: `lem ask took --typed` refuses them (`mockup-card`), since the one
+  exception of his typed words does not hold for a version.
+
+A reply after Lem took the version's answer is no note on that version: his next notes go on the
+next version's card, and after "It is right" or "Cancel the task" the round is over.
+
 **Past his yes** (his criteria approved, the task out of its shape) a page in his Inbox holds the
 whole picture, and `lem ask put` refuses one that lacks a part: a line `Agreed: ...` with the
 outcome he approved; a numbered case of two steps or more, with real names and values, which may be
@@ -200,11 +230,12 @@ focus taken, and marks the session as waiting while the page runs. A task shows 
 - **A talk's page** is the task's thread alone, at the Inbox's address, or at its tailnet address
   when another Mac presents this session. It opens no `plannotator annotate` page, and it waits
   while a question of the ask waits: an answer to one of two questions keeps it.
-- **The criteria's page** is one `plannotator annotate` review of two documents: your explainer
-  first, then every question of the ask that still waits, with one Approve; when another Mac
-  presents this session, it opens there, over the tailnet. A criteria's ask that names no
-  explainer (Lem 0.4.26 or before), and a talk's page that a task put in this session on Lem
-  0.4.27, open the questions alone, as one document.
+- **The criteria's page** is one `plannotator annotate` review of two documents, or three: your
+  explainer first, then the approved version when the ask names one ("The criteria"), then every
+  question of the ask that still waits, with one Approve; when another Mac presents this session,
+  it opens there, over the tailnet. A criteria's ask that names no explainer (Lem 0.4.26 or
+  before), and a talk's page that a task put in this session on Lem 0.4.27, open the questions
+  alone, as one document.
 
 Its `result.ended`:
 
@@ -224,7 +255,8 @@ Inbox stopped, a presented session whose Inbox has no tailnet address, an addres
 load, a busy overlay, or a load that failed); `no-agterm-session` outside agterm; `ask-unsent` for
 an ask the Inbox did not take, whose fix `lem ask show SLUG` sends it; or `ask-keys`. Say its
 `why` and its fix in one line, with the thread's link: he answers in the thread or types his
-answer here. Run `lem ask page SLUG ID` again only when its fix says so.
+answer here, but a version of the mockup only on its card there. Run `lem ask page SLUG ID` again
+only when its fix says so.
 
 A page where Lem could not read only his words ends `answered`: its picks are recorded, each
 question with his words still waits, and `took.unread` holds each one with the line that takes it
@@ -240,7 +272,8 @@ records the first answer of each question with where it came from, withdraws in 
 question of an Inbox ask it answered, and closes a page of the ask that still runs:
 
 - on the page: `lem ask page` takes it itself;
-- typed here, to a question of a talk or, the one exception, to an Inbox question: `lem ask took
+- typed here, to a question of a talk or, the one exception, to an Inbox question but a version
+  of the mockup (refused, `mockup-card`): `lem ask took
   SLUG --typed "HIS WORDS" --question ASK/N`, with the key `ASK/N` that `lem ask show` lists for
   each question that waits (for an Inbox ask of more than one question, the number he names).
   `HIS WORDS` are the proof of his word: one whole sentence of a message he typed here after the
@@ -335,6 +368,13 @@ words, other text over 150 (unmeasured estimates, 2026-12-06) or a fold that nev
 as a block refuses it with `ask-blocks`, before anything is on
 record: change that line in place and put the ask again. Its kind comes from the `Size:` line: a line for the fast
 track's one criterion, a page for the standard track's set, which `lem ask page` opens in a talk.
+When `directions.md` names an approved version of the mockup (its line `The approved mockup:`),
+put each criteria's ask of the task with `--mockup mockup-N.html` too: Lem checks the version as
+for its own ask, and the page opens your explainer, then the version, then the questions, which
+start with the line "Press Esc, then click the mockup" that Lem adds, since the review opens in
+Annotate mode, where his first click on the version pins a note (task
+clickable-mockup-before-the-yes, 2026-12-14). An ask of the Inbox attaches the version beside the
+explainer, where it takes his click at once.
 Putting it again withdraws the older one and closes its page. Its answer is the wait's own
 question's: `lem ask show` gives that question's id and the mark of the text the ask shows under
 the ask's `criteria` (`question`, `shown`). One rule reads his answer, on the page, typed here or

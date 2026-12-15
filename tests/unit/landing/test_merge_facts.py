@@ -39,16 +39,22 @@ SETTINGS = TEAM.format(land="agent") + f'\n[flow]\ntopics = ["{TOPIC}"]\n'
 ANSWER = b'{"findings": [{"id": "r1.1", "severity": "must-fix"}]}\n'
 MUST_FIX = "- r1.1 must-fix: `notes.md` drops the last note of the export.\n"
 OWN_BAR = ".claude/agents/lem-builder.md"
+# The owner's picks of his interview, whose line names the approved mockup (criterion 8 of
+# `docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`).
+DIRECTIONS = "directions.md"
+APPROVED = '- The approved mockup: `mockup-2.html` (his "it is right")\n'
 
 
 def laid_out(shop: Shop) -> Record:
     """Export-notes with round 1's review file beside its accepted answer, two decisions with
-    their stories, and the criteria's page and the merge page of its tip in its folder."""
+    their stories, the criteria's page and the merge page of its tip, and the directions whose
+    line names the approved mockup, in its folder."""
     record = shop.record
     landing = record.landing
     assert landing is not None and landing.proposed is not None
     tip = landing.proposed.tip
     folder = places.task_folder(shop.space.state, SLUG)
+    (folder / DIRECTIONS).write_text(APPROVED, encoding="utf-8")
     (folder / "reviews").mkdir(parents=True, exist_ok=True)
     (folder / "reviews" / "review-1.json").write_bytes(ANSWER)
     (folder / "reviews" / "review-1.md").write_text(MUST_FIX, encoding="utf-8")
@@ -110,6 +116,8 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
     assert facts.get("topics") == [TOPIC]
     # Criterion 1's quote reads each review's own file, which the brief names too.
     assert facts.get("review_texts") == [str(folder / "reviews" / "review-1.md")]
+    # The merge agent reads the approved mockup by the line of the task's directions.
+    assert facts["files"].get("directions") == str(folder / DIRECTIONS)
     lems = paths.lasting(paths.root()) / "agents" / "lem-builder.md"
     assert facts.get("bar_file") == str(lems)
 

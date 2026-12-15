@@ -608,6 +608,7 @@ worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
 owner's words: for the owner's repair at the merge only, his words of what to repair, as `lem land repair` gives them
+mockup: for each job but the explainer page and the early page, when the line `The approved mockup:` of `directions.md` in the task directory names a version, that version's absolute path (`TASK_DIR/mockup-N.html`); else no such line
 request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it
 old page: for the explainer page only, when step 6 names it

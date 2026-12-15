@@ -91,8 +91,9 @@ The task is then `blocked`, and "Waits for you" shows it with the fix "the owner
 in the task's session, or drops it". Every move but a drop is refused (`repair-blocked`) until his
 go on. When the criteria lost their approval, put the ask before waiting: follow `ask-owner`
 with `lem ask put SLUG --criteria` on the rebuilt `TASK_DIR/criteria.md`, with its explainer
-for a standard-track page. The ask shows those bytes. Otherwise mark this session as waiting
-for him (`mark-waiting`) and say the block's line.
+for a standard-track page, and with `--mockup mockup-N.html` when `directions.md` names an
+approved version (its line `The approved mockup:`). The ask shows those bytes. Otherwise mark this
+session as waiting for him (`mark-waiting`) and say the block's line.
 
 - His yes to the rebuilt criteria: take the answer on that ask. For a typed yes, run
   `lem criteria approve SLUG --file TASK_DIR/criteria.md --typed "SENTENCE"`, with his whole

@@ -61,8 +61,11 @@ met his order: go on.
      request run the whole suite, which proves it. Its builder, as every builder, runs only the
      tests of the files it changes and of their direct callers. You may break a criterion's text
      into other lines; you may not change a word of it. The plan follows the task's
-     `directions.md` too, when the task directory has one. A criterion or a direction the code
-     shows you cannot keep, or a criterion that is missing, is a decision of the build
+     `directions.md` too, when the task directory has one. When its line `The approved mockup:`
+     names a version (`mockup-N.html`), that version is the design input of what a person sees:
+     each task that changes it names the version by its path and builds to it. A criterion or a
+     direction the code shows you cannot keep, or a criterion that is missing, is a decision of
+     the build
      (`stages/build.md`, "A choice in the build") with its own record (`lem decisions criterion`),
      never a silent edit: `show`, `record` and `red` refuse a plan whose criteria are not the
      approved ones with each recorded change, word for word, or whose `Size:` is not the approved

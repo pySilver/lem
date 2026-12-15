@@ -290,3 +290,35 @@ def test_the_cut_writes_nothing_into_the_record(tmp_path: Path) -> None:
     assert path.is_file()
     assert path.read_bytes() == before
     assert run.cut.files == len(GONE)
+
+
+def test_the_approved_mockup_stays_at_each_cut_and_the_earlier_versions_go(
+    tmp_path: Path,
+) -> None:
+    """Criterion 7 of `docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`: the landed
+    Update task's `directions.md` names `mockup-2.html`, the version the owner called right. The
+    cut reads that line from the folder, keeps `directions.md` and `mockup-2.html` and removes
+    `mockup-1.html`; a second cut, two hours later, cuts a new log and still keeps both."""
+    state = state_of(tmp_path)
+    ended(state)
+    folder = state / "tasks" / SLUG
+    (folder / "directions.md").write_text(
+        '# Directions\n\n- The approved mockup: `mockup-2.html` (his "it is right")\n'
+    )
+    for name in ("mockup-1.html", "mockup-2.html"):
+        (folder / name).write_text(f"<p>{name}: Mockup, not the product</p>\n")
+    aged(state)
+
+    first = pruned(state, KEEP, SOURCE, NOW, dry=False)
+
+    kept = {"task.json", tasks.LOCK, *KEPT, "directions.md", "mockup-2.html"}
+    assert cut_of(first) == {(SLUG, frozenset((*GONE, "mockup-1.html")))}
+    assert sorted(tree_of(folder)) == sorted(kept)
+    # a log of a later run, so that the second cut has a file to cut
+    (folder / "reviews" / "round-1.log").write_text("round 1 again\n")
+    aged(state)
+
+    second = pruned(state, KEEP, SOURCE, LATER, dry=False)
+
+    assert cut_of(second) == {(SLUG, frozenset(("reviews/round-1.log",)))}
+    assert sorted(tree_of(folder)) == sorted(kept)

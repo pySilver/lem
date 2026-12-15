@@ -8,12 +8,14 @@ now, while the hold keeps its place, so that no other message of the server's go
 The interview and the criteria keep it on the ask that carries the wait (`Ask.place`): for the
 criteria, the ask bound to the wait's question; for the interview, the newest ask that waits;
 never a moved ask whose receipt has not moved its questions yet (`moved.py`). Only while no such
-ask waits does the rule of the moment say where the question will go (`place.talk_on`).
+ask waits does the rule of the moment say where the question will go (`place.talk_on`). An ask of
+the interview that shows a version of the mockup waits on its card in the Inbox, where the owner
+answers it alone, never typed in the session (`on_card`; `mockup_end.py`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.asks import made, moved, place, waits
+from lem.model.asks import made, mockup_end, moved, place, waits
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
@@ -38,6 +40,17 @@ def in_session(task: Task) -> bool:
     if ask is None:
         return place.talk_on(task, hold.on)
     return ask.place == place.IN_SESSION
+
+
+def on_card(task: Task) -> bool:
+    """Whether the question of the owner's wait on `task` is a version of the mockup, which he
+    answers only on its card in the Inbox: the ask that carries the interview's hold shows
+    one."""
+    hold = task.hold
+    if not isinstance(hold, OwnerHold) or hold.on != "interview":
+        return False
+    ask = carrying(task, hold)
+    return ask is not None and mockup_end.is_version(ask)
 
 
 def moved_away(task: Task, hold: OwnerHold) -> bool:

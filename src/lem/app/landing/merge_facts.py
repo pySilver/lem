@@ -69,6 +69,7 @@ TASK_FILES = (
     ("report", "report.md"),
     ("notes", "notes.md"),
     ("investigation", "investigation.md"),
+    ("directions", "directions.md"),
 )
 
 
@@ -150,7 +151,8 @@ def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
     """The task's files the agent reads, by their keys: the pull request's text, the
     proposal's details beside it (the whole text, with the request, the criteria, the checks,
     the notes and each decision's story; none for a proposal of the release before, whose text
-    is the whole text), the request, the criteria, the report, the notes, an investigation."""
+    is the whole text), the request, the criteria, the report, the notes, an investigation, and
+    the directions, whose line names the approved mockup (`model.task.mockups.approved`)."""
     texts: dict[str, str] = {}
     for key, name in TASK_FILES:
         if (folder / name).is_file():

@@ -22,7 +22,14 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import criteria_text, explaining, kept, moved_line, place
+from lem.model.asks import (
+    criteria_text,
+    explaining,
+    kept,
+    mockup_end,
+    moved_line,
+    place,
+)
 from lem.model.criteria import alone_approval
 from lem.model.owner import alone
 from lem.records.asks import Ask
@@ -41,22 +48,28 @@ class Placed(Frozen, frozen=True, kw_only=True):
 def placed(record: Record, ask: Ask, *, found: bool) -> tuple[Record, Placed]:
     """The record with `ask` kept in its place as the task stands in this write: the session
     for a line of a talk, the Inbox otherwise, with its explainer attached there, and marked as
-    a talk's page (`at_mac`) for a page of a talk. It needs no explainer, and is refused when it
-    names one whose file is not there (`found` False; `explaining.py`)."""
+    a talk's page (`at_mac`) for a page of a talk, and the version of the mockup it shows
+    attached there too. It needs no explainer, and is refused when it names one whose file is
+    not there (`found` False; `explaining.py`)."""
     task = record.task
     where = place.placed(task, ask.kind)
     ask = explaining.placed_in(ask, task.slug, where, found=found, approval=False)
-    ask = replace(ask, at_mac=place.at_mac(task, ask.kind))
+    versions = mockup_end.attached(ask) if where == place.IN_INBOX else ()
+    ask = replace(
+        ask,
+        at_mac=place.at_mac(task, ask.kind),
+        attachments=(*ask.attachments, *versions),
+    )
     return kept.kept(record, ask), Placed(ask=ask)
 
 
 def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record:
     """The record with the criteria's ask `ask` kept in its place as the task stands in this
     write: the session in a talk, with nothing attached, and the Inbox otherwise, with the copy
-    of the criteria `copy` and the explainer attached; refused when the task runs without the
-    owner, when the standard track's page lacks its explainer or names
-    one whose file is not there (`found` False), and in a talk whose questions a move took to
-    his Inbox while they wait there (`moved_line.asked_anew`)."""
+    of the criteria `copy`, the explainer and the approved version of the mockup attached;
+    refused when the task runs without the owner, when the standard track's page lacks its
+    explainer or names one whose file is not there (`found` False), and in a talk whose
+    questions a move took to his Inbox while they wait there (`moved_line.asked_anew`)."""
     task = record.task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:
@@ -68,6 +81,6 @@ def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record
             raise moved_away
         ask = replace(ask, place=place.IN_SESSION, attachments=())
     else:
-        attached = (copy, *explaining.attached(ask))
-        ask = replace(ask, place=place.IN_INBOX, attachments=attached)
+        pages = (*explaining.attached(ask), *mockup_end.attached(ask))
+        ask = replace(ask, place=place.IN_INBOX, attachments=(copy, *pages))
     return criteria_text.kept_with(record, ask)

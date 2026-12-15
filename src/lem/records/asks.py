@@ -54,10 +54,11 @@ class Question(Frozen, frozen=True, kw_only=True):
     """One question block of an ask: its number in the file (1 for the first block), its
     block, its prompt, its option labels and the session's guess (`recommended`, as its
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
-    state, its first answer, and the Inbox replies that a take read for it with no answer to
-    record (`late`): those that answered it after it was answered or withdrawn, and those that
-    asked for an explainer of its page (`model/asks/explain_asked.py`), so that no later read
-    gives them again;
+    state, its first answer, and the Inbox replies that a take read for it (`late`): those that
+    answered it after it was answered or withdrawn, those that asked for an explainer of its
+    page (`model/asks/explain_asked.py`), and those that sent an answer on the card of a version
+    of the mockup that answers nothing (`app/asks/took_version.py`), so that no later read gives
+    them again;
     `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
     for the pick Lem took in his place, which nothing writes now; and the moment Lem
     withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew); and his own
@@ -137,7 +138,10 @@ class Ask(Frozen, frozen=True, kw_only=True):
     of a request or an order; empty for every other ask and for each ask of the release
     before; and whether it is a talk's page (`at_mac`, `model/asks/place.py`): placed in the
     task's Inbox thread, which shows alone over the task's session at the Mac; false for every
-    other ask and for each ask of the release before."""
+    other ask and for each ask of the release before; and the version of the mockup it shows
+    (`mockup`), the name of its file at the top of the task's folder (`mockup-1.html`), whose
+    answer has its own reading (`model/asks/mockup_end.py`), none for every other ask and for
+    each ask of the release before, which reads an ask with the key and leaves it out."""
 
     id: str
     kind: Kind
@@ -164,3 +168,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     explainer: str | None = None
     moved_from: tuple[str, ...] = ()
     at_mac: bool = False
+    mockup: str | None = None

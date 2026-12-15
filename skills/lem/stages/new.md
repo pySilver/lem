@@ -618,7 +618,8 @@ task").
      ```
 
      Write the lead's brief of step 6 of "The request" over the fast track's, then take
-     `stages/interview.md` here: it reads the builder's `report.md` as the scout's report, and its
+     `stages/interview.md` here: it reads the builder's `report.md` as the scout's report, asks no
+     mockup question, since the task came from the fast track (its step 2), and its
      commits stay on the branch for the lead. His approval of the criteria on the standard track
      replaces the fast track's. So does an approval with `--alone` of a night's task, or of another
      autonomous task after the personas' read of the grown criteria, also over a fast-track

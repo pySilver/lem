@@ -15,12 +15,15 @@ cannot show (an Inbox that does not run, a presented session whose Inbox has no 
 an address agterm does not load, an overlay agterm does not open) is one line: why, the thread's
 link and `lem ask page`'s check, `lem doctor` (`not_shown`); nothing is sent again, and the
 questions still wait in the thread. A command outside agterm is refused with the thread's link,
-never with the line that says the questions in the terminal (question 8 of the plan talk).
+never with the line that says the questions in the terminal (question 8 of the plan talk). Each of
+these lines says that the owner answers in the thread or types his answer in the session, but for
+a version of the mockup, which he answers only on its card there (`model/asks/mockup_end.py`).
 """
 
 import os
 from dataclasses import dataclass
 from functools import partial
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.app.asks import send, taking
@@ -29,7 +32,7 @@ from lem.app.asks.page_where import where_of
 from lem.hooks import page_mark
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end, page_open, thread_address
+from lem.model.asks import mockup_end, page_end, page_open, thread_address
 from lem.ports.faults import Unanswered
 from lem.store import tasks
 
@@ -43,22 +46,38 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask, Receipt
 
 CODE = "thread-not-shown"
+# Where the owner answers a thread's questions: there, or typed in the session; a version of the
+# mockup only on its card there.
+ANSWERS = MappingProxyType(
+    {
+        False: "the owner answers there, or types his answer in the session",
+        True: "the owner answers there, only on the version's card",
+    }
+)
+# The ask whose thread a page shows: its id, the thread's link, and whether it shows a version of
+# the mockup.
+type Asked = tuple[str, str, bool]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Thread:
     """A thread's page written into its ask: the ask's id, the page's record, the address it
-    opens and the thread's link in the Inbox."""
+    opens, the thread's link in the Inbox, and whether the ask shows a version of the mockup."""
 
     ask: str
     page: Page
     address: str
     link: str
+    version: bool = False
 
     def key(self) -> str:
         """The page as `ASK/N`: its ask's id and its number in it."""
         number = self.page.number
         return f"{self.ask}/{number}"
+
+    def asked(self) -> Asked:
+        """The ask whose thread the page shows, as `not_shown` takes it."""
+        return self.ask, self.link, self.version
 
 
 def link_of(ask: Ask) -> str:
@@ -67,24 +86,25 @@ def link_of(ask: Ask) -> str:
     return ask.receipt.url if ask.receipt else f"the thread {ask.thread}"
 
 
-def not_shown(slug: str, asked: tuple[str, str], why: str, then: str = "") -> Refusal:
+def not_shown(slug: str, asked: Asked, why: str, then: str = "") -> Refusal:
     """The one line of a thread's page that did not open over the session: why, the thread's
-    link and `lem doctor`; `asked` is the ask's id and the thread's link, and `then` what the
-    session runs after, when there is something."""
-    ask_id, link = asked
+    link, where the owner answers, and `lem doctor`; `asked` is the ask's id, the thread's link
+    and whether it shows a version of the mockup, and `then` what the session runs after, when
+    there is something."""
+    ask_id, link, version = asked
     return Refusal(
         CODE,
         f"the thread of the ask {ask_id} of {slug} did not open over the session: {why}. Its "
         f"questions still wait in the thread ({link}), and nothing was sent again",
-        f"say in one line that the page did not open, why, and the thread's link {link}: the "
-        "owner answers there, or types his answer in the session; lem doctor shows what to "
-        f"set right{then}",
+        f"say in one line that the page did not open, why, and the thread's link {link}: "
+        f"{ANSWERS[version]}; lem doctor shows what to set right{then}",
     )
 
 
 def outside(folder: Path, slug: str, ask_id: str) -> Refusal | None:
     """The refusal of a talk's page whose command runs in no agterm session: the thread's link,
-    where the owner answers; None for any other ask, which keeps the refusal of today."""
+    where the owner answers, only on its card for a version of the mockup; None for any other
+    ask, which keeps the refusal of today."""
     record = tasks.read(where_of(folder, slug).state, slug)
     asks = {one.id: one for one in record.task.asks}
     ask = asks.get(ask_id)
@@ -96,9 +116,19 @@ def outside(folder: Path, slug: str, ask_id: str) -> Refusal | None:
         f"lem ask page shows the thread of the ask {ask.id} of {slug} over the task's session "
         f"in agterm, and this command runs in no agterm session; its questions wait in the "
         f"thread ({link})",
-        f"say in one line the thread's link {link}: the owner answers there, or types his "
-        f"answer in the session, which lem ask took {slug} --typed WORDS --question "
-        f"{ask.id}/N records",
+        f"say in one line the thread's link {link}: {answered_at(ask, slug)}",
+    )
+
+
+def answered_at(ask: Ask, slug: str) -> str:
+    """Where the owner answers the thread of `ask` of the task `slug`: there, or typed in the
+    session, with the line that records his words; a version of the mockup only on its card
+    there."""
+    if mockup_end.is_version(ask):
+        return ANSWERS[True]
+    return (
+        f"{ANSWERS[False]}, which lem ask took {slug} --typed WORDS --question {ask.id}/N "
+        "records"
     )
 
 
@@ -150,7 +180,8 @@ def address(slug: str, ask: Ask, status: InboxStatus, *, presented: bool) -> str
             f"the Inbox's address is {base}, and agterm loads plain http only from "
             "localhost, a .local host or an IP address"
         )
-    raise not_shown(slug, (ask.id, receipt.url), why or "")
+    asked = (ask.id, receipt.url, mockup_end.is_version(ask))
+    raise not_shown(slug, asked, why or "")
 
 
 def started(where: Where, ask: Ask, mac: Mac, *, again: bool) -> Thread:
@@ -162,7 +193,13 @@ def started(where: Where, ask: Ask, mac: Mac, *, again: bool) -> Thread:
     page = page_open.made(ask, ran, clock.now())
     step = partial(page_open.recorded, page, (where.slug, again))
     taking.wrote(where.state, where.slug, ask.id, step)
-    return Thread(ask=ask.id, page=page, address=shown, link=link_of(ask))
+    return Thread(
+        ask=ask.id,
+        page=page,
+        address=shown,
+        link=link_of(ask),
+        version=mockup_end.is_version(ask),
+    )
 
 
 def stopped(where: Where, thread: Thread) -> None:
@@ -180,9 +217,7 @@ def shown(where: Where, thread: Thread, mac: Mac) -> Shown:
         stopped(where, thread)
         then = f"; once the session's overlay is free, lem ask page {where.slug} {thread.ask}"
         why = f"agterm did not open it ({unanswered.said})"
-        raise not_shown(
-            where.slug, (thread.ask, thread.link), why, then
-        ) from unanswered
+        raise not_shown(where.slug, thread.asked(), why, then) from unanswered
     return Shown(overlay=overlay, marker=page_mark.path(mac.temporary, mac.session))
 
 
