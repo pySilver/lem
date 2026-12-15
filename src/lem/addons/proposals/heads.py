@@ -1,6 +1,16 @@
 """The head of a reviewer's item as python-frontmatter reads it: its `worth`, and the proposals
-it names (`project.item_front` and `item_proposals` on `main`)."""
+it names (`project.item_front` and `item_proposals` on `main`).
 
+An item whose file or head does not read (bytes that are not UTF-8, a head that is not YAML, or a
+value YAML cannot make, as the day `2026-02-30`) has an empty head, so it names no proposal and
+stops no reader that serves the other items: the backlog folder of the checkout holds the items a
+person writes too (`docs/plans/2026-12-14-backlog-counts-only-its-folder.md`, "The readers of an
+item that does not read"). `read` names that file and why in one warning of the log, once in a
+process, so the board server's log has it once and not at each look.
+"""
+
+import functools
+import importlib
 from typing import TYPE_CHECKING
 
 import frontmatter
@@ -24,10 +34,17 @@ class Head(Frozen, frozen=True, kw_only=True):
 def head_of(text: str) -> Head:
     """The head of the item `text`; an item with no head, or a head that does not read, has
     an empty one."""
+    found = parsed(text)
+    return Head() if isinstance(found, str) else found
+
+
+def parsed(text: str) -> Head | str:
+    """The head of the item `text`, or why it does not read: YAML that does not parse, or a
+    value YAML cannot make (a `ValueError`, as of the day `2026-02-30`)."""
     try:
         meta = frontmatter.loads(text).metadata
-    except yaml.YAMLError:
-        return Head()
+    except (yaml.YAMLError, ValueError) as error:
+        return f"its head does not read: {error}"
     return Head(
         worth=worth_of(meta.get("worth")), proposals=proposals_of(meta.get("proposals"))
     )
@@ -54,13 +71,32 @@ def proposals_of(given: object) -> tuple[str, ...]:
 
 
 def read(path: Path) -> Head:
-    """The head of an item. An absent file or a link holds no proposal."""
+    """The head of an item. An absent file or a link holds no proposal. A file that does not
+    read, or whose head does not, holds none either, and the log names it with why."""
     if path.is_symlink():
         return Head()
     try:
-        return head_of(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
     except FileNotFoundError, IsADirectoryError:
         return Head()
+    except UnicodeDecodeError as error:
+        return unread(path, f"its bytes are not UTF-8: {error}")
+    except OSError as error:
+        return unread(path, error.strerror or str(error))
+    found = parsed(text)
+    return unread(path, found) if isinstance(found, str) else found
+
+
+@functools.cache
+def unread(path: Path, why: str) -> Head:
+    """The empty head of the item at `path`, which does not read for the reason `why`, after
+    one warning of the log that names it; once in a process for the same file and reason. A
+    command imports `logging` only here, as `kernel/logs.py` keeps it out of a command."""
+    logging = importlib.import_module("logging")
+    logging.getLogger(__name__).warning(
+        "lem: the item %s does not read, so it names no proposal: %s", path, why
+    )
+    return Head()
 
 
 def refuted_items(existing: dict[Path, Head]) -> dict[str, list[Path]]:

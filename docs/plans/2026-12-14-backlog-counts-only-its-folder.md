@@ -105,6 +105,44 @@ base, and what it does now (the repair of review 1's must-fix 1, the owner's Rep
     framed. Not restored: the judge only reads, a kept item records the owner's own Keep, and only
     a ruling makes a verdict `decided`.
 
+## The readers of an item that does not read
+
+Since this change, Lem's code reads the head of every item of `docs/backlog`, and a person writes
+items there too. One item may not read: a day that does not exist (`added: 2026-02-30`, a
+`ValueError` of YAML) or bytes that are not UTF-8 (a `UnicodeDecodeError`, a `ValueError` too).
+The repair of the merge agent's finding (the filed item, removed with the fix) makes such an item
+an empty head in `heads.read`, with one warning of the log that names the file and why, once in a
+process; `heads.head_of` gives the empty head for a head that does not read. Each reader, what
+one such item did to it at tip `3fa2adc1b`, and what it does now:
+
+1. **The Inbox look's notes** (`inbox/notes.step`, `notes_open.undecided`,
+   `noted_items.item_heads`), which read every head while a told send of a thread of its own is
+   there. Then: the `ValueError` went past the step, which catches a fault, a refusal and an
+   `OSError` only, and `workspace.tick` stopped before his Keep and Drop picks (`picks.step`).
+   Now: the item names no proposal, the log names it, and the look goes on to his picks.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_picks.py::test_an_item_that_does_not_read_stops_no_look_and_the_log_names_it`
+     in `tests/unit/addons/flow/test_review_picks.py`.
+2. **The writes of his notes** (`note_writes.shelf_of`, through `noted_items.item_heads`). Then:
+   the same stop. Now: a note on the proposal of such an item is written nowhere, one line of the
+   server's log, as for an item that is gone.
+3. **The reads of one kept item by its path**: the judge (`judging.item_there`), `lem proposals
+   list` (`notes_listed.passed_one`) and the Keep (`review_keep.own`). Then: a fault of the
+   command, or of the picks' step, which stopped the look the same way. Now: the judge and the
+   list read the item as not there, the Keep writes over no byte of it and refuses with why, and
+   the log names it.
+4. **The reads of the state folder's items** (`planning.planned`, `told_plan.refuted_paths`,
+   `notes_listed.refuted_items`, `noted_items.reviewers`): files Lem writes, through the same
+   `heads.read`, so the same. `lem proposals drop` reads one item of the state folder by
+   `drop_checks.present`, which this change does not touch.
+5. **The board's backlog page and its count** (`board/views/backlog/read.py` and `head.py`), its
+   own read, as on the base: a head that does not read is an item that says "This item cannot be
+   read" with why, counted with the folder; bytes that are not UTF-8 read with each bad byte
+   replaced. Unchanged.
+6. **The night**: no code of Lem reads the heads for it, and `lem task open --item` reads no head;
+   its agent reads each file. Unchanged.
+7. **The landing's reads of the backlog folder** (`app/landing/backlog.py`, `propose_items.py`):
+   through git at the base or a branch, which this change does not point anywhere new. Unchanged.
+
 ## What it will not verify
 
 - The removal of the files in the release after: it is no part of this change.
