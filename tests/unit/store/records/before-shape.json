@@ -1,5 +1,5 @@
 {
-  "release": "0.4.32",
+  "release": "0.4.33",
   "shape": {
     "schema": {"required":false,"default":"1","type":["int"]},
     "release": {"required":true,"type":["str"]},
@@ -1209,9 +1209,12 @@
     "journal[]<kind=check-end>.commands[].passed": {"required":true,"type":["bool"]},
     "journal[]<kind=check-end>.commands[].last": {"required":true,"type":["str"]},
     "journal[]<kind=check-end>.commands[].output": {"required":false,"default":"null","type":["none","str"]},
+    "journal[]<kind=check-end>.commands[].exit": {"required":false,"default":"null","type":["int","none"]},
     "journal[]<kind=check-end>.seconds": {"required":false,"default":"null","type":["int","none"]},
     "journal[]<kind=check-end>.tip": {"required":false,"default":"null","type":["none","str pattern=^[0-9a-f]{40}$"]},
     "journal[]<kind=check-end>.taken": {"required":false,"default":"null","type":["none","str pattern=^[0-9a-f]{40}$"]},
+    "journal[]<kind=check-end>.refused": {"required":false,"default":"null","type":["none","str"]},
+    "journal[]<kind=check-end>.run": {"required":false,"default":"null","type":["none","str"]},
     "journal[]<kind=merge-wait>.at": {"required":true,"type":["datetime tz=True"]},
     "journal[]<kind=merge-wait>.behind": {"required":false,"default":"null","type":["none","str"]},
     "journal[]<kind=merge-read>.at": {"required":true,"type":["datetime tz=True"]},
