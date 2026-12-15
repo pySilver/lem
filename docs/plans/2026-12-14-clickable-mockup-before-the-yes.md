@@ -346,7 +346,41 @@ reply ("Change it", and "It is right" with a note against it); "Change it" with 
 under Other and a skip, sent on the card (nothing recorded, the version put again, then
 answered); words with no choice in two replies, "looks good" and "Cancel the task", then his pick,
 which stands with its own reply's notes alone; typed words refused with the line, also after his
-question back; no reply after "It is right" counts; Astra's restart; Astra's retry.
+question back; no reply after "It is right" counts; Astra's restart; Astra's retry; and the
+lines for a version, below.
+
+**The lines that offered a typed answer** (the repair after round 7, `repair-7.md` of the task:
+must-fix 1 of review 2, fixed as a class). Each text Lem shows or says for a version's ask names
+its card and the thread's link alone; every other ask keeps the typed offer. The list starts from
+`grep -rn -i "type your answer\|or type\|types his answer\|type his answer" src/lem skills/lem`
+at the tip of round 7, with each place a version's ask can reach beside it:
+
+| Place | What it offered | Reaches a version | Now |
+|---|---|---|---|
+| `app/asks/put.py:said`, the line `put` says | "or type your answer here" for an ask of the Inbox | yes, for a version put outside a talk; one in a talk says the thread's link and `lem ask page` (`AT_MAC`), with no offer | `CARD`: its question and the thread's link |
+| `app/asks/page.py:THREAD_CLOSED`, a talk's page he closed | "or he types his answer here" | yes | `VERSION_CLOSED`: the version waits on its card in the thread |
+| `app/asks/thread_page.py:not_shown`, a talk's page that did not open | "or types his answer in the session" | yes | `ANSWERS`: only on the version's card |
+| `app/asks/thread_page.py:outside`, `lem ask page` outside agterm | the same, with the `--typed` line | yes | `answered_at`: only on the version's card, no `--typed` line |
+| `app/asks/page_start.py:in_inbox`, `lem ask page` of an ask of the Inbox | the same, with the `--typed` line | yes, for a version put outside a talk | only on the version's card |
+| `app/asks/page_start.py:moved_away` | the same, for a moved ask | no: a move never carries a talk's page, and a moved ask shows no version | as it was |
+| `app/asks/change_put.py` | `put.said`'s line | no: a criterion his help on a breaker changed | as it was |
+| `board/views/panel/held.py:INTERVIEW_INBOX`, the board's held row | "or type your answer in the task's session" | yes: the round waits under the interview's hold, with its span open | `ON_CARD`, by `place_kept.on_card` |
+| `board/views/panel/held.py:IN_INBOX` | the same | no: it is said once the interview's questions ended, after the round | as it was |
+| `board/views/panel/ways.py:asked_way`, the panel's way to the Inbox | the same | yes | `ON_CARD`, by `place_kept.on_card` |
+| `cli/doctor/plannotator_words.py:BLOCKED`, the doctor's row of an Inbox agterm does not load | "or types his answer in the session" for a talk's page | yes: a version is a talk's page | names a version's card |
+| `model/asks/moved_line.py:LINE` | "You may type your answer here too" | no: the lines and criteria of a talk's session | as it was |
+| `model/owner/inbox_line.py:TYPED`, `board/views/criteria/approve.py:IN_INBOX` | "or type your answer here" | no: the server's waits (a stop, a breaker, a plan) and the criteria's yes | as they were |
+| `harness/claude-code/ask-owner.md`, "A talk's page that cannot show" | "he answers in the thread or types his answer here" | yes | names a version's card |
+| `ask-owner.md`, "Every other ask", "A move", "A line", "Who sends" | the typed answer | no: none of them is a version | as they were |
+| `prompts/session.md`, "Nobody answers for him" | "the one exception" | yes | names a version's card |
+| `prompts/session.md`, the move's line and "Every other question" | the typed answer | no: none of them is a version | as they were |
+| the other hits: `app/landing/`, `app/tasks/again_ask.py`, `board/views/panel/answer.py`, `breaker_ways.py`, `waiting.py`, `lines.py`, the docstrings of `cli/decisions/breaker.py`, `cli/task/plan_waits.py`, `cli/seat/`, and the stage files `land.md`, `land-owner.md`, `investigate.md`, `plan.md`, `feature.md`, `breaker.md`, `init.md` | a typed answer or command | no: a stop, a breaker, a plan, a block, a fact, the criteria's yes, a restart and a drop | as they were |
+| `stages/interview.md`, step 2 | "there or typed here" | no: the moved lines of a talk | as it was |
+
+`SKILL.md` and `harness/README.md` say his typed words answer a question past his yes and a stop;
+a version is a talk's page, which neither names. The unit case
+`test_lem_s_lines_for_a_version_name_its_card_and_no_typed_answer` checks the line `put` says
+outside a talk and the line of a talk's page he closed, for a version and for another page.
 
 ## What it will not verify
 
