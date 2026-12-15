@@ -22,18 +22,21 @@ Size: full, because the interview gets a new round, the criteria page and the br
    - no test: a rule of a stage file, whose test is a real task.
 4. After his yes to a mockup, and after the brainstorm when one ran, Lem makes the mockup before any criterion, from his ask, the scout's report and the brainstorm's pick: `mockup-1.html` with made-up data, marked "Mockup, not the product" on the page, opened as a Plannotator review over the task's session and put in the task's Inbox thread. In the Update task he clicks "Update to 0.4.34" in that review, and the confirm opens.
    - no test: the making and the showing of a version, no topic: the version is made by a stage rule (`skills/lem/stages/mockup.md`), whose test is a real task, and what the owner sees of it in his Inbox thread is shown by the pictures of task 1's proof in `media/` of the task's folder (`proof-c-thread-desktop.png`, `proof-c-confirm-after-tap-375.png`); the put of the ask takes no answer of his: the reading of his answer is criterion 5's test, and the key `Ask.mockup` it writes is criterion 7's.
-5. His notes on a version give the next version, and each version stays in the task's folder, until his "it is right" or his "cancel the task".
-   1. He notes "name the version" on the confirm of `mockup-1.html`.
-   2. Lem makes `mockup-2.html` with the confirm "Install Lem 0.4.34?", and opens it in a new review.
-   3. He answers "it is right": the questions on the thing start.
-   4. Or he answers "cancel the task": the task ends as his `/lem drop`, and nothing is built.
+5. His choice with his notes on the version's card gives the next version, and each version stays in the task's folder, until his "it is right" or his "cancel the task". He answers a version only on its card in his Inbox, with one choice and his notes in the same reply: "change it" needs a note, and notes with no choice, or words he types in the session, are no answer, so Lem records nothing and says in one line where he answers.
+   1. He picks "change it" on the card of `mockup-1.html`, with the note "name the version" on its confirm in the same reply.
+   2. Lem makes `mockup-2.html` with the confirm "Install Lem 0.4.34?", and opens it on a new card.
+   3. He picks "it is right": the questions on the thing start.
+   4. Or he picks "cancel the task": the task ends as his `/lem drop`, and nothing is built.
+   5. Or he replies "looks good" in the thread with no choice: Lem records nothing, and says in one line that he answers on the card.
    ```mermaid
    flowchart TD
-     A["A version of the mockup opens in a review"] --> B{"His answer"}
-     B -->|"notes"| C["Lem makes the next version"]
+     A["A version of the mockup opens on a card in his Inbox"] --> B{"His choice on the card"}
+     B -->|"change it, with his notes"| C["Lem makes the next version"]
      C --> A
      B -->|"it is right"| D["The questions on the thing start"]
      B -->|"cancel the task"| E["The task ends, nothing is built"]
+     B -->|"notes with no choice, or words typed in the session"| F["Lem records nothing and says where he answers"]
+     F --> B
    ```
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_mockup_end.py` in `tests/unit/asks/test_mockup_end.py`
 6. After "it is right", the interview asks only what the approved mockup does not answer, Lem writes the criteria from the mockup and his notes, and the criteria page shows the approved mockup, clickable as in its review, in the place of the sketch: in the Update task the criteria page holds `mockup-2.html` with "Install Lem 0.4.34?", and no static sketch.
