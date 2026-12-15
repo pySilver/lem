@@ -13,7 +13,7 @@ an earlier build names its item in the reviewer's folder, and that item is read 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.addons.proposals import item_files, review_findings
+from lem.addons.proposals import item_files
 from lem.model.landing.polish import BACKLOG
 from lem.model.task.claim import ENDED
 from lem.store import reviewer_items, tasks
@@ -28,8 +28,7 @@ if TYPE_CHECKING:
 def copies(state: Path) -> frozenset[str]:
     """The file names of the copies the owner's Keep wrote into the reviewer's folder of
     `state`: the name of each item a kept finding names in the backlog folder."""
-    found = review_findings.read(state).findings
-    paths = (one.item_path for one in found if one.item_path)
+    paths = reviewer_items.kept_items(state)
     return frozenset(Path(path).name for path in paths if item_files.in_folder(path))
 
 

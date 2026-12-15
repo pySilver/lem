@@ -9,6 +9,7 @@ the record of a refused run is the journey's
 (`tests/journeys/landing/test_checks.py::test_a_command_that_changes_the_tree_it_judges_is_refused`).
 """
 
+import datetime as dt
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -22,6 +23,7 @@ from fakes.records import record
 from fakes.repo import RealRepo, git_env, run_git, write
 from fakes.terminal import FakeTerminal
 from lem.adapters import git_cli
+from lem.addons.proposals import review_findings
 from lem.app import wiring
 from lem.app.landing import (
     checks_git,
@@ -260,13 +262,36 @@ def test_only_a_commit_of_the_filed_items_carries_the_checks(
 # checkout, the landing removes that item and its copy in the state folder's backlog; an item
 # git tracks there (here staged, so that the base does not hold it too), or one origin's base
 # holds (here untracked in the checkout with words of its own, which a fast-forward does not
-# write over), stays, and so does every other file. The two that stay land first.
+# write over), stays, and so does every other file. The two that stay land first. The second case
+# holds the inputs of must-fixes 1 and 2 of the task's first review: a task that holds a tracked
+# item by a name of another case, which a file system that ignores case finds, removes nothing;
+# and an untracked item that no kept finding names goes, but the old file of its name in the
+# state folder's backlog stays.
 
 KEPT = "docs/backlog/proposal-retro-2026-12-14-1.md"
 TRACKED = "docs/backlog/the-receipt-is-not-sent.md"
 IN_BASE = "docs/backlog/the-export-is-slow.md"
 # The words of the item the base holds, in the checkout, before it follows the base.
 HIS = b"# The export is slow, as I wrote it\n"
+OTHER_CASE = "docs/backlog/The-Receipt-Is-Not-Sent.md"
+OLD = "docs/backlog/the-merge-agent-reads-the-rulings.md"
+
+
+def kept_finding(state: Path, item: str) -> None:
+    """The review's findings of `state` with one finding the owner kept, whose item his Keep
+    wrote at `item`, as the Keep writes the finding before its item."""
+    day = dt.date(2026, 12, 14)
+    one = review_findings.Finding(
+        name="retro of 2026-12-14 #1",
+        state="kept",
+        harm=3,
+        why="the owner kept it",
+        days={"open": day, "kept": day},
+        pick="m1/a",
+        item_path=item,
+        title="Kept",
+    )
+    review_findings.write(state, review_findings.Findings(findings=(one,)))
 
 
 def landed_with(
@@ -307,6 +332,7 @@ def test_after_the_merge_only_the_kept_item_git_does_not_track_leaves(
     run_git(checkout, "add", "--", TRACKED)
     for item in (KEPT, TRACKED):
         (copies / PurePosixPath(item).name).write_bytes(b"# Kept\n")
+    kept_finding(space.state, KEPT)
     beside = sorted(path.name for path in (checkout / "docs/backlog").iterdir())
 
     for slug, item in (("in-base", IN_BASE), ("tracked", TRACKED), ("kept", KEPT)):
@@ -320,3 +346,29 @@ def test_after_the_merge_only_the_kept_item_git_does_not_track_leaves(
     ]
     assert (checkout / TRACKED).read_bytes() == b"# Tracked\n"
     assert (checkout / IN_BASE).read_bytes() == HIS
+
+
+def test_after_the_merge_another_spelling_and_an_old_file_of_the_name_stay(
+    tmp_path: Path,
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", FILES)
+    checkout = repo.checkout
+    base = run_git(checkout, "rev-parse", "HEAD")
+    space = workspace(checkout)
+    copies = space.state / "backlog"
+    copies.mkdir(parents=True, exist_ok=True)
+    write(checkout, {TRACKED: b"# Tracked\n", OLD: b"# Old\n"})
+    run_git(checkout, "add", "--", TRACKED)
+    for item in (TRACKED, OLD):
+        (copies / PurePosixPath(item).name).write_bytes(b"# Old\n")
+    kept_finding(space.state, KEPT)
+
+    for slug, item in (("other-case", OTHER_CASE), ("old", OLD)):
+        merged.act(landed_with(tmp_path, repo, base, slug, item))
+
+    left = sorted(path.name for path in (checkout / "docs/backlog").iterdir())
+    assert left == [PurePosixPath(TRACKED).name]
+    assert (checkout / TRACKED).read_bytes() == b"# Tracked\n"
+    assert sorted(path.name for path in copies.iterdir()) == sorted(
+        PurePosixPath(item).name for item in (TRACKED, OLD)
+    )
