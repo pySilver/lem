@@ -4,11 +4,15 @@ this release reads the ask that the release before wrote
 of the form of a record takes two releases").
 
 This release writes the version's name on its ask (`Ask.mockup`), a key the release before does
-not have. The case writes a record with an ask of the release before's form (`world.OLD_ASK`) and
-the ask of `mockup-2.html` with this checkout's store, then reads it with the code of the release
-`BEFORE` of `tests/unit/store/before.py` in a child Python: `tests/unit/store/before_tree.py`
-gives the tag's `src` by `git archive`, and the child reads with that `src` first on its path, as
-`test_split_read_by_release.py` does."""
+not have, and the replies of his words on a version that a take read on its question
+(`Question.late`) and on the ask (`Ask.handled`), keys both have. The case writes a record with an
+ask of the release before's form (`world.OLD_ASK`) and the ask of `mockup-2.html`, answered, with
+this checkout's store, then reads it with the code of the release `BEFORE` of
+`tests/unit/store/before.py`, and of the newest release `HEAD` holds (0.4.33 while this change is
+unreleased, the release a Mac goes back to from `main`), each in a child Python:
+`tests/unit/store/before_tree.py` gives the tag's `src` by `git archive`, and the child reads with
+that `src` first on its path, as `test_split_read_by_release.py` does (the repair after round 5 of
+the task's landing, part 4)."""
 
 import json
 import subprocess
@@ -21,7 +25,7 @@ from fakes.records import record
 from lem.records.asks import Ask
 from lem.store import places, tasks
 from unit.asks import world
-from unit.store.before_tree import tree
+from unit.store.before_tree import TAG, newest, tree
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -42,10 +46,21 @@ VERSION = {
             "prompt": "Is the mockup right?",
             "options": ["Change it", "It is right", "Cancel the task"],
             "key": "q-1",
+            "state": "answered",
+            "answer": {
+                "words": "It is right",
+                "picked": ["It is right"],
+                "note": "looks good, go on",
+                "source": "inbox",
+                "at": "2026-12-14T20:05:00Z",
+                "reply": "msg_7",
+            },
+            "late": ["msg_6", "msg_7"],
         }
     ],
     "pages": [],
     "due": [],
+    "handled": ["msg_6", "msg_7"],
     "mockup": "mockup-2.html",
 }
 # The child: each ask of the task, by its id with the state of each question, as the tag's own
@@ -87,17 +102,19 @@ def test_the_release_before_reads_the_ask_of_a_version_and_this_release_the_old_
     assert world.keys_of(world.OLD_ASK) <= world.keys_of(old)
     read = tasks.read(state, SLUG).task.asks
     assert [one.mockup for one in read] == [None, "mockup-2.html"]
-    # the release before reads both asks of the record this release wrote
-    src = tree(tmp_path / "tag", ("src",)) / "src"
-    ran = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", CHILD, str(src), str(state), SLUG],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=120,
-    )
-    assert ran.returncode == 0, ran.stderr
-    assert json.loads(ran.stdout) == [
-        [world.OLD_ASK["id"], ["answered", "open"]],
-        [VERSION_ID, ["open"]],
-    ]
+    # the release before, and the newest release, read both asks of the record this release
+    # wrote
+    for tag in dict.fromkeys((TAG, newest())):
+        src = tree(tmp_path / tag, ("src",), tag) / "src"
+        ran = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", CHILD, str(src), str(state), SLUG],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+        assert ran.returncode == 0, f"{tag}: {ran.stderr}"
+        assert json.loads(ran.stdout) == [
+            [world.OLD_ASK["id"], ["answered", "open"]],
+            [VERSION_ID, ["answered"]],
+        ], tag
