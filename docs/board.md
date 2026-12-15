@@ -88,7 +88,6 @@ The count at the top and the **Backlog** count in the sidebar exclude **Decided 
 Click a group to collapse it. The board remembers your choice on this device.
 Open an item. Click **Copy start command**. Paste `/lem new <item>` into a session to start the task.
 
-A reviewer’s item leaves **Backlog** after the merge.
 In `docs/backlog/`, [cleanup](merge.md#after-the-merge) removes the task’s file only if it stays untracked and unchanged.
 
 ## Two computers

@@ -29,7 +29,7 @@ Size: full, because the change removes a group, its counts and its marks from se
    - The template of the backlog page under `src/lem/board/`, where it draws the drop line, the added line or the reviewer's group.
    - After breaker 4 and the owner's correction (decision 11): the owner's Keep (`src/lem/addons/proposals/review_keep.py:kept`) writes its item into the project's backlog folder, `docs/backlog` of the main checkout, at the path the review's record names for it, and the board reads nothing of `.lem/state/backlog`. The read of kept items that commit `8cf346577` added goes again.
    - For one release the Keep also writes the same item into `.lem/state/backlog` by its name, which this release reads nowhere, so the release before still reads a kept cause as there (decision 5).
-   - After the merge of a task that holds a kept item, the item stays in `docs/backlog` of the main checkout, and its copy in `.lem/state/backlog`; `merge_item.py` removes a reviewer's item of `.lem/state/backlog` as on the base. The notes of a told thread find a kept item in `docs/backlog` too (decision 6).
+   - After the merge of a task that holds a kept item, this change removes nothing of `docs/backlog`: the cleanup of the task untracked-item-leaves-with-its-task removes the item when nobody changed it (decision 6). Its copy in `.lem/state/backlog` stays; `merge_item.py` removes a reviewer's item of `.lem/state/backlog` as on the base. The notes of a told thread find a kept item in `docs/backlog` too (decision 6).
    - Beside the Keep, it changes nothing under `src/lem/addons/proposals/`, `src/lem/store/reviewer_items.py`, `src/lem/app/tasks/named_item.py` or `src/lem/store/workspace.py`: those commands keep the old files' use for one release (decision 2).
    - Proved by: the board's backlog page on demo data (`tests/fixtures/board/beside.py`) and the unit cases of `tests/unit/board/views/test_backlog_view.py`, which the tester corrects.
 2. **The documents.** The writer's task, last. Each document that the change makes false, at least:
@@ -45,7 +45,7 @@ Size: full, because the change removes a group, its counts and its marks from se
 3. **A task that holds an old reviewer's item keeps it.** The task's panel shows its item's path as before; the backlog page no longer lists the item. A verdict writes no new reviewer's item since b8e9af98e (`src/lem/addons/proposals/verdicting.py`: "A pass writes no item"), but the owner's Keep did (`src/lem/addons/proposals/review_keep.py:kept`, into `.lem/state/backlog`): breaker 4 found it in the build, and decision 4 moves it to `docs/backlog`.
 4. **The owner's Keep writes its item into `docs/backlog` (breaker 4, decisions 5, 10 and 11 of the record).** His pick A of breaker 4 (read the kept items of `.lem/state/backlog` beside `docs/backlog`) was built in `8cf346577`; his reply in the Inbox then corrected it: "The results of the night run or retro goes into my Inbox - I validate entries from there and if I decide that something is worth doing now or later it goes to `docs/backlog` and affects counter." So the page counts the files of `docs/backlog` alone, and the Keep writes its item there, untracked in the main checkout until a commit or a task takes it (a builder's item, by contrast, is committed on its branch). The Keep is on `main` and in no release yet (b8e9af98e, after 0.4.33), and no release writes a kept item; the release before still reads one by its old place, which decision 5 keeps. A kept item is an ordinary item: `worth: later` puts it in its group. Criterion 1 changed with its record (change 10).
 5. **The Keep writes a copy for one release (decision 12 of the record).** The release before reads a kept item by its name in `.lem/state/backlog` (`notes_listed.passed_one` of the release before, held by `test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_review`); with no copy, a return to it after a Keep files that cause again and asks it again in the Inbox. The copy is no item of this release: its board, its scan and its notes read the item in `docs/backlog`. The follow-up task of decision 1 removes the copy with the 31 old files. Its break, kept as `breaks/criterion-1.patch` in the task directory, fails that unchanged contract case, run with `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py`. Decision 4 first said that the two-release rule asked nothing here; that was wrong, because a released reader reads a kept item at its old place.
-6. **A kept item stays in `docs/backlog` after its task lands (decision 15 of the record).** The kept item is untracked in the main checkout, so no branch removes it, and on the base `merge_item.py` removed a kept item of `.lem/state/backlog` after the merge. This task first removed the task's own item from `docs/backlog` after the merge (decision 13 of the record, criterion 4); the owner's Repair took that removal out (decision 15, change 16), since the task untracked-item-leaves-with-its-task builds it with a safer rule: the open keeps the item's bytes, and the cleanup removes the file only when its bytes are unchanged and git does not track it. So the landing removes no file of `docs/backlog`, and a kept item stays there after its task lands until that task lands; the owner may delete it himself. The Keep's copy in `.lem/state/backlog` stays too, harmless until the release after removes the old folder's files (decision 1). The notes of a told thread find a kept item in `docs/backlog`, and leave its copy out (`noted_items.py`).
+6. **This change removes no kept item of `docs/backlog` after its task lands (decision 15 of the record).** The kept item is untracked in the main checkout, so no branch removes it, and on the base `merge_item.py` removed a kept item of `.lem/state/backlog` after the merge. This task first removed the task's own item from `docs/backlog` after the merge (decision 13 of the record, criterion 4); the owner's Repair took that removal out (decision 15, change 16), since the task untracked-item-leaves-with-its-task builds it with a safer rule: the open keeps the item's bytes, and the cleanup removes the file only when its bytes are unchanged and git does not track it. So this change removes no file of `docs/backlog`. That task landed first (`b2dc92a2b`), and this branch is rebased on it: the cleanup after the merge of a task from a kept item removes the item when its bytes are those of the task's open, git does not track it and no other open task holds it (`app/landing/item_leaves.py`); else it stays, and the owner may delete it himself. The Keep's copy in `.lem/state/backlog` stays too, harmless until the release after removes the old folder's files (decision 1). The notes of a told thread find a kept item in `docs/backlog`, and leave its copy out (`noted_items.py`).
 
 ## The readers of a kept item
 
@@ -71,7 +71,8 @@ base, and what it does now (the repair of review 1's must-fix 1, the owner's Rep
 3. **The review's message** (`review_message.py`: "which the owner starts as a task"). Base: true.
    Now: true again, with the night restored. Its line of a finding that came back
    (`review_again.line_of`) says the work landed; on the base only a landing removed a kept item,
-   and now the owner deletes it. No restore makes that line true: the item
+   and now the cleanup after a task's merge removes it, or the owner deletes it. The line is false
+   when he deleted it: the item
    `docs/backlog/a-kept-finding-the-owner-deleted-comes-back-as-work-that-landed.md` holds it.
 4. **The notes of his Inbox** (`notes_open.py`, `note_writes.py`, `noted_items.py`,
    `notes_listed.py`). Base: a note on a kept proposal went into its item. Now: the same, into the
@@ -82,19 +83,21 @@ base, and what it does now (the repair of review 1's must-fix 1, the owner's Rep
    button. Changed by the owner's words (criterion 1, decision 4).
 6. **`lem proposals drop`** (`drop_checks.py`, `dropping.py`). Base: it dropped a kept item and
    kept his no in the day's record. Now: it refuses a kept item, in `docs/backlog` and as its
-   copy. Not restored: by decision 6, the owner deletes the file himself, and a drop that removes a
-   file of `docs/backlog` is the removal his Repair moved to the task
-   untracked-item-leaves-with-its-task.
+   copy. Not restored: by decision 6, the cleanup after a task's merge removes the file, or the owner
+   deletes it himself, and a removal of a file of `docs/backlog` is the work his Repair moved to
+   the task untracked-item-leaves-with-its-task.
 7. **`lem task open`** (`named_item.py`, `workspace.published`). Base: it held a kept item of the
    state folder. Now: it holds the kept item of `docs/backlog`, which is there, tracked or not.
    The owner's start works the same.
 8. **The landing after the merge** (`merge_item.py`). Base: it removed the task's kept item. Now:
-   the item stays (decision 6, the owner's Repair).
+   it removes only a reviewer's item of `.lem/state/backlog`, and the cleanup of the task
+   untracked-item-leaves-with-its-task removes the kept item of `docs/backlog` when nobody changed
+   it (decision 6, the owner's Repair).
 9. **The polish pass, the removal of the task's item, the `own-item` step and the fast track's
    builder** (`polish_brief.tracked`, `landing-polish.md` step 6, `landing-item.md`,
    `propose_gates.py`, `prompts/small.md` step 6, the `item:` line of `stages/new.md`). Base: no
    `item` for a kept item. Now: `item` names it, and the branch does not hold an untracked item, so
-   nothing removes it. The effect is the same.
+   no branch removes it; the cleanup after the merge does (decision 6).
 10. **The search for an open item before a filing** (rule 6 of `agents/lem-builder.md`, the polish
     pass, the review, `lem land alike`, `file` and `propose`: `app/landing/backlog.py`,
     `backlog_elsewhere.py`, `filing_commits.py`, `filing_fixed.py`, `clean_items.py`). They read

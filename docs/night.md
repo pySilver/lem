@@ -58,8 +58,8 @@ Each retro counts decisions outside the plan for each task on the standard track
 If the questions stay the same, you get the count alone.
 
 **Keep** starts no task. You start one from the item. `/lem night` does not take it.
-The item stays in `docs/backlog/` after the task merges, because git does not track it.
-Delete the file yourself when the work is done.
+When the task merges, Lem removes the item from `docs/backlog/`, unless you changed the file.
+Delete a changed file yourself when the work is done.
 
 The reviewer skips the same change while the item exists.
 If the problem returns, the question names the earlier item.

@@ -123,7 +123,9 @@ server` row of `lem doctor` gives that line for this computer.
 A proposal that the reviewer passes gets no item at the verdict: it waits for his Keep or Drop in
 his Inbox, in the repository's review or the scan's. His Keep writes an item with `worth: later`
 in `docs/backlog/` of the main checkout and starts no task. The item shows under "Later".
-He starts it with `/lem new PATH`, or deletes the file himself. The night never takes it.
+He starts it with `/lem new PATH`, or deletes the file himself. When a task from it lands, the
+cleanup removes the file unless he changed it (`app/landing/item_leaves.py`). The night never
+takes it.
 His Drop writes his no in the day's record (`dropped`), so no review asks that finding again.
 With neither pick the finding stays open. The board's server reads his answers at each look
 at his Inbox, and `lem proposals review` reads them before its choice. The server's log names
