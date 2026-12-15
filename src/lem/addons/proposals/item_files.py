@@ -68,7 +68,8 @@ def recorded_names(state: Path) -> set[str]:
 
 
 def backlog_heads(folder: Path) -> dict[Path, heads.Head]:
-    """Read the head of each Markdown file of the reviewer's backlog."""
+    """Read the head of each Markdown file of `folder`: the reviewer's backlog, or the backlog
+    folder of the checkout."""
     return {path: heads.read(path) for path in sorted(folder.glob("*.md"))}
 
 
