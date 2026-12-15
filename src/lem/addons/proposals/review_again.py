@@ -5,9 +5,11 @@ whose item went when the work from it landed (the plan of the picks,
 Its question and its told file say "came back after the work from NAME landed", NAME the kept item's
 title that `review/findings.json` holds, since the item's file is gone, and, when a `landed` task
 record names that item in its `backlog_item`, that task's slug: the newest by the moment its status
-moved, when two do. A kept item is in the backlog folder, untracked, and the landing of the task
-that takes it removes it after the merge (`app/landing/merge_item.py`), so a task that landed took
-the work from it; a dropped task that started from the same item names it too and is never named.
+moved, when two do. A kept item is in the backlog folder, untracked, and stays there after the
+merge of the task that takes it (decision 6 of
+`docs/plans/2026-12-14-backlog-counts-only-its-folder.md`): it goes when the owner deletes it, or
+when a branch removes it once git tracks it. A task that landed from it took the work from it; a
+dropped task that started from the same item names it too and is never named.
 A task of an earlier build that started from a kept item of the reviewer's folder names it there.
 With no landed task that names it, the line names the title alone. The task records are read only
 when a finding of the line has `again`.

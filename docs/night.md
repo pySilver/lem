@@ -57,8 +57,8 @@ Each retro counts decisions outside the plan for each task on the standard track
 If the questions stay the same, you get the count alone.
 
 **Keep** starts no task. You or `/lem night` can start one from the item.
-You can delete the untracked file yourself.
-If you drop the task, the item stays. Lem removes it after the task’s merge.
+The item stays in `docs/backlog/` after the task merges, because git does not track it.
+Delete the file yourself when the work is done.
 
 The reviewer skips the same change while the item exists.
 If the problem returns, the question names the earlier item.

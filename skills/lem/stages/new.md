@@ -580,9 +580,9 @@ task").
    For a ticket or an item somebody else wrote, add `request by: someone else`, as step 6 of "The
    request" says. For a task whose record holds an item of `docs/backlog/` (`backlog_item` in `lem
    task show SLUG`), add `item: PATH` with that path, even when his Keep wrote it untracked in
-   the main checkout. The builder removes only an item the branch tracks. The landing removes
-   the untracked item after the merge under the rule in `SKILL.md`. An old reviewer's item in
-   `.lem/state/backlog/` gets no `item:` line and leaves after the merge too.
+   the main checkout. The builder removes only an item the branch tracks; the untracked item
+   stays after the merge, under the rule in `SKILL.md`. An old reviewer's item in
+   `.lem/state/backlog/` gets no `item:` line, and Lem removes it after the merge.
    For a change of one of four kinds, add the one line of its kind below, word for word: each is
    the check a builder missed for that kind in the replay of ten tasks on 2026-12-12, where a fresh
    judge refused the change. A change of none of them gets no such line, and a brief gets one at
