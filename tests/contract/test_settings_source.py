@@ -1,12 +1,12 @@
-"""Where the team's file a landing reads comes from, in real git: a read of the base's file that
-git cannot answer is refused as `settings-base` with no fallback (C119), the hook's reader and
-the app's give the same bytes (C121), a task's branch changes nothing the landing reads (C125),
-and the files in the form of the release before load (X027).
+"""Where the team's file a landing reads comes from, in real git: a read of the base's file whose
+blob or commit git cannot answer is refused as `settings-base` with no fallback, and the git port
+tells a name that is not there from an object git cannot read (C119), the hook's reader and the
+app's give the bytes of the same source (C121): the working file on the base or with no commit of
+the file, else the commit of the base that origin's default names; a task's branch changes
+nothing the landing reads (C125); and the files in the form of the release before load (X027).
 
-Each case makes a throwaway repository in `tmp_path`: its main checkout on `main`, and a linked
-worktree made with `git worktree add` where the case needs one. A case whose base is not the
-checked-out branch records origin's default branch, `main` (`with_origins_default`), as a clone
-does: with no such record, where another branch holds the team's file, both readers refuse.
+Each case makes a throwaway repository in `tmp_path`. A case whose base is not the checked-out
+branch records origin's default branch, `main` (`with_origins_default`), as a clone does.
 """
 
 import importlib.util

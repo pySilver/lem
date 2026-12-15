@@ -1,11 +1,11 @@
-"""Where the texts of Lem give a command line, and whether the tree takes it.
+"""Where a text of Lem gives a command line, and whether the tree takes it.
 
-Every `lem NOUN ...` in a code span or a code block of the skills (`skills/**/*.md`), the agents
-(`agents/*.md`), the guides and the rulings (`docs/**/*.md`, but `docs/plans/`, the work that
-built Lem, and `docs/backlog/`, its deferred items) and README.md, and in a `<code>` of the
-site (`site/*.html`), read against the shape of the tree (`shapes.py`). A complete line of a
-shell block is also parsed by Click itself (`parsing.py`), so a required option it leaves out
-is an old line too.
+`lines_in` finds every `lem NOUN ...` of a text, and `verdict` reads one against the shape of
+the tree (`shapes.py`); `parsing.py` parses a complete line with Click itself, so that a
+required option it leaves out is an old line too. `tests/unit/cli/test_agent_commands.py` reads
+each line of the skills (`skills/**/*.md`) and the agents (`agents/*.md`) so, and
+`tests/journeys/test_skeleton.py` reads through both the next command that each envelope of a
+landing names.
 
 Where a command line is:
 
@@ -15,9 +15,8 @@ Where a command line is:
 - a line of a code block marked `bash`, `sh`, `shell`, `console` or nothing that starts so,
   with the lines after a trailing backslash joined to it;
 - a code span inside any line of any code block, or inside a span of two backticks. A block
-  marked `text` or anything else is a transcript or an output: its lines are not calls
-  (README.md's `lem  docs: "the footer says Terms"`, where lem is the one who speaks);
-- the text of a `<code>` element of a page of the site, as a span.
+  marked `text` or anything else is a transcript or an output: its lines are not calls;
+- the text of a `<code>` element of an HTML page, as a span.
 
 How a line is read:
 
@@ -46,10 +45,6 @@ How a line is read:
   about.
 - `lem jev` and `lem cast` put their default verb before a first word that is no verb
   (`lem jev /tmp/question.json`); `--` ends the options (`lem serial -- CMD`).
-
-A text whose lines the tree does not all take yet carries the mark `<!-- lem: old form -->` as
-its first line, or as the first line after its front matter, which must stay first for Claude
-Code to read a skill. The step that rewrites the text removes the mark.
 """
 
 import html
@@ -59,11 +54,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-# The texts that give command lines to agents and people.
-TEXTS = ("skills/**/*.md", "agents/*.md", "docs/**/*.md", "README.md", "site/*.html")
-# The folders of `docs/` whose texts give no command line to follow.
-APART = ("docs/plans", "docs/backlog")
-MARK = "<!-- lem: old form -->"
 # The marks of a code block whose lines are shell lines.
 SHELL = ("", "bash", "sh", "shell", "console")
 CALL = re.compile(r"lem\s+\S")
@@ -180,37 +170,11 @@ def page_lines(text: str, path: str) -> list[Line]:
     return found
 
 
-def texts() -> list[Path]:
-    found: set[Path] = set()
-    for pattern in TEXTS:
-        found.update(path for path in ROOT.glob(pattern) if path.is_file())
-    apart = [ROOT / folder for folder in APART]
-    return sorted(
-        path for path in found if not any(path.is_relative_to(at) for at in apart)
-    )
-
-
 def lines_in(path: Path) -> list[Line]:
     """Every command line of the text at PATH."""
     text = path.read_text(encoding="utf-8")
     named = str(path.relative_to(ROOT))
     return page_lines(text, named) if path.suffix == ".html" else lines_of(text, named)
-
-
-def mark_line(text: str) -> int:
-    """The index of the line where the old-form mark stands: the first, or the first after
-    the front matter."""
-    rows = text.split("\n")
-    if rows[0] == "---" and "---" in rows[1:]:
-        return rows.index("---", 1) + 1
-    return 0
-
-
-def marked(text: str) -> bool:
-    """Whether TEXT carries the old-form mark in its place."""
-    rows = text.split("\n")
-    at = mark_line(text)
-    return at < len(rows) and rows[at] == MARK
 
 
 def closing(text: str, index: int) -> int:

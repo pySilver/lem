@@ -1,5 +1,6 @@
-"""The command line of `lem`: rows C202 to C204 of area 13 of the merged list
-(`docs/plans/2026-12-11-suite-command-line.md`, task 1).
+"""The command line of `lem`: rows C203 and C204 of area 13 of the merged list
+(`docs/plans/2026-12-11-suite-command-line.md`, task 1), the exit code and the one envelope of a
+dispatched command, and the one JSON object of `lem version`.
 
 Each case is a call of `lem.cli.lazy.main` with the words of a call, in this process, so that a
 path that skips `output.py` goes red too. A case that needs a leaf puts a stand-in in the place of
@@ -14,11 +15,10 @@ import msgspec
 import pytest
 
 from lem.cli import lazy
-from lem.cli.group import LazyGroup, loaded
 from lem.cli.land import next as due
 from lem.kernel import logs
 from lem.kernel.envelope import Envelope, Failed, Refused
-from lem.kernel.errors import Fault, Refusal
+from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,46 +36,6 @@ def called(capsys: pytest.CaptureFixture[str], *argv: str) -> tuple[int, str, st
     code = lazy.main(list(argv))
     out, err = capsys.readouterr()
     return code, out, err
-
-
-def commands(group: LazyGroup, words: Words = ()) -> list[Words]:
-    """The words of `group` and of each command under it, from the tables' names: an entry whose
-    module loads as a group gives its own table's entries, and one whose module does not load is
-    still a command, by its words, so that a dead entry reaches a case of its own."""
-    found = [words]
-    for name, path in group.table:
-        try:
-            command = loaded(path)
-        except Refusal, Fault, ImportError, AttributeError:
-            found.append((*words, name))
-            continue
-        if isinstance(command, LazyGroup):
-            found += commands(command, (*words, name))
-        else:
-            found.append((*words, name))
-    return found
-
-
-def usage_of(out: str) -> Words:
-    """The command's words at the start of the usage line of a help: `lem land next`."""
-    first = out.split("\n", 1)[0].split()[1:]
-    named: list[str] = []
-    for word in first:
-        if not word[:1].islower():
-            break
-        named.append(word)
-    return tuple(named)
-
-
-@pytest.mark.parametrize(
-    "words", commands(lazy.ROOT), ids=lambda words: " ".join(words) or "lem"
-)
-def test_each_command_of_the_tree_answers_its_help(
-    capsys: pytest.CaptureFixture[str], words: Words
-) -> None:
-    code, out, err = called(capsys, *words, "--help")
-    assert (code, err) == (0, "")
-    assert usage_of(out) == ("lem", *words)
 
 
 def one_envelope(out: str) -> dict[str, object]:

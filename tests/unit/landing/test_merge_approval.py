@@ -2,12 +2,14 @@
 (`model/landing/merge_recheck.py`, `refusal`; `merge_front.py`, `waits`; `merge.py`, `kept`;
 `merge_approval.py` and `merge_approval_keys.py`, `stands`).
 
-An approved task on a moved base is refused with `base` until its checks ran on that base, and a
-red recheck takes it out of the merge line. A merge that is his own, by one of his reasons, with
-no approval of his on record, stays his when origin's base moves to a tree no read covers: no
-fresh read of the merge agent runs for it (the owner's ruling of 2026-12-03). His approval stands
-while the reasons it is not green are a subset of the ones he approved, and ends on a new
-must-fix key or on GitHub's refusal of the tip, but not on Lem's own refusal for a moved base.
+An approved task on a moved base is refused with `base` until its checks ran on that base, and
+merges once they ran there; it waits in the merge line while its recheck runs, and a red recheck
+takes it out of the line. A merge that is his own,
+by one of his reasons, with no approval of his on record, stays his when origin's base moves to a
+tree no read covers: no fresh read of the merge agent runs for it (the owner's ruling of
+2026-12-03). His approval stands while the reasons it is not green are a subset of the ones he
+approved, and ends on a new must-fix key or on GitHub's refusal of the tip, but not on Lem's own
+refusal for a moved base.
 
 The kept tests hold the rest of the rows: a clean carry
 (`unit/landing/test_carry.py::test_the_owners_merge_stands_while_the_change_and_its_reasons_stay`)
