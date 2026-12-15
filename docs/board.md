@@ -88,6 +88,9 @@ Click a group to collapse it. The board remembers your choice on this device.
 - **Copy drop command** copies `lem proposals drop <item>`. Run it to drop a
   [reviewer’s item](night.md#the-review). Later reviews skip that proposal.
 
+A reviewer’s item leaves **Backlog** after the merge.
+In `docs/backlog/`, [cleanup](merge.md#after-the-merge) removes the task’s file only if it stays untracked and unchanged.
+
 ## Two computers
 
 A task runs where you start it. This illustration uses a MacBook and a Mac mini.

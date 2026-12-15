@@ -316,7 +316,8 @@ background and a wake-up from the board's server.
   own `.lem/settings.local.toml` into git, is careful by the landing's own rule.
 - **A task's backlog item leaves only with the item's whole work.** A task that holds an item
   (`backlog_item` in `lem task show SLUG`) removes it in its branch, so that the merge takes it off
-  the base and off the board, only when its approved criteria cover the item's whole run. When the
+  the base and off the board, only when its approved criteria cover the item's whole run; an item
+  git does not track leaves at the cleanup after the merge instead, when nobody changed it. When the
   request names the item for other work, or the criteria leave a part of its run undone (the
   owner narrowed it in the interview, or a criterion went), the session that approves the criteria
   runs `lem task keep-item SLUG --why "WHAT STAYS UNDONE"` before any builder starts: the item

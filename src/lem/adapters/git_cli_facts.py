@@ -3,8 +3,11 @@
 repository."""
 
 from itertools import chain
-from os import fsdecode
+from os import fsdecode, fsencode
+from os.path import normpath
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
+from unicodedata import normalize
 
 from lem.adapters.git_cli_names import listed
 from lem.adapters.git_cli_shell import GIT, QUIET, Shell, fault_words, last_words
@@ -78,7 +81,7 @@ class History(Shell):
 
 class Places(Shell):
     """The branch a checkout is on, a worktree's cleanness and rebase, a file at a commit, the
-    remote's branch as last fetched, and origin's address."""
+    remote's branch as last fetched, origin's address, and whether the index holds a path."""
 
     def branch_of(self, where: Path) -> str | None:
         return self.said(where, "branch", "--show-current") or None
@@ -119,6 +122,44 @@ class Places(Shell):
         # the checkout's own configuration only, as `lem init` reads it (notes/settings.md)
         named = ("config", "--local", "--get", "remote.origin.url")
         return self.tried(where, *named).stdout.strip() or None
+
+    def tracked(self, where: Path, path: str) -> bool:
+        # `:(literal)` reads the path as it is written: as a pattern, a `*` or a `?` in an
+        # item's name would match another file. The list is compared whole, so that a folder
+        # of that name, which matches each file in it, is no tracked file. Where git folds
+        # case (`folds_case`), `docs/backlog/A.md` opens the file the index holds as
+        # `docs/backlog/a.md`, so each entry of its folder is compared as that disk reads it.
+        named = normpath(path)
+        folds = folds_case(self, where)
+        spec = (
+            f":(literal,icase){PurePosixPath(named).parent}"
+            if folds
+            else f":(literal){named}"
+        )
+        found = self.output(where, "ls-files", "-z", "--", spec)
+        return named_in(named, found, folds=folds)
+
+
+def named_in(named: str, found: bytes, *, folds: bool) -> bool:
+    """Whether the list of `ls-files -z`, `found`, holds the path `named`, each as a disk that
+    folds case reads it when it `folds`."""
+    entries = found.split(b"\0")
+    if not folds:
+        return fsencode(named) in entries
+    return folded(named) in {folded(fsdecode(entry)) for entry in entries}
+
+
+def folds_case(shell: Shell, where: Path) -> bool:
+    """Whether git in `where` reads two paths that differ only in case as one file
+    (`core.ignorecase`, which git sets at its init on a disk that folds case)."""
+    named = ("config", "--bool", "--get", "core.ignorecase")
+    return shell.tried(where, *named).stdout.strip() == "true"
+
+
+def folded(path: str) -> str:
+    """`path` as a disk that folds case reads it: its letters in one case, in Unicode's
+    composed form, so that a name git keeps composed and one typed decomposed are one."""
+    return normalize("NFC", path).casefold()
 
 
 def commit_of(line: str) -> Commit:

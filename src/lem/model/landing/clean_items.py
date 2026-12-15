@@ -33,16 +33,21 @@ class Unlanded(Frozen, frozen=True, kw_only=True):
 
 
 class Outcome(Cleaned, frozen=True, kw_only=True):
-    """What `lem land clean` prints: what went and what stayed, and the items that never
-    landed, absent for a landed task or a branch that adds none."""
+    """What `lem land clean` prints: what went and what stayed, the items that never
+    landed, absent for a landed task or a branch that adds none, and the line on the
+    untracked backlog item a landed task started from (`backlog_line`,
+    `model/landing/item_leaves.py`), absent when there is nothing to tell."""
 
     unlanded: Unlanded | None = None
+    backlog_line: str | None = None
 
 
-def given(cleaned: Cleaned, unlanded: Unlanded | None) -> Outcome:
+def given(
+    cleaned: Cleaned, unlanded: Unlanded | None, backlog_line: str | None = None
+) -> Outcome:
     """What `lem land clean` prints: the record's `cleaned`, and the items that never landed
-    beside it."""
-    return Outcome(**asdict(cleaned), unlanded=unlanded)
+    and the line on the task's own item beside it."""
+    return Outcome(**asdict(cleaned), unlanded=unlanded, backlog_line=backlog_line)
 
 
 def holder(world: World, sweep: Sweep) -> str | None:

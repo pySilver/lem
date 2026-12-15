@@ -18,6 +18,7 @@ from lem.app.landing import (
     changes,
     clean_done,
     clean_items,
+    item_leaves,
     merge_step,
     merge_world,
 )
@@ -25,6 +26,7 @@ from lem.app.tasks import probes_gone
 from lem.kernel.errors import Refusal
 from lem.model.landing import clean
 from lem.model.landing.clean_items import Outcome, given
+from lem.records.journal.task import StateNoted
 from lem.records.landing.merge import Cleaned, Cleaner
 from lem.records.landing.record import Landing
 
@@ -71,10 +73,15 @@ def swept(context: Context, sweep: clean.Sweep, by: Cleaner) -> Cleaned:
     )
 
 
-def ended(record: Record, *, cleaned: Cleaned) -> Record:
+def ended(record: Record, *, cleaned: Cleaned, line: str | None = None) -> Record:
     """The record with what the cleanup did, and the landing ended; a refusal the server's
-    cleanup kept before is answered."""
-    return changes.landing(record, cleaned=cleaned, phase="ended", unclean=None)
+    cleanup kept before is answered. A `line` on the task's backlog item is a state line of
+    its journal, in the task's status, at the cleanup's moment."""
+    done = changes.landing(record, cleaned=cleaned, phase="ended", unclean=None)
+    if line is None:
+        return done
+    entry = StateNoted(at=cleaned.at, status=record.task.status, line=line)
+    return changes.noted(done, entry)
 
 
 def facts_of(context: Context) -> clean.Facts:
@@ -107,7 +114,8 @@ def place_facts(context: Context, found: clean.Facts) -> clean.Facts:
 
 def act(context: Context, by: Cleaner = "session") -> Outcome:
     """Name the backlog items an ended task's branch adds that never landed, while the branch
-    is there; remove the task's probes, then what may go, and end the landing."""
+    is there; remove the task's probes, then what may go, the backlog item of a landed task
+    too, and end the landing."""
     sweep = clean.decide(context.record, context.world, facts_of(context))
     if isinstance(sweep, Refusal):
         raise sweep
@@ -117,8 +125,9 @@ def act(context: Context, by: Cleaner = "session") -> Outcome:
     )
     probes_gone.cleared(context.workspace, context.record.task.slug)
     cleaned = swept(context, sweep, by)
-    context.write(context.record, partial(ended, cleaned=cleaned))
-    return given(cleaned, lost)
+    line = item_leaves.step(context)
+    context.write(context.record, partial(ended, cleaned=cleaned, line=line))
+    return given(cleaned, lost, line)
 
 
 def run(folder: Path, slug: str) -> Envelope:

@@ -89,8 +89,16 @@ For several tasks in one `/lem land` request, specify the order. Otherwise, Lem 
 If the base moves, Lem rebases the first task and runs the checks again.
 The pull request shows the result. If only the base moved, your approval stands. The same person or agent merges.
 
+### After the merge
+
 After a merge, Lem updates the ticket and removes the worktree and both copies of the branch.
 It keeps a branch with unmerged work and tells you how to delete it.
+
+If you started the task from an untracked file in `docs/backlog/`, Lem removes it from your main checkout at cleanup.
+The pull request omits this deletion.
+
+Lem keeps the file if it changed since the task started, Git now tracks it or another open task uses it.
+Lem skips symbolic links. Without a merge, the file stays.
 
 ## If the merge stops
 

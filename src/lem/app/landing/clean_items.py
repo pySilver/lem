@@ -79,9 +79,13 @@ def lost_paths(
 
 def told(envelope: Envelope) -> Envelope:
     """The envelope of `lem land clean` with the line that names the items that never
-    landed, when there is one."""
+    landed, and the line on the task's own backlog item, when there is one."""
     if envelope.outcome is None:
         return envelope
     printed = msgspec.json.decode(envelope.outcome, type=clean_items.Outcome)
-    line = clean_items.said(printed.unlanded)
-    return envelope if line is None else replace(envelope, say=line)
+    lines = [
+        line
+        for line in (clean_items.said(printed.unlanded), printed.backlog_line)
+        if line
+    ]
+    return replace(envelope, say="; ".join(lines)) if lines else envelope
