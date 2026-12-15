@@ -3,7 +3,8 @@
 repository."""
 
 from itertools import chain
-from os import fsdecode
+from os import fsdecode, fsencode
+from os.path import normpath
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_names import listed
@@ -78,7 +79,7 @@ class History(Shell):
 
 class Places(Shell):
     """The branch a checkout is on, a worktree's cleanness and rebase, a file at a commit, the
-    remote's branch as last fetched, and origin's address."""
+    remote's branch as last fetched, origin's address, and whether the index holds a path."""
 
     def branch_of(self, where: Path) -> str | None:
         return self.said(where, "branch", "--show-current") or None
@@ -119,6 +120,14 @@ class Places(Shell):
         # the checkout's own configuration only, as `lem init` reads it (notes/settings.md)
         named = ("config", "--local", "--get", "remote.origin.url")
         return self.tried(where, *named).stdout.strip() or None
+
+    def tracked(self, where: Path, path: str) -> bool:
+        # `:(literal)` reads the path as it is written: as a pattern, a `*` or a `?` in an
+        # item's name would match another file. The list is compared whole, so that a folder
+        # of that name, which matches each file in it, is no tracked file.
+        named = normpath(path)
+        found = self.output(where, "ls-files", "-z", "--", f":(literal){named}")
+        return fsencode(named) in found.split(b"\0")
 
 
 def commit_of(line: str) -> Commit:

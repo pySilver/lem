@@ -19,6 +19,7 @@ and `go_on` read and finish it as git does; an abort keeps each untracked file.
 
 import difflib
 import hashlib
+import os
 import shutil
 import time
 from dataclasses import dataclass, field
@@ -456,12 +457,16 @@ class ModelGit:
 
     def untracked(self, where: Path) -> set[str]:
         """The files of `where` that neither HEAD nor a stopped rebase's index holds."""
+        return self.on_disk(where).keys() - self.index_of(where)
+
+    def index_of(self, where: Path) -> set[str]:
+        """The paths the index of `where` holds: HEAD's, and a stopped rebase's."""
         place = self.worktree(where)
         head = self.resolve(where, "HEAD")
-        tracked = set(self.objects[head].tree) if head else set()
+        held = set(self.objects[head].tree) if head else set()
         if place.replay is not None:
-            tracked |= place.replay.index.keys() | place.replay.unmerged
-        return self.on_disk(where).keys() - tracked
+            held |= place.replay.index.keys() | place.replay.unmerged
+        return held
 
     def merge_in(self, where: Path, ref: str, files: dict[str, bytes]) -> str:
         """A merge commit of `ref` into the worktree's branch, made by hand, with `files`
@@ -686,6 +691,9 @@ class ModelGit:
 
     def origin_url(self, where: Path) -> str | None:
         return self.origin
+
+    def tracked(self, where: Path, path: str) -> bool:
+        return os.path.normpath(path) in self.index_of(where)
 
     # ---- GitRefs ----
 

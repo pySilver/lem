@@ -40,11 +40,14 @@ class GitHistory(GitChanges, Protocol):
 class GitPlaces(GitRefs, Protocol):
     """Facts of the checkouts: the branch one is on, its cleanness (with its untracked files,
     or of what git tracks only) and its rebase, a file at a commit, the remote's branch as last
-    fetched, and origin's address as the checkout's own configuration names it.
+    fetched, origin's address as the checkout's own configuration names it, and whether the
+    checkout's index holds a path.
 
     `show` gives None only when the rev names nothing or its tree holds no such path; a commit,
     a tree or a file that git cannot read raises `Unanswered`, so that no other text stands in
-    for a file that is there."""
+    for a file that is there. `tracked` reads `path` as it is written, never as a pattern, so
+    that a `*` or a `?` in a file's name matches no other file; an index that git cannot read
+    raises `Unanswered`."""
 
     def branch_of(self, where: Path) -> str | None: ...
     def clean(self, where: Path, *, untracked: bool = True) -> bool: ...
@@ -52,6 +55,7 @@ class GitPlaces(GitRefs, Protocol):
     def rebase_state(self, where: Path) -> RebaseState | None: ...
     def remote_head(self, where: Path, branch: str) -> Sha | None: ...
     def origin_url(self, where: Path) -> str | None: ...
+    def tracked(self, where: Path, path: str) -> bool: ...
 
 
 class GitFacts(GitHistory, GitPlaces, Protocol):

@@ -6,8 +6,10 @@ he gave them and his pictures (`--image`) in its `media/` folder (`pictures.py`)
 task that never was or that the hourly prune moved out (`app/sessions/queued.py`). A ticket, a
 backlog item and the dropped task it goes on from are claimed under the lock with the scan of
 every record (`model/task/claim.py`); a part joins its feature's `after` there too, before its
-own record is published (`feature.py`). The same words again under the same slug are a retry and
-pass; other words, or another way to run, are another request under the same name
+own record is published (`feature.py`). An item of the backlog folder that git does not track
+gets a copy of its bytes in the task's folder once the record is there, on the call that made the
+record only (`item_at_open.py`). The same words again under the same slug are a retry and
+pass, with no copy; other words, or another way to run, are another request under the same name
 (`open_again.py`). `--auto` opens the task without the owner from its start, as a night's open
 does. Both opens refuse `--plan-only` before anything is written (`opening.autonomous_of`). A
 `busy.json` that Lem 0.4.26 left in Lem's home folder changes nothing: a task opens with the owner
@@ -22,6 +24,7 @@ from typing import TYPE_CHECKING
 from lem.app.sessions import open_line
 from lem.app.tasks import (
     feature,
+    item_at_open,
     open_again,
     pictures,
     pictures_saved,
@@ -115,7 +118,8 @@ def created(
 ) -> Opened:
     """Under the claim lock, return a prior start, or refuse a branch that is taken and an
     `--after` that names no other task, check the item, join a part's feature, and publish;
-    `seen` is what origin's fetch saw and the feature's branch on origin."""
+    then keep the bytes of an untracked item, read before the record, in the new task's folder
+    (`item_at_open.py`); `seen` is what origin's fetch saw and the feature's branch on origin."""
     every = tasks.every(found.state)
     retry = open_again.existing(every, asked, kind)
     if retry is not None:
@@ -127,7 +131,7 @@ def created(
     record = claim.claimed(opening, every, kind)
     pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])
-    written = workspace.published(found.state, record)
+    written = item_at_open.published(found, record)
     return made_by(found.state, written.task, said=seen[0].said)
 
 
