@@ -4,10 +4,9 @@ gone").
 
 A reply counts for each ask whose message comes before it in the thread and which has not handled
 it, while a question of the ask still waits; for an ask none of whose questions waits, only when
-it is his late answer to it, or his words on a version of the mockup before the next version
-(`late_listed.py`): a plain note or a skip after any other such ask is not listed. Each is
-listed once, with those asks. The session takes each with `lem ask took SLUG --inbox REPLY_ID`
-before it does anything else with those asks. Any text of his is a reply like
+it is his late answer to it (`late_listed.py`): a plain note or a skip after such an ask is not
+listed. Each is listed once, with those asks. The session takes each with `lem ask took SLUG
+--inbox REPLY_ID` before it does anything else with those asks. Any text of his is a reply like
 any other, but a reply that Lem 0.4.26 took as his word and kept on the task's record
 (`Task.heard`), which is never a reply to an ask (`inbox_heard.py`).
 """
@@ -47,19 +46,16 @@ def comes_after(places: dict[str, int], ask: Ask, index: int) -> bool:
     return places.get(message, index) < index
 
 
-def answering(
-    thread: Thread, index: int, asks: Asks, versions: frozenset[str]
-) -> tuple[str, ...]:
+def answering(thread: Thread, index: int, asks: Asks) -> tuple[str, ...]:
     """The asks the reply at `index` of the thread comes after, that have not handled it, and
-    that wait or that it gives a late answer, or his words on a version of the mockup before the
-    next version (`versions`, the messages of the task's versions)."""
+    that wait or that it gives a late answer."""
     places = {message.id: number for number, message in enumerate(thread.messages)}
     reply = thread.messages[index].id
     before = [ask for ask in asks if comes_after(places, ask, index)]
     return tuple(
         ask.id
         for ask in before
-        if reply not in ask.handled and late_listed.owed(thread, ask, reply, versions)
+        if reply not in ask.handled and late_listed.owed(thread, ask, reply)
     )
 
 
@@ -78,9 +74,8 @@ def of_thread(thread: Thread, asks: Asks, heard: Heard) -> tuple[Reply, ...]:
     """Each reply of the owner in `thread` that one of `asks` has not handled, but those whose
     ids are in `heard`, the task's replies that Lem 0.4.26 took as his word."""
     found = []
-    versions = late_listed.versions_of(asks)
     for index, message in enumerate(thread.messages):
-        named = answering(thread, index, asks, versions)
+        named = answering(thread, index, asks)
         if named and inbox_heard.answering(message, heard):
             found.append(reply_of(thread, message, named))
     return tuple(found)

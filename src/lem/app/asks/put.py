@@ -26,8 +26,8 @@ An ask put with `--mockup NAME` shows a version of the mockup (`Ask.mockup`): it
 the one check of a version and its file the version's one form, or the put is refused with nothing
 written (`mockup_checks.py`); it is a page, a talk's page in a talk, and its Inbox message attaches
 the version (`model/asks/placed.py`), whose answer has its own reading (`model/asks/mockup_end.py`).
-The next version waits for his words on the one before: its put is refused while that one still
-waits, or while his reply after its answer is unread (`mockup_checks.read_first`).
+The next version waits for his answer on the one before: its put is refused while that one still
+waits (`mockup_checks.read_first`).
 
 The place is read again in the write that records the ask (`recorded.py`). A task that runs
 without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its
@@ -114,8 +114,8 @@ def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
     Inbox, which must run then, before anything is written; refused in a task that runs without
     the owner, a night's too, which asks him nothing, for a version of the mockup that its
-    one check refuses, and for the next version while the owner's words on the version before
-    wait (`mockup_checks.read_first`)."""
+    one check refuses, and for the next version while the version before waits for the
+    owner's answer (`mockup_checks.read_first`)."""
     workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)
@@ -125,7 +125,7 @@ def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     if place.ask_place_of(talk=talk, kind=kind_of(parsed, asked)) == place.IN_INBOX:
         inboxes.running(inbox, talk=talk)
     if asked.mockup is not None:
-        mockup_checks.read_first(record.task, inbox)
+        mockup_checks.read_first(record.task)
     return put_in_place(workspace, slug, asked, text, inbox)
 
 

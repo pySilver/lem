@@ -56,8 +56,9 @@ class Question(Frozen, frozen=True, kw_only=True):
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
     state, its first answer, and the Inbox replies that a take read for it (`late`): those that
     answered it after it was answered or withdrawn, those that asked for an explainer of its
-    page (`model/asks/explain_asked.py`), and those whose words on a version of the mockup the
-    session read (`model/asks/mockup_words.py`), so that no later read gives them again;
+    page (`model/asks/explain_asked.py`), and those that sent an answer on the card of a version
+    of the mockup that answers nothing (`app/asks/took_version.py`), so that no later read gives
+    them again;
     `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
     for the pick Lem took in his place, which nothing writes now; and the moment Lem
     withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew); and his own

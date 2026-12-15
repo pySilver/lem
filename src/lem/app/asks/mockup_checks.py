@@ -13,17 +13,14 @@ Each refusal's code is named here once, and a refused version leaves nothing wri
 The ask of a version also has one form (`model/asks/mockup_end.py`, `FORM`), whose three answers
 its reading takes: a file of another form is refused before anything is written (`asked`).
 
-The ask of the next version waits for the owner's words on the version before (`read_first`;
-"His answer on a version, way by way" of the plan, row E): it is refused while that version still
-waits for his answer (`mockup-waits`), so that no old version's question stays answerable beside
-the next one, and while a reply of his with his own words after it was listed for it and no take
-read it (`mockup-reply-unread`, `late_listed.version_words`), so that his notes there reach the
-next version.
+The ask of the next version waits for the owner's answer on the version before (`read_first`;
+"His answer on a version: one way in" of the plan): it is refused while that version still waits
+(`mockup-waits`), so that its card is closed and his answer, with his notes, is on record before
+the next version is made from them.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import replies
 from lem.kernel.errors import Refusal
 from lem.model.asks import made, mockup_end
 from lem.model.task import explainers, mockups
@@ -32,7 +29,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.model.asks.reading import Parsed
-    from lem.ports.plannotator import Inbox
     from lem.records.task import Task
 
 MARK = "Mockup, not the product"
@@ -93,33 +89,19 @@ def asked(parsed: Parsed, path: Path) -> None:
         raise Refusal(FORM_CODE, f"{path} lacks: {fault}", FORM_FIX)
 
 
-def read_first(task: Task, inbox: Inbox) -> None:
+def read_first(task: Task) -> None:
     """Refuse the ask of the next version of the mockup of `task` while the version before
-    still waits for the owner's answer, or while his reply with his own words after its answer
-    was listed for it and no take read it, with the reply's id and the steps that take it."""
+    still waits for the owner's answer."""
     before = next(
         (ask for ask in reversed(task.asks) if mockup_end.is_version(ask)), None
     )
-    if before is None:
+    if before is None or not made.waiting(before):
         return
     slug = task.slug
-    if made.waiting(before):
-        raise Refusal(
-            "mockup-waits",
-            f"the version {before.mockup} of {slug} still waits for the owner's answer (the "
-            f"ask {before.id}), and its question would stay answerable beside the next one",
-            f"take his answer first (lem ask show {slug} lists his replies), or close its ask "
-            f'with lem ask close {slug} {before.id} --why "WHY"; then put the ask again',
-        )
-    if before.receipt is None:
-        return
-    found = replies.unhandled(inbox, (before,), task.heard)
-    if found:
-        listed = ", ".join(one.id for one in found)
-        raise Refusal(
-            "mockup-reply-unread",
-            f"the owner wrote on the version {before.mockup} of {slug} after Lem took its "
-            f"answer, in {listed}, and no take read it",
-            f"take it with lem ask took {slug} --inbox {found[0].id}, write his words into "
-            "interview-notes.md and into the next version, then put the ask again",
-        )
+    raise Refusal(
+        "mockup-waits",
+        f"the version {before.mockup} of {slug} still waits for the owner's answer (the "
+        f"ask {before.id}), and its card would stay answerable beside the next one",
+        f"take his answer first (lem ask show {slug} lists his replies), or close its ask "
+        f'with lem ask close {slug} {before.id} --why "WHY"; then put the ask again',
+    )

@@ -1,43 +1,28 @@
 """The end of a version's ask: the owner's answer to "Is the mockup right?" on a version of the
-mockup (`Ask.mockup`), read by its own rule, as the criteria's answer is
+mockup (`Ask.mockup`), read by its own rule
 (`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 2, criterion 5, and "His answer
-on a version, way by way").
+on a version: one way in").
 
 The ask has one `:::question` block with three options, "Change it", "It is right" and "Cancel the
-task" (`form_fault`). A pick of "It is right" or "Cancel the task" is that answer, and "Change it"
-with his notes is "Change it", each with his notes on the version beside it (`read`). A pick of
-"Change it" with no note is no answer, since it names nothing to change, and the question still
-waits (`bare`). His notes with no pick are "Change it" with those notes once the session read them
-so (`of_words`, the typed take as they are; a typed label with a final period, "It is right.", is
-that label, `label_of`), where an ask of any other kind takes a note with no pick as no answer
-(`picked.pick_of`): Lem's code reads no option from his words by itself
-(`mockup_words.py`).
-
-Lem withdraws the version's question in the Inbox once it recorded an answer the Inbox did not
-send, while the Inbox still holds it open (`withdrawn`; task 1 (c) of the plan showed that a reply
-with a note and no pick leaves it open): no old version's question stays answerable beside the next
-version's. An answer the owner picked in the Inbox owes no withdrawal there, as any Inbox answer
-(`answer_owes.withdrawal_of`).
-
-His bare "Change it" sent from the Inbox, or his skip, is no answer, and the Inbox holds its
-question closed at it: so his words typed in the session after it are read with that pick
-(`typed`), his notes making it "Change it" with them, and recorded with no withdrawal owed
-(`completed`), where his typed words for any other question the Inbox holds his sent answer to wait
-for it (`app/asks/inbox_first.py`).
+task" (`form_fault`). He answers it only on its card in the Inbox, with one pick and his notes in
+the same reply (`answer`): a pick of "It is right" or "Cancel the task" is that answer, with any
+notes beside it, and "Change it" is that answer with his notes. "Change it" with no note names
+nothing to change, so it answers nothing (`missing`), and neither do his words with no pick nor a
+skip: Lem reads no option from his words by itself.
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import answer_owes, answering, owed, page_read, picked
+from lem.model.asks import picked
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from lem.model.asks.answer_lines import Said
     from lem.model.asks.reading import Parsed
-    from lem.records.asks import Ask, Question
-    from lem.records.base import Moment
+    from lem.records.asks import Ask
 
 CHANGE = "Change it"
 RIGHT = "It is right"
@@ -64,114 +49,33 @@ def noted(notes: Iterable[str | None]) -> str | None:
     return "\n\n".join(kept) or None
 
 
-def read(
-    question: Question,
-    pick: picked.Pick | None,
-    notes: tuple[str, ...],
-    reply: str | None = None,
+def is_change(pick: picked.Pick) -> bool:
+    """Whether `pick` is "Change it", its spaces aside, as the form's check compares labels."""
+    return tuple(map(picked.spaced, pick.picked)) == (CHANGE,)
+
+
+def answer(
+    pick: picked.Pick | None, said: Said, words: str | None
 ) -> picked.Pick | None:
-    """The answer to the version's `question` of his `pick`, read with no fault, or of the
-    session's read of his words, and his `notes` on the version, the last of which the Inbox
-    reply `reply` carried when there is no pick: "Change it" with his notes with no pick, his
-    pick with his notes beside it, and None for no answer (no pick and no note, or "Change it"
-    with no note)."""
-    said = noted((pick.note if pick else None, *notes))
+    """His answer on the version's card: his `pick`, read from the answer `said` the Inbox
+    holds, with his notes in the same reply as its note, those of the answer's box first, then
+    his own `words` in the reply that sent it; None when it answers nothing (`missing`)."""
     if pick is None:
-        if said is None:
-            return None
-        return picked.Pick(
-            number=question.number,
-            picked=(CHANGE,),
-            words=CHANGE,
-            note=said,
-            reply=reply,
-        )
-    if pick.picked == (CHANGE,) and said is None:
         return None
-    return replace(pick, note=said)
+    note = noted((said.text, said.note, words))
+    if is_change(pick) and note is None:
+        return None
+    return replace(pick, note=note)
 
 
-def on_page(question: Question, page: page_read.PageRead) -> page_read.PageRead:
-    """What the feedback `page` of an annotate page answers the version's `question`: his
-    notes, on the version and in the answer's box, read with his pick (`read`), and a feedback
-    with no part of answers read as notes; any other fault stays, and leaves the page unread.
-    No version opens such a page today: its ask is a page placed in the Inbox, whose thread
-    `lem ask page` shows (row A of the plan's table)."""
-    worded = {one.told() for one in page.worded}
-    faults = tuple(
-        one for one in page.faults if one not in worded and one != page_read.NO_PART
-    )
-    typed = tuple(one.words for one in page.worded if one.words)
-    notes = (*page.notes, *typed)
-    taken = read(question, page.picks[0] if page.picks else None, notes)
-    return page_read.PageRead(
-        picks=() if taken is None else (taken,),
-        notes=notes,
-        faults=faults,
-        explain=page.explain,
-    )
-
-
-def withdrawn(step: answering.Step, now: Moment, ask: Ask) -> answering.Applied:
-    """The step `step` on the version's `ask`, with the withdrawal in the Inbox of each question
-    it recorded, which the Inbox still holds open: the session's read of his words with no pick,
-    taken at `now`."""
-    done = step(ask)
-    if not done.recorded:
-        return done
-    numbers = tuple(one.number for one in done.recorded)
-    lines = tuple(one.line() for one in done.recorded)
-    words = (answer_owes.told("inbox", lines), "answered")
-    due = owed.withdrawal(done.ask, numbers, words, now)
-    return replace(done, ask=owed.owing(done.ask, due))
-
-
-def bare(pick: picked.Pick | None, question: Question) -> bool:
-    """Whether `pick` is his bare "Change it" on the version's `question`, which names nothing
-    to change and so answers nothing (`read`)."""
-    return pick is not None and read(question, pick, ()) is None
-
-
-def label_of(question: Question, words: str) -> str:
-    """His typed `words` on the version's `question` with one final period taken off, when they
-    then name an option, its spaces and its case aside ("It is right."), so that they are that
-    answer; else his words as they are."""
-    bare_words = words.strip().removesuffix(".")
-    labels = {picked.spaced(option).casefold() for option in question.options}
-    return bare_words if picked.spaced(bare_words).casefold() in labels else words
-
-
-def of_words(question: Question, pick: picked.Pick) -> picked.Pick | None:
-    """His words `pick` on the version's `question`, typed in the session or taken from an Inbox
-    reply with no pick (`lem ask took --typed`), read by the version's rule as his answer in the
-    Inbox is (`read`): an option the session read in them (`mockup_words.labelled`), or one his
-    words are, is that answer with his other words beside it, his words with no option are his
-    notes, which make "Change it" with them, and "Change it" alone is no answer."""
-    if pick.picked:
-        return read(question, pick, ())
-    return read(question, None, (pick.words,), pick.reply)
-
-
-def typed(
-    question: Question, sent: picked.Pick, said: picked.Pick
-) -> picked.Pick | None:
-    """His typed words `said` on the version's `question`, read with his bare "Change it" or his
-    skip `sent` in the Inbox (a bare "Change it" either way): an option he names, or the session
-    read in them, is that answer, his other words are his notes, which make `sent` "Change it"
-    with them; "Change it" alone again is no answer. The answer keeps the Inbox reply of `sent`,
-    so no later read of the thread gives that pick again."""
-    if said.picked:
-        return read(question, replace(said, reply=sent.reply), ())
-    return read(question, sent, (said.words,))
-
-
-def completed(pick: picked.Pick, now: Moment, ask: Ask) -> answering.Applied:
-    """The version's `ask` with his typed answer `pick` (`typed`) recorded at `now`, and the
-    Inbox reply of his bare "Change it" or his skip handled: it owes what an Inbox answer owes,
-    no withdrawal, since the Inbox closed the question at it."""
-    done = answering.applied(ask, (pick,), ("typed", now, None))
-    handled = (pick.reply,) if pick.reply else ()
-    return answer_owes.owes(done, ("inbox", now, None), handled)
+def missing(said: Said, pick: picked.Pick | None) -> str:
+    """Why his answer `said` on the version's card, read as `pick`, answers nothing."""
+    if said.skipped:
+        return "he skipped it"
+    if pick is None:
+        words = said.other or said.text or ""
+        return f"his words {words!r} pick no option"
+    return f'"{CHANGE}" with no note names nothing to change'
 
 
 def is_version(ask: Ask) -> bool:

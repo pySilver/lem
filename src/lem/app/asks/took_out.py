@@ -28,10 +28,13 @@ def words_of(notes: tuple[Note, ...]) -> tuple[str, ...]:
     return tuple(one.words for one in notes)
 
 
-class Keyed(Frozen, frozen=True, kw_only=True):
-    """A question named by its key `ASK/N`."""
+class Typed(Frozen, frozen=True, kw_only=True):
+    """The owner's words as the answer to one question, named `ASK/N`, and the Inbox reply
+    they came from, when they came from one."""
 
     question: str
+    words: str
+    reply: str | None = None
 
     @property
     def ask(self) -> str:
@@ -42,25 +45,6 @@ class Keyed(Frozen, frozen=True, kw_only=True):
     def number(self) -> str:
         """The question's number in the ask."""
         return self.question.rpartition("/")[2]
-
-
-class Typed(Keyed, frozen=True, kw_only=True):
-    """The owner's words as the answer to one question, named `ASK/N`, the Inbox reply they
-    came from, when they came from one, and the option the session read in them (`--pick`), on
-    a version of the mockup only (`model/asks/mockup_end.py`)."""
-
-    words: str
-    reply: str | None = None
-    pick: str | None = None
-
-
-class Read(Keyed, frozen=True, kw_only=True):
-    """The session's read of the owner's words with no pick in the Inbox on the version of the
-    mockup whose question is named `ASK/N`: the option they plainly pick (`--pick`; "Change it"
-    for his notes), or None when they answer nothing (`--no-answer`: a question back, or "change
-    it" with nothing to change)."""
-
-    pick: str | None = None
 
 
 class PageEnd(Frozen, frozen=True, kw_only=True):

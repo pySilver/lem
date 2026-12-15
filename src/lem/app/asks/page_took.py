@@ -9,9 +9,7 @@ question with his words stays open, and its fault comes back as `unread` with th
 of his word (`Question.page_words`). Any other fault leaves the whole page unread: its end is
 written as `unread`, and the command is refused with what Lem could not read. His words that ask
 for an explainer of the page record no answer, and their question comes back as `explain`
-(`model/asks/explain_asked.py`). The page of a version of the mockup (`Ask.mockup`) is read by the
-version's rule (`model/asks/mockup_end.py`): his notes with no pick, his words in the answer's box
-and a feedback with no part of answers among them, are his answer "Change it".
+(`model/asks/explain_asked.py`).
 
 Each heading is read against the question as the page showed it: the ask's stored file, which
 names each local picture by the absolute path of its copy (`stored.py`), where the record keeps
@@ -28,13 +26,7 @@ from lem.app.asks.took_out import Took, notes_of
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import (
-    explain_asked,
-    mockup_end,
-    page_end,
-    page_read,
-    shown_prompts,
-)
+from lem.model.asks import explain_asked, page_end, page_read, shown_prompts
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -109,16 +101,14 @@ def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> To
 
 def questions(where: Where, asked: PageEnd, text: str) -> Took:
     """Read the feedback `text` of a page of questions, and record its end and the answers it
-    could read, those of a version of the mockup by the version's rule; refused, with its end
-    written as `unread`, when a fault other than his words leaves the whole page unread."""
+    could read; refused, with its end written as `unread`, when a fault other than his words
+    leaves the whole page unread."""
     state, slug = where
     ask = shown_prompts.as_shown(
         taking.found(release.checked(state, slug), asked.ask),
         partial(stored.text_of, state, slug),
     )
     read = page_read.read_page(text, page_end.keys_of(ask, asked.page), ask)
-    if ask.mockup is not None:
-        read = mockup_end.on_page(ask.questions[0], read)
     if read.unread_whole():
         raise refused(where, asked, read)
     done = taking.wrote(state, slug, ask.id, answered(read, asked.page))

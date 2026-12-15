@@ -13,8 +13,7 @@ alone stays open for the session to read his words, while the page's other answe
 other fault (no part of answers, a heading or a prompt that does not match, a question not on the
 page, an option the question does not have) leaves the whole page unread: every question still
 waits, and the faults say what Lem could not read. A skip, a note with no pick, and the list
-"Unanswered" answer nothing; the page of a version of the mockup is read again by its own rule
-(`mockup_end.py`, `on_page`). On the ask of a change of his, which takes a bare Yes or No
+"Unanswered" answer nothing. On the ask of a change of his, which takes a bare Yes or No
 (`bare_answer.py`), his words beside his pick, or a note with no pick, are a fault of words too,
 read only when the answer has no other fault. His words that ask for an explainer of the page,
 with no pick or under `Other:`, are read before all of that: no answer and no fault, and that

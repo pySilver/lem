@@ -8,8 +8,7 @@ a label in one line. His own words for a choice question name no option, whether
 under `Other:` or in the answer's box with no pick: Lem takes no pick from them by itself. They
 are a fault of words, the session's to read (`model/asks/unread.py`), and `lem ask took --typed`
 takes them as his answer. A skip, or a note with no pick, answers nothing, and the question still
-waits; the ask of a version of the mockup reads his notes with no pick by its own rule
-(`mockup_end.py`).
+waits.
 """
 
 from typing import TYPE_CHECKING
