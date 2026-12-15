@@ -31,8 +31,9 @@ LARGE_AFTER = 3
 
 def own_item(record: Record, facts: Facts) -> Refusal | None:
     """A task started from a backlog item did that item's work, so its branch removes the
-    item when the task's tip holds it, and the merge takes it off the base and off the board;
-    an item git does not track goes at the cleanup instead (`app/landing/item_leaves.py`)."""
+    item when the branch holds it, and the merge takes it off the base and off the board. An
+    item the branch does not hold, as the owner's Keep writes one untracked, goes at the cleanup
+    after the merge instead (`app/landing/item_leaves.py`)."""
     own, slug = record.task.backlog_item, record.task.slug
     if own is None or own not in facts.in_tip:
         return None
