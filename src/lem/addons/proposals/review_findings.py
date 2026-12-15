@@ -41,7 +41,7 @@ FOLDER = "review"
 RECORD = "findings.json"
 # The state of a finding the judge passed, until the owner's pick or the judge's read closes it.
 OPEN: Final = "open"
-# The state of a finding the owner dropped, by his pick in the review or on the board.
+# The state of a finding the owner dropped, by his pick in the review or by `lem proposals drop`.
 DROPPED: Final = "dropped"
 
 type State = Literal["open", "fixed", "kept", "dropped"]

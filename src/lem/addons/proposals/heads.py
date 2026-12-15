@@ -1,5 +1,6 @@
-"""The head of a reviewer's item as python-frontmatter reads it: its `worth`, and the proposals
-it names (`project.item_front` and `item_proposals` on `main`).
+"""The head of an item, a reviewer's or one of the backlog folder, as python-frontmatter reads
+it: its `worth`, and the proposals it names (`project.item_front` and `item_proposals` on
+`main`).
 
 An item whose file or head does not read (bytes that are not UTF-8, a head that is not YAML, or a
 value YAML cannot make, as the day `2026-02-30`) has an empty head, so it names no proposal and

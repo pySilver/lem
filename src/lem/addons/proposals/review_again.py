@@ -1,5 +1,5 @@
 """The line of a finding that came back: a pass whose `again` names a finding the owner kept,
-whose item went when the work from it landed (the plan of the picks,
+whose item is gone (the plan of the picks,
 `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 5 and decision 5).
 
 Its question and its told file say "came back after the work from NAME landed", NAME the kept item's
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
     from lem.records.task import Task
 
-# The status of a task whose landing removed the item it started from.
+# The status of a task that landed, which took the work from the item it started from.
 LANDED = "landed"
 
 
