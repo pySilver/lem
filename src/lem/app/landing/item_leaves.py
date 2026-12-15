@@ -11,9 +11,11 @@ a new file is at the path, so a save after the move stays); a way back that fail
 `.NAME.removing` with the owner's edit in it, and the line names it. No bytes are deleted that
 were not compared.
 
-An item that stays is no refusal, nor is a move, a read, a delete or a link the file system
-refuses: the cleanup ends as it would, and the step gives the line for the task's journal, or
-None when there is nothing worth telling.
+An item that stays is no refusal, nor is a move aside, the read after it, a delete or a link the
+file system refuses: the cleanup ends as it would, and the step gives the line for the task's
+journal, or None when there is nothing worth telling. A read of the facts before the move that
+fails (git's index, the records, or bytes refused for another reason than their absence) raises,
+and the cleanup stays due.
 """
 
 import os

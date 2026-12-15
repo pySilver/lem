@@ -71,7 +71,7 @@ def decide(facts: Facts) -> Goes | Stays:
 
 def due(facts: Facts) -> bool:
     """Whether the item is one the cleanup decides on: a landed task's, with a copy, at a path
-    that is no link and still holds a file."""
+    that still holds a file, or that is not `itself` (such an item stays, with `LINK`)."""
     if facts.status != LANDED or facts.at_open is None:
         return False
     return not facts.itself or facts.on_disk is not None
