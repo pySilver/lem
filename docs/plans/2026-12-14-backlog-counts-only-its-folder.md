@@ -43,9 +43,11 @@ Size: full, because the change removes a group, its counts and its marks from se
 1. **The removal of the 31 old files, and of the code that still reads them, is the work of the release after this one.** The owner's ask: "the old files stay on disk for one release, by the two-release rule, and the release after removes them". This task removes no file; its report names the follow-up task, which the maintaining session opens after the next release: remove `.lem/state/backlog`, `lem proposals drop`, a task's hold of a reviewer's item (`src/lem/app/tasks/named_item.py`, `src/lem/store/workspace.py`) and `src/lem/store/reviewer_items.py` where nothing else needs it.
 2. **The commands that read the old folder stay in this release.** `lem proposals drop` and `lem task open` of a reviewer's item still work, so a task that holds such an item lands and cleans up as before. Only the board stops reading the folder. It rests on the two-release rule of `AGENTS.md`: a task that the release before opened with a reviewer's item still lands in this one.
 3. **A task that holds an old reviewer's item keeps it.** The task's panel shows its item's path as before; the backlog page no longer lists the item. A verdict writes no new reviewer's item since b8e9af98e (`src/lem/addons/proposals/verdicting.py`: "A pass writes no item"), but the owner's Keep did (`src/lem/addons/proposals/review_keep.py:kept`, into `.lem/state/backlog`): breaker 4 found it in the build, and decision 4 moves it to `docs/backlog`.
-4. **The owner's Keep writes its item into `docs/backlog` (breaker 4, decisions 5, 10 and 11 of the record).** His pick A of breaker 4 (read the kept items of `.lem/state/backlog` beside `docs/backlog`) was built in `8cf346577`; his reply in the Inbox then corrected it: "The results of the night run or retro goes into my Inbox - I validate entries from there and if I decide that something is worth doing now or later it goes to `docs/backlog` and affects counter." So the page counts the files of `docs/backlog` alone, and the Keep writes its item there, untracked in the main checkout until a commit or a task takes it (a builder's item, by contrast, is committed on its branch). The Keep is on `main` and in no release yet (b8e9af98e, after 0.4.33), and no release writes a kept item; the release before still reads one by its old place, which decision 5 keeps. A kept item is an ordinary item: `worth: later` puts it in its group. Criterion 1 changed with its record (change 10).
+4. **The owner's Keep writes its item into `docs/backlog` (breaker 4, decisions 5, 10 and 11 of the record).** His pick A of breaker 4 (read the kept items of `.lem/state/backlog` beside `docs/backlog`) was built in `8cf346577`; his reply in the Inbox then corrected it: "The results of the night run or retro goes into my Inbox - I validate entries from there and if I decide that something is worth doing now or later it goes to `docs/backlog` and affects counter." So the page counts the files of `docs/backlog` alone, and the Keep writes its item there, untracked in the main checkout until a commit or a task takes it (a builder's item, by contrast, is committed on its branch). The Keep was on `main` and in no release (b8e9af98e, after 0.4.33) when this was decided; release 0.4.34 then shipped it, and decision 7 moves what its Keep wrote. The release before still reads a kept item by its old place, which decision 5 keeps. A kept item is an ordinary item: `worth: later` puts it in its group. Criterion 1 changed with its record (change 10).
 5. **The Keep writes a copy for one release (decision 12 of the record).** The release before reads a kept item by its name in `.lem/state/backlog` (`notes_listed.passed_one` of the release before, held by `test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_review`); with no copy, a return to it after a Keep files that cause again and asks it again in the Inbox. The copy is no item of this release: its board, its scan and its notes read the item in `docs/backlog`. The follow-up task of decision 1 removes the copy with the 31 old files. Its break, kept as `breaks/criterion-1.patch` in the task directory, fails that unchanged contract case, run with `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py`. Decision 4 first said that the two-release rule asked nothing here; that was wrong, because a released reader reads a kept item at its old place.
 6. **This change removes no kept item of `docs/backlog` after its task lands (decision 15 of the record).** The kept item is untracked in the main checkout, so no branch removes it, and on the base `merge_item.py` removed a kept item of `.lem/state/backlog` after the merge. This task first removed the task's own item from `docs/backlog` after the merge (decision 13 of the record, criterion 4); the owner's Repair took that removal out (decision 15, change 16), since the task untracked-item-leaves-with-its-task builds it with a safer rule: the open keeps the item's bytes, and the cleanup removes the file only when its bytes are unchanged and git does not track it. So this change removes no file of `docs/backlog`. That task landed first (`b2dc92a2b`), and this branch is rebased on it: the cleanup after the merge of a task from a kept item removes the item when its bytes are those of the task's open, git does not track it and no other open task holds it (`app/landing/item_leaves.py`); else it stays, and the owner may delete it himself. The Keep's copy in `.lem/state/backlog` stays too, harmless until the release after removes the old folder's files (decision 1). The notes of a told thread find a kept item in `docs/backlog`, and leave its copy out (`noted_items.py`).
+
+7. **The board's look moves a kept item that release 0.4.34 wrote into `docs/backlog`, once (the owner's fourth repair list, after the merge agent's read of `bc9c37774`).** The owner released 0.4.34 (`ad3117617`) while this task waited, and its Keep writes the kept item into `.lem/state/backlog/NAME` alone, with its finding in `review/findings.json` naming it there. After this change the board and the night do not read that folder, while the judge still reads the item there and counts the finding as kept, so a finding kept on 0.4.34 would show nowhere. The two-release rule asks this release to read what 0.4.34 writes. So the first step of each look of the board server at the Inbox (`addons/inbox/kept_moves.py`, before the owner's notes and picks) writes the bytes of such an item unchanged at `docs/backlog/NAME`, never over a file that is there, then names that path in the finding, as this release's Keep writes it (`addons/proposals/kept_moved.py`). A finding of `findings.json` that is kept, with its item in `.lem/state/backlog`, chooses the item: an old proposal file of that folder has no such finding, whatever its head names, so it never moves. The file in `.lem/state/backlog` stays, which the release before reads by its name and this release reads as the Keep's copy (decision 5). The move leaves out an item whose file there is gone, a link or no item of its finding (the guard of the Keep, as `kept_moved.own` reads it), and an item that a task which has not ended holds at its old path: that task's landing removes the file (`merge_item.py`), as on 0.4.34. An item whose name in `docs/backlog` holds another file stays, and the server's log says why. The pass's day record keeps its old path, since no record is rewritten (`record.py`).
 
 ## The readers of a kept item
 
@@ -108,6 +110,46 @@ base, and what it does now (the repair of review 1's must-fix 1, the owner's Rep
     framed. Not restored: the judge only reads, a kept item records the owner's own Keep, and only
     a ruling makes a verdict `decided`.
 
+### A kept item that release 0.4.34 wrote
+
+Before the board's look moves it (decision 7), such an item is in `.lem/state/backlog` alone, and
+each reader reads it as 0.4.34 does, or not at all. After the move, each reader above reads it as an
+item this release's Keep wrote, with one difference: its day record names the old path. Reader by
+reader, what the move changes:
+
+1. **The night**: before, it does not see the item, as on 0.4.34. After, it reads the item in
+   `docs/backlog`, leaves it out by the `proposals` of its head, and names it in its report.
+2. **The retro, the night's proposals, the scan and the reviewer's dedupe** (`judging.item_there`,
+   `notes_listed.passed_one`): before, they read the item in `.lem/state/backlog` by the path of its
+   finding, so the finding stays kept. After, they read it in `docs/backlog`; when the owner deletes
+   it there, the finding comes back, whatever the copy holds.
+3. **The review's message and `review_again.line_of`**: they read the item by its file name, which
+   the move keeps. Unchanged.
+4. **The notes of his Inbox** (`noted_items.py`): before, a note goes into the item in
+   `.lem/state/backlog`, which no kept finding names in `docs/backlog` yet. After, it goes into the
+   item in `docs/backlog`, and the file in `.lem/state/backlog` is the copy, left out.
+5. **The board's backlog page and its count**: before, the item is not on the page. After, it is
+   under Later, counted with the folder, with the start button.
+6. **`lem proposals drop`**: before, the drop of `.lem/state/backlog/NAME` drops the item and keeps
+   his no, as on 0.4.34. After, it refuses the path in `docs/backlog`, as for every kept item; the
+   copy's path still drops the copy and keeps his no, since the day record names that path, and the
+   item in `docs/backlog` stays. `stages/status.md` tells the session never to use the copy's path.
+7. **`lem task open`**: a task opened on 0.4.34 from `.lem/state/backlog/NAME` holds that path, and
+   the move leaves the item out while the task has not ended. After the move, a new task holds the
+   item in `docs/backlog`.
+8. **The landing after the merge** (`merge_item.py`): a task that holds the old path removes the
+   file there, so the move never takes it. A moved item goes at the cleanup of the task
+   untracked-item-leaves-with-its-task, as every kept item of `docs/backlog`.
+9. **The polish pass, the removal of the task's item, the `own-item` step and the fast track's
+   builder**: after the move, as for every kept item of `docs/backlog`.
+10. **The search for an open item before a filing**: through git, where an untracked item is no
+    file. Unchanged.
+11. **The question gate's judge**: after the move, it reads the item in `docs/backlog`.
+
+- test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_keep.py::test_an_item_kept_on_the_release_before_moves_into_the_backlog_once`
+  and `::test_an_old_proposal_file_of_the_reviewers_folder_stays_where_it_is` in
+  `tests/unit/addons/flow/test_review_keep.py`.
+
 ## The readers of an item that does not read
 
 Since this change, Lem's code reads the head of every item of `docs/backlog`, and a person writes
@@ -150,3 +192,4 @@ one such item did to it at tip `3fa2adc1b`, and what it does now:
 
 - The removal of the files in the release after: it is no part of this change.
 - The owner's own board on his state: the demo data of the browser case and the unit cases stand for it.
+- A real Keep on 0.4.34 that the board's look moves on a machine: the unit cases of decision 7 make its record by this release's Keep, put in the form of 0.4.34.
