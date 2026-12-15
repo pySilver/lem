@@ -6,25 +6,22 @@ of the questions on the thing (`stages/interview.md`, step 2), while `directions
 SLUG`. Only a task that runs with him, on the standard track with an interview, reaches it.
 
 A version is `mockup-N.html`, a page of the outcome with made-up data, which he tries and notes.
-His notes give the next version, and the round ends at his "it is right" or his "cancel the task",
-with no limit on its rounds: he ends them. You make each version yourself and read no code for it:
-what the product shows today comes from `scout.md`. The task stays `shaping` with the interview's
-hold, and the interview's span stays open, so the round's minutes count as the interview's: write
-no state, hold or span for it.
+His "Change it" with his notes on its card gives the next version, and the round ends at his "it
+is right" or his "cancel the task", with no limit on its rounds: he ends them. You make each
+version yourself and read no code for it: what the product shows today comes from `scout.md`. The
+task stays `shaping` with the interview's hold, and the interview's span stays open, so the
+round's minutes count as the interview's: write no state, hold or span for it.
 
 1. **Where it stands.** Read `lem ask show SLUG` and the task directory first:
    - `directions.md` holds the line `The approved mockup:`, or `lem decisions list SLUG` holds
      the decision "the mockup round" with "no mockup" (step 2): the round ended. Go on at the
      questions on the thing (`stages/interview.md`, step 2);
    - `lem ask show` lists a reply to a version's ask, or a version's ask that still waits: take
-     each reply as `ask-owner` says, and act on his answer at step 4; with none, wait for his
-     answer;
-   - `lem ask show` lists the highest version's ask with his `answer`, and `interview-notes.md`
-     holds none of its `note` (a session before you stopped after the take): act on that answer
-     at step 4, its `note` his notes;
-   - a version, the highest N, whose notes `interview-notes.md` holds: he answered "Change it".
-     Step 2, for version N + 1;
-   - a version with no notes there and no ask: it was never put. Step 3;
+     each reply as `ask-owner` says; with no answer recorded, wait for his answer on its card;
+   - `lem ask show` lists the highest version's ask with his `answer`, and its `note`, his notes:
+     that is his answer. Act on it at step 4; a session before you may have stopped inside step 4,
+     so write each line of it that the files do not hold yet, and none twice;
+   - a version with no ask: it was never put. Step 3;
    - no version: step 2, for version 1.
 2. **Make the version.** `load-skill` of plannotator-visual-explainer, its part "Mockups": a
    screen in HTML and CSS, never a description of one. Write it as `mockup-N.html` at the top of
@@ -53,12 +50,10 @@ no state, hold or span for it.
 3. **Put it to him.** Write the ask as `mockup-N-ask.md` in the task directory and put it through
    `ask-owner` with the version, which gives the command, its refusals and its one place: a talk's
    page, the task's thread in his Inbox with the version attached, shown over this session and on
-   his phone. The put of version N + 1 waits for his words on version N: it is refused while that
-   one still waits (`mockup-waits`), and while a reply of his after its answer is unread
-   (`mockup-reply-unread`). Run its fix: take the reply, write his words into `interview-notes.md`,
-   make them part of version N + 1, and put again. It is one block, its options exactly these three labels, with no explainer: the
-   version is its picture. Lem's guess is "It is right" when the version shows each step of his ask
-   and takes each note of his; its `Why:` names them:
+   his phone. The put of version N + 1 waits for his answer on version N: it is refused while that
+   one still waits (`mockup-waits`). It is one block, its options exactly these three labels, with
+   no explainer: the version is its picture. Lem's guess is "It is right" when the version shows
+   each step of his ask and takes each note of his; its `Why:` names them:
 
    ```
    # Is the mockup of refund-confirm right?
@@ -66,7 +61,7 @@ no state, hold or span for it.
    :::question
    Is the mockup right? mockup-2.html
 
-   Click it, and note on it; your notes with no pick are "Change it".
+   Click it; pick one answer on this card, with your notes in the same reply.
 
    1. You click "Refund 30 EUR" on order 1042.
    2. The confirm asks "Refund 30 EUR to Anna?".
@@ -82,14 +77,15 @@ no state, hold or span for it.
    ```
 
    While it waits, the questions on the thing wait too.
-4. **His answer**, on the page, in his Inbox or typed here, as `ask-owner` takes it: his pick,
-   or your read of his words, one line with his words and the option they plainly pick. His notes
-   are the `note` of his answer in `took` (`recorded`), each of his words on the version once, in
-   their order: write them as below, once.
-   - **"Change it"**, also his notes with no pick: write each note into `interview-notes.md` as it
-     comes, in his words, one line each, with the version and the part it sits on
-     (`mockup-1.html, on "Refund 30 EUR?": "name the customer"`). Then step 2, for the next
-     version. Each version stays in the task's folder; at the cleanup only the approved one stays.
+4. **His answer** is his pick on the version's card in his Inbox, as `ask-owner` takes it: the
+   `answer` of `took` (`recorded`), and his notes in the same reply as its `note`. Nothing else
+   answers a version: for any other reply `took` says in `unread` what you tell him, in one line,
+   and his words typed here are refused (`mockup-card`), since the one exception of his typed
+   words does not hold for a version. Write each line below once:
+   - **"Change it"**: write each note into `interview-notes.md`, in his words, one line each, with
+     the version and the part it sits on (`mockup-1.html, on "Refund 30 EUR?": "name the
+     customer"`). Then step 2, for the next version. Each version stays in the task's folder; at
+     the cleanup only the approved one stays.
    - **"It is right"**: write the line ``- The approved mockup: `mockup-N.html` (his "it is
      right")`` into `directions.md`, and the line `mockup: mockup-N.html` into `brief.md`, each a
      name relative to the task's folder, so that a resume and a split carry it. His notes beside it
@@ -99,7 +95,6 @@ no state, hold or span for it.
    - **"Cancel the task"**: his drop (`stages/correct.md`, "drop"), `lem task move SLUG dropped
      --line "cancel the task, his answer on mockup-N.html"`, his notes in it when he gave any.
      Nothing is built.
-   - **His words after the answer**, typed here (the take says "answered before") or in a reply
-     listed for that version (`took.notes`): his notes on the next version, written as for "Change
-     it"; after "It is right" they are for the criteria. His plain "Cancel the task" among them is
-     his drop, as above.
+
+   A reply of his after the answer is no note on that version: his next notes go on the next
+   version's card, and after "It is right" or "Cancel the task" the round is over.

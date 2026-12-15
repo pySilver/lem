@@ -43,9 +43,10 @@ After you approve the criteria, check the Inbox for questions.
 If you choose a mockup in [the interview](flow.md#the-standard-track), Lem makes one before the criteria.
 A mockup is a page of the result with demo data, marked “Mockup, not the product.”
 Lem puts it in the task’s Inbox thread. On the Mac, the thread opens over the session.
-Try it and write notes on its parts. Then choose one answer.
+Try it and write notes on its parts. Then choose one answer on its card, and send your notes in the same reply.
+Answer only on the card. Lem does not record notes without an answer, or words that you type in the session.
 
-- **Change it** with your notes. Lem makes the next version. Notes without an answer also count as **Change it**.
+- **Change it** with your notes. Lem makes the next version. **Change it** without a note is not an answer.
 - **It is right** starts the interview questions. They ask only what the mockup does not show.
   Lem writes the criteria from the mockup and your notes.
 - **Cancel the task** ends the task. Lem builds nothing.
