@@ -1,14 +1,14 @@
 # The board
 
-Type `/lem serve` for the board’s address. Check **Waits for you** for questions.
+Type `/lem serve` to get the board’s address. Open **Waits for you** to see where to answer.
 
 ## Open it
 
-On the same Mac, open `http://127.0.0.1:4536/`. Choose a repository. Click a task for its panel.
-`/laptop/shop/tasks/gift-note` names the computer, repository and task.
+On the same Mac, open `http://127.0.0.1:4536/`. Choose a repository. Click a task to open its panel.
+The address `/laptop/shop/tasks/gift-note` names the computer, repository and task.
 
-`lem serve list` shows repository paths. `lem serve remove <folder>` removes only the list entry.
-Your next `lem` command there restores it.
+Run `lem serve list` for repository paths. Run `lem serve remove <folder>` to remove a repository from the list.
+You keep the files. Your next `lem` command in that repository adds it again.
 
 The board refreshes itself. It uses agterm’s theme or, in a browser, your system’s light or dark mode.
 
