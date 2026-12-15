@@ -7,8 +7,8 @@ A pass names the path of its item before the item exists: the owner's Keep write
 gives in a `passed` or a `dropped` entry is taken, whether a file is there or not. The Keep writes
 into the backlog folder of the checkout, `docs/backlog`, the one place the board counts, so a kept
 item is an ordinary item of the backlog (`docs/plans/2026-12-14-backlog-counts-only-its-folder.md`,
-decision 4). A pass that an earlier build recorded names `.lem/state/backlog/NAME`: its Keep writes
-`NAME` into the backlog folder all the same (`kept_path`).
+decision 4). A pass's record names `.lem/state/backlog/NAME`, the path the release before reads
+(`planning.py`): its Keep writes `NAME` into the backlog folder all the same (`kept_path`).
 """
 
 import re
