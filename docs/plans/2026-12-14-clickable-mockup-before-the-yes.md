@@ -43,7 +43,7 @@ Size: full, because the interview gets a new round, the criteria page and the br
    - no test: what the owner sees on the criteria page (the explainer, then the approved version, then the questions with the Esc line), no topic: his yes to the criteria is still his own pick on that page, the criteria are written from the mockup by a stage rule (`skills/lem/stages/interview.md`, step 4), whose test is a real task, and the form of that review is shown by the picture of task 1 (b) in `media/` of the task's folder (`proof-b-explainer-first-note-on-the-confirm.png`).
 7. The approved mockup is a file of the task that stays after the task ends and that the board lists: after the merge and the cleanup of the Update task, `mockup-2.html` is still in its folder, and the board's Artifacts tab shows it. A task folder that the release before wrote still reads in this release, and one this release writes still reads in the release before.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_young_cut.py::test_the_approved_mockup_stays_at_each_cut_and_the_earlier_versions_go` in `tests/unit/store/test_young_cut.py`
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_mockup_read_by_release.py` in `tests/contract/test_mockup_read_by_release.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_mockup_read_by_release.py` in `tests/contract/test_mockup_read_by_release.py` and `tests/unit/store/before_tree.py`
 8. The lead's brief and each builder's brief name the approved mockup by its path as the design input, and the merge agent reads it as what the owner saw before the build: the builder of the confirm reads `mockup-2.html`. The mockup is never evidence: it is never in `media/`, a report, the pull request or its explainer page.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_facts.py::test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar` in `tests/unit/landing/test_merge_facts.py`
 9. A task on the fast track, an autonomous task and a task with no interview get no mockup and no mockup question: "fix the typo in the README" on the fast track and the night's task "the board's Update button" both run as today.
@@ -63,9 +63,9 @@ flowchart TD
   C --> D
   D -->|"no mockup, or Lem cannot show it"| Q["The questions on the thing"]
   D -->|"clickable or a quick look"| M["Lem makes mockup-N.html"]
-  M --> R["He clicks it in a review over the session"]
-  R --> S{"His answer"}
-  S -->|"notes"| M
+  M --> R["He clicks it on its card in his Inbox, shown over the session"]
+  R --> S{"His choice on its card"}
+  S -->|"change it, with his notes"| M
   S -->|"it is right"| T["directions.md names the approved file"]
   S -->|"cancel the task"| X["The task is dropped"]
   T --> Q
@@ -131,7 +131,7 @@ The rules two tasks share:
    the Inbox thread of a test task, with the HTML file attached to a message, opens it with its
    scripts running and takes a note on it, in the agterm overlay and at the phone widths 375, 390
    and 430, and whether a reply with a note on the version and no pick leaves the question open
-   in the Inbox (task 2's withdrawal rests on it). Every Inbox of the proof is a private one, of a data folder of its own with its
+   in the Inbox (task 2's first reading rested on it). Every Inbox of the proof is a private one, of a data folder of its own with its
    connection off, as `tests/contract/plannotator_program.py:Program.inbox` starts one, never the
    owner's Inbox, which would send his phone a push that no later step takes back. The earlier
    probe ran (a) in a headless Chrome only (`grilling/probe-listener.log` of the task's folder).
@@ -152,28 +152,20 @@ The rules two tasks share:
    Mac shows that thread over the session, as for each talk's page today (path A of decision 1;
    path B is the breaker's option of task 1, and no part of this build). The question's options
    are "Change it", "It is right" and "Cancel the task". **The end of a version's ask has its own
-   reading**, as the criteria's has (`src/lem/app/asks/criteria_took.py`): notes on the version
-   with no pick read as "Change it" with those notes, in the page's end and in a reply of the
-   Inbox alike, where today a note with no pick ends nothing (`model/asks/page_read.py:read_page`
-   gives `NO_PART`, which `app/asks/page_took.py:questions` refuses; `model/asks/picked.py:pick_of`
-   and `answer_owes.py:owes` leave the question open); a pick of "It is right" or "Cancel the
-   task" is that answer, with any notes beside it; a pick of "Change it" with no note on the
-   version is no answer, and the question stays open. When Lem takes a reply of the Inbox with
-   notes and no pick as "Change it" and task 1 (c) showed that the Inbox leaves such a question
-   open, Lem withdraws that version's question in the Inbox, as it withdraws one it took from
-   elsewhere (`model/asks/answer_owes.py:withdrawal_of` owes none for an Inbox answer today), so no
-   old question stays answerable beside the next version (the ladder's pick on question 5,
-   decision 14 of the record). Each of the three answers the ask, so no
-   version's ask still waits and `record_files.ask_files` keeps no earlier version at the cleanup.
-   His notes come back in `took`, each with the part of the mockup it sits on, and the next
-   version is a new ask. Files expected: `src/lem/records/asks.py`, `src/lem/cli/ask/put.py`,
-   `src/lem/app/asks/put.py`, `src/lem/app/asks/page_start.py`, a new module beside
-   `src/lem/app/asks/explainer_checks.py` for the shared check, a new module of
-   `src/lem/model/asks/` for the reading of a version's end, which `page_took.py` and the Inbox's
-   reading of a reply call. Cases: the put of `mockup-1.html` with no mark is refused; the put of
-   a marked one keeps `mockup` and attaches the file; an end with the note "name the version" and
-   no pick reads as "Change it" with that note, on the page and in the Inbox, and closes the ask;
-   "Change it" with no note is no answer.
+   reading**, as the criteria's has (`src/lem/app/asks/criteria_took.py`), by the one way in of
+   "His answer on a version: one way in" below, which replaced this task's first reading after
+   round 6 of the landing: his pick on the version's card in the Inbox, with his notes in the same
+   reply, is his answer; "It is right" or "Cancel the task" with any notes beside it, and "Change
+   it" only with his notes. Everything else records nothing, and the take says where he answers.
+   The Inbox closes the card at his send, so his answer owes no withdrawal there. Each of the
+   three answers the ask, so no version's ask still waits and `record_files.ask_files` keeps no
+   earlier version at the cleanup. His notes come back in `took`, each with the part of the
+   mockup it sits on, and the next version is a new ask. Files expected: `src/lem/records/asks.py`,
+   `src/lem/cli/ask/put.py`, `src/lem/app/asks/put.py`, `src/lem/app/asks/page_start.py`, a new
+   module beside `src/lem/app/asks/explainer_checks.py` for the shared check, a new module of
+   `src/lem/model/asks/` for the reading of a version's end, which the Inbox's reading of a reply
+   calls. Cases: the put of `mockup-1.html` with no mark is refused; the put of a marked one keeps
+   `mockup` and attaches the file; and the cases of "His answer on a version: one way in".
    Tests after: the reading's case is a unit case of its function (criterion 5's test line).
 3. **The criteria page shows the approved mockup.** Serves criterion 6. `lem ask put SLUG
    --criteria --explainer NAME --mockup NAME` keeps `mockup` on the criteria's ask, and its page
@@ -308,100 +300,53 @@ The rules two tasks share:
    path would name the dropped task's. The ladder's pick on question 10 (decision 13 of the
    record), which replaces the record's decision 9.
 
-## His answer on a version, way by way
+## His answer on a version: one way in
 
-The repair after round 5 of the landing (the owner's Repair, `repair-5.md` of the task): rounds 3,
-4 and 5 each found one more path where his words on a version were lost or read as the wrong
-answer, since each path read his words on its own. One rule now holds for every way, and this
-table is its check. It changes no criterion's words.
+The repair after round 6 of the landing (the owner's Repair, and his pick "Cut to one way in, then
+land", `repair-6.md` of the task). Rounds 3 to 6 each found one more path where his words on a
+version were lost or read as the wrong answer. The cause was one: the version's card closes at his
+first answer while he can still add notes, so each later note went down a side path of its own
+code (`.claude/reviews/2026-12-15/mockup-roots/report.md`). The cut keeps one way in and removes
+the side paths; criterion 5 says it, in narrower words for his yes.
 
-**The rule.** Lem's code records an answer on a version by itself only from his pick in the
-Inbox's own record of its question: "It is right" or "Cancel the task", or "Change it" when his
-words came with it (in the answer's box, or in the reply that sent it). His words on the version
-go beside the pick as its note, each once, in the order the Inbox took them. His words with no
-pick, or after his bare "Change it" or his skip, decide nothing by themselves: Lem's code cannot
-tell that "looks good" means "It is right". The session reads them, and takes them with the
-option they plainly pick (`--pick LABEL`), with "Change it" when they pick none (his notes), or
-with no answer when they ask a question back, which the session answers, or say "change it" with
-nothing to change, for which the session asks his notes (`--no-answer` for words in the Inbox,
-nothing to run for words typed here). His words after Lem took the version's answer
-are notes on the next version, and the put of the next version waits for them.
+**The rule.** He answers a version only on its card in his Inbox, shown over the session at the
+Mac as before: one choice, "Change it", "It is right" or "Cancel the task", with his notes in the
+same reply, in the answer's box or on the attached version. "Change it" needs a note.
+`lem ask took --inbox` reads that reply once and records the choice with its notes in one write,
+before the next version is made (`app/asks/took_version.py`). Everything else is no answer: Lem
+records nothing and says in one line where he answers, and each such reply is read once (the take
+hands it). His words typed in the session are refused (`mockup-card`): the one exception, for a
+version, to "his words typed in the session answer too" (`skills/lem/SKILL.md`), which
+`ask-owner` and `stages/mockup.md` state. No reply after his answer is a note on that version: the
+next version's card takes his next notes, and after "It is right" or "Cancel the task" the round
+is over. The put of the next version is refused while the version before waits (`mockup-waits`).
 
-The outcomes, by their letters in the table:
+| His act on version N | What Lem records | What the session does |
+|---|---|---|
+| "Change it" with notes on the card | "Change it" with those notes | writes the notes into `interview-notes.md`, makes version N + 1 |
+| "It is right", with notes or none | "It is right" with any notes | the approved line, then the questions on the thing |
+| "Cancel the task", with notes or none | "Cancel the task" with any notes | his drop |
+| "Change it" with no note, words under Other, or a skip, sent on the card | nothing; the Inbox closed the card | closes the ask, puts version N again, tells him in one line to answer on the new card |
+| a reply with words and no choice while the card waits | nothing | tells him in one line to answer on the card |
+| words typed in the session | nothing (`mockup-card`) | tells him in one line to answer on the card |
+| a reply after his answer | nothing, and no ask lists it | nothing |
 
-- **P**, his pick: recorded with his words beside it. `lem ask took --inbox` (`took_version.py`).
-- **S**, the session's read: Lem records nothing, and `took` gives his words in `unread` with
-  the line `lem ask took SLUG --inbox REPLY --question ASK/1 --pick LABEL` or `--no-answer`; his
-  replies stay unhandled until that take, so `lem ask show` lists them.
-- **T**, typed here: `lem ask took SLUG --typed "HIS WORDS" --question ASK/1`, as they are for his
-  notes ("Change it" with them), or with `--pick LABEL` when they plainly pick an option; his words
-  stay the proof of his word and are the note. Nothing is run for a question back.
-- **R**, no answer yet: his bare "Change it", or his skip, records nothing; `took` tells the
-  session (`unread`), which asks him in one line for his notes. His later words are S in the
-  Inbox and T typed here, and the typed take keeps the Inbox reply of that pick, with no
-  withdrawal, since the Inbox closed the question at it.
-- **N**, words after the answer: the version's ask no longer waits, so his words are notes on the
-  next version (for the criteria after "It is right"; in the drop's line after "Cancel the task").
-  From the Inbox: the reply is listed for that version (`late_listed.version_words`), wakes the
-  session, and the take records nothing, gives them in `took.notes` and hands the reply. Typed
-  here: the take says the answer on record ("answered before") and records nothing. The session
-  writes them into `interview-notes.md`; his plain "Cancel the task" among them is his drop.
-- **W**, his Inbox words come first: a typed take is refused (`inbox-answer-first`) while the
-  Inbox holds his sent answer or a reply with his words that no take read; its fix takes those
-  first, then the typed take is N.
-- **0**: nothing to take; the version still waits.
+A session that starts after the take reads his answer and its note in `lem ask show` (step 1 of
+`stages/mockup.md`), and a retry of the next version's send changes neither.
 
-| Way | 1 note | 2 "it is right" words | 3 "cancel" words | 4 pick and a note against it | 5 second note | 6 bare "Change it" | 7 question back | 8 skip or empty |
-|---|---|---|---|---|---|---|---|---|
-| A page over the session | as B-D | as B-D | as B-D | as B-D | as B-D | as B-D | as B-D | as B-D |
-| B Inbox pick | S | P (picked), S (words) | P (picked), S (words) | P | P (before the take), N (after) | R | P (with a pick), S (none) | R (skip) |
-| C Inbox reply, no pick | S | S | S | S | S (both, in order), N (after) | S, `--no-answer`, and he is asked for his notes | S | 0 |
-| D feedback on the file | S | S | S | P (pick in that reply) | S (both, in order), N (after) | S | S | 0 |
-| E reply after the answer | N | N | N | N | N | N | N | 0 |
-| F typed here | T | T | T | T | N | refused `mockup-notes` | nothing | nothing |
-| G typed after his bare "Change it" | T | T | T | T | N | refused `mockup-notes` | nothing | nothing |
-| H moved from the session | cannot occur | | | | | | | |
-| I on an old version's card | S (on the version that waits) | S | S | cannot occur (pick) | S | cannot occur | S | cannot occur |
-| J two ways at once | W | W | W | W | W | W | W | W |
+The side paths removed, each with what holds its case now: the typed path of a version
+(`took_typed.py`, `mockup_end.label_of`, the typed parts of `inbox_first.py`), by the
+`mockup-card` refusal; the session's read of his words (`--pick`, `--no-answer`,
+`model/asks/mockup_words.py`), by the line that says where he answers; the late-note fold
+(`late_listed.version_words`, `mockup-reply-unread`), by the rule that no reply after his answer
+is a note; and the page's reading of a version (`mockup_end.on_page`), which no path reached.
 
-Cells that cannot occur, each in one line:
-
-- **A**: a version's ask is a page, so it is placed in the Inbox (`place.ask_place_of`), and
-  `lem ask page` shows its thread over the session (`thread_page.py`): a click there is an Inbox
-  answer, rows B to D, and no annotate page of a version is ever read (`page_took.py`).
-- **H**: a move carries only the open questions of asks placed in the session
-  (`model/asks/moved.py`), and a version's ask is placed in the Inbox from its put; away from the
-  Mac he answers the same thread, rows B to E.
-- **I**, a pick, a bare "Change it" or a skip on an old card: the Inbox takes no answer on a
-  question it closed at his send or that Lem withdrew. While a withdrawal is still due, his pick
-  there is a late answer, which records nothing and says the answer on record (`late.py`).
-- **E8**: the card is closed at the answer, so no skip; an empty reply holds no words and is not
-  listed.
-
-What each outcome gives on each check:
-
-| Check | P | S | T | R | N | W |
-|---|---|---|---|---|---|---|
-| the answer Lem records | his pick | the session's `--pick`, or none | the session's read | none | none (the first stands) | the Inbox's first |
-| every note reaches the next version, in order, none twice | the answer's note, in the order the Inbox took his replies | folded into the note of the `--pick` take; kept in his unhandled replies until then | the note is his words | his later words, S or T | `took.notes` once; the reply is handled | as the Inbox's, then N |
-| the old card closes | the Inbox closed it at his send | withdrawn at the `--pick` take when the Inbox holds it open | withdrawn, or none owed after R | closed at his send | closed before | as the Inbox's |
-| the session wakes | the ask waits (`late_listed.owed`) | the ask waits | it is typed here | the ask waits | `version_words` lists the reply | the ask waits |
-| "it is right" goes on with the last version | step 4 names the answered ask's `mockup`, which `lem ask show` lists | after the take, as P | as P | no | names the version already approved | as P |
-| "cancel the task" ends the task | step 4's drop | after the take, as P | as P | no | his plain "cancel" among the notes is his drop | as P |
-| a hand-over keeps the notes | `lem ask show` lists the answer and its note (step 1) | `lem ask show` lists his replies | as P | the reply stays listed | the reply stays listed until the take | as the Inbox's |
-
-The put of the next version (`lem ask put --mockup`) is refused while the version before still
-waits (`mockup-waits`), or while a reply of his with his words after it was listed for it and no
-take read it (`mockup-reply-unread`, row E): its fix takes that reply, writes his words into
-`interview-notes.md` and the next version, then puts again (`stages/mockup.md`, step 2).
-
-The unit cases, one or more for each row of a way that occurs, in `tests/unit/asks/test_mockup_end.py`:
-B (a pick with a note against it; a bare "Change it", then words in a reply; a skip, then typed
-notes), C (words with no pick: the session's read, `--pick` and `--no-answer`), D (the feedback on
-the file), E (the gap: the put refused, then passes, with the reply's words in the notes), F (typed
-words with `--pick`), G (typed words after a bare "Change it" with `--pick`), I (a reply on the old
-version's file counts for the version that waits alone), J (an Inbox pick, then the typed line),
-and the hand-over (`lem ask show` lists the answer and its note). Row A's cells are rows B to D's.
+The unit cases, in `tests/unit/asks/test_mockup_end.py`: his choice with his notes in the same
+reply ("Change it", and "It is right" with a note against it); "Change it" with no note, words
+under Other and a skip, sent on the card (nothing recorded, the version put again, then
+answered); words with no choice in two replies, "looks good" and "Cancel the task", then his pick,
+which stands with its own reply's notes alone; typed words refused with the line, also after his
+question back; no reply after "It is right" counts; Astra's restart; Astra's retry.
 
 ## What it will not verify
 
@@ -504,7 +449,9 @@ the record, `lem decisions list clickable-mockup-before-the-yes`):
   (b) proved (`stages/build.md`, step 2, puts the chart above the prose).
 - question 5, decision 14: notes with no pick read as "Change it"; "Change it" with no note is no
   answer; Lem withdraws the version's Inbox question when the Inbox left it open, which task 1
-  (c) checks on the private Inbox (criterion 5). Tasks 1 and 2.
+  (c) checks on the private Inbox (criterion 5). Tasks 1 and 2. The owner's pick after round 6 of
+  the landing, "Cut to one way in, then land", replaced it: notes with no pick are no answer, and
+  no withdrawal is owed ("His answer on a version: one way in").
 - question 10, decision 13: `brief.md` gets the relative line `mockup: mockup-N.html`, and a
   resume carries only the approved version (criterion 8, pick 7a). Decision 5, tasks 4 and 5.
 - question 11, decision 11: the fixed brief of `stages/land.md` gains `mockup: PATH` (criterion
