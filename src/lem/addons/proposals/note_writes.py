@@ -3,12 +3,13 @@
 
 The line a note marks names its proposal by the nearest Lem heading at or above it
 (`told_files.proposal_at`, the plan of 2026-12-05, decision 10), and the proposal finds its item
-by the item's `proposals` front matter, never by its file name. A note on a refuted proposal with
-no item, as each one is now, is kept outside the backlog (`refuted_notes.py`), so it is not lost
-when the reply is taken. A note on no proposal, on an item that is gone (dropped, or its task
-landed), or on an item a task that has not ended started from, is written nowhere and said with
-why. A note whose identity the item holds already is not written again. Then each reply read is
-taken in `notes.json` (`notes_store.py`).
+by the item's `proposals` front matter, never by its file name: an item of the backlog folder,
+where the owner's Keep writes one, or a reviewer's item that is no copy of a kept item
+(`noted_items.py`). A note on a refuted proposal with no item, as each one is now, is kept outside
+the backlog (`refuted_notes.py`), so it is not lost when the reply is taken. A note on no
+proposal, on an item that is gone (dropped, or its task landed), or on an item a task that has not
+ended started from, is written nowhere and said with why. A note whose identity the item holds
+already is not written again. Then each reply read is taken in `notes.json` (`notes_store.py`).
 """
 
 from dataclasses import dataclass
@@ -16,15 +17,14 @@ from typing import TYPE_CHECKING
 
 from lem.addons.proposals import (
     days,
-    item_files,
     names,
     note_items,
+    noted_items,
     notes_store,
     refuted_notes,
     told_files,
 )
 from lem.kernel import files
-from lem.store import reviewer_items
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -49,8 +49,9 @@ class Replied:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Shelf:
-    """The reviewer's items as the lock holds them: each one's head, the task that started
-    from each one held, the day the notes are taken, and the state folder of the records."""
+    """The items as the lock holds them, of the backlog folder and the reviewer's: each one's
+    head, the task that started from each one held, by its path from the checkout, the day the
+    notes are taken, and the state folder of the records."""
 
     heads: dict[Path, heads.Head]
     held: dict[str, str]
@@ -70,13 +71,19 @@ class Shelf:
         path = self.item_of(proposal)
         if path is None:
             return self.gone(named, made)
-        task = self.held.get(item_files.recorded(path.name))
+        return self.into(path, named, made)
+
+    def into(self, path: Path, named: str, made: note_items.ItemNote) -> Said:
+        """Write the note `made`, called `named`, into the item at `path`, unless a task that
+        has not ended started from that item."""
+        where = noted_items.place_of(self.state, path)
+        task = self.held.get(where)
         if task is not None:
             return (
                 False,
-                f"{named}: the task {task} started from the item of {proposal}",
+                f"{named}: the task {task} started from the item of {made.proposal}",
             )
-        return kept(path, made)
+        return kept(path, made, where)
 
     def gone(self, named: str, made: note_items.ItemNote) -> Said:
         """The note `made` on a proposal with no item: kept outside the backlog when its
@@ -117,11 +124,11 @@ def refuted(state: Path, proposal: str) -> bool:
     return any(entry.number == found.number for entry in record.refuted)
 
 
-def kept(path: Path, note: note_items.ItemNote) -> Said:
-    """Write `note` into the item at `path` unless the item holds it already."""
+def kept(path: Path, note: note_items.ItemNote, where: str) -> Said:
+    """Write `note` into the item at `path`, `where` from the checkout, unless the item holds
+    it already."""
     text = path.read_text(encoding="utf-8")
     held = set(map(note_items.identity, note_items.notes_in(text)))
-    where = item_files.recorded(path.name)
     if note_items.identity(note) in held:
         return False, f"{note.proposal}: the note is in {where} already"
     files.write_whole(path, note_items.with_note(text, note).encode())
@@ -132,11 +139,11 @@ def kept(path: Path, note: note_items.ItemNote) -> Said:
 
 
 def shelf_of(state: Path, today: dt.date, *, noting: bool) -> Shelf:
-    """The reviewer's items of `state` with their heads and, when a note is to be written,
-    the tasks that started from them."""
-    claims = item_files.claims_of(state) if noting else ()
+    """The items of the backlog folder and the reviewer's of `state` with their heads and,
+    when a note is to be written, the tasks that started from them."""
+    claims = noted_items.holders(state) if noting else ()
     return Shelf(
-        heads=item_files.backlog_heads(state / reviewer_items.BACKLOG),
+        heads=noted_items.item_heads(state),
         held={path: task.slug for path, task in claims},
         today=today,
         state=state,

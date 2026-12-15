@@ -116,7 +116,7 @@ def act(context: Context) -> object:
         if record is None:
             return context.world.pull
     record = merge_text.edited(context, record)
-    removed(context.workspace, record)
+    removed(context, record)
     change = partial(finished, left=followed(context), now=context.world.now)
     record = context.write(record, change)
     return record.landing.merged if record.landing else None
