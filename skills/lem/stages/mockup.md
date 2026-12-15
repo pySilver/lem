@@ -19,6 +19,9 @@ no state, hold or span for it.
    - `lem ask show` lists a reply to a version's ask, or a version's ask that still waits: take
      each reply as `ask-owner` says, and act on his answer at step 4; with none, wait for his
      answer;
+   - `lem ask show` lists the highest version's ask with his `answer`, and `interview-notes.md`
+     holds none of its `note` (a session before you stopped after the take): act on that answer
+     at step 4, its `note` his notes;
    - a version, the highest N, whose notes `interview-notes.md` holds: he answered "Change it".
      Step 2, for version N + 1;
    - a version with no notes there and no ask: it was never put. Step 3;
@@ -50,7 +53,10 @@ no state, hold or span for it.
 3. **Put it to him.** Write the ask as `mockup-N-ask.md` in the task directory and put it through
    `ask-owner` with the version, which gives the command, its refusals and its one place: a talk's
    page, the task's thread in his Inbox with the version attached, shown over this session and on
-   his phone. It is one block, its options exactly these three labels, with no explainer: the
+   his phone. The put of version N + 1 waits for his words on version N: it is refused while that
+   one still waits (`mockup-waits`), and while a reply of his after its answer is unread
+   (`mockup-reply-unread`). Run its fix: take the reply, write his words into `interview-notes.md`,
+   make them part of version N + 1, and put again. It is one block, its options exactly these three labels, with no explainer: the
    version is its picture. Lem's guess is "It is right" when the version shows each step of his ask
    and takes each note of his; its `Why:` names them:
 
@@ -76,7 +82,10 @@ no state, hold or span for it.
    ```
 
    While it waits, the questions on the thing wait too.
-4. **His answer**, on the page, in his Inbox or typed here, as `ask-owner` takes it:
+4. **His answer**, on the page, in his Inbox or typed here, as `ask-owner` takes it: his pick,
+   or your read of his words, one line with his words and the option they plainly pick. His notes
+   are the `note` of his answer in `took` (`recorded`), each of his words on the version once, in
+   their order: write them as below, once.
    - **"Change it"**, also his notes with no pick: write each note into `interview-notes.md` as it
      comes, in his words, one line each, with the version and the part it sits on
      (`mockup-1.html, on "Refund 30 EUR?": "name the customer"`). Then step 2, for the next
@@ -90,3 +99,7 @@ no state, hold or span for it.
    - **"Cancel the task"**: his drop (`stages/correct.md`, "drop"), `lem task move SLUG dropped
      --line "cancel the task, his answer on mockup-N.html"`, his notes in it when he gave any.
      Nothing is built.
+   - **His words after the answer**, typed here (the take says "answered before") or in a reply
+     listed for that version (`took.notes`): his notes on the next version, written as for "Change
+     it"; after "It is right" they are for the criteria. His plain "Cancel the task" among them is
+     his drop, as above.

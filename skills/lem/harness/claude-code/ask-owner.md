@@ -192,21 +192,32 @@ one place is the task's thread in his Inbox, with the version attached, which `l
 ID` shows over this session ("The page at the Mac"). There the version takes his first click at
 once, at the Mac and at a phone's width (Plannotator 0.29.31, at 375, 390 and 430 wide in a
 phone's emulation, task clickable-mockup-before-the-yes, 2026-12-14). Its answer has its own
-reading:
+reading. Lem takes by itself only his pick in the Inbox: "It is right" or "Cancel the task", or
+"Change it" with his notes in the same reply, each with his notes on the version beside it, each
+under the part it sits on (`Feedback on: "Refund 30 EUR?"`). Lem cannot tell what his other words
+mean ("looks good" is "It is right"), so you read them, wherever they come, and take them in one
+line, with his words as they are and your read beside them:
 
-- his notes on the version with no pick are "Change it" with those notes, and Lem withdraws the
-  question that the Inbox still holds open then;
-- a pick of "It is right" or "Cancel the task" is that answer, with his notes beside it;
-- a pick of "Change it" with no note is no answer, and the question still waits: `took` gives it
-  among the answers Lem could not read, and you say in one line, where he answered, that "Change
-  it" needs his notes on the version. His notes in a later reply there, or typed here with the
-  line that fault names, make it "Change it" with them; typed here, an option's label is that
-  answer, and "Change it" alone again is refused (`mockup-notes`).
+- words that plainly pick an option: that option's label, his other words its note, as `--pick
+  "It is right"` (and "Cancel the task, we don't need it" is `--pick "Cancel the task"`);
+- words that pick none: his notes, which are "Change it";
+- a question back ("why is it blue?"), or "change it" with nothing to change: answer him, or ask
+  him in one line for his notes, where he wrote; nothing is recorded, and the version still
+  waits.
 
-`took` gives his answer with his notes, each under the part of the version it sits on
-(`Feedback on: "Refund 30 EUR?"`). His words typed here take `lem ask took SLUG --typed "HIS
-WORDS" --question ASK/N` as they are: a label is that answer, "Change it" alone is refused
-(`mockup-notes`), and other words on the version are his notes, "Change it", with no question back.
+From the Inbox, his words with no pick, after his bare "Change it" or after his skip, record
+nothing: `took` gives them in `unread`, and their reply stays listed until you take them with `lem
+ask took SLUG --inbox REPLY_ID --question ASK/1 --pick "LABEL"` (`"Change it"` for his notes), or
+`--no-answer` for a question back, with the line it gives. Lem then withdraws the question the
+Inbox still holds open. Typed here: `lem ask took SLUG --typed "HIS WORDS" --question ASK/1`, as
+they are for his notes, with `--pick "LABEL"` when they plainly pick an option; for a question back
+run nothing. His bare "Change it" or his skip in the Inbox records nothing, and `took` says so in
+`unread`: ask him in one line for his notes. "Change it" alone, typed or read, is refused
+(`mockup-notes`).
+
+His words after Lem took the version's answer ("answered before" typed here, or `took.notes` of a
+reply listed for that version) are notes on the next version: `stages/mockup.md`, step 4, says
+where they go.
 
 **Past his yes** (his criteria approved, the task out of its shape) a page in his Inbox holds the
 whole picture, and `lem ask put` refuses one that lacks a part: a line `Agreed: ...` with the

@@ -12,14 +12,14 @@ then a second answer, which records nothing and says which one stands (`moved_sa
 criteria's typed yes or No reads the thread of each criteria's ask of the wait the Inbox took the
 same way, a moved ask that carries the criteria's question too (`model/asks/moved_criteria.py`).
 
-The one exception is his bare "Change it" on a version of the mockup (`Ask.mockup`), which
-the version's rule reads as no answer and the Inbox holds closed: his typed words are then read
-with that pick (`model/asks/mockup_end.py`, `typed`), so the notes he types in the session are
-taken, where a refusal would send him back to an Inbox answer that records nothing. And his
-reply with his own words and no pick after a version's message is his answer "Change it" by the
-version's rule (`mockup_end.read`), though the Inbox holds the question open with no sent answer:
-so his typed words wait for such a reply that no take handled too (`noted_reply`), after his
-bare "Change it" as well, and the refusal names that reply.
+The one exception is his bare "Change it" or his skip on a version of the mockup (`Ask.mockup`),
+which the version's rule reads as no answer and the Inbox holds closed: his typed words are then
+read with that pick, a skip read as a bare "Change it" (`model/asks/mockup_end.py`, `typed`), so
+the words he types in the session are taken, where a refusal would send him back to an Inbox
+answer that records nothing. And his reply with his own words and no pick after a version's
+message waits for the session's read (`app/asks/took_version.py`), though the Inbox holds the
+question open with no sent answer: so his typed words wait for such a reply that no take handled
+too (`noted_reply`), after his bare "Change it" as well, and the refusal names that reply.
 
 A line or the criteria of a talk that no move took have no receipt, so his typed words there read
 no thread and need no Inbox that runs; a talk's page has its receipt (`Ask.at_mac`), so his words
@@ -31,9 +31,9 @@ from typing import TYPE_CHECKING
 from lem.app.asks import inbox_read, replies
 from lem.kernel.errors import Refusal
 from lem.model.asks import criteria_asks, made, mockup_end, moved_criteria
+from lem.model.asks.picked import Pick
 
 if TYPE_CHECKING:
-    from lem.model.asks.picked import Pick
     from lem.ports.plannotator import Plannotator
     from lem.ports.plannotator_threads import Thread, ThreadQuestion
     from lem.records.asks import Ask, Question
@@ -68,10 +68,18 @@ def refusal(slug: str, key: str, reply: str | None) -> Refusal:
 
 
 def bare_change(ask: Ask, question: Question, found: ThreadQuestion) -> Pick | None:
-    """His sent answer `found` to the question of a version of the mockup, when it is his bare
-    "Change it", which answers nothing (`mockup_end.bare`); None for any other answer or ask."""
-    if ask.mockup is None or found.answer is None:
+    """His sent answer `found` to the question of a version of the mockup, when it answers
+    nothing: his bare "Change it" (`mockup_end.bare`), or his skip, read as a bare "Change it"
+    of the reply that sent it; None for any other answer or ask."""
+    if not mockup_end.is_version(ask) or found.answer is None:
         return None
+    if found.answer.skipped:
+        return Pick(
+            number=question.number,
+            picked=(mockup_end.CHANGE,),
+            words=mockup_end.CHANGE,
+            reply=found.sent_reply_id,
+        )
     said = inbox_read.said_of(found.answer)
     read = inbox_read.read_said(question, said, found.sent_reply_id, bare=False)
     pick = read.picks[0] if read.picks else None
@@ -80,9 +88,9 @@ def bare_change(ask: Ask, question: Question, found: ThreadQuestion) -> Pick | N
 
 def noted_reply(task: Task, thread: Thread, ask: Ask) -> str | None:
     """The first reply of the owner in `thread` after the message of the version `ask` shows
-    that no take of `ask` handled and that holds his own words, his answer "Change it" by the
-    version's rule; None for an ask of no version, or with no such reply."""
-    if ask.mockup is None or ask.receipt is None:
+    that no take of `ask` handled and that holds his own words, which wait for the session's
+    read; None for an ask of no version, or with no such reply."""
+    if not mockup_end.is_version(ask) or ask.receipt is None:
         return None
     after = replies.owners_after(thread, ask.receipt.message_id, task.heard)
     return next(

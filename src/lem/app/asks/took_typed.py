@@ -6,9 +6,11 @@ command line checks the proof of his word before this take (`cli/ask/took.py`).
 
 Words that are an option's label, its spaces and its case aside, record that pick. On a version of
 the mockup that waits, his words are read by the version's rule, as his answer in the Inbox is: a
-label, with a final period too, is that answer, his other words are his notes, which make "Change
+label, with a final period too, is that answer, and so is the option the session read in them
+(`--pick LABEL`), with his words as its note; his other words are his notes, which make "Change
 it" with them, and "Change it" alone is refused (`mockup-notes`), since it names nothing to change
-(`model/asks/mockup_end.py`). The first
+(`model/asks/mockup_end.py`, `model/asks/mockup_words.py`). `--pick` on any other question is
+refused (`mockup-pick`). The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
 each page of the ask that runs (of a talk's page in the Inbox, once no question of its ask
 waits); `--reply` names the reply his words came from, which the answer
@@ -31,10 +33,10 @@ refused with the key of the moved ask's question that carries it (`ask-moved`), 
 takes his words there and the first answer, wherever he gave it, is the one that stands. So his
 words typed in the session for a question of an ask the Inbox took read its thread once first,
 and are refused while the Inbox holds his sent answer to it (`inbox_first.py`), but his bare
-"Change it" on a version of the mockup: his typed words are read with that pick, his notes making
-it "Change it" with them, and recorded with no withdrawal owed, since the Inbox closed the question
-at his pick; "Change it" alone again is refused (`mockup-notes`), since it still names nothing to
-change (`model/asks/mockup_end.py`).
+"Change it" or his skip on a version of the mockup: his typed words are read with that pick, his
+notes making it "Change it" with them, and recorded with no withdrawal owed, since the Inbox
+closed the question at it; "Change it" alone again is refused (`mockup-notes`), since it still
+names nothing to change (`model/asks/mockup_end.py`).
 """
 
 from functools import partial
@@ -55,6 +57,7 @@ from lem.model.asks import (
     picked,
     typed_reply,
 )
+from lem.model.asks.mockup_words import labelled, pick_refused
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -139,18 +142,39 @@ def unnoted_refusal(ask: Ask, typed: Typed, slug: str) -> Refusal:
     )
 
 
+def version_pick(
+    ask: Ask, question: Question, typed: Typed, reply: str | None, slug: str
+) -> picked.Pick:
+    """His words `typed` on the version's `question`, from the Inbox reply `reply` when they came
+    from one: with the option the session read in them (`--pick`), that option with his words as
+    its note (`mockup_words.labelled`); else his words as they are, an option's label with a
+    final period too (`mockup_end.label_of`)."""
+    if typed.pick is None:
+        return pick_of(question, mockup_end.label_of(question, typed.words), reply)
+    found = labelled(question, typed.pick, typed.words, reply)
+    if found is None:
+        raise pick_refused(ask, typed.pick, typed.question, slug)
+    return found
+
+
 def read_of(
     ask: Ask, question: Question, typed: Typed, slug: str, reply: str | None
 ) -> picked.Pick:
     """His words `typed` as an answer to `question` of `ask`, from the Inbox reply `reply` when
     they came from one (`pick_of`), and on the version of the mockup `ask` shows, while
     `question` waits, read by the version's rule (`mockup_end.of_words`), as his answer in the
-    Inbox is, an option's label with a final period too (`mockup_end.label_of`). Refused when
-    they are "Change it" alone there, which names nothing to change."""
-    if ask.mockup is None or question.state != answering.OPEN:
+    Inbox is, with the option the session read in them (`version_pick`). Refused when they are
+    "Change it" alone there, which names nothing to change, and for `--pick` on any other
+    question."""
+    if not mockup_end.is_version(ask):
+        if typed.pick is not None:
+            raise pick_refused(ask, typed.pick, typed.question, slug)
         return pick_of(question, typed.words, reply)
-    words = mockup_end.label_of(question, typed.words)
-    taken = mockup_end.of_words(question, pick_of(question, words, reply))
+    if question.state != answering.OPEN:
+        return pick_of(question, typed.words, reply)
+    taken = mockup_end.of_words(
+        question, version_pick(ask, question, typed, reply, slug)
+    )
     if taken is None:
         raise unnoted_refusal(ask, typed, slug)
     return taken
@@ -218,13 +242,14 @@ def answered_first(
 
 
 def completed_of(ask: Ask, typed: Typed, slug: str, sent: picked.Pick) -> taking.Step:
-    """The step that records his typed words on the version's question, an option's label with
-    a final period too (`mockup_end.label_of`), read with his bare "Change it" `sent` in the
-    Inbox (`mockup_end.typed`); refused when they are "Change it" alone again, which still names
-    nothing to change."""
+    """The step that records his typed words on the version's question, with the option the
+    session read in them or as they are (`version_pick`), read with his bare "Change it" or his
+    skip `sent` in the Inbox (`mockup_end.typed`); refused when they are "Change it" alone
+    again, which still names nothing to change."""
     question = question_of(ask, typed.number, slug)
-    words = mockup_end.label_of(question, typed.words)
-    pick = mockup_end.typed(question, sent, pick_of(question, words))
+    pick = mockup_end.typed(
+        question, sent, version_pick(ask, question, typed, None, slug)
+    )
     if pick is None:
         raise unnoted_refusal(ask, typed, slug)
     return partial(mockup_end.completed, pick, clock.now())

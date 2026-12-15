@@ -26,6 +26,9 @@ question alone to the criteria's rule, and its other questions are taken as any 
 His words that ask for an explainer of the page record no answer: the take keeps the reply as read
 on that question, which still waits, hands the reply, and gives the question as one that asks for
 an explainer (`Took.explain`; `model/asks/explain_asked.py`).
+The ask of a version of the mockup takes his answer by the version's rule (`took_version.py`), with
+the session's read of his words that pick no option (`--question ASK/1` and `--pick LABEL` or
+`--no-answer`), which is refused for any other question.
 """
 
 from dataclasses import dataclass
@@ -34,10 +37,18 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread, taking
+from lem.app.asks import (
+    criteria_read,
+    criteria_took,
+    inbox_read,
+    inbox_thread,
+    taking,
+    took_version,
+)
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
+from lem.kernel.errors import Refusal
 from lem.model.asks import (
     answering,
     explain_asked,
@@ -51,14 +62,13 @@ from lem.store import places
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.model.asks import picked, unread
+    from lem.app.asks.took_out import Read
     from lem.ports.plannotator import Plannotator
     from lem.ports.plannotator_threads import ThreadMessage
     from lem.records.asks import Ask
+    from lem.records.record import Record
     from lem.records.task import Task
 
-# The Inbox's answers to an ask, and whether the Inbox still holds its question open.
-type Versioned = tuple[inbox_read.InboxRead, bool]
 # The Inbox's answers to an ask, and the step that records them.
 type Stepped = tuple[inbox_read.InboxRead, taking.Step]
 
@@ -67,13 +77,15 @@ type Stepped = tuple[inbox_read.InboxRead, taking.Step]
 class Taking:
     """A take of the owner's answers in the Inbox: the task, the port, his replies that no
     `took` handled, the moment the Inbox took each message of the task's threads, by its
-    id, which each answer keeps as the moment of the reply that sent it (`Answer.sent_at`), and
-    the task's record as the take read it."""
+    id, which each answer keeps as the moment of the reply that sent it (`Answer.sent_at`), the
+    task's record as the take read it, and the session's read of his words on a version of the
+    mockup (`--pick` or `--no-answer`), None with neither."""
 
     where: criteria_took.Where
     unhandled: inbox_thread.Replies
     taken_at: inbox_thread.Dates
     task: Task
+    given: Read | None = None
 
     def handled(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
         """The replies that come after the ask's message, which an answer of it handles, but
@@ -91,16 +103,6 @@ class Taking:
         handled = self.handled(ask, read)
         answered = taking.answered(picks, came, handled)
         return partial(explain_asked.step_with, answered, read.explain, handled)
-
-    def notes_on(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[Note, ...]:
-        """His notes on the version `ask` shows: his words in the answer's box with no pick,
-        then his own words in each reply after its message that no `took` handled."""
-        typed = (
-            Note(reply=one.reply, words=one.words) for one in read.faults if one.words
-        )
-        mine = (one for one in self.unhandled if ask.id in one.asks)
-        replied = (note for one in mine for note in inbox_thread.reply_notes(one))
-        return (*typed, *replied)
 
 
 def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -137,50 +139,13 @@ def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     return merged(now.where.slug, [criteria, questions_of(now, rest, message)], ())
 
 
-def told_of(
-    slug: str, ask: Ask, read: inbox_read.InboxRead, bare: picked.Pick | None
-) -> tuple[unread.Unread, ...]:
-    """The faults of the version `ask`'s answer that the session reads: each of `read` but his
-    words, which the version's rule reads as his notes, and his bare "Change it" `bare` on the
-    question that waits (`mockup_end.unnoted`) of the task `slug`."""
-    faults = tuple(one for one in read.faults if one.typed is None)
-    if bare is None or ask.questions[0].state != answering.OPEN:
-        return faults
-    return (*faults, mockup_end.unnoted(ask, slug, bare))
-
-
-def version_of(now: Taking, ask: Ask, read: inbox_read.InboxRead) -> Versioned:
-    """The Inbox's answer to the version `ask` shows, read by the version's rule
-    (`mockup_end.read`): his notes with no pick are "Change it", his words in the answer's box
-    among them, and his bare "Change it" on the question that waits is a fault the session
-    reads (`told_of`); and whether the Inbox still holds its question open, which Lem withdraws
-    then."""
-    notes = now.notes_on(ask, read)
-    pick = read.picks[0] if read.picks else None
-    reply = notes[-1].reply if notes else None
-    taken = mockup_end.read(
-        ask.questions[0], pick, tuple(one.words for one in notes), reply
-    )
-    versioned = inbox_read.InboxRead(
-        picks=() if taken is None else (taken,),
-        faults=told_of(now.where.slug, ask, read, pick if taken is None else None),
-        explain=read.explain,
-    )
-    return versioned, pick is None and taken is not None
-
-
 def step_of(now: Taking, ask: Ask, message: ThreadMessage) -> Stepped:
     """The Inbox's answers to the questions of `ask`, and the step that records them: as any
-    ask's, or by the version's rule for the ask of a version (`Ask.mockup`), with the withdrawal
-    of the question the Inbox still holds open after his notes with no pick."""
+    ask's, or by the version's rule for the ask of a version (`took_version.py`)."""
+    if mockup_end.is_version(ask):
+        return took_version.step_of(now, ask, message)
     read = inbox_read.read_ask(ask, message)
-    if ask.mockup is None:
-        return read, now.step(ask, read)
-    read, held_open = version_of(now, ask, read)
-    step = now.step(ask, read)
-    if held_open:
-        step = partial(mockup_end.withdrawn, step, clock.now())
-    return read, step
+    return read, now.step(ask, read)
 
 
 def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -217,19 +182,44 @@ def merged(slug: str, parts: list[Took], notes: tuple[Note, ...]) -> Took:
     )
 
 
+def given_checked(record: Record, given: Read | None) -> None:
+    """Refuse the session's read of his words (`--pick`, `--no-answer`) for a question that is
+    not the one of a version of the mockup, or of an ask the task does not have (`no-ask`),
+    before anything is written."""
+    if given is None:
+        return
+    found = taking.found(record, given.ask)
+    if mockup_end.is_version(found) and given.number == "1":
+        return
+    slug = record.task.slug
+    raise Refusal(
+        "mockup-pick",
+        f"{given.question} of {slug} is no question of a version of the mockup, and only his "
+        "words on a version take --pick or --no-answer",
+        f"lem ask show {slug} lists each question that waits as ASK/N",
+    )
+
+
 def took(
-    folder: Path, slug: str, reply_id: str | None, plannotator: Plannotator
+    folder: Path,
+    slug: str,
+    reply_id: str | None,
+    plannotator: Plannotator,
+    given: Read | None = None,
 ) -> Took:
     """Take the owner's answers the Inbox holds for the task's asks, after his reply
-    `reply_id`, or every one with no reply named."""
+    `reply_id`, or every one with no reply named, with the session's read `given` of his words
+    on a version of the mockup."""
     state = places.workspace(folder).state
     record = release.checked(state, slug)
+    given_checked(record, given)
     read = inbox_thread.read(record, reply_id, plannotator)
     now = Taking(
         where=criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator),
         unhandled=read.unhandled,
         taken_at=read.taken_at,
         task=record.task,
+        given=given,
     )
     parts = [one_ask(now, *pair) for pair in read.messages]
     return taking.settled(state, slug, plannotator, merged(slug, parts, read.notes))

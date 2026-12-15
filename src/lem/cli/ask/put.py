@@ -46,10 +46,11 @@ most 2,097,152 bytes; a version of another name, or one that is not there, past 
 no such words, is refused, and nothing is written. With `--file`, FILE then holds one
 `:::question` block, "Is the mockup right?", whose options are `Change it`, `It is right` and
 `Cancel the task`. The ask is a page, a talk's page in a talk, and its Inbox message attaches the
-version. The owner's notes on the
-version with no pick are his answer "Change it" with those notes, on a page and in the Inbox, and
-Lem withdraws the question the Inbox still holds open then; a pick of "Change it" with no note is
-no answer.
+version. His pick there is his answer, with his notes beside it; his words with no pick are read
+by the session, which takes them with `lem ask took --pick` (his notes are "Change it"), and Lem
+withdraws the question the Inbox still holds open then; a pick of "Change it" with no note is no
+answer. The ask of the next version is refused while the one before still waits
+(`mockup-waits`), or while his reply after its answer is unread (`mockup-reply-unread`).
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
 decision first: one question with Yes and No, bound to the wait's own question, with Lem's line

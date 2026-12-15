@@ -7,8 +7,9 @@ is gone, or the server), told by the sender's name the ask keeps (a Claude Code 
 Codex thread's) against the live session's, once for each thread, and wakes the live session
 once for the owner's replies after the ask's message that no session was woken for and that
 no `lem ask took` handled; the ask keeps their ids (`Ask.woken`). For an ask none of whose
-questions waits, only his late answer to it wakes the session, by the rule of `lem ask show`
-(`late_listed.owed`), never a plain note (`docs/plans/2026-12-04-answered-reply-clears.md`,
+questions waits, only his late answer to it, or his words on a version of the mockup before the
+next version, wakes the session, by the rule of `lem ask show` (`late_listed.owed`), never another
+plain note (`docs/plans/2026-12-04-answered-reply-clears.md`,
 question 5 of the plan talk). An ask the live
 session sent costs no call: Plannotator brings his reply into that session. The wake only tells
 the session to run `lem ask show`, which lists his replies; the server records no answer.
@@ -40,11 +41,14 @@ def thread_of(ask: Ask) -> str:
     return ask.receipt.thread_id if ask.receipt else ""
 
 
-def fresh(threads: Threads, ask: Ask, heard: replies.Heard) -> tuple[str, ...]:
+def fresh(
+    threads: Threads, ask: Ask, heard: replies.Heard, versions: frozenset[str]
+) -> tuple[str, ...]:
     """The owner's replies in the ask's thread of `threads` after the ask's message that no
     session was woken for, that no `lem ask took` handled, that Lem 0.4.26 did not take as his
     word (`heard`), and that a take owes the ask: for an ask that no longer waits, only his late
-    answers, by the rule of `lem ask show` (`late_listed.owed`)."""
+    answers, and his words on a version of the mockup before the next version (`versions`, the
+    messages of the task's versions), by the rule of `lem ask show` (`late_listed.owed`)."""
     message = ask.receipt.message_id if ask.receipt else ""
     done = frozenset((*ask.woken, *ask.handled))
     thread = threads[thread_of(ask)]
@@ -52,7 +56,7 @@ def fresh(threads: Threads, ask: Ask, heard: replies.Heard) -> tuple[str, ...]:
     return tuple(
         one.id
         for one in after
-        if one.id not in done and late_listed.owed(thread, ask, one.id)
+        if one.id not in done and late_listed.owed(thread, ask, one.id, versions)
     )
 
 
@@ -71,12 +75,17 @@ def others(record: Record, claude: str) -> tuple[Ask, ...]:
     return tuple(ask for ask in sent if not kept.sent_by(ask, claude))
 
 
-def found_in(port: Messages, asks: tuple[Ask, ...], heard: replies.Heard) -> Found:
+def found_in(
+    port: Messages,
+    asks: tuple[Ask, ...],
+    heard: replies.Heard,
+    versions: frozenset[str],
+) -> Found:
     """The owner's fresh replies to each of `asks`, but those in `heard`, each thread read
-    once."""
+    once; `versions` are the messages of the task's versions of the mockup."""
     names = dict.fromkeys(map(thread_of, asks))
     threads = {name: port.thread(name) for name in names}
-    replies = {ask.id: fresh(threads, ask, heard) for ask in asks}
+    replies = {ask.id: fresh(threads, ask, heard, versions) for ask in asks}
     return {name: ids for name, ids in replies.items() if ids}
 
 
@@ -89,7 +98,8 @@ def woken(
 ) -> tuple[str, ...]:
     """For a task whose live session is `claude`: wake it once for the owner's replies to the
     asks it did not send, and keep their ids in each ask; the ids it woke the session for."""
-    found = found_in(port, others(record, claude), record.task.heard)
+    versions = late_listed.versions_of(record.task.asks)
+    found = found_in(port, others(record, claude), record.task.heard, versions)
     if not found or not wake():
         return ()
     updated(state, record.task.slug, partial(marked, found=found))
