@@ -305,6 +305,101 @@ The rules two tasks share:
    path would name the dropped task's. The ladder's pick on question 10 (decision 13 of the
    record), which replaces the record's decision 9.
 
+## His answer on a version, way by way
+
+The repair after round 5 of the landing (the owner's Repair, `repair-5.md` of the task): rounds 3,
+4 and 5 each found one more path where his words on a version were lost or read as the wrong
+answer, since each path read his words on its own. One rule now holds for every way, and this
+table is its check. It changes no criterion's words.
+
+**The rule.** Lem's code records an answer on a version by itself only from his pick in the
+Inbox's own record of its question: "It is right" or "Cancel the task", or "Change it" when his
+words came with it (in the answer's box, or in the reply that sent it). His words on the version
+go beside the pick as its note, each once, in the order the Inbox took them. His words with no
+pick, or after his bare "Change it" or his skip, decide nothing by themselves: Lem's code cannot
+tell that "looks good" means "It is right". The session reads them, and takes them with the
+option they plainly pick (`--pick LABEL`), with "Change it" when they pick none (his notes), or
+with no answer when they ask a question back, which the session answers, or say "change it" with
+nothing to change, for which the session asks his notes (`--no-answer` for words in the Inbox,
+nothing to run for words typed here). His words after Lem took the version's answer
+are notes on the next version, and the put of the next version waits for them.
+
+The outcomes, by their letters in the table:
+
+- **P**, his pick: recorded with his words beside it. `lem ask took --inbox` (`took_version.py`).
+- **S**, the session's read: Lem records nothing, and `took` gives his words in `unread` with
+  the line `lem ask took SLUG --inbox REPLY --question ASK/1 --pick LABEL` or `--no-answer`; his
+  replies stay unhandled until that take, so `lem ask show` lists them.
+- **T**, typed here: `lem ask took SLUG --typed "HIS WORDS" --question ASK/1`, as they are for his
+  notes ("Change it" with them), or with `--pick LABEL` when they plainly pick an option; his words
+  stay the proof of his word and are the note. Nothing is run for a question back.
+- **R**, no answer yet: his bare "Change it", or his skip, records nothing; `took` tells the
+  session (`unread`), which asks him in one line for his notes. His later words are S in the
+  Inbox and T typed here, and the typed take keeps the Inbox reply of that pick, with no
+  withdrawal, since the Inbox closed the question at it.
+- **N**, words after the answer: the version's ask no longer waits, so his words are notes on the
+  next version (for the criteria after "It is right"; in the drop's line after "Cancel the task").
+  From the Inbox: the reply is listed for that version (`late_listed.version_words`), wakes the
+  session, and the take records nothing, gives them in `took.notes` and hands the reply. Typed
+  here: the take says the answer on record ("answered before") and records nothing. The session
+  writes them into `interview-notes.md`; his plain "Cancel the task" among them is his drop.
+- **W**, his Inbox words come first: a typed take is refused (`inbox-answer-first`) while the
+  Inbox holds his sent answer or a reply with his words that no take read; its fix takes those
+  first, then the typed take is N.
+- **0**: nothing to take; the version still waits.
+
+| Way | 1 note | 2 "it is right" words | 3 "cancel" words | 4 pick and a note against it | 5 second note | 6 bare "Change it" | 7 question back | 8 skip or empty |
+|---|---|---|---|---|---|---|---|---|
+| A page over the session | as B-D | as B-D | as B-D | as B-D | as B-D | as B-D | as B-D | as B-D |
+| B Inbox pick | S | P (picked), S (words) | P (picked), S (words) | P | P (before the take), N (after) | R | P (with a pick), S (none) | R (skip) |
+| C Inbox reply, no pick | S | S | S | S | S (both, in order), N (after) | S, `--no-answer`, and he is asked for his notes | S | 0 |
+| D feedback on the file | S | S | S | P (pick in that reply) | S (both, in order), N (after) | S | S | 0 |
+| E reply after the answer | N | N | N | N | N | N | N | 0 |
+| F typed here | T | T | T | T | N | refused `mockup-notes` | nothing | nothing |
+| G typed after his bare "Change it" | T | T | T | T | N | refused `mockup-notes` | nothing | nothing |
+| H moved from the session | cannot occur | | | | | | | |
+| I on an old version's card | S (on the version that waits) | S | S | cannot occur (pick) | S | cannot occur | S | cannot occur |
+| J two ways at once | W | W | W | W | W | W | W | W |
+
+Cells that cannot occur, each in one line:
+
+- **A**: a version's ask is a page, so it is placed in the Inbox (`place.ask_place_of`), and
+  `lem ask page` shows its thread over the session (`thread_page.py`): a click there is an Inbox
+  answer, rows B to D, and no annotate page of a version is ever read (`page_took.py`).
+- **H**: a move carries only the open questions of asks placed in the session
+  (`model/asks/moved.py`), and a version's ask is placed in the Inbox from its put; away from the
+  Mac he answers the same thread, rows B to E.
+- **I**, a pick, a bare "Change it" or a skip on an old card: the Inbox takes no answer on a
+  question it closed at his send or that Lem withdrew. While a withdrawal is still due, his pick
+  there is a late answer, which records nothing and says the answer on record (`late.py`).
+- **E8**: the card is closed at the answer, so no skip; an empty reply holds no words and is not
+  listed.
+
+What each outcome gives on each check:
+
+| Check | P | S | T | R | N | W |
+|---|---|---|---|---|---|---|
+| the answer Lem records | his pick | the session's `--pick`, or none | the session's read | none | none (the first stands) | the Inbox's first |
+| every note reaches the next version, in order, none twice | the answer's note, in the order the Inbox took his replies | folded into the note of the `--pick` take; kept in his unhandled replies until then | the note is his words | his later words, S or T | `took.notes` once; the reply is handled | as the Inbox's, then N |
+| the old card closes | the Inbox closed it at his send | withdrawn at the `--pick` take when the Inbox holds it open | withdrawn, or none owed after R | closed at his send | closed before | as the Inbox's |
+| the session wakes | the ask waits (`late_listed.owed`) | the ask waits | it is typed here | the ask waits | `version_words` lists the reply | the ask waits |
+| "it is right" goes on with the last version | step 4 names the answered ask's `mockup`, which `lem ask show` lists | after the take, as P | as P | no | names the version already approved | as P |
+| "cancel the task" ends the task | step 4's drop | after the take, as P | as P | no | his plain "cancel" among the notes is his drop | as P |
+| a hand-over keeps the notes | `lem ask show` lists the answer and its note (step 1) | `lem ask show` lists his replies | as P | the reply stays listed | the reply stays listed until the take | as the Inbox's |
+
+The put of the next version (`lem ask put --mockup`) is refused while the version before still
+waits (`mockup-waits`), or while a reply of his with his words after it was listed for it and no
+take read it (`mockup-reply-unread`, row E): its fix takes that reply, writes his words into
+`interview-notes.md` and the next version, then puts again (`stages/mockup.md`, step 2).
+
+The unit cases, one or more for each row of a way that occurs, in `tests/unit/asks/test_mockup_end.py`:
+B (a pick with a note against it; a bare "Change it", then words in a reply; a skip, then typed
+notes), C (words with no pick: the session's read, `--pick` and `--no-answer`), D (the feedback on
+the file), E (the gap: the put refused, then passes, with the reply's words in the notes), F (typed
+words with `--pick`), G (typed words after a bare "Change it" with `--pick`), I (a reply on the old
+version's file counts for the version that waits alone), J (an Inbox pick, then the typed line),
+and the hand-over (`lem ask show` lists the answer and its note). Row A's cells are rows B to D's.
+
 ## What it will not verify
 
 - A whole interview with a mockup round on a real task: the stage files' test is a real task
