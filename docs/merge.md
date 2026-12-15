@@ -41,40 +41,35 @@ To reserve every merge, set
 
 ### Your word on a merge
 
-In a task’s session, give your approval after Lem asks.
-An instruction at the start of the task cannot approve a later merge.
+In a task’s session, approve a merge only after Lem asks. Earlier instructions cannot approve it.
+Your words apply only to that task, even after Lem deletes its records at [`state.keep_days`](settings.md#state).
 
-In a session with no task, your instruction can apply to each later merge from that session.
-The pull request calls this a standing word. Only the session can act in your name.
-
-Each time a session starts, Lem records which task it belongs to, if any.
-A standing word applies only if the first mark says “a session with no task.”
-
-If your session has no task and lacks that mark, approve the merge in the task’s Inbox thread.
-This includes sessions that started before Lem recorded marks.
-A task’s session still belongs to that task after Lem deletes its records at
-[`state.keep_days`](settings.md#state). Your words there apply only to that task.
+In a session with no task, you can approve later merges in advance.
+The pull request calls this a standing word. Only that session can use it.
+Lem must record “a session with no task” at the first start, before your first prompt.
+Without that mark, approve the merge in the task’s Inbox thread.
 
 The merged pull request shows your words and the time.
 
 ## Repair it
 
-When the merge is yours, you can ask for a repair of the commit in the merge question.
+When Lem asks you to merge a commit, you can request a repair.
 
-- In the Inbox, answer **Repair** with a note that says what to change.
-- In the task’s session, type a full sentence. For example, “repair it: the map shows two copies of the legend.”
+- In the Inbox, answer **Repair** with a note about the change.
+- In the task’s session, type a full sentence such as “Repair the map because it shows the legend twice.”
 
-The builder gets only your words. Lem ignores earlier requests, messages from agents and comments on the pull request.
+The builder gets only your words. Lem ignores earlier requests, agent messages and pull request comments.
 
-One builder makes the repair. Until it ends, Lem blocks the merge even if you select **Merge**.
-This also applies if you or the merge agent already approved the commit. **Waits for you** hides the merge rows.
+Until the repair ends, Lem blocks the merge even if you select **Merge**.
+An earlier approval from you or the merge agent cannot override the repair.
+**Waits for you** hides the merge rows.
 The card says “A builder makes your repair, then one review round reads it.”
 
-The builder finds the rule in your request and fixes each place it applies within the approved criteria.
-After the builder commits, Lem runs the checks. One review round checks the repair and each place it lists.
+Within the approved criteria, the builder applies your repair wherever the same rule applies.
+Lem checks the commit. One review round checks the repair at each place the builder lists.
+This round counts toward [the review’s stop](when-lem-needs-you.md#the-reviews-stop).
+A builder repairs each must-fix. Another round checks the fix.
 With no must-fix, Lem proposes the pull request again and a fresh merge agent reads it.
-A must-fix goes to a builder, and another round reads the fix.
-The round of your repair counts toward [the review’s stop](when-lem-needs-you.md#the-reviews-stop).
 
 - **Repair with no note**. Lem asks in the task’s thread what to change. **Waits for you** shows
   “Say what your repair of the pull request should change.” Answer there or in the session.
@@ -84,13 +79,21 @@ The round of your repair counts toward [the review’s stop](when-lem-needs-you.
 ## One merge at a time
 
 **Waits behind** names the task ahead.
-For several tasks in one `/lem land` request, specify the order. Otherwise, Lem starts with the oldest pull request.
+For several tasks, specify the order in `/lem land`. Otherwise, Lem starts with the oldest pull request.
 
-If the base moves, Lem rebases the first task and runs the checks again.
+If the base moves, Lem rebases the first task and repeats the checks.
 The pull request shows the result. If only the base moved, your approval stands. The same person or agent merges.
 
-After a merge, Lem updates the ticket and removes the worktree and both copies of the branch.
+### After the merge
+
+Lem updates the ticket and removes the worktree and both copies of the branch.
 It keeps a branch with unmerged work and tells you how to delete it.
+
+If you started the task from an untracked file in `docs/backlog/`, Lem removes it from your main checkout at cleanup.
+The pull request omits this deletion.
+
+Lem keeps the file if it changed since the task started, Git now tracks it or another open task uses it.
+Lem skips symbolic links. Without a merge, the file stays.
 
 ## If the merge stops
 
