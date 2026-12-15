@@ -206,8 +206,7 @@ def test_a_worth_s_chip_hides_the_other_items_and_a_second_press_shows_them_agai
     visit(page, f"{board.url}/backlog", "#backlog")
     items = page.locator("[data-backlog-target=item]")
     filed = sorted((board.checkout / "docs/backlog").glob("*.md"))
-    reviewed = sorted((board.state / "backlog").glob("*.md"))
-    expect(items).to_have_count(len(filed) + len(reviewed))
+    expect(items).to_have_count(len(filed))
     for path in filed:
         expect(items.and_(page.locator(f"[id='item-{path.stem}']"))).to_have_count(1)
     before = folds(page)

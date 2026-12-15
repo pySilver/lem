@@ -13,13 +13,18 @@ Size: full, because the change removes a group, its counts and its marks from se
    4. The chip All says 39, and the chips Worth doing, Later, No verdict in the item and Decided against add up to 39.
    5. A search for the title of an old file that no item of `docs/backlog` has finds nothing.
    6. The owner answers Keep on a finding of the next review in his Inbox: a new file is in `docs/backlog`, the page shows it under Later, and the chip All says 40.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_review_keep.py::test_his_keep_writes_one_item_for_that_finding_alone_and_starts_no_task` in `tests/unit/addons/flow/test_review_keep.py`
+   - no test: caught by test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_review in `tests/contract/test_review_read_by_release.py`, run with `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py::test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_review`
 2. The backlog page shows only the groups Worth doing, Later, No verdict in the item and Decided against: each item sits in the group that its own file names, or in No verdict in the item when its file names none, and no group or mark is left for the old proposals.
+   - no test: the groups of the board's backlog page, no topic; the pictures `media/backlog-before.png` and `media/backlog-after.png` of the task's folder show them
 3. The change deletes, moves and edits none of the 31 old files in `.lem/state/backlog`, so all 31 are still there after it and the owner does nothing for them; their removal is a later change of its own.
+   - no test: the board only stops its read of the old files, and the change adds no write or removal of them; they are files of Lem's own state folder, no file of the developer's, so the change reaches no topic, and the one removal it adds there, of a kept item's copy, is criterion 4's
 4. When a task that holds an item the owner's Keep wrote lands, Lem removes that item from `docs/backlog` of the main checkout, and no other file there: an item that git tracks, or that the base holds, stays.
    1. The owner keeps a finding, and `docs/backlog` has a new file that git does not track.
    2. The owner starts a task from that item, and the task lands.
    3. The file is gone from `docs/backlog`, and the backlog page counts one item less.
    4. An item of the same task that git tracks in the main checkout, or that the base holds, is still there.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_landing_git.py::test_after_the_merge_only_the_kept_item_git_does_not_track_leaves` in `tests/contract/test_landing_git.py`
 
 ## Tasks
 

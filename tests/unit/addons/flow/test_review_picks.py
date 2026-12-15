@@ -30,7 +30,6 @@ from lem.addons.proposals.listed import DroppedOne
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_threads import ThreadAnswer
-from lem.store import reviewer_items
 from unit.addons.flow.test_repository_review import MON, TUE, WED, Lem, at, monday
 
 if TYPE_CHECKING:
@@ -73,8 +72,8 @@ def states(lem: Lem) -> dict[str, str]:
 
 
 def backlog(lem: Lem) -> list[Path]:
-    """The files of the reviewer's backlog folder."""
-    return sorted((lem.state / reviewer_items.BACKLOG).glob("*.md"))
+    """The files of the backlog folder of the checkout, where his Keep writes its item."""
+    return sorted((lem.checkout / "docs/backlog").glob("*.md"))
 
 
 def dropped(lem: Lem) -> list[str]:

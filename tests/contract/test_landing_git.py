@@ -1,7 +1,7 @@
 """The rules of the green verdict that only real git can show, each in a throwaway repository with
 Lem's git adapter bound to it: rows C010, C023 (its read of the plan at the tip; its rule is a
 unit case, `tests/unit/landing/green/test_checks.py`) and X014 of the merged list of the new
-suite. Each case reads the keys of what the code gives (a refusal's code, the files a sweep
+suite, and criterion 4 of `docs/plans/2026-12-14-backlog-counts-only-its-folder.md`. Each case reads the keys of what the code gives (a refusal's code, the files a sweep
 names, a chain of commits, a hold), never its words.
 
 C010 holds the helpers the checks judge with (`checks_judge.tree_refusal`, `checks_tree.swept`);
@@ -31,6 +31,7 @@ from lem.app.landing import (
     checks_tree,
     frame,
     item_carry,
+    merged,
 )
 from lem.app.tasks import where
 from lem.kernel.errors import Refusal
@@ -38,6 +39,7 @@ from lem.model.criteria.read import sheet_of
 from lem.model.landing import checks
 from lem.model.landing.world import Held
 from lem.ports.place import Place
+from lem.records.landing.record import Landing
 from lem.records.red import Inputs
 from lem.store import tasks
 from unit.criteria.world import FULL, SMALL
@@ -251,3 +253,70 @@ def test_only_a_commit_of_the_filed_items_carries_the_checks(
     held = isinstance(checks.holds(stored, gathered), Held)
     chain = (checked_tip, tip) if case.held else ()
     assert (gathered.item_chain, held) == (chain, case.held)
+
+
+# Criterion 4 of `docs/plans/2026-12-14-backlog-counts-only-its-folder.md`: after the merge of a
+# task that holds an item the owner's Keep wrote, untracked in `docs/backlog` of the main
+# checkout, the landing removes that item and its copy in the state folder's backlog; an item
+# git tracks there (here staged, so that the base does not hold it too), or one origin's base
+# holds (here untracked in the checkout with words of its own, which a fast-forward does not
+# write over), stays, and so does every other file. The two that stay land first.
+
+KEPT = "docs/backlog/proposal-retro-2026-12-14-1.md"
+TRACKED = "docs/backlog/the-receipt-is-not-sent.md"
+IN_BASE = "docs/backlog/the-export-is-slow.md"
+# The words of the item the base holds, in the checkout, before it follows the base.
+HIS = b"# The export is slow, as I wrote it\n"
+
+
+def landed_with(
+    tmp_path: Path, repo: RealRepo, base: str, slug: str, item: str
+) -> frame.Context:
+    """The context of `lem land merged` for the task `slug`, whose pull request the forge
+    merged into origin's `base`, and which holds the backlog item `item`."""
+    space = workspace(repo.checkout)
+    made = record(slug, status="landing", backlog_item=item)
+    stored = tasks.create(space.state, replace(made, landing=Landing(phase="merged")))
+    ports = wiring.Ports(
+        git=port_of(repo, tmp_path / "home"),
+        forge=LocalForge(remote=repo),
+        terminal=FakeTerminal(),
+        harness=FakeHarness(),
+        tracker=FakeTracker(),
+        judge=FakeJudge(),
+    )
+    return frame.Context(
+        ports=ports, workspace=space, record=stored, world=world(base=base)
+    )
+
+
+def test_after_the_merge_only_the_kept_item_git_does_not_track_leaves(
+    tmp_path: Path,
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", FILES)
+    checkout = repo.checkout
+    base = repo.outside_commit("main", {IN_BASE: b"# In the base\n"})
+    run_git(checkout, "fetch", "--quiet", "origin")
+    space = workspace(checkout)
+    copies = space.state / "backlog"
+    copies.mkdir(parents=True, exist_ok=True)
+    write(
+        checkout,
+        {KEPT: b"# Kept\n", TRACKED: b"# Tracked\n", IN_BASE: HIS},
+    )
+    run_git(checkout, "add", "--", TRACKED)
+    for item in (KEPT, TRACKED):
+        (copies / PurePosixPath(item).name).write_bytes(b"# Kept\n")
+    beside = sorted(path.name for path in (checkout / "docs/backlog").iterdir())
+
+    for slug, item in (("in-base", IN_BASE), ("tracked", TRACKED), ("kept", KEPT)):
+        merged.act(landed_with(tmp_path, repo, base, slug, item))
+
+    left = sorted(path.name for path in (checkout / "docs/backlog").iterdir())
+    gone = PurePosixPath(KEPT).name
+    assert left == [name for name in beside if name != gone]
+    assert sorted(path.name for path in copies.iterdir()) == [
+        PurePosixPath(TRACKED).name
+    ]
+    assert (checkout / TRACKED).read_bytes() == b"# Tracked\n"
+    assert (checkout / IN_BASE).read_bytes() == HIS
