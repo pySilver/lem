@@ -243,7 +243,8 @@ def test_an_item_that_does_not_read_stops_no_look_and_the_log_names_it(
     told_before(lem)
     before = {path: path.read_bytes() for path in backlog(lem)}
 
-    # The look takes the owner's notes first, then his picks (`workspace.tick`).
+    # The look takes the owner's notes after the move of the kept items, then his picks
+    # (`workspace.tick`).
     with caplog.at_level(logging.WARNING):
         problem = notes.step(places.workspace(lem.checkout), TUE)
     taken = review_picks.taken(lem.inbox, lem.state, TUE)

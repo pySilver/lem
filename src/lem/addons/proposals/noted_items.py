@@ -7,7 +7,8 @@ For one release his Keep also writes the same item into `.lem/state/backlog/` by
 the release before still reads the kept cause as there. This release reads that copy nowhere: a
 file of the reviewer's folder whose name is the name of an item a kept finding of
 `review/findings.json` names in the backlog folder is the copy, and is left out. A kept finding of
-an earlier build names its item in the reviewer's folder, and that item is read as before.
+release 0.4.34 names its item in the reviewer's folder until the board's look moves it
+(`kept_moved.py`), and that item is read as before; after the move, as the Keep's copy.
 """
 
 from pathlib import Path

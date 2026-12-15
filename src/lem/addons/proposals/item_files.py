@@ -102,7 +102,8 @@ def kept_path(path: str) -> str:
 def item_file(state: Path, path: str) -> Path:
     """The file of the item a record of `state` names at `path`: in the backlog folder of the
     checkout for a path there, as the owner's Keep writes one; else in the reviewer's folder of
-    `state`, as an earlier build kept one and the release before filed one."""
+    `state`, as release 0.4.34 kept one until its move (`kept_moved.py`) and the release before
+    filed one."""
     if in_folder(path):
         return state.parent.parent / BACKLOG / Path(path).name
     return file_of(state, path)

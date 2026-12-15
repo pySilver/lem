@@ -21,6 +21,7 @@ from lem.addons.inbox import (
     source,
     store,
 )
+from lem.addons.inbox.kept_moves import step as moved_step
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
@@ -42,13 +43,18 @@ def tick(
     *,
     away: Away,
 ) -> Record:
-    """Take the owner's notes on the told files, then his picks on the review's questions, as
+    """Move the kept items of release 0.4.34 into the backlog folder (`kept_moves.py`), then
+    take the owner's notes on the told files, then his picks on the review's questions, as
     notes and picks of the day of `now` in the machine's local time, before the look and
     whatever waits (`notes.py`, `picks.py`), then look at the workspace, read the Mac as `away`
     does once for the pass; the fault of each step is the problem of the look's record beside
     the look's own, and stops no merge question."""
     today = now.astimezone().date()
-    problems = (notes.step(workspace, today), picks.step(workspace, today))
+    problems = (
+        moved_step(workspace),
+        notes.step(workspace, today),
+        picks.step(workspace, today),
+    )
     record = looked(workspace, now, link, away=away)
     for problem in problems:
         record = joined(record, problem)

@@ -16,10 +16,10 @@ with no pass in its record is one whose verdict was cut off: it is read past her
 verdict writes it again. A pass that the release before wrote has no entry, and no review asks
 it.
 
-No reader of the release before opens `review/` (it globs `night/`, `retros/`, `scans/` and
-`told/`), so the structs are not strict: a key a later release adds is read past
-(`lem.records.base`). Each write is under the records' lock, `reviewer_items.held`, which the
-caller holds.
+The release before reads this file with the same keys, and finds a kept item by its file name in
+`.lem/state/backlog`, where the Keep writes its copy (`review_keep.py`). The structs are not
+strict: a key a later release adds is read past (`lem.records.base`). Each write is under the
+records' lock, `reviewer_items.held`, which the caller holds.
 """
 
 from typing import TYPE_CHECKING, Annotated, Final, Literal
