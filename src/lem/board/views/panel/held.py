@@ -2,7 +2,8 @@
 interview and the criteria), in its one place, as the write of its ask or its hold kept it
 (`model/asks/place_kept.py`; `docs/plans/2026-12-05-one-question-one-place.md`): in a talk, the
 task's session alone for a line or the criteria; else the task's thread in his Inbox, a talk's page
-too, where his words typed in the session are the one exception. A word of his said after that
+too, where his words typed in the session are the one exception, but for a version of the mockup,
+which he answers only on its card there (`place_kept.on_card`). A word of his said after that
 write moves nothing."""
 
 from typing import TYPE_CHECKING
@@ -26,6 +27,11 @@ INTERVIEW_INBOX = (
     "The interview’s questions wait in the task’s thread in your Inbox. Answer them there, "
     "or type your answer in the task’s session."
 )
+# A version of the mockup that waits under the interview's hold: he answers it on its card alone.
+ON_CARD = (
+    "A version of the mockup waits on its card in the task’s thread in your Inbox. "
+    "Answer it there, on the card."
+)
 FAST = (
     "The one criterion of a request someone else wrote waits for your yes. "
     "Answer y or n {where}. "
@@ -43,6 +49,8 @@ def where_of(task: Task) -> str:
 def answer(task: Task, hold: OwnerHold) -> str:
     """Where he answers the wait `hold` of the task."""
     if hold.on == "interview" and turns.asked(task) is None:
+        if place_kept.on_card(task):
+            return ON_CARD
         return INTERVIEW if place_kept.in_session(task) else INTERVIEW_INBOX
     if hold.on == "interview":
         return (

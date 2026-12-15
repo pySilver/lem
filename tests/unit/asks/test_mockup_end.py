@@ -4,7 +4,8 @@ in"): his pick on the version's card in the Inbox, with his notes in the same re
 take records once. "Change it" with no note, his words with no pick, a skip, and his words typed
 in the session answer nothing: Lem records nothing and says where he answers. No reply after his
 answer is a note on that version, so a restart and a retry of the next version's send find his
-answer and its note on record, and nothing more.
+answer and its note on record, and nothing more. Lem's lines for a version name its card alone,
+never his typed answer, while another ask's still offer it.
 
 The task is the Update task in its interview, with `mockup-1.html` put to him in its thread, as
 `lem ask put SLUG --file FILE --mockup NAME` puts it."""
@@ -15,12 +16,12 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import close, put, recorded, took_inbox, took_typed, woken
+from lem.app.asks import close, page, put, recorded, took_inbox, took_typed, woken
 from lem.app.asks.took_out import Typed
 from lem.kernel.errors import Refusal
 from lem.model.asks import mockup_end
 from lem.ports.plannotator_threads import ThreadAnswer
-from unit.asks import world
+from unit.asks import pages, world
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -71,15 +72,32 @@ class Failing(FakePlannotator):
         return super().send(message)
 
 
+def put_version(
+    checkout: Path, fake: FakePlannotator, name: str = "mockup-1.html"
+) -> put.Put:
+    """`lem ask put SLUG --file FILE --mockup NAME` of the version `name` of the task."""
+    (world.folder_of(checkout) / name).write_text(MOCKUP, encoding="utf-8")
+    path = world.ask_file(checkout.parent / "session", VERSION_ASK)
+    asked = recorded.Asked(path=path, claude=world.SESSION, mockup=name)
+    done = put.put(checkout, world.SLUG, asked, fake)
+    assert isinstance(done, put.Put)
+    return done
+
+
 def version_put(
     checkout: Path, fake: FakePlannotator, name: str = "mockup-1.html"
 ) -> Ask:
     """The version `name` of the task, put to the owner in the task's Inbox thread."""
-    (world.folder_of(checkout) / name).write_text(MOCKUP, encoding="utf-8")
-    path = world.ask_file(checkout.parent / "session", VERSION_ASK)
-    asked = recorded.Asked(path=path, claude=world.SESSION, mockup=name)
-    assert isinstance(put.put(checkout, world.SLUG, asked, fake), put.Put)
+    put_version(checkout, fake, name)
     return world.ask_of(checkout)
+
+
+def put_either(checkout: Path, fake: FakePlannotator, *, version: bool) -> put.Put:
+    """The put of `mockup-1.html`, or of another page of two questions."""
+    if version:
+        return put_version(checkout, fake)
+    path = world.ask_file(checkout.parent / "session", world.TWO_ASK)
+    return world.put_ask(checkout, fake, path)
 
 
 def started(
@@ -285,3 +303,31 @@ def test_a_retry_of_the_next_version_s_send_finds_his_answer_as_it_was(
     assert world.ask_of(checkout).mockup == "mockup-2.html"
     assert shown.replies == ()
     assert answered(checkout, 0) == ((mockup_end.CHANGE,), NOTE)
+
+
+# The repair after round 7: Lem's lines for a version name its card and the thread's link alone,
+# never his typed answer, which it refuses (`mockup-card`): the line `put` says of an ask outside a
+# talk, and the line of a talk's page he closed with no answer. Another ask's lines still offer it.
+@pytest.mark.parametrize("version", [True, False], ids=["a-version", "another-ask"])
+def test_lem_s_lines_for_a_version_name_its_card_and_no_typed_answer(
+    tmp_path: Path, *, version: bool
+) -> None:
+    fake = pages.pages()
+    away = world.workspace(tmp_path / "away")
+    world.inbox_task(away)
+    talk = world.workspace(tmp_path / "talk")
+    world.task(talk)
+    said = put_either(away, pages.pages(), version=version)
+    shown = put_either(talk, fake, version=version)
+    tree = pages.tree()
+    shown_over = tree.overlaid.setdefault(pages.SESSION, [])
+    tree.then = shown_over.clear
+
+    paged = pages.shown(talk, shown.ask, pages.mac_of(fake, tree, tmp_path))
+
+    line = put.CARD if version else put.INBOX
+    closed = page.VERSION_CLOSED if version else page.THREAD_CLOSED
+    again = f"lem ask page {world.SLUG} {shown.ask} --again"
+    assert said.say == line.format(put.questions_of(world.ask_of(away)), said.thread)
+    assert paged.ended == "dismissed"
+    assert paged.say == closed.format(link=shown.thread, again=again)

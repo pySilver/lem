@@ -3,7 +3,8 @@ session_action` and `inbox_action` on `main`): the task's session while it lives
 and the task's thread in the Inbox or why the phone cannot open it. A question has one place, and
 the moment decides it (`docs/plans/2026-12-05-one-question-one-place.md`): the session for a
 talk's wait, and for every other the Inbox, where his words typed in the session are the one
-exception. The board reads that place as the write of the wait's ask or hold kept it
+exception, but for a version of the mockup, which he answers only on its card
+(`place_kept.on_card`). The board reads that place as the write of the wait's ask or hold kept it
 (`model/asks/place_kept.py`). The click that goes to the
 session is the header's and the row's (`go.py`): a way names the session in words, so that the
 panel shows the click once."""
@@ -20,9 +21,12 @@ from lem.model.asks import place_kept
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
+    from lem.records.task import Task
 
 INBOX = "inbox"
 THREAD = "Open the task’s thread in the Inbox"
+# A version of the mockup in the Inbox, which he answers only on its card.
+ON_CARD = "Answer on the version’s card in the Inbox."
 # The first words of a note no session takes a reply to, with or without the way to the
 # header's click.
 GONE = MappingProxyType(
@@ -71,7 +75,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (asked_way(link, talk=place_kept.in_session(seen.record.task)),)
+        return (asked_way(link, seen.record.task),)
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(
@@ -80,12 +84,15 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
     return (*session_ways(world, seen), note)
 
 
-def asked_way(link: Link, *, talk: bool) -> Way:
-    """A question in the Inbox: when the question of his wait stands in the task's session,
-    that is its one place (a question that an older release sent there too); else the Inbox, or
-    his words typed in the session."""
-    if talk:
+def asked_way(link: Link, task: Task) -> Way:
+    """A question of `task` in the Inbox: when the question of his wait stands in the task's
+    session, that is its one place (a question that an older release sent there too); for a
+    version of the mockup, its card in the Inbox alone; else the Inbox, or his words typed in
+    the session."""
+    if place_kept.in_session(task):
         return Way(said="Answer in the task’s session on the Mac.")
+    if place_kept.on_card(task):
+        return Way(said=ON_CARD, link=link, kind=INBOX)
     answer = (
         "Answer in the Inbox, or type your answer in the task’s session on the Mac."
     )

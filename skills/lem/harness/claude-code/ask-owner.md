@@ -255,7 +255,8 @@ Inbox stopped, a presented session whose Inbox has no tailnet address, an addres
 load, a busy overlay, or a load that failed); `no-agterm-session` outside agterm; `ask-unsent` for
 an ask the Inbox did not take, whose fix `lem ask show SLUG` sends it; or `ask-keys`. Say its
 `why` and its fix in one line, with the thread's link: he answers in the thread or types his
-answer here. Run `lem ask page SLUG ID` again only when its fix says so.
+answer here, but a version of the mockup only on its card there. Run `lem ask page SLUG ID` again
+only when its fix says so.
 
 A page where Lem could not read only his words ends `answered`: its picks are recorded, each
 question with his words still waits, and `took.unread` holds each one with the line that takes it

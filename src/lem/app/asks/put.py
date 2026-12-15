@@ -17,7 +17,8 @@ of their own (`model/asks/moved.py`), and while that one waits there the talk pu
 owner's Inbox only, sent as the session that runs it: the Inbox must run, the ask, its stored file
 and its idempotency key go on record before the send, and the receipt after it, so an ask whose send
 did not happen is sent by the next `lem ask show`; the session says one line with the questions, the
-thread's link and that the owner may type his answer there. The sender is the session that runs the
+thread's link and that the owner may type his answer there, but for a version of the mockup, which
+he answers only on its card. The sender is the session that runs the
 command, by the name its shell gives it (`app/sessions/identity.py`: Claude Code's
 `CLAUDE_CODE_SESSION_ID`, or `codex:` and Codex's `CODEX_THREAD_ID`), which the server
 compares with the live session's.
@@ -42,7 +43,7 @@ from lem.app.asks import checked, mockup_checks, recorded, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import kind, made, place
+from lem.model.asks import kind, made, mockup_end, place
 from lem.records.asks import Kind
 from lem.records.base import Frozen
 from lem.store import places
@@ -64,6 +65,12 @@ AT_MAC = (
     "The questions wait in the task's Inbox thread ({2}); show it over the session: "
     "lem ask page {0} {1}"
 )
+# What the session says of every other ask of the Inbox: its questions, the thread's link, and
+# that his words typed in the session answer too, the one exception.
+INBOX = "{0} Answer in the Inbox ({1}), or type your answer here."
+# What it says of a version of the mockup outside a talk, which he answers only on its card
+# (`model/asks/mockup_end.py`): its question and the thread's link alone.
+CARD = "{0} Answer on its card in the Inbox ({1})."
 
 
 class Put(Frozen, frozen=True, kw_only=True):
@@ -91,8 +98,9 @@ def questions_of(ask: Ask) -> str:
 def said(slug: str, ask: Ask) -> str:
     """The line the session says in the terminal: in the session, a line's question, or where
     its page opens (the criteria's page); for a talk's page in the Inbox, the thread's link and
-    the command that shows it over the session, and none of its questions; for every other ask,
-    the questions, the thread's link, and that the owner may type his answer here."""
+    the command that shows it over the session, and none of its questions; for a version of the
+    mockup, its question and the thread's link, where he answers only on its card; for every
+    other ask, the questions, the thread's link, and that the owner may type his answer here."""
     if ask.place == place.IN_SESSION:
         if ask.kind == "line":
             return ask.questions[0].prompt
@@ -101,7 +109,8 @@ def said(slug: str, ask: Ask) -> str:
     if ask.at_mac:
         return AT_MAC.format(slug, ask.id, link)
     asked = questions_of(ask)
-    return f"{asked} Answer in the Inbox ({link}), or type your answer here."
+    line = CARD if mockup_end.is_version(ask) else INBOX
+    return line.format(asked, link)
 
 
 def kind_of(parsed: Parsed, asked: recorded.Asked) -> Kind:

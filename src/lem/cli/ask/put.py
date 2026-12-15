@@ -47,7 +47,8 @@ no such words, is refused, and nothing is written. With `--file`, FILE then hold
 `:::question` block, "Is the mockup right?", whose options are `Change it`, `It is right` and
 `Cancel the task`. The ask is a page, a talk's page in a talk, and its Inbox message attaches the
 version. His pick on that card is his answer, with his notes in the same reply; his words with no
-pick, a skip and a pick of "Change it" with no note are no answer. The ask of the next version is
+pick, a skip and a pick of "Change it" with no note are no answer, and no `say` of it offers his
+typed answer. The ask of the next version is
 refused while the one before still waits (`mockup-waits`).
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
