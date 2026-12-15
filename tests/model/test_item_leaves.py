@@ -3,7 +3,7 @@
 task 2, criterion 4): only a landed task removes it, and a dropped or answered task keeps it,
 whatever the other facts say.
 
-The facts, read before the cleanup acts: the task's `status`; the `item`'s path as the record
+The facts, read before the cleanup acts: the task's `status`; the item's `path` as the record
 names it; the bytes of `item-at-open.md` in the task directory (`at_open`, None when it holds
 none); the bytes at the item's path in the main checkout (`on_disk`, None when no file is
 there); whether the path resolves to itself inside the checkout and is no symbolic link
@@ -23,7 +23,7 @@ BODY = b"# The release tests are slow\n"
 # the backlog folder, and held by no other task.
 GOES = item_leaves.Facts(
     status="landed",
-    item=ITEM,
+    path=ITEM,
     at_open=BODY,
     on_disk=BODY,
     itself=True,
