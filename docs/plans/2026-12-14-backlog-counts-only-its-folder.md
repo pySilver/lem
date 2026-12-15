@@ -1,6 +1,6 @@
 # The board's backlog shows and counts only docs/backlog
 
-careful: no. No topic of `flow.topics` is in reach: the change is one read of the board, which writes nothing, removes no file and changes no record; the owner's design of b8e9af98e already stops every new reviewer's item, and the owner asked for this change himself.
+careful: yes. Since the owner's correction of breaker 4 the landing removes a file from `docs/backlog` of the main checkout after a merge (criterion 4, decision 6), which reaches the topic "Lem changes a developer's repository without his word"; the plan was recorded as careful: no before that, so the landing's full review reads the code that exists, with no talk (stages/plan.md, a task that becomes careful after its plan).
 
 ## Acceptance criteria
 
@@ -15,10 +15,15 @@ Size: full, because the change removes a group, its counts and its marks from se
    6. The owner answers Keep on a finding of the next review in his Inbox: a new file is in `docs/backlog`, the page shows it under Later, and the chip All says 40.
 2. The backlog page shows only the groups Worth doing, Later, No verdict in the item and Decided against: each item sits in the group that its own file names, or in No verdict in the item when its file names none, and no group or mark is left for the old proposals.
 3. The change deletes, moves and edits none of the 31 old files in `.lem/state/backlog`, so all 31 are still there after it and the owner does nothing for them; their removal is a later change of its own.
+4. When a task that holds an item the owner's Keep wrote lands, Lem removes that item from `docs/backlog` of the main checkout, and no other file there: an item that git tracks, or that the base holds, stays.
+   1. The owner keeps a finding, and `docs/backlog` has a new file that git does not track.
+   2. The owner starts a task from that item, and the task lands.
+   3. The file is gone from `docs/backlog`, and the backlog page counts one item less.
+   4. An item of the same task that git tracks in the main checkout, or that the base holds, is still there.
 
 ## Tasks
 
-1. **The board reads only the backlog folder.** Serves criteria 1, 2 and 3. Tests after: the change removes code, and the cases it makes false are the board's existing cases of the reviewer's group, which the tester corrects after the code.
+1. **The board reads only the backlog folder.** Serves criteria 1, 2, 3 and 4. Tests after: the change removes code, and the cases it makes false are the board's existing cases of the reviewer's group, which the tester corrects after the code.
    - `src/lem/board/views/backlog/read.py`: `read` reads `place.backlog` alone; `REVIEWER` and the `reviewer` argument go.
    - `src/lem/board/views/backlog_read.py`: `Entry.reviewer` and `Shelved.reviewer` go, with every reader of them: `groups.py` (`REVIEWER`, `refuted`, `reviewer_entries`, `undecided`, and the reviewer's part of `worth_entries`), `view.py` (`reviewer_shelf`, the `REVIEWER` title, the reviewer's words in `NONE`), `summary.py` (the reviewer's part of `holding`), `search.py` (`reviewer_said` and the reviewer's rows), `tags.py` (the mark `undecided`), `holds.py` (the drop line and `HELD_REVIEWER`), `added.py` (the line of who added it, which only a reviewer's item has), `entry.py`, `kept.py` (the reviewer's folder in the stamp and in `Shelved`) and `counts.py` (its docstring).
    - `src/lem/board/inputs/backlog.py`: the docstrings that name the reviewer's items, `Holds.drop` and `Added` when nothing fills them any more.
