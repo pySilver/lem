@@ -61,8 +61,10 @@ def subject_of(sha: str, subject: str) -> str:
 
 
 def tracked(named: str | None) -> str | None:
-    """The task's item when git tracks it: a reviewer's item under `.lem/state/backlog/` is no
-    file of the branch, and leaves after the merge (`merge_item.py`)."""
+    """The task's item when it is in the backlog folder: a reviewer's item under
+    `.lem/state/backlog/` is no file of the branch, and leaves after the merge
+    (`merge_item.py`). An item the owner's Keep wrote is in the backlog folder but untracked in
+    the main checkout, so the branch does not hold it and the pass removes nothing."""
     if named is None or reviewer_items.in_backlog(Path(named)):
         return None
     return named

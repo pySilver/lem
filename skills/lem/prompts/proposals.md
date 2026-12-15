@@ -56,8 +56,8 @@ its reason.
    refute it as "open as NAME since DAY, waiting for the owner's pick". Nor is it among the
    `passed` ones whose item is still there (`there`): refute it as "kept as NAME, in the item
    PATH" when their `review` is `kept`, else as "in the item PATH of DAY already". A `passed` one
-   whose `review` is `kept` and whose `there` is false can come back. The landing may have
-   removed the item after the merge, or the owner may have deleted it himself.
+   whose `review` is `kept` and whose `there` is false can come back. The owner may have
+   deleted the item himself, or a branch removed it once git tracked it.
    Treat the same change found again as new. When it passes, its verdict names that
    proposal as `again` (below), and his review says it came back. This holds across the kinds:
    an open finding or an item of the retro holds a scan's cause as well as one of the scan does. Nor is it the same change as another undecided proposal

@@ -98,8 +98,8 @@ the retro sends to his Inbox. Only his Keep writes an item in `docs/backlog/`.
    (`undecided`, of the kind `night` or `scan`) and every one already `refuted`, `passed` or
    `dropped` are what it does not propose again: a cause the scan across repositories filed gets
    no second proposal here. A `passed` one whose `review` is `kept` and whose `there` is false is
-   the exception. Propose the same change if you find it again, whether the landing removed
-   the item or the owner deleted it. When the read refuses, say
+   the exception. Propose the same change if you find it again, whether the owner deleted the
+   item or a branch removed it once git tracked it. When the read refuses, say
    its line, which names the file and the fix, and stop with no close, so that the session waits
    for the owner. The list first takes the owner's notes on the told files that the review's
    thread did not carry back from his Inbox into their items (his notes in the review's thread
