@@ -14,11 +14,11 @@ proposes, read its part below first.
    2026-12-07). Any other task, held or not `building`, does not stop it.
 2. **The candidates.** The items in the folder `lem path backlog` prints: one file each, with `worth`,
    `where` and `added` between two `---` lines, then a title and prose. Never a tracker's
-   ticket: which ticket comes next is a person's call. Never an item of the state folder's
-   `backlog/` either: those are the reviewer's, and each waits for the owner's start or drop. Leave out an item that is decided against
-   (`worth: no`); one that a branch, a worktree, an open plan or a task already holds; one that
-   asks for a choice and states no defect or job; and one in reach of a topic (`flow.topics` in
-   `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful
+   ticket: which ticket comes next is a person's call. Never an item his Keep in a review wrote
+   either, whose head names its `proposals`: it waits for the owner's start (the ruling on Lem's
+   agreed paths). Leave out an item that is decided against (`worth: no`); one that a branch,
+   a worktree, an open plan or a task already holds; one that asks for a choice and states no
+   defect or job; and one in reach of a topic (`flow.topics` in `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful
    change needs the owner and the plan talk. Give the rest a track as that step does for an ask, and order
    them: the fast track first, then the others by how much they change, and within one track
    `worth: yes` first. Take the first one, or N when the job's line is `/lem night N`
@@ -51,8 +51,8 @@ proposes, read its part below first.
    - each item that became a task: its path, the task, and its pull request with green or each
      reason it is not, or where the task stands;
    - each task `held` or `blocked`, with the step it waits on, from its state;
-   - each item left out, with why: decided against, held by another branch, a choice, a topic
-     in reach (the topic in his words), or past the night's count;
+   - each item left out, with why: decided against, kept by his Keep, held by another branch, a
+     choice, a topic in reach (the topic in his words), or past the night's count;
    - the brake, or the task `building` the night waited for, when one stopped it;
    - the wait for the plan limit, with the refusal's why, when it stopped the night;
    - for a night that proposes, the names of its proposals, each with its move.
@@ -77,8 +77,8 @@ repository's review, with no item. The night's findings reach the owner in the n
 review, which asks Keep or Drop on the most harmful open findings, the night's among them; the
 review's next message carries the night's told file. The night reads no earlier proposal before
 it proposes: the reviewer's rule 1 refutes a change that is decided or waits already, and passes
-again a change the owner kept whose item went with the work that landed, as a finding that came
-back. The night sends nothing itself, since no verdict is
+again a change the owner kept whose item is gone, as a finding that came back.
+The night sends nothing itself, since no verdict is
 there yet, and runs neither `lem proposals review` nor `lem proposals tell`. The night adds its run to the day's file, with the night's date, also when it found
 nothing, on stdin as a quoted heredoc:
 

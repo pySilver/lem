@@ -42,8 +42,10 @@ class PassedOne(Listed, frozen=True, kw_only=True, omit_defaults=False):
     notes on it that the item keeps, and its review state, the judge's harm and why; the three
     are null for a pass an earlier release wrote, which `review/findings.json` does not hold.
     A pass of this release has no item until the owner's Keep, so `there` is false while it is
-    `open`; after his Keep it is `kept`, and `there` is true until the landing of the work from
-    the item removes it, when the same change found again is a new finding (rule 1 of
+    `open`; after his Keep it is `kept`, and `there` is true until the item's file is gone: the
+    cleanup after the merge of a task from it removes it unless the owner changed it
+    (`app/landing/item_leaves.py`), the owner may delete it, or a branch removes it once git
+    tracks it. Then the same change found again is a new finding (rule 1 of
     `prompts/proposals.md`)."""
 
     item_path: str = msgspec.field(name="item")

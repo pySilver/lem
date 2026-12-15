@@ -1,7 +1,7 @@
 """The files of the reviewer's items, shared by proposals, task claims and merge completion.
 
 The proposal lock protects each item and its verdict. A task claim takes the workspace lock
-first: the board can hold it while the child that drops an item takes the proposal lock.
+first, then the proposal lock inside it (`store/workspace.published`).
 """
 
 from os.path import normpath

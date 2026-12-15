@@ -4,7 +4,7 @@ lock (`project.cmd_proposals_drop` on `main`).
 Refused while a task that has not ended started from the item, and for a `worth: no` item, a
 refuted proposal that is decided against already; else the drop of each proposal the item names
 is kept in its day's record, which the reviewer of a later morning reads as the owner's no, and
-then the item's file goes. The board's Drop runs this command.
+then the item's file goes.
 """
 
 from typing import TYPE_CHECKING

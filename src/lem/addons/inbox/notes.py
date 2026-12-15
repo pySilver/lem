@@ -1,9 +1,9 @@
 """The owner's notes on the night's and the retro's told files, taken back into their items at
 each look of the board server at the Inbox (the plan of 2026-12-05, task 6; criterion 8).
 
-The look asks it first, before its early return when nothing waits (`workspace.tick`), so a
-quiet repository takes them too, after the night's or the retro's
-session has closed. It reads the Inbox only while a told send has an undecided item
+The look asks it after the move of the kept items (`kept_moves.py`), before its early return when
+nothing waits (`workspace.tick`), so a quiet repository takes them too, after the night's or the
+retro's session has closed. It reads the Inbox only while a told send has an undecided item
 (`addons/proposals/notes_open.py`), never for a told file the review thread carried, whose notes
 come with the owner's picks (`picks.py`), and only an Inbox that runs: one that does not leaves the
 notes for the first look after it starts. The import is `addons/proposals/noting.py`. Each note

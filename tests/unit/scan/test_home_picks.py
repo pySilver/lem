@@ -34,7 +34,7 @@ from lem.addons.scan import picks
 from lem.board import workspaces
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_threads import ThreadAnswer
-from lem.store import places, reviewer_items
+from lem.store import places
 from unit.scan.world import Mac
 
 if TYPE_CHECKING:
@@ -160,8 +160,8 @@ def withdrawn(mac: Mac, review: Sent) -> None:
 
 
 def backlog(checkout: Path) -> list[Path]:
-    """The files of the reviewer's backlog folder of `checkout`."""
-    return sorted((checkout / places.STATE / reviewer_items.BACKLOG).glob("*.md"))
+    """The files of the backlog folder of `checkout`, where his Keep writes its item."""
+    return sorted((checkout / "docs/backlog").glob("*.md"))
 
 
 def state_of(checkout: Path, name: str) -> str:

@@ -138,8 +138,8 @@ while its session's agent runs.
    - `review`: the 5 most harmful open findings of the scan across the repositories, or fewer,
      are not the ones the review he has asks. Its `findings` give each chosen one with its
      `label`, its `name`, its `repository` and `checkout`, harm, why, move, body, source and
-     `where`, and `came_back`, the line that says it came back after the work of a finding he
-     kept landed, null when it did not; the page gives that line too. Make the explainer page of
+     `where`, and `came_back`, the line that names the earlier item when a finding came back,
+     else null. The page gives that line too. Make the explainer page of
      those findings with `load-skill` of plannotator-visual-explainer: one page that names each
      finding by its label, and no other finding. Write it as `review/page-N.html` in Lem's home
      folder (`$XDG_CONFIG_HOME/lem` when that is set, else `~/.config/lem`), beside the scan's

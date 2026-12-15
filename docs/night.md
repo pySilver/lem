@@ -8,8 +8,8 @@ If you agree, `/lem init` adds [cronn](https://cronn.umputun.dev) jobs for the n
 ## The night
 
 `/lem night` takes one item from `docs/backlog/`. Use `/lem night N` for up to N items, one at a time.
-Items on the fast track come first. Lem skips [careful changes](flow.md#careful), tickets and
-[the reviewer’s items](board.md#the-reviewers-items).
+Fast track items come first. Lem skips [careful changes](flow.md#careful), tickets and **Decided against**.
+Lem also skips each item that your **Keep** added in [the review](#the-review).
 
 Each night task stays [autonomous](when-lem-needs-you.md#an-autonomous-task).
 Lem answers ordinary questions and approves the criteria for you.
@@ -40,7 +40,7 @@ The reviewer checks the code and closes findings for problems that no longer occ
 Review up to five of the most harmful findings on the attached page. The others wait.
 Each question gives the reviewer’s score from 1 to 5 and the reason. Send one choice per question.
 
-- **Keep** puts one item on [**Backlog**](board.md#the-reviewers-items). You start the task yourself.
+- **Keep** adds a file to `docs/backlog/` in the main checkout. Look under [**Later**](board.md#backlog).
 - **Drop** records your decision. Lem skips that change in later reviews.
 - A skip, a text reply or no answer leaves the finding open without an item.
 
@@ -57,10 +57,12 @@ Each retro counts decisions outside the plan for each task on the standard track
 `reports gone` means Lem removed the reports. `no build` means the task had none.
 If the questions stay the same, you get the count alone.
 
-The reviewer rejects changes already on your Backlog.
-To drop the item, run `lem proposals drop <item>`. Later reviews skip that proposal.
-You cannot drop an item while a task builds it. If you drop the task, the item becomes **undecided** again.
-A merge removes the item. If the problem returns, the question names the earlier work.
+**Keep** starts no task. You start one from the item. `/lem night` does not take it.
+When the task merges, Lem removes the item from `docs/backlog/`, unless you changed the file.
+Delete a changed file yourself when the work is done.
+
+The reviewer skips the same change while the item exists.
+If the problem returns, the question names the earlier item.
 
 ## The correction queue
 

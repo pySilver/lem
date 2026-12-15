@@ -274,8 +274,9 @@ INBOX = {
         }
     ],
 }
-# The reviewer's items of the state folder's backlog, by name, from the night's and the
-# retro's proposals: one undecided, one the parked task holds, one refuted.
+# The old proposal files of the state folder's backlog, by name, from the night's and the
+# retro's proposals, which the board's backlog leaves out: one nobody decided, one the parked
+# task holds, one refuted.
 REVIEWED = (
     (
         "read-the-receipt-s-total-by-its-label.md",
@@ -349,8 +350,8 @@ def write(path: Path, body: str | bytes) -> None:
 def lay(folder: Path) -> Path:
     """The afternoon in a main checkout under `folder`: its `.git` and `.lem`, each task's
     record through the store, Lem's acts on its sessions, its files and pictures, the
-    backlog's items and the reviewer's, the Inbox's record and the mark of demo data. Gives
-    the checkout."""
+    backlog's items and the old proposal files, the Inbox's record and the mark of demo data.
+    Gives the checkout."""
     checkout = folder / "shop"
     (checkout / ".git").mkdir(parents=True)
     (checkout / ".lem").mkdir()

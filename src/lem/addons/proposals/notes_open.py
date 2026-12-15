@@ -1,8 +1,11 @@
 """The told sends whose thread the look at the owner's notes reads: each receipt of `told/`
 (`told_record.py`) one of whose proposals has an undecided item, of any age (the plan of
-2026-12-05, decision 13). An undecided item is a `worth: later` item of the reviewer's folder
-that names the proposal: the owner has neither dropped it nor seen its task land. So the reads
-are bounded by the open items, and no list of threads, with its limit, hides one.
+2026-12-05, decision 13). An undecided item is a `worth: later` item that names the proposal, in
+the backlog folder, where the owner's Keep writes it, or in the reviewer's folder, but no copy of a
+kept item there (`noted_items.py`): the owner has not dropped it, and it is still there (a
+reviewer's item goes when its task lands; a kept item goes when its task lands, unless he changed
+it, or when he deletes it). So the reads are bounded by the open items, and no list of threads,
+with its limit, hides one.
 
 A receipt whose thread is the review thread (`review_sent.THREAD`) is left out: his notes there
 come with his picks, which `review_picks.py` reads, and a kept item names its proposal, so the
@@ -14,11 +17,10 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import item_files, names, review_sent, told_files
+from lem.addons.proposals import names, noted_items, review_sent, told_files
 from lem.addons.proposals.told_record import ToldRecord
 from lem.kernel.errors import Fault
 from lem.records.base import Frozen
-from lem.store import reviewer_items
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -49,8 +51,9 @@ def receipt_of(path: Path) -> ToldRecord:
 
 
 def undecided(state: Path) -> frozenset[str]:
-    """The proposals that a `worth: later` item of the reviewer's folder names."""
-    found = item_files.backlog_heads(state / reviewer_items.BACKLOG)
+    """The proposals that a `worth: later` item of the backlog folder, or of the reviewer's
+    folder, names."""
+    found = noted_items.item_heads(state)
     later = (head.proposals for head in found.values() if head.worth == "later")
     return frozenset(name for named in later for name in named)
 

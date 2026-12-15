@@ -1,11 +1,10 @@
-"""The tags of an item on the Backlog view (`board_pages.backlog_item` on `main`): who holds it
-or that it waits for the owner's start or drop, that it cannot be read, and how old it is."""
+"""The tags of an item on the Backlog view (`board_pages.backlog_item` on `main`): the task that
+holds it, that it cannot be read, and how old it is."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.parts import Chip
 from lem.board.views.backlog.days import days_old
-from lem.board.views.backlog.groups import refuted
 
 if TYPE_CHECKING:
     from datetime import datetime, tzinfo
@@ -13,11 +12,6 @@ if TYPE_CHECKING:
     from lem.board.views.backlog_read import Entry
     from lem.records.record import Record
 
-UNDECIDED = Chip(
-    label="undecided",
-    look="you",
-    title="No task builds this item, and you have not dropped it",
-)
 UNREADABLE = Chip(
     label="cannot be read",
     look="bad",
@@ -30,16 +24,9 @@ def tags(
 ) -> tuple[Chip, ...]:
     """The item's tags, in their order on its line."""
     unread = None if entry.bad is None else UNREADABLE
-    marks = (first_tag(entry, held), unread, age_tag(entry, now, zone))
+    holding = None if held is None else holder_tag(held)
+    marks = (holding, unread, age_tag(entry, now, zone))
     return tuple(tag for tag in marks if tag is not None)
-
-
-def first_tag(entry: Entry, held: Record | None) -> Chip | None:
-    """The task that holds the item; else, for a reviewer's item not refuted, that it waits
-    for the owner's start or drop."""
-    if held is not None:
-        return holder_tag(held)
-    return UNDECIDED if entry.reviewer and not refuted(entry) else None
 
 
 def age_tag(entry: Entry, now: datetime, zone: tzinfo) -> Chip | None:

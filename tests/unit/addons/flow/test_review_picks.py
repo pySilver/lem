@@ -13,28 +13,34 @@ checks the fake itself: a question that a `Replaces:` line names takes no later 
 Inbox, which criterion 2's case rests on (task 1).
 """
 
+import datetime as dt
+import logging
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
+from lem.addons.inbox import notes
 from lem.addons.proposals import (
+    heads,
     listing,
     review_due,
     review_findings,
     review_picks,
     review_sent,
     telling,
+    told_files,
 )
 from lem.addons.proposals.listed import DroppedOne
+from lem.addons.proposals.told_record import ToldRecord
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_threads import ThreadAnswer
-from lem.store import reviewer_items
+from lem.store import places
 from unit.addons.flow.test_repository_review import MON, TUE, WED, Lem, at, monday
 
 if TYPE_CHECKING:
-    import datetime as dt
     from pathlib import Path
 
 KEEP = ThreadAnswer(selected=("Keep",))
@@ -73,8 +79,8 @@ def states(lem: Lem) -> dict[str, str]:
 
 
 def backlog(lem: Lem) -> list[Path]:
-    """The files of the reviewer's backlog folder."""
-    return sorted((lem.state / reviewer_items.BACKLOG).glob("*.md"))
+    """The files of the backlog folder of the checkout, where his Keep writes its item."""
+    return sorted((lem.checkout / "docs/backlog").glob("*.md"))
 
 
 def dropped(lem: Lem) -> list[str]:
@@ -183,6 +189,75 @@ def test_with_no_answer_two_days_of_reads_write_nothing(tmp_path: Path) -> None:
     assert backlog(lem) == []
     assert states(lem) == dict.fromkeys(found, "open")
     assert dropped(lem) == []
+
+
+def item_text(added: str, title: str) -> str:
+    """An item a person wrote into the backlog folder, added on `added`."""
+    return (
+        f"---\nworth: later\nwhere: tests/serve.py\nadded: {added}\n---\n"
+        f"# {title}\n\nThe run waits for the port.\n"
+    )
+
+
+def told_before(lem: Lem) -> None:
+    """The receipt of a told send in a thread of its own, as a release before the review sent
+    one: while one is there, each look reads the head of every item of the backlog folder
+    (`notes_open.opened`)."""
+    night = dt.date(2026, 12, 7)
+    stem = told_files.Stem(kind="night", day=night, send=1)
+    receipt = ToldRecord(
+        kind="night",
+        date=night,
+        send=1,
+        path=f"{stem.text}.md",
+        proposals=(1,),
+        thread=f"proposals-{stem.text}",
+        idempotency_key=stem.text,
+        message_id="msg_1",
+        thread_id="thread_1",
+        url="http://localhost:19432/thread_1",
+        at=at(night, 7),
+    )
+    folder = lem.state / told_files.FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{stem.text}.json").write_bytes(msgspec.json.encode(receipt))
+
+
+def test_an_item_that_does_not_read_stops_no_look_and_the_log_names_it(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    lem = Lem(tmp_path)
+    monday(lem)
+    (finding, key), *_ = questions(lem, 1)
+    lem.inbox.owner_answers(thread_of(lem), {key: KEEP}, "Q1 Keep")
+    folder = lem.checkout / "docs/backlog"
+    folder.mkdir(parents=True, exist_ok=True)
+    good = folder / "the-port-waits.md"
+    good.write_text(item_text("2026-12-01", "The port waits"), "utf-8")
+    # A day that February 2026 does not have, which YAML reads as a ValueError.
+    no_day = folder / "a-day-february-has-not.md"
+    no_day.write_text(item_text("2026-02-30", "A day February has not"), "utf-8")
+    # Latin-1 bytes, which are not UTF-8.
+    latin = folder / "the-cafe-waits.md"
+    latin.write_bytes(item_text("2026-12-01", "The caf\u00e9 waits").encode("latin-1"))
+    told_before(lem)
+    before = {path: path.read_bytes() for path in backlog(lem)}
+
+    # The look takes the owner's notes after the move of the kept items, then his picks
+    # (`workspace.tick`).
+    with caplog.at_level(logging.WARNING):
+        problem = notes.step(places.workspace(lem.checkout), TUE)
+    taken = review_picks.taken(lem.inbox, lem.state, TUE)
+
+    assert problem is None
+    assert [(one.finding, one.pick) for one in taken.picks] == [(finding, "keep")]
+    assert states(lem)[finding] == "kept"
+    (kept,) = set(backlog(lem)) - set(before)
+    assert heads.read(kept).proposals == (finding,)
+    assert {path: path.read_bytes() for path in before} == before
+    assert str(no_day) in caplog.text
+    assert str(latin) in caplog.text
+    assert str(good) not in caplog.text
 
 
 def block(prompt: str, replaces: str = "") -> str:

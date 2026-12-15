@@ -1,9 +1,8 @@
-"""The backlog's groups and who holds an item (`BY_WORTH`, `worth_of`, `refuted`,
-`worth_items`, `reviewer_items` and `undecided` of `board_model` on `main`).
+"""The backlog's groups and who holds an item (`BY_WORTH`, `worth_of` and `worth_items` of
+`board_model` on `main`).
 
-The reviewer's items have a group of their own, the undecided ones first; every item of the
-backlog folder, and each of the reviewer's items it decided against, is in the group of the
-worth it gives itself. An open task that started from an item holds it.
+Every item of the backlog folder is in the group of the worth it gives itself, and in No verdict
+in the item when it gives none. An open task that started from an item holds it.
 """
 
 from types import MappingProxyType
@@ -38,9 +37,6 @@ BY_WORTH = (
     Group("no", "Decided against", "quiet", recessive=True),
 )
 
-# The key of the reviewer's group, beside the worths.
-REVIEWER = "reviewer"
-
 # The worths an item may give itself; any other word, or none, is `unset`.
 WORTHS: Mapping[str, Worth] = MappingProxyType(
     {group.key: group.key for group in BY_WORTH if group.key != UNSET}
@@ -53,12 +49,6 @@ def worth_of(entry: Entry) -> Worth:
     return WORTHS.get(entry.worth or "", UNSET)
 
 
-def refuted(entry: Entry) -> bool:
-    """A reviewer's item that says `worth: no`: a proposal it decided against, kept so that no
-    later night, retro or scan raises it again. It waits for nobody."""
-    return entry.reviewer and worth_of(entry) == "no"
-
-
 def holder(records: Iterable[Record], path: str) -> Record | None:
     """The open task that started from the item at `path`, or None."""
     holding = (
@@ -69,34 +59,6 @@ def holder(records: Iterable[Record], path: str) -> Record | None:
     return next(holding, None)
 
 
-def reviewer_entries(
-    shelved: Shelved, records: tuple[Record, ...]
-) -> tuple[tuple[Entry, Record | None], ...]:
-    """The reviewer's items that are not refuted, each with the task that holds it: the
-    undecided ones first, each part in the order of the read."""
-    mine = [
-        (entry, holder(records, entry.path))
-        for entry in shelved.entries
-        if entry.reviewer and not refuted(entry)
-    ]
-    loose = [pair for pair in mine if pair[1] is None]
-    held = [pair for pair in mine if pair[1] is not None]
-    return (*loose, *held)
-
-
 def worth_entries(shelved: Shelved, key: Worth) -> tuple[Entry, ...]:
-    """The items of the group `key`, in the order of the read: the backlog folder's, and in
-    Decided against the reviewer's refuted ones too."""
-    return tuple(
-        entry
-        for entry in shelved.entries
-        if (not entry.reviewer or refuted(entry)) and worth_of(entry) == key
-    )
-
-
-def undecided(shelved: Shelved | None, records: tuple[Record, ...]) -> int | None:
-    """How many of the reviewer's items wait for a start or drop, None with no read."""
-    if shelved is None:
-        return None
-    pairs = reviewer_entries(shelved, records)
-    return sum(1 for _, held in pairs if held is None)
+    """The items of the group `key`, in the order of the read."""
+    return tuple(entry for entry in shelved.entries if worth_of(entry) == key)
