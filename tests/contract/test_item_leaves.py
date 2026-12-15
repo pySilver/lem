@@ -9,6 +9,11 @@ task as landed, with its worktree and branches gone already, so that the cleanup
 of git's, and drives `clean.act` (task 2). An item that stays is named by the cleanup's journal
 line (`StateNoted`, the task's status `landed`), which the case reads by the item's path, never
 by its words.
+
+Where git folds case (`core.ignorecase`, which git sets at its init on such a disk), the path
+the owner typed in another case opens the tracked item, and git's read must name it tracked, so
+that neither the open keeps a copy of it nor the cleanup removes it (review 1, must-fix 1). The
+case sets `core.ignorecase` itself, so that it reads the same on every disk.
 """
 
 from functools import partial
@@ -20,7 +25,7 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
-from fakes.repo import RealRepo, git_env, run_git, write
+from fakes.repo import RealRepo, git_env, local_checkout, run_git, write
 from fakes.terminal import FakeTerminal
 from lem.adapters.git_cli import GitCli
 from lem.app import wiring
@@ -135,3 +140,14 @@ def test_an_item_the_owner_committed_stays_after_the_cleanup(tmp_path: Path) -> 
     assert item_lines(context) == ["landed"], "the cleanup says nothing of the item"
     assert backlog(context) == [NAME]
     assert run_git(checkout, "status", "--porcelain", "--", ITEM) == ""
+
+
+def test_an_item_git_tracks_reads_as_tracked_in_another_case_where_git_folds_case(
+    tmp_path: Path,
+) -> None:
+    checkout = local_checkout(tmp_path, {ITEM: BODY})
+    run_git(checkout, "config", "core.ignorecase", "true")
+    typed = "docs/backlog/Slow-Release-Tests.md"
+    assert GitCli(environ=git_env()).tracked(checkout, typed), (
+        "the tracked item reads as untracked in the case the owner typed"
+    )

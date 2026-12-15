@@ -46,8 +46,9 @@ class GitPlaces(GitRefs, Protocol):
     `show` gives None only when the rev names nothing or its tree holds no such path; a commit,
     a tree or a file that git cannot read raises `Unanswered`, so that no other text stands in
     for a file that is there. `tracked` reads `path` as it is written, never as a pattern, so
-    that a `*` or a `?` in a file's name matches no other file; an index that git cannot read
-    raises `Unanswered`."""
+    that a `*` or a `?` in a file's name matches no other file, and where git folds case
+    (`core.ignorecase`) in any case of its letters, so that a path the disk opens as a tracked
+    file reads as tracked; an index that git cannot read raises `Unanswered`."""
 
     def branch_of(self, where: Path) -> str | None: ...
     def clean(self, where: Path, *, untracked: bool = True) -> bool: ...
