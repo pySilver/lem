@@ -1,17 +1,20 @@
 """The untracked backlog item a landed task started from, at that task's cleanup
-(`docs/plans/2026-12-15-untracked-item-leaves-with-its-task.md`, task 2, criteria 1 to 3), on
-real git in a throwaway repository with Lem's git adapter bound to it: whether git tracks the
-item is a fact only git's index shows.
+(`docs/plans/2026-12-15-untracked-item-leaves-with-its-task.md`, tasks 1 and 2, criteria 1 to
+3), on real git in a throwaway repository with Lem's git adapter bound to it: whether git tracks
+the item is a fact only git's index shows.
 
-Each case drives `clean.act` on a landed task whose worktree and branches are gone already, so
-that the cleanup removes nothing of git's, and whose task directory holds `item-at-open.md`, the
-copy of the item's bytes that the open keeps (task 1); the case writes that copy itself. An item
-that stays is named by the cleanup's journal line (`StateNoted`, the task's status `landed`),
-which the case reads by the item's path, never by its words.
+Each case opens the task from the item with the open's own code (`app/tasks/open.py`), which
+keeps the copy of the item's bytes at the open, `item-at-open.md` (task 1). It then records the
+task as landed, with its worktree and branches gone already, so that the cleanup removes nothing
+of git's, and drives `clean.act` (task 2). An item that stays is named by the cleanup's journal
+line (`StateNoted`, the task's status `landed`), which the case reads by the item's path, never
+by its words.
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from fakes.forge import LocalForge
@@ -19,17 +22,20 @@ from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env, run_git, write
 from fakes.terminal import FakeTerminal
-from lem.adapters import git_cli
+from lem.adapters.git_cli import GitCli
 from lem.app import wiring
 from lem.app.landing import clean, frame
-from lem.ports.place import Place
+from lem.app.tasks import open as opening
+from lem.app.tasks.opening import Asked
 from lem.records.journal.task import StateNoted
-from lem.store import places, tasks
+from lem.store import tasks
 from unit.landing.worlds import MERGED, OPENED, task, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.records.record import Record
 
 ITEM = "docs/backlog/slow-release-tests.md"
 NAME = "slow-release-tests.md"
@@ -38,23 +44,38 @@ BODY = (
     b"# The release tests are slow\n\nThe release level takes four minutes.\n"
 )
 EDIT = b"Also the journey tests.\n"
-COPY = "item-at-open.md"
 
 
-def landed(tmp_path: Path) -> frame.Context:
-    """A main checkout on `main` that holds the item, which git does not track, and the context
-    of the cleanup of a landed task opened from it, whose task directory holds the copy of the
-    item's bytes at its open."""
+class SavedWhileRead(GitCli):
+    """Lem's git adapter, with the owner's edit of the item saved while the cleanup asks git
+    whether it tracks the item: after the cleanup read the item's bytes, before it acts."""
+
+    def tracked(self, where: Path, path: str) -> bool:
+        found = super().tracked(where, path)
+        write(where, {ITEM: BODY + EDIT})
+        return found
+
+
+def as_landed(made: Record, opened: Record) -> Record:
+    """The landed task `made`, with the backlog item the open recorded."""
+    return replace(made, task=replace(made.task, backlog_item=opened.task.backlog_item))
+
+
+def landed(tmp_path: Path, git: type[GitCli] = GitCli) -> frame.Context:
+    """A main checkout on `main` that holds the item, which git does not track, a task opened
+    from it, and the context of the cleanup of that task once it landed, with `git` as Lem's
+    git adapter."""
     repo = RealRepo.init(tmp_path / "repo", {"README.md": b"The release.\n"})
     space = workspace(repo.checkout)
     write(repo.checkout, {ITEM: BODY})
     made = task("landed", **{**OPENED, "phase": "merged", "merged": MERGED})
-    made = replace(made, task=replace(made.task, backlog_item=ITEM))
-    stored = tasks.create(space.state, made)
-    (places.task_folder(space.state, stored.task.slug) / COPY).write_bytes(BODY)
-    place = Place(checkout=repo.checkout, home=tmp_path / "home", environ=git_env())
+    asked = Asked(
+        slug=made.task.slug, ask="the release tests are slow", backlog_item=ITEM
+    )
+    opening.opened(repo.checkout, asked)
+    stored = tasks.applied(space.state, made.task.slug, partial(as_landed, made))
     ports = wiring.Ports(
-        git=git_cli.bind(place),
+        git=git(environ=git_env()),
         forge=LocalForge(remote=repo),
         terminal=FakeTerminal(),
         harness=FakeHarness(),
@@ -90,15 +111,19 @@ def test_the_cleanup_of_a_landed_task_removes_its_unchanged_untracked_item(
     assert backlog(context) == [], "the removal left a file in the backlog folder"
 
 
+@pytest.mark.parametrize(
+    "during", [False, True], ids=["before-the-cleanup", "while-the-cleanup-reads-git"]
+)
 def test_an_item_the_owner_changed_after_the_open_stays_with_his_change(
-    tmp_path: Path,
+    tmp_path: Path, *, during: bool
 ) -> None:
-    context = landed(tmp_path)
-    write(context.workspace.checkout, {ITEM: BODY + EDIT})
+    context = landed(tmp_path, SavedWhileRead if during else GitCli)
+    if not during:
+        write(context.workspace.checkout, {ITEM: BODY + EDIT})
     clean.act(context)
-    assert (context.workspace.checkout / ITEM).read_bytes() == BODY + EDIT
-    assert backlog(context) == [NAME]
     assert item_lines(context) == ["landed"], "the cleanup says nothing of the item"
+    assert backlog(context) == [NAME]
+    assert (context.workspace.checkout / ITEM).read_bytes() == BODY + EDIT
 
 
 def test_an_item_the_owner_committed_stays_after_the_cleanup(tmp_path: Path) -> None:
@@ -107,6 +132,6 @@ def test_an_item_the_owner_committed_stays_after_the_cleanup(tmp_path: Path) -> 
     run_git(checkout, "add", "--", ITEM)
     run_git(checkout, "commit", "--quiet", "--message", "docs(backlog): the item")
     clean.act(context)
-    assert (checkout / ITEM).read_bytes() == BODY
-    assert run_git(checkout, "status", "--porcelain", "--", ITEM) == ""
     assert item_lines(context) == ["landed"], "the cleanup says nothing of the item"
+    assert backlog(context) == [NAME]
+    assert run_git(checkout, "status", "--porcelain", "--", ITEM) == ""
