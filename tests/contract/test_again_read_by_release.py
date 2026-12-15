@@ -26,7 +26,6 @@ from fakes.records import MOMENT, record
 from lem.model.task import breaker_question
 from lem.records.holds import BreakerHold
 from lem.store import tasks
-from unit.store.before_tree import tree
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -68,6 +67,7 @@ print(json.dumps(shown))
 
 def test_criterion_10_the_release_before_reads_the_three_answers_and_both_tasks(
     tmp_path: Path,
+    release_src: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -77,7 +77,6 @@ def test_criterion_10_the_release_before_reads_the_three_answers_and_both_tasks(
     held = record(WRAPPED, ask="wrap the export", status="building")
     task = breaker_question.renewed(held.task, hold, MOMENT)
     tasks.create(made.space.state, replace(held, task=task))
-    src = tree(tmp_path / "tag", ("src",)) / "src"
     slugs = (OLD, NEW, WRAPPED)
     ran = subprocess.run(
         [
@@ -86,7 +85,7 @@ def test_criterion_10_the_release_before_reads_the_three_answers_and_both_tasks(
             "-B",
             "-c",
             CHILD,
-            str(src),
+            str(release_src),
             str(made.space.state),
             *slugs,
         ],

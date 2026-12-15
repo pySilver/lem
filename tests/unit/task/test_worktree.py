@@ -101,6 +101,7 @@ def test_a_worktree_asked_for_another_checkout_is_refused_and_touches_neither(
     tmp_path: Path,
 ) -> None:
     repo, where = started(tmp_path)
+    repo.fetch_teammate()
     path = where.lem / "worktrees" / SLUG
     before = held_there(repo, where, path)
     theirs = status_and_refs(repo.teammate)

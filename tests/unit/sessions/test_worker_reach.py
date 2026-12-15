@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from fakes.repo import RealRepo, run_git
+from fakes.repo import RealRepo, local_checkout, run_git
 from lem.adapters import builder_definition, seat_process, seat_profile
 from lem.adapters.seat_command import Access
 from lem.ports.harness import Seat
@@ -40,9 +40,9 @@ def test_a_codex_worker_keeps_its_task_and_its_profile_and_a_claude_child_neithe
     session line."""
     monkeypatch.setenv("LEM_TASK", "lead-task")
     monkeypatch.setenv(seat_profile.SANDBOX, "seatbelt")
-    repo = RealRepo.init(tmp_path / "repo", {"file.txt": b"base"})
-    work = repo.checkout / ".lem/worktrees/task"
-    run_git(repo.checkout, "worktree", "add", "-b", "feat/task", str(work))
+    checkout = local_checkout(tmp_path / "repo", {"file.txt": b"base"})
+    work = checkout / ".lem/worktrees/task"
+    run_git(checkout, "worktree", "add", "-b", "feat/task", str(work))
     reach = seat_profile.reach_of(work, tmp_path / "task", os.environ)
     worker = seat_process.environment("codex", "task", Access(reach=reach))
     assert worker["LEM_TASK"] == "task"
@@ -59,16 +59,16 @@ def test_the_default_claude_worker_keeps_the_projects_model_effort_and_rules(
     role: str,
 ) -> None:
     source = f"---\nname: lem-{role}\nmodel: sonnet\neffort: low\n---\nKeep our project rules.\n".encode()
-    repo = RealRepo.init(tmp_path / "repo", {f".claude/agents/lem-{role}.md": source})
+    checkout = local_checkout(
+        tmp_path / "repo", {f".claude/agents/lem-{role}.md": source}
+    )
     native = Seat(agent="claude", model="opus", effort="high")
-    path = builder_definition.own(repo.checkout, role, "claude", DEFAULT)
+    path = builder_definition.own(checkout, role, "claude", DEFAULT)
     assert path is not None and path.read_bytes() == source
     assert builder_definition.selection(path, native) == Seat(
         agent="claude", model="sonnet", effort="low"
     )
-    assert (
-        builder_definition.own(repo.checkout, role, "claude", "settings.toml") is None
-    )
+    assert builder_definition.own(checkout, role, "claude", "settings.toml") is None
 
 
 def test_a_claude_worker_a_codex_lead_starts_has_claude_codes_hooks_read_claude_codes_transcript(

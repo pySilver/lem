@@ -54,9 +54,10 @@ CLEARED_NAMES = ("PYTHONPATH", "CLAUDE_PLUGIN_ROOT", "CLAUDE_ENV_FILE")
 def isolate(config: pytest.Config, root: Path | None) -> None:
     """Point HOME, XDG_CONFIG_HOME and TMPDIR into `root`, turn the board server off, start in
     a folder of `root` that is in no repository, name `root` as the one place a test may hold a
-    workspace, and clear what the caller's shell would leak into a test, each variable whose name
-    says it holds a secret among it. The entry starts pytest's child without those already; this
-    cut is for a run of pytest that no entry started, and for every process it starts."""
+    workspace, clear what the caller's shell would leak into a test, each variable whose name
+    says it holds a secret among it, and give git an empty template folder. The entry starts
+    pytest's child without those variables already; this cut is for a run of pytest that no entry
+    started, and for every process it starts."""
     stack = ExitStack()
     config.add_cleanup(stack.close)
     if root is None:
@@ -76,6 +77,10 @@ def isolate(config: pytest.Config, root: Path | None) -> None:
             or secret_name(name)
         ):
             patch.delenv(name)
+    # A test that runs `git init` or `git clone` with no `fakes.repo.git_env` (a landing's
+    # machines, the lent place, the two counts) copies none of the machine's sample hooks
+    # either: an empty template folder gives a repository its 2 files in place of 18.
+    patch.setenv("GIT_TEMPLATE_DIR", "")
     for variable, folder in (
         ("HOME", root / "home"),
         ("XDG_CONFIG_HOME", root / "config"),

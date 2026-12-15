@@ -25,7 +25,6 @@ from lem.records.approvals import Approval
 from lem.records.criteria import Criteria
 from lem.records.task import Shape
 from lem.store import places, tasks
-from unit.store.before_tree import tree
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -106,14 +105,14 @@ def written(state: Path) -> None:
 
 def test_the_release_before_reads_the_parts_queued_after_the_parts_their_marks_name(
     tmp_path: Path,
+    release_src: Path,
 ) -> None:
     checkout = tmp_path / "checkout"
     (checkout / ".lem").mkdir(parents=True)
     state = places.state_of(checkout)
     written(state)
-    src = tree(tmp_path / "tag", ("src",)) / "src"
     ran = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", CHILD, str(src), str(state), *SLUGS],
+        [sys.executable, "-I", "-B", "-c", CHILD, str(release_src), str(state), *SLUGS],
         capture_output=True,
         text=True,
         check=False,

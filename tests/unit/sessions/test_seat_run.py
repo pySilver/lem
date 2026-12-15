@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from fakes.repo import RealRepo, run_git
+from fakes.repo import local_checkout, run_git
 from lem.adapters import seat_command, seat_process, seat_profile, seat_reply
 from lem.app.criteria import grill_brief
 from lem.app.landing import merge_brief
@@ -47,9 +47,7 @@ def lem_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
 
 def laid_out(tmp_path: Path) -> tuple[Path, Path, Path]:
     """A main checkout, the task's worktree and the task's folder, where Lem puts them."""
-    checkout = RealRepo.init(
-        tmp_path.resolve() / "repo", {"report.py": b"dates\n"}
-    ).checkout
+    checkout = local_checkout(tmp_path.resolve() / "repo", {"report.py": b"dates\n"})
     tree = checkout / ".lem" / "worktrees" / "one"
     run_git(checkout, "worktree", "add", "-b", "fix/report-dates", str(tree))
     task = checkout / ".lem" / "state" / "tasks" / "one"

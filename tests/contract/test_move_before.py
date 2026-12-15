@@ -4,13 +4,13 @@ files of `records/` with the code of the tag it is given and never with this che
 `docs/plans/2026-12-12-release-level-after-the-new-suite.md`); given a release with no tag, it
 stops, names the tag and the fetch, and changes no file (criterion 3).
 
-The repository holds this checkout's `tests/unit/store` and a tag whose `src` is this checkout's
-`src` with two marks of its own: a `Record` with one key more, `MARK`, and an `encode` that ends
-its record with one blank line more. A commit after the tag takes the marks out again, so HEAD
-and the working tree hold this checkout's `src`. A command that took the shape or the records
-from this checkout's `lem`, the one its pytest caller has imported, from the repository's own
-`src`, or from HEAD, would make C084, X024 and C085 of `test_release_pair.py` compare a release
-with itself; here it writes no mark."""
+The repository holds this checkout's `tests/unit/store`. The successful case tags the packages
+that decode and write a record with two marks: a `Record` with one key more, `MARK`, and an
+`encode` that ends its record with one blank line more. A commit after the tag takes the marks
+out again, so HEAD and the working tree hold the unmarked packages. A command that took the
+shape or the records from the `lem` its pytest caller imported, the repository's own `src`, or
+HEAD would make C084, X024 and C085 of `test_release_pair.py` compare a release with itself.
+Here it would write neither mark."""
 
 import json
 import re
@@ -59,14 +59,40 @@ MISSING = object()
 BEFORE_LINE = re.compile(r'^BEFORE = "[^"]*"$', re.MULTILINE)
 
 
-def tagged(folder: Path) -> Path:
-    """A repository with this checkout's `tests/unit/store` and the tag `vRELEASE`, whose `src`
-    carries the two marks."""
+def repository(folder: Path) -> Path:
+    """The command and its inputs. A missing tag stops the command before it needs src."""
     repo = folder / "repo"
     repo.mkdir()
     run_git(repo, "init", "--quiet", "--initial-branch", "main")
+    shutil.copytree(
+        ROOT / STORE, repo / STORE, ignore=shutil.ignore_patterns("__pycache__")
+    )
+    return repo
+
+
+def commit_release(repo: Path) -> None:
+    """Keep a real release tag even when the command asks for a different one."""
+    run_git(repo, "add", "--all")
+    run_git(repo, "commit", "--quiet", "--message", "the release inputs")
+    run_git(repo, "tag", f"v{RELEASE}")
+
+
+def tagged(folder: Path) -> Path:
+    """The packages that Record and encode import, with both marks at the tag alone."""
+    repo = repository(folder)
     archived = subprocess.run(
-        ["git", "-C", str(ROOT), "archive", "--format=tar", "HEAD", "src"],
+        [
+            "git",
+            "-C",
+            str(ROOT),
+            "archive",
+            "--format=tar",
+            "HEAD",
+            "src/lem/__init__.py",
+            "src/lem/kernel",
+            "src/lem/records",
+            "src/lem/store",
+        ],
         capture_output=True,
         check=True,
         env=git_env(),
@@ -74,9 +100,6 @@ def tagged(folder: Path) -> Path:
     ).stdout
     with tarfile.open(fileobj=BytesIO(archived)) as archive:
         archive.extractall(repo, filter="data")
-    shutil.copytree(
-        ROOT / STORE, repo / STORE, ignore=shutil.ignore_patterns("__pycache__")
-    )
     marked = (
         (repo / "src/lem/records/record.py", TAG_RECORD),
         (repo / "src/lem/store/tasks.py", TAG_ENCODE),
@@ -85,9 +108,7 @@ def tagged(folder: Path) -> Path:
     for module, mark in marked:
         with module.open("a", encoding="utf-8") as text:
             text.write(mark)
-    run_git(repo, "add", "--all")
-    run_git(repo, "commit", "--quiet", "--message", "the tag's code")
-    run_git(repo, "tag", f"v{RELEASE}")
+    commit_release(repo)
     for module, body in unmarked.items():
         module.write_bytes(body)
     run_git(repo, "commit", "--quiet", "--all", "--message", "the code after the tag")
@@ -163,7 +184,8 @@ def test_the_command_writes_the_files_with_the_code_of_the_tag_and_moves_before(
 def test_a_release_with_no_tag_stops_with_the_fetch_and_changes_no_file(
     tmp_path: Path,
 ) -> None:
-    repo = tagged(tmp_path)
+    repo = repository(tmp_path)
+    commit_release(repo)
     before = {path: (repo / path).read_bytes() for path in WRITTEN}
     ran = moved(repo, "0.4.99", tmp_path / "scratch")
     assert ("v0.4.99" in ran.stderr, "git fetch --tags" in ran.stderr) == (True, True)
