@@ -11,20 +11,24 @@ Size: full, because the cleanup removes a file of the owner's checkout that git 
    2. The owner types `/lem new docs/backlog/slow-release-tests.md`, and the task opens with that item.
    3. The task lands, and its cleanup runs, by its session or by the board's server.
    4. `docs/backlog/slow-release-tests.md` is gone, and the board's Backlog page no longer shows it.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_item_leaves.py::test_the_cleanup_of_a_landed_task_removes_its_unchanged_untracked_item` in `tests/contract/test_item_leaves.py`
 2. An item that the owner changed after the task opened stays after the cleanup, with his change.
    1. The task of criterion 1 opens from `docs/backlog/slow-release-tests.md`.
    2. While the task runs, the owner adds the line "Also the journey tests." to the item.
    3. The task lands, and its cleanup runs.
    4. `docs/backlog/slow-release-tests.md` is still there, with his line.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_item_leaves.py::test_an_item_the_owner_changed_after_the_open_stays_with_his_change` in `tests/contract/test_item_leaves.py`
 3. When the owner has committed the item before the task lands, the cleanup leaves it in place, because it removes no file that git tracks.
    1. The task of criterion 1 opens from the untracked `docs/backlog/slow-release-tests.md`.
    2. While the task runs, the owner commits that file to `main`.
    3. The task lands, and its cleanup runs.
    4. The cleanup does not remove `docs/backlog/slow-release-tests.md`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_item_leaves.py::test_an_item_the_owner_committed_stays_after_the_cleanup` in `tests/contract/test_item_leaves.py`
 4. When a task is dropped, or ends without a merge, Lem leaves its uncommitted backlog file exactly as it was.
    1. The task of criterion 1 opens from `docs/backlog/slow-release-tests.md`.
    2. The owner types `/lem drop` for it, and its cleanup runs.
    3. `docs/backlog/slow-release-tests.md` is still there, as it was.
+   - test: `.venv/bin/python -I -B tests --level model tests/model/test_item_leaves.py::test_a_task_that_did_not_land_keeps_its_untracked_item` in `tests/model/test_item_leaves.py`
 
 ## How it works
 
