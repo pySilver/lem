@@ -14,8 +14,8 @@ proposes, read its part below first.
    2026-12-07). Any other task, held or not `building`, does not stop it.
 2. **The candidates.** The items in the folder `lem path backlog` prints: one file each, with `worth`,
    `where` and `added` between two `---` lines, then a title and prose. Never a tracker's
-   ticket: which ticket comes next is a person's call. Leave out all of `.lem/state/backlog/`,
-   even an item the owner kept in a review. Leave out an item that is decided against
+   ticket: which ticket comes next is a person's call. Read an item his Keep wrote in
+   `docs/backlog/` like any other item there. Leave out an item that is decided against
    (`worth: no`); one that a branch, a worktree, an open plan or a task already holds; one that
    asks for a choice and states no defect or job; and one in reach of a topic (`flow.topics` in
    `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful
@@ -77,8 +77,8 @@ repository's review, with no item. The night's findings reach the owner in the n
 review, which asks Keep or Drop on the most harmful open findings, the night's among them; the
 review's next message carries the night's told file. The night reads no earlier proposal before
 it proposes: the reviewer's rule 1 refutes a change that is decided or waits already, and passes
-again a change the owner kept whose item went with the work that landed, as a finding that came
-back. The night sends nothing itself, since no verdict is
+again a change the owner kept whose item is gone, as a finding that came back.
+The night sends nothing itself, since no verdict is
 there yet, and runs neither `lem proposals review` nor `lem proposals tell`. The night adds its run to the day's file, with the night's date, also when it found
 nothing, on stdin as a quoted heredoc:
 

@@ -90,7 +90,7 @@ on 2026-11-22, and the list gets, under `## Invoices`:
 `/lem retro` changes no file that git tracks and waits for no answer of the owner, whether a
 scheduled job started it or he typed it. What it finds is a proposal, a fresh reviewer reads each proposal before he does, and
 what passes waits as an open finding for his Keep or Drop in the review of the repository, which
-the retro sends to his Inbox: only his Keep makes it an item of the board's "Backlog".
+the retro sends to his Inbox. Only his Keep writes an item in `docs/backlog/`.
 
 1. **Since when.** `lem proposals list` gives, as `newest.retro.at`, the time of the
    newest run of the retro: this one reads what came after it, and with null (the first retro)
@@ -98,8 +98,8 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    (`undecided`, of the kind `night` or `scan`) and every one already `refuted`, `passed` or
    `dropped` are what it does not propose again: a cause the scan across repositories filed gets
    no second proposal here. A `passed` one whose `review` is `kept` and whose `there` is false is
-   the exception: its item went with the work that landed, so the same change found again is a
-   proposal, which the reviewer passes as a finding that came back. When the read refuses, say
+   the exception. Propose the same change if you find it again, whether the landing removed
+   the item or the owner deleted it. When the read refuses, say
    its line, which names the file and the fix, and stop with no close, so that the session waits
    for the owner. The list first takes the owner's notes on the told files that the review's
    thread did not carry back from his Inbox into their items (his notes in the review's thread
@@ -220,8 +220,8 @@ the retro sends to his Inbox: only his Keep makes it an item of the board's "Bac
    - `nothing`: no message goes. Run no tell.
    - `review`: the 5 most harmful open findings of the night and the retro, or fewer, are not the
      ones the review he has asks. Its `findings` give each chosen one with its name, harm, why, move, body, source and
-     `where`, and `came_back`, the line that says it came back after the work of a finding he
-     kept landed, null when it did not; the page gives that line too. Make the explainer page of those findings with `load-skill` of
+     `where`, and `came_back`, the line that names the earlier item when a finding came back,
+     else null. The page gives that line too. Make the explainer page of those findings with `load-skill` of
      plannotator-visual-explainer: one page that names each finding by its name (`retro of
      2026-12-14 #3`), and no other finding. Write it as `review/page-N.html` in the folder `lem
      path state` prints, N being the `number` of the result's `entry`, and leave it there: a

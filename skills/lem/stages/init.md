@@ -443,8 +443,8 @@ optional, and only a scheduled job needs it. Two jobs that belong to this reposi
 itself at its end (`lem session close-job`) once he is not looking at it:
 
 - a retro each morning (`/lem retro`), which proposes a change for a correction that came back.
-  The review in his Inbox asks Keep or Drop on the most harmful findings. Only his Keep puts
-  an item on the board's "Backlog".
+  The review in his Inbox asks Keep or Drop on the most harmful findings. Only his Keep writes
+  an item in `docs/backlog/`, under "Later" on the board.
 - a night run (`/lem night`), which takes the smallest backlog item without the owner and
   leaves its pull request for the morning.
 

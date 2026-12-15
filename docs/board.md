@@ -77,13 +77,13 @@ A page of a [joined computer](#two-computers) shows no notice. Run `lem update` 
 
 ## Backlog
 
-**Backlog** lists and searches only items in `docs/backlog/` and items you kept in a review.
-**Keep** in the [night and retro review](night.md#the-review) or [scan review](scan.md#the-review-of-the-scan) adds an item under **Later**.
+**Backlog** lists, counts and searches only the `.md` files in the main checkout’s `docs/backlog/` folder.
+**Keep** in the [night and retro review](night.md#the-review) or [scan review](scan.md#the-review-of-the-scan) adds a file there.
+Look under **Later** for the new item.
 
 Each item’s worth sets its group.
 **All** includes **Worth doing**, **Later**, **No verdict in the item** and **Decided against**.
-The **Backlog** count and the top line exclude **Decided against**.
-The top line gives a separate count for items **kept in a review** when there are any.
+The count at the top and the **Backlog** count in the sidebar exclude **Decided against**.
 
 Click a group to collapse it. The board remembers your choice on this device.
 Open an item. Click **Copy start command**. Paste `/lem new <item>` into a session to start the task.

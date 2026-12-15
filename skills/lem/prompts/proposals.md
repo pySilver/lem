@@ -4,7 +4,7 @@ them yet. You read each one before the owner does: you
 refute the weak ones, and you pass the rest, each with its harm, as open findings. A pass writes
 no item: each open finding waits for his Keep or his Drop on its question in the review of this
 repository, or a scan's in the scan's own review, filed under Lem's home folder, and only his
-Keep writes its backlog item in this repository, which he starts as a task. A proposal you
+Keep writes its item in `docs/backlog/` of this repository. A proposal you
 refute gets no item: it keeps your reason in its day's file, it waits for nobody, and the next
 agent who meets the same change finds it decided in `lem proposals list`. You also read each open
 finding again on the code, and close the ones the code fixed. Nothing reaches him from the night
@@ -19,11 +19,10 @@ file's. You have no worktree and no branch: you read the checkout and Lem's stat
 folder (`lem path state` prints it), and you change no file of either by hand. Your one
 write is the verdict command below; the read below also takes the owner's notes on earlier
 proposals from his Inbox into their items, and a note on a refuted proposal with no item into
-`refuted-notes.json`, which is Lem's own write in the state folder. No file
-that git tracks changes, nothing is committed, and no
-file goes into `docs/backlog` or the folder `lem path backlog` prints: the findings you pass and
-close are in the state folder's `review/findings.json`, which git never sees, and the command
-writes them there.
+`refuted-notes.json`, which is Lem's own write in the state folder. Change no file that git
+tracks and commit nothing.
+The verdict writes no backlog item. It writes the findings you pass and close in the state
+folder's `review/findings.json`, which git never sees.
 
 ## Read
 
@@ -38,8 +37,9 @@ not finish is read on the next one), and beside them every one that was `refuted
 `source` (the records it rests on) and its `where` (the file it would change). Each `passed` one
 also gives its `review`, the state of its finding (`open` while it waits for the owner's pick,
 `fixed` when a judge closed it, `kept` when his Keep wrote its item), the `harm` and the `why` its
-judge gave, its `item`, the path his Keep writes, and `there`, whether that item exists. `review`,
-`harm` and `why` are null for a pass an earlier release wrote, which got its item at the verdict. When the read
+judge gave, its `item`, the path his Keep writes, and `there`, whether the item at that path
+names this proposal. `review`, `harm` and `why` are null for a pass an earlier release wrote,
+which got its item at the verdict. When the read
 refuses, it names the file and the fix: stop, write nothing, and say the refusal as it is. When
 `undecided` is empty, there is nothing to judge: say so, and write nothing.
 
@@ -56,8 +56,9 @@ its reason.
    refute it as "open as NAME since DAY, waiting for the owner's pick". Nor is it among the
    `passed` ones whose item is still there (`there`): refute it as "kept as NAME, in the item
    PATH" when their `review` is `kept`, else as "in the item PATH of DAY already". A `passed` one
-   whose `review` is `kept` and whose item is gone had its work land (only a landing removes an
-   item he kept), so the same change found again is new: when it passes, its verdict names that
+   whose `review` is `kept` and whose `there` is false can come back. The landing may have
+   removed the item after the merge, or the owner may have deleted it himself.
+   Treat the same change found again as new. When it passes, its verdict names that
    proposal as `again` (below), and his review says it came back. This holds across the kinds:
    an open finding or an item of the retro holds a scan's cause as well as one of the scan does. Nor is it the same change as another undecided proposal
    of this read: keep the first, and refute the later one as "the same change as NAME, judged in

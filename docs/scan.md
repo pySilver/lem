@@ -32,7 +32,7 @@ If the reviewer rejects a proposal, Lem adds no item. Each proposal that passes 
 The scan asks you about up to five open findings that could cause the most harm across all repositories.
 Read the repository name in each question. Two repositories can have findings with the same name.
 
-- **Keep** adds one [backlog item](board.md#backlog) in that repository. You start the task yourself.
+- **Keep** adds one file to `docs/backlog/` in that repository. Look under [**Later**](board.md#backlog).
 - **Drop** records your decision there. Lem leaves that change out of later reviews.
 
 The [rules for answers](night.md#the-review) apply here too.

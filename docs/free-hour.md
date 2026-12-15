@@ -85,6 +85,7 @@ review replaces the one before it in the same thread, attaches the explainer pag
 and the night's file, the record of the run for agents, and no new review goes when its 5 did not
 change.
 
-Only the owner's **Keep** puts an item on the board's **Backlog**, under **Later**.
+Only the owner's **Keep** writes a file in `docs/backlog/` of the main checkout.
+The board shows it under **Later** on **Backlog**.
 **Copy start command** copies `/lem new PATH`. The owner starts the task in a session.
 It lands as any task of Lem does, through its pull request.

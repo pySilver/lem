@@ -88,13 +88,11 @@ It has four views (keys T, W, B and A): "Tasks", each task in the column of who 
 for you", one row for each thing the owner does, the lines of an open first, as `lem waiting`
 gives them above; "Backlog", the items by worth; and "Activity".
 
-"Backlog" lists, counts and searches the items of `docs/backlog/` and only those items of
-`.lem/state/backlog/` that `.lem/state/review/findings.json` names as `kept`. An item's `worth`
-gives its group. A missing or unknown `worth` puts it in "No verdict in the item". Each group
-stays folded or open as the owner left it on that device. "All" counts every item. The key and
-the top line leave out "Decided against". The top line gives the folder's count, then the
-count "kept in a review" when there are any. Each item gives its path, the button that copies
-`/lem new PATH` and the task that holds it when one does.
+"Backlog" lists, counts and searches only the `.md` files in `docs/backlog/` of the main
+checkout. An item's `worth` gives its group. A missing or unknown `worth` puts it in "No verdict
+in the item". Each group stays folded or open as the owner left it on that device. "All" counts
+every item. The key and the count at the top leave out "Decided against". Each item gives its
+path, the button that copies `/lem new PATH` and the task that holds it when one does.
 
 The board shows: it takes no answer, starts no task
 and merges nothing (the owner, 2026-12-01); its one button installs a newer release of Lem on his
@@ -124,14 +122,18 @@ server` row of `lem doctor` gives that line for this computer.
 
 A proposal that the reviewer passes gets no item at the verdict: it waits for his Keep or Drop in
 his Inbox, in the repository's review or the scan's. His Keep writes an item with `worth: later`
-in `.lem/state/backlog/` and starts no task. The item shows under "Later". His Drop writes his no
-in the day's record (`dropped`), so no review asks that finding again. With neither pick the
-finding stays open. The board's server reads his answers at each look at his Inbox, and
-`lem proposals review` reads them before its choice; the server's log names each answer not
-taken, with why.
+in `docs/backlog/` of the main checkout and starts no task. The item shows under "Later".
+He can start it with `/lem new PATH`, leave it for the night or delete the file himself.
+His Drop writes his no in the day's record (`dropped`), so no review asks that finding again.
+With neither pick the finding stays open. The board's server reads his answers at each look
+at his Inbox, and `lem proposals review` reads them before its choice. The server's log names
+each answer not taken, with why.
 
-His word to drop a reviewer's item (`.lem/state/backlog/NAME.md`), even one the board does not
-list: run `lem proposals drop PATH`. On success say in one line that the item is gone and which
-proposals keep the drop (`proposals`). On a refusal say its `why`: the command refuses an item
-of `docs/backlog/`, one a task holds and one decided against. His word to start a task from a
-reviewer's item is `/lem new PATH` (`stages/new.md`).
+An old reviewer's item has its path in `.lem/state/backlog/`. The board's backlog leaves that
+folder out. His Keep also leaves a copy there for the release before. Use the path that
+`lem proposals list` gives as `item` in `docs/backlog/`, never the copy's.
+
+On his word to drop an old reviewer's item, run `lem proposals drop PATH`. On success say in
+one line that the item is gone and which proposals keep the drop (`proposals`). On a refusal
+say its `why`. The command refuses an item of `docs/backlog/`, one a task holds and one decided
+against. His word to start a task from the old item is `/lem new PATH` (`stages/new.md`).
