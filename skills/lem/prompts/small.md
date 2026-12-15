@@ -74,8 +74,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    When the brief gives `item: PATH`, the task did that item's work. If the branch tracks it,
    remove it with `git -C WORKTREE rm -q -- PATH` in a commit of its own after the change's,
    `docs(backlog): the item of SLUG is done`, so that the merge takes it off the board. Otherwise
-   leave it: git does not track it, and Lem's cleanup removes it from the main checkout after the
-   merge, when nobody changed it.
+   leave it: git does not track it, as with an item the owner's Keep wrote, and Lem's cleanup
+   removes it from the main checkout after the merge, when nobody changed it.
 7. **What you saw outside the change.** The fast track has no polish pass, so a defect in code
    outside your change, one the base commit has too, is yours to judge by the bar of rule 6 of
    your standing rules: you are the agent at work on the branch. Before each item you would file,
