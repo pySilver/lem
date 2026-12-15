@@ -8,11 +8,8 @@ from os.path import normpath
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import msgspec
-
 from lem.kernel import locks
-from lem.kernel.errors import Fault, Refusal
-from lem.records.base import Frozen
+from lem.kernel.errors import Refusal
 from lem.store.places import STATE
 
 if TYPE_CHECKING:
@@ -22,38 +19,6 @@ if TYPE_CHECKING:
 BACKLOG = "backlog"
 FROM_CHECKOUT = STATE / BACKLOG
 LOCK = "proposals.lock"
-# The review's findings of the state folder; `addons/proposals/review_findings.py` owns its form.
-FINDINGS = Path("review") / "findings.json"
-
-
-class KeptItem(Frozen, frozen=True, kw_only=True):
-    """Of one finding of the review, only the path of the item the owner's Keep wrote for it,
-    None when it was not kept."""
-
-    item_path: str | None = msgspec.field(default=None, name="item")
-
-
-class KeptItems(Frozen, frozen=True, kw_only=True):
-    """Of the review's findings, only the item of each."""
-
-    findings: tuple[KeptItem, ...] = ()
-
-
-def kept_items(state: Path) -> frozenset[str]:
-    """The path from the checkout of each item that a kept finding of the review's findings of
-    `state` names, as the owner's Keep wrote it there (`docs/backlog/NAME`); none when there is
-    no such file. The Keep writes the finding before its item and its copy in this folder, so a
-    copy of the Keep's has its name here, and an old file of the same name has not."""
-    path = state / FINDINGS
-    try:
-        found = msgspec.json.decode(path.read_bytes(), type=KeptItems)
-    except FileNotFoundError:
-        return frozenset()
-    except msgspec.DecodeError as error:
-        raise Fault(
-            f"the record of the review's findings {path} does not read"
-        ) from error
-    return frozenset(one.item_path for one in found.findings if one.item_path)
 
 
 def relative(checkout: Path, given: str) -> str | None:
