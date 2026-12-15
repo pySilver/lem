@@ -9,6 +9,7 @@ If you agree, `/lem init` adds [cronn](https://cronn.umputun.dev) jobs for the n
 
 `/lem night` takes one item from `docs/backlog/`. Use `/lem night N` for up to N items, one at a time.
 Fast track items come first. Lem skips [careful changes](flow.md#careful), tickets and **Decided against**.
+Lem also skips each item that your **Keep** added in [the review](#the-review).
 
 Each night task stays [autonomous](when-lem-needs-you.md#an-autonomous-task).
 Lem answers ordinary questions and approves the criteria for you.
@@ -56,7 +57,7 @@ Each retro counts decisions outside the plan for each task on the standard track
 `reports gone` means Lem removed the reports. `no build` means the task had none.
 If the questions stay the same, you get the count alone.
 
-**Keep** starts no task. You or `/lem night` can start one from the item.
+**Keep** starts no task. You start one from the item. `/lem night` does not take it.
 The item stays in `docs/backlog/` after the task merges, because git does not track it.
 Delete the file yourself when the work is done.
 
