@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.addons.proposals import names, told_files
+from lem.addons.proposals.item_files import kept_path
 from lem.addons.proposals.review_findings import Findings
 from lem.records.base import Frozen
 
@@ -116,7 +117,7 @@ def state_of(passed: Passed, finding: Finding, dropped: Dropped | None) -> str:
         case "open":
             return (
                 f"Review: open since {finding.passed_on}, waiting for the owner's Keep or "
-                f"Drop; his Keep writes its item at `{passed.item_path}`."
+                f"Drop; his Keep writes its item at `{kept_path(passed.item_path)}`."
             )
         case "fixed":
             day = finding.days.get("fixed", finding.passed_on)
@@ -124,9 +125,8 @@ def state_of(passed: Passed, finding: Finding, dropped: Dropped | None) -> str:
             return f"Review: fixed on {day}, because:\n\n{reason}"
         case "kept":
             day = finding.days.get("kept", finding.passed_on)
-            return (
-                f"Review: the owner kept it on {day}, as the item `{passed.item_path}`."
-            )
+            path = finding.item_path or kept_path(passed.item_path)
+            return f"Review: the owner kept it on {day}, as the item `{path}`."
         case "dropped":
             day = finding.days.get("dropped", finding.passed_on)
             return f"Review: the owner dropped it on {day}."

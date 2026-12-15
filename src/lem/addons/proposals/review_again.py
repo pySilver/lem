@@ -2,19 +2,21 @@
 whose item went when the work from it landed (the plan of the picks,
 `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 5 and decision 5).
 
-Its question and its told file say "came back after the work from NAME landed", NAME the kept
-item's title that `review/findings.json` holds, since the item's file is gone, and, when a
-`landed` task record names that item in its `backlog_item`, that task's slug: the newest by the
-moment its status moved, when two do. Only a landing removes a kept item
-(`app/landing/merge_item.removed`); a dropped task that started from the same item names it too
-and is never named. With no landed task that names it, the line names the title alone. The task
-records are read only when a finding of the line has `again`.
+Its question and its told file say "came back after the work from NAME landed", NAME the kept item's
+title that `review/findings.json` holds, since the item's file is gone, and, when a `landed` task
+record names that item in its `backlog_item`, that task's slug: the newest by the moment its status
+moved, when two do. A kept item is in the backlog folder, and the task that takes it removes it as
+any item of that folder, so a task that landed took the work from it; a dropped task that started
+from the same item names it too and is never named. A task of an earlier build that started from a
+kept item of the reviewer's folder names it there. With no landed task that names it, the line names
+the title alone. The task records are read only when a finding of the line has `again`.
 """
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 from lem.addons.proposals import review_findings
+from lem.model.landing.polish import BACKLOG
 from lem.store import reviewer_items, tasks
 
 if TYPE_CHECKING:
@@ -27,8 +29,8 @@ LANDED = "landed"
 
 
 def landed_of(state: Path) -> dict[str, str]:
-    """The slug of the newest landed task of the state folder `state` that names each
-    reviewer's item, by the item's file name."""
+    """The slug of the newest landed task of the state folder `state` that names each item of
+    the backlog folder or reviewer's item, by the item's file name."""
     checkout = state.parent.parent
     newest: dict[str, Task] = {}
     for record in tasks.every(state):
@@ -39,11 +41,15 @@ def landed_of(state: Path) -> dict[str, str]:
 
 
 def landed_item(checkout: Path, task: Task) -> str | None:
-    """The file name of the reviewer's item that the landed task `task` started from, None
-    for a task that did not land or started from no reviewer's item."""
+    """The file name of the item of the backlog folder, or of the reviewer's item, that the
+    landed task `task` started from, None for a task that did not land or started from
+    neither."""
     if task.status != LANDED:
         return None
-    path = reviewer_items.relative(checkout, task.backlog_item or "")
+    given = task.backlog_item or ""
+    if PurePosixPath(given).parent == PurePosixPath(BACKLOG):
+        return PurePosixPath(given).name
+    path = reviewer_items.relative(checkout, given)
     return None if path is None else Path(path).name
 
 

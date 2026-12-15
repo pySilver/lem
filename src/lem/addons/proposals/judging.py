@@ -101,7 +101,7 @@ def item_there(state: Path, kept: review_findings.Finding) -> bool:
     """Whether the item the owner's Keep of `kept` wrote is still there and names it."""
     if kept.item_path is None:
         return False
-    found = item_files.file_of(state, kept.item_path)
+    found = item_files.item_file(state, kept.item_path)
     return kept.name in heads.read(found).proposals
 
 

@@ -124,11 +124,12 @@ def passed_one(
     """A passed proposal is still in the backlog when the current file names it, with the
     owner's notes on it that the file keeps, and its review state, harm and why from its
     finding, none for a pass with no finding."""
-    kept = item_files.file_of(state, passed.item_path)
+    path = item_path_of(passed, finding)
+    kept = item_files.item_file(state, path)
     there = one.name in heads.read(kept).proposals
     return PassedOne(
         **msgspec.structs.asdict(one),
-        item_path=passed.item_path,
+        item_path=path,
         day=passed.day,
         there=there,
         notes=notes_of(kept, one.name) if there else (),
@@ -136,3 +137,12 @@ def passed_one(
         harm=None if finding is None else finding.harm,
         why=None if finding is None else finding.why,
     )
+
+
+def item_path_of(passed: Passed, finding: Finding | None) -> str:
+    """The path of a pass's item: the one an earlier release filed it at, for a pass with no
+    finding; else the one the owner's Keep wrote, as its finding holds it, or the one his Keep
+    will write, in the backlog folder."""
+    if finding is None:
+        return passed.item_path
+    return finding.item_path or item_files.kept_path(passed.item_path)

@@ -4,11 +4,12 @@ found fixed closed. A refuted proposal gets no item: its reason stays in its day
 owner's notes on it in `refuted_notes.py` (the owner's pick A3 of 2026-12-13).
 
 A pass writes no item: the owner's Keep writes it at the path the pass names,
-`proposal-KIND-DAY-N.md` or the next free name (`item_files.free_name`; the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 1 and 2). Each pass takes its own
-path, so two passes of one area never share one. A release before this one wrote a `worth: no`
-item for each refuted proposal, and a state folder may still hold one: a retry that passes such a
-proposal removes its item.
+`docs/backlog/proposal-KIND-DAY-N.md` or the next free name (`item_files.free_name`; the plan of
+2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 1 and 2; the backlog
+folder by decision 4 of `docs/plans/2026-12-14-backlog-counts-only-its-folder.md`). Each pass takes
+its own path, so two passes of one area never share one. A release before this one wrote a
+`worth: no` item for each refuted proposal, and a state folder may still hold one: a retry that
+passes such a proposal removes its item.
 """
 
 from dataclasses import dataclass
@@ -69,12 +70,13 @@ def planned(
 def passed_items(
     every: tuple[judging.Judged, ...], taken: set[str]
 ) -> tuple[PassMade, ...]:
-    """Each pass, with the path its item will get, a name not taken."""
+    """Each pass, with the path its item will get in the backlog folder, a name not
+    taken."""
     return tuple(
         PassMade(
             proposal=one.name,
             area=one.said,
-            item_path=item_files.recorded(
+            item_path=item_files.kept_path(
                 item_files.free_name(item_files.stem_of(one.named), taken)
             ),
             harm=one.harm,
