@@ -7,9 +7,10 @@ by the item's `proposals` front matter, never by its file name: an item of the b
 where the owner's Keep writes one, or a reviewer's item that is no copy of a kept item
 (`noted_items.py`). A note on a refuted proposal with no item, as each one is now, is kept outside
 the backlog (`refuted_notes.py`), so it is not lost when the reply is taken. A note on no
-proposal, on an item that is gone (dropped, or its task landed), or on an item a task that has not
-ended started from, is written nowhere and said with why. A note whose identity the item holds
-already is not written again. Then each reply read is taken in `notes.json` (`notes_store.py`).
+proposal, on an item that is gone (dropped, deleted, or a reviewer's item whose task landed), or on
+an item a task that has not ended started from, is written nowhere and said with why. A note whose
+identity the item holds already is not written again. Then each reply read is taken in
+`notes.json` (`notes_store.py`).
 """
 
 from dataclasses import dataclass

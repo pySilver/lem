@@ -2,8 +2,9 @@
 (`told_record.py`) one of whose proposals has an undecided item, of any age (the plan of
 2026-12-05, decision 13). An undecided item is a `worth: later` item that names the proposal, in
 the backlog folder, where the owner's Keep writes it, or in the reviewer's folder, but no copy of a
-kept item there (`noted_items.py`): the owner has neither dropped it nor seen its task land. So the
-reads are bounded by the open items, and no list of threads, with its limit, hides one.
+kept item there (`noted_items.py`): the owner has not dropped it, and it is still there (a
+reviewer's item goes when its task lands; a kept item stays in the backlog folder until he deletes
+it). So the reads are bounded by the open items, and no list of threads, with its limit, hides one.
 
 A receipt whose thread is the review thread (`review_sent.THREAD`) is left out: his notes there
 come with his picks, which `review_picks.py` reads, and a kept item names its proposal, so the
