@@ -16,8 +16,7 @@ when a finding of the line has `again`.
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
-from lem.addons.proposals import review_findings
-from lem.model.landing.polish import BACKLOG
+from lem.addons.proposals import item_files, review_findings
 from lem.store import reviewer_items, tasks
 
 if TYPE_CHECKING:
@@ -48,7 +47,7 @@ def landed_item(checkout: Path, task: Task) -> str | None:
     if task.status != LANDED:
         return None
     given = task.backlog_item or ""
-    if PurePosixPath(given).parent == PurePosixPath(BACKLOG):
+    if item_files.in_folder(given):
         return PurePosixPath(given).name
     path = reviewer_items.relative(checkout, given)
     return None if path is None else Path(path).name

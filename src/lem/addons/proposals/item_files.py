@@ -88,6 +88,11 @@ def recorded(name: str) -> str:
     return (reviewer_items.FROM_CHECKOUT / name).as_posix()
 
 
+def in_folder(path: str) -> bool:
+    """Whether the path from the checkout `path` is an item of the backlog folder."""
+    return PurePosixPath(path).parent == PurePosixPath(BACKLOG)
+
+
 def kept_path(path: str) -> str:
     """The path from the checkout of the item the owner's Keep writes for a pass whose record
     names `path`: the file of that name in the backlog folder, `docs/backlog/NAME`."""
@@ -98,6 +103,6 @@ def item_file(state: Path, path: str) -> Path:
     """The file of the item a record of `state` names at `path`: in the backlog folder of the
     checkout for a path there, as the owner's Keep writes one; else in the reviewer's folder of
     `state`, as an earlier build kept one and the release before filed one."""
-    if PurePosixPath(path).parent == PurePosixPath(BACKLOG):
+    if in_folder(path):
         return state.parent.parent / BACKLOG / Path(path).name
     return file_of(state, path)
