@@ -6,9 +6,11 @@ of "The rules of a test" takes before a new test, commit on the task's branch, a
 write is relative to the repository's root, never a path inside the worktree: the worktree is
 removed after the landing.
 `load` in `lem criteria approved SLUG` is the load the owner approved: no job here breaks it.
-`mockup:` of your brief, when it has one, is the mockup he clicked and approved before the
-criteria: a job that changes what a person sees builds to its screens, words and steps. It is
-never evidence: never in `media/`, your reply, the pull request or its explainer page.
+When your brief has `mockup:`, read it with `directions.md` in the task directory. A job that
+changes what a person sees builds to its screens, words and steps with his choices at his yes
+to the criteria. They override the mockup. A choice he withdrew binds nobody. Leave out the preview
+controls and **Copy choices**. The mockup is never evidence: never in `media/`, your reply,
+the pull request or its explainer page.
 
 A test that a job of the landing writes (the repair of a failed check, the fix of a review's findings, the
 close of a gap) follows "The rules of a test" in the tester's file: `.claude/agents/lem-tester.md`

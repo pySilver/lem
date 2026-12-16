@@ -89,7 +89,9 @@ prints).
    does not name is a reason to call. A sketch in a criteria explainer page or in a
    choice question of a page ("Sketch, not the product"), and the approved mockup that the line of
    `directions` names ("Mockup, not the product"), are what the owner saw before the build, never
-   a picture of the change: read the mockup as the design he approved, with made-up data.
+   a picture of the change. Check the design against the mockup with `files.directions` at
+   his yes to the criteria. His choices override the mockup. A choice he withdrew binds nobody. The
+   preview controls and **Copy choices** belong to the mockup alone.
 3. Each criterion's evidence. For each approved criterion with a test, open the test the details
    cite for it and check that it holds the assertion the criterion requires: the outcome its
    sentence names, with its values, asserted where the change makes it. A test that runs the code

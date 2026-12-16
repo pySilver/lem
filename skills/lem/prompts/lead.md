@@ -11,12 +11,14 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
 2. **Read where the task stands**: `lem --repo WORKTREE task show SLUG`
    for its status, then `task.md` in the task directory, with `directions.md`, `brainstorm.md`,
    `scout.md` and `investigation.md` when it has them: what the owner named in his interview, which
-   the plan follows, with the mockup he approved before the criteria when its line `The approved
-   mockup:` names one (`mockup-N.html` of the task directory, also your brief's `mockup:`), the
-   design input of what a person sees, which each builder's brief names by its path; the ways a
-   brainstorm showed him before it with the one he picked and why he
-   refused the others, the facts a scout read in the code then, and for a fix the investigator's cause, what
+   the plan follows; the ways a brainstorm showed him, the one he picked and why he refused
+   the others, the facts a scout read in the code then, and for a fix the investigator's cause, what
    else it reaches and the commit of the test that reproduces it, which the plan builds on.
+   When `The approved mockup:` in `directions.md` names a version (`mockup-N.html` in the task
+   directory, also your brief's `mockup:`), read it with his directions at his yes to the
+   criteria. His choices override the mockup. A choice he withdrew binds nobody. Leave the
+   preview controls and **Copy choices** out of the product. Give each builder the path and
+   the choices and withdrawals that reach its task.
    `lem --repo WORKTREE criteria approved SLUG` gives the acceptance criteria he approved: they
    are the plan's criteria word for word, and only a change with its own record changes one
    (`lem decisions criterion`, `stages/build.md`, "A choice in the build").
