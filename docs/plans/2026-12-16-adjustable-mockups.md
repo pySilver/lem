@@ -52,16 +52,20 @@ flowchart TD
 1. Give the owner the choices in a clickable mockup and carry his reply through the build (criteria 1–6).
    Tests after, since the change is instructions for agents. The tester checks the reasons for
    no automated test against the finished text and the rule in `AGENTS.md`.
-   In `skills/lem/stages/mockup.md`, steps 2–4, cover the controls, the note, the card and the next
-   version. Keep a quick look static. In `skills/lem/stages/interview.md`, step 4, take the
-   choices into the criteria even when the approval itself first named them. Follow the design
-   through `skills/lem/stages/plan.md`, `skills/lem/stages/build.md` and
-   `skills/lem/prompts/landing.md` and `merge.md`. Check the case of criterion 6 at each
-   reader. A repair or a merge review must use Grouped even if the file opens with inline labels.
+   In `skills/lem/stages/mockup.md`, steps 1–4, cover the controls, the note, the card, the next
+   version and a restart with his reply on record. Keep a quick look static.
+   In `skills/lem/stages/interview.md`, steps 2–4, take the choices into the criteria even
+   when the approval itself first named them. At step 6 carry his corrections and withdrawals
+   into the directions before the next criteria review.
+   Check criterion 6 at each reader in `skills/lem/`: `prompts/writing.md` (“A sketch”),
+   `prompts/lead.md`, `stages/feature.md`, `stages/plan.md`, `stages/build.md`,
+   `prompts/landing.md` and `prompts/merge.md`. Give each the same rule for the design.
+   A repair or a merge review must use Grouped even if the file opens with inline labels.
 2. Explain how to keep a choice in `docs/when-lem-needs-you.md`, “A mockup to try”.
    “Try it and write notes on its parts” leaves out the copy, the paste and what happens
    when a person tries a value and approves without a note. Cover the manual copy and both
-   replies. Check the guide on the built site at the widths in `AGENTS.md`.
+   replies. In “The explainer page”, say where to put a change when the same mockup opens
+   with the criteria. Check the guide on the built site at the widths in `AGENTS.md`.
 
 ## Decisions
 
@@ -74,17 +78,48 @@ flowchart TD
   on the card how to keep his choices and what an empty approval means. A reply still works
   in his own words. Copy the current choices in plain language only on his click. Show how
   to select and copy them when the clipboard is unavailable or refuses the write.
+- Read one reply as a whole. A later reply on the next version can change an earlier choice.
+  Within one reply, “use 14 px instead of 18 px” settles it. Two different values for the same
+  space with no words to tell which he wants leave it open. `mockup_end.answer` puts the
+  answer box before the attachment notes however he wrote them. He can try 18 px, note it,
+  then copy 14 px on the same card. To take the last line would give him 18 px either way.
+  Keep both notes and take every clear choice. For the one still open, use the interview's
+  question for a missing value (`interview.md`, step 2, and the ruling “He learns nothing
+  to use Lem”): on “It is right”, in the questions that follow, before the criteria. On
+  “Change it”, clarify that note before making the next version. His answer settles the
+  value alone. On a restart, take a clarification already due or answered before acting
+  on the same note again. Keep the answer with his notes and directions. His pick on the
+  card stands.
 - Keep the approved file as he received it. A slider move in the browser is absent from that
-  file. Keep his words in the version's notes and put the effective choices beside the approved
-  version in `directions.md`, with the existing marker intact. Write the marker last so the
-  resume check in step 1 of `mockup.md` sees a complete handoff. The latest explicit value wins
-  over an older one. The choices supplement the file wherever it is a design input.
-  `skills/lem/stages/feature.md` takes the directions into each part. The builder gets the
-  applicable choices in its brief. The landing job can read the directions in the task folder.
-  The merge agent gets them with its facts. The criteria page can show the original attachment
-  alongside the criteria that specify the owner's changes.
-- Use the existing approval and the existing criteria review. This adds no question, wait,
-  service, setting or clipboard helper. It needs no change to the record format.
+  file. Keep his words in the version's notes and put the settled choices beside the approved
+  version in `directions.md`, with the existing marker intact. Leave a conflict for the
+  interview in the notes, which step 2 reads after the round. Write the marker last so the
+  resume check in step 1 of `mockup.md` sees a complete handoff.
+- A withdrawal is a direction too. After his No is on record, write his correction once in
+  `directions.md` with the choice it replaces or withdraws, as part of the rewrite in
+  `interview.md`, step 6. “Remove the padding requirement” leaves Grouped in force and
+  the padding free, even if the file itself shows 14 px. Carry the change into the outcome
+  and the examples too: `build.md`, step 2, takes those as the contract. Silence in a later
+  note withdraws nothing. `src/lem/app/criteria/change.py`, `changed`, writes the record and
+  the criteria. `src/lem/app/tasks/split_files.py`, `copied`, gives the directions to every
+  part. Without his withdrawal there, a part can still build to the old number.
+- The design is the approved version with his directions as they stand at his yes to the
+  criteria. A choice he changed supersedes the file. One he withdrew binds nobody.
+  The preview controls and copy button belong to the mockup alone. The shared instruction
+  in `prompts/writing.md` reaches both the lead and the builder (`plan.md`, step 1, and
+  `build.md`, step 2). Give the builder the applicable choices and withdrawals in its brief.
+  A landing job reads them in the task folder. The merge agent gets the path in
+  `files.directions` (`src/lem/app/landing/merge_facts.py`, `texts_of`).
+- Give the paste instruction for both uses of the same file, on a successful copy and on
+  a manual one. While the mockup card waits, paste into its reply in the Inbox. At the
+  criteria review, put a change in a note on the criteria and choose No. The card has
+  closed (`mockup.md`, step 4). The review opens the original file
+  (`src/lem/app/asks/page_made.py`, `version_of`), so say in the review which choices
+  differ from what it shows. A change there follows `interview.md`, step 6, with a new
+  yes to the changed criteria.
+- Use the existing approval and criteria review. A clear reply adds no question or wait.
+  Only a contradiction he left open can cost him a clarification and its wait. The change
+  needs no service, setting, clipboard helper or change to the record format.
 
 ## Checks and limits
 
