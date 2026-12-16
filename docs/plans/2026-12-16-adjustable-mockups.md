@@ -67,6 +67,40 @@ flowchart TD
    replies. In “The explainer page”, say where to put a change when the same mockup opens
    with the criteria. Check the guide on the built site at the widths in `AGENTS.md`.
 
+## Plan talk
+
+The defender and the reviewer both ran Codex, GPT 6.3 Astra high, as each pane showed.
+Same family. This machine chose the reviewer in `.lem/settings.local.toml`.
+Both paragraphs agreed with the criteria and the code. The list began at 2.
+The reviewer closed each repair in 19a01e53 at the cause.
+
+2. What cancels 14 px when he removes the requirement? Task 1 makes a withdrawal a
+   direction at the rewrite, before the next review. Grouped stays. The outcome and
+   examples lose the requirement too. `src/lem/app/criteria/change.py`, `changed`, writes
+   the criteria, while `src/lem/app/tasks/split_files.py`, `copied`, carries the directions.
+   The restart takes step 6 again (`skills/lem/stages/criteria-note.md`).
+   *settled by the two, not checked by the review*
+3. Which value came last in one reply? Task 1 drops that assumption. The answer box
+   comes first in `src/lem/model/asks/mockup_end.py`, `answer`, even when he wrote it last.
+   The interview clarifies a contradiction he left open. On a restart, the separate
+   answer is on the question (`src/lem/model/asks/answering.py`, `answered_one`).
+   `src/lem/app/asks/show.py`, `listed`, gives the answer text only for a mockup version.
+   *settled by the two, not checked by the review*
+4. Can the shared text send a builder back to inline labels? Task 1 gives
+   `skills/lem/prompts/writing.md`, “A sketch”, the design rule of criterion 6 too.
+   The lead and the builder read it (`skills/lem/stages/plan.md`, step 1, and
+   `skills/lem/stages/build.md`, step 2). Grouped stands through the split and the merge
+   (`src/lem/app/landing/merge_facts.py`, `texts_of`).
+   *settled by the two, not checked by the review*
+5. Where does he paste after the card closes? Task 1 gives both copy paths the two
+   destinations. Task 2 explains the second in the guide. The same file opens again
+   (`src/lem/app/asks/page_made.py`, `version_of`). A change goes with his No on the
+   criteria (`skills/lem/stages/interview.md`, step 6).
+   *settled by the two, not checked by the review*
+
+No question stayed open or came after the list. No layer, shared decision or unpriced
+addition. The ladder took no decision.
+
 ## Decisions
 
 - The editable page is the HTML the interview makes for this task. Give it controls only
