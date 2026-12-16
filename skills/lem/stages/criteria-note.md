@@ -4,26 +4,28 @@ Read this part when you are a task's session and `lem task show SLUG` gives `boa
 ("His No on record" of `prompts/session.md`), before you act on the criteria; after it, go
 back to `prompts/session.md`.
 
-**His No on record.** His No to the criteria of the standard track, typed in a session, is on
-record before a word of the new text (`SKILL_DIR/stages/interview.md`, step 6, its first part).
-`board_answer` of `lem task show SLUG` (step 3 of "Read, in this order" of
-`SKILL_DIR/prompts/session.md`), when present, is that
-No, with `source: session`, which a session before you recorded and did not finish. Its `note` is
-his words on what the criteria should say, and it takes that step's change with his note as its
-note: his No is on record already, so its first part runs no `--typed`, and the change and the
-page that asks again follow, with no decision logged for it. A note that asks for the read ("No,
-read them") takes that step's "No, read them" path of its third part: `lem criteria skip SLUG no`
-only while a skip of the read still stands (`criteria.skip` is `yes` in the task's `task.json`),
-then `--unchanged`, the read, and the page again; a note that changes no criterion (a direction, a
-question) takes that step's `--unchanged` in place of the change. A criteria's question that
-still waits, on its page or in his Inbox, needs no close of yours: the change puts the criteria
-to him again, and the new question takes the older one out.
+**His No on record.** While `board_answer` is present, his No to that question still waits,
+even when the hold says "changed from the owner's note" after an earlier No.
+Read `SKILL_DIR/stages/interview.md`, step 6. Its first part is done: run no
+`--typed` again and log no decision.
 
-His No is done when the hold now is the change's, `the criteria wait for the owner: changed from
-the owner's note`, or the one of `--unchanged`, `the criteria wait for the owner: the owner's note
-changed no criterion` (`board_answer` is absent then). While the hold he answered is still the
-task's, the change stopped in the middle: run `lem criteria change SLUG --file
-TASK_DIR/criteria-change.md --words "HIS NOTE"` again, which ends it, or first write that file as
-the interview's step 6 says when it is not there, or run `lem criteria change SLUG --unchanged`
-for a note that changes no criterion, or the read path above for "No, read them"; then ask again
-as that step does.
+**His words.** For a bare No, follow `ask-owner`. Otherwise take HIS NOTE for the rewrite
+and for `--words` with `--file` from `board_answer.note`, with one exception:
+when `board_answer.came` is `page`, that note can be just the sentence that proved his No.
+For that page, find the newest ask in `task.asks` of `task.json` that reached him with
+`criteria.question` equal to `board_answer.key`. Of its `pages` with `said`, take the latest
+by `ended_at`. All of that page's `said.notes` together are HIS NOTE.
+
+**The change.** Take step 6 from its second part, even with `criteria-change.md` already
+there. For a mockup choice, first check `directions.md` and the outcome and "done when" in
+`task.md` against this No. Complete what is missing, each correction or withdrawal once.
+Compare the draft with the current `criteria.md`. Reuse it only if the difference is
+exactly what his whole note asks for, examples too. If the draft is missing, unchanged
+or stale, write it from `criteria.md` with his changes.
+Run the third part with that draft. Check in `lem task show SLUG` that this No no longer
+waits in `board_answer` before you ask again.
+
+A direction or a question that changes no criterion takes the third part's `--unchanged`
+instead. For "No, read them", run `lem criteria skip SLUG no` only while the skip still
+stands (`task.criteria.skip` is `yes` in `task.json`), then `--unchanged` and the read.
+Ask again as the fourth part says. The new question takes the older one out.

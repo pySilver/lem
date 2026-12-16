@@ -18,9 +18,9 @@ round's minutes count as the interview's: write no state, hold or span for it.
      questions on the thing (`stages/interview.md`, step 2);
    - `lem ask show` lists a reply to a version's ask, or a version's ask that still waits: take
      each reply as `ask-owner` says; with no answer recorded, wait for his answer on its card;
-   - the highest version has his `answer` and its `note`: finish step 4, only the lines the
-     files do not hold yet. For a question about a note, take the question already put before
-     you act on the note again (step 4);
+   - the highest version has his `answer`: read its `note` when present. Finish step 4,
+     only the lines the files do not hold yet. For a question about a note, take the question
+     already put before you act on the note again (step 4);
    - a version with no ask: it was never put. Step 3;
    - no version: step 2, for version 1.
 2. **Make the version.** `load-skill` of plannotator-visual-explainer, its part "Mockups": a
