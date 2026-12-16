@@ -2,6 +2,8 @@
 
 careful: yes — Task 1 reaches “A decision that is the owner's is taken without him” if an agent treats a preview as approval or builds from defaults over his reply.
 
+Status: Built in 9082aac8c and 602a49e33 with the plan repairs in 19a01e536.
+
 ## Acceptance criteria
 
 Size: full, because the owner tries a design and uses the result in a revision or an approval.
@@ -10,25 +12,31 @@ Size: full, because the owner tries a design and uses the result in a revision o
    1. On your phone, open the mockup for mobile task search.
    2. Choose Grouped to see results under status headings.
    3. Set the top and bottom padding to 18 px and see the space change around each result.
+   - no test: A real task must show each visual control and its immediate effect on the phone. The preview alone makes no decision and reaches no project topic.
 2. **Copy choices** copies the current values in plain words and tells you where to paste them.
    1. Change the padding from 18 px to 14 px.
    2. Select **Copy choices**.
    3. Paste the note into the reply on the mockup card in the Plannotator Inbox.
    4. The note says to group results by status and use 14 px of top and bottom padding per result.
+   - no test: A real task must show the current values, units and paste destination. A stale value in the reply could replace the owner's choice.
 3. If the browser blocks the copy, you can select the same note and copy it by hand.
    1. The browser refuses access to the clipboard.
    2. The mockup tells you how to copy the note with Grouped and 14 px.
+   - no test: A real task must show that the owner can select the same note when the browser blocks the copy. A different note could misstate his decision.
 4. The card tells me that only my reply counts and that **It is right** without a note approves the original version.
    1. Try 18 px and select **Copy choices**. The card still waits for your answer.
    2. Send **It is right** without a note. You approve the version as it opened. The preview alone changes no decision.
+   - no test: A real task must show that only the card reply counts. To treat a preview or a copy as approval would take the owner's decision.
 5. With **Change it**, the next mockup starts with the choices you send and takes your other notes too.
    1. Send Grouped and 14 px with **Change it** and ask for a larger search field.
    2. The next mockup opens with status headings, 14 px of padding above and below each result and a larger search field.
+   - no test: A real task must show that the next version uses the owner's choices and other notes after a restart too. Lost notes would change the task record and override his decision.
 6. With **It is right**, the choices you send take priority over the initial values in the criteria and the design for the build.
    1. The mockup opens with the status beside each title.
    2. Send Grouped and 14 px with **It is right**.
    3. The criteria and the design specify status headings and 14 px above and below each result.
    4. You still review the criteria before the build.
+   - no test: A real task must show that the owner's reply governs the criteria and design through merge review. Defaults could override his decision, falsify the task record and bypass his rule for approval of revised criteria.
 
 ## How it works
 
