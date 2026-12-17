@@ -252,8 +252,8 @@ last run that passed.
      agent. The brief (`result.path`, `reviews/read-N-DIGEST.json` in the task directory) gives
      the `attempt` N, `tip`, `floor` and `floor_why`. When `early` names an answer the reviewer
      judges only the proof. With `early: null` the reviewer reads the whole change unless the
-     brief names a resolution or a later run. Start the reviewer on an older Lem's brief too,
-     even with an early answer and no proof.
+     brief names a resolution or a later run. Start the reviewer also on a brief with an early
+     answer and no proof (`--limited`, or an older Lem's brief).
      `spawn-builder` with one line,
      ``Read `skills/lem/prompts/review.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.``,
      and under it the task's slug, its worktree, its task directory and the path of the brief.

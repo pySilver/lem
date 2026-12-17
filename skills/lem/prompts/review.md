@@ -80,7 +80,7 @@ verdict and replay too; only step 7's proof is yours:
 - Write the two files of step 8: `review-N.md` holds the early read's file under one line that
   names it and its run, then your verdict on each entry of `proof`; `review-N.json` is the early
   answer with your `proof`, `must_fix` and `must` with each must-fix of the proof added, and no
-  key `early`. Write both files also for an older Lem's empty `proof`.
+  key `early`. Write both files also for an empty `proof`.
 
 1. **Read the change.** The owner's words (`ask`, and `request` when it is there), the criteria
    of the plan, then the diff of `range` in `worktree`. When `in_parts` is true, read the change
