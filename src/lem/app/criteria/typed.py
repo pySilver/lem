@@ -22,7 +22,7 @@ from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.model.decisions.words import spaced
-from lem.model.owner.sentences import sentences
+from lem.model.owner.sentences import sentence_of
 from lem.records.base import Frozen
 from lem.records.questions import Answer
 
@@ -32,18 +32,7 @@ if TYPE_CHECKING:
     from lem.ports.plannotator import Plannotator
     from lem.records.record import Record
 
-
-def parts(message: str) -> list[str]:
-    """Keep the sentences and the spaces between them as the owner typed them.
-    The proof alone ignores case, spacing and end marks."""
-    pieces: list[str] = []
-    end = 0
-    for sentence in sentences(message):
-        start = message.index(sentence, end)
-        pieces.extend((message[end:start], sentence))
-        end = start + len(sentence)
-    pieces.append(message[end:])
-    return pieces
+PAIR = 2
 
 
 class Note(Frozen, frozen=True, kw_only=True):
@@ -53,25 +42,24 @@ class Note(Frozen, frozen=True, kw_only=True):
     messages: tuple[str, ...] = ()
 
     def context(self) -> str | None:
-        """Keep one actual message. Each other match must repeat its sentences in
-        order, possibly leaving some out. Only the proof takes a folded comparison."""
-        if not self.messages:
-            return None
-        if len(self.messages) == 1:
-            return self.messages[0]
-        matches = {message: parts(message) for message in self.messages}
-        full = max(matches, key=len)
-        for repeat in matches.values():
-            remaining = iter(matches[full])
-            if not all(piece in remaining for piece in repeat):
-                raise errors.Refusal(
-                    "owner-word-ambiguous",
-                    "the quote matches different notes from the owner on the criteria",
-                    "confirm any conflict with the owner and quote a sentence unique to "
-                    "the full correction. If none exists, ask the owner to restate the "
-                    "whole correction in one new sentence and give it to --words",
-                )
-        return full
+        """Keep one distinct message. The owner can also repeat its proof sentence
+        alone, exactly as he typed it, even when the quote compares folded."""
+        matches = set(self.messages)
+        if len(matches) <= 1:
+            return next(iter(matches), None)
+        if len(matches) == PAIR:
+            first, second = matches
+            if sentence_of(first, self.quote) == second:
+                return first
+            if sentence_of(second, self.quote) == first:
+                return second
+        raise errors.Refusal(
+            "owner-word-ambiguous",
+            "the quote matches different notes from the owner on the criteria",
+            "confirm any conflict with the owner and quote a sentence unique to "
+            "the full correction. If none exists, ask the owner to restate the "
+            "whole correction in one new sentence and give it to --words",
+        )
 
 
 def checked(words: str | Note) -> Note:

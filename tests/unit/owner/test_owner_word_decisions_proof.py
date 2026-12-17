@@ -424,6 +424,38 @@ def test_a_shared_sentence_cannot_choose_between_different_corrections(
     assert answer["context"] == correction
 
 
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ('Use the hint "Search. Filter. Select."', 'Use the hint "Search. Select."'),
+        ("Use the hint `Search. Select.`", "Use the hint `Search. Filter. Select.`"),
+        ("Use the hint:\nSearch\nFilter\nSelect", "Use the hint:\nSearch\nSelect"),
+    ],
+)
+def test_a_shared_proof_cannot_choose_between_edits_to_literal_text(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    first: str,
+    second: str,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    made.talk.typed(AFTER, f"{GROUP} {first}")
+    made.talk.typed(NOW, f"{GROUP} {second}")
+    change = ("criteria", "change", SLUG, "--typed", "--words")
+    before = made.raw()
+    refused = made.run(capsys, *change, GROUP)
+    assert refused["ok"] is False, refused
+    assert refused["refusal"]["code"] == "owner-word-ambiguous"
+    assert made.raw() == before
+
+    clarification = 'Group by status and use the hint "Search then Select".'
+    made.talk.typed(NOW, clarification)
+    assert made.run(capsys, *change, clarification)["ok"]
+    answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert answer["context"] == clarification
+
+
 SAVE = 'Label the button "SAVE".'
 
 
