@@ -24,6 +24,15 @@ Size: full, because two release checks must still detect data loss and an item i
    - `tests/contract/test_review_read_by_release.py`: keep the day, claim, run, checkout, verdict and receipt checks. In the home review case compare the full list of checkout paths, names and item paths. Check the complete list of Markdown files in each checkout's `docs/backlog` after Keep. Expect just `proposal-scan-2026-12-08-1.md` in `shop` and none in `blog`.
    - In that case's `SCAN_CHILD`, take the one ended run from `past.ended_runs`. Decode the bytes at `told.path_of(folder, run).with_suffix(".json")` with `msgspec.json.decode` and the tag's `lem.records.scan_runs.Receipt`. Check `receipt.run` against `run.at`. Return `receipt.message_id` for the parent to compare with the fake Inbox's `sent.message_id`. Keep the check for zero untold runs. Keep the child import checks in both files.
 
+## Plan talk
+
+The defender and the one reviewer both ran Codex, GPT 6.3 Astra at high effort, as their pane status lines showed. Same family. This machine's `.lem/settings.local.toml` chose the reviewer seat `codex/gpt-6.3-astra:high`.
+
+The reviewer's account agreed with the approved criteria and the code, so the list starts at 2. In four turns the pair settled both questions. Both repairs changed the proof in task 1 at the cause. Neither added a layer. No decision came up twice, no addition went unpriced and no later question came up. Nothing went to the ladder.
+
+2. Would the tag notice a receipt without `message_id`? The old check counted untold runs. On both tags, `telling.received` checks only for a file. Task 1 now decodes that file with the tag's `scan_runs.Receipt` and checks the run and message against the ones that produced it (`told.receipt_written`, decision 4, `5e7f60a5`). The reviewer marked the repair “at the cause.” The question is settled by the two, not checked by the review.
+3. Would the test catch an extra item in `blog/docs/backlog`? The two tags read the state copy (`notes_listed.passed_one`). Task 1 now checks both backlog folders after the home review. Only `shop` has the expected file (`review_keep.items_written`, decision 5, `5e7f60a5`). The reviewer marked the repair “at the cause.” The question is settled by the two, not checked by the review.
+
 ## Decisions
 
 1. Keep the old page as test data. The tag is free to write the look block (`cec9bbe3c`, `explainer_fold.with_look`). A page stored before that change still needs to read and fold again. Keep the first blank line, literal end marker, textarea end and entity in the example.
