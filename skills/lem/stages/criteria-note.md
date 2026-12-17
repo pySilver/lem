@@ -13,8 +13,12 @@ Read `SKILL_DIR/stages/interview.md`, step 6. Its first part is done: run no
 the separate Inbox replies in `other_notes.before` and `.after` around it.
 Even an empty `other_notes` says nothing about another source.
 
-Before any rewrite, direction or `--unchanged`, account for every source in
-`recover` through the answer's `at`. Use what you already read. For what you lack:
+Before any rewrite, direction or `--unchanged`, check every source in `recover`
+for corrections to this question through the end of the UTC second in the
+answer's `at`. Within that second, use the transcript or other evidence to
+tell what came before the save. Leave out later messages. If the order is
+unclear and would change what you keep, confirm just that point through
+`ask-owner`. Use what you already read. For what you lack:
 
 - From `typed_since`, check his typed messages on this question, even before a
   move. Search only that interval in the transcripts of `sessions.jsonl`.
