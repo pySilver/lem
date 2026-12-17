@@ -217,6 +217,13 @@ its task until the shape lets it go.
      repository, so that nothing it made stays.
    When agterm, Codex or a login refuses a step, the report names the step and its words, and the
    lead logs that the step was not verified live.
+4. **The Codex guide says how a here shape starts.** The documentation task, the writer's.
+   `docs/codex.md` does not say that a shape in the owner's own Codex thread needs a thread outside
+   Codex's shared background server: `codex --help` (codex-cli 0.178.0) says a plain `codex` joins
+   that server when it runs, and task 1's open then refuses with `codex-daemon`. The page gets the
+   step: start Codex with `codex --no-daemon` in agterm to answer `here`, and what the developer
+   sees when the open refuses (the task opens in a session of its own). Added after task 1's
+   report, which saw the gap.
 
 ## Decisions of the plan
 
