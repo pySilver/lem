@@ -146,6 +146,8 @@ of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). F
 that `lem seat show` printed. An investigator and a scout sit on the builder's seat: their
 `ROLE` there is `builder`. It prints the fallback that stands in, whose seat the next `lem seat
 run` takes, or `blocked: true`: then the task is blocked, and you take the block as the stage says.
+The review's check of `prompts/review-check.md` is no seat of the task: its exit 1 runs no `lem
+seat failed` (step 4 of that file).
 
 ## run-in-background
 

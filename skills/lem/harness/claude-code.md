@@ -118,7 +118,9 @@ When `lem seat run` exits 1 with `seat-run` and its `why` holds an error of `sec
 "LINE" --error KIND --said "ITS WORDS"`, with `LINE` the `seat` that `lem seat show` printed. An
 investigator and a scout sit on the builder's seat, so their `ROLE` there is `builder`. It prints
 the fallback that stands in, whose seat the next `lem seat run` takes, or `blocked: true`: then
-the task is blocked, and you take the block as the stage says.
+the task is blocked, and you take the block as the stage says. The review's check of
+`prompts/review-check.md` is no seat of the task: its exit 1 runs no `lem seat failed` (step 4
+of that file).
 
 The brief gives the task's worktree as an absolute path; do not pass `isolation: "worktree"`.
 Agents run in the background and you are told when one ends: never predict a builder's report,
