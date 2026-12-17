@@ -94,11 +94,14 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 ## What comes next
 
-- **A worker's block** (`hold_line` names a failed builder, tester or writer seat):
-  mark this session as waiting for the owner (`mark-waiting`). Say the block's line last
-  (the `say` of `lem seat failed`). On his "go on", run `lem seat again SLUG`. Check the
-  seat against the current limits before you resume the worker's step. The builder's
-  seat covers the scout and the investigator too.
+- **A worker's block**, before every route below (`hold_line` names a failed builder, tester
+  or writer seat, or `seat_blocks` of `lem task show SLUG` names one under another hold of
+  the owner's, such as the interview's): mark this session as waiting for the owner
+  (`mark-waiting`). Say the block's line last (the `say` in the result of `lem seat failed`,
+  or the state line). On his "go on", run `lem seat again SLUG`, which keeps his other hold.
+  Check the seat against the current limits before you resume the worker's step. The
+  builder's seat covers the scout and the investigator too, and each starts again in its
+  own role. A reviewer, planner or merger seat in `seat_blocks` takes its block's route below.
 - **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
   `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
   is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the fast

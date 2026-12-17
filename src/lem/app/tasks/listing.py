@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app import task_reads
+from lem.app.sessions import seats_again
 from lem.app.tasks import alone_read, first_line, shown_answer
 from lem.model.asks import place_kept
 from lem.model.task import claim, feature_parts, ticket_owner, tickets
@@ -87,6 +88,9 @@ class Row(Frozen, frozen=True, kw_only=True):
     board_answer: shown_answer.BoardAnswer | None = None
     # The line of the task's newest move, as its journal keeps it: `lem task show` alone.
     state_line: str | None = None
+    # The seats whose error waits for the owner's go on, also under another hold of his, which
+    # `seats.with_failure` keeps in place of the block: `lem task show` alone.
+    seat_blocks: tuple[str, ...] = ()
     # Printed null too: the session compares the folder of a note on the attached copy of
     # `criteria.md` with it (`shown_answer.asked`).
     criteria_question: str | None
@@ -197,6 +201,7 @@ def shown(folder: Path, slug: str) -> Row:
         ),
         first_line=line,
         state_line=state_line(record),
+        seat_blocks=tuple(sorted(seats_again.waiting_seats(record))),
         shape=record.task.shape,
         lead=record.task.lead,
         plan=record.task.plan,

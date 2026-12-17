@@ -9,9 +9,10 @@ import msgspec
 import pytest
 
 from lem.app.sessions import seats, seats_again
+from lem.app.tasks import listing
 from lem.cli import lazy
 from lem.kernel import paths
-from lem.records.holds import Blocked
+from lem.records.holds import Blocked, OwnerHold
 from lem.records.task import Task
 from lem.records.work import StandIn
 from lem.settings.places import DEFAULT
@@ -115,6 +116,22 @@ def test_a_blocked_builder_holds_the_task_where_the_release_before_reads_it_and_
     again = seats_again.again(here, SLUG, AT).task
     assert again.hold is None
     assert [one.again for one in again.worker_stand_ins] == [AT]
+
+
+def test_a_blocked_scout_under_the_interview_hold_shows_in_the_task_until_the_owners_go_on(
+    tmp_path: Path,
+) -> None:
+    """The interview's hold stays, so the block is on the stand-ins alone: `lem task show`
+    names it for the session that comes back after a compaction."""
+    here = here_of(tmp_path)
+    interview = OwnerHold(on="interview", line="the interview waits", since=AT)
+    made(here, status="shaping", hold=interview)
+    (tmp_path / TEAM).write_text(f'[seats]\nbuilder = "{CODEX}"\nfallback = false\n')
+    builder_failed(here)
+    assert tasks.read(here.where.state, SLUG).task.hold == interview
+    assert listing.shown(tmp_path, SLUG).seat_blocks == ("builder",)
+    assert seats_again.again(here, SLUG, AT).task.hold == interview
+    assert listing.shown(tmp_path, SLUG).seat_blocks == ()
 
 
 @pytest.mark.parametrize(
