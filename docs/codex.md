@@ -7,7 +7,7 @@ Use Codex for one job, such as the review, or for all the jobs of a task.
 
 In [Settings](settings.md#seats), a seat names the agent and model for a job.
 Claude Code in agterm is the default. To work without Claude Code, set each job to Codex.
-Only the optional [brainstorm](flow.md#the-brainstorm) needs Claude Code.
+This includes the optional [brainstorm](flow.md#the-brainstorm).
 
 Install Codex.
 
@@ -23,6 +23,7 @@ For other jobs, follow the steps in the table.
 | Task session | [Command rule](#command-rule), [plugin](#plugin), [mailbox](#mailbox), [skills and Inbox](#skills-and-inbox) |
 | Planner | Command rule, plugin and mailbox |
 | Builder, tester or writer | Command rule |
+| Brainstorm | Command rule |
 | Reviewer | Mailbox |
 
 ## Command rule
