@@ -30,7 +30,7 @@ from lem.records.owner_word import OwnerWord, shown
 if TYPE_CHECKING:
     from lem.app.owner.word import Act
     from lem.ports.plannotator_messages import Put, Replies
-    from lem.ports.plannotator_threads import ThreadAnswer, ThreadMessage
+    from lem.ports.plannotator_threads import Thread, ThreadAnswer, ThreadMessage
 
 
 def replied_word(act: Act, reply: str, put: Put | None, port: Replies) -> OwnerWord:
@@ -44,29 +44,47 @@ def replied(
     """His word that the reply `reply` proves for `act`, on Lem's question `put`, and the
     answers of his that the reply sent on that question, from which `words_of` reads his own
     words."""
+    word, sent, _ = read(act, reply, put, port)
+    return word, sent
+
+
+def read(
+    act: Act, reply: str, put: Put | None, port: Replies
+) -> tuple[OwnerWord, tuple[ThreadAnswer, ...], Thread]:
+    """His proof and the thread it came from, so the criteria can read his other
+    notes from the same call to the Inbox."""
     if put is None:
         raise refused(
             act, f"Lem's record holds no question it sent the owner for {act.what}"
         )
-    messages = {one.id: one for one in port.thread(put.thread_id).messages}
+    thread = port.thread(put.thread_id)
+    messages = {one.id: one for one in thread.messages}
     said = his_reply(act, reply, messages.get(reply))
     sent = answers(put, messages.get(put.message_id), reply)
     if not sent:
         raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
-    picked = (
-        choice(act, reply, sent)
-        if act.note is None
-        else criteria_note(act, said, sent, act.note)
-    )
-    word = OwnerWord(
+    return word_of(act, put, said, sent), sent, thread
+
+
+def word_of(
+    act: Act, put: Put, said: ThreadMessage, sent: tuple[ThreadAnswer, ...]
+) -> OwnerWord:
+    """His quote and its message. For his No to the criteria the message is his own
+    words on that question and in the reply that sent the answer."""
+    if act.note is None:
+        picked = choice(act, said.id, sent)
+        message = said.body.strip() or picked
+    else:
+        picked = act.note
+        message = criteria_note(act, said, sent, picked)
+    return OwnerWord(
         source="reply",
         quote=picked,
-        message=said.body.strip() or picked,
+        message=message,
         at=said.created_at,
         thread=put.thread_id,
-        reply=reply,
+        reply=said.id,
     )
-    return word, sent
 
 
 def words_of(act: Act, sent: tuple[ThreadAnswer, ...]) -> str | None:
@@ -157,8 +175,8 @@ def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
 def criteria_note(
     act: Act, said: ThreadMessage, sent: tuple[ThreadAnswer, ...], words: str
 ) -> str:
-    """A No with the words the session records: his note on the question or in the reply, or
-    his bare No. A note that names a criterion can accompany any pick."""
+    """All his words on the criteria in this reply, or his bare No. Check the quote
+    against each part alone before joining them for the session's read."""
     notes = [
         part
         for answer in sent
@@ -171,7 +189,7 @@ def criteria_note(
         notes.append(body)
     for note in notes:
         if folded(note) == folded(words) or sentence_of(note, words):
-            return words
+            return "\n\n".join(notes)
     if (
         not notes
         and picks == {criteria_rule.PICK_NO}

@@ -14,6 +14,15 @@ from lem.records.base import Frozen, Moment
 type Topic = Literal["plan", "breaker", "skip", "criterion", "card"]
 
 
+class OtherNotes(Frozen, frozen=True, kw_only=True):
+    """The owner's other notes to read around the message that proved his No, one
+    entry per reply in thread order. An empty set speaks only for the source
+    of the proof."""
+
+    before: tuple[str, ...] = ()
+    after: tuple[str, ...] = ()
+
+
 class Answer(Frozen, frozen=True, kw_only=True):
     """His answer: the option and its label, his note, from where and on what, and when; or
     the recommended option of a card that a pick by time of Lem 0.4.19 took when he did not
@@ -23,7 +32,10 @@ class Answer(Frozen, frozen=True, kw_only=True):
     it writes one, and the value stays so that an ended or stopped task of that release still
     reads (`store.tasks.every` refuses a step when one record does not). `came` says where an
     answer to the criteria's wait came from, a page at the Mac, the Inbox or the terminal, beside
-    `source`, which stays `session` for each so that the release before reads it."""
+    `source`, which stays `session` for each so that the release before reads it. For a No to
+    the criteria, `note` can be just the quote that proved it. `context` keeps the message
+    he typed or his words in the matching Inbox reply. The session checks all
+    sources of that question even with `context` and `other_notes` present."""
 
     option: str
     label: str
@@ -35,6 +47,8 @@ class Answer(Frozen, frozen=True, kw_only=True):
     at: Moment
     decision: int | None = None
     came: Literal["page", "inbox", "typed"] | None = None
+    context: str | None = None
+    other_notes: OtherNotes | None = None
 
 
 class Question(Frozen, frozen=True, kw_only=True):

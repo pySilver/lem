@@ -382,9 +382,10 @@ in the Inbox:
 
 - Approve or Yes with no note is his yes: `took` records the approval itself (`criteria.reading`
   is `yes`).
-- No with no note is his No: on the standard track it is recorded with the words "No, with no
-  note", and you ask him, as an ask of one `:::question-text`, what should change; on the fast
-  track nothing is recorded, and you ask him what the criterion should say. Each goes to the
+- No with no note here: on the standard track it is on record as "No, with no note".
+  Take "His words" in `stages/criteria-note.md` as for every No. Ask what should change
+  with one `:::question-text` only if he gave no correction elsewhere. On the fast track
+  nothing is recorded, and you ask him what the criterion should say. Each goes to the
   place of the criteria's ask.
 - A note, with any pick or none, records no answer: `took` prints it (`notes`, `criteria.reading`
   is `note`) for your read, with his pick (`criteria.pick`: `Yes`, `No` or none) and whether he
@@ -409,7 +410,8 @@ Each command of his yes or his No carries the proof of his word, by where he ans
 - `page`: the page that `lem ask page` ran and kept is the proof, and the command adds nothing.
   `HIS NOTE` is one whole sentence of a note he wrote there, as he wrote it; his yes is his pick of
   Yes, or his Approve with no pick.
-- `inbox`: `--reply ID`, the id of his reply that carries the note or the Yes.
+- `inbox`: `--reply ID`, the id of the reply that sent his pick on this question.
+  For his No, quote that answer or its reply as step 6 of `stages/interview.md` says.
 - `typed`: `HIS NOTE`, and for his yes `--typed "SENTENCE"`, each one whole sentence of a message
   he typed here after the ask reached him, as he typed it.
 

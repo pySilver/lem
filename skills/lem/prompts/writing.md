@@ -127,11 +127,13 @@ result he sees, inside its block, one short block of made-up data for each optio
 a report, the pull request or its explainer page. When no screenshot could be taken, the line of
 why (`No picture: REASON`) stands alone, with no sketch in its place.
 
-A mockup is a page of the outcome with made-up data that he clicked and noted before the
+A mockup is a page of the outcome with made-up data that he tried before the
 criteria, marked "Mockup, not the product" (`stages/mockup.md`): `mockup-N.html` at the top of the
 task directory. The one he approved, which the line `The approved mockup:` of `directions.md`
-names, takes the sketch's place on the criteria page, and it is the design that the plan, the
-builders and the landing's jobs build to. Like a sketch, a mockup is never evidence of the change:
+names, takes the sketch's place on the criteria page. The design is that version with his
+directions at his yes to the criteria. His choices override the mockup. A choice he withdrew
+binds nobody. The preview controls and **Copy choices** belong to the mockup alone.
+Like a sketch, a mockup is never evidence of the change:
 never in `media/`, a report, the pull request or its explainer page, and never a picture in place
 of a screenshot.
 

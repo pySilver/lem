@@ -12,17 +12,22 @@ in their order: a note on the attached copy of the criteria comes back in such a
 
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.asks import inbox_read, inbox_thread
+from lem.app.asks.replies import of_thread
 from lem.app.asks.took_out import Note, notes_of, words_of
 from lem.model.asks import feedback, page_end, page_read, unread
 from lem.ports.plannotator_pages import Approved, Dismissed
 from lem.records.ask_steps import PageAnswer
+from lem.records.questions import OtherNotes
 
 if TYPE_CHECKING:
     from lem.app.asks.replies import Reply
     from lem.app.asks.took_out import PageEnd
-    from lem.ports.plannotator_threads import ThreadMessage
+    from lem.ports.plannotator_threads import Thread, ThreadMessage
     from lem.records.asks import Ask
+    from lem.records.task import Task
 
 # The option he picked, his notes, and whether he pressed Approve.
 type Read = tuple[str | None, tuple[Note, ...], bool]
@@ -71,10 +76,50 @@ def answer_of(ask: Ask, message: ThreadMessage) -> Noted:
     return (None if fault or not said.picks else said.picks[0]), notes
 
 
+def reply_notes(ask: Ask, replies: tuple[Reply, ...]) -> tuple[Note, ...]:
+    """His words in the replies to this ask, one note per message."""
+    mine = (reply for reply in replies if ask.id in reply.asks)
+    return tuple(note for reply in mine for note in inbox_thread.reply_notes(reply))
+
+
 def of_inbox(ask: Ask, message: ThreadMessage, replies: tuple[Reply, ...]) -> Read:
     """His pick and his notes in the Inbox, with his own words in each reply after the ask's
     message that no `took` handled."""
     pick, noted = answer_of(ask, message)
-    mine = [reply for reply in replies if ask.id in reply.asks]
-    notes = [note for reply in mine for note in inbox_thread.reply_notes(reply)]
-    return pick, (*noted, *notes), False
+    return pick, (*noted, *reply_notes(ask, replies)), False
+
+
+def on_question(
+    message: str, replies: tuple[Reply, ...], proof: str
+) -> tuple[Reply, ...]:
+    """Keep free notes and replies on this question or its replies. A reply
+    addressed to an older message can arrive after this question."""
+    targets = {None, message, proof}
+    kept = []
+    for reply in replies:
+        if reply.id == proof or reply.reply_to in targets:
+            kept.append(reply)
+            targets.add(reply.id)
+    return tuple(kept)
+
+
+def around(task: Task, ask: Ask, thread: Thread, proof: str) -> OtherNotes | None:
+    """The notes for the rewrite, apart from the reply that proved his No.
+    A sibling's answer can mark every reply handled on a moved ask while the
+    criteria still wait. Read those replies again for the criteria alone."""
+    receipt = ask.receipt
+    if receipt is None:
+        return None
+    if ask.moved_from and len(ask.questions) > 1:
+        ask = replace(ask, handled=())
+    replies = on_question(
+        receipt.message_id, of_thread(thread, (ask,), task.heard), proof
+    )
+    ids = [reply.id for reply in replies]
+    if proof not in ids:
+        return None
+    index = ids.index(proof)
+    return OtherNotes(
+        before=words_of(reply_notes(ask, replies[:index])),
+        after=words_of(reply_notes(ask, replies[index + 1 :])),
+    )

@@ -31,7 +31,14 @@ Tailscale address. Start the Inbox before the task sessions. For Claude Code, tu
 reply until its next start or wake-up.
 
 The Inbox sends notifications. From the board row or task page, open the thread with your task’s name.
-You can also type your reply in the task’s session. This removes the question from the Inbox. Lem takes the first answer after it asks.
+
+- **[Mockup](when-lem-needs-you.md#a-mockup-to-try)**. Answer only on the open mockup card.
+  If you select **Copy choices**, paste the note into your reply on that card.
+- **Criteria**. Lem attaches the mockup you approved.
+  To change a choice, paste the change in a note on the criteria. Choose **No**.
+
+For other questions, you can also type your reply in the task’s session.
+This removes the question from the Inbox. Lem takes the first answer after it asks.
 A reply such as “busy” counts as an answer. It cannot change the task to
 [autonomous](when-lem-needs-you.md#an-autonomous-task).
 

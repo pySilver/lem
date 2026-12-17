@@ -39,6 +39,7 @@ def no_on_record(task: Task, by: str) -> Refusal | None:
         "said-no",
         f"the owner said No to the criteria of this wait ({said.source}, at {said.at}"
         f"{note}), and the first answer counts: nothing was approved",
+        f"check each source in board_answer.recover of lem task show {task.slug} first. "
         f'lem criteria change {task.slug} --file FILE --words "HIS NOTE" writes the changed '
         f"text and a new wait, or lem criteria change {task.slug} --unchanged a new wait "
         f"of the same text; then {then}",

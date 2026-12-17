@@ -21,7 +21,7 @@ During the build, Lem asks you nothing. On the [fast track](flow.md#the-fast-tra
 | A page of questions | Reply in the Inbox thread over the session. |
 | A stop, a plan or a merge | Open the task’s thread in the Inbox. |
 
-You can also type a reply to an Inbox question in the task’s session.
+Answer a mockup only on its card. For other Inbox questions, you can also type your reply in the task’s session.
 Lem takes only the first answer you give after it asks.
 
 ### A question with options
@@ -40,16 +40,24 @@ After you approve the criteria, check the Inbox for questions.
 
 ## A mockup to try
 
-If you choose a mockup in [the interview](flow.md#the-standard-track), Lem makes one before the criteria.
-A mockup is a page of the result with demo data, marked “Mockup, not the product.”
-Lem puts it in the task’s Inbox thread. On the Mac, the thread opens over the session.
-Try it and write notes on its parts. Then choose one answer on its card, and send your notes in the same reply.
-Answer only on the card. Lem does not record notes without an answer, or words that you type in the session.
+If you choose a mockup in [the interview](flow.md#the-standard-track), open it in the task’s Plannotator Inbox thread.
+On the Mac, the thread opens over the session. The page uses demo data and says “Mockup, not the product.”
 
-- **Change it** with your notes. Lem makes the next version. **Change it** without a note is not an answer.
-- **It is right** starts the interview questions. They ask only what the mockup does not show.
-  Lem writes the criteria from the mockup and your notes.
+In a clickable mockup, you can adjust the visual details Lem chose for you.
+The preview and the note show each change at once. To keep your choices, send them in your reply.
+
+1. Select **Copy choices**. If the browser blocks the copy, select the note and copy it by hand.
+2. Paste the note into your reply on the mockup card. You can also type your choices.
+3. Send one answer with any notes on the mockup.
+
+Only your reply on the card counts. If your notes conflict, Lem asks which value you want.
+
+- **Change it** requires a note. The next mockup opens with your choices and the other changes you request.
+- **It is right** without a note approves the version as it opened.
+  With a note, your choices take priority over the mockup in the criteria and the design.
 - **Cancel the task** ends the task. Lem builds nothing.
+
+After you approve the mockup, Lem asks any other interview questions. You still review the criteria before the build.
 
 A task on the fast track, an autonomous task and a task without an interview get no mockup.
 The task’s **Artifacts** on [the board](board.md) show each version. The cleanup keeps only the one you approved.
@@ -73,8 +81,14 @@ Read the criteria and the obstacles the agents found in the code.
 
 ### The explainer page
 
-The page shows what Lem will build and why. If you approved a mockup, it comes after this page in the same review.
+The page shows what Lem will build and why.
+If you approved a mockup, the page shows where your choices differ from it.
+The original file opens next in the same review.
 Press Esc, then click the mockup. Before Esc, a click adds a note.
+
+To change a choice, paste or type the change in a note on the criteria. Choose **No**.
+Lem asks you to approve the revised criteria.
+
 Without a mockup, the page includes a sketch for a visible result.
 If the page shows two sketches, write **A** or **B** in your note to choose one.
 To get a page for another question, type “explain this” alone. The question stays open.

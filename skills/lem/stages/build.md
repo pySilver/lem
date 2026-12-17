@@ -63,10 +63,12 @@ and copies no topic.
      task's section and a story or a chart differ, the story and the chart are right, and it says
      so in its report;
    - the approved mockup, when the line `The approved mockup:` of `directions.md` names one: the
-     line `mockup: PATH`, with the version's absolute path in the task directory, the design input
-     the owner clicked and approved before the criteria. A builder of what a person sees builds to
-     its screens, words and steps, with the product's own data; the version is never evidence of
-     the change, and no picture of it goes into its report;
+     line `mockup: PATH`, with its absolute path in the task directory. Give the builder each
+     choice and withdrawal that reaches its task from `directions.md` at his yes to the criteria.
+     The builder follows the screens, words and steps with the product's own data. His choices
+     override the mockup. A choice he withdrew binds nobody. Leave out the preview controls and
+     **Copy choices**. The version is never evidence of the change, and no picture of it goes
+     into the report;
    - the rule files that cover the files it will touch, as `lem rules FILE ...` prints them for
      the files the plan names for the task, and the project's lessons;
    - the other open tasks of Lem whose branches change its files, as `lem --repo WORKTREE task

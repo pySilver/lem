@@ -237,8 +237,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    led here (his "Interview", any end of a brainstorm, a session opened again): when his answer
    to "A mockup first?" in `lem decisions list SLUG` is a kind and `directions.md` holds no line
    `The approved mockup:`, read `stages/mockup.md` and follow it; the questions on the thing wait
-   for its end. After it, read the approved version and his notes on each version in
-   `interview-notes.md` before the first question on the thing: ask only what they do not answer.
+   for its end. After it, read the approved version, `directions.md` and his notes on each
+   version in `interview-notes.md`. Ask only what they leave open. Where his approval left
+   a contradiction, settle that value here before the criteria, even on a restart. Take a
+   question already put and keep his answer as `stages/mockup.md`, step 4, says. His approval
+   stands.
    The interview is a meeting on six things: what the thing is, whether it is needed, why (and why now), for whom, what it affects, and the load it must hold.
    Each question carries your own guess, first among its options. While the task runs with him a
    line waits in this session alone, and his Inbox gets nothing of it until he is away from the
@@ -292,7 +295,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    option he picked between two, is a direction, and so is one he named in the talk that led to
    the ask (`talk.md`), and his pick of a brainstorm, which `stages/brainstorm.md` writes there
    from `brainstorm.md`. Write each into `directions.md` in the task directory as he names it, one
-   line each, with his words. His yes to the guess of the nearest code (step 2) is a direction
+   line each, with his words. Keep his mockup choices there once, also one he first gave
+   with his approval. In the outcome and the "done when" they override the mockup.
+   His yes to the guess of the nearest code (step 2) is a direction
    too, written there with his yes. A guess nobody confirmed is no direction and stays out of
    `directions.md`, and its decision of Lem's names the file and the symbol of the code it rests
    on, which the question's prompt carries: in an autonomous task it is logged as "Without him",
@@ -311,10 +316,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    ask him whether to file it, and do not put it into the criteria.
 4. **The criteria**, when the scout's report is in and not before. Write them from his words, the
    directions, the project's profile and the report, and after a mockup round from the approved
-   version and his notes on each version in `interview-notes.md` too: each note the approved
-   version took is the words or the example of a criterion (his "name the customer" gives "Refund
-   30 EUR to Anna?" in the example of the confirm's criterion). The form is the one `lem criteria
-   show --help` shows: the `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
+   version and his notes on each version in `interview-notes.md` too. Give each choice still in
+   force in the criterion and its example. His choices override the mockup, even those he first
+   sent with "It is right". Take his other notes too (his "name the customer" gives "Refund
+   30 EUR to Anna?" in the example of the confirm's criterion). Leave the preview controls and
+   **Copy choices** out. The form is the one `lem criteria show --help` shows: the
+   `## Acceptance criteria` heading, the line `Size: full, because ...`, and numbered criteria, each
    a business rule in plain language with one concrete example, with real names and values. Each
    criterion with branches, an if-then rule, gets its flowchart under it, and each with more than
    one condition its numbered case, in the places `prompts/writing.md`, "In the acceptance
@@ -465,8 +472,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      approved mockup:`), it takes the sketch's place: your explainer holds no sketch, and each
      criteria's ask of the task, also after a change of his, names it with `--mockup
      mockup-N.html` (`ask-owner`, "The criteria"). The page opens your explainer, then the
-     version, clickable as in its round, then the questions. His note on the version there is a
-     note on the criteria, read by the rule below; the approved version stays as it is.
+     version as it opened in its round, then the questions. Say in the explainer where his
+     choices differ from it and what he left free. A change goes in a note on the criteria
+     with his No. A note on the version there counts as a note on the criteria too. Keep
+     the file as it is.
 
      **The sketch.** With no approved mockup (his "No mockup", or none Lem could show), when the
      outcome is something a person sees (a page, a layout, the text a command prints), your explainer shows a sketch of it beside its criterion: made-up data
@@ -487,6 +496,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    He approves, or changes a criterion, the load, a direction or the set. One rule reads his
    answer, on the page, typed here or in his Inbox (`ask-owner`): his Approve or Yes with no note
    is his yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt;
+   a correction or withdrawal of a mockup choice is a change of the criteria (parts 1 to 4);
    a note that only gives a direction goes into `directions.md` in his words and touches no
    criterion, and it is his yes only with his own Approve or Yes; a page he closes is neither, and
    the criteria still wait in this session. Say in one line how you read each note. A change of a
@@ -511,13 +521,34 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    1. **His No first.** His change, typed, given on the page or put as a note on the attached
       file, is his No to the criteria he read, and it counts from the moment you take it: record
       it as the answer of the criteria's question before you write a word of the new text, `lem
-      criteria change SLUG --typed --words "HIS NOTE"`, with the question it answers, where it
-      came from, and the proof of his word that place gives (`ask-owner`).
+      criteria change SLUG --typed --words "QUOTE"`, with the question it answers, where it
+      came from, and the proof of his word that place gives (`ask-owner`). Quote one whole
+      sentence he typed or wrote on the page. In the Inbox, use the reply that
+      sent his pick. Quote one note or one whole sentence from his answer or
+      that reply's body, or "No" for a bare No with changes in separate replies.
+      If he typed several messages, read all his corrections to this question in
+      order before you record his No. Do the same on `owner-word-ambiguous`.
+      Quote a sentence that identifies one message with a change that stands.
+      For a clear withdrawal, quote the withdrawal. Never use a sentence
+      he has since corrected or unrelated words just because they are unique.
+      Case, spaces and end marks alone cannot distinguish quotes.
+      If his choice is unclear or no sentence identifies such a message, use
+      `ask-owner` to get his whole correction, withdrawals too, in one sentence
+      with distinct words. Quote that sentence.
+      For every No, also one already on record, take HIS NOTE from all sources
+      as "His words" in `stages/criteria-note.md` says before parts 2 and 3.
+      On a restart follow that file through "The change".
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4 (his "criterion 2 must also cover empty rows" gives "An export keeps an empty cell
       and an empty row: order 1042 with no note and a blank line exports both"). Keep the rule his
       note gives, as a rewrite of the personas' that keeps its rule is taken, and leave every
       criterion his note does not touch word for word; a load his note changes takes his numbers.
+      For a mockup choice, after his No is on record and before you write the file, append
+      his words once to `directions.md`, naming the choice he replaces or withdraws. Do this
+      on a restart too. Carry the change into `task.md` (outcome and "done when"), the criteria
+      and their examples. What he withdrew binds nobody even where the mockup shows it. What he
+      did not mention stands. When spaces in a label matter, spell out their count
+      in the criterion: a change of spaces alone reads as the same criterion.
       Write the whole file, `criteria.md` with that change and no test line, as
       `criteria-change.md` in the task directory.
    3. **The change**: `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS

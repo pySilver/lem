@@ -18,9 +18,9 @@ round's minutes count as the interview's: write no state, hold or span for it.
      questions on the thing (`stages/interview.md`, step 2);
    - `lem ask show` lists a reply to a version's ask, or a version's ask that still waits: take
      each reply as `ask-owner` says; with no answer recorded, wait for his answer on its card;
-   - `lem ask show` lists the highest version's ask with his `answer`, and its `note`, his notes:
-     that is his answer. Act on it at step 4; a session before you may have stopped inside step 4,
-     so write each line of it that the files do not hold yet, and none twice;
+   - the highest version has his `answer`: read its `note` when present. Finish step 4,
+     only the lines the files do not hold yet. For a question about a note, take the question
+     already put before you act on the note again (step 4);
    - a version with no ask: it was never put. Step 3;
    - no version: step 2, for version 1.
 2. **Make the version.** `load-skill` of plannotator-visual-explainer, its part "Mockups": a
@@ -29,14 +29,25 @@ round's minutes count as the interview's: write no state, hold or span for it.
    `.lem/state/`, which git ignores, never the worktree.
    - Make it from his ask, `scout.md`, the brainstorm's pick in `directions.md` and `brainstorm.md`
      when one ran, his other directions, and for each version after the first his notes on each
-     version before it in `interview-notes.md`, each taken. The first version waits for
+     version before it in `interview-notes.md`. Open with his choices and take his other notes
+     too. A later reply changes only what it names. The first version waits for
      `scout.md`, whose nearest code gives what the product shows today: a scout took 26.7 s and
      116.5 s (2026-11-16, `stages/interview.md`, step 1).
    - Made-up data with real-looking names and values ("Order 1042", "Anna", "30 EUR"), never a
      real person's data, a key or a token.
    - The words "Mockup, not the product" on the page, where he sees them as it opens.
-   - Clickable: each click of the outcome's flow changes what he sees, as the built thing would,
-     and nothing past that flow works. A quick look: one static page, nothing to click.
+   - A quick look: one static page, nothing to click. Clickable: each click of the outcome's
+     flow changes what he sees as the built thing would. Make no other part of the product work.
+   - On a clickable version give him a control for each choice you made for him about the
+     look, and for those alone. Put the controls outside the product's flow, within reach on
+     a phone. Each change shows at once in the preview and in one selectable note that gives
+     all the current choices in plain words, each with its place and its units.
+     Beside the controls put **Copy choices**. Copy that note only on his click. When the
+     clipboard is absent or the write fails, tell him to select the same note and copy it by
+     hand. On success and on a manual copy say where it goes: while the mockup card waits,
+     paste it into the reply on that card in the Inbox. At the criteria review, paste a change
+     into a note on the criteria and choose No. Neither a change nor a copy sends an answer.
+     With no such choice, leave all of this out.
    - One file, with its styles, scripts and pictures inside it and no file or address beside it:
      the Inbox attaches the file alone. At most 2,097,152 bytes, the size a review opens
      (Plannotator 0.29.29, 2026-12-11, `ask-owner`, "The explainer").
@@ -53,7 +64,9 @@ round's minutes count as the interview's: write no state, hold or span for it.
    his phone. The put of version N + 1 waits for his answer on version N: it is refused while that
    one still waits (`mockup-waits`). It is one block, its options exactly these three labels, with
    no explainer: the version is its picture. Lem's guess is "It is right" when the version shows
-   each step of his ask and takes each note of his; its `Why:` names them:
+   each step of his ask and takes each note of his; its `Why:` names them. Keep the line on
+   what counts and what an empty approval means. Omit the copy instruction on a version
+   without controls:
 
    ```
    # Is the mockup of refund-confirm right?
@@ -61,18 +74,20 @@ round's minutes count as the interview's: write no state, hold or span for it.
    :::question
    Is the mockup right? mockup-2.html
 
-   Click it; pick one answer on this card, with your notes in the same reply.
+   Only your reply on this card counts. Pick one answer.
+   Select Copy choices, then paste the note here. Or type your choices.
+   “It is right” without a note approves the version as it opened.
 
    1. You click "Refund 30 EUR" on order 1042.
    2. The confirm asks "Refund 30 EUR to Anna?".
 
-   - [ ] It is right — pro: the questions start, and the criteria follow this version; cost: a later change of the look changes a criterion
-   - [ ] Change it — pro: your notes make the next version; cost: one more round before the questions
-   - [ ] Cancel the task — pro: nothing is built; cost: the task ends, as your drop
+   - [ ] It is right — pro: the criteria take your choices; cost: no new preview
+   - [ ] Change it — pro: your notes set the next version; cost: another round
+   - [ ] Cancel the task — pro: work stops; cost: the task ends
 
    Recommended: It is right
 
-   Why: step 2 takes your note "name the customer"
+   Why: step 2 names the customer
    :::
    ```
 
@@ -81,17 +96,29 @@ round's minutes count as the interview's: write no state, hold or span for it.
    `answer` of `took` (`recorded`), and his notes in the same reply as its `note`. Nothing else
    answers a version: for any other reply `took` says in `unread` what you tell him, in one line,
    and his words typed here are refused (`mockup-card`), since the one exception of his typed
-   words does not hold for a version. Write each line below once:
-   - **"Change it"**: write each note into `interview-notes.md`, in his words, one line each, with
-     the version and the part it sits on (`mockup-1.html, on "Refund 30 EUR?": "name the
-     customer"`). Then step 2, for the next version. Each version stays in the task's folder; at
-     the cleanup only the approved one stays.
-   - **"It is right"**: write the line ``- The approved mockup: `mockup-N.html` (his "it is
-     right")`` into `directions.md`, and the line `mockup: mockup-N.html` into `brief.md`, each a
-     name relative to the task's folder, so that a resume and a split carry it. His notes beside it
-     go into `interview-notes.md` as above, for the criteria, and make no new version. Then the
-     questions on the thing (`stages/interview.md`, step 2), which ask only what the approved
-     version and his notes do not answer.
+   words does not hold for a version.
+
+   For "Change it" and "It is right", keep each note once in `interview-notes.md`, in his
+   words, with the version and the part it names (`mockup-1.html, on "Refund 30 EUR?": "name
+   the customer"`). Read the whole reply, copied or in his words. Take every clear choice.
+   "Use blue instead of green" settles it. Blue and green for the same button with no word
+   on which he wants leave it open: the answer box comes before the notes on the attachment
+   whichever he wrote last.
+
+   Ask only about a contradiction he left open, as for a missing value in `stages/interview.md`,
+   step 2. Name the version and the part in the question. His pick stands. On a restart find
+   that question first. Take a reply that waits, wait if the question is open or read its
+   `answer` under `task.asks` in `task.json`: `lem ask show SLUG` gives the answer only for
+   the version. Keep his answer once with the notes and once in `directions.md`.
+
+   - **"Change it"**: settle any such doubt first. Then step 2 for the next version. Each
+     version stays in the task's folder; at cleanup only the approved one stays.
+   - **"It is right"**: keep the file as he received it. Without a note he approved it as it
+     opened. Write `mockup: mockup-N.html` into `brief.md` and his settled choices from the
+     round into `directions.md` beside the version they govern. Add its line there last:
+     ``- The approved mockup: `mockup-N.html` (his "it is right")``. Make no new version.
+     Take any doubt left in the notes to the questions on the thing (`stages/interview.md`,
+     step 2).
    - **"Cancel the task"**: his drop (`stages/correct.md`, "drop"), `lem task move SLUG dropped
      --line "cancel the task, his answer on mockup-N.html"`, his notes in it when he gave any.
      Nothing is built.

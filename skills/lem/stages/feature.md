@@ -108,7 +108,8 @@ His yes approves the criteria and the split together:
   splits the task after it, however many tasks its plan needs. His yes is recorded as step 7
   says; split nothing, and go on to `stages/start.md` as for any task. The headings stay, and
   change nothing for a task with no parts.
-- **His No whose note asks for one pull request** changes no criterion: record his No, then `lem
+- **His No that asks only for one pull request** after the read of all his notes
+  (interview step 6) changes no criterion: record his No, then `lem
   criteria change NAME --unchanged`, then the criteria's ask again, where his yes with that note
   is "One pull request".
 
@@ -131,7 +132,10 @@ The file is the text he approved, word for word, with its headings. The command 
 part, with the part's criteria, the personas' read and his approval copied, and the feature's
 `directions.md`, `scout.md` and `investigation.md` when it has them, with the approved mockup
 that the line `The approved mockup:` of `directions.md` names, under its own name: each part's
-lead reads it in its own folder as the design input. It keeps the file as NAME's `criteria.md`. NAME is then `queued` after every part, with its lead next. A refusal names its
+lead reads it with that part's copy of the directions. His choices at his yes to the criteria
+override the mockup. A choice he withdrew binds nobody. The preview controls and **Copy choices**
+stay in the mockup alone. The command keeps the split's file as NAME's `criteria.md`. NAME is then
+`queued` after every part, with its lead next. A refusal names its
 fix: do it, and run the split again. A worktree of NAME on another branch (a lead's or an
 investigation's `TYPE/NAME`) is refused with the git commands that put it on `feature/NAME`, cut
 from origin's base, and, for a plan on record, that take the plan's commits there: run them, and
