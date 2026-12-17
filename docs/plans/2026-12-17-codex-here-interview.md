@@ -77,9 +77,10 @@ flowchart TD
 ```
 
 A session holds a task when `LEM_TASK` names it, when the task's `sessions.jsonl` names the
-session's id, or when Lem's own launch line or start mark in its transcript names it
-(`word_typed.standing_word`). A here open puts the line in `sessions.jsonl`, so the here thread
-holds its task.
+session's id on a line whose agterm session the task's carrier open names (`log.carrier`), or when
+Lem's own launch line or start mark in its transcript names it (`word_typed.standing_word`). A here
+open puts the line in `sessions.jsonl` and the open that carries the task, so the here thread holds
+its task until the shape lets it go.
 
 ## Tasks
 
@@ -147,6 +148,20 @@ holds its task.
      after agterm moved the shape's terminal then finds no task, and its start hook writes no line
      of `sessions.jsonl` that would make it hold the task. The shape's own thread keeps its
      token, and its `/clear`, compaction and resume still go on record. Standard library only.
+   - `src/lem/app/owner/word_typed.py`, `recorded`: a task's `sessions.jsonl` line counts for
+     the session only while the task's carrier open (`log.carrier` of `log.read`) names the
+     line's agterm session (`SessionLine.pane`, by `log.same`). A line with no such carrier, or
+     with no `pane`, makes the session hold nothing by that line; `LEM_TASK` and the placing marks
+     hold a task as today. So a line that a stopped here open left before its open act, and the
+     line of a here thread after the shape let it go (`closing.released`), prove nothing. The
+     second is the defect of
+     `docs/backlog/a-session-that-once-ran-a-here-shape-refuses-the-owner-s-typed-word-for-a-new.md`,
+     which this task removes with its fix. The docstring of `word_typed.py` says the new rule.
+     The ladder's pick on plan talk question 2, at the dialectic.
+   - Tests: a here thread's line proves its yes while its here open carries the task; the same
+     line after a close of that session proves nothing (`owner-word-no-task` for the criteria),
+     and a `new` decision for another task from it is no longer refused as `owner-word-other-task`;
+     a line with no open act on record proves nothing.
    - `skills/lem/SKILL.md`, "His word carries its proof": the sentence "A session that holds a
      task proves only an act of that task." gets its second half: a session that holds no task
      proves no yes or No to the criteria and no answer to a question of the talk.
@@ -206,6 +221,10 @@ holds its task.
   new thread in a pane that took the shape's old side, after agterm moved the shape's terminal,
   went on the task's record and held the task (plan talk, question 2). Rests on: the open's
   `pane_id`, which `seen.side_of` already uses for the same move.
+- **A session line holds its task only while the task's carrier open names its session.** A line
+  alone let a here thread that a stopped open left behind prove a later Yes, and kept the old here
+  thread tied to its task after the shape (plan talk, question 2; the ladder's pick at the
+  dialectic, with both personas for it). Rests on: criterion 2 and `log.carrier`.
 - **A Codex thread of the shared daemon takes no here shape.** Its commands carry the ids of the
   pane that started the daemon (plan talk, question 5). Rests on: the mailbox recipe's
   `is_codex_daemon` and `harness/codex.md`, "The launch and the plugin".
