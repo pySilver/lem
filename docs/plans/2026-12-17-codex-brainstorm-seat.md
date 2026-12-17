@@ -66,6 +66,28 @@ flowchart TD
   F --> I["The interview takes his pick as a direction"]
 ```
 
+## Rules and their places
+
+- **The brainstorm's seat, and the fallback that stands in for it, may name Claude Code or Codex,
+  and Lem's default stays `claude/fable:high` with the fallback `claude/opus:high`.** The search:
+  three spellings, `brainstorm` within a line of `claude` or `Claude Code`, the names
+  `BRAINSTORM_WHY` and `CLAUDE`, and the role `"brainstorm"` or `seats.brainstorm`, in `src/`,
+  `skills/`, `agents/`, `hooks/` and the pages of `docs/`; one layer down, the readers of the
+  seat's rule (`seating.parsed`, `seats.standing_in`, and `seat_needs.stands_in`, which calls it).
+  Its places:
+  - `src/lem/settings/seats.py`, `RULES`, `BRAINSTORM_WHY`, `CLAUDE` and the module docstring:
+    task 1;
+  - `src/lem/app/sessions/seats.py`, `brainstorm_seat`, `standing_in` and the module docstring;
+    `src/lem/app/sessions/seating.py`; `src/lem/cli/seat/show.py`: task 1;
+  - `src/lem/settings/shared.py`, the description of `brainstorm`; `src/lem/app/init/template.py`,
+    the `[seats]` comments: task 1;
+  - `src/lem/cli/doctor/seat_needs.py`, `needs_of`, and `src/lem/cli/doctor/active.py`,
+    `codex_parts` and `claude_parts`, as their rows read it: task 1;
+  - `skills/lem/stages/brainstorm.md`, steps 2 and 3; `skills/lem/harness/claude-code/brainstorm.md`,
+    steps 2 to 4; `skills/lem/harness/codex.md`, "open-task-session": task 2;
+  - `docs/codex.md:10` and its table; `docs/install.md:45`; `docs/settings.md:100` and `:216`:
+    task 3.
+
 ## Tasks
 
 1. **The brainstorm's seat takes Codex, and `lem seat show` gives its line.** Criteria 1 and 2.
@@ -86,14 +108,19 @@ flowchart TD
      `src/lem/settings/shared.py`, the `[seats]` comments of `src/lem/app/init/template.py` for
      the brainstorm and for the fallback, the docstrings of `src/lem/app/sessions/seats.py`,
      `src/lem/app/sessions/seating.py` and `src/lem/cli/seat/show.py`.
-   - `src/lem/cli/doctor/seat_needs.py`: the brainstorm is a `Job`, so that `lem doctor` names
-     what Codex needs when the brainstorm alone sits on it (today `needs_of` reads the seven jobs
-     only, and `active.codex_parts` gives the program row alone). It joins `RUNS_LEM`, since its
-     agent runs `lem ask page` and `lem decisions log` (`skills/lem-brainstorm/SKILL.md`, sections
-     4 and 5), and each other set whose part the companion uses, which the builder reads in
-     `skills/lem/harness/codex.md` and `claude-code/ask-owner.md`: `IN_A_PANE` when it needs Lem's
-     plugin or hooks, `GETS_MAIL` when the reply to its ways page reaches it as pane mail. The
-     builder writes in its report which sets it took, each with the line it read.
+   - `src/lem/cli/doctor/seat_needs.py` (the ladder's pick on the talk's question 6, decision 2):
+     the brainstorm counts by where its seat comes from. At Lem's default it adds no required row,
+     as today, so a Mac with only Codex and the default brainstorm needs no Claude Code for it
+     (`active.claude_parts`, `stages/init.md` step 1). When a file of the settings names its seat,
+     its agent gets the rows its job needs: on Codex the command rule, since its agent runs `lem
+     ask page` and `lem decisions log` (`skills/lem-brainstorm/SKILL.md`, sections 4 and 5), and
+     the plugin or mail rows its companion uses, which the builder reads in
+     `skills/lem/harness/codex.md` and `claude-code/ask-owner.md` (`IN_A_PANE` when it needs Lem's
+     plugin or hooks, `GETS_MAIL` when the reply to its ways page reaches it as pane mail). The
+     builder writes in its report which rows it gave, each with the line it read. Its tests: the
+     case of `tests/unit/settings/doctor/test_codex_seats.py` with every seat on Codex and the
+     brainstorm at its default still has no Claude Code row; a brainstorm named
+     `codex/gpt-6.3-astra:high` by a settings file gives the command rule row.
    - The tests the tester writes: a settings file with `brainstorm = "codex/gpt-6.3-astra:high"`
      reads (refused today); `lem seat show SLUG brainstorm` on that seat prints the Codex line
      with the model, the effort and the brief; a Codex fallback beside a Claude seat prints its
@@ -155,7 +182,8 @@ flowchart TD
 3. **The documentation says the brainstorm runs on Claude Code or Codex.** The writer.
    - `docs/codex.md:10`: "Only the optional brainstorm needs Claude Code" is false; with this
      change no job needs Claude Code. The table "Job on Codex" gets a row for the brainstorm with
-     the parts task 1 gave its job in `seat_needs.py`, so that the page and `lem doctor` agree.
+     the parts task 1 gave it in `seat_needs.py` when a settings file names its seat on Codex, so
+     that the page and `lem doctor` agree.
    - `docs/install.md:45`: the same sentence for a Codex-only install.
    - `docs/settings.md:100`: the row of `seats.brainstorm` says "claude" or "codex", default
      `claude/fable:high`; `docs/settings.md:216`: the fallback of a brainstorm may be of either
@@ -266,7 +294,8 @@ The list, as the reviewer gave it:
      only Codex (`active.claude_parts`, `stages/init.md` step 1), and as an optional extra like
      the experts and the fallback a Codex brainstorm gets no command rule row
      (`active.codex_parts`); the shared seat rule lists no places.
-   It goes to `stages/plan.md`, step 5; its pick is under "Decisions after the talk".
+   It went to `stages/plan.md`, step 5: the gate's judge answered cheap, and option C is in task
+   1 (decision 2).
 7. **The chart's fallback edge.** The chart went from the fallback's open to the owner's pick
    with no start read. Settled: the edge goes through a start read of the fallback, and an error
    there goes to "No brainstorm" (3021c7712). Settled by the two, not checked by the review.
