@@ -32,8 +32,8 @@ the newest ask of the criteria reached him (`app/owner/asked.py`). `--typed` sta
 the form, his No; its typed proof is the sentence of `--words`. With `--source page` and no
 `--reply`, the note of `--words` is one whole sentence of a note he wrote on Lem's page of the
 criteria, which `lem ask page` kept (`app/owner/word_page.py`). For a typed or Inbox No, keep
-the words of that message beside the proof for the next session. A typed quote can match
-several messages: give them to the first write of his No to find the whole correction.
+the words of that message beside the proof for the next session. Keep the other Inbox
+notes separately. The session must read any other typed messages at their source.
 Only the quote goes into the withdrawal, and the session gives the correction itself with
 `--file`.
 """
@@ -46,17 +46,19 @@ import click
 import msgspec
 from msgspec.structs import replace
 
-from lem.app.asks import inbox
-from lem.app.criteria import answer_no, change, typed
+from lem.app.asks import criteria_read, inbox
+from lem.app.criteria import answer_no, change, typed, where
 from lem.app.owner import asked as owner_asked
-from lem.app.owner import word_typed
+from lem.app.owner import word_reply, word_typed
 from lem.cli import owner_word, place
 from lem.cli.checks import Given, exactly_one
 from lem.records.asks import SOURCES, Source
+from lem.records.questions import OtherNotes
 from lem.store import places
 
 if TYPE_CHECKING:
     from lem.model.criteria.note import Shown
+    from lem.ports.plannotator import Plannotator
 
 
 TYPED = "typed"
@@ -78,33 +80,50 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     reply: str | None = None
 
 
-def heard(folder: Path, call: Call, words: str) -> typed.Note:
+def typed_note(folder: Path, found: owner_asked.Asked, words: str) -> typed.Note:
+    """Only identical repeats leave no other message for the session to check."""
+    proofs, count = word_typed.searched(
+        found.act, words, state=places.workspace(folder).state, environ=os.environ
+    )
+    messages = tuple(proof.message for proof in proofs)
+    return typed.Note(
+        quote=words,
+        messages=messages,
+        other_notes=OtherNotes() if count == len(messages) else None,
+    )
+
+
+def heard(folder: Path, call: Call, words: str, bound: Plannotator) -> typed.Note:
     """Refuse his No unless the proof of his word the call carries holds since the newest ask
     of the criteria reached him: his reply that gives the note `words`; else, with `--source
     page`, the note `words` as a sentence of a note he wrote on Lem's page; else the note
     `words` as a sentence he typed."""
-    found = owner_asked.criteria_of(folder, call.slug, approves=False)
+    task = where.acting_of(folder, call.slug).read().task
+    found = owner_asked.criteria(task, approves=False)
     if call.reply is not None:
-        reply = owner_word.hear(folder, (None, call.reply), found.put)(
-            replace(found.act, note=words)
+        reply, _, thread = word_reply.read(
+            replace(found.act, note=words), call.reply, found.put, bound
         )
-        return typed.Note(quote=words, messages=(reply.message,))
+        return typed.Note(
+            quote=words,
+            messages=(reply.message,),
+            other_notes=criteria_read.around(
+                task, owner_asked.newest(task), thread, call.reply
+            ),
+        )
     if call.source == PAGE:
         page = found.paged(words)
         owner_word.hear(folder, (None, None), found.put, page)(found.act)
         return typed.Note(quote=words)
-    proofs = word_typed.proofs(
-        found.act, words, state=places.workspace(folder).state, environ=os.environ
-    )
-    return typed.Note(quote=words, messages=tuple(proof.message for proof in proofs))
+    return typed_note(folder, found, words)
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:
     """The change, his typed No, the pairs again, or a new wait of the same criteria."""
     folder, words = place.folder(), call.words or ""
     if call.typed:
-        note = heard(folder, call, words)
         bound = inbox.bound(folder, os.environ)
+        note = heard(folder, call, words, bound)
         if call.question and call.source:
             given = (call.question, call.source, call.shown)
             return answer_no.taken(folder, call.slug, note, given, bound)

@@ -10,19 +10,22 @@ Read `SKILL_DIR/stages/interview.md`, step 6. Its first part is done: run no
 `--typed` again and log no decision.
 
 **His words.** `board_answer.note` can be just the sentence that proved his No.
-Read the whole answer first:
+Find the newest ask in `task.asks` of `task.json` that reached him with
+`criteria.question` equal to `board_answer.key` when you need the source.
 
-- Read `board_answer.context` for the message he typed or the words on his answer
-  and in the Inbox reply that sent it.
-- Else, for `board_answer.came` of `page`, find the newest ask in `task.asks` of `task.json`
-  that reached him with `criteria.question` equal to `board_answer.key`. Of its `pages`
-  with `said`, take the latest by `ended_at`. Read all its `said.notes`.
-- On an older record, use the original message or reply only if you can match it
-  to this question and quote. If you cannot recover the whole correction, confirm it
+- With `board_answer.other_notes` present, read `before`, then `board_answer.context`,
+  then `after`. Each list holds separate Inbox replies in order. An empty object
+  means there are no other words to read.
+- For `board_answer.came` of `page`, take the latest of that ask's `pages` with
+  `said` by `ended_at`. Read all its `said.notes`.
+- Otherwise, even with `context`, read his messages in the original session or
+  Inbox from that ask through `board_answer.at`. Several messages can each hold
+  a different part. On an older record too, match the question and quote.
+  If you cannot recover the whole correction, confirm it
   through `ask-owner` before you change the draft or the directions.
 
-For a bare No, follow `ask-owner`. Take HIS NOTE as step 6 says for the rewrite
-and for `--words` with `--file`.
+For a bare No with no other note on the criteria, follow `ask-owner`. Take HIS NOTE
+as step 6 says for the rewrite and for `--words` with `--file`.
 
 **The change.** Take step 6 from its second part, even with `criteria-change.md` already
 there. For a mockup choice, first check `directions.md` and the outcome and "done when" in

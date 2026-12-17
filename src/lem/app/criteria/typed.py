@@ -23,7 +23,7 @@ from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
-from lem.records.questions import Answer
+from lem.records.questions import Answer, OtherNotes
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,10 +33,12 @@ if TYPE_CHECKING:
 
 
 class Note(Frozen, frozen=True, kw_only=True):
-    """The quote that proves his No and the messages that hold it, newest first."""
+    """The quote that proves his No, the messages that hold it, newest first,
+    and the other notes for the session's read when the source can give them."""
 
     quote: str
     messages: tuple[str, ...] = ()
+    other_notes: OtherNotes | None = None
 
     def context(self) -> str | None:
         """A shared quote identifies a correction only if the whole messages match."""
@@ -98,7 +100,9 @@ def no_of(here: where.Here, note: Note, record: Record) -> Record:
         raise refusal
     now = clock.now()
     context = None if waits.said_no(record.task) else note.context()
-    task = change.typed(record.task, now, note.quote, context=context)
+    task = change.typed(
+        record.task, now, note.quote, context=context, other_notes=note.other_notes
+    )
     return replace(record, task=task)
 
 

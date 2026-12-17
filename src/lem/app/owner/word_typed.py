@@ -61,19 +61,26 @@ def typed_word(
     act: Act, quote: str, *, state: Path, environ: Mapping[str, str]
 ) -> OwnerWord:
     """His newest word that the sentence `quote` proves for `act`."""
-    return next(proofs(act, quote, state=state, environ=environ))
+    found, _ = searched(act, quote, state=state, environ=environ)
+    return next(found)
 
 
-def proofs(
+def searched(
     act: Act, quote: str, *, state: Path, environ: Mapping[str, str]
-) -> Iterator[OwnerWord]:
-    """Each message that proves `act` in the session `environ` names, newest first.
-    Refuse when none does. A No to the criteria needs to see a correction even
-    when the owner repeated just the sentence that proves it."""
+) -> tuple[Iterator[OwnerWord], int]:
+    """The proofs and how many messages they came from. A message without
+    the quote can still change his correction to the criteria."""
     standing = standing_word(act, state, environ)
     turns = tuple(
         said for said in own_turns(environ) if standing or said.at > act.since
     )
+    return proofs(act, quote, turns, standing=standing), len(turns)
+
+
+def proofs(
+    act: Act, quote: str, turns: tuple[Said, ...], *, standing: bool
+) -> Iterator[OwnerWord]:
+    """Each message that proves `act`, newest first. Refuse when none does."""
     found = False
     for said in reversed(turns):
         sentence = sentence_of(said.text, quote)
@@ -88,7 +95,14 @@ def proofs(
                 session=said.session,
             )
     if not found:
-        raise unheard(act, quote, None if standing else act.since, len(turns))
+        after = "" if standing else f" after {shown(act.since)}"
+        raise Refusal(
+            "owner-word-typed",
+            f"no message the owner typed in this session{after} holds the sentence {quote!r} "
+            f"whole ({len(turns)} of his messages searched), so it proves no word of his for "
+            f"{act.what}",
+            FIX,
+        )
 
 
 def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
@@ -209,17 +223,4 @@ def unplaced(act: Act) -> Refusal:
         f"give the id of the owner's reply in the Inbox thread of {act.task} with --reply, "
         "or run it with his words from the session of the task or from a session he started "
         "after Lem's mark",
-    )
-
-
-def unheard(act: Act, quote: str, since: Moment | None, searched: int) -> Refusal:
-    """The refusal of a quote that no message of his holds as a whole sentence: what was
-    searched, and since when."""
-    after = "" if since is None else f" after {shown(since)}"
-    return Refusal(
-        "owner-word-typed",
-        f"no message the owner typed in this session{after} holds the sentence {quote!r} "
-        f"whole ({searched} of his messages searched), so it proves no word of his for "
-        f"{act.what}",
-        FIX,
     )

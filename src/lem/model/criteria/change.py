@@ -21,7 +21,7 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.criteria import pairs, skip, waits
 from lem.model.decisions.words import spaced
-from lem.records.questions import Answer
+from lem.records.questions import Answer, OtherNotes
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -72,7 +72,14 @@ def changeable(task: Task, size: Size | None) -> Refusal | None:
     return None
 
 
-def typed(task: Task, now: datetime, words: str, *, context: str | None = None) -> Task:
+def typed(
+    task: Task,
+    now: datetime,
+    words: str,
+    *,
+    context: str | None = None,
+    other_notes: OtherNotes | None = None,
+) -> Task:
     """The task with his No typed in its session, as the answer to the wait that stands;
     refused when an answer of the board came first. His own typed No again is no change."""
     question = waits.question_of(task) or waits.question(task, now, None)
@@ -86,6 +93,7 @@ def typed(task: Task, now: datetime, words: str, *, context: str | None = None) 
             source="session",
             at=now,
             context=context,
+            other_notes=other_notes,
         )
         return waits.answered(task, question, said)
     if answer.option == waits.SAID_NO and answer.source == "session":

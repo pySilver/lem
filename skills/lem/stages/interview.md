@@ -523,22 +523,26 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       it as the answer of the criteria's question before you write a word of the new text, `lem
       criteria change SLUG --typed --words "QUOTE"`, with the question it answers, where it
       came from, and the proof of his word that place gives (`ask-owner`). Quote one whole
-      sentence he typed or wrote on the page. In the Inbox, quote one note or one whole
-      sentence from his answer or the reply body, even when both carry changes.
+      sentence he typed or wrote on the page. In the Inbox, use the reply that
+      sent his pick. Quote one note or one whole sentence from his answer or
+      that reply's body, or "No" for a bare No with changes in separate replies.
       If he typed several messages, read all his corrections to this question in
       order before you record his No. Do the same on `owner-word-ambiguous`.
-      Quote a sentence that identifies the message with his whole correction as
-      it stands. For a clear withdrawal, quote the withdrawal. Never use a sentence
+      Quote a sentence that identifies one message with a change that stands.
+      For a clear withdrawal, quote the withdrawal. Never use a sentence
       he has since corrected or unrelated words just because they are unique.
       Case, spaces and end marks alone cannot distinguish quotes.
-      If his choice is unclear or no sentence identifies that message, use
+      If his choice is unclear or no sentence identifies such a message, use
       `ask-owner` to get his whole correction, withdrawals too, in one sentence
       with distinct words. Quote that sentence.
-      For parts 2 and 3, read his typed message in `answer.context`, all his
-      notes on the page, or his answer and the body of that same Inbox reply together.
-      On a restart, recover them as `stages/criteria-note.md` says. HIS NOTE is his whole
-      correction in his words, including withdrawals. Leave unrelated words out of the criteria and
-      `--words`. If the correction is unclear, confirm it through `ask-owner` first.
+      For parts 2 and 3, use all his messages on this question. Read the Inbox
+      replies in `answer.other_notes.before` and `.after` around `answer.context`,
+      or all his typed corrections or page notes. On a restart, follow
+      `stages/criteria-note.md`. HIS NOTE is his whole correction in his words,
+      withdrawals too. A separate reply proves no pick. Take only his corrections
+      to this question into HIS NOTE, the directions and the criteria. Handle
+      unrelated words separately.
+      If the correction is unclear, confirm it through `ask-owner` first.
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4 (his "criterion 2 must also cover empty rows" gives "An export keeps an empty cell
       and an empty row: order 1042 with no note and a blank line exports both"). Keep the rule his

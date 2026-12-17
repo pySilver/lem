@@ -50,8 +50,9 @@ INBOX_PROOF = (
     " --reply ID",
     " --reply ID",
     (
-        "ID is the id of the owner's reply in the Inbox that carries the note, the proof of "
-        "his word"
+        "ID is the id of the owner's reply that sent the pick on this question. For No, "
+        "quote a note or sentence from that answer or reply, or No for a bare No. "
+        "Read the other replies too"
     ),
 )
 PAGE_PROOF = (

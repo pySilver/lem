@@ -409,7 +409,8 @@ Each command of his yes or his No carries the proof of his word, by where he ans
 - `page`: the page that `lem ask page` ran and kept is the proof, and the command adds nothing.
   `HIS NOTE` is one whole sentence of a note he wrote there, as he wrote it; his yes is his pick of
   Yes, or his Approve with no pick.
-- `inbox`: `--reply ID`, the id of his reply that carries the note or the Yes.
+- `inbox`: `--reply ID`, the id of the reply that sent his pick on this question.
+  For his No, quote that answer or its reply as step 6 of `stages/interview.md` says.
 - `typed`: `HIS NOTE`, and for his yes `--typed "SENTENCE"`, each one whole sentence of a message
   he typed here after the ask reached him, as he typed it.
 

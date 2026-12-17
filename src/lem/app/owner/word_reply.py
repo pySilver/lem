@@ -30,7 +30,7 @@ from lem.records.owner_word import OwnerWord, shown
 if TYPE_CHECKING:
     from lem.app.owner.word import Act
     from lem.ports.plannotator_messages import Put, Replies
-    from lem.ports.plannotator_threads import ThreadAnswer, ThreadMessage
+    from lem.ports.plannotator_threads import Thread, ThreadAnswer, ThreadMessage
 
 
 def replied_word(act: Act, reply: str, put: Put | None, port: Replies) -> OwnerWord:
@@ -44,16 +44,26 @@ def replied(
     """His word that the reply `reply` proves for `act`, on Lem's question `put`, and the
     answers of his that the reply sent on that question, from which `words_of` reads his own
     words."""
+    word, sent, _ = read(act, reply, put, port)
+    return word, sent
+
+
+def read(
+    act: Act, reply: str, put: Put | None, port: Replies
+) -> tuple[OwnerWord, tuple[ThreadAnswer, ...], Thread]:
+    """His proof and the thread it came from, so the criteria can read his other
+    notes from the same call to the Inbox."""
     if put is None:
         raise refused(
             act, f"Lem's record holds no question it sent the owner for {act.what}"
         )
-    messages = {one.id: one for one in port.thread(put.thread_id).messages}
+    thread = port.thread(put.thread_id)
+    messages = {one.id: one for one in thread.messages}
     said = his_reply(act, reply, messages.get(reply))
     sent = answers(put, messages.get(put.message_id), reply)
     if not sent:
         raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
-    return word_of(act, put, said, sent), sent
+    return word_of(act, put, said, sent), sent, thread
 
 
 def word_of(

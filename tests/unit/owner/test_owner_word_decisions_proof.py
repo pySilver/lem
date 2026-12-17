@@ -39,7 +39,7 @@ from lem.records.decisions import Taken
 from lem.records.holds import BreakerHold
 from lem.records.questions import Answer
 from lem.store import tasks
-from unit.asks import pages, world
+from unit.asks import pages, test_moved_session, world
 from unit.asks.test_moved_ask import CELL, FORM
 from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
 from unit.owner.test_owner_word_decisions import FULL
@@ -619,6 +619,164 @@ def test_his_inbox_no_keeps_the_note_and_body_of_only_the_matching_reply(
     pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
     assert pending["note"] == quote
     assert pending.get("context") == f"{GROUP}\n\n{WITHDRAW}"
+
+
+@pytest.mark.parametrize(
+    ("moved", "note"), [(False, GROUP), (True, GROUP), (False, None)]
+)
+def test_a_separate_withdrawal_survives_the_inbox_no(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    moved: bool,
+    note: str | None,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=moved, text=RESULTS)
+    if moved:
+        ask = test_moved_session.moved_now(made.checkout, made.inbox)
+    else:
+        ask = world.past_criteria_ask(
+            made.checkout, made.inbox, world.criteria_named(made.checkout)
+        )
+    receipt = ask.receipt
+    assert receipt is not None and ask.criteria is not None
+    made.inbox.clock = receipt.at
+    thread = receipt.thread_id
+    withdrawal = "Remove the 14 px padding requirement."
+    first = made.inbox.owner_reply(thread, withdrawal)
+    proof = made.inbox.owner_answers(
+        thread,
+        {f"{receipt.message_id}/q-1": ThreadAnswer(selected=("No",), note=note)},
+        "",
+    )
+    took = made.run(capsys, "ask", "took", SLUG, "--inbox", proof)
+    expected = {withdrawal, note} if note else {withdrawal}
+    assert {one["words"] for one in took["result"]["notes"]} == expected
+    change = (
+        *("criteria", "change", SLUG, "--typed"),
+        *("--question", ask.criteria.question, "--source", "inbox", "--reply"),
+    )
+    for reply, quote in ((first, withdrawal), (proof, withdrawal)):
+        refused = made.run(capsys, *change, reply, "--words", quote)
+        assert refused["refusal"]["code"] == "owner-word-reply"
+    given = (*change, proof, "--words", note or "No")
+    saved = made.run(capsys, *given)
+    assert saved["result"]["recorded"] is True
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert pending["note"] == pending["context"] == (note or "No")
+    assert pending.get("other_notes") == {"before": [withdrawal]}
+    made.inbox.owner_reply(thread, "Keep 14 px.")
+    retry = made.run(capsys, *given)
+    assert retry["result"]["recorded"] is False
+    assert retry["result"]["answer"]["other_notes"] == pending["other_notes"]
+    assert made.record().task.criteria.approvals == ()
+
+    written = made.record().task.questions[-1].answer
+    assert written is not None
+    old = as_json(written)
+    del old["other_notes"]
+    before = before_form(Answer, "other_notes")
+    assert (
+        as_json(msgspec.json.decode(msgspec.json.encode(written), type=before)) == old
+    )
+    assert as_json(msgspec.json.decode(msgspec.json.encode(old), type=Answer)) == old
+
+
+def test_a_moved_question_keeps_each_reply_apart_from_the_other_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=False, text=RESULTS)
+    earlier = made.inbox.send(
+        Message(thread=SLUG, body=MERGE_QUESTION, idempotency_key="earlier")
+    )
+    made.inbox.owner_reply(earlier.thread_id, "Use inline labels.")
+    test_moved_session.asked(made.checkout, made.inbox, tmp_path, world.LINE_ASK)
+    put_at(
+        monkeypatch,
+        ASKED,
+        lambda: world.put_criteria(made.checkout, SLUG, world.SESSION, made.inbox),
+    )
+    ask = test_moved_session.moved_now(made.checkout, made.inbox)
+    receipt = ask.receipt
+    assert receipt is not None and ask.criteria is not None
+    made.inbox.clock = receipt.at
+    thread = receipt.thread_id
+    sibling, criteria = ask.questions
+    assert criteria.prompt.startswith("Approve")
+    made.inbox.owner_reply(thread, "Use 20 px.", reply_to=earlier.message_id)
+    first = made.inbox.owner_reply(thread, PADDING, reply_to=receipt.message_id)
+    made.inbox.owner_reply(thread, "Show counts.", reply_to=first)
+    proof = made.inbox.owner_answers(
+        thread,
+        {
+            f"{receipt.message_id}/{criteria.key}": ThreadAnswer(
+                selected=("No",), note=GROUP
+            )
+        },
+        "Use headings.",
+    )
+    other = made.inbox.owner_answers(
+        thread,
+        {
+            f"{receipt.message_id}/{sibling.key}": ThreadAnswer(
+                selected=("No",), note="Keep the cell."
+            )
+        },
+        "## Answers to your questions\n\n### Cell\nAnswer: No\nNote: Keep the cell.",
+    )
+    made.inbox.owner_reply(thread, WITHDRAW)
+    made.inbox.owner_reply(thread, "Where is the build log?")
+    took = made.run(capsys, "ask", "took", SLUG, "--inbox", proof)
+    assert took["result"]["criteria"]["reading"] == "note"
+    change = ("criteria", "change", SLUG, "--typed", "--source", "inbox", "--question")
+    refused = made.run(
+        capsys,
+        *change,
+        ask.criteria.question,
+        "--reply",
+        other,
+        "--words",
+        "Keep the cell.",
+    )
+    assert refused["refusal"]["code"] == "owner-word-reply"
+    given = ("--reply", proof, "--words", GROUP)
+    stale = made.run(capsys, *change, "older", *given)
+    assert stale["refusal"]["code"] == "older-text"
+    said = made.run(capsys, *change, ask.criteria.question, *given)
+    assert said["ok"], said
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert pending["context"] == f"{GROUP}\n\nUse headings."
+    assert pending.get("other_notes") == {
+        "before": [PADDING, "Show counts."],
+        "after": [WITHDRAW, "Where is the build log?"],
+    }
+
+
+@pytest.mark.parametrize("proof", [GROUP, WITHDRAW])
+def test_a_typed_proof_alone_cannot_settle_separate_messages(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    proof: str,
+) -> None:
+    for split in (True, False):
+        made = criteria_wait(
+            tmp_path / str(split), monkeypatch, asked=True, text=RESULTS
+        )
+        made.talk.typed(BEFORE, "Keep 14 px.")
+        if split:
+            made.talk.typed(AFTER, GROUP)
+            made.talk.typed(AFTER, "Where is the build log?")
+            made.talk.typed(NOW, WITHDRAW)
+        else:
+            made.talk.typed(AFTER, proof)
+        change = ("criteria", "change", SLUG, "--typed", "--words", proof)
+        assert made.run(capsys, *change)["result"]["recorded"] is True
+        pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+        assert pending["context"] == proof
+        assert "Where is the build log?" not in made.raw()
+        assert pending.get("other_notes") == (None if split else {})
 
 
 HIS_WORDS = "only when the note is empty"
