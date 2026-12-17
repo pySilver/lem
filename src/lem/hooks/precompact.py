@@ -55,8 +55,8 @@ def instructions(slug: str, phase: str | None) -> str:
 
 
 def restored(folder: str) -> str:
-    """What a task's session reads after its compaction: its record's newest state, then
-    `handoff.md` as it is."""
+    """The commands to read the state and decisions after compaction, then the newest state
+    and the contents of `handoff.md` when present."""
     slug = folder.rpartition("/")[2]
     try:
         handoff = raw.read_bytes(f"{folder}/handoff.md").decode(errors="replace")
