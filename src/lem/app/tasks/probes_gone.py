@@ -110,7 +110,7 @@ def kept(probe: Path) -> Kept | None:
         runs = "runs" if len(held) == 1 else "run"
         names = LISTED.join(held)
         return f"{names} {runs} in it, and nothing of it is removed", HELD
-    if Path.cwd().resolve().is_relative_to(probe.resolve()):
+    if probes_looked.inside(Path.cwd().resolve(), probe.resolve()):
         return "this command runs inside it", INSIDE
     return None
 

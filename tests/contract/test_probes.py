@@ -230,6 +230,8 @@ def check_refusal(refusal: Refusal, busy: Path, pid: int) -> None:
     assert str(pid) in refusal.why
     assert psutil.Process(pid).name() in refusal.why
     assert f"lem probe remove {EXPORT} --probe {busy.name}" in refusal.fix
+    # The fix tells the agent to stop the process first, not only to run the command again.
+    assert probes_gone.HELD.format(slug=EXPORT, name=busy.name) in refusal.fix
 
 
 def removal_refusal(

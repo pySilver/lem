@@ -8,8 +8,9 @@ For a busy probe, the refusal comes after Lem tries the other probes, even if a 
 ends while Lem reads its name.
 """
 
+import os
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Self
 from unittest.mock import Mock, call
 
 import psutil
@@ -17,6 +18,7 @@ import pytest
 
 from lem.app.tasks import probes_gone, probes_looked, where
 from lem.kernel.errors import Refusal
+from lem.store import places
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -57,40 +59,128 @@ def test_a_probe_that_does_not_stand_is_refused_with_no_removal_of_the_whole_tas
     assert idle.is_dir()
 
 
-def test_a_process_exit_during_the_last_scan_keeps_the_busy_probe_refusal(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    space = workspace(tmp_path / "shop")
+def three_probes(space: places.Workspace) -> tuple[Path, Path, Path]:
+    """The probes 1 to 3 of `SLUG`, as plain folders."""
     first, busy, last = (
         where.worktrees(space) / f"{SLUG}.probe-{n}" for n in (1, 2, 3)
     )
     for probe in (first, busy, last):
         probe.mkdir()
-    remove = Mock(return_value=None)
-    monkeypatch.setattr(probes_gone, "by_git", remove)
+    return first, busy, last
 
+
+def holder_in(folder: Path) -> Mock:
+    """The process 42, `worker`, whose working folder is `folder` as the system gives it."""
     holder = Mock()
     holder.as_dict.return_value = {
         "pid": 42,
         "name": "worker",
-        "cwd": str(busy.resolve()),
+        "cwd": str(folder.resolve()),
         "exe": None,
     }
+    return holder
+
+
+def check_busy_kept(
+    refused: Refusal, remove: Mock, checkout: Path, probes: tuple[Path, Path, Path]
+) -> None:
+    """Git removed the first and the last probe, and the refusal names the busy one, its
+    process and its own retry."""
+    first, busy, last = probes
+    assert remove.call_args_list == [call(checkout, first), call(checkout, last)]
+    assert refused.code == "probe"
+    assert busy.name in refused.why
+    assert "42" in refused.why and "worker" in refused.why
+    assert f"lem probe remove {SLUG} --probe {busy.name}" in refused.fix
+
+
+def test_a_process_exit_during_the_last_scan_keeps_the_busy_probe_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    space = workspace(tmp_path / "shop")
+    probes = three_probes(space)
+    remove = Mock(return_value=None)
+    monkeypatch.setattr(probes_gone, "by_git", remove)
+
     ended = Mock()
     ended.as_dict.side_effect = SystemError("proc_cmdline")
     ended.is_running.return_value = False
-    processes = {42: holder, 43: ended}
+    processes = {42: holder_in(probes[1]), 43: ended}
     monkeypatch.setattr(probes_looked, "caller", frozenset)
     monkeypatch.setattr(psutil, "pids", Mock(side_effect=[[], [42], [42, 43]]))
     monkeypatch.setattr(psutil, "Process", processes.__getitem__)
 
     with pytest.raises(Refusal) as refused:
         probes_gone.cleared(space, SLUG)
-    assert remove.call_args_list == [
-        call(space.checkout, first),
-        call(space.checkout, last),
-    ]
-    assert refused.value.code == "probe"
-    assert busy.name in refused.value.why
-    assert "42" in refused.value.why and "worker" in refused.value.why
-    assert f"lem probe remove {SLUG} --probe {busy.name}" in refused.value.fix
+    check_busy_kept(refused.value, remove, space.checkout, probes)
+
+
+def test_a_parent_exit_during_the_last_scan_keeps_the_busy_probe_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 2, must-fix 2: the process above this one ends while the third look walks up
+    from this one, and psutil's read of its parent's pid raises `NoSuchProcess`."""
+    space = workspace(tmp_path / "shop")
+    probes = three_probes(space)
+    remove = Mock(return_value=None)
+    monkeypatch.setattr(probes_gone, "by_git", remove)
+
+    # psutil's walk up reads the lowest pid from `pids` until a real call has set it.
+    psutil.pids()
+    reads: list[int] = []
+    faked: dict[int | None, Any] = {42: holder_in(probes[1])}
+
+    class Process(psutil.Process):
+        """psutil's own process, but the fake 42, and a parent whose third read of its own
+        parent's pid finds it ended. psutil makes its processes by this name too."""
+
+        def __new__(cls, pid: int | None = None) -> Self:
+            return faked.get(pid) or super().__new__(cls)
+
+        def ppid(self) -> int:
+            if self.pid == os.getppid():
+                reads.append(self.pid)
+                if len(reads) == 3:
+                    raise psutil.NoSuchProcess(self.pid)
+            return super().ppid()
+
+    monkeypatch.setattr(psutil, "pids", Mock(side_effect=[[], [42], [42]]))
+    monkeypatch.setattr(psutil, "Process", Process)
+
+    with pytest.raises(Refusal) as refused:
+        probes_gone.cleared(space, SLUG)
+    assert len(reads) == 3
+    check_busy_kept(refused.value, remove, space.checkout, probes)
+
+
+def test_a_probe_named_in_another_letter_case_stays_while_a_process_runs_in_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 2, must-fix 1: `lem --repo .../SHOP probe remove` on the checkout `shop`, on a
+    volume that does not tell letter case apart; the system gives the process's folder in the
+    disk's case. The command's own folder in the probe keeps it too."""
+    space = workspace(tmp_path / "shop")
+    if not (tmp_path / "SHOP").exists():
+        pytest.skip("this volume tells letter case apart: SHOP is another folder")
+    probes = three_probes(space)
+    shouted = places.workspace(tmp_path / "SHOP")
+    remove = Mock(return_value=None)
+    monkeypatch.setattr(probes_gone, "by_git", remove)
+    monkeypatch.setattr(probes_looked, "caller", frozenset)
+    monkeypatch.setattr(psutil, "pids", Mock(return_value=[42]))
+    monkeypatch.setattr(psutil, "Process", {42: holder_in(probes[1])}.__getitem__)
+
+    with pytest.raises(Refusal) as refused:
+        probes_gone.cleared(shouted, SLUG)
+    named = where.worktrees(shouted)
+    first, busy, last = (named / one.name for one in probes)
+    check_busy_kept(refused.value, remove, shouted.checkout, (first, busy, last))
+
+    remove.reset_mock()
+    monkeypatch.setattr(psutil, "pids", Mock(return_value=[]))
+    monkeypatch.chdir(probes[1])
+    with pytest.raises(Refusal) as inside:
+        probes_gone.cleared(shouted, SLUG, probes[1].name)
+    assert remove.call_args_list == []
+    assert inside.value.code == "probe"
+    assert f"lem probe remove {SLUG} --probe {probes[1].name}" in inside.value.fix

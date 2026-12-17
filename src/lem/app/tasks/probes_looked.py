@@ -6,6 +6,13 @@ runs `lem probe remove` holds no probe by that. A process is named by its pid an
 never by its arguments: a test server can take a token as an argument, and a refusal's words
 reach the server's log and the record. A process this user may not read is read as far as it
 can be: a folder it does not give is not looked at.
+
+A folder is inside a probe by its text, or by the disk: the path that named the probe keeps the
+letter case the developer typed (`lem --repo ~/w/SHOP`), and the system gives a process's folder
+in the case of the disk (`~/w/shop`), which on macOS's default volume is the same folder. Only
+the folder at the probe's depth is compared on the disk, and only when it has the probe's own
+name, which Lem made and the disk keeps as it was written: a look stats the folder of another
+process only when it has that name.
 """
 
 from pathlib import Path
@@ -23,9 +30,24 @@ type Seen = tuple[str, tuple[Path, ...]]
 
 
 def caller() -> frozenset[int]:
-    """The pids of this process and of each above it."""
+    """The pids of this process and of each above it, up to one that ends during the walk:
+    those above it are no longer above this process, and are looked at as any other."""
     own = psutil.Process()
-    return frozenset((own.pid, *(one.pid for one in own.parents())))
+    found = {own.pid}
+    above = above_of(own)
+    while above is not None:
+        found.add(above.pid)
+        above = above_of(above)
+    return frozenset(found)
+
+
+def above_of(process: psutil.Process) -> psutil.Process | None:
+    """The process above `process`; None at the top, or when `process` ended (psutil reads its
+    parent's pid with no guard against that)."""
+    try:
+        return process.parent()
+    except psutil.NoSuchProcess:
+        return None
 
 
 def seen(facts: Mapping[str, Any]) -> Seen:
@@ -69,12 +91,26 @@ def processes() -> tuple[Seen, ...]:
     return tuple(found)
 
 
+def inside(folder: Path, probe: Path) -> bool:
+    """Whether `folder` is the probe `probe` or under it: by its text, or by its folder at the
+    probe's depth, which has the probe's name and is the probe's folder on the disk."""
+    if folder.is_relative_to(probe):
+        return True
+    at_depth = Path(*folder.parts[: len(probe.parts)])
+    if at_depth.name != probe.name:
+        return False
+    try:
+        return at_depth.samefile(probe)
+    except OSError:
+        return False
+
+
 def holders(folder: Path, running: Sequence[Seen]) -> list[str]:
     """The processes of `running` whose folders are inside `folder`, by their names."""
     return [
         named
         for named, folders in running
-        if any(one.is_relative_to(folder) for one in folders)
+        if any(inside(one, folder) for one in folders)
     ]
 
 
