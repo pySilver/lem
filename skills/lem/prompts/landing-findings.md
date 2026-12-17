@@ -4,7 +4,9 @@ A part of `landing.md`, which you read first: its rules hold for this job too.
 
 The brief gives the review's file (`reviews/review-N.md` in the task directory) and the task's
 plan. Each finding there was confirmed against the code, and each must-fix names the input that
-fails, the criterion it breaks or the topic it reaches.
+fails, the criterion it breaks or the topic it reaches. Its part `## The check`, when it has one,
+is the evidence of the review's calls and no finding: you neither fix nor name a case it shows
+wrong, nor a must-fix of an earlier round that the file calls `rejected`.
 
 1. For each must-fix, first name the rule it breaks, in one sentence, and search the branch for
    every place of that rule: at least three spellings of its words, and one layer up or down from

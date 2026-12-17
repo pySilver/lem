@@ -1,6 +1,7 @@
 # Claude Code: the review tool
 
-A part of `../claude-code.md`, read at the first round of the review tool, or when a review routes one.
+A part of `../claude-code.md`, read at the first round of the review tool, or when a review routes
+one or checks its selected reports.
 
 ## The review tool
 
@@ -78,6 +79,19 @@ not found, tried with a stand-in for revmux, 2026-12-12). A result with `no_bar`
 no bar: agterm did not open the round's overlay: ..." with agterm's words) or `shown` ("the
 round's overlay stayed shown: agterm did not hide it: ...") puts that line, word for word, into
 `review-N.md`, on exit 0 and on exit 1 alike.
+A round's own files are in `reviews/SLUG/RUN/` (an early read's in its `folder`), and step 5 of
+`prompts/review.md` reads the reports each source gave there, beside OUTPUT:
+`stages/1-found.json` holds every source's reports before the merge, each with its `id`,
+`sources`, `severity`, `confidence`, `title` and `body`; `stages/2-synthesized.json` holds the
+merged set, from which the project's `.revmux/prompts/synthesis.md` may drop a report (one set
+read drops a report of a single source with a confidence under 80 that is neither critical nor
+major; the starter set of revmux 0.6.2 drops none); and `stages/3-verified.json` holds the
+verifier's `verdict` and `reason` for each kept report, and those it put in `rejected`,
+`immaterial`, `pre_existing` and `open_questions` (read in rounds of revmux v0.5.0, 2026-12-17).
+The check of `prompts/review-check.md`, `lem seat run SLUG reviewer --brief FILE`, runs with
+`run_in_background` too, as a round does, so that no 10-minute limit stops it. Its result
+is its one JSON document, in the output file of the background task: on exit 0, the reply is
+`result.text`; exit 1 is a refusal with its `why`, and exit 3 a fault with its line.
 Before the first round, `command -v agst` says whether it is on the `PATH`. When it is not, the
 round runs the plain line, `lem land round` with the same words and no `agst`, in the background
 as well, and `review-N.md` says in one line that the row showed no mark of the round because

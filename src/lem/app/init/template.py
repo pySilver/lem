@@ -89,7 +89,8 @@ topics = []
 # that names it: .lem/settings.local.toml, this file, ~/.config/lem/settings.toml, then Lem's
 # own, "claude/opus:high" for each seat but the experts and the brainstorm.
 # The reviewer, on the agent "claude" or "codex", which talks the plan of a careful or large
-# task through with its defender.
+# task through with its defender, and tries the reports that a review selects for a check, a
+# fast-track task's too.
 reviewer = "$reviewer"
 # The defender of a careful or large plan in its talk with the reviewer: "claude" or "codex".
 planner = "claude/opus:high"
@@ -114,7 +115,8 @@ experts = [$experts]
 # brainstorm = "claude/model:effort"
 # The seat that stands in for the reviewer, the planner, the merge agent, the builder, the
 # tester or the writer when its agent gives an error, so that the task goes on and the pull
-# request says so; for an expert of the same lab
+# request says so, but not for the reviewer's check of a review's reports, which the review
+# names as one with no reply; for an expert of the same lab
 # that cannot start or fails in the grilling of the criteria; and for the brainstorm when its
 # seat cannot start, if its agent is "claude". false turns it off: a task whose seat failed then
 # waits for the owner, one expert grills alone, and a brainstorm whose seat cannot start does
