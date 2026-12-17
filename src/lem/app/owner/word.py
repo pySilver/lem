@@ -62,8 +62,11 @@ class Act(Frozen, frozen=True, kw_only=True):
     proves the option beside his picks (`note_proves`: only his decision on no breaker,
     `lem decisions log --by owner`, whose act `decisions.owner_word.act_of` marks, so that his
     Yes to the criteria with the note "One pull request" proves his decision on the split;
-    `docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 2). The mark is the
-    call's own value, and no record keeps it."""
+    `docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 2), and whether the
+    act needs a session that holds its task (`held`: his yes or No to the criteria and his
+    answer to a question of the talk, which `asked` marks, and a decision of the interview that
+    `lem decisions log --task-session` marks; `docs/plans/2026-12-17-codex-here-interview.md`,
+    task 2). The marks are the call's own values, and no record keeps them."""
 
     task: Slug
     kind: Kind
@@ -74,6 +77,7 @@ class Act(Frozen, frozen=True, kw_only=True):
     # The words a criteria change attributes to the owner in his Inbox reply.
     note: str | None = None
     note_proves: bool = False
+    held: bool = False
 
 
 class Heard(Frozen, frozen=True, kw_only=True):

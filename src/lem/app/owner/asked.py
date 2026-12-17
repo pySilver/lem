@@ -115,6 +115,7 @@ def criteria(task: Task, *, approves: bool) -> Asked:
         since=moment_of(ask) or ask.asked,
         what=f"the owner's {said} to the criteria of {task.slug}",
         pick=APPROVE if approves else None,
+        held=True,
     )
     return Asked(
         act=act,
@@ -160,6 +161,7 @@ def question(task: Task, ask: Ask, number: str) -> Asked:
         kind="question",
         since=moment,
         what=f"the owner's answer to the question {key} of {task.slug}",
+        held=True,
     )
     return Asked(
         act=act,

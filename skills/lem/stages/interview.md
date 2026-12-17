@@ -144,7 +144,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    log nothing new for it, since nothing clears his mark. Take his answers as they come, before the
    next question:
    - log each, as his, with `--typed "SENTENCE"`, one whole sentence of his answer as he typed it
-     here, the proof of his word (`SKILL.md`, "His word carries its proof"). For his answer in his
+     here, the proof of his word (`SKILL.md`, "His word carries its proof"), and `--task-session`:
+     only the session that holds the task proves an answer of the interview, and Lem refuses his
+     words from a session of no task (`owner-word-no-task`). Each log of this step that says "as
+     above" takes it too. For his answer in his
      Inbox, `--reply ID` in place of `--typed`, and `--chose` the label he picked ("careful", "not
      careful", "build", "stop after the plan"): a "careful" label is what marks the task, and a
      note such as "Careful until the merge." would not. A reply proves only his pick or a whole
@@ -152,7 +155,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      that has no label, such as "the split" ("One pull request"). His answer on a page proves no
      decision: ask him to type it here. His careful is `lem
      decisions log SLUG --by owner --what "whether the task is careful" --chose "careful until its
-     merge" --why "HIS ANSWER" --typed "SENTENCE"`, which marks the task careful
+     merge" --why "HIS ANSWER" --typed "SENTENCE" --task-session`, which marks the task careful
      until its merge (`stages/correct.md`, "His careful word"); "not careful" with `--chose "not
      careful"`, never a `--chose` that starts with "careful", which would mark it; and the stop
      with `--what "the stop after the plan" --chose "build"` or `--chose "stop after the plan"`;
@@ -179,7 +182,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    against the guess "Interview", his answers to the questions on the thing in that ask stay in
    `interview-notes.md`, which the brainstorm reads. Log his answer as his, `lem decisions log SLUG
    --by owner --what "brainstorm first, or the interview" --chose "brainstorm first"` or `--chose
-   "interview"`, `--why "HIS ANSWER"` and `--typed "SENTENCE"` as above, which the pull request lists with the two above. On
+   "interview"`, `--why "HIS ANSWER"`, `--typed "SENTENCE"` and `--task-session` as above, which the pull request lists with the two above. On
    "Interview", the questions on the thing start. On "Brainstorm first", read
    `stages/brainstorm.md` and follow it; the questions on the thing wait for its end. A session
    after his answer finds it in `lem decisions list SLUG`, and on "brainstorm first" reads that
@@ -224,7 +227,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    ```
 
    Log his answer as his, `--what "a mockup first"` with `--chose "clickable"`, `--chose "a quick
-   look"` or `--chose "no mockup"`, `--why` and `--typed` (or `--reply`) as above, which the pull
+   look"` or `--chose "no mockup"`, `--why`, and `--typed` with `--task-session` (or `--reply`) as above, which the pull
    request lists with the three above. His kind is the one made, also against the guess. On "No
    mockup" today's interview goes on: the questions on the thing, and the sketch on the criteria
    page. On a kind, the round of `stages/mockup.md` comes at the entry of the questions on the

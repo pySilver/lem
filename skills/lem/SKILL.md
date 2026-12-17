@@ -269,7 +269,12 @@ background and a wake-up from the board's server.
   question Lem sent for that act, or for a decision on no breaker writes it in his note. His
   answer on Lem's page of the criteria is the proof of `--source page`. He gives it after Lem put the act to him (the proposal of a merge or a later
   refusal of it, the stop, the breaker, the ask): his word from before does not count, and the
-  question to him says so. A session that holds a task proves only an act of that task. Two
+  question to him says so. A session that holds a task proves only an act of that task, and a
+  session that holds no task proves no yes or No to the criteria and no answer to a question of
+  the talk or of the interview (`owner-word-no-task`): the interview's own decisions are logged
+  with `--task-session`. A session holds a task by `LEM_TASK`, by its launch line or a mark, or
+  by its line in the task's `sessions.jsonl` while the open that carries the task names its
+  agterm session. Two
   exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
   from a session that holds no task takes his standing word typed there before, but only when
   Lem's session-start mark placed the session as one with no task at its first start; in any
