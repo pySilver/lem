@@ -16,13 +16,10 @@ from lem.records.base import Frozen
 
 FORM = "agent/model:effort"
 BOTH = ("claude", "codex")
-CLAUDE = ("claude",)
 # A line's agent, its model after the one `/`, and its effort after a `:`.
 PARTS = re.compile(r"([^/:]*)(?:/([^:]*))?(?::(.*))?", re.DOTALL)
 # An expert's place in a record, whatever model sits there.
 PLACES = ("fable", "astra")
-# The brainstorm is a session of Claude Code beside the task's; no other agent was checked there.
-BRAINSTORM_WHY = "the brainstorm runs in Claude Code only"
 
 
 class Rule(Frozen, frozen=True, kw_only=True):
@@ -76,7 +73,11 @@ RULES = (
     Rule(
         name="fallback", agents=BOTH, why="the agents Lem can start in a seat's place"
     ),
-    Rule(name="brainstorm", agents=CLAUDE, why=BRAINSTORM_WHY),
+    Rule(
+        name="brainstorm",
+        agents=BOTH,
+        why="the agents the harness starts a brainstorm's companion with",
+    ),
 )
 NAMES = tuple(found.name for found in RULES)
 

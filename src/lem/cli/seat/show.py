@@ -4,7 +4,9 @@
 
 The fallback while it stands in for the task, else the seat the settings name, with where it
 comes from (`app/sessions/seats.py`). The brainstorm's seat comes with its `fallback`, the seat
-that opens the brainstorm when its own gives an error, or null when none may. A worker's seat
+that opens the brainstorm when its own gives an error, or null when none may, and with
+`command` and `fallback_command`: on Codex, the line its companion runs, Lem's one interactive
+Codex line; null on Claude Code, and the second null with no fallback. A worker's seat
 (the builder's, the tester's, the writer's) comes with its `definition`: at Lem's default, the
 agent file Claude Code's Agent tool starts for it, whose model and effort the seat shows (the
 project's own `.claude/agents/lem-ROLE.md`, else the plugin's); null when a file of the settings
@@ -43,9 +45,9 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> seating.Shown:
-    """The seat in use for the task's role; the brainstorm's with its fallback, a worker's
-    with the agent file that decides its model and effort at Lem's default, and the planner's
-    with a Codex defender's line."""
+    """The seat in use for the task's role; the brainstorm's with its fallback and their Codex
+    lines, a worker's with the agent file that decides its model and effort at Lem's default,
+    and the planner's with a Codex defender's line."""
     bound = here.local(place.folder())
     if call.role == "brainstorm":
         return seats.brainstorm_seat(bound, call.slug)

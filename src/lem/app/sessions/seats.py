@@ -11,8 +11,10 @@ stand-in of its seat. With `--stand-in ROLE` the owner's retry ends just that ro
 stand-in, even without a block, so the next start reads the settings again.
 
 The brainstorm has no stand-in record: `lem seat show SLUG brainstorm` gives its seat with the
-fallback that may open it in its place by the same rule, or none, and the stage that opens it
-logs which seat ran as a decision of Lem's.
+fallback that may open it in its place by the same rule, or none, each on Claude Code or Codex,
+and the stage that opens it logs which seat ran as a decision of Lem's. A seat on Codex comes
+with Lem's one interactive Codex line (`codex_launch`), its first prompt the task's
+`brainstorm-brief.md`, as the plan talk's Codex defender does (`pair_seat`).
 """
 
 from functools import partial
@@ -21,7 +23,7 @@ from typing import TYPE_CHECKING, Literal
 import msgspec
 from msgspec.structs import replace
 
-from lem.adapters import builder_definition
+from lem.adapters import builder_definition, codex_launch
 from lem.app.sessions import seat_lines, seating
 from lem.kernel.errors import Refusal
 from lem.records.journal.task import StateNoted
@@ -39,6 +41,8 @@ if TYPE_CHECKING:
 
 # The statuses of a task that ended: no seat of it runs any more.
 ENDED = frozenset(("landed", "answered", "dropped"))
+# The brief of the brainstorm's companion, in the task's folder (`stages/brainstorm.md`, step 2).
+BRAINSTORM_BRIEF = "brainstorm-brief.md"
 
 
 def standing(record: Record, role: str) -> StandIn | None:
@@ -70,20 +74,35 @@ def effective(
 
 class WithFallback(seating.Shown, frozen=True, kw_only=True, omit_defaults=False):
     """A seat in use, and the fallback that may open in its place when its agent gives an
-    error; None when none may."""
+    error, None when none may; with the line a Codex companion runs for each, None for one on
+    Claude Code, whose line the harness gives."""
 
     fallback: str | None
+    command: str | None
+    fallback_command: str | None
 
 
 def brainstorm_seat(here: Here, slug: str) -> WithFallback:
     """The brainstorm's seat in the task, and its fallback: the settings' fallback when its
-    agent may sit there and it is not the brainstorm's own seat."""
+    agent may sit there and it is not the brainstorm's own seat; each on Codex with its line."""
     seat = shown(here, slug, "brainstorm")
     fallback = seating.seat_of("fallback", here.where.checkout, here.home)
+    took = standing_in("brainstorm", seat.seat, fallback)
+    brief = here.folder(slug) / BRAINSTORM_BRIEF
     return WithFallback(
         **msgspec.structs.asdict(seat),
-        fallback=standing_in("brainstorm", seat.seat, fallback),
+        fallback=took,
+        command=codex_line(seat, brief),
+        fallback_command=None if took is None else codex_line(fallback, brief),
     )
+
+
+def codex_line(seat: seating.Shown, brief: Path) -> str | None:
+    """Lem's one interactive Codex line on `seat`, whose first prompt reads `brief`; None for
+    a seat of another agent."""
+    if seat.agent != codex_launch.AGENT:
+        return None
+    return codex_launch.line(seat.selected(), brief)
 
 
 class WorkerShown(seating.Shown, frozen=True, kw_only=True, omit_defaults=False):
