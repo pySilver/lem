@@ -8,9 +8,9 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import review_answer, review_brief, review_changes, trim_carry
+from lem.app.landing import review_answer, review_brief, review_changes
 from lem.kernel import files
-from lem.model.landing import early, early_evidence, early_report, early_taken, review
+from lem.model.landing import early, early_report, early_taken, review
 from lem.model.landing.review_said import Said
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -114,56 +114,22 @@ def paired(
     source: early_taken.Early,
     inputs: review_brief.Inputs,
 ) -> Pair | None:
-    """Take an answered read with an empty proof and its own complete report."""
+    """Take an answered read with an empty proof and its own complete report. A read that
+    names a test out of reach asks to delete it: the usual reviewer reads the whole change."""
     answer = formal(path.read_bytes(), source.run)
     if answer is None:
         return None
     said = answer[0]
-    if not said.answered or said.proof or said.outside == 0:
+    if not said.answered or said.proof or said.outside == 0 or said.out_of_reach:
         return None
     answered = {name.strip() for name in said.answered}
     if any(one.name.strip() in answered for one in said.silent):
         return None
     report = path.with_suffix(".md").read_bytes().decode("utf-8")
-    change = early_report.Change(
-        span=inputs.range,
-        repairs=inputs.repairs,
-        added=added_by(context, inputs.range, said),
-    )
+    change = early_report.Change(span=inputs.range, repairs=inputs.repairs)
     if not early_report.matches(report, source, change, said, context.record):
         return None
     return Pair(source=source, answer=answer, report=report)
-
-
-def added_by(context: Context, span: str, said: Said) -> early_evidence.Added:
-    """Each test out of reach that the branch adds (step 7 of prompts/review.md), read only in
-    the files git names as changed: a path outside the repository or a folder is none of them,
-    so git never reads it. When the range takes a test of the base away (a move of its file, a
-    rename, a deletion), none counts: a test at a new place may be that test."""
-    if not said.out_of_reach:
-        return frozenset()
-    since, _, until = span.partition("..")
-    texts = changed_texts(context, (since, until))
-    if any(early_evidence.loses(*pair) for pair in texts.values()):
-        return frozenset()
-    named = ((early_evidence.plain(test.path), test.test) for test in said.out_of_reach)
-    return frozenset(one for one in named if adds_in(texts, one))
-
-
-def changed_texts(context: Context, ends: tuple[str, str]) -> early_evidence.Texts:
-    """Each path the range changes, a move as its two paths, with its file at both ends."""
-    git, where = context.ports.git, context.worktree
-    return {
-        path: trim_carry.shown(git, where, ends, path)
-        for path in git.changed_paths(where, *ends)
-    }
-
-
-def adds_in(texts: early_evidence.Texts, named: tuple[str, str]) -> bool:
-    """The test's file is one the range changes, and it adds the test there."""
-    path, test = named
-    pair = texts.get(path)
-    return pair is not None and early_evidence.adds(*pair, test)
 
 
 def linked(path: Path) -> bool:

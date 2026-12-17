@@ -22,7 +22,6 @@ the pull request carries.
 import json
 from dataclasses import dataclass
 from functools import partial
-from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any
 
 import msgspec
@@ -39,7 +38,6 @@ from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel import clock
 from lem.model.landing import checks, green_review, phases, review_run, stop_answer
-from lem.ports.faults import Unanswered
 from lem.records.journal.landing import CheckEnd, ReviewRound
 from lem.records.journal.task import SpanMark
 from lem.records.landing.checks import Checked
@@ -111,8 +109,6 @@ REMOVAL = {"criterion": 1, "file": "tests/test_login.py", "test": "test_login"}
 # A test file of the base, which the branch leaves as it is unless a case adds to it.
 CART = "tests/test_cart.py"
 CART_TESTS = b"def test_cart_total():\n    assert True\n"
-# Where a branch moves the base's test file.
-BASKET = "tests/test_basket.py"
 NEW_CART_TEST = b"\n\ndef test_cart_empty():\n    assert True\n"
 REMOVE_LISTS = EMPTY_LISTS.replace(
     "None.",
@@ -418,46 +414,19 @@ def answered(
     return (run,)
 
 
-def removal(
-    place: Shop,
-    test: str,
-    added: bytes | None,
-    *,
-    proof: bool = False,
-    path: str = CART,
-) -> tuple[Run, ...]:
-    """The early read asks to delete `test` of the file `path`, after the branch wrote `added`
-    into the base's test file, or left it as the base has it (None)."""
-    if added is not None:
-        place.committed(CART_TESTS + added, CART, "test: the cart")
-        place.based()
-    lists = REMOVE_LISTS.replace("tests/test_login.py:test_login", f"{path}:{test}")
+def removal(place: Shop) -> tuple[Run, ...]:
+    """The branch adds test_cart_empty to the base's test file, and the early read, with no
+    proof due, asks to delete it."""
+    place.committed(CART_TESTS + NEW_CART_TEST, CART, "test: the cart")
+    place.based()
+    test = "test_cart_empty"
+    lists = REMOVE_LISTS.replace("tests/test_login.py:test_login", f"{CART}:{test}")
     return answered(
         place,
         report=HEADER + EVIDENCE + lists.replace("test_login for", f"{test} for"),
-        proof=proof,
         should=1,
-        out_of_reach=[dict(REMOVAL, file=path, test=test)],
+        out_of_reach=[dict(REMOVAL, file=CART, test=test)],
     )
-
-
-def moved(place: Shop) -> tuple[Run, ...]:
-    """The branch moves the base's test file to `tests/test_basket.py`, and the early read asks
-    to delete test_cart_total there."""
-    (place.worktree / CART).unlink()
-    (place.worktree / BASKET).write_bytes(CART_TESTS)
-    made = place.git.commit(place.worktree, "test: the basket", (CART, BASKET))
-    assert isinstance(made, str), made
-    place.based()
-    return removal(place, "test_cart_total", None, proof=True, path=BASKET)
-
-
-def renamed(place: Shop) -> tuple[Run, ...]:
-    """The branch renames the base's test_cart_total to test_cart_sum, and the early read asks
-    to delete test_cart_sum."""
-    place.committed(CART_TESTS.replace(b"total", b"sum"), CART, "test: the cart")
-    place.based()
-    return removal(place, "test_cart_sum", None, proof=True)
 
 
 def login_test_added(place: Shop) -> tuple[Run, ...]:
@@ -475,10 +444,8 @@ def login_test_added(place: Shop) -> tuple[Run, ...]:
     )
 
 
-def replay(
-    place: Shop, evidence: str = "", *, removed: bool = False
-) -> tuple[Run, ...]:
-    """Criterion 1's proof is test_login on the base. `removed` also asks to delete it."""
+def replay(place: Shop, evidence: str = "") -> tuple[Run, ...]:
+    """Criterion 1's proof is test_login on the base."""
 
     def caught(record: Record) -> Record:
         criteria = record.task.criteria
@@ -488,9 +455,6 @@ def replay(
         return replace(record, task=replace(record.task, criteria=changed))
 
     tasks.update(place.space.state, SLUG, caught, place.record().revision)
-    if removed:
-        report = HEADER + evidence + REMOVE_LISTS
-        return answered(place, report=report, should=1, out_of_reach=[REMOVAL])
     return answered(place, report=HEADER + evidence + EMPTY_LISTS)
 
 
@@ -567,51 +531,13 @@ STORIES = {
     ),
     "missing-removal": (partial(answered, report=REMOVE_REPORT, should=1), False),
     "unreported-removal": (partial(answered, out_of_reach=[REMOVAL]), False),
-    "removal-with-proof": (login_test_added, True),
-    "removal-of-a-test-the-branch-adds-to-a-base-file": (
-        partial(removal, test="test_cart_empty", added=NEW_CART_TEST, proof=True),
-        True,
-    ),
-    # A test of the base is no test the branch adds, whether the branch leaves its file as
-    # the base has it or adds another test beside it.
-    "removal-of-a-base-test": (
-        partial(removal, test="test_cart_total", added=None),
-        False,
-    ),
-    "removal-of-a-base-test-in-a-changed-file": (
-        partial(removal, test="test_cart_total", added=NEW_CART_TEST),
-        False,
-    ),
-    # A base test at a new path or under a new name is still no test the branch adds.
-    "removal-of-a-base-test-the-branch-moves": (moved, False),
-    "removal-of-a-base-test-the-branch-renames": (renamed, False),
-    "different-removal": (
-        partial(
-            answered,
-            report=REMOVE_REPORT,
-            should=1,
-            out_of_reach=[dict(REMOVAL, criterion=2)],
-        ),
-        False,
-    ),
-    "nonexistent-criterion": (
-        partial(
-            answered,
-            report=REMOVE_REPORT.replace("for criterion 1", "for criterion 2"),
-            should=1,
-            out_of_reach=[dict(REMOVAL, criterion=2)],
-        ),
-        False,
-    ),
+    # An early read that asks to delete a test, even one the branch adds, leaves the whole
+    # change to the usual reviewer, with proof due or none.
+    "removal-with-proof": (login_test_added, False),
+    "removal-of-a-test-the-branch-adds": (removal, False),
     "missing-replay": (replay, False),
     "replay-rejected-without-must-fix": (
         partial(replay, evidence=REPLAY.replace("Verdict: yes", "Verdict: no")),
-        False,
-    ),
-    # The base test that proves criterion 1 is no test the branch adds: its deletion
-    # would leave the criterion with no proof and no reader of that deletion.
-    "removal-of-the-caught-by-proof": (
-        partial(replay, evidence=REPLAY, removed=True),
         False,
     ),
     "missing-break-output": (
@@ -658,31 +584,6 @@ def test_the_review_s_brief_takes_the_early_read_only_of_the_run_that_passed(
         assert names_answer(early, runs[0].run), early
     else:
         assert early is None, early
-
-
-def read_as_git(model: ModelGit, where: Path, rev: str, path: str) -> bytes | None:
-    """A file at a commit as `GitFacts.show` reads it: git exits 128 for an empty path, a path
-    outside the repository and a folder of the tree, which the model reads as no file."""
-    tree = model.objects[model.must(where, rev)].tree
-    outside = not path or path.startswith("/") or ".." in PurePosixPath(path).parts
-    if outside or any(one.startswith(f"{path}/") for one in tree):
-        raise Unanswered("git", f"fatal: {path!r} is no file of the repository")
-    return tree.get(path)
-
-
-@pytest.mark.parametrize(
-    "path", ["/tmp/test_cart.py", "../test_cart.py", "tests", "``"]
-)
-def test_an_early_removal_git_cannot_read_gives_the_whole_review(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-    path: str,
-) -> None:
-    place = shop(tmp_path, monkeypatch, capsys)
-    monkeypatch.setattr(place.git, "show", partial(read_as_git, place.git))
-    removal(place, "test_cart_total", None, proof=True, path=path)
-    assert brief_of(place)["early"] is None
 
 
 def test_a_pass_records_the_weekly_digest_should_without_a_second_reader(

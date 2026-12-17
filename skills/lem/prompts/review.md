@@ -53,6 +53,8 @@ fourth paragraphs).
 - In `out_of_reach` order use the title `a test out of reach: TEST for criterion N`
   with N from the task's criteria,
   `- Where: FILE` and, for `check` alone, `- Check: LINE` before the bar call.
+  Lem takes no early read that names a test out of reach: the reviewer after the checks
+  reads the whole change.
 - Under `## No test` give each `no test` line except `caught by` one bullet
   `- Criterion N: yes: EVIDENCE` (step 7). Use `no` for a must-fix and name
   `criterion N` in its `must` entry. Use `unsettled` for an observation you cannot settle.

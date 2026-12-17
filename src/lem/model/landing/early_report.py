@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.landing import carry, propose_lines, propose_notes, review_said
 from lem.model.landing.early_evidence import (
-    Added,
     decision,
     fields_of,
     fields_under,
@@ -37,16 +36,16 @@ FINDINGS = "## Findings"
 OUTSIDE = "## Outside this change"
 ISSUE = re.compile(r"### (Must-fix|Should|Nit|Outside) ([1-9][0-9]*): (\S.*)")
 NONE = re.compile(r"None(?:[.:](?:\s|$)|$)")
+# The title of a should that asks to delete a test (step 7 of prompts/review.md).
 REMOVAL = "a test out of reach:"
 
 
 class Change(Frozen, frozen=True, kw_only=True):
-    """What the brief and git give of the change: its range, each block of a repair's list
-    in it (`Inputs.repairs`), and each test out of reach that the branch adds."""
+    """What the brief gives of the change: its range and each block of a repair's list in it
+    (`Inputs.repairs`)."""
 
     span: str
     repairs: tuple[Repair, ...] = ()
-    added: Added = frozenset()
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
@@ -55,24 +54,9 @@ class Entry(Frozen, frozen=True, kw_only=True):
     title: str
     where: str
     call: str
-    check: str = ""
 
-    def removes(self, test: review_said.Reach) -> bool:
-        """One cheap should for the same test, criterion and optional check."""
-        title = f"{REMOVAL} {test.test} for criterion {test.criterion}"
-        return (
-            self.call == "cheap"
-            and self.title == title
-            and self.where in {test.path, f"{test.path}:{test.test}"}
-            and self.check == plain(test.check or "")
-        )
-
-    def names(
-        self, defect: Must | Finding | review_said.Outside | review_said.Reach
-    ) -> bool:
+    def names(self, defect: Must | Finding | review_said.Outside) -> bool:
         """The same title and place, with or without inline code marks."""
-        if isinstance(defect, review_said.Reach):
-            return self.removes(defect)
         named = plain(defect.title), plain(defect.where)
         if (self.title, self.where) != named:
             return False
@@ -107,8 +91,7 @@ def entry_of(part: propose_notes.Part, title: str, label: str) -> Entry | None:
     call = call_of(fields.get("- Bar call", ""))
     if label in {SHOULD, OTHER} and not call:
         return None
-    check = fields.get("- Check", "")
-    return Entry(title=title, where=where, call=call, check=check)
+    return Entry(title=title, where=where, call=call)
 
 
 type Issues = dict[str, list[Entry]]
@@ -156,9 +139,12 @@ def section_of(parts: tuple[propose_notes.Part, ...], heading: str, count: int) 
 
 
 def agrees(issues: Issues, said: review_said.Said) -> bool:
-    """Match the counts, the must-fix and the entries the filing step will take."""
+    """Match the counts, the must-fix and the entries the filing step will take. A should
+    that asks to delete a test leaves the change to the usual reviewer, as `out_of_reach`
+    does (`review_early.paired`)."""
     over = [one for one in issues[SHOULD] if one.call == "over"]
-    removals = [one for one in issues[SHOULD] if one.title.startswith(REMOVAL)]
+    if any(one.title.startswith(REMOVAL) for one in issues[SHOULD]):
+        return False
     counts = len(issues[SHOULD]), len(issues["Nit"])
     if counts != (said.should, said.nit):
         return False
@@ -172,7 +158,6 @@ def agrees(issues: Issues, said: review_said.Said) -> bool:
         return False
     return (
         same(issues[MUST], said.must or ())
-        and same(removals, said.out_of_reach)
         and same(over, said.should_items)
         and same(issues[OTHER], review_said.defects(said))
     )
@@ -180,7 +165,7 @@ def agrees(issues: Issues, said: review_said.Said) -> bool:
 
 def same(
     entries: list[Entry],
-    defects: tuple[Must | review_said.Outside | review_said.Reach, ...],
+    defects: tuple[Must | review_said.Outside, ...],
 ) -> bool:
     """The same defects in the same order, with the same calls."""
     return len(entries) == len(defects) and all(
@@ -259,7 +244,7 @@ def matches(
     if isinstance(heads, Refusal):
         return False
     parts = propose_notes.parts_of(lines, tuple(line for line, _ in heads))
-    if not judged(parts, record.task.criteria.criteria, said, change.added):
+    if not judged(parts, record.task.criteria.criteria, said):
         return False
     issues = listed(parts)
     if issues is None or not repaired(parts, change.repairs, issues):
