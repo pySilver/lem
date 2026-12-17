@@ -147,6 +147,30 @@ def test_a_failed_reviewer_can_retry_when_the_fallback_is_outside_the_talks_limi
     assert seats.shown(here, SLUG, "reviewer").seat == (expected or reviewer)
 
 
+@pytest.mark.parametrize("role", ("reviewer", "builder", "merger"))
+def test_the_owners_retry_ends_only_the_stand_in_a_new_limit_excludes(
+    tmp_path: Path, role: Literal["reviewer", "builder", "merger"]
+) -> None:
+    here = here_of(tmp_path)
+    made(here, status="building")
+    astra = "codex/gpt-6.3-astra:high"
+    (tmp_path / TEAM).write_text(f'[seats]\n{role} = "{astra}"\nwriter = "{CODEX}"\n')
+    seat = ["--repo", str(tmp_path), "seat"]
+    for name, line in ((role, astra), ("writer", CODEX)):
+        failure = ["failed", SLUG, name, "--seat", line, "--error", "login"]
+        assert lazy.main([*seat, *failure]) == 0
+    assert seats.shown(here, SLUG, role).seat == "claude/opus:high"
+    assert lazy.main([*seat, "again", SLUG]) == 1
+    assert lazy.main([*seat, "again", SLUG, "--stand-in", role]) == 0
+    assert seats.shown(here, SLUG, role).seat == astra
+    assert seats.shown(here, SLUG, "writer").seat == "claude/opus:high"
+    attempts = tasks.read(here.where.state, SLUG).task.every_stand_in
+    assert {one.seat: one.again is not None for one in attempts} == {
+        role: True,
+        "writer": False,
+    }
+
+
 def test_a_task_of_the_release_before_with_a_reviewers_stand_in_reads_with_no_workers_list() -> (
     None
 ):

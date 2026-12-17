@@ -141,12 +141,13 @@ Keep `LEM_REVIEW=1` on every round, an early read too. Its agents inherit `LEM_T
 guards. The compaction hooks give them no handoff or decision command. The trial ran without
 that mark in a subagent that had all the lead's turns.
 
-**A seat that failed.** When `lem seat run` exits 1 with `seat-run`, read its `why` for the kind
-of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). For one of them run
-`lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"`, with `LINE` the `seat`
-that `lem seat show` printed. An investigator and a scout sit on the builder's seat: their
-`ROLE` there is `builder`. It prints the fallback that stands in, whose seat the next `lem seat
-run` takes, or `blocked: true`: then the task is blocked, and you take the block as the stage says.
+**A worker's seat that failed.** On a `seat-run` refusal whose `why` names an error of
+`claude-code/second-opinion.md`, apply "The fallback check" there with the current limits
+in Constraints. Run `lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"`
+with its `--only-fallback` under a limit. Use the seat you opened for `LINE`, and `builder`
+for a scout's or investigator's failure and retry. Take `blocked: true` as `prompts/session.md`
+says for a worker's block. Otherwise check the stand-in against the current limits
+(`SKILL.md`) before you retry the worker on it.
 
 ## run-in-background
 

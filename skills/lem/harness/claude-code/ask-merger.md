@@ -6,7 +6,12 @@ A part of `../claude-code.md`, read when a landing starts the merge agent.
 
 One agent on the `result.seat` that `lem land merge-review SLUG` prints, whatever its `agent`:
 `seat` is the line as written, which `lem seat show SLUG merger` prints too, the fallback's after
-a `lem seat failed`. `BRIEF` is the path the `next` of `lem land merge-review SLUG` names
+a `lem seat failed` that gave a stand-in. Check the dispatch's seat against Constraints before
+each start. If a new limit rules out the stand-in, follow `SKILL.md` on the owner's word
+to retry (`lem seat again SLUG --stand-in merger`). After that retry run
+`lem land merge-review SLUG` again and check the new dispatch before you start the agent.
+
+`BRIEF` is the path the `next` of `lem land merge-review SLUG` names
 (`paths`), the brief's `result.brief`, named by the proposed tip, the base the read is against,
 the round and the dispatch (`merge-brief-TIP-BASE-ROUND-N.md` in the task directory); `ANSWER` is
 the file beside it whose name says `answer` in the place of `brief`
@@ -31,7 +36,9 @@ file in its run, and prints it as its reply.
 and its `why` holds the agent's own words. Use the kind from `second-opinion.md` (`missing`,
 `login`, `tokens`, `usage-limit`, `model`): `could not start` with no such file, or the agent's own
 message of no login, no tokens or a usage limit, or a model it does not know. A slow merge agent
-is no error: wait for it. Such an end is no review: record nothing of it with `--file`, and run
+is no error: wait for it. Such an end is no review: record nothing of it with `--file`.
+Apply "The fallback check" of `second-opinion.md` with the merger's current limits in
+Constraints. Under a limit add its `--only-fallback` to this command:
 
 ```bash
 lem seat failed SLUG merger --seat "LINE" --error KIND --said "ITS WORDS"

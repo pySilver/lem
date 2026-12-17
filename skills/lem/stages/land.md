@@ -216,10 +216,11 @@ last run that passed.
      own by its own line. A later reply of an agent of that run (its run's id is in the reply) is
      no step: mark no end for it, and leave its folder as it is.
 
-   When the early page's builder replies after you ended its span, keep only a failure
-   another builder could repeat, and only while this session still carries the live task
-   (`prompts/session.md`). Put the attempt and cause in Failed at once and give that line
-   to the next builder who could repeat it. Leave the draft, result and closed span alone.
+   When the early page's builder replies after you ended its span, take its facts at once
+   while this session still carries the live task (`prompts/session.md`). Put a local choice
+   that still applies and its reason in Settled, even if the first try worked. Put a failed
+   attempt and its cause in Failed if another builder could repeat it. Give that builder
+   the line in its brief. Discard the result. Leave the draft and the closed span alone.
 
    Act by how the run ended, as `refused` of its result gives it:
    - none, with `read`, `file`, `explainer` or `propose` due: that step, step 5, or, for a task brought onto
@@ -629,7 +630,7 @@ probe: a second copy of the repository only through `lem probe add SLUG`, remove
 ```
 
 Such a builder moves no status of the task. For an early page whose span you already
-ended, take only what step 4 keeps under "The early work". On a current reply take the
+ended, take its facts as step 4 says under "The early work". On a current reply take the
 facts of `prompts/landing.md` at once, even on success. Put a local choice the repository
 cannot explain and its reason in Settled. Put a failed attempt and its cause in Failed
 and in the brief of the next builder who could repeat it.

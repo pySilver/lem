@@ -7,7 +7,8 @@ in for the task, else the seat the settings name. When a stage sees an error of 
 in. A stage can narrow that choice with `--only-fallback`. The stand-in holds the seat until
 the task ends or the owner's go on, and the pull request says so. With no permitted stand-in
 the task is blocked with the seat named. `lem seat again` clears that block and ends each
-stand-in of its seat, so that the seat the settings name opens again.
+stand-in of its seat. With `--stand-in ROLE` the owner's retry ends just that role's
+stand-in, even without a block, so the next start reads the settings again.
 
 The brainstorm has no stand-in record: `lem seat show SLUG brainstorm` gives its seat with the
 fallback that may open it in its place by the same rule, or none, and the stage that opens it

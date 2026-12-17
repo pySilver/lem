@@ -1,12 +1,12 @@
-"""`lem seat again`: the owner's go on over a task that a seat's error blocked: the block goes,
-each stand-in of that seat ends, and the seat the settings name opens again
-(`project.cmd_seat_again` on `main`)."""
+"""`lem seat again`: on the owner's word, retry the seats whose errors blocked the task,
+or one seat whose stand-in no longer meets the task's limits."""
 
 from functools import partial
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.app.sessions.seats import ENDED, standing
 from lem.kernel.errors import Refusal
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
@@ -18,14 +18,24 @@ if TYPE_CHECKING:
     from lem.app.sessions.here import Here
     from lem.records.holds import Hold
     from lem.records.record import Record
-    from lem.records.work import StandIn
+    from lem.records.work import StandIn, StandInRole
 
 
-def again(here: Here, slug: str, now: datetime) -> Record:
-    """Try again each seat whose agent failed with no fallback: clear its block, and end its
-    stand-ins. A hold of the owner's that was there before stays."""
+def again(
+    here: Here, slug: str, now: datetime, *, stand_in: StandInRole | None = None
+) -> Record:
+    """End a named stand-in or clear the seats' blocks. Keep any other hold."""
     record = tasks.read(here.where.state, slug)
-    seats = waiting_seats(record)
+    if stand_in is None:
+        seats = waiting_seats(record)
+    else:
+        if record.task.status in ENDED or standing(record, stand_in) is None:
+            raise Refusal(
+                "no-stand-in",
+                f"{slug} has no active stand-in for {stand_in}",
+                f"check the seat with lem seat show {slug} {stand_in}",
+            )
+        seats = frozenset((stand_in,))
     if not seats:
         raise Refusal(
             "no-seat-block",

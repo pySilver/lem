@@ -37,8 +37,9 @@ same seat once more at step 2; after a second such end, mark the session as wait
 owner (`mark-waiting`) first, then say it in one line, the last text of your turn.
 
 **The fallback check.** Before `lem seat failed`, the defender reads `talk-brief.md`
-again for the reviewer's current limits. A lead reporting either pane's error takes that seat's
-limits from Constraints. With a limit on the seat, model or effort, read
+again for the reviewer's current limits. The task's session takes the limits of the seat
+that failed from Constraints, for either pane, a worker or the merger. With a limit on
+the seat, model or effort, read
 `result.seats.fallback` of `lem settings show`. When it fits, add `--only-fallback "SEAT"`
 to the failure command, with the fallback's exact `seat`. When it is null or breaks a
 limit, add `--only-fallback none`. If the settings now name a different fallback, the
@@ -71,8 +72,9 @@ for the seat that failed. The report says "same family" when it is.
    stand-in's too, read `talk-brief.md` again. Check the seat, model and effort that
    `lem seat show SLUG reviewer` now prints against the current `Limits:` there.
    When the seat breaks a limit, leave it closed. Name the seat and the limit as a step
-   for the owner (`prompts/defender.md`, step 5). On his word check the seat and limits
-   again. Open only a seat that fits:
+   for the owner (`prompts/defender.md`, step 5). On his word to retry, follow `SKILL.md`
+   for an excluded stand-in (`lem seat again SLUG --stand-in reviewer`), then read the
+   brief and the seat again. Open only a seat that fits:
    - `agtermctl session split on --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"`;
    - write the launch line to a file and type it into the right pane with
      `agtermctl session type --stdin --pane right --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET" < FILE`.

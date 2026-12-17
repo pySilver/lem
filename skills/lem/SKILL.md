@@ -248,7 +248,12 @@ background and a wake-up from the board's server.
     the report's decisions and the proposal notes. Give a logged decision by number in Settled.
   - A limit the next agent must keep, or a change to it: list only the limits still in
     force in Constraints. Apply each where the work starts. Check the seat, model and effort
-    before the start, a stand-in's too.
+    before each start, a stand-in's too. If the seat breaks a limit, leave it closed
+    and name both to the owner. On his word to retry a planner, reviewer, worker or merger,
+    read `lem seat show SLUG ROLE` again. If its `source` is `stand-in` and the seat
+    still breaks the limit, run `lem seat again SLUG --stand-in ROLE`. Only that role
+    returns to the settings. Read the seat and limits again before the start. A change
+    of the task's limits is no failure of the agent.
   - A failure another agent could reasonably repeat: give the attempt and cause in the first
     sentence of its Failed item, before the next try.
 

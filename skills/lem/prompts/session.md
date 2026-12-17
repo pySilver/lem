@@ -94,6 +94,11 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 ## What comes next
 
+- **A worker's block** (`hold_line` names a failed builder, tester or writer seat):
+  mark this session as waiting for the owner (`mark-waiting`). Say the block's line last
+  (the `say` of `lem seat failed`). On his "go on", run `lem seat again SLUG`. Check the
+  seat against the current limits before you resume the worker's step. The builder's
+  seat covers the scout and the investigator too.
 - **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
   `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
   is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the fast
@@ -172,8 +177,9 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 A subagent's reply (a builder's, the scout's, the investigator's, a grilling agent's) is a
 wake-up. Ignore a reply for a task that ended or passed to another session. When this
-session still carries the task but the work went on without the reply, take only a
-repeatable failure and its cause from the reply into Failed at once. Discard the result.
+session still carries the task but the work went on without the reply, discard the result.
+At once put any local choice that still applies and its reason in Settled, and any
+repeatable failure and its cause in Failed. Keep the choice even on a first try that worked.
 For current work, read the reply and the report it names at once. On recovery read the
 reports of the work in hand before another start, drafts too. Take local choices with their
 reasons into Settled and repeatable failures into Failed as soon as you learn them

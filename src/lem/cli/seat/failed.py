@@ -13,8 +13,6 @@ owner's Inbox: then the command's `say` is the one line the session shows, with 
 address of the task's thread and that he may type his answer in the session.
 """
 
-from typing import Literal
-
 import click
 import msgspec
 
@@ -25,17 +23,15 @@ from lem.cli.words import choice
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
-from lem.records.work import SeatError, StandIn
+from lem.records.work import SeatError, StandIn, StandInRole
 from lem.store import places
-
-type Role = Literal["reviewer", "planner", "merger", "builder", "tester", "writer"]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem seat failed`."""
 
     slug: str
-    role: Role
+    role: StandInRole
     seat: str
     error: SeatError
     said: str | None = None
@@ -73,7 +69,7 @@ COMMAND = click.Command(
     "failed",
     params=[
         click.Argument(["slug"]),
-        click.Argument(["role"], type=choice(Role)),
+        click.Argument(["role"], type=choice(StandInRole)),
         click.Option(
             ["--seat"],
             required=True,
