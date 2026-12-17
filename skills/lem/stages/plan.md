@@ -237,8 +237,9 @@ met his order: go on.
    2. Move to `building` with `lem --repo WORKTREE task move SLUG building --line "the plan talk runs"`.
       End the lead's span with `lem task span SLUG lead end`, then mark the pair's lead with
       `lem task span SLUG lead start --by session`. Keep that span if the pair opens again.
-      Before each open, bring `Limits:` in `talk-brief.md` up to date from Constraints.
-      Omit the line when none apply. Keep the private reason in the task's session.
+      Bring `Limits:` in `talk-brief.md` up to date from Constraints before each open
+      and as soon as a limit changes while the pair runs, even during the wait below.
+      Remove the line when none apply. Keep the private reason in the task's session.
       Open the pair (`open-task-session`, the plan talk's) with that file, on the seat that
       `lem --repo WORKTREE seat show SLUG planner` prints. A pair whose agent gives an error at its
       open is a seat that failed. The harness file says how its stand-in opens, or the block of
@@ -271,7 +272,9 @@ met his order: go on.
         `second-opinion`) on the defender's pane is `lem --repo WORKTREE seat failed SLUG planner`,
         on the reviewer's pane `lem --repo WORKTREE seat failed SLUG reviewer`, each with `--seat`
         the seat that `lem seat show` gave when that pane opened, which it still prints while no
-        stand-in came after. Then close the pair: on a seat to open, open the pair at step 2
+        stand-in came after. Before either call apply the fallback check of `second-opinion`
+        with the current limits in Constraints, including its `--only-fallback` under a limit.
+        Then close the pair: on a seat to open, open the pair at step 2
         again, whose defender goes on from `talk-turns.md`; on `blocked: true`, take the block
         above. No error on either screen: run the same wait again, since a slow agent is no
         error. The 45 minutes are the guard's number for a session with no sign of work (the

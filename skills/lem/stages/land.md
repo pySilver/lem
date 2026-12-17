@@ -212,9 +212,14 @@ last run that passed.
      before that reply, end its span then, and mark no end at its later reply.
    - Any other end, red, refused or stopped (the owner's stop too): end both early spans that are
      open at once, and act on the end as the bullets below say, with no wait for either agent.
-     Their work counts for nothing, also when the same tip runs again, since each run brings its
+     Their results count for nothing, also when the same tip runs again, since each run brings its
      own by its own line. A later reply of an agent of that run (its run's id is in the reply) is
      no step: mark no end for it, and leave its folder as it is.
+
+   When the early page's builder replies after you ended its span, keep only a failure
+   another builder could repeat, and only while this session still carries the live task
+   (`prompts/session.md`). Put the attempt and cause in Failed at once and give that line
+   to the next builder who could repeat it. Leave the draft, result and closed span alone.
 
    Act by how the run ended, as `refused` of its result gives it:
    - none, with `read`, `file`, `explainer` or `propose` due: that step, step 5, or, for a task brought onto
@@ -623,9 +628,11 @@ refused: for the explainer page only, when step 6 names it
 probe: a second copy of the repository only through `lem probe add SLUG`, removed by its name with `lem probe remove SLUG --probe NAME` before the reply, with each process, container and scratch file of it
 ```
 
-Such a builder moves no status of the task. Its reply gives what the job asks for, plus
-any failed attempt and its cause (`prompts/landing.md`). Put that line in Failed at once,
-even on success, and in the brief of the next builder who could repeat the attempt.
+Such a builder moves no status of the task. For an early page whose span you already
+ended, take only what step 4 keeps under "The early work". On a current reply take the
+facts of `prompts/landing.md` at once, even on success. Put a local choice the repository
+cannot explain and its reason in Settled. Put a failed attempt and its cause in Failed
+and in the brief of the next builder who could repeat it.
 
 As it starts, mark its job for the board, `lem task span SLUG builder start --job "JOB"` with the job of
 its brief, and when it replies, `lem task span SLUG builder end --job "JOB"` with the same job. The

@@ -34,7 +34,17 @@ pane, or in a reply. The words change with each release of Codex and Claude Code
 your read of them. A slow reviewer is no error: wait for it, however long its turn takes. An
 agent that ended with words of another kind gets no stand-in: open the
 same seat once more at step 2; after a second such end, mark the session as waiting for the
-owner (`mark-waiting`) first, then say it in one line, the last text of your turn. On an error above, run
+owner (`mark-waiting`) first, then say it in one line, the last text of your turn.
+
+**The fallback check.** Before `lem seat failed`, the defender reads `talk-brief.md`
+again for the reviewer's current limits. A lead reporting either pane's error takes that seat's
+limits from Constraints. With a limit on the seat, model or effort, read
+`result.seats.fallback` of `lem settings show`. When it fits, add `--only-fallback "SEAT"`
+to the failure command, with the fallback's exact `seat`. When it is null or breaks a
+limit, add `--only-fallback none`. If the settings now name a different fallback, the
+command blocks the task for a retry. With no limit, use the command as it stands.
+
+For the reviewer run
 
 ```bash
 lem seat failed SLUG reviewer --seat "LINE" --error KIND --said "ITS WORDS"
@@ -58,7 +68,8 @@ for the seat that failed. The report says "same family" when it is.
 1. **Is a reviewer there?** `mailbox-chat.py status` names the other pane and what serves it:
    `claude`, `codex` or `none`.
 2. **Open the seat** when there is no split or nothing serves it. Before each start, a
-   stand-in's too, check the seat, model and effort against any `Limits:` in `talk-brief.md`.
+   stand-in's too, read `talk-brief.md` again. Check the seat, model and effort that
+   `lem seat show SLUG reviewer` now prints against the current `Limits:` there.
    When the seat breaks a limit, leave it closed. Name the seat and the limit as a step
    for the owner (`prompts/defender.md`, step 5). On his word check the seat and limits
    again. Open only a seat that fits:

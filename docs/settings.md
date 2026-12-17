@@ -98,7 +98,7 @@ writer = "claude/opus:high"
 | `seats.merger` | `"claude/opus:high"` | Reviews the pull request. |
 | `seats.experts` | `["claude/fable:high", "codex/gpt-6.3-astra:high"]` | One or two available experts check criteria and settle decisions in doubt. |
 | `seats.brainstorm` | `"claude/fable:high"` | Only Claude Code runs the [brainstorm](flow.md#the-brainstorm). |
-| `seats.fallback` | `"claude/opus:high"` | Replaces a failed planner, reviewer, merger, builder, tester, writer or criteria expert unless you set `false`. |
+| `seats.fallback` | `"claude/opus:high"` | Replaces a failed planner, reviewer, merger, builder, tester, writer or criteria expert unless you set `false`. In a plan talk, the replacement must meet your task’s limits. |
 
 #### Check a seat
 

@@ -4,8 +4,10 @@ argue the plan with the reviewer in the other pane of this session, repair it, w
 talk went, and stop. The lead then closes this session and builds the plan you leave.
 
 The brief that sent you here, `talk-brief.md`, gives the task's slug, its branch, its worktree and
-its task directory. Its `Limits:` line, when present, applies to the agents you start,
-also when you resume a talk. `SKILL_DIR` is the directory above this file's.
+its task directory. The lead updates its `Limits:` line during the talk. Read the file
+again before each start and each `lem seat failed`, even when the first brief had no
+limits. Apply the limits there now, also on a retry or a resumed talk.
+`SKILL_DIR` is the directory above this file's.
 
 1. **Read `SKILL_DIR/SKILL.md`** for what holds in every stage, and the file in
    `SKILL_DIR/harness/` named after the agent you run in. Of the stages you take only

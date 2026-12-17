@@ -171,12 +171,14 @@ you to `SKILL_DIR/stages/feature.md` first.
   close this session (below).
 
 A subagent's reply (a builder's, the scout's, the investigator's, a grilling agent's) is a
-wake-up. A reply for a task that went on without it, or ended, is stale: do nothing for it.
-Read the reply and the report it names at once. On recovery read the reports of the work in
-hand before another start, drafts too. Take local choices with their reasons into Settled and
-repeatable failures into Failed as soon as you learn them (`SKILL.md`). Give the attempt and
-cause in the next brief of a worker who could repeat it. A review gets only the limits
-of `stages/land.md`, step 5. A worker still at work runs on.
+wake-up. Ignore a reply for a task that ended or passed to another session. When this
+session still carries the task but the work went on without the reply, take only a
+repeatable failure and its cause from the reply into Failed at once. Discard the result.
+For current work, read the reply and the report it names at once. On recovery read the
+reports of the work in hand before another start, drafts too. Take local choices with their
+reasons into Settled and repeatable failures into Failed as soon as you learn them
+(`SKILL.md`). Give the attempt and cause in the next brief of a worker who could repeat
+it. A review gets only the limits of `stages/land.md`, step 5. A worker still at work runs on.
 A draft marked `Unfinished` gives facts only. Take a refusal or a stop by its own rule first.
 When the worker ended with only a draft, its report is missing.
 
