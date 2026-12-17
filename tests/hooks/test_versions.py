@@ -11,12 +11,17 @@ its update command, or the manifest of the damaged half and what its fix install
 neither of the other half, so that a line that names the wrong half goes red."""
 
 import json
+import re
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
+from fakes.records import MOMENT, noted, record
 from hooks.claude_code import SLUG, started, workspace
-from lem.hooks import main, raw, versions
+from lem.hooks import main, precompact, raw, versions
+from lem.hooks.session import recorded
+from lem.records.decisions import Taken
 from lem.store import sessions
 from unit.hooks.reach_world import BUILDER, answered, decision, edit, reason, session
 
@@ -137,6 +142,51 @@ def test_criterion_5_a_task_session_on_another_plugin_is_on_record_and_reads_its
         assert number in shown["systemMessage"], shown
         assert versions.APP_UPDATE in shown["systemMessage"], shown
         assert HANDOFF in shown["hookSpecificOutput"]["additionalContext"], shown
+
+
+def compact(checkout: Path, handoff: str | None = None) -> str:
+    """The owner chose Careful. Only the decision gives the reason for the choice."""
+    folder = workspace(checkout)
+    choice = Taken(
+        id=1,
+        at=MOMENT,
+        by="owner",
+        what="whether the task is careful",
+        chose="careful until its merge",
+        why="The change can lose a task's decisions.",
+    )
+    task = record(SLUG, status="shaping", owner_careful=MOMENT, decisions=(choice,))
+    current = noted("The interview is open.")(task)
+    (folder / "task.json").write_bytes(msgspec.json.encode(current))
+    if handoff is not None:
+        (folder / "handoff.md").write_text(handoff)
+    event = json.loads(started(checkout, source="compact"))
+    return recorded(event, {"LEM_TASK": SLUG})
+
+
+def assert_record_reads(context: str) -> None:
+    commands = re.findall(r"\blem (?:task show|decisions list) [\w-]+", context)
+    assert f"lem task show {SLUG}" in commands
+    assert f"lem decisions list {SLUG}" in commands
+
+
+def test_compact_points_to_the_decisions_without_a_handoff(tmp_path: Path) -> None:
+    assert_record_reads(compact(tmp_path))
+
+
+def test_compact_puts_the_record_before_a_conflicting_handoff(tmp_path: Path) -> None:
+    handoff = (
+        "## Open\n\n- Careful still awaits an answer.\n\n"
+        "## Next step\n\nRead the criteria."
+    )
+    context = compact(tmp_path, handoff)
+    before, _, after = context.partition("## Open")
+    assert "## Next step" in after
+    assert_record_reads(before)
+
+
+def test_the_compaction_summary_has_a_part_for_constraints() -> None:
+    assert "Constraints" in precompact.instructions(SLUG, "shape")
 
 
 def test_criterion_5_the_reach_guard_stops_an_edit_of_the_main_checkout_on_another_plugin(
