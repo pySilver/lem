@@ -1,5 +1,7 @@
 # No clone in a task folder
 
+Status: Built in `b9f2ebcc8`. The test commands below refer to that commit. Commit `dfb645fed` removed the tests for criteria 1, 4 and 5.
+
 careful: yes, by the owner's word before the plan, and `lem probe remove` and `lem land clean` remove worktrees, which reaches the topic "Lem changes a developer's repository without his word: ... a removed worktree or branch".
 
 ## Acceptance criteria
