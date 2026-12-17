@@ -84,9 +84,17 @@ flowchart TD
   - `src/lem/cli/doctor/seat_needs.py`, `needs_of`, and `src/lem/cli/doctor/active.py`,
     `codex_parts` and `claude_parts`, as their rows read it: task 1;
   - `skills/lem/stages/brainstorm.md`, steps 2 and 3; `skills/lem/harness/claude-code/brainstorm.md`,
-    steps 2 to 4; `skills/lem/harness/codex.md`, "open-task-session": task 2;
+    steps 2 to 4; `skills/lem/harness/codex.md`, "open-task-session": task 3;
   - `docs/codex.md:10` and its table; `docs/install.md:45`; `docs/settings.md:100` and `:216`:
-    task 3.
+    task 4.
+- **A brainstorm's companion holds the task its brief names, for the proof of the owner's typed
+  word, and for nothing else.** The search: three spellings, `LAUNCH`, `launched` and
+  `brainstorm-brief`, in `src/`; one layer up, `placed.held` and `word_typed.standing_word`, which
+  read the names; one layer across, the other readers of `LAUNCH`
+  (`claude_transcript.task_named`, `codex_messages.task_named` and their callers), which stay as
+  they are. Its places:
+  - `src/lem/adapters/claude_placed.py`, `launched`; `src/lem/adapters/codex_talk.py`,
+    `launched`; the new pattern in `src/lem/adapters/claude_transcript.py`: task 2.
 
 ## Tasks
 
@@ -133,7 +141,36 @@ flowchart TD
      `src/lem/cli/doctor/seat_needs.py`, the tests of
      `tests/unit/settings/` and `tests/unit/sessions/` that read these.
 
-2. **The stage and the harness open a Codex companion, and both lines are run once in agterm.**
+2. **A brainstorm's companion proves the owner's typed word for its own task only.** Criteria 1
+   and 2, step 3 (his confirmation in that session), on both agents; the ladder's pick on the
+   talk's question 3 (decision 4). Tests first: a red test says which act must be refused before
+   any code.
+   - `src/lem/adapters/claude_placed.py`, `launched`, and `src/lem/adapters/codex_talk.py`,
+     `launched`: a thread whose first prompt is `Read …/.lem/state/tasks/SLUG/brainstorm-brief.md
+     and follow it.` (the line of `skills/lem/harness/claude-code/brainstorm.md`, step 2) names
+     the task SLUG, as Lem's launch line of `session.md` does. Then `model/owner/placed.py`,
+     `held`, gives the companion that task, and `app/owner/word_typed.py`, `standing_word`,
+     refuses an act of another task (`other_task`), as it already does for a task's own session.
+   - The pattern is a second one, read by these two functions only. `claude_transcript.LAUNCH`
+     stays as it is: its other readers, `claude_transcript.task_named` (called from
+     `claude_said.py`, `claude_task_map.py` and `addons/scan/transcripts.py`) and
+     `codex_messages.task_named` (called from `harness_codex.py`), would take the companion's
+     transcript for the task's own session. The companion's line gets no `LEM_TASK`:
+     `hooks/start_mark.py` would mark it as the task's own session.
+   - His sentence stays found: the brainstorm's pick is a question's act with `since=ANY_TIME`
+     (`app/decisions/owner_word.py`, `act_of`), so a companion that holds its task drops none of
+     his typed turns (`word_typed.searched`).
+   - The tests, for each agent, beside
+     `tests/unit/owner/test_owner_word.py::test_criterion_4_the_launch_line_of_a_deleted_task_holds_that_task`:
+     a companion whose first prompt names the `brainstorm-brief.md` of task T proves his typed
+     sentence for a pick on T and is refused with `owner-word-other-task` for a pick on another
+     open task; `claude_transcript.task_named` and `codex_messages.task_named` still name no task
+     for that first prompt.
+   - Files: `src/lem/adapters/claude_placed.py`, `src/lem/adapters/codex_talk.py`, the new
+     pattern beside `LAUNCH` in `src/lem/adapters/claude_transcript.py`, the tests of
+     `tests/unit/owner/`.
+
+3. **The stage and the harness open a Codex companion, and both lines are run once in agterm.**
    Criteria 1 and 2. Tests after: a stage file has no test; this task's check is the probe below.
    - `skills/lem/stages/brainstorm.md`, steps 2 and 3: the fallback is "a seat that may open the
      brainstorm", of either agent, null when `seats.fallback` is off or is the brainstorm's own
@@ -179,7 +216,7 @@ flowchart TD
    - Files: `skills/lem/stages/brainstorm.md`, `skills/lem/harness/claude-code/brainstorm.md`,
      `skills/lem/harness/codex.md`, `skills/lem-brainstorm/SKILL.md`.
 
-3. **The documentation says the brainstorm runs on Claude Code or Codex.** The writer.
+4. **The documentation says the brainstorm runs on Claude Code or Codex.** The writer.
    - `docs/codex.md:10`: "Only the optional brainstorm needs Claude Code" is false; with this
      change no job needs Claude Code. The table "Job on Codex" gets a row for the brainstorm with
      the parts task 1 gave it in `seat_needs.py` when a settings file names its seat on Codex, so
@@ -201,33 +238,40 @@ flowchart TD
   your choice in that session". `lem-brainstorm` holds it, and the Codex reader of his typed
   words (`codex_talk.own_turns`) reads the sentences he typed in the companion's own thread, as
   `claude_typed.own_turns` reads them in a Claude Code companion. An Inbox pick alone stays no
-  proof (the scout's question 3). What ties the companion's decision to its task is the slug
-  of its brief, on both agents and before this change too: the companion's line sets no
-  `LEM_TASK` (`skills/lem/harness/claude-code/brainstorm.md`, step 2), and Lem's launch pattern
-  that names a task matches `session.md` only (`claude_transcript.LAUNCH`, read by
-  `claude_placed.py` and `codex_talk.launched` alike), so `word_typed.standing_word` holds the
-  companion to no task, and the sentence proves an act of whichever task the agent names. The
-  Codex lead's trial of 2026-12-11 does not show this case: a lead's line sets `LEM_TASK`. This
-  change keeps that tie as it is on both agents; a tie of the companion to its task is a change
-  of its own, which the polish pass files by rule 6 of `agents/lem-builder.md`.
+  proof (the scout's question 3).
+- **The companion proves his typed word for its own task only** (decision 4, the ladder's pick on
+  the talk's question 3, settled by the dialectic). Before this change the companion held no
+  task on either agent: its line sets no `LEM_TASK` (`skills/lem/harness/claude-code/brainstorm.md`,
+  step 2), and Lem's launch pattern that names a task matches `session.md` only
+  (`claude_transcript.LAUNCH`, read by `claude_placed.launched` and `codex_talk.launched` alike),
+  so his sentence proved an act of whichever task the agent named; the reviewer reproduced a pick
+  that landed on another open task. Both personas wanted the check now, since such a pick would
+  sit in a green pull request as his decision; no criterion, direction or ruling stands against
+  it. Task 2 makes it. The proof by his Inbox reply checks the task already
+  (`app/owner/asked_reply.py`).
 - **The app gives the Codex line, not the harness text.** One function gives every interactive
   Codex line (`codex_launch`), so the brainstorm's line starts `--no-daemon` like the others.
 - **The interview needs no change.** Its brainstorm question names the `seat` that `lem seat show
   SLUG brainstorm` prints (`skills/lem/stages/interview.md`, the brainstorm question), so it
   offers `codex/gpt-6.3-astra:high` once the settings read it.
-- **The owner's direction "Use Astra High and the codex-only profile for this work" reaches the
-  seats as the settings name them, and the report says where it did not.** The talk's reviewer
-  sat on `codex/gpt-6.3-astra:high`, the seat of the main checkout's `.lem/settings.local.toml`.
-  That file names `claude/opus:high` for the builder, the tester, the writer, the merge agent
-  and the fallback; it changed at 2026-12-17T21:24:16Z (its modification time), 26 seconds
-  before the owner approved the criteria (21:24:42Z), after the scout read Codex seats there
-  (`scout.md`, section 1). The lead writes no file of the settings
-  (`harness/claude-code/second-opinion.md`: "never write a file of the settings"), and a seat
-  changes on the owner's own words (`commands.md`, "What his plain words reach"), so each worker
-  starts on the seat `lem seat show` prints. The landing's review of a careful change runs the
-  project's full set and leaves no profile out (`prompts/review.md`, step 3), so the
-  `codex-only` profile is no choice of this plan. The lead's report and the pull request name the
-  direction, each seat that held it and each that did not, with the file's time.
+- **The direction "Use Astra High and the codex-only profile for this work" reaches the seats as
+  the settings name them, the review routes as usual, and the report says where it did not
+  reach** (decision 3, the ladder's pick on the talk's question 4, settled by the dialectic). The
+  owner did not type that line: the agent that opened the task wrote it from his talk in the
+  Codex thread 01a275c4, where on 2026-12-16 he wrote that Claude Code was not available to him
+  and "use astra 6.3 on high effort everywhere", a workaround, and on 2026-12-17 "I agree, fix
+  it" to the brainstorm's repair. The main checkout's `.lem/settings.local.toml` went back to
+  `claude/opus:high` for every worker seat and the fallback at 2026-12-17T21:24:16Z (its
+  modification time), 26 seconds before the criteria's approval; the reviewer's seat stayed
+  `codex/gpt-6.3-astra:high`. The lead writes no file of the settings, and the owner sets a seat
+  in his own words (`harness/claude-code/second-opinion.md`), so each worker starts on the seat
+  `lem seat show` prints, Opus at high as the ruling "Every builder runs on the model and effort
+  of its seat" says. The review agent routes the review as it does for every careful change
+  (the ruling "The review is routed by an agent that knows what each profile is for";
+  `prompts/review.md`, step 3), today `comprehensive`, whose adversarial reviewer sits on
+  `codex/gpt-6.3-astra:high`. The lead's report and the pull request name the direction, each job
+  that held it (the talk's reviewer, the review's Codex reviewer) and each that did not, with the
+  file's time.
 - **No record changes form.** `lem seat show`'s output gains two keys; no record, event or state
   of a task is written in a new form.
 
@@ -269,7 +313,8 @@ The list, as the reviewer gave it:
    - the reviewer's position: the proof must match the companion's task; replayed, a pick logged
      with another open task's slug lands on that task (`app/decisions/log.py`, `taking`;
      `model/decisions/book.py`, `listed`), which reaches the topic of an incorrect task record.
-   It goes to `stages/plan.md`, step 5; its pick is under "Decisions after the talk".
+   It went to `stages/plan.md`, step 5: the gate held it, both personas wanted B against the
+   kept decision, and the dialectic found no break in B, so task 2 makes the check (decision 4).
 4. **The owner's direction "Use Astra High and the codex-only profile for this work".** No part
    of the plan carried it. A decision now says where it reaches the seats (3021c7712). A design
    choice:
@@ -280,10 +325,12 @@ The list, as the reviewer gave it:
      from one is a decision in doubt (`stages/ladder.md`); `codex-only.md` and `comprehensive.md`
      hold the same four lens groups, and `lem land round` takes a profile per call, so the
      review can run `codex-only` and keep the full set.
-   It goes to `stages/plan.md`, step 5; its pick is under "Decisions after the talk".
+   It went to `stages/plan.md`, step 5: the gate held it, the personas split, and the dialectic
+   found no break in the kept decision, which stands with its record corrected: the owner did not
+   type the line, and the settings went back to Claude Opus after it (decision 3).
 5. **The ways page of `lem-brainstorm`.** Section 4's form fails `model/asks/checks.py`,
    `form_faults`, which `app/asks/put.py`, `put`, runs before the send, on both agents. Settled:
-   task 2 brings section 4 to the form the check holds (3021c7712). Settled by the two, not
+   task 3 brings section 4 to the form the check holds (3021c7712). Settled by the two, not
    checked by the review.
 6. **`lem doctor` and a brainstorm on Codex.** `cli/doctor/seat_needs.py` reads seven jobs, and
    the brainstorm is none, so a Codex brainstorm shows the program row alone. The repair made the
@@ -306,7 +353,8 @@ retry; no layer stayed.
 Raised after the first turn, not argued: none. Additions refused as unpriced: none.
 
 What changed in the plan, by question and by task: the chart (7); task 1, `seat_needs.py` (6);
-task 2, the probe (2) and section 4 of `lem-brainstorm` (5); task 3, the row of `docs/codex.md`
+a new task 2, the tie of the proof to the companion's task (3); task 3, the probe (2) and section 4
+of `lem-brainstorm` (5); task 4, the row of `docs/codex.md`
 (6); the decisions, the tie of the proof (3) and the owner's direction (4).
 
 Agreement carries no authority: the review before the pull request reads each settled position
