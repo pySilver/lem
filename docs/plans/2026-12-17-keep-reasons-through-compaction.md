@@ -129,8 +129,9 @@ went up the ladder. None came after the list and no addition lacked its price.
   of its Failed item (`model/task/learned.stopped`). Keep the limits still in force, remove
   spent ones, and carry the useful facts through each whole rewrite, including a change
   of phase. Use the existing header and sections. A plain typo needs no early handoff.
-  The session alone writes the handoff.
-- A worker that has its own report under `reports/` starts it at the first fact worth
+  The session writes the handoff. At a plan talk's breaker, the defender reads it and
+  writes in the lead's place while the lead waits.
+- A worker with a report under `reports/` or `investigation.md` starts it at the first fact worth
   keeping (criteria 1 and 2). Write the attempt and cause there before the next try,
   even when the next try succeeds. Keep the line through the final write. Mark the
   draft unfinished until then. Several builders can work at once (`stages/build.md`,
@@ -155,10 +156,13 @@ went up the ladder. None came after the list and no addition lacked its price.
   too, put just the applicable execution limits in the launch message with the brief's
   path. Give the profile, model, effort and required coverage, leaving the private reason
   and the builder's reasoning behind. The reviewer takes them from the session alone.
+  Both launches mark the review tool with `LEM_REVIEW=1` so its agents keep the task's
+  guards without the compaction hooks giving them the handoff or the decision command.
   `app/landing/review_brief.inputs` can carry a request and plan that predate the choice.
   Reading those alone can send the round to a provider with no quota.
   Use the named profile in place of the default after checking its roster against the
-  full set. Keep the reviewer's independent call and the floor. If no permitted
+  full set. Keep the reviewer's independent call and the floor. A limit can raise the
+  coverage of a conflict's resolution too. If no permitted
   profile can run the required set, name the reason in the existing silent attempt
   (`model/landing/review_form.silent`). Never lower coverage or silently switch.
   Reuse an early answer only if it meets the current limits too

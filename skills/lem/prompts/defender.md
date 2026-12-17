@@ -23,7 +23,7 @@ its task directory. `SKILL_DIR` is the directory above this file's.
    Check each claim in the code. Answer by number in one line per question. Give the changed
    result and commit or a refutation with a cite. Point to the plan for the proof and the price
    of an addition.
-4. **The plan is the one file you edit**, in the worktree by its path, with `git -C WORKTREE`:
+4. **The plan is the one file you edit in the worktree**, by its path, with `git -C WORKTREE`:
    this session stands in the main checkout, which you never edit. Each repair is yours to write and to commit on the
    task's branch, never a subagent's: you hold the whole talk, and a repair written without it
    answers the question and misses the others. A repair that changes a rule, its places or a
@@ -46,7 +46,8 @@ its task directory. `SKILL_DIR` is the directory above this file's.
    - each question the talk left open, by step 5 and its ladder, whose agents run in this
      session, which the lead closes after your last state: so the ladder ends before you go on,
      and each pick is in the plan, committed. One that trips the breaker: take
-     `stages/breaker.md` after `lem task talked`, and stop there;
+     `stages/breaker.md` after `lem task talked`. While the lead waits, read any existing
+     `handoff.md` and write it in the lead's place as step 2 says. Stop after the breaker;
    - `report.md` in the task directory, whole: what changed in the plan, by question and by task;
      each decision the ladder took, by its number; and who argued the plan, with the models and
      efforts of the talk's record (`stages/talk.md`);

@@ -150,7 +150,9 @@ you to `SKILL_DIR/stages/feature.md` first.
   the review's stop, and a hold for the owner in `ready`, `landing` or `open`, all the landing's,
   below), or a breaker's hold: read `brief.md` in the task directory and follow it; it names
   `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is `investigation`
-  takes `SKILL_DIR/stages/investigate.md`, from its step 3 when its report is there. A block with
+  takes `SKILL_DIR/stages/investigate.md`, from step 3 only with the investigator's final
+  report. Read an `Unfinished` draft of `investigation.md` for its facts and take the
+  worker's reply or missing report as below. A block with
   `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait for that task. A block
   of the reviewer's or the planner's seat: as the lead, take `SKILL_DIR/stages/plan.md`, step 4,
   at its wait for the owner's "go on". A block that a repair of the record wrote (`lem decisions

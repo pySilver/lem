@@ -45,7 +45,7 @@ RUNNER_LIMIT = 60.0
 REVMUX = """#!/bin/sh
 echo "$*" >> {calls}
 echo "{findings}"
-echo "revmux log line" >&2
+echo "LEM_REVIEW=$LEM_REVIEW LEM_TASK=$LEM_TASK" >&2
 if [ "$STANDIN_EXIT" = kill ]; then
   case "$(ps -o command= -p "$PPID")" in *--here*) kill -KILL "$PPID" ;; esac
   exit 0
@@ -152,6 +152,8 @@ def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Files:
     revmux.chmod(EXECUTABLE)
     monkeypatch.setenv("PATH", f"{folder}:{BARE_PATH}")
     monkeypatch.setenv("AGTERM_SESSION_ID", SESSION)
+    monkeypatch.setenv("LEM_TASK", SLUG)
+    monkeypatch.delenv("LEM_REVIEW", raising=False)
     monkeypatch.setenv("STANDIN_EXIT", "1")
     monkeypatch.setattr(round_wait, "LOOK", 0.05)
     return place
@@ -328,6 +330,7 @@ def test_only_a_refused_overlay_runs_the_round_as_before_and_never_twice(
         assert shown is None, said
     if not answer.failed:
         assert (result["exit"], len(files.revmux_calls())) == (1, 1), said
+        assert f"LEM_REVIEW=1 LEM_TASK={SLUG}" in files.log.read_text().splitlines()
         return
     # The runner agterm starts after the limit finds its attempt taken and ends: no revmux, and
     # no file of the round.

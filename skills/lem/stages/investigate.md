@@ -38,15 +38,20 @@ task.
    task directory: TASK_DIRECTORY
    ```
 
+   Add each failed attempt the investigator could repeat with its cause, from Failed.
    Mark its start as it starts, `lem task span SLUG investigation start --job fix|question` with
    the type of the request. The record of step 3
    is its end. Then wait: its reply wakes
    you.
 3. **Read its report.** Its reply is the path of `investigation.md` in the task directory. When
    its agent refused it the write, its reply is the whole report: write it into that file word
-   for word, with one line at the top that says who copied it and why. The report is knowledge of
-   the code for the criteria, as the scout's is; you still read no diff and write no code. Then
-   write what it found, which the board shows and the landing reads:
+   for word, with one line at the top that says who copied it and why. On return and on
+   recovery, take the facts even from a draft into Settled and Failed at once
+   (`prompts/session.md`). An `Unfinished` draft gives no call. Let a live investigator
+   finish. If it ended with only a draft, take the missing report as that file says.
+
+   Only the final report gives the cause or answer for the criteria. Read no diff and
+   write no code. Record what the investigator found, which the board shows and the landing reads:
 
    ```bash
    lem task investigated SLUG --kind fix --call CALL --line "ONE LINE" --where PATH:SYMBOL --reproduced

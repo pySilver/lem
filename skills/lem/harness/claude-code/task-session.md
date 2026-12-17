@@ -152,7 +152,8 @@ Claude Code compacts at its own trigger, "at about 967K tokens by default" on a 
 smarter than model providers here"). `lem doctor` names a leftover `[handoff]` table in
 `~/.config/lem/machine.toml`, which loads and does nothing. Background commands and subagents
 run on (context-window page, read 2026-11-21). Both hooks skip the transcript and give nothing
-to a session without a task (no `LEM_TASK` and no here shape, below):
+to a session without a task (no `LEM_TASK` and no here shape, below) or to a review round
+(`LEM_REVIEW=1`, `review-tool.md`):
 
 - `PreCompact` prints the summary's form, the headings of `handoff.md` including Constraints.
   Its output "becomes instructions for the compaction summary", 10,000 characters at most

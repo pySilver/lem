@@ -4,7 +4,8 @@ Claude Code takes a PreCompact hook's output as the instructions of the summary,
 SessionStart hook's for the source `compact` as context after it (its hooks reference, read
 2026-11-21). The summary takes the handoff's form. The hook reads whole files and waits on
 no lock. The session runs the commands that give the state and the decisions: a decision can
-change without a new state line.
+change without a new state line. A review round inherits the task for the reach rule and the
+load fence. Its agents get neither the task's summary instructions nor its private handoff.
 """
 
 from lem.hooks import raw, where
@@ -17,11 +18,16 @@ if TYPE_CHECKING:
 PHASE = "phase: "
 
 
+def in_review(environ: Mapping[str, str]) -> bool:
+    """Both the direct round and the overlay's runner mark the review tool's children."""
+    return environ.get("LEM_REVIEW") == "1"
+
+
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
     """The summary's instructions for a task's session; nothing for another session, or for an
     input that is no PreCompact event."""
     found = raw.event()
-    if raw.text(found, "hook_event_name") != "PreCompact":
+    if raw.text(found, "hook_event_name") != "PreCompact" or in_review(environ):
         return ""
     folder = where.task_folder(found, environ)
     if folder is None:
@@ -67,9 +73,10 @@ def restored(folder: str) -> str:
             (
                 f"Lem's task {slug}, after the compaction. Run `lem task show {slug}` and "
                 f"`lem decisions list {slug}` before acting on the summary or handoff, even "
-                "with no handoff. Follow the record on every conflict, whatever the dates. "
-                "Keep the other facts even from an older handoff."
+                "with no handoff."
             ),
+            "Conflict authority: task record",
+            "Apply it whatever the dates. Keep the other facts even from an older handoff.",
             "",
             "## The task now",
             "",

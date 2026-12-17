@@ -134,11 +134,12 @@ Take its last message as the reply and close it. Its round
 trial's ran (lem-scratch, 2026-12-11, codex-cli 0.177.1, revmux v0.4.1):
 
 ```bash
-revmux --task SLUG --run RUN --profile PROFILE --codex-sandbox read-only --workdir "WORKTREE" --tasks-dir "TASK_DIR/reviews" --no-tui > "OUTPUT" 2> "LOG"
+LEM_REVIEW=1 revmux --task SLUG --run RUN --profile PROFILE --codex-sandbox read-only --workdir "WORKTREE" --tasks-dir "TASK_DIR/reviews" --no-tui > "OUTPUT" 2> "LOG"
 ```
 
-That round ran in a subagent that had all the lead's turns; with `fork_turns: "none"`, and in the
-`agst` line, it is not run yet.
+Keep `LEM_REVIEW=1` on every round, an early read too. Its agents inherit `LEM_TASK` for the
+guards. The compaction hooks give them no handoff or decision command. The trial ran without
+that mark in a subagent that had all the lead's turns.
 
 **A seat that failed.** When `lem seat run` exits 1 with `seat-run`, read its `why` for the kind
 of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). For one of them run
@@ -227,10 +228,10 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
   and a Codex shell seat cannot hold that. Skip the nap, and log the missing capability.
 - **The session's transcript**: `lem session talk` reads this thread's rollout. When Lem cannot
   tell who typed the first turn, ask the owner to say his request again in this session.
-- **Compaction**: Codex decides when. It shows no PreCompact output. Keep the handoff as
-  `SKILL.md` says when a choice, limit or failure calls for it. After compaction SessionStart
-  gives the newest state and the handoff when present. Run `lem task show SLUG` and
-  `lem decisions list SLUG` first. The record wins every conflict.
+- **Compaction**: Codex decides when. It shows no PreCompact output. In the task's session,
+  keep the handoff as `SKILL.md` says when a choice, limit or failure calls for it. After
+  compaction SessionStart gives the newest state and the handoff when present.
+  Run `lem task show SLUG` and `lem decisions list SLUG` first. The record wins every conflict.
 
 ## Install the Codex plugin
 

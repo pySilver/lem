@@ -242,12 +242,13 @@ met his order: go on.
       step 3 comes.
    3. `run-in-background` with `lem session wait SLUG --until planned,held,blocked --companion ID --quiet TASK_DIR/talk-turns.md`,
       `ID` the pair's id from its open and `TASK_DIR` the task directory, where the defender keeps
-      the talk's turns as they come. Its end wakes you:
+      the talk's turns as they come. At a breaker the defender writes `handoff.md` while
+      you wait. When the wait ends:
       - `planned` with `the plan talk is done`: close the pair (`open-task-session`), end its lead
         span, and start `lem task span SLUG lead start --by builder`. Go on at step 3, which now
         finds the record.
-      - The `hold` is `held`: the defender tripped the breaker. Close the pair and take it up as
-        `stages/breaker.md` says under "After it".
+      - The `hold` is `held`: the defender tripped the breaker. Close the pair, read the
+        defender's handoff and take up the breaker as `stages/breaker.md` says under "After it".
       - The `hold` is `blocked`: a seat of the talk gave an error, and no fallback could stand in
         for it. Close the pair, mark this session as waiting for the owner (`mark-waiting`), then
         say the block's first line in one line, with that it waits in the task's thread of his

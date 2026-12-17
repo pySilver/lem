@@ -23,7 +23,16 @@ from lem.hooks import main, precompact, raw, versions
 from lem.hooks.session import recorded
 from lem.records.decisions import Taken
 from lem.store import sessions
-from unit.hooks.reach_world import BUILDER, answered, decision, edit, reason, session
+from unit.hooks.reach_world import (
+    BUILDER,
+    answered,
+    codex_environ,
+    decision,
+    edit,
+    patch,
+    reason,
+    session,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -174,6 +183,29 @@ def test_compact_points_to_the_decisions_without_a_handoff(tmp_path: Path) -> No
     assert_record_reads(compact(tmp_path))
 
 
+def test_a_review_in_the_worktree_keeps_the_guard_without_the_private_handoff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = session(tmp_path, monkeypatch)
+    (made.folder / "handoff.md").write_text(HANDOFF)
+    event = json.loads(started(made.worktree, source="compact"))
+    lead = codex_environ(made)
+    reviewer = {**lead, "LEM_REVIEW": "1"}
+    assert HANDOFF in recorded(event, lead)
+    assert recorded(event, reviewer) == ""
+    outside = patch(f"*** Add File: {made.main}/export.py\n+x = 1", made.worktree)
+    assert decision(answered(monkeypatch, made, outside, reviewer)) == "deny"
+
+
+def test_a_review_gets_no_task_summary_instructions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace(tmp_path)
+    event = {"hook_event_name": "PreCompact", "cwd": str(tmp_path)}
+    monkeypatch.setattr(raw, "event", lambda: event)
+    assert precompact.answer({"LEM_TASK": SLUG, "LEM_REVIEW": "1"}, None) == ""
+
+
 def test_compact_puts_the_record_before_a_conflicting_handoff(tmp_path: Path) -> None:
     handoff = (
         "## Open\n\n- Careful still awaits an answer.\n\n"
@@ -182,6 +214,9 @@ def test_compact_puts_the_record_before_a_conflicting_handoff(tmp_path: Path) ->
     context = compact(tmp_path, handoff)
     before, _, after = context.partition("## Open")
     assert "## Next step" in after
+    assert re.findall(r"^Conflict authority: (.+)$", before, re.MULTILINE) == [
+        "task record"
+    ]
     assert_record_reads(before)
 
 

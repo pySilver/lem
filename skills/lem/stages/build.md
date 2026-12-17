@@ -34,6 +34,16 @@ after its runs, and a test on the base that fails on the break makes its line
 `TASK_DIR/breaks/`. The brief names that command and the copy's path, with `TASK_DIR` written out,
 and copies no topic.
 
+Give every builder, tester and writer these instructions in its brief, the repair run too, even
+when the project supplies the agent's rules:
+
+> Only the final write waits until your last act. Start your report at the first choice
+> the repository cannot explain or failure another agent could reasonably repeat. Write
+> the choice and reason or the attempt and cause at once, before the next try.
+> Mark the draft `Unfinished`. Keep each line in the final report even after success,
+> and remove the mark. Keep local choices apart from decisions for the owner. If refused
+> the write, say the fact at once and return the whole report in your reply.
+
 Read each worker's report on return and, on recovery, before another start. Take a draft's
 facts too. When another worker could repeat a failed attempt, put it and its cause in Failed
 at once and in that worker's brief, even when a later try worked. Log a decision for the owner

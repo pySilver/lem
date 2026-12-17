@@ -238,9 +238,11 @@ background and a wake-up from the board's server.
   decision into the task's record and its journal, which the board draws. Nobody writes the
   record by hand. The report lists decisions, never questions, and the pull request takes each
   one from the record.
-- **Keep what the repository cannot tell the next agent.** The task's session alone writes
-  `handoff.md` in the task directory, in the form of `templates/handoff.md`. Start or update
-  it as soon as one of these comes up, even in the shape:
+- **Keep what the repository cannot tell the next agent.** The task's session writes
+  `handoff.md` in the task directory, in the form of `templates/handoff.md`. Only a plan
+  talk's defender writes in its place, at the breaker while the lead waits
+  (`stages/breaker.md`, step 2). Start or update it as soon as one of these comes up,
+  even in the shape:
   - A choice of the session alone that the repository cannot explain, such as how to run
     a tool: put the choice and its reason in Settled. Keep both out of the decisions log,
     the report's decisions and the proposal notes. Give a logged decision by number in Settled.

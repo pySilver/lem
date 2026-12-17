@@ -161,7 +161,8 @@ For every builder, unless its job above says otherwise:
 8. **Stop after two tries.** Keep the reason for a choice the repository cannot explain.
    When another agent could reasonably try what failed, keep the attempt and its cause.
    Write each at once, before another try, in your own report under `reports/` when your
-   job gives you one. Mark it `Unfinished` until the final write. Keep the line even when
+   job gives you one, or in `investigation.md` for an investigation.
+   Mark it `Unfinished` until the final write. Keep the line even when
    the next try works. With a reply alone or a refused write, say it in your turn at once
    and keep it in the reply, in the form your job allows. Never write the session's handoff.
    A failure you cannot explain after two tries, or an approach that failed twice, is not
