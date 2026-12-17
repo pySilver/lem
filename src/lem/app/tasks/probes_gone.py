@@ -1,13 +1,17 @@
-"""`lem probe remove`: each probe of a task goes, or the one named, each only when no process
-runs in it, through git and never by a removal of its folder.
+"""`lem probe remove`: each probe of a task goes, or the one named, only when the check
+finds it idle, through git and never by a removal of its folder.
 
 A probe is a detached worktree `SLUG.probe-N` beside the task's own under `.lem/worktrees/`
 (`probes.py`); a slug holds no dot, so the name is this task's alone and no task can have it.
 The removal reads no task record: it needs only the slug and the folder of the worktrees, so it
 works where this release cannot read the record.
 
-First one look over the processes (`probes_looked.py`): one whose working folder or executable is
-inside a probe keeps that probe, named by its pid and its program, and nothing of it is removed.
+Each probe gets its own look over the processes (`probes_looked.py`) when its turn comes.
+A process can enter it while git removes another probe. It can still enter after the look
+reads that process and before git removes the probe.
+
+If the look finds a working folder or executable inside the probe, the probe stays.
+The refusal names each such process by its pid and program.
 A command whose own folder is inside a probe keeps that probe too. With nothing in it, `git
 worktree remove --force`, once: what a probe holds is scratch. A probe git does not remove (a
 locked one, an error) stays, named with git's words; no second force, no removal of its folder,
@@ -99,8 +103,9 @@ def standing(parent: Path, slug: str) -> tuple[Path, ...]:
     return tuple(path for _, path in sorted(found))
 
 
-def kept(probe: Path, held: Sequence[str]) -> Kept | None:
+def kept(probe: Path) -> Kept | None:
     """Why `probe` may not go now: a process runs in it, or this command does."""
+    held = probes_looked.looked(probe)
     if held:
         runs = "runs" if len(held) == 1 else "run"
         names = LISTED.join(held)
@@ -119,9 +124,9 @@ def by_git(checkout: Path, probe: Path) -> Kept | None:
     return f"git worktree remove refused it: {last_words(ran)}", REFUSED
 
 
-def gone(checkout: Path, probe: Path, held: Sequence[str]) -> Stays | None:
+def gone(checkout: Path, probe: Path) -> Stays | None:
     """Remove one probe; None when it went, else why it stays."""
-    stays = kept(probe, held) or by_git(checkout, probe)
+    stays = kept(probe) or by_git(checkout, probe)
     return None if stays is None else staying(probe.name, stays)
 
 
@@ -154,11 +159,10 @@ def chosen(
 
 def tried(checkout: Path, probes: Sequence[Path]) -> Tried:
     """Try each probe: the names of those that went, and those that stay."""
-    held = probes_looked.looked(probes)
     removed: list[str] = []
     stays: list[Stays] = []
     for probe in probes:
-        stayed = gone(checkout, probe, held[probe])
+        stayed = gone(checkout, probe)
         if stayed is None:
             removed.append(probe.name)
         else:

@@ -1,4 +1,4 @@
-"""The look before a probe's removal (`probes_gone.py`): the processes that run in each probe,
+"""The look before a probe's removal (`probes_gone.py`): the processes that run in that probe,
 those whose working folder or executable is inside it.
 
 This command and the processes above it are the caller, and are not looked at: the session that
@@ -37,11 +37,22 @@ def seen(facts: Mapping[str, Any]) -> Seen:
 
 
 def processes() -> tuple[Seen, ...]:
-    """Every process of the machine but the caller's, as `seen` gives it."""
+    """Every process of the machine but the caller's, as `seen` gives it.
+
+    Start with a fresh `Process` for each pid on each look. `process_iter` reuses a
+    `Process`, whose `exe` can still name the program from before an `exec`.
+    """
     skipped = caller()
-    listed = psutil.process_iter(list(ATTRS), ad_value=None)
-    infos = (one.info for one in listed)
-    return tuple(seen(facts) for facts in infos if facts["pid"] not in skipped)
+    found: list[Seen] = []
+    for pid in psutil.pids():
+        if pid in skipped:
+            continue
+        try:
+            facts = psutil.Process(pid).as_dict(attrs=ATTRS, ad_value=None)
+        except psutil.NoSuchProcess:
+            continue
+        found.append(seen(facts))
+    return tuple(found)
 
 
 def holders(folder: Path, running: Sequence[Seen]) -> list[str]:
@@ -53,7 +64,6 @@ def holders(folder: Path, running: Sequence[Seen]) -> list[str]:
     ]
 
 
-def looked(probes: Sequence[Path]) -> dict[Path, list[str]]:
-    """For each probe, the processes that run in it: one look over the processes for all."""
-    running = processes()
-    return {probe: holders(probe.resolve(), running) for probe in probes}
+def looked(probe: Path) -> list[str]:
+    """The processes that run in `probe` when its turn comes."""
+    return holders(probe.resolve(), processes())
