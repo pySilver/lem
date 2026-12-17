@@ -22,9 +22,9 @@ criterion 1; decisions 7 and 9): Joe's scan files a proposal in shop and one in 
 judge passes its own, `lem scan review` and `lem scan tell` send the one home review with the
 run's told file, and Joe keeps shop's finding. The tag's code then reads Lem's home folder and
 each repository's `scans/`: its next scan's read of the list reads both checkouts with no
-refusal and no undecided proposal, with shop's kept finding as a cause whose item waits, so it
-files that cause no second time; and its tell finds the run told by the home review's receipt,
-so it sends no message of its own.
+refusal and no undecided proposal. It lists shop's kept finding with its item and, from 0.4.34,
+blog's open one with no item, so it files neither again. It reads the home review's receipt
+and finds no run to tell.
 """
 
 import datetime as dt
@@ -40,6 +40,7 @@ from lem.addons.scan import picks
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places
 from unit.scan.world import SCAN, SECOND, Mac, finding, run_of
+from unit.store.before import BEFORE
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -186,21 +187,29 @@ from pathlib import Path
 src, home, until = sys.argv[1:]
 sys.path.insert(0, src)
 import lem
+import msgspec
 from lem.addons.proposals import days
-from lem.addons.scan import claims, history, past, reading, telling
+from lem.addons.scan import claims, history, past, reading, telling, told
+from lem.records.scan_runs import Receipt
 
 if not Path(lem.__file__).resolve().is_relative_to(Path(src).resolve()):
     raise SystemExit(f"the child read lem from {lem.__file__}, not from the tag's {src}")
 folder = claims.folder_of(Path(home))
 kept = history.kept(folder)
+runs = past.ended_runs(kept)
+((_, run),) = runs
+path = told.path_of(folder, run).with_suffix(".json")
+receipt = msgspec.json.decode(path.read_bytes(), type=Receipt)
+assert receipt.run == run.at
 reads = reading.reads_of(Path(home), kept, dt.datetime.fromisoformat(until))
 print(json.dumps({
     "claim": claims.read(folder) is not None,
-    "runs": len(past.ended_runs(kept)),
+    "runs": len(runs),
+    "message_id": receipt.message_id,
     "untold": len(telling.untold(folder)),
     "checkouts": sorted([one.name, list(one.undecided)] for one in reads.checkouts),
     "gone": [one.path for one in reads.gone],
-    "filed": sorted(f"{Path(one.checkout).name}: {one.name}" for one in reads.filed),
+    "filed": sorted([one.checkout, one.name, one.item_path] for one in reads.filed),
     "records": sorted(
         f"{Path(one.path).name}: {kind} of {record.date}"
         for one in reads.checkouts
@@ -210,6 +219,18 @@ print(json.dumps({
 """
 # The name the scan's first proposal of the day gets in each repository.
 SCANNED = "scan of 2026-12-08 #1"
+ITEM = "proposal-scan-2026-12-08-1.md"
+
+
+def expected_filed(shop: Path, blog: Path) -> list[list[str | None]]:
+    """The tag reads the pass's copy until it knows the path of the item Keep wrote."""
+    folder = "docs/backlog"
+    if BEFORE in {"0.4.33", "0.4.34"}:
+        folder = ".lem/state/backlog"
+    kept: list[str | None] = [str(shop), SCANNED, f"{folder}/{ITEM}"]
+    if BEFORE == "0.4.33":
+        return [kept]
+    return [[str(blog), SCANNED, None], kept]
 
 
 def came_back(mac: Mac, checkout: Path, cause: str) -> dict[str, object]:
@@ -272,9 +293,14 @@ def test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_revi
     read = json.loads(ran.stdout)
     assert read["claim"] is False
     assert (read["runs"], read["untold"]) == (1, 0)
+    assert read["message_id"] == sent.message_id
     assert read["checkouts"] == [["blog", []], ["shop", []]]
     assert read["gone"] == []
-    assert read["filed"] == [f"shop: {SCANNED}"]
+    assert read["filed"] == expected_filed(shop, blog)
+    backlog = shop / "docs/backlog"
+    assert list(backlog.glob("*.md")) == [backlog / ITEM]
+    assert (backlog / ITEM).is_file()
+    assert list((blog / "docs/backlog").glob("*.md")) == []
     assert read["records"] == [
         "blog: scan of 2026-12-08",
         "shop: scan of 2026-12-08",
