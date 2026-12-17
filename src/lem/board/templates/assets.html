@@ -1,4 +1,4 @@
-{% macro head(title, assets, board=true) %}
+{% macro head(title, assets, build, board=true) %}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title id="title" data-part>{{ title }}</title>
@@ -9,10 +9,10 @@
 <link rel="icon" type="image/png" sizes="64x64" href="{{ assets }}/icons/icon-64-night.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="{{ assets }}/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="stylesheet" href="{{ assets }}/lem.css" data-turbo-track="reload">
-<script src="{{ assets }}/lem.js" data-turbo-track="reload"></script>
-<link rel="stylesheet" href="{{ assets }}/board.css" data-turbo-track="reload">
-{% if board %}<script src="{{ assets }}/vendor/board-app.js" defer data-turbo-track="reload"></script>{% endif %}
+<link rel="stylesheet" href="{{ assets }}/lem.css?v={{ build }}" data-turbo-track="reload">
+<script src="{{ assets }}/lem.js?v={{ build }}" data-turbo-track="reload"></script>
+<link rel="stylesheet" href="{{ assets }}/board.css?v={{ build }}" data-turbo-track="reload">
+{% if board %}<script src="{{ assets }}/vendor/board-app.js?v={{ build }}" defer data-turbo-track="reload"></script>{% endif %}
 {% endmacro %}
 {% macro plain_top(title, host, ask, assets) %}
 <div class="top"><div class="ident">

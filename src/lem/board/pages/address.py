@@ -90,7 +90,7 @@ def page_of(request: Request, space: Workspace, stamp: watched.ViewStamp) -> str
         raise reader.Unpushable("the board's page inputs are not available")
     place.workspace(request)
     board = source.drawn(request, provider, space, stamp.version)
-    return render.section("page.html", board, stamp.rendered)
+    return render.section("page.html", board, request, stamp.rendered)
 
 
 def at(stream: Request, space: Workspace, address: str | None) -> Address | None:

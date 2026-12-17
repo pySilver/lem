@@ -35,4 +35,6 @@ def explainer(request: Request) -> Response:
     shown = None if body is None else explainer_view.view_of(space.state, asked, body)
     if shown is None:
         return PlainTextResponse(NOT_FOUND, status_code=HTTPStatus.NOT_FOUND)
-    return HTMLResponse(render.section("explainer.html", shown), headers=render.HEADERS)
+    return HTMLResponse(
+        render.section("explainer.html", shown, request), headers=render.HEADERS
+    )

@@ -6,7 +6,7 @@
 {% set assets = '/' ~ viewer.host ~ '/assets' %}
 <!doctype html>
 <html lang="en">
-<head>{{ head(frame.head.title, assets) }}</head>
+<head>{{ head(frame.head.title, assets, build) }}</head>
 <body class="app" data-controller="clock agterm pictures">
 <div class="shell{% if viewer.rail %} railed{% endif %}" id="shell"{% if viewer.side_width is not none %} style="--sw: {{ viewer.side_width }}px"{% endif %} data-controller="drawer fold hotkeys" data-action="keydown@window->drawer#escape keydown@window->hotkeys#key">
 {% set side = frame.sidebar %}{% include 'sidebar.html' %}
