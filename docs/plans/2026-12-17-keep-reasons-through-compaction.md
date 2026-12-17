@@ -67,6 +67,42 @@ Size: full, because recovery must respect the current task record and work with 
    - Check the hook and the update refusal beside the cases in `tests/hooks/test_versions.py`
      and `tests/hooks/test_host_versions.py`. Check the choices a session makes on the run below.
 
+## Plan talk
+
+The defender and the reviewer both ran Codex, GPT 6.3 Astra, high, as their panes
+showed. Same family. Both seats came from this Mac's `.lem/settings.local.toml`.
+The two paragraphs agreed with the approved criteria and the code at `4dfdb57c9`.
+The reviewer started the list at 2. All the repairs in `022bda3a` belong to task 1.
+
+2. **Where can a local reason get published?** At the cause. Keep the reason in Settled
+   and out of the report's decisions and the proposal notes. Check both inputs to
+   `src/lem/app/landing/pr_text.py`, `decided`, on the first proposal —
+   settled by the two, not checked by the review.
+3. **Who applies the limits when the request lacks them?** At the cause. Pass the
+   current limits to the agent that chooses the profile. Check the command and its
+   coverage (`src/lem/app/landing/round_records.py`, `routed`). The reviewer called
+   the check of an early answer a layer over the existing floor check. It stays.
+   `src/lem/model/landing/early_taken.py`, `counts`, can accept an answer from another
+   profile at the same floor. Check `ran` and the evidence of the run before reuse
+   (`skills/lem/prompts/review.md`, step 8, criterion 3) —
+   settled by the two, not checked by the review.
+4. **Who keeps a failure when the next try works?** At the cause. Start the worker's
+   own report at the failure. The session takes the cause into Failed and the next
+   brief. The reviewer withdrew the hold on the repair run. Task 1 owns the presence
+   check in `skills/lem/stages/build-repair.md`, “The repair run”.
+   A draft of `reports/tests-repair.md` still needs the tester's result and replacement
+   line (`skills/lem/stages/build.md`, step 7, and `agents/lem-tester.md`, “Your report”) —
+   settled by the two, not checked by the review.
+5. **What can a session recover without a handoff?** At the cause. Use separate inputs
+   in check 2. The decision list gives the numbered reason, the first handoff the
+   session's local one (`src/lem/model/decisions/book.py`, `listed`, and
+   `src/lem/hooks/precompact.py`, `restored`) —
+   settled by the two, not checked by the review.
+
+The six turns in `talk-turns.md` closed all four questions. Each repair counts once
+at the cause, including question 3 with its check of an early answer. No question
+went up the ladder. None came after the list and no addition lacked its price.
+
 ## Decisions
 
 - The task's session writes at the event, even in the shape. Give a decision its reason at
