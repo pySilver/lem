@@ -18,6 +18,7 @@ Size: full, because a wrong review decision can let a defect reach a merge.
      B -->|"Yes"| C["Select for an independent check"]
      B -->|"No"| D
    ```
+   - no test: a text for agents (step 5 of `skills/lem/prompts/review.md` and `skills/lem/prompts/review-check.md`) that reaches the topic "A pull request says green when it should not: … a review found a must-fix" and "The landing lets through a change that should not land"; AGENTS.md says the test of such a text is a real task, and task 2's replays (`comparison/result.md`) are that task
 
 2. An ordinary review adds no agent, wait or owner decision. Silence from other reviewers alone does not count as disagreement.
    1. A reviewer proves a routine omission from the release notes. The other reviewers say nothing about it.
@@ -29,11 +30,13 @@ Size: full, because a wrong review decision can let a defect reach a merge.
      A{"Any report qualifies?"} -->|"No"| B["Continue without an extra step"]
      A -->|"Yes"| C["Check selected reports"]
    ```
+   - no test: a text for agents (step 5 of `skills/lem/prompts/review.md`: silence is no dispute, and a worry with no failure is decided in the review) that reaches the same two topics as criterion 1; its test is a real task, the control pair of task 2 (`comparison/result.md`)
 
 3. One fresh agent independent of the authors and reviewers tries to reproduce all selected defects in the round. Each gets its own result.
    1. Take the five reports from the second review of pySilver/lem#422 as an example. Suppose all five qualify.
    2. One agent checks all five against the change under review, even if several reasons apply to one report.
    3. The review shows the reason for each check, the input or steps, the expected behavior and the observed result or limit.
+   - no test: a text for agents (`skills/lem/prompts/review-check.md`, `skills/lem/harness/claude-code/review-tool.md`, and the `[seats]` comment of `src/lem/app/init/template.py`) that reaches the topic "A pull request says green when it should not"; its test is a real task (`comparison/result.md`); the template's change is a TOML comment only, which keeps behavior, and `tests/unit/settings/test_init.py` and `tests/contract/test_settings_source.py` hold it
 
 4. The reviewer uses the evidence to decide each report under the existing must-fix rules. An unsuccessful attempt alone neither clears nor confirms a defect.
    1. A process enters a worktree after Lem checks for active processes. Git removes the worktree.
@@ -47,11 +50,13 @@ Size: full, because a wrong review decision can let a defect reach a merge.
      B --> D["Reviewer explains the verdict"]
      C --> D
    ```
+   - no test: a text for agents (steps 5 and 6 of `skills/lem/prompts/review-check.md`, the `rejected` line of step 5 of `skills/lem/prompts/review.md`, and `skills/lem/prompts/landing-findings.md`) that reaches the topics "A pull request says green when it should not" and "The landing lets through a change that should not land"; no record, event or state changes form (the evidence is Markdown in `review-N.md`, and `review_said.Said` is untouched), so the two-release rule is not reached; its test is a real task (`comparison/result.md`)
 
 5. Compare the same real tasks with and without the step under the December 17 rule. Show elapsed time, tokens, defects, repair rounds and owner interventions for each version.
    1. Include selected reports such as the scan claim and an ordinary review as a control.
    2. Identify any false report or missed defect the extra check prevents and the cost on a small task. Report a result of no benefit if that is what the evidence shows.
    3. Use Astra 6.3 High and the codex-only profile for full reviews in this comparison. Cite the runs and distinguish observations from estimates.
+   - no test: a measurement on real tasks under the ruling of 2026-12-17 ("Compare real tasks with and without it"), with no code in the repository (the kit is `comparison/kit.py` in the task directory, untracked); its evidence is `comparison/result.md` in the task directory, which the lead writes from the replays of task 2
 
 ## How it works
 
