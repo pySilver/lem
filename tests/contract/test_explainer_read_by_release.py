@@ -35,7 +35,7 @@ MARKDOWN = (
     "\n# The change of fix-the-login\n\nGreen.\n\n"
     "<!-- /lem:markdown -->\n`</textarea>` & &amp; in a line\n"
 )
-AGAIN = "\n# The change of fix-the-login\n\nNot green:\na check failed\n"
+AGAIN = "# The change of fix-the-login\n\nNot green:\na check failed\n"
 # A page saved before the look, even when both writers now add it.
 WITHOUT_LOOK = PAGE.replace(
     "</body>",
@@ -96,14 +96,26 @@ def test_criterion_5_the_release_before_reads_the_markdown_of_a_page_with_the_lo
     for page in originals:
         assert explainer_fold.markdown_of(page) == MARKDOWN
 
-    replacements = [explainer_fold.folded(page, AGAIN) for page in originals]
-    for page in replacements:
-        assert explainer_fold.markdown_of(page) == AGAIN
+    replacements = []
+    expected = [MARKDOWN] * len(originals)
+    for text in (AGAIN, "\n" + AGAIN):
+        for original in originals:
+            page = explainer_fold.folded(original, text)
+            assert explainer_fold.markdown_of(page) == text
+            replacements.append(page)
+            expected.append(text)
     for page in (written, *replacements):
         assert page.count(explainer_fold.END) == 1
         assert page.count(LOOK) == 1, page
         assert page.count(explainer_look.END) == 1
         assert f"{explainer_fold.END}\n{explainer_look.BLOCK}" in page
+        assert page.count("<style>") == page.count("</style>") == 1
+        assert (
+            page.index(LOOK)
+            < page.index("<style>")
+            < page.index("</style>")
+            < page.index(explainer_look.END)
+        )
 
     read = by_tag(release_src, {"read": originals + replacements})
-    assert read == [MARKDOWN, MARKDOWN, MARKDOWN, AGAIN, AGAIN, AGAIN]
+    assert read == expected
