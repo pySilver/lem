@@ -356,3 +356,90 @@ flowchart TD
 - The board's signs of work for a second task shaped in the same thread: the harness's map gives a
   transcript to the first task whose line names it (`harness_codex.by_task`), so the second shape
   shows no turns on the board. Out of the criteria.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, `gpt-6.3-astra` at `high` (its pane's status line: "GPT 6.3 Astra high"), the
+  seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`. It sat alone; no stand-in.
+- The defender: Claude Code, Opus 5.5 at `high` (its pane's status line). Two families.
+
+The reviewer's say-back agreed with the criteria and with the code of the base, so there is no
+question 1. Six turns; the list closed with eleven questions.
+
+The list, as the reviewer gave it:
+
+2. **An old thread proves the criteria of a shape another thread carries** (task 1,
+   `word_typed.names`). Repaired (`2204dbc7c`): a line holds from the carrier open's moment only.
+   The reviewer held it twice: (a) A's line and B's open can carry the same second
+   (`kernel/clock.py:now` drops fractions; `cli/session/open.py:taken_here` reads the clock before
+   the lock); (b) a fresh chat B in A's pane after A ended leaves both A and B able to prove, while
+   `addons/inbox/live.py:session_of` picks B alone. The defender: (a) needs a crash between two
+   writes and a second agent start inside one second; (b) both threads carry the same open, as the
+   here branch made it on purpose (`hooks/here.py` docstring). **Design choice**, open, to
+   `stages/plan.md` step 5.
+3. **The join refuses the ways page's answer in the companion** (task 1, the join). Repaired
+   (`2204dbc7c`): in a companion that holds the task by its brief only, the criteria and a
+   `--task-session` decision are refused, an ask's answer proves. The reviewer held it twice: a
+   companion the owner resumes after it closed can answer an ordinary interview question, and the
+   brief shows neither which question he answered nor that the companion asked it
+   (`asked.question`, `took_typed.took`, `answering.answered_one`). The defender: criterion 3
+   refuses the criteria only, which stay refused. **Design choice**, open, to step 5. The diagram
+   of "How it works" follows its pick.
+4. **No `blocked` hold when no brainstorm seat can start** (task 3). Refuted twice by the
+   defender: no writer of a `blocked` hold takes the brainstorm (`cli/seat/failed.py`, `Role`;
+   `records/work.py:StandIn.seat`, which the release before refuses for "brainstorm"), and
+   `app/sessions/seats.py:with_failure` keeps an existing owner hold, the interview's. The
+   reviewer: `with_failure` still notes `hold="blocked"` in the journal and keeps the failed seat,
+   which `lem seat again` reads; task 3's decision leaves `lem seat again` with `no-seat-block`
+   (`docs/rulings/history.md:139`). **Design choice**, open, to step 5; what the owner sees is
+   the personas'.
+5. **Who merges, and when the tester sees the merged code** (task 1). Repaired (`2204dbc7c`): the
+   lead merges both branches before the tester's run 1, the one conflict an import union; the join
+   is a builder's. Closed, at the cause. Settled by the two, not checked by the review.
+6. **The live check does not follow the pick through the stage** (task 4). Repaired
+   (`2204dbc7c`). Closed, at the cause. Settled by the two, not checked by the review.
+7. **The live check's approval and Inbox steps** (task 4). Repaired (`2204dbc7c`); held: the
+   command `lem criteria approve export-notes --typed "Yes."` fails `cli/criteria/approve.py:wrong`;
+   the criteria's ask has no Inbox receipt until a move (`model/asks/placed.py:criteria_kept`), so a
+   reply is refused before its thread is read; a daemon thread with a readable rollout fails
+   `unshared`, not the missing-rollout refusal of criterion 2. The defender has no refutation.
+   **Design choice**, open, to step 5.
+8. **The hand-over and the here file in the live check** (task 4). Repaired (`2204dbc7c`). Closed,
+   at the cause. Settled by the two, not checked by the review.
+9. **Which Lem and which agent ran in the live check** (task 4). Repaired (`2204dbc7c`); held:
+   foregrounds do not show `claude` absent from the `PATH` (criterion 1, step 1), and `AGENTS.md`
+   also names the `ZDOTDIR` `.zprofile` and the folder's trust. No refutation. **Design choice**,
+   open, to step 5.
+10. **What a compaction reads after the no-start line** (task 3). Repaired (`2204dbc7c`): both
+    answers are decisions. Held: after a move to the Inbox, his "interview" pick has no typed
+    sentence, and `word_reply.choice` refuses "no pick: no seat could start" for that label. The
+    defender: the stage runs with him at the Mac, and today's step 4.3 is `--typed` only; the
+    reviewer: "with him" is the task's mode (`model/asks/place.py:talk_on`), and a move takes the
+    line (`model/asks/moved.py:of_asks`). **Design choice**, open, to step 5.
+11. **Places the rules missed; which thread the list names** (rules, task 2). Repaired
+    (`2204dbc7c`); held: import-linter keeps `app` from importing `addons`, and the plan marks
+    `addons/inbox/live.py` read only, so task 2 cannot share its selector. No refutation. **Design
+    choice**, open, to step 5.
+12. **Seat places, the doctor's need for a Codex fallback, the docs rows** (rules, tasks 1, 3, 5).
+    Repaired (`2204dbc7c`). Closed, at the cause. Settled by the two, not checked by the review.
+
+Mechanisms a repair added, each at the cause by the reviewer's word: the moment rule of
+`word_typed.names` (question 2), on the here branch's decision that a line holds while the carrier
+open names its agterm session; the narrower join (question 3), on the join, the planner's choice;
+the doctor's need for Codex's command rule with a Codex fallback (question 12), on the brainstorm
+branch's ladder pick on its question 6.
+
+Raised, not argued: task 4 gives a builder a throwaway repository outside the task's worktree,
+against rule 1 of `agents/lem-builder.md` (work only in the worktree the brief names).
+
+No addition was refused as unpriced.
+
+What changed in the plan, by task (`2204dbc7c`): the rules and their places (two new rules, the
+places of questions 11 and 12); task 1 (the lead's merges before the tester, the narrower join, the
+moment rule, the doctor's fallback need, the red cases of questions 2 and 3); task 2 (the line the
+Inbox picks, the fork case); task 3 (both answers are decisions, step 1 reads them); task 4 (rewritten:
+the stage's own steps, the Inbox mail in A's pane, the refusals against one waiting ask, the
+hand-over, both Claude paths, which Lem ran); task 5 (the "No brainstorm" row and the typed
+sentence beside the Inbox pick).
