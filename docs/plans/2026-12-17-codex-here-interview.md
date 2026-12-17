@@ -157,13 +157,19 @@ holds its task.
    - a question of the talk put with `lem ask put`, his answer typed in A proves `lem ask took
      --typed` there;
    - the criteria's ask put once, and while it waits, the same `Yes` typed in a second Codex
-     thread B of another agterm session: `lem criteria approve SLUG --typed "Yes."` run in B is
-     refused with `owner-word-no-task`, and the ask still waits (`lem ask show`); then the `Yes`
-     typed in A proves it there;
+     thread B of another agterm session: `lem criteria approve SLUG --file FILE --typed "Yes."`
+     (`FILE` the criteria the ask showed) run in B is refused with `owner-word-no-task`, and the
+     ask still waits (`lem ask show`); then the same command with the `Yes` typed in A proves it
+     there;
    - the fallback of criterion 2, step 3: `lem session open --why here` for a second throwaway
      task from a thread the shared daemon runs (`codex` with no `--no-daemon`, where the
-     installed codex-cli starts one) is refused with `codex-daemon` and writes nothing;
-   - `lem session next` from A after the yes, then the `lem session close` line it prints
+     installed codex-cli starts one) is refused with `codex-daemon` and writes nothing; its `why`
+     is the one line the stage says, and `lem session open SLUG --why new`, the refusal's fix,
+     opens the task's own session, which `agtermctl tree --json` lists;
+   - after the yes, `lem task move SLUG building` (`skills/lem/stages/start.md`, step 3), since
+     the approval leaves the task in `shaping` and `handing.py` refuses a hand-over in the same
+     phase;
+   - `lem session next` from A, then the `lem session close` line it prints
      (`handing.handed`): the acts file shows the release of A
      (`closing.released`) and the open of the build's session in phase `build`; `agtermctl tree
      --json` shows A with its first name and still open, its thread still at its prompt;
