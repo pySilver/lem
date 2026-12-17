@@ -17,6 +17,7 @@ Size: full, because a stale review could let a change pass without the required 
      C -->|"Yes"| D["Lem records the review"]
      C -->|"No"| E["Use the usual reviewer"]
    ```
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_a_pass_records_the_weekly_digest_should_without_a_second_reader` in `tests/unit/landing/test_early_work_of_its_run.py`
 2. Lem uses the usual reviewer when test evidence needs judgment or the early review is missing, incomplete, invalid or stale.
    1. The checks run again on the same commit. Only the first run has an early review.
    2. The second run passes. Lem requires a review for that run.
@@ -29,6 +30,7 @@ Size: full, because a stale review could let a change pass without the required 
      C -->|"Yes"| B
      C -->|"No"| D["Lem can record the review"]
    ```
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_the_review_s_brief_takes_the_early_read_only_of_the_run_that_passed` in `tests/unit/landing/test_early_work_of_its_run.py`
 3. A review counts once, with the same rules for defects, repairs, owner decisions and the independent merge review.
    1. A third consecutive review round finds a must-fix. Lem stops for the owner.
    2. The session resumes. Lem keeps the same stop and round count.
@@ -40,10 +42,12 @@ Size: full, because a stale review could let a change pass without the required 
      B -->|"Repair"| D["Fix and review again"]
      B -->|"Merge or drop"| E["Apply the owner's choice"]
    ```
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_the_third_must_fix_stops_once_across_starts_and_repair_keeps_the_defect` in `tests/unit/landing/test_early_work_of_its_run.py`
 4. The owner's rulings require a check of the failure each required agent or instruction prevents with current models. This task applies that rule to the second reviewer.
    1. Compare real fast-track tasks with and without the second agent. Include the weekly digest example from the December 17 replay.
    2. Report elapsed time, token use, defects, repair rounds and owner interventions with their sources.
    3. Identify historical results, replay results and live measurements. Mark each untested effect.
+   - no test: The owner's rule on required agents and instructions already applies on the base. A real task measures the second reviewer's work. See `TASK_DIR/comparison.md`.
 
 ## Rules and their places
 
