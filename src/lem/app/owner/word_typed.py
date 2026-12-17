@@ -28,7 +28,9 @@ of the talk, a decision of the interview), and every other act still takes its m
 A session also holds the task that Lem named in its own transcript, which stays after the task's
 folder is gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4;
 criterion 4): Lem's launch line and the session-start hook's marks (`model/owner/placed.py`, read
-by `adapters/claude_placed.py` and `adapters/codex_talk.py`).
+by `adapters/claude_placed.py` and `adapters/codex_talk.py`). A brainstorm's companion, which
+sets no `LEM_TASK`, holds the task whose `brainstorm-brief.md` its first prompt names, so his pick
+typed there proves an act of that task only (`claude_transcript.BRAINSTORM`).
 A name written before the task that holds its slug now opened holds the earlier, gone task of
 that slug, which no act names. So the old session of a deleted task, opened again with no
 `LEM_TASK`, proves no act of another task. And the standing word needs a session that Lem placed

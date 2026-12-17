@@ -3,8 +3,10 @@ task's folder is gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-d
 criterion 4, decision 8 of the ladder).
 
 Lem names a session's task in two places of the session's transcript that no message the owner
-types can write: the launch line of a task's session (`Read .../tasks/SLUG/session.md and follow
-it.`) and the session-start hook's mark at each start (`hooks/start_mark.py`). A name holds the
+types can write: the first prompt Lem opens it with, the launch line of a task's session (`Read
+.../tasks/SLUG/session.md and follow it.`) or the brief of a brainstorm's companion (`Read
+.../tasks/SLUG/brainstorm-brief.md and follow it.`), and the session-start hook's mark at each
+start (`hooks/start_mark.py`). A name holds the
 task of its slug only when its moment is not before that task's `opened`: after the wipe of an
 ended task a new task may take its slug, and a name written before the new task opened names the
 earlier task of that slug, gone, which no act names (`earlier`).

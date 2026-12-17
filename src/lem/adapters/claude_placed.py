@@ -1,7 +1,8 @@
 """What Lem wrote about a session's task into the session's Claude Code transcript, which stays
 after the task's folder is gone (`model/owner/placed.py`; the proof of the owner's typed word,
-`app/owner/word_typed.py`): Lem's launch line as the session's first prompt, and the
-session-start hook's mark at each start (`hooks/start_mark.py`).
+`app/owner/word_typed.py`): Lem's launch line, or a brainstorm's brief, as the session's first
+prompt (`claude_transcript.holder`), and the session-start hook's mark at each start
+(`hooks/start_mark.py`).
 
 Claude Code keeps a SessionStart hook's context as an `attachment` record with `hookEvent`
 `SessionStart`: `hook_success` with the context as `content` for a hook that prints plain text,
@@ -198,18 +199,19 @@ def prompted(line: bytes) -> bool:
 
 
 def launched(lines: list[bytes]) -> tuple[Named, ...]:
-    """The task that Lem's launch line names as the session's first prompt, with its moment;
-    none for a session whose first prompt is no launch line (a conversation that `/clear`
-    started has none)."""
+    """The task that Lem's launch line, or a brainstorm's brief, names as the session's first
+    prompt, with its moment; none for a session whose first prompt is neither (a conversation
+    that `/clear` started has none). A brainstorm's companion holds the task of its brief, so
+    the owner's word typed there proves an act of that task only."""
     prompts = claude_prompts.opening(lines, queued=True)
     first = next((entry for entry in prompts if opens(entry[0])), None)
     if first is None:
         return ()
-    found = claude_transcript.LAUNCH.fullmatch(first[1].strip())
+    task = claude_transcript.holder(first[1])
     at = Window(since=None).kept(first[0].timestamp)
-    if found is None or at is None:
+    if task is None or at is None:
         return ()
-    return (Named(at=at, task=found["slug"]),)
+    return (Named(at=at, task=task),)
 
 
 def opens(prompt: claude_prompts.Prompt) -> bool:

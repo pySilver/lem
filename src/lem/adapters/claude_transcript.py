@@ -24,6 +24,26 @@ LAUNCH = re.compile(
     r"Read [^\n]*/\.lem/state/tasks/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)/session\.md and "
     r"follow it\."
 )
+# The first prompt of a brainstorm's companion (`skills/lem/harness/claude-code/brainstorm.md`,
+# step 2, and the Codex line of `lem seat show SLUG brainstorm`). It names the task for the
+# proof of the owner's typed word only (`holder`): `task_named` and `codex_messages.task_named`
+# read `LAUNCH` alone, so the companion's transcript is no task's own session.
+BRAINSTORM = re.compile(
+    r"Read [^\n]*/\.lem/state/tasks/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)/brainstorm-brief\.md "
+    r"and follow it\."
+)
+
+
+def holder(words: str) -> str | None:
+    """The task whose session or brainstorm's companion a first prompt of `words`, whole,
+    opened: Lem's launch line (`LAUNCH`) or a brainstorm's brief (`BRAINSTORM`); None for other
+    words. Read by the proof of the owner's typed word alone (`claude_placed.launched`,
+    `codex_talk.launched`)."""
+    for pattern in (LAUNCH, BRAINSTORM):
+        found = pattern.fullmatch(words.strip())
+        if found is not None:
+            return found["slug"]
+    return None
 
 
 class Part(msgspec.Struct, frozen=True, kw_only=True):
