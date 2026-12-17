@@ -118,8 +118,10 @@ flowchart TD
   sessions/opening_here.py` (`talk_of`, `unshared`, `put_on_record`),
   `src/lem/adapters/codex_start.py` (`nearest_codex`, `subcommand`), `src/lem/hooks/here.py`
   (`Pane.holds`), `src/lem/hooks/session.py` (`framed`), `src/lem/app/sessions/log.py`
-  (`carrier`, `same`) (task 1, as the here branch made them); `src/lem/addons/inbox/live.py`
-  (`session_of`, read only) and `src/lem/app/sessions/listing.py` (`entry`, `Listed`) (task 2).
+  (`carrier`, `same`) (task 1, as the here branch made them); a new function of
+  `src/lem/app/sessions/` that picks the line a reply reaches, `src/lem/addons/inbox/live.py`
+  (`session_of`, which calls it) and `src/lem/app/sessions/listing.py` (`entry`, `Listed`)
+  (task 2).
 - **The brainstorm's seat, and the fallback that stands in for it, may name Claude Code or Codex;
   Lem's default stays `claude/fable:high`, with the fallback `claude/opus:high`.** The search, as
   the brainstorm branch's plan ran it (`BRAINSTORM_WHY`, `CLAUDE`, `seats.brainstorm`), and once
@@ -207,15 +209,23 @@ flowchart TD
      (`claude` or `codex`) and `agent_session` (the Claude Code session id or the Codex thread
      id), from the line that the Inbox's reply reaches: the newest line of the task's
      `sessions.jsonl` that is no `fork`, whose `at` is not before the carrier open's and whose
-     `task` is the task's (`addons/inbox/live.py:session_of`, which the list calls or shares with,
-     never copies); both null when the task has no such line. So the list names the thread his
-     Inbox reply goes to, also after a fork (plan talk, question 11). The key
+     `task` is the task's; both null when the task has no such line. So the list names the thread
+     his Inbox reply goes to, also after a fork (plan talk, question 11). That rule is one
+     function in `src/lem/app/sessions/` (beside `log.carrier`), which returns the line;
+     `addons/inbox/live.py:session_of` calls it in place of its inline selector and keeps its own
+     checks (a live, answered session) and its `identity.named` string, and `listing.py` calls it.
+     No second copy of the rule: `app` may not import `addons` (`pyproject.toml`,
+     import-linter's layers), so the rule moves down, and `live.py` changes (the gate's pick on
+     question 11). The key
      `agent` stays the bool it is (whether an agent runs in the pane), since the board and the
      session's own check read it.
    - A test: a here open from a Codex thread lists `harness: codex` and the thread's id; a session
      that Lem launched on Claude Code lists `harness: claude`; a newer `fork` line of the same pane
      leaves the list on the thread the Inbox's reply reaches.
-   - Files: `src/lem/app/sessions/listing.py`, a test of `tests/unit/sessions/`.
+   - Files: `src/lem/app/sessions/listing.py`, the new function's module in
+     `src/lem/app/sessions/`, `src/lem/addons/inbox/live.py`, a test of `tests/unit/sessions/`
+     (and the Inbox's own test of `session_of`, which must stay green with no change of its
+     assertions).
 3. **A brainstorm that no seat can start stops the task for the owner's word.** Serves criterion 7.
    No test: a stage text (`AGENTS.md`, "Checks").
    - `skills/lem/stages/brainstorm.md`, step 3, "No start" (`null` fallback, or the fallback failed
@@ -223,16 +233,22 @@ flowchart TD
      brainstorm's seat" --chose "no brainstorm ran" --why "WHY"`, as today; then, in place of "The
      interview goes on here", mark this session as waiting (`mark-waiting`) and ask one line
      through `ask-owner`: "No brainstorm can run for SLUG: WHY. Brainstorm again, or the
-     interview? (brainstorm / interview)". The task waits for his answer, the last text of the
-     turn. Each answer is a decision of the record, so that a session after a compaction reads
-     where it stands from `lem decisions list SLUG` alone (plan talk, question 10):
-     - his "brainstorm": `lem decisions log SLUG --by owner --what "the brainstorm's seat" --chose
-       "brainstorm again" --words "HIS WORDS" --why "his answer to the line that no brainstorm can
-       run" --typed "SENTENCE"`, then step 2 (he fixed the login, or set a fallback);
-     - his "interview": `lem decisions log SLUG --by owner --what "the brainstorm's pick" --chose
-       "no pick: no seat could start" --words "HIS WORDS" --why "no seat could start: WHY" --typed
-       "SENTENCE"`, then step 6. Step 5 reads `brainstorm.md` only when it is there; a "no pick"
-       writes no line of `directions.md`, as today.
+     interview with no brainstorm? (brainstorm again / no pick: no seat could start)". The two
+     labels are the decisions' own `--chose` words, so that his pick in the Inbox, after the line
+     moved there, proves the decision with `--reply ID` (`SKILL.md`, "His word carries its proof":
+     with `--reply`, a decision's `--chose` is the option he picked, as its label says;
+     `word_reply.choice`; the gate's pick on question 10). The task waits for his answer, the last
+     text of the turn. Each answer is a decision of the record, so that a session after a
+     compaction reads where it stands from `lem decisions list SLUG` alone (plan talk, question
+     10), proved by `--typed "SENTENCE"` for his words typed here or `--reply ID` for his Inbox
+     reply:
+     - "brainstorm again": `lem decisions log SLUG --by owner --what "the brainstorm's seat"
+       --chose "brainstorm again" --words "HIS WORDS" --why "his answer to the line that no
+       brainstorm can run"` with its proof, then step 2 (he fixed the login, or set a fallback);
+     - "no pick: no seat could start": `lem decisions log SLUG --by owner --what "the brainstorm's
+       pick" --chose "no pick: no seat could start" --words "HIS WORDS" --why "no seat could start:
+       WHY"` with its proof, then step 6. Step 5 reads `brainstorm.md` only when it is there; a "no
+       pick" writes no line of `directions.md`, as today.
    - Step 1's list, read in this order after the decisions on "the brainstorm's pick": the newest
      decision whose `what` is "the brainstorm's seat" decides. "no brainstorm ran": ask the line
      again. "brainstorm again": step 2, where a companion that still runs is taken as it is (the
@@ -247,15 +263,19 @@ flowchart TD
    "codex/gpt-6.3-astra:high"` (a Mac with no Claude Code needs it, `docs/codex.md`, "How each job
    runs") and `brainstorm = "codex/gpt-6.3-astra:high"`. It writes no file of this repository's
    settings and none of the owner's.
-   - **Which Lem and which agent ran** (plan talk, question 9). The worktree's app is first on the
-     `PATH` of each session and companion the check starts, by the means `AGENTS.md` gives for a
-     clone: `.venv/bin` first for its own shell, and for Codex the throwaway repository's own
-     `.codex/config.toml` with `shell_environment_policy.set` naming that `PATH`, since a login
-     shell and Codex's `zsh -lc` put `/opt/homebrew/bin` first again. In each session and
-     companion, the first command it runs is `lem version`, and `live-check.md` keeps its `root`
-     and `commit`: a step whose Lem is not the worktree's is "not verified live". "No Claude Code"
-     is read from `agtermctl tree --json`: each pane that Lem opened for the Codex task has a
-     `foreground` of `codex`, none of `claude`.
+   - **Which Lem and which agent ran** (plan talk, question 9, and the gate's pick on it). The
+     worktree's app is first on the `PATH` of each session and companion the check starts, and
+     `claude` is on none of them, by the means `AGENTS.md` gives for a clone: `.venv/bin` first
+     for its own shell, and for Codex the throwaway repository's own `.codex/config.toml` with
+     `shell_environment_policy.set` naming that `PATH` and a `ZDOTDIR` whose `.zprofile` puts the
+     worktree's `.venv/bin` first and leaves out the folder that holds `claude`, since a login
+     shell and Codex's `zsh -lc` put `/opt/homebrew/bin` first again. Codex reads that file only in
+     a folder the owner trusts: that trust is his step, and a step that needs it while he did not
+     give it is "not verified live". In each session and companion, the first commands it runs are
+     `lem version` and `command -v claude`; `live-check.md` keeps the `root` and `commit` of the
+     first and the empty result of the second (criterion 1, step 1). A step whose Lem is not the
+     worktree's, or that finds `claude`, is "not verified live". `agtermctl tree --json` shows each
+     pane's `foreground` beside it.
    - **The Codex path, as one task, through the stage's own steps** (plan talk, questions 6 and
      7). In Codex thread A (`codex --no-daemon`) in a scratch agterm session it starts, the builder
      types the owner's lines with `agtermctl session type`: `/lem new export-notes`, then `here`.
@@ -264,21 +284,31 @@ flowchart TD
      a pick in the companion; `lem decisions list` holds "the brainstorm's pick", the ways page's
      question is answered, the companion is gone from the tree, `directions.md` holds the line
      "The brainstorm's pick: ...", and the next interview question A puts names no choice the pick
-     answered (criterion 6). Then the criteria's ask in A. While that ask waits:
-     - the builder answers a question of A's ask in the Inbox, and `live-check.md` keeps the line
-       the Inbox's mail put into A's pane (`agtermctl session text`), not only `lem ask show`
+     answered (criterion 6). The gate's pick on question 7 sets the form of the next three checks
+     from the code:
+     - an interview question of A that is in the Inbox (a page of the interview, which goes to the
+       task's thread): the builder answers it there, and `live-check.md` keeps the line the
+       Inbox's mail put into A's pane (`agtermctl session text`), not only `lem ask show`
        (criterion 1, step 4);
-     - a "Yes" typed in a second Codex thread B, with `lem criteria approve export-notes --typed
-       "Yes."` run there, is refused; so is the same command from a subagent of A, and with
-       `--reply ID` of the owner's reply in the Inbox thread of a second task, `gift-note`, whose
-       own ask waits; then the "Yes" typed in A approves (criterion 3).
-   - **A thread Lem cannot verify, through the stage** (question 7): in a thread of the shared
-     daemon (`codex` with no `--no-daemon`), `/lem new` and `here` give the line of why and the open
-     `--why new`, as `skills/lem/stages/new.md` step 4 runs it (`lem session talk` first, then the
-     open); `live-check.md` keeps which of the two refused (criterion 2).
+     - then the criteria's ask in A. While it waits, each refusal is read from its refusal's
+       `code` and `why`, never from an argument error: the approval in the form
+       `src/lem/cli/criteria/approve.py` takes (`--file` of the criteria, or `--question` with the
+       ask's key, with `--typed "Yes."`), run in a second Codex thread B after the "Yes" typed
+       there, is refused as another session's word; so is the same command from a subagent of A;
+       and the same approval with `--reply ID` of the owner's reply in the Inbox thread of a
+       second task, `gift-note`, after `gift-note`'s question reached the Inbox, is refused as
+       another task's reply. Then the "Yes" typed in A, with the same command in A, approves
+       (criterion 3);
+   - **A thread Lem cannot verify, through the stage** (question 7): two threads, each through
+     `skills/lem/stages/new.md` step 4 (`lem session talk` first, then the open): a thread with no
+     root rollout of its own (a child thread, or a thread of `codex exec`, which
+     `codex_talk.own_transcript` refuses), whose refusal is criterion 2's missing rollout; and a
+     thread of the shared daemon (`codex` with no `--no-daemon`), which `opening_here.unshared`
+     refuses with `codex-daemon`. Each gives the line of why and the open `--why new`, and
+     `live-check.md` keeps which command refused and its `code` (criterion 2).
    - **The seat that fails**: with the seat on an unknown model, the start read finds the error and
      the fallback `claude/opus:high` stands in where Claude Code runs; with `fallback = false`, the
-     session in A says the line of task 3 and waits, and the builder's answer "interview" logs the
+     session in A says the line of task 3 and waits, and the builder's answer "no pick: no seat could start" logs the
      decision and the interview goes on (criterion 7).
    - **The hand-over** (question 8): after the approval, the session in A writes its
      `handoff.md` and runs `lem session next export-notes`, as `prompts/session.md`, "A change of
@@ -327,7 +357,7 @@ flowchart TD
   does not already allow (`grilling/2.md`, `word_typed.py:68-77`). Unpriced, so not built.
 - **"The task blocks with the line of why" is a stop for his word, not a `blocked` hold.** The
   brainstorm runs only with him at the Mac, during the interview's own hold; task 3 stops the task
-  with the line of why and waits for his "brainstorm" or "interview". A `blocked` hold would need a
+  with the line of why and waits for his "brainstorm again" or "no pick: no seat could start". A `blocked` hold would need a
   seat failure for the role `brainstorm`, which the record's `StandIn.seat` does not take and the
   release before refuses (`src/lem/records/work.py:89-112`), and `lem seat again` reads only
   stand-ins (`seats_again.waiting_seats`). The stop gives him the same: the why, and the way on.
