@@ -64,10 +64,9 @@ def early_answer(path: Path, body: bytes) -> Refusal | None:
         return None
     return Refusal(
         "early-answer",
-        f"{path} is the early read's answer (it holds the key `{EARLY}`), which no review's "
-        "record stands in for: the review after the checks writes its own",
-        "the review after the checks reads the early answer and writes the record as "
-        "prompts/review.md, step 8, says, at the path `lem land read SLUG` names",
+        f"{path} is the early read's answer (it holds the key `{EARLY}`) "
+        "and cannot serve as the review's record",
+        "run `lem land read SLUG` and follow the next step it returns",
     )
 
 
