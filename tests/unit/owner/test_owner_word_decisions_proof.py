@@ -312,6 +312,7 @@ def test_his_no_to_the_criteria_records_only_the_words_his_inbox_reply_gives(
 
 
 GROUP = "Group results by status."
+GROUP_VARIANT = "group results BY status!"
 WITHDRAW = "Remove the padding requirement."
 RESULTS = """## Acceptance criteria
 
@@ -327,7 +328,7 @@ Size: full, because the search results have a new layout.
     [
         ("", None),
         ("", GROUP),
-        ("", "group results BY status!"),
+        ("", GROUP_VARIANT),
         (" Show counts.", f"{GROUP} Show counts."),
     ],
 )
@@ -355,9 +356,19 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
         made.talk.typed(NOW, repeat)
     refused = made.run(capsys, *change, "--words", message)
     assert refused["refusal"]["code"] == "owner-word-typed"
-    assert made.run(capsys, *change, "--words", GROUP)["ok"]
+    proof = GROUP
+    if repeat == GROUP_VARIANT:
+        before = made.raw()
+        for quote in (GROUP, GROUP_VARIANT):
+            refused = made.run(capsys, *change, "--words", quote)
+            assert refused["ok"] is False, refused
+            assert refused["refusal"]["code"] == "owner-word-ambiguous"
+            assert made.raw() == before
+        # The withdrawal identifies one message even when the quote differs in case and end mark.
+        proof = "remove the padding requirement!"
+    assert made.run(capsys, *change, "--words", proof)["ok"]
     answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
-    assert answer["note"] == GROUP
+    assert answer["note"] == proof
     assert answer.get("context") == message
     made.talk.typed(NOW, f"{GROUP} Keep 14 px.")
     retry = made.run(capsys, *change, "--words", GROUP)
@@ -371,7 +382,7 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
         "source": "session",
         "came": "typed",
         "at": answer["at"],
-        "note": GROUP,
+        "note": proof,
     }
     before = before_form(Answer, "context")
     assert (
