@@ -91,7 +91,8 @@ def unread_facts(
     handed = f"; then the handoff, {handoff}" if why in HANDED else ""
     found["read first"] = (
         f"{RECORD_STAGE} in the folder that `lem version` prints as `root`: the record of "
-        f"{slug} does not read, and the session repairs it before any other step{handed}"
+        f"{slug} does not read, and the session repairs it before any other step. "
+        f"After repair, `lem task show {slug}` and `lem decisions list {slug}`{handed}"
     )
     found["record unread"] = said
     return found
@@ -105,7 +106,8 @@ def facts(here: Here, task: Task, phase: str, why: str) -> dict[str, str]:
     if why in HANDED:
         handoff = here.folder(task.slug) / HANDOFF
         found["read first"] = (
-            f"the record, `lem task show {task.slug}`, then the handoff, {handoff}"
+            f"the record, `lem task show {task.slug}` and `lem decisions list {task.slug}`, "
+            f"then the handoff, {handoff}"
         )
     feature = feature_line(here.where.state, task)
     if feature is not None:

@@ -2,9 +2,9 @@
 
 Claude Code takes a PreCompact hook's output as the instructions of the summary, and a
 SessionStart hook's for the source `compact` as context after it (its hooks reference, read
-2026-11-21). The summary is the handoff, under its five headings; after it the session reads its
-task's status, hold and newest state line from `task.json`, and `handoff.md` as it is. Both read
-whole files and wait on no lock: `task.json` is written whole, by a rename.
+2026-11-21). The summary takes the handoff's form. The hook reads whole files and waits on
+no lock. The session runs the commands that give the state and the decisions: a decision can
+change without a new state line.
 """
 
 from lem.hooks import raw, where
@@ -15,10 +15,6 @@ if TYPE_CHECKING:
 
 # The line of `session.md` that names the phase its session opened in (`app.sessions.brief`).
 PHASE = "phase: "
-TRUTH = (
-    "The task's record is the truth; where handoff.md is older than the record, follow the "
-    "record."
-)
 
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
@@ -48,8 +44,11 @@ def instructions(slug: str, phase: str | None) -> str:
     """The summary's form, the handoff's."""
     of = f"task {slug}, phase {phase}" if phase else f"task {slug}"
     return (
-        f"This summary is the handoff of {of}, under five headings: Settled; Open; Next "
-        "step; Failed; Changed files: each file not committed yet with its status, one line "
+        f"Summarize {of} under the headings of handoff.md. Settled: decisions by number "
+        "and local choices with their reasons. Constraints: the limits still in force. "
+        "Open. Next step. Failed: each attempt another agent could repeat and why it failed "
+        "in one sentence, even after a later success. Changed files: each file not "
+        "committed yet with its status, one line "
         "that names the commits of the committed work, or none when the session changed no "
         "file. Link a plan, a record or a commit by path or id; copy none of their text.\n"
     )
@@ -65,9 +64,14 @@ def restored(folder: str) -> str:
         handoff = "none in the task's folder"
     return "\n".join(
         (
-            f"Lem's task {slug}, after the compaction. {TRUTH}",
+            (
+                f"Lem's task {slug}, after the compaction. Run `lem task show {slug}` and "
+                f"`lem decisions list {slug}` before acting on the summary or handoff, even "
+                "with no handoff. Follow the record on every conflict, whatever the dates. "
+                "Keep the other facts even from an older handoff."
+            ),
             "",
-            f"## The task now (`lem task show {slug}` gives the whole record)",
+            "## The task now",
             "",
             newest_state(folder),
             "",

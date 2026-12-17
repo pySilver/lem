@@ -34,6 +34,13 @@ after its runs, and a test on the base that fails on the break makes its line
 `TASK_DIR/breaks/`. The brief names that command and the copy's path, with `TASK_DIR` written out,
 and copies no topic.
 
+Read each worker's report on return and, on recovery, before another start. Take a draft's
+facts too. When another worker could repeat a failed attempt, put it and its cause in Failed
+at once and in that worker's brief, even when a later try worked. Log a decision for the owner
+at once ("A choice in the build"). A local choice of how to run a tool goes with its reason
+into Settled alone. A draft marked `Unfinished` is no result: take the missing report as
+`prompts/session.md` says once the worker has ended.
+
 1. **The tester's run 1, tests first**, before any builder, and only when a code task is "tests
    first": one run for all such tasks. Its brief adds `run 1, tests first` and its report file,
    `reports/tests-first.md`. As it starts, run `lem --repo WORKTREE task span SLUG builder start
@@ -146,16 +153,14 @@ and copies no topic.
      different approach and why it avoids that assumption;
    - *a choice the plan did not see*: "A choice in the build" below. It is not a question for
      the reviewer, and not for the owner.
-   A builder's report lists the decisions it took that the plan did not: write each one into the
-   record, as the next section says, before the next builder starts.
-7. **Go on to "The report"** when every task and each run of the tester has its report. The
-   repair run of `stages/build-repair.md` is one of the tester's runs, and its report one of the
-   tester's reports.
+7. **Go on to "The report"** when every task and each run of the tester has its final report.
+   The repair run of `stages/build-repair.md` needs the tester's result and the replacement
+   line for each refused test, a deleted test too.
 
 ## A choice in the build
 
-There is one path for every decision, of the build and of the plan (`stages/plan.md`, step 5).
-Every decision goes into the task's record through one script, which also puts it on the board:
+Each decision taken for the owner in the build or the plan (`stages/plan.md`, step 5) goes
+into the task's record through one script, which also puts it on the board:
 
 ```bash
 lem --repo WORKTREE decisions log SLUG --what TEXT --chose TEXT --why TEXT --by lead [--undo TEXT]
@@ -196,7 +201,7 @@ there by these steps.
 ## The report
 
 The lead's last act, and also what it does before any other stop. The landing reads this file
-and the state block and nothing else of the build. Write `report.md` in the task directory, whole,
+beside the record and the handoff. Write `report.md` in the task directory, whole,
 each time, each part below under a heading of its name (`## What the owner gets`). A path in it is
 relative to the repository's root, never a path inside the worktree.
 
@@ -240,7 +245,7 @@ relative to the repository's root, never a path inside the worktree.
   tester moved, replaced or deleted, and why; and each test the repair run repaired or deleted,
   and why. Leave the heading out when there is none;
 - **not verified**: what you could not or did not check;
-- **decisions**: each one taken without the owner, with why and what it would take to undo, by
+- **decisions**: each one taken for the owner, with why and what it would take to undo, by
   its number in `lem decisions list SLUG`. Each is in that record before the report;
 - **held**: what the task waits on when its state is `held`: the criteria with the answers that
   flagged them, or the breaker by its number, with its cause in one line. Leave the heading out

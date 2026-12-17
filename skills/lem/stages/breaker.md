@@ -29,9 +29,9 @@ there.
 
 1. **Commit what the task has**, in the worktree: a dropped task's worktree goes, and only its
    branch stays. The command refuses a worktree with work that no commit holds.
-2. **`handoff.md`** in the task directory, whole: what is settled, what is open, the next step, and
-   what was tried and failed, each with its file and line. A fresh agent goes on from it, maybe a
-   week later, and knows nothing else of your context.
+2. **`handoff.md`** in the task directory, whole, in the form of `SKILL_DIR/templates/handoff.md`.
+   Keep the reasons, the limits still in force and each failed attempt with its cause. Give
+   each its file and line. A fresh agent goes on from it, maybe a week later.
 3. **`breaker.md`** in the task directory, in the form of `SKILL_DIR/templates/breaker.md`, which
    says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox opens with its
    case, asks its options by their `A: LABEL` heads and recommends the bold one, then shows the

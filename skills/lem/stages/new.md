@@ -577,6 +577,7 @@ task").
    task directory: the task directory's absolute path
    ```
 
+   When the builder could repeat a failure, add its line from Failed before the start.
    For a ticket or an item somebody else wrote, add `request by: someone else`, as step 6 of "The
    request" says. For a task whose record holds an item of `docs/backlog/` (`backlog_item` in `lem
    task show SLUG`), add `item: PATH` with that path, even when his Keep wrote it untracked in
@@ -598,7 +599,9 @@ task").
 
    Steps 1 and 2 come at step 5 of "The request", then
    its steps 7 and 8: its builder starts as `stages/start.md` says, after the move to `building`.
-3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of eight lines
+3. **When it stops**, take any repeatable failure from the reply into Failed at once, and a
+   local choice with its reason into Settled, even on a return to the standard track.
+   Run `lem task span SLUG small end`. Its reply is its report, of eight lines
    at most and a bullet after them for each defect it called under the bar, and you write
    `report.md` in the task directory from it word for word, but for its line of pictures: each
    picture it names goes in as a paragraph of its own, its link and its caption under it

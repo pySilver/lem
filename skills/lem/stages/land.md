@@ -13,8 +13,8 @@ takes it (`stages/land-owner.md`). This session reads no diff and lands no other
 A task on the fast track lands by seven steps and no more: `start`, `base`, `checks`, the review at
 its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
 once, in the checks. The review's read of the change and the draft of the page start with each run
-of the checks, and once the run passed the review only judges what its tests printed (step 4,
-"The early work"). Its criterion is `criteria.md` in the task directory, which
+of the checks. When the early read holds, the review after a pass only judges what the tests
+printed (step 4, "The early work"). Its criterion is `criteria.md` in the task directory, which
 the steps read in the place of a plan: a step's word "the plan" means that file.
 
 A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`) land with what
@@ -186,10 +186,10 @@ last run that passed.
    the task's lock, it publishes two briefs in the run's own folder, `early/RUN/` of the task
    directory, RUN being the run's id (`run` of its result), and its `next` starts two agents at
    once:
-   - the early read: `spawn-builder` with the one line of the review agent of step 5, and under it
-     the task's slug, its worktree, its task directory and the path of the early read's brief
-     (`early/RUN/read-DIGEST.json`). It reads the change by `prompts/review.md` while the checks
-     run, in a clone of its own, and writes its answer at `early/RUN/review.json`;
+   - the early read: `spawn-builder` with the message of step 5, its limits too, and the early
+     read's brief as the path (`early/RUN/read-DIGEST.json`). It reads the change by
+     `prompts/review.md` while the checks run, in a clone of its own, and writes its answer
+     at `early/RUN/review.json`;
    - the early page: `spawn-builder` with the brief at the end of this file, the job "the early
      page", and as its path the early page's brief (`early/RUN/page-DIGEST.json`). It drafts the
      page into `early/RUN/draft/`, and writes `done` there last.
@@ -238,6 +238,11 @@ last run that passed.
      review agent, a fresh one: `spawn-builder` with one line,
      ``Read `skills/lem/prompts/review.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.``,
      and under it the task's slug, its worktree, its task directory and the path of the brief.
+     At each start, the early read too, check the review agent's model and effort. When the
+     task limits the review, add one line to that message: `Review limits:` with just the
+     profile, model, effort and coverage that apply now. The request and plan can predate
+     the choice. Give no private reason, handoff or builder's reasoning. The reviewer checks
+     an early answer against these limits before it takes it.
      That agent changes nothing. It runs the review, confirms each finding against the code, writes
      `reviews/review-N.md` and the record at the brief's `record` (`reviews/review-N.json`), naming
      the brief's `tip`, and replies with their paths. It records nothing: when it replies, you run
@@ -366,7 +371,8 @@ last run that passed.
    full path. Write them from `report.md` and the file of the newest review of the change that a
    source answered (its `review-N.json` names one in `answered`), never a silent attempt's: it
    carries each should of the rounds before it that is still left. Add the shoulds of a read of a
-   resolution after it.
+   resolution after it. Keep local choices of how to run a tool and their reasons out of
+   the notes on both tracks, from the first proposal on.
    The fast track's notes are the should findings the review left, one line each with its file
    and its bar call, or the one word `none`, with no line for a should whose finding `--fixed` or
    `--seen` recorded (step 5): it is not left open, and the pull request gives its line under
@@ -381,7 +387,7 @@ last run that passed.
    the standard track, says that the item stays, and why, as the journal's line of
    `lem task keep-item` gives it. Every other request's notes have these headings, each holding
    what is true of this task or the one word `none`:
-   - `## Decisions`: what the record of the task's decisions does not hold, one line each: what
+   - `## Decisions`: only decisions for the owner that the record lacks, one line each: what
      came up, what was chosen, and why in a few words. The lead's call on whether the task is
      careful, with its sentence of why, is one of them. Do not copy the record: the step puts
      each of its decisions into the text by itself.
@@ -607,6 +613,7 @@ task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
+failed: only when this builder could repeat an attempt, its line from Failed
 owner's words: for the owner's repair at the merge only, his words of what to repair, as `lem land repair` gives them
 mockup: for each job but the explainer page and the early page, when the line `The approved mockup:` of `directions.md` in the task directory names a version, that version's absolute path (`TASK_DIR/mockup-N.html`); else no such line
 request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells

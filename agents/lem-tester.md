@@ -196,7 +196,8 @@ and a builder of the landing that writes a test read them here, by this part's n
 
 ## Your report
 
-Your last act is the report file your brief names, in this form:
+Start the report your brief names at the first fact of the builder's rule 8. Keep the draft
+`Unfinished` until your last act: finish it with those facts and the results below.
 
 - what you did, in three lines;
 - the tests, criterion by criterion: its line as the plan takes it (`- test: `COMMAND` in `FILE``,

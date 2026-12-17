@@ -1,5 +1,6 @@
 """The form of `handoff.md` (`templates/handoff.md`): the line `task: SLUG · from PHASE ·
-written: TIME`, then the five parts, each with words under its heading.
+written: TIME`, then the five required parts, each with words under its heading. A handoff
+without Constraints still reads.
 
 A comment is no part of the form: it is left out before the read. A line of a code block is a
 line of its part and never a heading, and a block that never closes is refused, since each line

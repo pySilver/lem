@@ -1,23 +1,24 @@
 task: SLUG · from PHASE · written: YYYY-MM-DDTHH:MMZ
 
 <!--
-The handoff of a task's session: what the agent that leaves knows and the next one needs. Four
-readers share this form: the fresh agent of the next phase, the fresh agent of the same phase
-after the owner's "hand off" (`lem session next SLUG --same`), the summary of a compaction (the
-PreCompact hook gives it these five headings) and `lem task resume`. A fresh agent reads the record first (`lem task show SLUG`), then this file: the task's
-state block is the truth; this file says how the work stands inside it, and a reader follows the
-state where this file is older. Inside a phase, "Next step" is the step the fresh agent takes
-first (in the landing, `lem land next SLUG`), and "Open" names each span the record still has
-open, that its builder ended and the commit it left. Link a plan, a record or a commit by its
-path or its id, and copy none of their text. PHASE is shape, build, land or fast,
-the phase that ends, or for a hand-over inside a phase the phase the task is in; the time is UTC.
-`lem session handoff SLUG --check` refuses a file without each part, and `lem session next` checks
-it before it opens the next session. Remove these comments, and replace each line in capitals.
+The task's session keeps this file whole, with the reasons, limits still in force and failed
+attempts the next agent needs. On recovery read `lem task show SLUG` and `lem decisions list SLUG`
+first. The record wins every conflict, whatever the dates. Inside a phase, "Next step" is the
+step the fresh agent takes first (in the landing, `lem land next SLUG`). In "Open" name each
+open span. At a hand-over say that its builder ended and give the commit it left.
+Link a plan, a record or a commit by path or id, and copy none of their text. PHASE is shape,
+build, land or fast, the phase you are in or the one that ends. Give the time now in UTC.
+`lem session handoff SLUG --check` and `lem session next` accept an older form without Constraints.
+Remove these comments, and replace each line in capitals. Write "none" for an empty part.
 -->
 
 ## Settled
 
-- WHAT IS DECIDED OR DONE, ONE ITEM EACH, WITH ITS PATH, ITS RECORD OR ITS COMMIT.
+- WHAT IS DECIDED OR DONE, BY PATH, DECISION NUMBER OR COMMIT. GIVE A LOCAL CHOICE WITH ITS REASON.
+
+## Constraints
+
+- EACH LIMIT STILL IN FORCE, IN ONE LINE.
 
 ## Open
 
@@ -29,7 +30,7 @@ THE ONE STEP THE NEXT AGENT TAKES FIRST.
 
 ## Failed
 
-- WHAT WAS TRIED AND DID NOT WORK, AND WHY, ONE ITEM EACH, OR "none".
+- EACH ATTEMPT ANOTHER AGENT COULD REPEAT AND WHY IT FAILED, TOGETHER IN THE FIRST SENTENCE.
 
 ## Changed files
 
