@@ -210,3 +210,76 @@ holds its task.
   path, not a person at the keyboard.
 - The persona read in a Codex here thread runs on the thread's own model, since its line names no
   seat (`lem cast run-dir` gives `seat: null`); no test reads it.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed it (seat
+  `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`, this machine's choice).
+- Defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed it.
+- Different families.
+
+The say-back agreed with the criteria and the code, so there is no question 1. The list:
+
+2. **Does a session line alone prove that a thread took the here task?** Design choice.
+   - Repaired at the cause for the pane move (e2ea6fd52): `hooks/here.py`, `names`, matches the
+     open's `pane_id` token, as `seen.side_of` does.
+   - Open: a stop between `sessions.append` and `log.reached` in `opening_here.opened_here`.
+     `log.reached` waits for `task.lock`. Then the owner's click on the board can open B
+     (`board/acts/going.py`, `gone_to`), and A's line still lets a later Yes in A prove B's
+     criteria (`word_typed.recorded`). The reviewer traced this in code and did not test it live.
+   - The defender's position: the input is not realistic, and A is the thread where he chose here
+     for this task. A check of each line against the carrier open would be an addition, unpriced.
+   - Step 5 of `stages/plan.md` takes it.
+3. **Do the interview's own decisions need the shape's thread?** Design choice.
+   - Repaired (e2ea6fd52, root): `Act.held` binds his yes or No to the criteria and his answers
+     to the talk's questions to the session that holds the task.
+   - Open: `interview.md` step 2 logs his careful answer by `lem decisions log --by owner`, and
+     `decisions/owner_word.act_of` gives it the same unmarked act as the open's decisions, which
+     `new.md` steps 2, 3 and 5 log from his session of no task.
+   - Step 5 takes it.
+4. **How does a thread Lem cannot read reach the fallback of criterion 2, step 3?** Design
+   choice.
+   - Repaired (e2ea6fd52): the story names the refusals and which step meets them first.
+   - Open: a thread whose first turn `codex_start.typed_first` cannot attest fails at step 4 of
+     "Open the task" with `talk-from`, and that step has no route to step 5's open with
+     `--why new`.
+   - Step 5 takes it.
+5. **What binds the rollout to the pane under Codex's shared daemon?** Settled: the open refuses
+   a thread of the daemon (`codex-daemon`), by the mailbox recipe's `is_codex_daemon`. The
+   reviewer called it a layer over the decision that the pane comes from the environment
+   (`terminal_agterm.AgtermTerminal.here`, `opening_here.caller_of`). Settled by the two, not
+   checked by the review.
+6. **What does task 3 check?** Design choice.
+   - Repaired (e2ea6fd52): it now checks the shared pending ask, a talk answer, the daemon
+     refusal and the release.
+   - Open: `lem criteria approve` needs `--file`. The fallback check stops at the refusal. The
+     task stays in `shaping` after the approval until `start.md` step 3, so `lem session next`
+     refuses the same phase before then.
+   - Step 5 takes it.
+7. **Which model line does a mixed-agent caller see?** Settled at the cause: the plan drops the
+   change to `shape_place.py`, so a Codex caller sees the plain line, as any caller whose
+   transcript does not read sees it today. Settled by the two, not checked by the review.
+
+Mechanisms that repairs added:
+
+- `hooks/here.py` token match: at the cause, on existing code (`seen.side_of`).
+- `Act.held`: at the cause. It changes the decision "the proof rule narrows only for the criteria"
+  and rests on criterion 2.
+- The `codex-daemon` refusal: a layer over the decision that the pane comes from the environment.
+  It rests on existing code (`opening_here.caller_of`) and on the mailbox recipe's
+  `is_codex_daemon`.
+
+Raised, not argued: none.
+
+Unpriced additions: a check that each `sessions.jsonl` line of a here task matches the carrier
+open's agterm session (question 2), which neither side priced.
+
+What changed in the plan:
+
+- Task 1: the daemon refusal; the harness bullet; no change to `shape_place.py`.
+- Task 2: `Act.held`, the hook's token match, and their tests.
+- Task 3: rewritten.
+- "The story": the failure paragraphs.
+- "Decisions of the plan": four decisions changed or added.
