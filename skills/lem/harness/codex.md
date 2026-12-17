@@ -230,6 +230,9 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
   and a Codex shell seat cannot hold that. Skip the nap, and log the missing capability.
 - **The session's transcript**: `lem session talk` reads this thread's rollout. When Lem cannot
   tell who typed the first turn, ask the owner to say his request again in this session.
+- **A here shape** reads `CODEX_THREAD_ID`'s rollout and refuses the shared daemon's threads
+  (`codex-daemon`), which carry another pane's agterm ids: start `codex --no-daemon`. A refused
+  task opens its own session.
 - **Compaction**: Codex decides when. It shows no PreCompact output. In the task's session,
   keep the handoff as `SKILL.md` says when a choice, limit or failure calls for it. After
   compaction SessionStart gives the newest state and the handoff when present.
