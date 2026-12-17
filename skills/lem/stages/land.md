@@ -509,8 +509,9 @@ last run that passed.
      follow it. His Repair at that call, typed here or in his Inbox, is there too: one builder
      and one review round of the repair, with no question to him about them.
 
-   A first line with no verdict is refused: start the agent once more on the same brief. On a moved
-   base, so is a second line with no call on the move, or a call with no sentence of why. On a base
+   A first line with no verdict is refused: start the agent once more on the same brief, after the
+   seat check of `ask-merger`, which takes a fresh dispatch when the merger's seat changed. On a
+   moved base, so is a second line with no call on the move, or a call with no sentence of why. On a base
    that did not move, a second answer of that brief with no verdict is recorded as a read that calls
    the owner, with no verdict whatever a lower line of it says, and a `why` that names the verdict
    of that line, if any: "Waits for you" shows "Read the merge review", you start no merge agent
