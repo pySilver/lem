@@ -22,7 +22,7 @@ from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.model.decisions.words import spaced
-from lem.model.owner.sentences import folded, sentences
+from lem.model.owner.sentences import sentences
 from lem.records.base import Frozen
 from lem.records.questions import Answer
 
@@ -31,6 +31,19 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator import Plannotator
     from lem.records.record import Record
+
+
+def parts(message: str) -> list[str]:
+    """Keep the sentences and the spaces between them as the owner typed them.
+    The proof alone ignores case, spacing and end marks."""
+    pieces: list[str] = []
+    end = 0
+    for sentence in sentences(message):
+        start = message.index(sentence, end)
+        pieces.extend((message[end:start], sentence))
+        end = start + len(sentence)
+    pieces.append(message[end:])
+    return pieces
 
 
 class Note(Frozen, frozen=True, kw_only=True):
@@ -46,25 +59,19 @@ class Note(Frozen, frozen=True, kw_only=True):
             return None
         if len(self.messages) == 1:
             return self.messages[0]
-        parts = {message: self.parts(message) for message in self.messages}
-        full = max(parts, key=lambda message: len(parts[message]))
-        for repeat in parts.values():
-            remaining = iter(parts[full])
-            if not all(sentence in remaining for sentence in repeat):
+        matches = {message: parts(message) for message in self.messages}
+        full = max(matches, key=len)
+        for repeat in matches.values():
+            remaining = iter(matches[full])
+            if not all(piece in remaining for piece in repeat):
                 raise errors.Refusal(
                     "owner-word-ambiguous",
-                    "the same sentence occurs in different notes from the owner on the criteria",
-                    "confirm any conflicting choices with the owner, then give --words a "
-                    "whole sentence that identifies the full correction",
+                    "the quote matches different notes from the owner on the criteria",
+                    "confirm any conflict with the owner and quote a sentence unique to "
+                    "the full correction. If none exists, ask the owner to restate the "
+                    "whole correction in one new sentence and give it to --words",
                 )
         return full
-
-    def parts(self, message: str) -> tuple[str, ...]:
-        """Compare repeats of the proof as the proof itself compares."""
-        proof = folded(self.quote)
-        return tuple(
-            self.quote if folded(line) == proof else line for line in sentences(message)
-        )
 
 
 def checked(words: str | Note) -> Note:

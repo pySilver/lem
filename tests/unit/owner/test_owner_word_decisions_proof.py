@@ -413,6 +413,72 @@ def test_a_shared_sentence_cannot_choose_between_different_corrections(
     assert answer["context"] == correction
 
 
+SAVE = 'Label the button "SAVE".'
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (f"{SAVE} {WITHDRAW}", 'Label the button "Save".'),
+        (SAVE, 'Label the button "SAVE"?'),
+        (SAVE, 'Label  the button "SAVE".'),
+        (f"{SAVE} {WITHDRAW}", f"{SAVE}  {WITHDRAW}"),
+        (f"{SAVE} {SAVE} {WITHDRAW}", f'{SAVE} Label the button "Save".'),
+    ],
+)
+def test_a_folded_proof_cannot_choose_the_owners_correction(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    first: str,
+    second: str,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    made.talk.typed(AFTER, first)
+    made.talk.typed(NOW, second)
+    ask = world.ask_of(made.checkout)
+    assert ask.criteria is not None
+    change = (
+        *("criteria", "change", SLUG, "--typed"),
+        *("--question", ask.criteria.question, "--source", "typed", "--words"),
+    )
+    before = made.raw()
+    refused = made.run(capsys, *change, SAVE)
+    assert refused["ok"] is False, refused
+    assert refused["refusal"]["code"] == "owner-word-ambiguous"
+    assert made.raw() == before
+
+    correction = 'Use the label "Save" and remove the padding requirement.'
+    made.talk.typed(NOW, correction)
+    assert made.run(capsys, *change, correction.lower().rstrip("."))["ok"]
+    retry = made.run(capsys, *change, SAVE)
+    assert retry["result"]["recorded"] is False
+    answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert answer["context"] == correction
+
+
+def test_an_exact_repeat_keeps_the_literal_label_through_the_rewrite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    label = 'Use the label "Save  now".'
+    correction = f"{label} {WITHDRAW} {label}"
+    made.talk.typed(AFTER, correction)
+    made.talk.typed(NOW, f"{label} {label}")
+    said = made.run(capsys, "criteria", "change", SLUG, "--typed", "--words", label)
+    assert said["result"]["answer"]["context"] == correction
+    draft = tmp_path / "criteria-change.md"
+    draft.write_text(
+        RESULTS.replace("A result has 14 px of padding above and below it.", label)
+    )
+    changed = made.run(
+        capsys, "criteria", "change", SLUG, "--file", str(draft), "--words", correction
+    )
+    assert changed["result"]["words"] == correction
+    pairs = made.run(capsys, "criteria", "change", SLUG, "--pairs")
+    assert pairs["result"]["words"] == correction
+
+
 @pytest.mark.parametrize("quote", [GROUP, WITHDRAW])
 def test_his_inbox_no_keeps_the_note_and_body_of_only_the_matching_reply(
     tmp_path: Path,

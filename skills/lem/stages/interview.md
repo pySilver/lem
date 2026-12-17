@@ -525,9 +525,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       came from, and the proof of his word that place gives (`ask-owner`). Quote one whole
       sentence he typed or wrote on the page. In the Inbox, quote one note or one whole
       sentence from his answer or the reply body, even when both carry changes.
-      If Lem refuses a sentence that several messages share (`owner-word-ambiguous`),
-      read those messages. Confirm any open choice through `ask-owner` before you
-      quote a sentence that identifies his full correction.
+      On `owner-word-ambiguous`, read the matching messages. Quote a sentence
+      unique to his full correction. Case, spaces and end marks alone cannot
+      identify it. If the choice is open or no sentence identifies it, use
+      `ask-owner` to get his whole correction, withdrawals too, in one sentence
+      with distinct words. Quote that sentence.
       For parts 2 and 3, read his typed message in `answer.context` even if he repeated
       only part of it, all his notes on the page, or his answer and the body of that
       same Inbox reply together. On a restart, recover
@@ -543,7 +545,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       his words once to `directions.md`, naming the choice he replaces or withdraws. Do this
       on a restart too. Carry the change into `task.md` (outcome and "done when"), the criteria
       and their examples. What he withdrew binds nobody even where the mockup shows it. What he
-      did not mention stands.
+      did not mention stands. When spaces in a label matter, spell out their count
+      in the criterion: a change of spaces alone reads as the same criterion.
       Write the whole file, `criteria.md` with that change and no test line, as
       `criteria-change.md` in the task directory.
    3. **The change**: `lem criteria change SLUG --file TASK_DIR/criteria-change.md --words "HIS
