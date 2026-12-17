@@ -38,6 +38,7 @@ from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.decisions import Taken
 from lem.records.holds import BreakerHold
 from lem.records.questions import Answer
+from lem.store import tasks
 from unit.asks import pages, world
 from unit.asks.test_moved_ask import CELL, FORM
 from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
@@ -322,6 +323,21 @@ Size: full, because the search results have a new layout.
 """
 
 
+def assert_ambiguous(
+    made: Shaped,
+    capsys: pytest.CaptureFixture[str],
+    change: tuple[str, ...],
+    *quotes: str,
+) -> None:
+    record = world.folder_of(made.checkout) / tasks.RECORD
+    before = record.read_bytes()
+    for quote in quotes:
+        refused = made.run(capsys, *change, "--words", quote)
+        assert refused["ok"] is False, refused
+        assert refused["refusal"]["code"] == "owner-word-ambiguous"
+        assert record.read_bytes() == before
+
+
 @pytest.mark.parametrize("bound", [True, False])
 @pytest.mark.parametrize(
     ("extra", "repeat"),
@@ -358,14 +374,12 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
     assert refused["refusal"]["code"] == "owner-word-typed"
     proof = GROUP
     if repeat == GROUP_VARIANT:
-        before = made.raw()
-        for quote in (GROUP, GROUP_VARIANT):
-            refused = made.run(capsys, *change, "--words", quote)
-            assert refused["ok"] is False, refused
-            assert refused["refusal"]["code"] == "owner-word-ambiguous"
-            assert made.raw() == before
+        assert_ambiguous(made, capsys, change, GROUP, GROUP_VARIANT)
         # The withdrawal identifies one message even when the quote differs in case and end mark.
         proof = "remove the padding requirement!"
+    elif extra:
+        assert_ambiguous(made, capsys, change, GROUP, extra.strip())
+        proof = WITHDRAW
     assert made.run(capsys, *change, "--words", proof)["ok"]
     answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
     assert answer["note"] == proof
@@ -508,7 +522,11 @@ def test_an_exact_repeat_keeps_the_literal_label_through_the_rewrite(
     correction = f"{label} {WITHDRAW} {label}"
     made.talk.typed(AFTER, correction)
     made.talk.typed(NOW, f"{label} {label}")
-    said = made.run(capsys, "criteria", "change", SLUG, "--typed", "--words", label)
+    change = ("criteria", "change", SLUG, "--typed")
+    assert_ambiguous(made, capsys, change, label)
+    said = made.run(capsys, *change, "--words", WITHDRAW)
+    assert said["ok"], said
+    assert said["result"]["answer"]["note"] == WITHDRAW
     assert said["result"]["answer"]["context"] == correction
     draft = tmp_path / "criteria-change.md"
     draft.write_text(
