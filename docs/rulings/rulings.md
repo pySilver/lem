@@ -13,6 +13,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Lem is for experienced developers, and every change is measured against that.** Its user is a
   senior developer with little attention to give, never a business reader: "Lem should not make
   simple things complicated". (2026-11-16)
+- **For each agent or instruction Lem requires, ask what failure it prevents with the models
+  in use today.** Compare real tasks with and without it. Measure elapsed time, tokens, defects,
+  repair rounds and how often the owner has to step in. (2026-12-17)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
 - **One Lem for one repository; across the repositories of the Mac, only the scan, the wait for
