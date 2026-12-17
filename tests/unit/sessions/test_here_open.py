@@ -8,6 +8,13 @@ cannot take the same session (criterion 2). Lem 0.4.29 reads the record the open
 his session as the task's, and this release reads each record 0.4.29 wrote (criterion 8, the
 two-release rule of AGENTS.md). Each read of his session finds the pane of the shape where
 agterm moved it, by the pane's stable token.
+
+A Codex CLI thread takes the shape as his Claude Code session does
+(`docs/plans/2026-12-17-codex-here-interview.md`, task 1; criteria 1 and 2): the open puts his
+thread on record by `CODEX_THREAD_ID` and its one root CLI rollout, and refuses a thread whose
+commands Codex's shared daemon runs, since they carry the agterm ids of the pane that started
+the daemon. The open reads the command line of its nearest `codex` ancestor through
+`codex_start.nearest_codex`, which these cases give in place of the process tree.
 """
 
 import contextlib
@@ -17,6 +24,7 @@ import msgspec
 import pytest
 
 from fakes.records import MOMENT
+from lem.adapters import codex_start
 from lem.app.sessions import acts, closing, listing, log, opening_here, waking
 from lem.kernel.errors import Refusal
 from lem.records.base import Moment, Tagged
@@ -42,6 +50,14 @@ if TYPE_CHECKING:
 OTHER = "export-notes"
 # The stable token agterm gives the pane of his shape (`AGTERM_PANE_ID`).
 SHAPE_PANE = "7F3A9C2E-0B1D-4E8F-9A6C-5D2B1E0F4A37"
+# His Codex CLI thread (`CODEX_THREAD_ID`), and the thread that started it, for a child thread.
+THREAD = "019b2c4d-7e10-7a3f-9c21-00000000beef"
+PARENT = "019b2c4d-7e10-7a3f-9c21-00000000cafe"
+# The command line of the open's nearest `codex` ancestor: the CLI he started with no daemon,
+# and Codex's shared daemon, the subcommand `app-server`.
+CLI = ("/opt/homebrew/bin/codex", "--no-daemon")
+DAEMON = ("/opt/homebrew/bin/codex", "app-server")
+NEW = f"the task opens in a session of its own: lem session open {SLUG} --why new"
 
 
 class OpenOf0429(Tagged, tag="open", frozen=True, kw_only=True):
@@ -207,3 +223,120 @@ def test_a_shape_typed_in_the_right_pane_is_read_where_agterm_moves_its_terminal
     assert (woken.woke, woken.session) == (True, CALLER.id)
     assert terminal.sent == [(CALLER.id, f"lem: {SLUG} owner", "left")]
     assert terminal.openings == []
+
+
+def rollout_of(tmp_path: Path) -> Path:
+    """The rollout Codex keeps of his thread under `CODEX_HOME`."""
+    day = tmp_path / "codex" / "sessions" / "2026" / "12" / "17"
+    return day / f"rollout-2026-12-17T21-10-00-{THREAD}.jsonl"
+
+
+def codex_environ(tmp_path: Path, pane: Side, **header: str) -> dict[str, str]:
+    """His Codex CLI thread in `pane`, whose stable token is SHAPE_PANE, with no Claude Code
+    session id; its rollout's first record names a root thread he started in the CLI, with
+    `header` over it."""
+    rollout = rollout_of(tmp_path)
+    rollout.parent.mkdir(parents=True, exist_ok=True)
+    meta = {"id": THREAD, "source": "cli", "thread_source": "user", **header}
+    row = {
+        "timestamp": "2026-12-17T21:10:00.000Z",
+        "type": "session_meta",
+        "payload": meta,
+    }
+    rollout.write_bytes(msgspec.json.encode(row) + b"\n")
+    return {
+        "HOME": str(tmp_path),
+        "CODEX_HOME": str(tmp_path / "codex"),
+        "CODEX_THREAD_ID": THREAD,
+        "AGTERM_PANE": pane,
+        "AGTERM_PANE_ID": SHAPE_PANE,
+    }
+
+
+def ancestor(monkeypatch: pytest.MonkeyPatch, command: tuple[str, ...] | None) -> None:
+    """The command line of the open's nearest `codex` ancestor; None for a process tree that
+    names no `codex`."""
+    monkeypatch.setattr(codex_start, "nearest_codex", lambda: command, raising=False)
+
+
+def test_a_codex_thread_takes_the_shape_here_and_keeps_its_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 1: `lem session open SLUG --why here` from his Codex CLI thread puts the
+    thread on record as the task's session for its shape: a line of `sessions.jsonl` with
+    `agent: codex`, the thread's id under `claude` and its rollout, and the here open act of
+    his pane with its token. It launches nothing and renames nothing."""
+    here = workspace(tmp_path, Panes(shape="right", other=SHELL))
+    made(here, SLUG, status="shaping")
+    ancestor(monkeypatch, CLI)
+    opened = opening_here.opened_here(
+        here, SLUG, codex_environ(tmp_path, "right"), MOMENT
+    )
+    rollout = str(rollout_of(tmp_path))
+    assert (opened.session, opened.claude, opened.transcript) == (
+        CALLER.id,
+        THREAD,
+        rollout,
+    )
+    folder = here.folder(SLUG)
+    lines = sessions.read(folder)
+    assert [
+        (one.agent, one.claude, one.transcript, one.pane, one.source, one.seat)
+        for one in lines
+    ] == [("codex", THREAD, rollout, CALLER.id, "startup", None)]
+    newest = log.newest_open(log.read(folder))
+    assert newest is not None
+    assert (newest.session, newest.why, newest.phase, newest.pane, newest.pane_id) == (
+        CALLER.id,
+        "here",
+        "shape",
+        "right",
+        SHAPE_PANE,
+    )
+    terminal = here.ports.terminal
+    assert isinstance(terminal, LookingTerminal)
+    assert (terminal.openings, terminal.renamed) == ([], [])
+
+
+def test_a_codex_thread_lem_cannot_tie_to_his_pane_opens_the_task_in_its_own_session(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 2, step 3: a child thread, a thread of `codex exec`, a thread whose rollout
+    Lem cannot find, a thread that Codex's shared daemon runs, and one under no `codex` process
+    are refused with the fix that opens the task in a session of its own, and write nothing;
+    then the same thread opens the shape, run by the CLI he started."""
+    here = workspace(tmp_path, Panes(shape="left", other=SHELL))
+    made(here, SLUG, status="shaping")
+    folder = here.folder(SLUG)
+    assert here.home is not None
+    worlds: dict[str, tuple[dict[str, str], tuple[str, ...] | None, bool]] = {
+        "a child thread": ({"parent_thread_id": PARENT}, CLI, True),
+        "a thread of codex exec": ({"source": "exec"}, CLI, True),
+        "no rollout": ({}, CLI, False),
+        "the shared daemon": ({}, DAEMON, True),
+        "no codex process": ({}, None, True),
+    }
+    codes: dict[str, str] = {}
+    for name, (header, command, kept) in worlds.items():
+        environ = codex_environ(tmp_path, "left", **header)
+        if not kept:
+            rollout_of(tmp_path).unlink()
+        ancestor(monkeypatch, command)
+        with pytest.raises(Refusal) as refused:
+            opening_here.opened_here(here, SLUG, environ, MOMENT)
+        codes[name] = refused.value.code
+        assert refused.value.fix == NEW, name
+        assert (sessions.read(folder), log.read(folder)) == ((), ()), name
+        assert not (folder / "session.md").exists(), name
+        assert not (here.home / "here" / CALLER.id).exists(), name
+    del codes["no codex process"]
+    assert codes == {
+        "a child thread": "no-transcript",
+        "a thread of codex exec": "no-transcript",
+        "no rollout": "no-transcript",
+        "the shared daemon": "codex-daemon",
+    }
+    ancestor(monkeypatch, CLI)
+    environ = codex_environ(tmp_path, "left")
+    opened = opening_here.opened_here(here, SLUG, environ, WOKEN)
+    assert (opened.session, opened.claude) == (CALLER.id, THREAD)

@@ -21,6 +21,7 @@ learned.md`, task 4; criterion 1): a decision would clear the breaker's hold and
 go on, so `lem decisions log` refuses it, the stop stands, and the fix is `lem task again`. On the
 code before that change the decision is logged and the hold is cleared."""
 
+import json
 import shlex
 from datetime import timedelta
 from functools import partial
@@ -33,6 +34,7 @@ from lem.app.asks import explained, page_took, put, recorded
 from lem.app.asks.took_out import PageEnd
 from lem.app.decisions.writing import updated
 from lem.app.tasks import shown_answer
+from lem.cli import lazy
 from lem.model.landing import merge_decided
 from lem.model.task import repairs
 from lem.ports.plannotator_inbox import Message
@@ -995,3 +997,63 @@ def test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them(
     answer = world.ask_of(made.checkout).questions[1].answer
     assert answer is not None
     assert answer.words == HIS_WORDS
+
+
+CAREFUL = "Careful."
+
+
+def ran(
+    capsys: pytest.CaptureFixture[str], checkout: Path, *argv: str
+) -> tuple[int, str | None]:
+    """The exit code of `lem --repo CHECKOUT ARGV` in this process, and the code of its
+    refusal; None when it refused nothing."""
+    code = lazy.main(["--repo", str(checkout), *argv])
+    out = capsys.readouterr().out
+    refusal = json.loads(out).get("refusal") if out else None
+    return code, refusal["code"] if isinstance(refusal, dict) else None
+
+
+def test_an_interview_decision_logged_with_task_session_needs_the_session_of_its_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`docs/plans/2026-12-17-codex-here-interview.md`, task 2: `lem decisions log --by owner
+    --task-session` logs a decision of the interview, which only the session that holds the
+    task proves. His "Careful." typed in a session of no task proves no such decision, and none
+    is logged; the same words prove a decision of the open logged with no switch, as today; and
+    in the session that holds the task they prove the decision of the interview."""
+    from lem.records.decisions import Taken
+
+    made = shaped(tmp_path, monkeypatch)
+    world.task(made.checkout)
+    monkeypatch.delenv("LEM_TASK")
+    made.talk.marked(BEFORE - timedelta(minutes=30), "startup", None)
+    made.talk.typed(AFTER, CAREFUL)
+    interview = (
+        *("decisions", "log", SLUG, "--by", "owner", "--typed", CAREFUL),
+        *("--what", "whether the task is careful", "--chose", "careful"),
+        *("--why", "his answer to the interview", "--task-session"),
+    )
+    opening = (
+        *("decisions", "log", SLUG, "--by", "owner", "--typed", CAREFUL),
+        *("--what", "where the shape runs", "--chose", "here", "--why", "his answer"),
+    )
+    found = {
+        "the interview's, from a session of no task": ran(
+            capsys, made.checkout, *interview
+        ),
+        "the open's, from a session of no task": ran(capsys, made.checkout, *opening),
+    }
+    monkeypatch.setenv("LEM_TASK", SLUG)
+    found["the interview's, from the task's session"] = ran(
+        capsys, made.checkout, *interview
+    )
+    assert found == {
+        "the interview's, from a session of no task": (1, "owner-word-no-task"),
+        "the open's, from a session of no task": (0, None),
+        "the interview's, from the task's session": (0, None),
+    }
+    taken = [one for one in made.record().task.decisions if isinstance(one, Taken)]
+    assert [one.what for one in taken] == [
+        "where the shape runs",
+        "whether the task is careful",
+    ]
