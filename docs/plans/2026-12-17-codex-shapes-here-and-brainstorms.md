@@ -231,14 +231,17 @@ flowchart TD
    - `skills/lem/stages/brainstorm.md`, step 3, "No start" (`null` fallback, or the fallback failed
      too): close what is left of the companion, log `lem decisions log SLUG --by lem --what "the
      brainstorm's seat" --chose "no brainstorm ran" --why "WHY"`, as today; then, in place of "The
-     interview goes on here", mark this session as waiting (`mark-waiting`) and ask one line
-     through `ask-owner`: "No brainstorm can run for SLUG: WHY. Brainstorm again, or the
-     interview with no brainstorm? (brainstorm again / no pick: no seat could start)". The two
-     labels are the decisions' own `--chose` words, so that his pick in the Inbox, after the line
-     moved there, proves the decision with `--reply ID` (`SKILL.md`, "His word carries its proof":
-     with `--reply`, a decision's `--chose` is the option he picked, as its label says;
-     `word_reply.choice`; the gate's pick on question 10). The task waits for his answer, the last
-     text of the turn. Each answer is a decision of the record, so that a session after a
+     interview goes on here", ask one question through `ask-owner`, a choice of two options in
+     one `:::question` block: "No brainstorm can run for SLUG: WHY. Brainstorm again, or the
+     interview with no brainstorm?", with the options `brainstorm again` and `no pick: no seat
+     could start`. A choice is a page (`model/asks/kind.py:kind_of`), which in a talk goes to the
+     task's thread in his Inbox at once and shows over this session (`model/asks/place.py`), so
+     `ask-owner` marks the session as waiting. The two labels are the decisions' own `--chose`
+     words, so that his pick of an option on that page proves the decision with `--reply ID`
+     (`SKILL.md`, "His word carries its proof": with `--reply`, a decision's `--chose` is the
+     option he picked, as its label says; `word_reply.choice`; the gate's pick on question 10, its
+     words corrected by the brief check of question 4's panel: a choice is a page, not a line that
+     moves). The task waits for his answer, the last text of the turn. Each answer is a decision of the record, so that a session after a
      compaction reads where it stands from `lem decisions list SLUG` alone (plan talk, question
      10), proved by `--typed "SENTENCE"` for his words typed here or `--reply ID` for his Inbox
      reply:
@@ -308,7 +311,7 @@ flowchart TD
      `live-check.md` keeps which command refused and its `code` (criterion 2).
    - **The seat that fails**: with the seat on an unknown model, the start read finds the error and
      the fallback `claude/opus:high` stands in where Claude Code runs; with `fallback = false`, the
-     session in A says the line of task 3 and waits, and the builder's answer "no pick: no seat could start" logs the
+     session in A shows the page of task 3 and waits, and the builder's answer "no pick: no seat could start" logs the
      decision and the interview goes on (criterion 7).
    - **The hand-over** (question 8): after the approval, the session in A writes its
      `handoff.md` and runs `lem session next export-notes`, as `prompts/session.md`, "A change of
@@ -333,7 +336,7 @@ flowchart TD
    when the open refuses), `docs/install.md` (its sentence on a Codex-only install),
    `docs/settings.md` (the rows of `seats.brainstorm` and of the fallback, and its row "No
    brainstorm", which says today that the interview continues), and `docs/flow.md`, "The
-   brainstorm" (what the developer sees when no seat can start: the one line and its two answers
+   brainstorm" (what the developer sees when no seat can start: the one page and its two options
    of task 3; and that a pick on the ways page in the Inbox also needs one sentence typed in the
    companion, as `skills/lem-brainstorm/SKILL.md`, "Lem's calls", says) (plan talk, question 12).
 
