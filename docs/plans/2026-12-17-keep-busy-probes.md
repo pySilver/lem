@@ -14,6 +14,7 @@ Size: full, because a stale check can let Git remove a worktree in use.
    5. Lem names the second probe, the process ID and the program. After a merge, cleanup of the task worktree waits.
    6. Lem tells you to stop the process and retry with `lem probe remove export-notes --probe export-notes.probe-2`.
    7. After the process stops, that command removes the second probe. After a merge, Lem can also finish cleanup on its next try.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_a_probe_that_becomes_busy_during_removal_stays` in `tests/contract/test_probes.py`
 
 ## How it works
 
