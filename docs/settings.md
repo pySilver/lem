@@ -91,7 +91,7 @@ writer = "claude/opus:high"
 | --- | --- | --- |
 | `seats.session` | `"claude/opus:high"` | Leads the task after any work you do `here` in your session. |
 | `seats.planner` | `"claude/opus:high"` | Defends the lead’s plan in the plan talk before the build. |
-| `seats.reviewer` | `"claude/opus:high"` | Reviews the plan in the plan talk before the build. With Codex, `/lem init` sets `"codex/gpt-6.3-astra:high"`. |
+| `seats.reviewer` | `"claude/opus:high"` | Reviews the plan in the plan talk before the build. It also [tries the defects a review selects](flow.md#the-checks-and-the-review), on the fast track too. If that attempt fails, the fallback does not replace it. With Codex, `/lem init` sets `"codex/gpt-6.3-astra:high"`. |
 | `seats.builder` | `lem-builder.md` | The builder, investigator and scout share this seat. |
 | `seats.tester` | `lem-tester.md` | Writes the tests. |
 | `seats.writer` | `lem-writer.md` | Updates the docs. |

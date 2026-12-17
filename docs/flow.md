@@ -86,8 +86,17 @@ Say “make it careful” to request that review. To reserve the merge for yours
 Lem runs [your checks](settings.md#checks). Only criteria that can affect a topic or a compatibility rule qualify for a new test.
 If your tests already detect the defect, Lem uses them. Each criterion without a test explains why.
 
-An agent who did not build the change checks the evidence. The reviewer marks each finding as
-a **must-fix**, a **should** or a **nit**. Only a must-fix blocks the merge. A builder finds the rule it breaks
+An agent who did not build the change checks the evidence.
+A second agent tries a reported defect when reports disagree, when the harm is serious, such as lost work, or when the proof is incomplete.
+One fresh agent on the [reviewer seat](settings.md#seats) tries all these reports of the review.
+A review without such a report starts no agent and does not wait.
+
+Then the reviewer marks each finding as a **must-fix**, a **should** or a **nit**.
+If the agent cannot settle a report or gives no reply, the reviewer decides from the other evidence.
+On the board, open **Artifacts** → **All files** → the latest review, for example **Review 2**.
+It shows what the agent tried, what it saw and the reason for each decision.
+
+Only a must-fix blocks the merge. A builder finds the rule it breaks
 and fixes every violation. The next review checks each place.
 
 For a **should** that [qualifies for a backlog item](pull-request.md#what-lem-saw-outside-the-task), check the pull request details.
