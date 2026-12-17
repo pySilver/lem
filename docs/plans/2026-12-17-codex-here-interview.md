@@ -57,9 +57,12 @@ Claude Code.
 The open also refuses a child thread, a thread of `codex exec`, and a thread whose rollout Lem
 cannot find (`codex_talk.belongs`), but none of them reaches it on this path: no owner types
 `/lem new` and `here` in a child or an exec thread, and a CLI thread whose rollout Lem cannot read
-already fails at step 4's copy of the talk (`lem session talk`, through `codex_talk.talk`) and at
-the `--typed` proof of his answer. That is the same failure as on `new` today, at step 2's log and
-step 4. This plan leaves that path as it is: the refusal is a guard, not a path it builds.
+fails at step 4's copy of the talk first (`lem session talk`, through `codex_talk.talk`, with
+`no-transcript` or `talk-from`; a daemon's thread can stop there too, since `codex_start.typed_first`
+cannot attest its first turn), and at the `--typed` proof of his answer. Criterion 2, step 3 asks
+for the reason and a separate session in that case too, so task 1 gives step 4 a route on his
+`here`: the refusal is said in one line, and the task opens with `--why new`, as step 5's fallback
+(the gate's pick on plan talk question 4).
 
 ## How it works
 
@@ -103,6 +106,13 @@ holds its task.
      `codex-daemon` and the fix `NEW`. A process tree that names no `codex` ancestor refuses
      too: nothing then shows whose pane the ids are. The read is a small adapter function beside
      `codex_start`, which the open calls.
+   - `skills/lem/stages/new.md`, "Open the task", step 4: on his `here`, when `lem session talk`
+     refuses (the thread does not read), say its `why` in one line and take step 5's fallback:
+     `lem session open SLUG --why new`, with the talk left to the new session by hand (the
+     refusal's own fix). His answer then has no proof that reads: log the place
+     `lem decisions log SLUG --by lem --what "where the shape runs" --chose new --why "his here;
+     this thread does not read: WHY"`, never `--by owner`. Criterion 2, step 3. A stage text:
+     no test, as `AGENTS.md` says for a stage file.
    - `skills/lem/harness/codex.md`, "The owner and the terminal": one bullet, "A here shape": the
      open reads this thread's rollout by `CODEX_THREAD_ID`; a thread of the shared daemon is
      refused (start `codex --no-daemon` for a here shape), and on a refusal the task opens in a
