@@ -39,6 +39,7 @@ from lem.cli import lazy
 from lem.kernel import clock
 from lem.model.landing import checks, green_review, phases, review_run, stop_answer
 from lem.records.journal.landing import CheckEnd, ReviewRound
+from lem.records.journal.task import SpanMark
 from lem.records.landing.checks import Checked
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Based
@@ -71,20 +72,26 @@ ANSWER = "early/{0}/review.json"
 # The brief of a base that has no key `early`.
 MISSING = "no key early"
 HEADER = "Early read of run {run}, tip {tip}, range {base}..{tip}\n\n"
-CLEAN = HEADER + "## Findings\n\nNone.\n\n## Outside this change\n\nNone.\n"
+EMPTY_LISTS = "## Findings\n\nNone.\n\n## Outside this change\n\nNone.\n"
+EVIDENCE = "## No test\n\n- Criterion 1: yes: `login.py:1` enables login.\n\n"
+CLEAN = HEADER + EVIDENCE + EMPTY_LISTS
 LOGIN = {
     "where": "login.py:enabled",
     "title": "Login disabled",
-    "what": "The login fails for every account.",
+    "what": "Criterion 1 fails for every account.",
 }
 LOGIN_REPORT = """Early read of run `{run}`, tip `{tip}`, range `{base}..{tip}`.
+
+## No test
+
+- Criterion 1: no: `login.py:1` disables login.
 
 ## Findings
 
 ### Must-fix 1: Login disabled
 
 - Where: `login.py:enabled`
-- Why: The login fails for every account.
+- Why: Criterion 1 fails for every account.
 
 ## Outside this change
 
@@ -120,6 +127,10 @@ DIGEST = (
     HEADER
     + """The removal reaches no topic. One read covers the change.
 
+## No test
+
+- Criterion 1: yes: The schedule in `jobs.py:12` omits the weekly digest.
+
 ## Findings
 
 One should. No must-fix or nit.
@@ -143,10 +154,9 @@ None.
 )
 
 
-def answer_of(tip: str, run: str, **fields: object) -> bytes:
+def answer_of(tip: str, run: str | None = None, **fields: object) -> bytes:
     """Step 8 asks for explicit counts and lists, even those Said would omit by default."""
     said = {
-        "early": run,
         "attempt": 1,
         "tip": tip,
         "kind": "read",
@@ -165,6 +175,8 @@ def answer_of(tip: str, run: str, **fields: object) -> bytes:
         "proof": [],
         **fields,
     }
+    if run is not None:
+        said["early"] = run
     return json.dumps(said).encode()
 
 
@@ -403,9 +415,7 @@ def replay(place: Shop, evidence: str = "") -> tuple[Run, ...]:
         return replace(record, task=replace(record.task, criteria=changed))
 
     tasks.update(place.space.state, SLUG, caught, place.record().revision)
-    return answered(
-        place, report=CLEAN.replace("## Findings", evidence + "## Findings")
-    )
+    return answered(place, report=HEADER + evidence + EMPTY_LISTS)
 
 
 def silent(place: Shop) -> tuple[Run, ...]:
@@ -438,6 +448,16 @@ def old_form(place: Shop) -> tuple[Run, ...]:
 
 STORIES = {
     "the-run-that-passed": (partial(answered, proof=True), True),
+    "no-criterion-evidence": (partial(answered, report=HEADER + EMPTY_LISTS), False),
+    "verdict-alone": (
+        partial(answered, report=CLEAN.replace("`login.py:1` enables login.", "")),
+        False,
+    ),
+    "evidence-alone": (partial(answered, report=CLEAN.replace("yes: ", "")), False),
+    "no-without-must-fix": (
+        partial(answered, report=CLEAN.replace("yes:", "no:"), proof=True),
+        False,
+    ),
     "rejected-bar-with-proof-due": (
         partial(answered, proof=True, bar=[REJECTED]),
         False,
@@ -487,6 +507,15 @@ STORIES = {
         partial(
             answered,
             report=REMOVE_REPORT,
+            should=1,
+            out_of_reach=[dict(REMOVAL, criterion=2)],
+        ),
+        False,
+    ),
+    "nonexistent-criterion": (
+        partial(
+            answered,
+            report=REMOVE_REPORT.replace("for criterion 1", "for criterion 2"),
             should=1,
             out_of_reach=[dict(REMOVAL, criterion=2)],
         ),
@@ -583,6 +612,107 @@ def test_a_pass_records_the_weekly_digest_should_without_a_second_reader(
     assert phases.due(opened, seen).step == "merge-review"
 
 
+@pytest.mark.parametrize(
+    ("decision", "complete"),
+    [
+        ("", False),
+        ("- Must-fix 1: resolved", False),
+        ("- Must-fix 2: resolved: `login.py:1` enables login.", False),
+        ("- Must-fix 1: open: Login still fails.", False),
+        ("- Must-fix 1: declined: The code is unreachable.", False),
+        ("- Must-fix 1: resolved: `login.py:1` enables login.", True),
+    ],
+)
+def test_a_repair_accounts_for_the_previous_must_fix(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    decision: str,
+    *,
+    complete: bool,
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    answered(place, report=LOGIN_REPORT, must_fix=1, must=[LOGIN])
+    assert place.lem("land", "read", SLUG)["result"]["counts"]["must_fix"] == 1
+    place.committed(b"enabled = True\n# repaired\n")
+    place.based()
+    previous = f"## Review 1\n\n{decision}\n\n" if decision else ""
+    checks_ran(
+        place,
+        "passed",
+        early=True,
+        report=HEADER + previous + EVIDENCE + EMPTY_LISTS,
+        attempt=2,
+        kind="round",
+        ran=[{"name": "focused", "why": "login"}],
+        answered=["bugs", "adversarial"],
+    )
+    told = place.lem("land", "read", SLUG)
+    assert told["ok"], told
+    if complete:
+        assert told["next"]["do"] == "run"
+        assert told["result"]["attempt"] == 2
+    else:
+        assert told["next"]["do"] == "spawn"
+        brief = json.loads((place.folder / told["result"]["path"]).read_bytes())
+        assert brief["early"] is None
+        assert brief["reads"][0]["must"][0]["title"] == LOGIN["title"]
+
+
+def test_a_proof_refusal_keeps_the_early_read_in_the_same_brief(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    [run] = answered(place, proof=True)
+    first = brief_of(place)
+    assert names_answer(first["early"], run.run)
+    path = place.folder / first["record"]
+    agent = answer_of(place.tip())
+    path.write_bytes(agent)
+    refused = place.lem("land", "read", SLUG, "--record", first["record"])
+    assert refused["refusal"]["code"] == "proof"
+    retry = brief_of(place)
+    assert retry["inputs"]["proof"] == first["inputs"]["proof"]
+    assert retry["early"] == first["early"]
+    assert path.read_bytes() == agent
+    assert len([one for one in place.record().task.spans if one.name == "review"]) == 1
+
+
+def test_a_restart_ends_the_interrupted_review_before_the_next_brief(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    checks_ran(place, "passed", early=True)
+    monkeypatch.setattr(clock, "now", lambda: at(1))
+    brief_of(place)
+    monkeypatch.setattr(clock, "now", lambda: at(2))
+    moved = place.lem("task", "move", SLUG, "ready", "--start-over", "retry landing")
+    assert moved["ok"], moved
+    monkeypatch.setattr(clock, "now", lambda: at(3))
+    assert place.lem("land", "start", SLUG)["ok"]
+    brief = brief_of(place)
+    intervals = [one for one in place.record().task.spans if one.name == "review"]
+    assert [(one.start, one.end) for one in intervals] == [
+        (at(1), at(2)),
+        (at(3), None),
+    ]
+    (place.folder / brief["record"]).write_bytes(answer_of(place.tip()))
+    monkeypatch.setattr(clock, "now", lambda: at(4))
+    result = place.lem("land", "read", SLUG, "--record", brief["record"])
+    assert result["ok"], result
+    record = place.record()
+    assert [one.end for one in record.task.spans if one.name == "review"] == [
+        at(2),
+        at(4),
+    ]
+    marks = [
+        (one.edge, one.at)
+        for one in record.journal
+        if isinstance(one, SpanMark) and one.name == "review"
+    ]
+    assert marks == [("start", at(1)), ("end", at(2)), ("start", at(3)), ("end", at(4))]
+
+
 def test_a_start_over_keeps_the_pass_but_needs_a_new_review(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -615,11 +745,10 @@ def test_a_late_early_report_cannot_replace_the_assigned_review(
         CLEAN.format(run=run.run, tip=place.tip(), base=place.base), encoding="utf-8"
     )
     path = place.folder / brief["record"]
-    agent = json.loads(answer_of(place.tip(), run.run, must_fix=1, must=[LOGIN]))
-    del agent["early"]
+    agent = answer_of(place.tip(), must_fix=1, must=[LOGIN])
 
     def publish() -> None:
-        path.write_text(json.dumps(agent), encoding="utf-8")
+        path.write_bytes(agent)
         path.with_suffix(".md").write_text("Login disabled", encoding="utf-8")
 
     if already_written:

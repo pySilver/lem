@@ -1,6 +1,7 @@
 """The pure changes `read` writes through `store.tasks.update` (`land.cmd_read` on `main`): the
 review's span starts with its brief or, for a copy of an early read, in the write of the round.
-Its record ends the span, adds the attempt with its round
+A start-over ends an interrupted review at the move to ready (`app/tasks/move.py`).
+Otherwise its record ends the span, adds the attempt with its round
 in the journal, marks a resolution read, notes once that a review called careful a request
 whose plan did not, and puts the hold of the stop after review rounds that keep leaving a
 must-fix in the same write as the round that makes it (`model/landing/review_stop.py`), with

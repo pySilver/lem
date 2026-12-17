@@ -20,8 +20,8 @@ if TYPE_CHECKING:
 
     from lem.app.landing.frame import Context
     from lem.model.landing.review_due import Facts
-    from lem.records.criterion import Criterion
     from lem.records.landing.checks import Checked
+    from lem.records.record import Record
 
 # Step 8 of prompts/review.md. Only these two lists may be left out of an answered read.
 REQUIRED = frozenset(Said.__struct_encode_fields__) - {"should_items", "out_of_reach"}
@@ -66,7 +66,11 @@ def read_of(
     context: Context, brief: review_brief.Brief, checked: Checked, run: str
 ) -> Pair | None:
     """Check all the briefs of this run, even when the session took its line twice."""
-    if review_changes.assigned(context.record, brief.attempt):
+    # A proof brief can name the source again. Only the automatic copy writes the
+    # reviewer's files, so it must stop once the reviewer has the assignment.
+    if not brief.inputs.proof and review_changes.assigned(
+        context.record, brief.attempt
+    ):
         return None
     if not review_changes.current_run(context.record, run):
         return None
@@ -90,9 +94,7 @@ def read_of(
     source = early_taken.Early(
         answer=str(path), run=run, tip=checked.tip, base=checked.base
     )
-    return paired(
-        path, source, brief.inputs.range, context.record.task.criteria.criteria
-    )
+    return paired(path, source, brief.inputs.range, context.record)
 
 
 def formal(body: bytes, run: str) -> review_answer.Answer | None:
@@ -108,7 +110,7 @@ def formal(body: bytes, run: str) -> review_answer.Answer | None:
 
 
 def paired(
-    path: Path, source: early_taken.Early, span: str, criteria: tuple[Criterion, ...]
+    path: Path, source: early_taken.Early, span: str, record: Record
 ) -> Pair | None:
     """Take an answered read with an empty proof and its own complete report."""
     answer = formal(path.read_bytes(), source.run)
@@ -121,7 +123,7 @@ def paired(
     if any(one.name.strip() in answered for one in said.silent):
         return None
     report = path.with_suffix(".md").read_bytes().decode("utf-8")
-    if not early_report.matches(report, source, span, said, criteria):
+    if not early_report.matches(report, source, span, said, record):
         return None
     return Pair(source=source, answer=answer, report=report)
 

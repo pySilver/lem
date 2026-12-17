@@ -1,0 +1,110 @@
+"""The evidence the early reviewer writes before the checks finish.
+
+The proof of a test waits for the checks. The reviewer's verdict on a criterion without
+a test, or the replay of a caught-by line, belongs to the early report itself.
+"""
+
+import re
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from lem.model.landing.propose_notes import Part
+    from lem.model.landing.review_said import Said
+    from lem.records.criterion import Criterion
+
+CAUGHT = re.compile(r"caught by (.+) in `[^`]+`, run with `([^`]+)`\.?")
+
+
+def plain(text: str) -> str:
+    """Compare the words without their inline code marks."""
+    return text.replace("`", "").strip()
+
+
+def bullets(part: Part) -> Iterator[str]:
+    """The top-level bullets with their continuations. A sample in a code block supplies
+    no field."""
+    from markdown_it import MarkdownIt
+
+    for token in MarkdownIt("commonmark").parse("\n".join(part.lines)):
+        if token.type == "list_item_open" and token.level == 1 and token.map:
+            start, end = token.map
+            lines = part.lines[start:end]
+            yield " ".join(line.strip() for line in lines)
+
+
+def fields_of(part: Part) -> dict[str, str]:
+    """Each field once, with its own words."""
+    fields: dict[str, str] = {}
+    for text in bullets(part):
+        key, colon, words = text.partition(":")
+        if not colon or key in fields:
+            return {}
+        fields[key] = plain(words)
+    return fields
+
+
+def fields_under(parts: tuple[Part, ...], heading: str) -> dict[str, str]:
+    """Take a list of fields only under a single heading of its own."""
+    found = [part for part in parts if part.heading == heading]
+    return fields_of(found[0]) if len(found) == 1 else {}
+
+
+def decision(words: str) -> str:
+    """A verdict or a disposition needs evidence or a reason after it."""
+    call, _, why = words.partition(":")
+    return call if why.strip() else ""
+
+
+def disputed(said: Said, number: int, name: str = "") -> bool:
+    """A negative verdict must name the criterion and, for a replay, the test too."""
+    criterion = re.compile(rf"\bcriterion {number}\b", re.IGNORECASE)
+    test = re.compile(rf"(?<!\w){re.escape(plain(name))}(?!\w)")
+    for defect in said.must or ():
+        words = plain(f"{defect.title} {defect.where} {defect.what}")
+        if criterion.search(words) and (not name or test.search(words)):
+            return True
+    return False
+
+
+def replayed(parts: tuple[Part, ...], criterion: Criterion, said: Said) -> bool:
+    """A caught-by line has no proof entry. Its replay belongs to this criterion alone."""
+    caught = CAUGHT.fullmatch(criterion.no_test or "")
+    if caught is None:
+        return False
+    fields = fields_under(parts, f"## Replay of criterion {criterion.number}")
+    output = fields.get("- Tip") and fields.get("- Break")
+    if not output or fields.get("- Command") != caught.group(2):
+        return False
+    if fields.get("- Verdict") == "no":
+        return disputed(said, criterion.number, caught.group(1))
+    return fields.get("- Verdict") == "yes"
+
+
+def judged(
+    parts: tuple[Part, ...], criteria: tuple[Criterion, ...], said: Said
+) -> bool:
+    """Each removal names a real criterion. Each no-test line has its own verdict."""
+    numbers = {one.number for one in criteria}
+    if any(test.criterion not in numbers for test in said.out_of_reach):
+        return False
+    fields = fields_under(parts, "## No test")
+    for criterion in criteria:
+        if criterion.no_test is None:
+            continue
+        if criterion.no_test.startswith("caught by "):
+            valid = replayed(parts, criterion, said)
+        else:
+            valid = supported(fields, criterion.number, said)
+        if not valid:
+            return False
+    return True
+
+
+def supported(fields: dict[str, str], number: int, said: Said) -> bool:
+    """The merge agent reads the evidence, including observations left unsettled."""
+    verdict = decision(fields.get(f"- Criterion {number}", ""))
+    if verdict == "no":
+        return disputed(said, number)
+    return verdict in {"yes", "unsettled"}

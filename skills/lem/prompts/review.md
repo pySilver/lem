@@ -38,26 +38,30 @@ fourth paragraphs). Judge the bar, each `no test` line and each new test's level
   the tool's round (step 4, with `folder` for `reviews/`) and each `caught by` replay (step 7).
   Then only the brief's `rules` command may touch the worktree. After a red, refused or
   stopped run, finish in your folder. The answer does not count.
-- Start `folder/review.md` (step 8), even before step 5's lines, with
-  `Early read of run RUN, tip TIP, range BASE..TIP`. Copy `run`, `tip` and `inputs.range`
-  from the brief with full hashes.
-- Under `## Findings` give each counted finding its own heading, numbered from 1 by label:
+- Start `folder/review.md` with `Early read of run RUN, tip TIP, range BASE..TIP`
+  (the brief's `run`, `tip`, `inputs.range`, full hashes).
+- When review M of step 5 left a must-fix, put `## Review M` next (M its `attempt`).
+  Give each one `- Must-fix N: STATE: WHY`, with `resolved`, `open` or `declined` for STATE.
+  Repeat the title and place of an open one as a must-fix and a declined one as a should.
+- Under `## Findings` number each finding from 1 by label:
   `### Must-fix 1: TITLE`, `### Should 1: TITLE` or `### Nit 1: TITLE`. Under
-  `## Outside this change` use `### Outside 1: TITLE` in the order of `outside`. Write `None.`
-  in each empty section. Give each entry the bullets `- Where: PLACE` and `- Why: EXPLANATION`.
-  End each should and outside entry with its own `- Bar call: under: REASON`,
-  `- Bar call: cheap: REASON` or `- Bar call: over`. Put each should over the bar in
-  `should_items`. Keep the same titles, places and order in `must`, `should_items` and
-  `outside`. Carry a finding word for word, with its round and number in the entry (step 5).
-- In `out_of_reach` order use the title `a test out of reach: TEST for criterion N`,
+  `## Outside this change` use `### Outside 1: TITLE`. Write `None.` in each empty section.
+  Give each entry `- Where: PLACE` and `- Why: EXPLANATION`. End each should and outside
+  entry with `- Bar call: under: REASON`, `- Bar call: cheap: REASON` or `- Bar call: over`.
+  Match titles, places and order in `must`, `should_items` (each should over the bar) and
+  `outside`. Carry findings word for word with round and number (step 5).
+- In `out_of_reach` order use the title `a test out of reach: TEST for criterion N`
+  with N from the task's criteria,
   `- Where: FILE` and, for `check` alone, `- Check: LINE` before the bar call.
+- Under `## No test` give each `no test` line except `caught by` one bullet
+  `- Criterion N: yes: EVIDENCE` (step 7). Use `no` for a must-fix and name
+  `criterion N` in its `must` entry. Use `unsettled` for an observation you cannot settle.
 - Each `caught by` line gets `## Replay of criterion N` with bullets `- Command: COMMAND`,
   `- Tip: OUTPUT`, `- Break: OUTPUT` and `- Verdict: yes` or `- Verdict: no` (step 7).
-- At `answer` (`review.json`) write step 8's record with `"proof": []` and one extra key,
-  `early`, the brief's `run`. For an answered read give every required key, even empty lists
-  and zero counts. Match `must_fix`, `should`, `nit` and `outside` to the report. Only
-  `should_items` and `out_of_reach` may be absent when empty. `lem land read --record` refuses
-  the raw answer (`early-answer`).
+- At `answer` (`review.json`) write step 8's record with `"proof": []` and `early` set to
+  `run`. Match `must_fix`, `should`, `nit` and `outside` to the report. An answered read
+  gives even zeros and empty lists. Only empty `should_items` and `out_of_reach` may be
+  absent. `lem land read --record` refuses the raw answer (`early-answer`).
 - Remove the clone (`rm -rf FOLDER/copy`). Reply with both paths, the run's id and the line
   of the last paragraph below.
 

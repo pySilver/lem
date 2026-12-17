@@ -8,15 +8,22 @@ import re
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import propose_lines, propose_notes, review_said
+from lem.model.landing import carry, propose_lines, propose_notes, review_said
+from lem.model.landing.early_evidence import (
+    decision,
+    fields_of,
+    fields_under,
+    judged,
+    plain,
+)
 from lem.records.base import Frozen
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-
     from lem.model.landing.early_taken import Early
     from lem.model.landing.review_must import Must
-    from lem.records.criterion import Criterion
+    from lem.records.landing.review import Finding
+    from lem.records.record import Record
 
 SHOULD = "Should"
 OTHER = "Outside"
@@ -25,7 +32,6 @@ OUTSIDE = "## Outside this change"
 ISSUE = re.compile(r"### (Must-fix|Should|Nit|Outside) ([1-9][0-9]*): (\S.*)")
 NONE = re.compile(r"None(?:[.:](?:\s|$)|$)")
 REMOVAL = "a test out of reach:"
-CAUGHT = re.compile(r"caught by (.+) in `[^`]+`, run with `([^`]+)`\.?")
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
@@ -46,7 +52,9 @@ class Entry(Frozen, frozen=True, kw_only=True):
             and self.check == plain(test.check or "")
         )
 
-    def names(self, defect: Must | review_said.Outside | review_said.Reach) -> bool:
+    def names(
+        self, defect: Must | Finding | review_said.Outside | review_said.Reach
+    ) -> bool:
         """The same title and place, with or without inline code marks."""
         if isinstance(defect, review_said.Reach):
             return self.removes(defect)
@@ -58,11 +66,6 @@ class Entry(Frozen, frozen=True, kw_only=True):
         )
 
 
-def plain(text: str) -> str:
-    """Compare the words without their inline code marks."""
-    return text.replace("`", "").strip()
-
-
 def header(line: str, source: Early, span: str) -> bool:
     """The first line names the exact run, tip and range, plain or as inline code."""
     names = (source.run, source.tip, span)
@@ -70,29 +73,6 @@ def header(line: str, source: Early, span: str) -> bool:
     marked = tuple(f"`{word}`" for word in names)
     expected = form.format(*names), form.format(*marked)
     return line.removesuffix(".") in expected
-
-
-def bullets(part: propose_notes.Part) -> Iterator[str]:
-    """The top-level bullets with their continuations. A sample in a code block supplies
-    no field."""
-    from markdown_it import MarkdownIt
-
-    for token in MarkdownIt("commonmark").parse("\n".join(part.lines)):
-        if token.type == "list_item_open" and token.level == 1 and token.map:
-            start, end = token.map
-            lines = part.lines[start:end]
-            yield " ".join(line.strip() for line in lines)
-
-
-def fields_of(part: propose_notes.Part) -> dict[str, str]:
-    """Each field once, with its own words."""
-    fields: dict[str, str] = {}
-    for text in bullets(part):
-        key, colon, words = text.partition(":")
-        if not colon or key in fields:
-            return {}
-        fields[key] = plain(words)
-    return fields
 
 
 def call_of(words: str) -> str:
@@ -192,39 +172,32 @@ def same(
     )
 
 
-def disputed(said: review_said.Said, number: int, name: str) -> bool:
-    """Step 7 names the criterion and the test in the same must-fix."""
-    criterion = re.compile(rf"\bcriterion {number}\b", re.IGNORECASE)
-    test = re.compile(rf"(?<!\w){re.escape(plain(name))}(?!\w)")
-    for defect in said.must or ():
-        words = plain(f"{defect.title} {defect.where} {defect.what}")
-        if criterion.search(words) and test.search(words):
-            return True
-    return False
-
-
-def replayed(
-    parts: tuple[propose_notes.Part, ...], criterion: Criterion, said: review_said.Said
+def accounted(
+    parts: tuple[propose_notes.Part, ...], record: Record, issues: Issues
 ) -> bool:
-    """A caught-by line has no proof entry. Its replay belongs to this criterion alone."""
-    reason = criterion.no_test or ""
-    if not reason.startswith("caught by "):
+    """Step 5 takes the last answered change review of this landing, by attempt."""
+    previous = carry.newest(record.landing or Landing())
+    if previous is None or not previous.counts.must_fix:
         return True
-    caught = CAUGHT.fullmatch(reason)
-    found = [
-        part
-        for part in parts
-        if part.heading == f"## Replay of criterion {criterion.number}"
-    ]
-    if caught is None or len(found) != 1:
+    fields = fields_under(parts, f"## Review {previous.attempt}")
+    expected = previous.counts.must_fix
+    if len(fields) != expected or len(previous.must) != expected:
         return False
-    fields = fields_of(found[0])
-    output = fields.get("- Tip") and fields.get("- Break")
-    if not output or fields.get("- Command") != caught.group(2):
+    for number, defect in enumerate(previous.must, 1):
+        if not settled(fields.get(f"- Must-fix {number}", ""), defect, issues):
+            return False
+    return True
+
+
+def settled(words: str, defect: Finding, issues: Issues) -> bool:
+    """An open defect counts again. A declined one counts as a should."""
+    call = decision(words)
+    if call == "resolved":
+        return True
+    label = {"open": "Must-fix", "declined": SHOULD}.get(call)
+    if label is None:
         return False
-    if fields.get("- Verdict") == "no":
-        return disputed(said, criterion.number, caught.group(1))
-    return fields.get("- Verdict") == "yes"
+    return any(entry.names(defect) for entry in issues[label])
 
 
 def matches(
@@ -232,7 +205,7 @@ def matches(
     source: Early,
     span: str,
     said: review_said.Said,
-    criteria: tuple[Criterion, ...],
+    record: Record,
 ) -> bool:
     """Check the report against this run and answer. Each heading ends the list before it."""
     lines = text.splitlines()
@@ -242,12 +215,14 @@ def matches(
     if isinstance(heads, Refusal):
         return False
     parts = propose_notes.parts_of(lines, tuple(line for line, _ in heads))
-    if not all(replayed(parts, criterion, said) for criterion in criteria):
+    if not judged(parts, record.task.criteria.criteria, said):
         return False
     issues = listed(parts)
+    if issues is None:
+        return False
     return (
-        issues is not None
-        and section_of(parts, FINDINGS, said.must_fix + said.should + said.nit)
+        section_of(parts, FINDINGS, said.must_fix + said.should + said.nit)
         and section_of(parts, OUTSIDE, len(review_said.defects(said)))
         and agrees(issues, said)
+        and accounted(parts, record, issues)
     )
