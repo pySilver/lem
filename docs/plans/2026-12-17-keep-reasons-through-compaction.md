@@ -1,5 +1,7 @@
 # Keep reasons through compaction
 
+Status: built in da560ad7a and d6965c3a3. The plan talk changed the decisions in 022bda3ab.
+
 careful: yes. The owner chose Careful. Task 1 reaches “A task’s record is lost or wrong” if a stale handoff overrides his decision.
 
 ## Acceptance criteria
@@ -16,6 +18,7 @@ Size: full, because recovery must respect the current task record and work with 
      A{"Can the repository explain the choice?"} -->|"Yes"| B["Use the existing evidence"]
      A -->|"No"| C["Save the reason at once"]
    ```
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_versions.py::test_compact_points_to_the_decisions_without_a_handoff` in `tests/hooks/test_versions.py`
 2. When another agent could reasonably repeat a failed approach, the agent records the attempt and its cause as soon as it fails.
    1. An unquoted shell heredoc executes the file names in backticks and removes them from the handoff.
    2. Compaction occurs in the same phase.
@@ -25,10 +28,12 @@ Size: full, because recovery must respect the current task record and work with 
      A{"Could another agent reasonably try it again?"} -->|"Yes"| B["Keep the attempt and the reason it failed"]
      A -->|"No"| C["Continue"]
    ```
+   - no test: The topic is “A task's record is lost or wrong.” Only a real task shows whether the agent saves the cause in Failed and gives it to the next worker.
 3. A short Constraints section in `handoff.md` keeps the limits that still apply after each update.
    1. Before the first phase change, the handoff calls for Astra at high effort and full review coverage.
    2. The agent adds the requirement to use `codex-only` and updates the handoff in the same phase.
    3. After compaction, the agent follows all three directions and can still recover the decision reason and the failed attempt.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_versions.py::test_the_compaction_summary_has_a_part_for_constraints tests/hooks/test_host_versions.py::test_the_handoff_after_an_update_has_a_part_for_constraints` in `tests/hooks/test_versions.py` `tests/hooks/test_host_versions.py`
 4. The task record takes priority whenever the handoff disagrees with it.
    1. The task record says that the owner chose Careful.
    2. A handoff says that the choice still awaits an answer.
@@ -38,11 +43,14 @@ Size: full, because recovery must respect the current task record and work with 
      A{"Does the handoff agree with the record?"} -->|"Yes"| B["Use its context"]
      A -->|"No"| C["Follow the task record"]
    ```
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_versions.py::test_compact_puts_the_record_before_a_conflicting_handoff` in `tests/hooks/test_versions.py`
 5. An older handoff still works for recovery and phase changes. For example, the agent can use Next step when the handoff lacks Constraints.
+   - no test: The change keeps the old form readable under the two-release rule. The base already accepts a handoff without Constraints. Only a real task shows how the agent uses Next step.
 6. Each agent controls when it compacts. A small task keeps its usual approvals, waits and agents.
    1. A developer corrects a typo on the fast track.
    2. Lem uses the existing task files and the usual builder.
    3. The change adds no approval, wait, agent, periodic summary or separate `NOTES.md` file.
+   - no test: The owner's rule gives each agent control of compaction. The change keeps that behavior. Only a real task shows the approvals, waits and agents for a typo.
 
 ## Tasks
 
