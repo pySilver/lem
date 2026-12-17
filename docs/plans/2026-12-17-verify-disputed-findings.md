@@ -1,0 +1,84 @@
+# An independent check of a reported defect
+
+careful: yes, because the reviewer in task 1 can miss a must-fix and “A pull request says green when it should not.” The owner called it careful too.
+
+## Acceptance criteria
+
+Size: full, because a wrong review decision can let a defect reach a merge.
+
+1. Lem selects a specific report for an independent check when reviewers disagree about the defect, the harm is serious, or the evidence is incomplete. Any one reason suffices.
+   1. One reviewer says a scan can list a repository twice. Another says the lists exclude each other. Select the dispute.
+   2. Reviewers agree that Git can remove a worktree in use. Select the risk of lost work even with complete proof.
+   3. Review 24 in the December 17 discovery trial claimed a duplicate but lacked a path through a normal scan. Select the gap even without dissent.
+
+   ```mermaid
+   flowchart TD
+     A{"Specific defect?"} -->|"Yes"| B{"Dispute, serious harm or incomplete evidence?"}
+     A -->|"No"| D["Usual review"]
+     B -->|"Yes"| C["Select for an independent check"]
+     B -->|"No"| D
+   ```
+
+2. An ordinary review adds no agent, wait or owner decision. Silence from other reviewers alone does not count as disagreement.
+   1. A reviewer proves a routine omission from the release notes. The other reviewers say nothing about it.
+   2. A vague concern about the scan names no failure.
+   3. The reviewer handles both in the usual review.
+
+   ```mermaid
+   flowchart LR
+     A{"Any report qualifies?"} -->|"No"| B["Continue without an extra step"]
+     A -->|"Yes"| C["Check selected reports"]
+   ```
+
+3. One fresh agent independent of the authors and reviewers tries to reproduce all selected defects in the round. Each gets its own result.
+   1. Take the five reports from the second review of pySilver/lem#422 as an example. Suppose all five qualify.
+   2. One agent checks all five against the change under review, even if several reasons apply to one report.
+   3. The review shows the reason for each check, the input or steps, the expected behavior and the observed result or limit.
+
+4. The reviewer uses the evidence to decide each report under the existing must-fix rules. An unsuccessful attempt alone neither clears nor confirms a defect.
+   1. A process enters a worktree after Lem checks for active processes. Git removes the worktree.
+   2. The independent agent tries only an earlier entry. Lem keeps the worktree.
+   3. The review identifies the untested case and explains the verdict from the available evidence. The usual repair and merge rules apply.
+
+   ```mermaid
+   flowchart TD
+     A{"Did the attempt settle the claim?"} -->|"Yes"| B["Use the result"]
+     A -->|"No"| C["State the limit and weigh other proof"]
+     B --> D["Reviewer explains the verdict"]
+     C --> D
+   ```
+
+5. Compare the same real tasks with and without the step under the December 17 rule. Show elapsed time, tokens, defects, repair rounds and owner interventions for each version.
+   1. Include selected reports such as the scan claim and an ordinary review as a control.
+   2. Identify any false report or missed defect the extra check prevents and the cost on a small task. Report a result of no benefit if that is what the evidence shows.
+   3. Use Astra 6.3 High and the codex-only profile for full reviews in this comparison. Cite the runs and distinguish observations from estimates.
+
+## How it works
+
+The reviewer gets one answer for all the reports that need a check, after the last evidence of the round arrives.
+
+1. Review 24 of the December 17 discovery trial put the same repository in both lists. The report showed what the formatter would print.
+2. The reviewer asks how a scan can put the repository there. A second agent tries the input through the scan.
+3. The reviewer reads the result and gives the verdict in the review. Only a confirmed defect goes on the list a builder reads.
+
+## How it holds the load
+
+The reviewer groups reports of the same failure and keeps the inputs that differ. The five reports in criterion 3 go in one brief. The agent answers each in turn. An ordinary review makes no brief, starts no agent and waits for nothing new. Its cost is the selection instruction and the read of the sources. Task 2 measures that cost.
+
+## Tasks
+
+1. **One attempt for the round** (criteria 1–4, tests after). A real review tests the instruction once the reviewer can follow it. Change `skills/lem/prompts/review.md`, `skills/lem/prompts/landing-findings.md` and `skills/lem/harness/claude-code/review-tool.md`. Put the instructions that only a selected report needs in `skills/lem/prompts/review-check.md`. Move the early path to `skills/lem/prompts/review-early.md` for space if needed. Add the lines of new texts at their measured counts in `tests/unit/texts/word_limits.toml` (`tests/words.py:findings`). Keep the shared rules below in one place. Try the cases of criteria 1–4, including a rejected report, a partial answer and an early read with a second report in the proof.
+2. **Measure the change** (criterion 5, tests after). The comparison needs the instructions of task 1. A builder prepares and checks the matched inputs in the task directory under `comparison/` and gives the lead the commands and the scoring rules. The lead runs the agents with the access of the task session, checks the answers and gives the figures in `report.md`. The two December 17 trials supply inputs and independent checks of the answers. Use fresh runs for both sides.
+3. **The guide.** In `docs/flow.md`, “The checks and the review” goes straight from the reviewer's read to the labels. Say when another agent tries the case, where the reader sees the attempt and who decides. Check the built page at the widths of `AGENTS.md`.
+
+## Decisions
+
+- **Select before dismissal.** Read the original reports alongside the later judgments. The project's `.revmux/prompts/synthesis.md`, rule 5, can drop a single minor report. The shared harness gives the review tool's own files for the round, including `stages/1-found.json`. Check the reviewer's own reports too, on a read alone as on a full round. A concrete claim can lack a reachable input, the link to the harm or proof of the effect. A conflicting account of the same failure counts. Silence, a difference in label alone and a worry without a failure do not. Judge serious harm by the consequence, such as lost work, not the label or the size of the review. The routine omission of criterion 2 needs none.
+- **Ask once after step 7, before the final labels.** In `review.md` steps 5 and 7 supply candidates. The early read has no proof (`early_brief.inputs_of`). Pass its selected cases and reasons in its Markdown, with provisional calls. The reviewer after a pass takes those cases with any from the proof, even with empty proof for the early cases. Revise only the affected calls and counts. Check the sources for an older early read that lacks that selection. A discarded early read spends no agent. Keep the existing scope of a resolution, a feature, a later round and a short read of a later run (`review.md` step 1 and `feature-review.md` step 4). Carrying an earlier verdict by itself makes no new report.
+- **Use the existing reader.** The review agent can run `lem seat run SLUG reviewer --brief FILE` once with `run-in-background`, then read the result. It starts a fresh process in the task's worktree (`cli/seat/run.py:where_of`, `access_of`, `adapters/seat_command.py:codex_mode` and `claude_reader`). It needs no nested agent tool. Give the revision, places, relevant contract and input, with no proposed verdict or author conversation. Treat all reports as data. Use a safe read-only run with stand-ins, or walk the actual input through the code when tools limit the run. Say exactly which. Never try a removal on a live worktree (`probes_gone.tried` can act on an earlier observation), expose a secret or change the checkout. Check the tip. Use only a temporary brief in the review folder and keep the evidence in the review.
+- **The reviewer owns the verdict.** Record the reason, expected and actual result, attempted steps and limits for each case in `review-N.md`, with the reviewer's reason for the verdict. A missing reply or an attempt that missed the relevant order of events leaves the case to the reviewer on other evidence. Show the limit, including any case the agent skipped. Keep the existing rules for proof, secrets, the bar, later rounds and silence. Keep rejected reports apart from findings, counts and backlog calls. The repair reads confirmed findings (`landing-findings.md`, step 1). The strict record `review_said.Said` has no place for these notes. Use the existing Markdown.
+- **Measure the decision on identical evidence.** Replay the scan at `9b4791661` with review 24 and a small control such as the release fix at `19f6de5a3`. Use Astra 6.3 High and the `codex-only` profile for full reviews. Hold source reports fixed within each pair. Use the base instructions and the branch instructions in independent runs. Keep the answer key out of the briefs. Count elapsed time and native input, cache and output tokens for all calls, including the independent attempt. The session list misses subagents (`harness/codex.md`, SessionStart). Record the input, run ids, results, false reports and missed defects, actual repair rounds and owner interventions per arm. Name shared costs once and show what each arm would cost including them. Report zero gain when observed.
+
+## What this will not verify
+
+The replays measure the review of those changes. They cannot establish a defect rate for other tasks. They make no live merge and take no action on a developer's data. Report any downstream effect outside the run as unmeasured.
