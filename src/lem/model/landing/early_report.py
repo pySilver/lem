@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
     from lem.model.landing.early_taken import Early
     from lem.model.landing.review_must import Must
+    from lem.records.criterion import Criterion
 
 SHOULD = "Should"
 OTHER = "Outside"
@@ -23,6 +24,8 @@ FINDINGS = "## Findings"
 OUTSIDE = "## Outside this change"
 ISSUE = re.compile(r"### (Must-fix|Should|Nit|Outside) ([1-9][0-9]*): (\S.*)")
 NONE = re.compile(r"None(?:[.:](?:\s|$)|$)")
+REMOVAL = "a test out of reach:"
+CAUGHT = re.compile(r"caught by (.+) in `[^`]+`, run with `([^`]+)`\.?")
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
@@ -31,9 +34,22 @@ class Entry(Frozen, frozen=True, kw_only=True):
     title: str
     where: str
     call: str
+    check: str = ""
 
-    def names(self, defect: Must | review_said.Outside) -> bool:
+    def removes(self, test: review_said.Reach) -> bool:
+        """One cheap should for the same test, criterion and optional check."""
+        title = f"{REMOVAL} {test.test} for criterion {test.criterion}"
+        return (
+            self.call == "cheap"
+            and self.title == title
+            and self.where in {test.path, f"{test.path}:{test.test}"}
+            and self.check == plain(test.check or "")
+        )
+
+    def names(self, defect: Must | review_said.Outside | review_said.Reach) -> bool:
         """The same title and place, with or without inline code marks."""
+        if isinstance(defect, review_said.Reach):
+            return self.removes(defect)
         named = plain(defect.title), plain(defect.where)
         if (self.title, self.where) != named:
             return False
@@ -96,7 +112,8 @@ def entry_of(part: propose_notes.Part, title: str, label: str) -> Entry | None:
     call = call_of(fields.get("- Bar call", ""))
     if label in {SHOULD, OTHER} and not call:
         return None
-    return Entry(title=title, where=where, call=call)
+    check = fields.get("- Check", "")
+    return Entry(title=title, where=where, call=call, check=check)
 
 
 type Issues = dict[str, list[Entry]]
@@ -144,26 +161,79 @@ def section_of(parts: tuple[propose_notes.Part, ...], heading: str, count: int) 
 
 def agrees(issues: Issues, said: review_said.Said) -> bool:
     """Match the counts, the must-fix and the entries the filing step will take."""
-    outside = review_said.defects(said)
     over = [one for one in issues[SHOULD] if one.call == "over"]
+    removals = [one for one in issues[SHOULD] if one.title.startswith(REMOVAL)]
     counts = len(issues[SHOULD]), len(issues["Nit"])
     if counts != (said.should, said.nit):
         return False
+    rejected = {
+        (one.name, f"lowered bar in {one.name}")
+        for one in said.lowered or ()
+        if not one.holds
+    }
+    fixes = {(one.where, one.title) for one in said.must or ()}
+    if not rejected.issubset(fixes):
+        return False
     return (
         same(issues["Must-fix"], said.must or ())
+        and same(removals, said.out_of_reach)
         and same(over, said.should_items)
-        and same(issues[OTHER], outside)
+        and same(issues[OTHER], review_said.defects(said))
     )
 
 
-def same(entries: list[Entry], defects: tuple[Must | review_said.Outside, ...]) -> bool:
+def same(
+    entries: list[Entry],
+    defects: tuple[Must | review_said.Outside | review_said.Reach, ...],
+) -> bool:
     """The same defects in the same order, with the same calls."""
     return len(entries) == len(defects) and all(
         entry.names(defect) for entry, defect in zip(entries, defects, strict=True)
     )
 
 
-def matches(text: str, source: Early, span: str, said: review_said.Said) -> bool:
+def disputed(said: review_said.Said, number: int, name: str) -> bool:
+    """Step 7 names the criterion and the test in the same must-fix."""
+    criterion = re.compile(rf"\bcriterion {number}\b", re.IGNORECASE)
+    test = re.compile(rf"(?<!\w){re.escape(plain(name))}(?!\w)")
+    for defect in said.must or ():
+        words = plain(f"{defect.title} {defect.where} {defect.what}")
+        if criterion.search(words) and test.search(words):
+            return True
+    return False
+
+
+def replayed(
+    parts: tuple[propose_notes.Part, ...], criterion: Criterion, said: review_said.Said
+) -> bool:
+    """A caught-by line has no proof entry. Its replay belongs to this criterion alone."""
+    reason = criterion.no_test or ""
+    if not reason.startswith("caught by "):
+        return True
+    caught = CAUGHT.fullmatch(reason)
+    found = [
+        part
+        for part in parts
+        if part.heading == f"## Replay of criterion {criterion.number}"
+    ]
+    if caught is None or len(found) != 1:
+        return False
+    fields = fields_of(found[0])
+    output = fields.get("- Tip") and fields.get("- Break")
+    if not output or fields.get("- Command") != caught.group(2):
+        return False
+    if fields.get("- Verdict") == "no":
+        return disputed(said, criterion.number, caught.group(1))
+    return fields.get("- Verdict") == "yes"
+
+
+def matches(
+    text: str,
+    source: Early,
+    span: str,
+    said: review_said.Said,
+    criteria: tuple[Criterion, ...],
+) -> bool:
     """Check the report against this run and answer. Each heading ends the list before it."""
     lines = text.splitlines()
     if not lines or not header(lines[0], source, span):
@@ -172,6 +242,8 @@ def matches(text: str, source: Early, span: str, said: review_said.Said) -> bool
     if isinstance(heads, Refusal):
         return False
     parts = propose_notes.parts_of(lines, tuple(line for line, _ in heads))
+    if not all(replayed(parts, criterion, said) for criterion in criteria):
+        return False
     issues = listed(parts)
     return (
         issues is not None

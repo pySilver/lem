@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import review_answer, review_brief
+from lem.app.landing import review_answer, review_brief, review_changes
 from lem.kernel import files
 from lem.model.landing import early, early_report, early_taken, review
 from lem.model.landing.review_said import Said
@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
     from lem.app.landing.frame import Context
     from lem.model.landing.review_due import Facts
+    from lem.records.criterion import Criterion
     from lem.records.landing.checks import Checked
 
 # Step 8 of prompts/review.md. Only these two lists may be left out of an answered read.
@@ -50,7 +51,7 @@ def taken(context: Context, brief: review_brief.Brief, facts: Facts) -> Pair | N
     if checked is None or not run:
         return None
     try:
-        pair = read_of(context.folder, brief, checked, run)
+        pair = read_of(context, brief, checked, run)
     except OSError, UnicodeDecodeError, msgspec.DecodeError:
         return None
     if pair is None or linked(context.folder / brief.record):
@@ -62,10 +63,14 @@ def taken(context: Context, brief: review_brief.Brief, facts: Facts) -> Pair | N
 
 
 def read_of(
-    folder: Path, brief: review_brief.Brief, checked: Checked, run: str
+    context: Context, brief: review_brief.Brief, checked: Checked, run: str
 ) -> Pair | None:
     """Check all the briefs of this run, even when the session took its line twice."""
-    path = folder / early.ANSWER.format(run)
+    if review_changes.assigned(context.record, brief.attempt):
+        return None
+    if not review_changes.current_run(context.record, run):
+        return None
+    path = context.folder / early.ANSWER.format(run)
     asked = early_taken.Begun(
         task=brief.task,
         small=True,
@@ -85,7 +90,9 @@ def read_of(
     source = early_taken.Early(
         answer=str(path), run=run, tip=checked.tip, base=checked.base
     )
-    return paired(path, source, brief.inputs.range)
+    return paired(
+        path, source, brief.inputs.range, context.record.task.criteria.criteria
+    )
 
 
 def formal(body: bytes, run: str) -> review_answer.Answer | None:
@@ -100,7 +107,9 @@ def formal(body: bytes, run: str) -> review_answer.Answer | None:
     return review_answer.decoded(msgspec.json.encode(fields))
 
 
-def paired(path: Path, source: early_taken.Early, span: str) -> Pair | None:
+def paired(
+    path: Path, source: early_taken.Early, span: str, criteria: tuple[Criterion, ...]
+) -> Pair | None:
     """Take an answered read with an empty proof and its own complete report."""
     answer = formal(path.read_bytes(), source.run)
     if answer is None:
@@ -108,8 +117,11 @@ def paired(path: Path, source: early_taken.Early, span: str) -> Pair | None:
     said = answer[0]
     if not said.answered or said.proof or said.outside == 0:
         return None
+    answered = {name.strip() for name in said.answered}
+    if any(one.name.strip() in answered for one in said.silent):
+        return None
     report = path.with_suffix(".md").read_bytes().decode("utf-8")
-    if not early_report.matches(report, source, span, said):
+    if not early_report.matches(report, source, span, said, criteria):
         return None
     return Pair(source=source, answer=answer, report=report)
 

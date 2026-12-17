@@ -32,13 +32,13 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app import wiring
-from lem.app.landing import changes, checks_criteria, review_files
+from lem.app.landing import changes, checks_criteria, checks_record, review_files
 from lem.app.landing import world as landing_world
 from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel import clock
 from lem.model.landing import checks, green_review, phases, review_run, stop_answer
-from lem.records.journal.landing import ReviewRound
+from lem.records.journal.landing import CheckEnd, ReviewRound
 from lem.records.landing.checks import Checked
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Based
@@ -72,6 +72,50 @@ ANSWER = "early/{0}/review.json"
 MISSING = "no key early"
 HEADER = "Early read of run {run}, tip {tip}, range {base}..{tip}\n\n"
 CLEAN = HEADER + "## Findings\n\nNone.\n\n## Outside this change\n\nNone.\n"
+LOGIN = {
+    "where": "login.py:enabled",
+    "title": "Login disabled",
+    "what": "The login fails for every account.",
+}
+LOGIN_REPORT = """Early read of run `{run}`, tip `{tip}`, range `{base}..{tip}`.
+
+## Findings
+
+### Must-fix 1: Login disabled
+
+- Where: `login.py:enabled`
+- Why: The login fails for every account.
+
+## Outside this change
+
+None.
+"""
+REJECTED = {
+    "name": "t.py",
+    "line": 5,
+    "what": "test_login skipped",
+    "reason": None,
+    "holds": False,
+    "why": "The builder gave no reason.",
+}
+REMOVAL = {"criterion": 1, "file": "tests/test_login.py", "test": "test_login"}
+REMOVE_REPORT = CLEAN.replace(
+    "None.",
+    """### Should 1: a test out of reach: test_login for criterion 1
+
+- Where: `tests/test_login.py:test_login`
+- Why: Delete this test. The change reaches no topic.
+- Bar call: cheap: the landing deletes it""",
+    1,
+)
+REPLAY = """## Replay of criterion 1
+
+- Command: `pytest tests/test_login.py`
+- Tip: 1 passed
+- Break: test_login failed with AssertionError
+- Verdict: yes
+
+"""
 DIGEST = (
     HEADER
     + """The removal reaches no topic. One read covers the change.
@@ -253,7 +297,12 @@ def checks_ran(
     }
     if not old_form:
         fields["run"] = run
-    place.landed(checked=msgspec.convert(fields, Checked))
+    checked = msgspec.convert(fields, Checked)
+    end = CheckEnd(
+        at=MOMENT, outcome=checked.outcome, say="done", run=checked.run, tip=tip
+    )
+    change = partial(checks_record.checked, run=checked, end=end)
+    tasks.update(state, SLUG, change, place.record().revision)
     return Run(run=run, early=said)
 
 
@@ -282,8 +331,8 @@ def digest(place: Shop, report: str = DIGEST) -> tuple[Run, ...]:
     return (checks_ran(place, "passed", early=True, report=report, should=1),)
 
 
-def missing_count(place: Shop) -> tuple[Run, ...]:
-    runs = digest(place)
+def missing_count(place: Shop, *, clean: bool = False) -> tuple[Run, ...]:
+    runs = answered(place) if clean else digest(place)
     path = place.folder / ANSWER.format(runs[0].run)
     answer = json.loads(path.read_bytes())
     del answer["should"]
@@ -309,19 +358,8 @@ def json_alone(place: Shop) -> tuple[Run, ...]:
     return runs
 
 
-def proof_due(place: Shop, *, rejected: bool = False) -> tuple[Run, ...]:
+def with_proof(place: Shop) -> None:
     """The review must judge u.py. Its verdict cannot supply a missing must-fix for t.py."""
-    bar = {
-        "name": "t.py",
-        "line": 5,
-        "what": "test_login skipped",
-        "reason": None,
-        "holds": False,
-        "why": "The builder gave no reason.",
-    }
-    run = checks_ran(
-        place, "passed", early=True, report=CLEAN, bar=[bar] if rejected else []
-    )
     test = RedTest(
         criterion=1,
         command="python u.py",
@@ -343,7 +381,31 @@ def proof_due(place: Shop, *, rejected: bool = False) -> tuple[Run, ...]:
     before = place.record()
     change = partial(checks_criteria.with_red, made=proof, ran=before, now=MOMENT)
     tasks.update(place.space.state, SLUG, change, before.revision)
+
+
+def answered(
+    place: Shop, *, report: str = CLEAN, proof: bool = False, **fields: object
+) -> tuple[Run, ...]:
+    run = checks_ran(
+        place, "passed", early=True, report=report, old_form=False, **fields
+    )
+    if proof:
+        with_proof(place)
     return (run,)
+
+
+def replay(place: Shop, evidence: str = "") -> tuple[Run, ...]:
+    def caught(record: Record) -> Record:
+        criteria = record.task.criteria
+        [criterion] = criteria.criteria
+        reason = "caught by test_login in `tests/test_login.py`, run with `pytest tests/test_login.py`"
+        changed = replace(criteria, criteria=(replace(criterion, no_test=reason),))
+        return replace(record, task=replace(record.task, criteria=changed))
+
+    tasks.update(place.space.state, SLUG, caught, place.record().revision)
+    return answered(
+        place, report=CLEAN.replace("## Findings", evidence + "## Findings")
+    )
 
 
 def silent(place: Shop) -> tuple[Run, ...]:
@@ -375,11 +437,72 @@ def old_form(place: Shop) -> tuple[Run, ...]:
 
 
 STORIES = {
-    "the-run-that-passed": (proof_due, True),
-    "rejected-bar-with-proof-due": (partial(proof_due, rejected=True), False),
+    "the-run-that-passed": (partial(answered, proof=True), True),
+    "rejected-bar-with-proof-due": (
+        partial(answered, proof=True, bar=[REJECTED]),
+        False,
+    ),
     "new-topic-same-floor": (new_topic, False),
     "json-alone": (json_alone, False),
     "missing-should-count": (missing_count, False),
+    "missing-explicit-zero": (partial(missing_count, clean=True), False),
+    "silent-and-answered": (
+        partial(
+            answered,
+            kind="round",
+            ran=[{"name": "focused", "why": "login"}],
+            answered=["adversarial"],
+            silent=[
+                {"name": name, "why": "usage limit"} for name in ("bugs", "adversarial")
+            ],
+        ),
+        False,
+    ),
+    "unrelated-must-fix-with-proof": (
+        partial(
+            answered,
+            proof=True,
+            report=LOGIN_REPORT,
+            must_fix=1,
+            must=[LOGIN],
+            bar=[REJECTED],
+        ),
+        False,
+    ),
+    "missing-removal": (partial(answered, report=REMOVE_REPORT, should=1), False),
+    "unreported-removal": (partial(answered, out_of_reach=[REMOVAL]), False),
+    "removal-with-proof": (
+        partial(
+            answered,
+            proof=True,
+            report=REMOVE_REPORT,
+            should=1,
+            out_of_reach=[REMOVAL],
+            answered=["bugs"],
+            silent=[{"name": "adversarial", "why": "usage limit"}],
+        ),
+        True,
+    ),
+    "different-removal": (
+        partial(
+            answered,
+            report=REMOVE_REPORT,
+            should=1,
+            out_of_reach=[dict(REMOVAL, criterion=2)],
+        ),
+        False,
+    ),
+    "missing-replay": (replay, False),
+    "replay-rejected-without-must-fix": (
+        partial(replay, evidence=REPLAY.replace("Verdict: yes", "Verdict: no")),
+        False,
+    ),
+    "missing-break-output": (
+        partial(
+            replay, evidence=REPLAY.replace("test_login failed with AssertionError", "")
+        ),
+        False,
+    ),
     "title-only": (partial(digest, report=DIGEST.split("- Where:")[0]), False),
     "before-bar-call": (partial(digest, report=DIGEST.split("- Bar call:")[0]), False),
     "bar-call-absent": (
@@ -460,31 +583,82 @@ def test_a_pass_records_the_weekly_digest_should_without_a_second_reader(
     assert phases.due(opened, seen).step == "merge-review"
 
 
+def test_a_start_over_keeps_the_pass_but_needs_a_new_review(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    [run] = answered(place, report=LOGIN_REPORT, must_fix=1, must=[LOGIN])
+    assert place.lem("land", "read", SLUG)["next"]["do"] == "run"
+    moved = place.lem("task", "move", SLUG, "ready", "--start-over", "retry landing")
+    assert moved["ok"], moved
+    assert place.lem("land", "start", SLUG)["ok"]
+    assert brief_of(place)["early"] is None
+    landing = place.record().landing
+    assert landing and landing.checked and landing.checked.run == run.run
+    assert len(review_run.rounds(landing)) == 1
+
+
+@pytest.mark.parametrize("already_written", [True, False])
+def test_a_late_early_report_cannot_replace_the_assigned_review(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    already_written: bool,
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    run = checks_ran(place, "passed", early=True)
+    brief = brief_of(place)
+    assert brief["early"] is None
+    early = place.folder / ANSWER.format(run.run)
+    early.with_suffix(".md").write_text(
+        CLEAN.format(run=run.run, tip=place.tip(), base=place.base), encoding="utf-8"
+    )
+    path = place.folder / brief["record"]
+    agent = json.loads(answer_of(place.tip(), run.run, must_fix=1, must=[LOGIN]))
+    del agent["early"]
+
+    def publish() -> None:
+        path.write_text(json.dumps(agent), encoding="utf-8")
+        path.with_suffix(".md").write_text("Login disabled", encoding="utf-8")
+
+    if already_written:
+        publish()
+    assert brief_of(place)["early"] is None
+    if not already_written:
+        publish()
+    result = place.lem("land", "read", SLUG, "--record", brief["record"])
+    assert result["result"]["counts"]["must_fix"] == 1
+    report = path.with_suffix(".md")
+    assert review_files.report(place.folder, place.record(), 1) == report.relative_to(
+        place.folder
+    )
+    assert report.read_text(encoding="utf-8") == "Login disabled"
+
+
+def test_a_complete_replay_survives_an_interrupted_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    replay(place, REPLAY)
+    formal = place.folder / "reviews/review-1.md"
+    formal.parent.mkdir(exist_ok=True)
+    formal.write_text("partial copy", encoding="utf-8")
+    result = place.lem("land", "read", SLUG)
+    assert result["next"]["do"] == "run"
+    assert REPLAY in formal.read_text(encoding="utf-8")
+
+
 def test_the_third_must_fix_stops_once_across_starts_and_repair_keeps_the_defect(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(clock, "now", lambda: at(3))
     place = shop(tmp_path, monkeypatch, capsys)
     place.landed(archived=(attempt(1, 2), attempt(2, 1)))
-    defect = {
-        "where": "login.py:enabled",
-        "title": "Login disabled",
-        "what": "The login fails for every account.",
-    }
-    report = """Early read of run `{run}`, tip `{tip}`, range `{base}..{tip}`.
-
-## Findings
-
-### Must-fix 1: Login disabled
-
-- Where: `login.py:enabled`
-- Why: The login fails for every account.
-
-## Outside this change
-
-None.
-"""
-    checks_ran(place, "passed", early=True, report=report, must_fix=1, must=[defect])
+    defect = LOGIN
+    checks_ran(
+        place, "passed", early=True, report=LOGIN_REPORT, must_fix=1, must=[defect]
+    )
     told = place.lem("land", "read", SLUG)
     assert told["code"] == 0, told
     assert told["next"]["do"] == "wait"

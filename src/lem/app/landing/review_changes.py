@@ -12,10 +12,10 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import changes
+from lem.app.landing import changes, review_archive
 from lem.model.landing import review_due, review_stop, stop_list
-from lem.records.journal.landing import CarefulMissed, ReviewRound
-from lem.records.journal.task import SpanMark
+from lem.records.journal.landing import CarefulMissed, CheckEnd, ReviewRound
+from lem.records.journal.task import SpanMark, StateNoted
 from lem.records.landing.record import Landing
 from lem.records.work import Span
 
@@ -34,11 +34,43 @@ def job_of(attempt: int) -> str:
     return f"attempt {attempt}"
 
 
+def restarted(entry: object) -> bool:
+    """The move that resets attempt numbers but keeps the passed checks."""
+    return (
+        isinstance(entry, StateNoted)
+        and entry.status == "ready"
+        and review_archive.boundary(entry)
+    )
+
+
+def current_run(record: Record, run: str) -> bool:
+    """A start-over after this run retires its early read. Journal order breaks time ties."""
+    for entry in reversed(record.journal):
+        if restarted(entry):
+            return False
+        if isinstance(entry, CheckEnd) and entry.run == run:
+            return True
+    return True
+
+
+def assigned(record: Record, attempt: int) -> bool:
+    """Only a brief starts the span before the round is on record."""
+    job = job_of(attempt)
+    for entry in reversed(record.journal):
+        if restarted(entry):
+            return False
+        if not isinstance(entry, SpanMark):
+            continue
+        if (entry.name, entry.job) == (SPAN, job):
+            return True
+    return False
+
+
 def started(record: Record, *, attempt: int, now: Moment) -> Record:
     """The record with the review's span started, once for its attempt."""
-    job, spans = job_of(attempt), record.task.spans
-    if (SPAN, job) in {(span.name, span.job) for span in spans}:
+    if assigned(record, attempt):
         return record
+    job, spans = job_of(attempt), record.task.spans
     span = Span(name=SPAN, job=job, start=now)
     task = replace(record.task, spans=(*spans, span))
     mark = SpanMark(at=now, name=SPAN, edge="start", job=job)
