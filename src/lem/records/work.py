@@ -76,6 +76,9 @@ class Talk(Frozen, frozen=True, kw_only=True):
 
 
 type SeatError = Literal["missing", "login", "tokens", "usage-limit", "model"]
+type StandInRole = Literal[
+    "reviewer", "planner", "merger", "builder", "tester", "writer"
+]
 
 
 class FailedToo(Frozen, frozen=True, kw_only=True):
@@ -95,7 +98,7 @@ class StandIn(Frozen, frozen=True, kw_only=True):
     """A seat whose agent failed, and the fallback that stood in, until the owner's go on;
     `failed_too` when the fallback failed in turn."""
 
-    seat: Literal["reviewer", "planner", "merger", "builder", "tester", "writer"]
+    seat: StandInRole
     failed: str
     error: SeatError
     said: str | None = None

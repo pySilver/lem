@@ -158,12 +158,20 @@ For every builder, unless its job above says otherwise:
    each cost a person something, or that only the owner can answer, is not yours: commit what
    you have, stop your task, and put the question in your report with the options and what you
    would choose. Your lead takes it up the ladder of opinions, which decides it.
-8. **Stop after two tries.** A failure you cannot explain after two tries, or an approach that
-   failed twice, is not tried a third time: write what you tried and what each try assumed, and
-   stop.
-9. **When you build one task, your last act is the report file** your brief names, in this
-   form: what you did, in three lines; proofs, each command you ran with the exact last line of
-   its output; what you did not verify; the decisions you took that the plan did not, each with
+8. **Stop after two tries.** Keep the reason for a choice the repository cannot explain.
+   When another agent could reasonably try what failed, keep the attempt and its cause.
+   Write each at once, before another try, in your own report under `reports/` when your
+   job gives you one, or in `investigation.md` for an investigation.
+   Mark it `Unfinished` until the final write. Keep the line even when
+   the next try works. With a reply alone or a refused write, say it in your turn at once
+   and keep it in the reply, in the form your job allows. Never write the session's handoff.
+   A failure you cannot explain after two tries, or an approach that failed twice, is not
+   tried a third time: write what you tried and what each try assumed, and stop.
+9. **When you build one task, finish the report file last.** Keep the facts of rule 8 in
+   the file your brief names. Set a local choice of how to run a tool apart from decisions
+   for the owner. Give the report in this form: what you did, in three lines; proofs, each
+   command you ran with the exact last line of its output; what you did not verify;
+   the decisions you took that the plan did not, each with
    its reason; the defects you saw in code outside your task; and, only when your brief named
    another open task, the part "where my change meets another open task's": for each such task,
    the file, the lines and the function of each place where the two meet, or that they meet in no

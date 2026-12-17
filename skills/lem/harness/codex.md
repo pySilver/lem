@@ -44,10 +44,10 @@ The review agent, the experts and a Codex persona of `lem-panel` are subagents, 
 does not judge; a `codex exec` expert with the escalation was refused. The merge agent runs under
 the `lem` rule, and a worker commits within its write profile (the trial below, 2026-12-11).
 
-**The review tool on a Mac with no `claude`** takes a profile that starts no `claude` in an agent
-or in its `synthesis` or `verify` stage: on the trial's Mac only `codex-only` (`revmux config`,
-2026-12-11). A careful task gets the profile the review tool's config names as its default
-(`claude-code/review-tool.md`), so there it must be one that runs.
+**Review without `claude`** needs a profile free of it through `synthesis` and `verify`
+(only `codex-only` on the trial Mac, `revmux config`, 2026-12-11). For full coverage use the
+default unless the session names another profile. Check every lens, model and effort
+(`claude-code/review-tool.md`).
 
 ## The launch and the plugin
 
@@ -69,7 +69,7 @@ Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills a
 
 - **SessionStart**: starts the board server, puts the session on the task's record
   (`sessions.jsonl`, with `agent` codex and the line's seat), and after a compaction gives the
-  task's record and its `handoff.md` back. A subagent of the session puts no line there (the trial
+  newest state and any `handoff.md` back. A subagent of the session puts no line there (the trial
   below).
 - **UserPromptSubmit**: the correction hook (`claude-code/correction-hook.md`). In Codex it reads
   the turn's origin in the rollout: a turn the mailbox recipe queued is Lem's, and only a turn
@@ -127,25 +127,28 @@ only its own step.
 worker cannot: its write profile turns the network off, and its `codex exec` turns plugins off. It
 is a subagent of yours, on your model and plugins, and it cannot ask the owner. Start it with
 `spawn_agent`: `task_name: "review"`, `agent_type: "default"`, `fork_turns: "none"` (a fresh
-agent, as the stage asks), and as `message` the stage's one line and the four lines under it. Wait
-for it with `wait_agent` and a timeout under a minute, with other work between two waits; its
-last message is the reply `stages/land.md` waits for. Then close it. Its round
+agent), and as `message` the lines of `stages/land.md`, step 5, with any `Review limits:`,
+early read too. Use `wait_agent` with a timeout under a minute and other work between waits.
+Take its last message as the reply and close it. Its round
 (`claude-code/review-tool.md`) is one shell call in the background with the escalation, as the
 trial's ran (lem-scratch, 2026-12-11, codex-cli 0.177.1, revmux v0.4.1):
 
 ```bash
-revmux --task SLUG --run RUN --profile PROFILE --codex-sandbox read-only --workdir "WORKTREE" --tasks-dir "TASK_DIR/reviews" --no-tui > "OUTPUT" 2> "LOG"
+LEM_REVIEW=1 revmux --task SLUG --run RUN --profile PROFILE --codex-sandbox read-only --workdir "WORKTREE" --tasks-dir "TASK_DIR/reviews" --no-tui > "OUTPUT" 2> "LOG"
 ```
 
-That round ran in a subagent that had all the lead's turns; with `fork_turns: "none"`, and in the
-`agst` line, it is not run yet.
+Keep `LEM_REVIEW=1` on every round, an early read too. Its agents inherit `LEM_TASK` for the
+guards. The compaction hooks give them no handoff or decision command. The trial ran without
+that mark in a subagent that had all the lead's turns.
 
-**A seat that failed.** When `lem seat run` exits 1 with `seat-run`, read its `why` for the kind
-of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). For one of them run
-`lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"`, with `LINE` the `seat`
-that `lem seat show` printed. An investigator and a scout sit on the builder's seat: their
-`ROLE` there is `builder`. It prints the fallback that stands in, whose seat the next `lem seat
-run` takes, or `blocked: true`: then the task is blocked, and you take the block as the stage says.
+**A worker's seat that failed.** On a `seat-run` refusal whose `why` names an error of
+`claude-code/second-opinion.md`, apply "The fallback check" there with the current limits
+in Constraints. Run `lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"`
+with its `--only-fallback` under a limit. Use the seat you opened for `LINE`. A scout's or
+investigator's `ROLE` is `builder` here and in `lem seat show`; its retry keeps its own role
+(`lem seat run SLUG scout ...` or `investigator`). Take `blocked: true` as `prompts/session.md`
+says for a worker's block. Otherwise check the stand-in against the current limits
+(`SKILL.md`) before you retry the worker on it.
 
 ## run-in-background
 
@@ -227,8 +230,10 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
   and a Codex shell seat cannot hold that. Skip the nap, and log the missing capability.
 - **The session's transcript**: `lem session talk` reads this thread's rollout. When Lem cannot
   tell who typed the first turn, ask the owner to say his request again in this session.
-- **Compaction**: write the handoff the stage needs before the context runs low. Codex shows no
-  PreCompact hook's output; its next SessionStart gives the record and `handoff.md` back.
+- **Compaction**: Codex decides when. It shows no PreCompact output. In the task's session,
+  keep the handoff as `SKILL.md` says when a choice, limit or failure calls for it. After
+  compaction SessionStart gives the newest state and the handoff when present.
+  Run `lem task show SLUG` and `lem decisions list SLUG` first. The record wins every conflict.
 
 ## Install the Codex plugin
 

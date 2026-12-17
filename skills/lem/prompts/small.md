@@ -113,7 +113,10 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    - the test and that it failed before the change, or the `no test:` line;
    - each case you removed, with its reason, or `none`;
    - the checks you ran, each with the exact last line of its output, and the brief's `check:`
-     line, when it has one, with what you did and what you found;
+     line, when it has one, with what you did and what you found. Give the facts of rule 8
+     here: a local choice and its reason, a failed attempt and its cause even when the next
+     try worked. Say each in your turn at once and in the reply of step 5 if you stop there.
+     Write no handoff;
    - what you saw outside the change, as three short lists on the one line: fixed (the file, the
      commit, what was wrong), seen, not filed (the place and the open item, with its task for an
      item of another open task's branch), and filed (the item's path and its `worth`), each `none`

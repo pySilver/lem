@@ -51,10 +51,13 @@ other words after the hand-over are his own work, and this session does it as an
    what a script refuses.
 3. **The record**: `lem task show SLUG`, this task's status, its hold with its line, its newest
    state line, and its `board_answer`, his No to the criteria that a session before you recorded
-   and did not finish, which "His No on record" takes. The record is the truth.
-4. **`handoff.md`** in the task directory, when it is there: what the agent before you settled,
-   left open, tried and changed. A session that died leaves an old one: where its `written:` time
-   is older than the record's newest state line, follow the record.
+   and did not finish, which "His No on record" takes. On recovery read the owner's marks there
+   and run `lem decisions list SLUG` for the choices and their reasons, even with no handoff.
+   A decision need not move the state line.
+4. **`handoff.md`** in the task directory, when it is there. Follow the record wherever the
+   handoff or summary disagrees, whatever the dates. Keep the rest, including Next step and
+   the limits still in force. An older handoff without Constraints works too. As you work,
+   apply the limits and update `handoff.md` at each choice, limit or failure `SKILL.md` names.
 5. **The questions to the owner**: `lem ask show SLUG` (`ask-owner`). It sends each question of
    his Inbox that a session before you wrote and did not send, and lists each reply of his in the
    task's Inbox thread that no session took yet, the waits that no question carries, and each old
@@ -91,6 +94,14 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 ## What comes next
 
+- **A worker's block**, before every route below (`hold_line` names a failed builder, tester
+  or writer seat, or `seat_blocks` of `lem task show SLUG` names one under another hold of
+  the owner's, such as the interview's): mark this session as waiting for the owner
+  (`mark-waiting`). Say the block's line last (the `say` in the result of `lem seat failed`,
+  or the state line). On his "go on", run `lem seat again SLUG`, which keeps his other hold.
+  Check the seat against the current limits before you resume the worker's step. The
+  builder's seat covers the scout and the investigator too, and each starts again in its
+  own role. A reviewer, planner or merger seat in `seat_blocks` takes its block's route below.
 - **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
   `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
   is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the fast
@@ -147,7 +158,9 @@ you to `SKILL_DIR/stages/feature.md` first.
   the review's stop, and a hold for the owner in `ready`, `landing` or `open`, all the landing's,
   below), or a breaker's hold: read `brief.md` in the task directory and follow it; it names
   `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is `investigation`
-  takes `SKILL_DIR/stages/investigate.md`, from its step 3 when its report is there. A block with
+  takes `SKILL_DIR/stages/investigate.md`, from step 3 only with the investigator's final
+  report. Read an `Unfinished` draft of `investigation.md` for its facts and take the
+  worker's reply or missing report as below. A block with
   `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait for that task. A block
   of the reviewer's or the planner's seat: as the lead, take `SKILL_DIR/stages/plan.md`, step 4,
   at its wait for the owner's "go on". A block that a repair of the record wrote (`lem decisions
@@ -166,17 +179,28 @@ you to `SKILL_DIR/stages/feature.md` first.
   close this session (below).
 
 A subagent's reply (a builder's, the scout's, the investigator's, a grilling agent's) is a
-wake-up. The fact is the task's record and the file the reply names; a grilling agent's reply is
-recorded as step 5 of `stages/interview.md` says. A fresh session that finds agents of a grilling
-still open (`holds` in `lem criteria grilled SLUG`) closes each open one, and only those: when its
+wake-up. Ignore a reply for a task that ended or passed to another session. When this
+session still carries the task but the work went on without the reply, discard the result.
+At once put any local choice that still applies and its reason in Settled, and any
+repeatable failure and its cause in Failed. Keep the choice even on a first try that worked.
+For current work, read the reply and the report it names at once. On recovery read the
+reports of the work in hand before another start, drafts too. Take local choices with their
+reasons into Settled and repeatable failures into Failed as soon as you learn them
+(`SKILL.md`). Give the attempt and cause in the next brief of a worker who could repeat
+it. A review gets only the limits of `stages/land.md`, step 5. A worker still at work runs on.
+A draft marked `Unfinished` gives facts only. Take a refusal or a stop by its own rule first.
+When the worker ended with only a draft, its report is missing.
+
+Record a grilling agent's reply as step 5 of `stages/interview.md` says. A fresh session that
+finds agents of a grilling still open (`holds` in `lem criteria grilled SLUG`) closes each open
+one, and only those: when its
 answer file is there, `lem criteria grill SLUG done --seat N --file ANSWER`; when it is not, `lem
 criteria grill SLUG done --seat N --why "the session that started it ended before it answered"`,
 with no stand-in. Then the page of step 6. A reply that holds the whole report, because its agent
 was refused the write, you write into the report file word for word, with one line at the top that
-says who copied it and why. A builder that ended without its last step (no state line, no report)
-is started once more with the same brief; after a second such end, put the block on record with
-what its reply showed, and say it in one line. A reply for a task that went on without it, or
-ended, is stale: do nothing for it.
+says who copied it and why. A builder that ended without its last step (no state line, no final
+report) is started once more with the same brief and any such failure line. After a second
+such end, put the block on record with what its reply showed, and say it in one line.
 
 ## A change of phase
 
@@ -195,8 +219,9 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    the line `task: SLUG · from PHASE · written: TIME`, PHASE being the phase that ends by the
    task's record (a session that led its task from the shape through the build writes `from
    build` at `ready`; `lem session next` refuses another and names the one it wants), then what
-   is settled, what is open, the next step, what failed, and the changed files as the template's
-   last part says. Link a plan, a record or a commit by its path or its id, and copy no text of it.
+   is settled with its reasons, the limits still in force, what is open, the next step, what
+   failed and why, and the changed files as the template's last part says. Link a plan, a record
+   or a commit by its path or its id, and copy no text of it.
 4. `lem session next SLUG`, and wait for its result. When it refuses, do its fix
    and run it again, and start no close before it printed `ok`: until then no session takes the
    task on, and `lem session close` refuses a handoff's close (a close started beside a refused
@@ -239,10 +264,9 @@ line's usage error (exit 2):
 `record-unread`, or `session.md` has `record unread:`, take `SKILL_DIR/stages/record.md` before
 any other step of the task: this session repairs the record and goes on in its phase.
 
-Inside a phase you do not restart. Claude Code compacts this session by itself at its own number
-(Lem sets none), with the handoff's headings as the summary's form, and puts the record's newest
-state and `handoff.md` back after it: go on from the record. A builder or a check that runs in the
-background runs on through it.
+Inside a phase you do not restart. Each agent decides when to compact. After compaction take
+steps 3 and 4 of "Read, in this order" before acting on the summary. A builder or a check that
+runs in the background runs on through it.
 
 ## While the owner is needed
 

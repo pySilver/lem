@@ -12,6 +12,14 @@ to the criteria. They override the mockup. A choice he withdrew binds nobody. Le
 controls and **Copy choices**. The mockup is never evidence: never in `media/`, your reply,
 the pull request or its explainer page.
 
+When the repository cannot explain a local choice, say what you chose and why in your
+turn at once, even when the first try works. When another agent could reasonably repeat
+a failed attempt, say what you tried and why it failed at once, before the next try.
+Keep both kinds of fact in your reply beside what the job asks for, even after success
+and even for the early page and the explainer page. The task's session puts the choice
+and reason in Settled and the attempt and cause in Failed. Keep them out of the page
+and the proposal. Never write the session's handoff.
+
 A test that a job of the landing writes (the repair of a failed check, the fix of a review's findings, the
 close of a gap) follows "The rules of a test" in the tester's file: `.claude/agents/lem-tester.md`
 in the main checkout when the project has its own, else `agents/lem-tester.md` in the folder that

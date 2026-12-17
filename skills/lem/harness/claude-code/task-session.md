@@ -147,20 +147,20 @@ with `"closed": false`. Not run yet in a session a real job opened.
 
 ## The compaction
 
-The launch line sets no number for the compaction: Claude Code compacts the session at its own
-trigger, "at about 967K tokens by default" on a 1M window (Claude Code's model-config page, read
-2026-11-21), and Lem sets none (the owner, 2026-12-07: "Lets not be smarter than model providers
-here"). A `[handoff]` table that `~/.config/lem/machine.toml` still holds loads and does nothing,
-and `lem doctor` names it. Background commands and background subagents keep running through a
-compaction (the context-window page, read 2026-11-21). The plugin's two hooks for it read no
-transcript, and give nothing of it to a session that carries no task (no `LEM_TASK`, and no here
-shape, below):
+Claude Code compacts at its own trigger, "at about 967K tokens by default" on a 1M window
+(model-config page, read 2026-11-21). Lem sets none (the owner, 2026-12-07: "Lets not be
+smarter than model providers here"). `lem doctor` names a leftover `[handoff]` table in
+`~/.config/lem/machine.toml`, which loads and does nothing. Background commands and subagents
+run on (context-window page, read 2026-11-21). Both hooks skip the transcript and give nothing
+to a session without a task (no `LEM_TASK` and no here shape, below) or to a review round
+(`LEM_REVIEW=1`, `review-tool.md`):
 
-- `PreCompact` prints the summary's form, the five headings of `handoff.md`. Its output "becomes
-  instructions for the compaction summary", 10,000 characters at most (the hooks reference, read
-  2026-11-21).
-- `SessionStart` with the source `compact` prints the task's newest state block and `handoff.md`
-  with its time, under "the state is the truth; where the handoff is older, follow the state".
+- `PreCompact` prints the summary's form, the headings of `handoff.md` including Constraints.
+  Its output "becomes instructions for the compaction summary", 10,000 characters at most
+  (the hooks reference, read 2026-11-21).
+- `SessionStart` with the source `compact` gives the newest state and `handoff.md` when present.
+  Run `lem task show SLUG` and `lem decisions list SLUG` before acting on either summary or
+  handoff. The record wins every conflict, whatever the dates.
 
 Both hooks ran in a compaction the owner's `/compact` started, in a landing session that waited for
 a merge: the summary took the handoff's form, and the state came back after it (lem-scratch,

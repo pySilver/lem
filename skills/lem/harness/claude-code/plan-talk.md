@@ -59,7 +59,8 @@ Code or Codex, with `talk-brief.md` named in its first prompt; its agent is the 
    A pair whose screen shows an error of `second-opinion.md` (`command not found:
    claude`, no login, no tokens or a usage limit, a model it does not know), at once or after the
    open with `--wait` of a node that was gone at once, is a seat that failed: close what is left
-   of it (step 4), and run
+   of it (step 4), and run the command below with the fallback check of
+   `second-opinion.md` for the planner's limits in Constraints:
 
    ```bash
    lem seat failed SLUG planner --seat "LINE" --error KIND --said "ITS WORDS"

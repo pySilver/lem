@@ -231,23 +231,28 @@ met his order: go on.
       branch: the task's branch
       worktree: the worktree's absolute path
       task directory: the task directory's absolute path
+      Limits: only the limits in force on the agents the defender starts, the reviewer's stand-in too
       ```
 
    2. Move to `building` with `lem --repo WORKTREE task move SLUG building --line "the plan talk runs"`.
       End the lead's span with `lem task span SLUG lead end`, then mark the pair's lead with
       `lem task span SLUG lead start --by session`. Keep that span if the pair opens again.
+      Bring `Limits:` in `talk-brief.md` up to date from Constraints before each open
+      and as soon as a limit changes while the pair runs, even during the wait below.
+      Remove the line when none apply. Keep the private reason in the task's session.
       Open the pair (`open-task-session`, the plan talk's) with that file, on the seat that
       `lem --repo WORKTREE seat show SLUG planner` prints. A pair whose agent gives an error at its
       open is a seat that failed. The harness file says how its stand-in opens, or the block of
       step 3 comes.
    3. `run-in-background` with `lem session wait SLUG --until planned,held,blocked --companion ID --quiet TASK_DIR/talk-turns.md`,
       `ID` the pair's id from its open and `TASK_DIR` the task directory, where the defender keeps
-      the talk's turns as they come. Its end wakes you:
+      the talk's turns as they come. At a breaker the defender writes `handoff.md` while
+      you wait. When the wait ends:
       - `planned` with `the plan talk is done`: close the pair (`open-task-session`), end its lead
         span, and start `lem task span SLUG lead start --by builder`. Go on at step 3, which now
         finds the record.
-      - The `hold` is `held`: the defender tripped the breaker. Close the pair and take it up as
-        `stages/breaker.md` says under "After it".
+      - The `hold` is `held`: the defender tripped the breaker. Close the pair, read the
+        defender's handoff and take up the breaker as `stages/breaker.md` says under "After it".
       - The `hold` is `blocked`: a seat of the talk gave an error, and no fallback could stand in
         for it. Close the pair, mark this session as waiting for the owner (`mark-waiting`), then
         say the block's first line in one line, with that it waits in the task's thread of his
@@ -267,7 +272,9 @@ met his order: go on.
         `second-opinion`) on the defender's pane is `lem --repo WORKTREE seat failed SLUG planner`,
         on the reviewer's pane `lem --repo WORKTREE seat failed SLUG reviewer`, each with `--seat`
         the seat that `lem seat show` gave when that pane opened, which it still prints while no
-        stand-in came after. Then close the pair: on a seat to open, open the pair at step 2
+        stand-in came after. Before either call apply the fallback check of `second-opinion`
+        with the current limits in Constraints, including its `--only-fallback` under a limit.
+        Then close the pair: on a seat to open, open the pair at step 2
         again, whose defender goes on from `talk-turns.md`; on `blocked: true`, take the block
         above. No error on either screen: run the same wait again, since a slow agent is no
         error. The 45 minutes are the guard's number for a session with no sign of work (the

@@ -12,8 +12,8 @@ and the seat a Codex lead's launch line names in `LEM_SEAT`, which the criteria 
 session's own family takes its model from (Claude Code's line names none, and its line has no
 `seat`). A hook never writes `task.json` and never waits on a lock. Under the
 tests it appends no line to a task folder outside the run's root (`hooks.fence`, through
-`where.task_folder`). After
-a compaction it gives the task's record and handoff (`precompact.restored`). The owner's own
+`where.task_folder`). After a compaction it gives the task's record and handoff
+(`precompact.restored`) to the task's session, never to a review round. The owner's own
 session, while a task's shape runs there, is that task's session too: it has no `LEM_TASK`, and
 `where.task_folder` finds its task by its agterm session and pane (`hooks.here`), so its
 `/clear`, compaction and resume go on record as a task's session's do.
@@ -150,7 +150,7 @@ def shown(lines: list[str], said: str) -> str:
 
 def recorded(found: raw.Event, environ: Mapping[str, str]) -> str:
     """Put the session of the event `found` on record in its task's folder, and give the task's
-    context after a compaction once its line is on record; nothing for an input that is no
+    context after a compaction unless this is a review round; nothing for an input that is no
     SessionStart event, or when the folder does not take the line. Only a session that may be a
     task's (`where.may_carry`) comes here: a session that is no task's and whose pane holds no
     line of an open reads no event, and does not pay for `json`."""
@@ -163,7 +163,9 @@ def recorded(found: raw.Event, environ: Mapping[str, str]) -> str:
         return ""
     kept = raw.append(f"{folder}/{SESSIONS}", frame)
     compacted = raw.text(found, SOURCE) == "compact"
-    return precompact.restored(folder) if kept and compacted else ""
+    if kept and compacted and not precompact.in_review(environ):
+        return precompact.restored(folder)
+    return ""
 
 
 def task_of(found: raw.Event, environ: Mapping[str, str]) -> str | None:

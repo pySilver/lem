@@ -1,4 +1,4 @@
-"""The five parts of `handoff.md` under their headings, and the changed files its last part
+"""The five required parts of `handoff.md` under their headings, and the files its last part
 names (`templates/handoff.md`, `session.handoff_form` on `main`).
 
 `## Changed files` takes the lines sessions write: one or more paths in backquotes (or one bare
@@ -22,7 +22,7 @@ BARE = re.compile(r"\A[^\s`]+\Z")
 LISTED = re.compile(r"[-*]\s+\S.*")
 COMMIT = re.compile(r"\b(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")
 NONE = re.compile(r"(?:[-*]\s+)?none\b.*", re.IGNORECASE)
-# The five parts of the form, each by its heading in lower case and as written.
+# The required parts of the form, each by its heading in lower case and as written.
 PARTS = (
     ("settled", "Settled"),
     ("open", "Open"),

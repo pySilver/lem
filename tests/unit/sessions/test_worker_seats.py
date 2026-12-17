@@ -6,10 +6,13 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Literal
 
 import msgspec
+import pytest
 
 from lem.app.sessions import seats, seats_again
+from lem.app.tasks import listing
+from lem.cli import lazy
 from lem.kernel import paths
-from lem.records.holds import Blocked
+from lem.records.holds import Blocked, OwnerHold
 from lem.records.task import Task
 from lem.records.work import StandIn
 from lem.settings.places import DEFAULT
@@ -113,6 +116,76 @@ def test_a_blocked_builder_holds_the_task_where_the_release_before_reads_it_and_
     again = seats_again.again(here, SLUG, AT).task
     assert again.hold is None
     assert [one.again for one in again.worker_stand_ins] == [AT]
+
+
+def test_a_blocked_scout_under_the_interview_hold_shows_in_the_task_until_the_owners_go_on(
+    tmp_path: Path,
+) -> None:
+    """The interview's hold stays, so the block is on the stand-ins alone: `lem task show`
+    names it for the session that comes back after a compaction."""
+    here = here_of(tmp_path)
+    interview = OwnerHold(on="interview", line="the interview waits", since=AT)
+    made(here, status="shaping", hold=interview)
+    (tmp_path / TEAM).write_text(f'[seats]\nbuilder = "{CODEX}"\nfallback = false\n')
+    builder_failed(here)
+    assert tasks.read(here.where.state, SLUG).task.hold == interview
+    assert listing.shown(tmp_path, SLUG).seat_blocks == ("builder",)
+    assert seats_again.again(here, SLUG, AT).task.hold == interview
+    assert listing.shown(tmp_path, SLUG).seat_blocks == ()
+
+
+@pytest.mark.parametrize(
+    ("allowed", "expected"),
+    (
+        ("none", None),
+        ("codex/gpt-6.2-sol:high", None),
+        ("claude/opus:high", "claude/opus:high"),
+    ),
+)
+def test_a_failed_reviewer_can_retry_when_the_fallback_is_outside_the_talks_limits(
+    tmp_path: Path, allowed: str, expected: str | None
+) -> None:
+    """The talk ruled out a stand-in, checked a different one before a settings edit,
+    or allowed the configured fallback."""
+    here = here_of(tmp_path)
+    made(here, status="building")
+    reviewer = "codex/gpt-6.3-astra:high"
+    (tmp_path / TEAM).write_text(f'[seats]\nreviewer = "{reviewer}"\n')
+    seat = ["--repo", str(tmp_path), "seat"]
+    failure = ["failed", SLUG, "reviewer", "--seat", reviewer, "--error", "login"]
+    assert lazy.main([*seat, *failure, "--only-fallback", allowed]) == 0
+    record = tasks.read(here.where.state, SLUG)
+    [attempt] = record.task.stand_ins
+    assert attempt.took == expected
+    if expected is None:
+        assert isinstance(record.task.hold, Blocked)
+        assert lazy.main([*seat, "again", SLUG]) == 0
+    assert tasks.read(here.where.state, SLUG).task.hold is None
+    assert seats.shown(here, SLUG, "reviewer").seat == (expected or reviewer)
+
+
+@pytest.mark.parametrize("role", ("reviewer", "builder", "merger"))
+def test_the_owners_retry_ends_only_the_stand_in_a_new_limit_excludes(
+    tmp_path: Path, role: Literal["reviewer", "builder", "merger"]
+) -> None:
+    here = here_of(tmp_path)
+    made(here, status="building")
+    astra = "codex/gpt-6.3-astra:high"
+    (tmp_path / TEAM).write_text(f'[seats]\n{role} = "{astra}"\nwriter = "{CODEX}"\n')
+    seat = ["--repo", str(tmp_path), "seat"]
+    for name, line in ((role, astra), ("writer", CODEX)):
+        failure = ["failed", SLUG, name, "--seat", line, "--error", "login"]
+        assert lazy.main([*seat, *failure]) == 0
+    assert seats.shown(here, SLUG, role).seat == "claude/opus:high"
+    assert lazy.main([*seat, "again", SLUG]) == 1
+    assert lazy.main([*seat, "again", SLUG, "--stand-in", role]) == 0
+    assert seats.shown(here, SLUG, role).seat == astra
+    assert seats.shown(here, SLUG, "writer").seat == "claude/opus:high"
+    attempts = tasks.read(here.where.state, SLUG).task.every_stand_in
+    assert {one.seat: one.again is not None for one in attempts} == {
+        role: True,
+        "writer": False,
+    }
 
 
 def test_a_task_of_the_release_before_with_a_reviewers_stand_in_reads_with_no_workers_list() -> (

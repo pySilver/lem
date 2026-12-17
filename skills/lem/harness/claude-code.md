@@ -113,12 +113,15 @@ seat show SLUG builder` prints, because it runs the review tool, which a worker 
 cannot: a Codex worker has no network and no plugins, and a Claude worker's shell runs in a
 sandbox that writes only the worktree, its git folder and the task directory.
 
-When `lem seat run` exits 1 with `seat-run` and its `why` holds an error of `second-opinion.md`
-(`missing`, `login`, `tokens`, `usage-limit`, `model`), run `lem seat failed SLUG ROLE --seat
-"LINE" --error KIND --said "ITS WORDS"`, with `LINE` the `seat` that `lem seat show` printed. An
-investigator and a scout sit on the builder's seat, so their `ROLE` there is `builder`. It prints
-the fallback that stands in, whose seat the next `lem seat run` takes, or `blocked: true`: then
-the task is blocked, and you take the block as the stage says.
+**A worker's seat that failed.** When `lem seat run` exits 1 with `seat-run` and its `why`
+holds an error of `claude-code/second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`,
+`model`), apply "The fallback check" there with the worker's current limits in Constraints.
+Run `lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"` with its
+`--only-fallback` under a limit. Use the `seat` you opened for `LINE`. An investigator's or
+a scout's `ROLE` is `builder` here and in `lem seat show`; its retry keeps its own role
+(`lem seat run SLUG scout ...` or `investigator`). Take `blocked: true` as
+`prompts/session.md` says for a worker's block. Otherwise check the stand-in against
+the current limits (`SKILL.md`) before you retry the worker on it.
 
 The brief gives the task's worktree as an absolute path; do not pass `isolation: "worktree"`.
 Agents run in the background and you are told when one ends: never predict a builder's report,

@@ -28,9 +28,12 @@ that repair, so that the repair run takes each test only once it passes on the b
 ## The repair run
 
 One run, at the first check whose record has such a test and no repair that "Which tests" puts
-first, for every such test of that check's record. The task had its repair run when
-`reports/tests-repair.md` is in the task directory, also when the run only deleted tests: then go
-to "After the repair run".
+first, for every such test of that check's record. Read `reports/tests-repair.md` when it is
+there. The run is done only with the tester's final result and replacement line for each
+refused test, a deletion too. With a draft marked `Unfinished` or a missing result, keep its
+facts as `stages/build.md` says. Let a live tester finish, else take the missing report as
+`prompts/session.md` says. With the final report take "When it replies", or "After the repair
+run" if you applied those lines and ran the check.
 
 Start the tester (`lem-tester`) through `spawn-builder`. Its brief has the lines of the tester's
 briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and adds:

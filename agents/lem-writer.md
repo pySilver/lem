@@ -45,9 +45,9 @@ The fast track's builder reads this part too, by its name.
 
 ## Your report
 
-Your last act is the report file your brief names, in the form of rule 9 of the builder's file,
-and your reply, also when the write of that file is refused, is as that rule says. The report
-adds:
+Start the report your brief names at the first fact of the builder's rule 8. Keep the draft
+`Unfinished` until your last act: finish it with those facts in the form of rule 9. Your reply,
+also when the write is refused, is as that rule says. The report adds:
 
 - each document you changed, with what in it was false or missing, and the commit;
 - the words of each page you changed, one line each as `PATH: BEFORE -> AFTER words`, and why a

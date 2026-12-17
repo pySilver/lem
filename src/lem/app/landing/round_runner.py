@@ -73,9 +73,11 @@ def waited(
 ) -> End:
     """Start revmux with `words`, copy its standard error into each of `copies` as it comes,
     and give its exit once it ended."""
+    # Keep LEM_TASK for the guards, but give no reviewer the task's private handoff.
+    review = {**environ, "LEM_REVIEW": "1"}
     try:
         process = subprocess.Popen(
-            words, stdout=output, stderr=subprocess.PIPE, env=dict(environ)
+            words, stdout=output, stderr=subprocess.PIPE, env=review
         )
     except OSError as error:
         return End(failed=f"{REVMUX} did not start: {error}")

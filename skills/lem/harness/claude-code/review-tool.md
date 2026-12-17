@@ -15,7 +15,11 @@ each lens with its `description`. The review agent of `stages/land.md` reads tha
 routes a review; the same lines head the files `prompts/profiles/NAME.md` and `lenses/NAME.md`.
 In the starter set of `revmux init`, the profile for one small read is `focused` ("for a small or
 time-boxed change": two agents), and the full set is the config's default profile,
-`comprehensive`. A project with other profiles says in its `AGENTS.md` which one is its small
+`comprehensive`. For a full round use the default unless the session names another profile.
+Check the named profile against the full roster, lens by lens, and the limits on model and
+effort, including synthesis and verification. Pass its name with `--profile`. When no permitted
+profile fits, take the silent attempt of `prompts/review.md`.
+A project with other profiles says in its `AGENTS.md` which one is its small
 read. A round runs one profile (`--profile NAME`), or a set of lenses in the place of a profile's
 roster (`--lenses a,b`); no run with `--lenses` was made here.
 A review before a proposal runs in the main checkout, so that it reads the review folder as the
@@ -26,12 +30,12 @@ review agent puts revmux's output and its log beside it.
 The `revmux:revmux` skill's questions to the user, its status lines and its offers after a round
 are not for a review agent, which prepares the round itself, asks nobody and stops after its two
 files. It runs the round through `lem land round`, never through the skill's own line of revmux.
-A round's line, run with `run_in_background`: `agst lem land round SLUG
---run 01-initial --profile focused --workdir WORKTREE --tasks-dir TASK_DIR/reviews --output
+A round's line, run with `run_in_background`, with PROFILE the one you chose: `agst lem land round SLUG
+--run 01-initial --profile PROFILE --workdir WORKTREE --tasks-dir TASK_DIR/reviews --output
 OUTPUT --log LOG`, with `--lenses a,b` in the place of `--profile` for a set of lenses (the
 command takes exactly one of the two). The command builds revmux's line from its own options:
-`revmux --task SLUG --run 01-initial --profile focused --workdir WORKTREE --tasks-dir
-TASK_DIR/reviews --no-tui`; both checkouts were clean after that line (revmux v0.2.7,
+`revmux --task SLUG --run 01-initial --profile PROFILE --workdir WORKTREE --tasks-dir
+TASK_DIR/reviews --no-tui`; both checkouts were clean after that line with `focused` (revmux v0.2.7,
 2026-11-16). `--config-dir PATH` names no project
 folder: it puts PATH in the place of the user's own config folder (revmux v0.2.7, 2026-11-15).
 A round runs in the background, as step 2 of the skill says, with its line wrapped in `agst`,
@@ -54,9 +58,10 @@ The command opens an overlay on the session in `AGTERM_SESSION_ID`, the task's s
 round there and hides the overlay at once; the overlay takes no focus. revmux then has a
 terminal, so under `--no-tui` it sends its progress bar to the task's row in agterm's sidebar
 (umputun/revmux#72, revmux v0.5.0; `lem doctor`'s row of revmux fails for an older release).
-revmux runs with the environment of the review agent's shell, which the command passes on, so
-its agents find their programs and keys as in that shell. Its stdout goes into OUTPUT, and its
-stderr into LOG and onto the overlay's screen: the owner who opens the overlay
+The runner passes the review agent's shell environment to revmux and sets `LEM_REVIEW=1` on
+both paths. Its agents keep `LEM_TASK` for the guards. The compaction hooks give them no
+handoff or decision command. The runner sends revmux's stdout into OUTPUT and its stderr
+into LOG and onto the overlay's screen: the owner who opens the overlay
 (`agtermctl session overlay show`, or agterm's own key) reads revmux's log lines as they come.
 When revmux has ended, the round's end goes into `OUTPUT.exit` and the overlay closes, and the
 bar goes with it. When agterm does not open the overlay (agterm does not answer the read of its

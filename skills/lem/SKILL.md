@@ -229,14 +229,36 @@ background and a wake-up from the board's server.
   An autonomous task decides its questions from the project's settings and notes, and logs them
   with `lem decisions log SLUG --by lem`. It sends none of those questions (`ask-owner`). It is his
   to merge, also when its pull request is green: the merge agent writes its review and calls him.
-  Every other decision is the session's: decide from the code, the settings and the rulings, write
-  it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
+  Every other decision for the owner is the session's: decide from the code, the settings and the
+  rulings, log it and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.
-- **Decisions are logged, and the owner can overturn each.** Each decision made without the
-  owner, each breaker and his help on it, through `lem decisions`: what, what
-  was chosen, by whom, why, and what it would take to undo. It writes the decision into the
-  task's record and its journal, which the board draws; nobody writes the record by hand. The report lists
-  them as decisions, never as questions, and the pull request lists each one from the record.
+- **Decisions are logged, and the owner can overturn each.** Log each decision for the owner,
+  each breaker and his help on it at once through `lem decisions`: what, what was chosen, by
+  whom, why in words fit for the pull request, and what it would take to undo. Lem writes the
+  decision into the task's record and its journal, which the board draws. Nobody writes the
+  record by hand. The report lists decisions, never questions, and the pull request takes each
+  one from the record.
+- **Keep what the repository cannot tell the next agent.** The task's session writes
+  `handoff.md` in the task directory, in the form of `templates/handoff.md`. Only a plan
+  talk's defender writes in its place, at the breaker while the lead waits
+  (`stages/breaker.md`, step 2). Start or update it as soon as one of these comes up,
+  even in the shape:
+  - A choice of the session alone that the repository cannot explain, such as how to run
+    a tool: put the choice and its reason in Settled. Keep both out of the decisions log,
+    the report's decisions and the proposal notes. Give a logged decision by number in Settled.
+  - A limit the next agent must keep, or a change to it: list only the limits still in
+    force in Constraints. Apply each where the work starts. Check the seat, model and effort
+    before each start, a stand-in's too. If the seat breaks a limit, leave it closed
+    and name both to the owner. On his word to retry a planner, reviewer, worker or merger,
+    read `lem seat show SLUG ROLE` again. If its `source` is `stand-in` and the seat
+    still breaks the limit, run `lem seat again SLUG --stand-in ROLE`. Only that role
+    returns to the settings. Read the seat and limits again before the start. A change
+    of the task's limits is no failure of the agent.
+  - A failure another agent could reasonably repeat: give the attempt and cause in the first
+    sentence of its Failed item, before the next try.
+
+  Carry the useful facts through each rewrite, even after a successful try or a change of
+  phase. A plain typo needs no early handoff.
 - **His word carries its proof.** A command in the owner's name takes the proof of his word, and
   Lem refuses it with none: `lem land merge --by owner`, `lem land answer`, `lem land repair
   --tip`, `lem decisions log --by owner`, his yes or No to the criteria (`lem criteria approve` by
@@ -380,7 +402,7 @@ Beside its status, a hold keeps a task where it is:
 | `parked` | the owner put it aside with a release before this one: its worktree, branch and files stay | nobody, until his `/lem resume` |
 | `release` | the stop of an older Lem, which only a task that ended may still hold: Lem 0.4.28 and the releases before it stopped a task begun two releases back. No release stops a task now, and a task that has not ended reads with no such hold | nobody; his `/lem resume` of a dropped one starts a new request |
 
-Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record
-first (`lem task show SLUG`), then `handoff.md` where it is newer, then the report, both in the
-task's directory (`lem task dir SLUG`), and goes on. No session keeps notes of its own beside these
-files.
+On recovery, also after compaction, read `lem task show SLUG` and `lem decisions list SLUG`
+before acting on a summary or `handoff.md`, even with no handoff. Follow the record on every
+conflict, whatever the dates. Keep the other facts from the handoff and reports in the task
+directory (`lem task dir SLUG`). No session keeps notes of its own beside these files.

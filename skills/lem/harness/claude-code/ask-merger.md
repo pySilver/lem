@@ -6,7 +6,15 @@ A part of `../claude-code.md`, read when a landing starts the merge agent.
 
 One agent on the `result.seat` that `lem land merge-review SLUG` prints, whatever its `agent`:
 `seat` is the line as written, which `lem seat show SLUG merger` prints too, the fallback's after
-a `lem seat failed`. `BRIEF` is the path the `next` of `lem land merge-review SLUG` names
+a `lem seat failed` that gave a stand-in. Before each start, a retry on the same `BRIEF` too,
+compare the `seat` of `lem seat show SLUG merger` with the dispatch's: `lem seat run` opens the
+first, and the record credits the reply to the second. When they differ, run `lem land
+merge-review SLUG` again for a fresh dispatch on the seat in use. Check the dispatch's seat
+against Constraints before each start. If a new limit rules out the stand-in, follow `SKILL.md`
+on the owner's word to retry (`lem seat again SLUG --stand-in merger`). After that retry run
+`lem land merge-review SLUG` again and check the new dispatch before you start the agent.
+
+`BRIEF` is the path the `next` of `lem land merge-review SLUG` names
 (`paths`), the brief's `result.brief`, named by the proposed tip, the base the read is against,
 the round and the dispatch (`merge-brief-TIP-BASE-ROUND-N.md` in the task directory); `ANSWER` is
 the file beside it whose name says `answer` in the place of `brief`
@@ -31,7 +39,9 @@ file in its run, and prints it as its reply.
 and its `why` holds the agent's own words. Use the kind from `second-opinion.md` (`missing`,
 `login`, `tokens`, `usage-limit`, `model`): `could not start` with no such file, or the agent's own
 message of no login, no tokens or a usage limit, or a model it does not know. A slow merge agent
-is no error: wait for it. Such an end is no review: record nothing of it with `--file`, and run
+is no error: wait for it. Such an end is no review: record nothing of it with `--file`.
+Apply "The fallback check" of `second-opinion.md` with the merger's current limits in
+Constraints. Under a limit add its `--only-fallback` to this command:
 
 ```bash
 lem seat failed SLUG merger --seat "LINE" --error KIND --said "ITS WORDS"
@@ -51,13 +61,13 @@ in one line, the last text of your turn, and wait for his "go on": then `lem sea
 Any other non-zero exit, or an `ANSWER` that is empty or not there, is a merge agent that did not answer: run `lem land
 merge-review SLUG --no-answer --tip TIP --base BASE --dispatch N`, TIP, BASE and N as below. It counts as a reply
 the step refuses: the first is refused, and the agent starts once more on the same `BRIEF` and
-`ANSWER`; the second end of that brief is recorded as a second refused reply is (below), and its
-`next` says what follows.
+`ANSWER`, after the seat check above; the second end of that brief is recorded as a second
+refused reply is (below), and its `next` says what follows.
 
 Then `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and
 N being the `tip`, the `base` and the `dispatch` of the brief's `result`, which the command of its
 `next` already holds. A
 reply the step refuses (no verdict, or no call on a moved base) is a new start of the agent on the
-same `BRIEF` and `ANSWER`. A second refused reply of that brief is recorded: on a moved base as
-`another round`, and on a base that did not move as a read that calls the owner, with no verdict,
+same `BRIEF` and `ANSWER`, after the seat check above. A second refused reply of that brief is
+recorded: on a moved base as `another round`, and on a base that did not move as a read that calls the owner, with no verdict,
 so "Waits for you" shows him "Read the merge review"; start no agent again for that tip and base.

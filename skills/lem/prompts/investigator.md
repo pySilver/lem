@@ -8,7 +8,13 @@ file's. Work only in the worktree; the checkout it came from is the owner's, and
 beside it. A copy of the repository that you need (the base at another commit) is a probe, never a
 clone or a copy in the task directory or in `/tmp`: make it with `lem probe add SLUG [--at
 COMMIT]`, SLUG being the task directory's name, and remove it by the `name` it printed, `lem probe
-remove SLUG --probe NAME`, before you report.
+remove SLUG --probe NAME`, before you finish the report.
+
+For a bug or a question, keep a choice the repository cannot explain with its reason.
+When another agent could reasonably repeat a failed attempt, keep the attempt and cause in
+one sentence. Write each at once in `investigation.md` in the task directory, before the next
+try. Mark the draft `Unfinished` until the final write. If the write is refused, say the fact
+in your turn at once and keep it in the report you return.
 
 ## A bug
 
@@ -45,11 +51,13 @@ scratch file, process or container behind.
 
 The request is a question about the code or the product. Read and probe until you can answer it
 with evidence: the code, a test you run, a command's output. You change nothing: no commit, and any
-scratch you make (a script, a copy, a process) is gone before you report. Your call is *answer*.
+scratch you make (a script, a copy, a process) is gone before you finish the report.
+Your call is *answer*.
 
 ## The report
 
-Write it to `investigation.md` in the task directory, in this form, each part short:
+Finish `investigation.md` in this form, each part short. Remove the `Unfinished` mark and
+keep each fact from the draft under Reproduced, even when the next try worked:
 
 ```
 # Investigation: <the request in a few words>
@@ -78,7 +86,7 @@ real values, each step with where it was read>
 A number is a command's output, and a sentence about the code is one you read in the code. Say
 what you did not verify.
 
-Before you write the report, `git status --short` in the worktree is empty: remove what your own
+Before you finish the report, `git status --short` in the worktree is empty: remove what your own
 runs left untracked, such as a cache that a compiler or a test runner wrote (a `__pycache__`, a
 `coverage/` folder); the test you meant to keep is in its commit.
 

@@ -7,12 +7,12 @@ standing texts in its system prompt (`harness/claude-code/system-prompt.md`) tak
 instead, and its header checks that copy against `lem version`. The lines after it are the
 facts the session starts from; `phase:` is also what the PreCompact hook reads
 (`hooks/precompact.py`).
-`read first:` names the record and the handoff for a session that a hand-over opened, so that
-its first text says where the task stands. `feature:` says that the task is a part of a feature,
-or a feature in parts with its parts, so that the session reads the feature's stage
-(`stages/feature.md`) from a fact and not from words of the ask. The session of a task whose
-record does not read gets `read first:` with the stage of the repair (and the handoff, after a
-hand-over), and `record unread:` with the refusal's words, from no read of the record.
+After a hand-over, `read first:` names the commands for the task's state and decisions, then
+the handoff. When the record does not read, `read first:` puts the repair stage before the
+commands and `record unread:` gives the refusal's words.
+`feature:` says that the task is a part of a feature, or a feature in parts with its parts,
+so that the session reads the feature's stage (`stages/feature.md`) from a fact and not from
+words of the ask.
 """
 
 from typing import TYPE_CHECKING
@@ -84,14 +84,15 @@ def unread_facts(
     here: Here, slug: str, phase: str, why: str, said: str
 ) -> dict[str, str]:
     """The lines of the brief of a task whose record this Lem cannot read: the lines every
-    brief holds, the stage the session reads first, then the handoff for a session that a
-    hand-over opened, and the refusal's words `said`."""
+    brief holds, the repair stage, the state and decisions to read after repair, the handoff
+    for a session that a hand-over opened, and the refusal's words `said`."""
     found = placed(here, slug, phase, why)
     handoff = here.folder(slug) / HANDOFF
     handed = f"; then the handoff, {handoff}" if why in HANDED else ""
     found["read first"] = (
         f"{RECORD_STAGE} in the folder that `lem version` prints as `root`: the record of "
-        f"{slug} does not read, and the session repairs it before any other step{handed}"
+        f"{slug} does not read, and the session repairs it before any other step. "
+        f"After repair, `lem task show {slug}` and `lem decisions list {slug}`{handed}"
     )
     found["record unread"] = said
     return found
@@ -105,7 +106,8 @@ def facts(here: Here, task: Task, phase: str, why: str) -> dict[str, str]:
     if why in HANDED:
         handoff = here.folder(task.slug) / HANDOFF
         found["read first"] = (
-            f"the record, `lem task show {task.slug}`, then the handoff, {handoff}"
+            f"the record, `lem task show {task.slug}` and `lem decisions list {task.slug}`, "
+            f"then the handoff, {handoff}"
         )
     feature = feature_line(here.where.state, task)
     if feature is not None:

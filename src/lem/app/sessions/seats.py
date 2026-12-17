@@ -2,13 +2,13 @@
 the owner's go on (`project.cmd_seat`, `cmd_seat_failed` and `cmd_seat_again` on `main`).
 
 Every stage that opens a seat's agent takes it from `lem seat show`: the fallback while it stands
-in for the task, else the seat the settings name. When a stage sees one of the four errors of a
-seat's agent (the program is not on the Mac, no login, no tokens, an unknown model; a slow agent
-is none), `lem seat failed` alone decides, in the record's own lock: the fallback stands in for
-that seat until the task ends or the owner's go on, and the pull request says so; or, when the
-fallback is off, is the seat that failed, or may not sit there, the task is blocked with the
-seat named. `lem seat again` clears that block and ends each stand-in of its seat, so that the
-seat the settings name opens again.
+in for the task, else the seat the settings name. When a stage sees an error of a seat's agent
+(`seat_lines.ERRORS`), `lem seat failed` decides whether the configured fallback may stand
+in. A stage can narrow that choice with `--only-fallback`. The stand-in holds the seat until
+the task ends or the owner's go on, and the pull request says so. With no permitted stand-in
+the task is blocked with the seat named. `lem seat again` clears that block and ends each
+stand-in of its seat. With `--stand-in ROLE` the owner's retry ends just that role's
+stand-in, even without a block, so the next start reads the settings again.
 
 The brainstorm has no stand-in record: `lem seat show SLUG brainstorm` gives its seat with the
 fallback that may open it in its place by the same rule, or none, and the stage that opens it
@@ -114,12 +114,14 @@ def worker_seat(here: Here, slug: str, role: seating.Role) -> WorkerShown:
     )
 
 
-def failed(here: Here, slug: str, failure: StandIn) -> seat_lines.Decision:
+def failed(
+    here: Here, slug: str, failure: StandIn, *, only_fallback: str | None = None
+) -> seat_lines.Decision:
     """Put a seat's error on the task's record: the fallback stands in, or the task is
     blocked; the decision, with its line for the owner."""
     seating.parsed(failure.failed, failure.seat, "--seat", "--seat")
     fallback = seating.seat_of("fallback", here.where.checkout, here.home)
-    took = replace(failure, took=took_seat(failure, fallback))
+    took = replace(failure, took=took_seat(failure, fallback, only_fallback))
     record = tasks.read(here.where.state, slug)
     tasks.update(
         here.where.state, slug, partial(with_failure, failure=took), record.revision
@@ -127,8 +129,17 @@ def failed(here: Here, slug: str, failure: StandIn) -> seat_lines.Decision:
     return seat_lines.Decision.of(slug, took)
 
 
-def took_seat(failure: StandIn, fallback: seating.Shown) -> str | None:
-    """The fallback's seat when it may stand in for the seat that failed, else None."""
+def took_seat(
+    failure: StandIn, fallback: seating.Shown, only_fallback: str | None = None
+) -> str | None:
+    """Under a limit, only the fallback the stage checked may stand in. The settings
+    can change between that check and the call that records the failure."""
+    if only_fallback == "none":
+        return None
+    if only_fallback is not None:
+        seating.parsed(only_fallback, "fallback", "--only-fallback", "--only-fallback")
+        if fallback.seat != only_fallback:
+            return None
     return standing_in(failure.seat, failure.failed, fallback)
 
 

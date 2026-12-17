@@ -189,6 +189,20 @@ def test_each_command_answers_whatever_the_two_versions_until_the_plugin_folder_
         assert entry.refusal(["waiting"], {**env, "LEM_TASK": ""}) is None
 
 
+def test_the_handoff_after_an_update_has_a_part_for_constraints(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = {
+        **project_of(tmp_path, monkeypatch),
+        "LEM_PLUGIN_ROOT": str(tmp_path / "gone"),
+    }
+    refused = entry.refusal(["waiting"], env)
+    assert refused is not None
+    assert refused.refusal is not None
+    assert refused.refusal.code == GONE
+    assert "## Constraints" in refused.refusal.fix
+
+
 def test_the_old_session_closes_no_other_pane_and_hands_over_no_other_task(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
