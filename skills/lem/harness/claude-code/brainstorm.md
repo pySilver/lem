@@ -87,5 +87,11 @@ Claude Code or Codex, with `brainstorm-brief.md` named in its first prompt; its 
    `agtermctl session close --target ID --socket "$AGTERM_SOCKET"`, the id from step 1 or 2. One
    that is gone from the tree needs no close.
 
-Not run yet: a brainstorm opened from a task's session, on its seat or on the fallback, on either
-agent; a start that failed; and Codex's trust question in the companion.
+Run from a task's session in agterm, on the seat (a probe of codex-brainstorm-seat, 2026-12-17,
+codex-cli 0.178.0, Claude Code 2.1.352): steps 1 to 5 on Codex (`codex/gpt-6.3-astra:high`) and on
+Claude Code (`claude/fable:high`), each with a brief of one line. Both first turns ended inside the
+120 seconds, the mark still read `blocked` five seconds later, and the close left no node. Not run
+yet: a companion opened on the fallback (only `lem seat show` printed its `fallback_command`); a
+start that failed; Codex's trust question, since `MAIN` was a folder Codex trusted already; the
+Claude Code line with `--plugin-dir`, since `lem session plugin-dir` printed none; and a whole
+brainstorm, with the ways page and the owner's pick.
