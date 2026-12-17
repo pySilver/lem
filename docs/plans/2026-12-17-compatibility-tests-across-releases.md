@@ -1,0 +1,45 @@
+# Compatibility tests across releases
+
+careful: yes. Task 1 could let a pull request say green when it should not if a compatibility check accepts lost text or an item in the wrong checkout.
+
+## Acceptance criteria
+
+Size: full, because two release checks must still detect data loss and an item in the wrong checkout.
+
+1. The explainer test passes with Lem 0.4.33 and 0.4.34 as the previous release and detects a lost first blank line.
+   1. The checkout and the previous release each write an explainer page. The Markdown starts with a blank line.
+   2. Each reads the other’s Markdown byte for byte. The test includes a page without the style block even when both writers add it.
+   3. The checkout replaces the Markdown on pages with and without the block. Each page then has exactly one style block after the Markdown end marker.
+   4. The previous release reads the replacement text byte for byte. The test fails if a reader loses the first blank line.
+2. Lem 0.4.33 lists only `shop`, and 0.4.34 also lists `blog` to prevent a repeat proposal, but only `shop` gets a backlog item.
+   1. Both `shop` and `blog` have a finding named `scan of 2026-12-08 #1`. The owner keeps the one in `shop` and leaves the other open.
+   2. Lem 0.4.33 lists only `shop` as filed. Lem 0.4.34 also lists `blog` so the scan does not propose it again.
+   3. The test checks each listed finding by checkout and item path. Only `shop` has an item. The test fails if the item goes to `blog`.
+   4. Each release reads both scan records and the receipt for the review. The review needs no second message.
+
+## Tasks
+
+1. **Run both contracts across the release change** (criteria 1 and 2, tests first). The tests are the change. The tester repairs the existing cases together because the release moves their input together. No app code follows.
+   - `tests/contract/test_explainer_read_by_release.py`: keep the real tag's fold and its read of the checkout's first and replacement pages. Add an independent page in the form without a look block. Check the original Markdown before replacement and the replacement on each page. Check the one complete look block after the fold on each page the checkout writes.
+   - `tests/contract/test_review_read_by_release.py`: keep the day, claim, run, checkout, verdict and receipt checks. In the home review case compare the full list of checkout paths, names and item paths. Check the item on disk in the right checkout. Keep the child import checks in both files.
+
+## Decisions
+
+1. Keep the old page as test data. The tag is free to write the look block (`cec9bbe3c`, `explainer_fold.with_look`). A page stored before that change still needs to read and fold again. Keep the first blank line, literal end marker, textarea end and entity in the example.
+2. Expect the scan list the reader supports, independently of the list it returned. In 0.4.33 only a present item counts. From 0.4.34 an open proposal counts too, with a null item path (`b8e9af98e`, `reading.filed_of`). Check both directions of the distinction. The two tags read the kept item's copy under `.lem/state/backlog` from the pass. The checkout writes the item in `docs/backlog` as well (`review_keep.items_written`). A later reader can report the kept path (`notes_listed.item_path_of`). The expected name in these empty checkouts is `proposal-scan-2026-12-08-1.md` (`planning.passed_items`, `item_files.stem_of`).
+3. Prove the tests by the tag change and by separate faults. A test line that overlays either changed file on the base would copy the repair there too (`skills/lem/stages/build.md`, “The report”). Give each criterion a `- no test:` line with that reason and the evidence, as in `docs/plans/2026-12-11-suite-plugin-and-versions.md`.
+
+## Checks
+
+Use a disposable Lem probe. Run the command below with `BEFORE` at 0.4.33, then run `.venv/bin/python -I -B tests/unit/store/move_before.py 0.4.34` and repeat it. Show both original failures on the latter tag before the repair. After the repair all cases must pass on both tags.
+
+```sh
+.venv/bin/python -I -B tests --level contract tests/contract/test_explainer_read_by_release.py tests/contract/test_review_read_by_release.py
+```
+
+In the probe, lose the first blank line on read and show the Markdown comparison fails. Separately assign the kept item to the wrong checkout and show the scan comparison fails. Keep the failures and the clean results in the report. The release owns the version and record edits. The task runs no publication step because it changes only the tests.
+
+## The bar
+
+- tests/contract/test_explainer_read_by_release.py: the absence of a look block describes one input, not every previous writer. Keep that input explicitly and check the content and the block after replacement.
+- tests/contract/test_review_read_by_release.py: the exact list of 0.4.33 excludes the open proposal that 0.4.34 must list. Check the exact rows for each reader and the item path in each row.
