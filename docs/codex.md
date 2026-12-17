@@ -74,6 +74,21 @@ codex mcp add plannotator-inbox -- plannotator inbox mcp
 Start a new Codex session. Check [the required tools](install.md#what-you-need).
 Use `$lem init` to [set up the repository](install.md#set-up-the-repository).
 
+## Use your own thread for a task
+
+Lem can ask “here or new?” for a new task. To answer `here`, start Codex in agterm without its shared background server.
+
+```bash
+codex --no-daemon
+```
+
+Lem cannot use a thread of that server for the interview.
+If Lem cannot use your thread, it says why in one line. Then it opens the task in a new session. Answer the interview there.
+
+With `here`, answer the interview and approve the criteria in your thread.
+A yes that you type in another thread does not approve the criteria.
+The build starts in a new session. Your thread stays open with its name.
+
 ## If a job cannot start
 
 Run `lem doctor`. It shows you the commands for any missing steps.
