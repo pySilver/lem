@@ -626,6 +626,23 @@ def test_a_pass_records_the_weekly_digest_should_without_a_second_reader(
     assert phases.due(opened, seen).step == "merge-review"
 
 
+def test_a_limited_review_gives_a_valid_early_read_to_a_reviewer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    [passed] = digest(place)
+
+    told = place.lem("land", "read", SLUG, "--limited")
+    assert told["code"] == 0, told
+    assert (told["next"]["do"], told["next"].get("job")) == ("spawn", "review"), told
+    record = place.record()
+    assert record.landing is not None and not record.landing.reviews
+    brief = json.loads(
+        (place.folder / told["result"]["path"]).read_text(encoding="utf-8")
+    )
+    assert names_answer(brief["early"], passed.run), brief["early"]
+
+
 @pytest.mark.parametrize(
     ("decision", "complete"),
     [

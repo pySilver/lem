@@ -62,8 +62,13 @@ def known(context: frame.Context) -> tuple[review_facts.Gathered, review_due.Fac
     return found, review_facts.facts(context, found)
 
 
-def briefed(context: frame.Context) -> Briefed | Reviewed:
-    """Record the early review or ask for the work that remains after the checks."""
+def briefed(context: frame.Context, *, limited: bool = False) -> Briefed | Reviewed:
+    """Record the early review or ask for the work that remains after the checks.
+
+    Only the session knows the task's review limits. When it says they bind (`limited`),
+    a valid early review goes to the reviewer, which checks it against them, and Lem
+    records none itself.
+    """
     context = jev_items.asked(context, propose_seen.span(context))
     found, facts = known(context)
     brief = review_brief.made(
@@ -71,7 +76,7 @@ def briefed(context: frame.Context) -> Briefed | Reviewed:
     )
     pair = review_early.taken(context, brief, facts)
     if pair is not None:
-        if not brief.inputs.proof:
+        if not brief.inputs.proof and not limited:
             return recorded(context, pair.answer, found, facts, report=pair.marked())
         brief = msgspec.structs.replace(brief, early=pair.source)
     return requested(context, brief, found)
@@ -161,11 +166,23 @@ def answering(slug: str, envelope: Envelope, found: Briefed) -> Envelope:
     return msgspec.structs.replace(envelope, following=following)
 
 
-def run(folder: Path, slug: str, path: str | None, link: str | None = None) -> Envelope:
-    """`lem land read SLUG [--record FILE]`, with the board's address `link` of the task's
-    thread for the line of a stop."""
+def run(
+    folder: Path,
+    slug: str,
+    path: str | None,
+    link: str | None = None,
+    *,
+    limited: bool = False,
+) -> Envelope:
+    """`lem land read SLUG [--record FILE] [--limited]`, with the board's address `link` of
+    the task's thread for the line of a stop. `limited` changes only a brief: a record is
+    decided the same way with it or without it."""
     with held(folder, slug, "read") as context:
-        made = briefed(context) if path is None else taken(context, path=path)
+        made = (
+            briefed(context, limited=limited)
+            if path is None
+            else taken(context, path=path)
+        )
         envelope = finished(context, "read", made)
     if isinstance(made, Briefed):
         return answering(slug, envelope, made)

@@ -1,8 +1,10 @@
 """`lem land read`: the review's read: what is due, or its record.
 
-    lem land read SLUG [--record FILE]
+    lem land read SLUG [--record FILE] [--limited]
 
-The step `land-review` builds it (`app/landing/review.py`).
+The step `land-review` builds it (`app/landing/review.py`). `--limited` is the session's word
+that the task limits the review: Lem then records no early review itself and gives the brief
+to a reviewer, which checks the early answer against the limits.
 """
 
 from typing import TYPE_CHECKING
@@ -23,6 +25,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
     slug: str
     record: str | None = None
+    limited: bool = False
 
 
 def run(call: Call) -> Envelope:
@@ -30,7 +33,7 @@ def run(call: Call) -> Envelope:
     the task's thread for the line of a stop that its record makes."""
     folder = place.folder()
     link = thread.link(places.workspace(folder), call.slug)
-    return review.run(folder, call.slug, call.record, link)
+    return review.run(folder, call.slug, call.record, link, limited=call.limited)
 
 
 COMMAND = click.Command(
@@ -39,6 +42,14 @@ COMMAND = click.Command(
         click.Argument(["slug"]),
         click.Option(
             ["--record"], help="a JSON file that says what the review was and found"
+        ),
+        click.Option(
+            ["--limited"],
+            is_flag=True,
+            help=(
+                "the task limits the review: a reviewer checks the early read against the "
+                "limits, and Lem records none itself"
+            ),
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
