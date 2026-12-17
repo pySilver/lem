@@ -160,8 +160,10 @@ addition. The ladder took no decision.
   differ from what it shows. A change there follows `interview.md`, step 6, with a new
   yes to the changed criteria.
 - Use the existing approval and criteria review. A clear reply adds no question or wait.
-  Only a contradiction he left open can cost him a clarification and its wait. The change
-  needs no service, setting, clipboard helper or change to the record format.
+  Keep the quote that proves his No in `note`. Beside it, `context` keeps the message
+  he typed or his words on the answer and in the same Inbox reply. The session takes
+  only his correction into the criteria. Ask for clarification when his words conflict
+  or an older record leaves the correction uncertain.
 
 ## Checks and limits
 

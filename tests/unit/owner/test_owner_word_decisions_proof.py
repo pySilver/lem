@@ -25,6 +25,7 @@ import shlex
 from functools import partial
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from lem.app.asks import explained, put, recorded
@@ -36,10 +37,12 @@ from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.decisions import Taken
 from lem.records.holds import BreakerHold
+from lem.records.questions import Answer
 from unit.asks import pages, world
 from unit.asks.test_moved_ask import CELL, FORM
 from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
 from unit.owner.test_owner_word_decisions import FULL
+from unit.owner.test_owner_word_records import as_json, before_form
 from unit.owner.word_world import (
     AFTER,
     ASKED,
@@ -305,6 +308,110 @@ def test_his_no_to_the_criteria_records_only_the_words_his_inbox_reply_gives(
     else:
         assert said["refusal"]["code"] == "owner-word-reply", said
         assert words not in made.raw()
+
+
+GROUP = "Group results by status."
+WITHDRAW = "Remove the padding requirement."
+RESULTS = """## Acceptance criteria
+
+Size: full, because the search results have a new layout.
+
+1. A result has 14 px of padding above and below it.
+"""
+
+
+@pytest.mark.parametrize("bound", [True, False])
+def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    bound: bool,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    ask = world.ask_of(made.checkout)
+    assert ask.criteria is not None
+    change = ("criteria", "change", SLUG, "--typed")
+    if bound:
+        change += ("--question", ask.criteria.question, "--source", "typed")
+    correction = f"{GROUP} {WITHDRAW}"
+    message = correction if bound else f"{correction}\nWhat time is it?"
+    made.talk.typed(AFTER, message)
+    made.talk.typed(AFTER, "Where is the build log?")
+    refused = made.run(capsys, *change, "--words", message)
+    assert refused["refusal"]["code"] == "owner-word-typed"
+    assert made.run(capsys, *change, "--words", GROUP)["ok"]
+    answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert answer["note"] == GROUP
+    assert answer.get("context") == message
+    written = made.record().task.questions[-1].answer
+    assert written is not None
+    old = {
+        "option": "no",
+        "label": "No",
+        "source": "session",
+        "came": "typed",
+        "at": answer["at"],
+        "note": GROUP,
+    }
+    before = before_form(Answer, "context")
+    assert (
+        as_json(msgspec.json.decode(msgspec.json.encode(written), type=before)) == old
+    )
+    assert as_json(msgspec.json.decode(msgspec.json.encode(old), type=Answer)) == old
+
+    draft = tmp_path / "criteria-change.md"
+    draft.write_text(
+        RESULTS.replace("A result has 14 px of padding above and below it.", GROUP)
+    )
+    changed = made.run(
+        capsys, "criteria", "change", SLUG, "--file", str(draft), "--words", correction
+    )
+    assert changed["result"]["words"] == correction
+    assert "board_answer" not in made.run(capsys, "task", "show", SLUG)["result"]
+
+
+@pytest.mark.parametrize("quote", [GROUP, WITHDRAW])
+def test_his_inbox_no_keeps_the_note_and_body_of_only_the_matching_reply(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    quote: str,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=False, text=RESULTS)
+    ask = world.past_criteria_ask(
+        made.checkout, made.inbox, world.criteria_named(made.checkout)
+    )
+    receipt = ask.receipt
+    assert receipt is not None and ask.criteria is not None
+    made.inbox.clock = receipt.at
+    answer = ThreadAnswer(selected=("No",), note=GROUP)
+    reply = made.inbox.owner_answers(
+        receipt.thread_id,
+        {f"{receipt.message_id}/q-1": answer},
+        "## Answers to your questions\n\n### Another question\nAnswer: Keep the log.\n\n"
+        f"---\nAnswered 2 questions.\n\n{WITHDRAW}",
+    )
+    made.inbox.owner_reply(receipt.thread_id, "Where is the build log?")
+    change = (
+        "criteria",
+        "change",
+        SLUG,
+        "--typed",
+        "--question",
+        ask.criteria.question,
+        "--source",
+        "inbox",
+        "--reply",
+        reply,
+        "--words",
+    )
+    refused = made.run(capsys, *change, f"{GROUP} {WITHDRAW}")
+    assert refused["refusal"]["code"] == "owner-word-reply"
+    assert made.run(capsys, *change, quote)["ok"]
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert pending["note"] == quote
+    assert pending.get("context") == f"{GROUP}\n\n{WITHDRAW}"
 
 
 HIS_WORDS = "only when the note is empty"

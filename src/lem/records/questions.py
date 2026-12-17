@@ -23,7 +23,9 @@ class Answer(Frozen, frozen=True, kw_only=True):
     it writes one, and the value stays so that an ended or stopped task of that release still
     reads (`store.tasks.every` refuses a step when one record does not). `came` says where an
     answer to the criteria's wait came from, a page at the Mac, the Inbox or the terminal, beside
-    `source`, which stays `session` for each so that the release before reads it."""
+    `source`, which stays `session` for each so that the release before reads it. For a No to
+    the criteria, `note` can be just the quote that proved it. `context` keeps the message
+    he typed or his words in the matching Inbox reply for the session that takes his No."""
 
     option: str
     label: str
@@ -35,6 +37,7 @@ class Answer(Frozen, frozen=True, kw_only=True):
     at: Moment
     decision: int | None = None
     came: Literal["page", "inbox", "typed"] | None = None
+    context: str | None = None
 
 
 class Question(Frozen, frozen=True, kw_only=True):

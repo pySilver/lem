@@ -19,7 +19,6 @@ from typing import TYPE_CHECKING
 from lem.app.asks import inbox_first
 from lem.app.criteria import answer_asks, approve, stopped, texts, typed, where
 from lem.app.decisions.writing import written
-from lem.kernel.errors import Refusal
 from lem.model.criteria import answered
 
 if TYPE_CHECKING:
@@ -56,7 +55,7 @@ def unchanged(here: where.Here, shown: str | None, record: Record) -> None:
 
 
 def making(
-    here: where.Here, words: str, given: Given, record: Record
+    here: where.Here, note: typed.Note, given: Given, record: Record
 ) -> tuple[Change, typed.Answered]:
     """His No, for the record as it is; refused when the wait no longer stands, or when the
     criteria changed since his page showed them."""
@@ -64,31 +63,25 @@ def making(
     if not answered.standing(record.task, question):
         raise answered.older(record.task, question)
     unchanged(here, shown_of(given), record)
-    change, said = typed.answering(here, words, record)
+    change, said = typed.answering(here, note, record)
     if not said.recorded:
         return change, said
     return partial(
-        answer_asks.with_asks, change, (question, came, f"No: {words}")
+        answer_asks.with_asks, change, (question, came, f"No: {note.quote}")
     ), said
 
 
 def taken(
     folder: Path,
     slug: str,
-    words: str,
+    words: str | typed.Note,
     given: Given,
     plannotator: Plannotator,
 ) -> typed.Answered:
     """Record his No with his note to the question `given` names, from where it came, checked
     against the mark of his page when `given` holds one; then run what the criteria's asks
     owe."""
-    note = " ".join(words.split())
-    if not note:
-        raise Refusal(
-            "no-words",
-            "--typed needs --words",
-            "--words: his note, what the criteria say",
-        )
+    note = typed.checked(words)
     here = where.acting_of(folder, slug)
     if given[1] == TYPED:
         inbox_first.criteria_checked(here.read().task, given[0], plannotator)

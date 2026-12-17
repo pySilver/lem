@@ -53,20 +53,28 @@ def replied(
     sent = answers(put, messages.get(put.message_id), reply)
     if not sent:
         raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
-    picked = (
-        choice(act, reply, sent)
-        if act.note is None
-        else criteria_note(act, said, sent, act.note)
-    )
-    word = OwnerWord(
+    return word_of(act, put, said, sent), sent
+
+
+def word_of(
+    act: Act, put: Put, said: ThreadMessage, sent: tuple[ThreadAnswer, ...]
+) -> OwnerWord:
+    """His quote and its message. For his No to the criteria the message is his own
+    words on that question and in the reply that sent the answer."""
+    if act.note is None:
+        picked = choice(act, said.id, sent)
+        message = said.body.strip() or picked
+    else:
+        picked = act.note
+        message = criteria_note(act, said, sent, picked)
+    return OwnerWord(
         source="reply",
         quote=picked,
-        message=said.body.strip() or picked,
+        message=message,
         at=said.created_at,
         thread=put.thread_id,
-        reply=reply,
+        reply=said.id,
     )
-    return word, sent
 
 
 def words_of(act: Act, sent: tuple[ThreadAnswer, ...]) -> str | None:
@@ -157,8 +165,8 @@ def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
 def criteria_note(
     act: Act, said: ThreadMessage, sent: tuple[ThreadAnswer, ...], words: str
 ) -> str:
-    """A No with the words the session records: his note on the question or in the reply, or
-    his bare No. A note that names a criterion can accompany any pick."""
+    """All his words on the criteria in this reply, or his bare No. Check the quote
+    against each part alone before joining them for the session's read."""
     notes = [
         part
         for answer in sent
@@ -171,7 +179,7 @@ def criteria_note(
         notes.append(body)
     for note in notes:
         if folded(note) == folded(words) or sentence_of(note, words):
-            return words
+            return "\n\n".join(notes)
     if (
         not notes
         and picks == {criteria_rule.PICK_NO}

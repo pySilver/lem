@@ -9,12 +9,20 @@ even when the hold says "changed from the owner's note" after an earlier No.
 Read `SKILL_DIR/stages/interview.md`, step 6. Its first part is done: run no
 `--typed` again and log no decision.
 
-**His words.** For a bare No, follow `ask-owner`. Otherwise take HIS NOTE for the rewrite
-and for `--words` with `--file` from `board_answer.note`, with one exception:
-when `board_answer.came` is `page`, that note can be just the sentence that proved his No.
-For that page, find the newest ask in `task.asks` of `task.json` that reached him with
-`criteria.question` equal to `board_answer.key`. Of its `pages` with `said`, take the latest
-by `ended_at`. All of that page's `said.notes` together are HIS NOTE.
+**His words.** `board_answer.note` can be just the sentence that proved his No.
+Read the whole answer first:
+
+- Read `board_answer.context` for the message he typed or the words on his answer
+  and in the Inbox reply that sent it.
+- Else, for `board_answer.came` of `page`, find the newest ask in `task.asks` of `task.json`
+  that reached him with `criteria.question` equal to `board_answer.key`. Of its `pages`
+  with `said`, take the latest by `ended_at`. Read all its `said.notes`.
+- On an older record, use the original message or reply only if you can match it
+  to this question and quote. If you cannot recover the whole correction, confirm it
+  through `ask-owner` before you change the draft or the directions.
+
+For a bare No, follow `ask-owner`. Take HIS NOTE as step 6 says for the rewrite
+and for `--words` with `--file`.
 
 **The change.** Take step 6 from its second part, even with `criteria-change.md` already
 there. For a mockup choice, first check `directions.md` and the outcome and "done when" in

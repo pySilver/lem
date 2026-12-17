@@ -72,14 +72,21 @@ def changeable(task: Task, size: Size | None) -> Refusal | None:
     return None
 
 
-def typed(task: Task, now: datetime, words: str) -> Task:
+def typed(task: Task, now: datetime, words: str, *, context: str | None = None) -> Task:
     """The task with his No typed in its session, as the answer to the wait that stands;
     refused when an answer of the board came first. His own typed No again is no change."""
     question = waits.question_of(task) or waits.question(task, now, None)
     answer = question.answer
     if answer is None:
         note = spaced(words)
-        said = Answer(option="no", label="No", note=note, source="session", at=now)
+        said = Answer(
+            option="no",
+            label="No",
+            note=note,
+            source="session",
+            at=now,
+            context=context,
+        )
         return waits.answered(task, question, said)
     if answer.option == waits.SAID_NO and answer.source == "session":
         return task

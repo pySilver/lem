@@ -31,7 +31,9 @@ names his reply on Lem's question in the Inbox that gives that note, or his bare
 the newest ask of the criteria reached him (`app/owner/asked.py`). `--typed` stays the flag of
 the form, his No; its typed proof is the sentence of `--words`. With `--source page` and no
 `--reply`, the note of `--words` is one whole sentence of a note he wrote on Lem's page of the
-criteria, which `lem ask page` kept (`app/owner/word_page.py`).
+criteria, which `lem ask page` kept (`app/owner/word_page.py`). For a typed or Inbox No, keep
+the words of that message beside the proof for the next session. Only the quote goes into
+the withdrawal, and the session gives the correction itself with `--file`.
 """
 
 import os
@@ -72,35 +74,35 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     reply: str | None = None
 
 
-def heard(folder: Path, call: Call, words: str) -> None:
+def heard(folder: Path, call: Call, words: str) -> typed.Note:
     """Refuse his No unless the proof of his word the call carries holds since the newest ask
     of the criteria reached him: his reply that gives the note `words`; else, with `--source
     page`, the note `words` as a sentence of a note he wrote on Lem's page; else the note
     `words` as a sentence he typed."""
     found = owner_asked.criteria_of(folder, call.slug, approves=False)
     if call.reply is not None:
-        owner_word.hear(folder, (None, call.reply), found.put)(
+        reply = owner_word.hear(folder, (None, call.reply), found.put)(
             replace(found.act, note=words)
         )
-        return
+        return typed.Note(quote=words, context=reply.message)
     if call.source == PAGE:
         page = found.paged(words)
         owner_word.hear(folder, (None, None), found.put, page)(found.act)
-        return
-    owner_word.hear(folder, (words, None), found.put)(found.act)
+        return typed.Note(quote=words)
+    said = owner_word.hear(folder, (words, None), found.put)(found.act)
+    return typed.Note(quote=words, context=said.message)
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:
     """The change, his typed No, the pairs again, or a new wait of the same criteria."""
     folder, words = place.folder(), call.words or ""
     if call.typed:
-        heard(folder, call, words)
-    if call.typed and call.question and call.source:
+        note = heard(folder, call, words)
         bound = inbox.bound(folder, os.environ)
-        given = (call.question, call.source, call.shown)
-        return answer_no.taken(folder, call.slug, words, given, bound)
-    if call.typed:
-        return typed.typed(folder, call.slug, words, inbox.bound(folder, os.environ))
+        if call.question and call.source:
+            given = (call.question, call.source, call.shown)
+            return answer_no.taken(folder, call.slug, note, given, bound)
+        return typed.typed(folder, call.slug, note, bound)
     if call.pairs:
         return change.again(folder, call.slug)
     if call.unchanged:

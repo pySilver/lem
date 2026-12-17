@@ -21,6 +21,7 @@ from lem.app.criteria import answer_asks, stopped, texts, where
 from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
+from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
 from lem.records.questions import Answer
 
@@ -29,6 +30,26 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator import Plannotator
     from lem.records.record import Record
+
+
+class Note(Frozen, frozen=True, kw_only=True):
+    """The quote that proves his No and the words around it for the session's read."""
+
+    quote: str
+    context: str | None = None
+
+
+def checked(words: str | Note) -> Note:
+    """The quote as the record and the withdrawal take it. Keep the context apart."""
+    note = Note(quote=words) if isinstance(words, str) else words
+    quote = spaced(note.quote)
+    if not quote:
+        raise errors.Refusal(
+            "no-words",
+            "--typed needs --words",
+            "--words: his note, what the criteria say",
+        )
+    return replace(note, quote=quote)
 
 
 class Answered(Frozen, frozen=True, kw_only=True):
@@ -52,8 +73,8 @@ class Again(Frozen, frozen=True, kw_only=True):
     shown: str
 
 
-def no_of(here: where.Here, words: str, record: Record) -> Record:
-    """`record` with his typed No and his note `words` on its task; refused as
+def no_of(here: where.Here, note: Note, record: Record) -> Record:
+    """`record` with his typed No and his note on its task; refused as
     `change.changeable` refuses it, by the size the task's `criteria.md` says."""
     size = None
     if here.sheet.is_file():
@@ -61,15 +82,17 @@ def no_of(here: where.Here, words: str, record: Record) -> Record:
     refusal = change.changeable(record.task, "small" if size == "small" else None)
     if refusal is not None:
         raise refusal
-    return replace(record, task=change.typed(record.task, clock.now(), words))
+    now = clock.now()
+    task = change.typed(record.task, now, note.quote, context=note.context)
+    return replace(record, task=task)
 
 
 def answering(
-    here: where.Here, words: str, record: Record, *, bound: bool = False
+    here: where.Here, note: Note, record: Record, *, bound: bool = False
 ) -> tuple[Change, Answered]:
     """His typed No, as the answer to the wait of `record`; `bound` when the command names no
     question, so that each criteria's ask of that wait is answered in the same write."""
-    after = no_of(here, words, record).task
+    after = no_of(here, note, record).task
     question = waits.question_of(after)
     if question is None:
         raise errors.Refusal(
@@ -83,24 +106,18 @@ def answering(
     )
     made = partial(replace, task=after)
     if bound and answered.recorded:
-        given = (question.id, "typed", f"No: {words}")
+        given = (question.id, "typed", f"No: {note.quote}")
         return partial(answer_asks.with_asks, made, given), answered
     return made, answered
 
 
 def typed(
-    folder: Path, slug: str, words: str, plannotator: Plannotator | None = None
+    folder: Path, slug: str, words: str | Note, plannotator: Plannotator | None = None
 ) -> Answered:
     """`lem criteria change SLUG --typed --words NOTE`; with `plannotator`, his No waits for
     his earlier answer in the Inbox (`app/asks/inbox_first.py`), and what the criteria's asks
     owe (the stop of their page) runs after the write, and else stays due."""
-    note = " ".join(words.split())
-    if not note:
-        raise errors.Refusal(
-            "no-words",
-            "--typed needs --words",
-            "--words: his note, what the criteria say",
-        )
+    note = checked(words)
     here = where.acting_of(folder, slug)
     if plannotator is not None:
         inbox_first.criteria_checked(here.read().task, None, plannotator)
