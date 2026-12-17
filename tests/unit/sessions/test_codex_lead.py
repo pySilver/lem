@@ -1,17 +1,20 @@
 """A task's lead on the agent its session seat names: a Codex seat opens Codex off the shared
 daemon on the seat's model and effort (criterion 2), and so does the plan talk's Codex defender;
-a Claude seat named in the settings opens the line of `main` (criterion 3)."""
+a Claude seat named in the settings opens the line of `main` (criterion 3). The brainstorm's
+companion on Codex, or its Codex fallback, gets the same line, its first prompt the task's
+`brainstorm-brief.md` (`docs/plans/2026-12-17-codex-brainstorm-seat.md`, task 1, criterion 1)."""
 
 import shlex
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+import msgspec
 import pytest
 
 from lem.adapters import claude_texts, codex_launch, codex_plugins
 from lem.app.harnesses import Harnesses
-from lem.app.sessions import opening, pair_seat
+from lem.app.sessions import opening, pair_seat, seats
 from lem.kernel import paths
 from lem.ports.place import Place
 from lem.store import tasks
@@ -126,3 +129,53 @@ def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
         f"Read {brief} and follow it.",
     ]
     assert pair_seat.planner_seat(here, SLUG).command is None
+
+
+ASTRA = "codex/gpt-6.3-astra:high"
+# The brief the brainstorm's companion reads first (`harness/claude-code/brainstorm.md`, step 2).
+BRAINSTORM_BRIEF = "brainstorm-brief.md"
+
+
+def words_of(command: object) -> list[str] | None:
+    """The words of a line `lem seat show` prints, None for a null one."""
+    return shlex.split(command) if isinstance(command, str) else None
+
+
+@pytest.mark.parametrize(
+    ("named", "seat", "fallback", "on_codex"),
+    [
+        (f'brainstorm = "{ASTRA}"', ASTRA, "claude/opus:high", "command"),
+        (f'fallback = "{ASTRA}"', "claude/fable:high", ASTRA, "fallback_command"),
+    ],
+    ids=("codex-seat", "codex-fallback"),
+)
+def test_a_brainstorm_seat_or_fallback_on_codex_gets_lems_codex_line_with_its_brief(
+    tmp_path: Path, *, named: str, seat: str, fallback: str, on_codex: str
+) -> None:
+    """`lem seat show SLUG brainstorm` of a seat on Codex, or of a Claude seat with a Codex
+    fallback: the Codex one gets Lem's one interactive Codex line on Astra at high, off the
+    daemon, its first prompt the task's brainstorm brief; the Claude one gets a null line, and
+    a fallback of either agent may open the brainstorm in its place."""
+    here = lead_of(tmp_path, named)
+    found = msgspec.to_builtins(seats.brainstorm_seat(here, SLUG))
+    brief = here.folder(SLUG) / BRAINSTORM_BRIEF
+    astra = [
+        "codex",
+        "--no-daemon",
+        "--model",
+        "gpt-6.3-astra",
+        "-c",
+        "model_reasoning_effort=high",
+        f"Read {brief} and follow it.",
+    ]
+    assert (found["seat"], found["agent"], found["fallback"]) == (
+        seat,
+        seat.split("/", maxsplit=1)[0],
+        fallback,
+    )
+    lines = {key: words_of(found.get(key)) for key in ("command", "fallback_command")}
+    assert lines == {
+        "command": None,
+        "fallback_command": None,
+        on_codex: astra,
+    }
