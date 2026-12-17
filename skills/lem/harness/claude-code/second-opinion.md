@@ -57,7 +57,11 @@ for the seat that failed. The report says "same family" when it is.
 
 1. **Is a reviewer there?** `mailbox-chat.py status` names the other pane and what serves it:
    `claude`, `codex` or `none`.
-2. **Open the seat** when there is no split or nothing serves it:
+2. **Open the seat** when there is no split or nothing serves it. Before each start, a
+   stand-in's too, check the seat, model and effort against any `Limits:` in `talk-brief.md`.
+   When the seat breaks a limit, leave it closed. Name the seat and the limit as a step
+   for the owner (`prompts/defender.md`, step 5). On his word check the seat and limits
+   again. Open only a seat that fits:
    - `agtermctl session split on --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"`;
    - write the launch line to a file and type it into the right pane with
      `agtermctl session type --stdin --pane right --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET" < FILE`.

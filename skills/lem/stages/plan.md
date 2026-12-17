@@ -231,11 +231,14 @@ met his order: go on.
       branch: the task's branch
       worktree: the worktree's absolute path
       task directory: the task directory's absolute path
+      Limits: only the limits in force on the agents the defender starts, the reviewer's stand-in too
       ```
 
    2. Move to `building` with `lem --repo WORKTREE task move SLUG building --line "the plan talk runs"`.
       End the lead's span with `lem task span SLUG lead end`, then mark the pair's lead with
       `lem task span SLUG lead start --by session`. Keep that span if the pair opens again.
+      Before each open, bring `Limits:` in `talk-brief.md` up to date from Constraints.
+      Omit the line when none apply. Keep the private reason in the task's session.
       Open the pair (`open-task-session`, the plan talk's) with that file, on the seat that
       `lem --repo WORKTREE seat show SLUG planner` prints. A pair whose agent gives an error at its
       open is a seat that failed. The harness file says how its stand-in opens, or the block of

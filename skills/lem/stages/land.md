@@ -623,8 +623,11 @@ refused: for the explainer page only, when step 6 names it
 probe: a second copy of the repository only through `lem probe add SLUG`, removed by its name with `lem probe remove SLUG --probe NAME` before the reply, with each process, container and scratch file of it
 ```
 
-Such a builder moves no status of the task, and its reply is what the job's file asks for. As it
-starts, mark its job for the board, `lem task span SLUG builder start --job "JOB"` with the job of
+Such a builder moves no status of the task. Its reply gives what the job asks for, plus
+any failed attempt and its cause (`prompts/landing.md`). Put that line in Failed at once,
+even on success, and in the brief of the next builder who could repeat the attempt.
+
+As it starts, mark its job for the board, `lem task span SLUG builder start --job "JOB"` with the job of
 its brief, and when it replies, `lem task span SLUG builder end --job "JOB"` with the same job. The
 polish pass is the one builder job whose span `lem land polish` marks itself, as `checks` and
 `read` mark the span of the checks and of a review that is due. The close of a gap takes only the
