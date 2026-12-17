@@ -19,6 +19,8 @@ if TYPE_CHECKING:
 CAUGHT = re.compile(r"caught by (.+) in `([^`]+)`, run with `([^`]+)`\.?")
 # Each test out of reach that the branch adds, as its file and its name: git's answer.
 type Added = frozenset[tuple[str, str]]
+# Each path a range changes, with its file at the range's start and end (None where absent).
+type Texts = dict[str, tuple[bytes | None, bytes | None]]
 
 
 def plain(text: str) -> str:
@@ -118,6 +120,22 @@ def removable(criteria: tuple[Criterion, ...], said: Said, added: Added) -> bool
         and plain(test.path) not in proofs
         and (plain(test.path), test.test) in added
         for test in said.out_of_reach
+    )
+
+
+def loses(before: bytes | None, after: bytes | None) -> bool:
+    """Whether the file at the base (`before`) holds a test, by its class and name, that the
+    file at the tip (`after`) does not: the range moved, renamed or deleted it."""
+    return bool(tests_of(before) - tests_of(after))
+
+
+def tests_of(text: bytes | None) -> frozenset[tuple[str | None, str]]:
+    """Each test of a file by its class and name; none for no file or one that is not Python."""
+    lined = trim_imports.lined(text)
+    if lined is None:
+        return frozenset()
+    return frozenset(
+        (owner, node.name) for owner, node in trim_tests.tests_in(lined.tree)
     )
 
 

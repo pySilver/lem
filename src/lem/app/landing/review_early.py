@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import review_answer, review_brief, review_changes
+from lem.app.landing import review_answer, review_brief, review_changes, trim_carry
 from lem.kernel import files
 from lem.model.landing import early, early_evidence, early_report, early_taken, review
 from lem.model.landing.review_said import Said
@@ -20,7 +20,6 @@ if TYPE_CHECKING:
 
     from lem.app.landing.frame import Context
     from lem.model.landing.review_due import Facts
-    from lem.model.landing.review_said import Reach
     from lem.records.landing.checks import Checked
 
 # Step 8 of prompts/review.md. Only these two lists may be left out of an answered read.
@@ -137,22 +136,34 @@ def paired(
 
 
 def added_by(context: Context, span: str, said: Said) -> early_evidence.Added:
-    """Each test out of reach that the branch adds (step 7 of prompts/review.md)."""
+    """Each test out of reach that the branch adds (step 7 of prompts/review.md), read only in
+    the files git names as changed: a path outside the repository or a folder is none of them,
+    so git never reads it. When the range takes a test of the base away (a move of its file, a
+    rename, a deletion), none counts: a test at a new place may be that test."""
+    if not said.out_of_reach:
+        return frozenset()
     since, _, until = span.partition("..")
-    return frozenset(
-        (early_evidence.plain(test.path), test.test)
-        for test in said.out_of_reach
-        if adds_test(context, (since, until), test)
-    )
+    texts = changed_texts(context, (since, until))
+    if any(early_evidence.loses(*pair) for pair in texts.values()):
+        return frozenset()
+    named = ((early_evidence.plain(test.path), test.test) for test in said.out_of_reach)
+    return frozenset(one for one in named if adds_in(texts, one))
 
 
-def adds_test(context: Context, ends: tuple[str, str], test: Reach) -> bool:
-    """Its file at the range's end holds the test, and the file at its start does not."""
-    path = early_evidence.plain(test.path)
+def changed_texts(context: Context, ends: tuple[str, str]) -> early_evidence.Texts:
+    """Each path the range changes, a move as its two paths, with its file at both ends."""
     git, where = context.ports.git, context.worktree
-    before = git.show(where, ends[0], path)
-    after = git.show(where, ends[1], path)
-    return early_evidence.adds(before, after, test.test)
+    return {
+        path: trim_carry.shown(git, where, ends, path)
+        for path in git.changed_paths(where, *ends)
+    }
+
+
+def adds_in(texts: early_evidence.Texts, named: tuple[str, str]) -> bool:
+    """The test's file is one the range changes, and it adds the test there."""
+    path, test = named
+    pair = texts.get(path)
+    return pair is not None and early_evidence.adds(*pair, test)
 
 
 def linked(path: Path) -> bool:
