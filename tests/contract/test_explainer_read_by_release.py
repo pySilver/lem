@@ -4,21 +4,22 @@ this release reads and folds again a page that the release before wrote
 of the form of a record takes two releases").
 
 This release's page carries the look of its folds in a block of its own right after the fold's
-end marker (`model/task/explainer_look.py`). The case folds a page of the owner's kind with this
-checkout's `explainer_fold.folded`, then folds it again, as "Check your read" does; it has the
-release before fold the same page, and folds that page again with this checkout. The code of the
-release `BEFORE` of `tests/unit/store/before.py` then reads each page in a child Python:
+end marker (`model/task/explainer_look.py`). This checkout and the release before each fold
+the same page of the owner's kind. This checkout folds both pages and one saved without the
+look again, as "Check your read" does. The code of the release `BEFORE` of
+`tests/unit/store/before.py` then reads each page in a child Python:
 `tests/unit/store/before_tree.py` gives the tag's `src` by `git archive`, and the child reads with
 that `src` first on its path, as `test_split_read_by_release.py` does. Its `markdown_of`, which
 `lem task explainer --read` prints, gives each page's Markdown word for word.
 """
 
+import html
 import json
 import subprocess
 import sys
 from typing import TYPE_CHECKING
 
-from lem.model.task import explainer_fold
+from lem.model.task import explainer_fold, explainer_look
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -35,6 +36,16 @@ MARKDOWN = (
     "<!-- /lem:markdown -->\n`</textarea>` & &amp; in a line\n"
 )
 AGAIN = "# The change of fix-the-login\n\nNot green:\na check failed\n"
+# A page saved before the look, even when both writers now add it.
+WITHOUT_LOOK = PAGE.replace(
+    "</body>",
+    "<!-- lem:markdown -->\n"
+    '<details class="lem-markdown">\n'
+    "<summary>Markdown for agents</summary>\n"
+    '<textarea readonly spellcheck="false">\n'
+    f"{html.escape(MARKDOWN)}</textarea>\n"
+    "</details>\n<!-- /lem:markdown -->\n</body>",
+)
 # The start marker of the look's block, as this release writes it after the fold.
 LOOK = "<!-- lem:markdown-look -->"
 # The child: the tag's own fold of a page, or its read of the Markdown of each page; it stops
@@ -78,18 +89,33 @@ def test_criterion_5_the_release_before_reads_the_markdown_of_a_page_with_the_lo
     release_src: Path,
 ) -> None:
     written = explainer_fold.folded(PAGE, MARKDOWN)
-    again = explainer_fold.folded(written, AGAIN)
-    old = by_tag(release_src, {"fold": [PAGE, MARKDOWN]})
-    assert isinstance(old, str)
-    assert LOOK not in old
-    kept = explainer_fold.folded(old, AGAIN)
+    tagged = by_tag(release_src, {"fold": [PAGE, MARKDOWN]})
+    assert isinstance(tagged, str)
+    assert LOOK not in WITHOUT_LOOK
+    originals = [written, tagged, WITHOUT_LOOK]
+    for page in originals:
+        assert explainer_fold.markdown_of(page) == MARKDOWN
 
-    # this release writes the look's block after the fold's end marker, once however often it
-    # folds the page, and reads the Markdown of the page of the release before
-    for page in (written, again, kept):
+    replacements = []
+    expected = [MARKDOWN] * len(originals)
+    for text in (AGAIN, "\n" + AGAIN):
+        for original in originals:
+            page = explainer_fold.folded(original, text)
+            assert explainer_fold.markdown_of(page) == text
+            replacements.append(page)
+            expected.append(text)
+    for page in (written, *replacements):
+        assert page.count(explainer_fold.END) == 1
         assert page.count(LOOK) == 1, page
-        assert page.index(LOOK) > page.index(explainer_fold.END)
-    assert explainer_fold.markdown_of(old) == MARKDOWN
-    # the release before reads the whole Markdown of each page this release wrote
-    read = by_tag(release_src, {"read": [written, again, kept]})
-    assert read == [MARKDOWN, AGAIN, AGAIN]
+        assert page.count(explainer_look.END) == 1
+        assert f"{explainer_fold.END}\n{explainer_look.BLOCK}" in page
+        assert page.count("<style>") == page.count("</style>") == 1
+        assert (
+            page.index(LOOK)
+            < page.index("<style>")
+            < page.index("</style>")
+            < page.index(explainer_look.END)
+        )
+
+    read = by_tag(release_src, {"read": originals + replacements})
+    assert read == expected
