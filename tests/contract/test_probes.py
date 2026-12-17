@@ -119,7 +119,6 @@ def pids(monkeypatch: pytest.MonkeyPatch) -> list[int]:
 # Criterion 3: `lem probe remove SLUG` removes each probe of that task, and nothing else.
 
 
-@pytest.mark.usefixtures("pids")
 def test_probe_remove_takes_each_probe_of_its_task_and_nothing_else(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

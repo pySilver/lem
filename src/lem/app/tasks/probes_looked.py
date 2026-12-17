@@ -36,6 +36,19 @@ def seen(facts: Mapping[str, Any]) -> Seen:
     return f"pid {pid} ({program})", folders
 
 
+def read(process: psutil.Process) -> Seen | None:
+    """On macOS, psutil can raise SystemError when a process ends while it reads the
+    command line for a long name. Skip it only if the same process has ended.
+    """
+    try:
+        facts = process.as_dict(attrs=ATTRS, ad_value=None)
+    except SystemError:
+        if process.is_running():
+            raise
+        return None
+    return seen(facts)
+
+
 def processes() -> tuple[Seen, ...]:
     """Every process of the machine but the caller's, as `seen` gives it.
 
@@ -48,10 +61,11 @@ def processes() -> tuple[Seen, ...]:
         if pid in skipped:
             continue
         try:
-            facts = psutil.Process(pid).as_dict(attrs=ATTRS, ad_value=None)
+            current = read(psutil.Process(pid))
         except psutil.NoSuchProcess:
             continue
-        found.append(seen(facts))
+        if current is not None:
+            found.append(current)
     return tuple(found)
 
 
