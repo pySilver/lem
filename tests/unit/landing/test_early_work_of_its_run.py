@@ -106,7 +106,7 @@ REJECTED = {
     "why": "The builder gave no reason.",
 }
 REMOVAL = {"criterion": 1, "file": "tests/test_login.py", "test": "test_login"}
-REMOVE_REPORT = CLEAN.replace(
+REMOVE_LISTS = EMPTY_LISTS.replace(
     "None.",
     """### Should 1: a test out of reach: test_login for criterion 1
 
@@ -115,6 +115,7 @@ REMOVE_REPORT = CLEAN.replace(
 - Bar call: cheap: the landing deletes it""",
     1,
 )
+REMOVE_REPORT = HEADER + EVIDENCE + REMOVE_LISTS
 REPLAY = """## Replay of criterion 1
 
 - Command: `pytest tests/test_login.py`
@@ -406,7 +407,11 @@ def answered(
     return (run,)
 
 
-def replay(place: Shop, evidence: str = "") -> tuple[Run, ...]:
+def replay(
+    place: Shop, evidence: str = "", *, removed: bool = False
+) -> tuple[Run, ...]:
+    """Criterion 1's proof is test_login on the base. `removed` also asks to delete it."""
+
     def caught(record: Record) -> Record:
         criteria = record.task.criteria
         [criterion] = criteria.criteria
@@ -415,6 +420,9 @@ def replay(place: Shop, evidence: str = "") -> tuple[Run, ...]:
         return replace(record, task=replace(record.task, criteria=changed))
 
     tasks.update(place.space.state, SLUG, caught, place.record().revision)
+    if removed:
+        report = HEADER + evidence + REMOVE_LISTS
+        return answered(place, report=report, should=1, out_of_reach=[REMOVAL])
     return answered(place, report=HEADER + evidence + EMPTY_LISTS)
 
 
@@ -524,6 +532,12 @@ STORIES = {
     "missing-replay": (replay, False),
     "replay-rejected-without-must-fix": (
         partial(replay, evidence=REPLAY.replace("Verdict: yes", "Verdict: no")),
+        False,
+    ),
+    # The base test that proves criterion 1 is no test the branch adds: its deletion
+    # would leave the criterion with no proof and no reader of that deletion.
+    "removal-of-the-caught-by-proof": (
+        partial(replay, evidence=REPLAY, removed=True),
         False,
     ),
     "missing-break-output": (

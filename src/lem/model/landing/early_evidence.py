@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from lem.model.landing.review_said import Said
     from lem.records.criterion import Criterion
 
-CAUGHT = re.compile(r"caught by (.+) in `[^`]+`, run with `([^`]+)`\.?")
+CAUGHT = re.compile(r"caught by (.+) in `([^`]+)`, run with `([^`]+)`\.?")
 
 
 def plain(text: str) -> str:
@@ -75,7 +75,7 @@ def replayed(parts: tuple[Part, ...], criterion: Criterion, said: Said) -> bool:
         return False
     fields = fields_under(parts, f"## Replay of criterion {criterion.number}")
     output = fields.get("- Tip") and fields.get("- Break")
-    if not output or fields.get("- Command") != caught.group(2):
+    if not output or fields.get("- Command") != caught.group(3):
         return False
     if fields.get("- Verdict") == "no":
         return disputed(said, criterion.number, caught.group(1))
@@ -85,9 +85,8 @@ def replayed(parts: tuple[Part, ...], criterion: Criterion, said: Said) -> bool:
 def judged(
     parts: tuple[Part, ...], criteria: tuple[Criterion, ...], said: Said
 ) -> bool:
-    """Each removal names a real criterion. Each no-test line has its own verdict."""
-    numbers = {one.number for one in criteria}
-    if any(test.criterion not in numbers for test in said.out_of_reach):
+    """Each removal can go. Each no-test line has its own verdict."""
+    if not removable(criteria, said):
         return False
     fields = fields_under(parts, "## No test")
     for criterion in criteria:
@@ -100,6 +99,26 @@ def judged(
         if not valid:
             return False
     return True
+
+
+def removable(criteria: tuple[Criterion, ...], said: Said) -> bool:
+    """Each removal names a real criterion and a test the branch adds, never a test in the
+    file of a caught-by line, which holds a criterion's proof."""
+    numbers = {one.number for one in criteria}
+    proofs = set(caught_files(criteria))
+    return all(
+        test.criterion in numbers and plain(test.path) not in proofs
+        for test in said.out_of_reach
+    )
+
+
+def caught_files(criteria: tuple[Criterion, ...]) -> Iterator[str]:
+    """The file of each caught-by line. The branch leaves it as the base has it (step 7 of
+    prompts/review.md), so each test in it is on the base, and one is a criterion's proof."""
+    for criterion in criteria:
+        caught = CAUGHT.fullmatch(criterion.no_test or "")
+        if caught is not None:
+            yield plain(caught.group(2))
 
 
 def supported(fields: dict[str, str], number: int, said: Said) -> bool:
