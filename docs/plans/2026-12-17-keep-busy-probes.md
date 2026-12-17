@@ -1,0 +1,49 @@
+# Keep a probe that becomes busy during cleanup
+
+careful: yes, task 1 decides when Lem removes a worktree from a developer's repository without his word.
+
+## Acceptance criteria
+
+Size: full, because a stale check can let Git remove a worktree in use.
+
+1. When a process enters a later probe while Lem removes an earlier one and stays there, Lem keeps the busy probe.
+   1. The task `export-notes` has three temporary Git worktrees called probes.
+   2. Run `lem probe remove export-notes`, or let Lem clean up after the merge.
+   3. While Lem removes `export-notes.probe-1`, a test process enters `export-notes.probe-2` and stays there.
+   4. Lem keeps the second probe and removes the idle third probe.
+   5. Lem names the second probe, the process ID and the program. After a merge, cleanup of the task worktree waits.
+   6. Lem tells you to stop the process and retry with `lem probe remove export-notes --probe export-notes.probe-2`.
+   7. After the process stops, that command removes the second probe. After a merge, Lem can also finish cleanup on its next try.
+
+## How it works
+
+Lem checks each probe when its turn comes. It still tries the next probe when one stays.
+
+```mermaid
+flowchart TD
+  A["Take the next probe"] -->|"Check its use now"| B{"Does a process or this command use it?"}
+  B -->|"Yes"| C["Keep the probe with its reason and retry command"]
+  B -->|"No"| D{"Did Git remove it?"}
+  D -->|"No"| C
+  D -->|"Yes"| E["List it as removed"]
+  C -->|"Continue"| F{"More probes?"}
+  E -->|"Continue"| F
+  F -->|"Yes"| A
+  F -->|"No"| G["Report what went and what stayed"]
+```
+
+## Tasks
+
+1. **Check a probe at its own turn** (criterion 1). Tests first. The removal of the first probe gives the test an event that exposes the stale read on the base.
+   In `src/lem/app/tasks/probes_gone.py`, take the process check into the removal of one probe, immediately before the decision to call `by_git`. In `src/lem/app/tasks/probes_looked.py`, make the look answer for that probe from a fresh call of `processes`. Keep the checks of the working folder, executable and caller, and the refusal for each probe. Correct the docstrings that describe a single look for all probes.
+
+   Exercise the case of criterion 1 with disposable Git worktrees in `tests/contract/test_probes.py`. Use an event at the first removal and wait for confirmation of entry before it proceeds. Check the directories and Git registrations, the refusal and the named retry. Cover direct removal through `probes_gone.remove` and cleanup of a landed task through `clean.act` before `swept` runs. The latter can use the context pattern in `tests/contract/test_item_leaves.py`. Both paths reach `probes_gone.cleared`. Check the ordinary idle and already busy cases too. Use existing coverage where it suffices.
+
+## Decisions
+
+- A look before the loop loses the second probe in the December 17 trial. A look per selected probe costs one process list for a named probe and none when no probe stands (`cleared` returns early). For several probes each extra look costs a scan of the machine. Compare the base and branch on small tasks with no probe, one and several. Report the method, times and counts. The change adds no developer action or agent.
+- Keep the order and the retry advice. `clean_server.taken` uses `clean.act` and `clean_server.run` keeps a probe refusal for the owner. Cleanup stays due if a probe stays. A retry of one probe must leave another builder's probe alone.
+
+## What this will not verify
+
+The check and Git removal are separate. A process can enter after Lem reads its state, even during the scan, until Git removes the directory. The event proves the order in criterion 1. It cannot prove exclusion across that last interval.
