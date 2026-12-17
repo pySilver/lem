@@ -25,10 +25,13 @@ Size: full, because the task must use the correct thread for your answers and th
      C --> D["Continue the interview"]
      A -->|"Interview"| D
    ```
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_load.py::test_each_seat_from_each_of_the_four_places tests/unit/sessions/test_codex_lead.py::test_a_brainstorm_seat_or_fallback_on_codex_gets_lems_codex_line_with_its_brief tests/unit/settings/doctor/test_codex_seats.py::test_a_brainstorm_a_settings_file_names_on_codex_needs_the_rule_that_lets_codex_run_lem tests/unit/owner/test_owner_word.py::test_a_brainstorms_companion_proves_his_typed_pick_for_its_own_task_only` in `tests/unit/settings/test_load.py` `tests/unit/sessions/test_codex_lead.py` `tests/unit/settings/doctor/test_codex_seats.py` `tests/unit/owner/test_owner_word.py`
 2. Claude Code still runs the optional brainstorm with the existing defaults.
    1. Leave the seat settings at their defaults.
    2. The interview offers `claude/fable:high`. The default fallback stays `claude/opus:high`.
    3. Choose the brainstorm and confirm an option. The interview continues with that choice.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/owner/test_owner_word.py::test_a_brainstorms_companion_proves_his_typed_pick_for_its_own_task_only[claude]"` in `tests/unit/owner/test_owner_word.py`
+   - no test: step 2, the defaults `claude/fable:high` and `claude/opus:high`: the change keeps them, and no line of the branch sets either; the suite holds them (`test_with_no_file_every_value_is_lems_default`).
 
 ## How it works
 
