@@ -22,6 +22,7 @@ from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.model.decisions.words import spaced
+from lem.model.owner.sentences import folded, sentences
 from lem.records.base import Frozen
 from lem.records.questions import Answer
 
@@ -33,10 +34,37 @@ if TYPE_CHECKING:
 
 
 class Note(Frozen, frozen=True, kw_only=True):
-    """The quote that proves his No and the words around it for the session's read."""
+    """The quote that proves his No and the messages that hold it, newest first."""
 
     quote: str
-    context: str | None = None
+    messages: tuple[str, ...] = ()
+
+    def context(self) -> str | None:
+        """Keep one actual message. Each other match must repeat its sentences in
+        order, possibly leaving some out. Only the proof takes a folded comparison."""
+        if not self.messages:
+            return None
+        if len(self.messages) == 1:
+            return self.messages[0]
+        parts = {message: self.parts(message) for message in self.messages}
+        full = max(parts, key=lambda message: len(parts[message]))
+        for repeat in parts.values():
+            remaining = iter(parts[full])
+            if not all(sentence in remaining for sentence in repeat):
+                raise errors.Refusal(
+                    "owner-word-ambiguous",
+                    "the same sentence occurs in different notes from the owner on the criteria",
+                    "confirm any conflicting choices with the owner, then give --words a "
+                    "whole sentence that identifies the full correction",
+                )
+        return full
+
+    def parts(self, message: str) -> tuple[str, ...]:
+        """Compare repeats of the proof as the proof itself compares."""
+        proof = folded(self.quote)
+        return tuple(
+            self.quote if folded(line) == proof else line for line in sentences(message)
+        )
 
 
 def checked(words: str | Note) -> Note:
@@ -83,7 +111,8 @@ def no_of(here: where.Here, note: Note, record: Record) -> Record:
     if refusal is not None:
         raise refusal
     now = clock.now()
-    task = change.typed(record.task, now, note.quote, context=note.context)
+    context = None if waits.said_no(record.task) else note.context()
+    task = change.typed(record.task, now, note.quote, context=context)
     return replace(record, task=task)
 
 

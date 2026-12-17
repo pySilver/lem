@@ -47,6 +47,7 @@ from unit.owner.word_world import (
     AFTER,
     ASKED,
     BEFORE,
+    NOW,
     SLUG,
     WHAT,
     Shaped,
@@ -321,10 +322,21 @@ Size: full, because the search results have a new layout.
 
 
 @pytest.mark.parametrize("bound", [True, False])
+@pytest.mark.parametrize(
+    ("extra", "repeat"),
+    [
+        ("", None),
+        ("", GROUP),
+        ("", "group results BY status!"),
+        (" Show counts.", f"{GROUP} Show counts."),
+    ],
+)
 def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    extra: str,
+    repeat: str | None,
     *,
     bound: bool,
 ) -> None:
@@ -334,16 +346,23 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
     change = ("criteria", "change", SLUG, "--typed")
     if bound:
         change += ("--question", ask.criteria.question, "--source", "typed")
-    correction = f"{GROUP} {WITHDRAW}"
+    correction = f"{GROUP} {WITHDRAW}{extra}"
     message = correction if bound else f"{correction}\nWhat time is it?"
+    made.talk.typed(BEFORE, f"{GROUP} Keep the padding requirement.")
     made.talk.typed(AFTER, message)
     made.talk.typed(AFTER, "Where is the build log?")
+    if repeat:
+        made.talk.typed(NOW, repeat)
     refused = made.run(capsys, *change, "--words", message)
     assert refused["refusal"]["code"] == "owner-word-typed"
     assert made.run(capsys, *change, "--words", GROUP)["ok"]
     answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
     assert answer["note"] == GROUP
     assert answer.get("context") == message
+    made.talk.typed(NOW, f"{GROUP} Keep 14 px.")
+    retry = made.run(capsys, *change, "--words", GROUP)
+    assert retry["result"]["recorded"] is False
+    assert retry["result"]["answer"]["context"] == message
     written = made.record().task.questions[-1].answer
     assert written is not None
     old = {
@@ -362,13 +381,36 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
 
     draft = tmp_path / "criteria-change.md"
     draft.write_text(
-        RESULTS.replace("A result has 14 px of padding above and below it.", GROUP)
+        RESULTS.replace(
+            "A result has 14 px of padding above and below it.", GROUP + extra
+        )
     )
     changed = made.run(
         capsys, "criteria", "change", SLUG, "--file", str(draft), "--words", correction
     )
     assert changed["result"]["words"] == correction
     assert "board_answer" not in made.run(capsys, "task", "show", SLUG)["result"]
+
+
+def test_a_shared_sentence_cannot_choose_between_different_corrections(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    correction = f"{GROUP} {WITHDRAW}"
+    made.talk.typed(AFTER, correction)
+    made.talk.typed(NOW, f"{GROUP} Keep 14 px.")
+    change = ("criteria", "change", SLUG, "--typed", "--words")
+    before = made.raw()
+    refused = made.run(capsys, *change, GROUP)
+    assert refused["ok"] is False, refused
+    assert refused["refusal"]["code"] == "owner-word-ambiguous"
+    assert made.raw() == before
+
+    made.talk.typed(NOW, "Use the correction that removes the requirement.")
+    assert made.run(capsys, *change, WITHDRAW)["ok"]
+    answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert answer["note"] == WITHDRAW
+    assert answer["context"] == correction
 
 
 @pytest.mark.parametrize("quote", [GROUP, WITHDRAW])

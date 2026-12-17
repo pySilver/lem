@@ -525,8 +525,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       came from, and the proof of his word that place gives (`ask-owner`). Quote one whole
       sentence he typed or wrote on the page. In the Inbox, quote one note or one whole
       sentence from his answer or the reply body, even when both carry changes.
-      For parts 2 and 3, read the whole message he typed, all his notes on that page,
-      or his answer and the body of that same reply together. On a restart, recover
+      If Lem refuses a sentence that several messages share (`owner-word-ambiguous`),
+      read those messages. Confirm any open choice through `ask-owner` before you
+      quote a sentence that identifies his full correction.
+      For parts 2 and 3, read his typed message in `answer.context` even if he repeated
+      only part of it, all his notes on the page, or his answer and the body of that
+      same Inbox reply together. On a restart, recover
       them as `stages/criteria-note.md` says. HIS NOTE is his whole correction in his
       words, including withdrawals. Leave unrelated words out of the criteria and
       `--words`. If the correction is unclear, confirm it through `ask-owner` first.

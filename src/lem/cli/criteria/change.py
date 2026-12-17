@@ -32,8 +32,10 @@ the newest ask of the criteria reached him (`app/owner/asked.py`). `--typed` sta
 the form, his No; its typed proof is the sentence of `--words`. With `--source page` and no
 `--reply`, the note of `--words` is one whole sentence of a note he wrote on Lem's page of the
 criteria, which `lem ask page` kept (`app/owner/word_page.py`). For a typed or Inbox No, keep
-the words of that message beside the proof for the next session. Only the quote goes into
-the withdrawal, and the session gives the correction itself with `--file`.
+the words of that message beside the proof for the next session. A typed quote can match
+several messages: give them to the first write of his No to find the whole correction.
+Only the quote goes into the withdrawal, and the session gives the correction itself with
+`--file`.
 """
 
 import os
@@ -47,9 +49,11 @@ from msgspec.structs import replace
 from lem.app.asks import inbox
 from lem.app.criteria import answer_no, change, typed
 from lem.app.owner import asked as owner_asked
+from lem.app.owner import word_typed
 from lem.cli import owner_word, place
 from lem.cli.checks import Given, exactly_one
 from lem.records.asks import SOURCES, Source
+from lem.store import places
 
 if TYPE_CHECKING:
     from lem.model.criteria.note import Shown
@@ -84,13 +88,15 @@ def heard(folder: Path, call: Call, words: str) -> typed.Note:
         reply = owner_word.hear(folder, (None, call.reply), found.put)(
             replace(found.act, note=words)
         )
-        return typed.Note(quote=words, context=reply.message)
+        return typed.Note(quote=words, messages=(reply.message,))
     if call.source == PAGE:
         page = found.paged(words)
         owner_word.hear(folder, (None, None), found.put, page)(found.act)
         return typed.Note(quote=words)
-    said = owner_word.hear(folder, (words, None), found.put)(found.act)
-    return typed.Note(quote=words, context=said.message)
+    proofs = word_typed.proofs(
+        found.act, words, state=places.workspace(folder).state, environ=os.environ
+    )
+    return typed.Note(quote=words, messages=tuple(proof.message for proof in proofs))
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:

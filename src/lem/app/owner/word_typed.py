@@ -43,7 +43,7 @@ from lem.records.owner_word import OwnerWord, shown
 from lem.store import sessions, task_file
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterator, Mapping
     from pathlib import Path
 
     from lem.app.owner.word import Act
@@ -60,17 +60,35 @@ FIX = (
 def typed_word(
     act: Act, quote: str, *, state: Path, environ: Mapping[str, str]
 ) -> OwnerWord:
-    """His word that the sentence `quote` proves for `act`, from the session `environ` names, in
-    the workspace whose state folder is `state`."""
+    """His newest word that the sentence `quote` proves for `act`."""
+    return next(proofs(act, quote, state=state, environ=environ))
+
+
+def proofs(
+    act: Act, quote: str, *, state: Path, environ: Mapping[str, str]
+) -> Iterator[OwnerWord]:
+    """Each message that proves `act` in the session `environ` names, newest first.
+    Refuse when none does. A No to the criteria needs to see a correction even
+    when the owner repeated just the sentence that proves it."""
     standing = standing_word(act, state, environ)
-    since = None if standing else act.since
     turns = tuple(
-        said for said in own_turns(environ) if since is None or said.at > since
+        said for said in own_turns(environ) if standing or said.at > act.since
     )
-    word = newest(turns, quote, standing=standing)
-    if word is None:
-        raise unheard(act, quote, since, len(turns))
-    return word
+    found = False
+    for said in reversed(turns):
+        sentence = sentence_of(said.text, quote)
+        if sentence is not None:
+            found = True
+            yield OwnerWord(
+                source="typed",
+                quote=sentence,
+                message=said.text,
+                at=said.at,
+                standing=standing,
+                session=said.session,
+            )
+    if not found:
+        raise unheard(act, quote, None if standing else act.since, len(turns))
 
 
 def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
@@ -87,23 +105,6 @@ def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
     if standing and not placing.free:
         raise unplaced(act)
     return standing
-
-
-def newest(turns: tuple[Said, ...], quote: str, *, standing: bool) -> OwnerWord | None:
-    """His word of the newest of `turns` that holds `quote` as a whole sentence; None when
-    none does."""
-    for said in reversed(turns):
-        sentence = sentence_of(said.text, quote)
-        if sentence is not None:
-            return OwnerWord(
-                source="typed",
-                quote=sentence,
-                message=said.text,
-                at=said.at,
-                standing=standing,
-                session=said.session,
-            )
-    return None
 
 
 def held(state: Path, environ: Mapping[str, str]) -> frozenset[str]:
