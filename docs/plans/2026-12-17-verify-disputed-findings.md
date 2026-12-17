@@ -82,3 +82,24 @@ The reviewer groups reports of the same failure and keeps the inputs that differ
 ## What this will not verify
 
 The replays measure the review of those changes. They cannot establish a defect rate for other tasks. They make no live merge and take no action on a developer's data. Report any downstream effect outside the run as unmeasured.
+
+## Plan talk
+
+**Who argued the plan.** The reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.local.toml`, the machine's choice; another family than the defender). The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed. Six turns, recorded in `talk-turns.md` in the task directory.
+
+**The say-back** agreed with the criteria and the code (`review_said.Said` forbids unknown fields; `landing-findings.md` step 1 reads `review-N.md`): no question 1.
+
+**The list.**
+
+2. *A failed check.* A seat error in the check would run `lem seat failed`, which blocks the task or changes its seat (`sessions/seats.py:with_failure`). Repaired in `a952084c2`: the check runs no `lem seat failed` and no second try; the case goes to the other evidence. Closed, at the cause. Settled by the two, not checked by the review.
+3. *The replay's revision and its counts.* `lem seat run` runs in this task's worktree (`cli/seat/run.py:where_of`) and keeps only the reply's text (`adapters/seat_reply.py:codex`). Repaired in `a952084c2`: a replay runs the reader's own command line directly in a clone at the replayed revision and keeps its whole JSON output. Closed, at the cause. Settled by the two, not checked by the review.
+4. *The agent's share against the selection rule's.* Repaired in `a952084c2`: calls before and after the attempt, each part scored on its own. The reviewer held it as a layer over "Measure the decision on identical evidence" (cite: the December 17 ruling, `docs/rulings/rulings.md`). The refutation on the credit held (a skipped case is written as skipped, decision "The reviewer owns the verdict"). It held a second time on the cost: the branch run less the agent's call still holds the reviewer's brief and its read of the reply, so the cost of a review with selection alone is an estimate. A design choice: the plan as it stands (the branch run less the call, named as an estimate) against a third arm with selection alone. `stages/plan.md`, step 5, takes it below.
+5. *A false must-fix of the round before.* `review.md` step 5 kept a declined must-fix as a counted should. Repaired in `a952084c2`: a doubted must-fix of review M is a selected case, and one the evidence shows wrong is `rejected`, with no count and no should. Closed, at the cause. Settled by the two, not checked by the review.
+6. *Where the review reads criterion 5's evidence.* The review may not read `report.md`. Repaired in `a952084c2`: runs, `score.json` and `result.md` in `comparison/`, which criterion 5's line names. Closed, at the cause. Settled by the two, not checked by the review.
+7. *The seat's docs.* `docs/settings.md` and the template's `[seats]` comment said the reviewer seat only talks plans. Repaired in `a952084c2` (task 3 and task 1). It held on the `seats.fallback` promise, which question 2's rule does not keep in a check; refuted: rule 1 of `agents/lem-writer.md` takes each guide sentence the change made false, and task 1 changes the whole `[seats]` block. Closed. Settled by the two, not checked by the review.
+
+**Mechanisms a repair added.** The before-and-after calls of question 4 sit on "Measure the decision on identical evidence", whose cite is the December 17 ruling: a layer over that decision, and it stays. The `rejected` line of question 5 sits on "The reviewer owns the verdict" (criterion 4 and `review.md` step 5's first sentence): at the cause. Question 2's repair removed a path and added none.
+
+**Raised, not argued:** none. **Refused as unpriced:** none.
+
+**What changed, by task.** Task 1: `rejected` in step 5's later round, the `[seats]` comment of the template, a check with no reply among its cases. Task 2: the replay's direct reader call in a clone, the two scores of each branch run, the evidence in `comparison/`. Task 3: the `seats.reviewer` row of `docs/settings.md`. Decisions: "Use the existing reader" (question 2), "The reviewer owns the verdict" (questions 4 and 5), "Measure the decision on identical evidence" (questions 3 and 4).
