@@ -10,7 +10,7 @@ import msgspec
 
 from lem.app.landing import review_answer, review_brief, review_changes
 from lem.kernel import files
-from lem.model.landing import early, early_report, early_taken, review
+from lem.model.landing import early, early_evidence, early_report, early_taken, review
 from lem.model.landing.review_said import Said
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -20,8 +20,8 @@ if TYPE_CHECKING:
 
     from lem.app.landing.frame import Context
     from lem.model.landing.review_due import Facts
+    from lem.model.landing.review_said import Reach
     from lem.records.landing.checks import Checked
-    from lem.records.record import Record
 
 # Step 8 of prompts/review.md. Only these two lists may be left out of an answered read.
 REQUIRED = frozenset(Said.__struct_encode_fields__) - {"should_items", "out_of_reach"}
@@ -94,7 +94,7 @@ def read_of(
     source = early_taken.Early(
         answer=str(path), run=run, tip=checked.tip, base=checked.base
     )
-    return paired(path, source, brief.inputs.range, context.record)
+    return paired(context, path, source, brief.inputs)
 
 
 def formal(body: bytes, run: str) -> review_answer.Answer | None:
@@ -110,7 +110,10 @@ def formal(body: bytes, run: str) -> review_answer.Answer | None:
 
 
 def paired(
-    path: Path, source: early_taken.Early, span: str, record: Record
+    context: Context,
+    path: Path,
+    source: early_taken.Early,
+    inputs: review_brief.Inputs,
 ) -> Pair | None:
     """Take an answered read with an empty proof and its own complete report."""
     answer = formal(path.read_bytes(), source.run)
@@ -123,9 +126,33 @@ def paired(
     if any(one.name.strip() in answered for one in said.silent):
         return None
     report = path.with_suffix(".md").read_bytes().decode("utf-8")
-    if not early_report.matches(report, source, span, said, record):
+    change = early_report.Change(
+        span=inputs.range,
+        repairs=inputs.repairs,
+        added=added_by(context, inputs.range, said),
+    )
+    if not early_report.matches(report, source, change, said, context.record):
         return None
     return Pair(source=source, answer=answer, report=report)
+
+
+def added_by(context: Context, span: str, said: Said) -> early_evidence.Added:
+    """Each test out of reach that the branch adds (step 7 of prompts/review.md)."""
+    since, _, until = span.partition("..")
+    return frozenset(
+        (early_evidence.plain(test.path), test.test)
+        for test in said.out_of_reach
+        if adds_test(context, (since, until), test)
+    )
+
+
+def adds_test(context: Context, ends: tuple[str, str], test: Reach) -> bool:
+    """Its file at the range's end holds the test, and the file at its start does not."""
+    path = early_evidence.plain(test.path)
+    git, where = context.ports.git, context.worktree
+    before = git.show(where, ends[0], path)
+    after = git.show(where, ends[1], path)
+    return early_evidence.adds(before, after, test.test)
 
 
 def linked(path: Path) -> bool:

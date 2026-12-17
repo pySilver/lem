@@ -7,6 +7,8 @@ a test, or the replay of a caught-by line, belongs to the early report itself.
 import re
 from typing import TYPE_CHECKING
 
+from lem.model.landing import trim_imports, trim_tests
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -15,6 +17,8 @@ if TYPE_CHECKING:
     from lem.records.criterion import Criterion
 
 CAUGHT = re.compile(r"caught by (.+) in `([^`]+)`, run with `([^`]+)`\.?")
+# Each test out of reach that the branch adds, as its file and its name: git's answer.
+type Added = frozenset[tuple[str, str]]
 
 
 def plain(text: str) -> str:
@@ -83,10 +87,13 @@ def replayed(parts: tuple[Part, ...], criterion: Criterion, said: Said) -> bool:
 
 
 def judged(
-    parts: tuple[Part, ...], criteria: tuple[Criterion, ...], said: Said
+    parts: tuple[Part, ...],
+    criteria: tuple[Criterion, ...],
+    said: Said,
+    added: Added,
 ) -> bool:
     """Each removal can go. Each no-test line has its own verdict."""
-    if not removable(criteria, said):
+    if not removable(criteria, said, added):
         return False
     fields = fields_under(parts, "## No test")
     for criterion in criteria:
@@ -101,15 +108,37 @@ def judged(
     return True
 
 
-def removable(criteria: tuple[Criterion, ...], said: Said) -> bool:
-    """Each removal names a real criterion and a test the branch adds, never a test in the
-    file of a caught-by line, which holds a criterion's proof."""
+def removable(criteria: tuple[Criterion, ...], said: Said, added: Added) -> bool:
+    """Each removal names a real criterion and a test the branch adds (`added`, git's
+    answer), never a test in the file of a caught-by line, which holds a criterion's proof."""
     numbers = {one.number for one in criteria}
     proofs = set(caught_files(criteria))
     return all(
-        test.criterion in numbers and plain(test.path) not in proofs
+        test.criterion in numbers
+        and plain(test.path) not in proofs
+        and (plain(test.path), test.test) in added
         for test in said.out_of_reach
     )
+
+
+def adds(before: bytes | None, after: bytes | None, test: str) -> bool:
+    """Whether the file at the tip (`after`) holds a test of that name, in any class, and the
+    file at the base (`before`) holds none. A file that is not Python adds none: the trim
+    takes no such file (`trim_lines.py`)."""
+    return holds(after, test) is True and holds(before, test) is False
+
+
+def holds(text: bytes | None, test: str) -> bool | None:
+    """Whether a file holds a test of that name; False with no file, None for a file that is
+    not Python."""
+    if text is None:
+        return False
+    lined = trim_imports.lined(text)
+    if lined is None:
+        return None
+    name = trim_tests.parts_of(test)[1]
+    places = trim_tests.tests_in(lined.tree)
+    return any(node.name == name for _, node in places)
 
 
 def caught_files(criteria: tuple[Criterion, ...]) -> Iterator[str]:

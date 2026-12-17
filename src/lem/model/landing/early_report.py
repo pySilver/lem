@@ -1,7 +1,8 @@
 """What makes the early report complete enough to copy (prompts/review.md, step 8).
 
-The reviewer judges the words. Lem checks that each counted issue has its own words and
-that the report names the defects the record gives the repair and the filing step.
+The reviewer judges the words. Lem checks that each counted issue has its own words, that
+the report names the defects the record gives the repair and the filing step, and that each
+place of a repair's list in the range has its verdict (step 5).
 """
 
 import re
@@ -10,12 +11,14 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.landing import carry, propose_lines, propose_notes, review_said
 from lem.model.landing.early_evidence import (
+    Added,
     decision,
     fields_of,
     fields_under,
     judged,
     plain,
 )
+from lem.model.landing.repair_list import Place, Repair
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
@@ -25,13 +28,25 @@ if TYPE_CHECKING:
     from lem.records.landing.review import Finding
     from lem.records.record import Record
 
+MUST = "Must-fix"
 SHOULD = "Should"
 OTHER = "Outside"
+# The labels of the change's own findings, where a place that breaks a repair's rule goes.
+OWN = (MUST, SHOULD, "Nit")
 FINDINGS = "## Findings"
 OUTSIDE = "## Outside this change"
 ISSUE = re.compile(r"### (Must-fix|Should|Nit|Outside) ([1-9][0-9]*): (\S.*)")
 NONE = re.compile(r"None(?:[.:](?:\s|$)|$)")
 REMOVAL = "a test out of reach:"
+
+
+class Change(Frozen, frozen=True, kw_only=True):
+    """What the brief and git give of the change: its range, each block of a repair's list
+    in it (`Inputs.repairs`), and each test out of reach that the branch adds."""
+
+    span: str
+    repairs: tuple[Repair, ...] = ()
+    added: Added = frozenset()
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
@@ -97,6 +112,7 @@ def entry_of(part: propose_notes.Part, title: str, label: str) -> Entry | None:
 
 
 type Issues = dict[str, list[Entry]]
+type Parts = tuple[propose_notes.Part, ...]
 
 
 def added(issues: Issues, section: str, part: propose_notes.Part) -> bool:
@@ -120,7 +136,7 @@ def added(issues: Issues, section: str, part: propose_notes.Part) -> bool:
 
 def listed(parts: tuple[propose_notes.Part, ...]) -> Issues | None:
     """Keep the numbering of each label apart. Other sections can come between the two."""
-    issues: Issues = {"Must-fix": [], SHOULD: [], "Nit": [], OTHER: []}
+    issues: Issues = {MUST: [], SHOULD: [], "Nit": [], OTHER: []}
     section = ""
     for part in parts:
         if not part.heading.startswith("###"):
@@ -155,7 +171,7 @@ def agrees(issues: Issues, said: review_said.Said) -> bool:
     if not rejected.issubset(fixes):
         return False
     return (
-        same(issues["Must-fix"], said.must or ())
+        same(issues[MUST], said.must or ())
         and same(removals, said.out_of_reach)
         and same(over, said.should_items)
         and same(issues[OTHER], review_said.defects(said))
@@ -194,31 +210,59 @@ def settled(words: str, defect: Finding, issues: Issues) -> bool:
     call = decision(words)
     if call == "resolved":
         return True
-    label = {"open": "Must-fix", "declined": SHOULD}.get(call)
+    label = {"open": MUST, "declined": SHOULD}.get(call)
     if label is None:
         return False
     return any(entry.names(defect) for entry in issues[label])
 
 
+def repaired(parts: Parts, repairs: tuple[Repair, ...], issues: Issues) -> bool:
+    """Step 5 gives each place of each repair's list its verdict, and the search's result.
+    A block out of the form is read by its text, which only a reviewer can do."""
+    for number, block in enumerate(repairs, 1):
+        if not block.in_form:
+            return False
+        fields = fields_under(parts, f"## Repair list {number}")
+        if len(fields) != len(block.places) + 1:
+            return False
+        if not fields.get("- Search"):
+            return False
+        for at, place in enumerate(block.places, 1):
+            if not placed(fields.get(f"- Place {at}", ""), place, issues):
+                return False
+    return True
+
+
+def placed(words: str, place: Place, issues: Issues) -> bool:
+    """A place that keeps the rule holds. One that breaks it is a finding at that place."""
+    call = decision(words)
+    if call == "holds":
+        return True
+    if call != "breaks":
+        return False
+    where = plain(place.where)
+    return any(entry.where == where for label in OWN for entry in issues[label])
+
+
 def matches(
     text: str,
     source: Early,
-    span: str,
+    change: Change,
     said: review_said.Said,
     record: Record,
 ) -> bool:
     """Check the report against this run and answer. Each heading ends the list before it."""
     lines = text.splitlines()
-    if not lines or not header(lines[0], source, span):
+    if not lines or not header(lines[0], source, change.span):
         return False
     heads = propose_notes.heads(text)
     if isinstance(heads, Refusal):
         return False
     parts = propose_notes.parts_of(lines, tuple(line for line, _ in heads))
-    if not judged(parts, record.task.criteria.criteria, said):
+    if not judged(parts, record.task.criteria.criteria, said, change.added):
         return False
     issues = listed(parts)
-    if issues is None:
+    if issues is None or not repaired(parts, change.repairs, issues):
         return False
     return (
         section_of(parts, FINDINGS, said.must_fix + said.should + said.nit)

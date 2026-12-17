@@ -106,6 +106,10 @@ REJECTED = {
     "why": "The builder gave no reason.",
 }
 REMOVAL = {"criterion": 1, "file": "tests/test_login.py", "test": "test_login"}
+# A test file of the base, which the branch leaves as it is unless a case adds to it.
+CART = "tests/test_cart.py"
+CART_TESTS = b"def test_cart_total():\n    assert True\n"
+NEW_CART_TEST = b"\n\ndef test_cart_empty():\n    assert True\n"
 REMOVE_LISTS = EMPTY_LISTS.replace(
     "None.",
     """### Should 1: a test out of reach: test_login for criterion 1
@@ -222,10 +226,13 @@ class Shop:
             based=Based(tip=tip, base=self.base, before=tip, carried=False, at=MOMENT)
         )
 
-    def committed(self, body: bytes) -> str:
-        """A commit of the builder's repair on the task's branch."""
-        (self.worktree / "login.py").write_bytes(body)
-        made = self.git.commit(self.worktree, "fix: the login", ("login.py",))
+    def committed(
+        self, body: bytes, path: str = "login.py", message: str = "fix: the login"
+    ) -> str:
+        """A commit of the builder's on the task's branch."""
+        (self.worktree / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.worktree / path).write_bytes(body)
+        made = self.git.commit(self.worktree, message, (path,))
         assert isinstance(made, str), made
         return made
 
@@ -245,7 +252,7 @@ def shop(
     commit ahead of main, with no run of the checks yet; the ports bound to git's model."""
     hermetic(monkeypatch)
     checkout = tmp_path / "shop"
-    git = ModelGit.init(checkout, {"login.py": b"enabled = True\n"})
+    git = ModelGit.init(checkout, {"login.py": b"enabled = True\n", CART: CART_TESTS})
     space = workspace(checkout, TEAM)
     tasks.create(space.state, task(started=STARTED))
     worktree = where.worktree(space, SLUG)
@@ -407,6 +414,39 @@ def answered(
     return (run,)
 
 
+def removal(
+    place: Shop, test: str, added: bytes | None, *, proof: bool = False
+) -> tuple[Run, ...]:
+    """The early read asks to delete `test` of the base's test file, after the branch wrote
+    `added` into that file, or left it as the base has it (None)."""
+    if added is not None:
+        place.committed(CART_TESTS + added, CART, "test: the cart")
+        place.based()
+    lists = REMOVE_LISTS.replace("tests/test_login.py:test_login", f"{CART}:{test}")
+    return answered(
+        place,
+        report=HEADER + EVIDENCE + lists.replace("test_login for", f"{test} for"),
+        proof=proof,
+        should=1,
+        out_of_reach=[dict(REMOVAL, file=CART, test=test)],
+    )
+
+
+def login_test_added(place: Shop) -> tuple[Run, ...]:
+    """The branch adds test_login, which the early read finds out of reach."""
+    place.committed(b"def test_login():\n    assert True\n", "tests/test_login.py")
+    place.based()
+    return answered(
+        place,
+        proof=True,
+        report=REMOVE_REPORT,
+        should=1,
+        out_of_reach=[REMOVAL],
+        answered=["bugs"],
+        silent=[{"name": "adversarial", "why": "usage limit"}],
+    )
+
+
 def replay(
     place: Shop, evidence: str = "", *, removed: bool = False
 ) -> tuple[Run, ...]:
@@ -499,17 +539,20 @@ STORIES = {
     ),
     "missing-removal": (partial(answered, report=REMOVE_REPORT, should=1), False),
     "unreported-removal": (partial(answered, out_of_reach=[REMOVAL]), False),
-    "removal-with-proof": (
-        partial(
-            answered,
-            proof=True,
-            report=REMOVE_REPORT,
-            should=1,
-            out_of_reach=[REMOVAL],
-            answered=["bugs"],
-            silent=[{"name": "adversarial", "why": "usage limit"}],
-        ),
+    "removal-with-proof": (login_test_added, True),
+    "removal-of-a-test-the-branch-adds-to-a-base-file": (
+        partial(removal, test="test_cart_empty", added=NEW_CART_TEST, proof=True),
         True,
+    ),
+    # A test of the base is no test the branch adds, whether the branch leaves its file as
+    # the base has it or adds another test beside it.
+    "removal-of-a-base-test": (
+        partial(removal, test="test_cart_total", added=None),
+        False,
+    ),
+    "removal-of-a-base-test-in-a-changed-file": (
+        partial(removal, test="test_cart_total", added=NEW_CART_TEST),
+        False,
     ),
     "different-removal": (
         partial(
@@ -671,6 +714,55 @@ def test_a_repair_accounts_for_the_previous_must_fix(
         brief = json.loads((place.folder / told["result"]["path"]).read_bytes())
         assert brief["early"] is None
         assert brief["reads"][0]["must"][0]["title"] == LOGIN["title"]
+
+
+REPAIR_MESSAGE = """fix(login): enable login
+
+repair of: review 1
+rule: Login stays enabled for every account.
+search: rg -n enabled
+- login.py:enabled: fixed"""
+SEARCHED = "- Search: one match, `login.py:1`"
+
+
+@pytest.mark.parametrize(
+    ("verdicts", "complete"),
+    [
+        ("", False),
+        (f"## Repair list 1\n\n{SEARCHED}\n", False),
+        (f"## Repair list 1\n\n{SEARCHED}\n- Place 1: holds\n", False),
+        ("## Repair list 1\n\n- Place 1: holds: `login.py:1` is True.\n", False),
+        (f"## Repair list 1\n\n{SEARCHED}\n- Place 1: breaks: It is False.\n", False),
+        (
+            f"## Repair list 1\n\n{SEARCHED}\n- Place 1: holds: `login.py:1` is True.\n",
+            True,
+        ),
+    ],
+)
+def test_an_early_read_gives_each_place_of_a_repair_s_list_its_verdict(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    verdicts: str,
+    *,
+    complete: bool,
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    place.committed(b"enabled = True\n", message=REPAIR_MESSAGE)
+    place.based()
+    report = HEADER + EVIDENCE + (f"{verdicts}\n" if verdicts else "") + EMPTY_LISTS
+    checks_ran(place, "passed", early=True, report=report)
+    told = place.lem("land", "read", SLUG)
+    assert told["ok"], told
+    if complete:
+        assert told["next"]["do"] == "run"
+    else:
+        assert told["next"]["do"] == "spawn"
+        brief = json.loads((place.folder / told["result"]["path"]).read_bytes())
+        assert brief["early"] is None
+        assert [one["rule"] for one in brief["inputs"]["repairs"]] == [
+            "Login stays enabled for every account."
+        ]
 
 
 def test_a_proof_refusal_keeps_the_early_read_in_the_same_brief(
