@@ -1,5 +1,7 @@
 # Compatibility tests across releases
 
+Status: Built in `263095101` from the plan in `2cc8893e7`. The plan talk added the receipt and backlog checks in decisions 4 and 5 (`5e7f60a53`, `302b06e1d`).
+
 careful: yes. Task 1 could let a pull request say green when it should not if a compatibility check accepts lost text or an item in the wrong checkout.
 
 ## Acceptance criteria
@@ -11,11 +13,13 @@ Size: full, because two release checks must still detect data loss and an item i
    2. Each reads the other’s Markdown byte for byte. The test includes a page without the style block even when both writers add it.
    3. The checkout replaces the Markdown on pages with and without the block. Each page then has exactly one style block after the Markdown end marker.
    4. The previous release reads the replacement text byte for byte. The test fails if a reader loses the first blank line.
+   - no test: The existing compatibility test is the change. A copy of `tests/contract/test_explainer_read_by_release.py` on the base would include the repair. On `c343ccb79` the case rejected the style block of 0.4.34. On `263095101` it passed with both tags and failed at line 97 when the reader lost the first blank line.
 2. Lem 0.4.33 lists only `shop`, and 0.4.34 also lists `blog` to prevent a repeat proposal, but only `shop` gets a backlog item.
    1. Both `shop` and `blog` have a finding named `scan of 2026-12-08 #1`. The owner keeps the one in `shop` and leaves the other open.
    2. Lem 0.4.33 lists only `shop` as filed. Lem 0.4.34 also lists `blog` so the scan does not propose it again.
    3. The test checks each listed finding by checkout and item path. Only `shop` has an item. The test fails if the item goes to `blog`.
    4. Each release reads both scan records and the receipt for the review. The review needs no second message.
+   - no test: The existing compatibility test is the change. A copy of `tests/contract/test_review_read_by_release.py` on the base would include the repair. On `c343ccb79` the case rejected the open proposal in `blog` with 0.4.34. On `263095101` it passed with both tags and failed at line 299 when Keep wrote to `blog`. Both tags also caught a missing `message_id` and an extra item in `blog` in separate runs. The base missed both faults with 0.4.33.
 
 ## Tasks
 
