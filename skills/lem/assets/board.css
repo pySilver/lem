@@ -27,8 +27,8 @@
 
 /* ---- the shell ---- */
 html, body { height: 100%; overflow: hidden; }
-/* the sidebar is 200 px wide, or the width the owner dragged it to (--sw, from the cookie: 168 to 320 px) */
-.shell { position: relative; display: grid; grid-template-columns: var(--sw, 200px) minmax(0, 1fr); height: 100vh; }
+/* the sidebar is 230 px wide, or the width the owner dragged it to (--sw, from the cookie: 168 to 320 px) */
+.shell { position: relative; display: grid; grid-template-columns: var(--sw, 230px) minmax(0, 1fr); height: 100vh; }
 /* the main column: the bar, the stage, the view's line of its keys when it has one, and the status line */
 .main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-width: 0; min-height: 0; }
 .ic { width: auto; height: auto; font-size: var(--text-lg); }
@@ -111,7 +111,7 @@ details.notice { display: block; padding: 0; }
 .side-foot > :not(#side-fold) { flex: 1; min-width: 0; }
 /* the grip on the sidebar's right edge, over its line: a drag gives the sidebar the owner's width (splitter.js), as
    the panel's grip does; the folded rail and the phone's drawer have none */
-.side-grip { position: absolute; top: 0; bottom: 0; left: calc(var(--sw, 200px) - 4px); width: 8px; cursor: col-resize; z-index: 7; touch-action: none; }
+.side-grip { position: absolute; top: 0; bottom: 0; left: calc(var(--sw, 230px) - 4px); width: 8px; cursor: col-resize; z-index: 7; touch-action: none; }
 .side-grip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
 .side-grip:hover::after, .side-grip.drag::after { background: var(--accent); }
 .shell.railed .side-grip { display: none; }
