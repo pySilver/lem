@@ -60,7 +60,9 @@ flowchart TD
   E -->|"no"| F["The owner talks and types his pick in the companion"]
   E -->|"yes, a fallback stands"| G["Companion opens again on the fallback, either agent"]
   E -->|"yes, no fallback"| H["No brainstorm, the interview goes on"]
-  G --> F
+  G --> J{"Start read of the fallback: an error?"}
+  J -->|"no"| F
+  J -->|"yes"| H
   F --> I["The interview takes his pick as a direction"]
 ```
 
@@ -84,6 +86,14 @@ flowchart TD
      `src/lem/settings/shared.py`, the `[seats]` comments of `src/lem/app/init/template.py` for
      the brainstorm and for the fallback, the docstrings of `src/lem/app/sessions/seats.py`,
      `src/lem/app/sessions/seating.py` and `src/lem/cli/seat/show.py`.
+   - `src/lem/cli/doctor/seat_needs.py`: the brainstorm is a `Job`, so that `lem doctor` names
+     what Codex needs when the brainstorm alone sits on it (today `needs_of` reads the seven jobs
+     only, and `active.codex_parts` gives the program row alone). It joins `RUNS_LEM`, since its
+     agent runs `lem ask page` and `lem decisions log` (`skills/lem-brainstorm/SKILL.md`, sections
+     4 and 5), and each other set whose part the companion uses, which the builder reads in
+     `skills/lem/harness/codex.md` and `claude-code/ask-owner.md`: `IN_A_PANE` when it needs Lem's
+     plugin or hooks, `GETS_MAIL` when the reply to its ways page reaches it as pane mail. The
+     builder writes in its report which sets it took, each with the line it read.
    - The tests the tester writes: a settings file with `brainstorm = "codex/gpt-6.3-astra:high"`
      reads (refused today); `lem seat show SLUG brainstorm` on that seat prints the Codex line
      with the model, the effort and the brief; a Codex fallback beside a Claude seat prints its
@@ -92,7 +102,8 @@ flowchart TD
      (the tester checks it with a break first, rule 2 of `agents/lem-tester.md`).
    - Files: `src/lem/settings/seats.py`, `src/lem/settings/shared.py`,
      `src/lem/app/sessions/seats.py`, `src/lem/app/sessions/seating.py`,
-     `src/lem/cli/seat/show.py`, `src/lem/app/init/template.py`, the tests of
+     `src/lem/cli/seat/show.py`, `src/lem/app/init/template.py`,
+     `src/lem/cli/doctor/seat_needs.py`, the tests of
      `tests/unit/settings/` and `tests/unit/sessions/` that read these.
 
 2. **The stage and the harness open a Codex companion, and both lines are run once in agterm.**
@@ -113,21 +124,38 @@ flowchart TD
      only".
    - `skills/lem-brainstorm/SKILL.md`: read it for any step a Codex agent cannot take. Its `ask-owner`
      already points to the harness file of the agent; its `--typed` proof is read from the
-     Codex thread. Change only a sentence that is false on Codex.
-   - The probe (the owner's direction "Check both paths end to end"): in agterm, from this task's
-     worktree app (`.venv/bin/lem`), with the brainstorm seat set to `codex/gpt-6.3-astra:high`
-     by a local settings file that the probe removes after, open a companion exactly as the
-     harness part now says, with a probe brief in the task directory that asks the agent to answer
-     one word and stop; run its steps 3, 4 and 5 (the start read, the wait for the first turn,
-     the waiting mark, the close). Then the same with the defaults, on `claude/fable:high`. Write
-     what each step printed into `probe-brainstorm.md` in the task directory, and remove the probe
-     brief, the settings file and every session the probe opened.
+     Codex thread. Change only a sentence that is false on Codex, and section 4's form of the
+     ways page, which is false on both agents: it puts each way's story above the question block
+     and bare names in it, and `lem ask page` refuses that form before it sends
+     (`app/asks/put.py`, `put`, through `model/asks/checks.py`, `form_faults`: a line of context
+     after the question, a numbered story of two steps or more, each option a `- [ ]` choice with
+     `pro: ...` and `cost: ...` on its own line, and a `Why:` line). The section asks for the form
+     the check holds, with the closed `<details>` folds of the stories kept where the check
+     allows them. Criterion 1, step 3, and criterion 2, step 3, pass through that page.
+   - The probe (the owner's direction "Check both paths end to end"): in agterm, with this task's
+     worktree app (`.venv/bin/lem`). The probe writes no file of this repository's settings and
+     none of the owner's: every `lem` command reads the settings of the main checkout, also from
+     the worktree (`store/places.py`, `checkout_of`), and that checkout's `.lem/settings.local.toml`
+     is the owner's own file, which other tasks read while the probe runs. So the seat is read in
+     a throwaway repository under the system's temporary folder: a new git repository with Lem
+     set up (`lem init`), one probe task (`lem task open`), and its own `.lem/settings.local.toml`
+     with `brainstorm = "codex/gpt-6.3-astra:high"`; `lem --repo THROWAWAY seat show PROBE
+     brainstorm` gives the seat and its `command`. Open a companion with that line exactly as the
+     harness part now says, with `--cwd` the main checkout of this repository, a folder both
+     agents already trust (a new folder stops each agent at its trust question, which is the
+     owner's to answer), and a probe brief in the throwaway repository that asks the agent to
+     answer one word and stop. Run its steps 3, 4 and 5 (the start read, the wait for the first
+     turn, the waiting mark, the close). Then the same with the throwaway's settings file
+     removed, on the default `claude/fable:high`. Write what each step printed into
+     `probe-brainstorm.md` in the task directory, and remove the throwaway repository and every
+     session the probe opened.
    - Files: `skills/lem/stages/brainstorm.md`, `skills/lem/harness/claude-code/brainstorm.md`,
-     `skills/lem/harness/codex.md`, maybe `skills/lem-brainstorm/SKILL.md`.
+     `skills/lem/harness/codex.md`, `skills/lem-brainstorm/SKILL.md`.
 
 3. **The documentation says the brainstorm runs on Claude Code or Codex.** The writer.
    - `docs/codex.md:10`: "Only the optional brainstorm needs Claude Code" is false; with this
-     change no job needs Claude Code.
+     change no job needs Claude Code. The table "Job on Codex" gets a row for the brainstorm with
+     the parts task 1 gave its job in `seat_needs.py`, so that the page and `lem doctor` agree.
    - `docs/install.md:45`: the same sentence for a Codex-only install.
    - `docs/settings.md:100`: the row of `seats.brainstorm` says "claude" or "codex", default
      `claude/fable:high`; `docs/settings.md:216`: the fallback of a brainstorm may be of either
@@ -143,14 +171,35 @@ flowchart TD
   seat's rule. The scout's question 2 asked it; the answer keeps one rule for every seat.
 - **His pick still needs a sentence he typed in the companion.** Criterion 1, step 3: "Confirm
   your choice in that session". `lem-brainstorm` holds it, and the Codex reader of his typed
-  words (`codex_talk.own_turns`) already proves it in a Codex thread, as the Codex lead's trial
-  of 2026-12-11 showed for two typed answers. An Inbox pick alone stays no proof (the scout's
-  question 3).
+  words (`codex_talk.own_turns`) reads the sentences he typed in the companion's own thread, as
+  `claude_typed.own_turns` reads them in a Claude Code companion. An Inbox pick alone stays no
+  proof (the scout's question 3). What ties the companion's decision to its task is the slug
+  of its brief, on both agents and before this change too: the companion's line sets no
+  `LEM_TASK` (`skills/lem/harness/claude-code/brainstorm.md`, step 2), and Lem's launch pattern
+  that names a task matches `session.md` only (`claude_transcript.LAUNCH`, read by
+  `claude_placed.py` and `codex_talk.launched` alike), so `word_typed.standing_word` holds the
+  companion to no task, and the sentence proves an act of whichever task the agent names. The
+  Codex lead's trial of 2026-12-11 does not show this case: a lead's line sets `LEM_TASK`. This
+  change keeps that tie as it is on both agents; a tie of the companion to its task is a change
+  of its own, which the polish pass files by rule 6 of `agents/lem-builder.md`.
 - **The app gives the Codex line, not the harness text.** One function gives every interactive
   Codex line (`codex_launch`), so the brainstorm's line starts `--no-daemon` like the others.
 - **The interview needs no change.** Its brainstorm question names the `seat` that `lem seat show
   SLUG brainstorm` prints (`skills/lem/stages/interview.md`, the brainstorm question), so it
   offers `codex/gpt-6.3-astra:high` once the settings read it.
+- **The owner's direction "Use Astra High and the codex-only profile for this work" reaches the
+  seats as the settings name them, and the report says where it did not.** The talk's reviewer
+  sat on `codex/gpt-6.3-astra:high`, the seat of the main checkout's `.lem/settings.local.toml`.
+  That file names `claude/opus:high` for the builder, the tester, the writer, the merge agent
+  and the fallback; it changed at 2026-12-17T21:24:16Z (its modification time), 26 seconds
+  before the owner approved the criteria (21:24:42Z), after the scout read Codex seats there
+  (`scout.md`, section 1). The lead writes no file of the settings
+  (`harness/claude-code/second-opinion.md`: "never write a file of the settings"), and a seat
+  changes on the owner's own words (`commands.md`, "What his plain words reach"), so each worker
+  starts on the seat `lem seat show` prints. The landing's review of a careful change runs the
+  project's full set and leaves no profile out (`prompts/review.md`, step 3), so the
+  `codex-only` profile is no choice of this plan. The lead's report and the pull request name the
+  direction, each seat that held it and each that did not, with the file's time.
 - **No record changes form.** `lem seat show`'s output gains two keys; no record, event or state
   of a task is written in a new form.
 
