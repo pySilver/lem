@@ -89,52 +89,113 @@ flowchart TD
 ## Rules and their places
 
 - **A session holds a task, for the proof of the owner's typed word, by `LEM_TASK`, by Lem's launch
-  line or start mark in its transcript, or by a here line of `sessions.jsonl` while the task's
-  carrier open names that line's agterm session; a brainstorm's companion holds the task of its
-  brief only for the acts that do not need the task's own session.** The search: `held`, `holds`
+  line or start mark in its transcript, or by a line of `sessions.jsonl` while the task's carrier
+  open names that line's agterm session and the line is not older than that open; a brainstorm's
+  companion holds the task of its brief for every act but the criteria's and a `--task-session`
+  decision.** The search: `held`, `holds`
   and `recorded` in `src/lem/app/owner/`; `LAUNCH`, `launched` and `holder` in `src/lem/adapters/`;
-  one layer up, `word_typed.standing_word` and its one caller, `word_typed.proofs`; one layer down,
-  `placed.held` in `src/lem/model/owner/placed.py`. Its places, all task 1:
+  one layer up, `word_typed.standing_word`, its caller `word_typed.searched` and the callers of
+  that, `typed_word` and `src/lem/cli/criteria/change.py`; one layer down, `placed.held` in
+  `src/lem/model/owner/placed.py`. A here line holds its task only when its moment is not before
+  the carrier open's, the rule by which the Inbox's `addons/inbox/live.py:session_of` picks the
+  line a reply reaches (question 2 of the plan talk). In a session that holds the task by a
+  brainstorm's brief only, the criteria's act and a decision marked `--task-session` are refused,
+  and an answer to a question of an ask proves (question 3). Its places, all task 1:
   - `src/lem/app/owner/word_typed.py`: `standing_word`, `recorded`, `names`, `elsewhere`;
+  - `src/lem/app/owner/word.py` (`Act`, `held`), `src/lem/app/owner/asked.py` (`criteria`,
+    `question`), `src/lem/cli/decisions/log.py` (`logged_of`), `src/lem/model/decisions/log.py`
+    (`Logged`) and `src/lem/app/decisions/owner_word.py` (`act_of`): the acts that need the
+    task's own session, as the here branch marks them;
   - `src/lem/model/owner/placed.py`: `held`, and the kind of each name (a launch or mark, or a
     brief);
   - `src/lem/adapters/claude_placed.py` and `src/lem/adapters/codex_talk.py`: `launched`;
-  - `src/lem/adapters/claude_transcript.py`: `BRAINSTORM` and `holder`.
+  - `src/lem/adapters/claude_transcript.py`: `BRAINSTORM` and `holder`;
+  - `skills/lem/SKILL.md`, "His word carries its proof": a sentence that a brainstorm's companion
+    proves the pick and its ways' answers, never the criteria.
+- **A here shape's session is one agent's session in one agterm pane: the here open names it, and
+  the hooks, the proof, the Inbox and `lem session list` find the same one.** The search:
+  `carrier`, `session_of`, `framed`, `Pane`, `talk_of` in `src/lem/`. Its places: `src/lem/app/
+  sessions/opening_here.py` (`talk_of`, `unshared`, `put_on_record`),
+  `src/lem/adapters/codex_start.py` (`nearest_codex`, `subcommand`), `src/lem/hooks/here.py`
+  (`Pane.holds`), `src/lem/hooks/session.py` (`framed`), `src/lem/app/sessions/log.py`
+  (`carrier`, `same`) (task 1, as the here branch made them); `src/lem/addons/inbox/live.py`
+  (`session_of`, read only) and `src/lem/app/sessions/listing.py` (`entry`, `Listed`) (task 2).
 - **The brainstorm's seat, and the fallback that stands in for it, may name Claude Code or Codex;
   Lem's default stays `claude/fable:high`, with the fallback `claude/opus:high`.** The search, as
   the brainstorm branch's plan ran it (`BRAINSTORM_WHY`, `CLAUDE`, `seats.brainstorm`), and once
   more on the merge. Its places: `src/lem/settings/seats.py`, `src/lem/app/sessions/seats.py`,
-  `src/lem/settings/shared.py`, `src/lem/app/init/template.py`, `src/lem/cli/seat/show.py`,
-  `src/lem/cli/doctor/seat_needs.py` (task 1); `skills/lem/stages/brainstorm.md`,
+  `src/lem/app/sessions/seating.py` (`seat_of`, `parsed`), `src/lem/adapters/codex_launch.py`
+  (`line`, `words`), `src/lem/settings/shared.py`, `src/lem/app/init/template.py`,
+  `src/lem/cli/seat/show.py`, `src/lem/cli/doctor/seat_needs.py` (`needs_of`: a Codex fallback of
+  a counted brainstorm needs Codex's command rule as a Codex brainstorm seat does, question 12),
+  `src/lem/cli/doctor/active.py` (`codex_parts`) (task 1); `skills/lem/stages/brainstorm.md`,
   `skills/lem/harness/claude-code/brainstorm.md`, `skills/lem/harness/codex.md` (task 1, and task 3
-  for step 3 of the stage); `docs/codex.md`, `docs/install.md`, `docs/settings.md` (task 5).
+  for steps 1 and 3 of the stage); `skills/lem/stages/interview.md`, step 2 (read by task 3: it
+  sends "Brainstorm first" to the stage and changes no word); `docs/codex.md`, `docs/install.md`,
+  `docs/settings.md` (its row of `seats.brainstorm` and its row "No brainstorm"), `docs/flow.md`
+  ("The brainstorm": the no-start line, and that his pick on the ways page also needs one typed
+  sentence in the companion) (task 5).
+- **A brainstorm that no seat can start stops for the owner's word: the line of why and two
+  answers, each a decision of the record.** The search: `no brainstorm ran`, `No start`, `No
+  brainstorm` in `skills/` and `docs/`. Its places: `skills/lem/stages/brainstorm.md`, steps 1
+  and 3 (task 3); `docs/settings.md` and `docs/flow.md` (task 5).
 
 ## Tasks
 
 1. **The two branches, merged and joined.** Serves criteria 1 to 6, 8 and 9. Tests first, for the
    join only: the branches bring their own tests, and one red test (below) tells the builder what
    the join must make.
-   - Merge `fix/codex-here-interview` (`c19d5394c`) and `fix/codex-brainstorm-seat`
-     (`a04a48bc0`) into `fix/codex-shapes-here-and-brainstorms`, with merge commits (the owner's
-     direction "Merge both branches"). `git merge-tree` gives one conflict, in
-     `tests/unit/owner/test_owner_word.py`; `src/lem/app/owner/word_typed.py` merges with no
-     conflict, and the join below is its change by hand.
+   - **The merges are the lead's, before the tester's run 1** (the owner's direction "Merge both
+     branches", which names the lead; a builder never merges, rule 5 of `agents/lem-builder.md`).
+     The lead merges `fix/codex-here-interview` (`c19d5394c`), then `fix/codex-brainstorm-seat`
+     (`a04a48bc0`), into `fix/codex-shapes-here-and-brainstorms`, with merge commits. `git
+     merge-tree` gives one conflict, the import block at the top of
+     `tests/unit/owner/test_owner_word.py`: the here branch adds `act_of as decision_act` and
+     `asked as asks`, the brainstorm branch adds `ANY_TIME`, from the same module. The lead keeps
+     the three imports, as one `from lem.app.decisions.owner_word import ANY_TIME, act_of as
+     decision_act` line and the `asks` line, and changes nothing else. `src/lem/app/owner/
+     word_typed.py` merges with no conflict. The lead then runs the unit level of
+     `tests/unit/owner/` and `tests/unit/sessions/` on the merged commit and writes the result in
+     `report.md`. So the tester's run 1 and every builder start on the merged code, and the red
+     test below fails on it.
    - The join: both branches together let a sentence typed in a brainstorm's companion prove the
      owner's yes to the criteria, since the companion now holds the task of its brief and
      `Act.held` asks only that the session hold the act's task (the grilling, `grilling/2.md`,
      `word_typed.py:113-121`). A name that a brainstorm's brief gives (`claude_transcript.BRAINSTORM`)
-     holds its task for an act that is not `held` only: the brainstorm's pick and the ways he
-     refused prove, as the brainstorm branch made them; his yes or No to the criteria, his answer
-     to a talk question and a decision logged with `--task-session` are refused there, with
-     `owner-word-no-task`'s fix (the task's session, `--reply ID`, `--source page`). The name
-     keeps its kind from the adapter to `placed.held`; no record keeps it.
+     holds its task for every act but two: his yes or No to the criteria (the act of
+     `asked.criteria`, and of `lem criteria approve` and `lem criteria change`) and a decision
+     logged with `--task-session`, which are refused there, with `owner-word-no-task`'s fix (the
+     task's session, `--reply ID`, `--source page`). His answer to a question of an ask proves
+     there, though `asked.question` marks it `held`: the companion takes his typed pick on its ways
+     page with `lem ask took SLUG --typed ... --question ASK/N` (`harness/codex.md`,
+     "run-in-background"; `claude-code/ask-owner.md`, "His answer"), which closes the page, and
+     then logs the pick (plan talk, question 3). The brainstorm's pick and the ways he refused
+     prove, as the brainstorm branch made them. The name keeps its kind from the adapter to
+     `placed.held`; no record keeps it.
+   - **A here line holds its task only from the carrier open's moment** (plan talk, question 2).
+     `word_typed.names` counts a line of `sessions.jsonl` with the session's id and the carrier's
+     agterm session only when the line's `at` is not before the carrier open's `at`. The here open
+     writes its line and its act at one moment (`opening_here.put_on_record`), and a hook's line
+     of a later start in that pane comes after it, so the shape's own thread keeps the task. A
+     thread A whose open stopped between its line and its act, before a thread B in the same agterm
+     session opened the task, holds nothing: its line is older than B's open. The Inbox picks the
+     thread a reply reaches by the same moment (`addons/inbox/live.py:session_of`, `line.at >=
+     since`), so the proof and the Inbox agree on which thread is the shape's.
+   - `lem doctor`: when the brainstorm counts (`seat_needs.counts`) and `seats.fallback` names
+     Codex, Codex's command rule is a need, as for a Codex brainstorm seat: a Codex companion that
+     stands in runs `lem decisions log` and `lem ask took` as the seat's own does (plan talk,
+     question 12). The failure it prevents: with the Claude seat failed and no rule, the Codex
+     companion's `lem` calls wait for an approval or are refused, and his pick is never logged.
    - The two plan files the branches bring, `docs/plans/2026-12-17-codex-here-interview.md` and
      `docs/plans/2026-12-17-codex-brainstorm-seat.md`, each get a status line under the title:
      their tasks were dropped, and this plan built their code (task 3 of the first, its live check,
      goes to task 4 here).
    - Red first: a Codex companion and a Claude Code one, each whose first prompt names
      `brainstorm-brief.md` of task T: a "Yes" typed there after the criteria's ask is refused for
-     the criteria of T; his typed pick still proves "the brainstorm's pick" of T.
+     the criteria of T; his typed pick still proves "the brainstorm's pick" of T, and his answer
+     to the ways page's question, taken with `lem ask took --typed`. And the reviewer's input of
+     question 2: thread A's line and no act, then thread B's here open in the same agterm session;
+     a "Yes" typed in A after the criteria's ask is refused, and the one typed in B approves.
    - Then the merged branches' tests, in the files each branch changed, and the gates; a test
      that went red in the merge is repaired by its rule, never by a weaker assertion.
    - Files: the files of both branches' diffs; `src/lem/app/owner/word_typed.py`,
@@ -143,13 +204,17 @@ flowchart TD
 2. **`lem session list` names the agent and its own id.** Serves criterion 1, step 3. Tests first:
    the two keys and their values can be named before the code.
    - `src/lem/app/sessions/listing.py`, `Listed`: two new keys beside the old ones, `harness`
-     (`claude` or `codex`: the `agent` of the newest `sessions.jsonl` line of the carrier's
-     agterm session, by `log.same`) and `agent_session` (that line's `claude`, the Claude Code
-     session id or the Codex thread id); both null when the task has no such line. The key
+     (`claude` or `codex`) and `agent_session` (the Claude Code session id or the Codex thread
+     id), from the line that the Inbox's reply reaches: the newest line of the task's
+     `sessions.jsonl` that is no `fork`, whose `at` is not before the carrier open's and whose
+     `task` is the task's (`addons/inbox/live.py:session_of`, which the list calls or shares with,
+     never copies); both null when the task has no such line. So the list names the thread his
+     Inbox reply goes to, also after a fork (plan talk, question 11). The key
      `agent` stays the bool it is (whether an agent runs in the pane), since the board and the
      session's own check read it.
    - A test: a here open from a Codex thread lists `harness: codex` and the thread's id; a session
-     that Lem launched on Claude Code lists `harness: claude`.
+     that Lem launched on Claude Code lists `harness: claude`; a newer `fork` line of the same pane
+     leaves the list on the thread the Inbox's reply reaches.
    - Files: `src/lem/app/sessions/listing.py`, a test of `tests/unit/sessions/`.
 3. **A brainstorm that no seat can start stops the task for the owner's word.** Serves criterion 7.
    No test: a stage text (`AGENTS.md`, "Checks").
@@ -159,51 +224,88 @@ flowchart TD
      interview goes on here", mark this session as waiting (`mark-waiting`) and ask one line
      through `ask-owner`: "No brainstorm can run for SLUG: WHY. Brainstorm again, or the
      interview? (brainstorm / interview)". The task waits for his answer, the last text of the
-     turn. His "brainstorm" goes to step 2 (he fixed the login, or set a fallback); his
-     "interview" is the decision of step 4.3's "interview", with his words; then step 6. Step 1's
-     list: "the brainstorm's seat" with "no brainstorm ran" and no answer of his after it asks
-     that line again.
+     turn. Each answer is a decision of the record, so that a session after a compaction reads
+     where it stands from `lem decisions list SLUG` alone (plan talk, question 10):
+     - his "brainstorm": `lem decisions log SLUG --by owner --what "the brainstorm's seat" --chose
+       "brainstorm again" --words "HIS WORDS" --why "his answer to the line that no brainstorm can
+       run" --typed "SENTENCE"`, then step 2 (he fixed the login, or set a fallback);
+     - his "interview": `lem decisions log SLUG --by owner --what "the brainstorm's pick" --chose
+       "no pick: no seat could start" --words "HIS WORDS" --why "no seat could start: WHY" --typed
+       "SENTENCE"`, then step 6. Step 5 reads `brainstorm.md` only when it is there; a "no pick"
+       writes no line of `directions.md`, as today.
+   - Step 1's list, read in this order after the decisions on "the brainstorm's pick": the newest
+     decision whose `what` is "the brainstorm's seat" decides. "no brainstorm ran": ask the line
+     again. "brainstorm again": step 2, where a companion that still runs is taken as it is (the
+     paragraph under step 1), so no second line or companion interrupts one that runs. The line
+     "no brainstorm ran" goes no more to step 6.
    - The same step: "a Claude seat may stand in" becomes "a seat of either agent", as task 1's
      seat rule makes it (if the brainstorm branch did not write it already).
 4. **A live check of both paths, in a throwaway repository.** Serves criteria 1, 2, 3, 4, 6, 7, 8
    and 9. No tests: it runs the real programs once and writes what it saw into `live-check.md` in
-   the task directory. A builder, after tasks 1 to 3, with the worktree's app (`.venv/bin` first
-   on the `PATH`), in a throwaway repository under the system's temporary folder, set up with
-   `lem init`, whose own `.lem/settings.local.toml` names `session = "codex/gpt-6.3-astra:high"`
-   (a Mac with no Claude Code needs it, `docs/codex.md`, "How each job runs") and
-   `brainstorm = "codex/gpt-6.3-astra:high"`. It writes no file of this repository's settings and
-   none of the owner's.
-   - Codex thread A (`codex --no-daemon`) in a scratch agterm session it starts, with a `PATH`
-     that holds no `claude`: `lem task open`, `lem session open --why here` from A; `lem session
-     list` names A's thread and `codex` (criterion 1).
-   - A thread of the shared daemon (`codex` with no `--no-daemon`) is refused with its line, and
-     `lem session open SLUG --why new` opens the task's own session (criterion 2).
-   - A question put with `lem ask put`, and the reply that `lem ask show` lists for A (criterion
-     1, step 4), as far as the Inbox runs on this Mac; a "Yes" typed in a second Codex thread B,
-     and in a subagent of A, does not approve the criteria, and the one typed in A does (criterion
-     3).
-   - `lem seat show SLUG brainstorm` prints the Codex line; a companion opened on it runs
-     `gpt-6.3-astra` at `high` (criterion 6, step 2: its pane's status line); with the seat on an
-     unknown model, the start read finds the error and the fallback `claude/opus:high` stands in
-     where Claude Code runs; with `fallback = false`, the stage's line of task 3 is what the
-     session would say (criterion 7).
-   - `lem task move SLUG building`, then `lem session next` from A: the build's session opens, A
-     keeps its name in `agtermctl tree --json` and stays open; from A, a `new` answer for a second
-     task logs `--by owner --typed` with no `owner-word-other-task` (criteria 4 and 8).
-   - The same here open, approval and hand-over in a Claude Code session with the default seats,
-     and "Interview" opens no companion (criterion 9).
-   - Then it drops each throwaway task, closes each session it started, and removes the
-     repository, so that nothing it made stays. When agterm, Codex, the Inbox or a login refuses
-     a step, `live-check.md` names the step and its words, and the lead logs that the step was not
-     verified live.
+   the task directory. A builder, after tasks 1 to 3, in a throwaway repository under the system's
+   temporary folder, set up with `lem init`, whose own `.lem/settings.local.toml` names `session =
+   "codex/gpt-6.3-astra:high"` (a Mac with no Claude Code needs it, `docs/codex.md`, "How each job
+   runs") and `brainstorm = "codex/gpt-6.3-astra:high"`. It writes no file of this repository's
+   settings and none of the owner's.
+   - **Which Lem and which agent ran** (plan talk, question 9). The worktree's app is first on the
+     `PATH` of each session and companion the check starts, by the means `AGENTS.md` gives for a
+     clone: `.venv/bin` first for its own shell, and for Codex the throwaway repository's own
+     `.codex/config.toml` with `shell_environment_policy.set` naming that `PATH`, since a login
+     shell and Codex's `zsh -lc` put `/opt/homebrew/bin` first again. In each session and
+     companion, the first command it runs is `lem version`, and `live-check.md` keeps its `root`
+     and `commit`: a step whose Lem is not the worktree's is "not verified live". "No Claude Code"
+     is read from `agtermctl tree --json`: each pane that Lem opened for the Codex task has a
+     `foreground` of `codex`, none of `claude`.
+   - **The Codex path, as one task, through the stage's own steps** (plan talk, questions 6 and
+     7). In Codex thread A (`codex --no-daemon`) in a scratch agterm session it starts, the builder
+     types the owner's lines with `agtermctl session type`: `/lem new export-notes`, then `here`.
+     `lem session list export-notes` names A's thread and `codex` (criterion 1). Then "Brainstorm
+     first": the companion's pane status line shows `gpt-6.3-astra` and `high`; the builder types
+     a pick in the companion; `lem decisions list` holds "the brainstorm's pick", the ways page's
+     question is answered, the companion is gone from the tree, `directions.md` holds the line
+     "The brainstorm's pick: ...", and the next interview question A puts names no choice the pick
+     answered (criterion 6). Then the criteria's ask in A. While that ask waits:
+     - the builder answers a question of A's ask in the Inbox, and `live-check.md` keeps the line
+       the Inbox's mail put into A's pane (`agtermctl session text`), not only `lem ask show`
+       (criterion 1, step 4);
+     - a "Yes" typed in a second Codex thread B, with `lem criteria approve export-notes --typed
+       "Yes."` run there, is refused; so is the same command from a subagent of A, and with
+       `--reply ID` of the owner's reply in the Inbox thread of a second task, `gift-note`, whose
+       own ask waits; then the "Yes" typed in A approves (criterion 3).
+   - **A thread Lem cannot verify, through the stage** (question 7): in a thread of the shared
+     daemon (`codex` with no `--no-daemon`), `/lem new` and `here` give the line of why and the open
+     `--why new`, as `skills/lem/stages/new.md` step 4 runs it (`lem session talk` first, then the
+     open); `live-check.md` keeps which of the two refused (criterion 2).
+   - **The seat that fails**: with the seat on an unknown model, the start read finds the error and
+     the fallback `claude/opus:high` stands in where Claude Code runs; with `fallback = false`, the
+     session in A says the line of task 3 and waits, and the builder's answer "interview" logs the
+     decision and the interview goes on (criterion 7).
+   - **The hand-over** (question 8): after the approval, the session in A writes its
+     `handoff.md` and runs `lem session next export-notes`, as `prompts/session.md`, "A change of
+     phase", says; the builder never moves the status or writes the hand-over itself. The build's
+     session opens, its lead reads the pick in `directions.md`, A keeps its name in `agtermctl tree
+     --json` and stays open, and `here/A_SESSION` is gone from Lem's home. From A, `/lem new
+     gift-note` with `new` logs `--by owner --typed` with no `owner-word-other-task` (criteria 4
+     and 8).
+   - **The Claude Code path** (question 6): a here shape in a Claude Code session with the default
+     seats, once with "Brainstorm first", whose companion shows `fable` and `high` and closes
+     after a pick, and once with "Interview", which opens no companion; the same approval and
+     hand-over (criterion 9).
+   - Then it drops each throwaway task through `lem`, closes each session it started, checks that
+     no file of `here/` in Lem's home names a session it started, and removes the repository, so
+     that nothing it made stays. When agterm, Codex, the Inbox or a login refuses a step,
+     `live-check.md` names the step and its words, and the lead logs that the step was not verified
+     live.
 5. **The guides say how a here shape and a Codex brainstorm run.** The documentation task, the
    writer's. After the merge, read each of these against the code and correct what is false:
    `docs/codex.md` (line 10, "Only the optional brainstorm needs Claude Code"; the table's row for
    the brainstorm; the step `codex --no-daemon` for a here shape, and what the developer sees
    when the open refuses), `docs/install.md` (its sentence on a Codex-only install),
-   `docs/settings.md` (the rows of `seats.brainstorm` and of the fallback), and `docs/flow.md`,
-   "The brainstorm" (what the developer sees when no seat can start: the one line and its two
-   answers of task 3).
+   `docs/settings.md` (the rows of `seats.brainstorm` and of the fallback, and its row "No
+   brainstorm", which says today that the interview continues), and `docs/flow.md`, "The
+   brainstorm" (what the developer sees when no seat can start: the one line and its two answers
+   of task 3; and that a pick on the ways page in the Inbox also needs one sentence typed in the
+   companion, as `skills/lem-brainstorm/SKILL.md`, "Lem's calls", says) (plan talk, question 12).
 
 ## Decisions of the plan
 
