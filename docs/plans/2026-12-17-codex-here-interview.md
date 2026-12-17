@@ -142,6 +142,20 @@ its task until the shape lets it go.
      `new.md` steps 2, 3 and 5 log `--by owner` from his session that holds no task
      (`decisions.owner_word.act_of`, kind `question`), and a start again (`again_word.act_of`)
      do not set it. The row `no-task-stop-after` stays green.
+   - `lem decisions log` gets the switch `--task-session`: "a decision of the interview, which
+     only the session that holds the task proves". `decisions/owner_word.act_of` sets `held` on
+     the act when the call passes it, through `Logged` or one more argument; no record keeps it.
+     `skills/lem/stages/interview.md`, step 2, passes it on each of its own `--by owner` logs
+     typed with `--typed` (careful or not, the stop after the plan, brainstorm first or the
+     interview, and the logs that say "as above"). His corrections of `stages/correct.md`, the
+     open's decisions of `stages/new.md`, the brainstorm's pick, the split, a breaker and a start
+     again do not pass it, and keep today's rule. An older app that does not know the switch
+     gives the older app's line. The four: the failure is an interview answer saved from a
+     session that holds no task; the input is an agent in such a session that runs step 2's log
+     for the task; it is rare, and was traced in code, not seen; without it, criterion 2's first
+     sentence does not reach the interview's answers. It holds only when the agent takes the
+     interview's text, since a correction saves "careful" with the same command and no switch.
+     The ladder's pick on plan talk question 3, at the dialectic.
    - `src/lem/hooks/here.py`, `names`: when the open names a `pane_id` and the hook's
      environment has `AGTERM_PANE_ID`, the pane matches by that token, as `seen.side_of` matches
      it; else by the side, as today. A thread started in a new pane of the same agterm session
@@ -164,9 +178,9 @@ its task until the shape lets it go.
      a line with no open act on record proves nothing.
    - `skills/lem/SKILL.md`, "His word carries its proof": the sentence "A session that holds a
      task proves only an act of that task." gets its second half: a session that holds no task
-     proves no yes or No to the criteria and no answer to a question of the talk.
+     proves no yes or No to the criteria and no answer to a question of the talk or of the interview.
    - Tests: a session of no task, his `Yes` typed after the ask, act `criteria`: refused with
-     `owner-word-no-task`; the same for `asked.question`; a decision of the open logged from a
+     `owner-word-no-task`; the same for `asked.question` and for a decision logged with `--task-session`; a decision of the open logged from a
      session of no task still proves; two Codex threads, the first with the here line on record:
      his `Yes` in the first proves the criteria, his `Yes` in the second is refused; the hook in a
      new pane on the shape's side with another token finds no task, and with the open's token
@@ -214,7 +228,7 @@ its task until the shape lets it go.
   shape's typed replies are his yes or No to the criteria and his answers to the talk's questions.
   The kind `question` cannot carry the rule: the open's decisions (`new.md` steps 2, 3 and 5) use
   it and are logged from his session that holds no task, and a start again may run where the
-  task's session is not. So `Act.held` marks the two acts. The review's stop and a breaker keep
+  task's session is not. So `Act.held` marks the two acts, and the interview's own decision logs mark it with `--task-session` (plan talk, question 3, at the dialectic). The review's stop and a breaker keep
   the row `no-task-stop-after`. Rests on: the criterion's own words and the callers of `word.Act`
   named here (plan talk, question 3).
 - **The hook matches the shape's pane by its token.** `hooks/here.py` matched by side alone, so a
@@ -266,21 +280,21 @@ The say-back agreed with the criteria and the code, so there is no question 1. T
      criteria (`word_typed.recorded`). The reviewer traced this in code and did not test it live.
    - The defender's position: the input is not realistic, and A is the thread where he chose here
      for this task. A check of each line against the carrier open would be an addition, unpriced.
-   - Step 5 of `stages/plan.md` takes it.
+   - Step 5 of `stages/plan.md` decided it (decision 4, by the dialectic): a line holds its task only while the carrier open names its session (task 2, 74c5ae111). The gate held it, the lead kept A, both personas chose B, the antithesis found no break.
 3. **Do the interview's own decisions need the shape's thread?** Design choice.
    - Repaired (e2ea6fd52, root): `Act.held` binds his yes or No to the criteria and his answers
      to the talk's questions to the session that holds the task.
    - Open: `interview.md` step 2 logs his careful answer by `lem decisions log --by owner`, and
      `decisions/owner_word.act_of` gives it the same unmarked act as the open's decisions, which
      `new.md` steps 2, 3 and 5 log from his session of no task.
-   - Step 5 takes it.
+   - Step 5 decided it (decision 5, by the dialectic): the interview's own `--by owner` logs pass `--task-session` (task 2). The gate held it, the lead kept A, both personas chose C, the antithesis found no break.
 4. **How does a thread Lem cannot read reach the fallback of criterion 2, step 3?** Design
    choice.
    - Repaired (e2ea6fd52): the story names the refusals and which step meets them first.
    - Open: a thread whose first turn `codex_start.typed_first` cannot attest fails at step 4 of
      "Open the task" with `talk-from`, and that step has no route to step 5's open with
      `--why new`.
-   - Step 5 takes it.
+   - Step 5 decided it (decision 3, by the gate, checkable against criterion 2, step 3): step 4 of the open takes a here refusal to `--why new` (task 1, 7d0c5da31).
 5. **What binds the rollout to the pane under Codex's shared daemon?** Settled: the open refuses
    a thread of the daemon (`codex-daemon`), by the mailbox recipe's `is_codex_daemon`. The
    reviewer called it a layer over the decision that the pane comes from the environment
@@ -292,7 +306,7 @@ The say-back agreed with the criteria and the code, so there is no question 1. T
    - Open: `lem criteria approve` needs `--file`. The fallback check stops at the refusal. The
      task stays in `shaping` after the approval until `start.md` step 3, so `lem session next`
      refuses the same phase before then.
-   - Step 5 takes it.
+   - Step 5 decided it (decision 2, by the gate, checkable): task 3 names `--file`, checks the fallback's line and session, and moves the task to `building` first (ce9c4715f).
 7. **Which model line does a mixed-agent caller see?** Settled at the cause: the plan drops the
    change to `shape_place.py`, so a Codex caller sees the plain line, as any caller whose
    transcript does not read sees it today. Settled by the two, not checked by the review.
@@ -308,8 +322,8 @@ Mechanisms that repairs added:
 
 Raised, not argued: none.
 
-Unpriced additions: a check that each `sessions.jsonl` line of a here task matches the carrier
-open's agterm session (question 2), which neither side priced.
+Unpriced additions in the talk: a check that each `sessions.jsonl` line matches the carrier
+open's agterm session (question 2). The ladder priced it after the talk and picked it.
 
 What changed in the plan:
 
