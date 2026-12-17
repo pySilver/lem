@@ -1,7 +1,7 @@
 {% import 'parts.html' as p %}
 {% from 'assets.html' import head %}
 <!doctype html>
-<html lang="en"><head>{{ head(board.title ~ ' · ' ~ board.task ~ ' · Lem', board.assets) }}</head>
+<html lang="en"><head>{{ head(board.title ~ ' · ' ~ board.task ~ ' · Lem', board.assets, build) }}</head>
 <body class="app explainer-view" data-controller="hotkeys" data-action="keydown@window->hotkeys#key">
 <header class="ex-bar">
 <a class="btn ex-back" href="{{ board.back | address }}" data-turbo="false" data-hotkey="Escape" title="Back to the task · key Escape">{{ p.icon('arrow-left') }}<span>{{ board.task }}</span></a>

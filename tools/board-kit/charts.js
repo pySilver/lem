@@ -6,7 +6,9 @@ let made = 0
 function library () {
   if (window.pele) return Promise.resolve(window.pele)
   if (loading) return loading
-  const kit = document.querySelector('script[src$="/vendor/board-app.js"]')
+  // The address ends in a query that names the server's install (assets.html), which the
+  // relative address below drops.
+  const kit = document.querySelector('script[src*="/vendor/board-app.js"]')
   if (!kit) return Promise.reject(new Error('The board kit has no asset address'))
   loading = new Promise((resolve, reject) => {
     const script = document.createElement('script')

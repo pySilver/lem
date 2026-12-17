@@ -32,7 +32,7 @@ def thread(request: Request) -> Response:
     try:
         space = place.workspace(request)
     except HTTPException as refused:
-        return page(Why(CLOSED, refused.detail), "/", refused.status_code)
+        return page(request, Why(CLOSED, refused.detail), "/", refused.status_code)
     return answered(request, space, request.path_params["slug"])
 
 
@@ -41,19 +41,23 @@ def answered(request: Request, space: places.Workspace, slug: str) -> Response:
     board = place.base_of(request)
     if not places.task_folder(space.state, slug).joinpath("task.json").is_file():
         unknown = Why("No such task", f"No task {slug} is on this board.")
-        return page(unknown, f"{board}/", HTTPStatus.NOT_FOUND)
+        return page(request, unknown, f"{board}/", HTTPStatus.NOT_FOUND)
     kept = workspace.for_page(request, space)
     link = linked(workspace.read(request, kept, ""), slug)
     if isinstance(link, Why):
-        return page(link, f"{board}/tasks/{slug}")
+        return page(request, link, f"{board}/tasks/{slug}")
     return RedirectResponse(link, status_code=HTTPStatus.FOUND)
 
 
-def page(why: Why, task: str, status: int = HTTPStatus.OK) -> Response:
+def page(
+    request: Request, why: Why, task: str, status: int = HTTPStatus.OK
+) -> Response:
     """The short page of `why`, with the thread's address when it has one and the way back
     to the task's address `task`."""
     title, said, thread = why
     shown = Thread(title=title, said=said, task=task, thread=thread)
     return HTMLResponse(
-        render.section("thread.html", shown), status_code=status, headers=render.HEADERS
+        render.section("thread.html", shown, request),
+        status_code=status,
+        headers=render.HEADERS,
     )

@@ -42,7 +42,7 @@ def endpoint(request: Request, *, name: str = "tasks") -> Response:
         return resolved(request, provider)
     except HTTPException as refused:
         board = Failure(title="The page did not open", said=refused.detail)
-        html = render.section("failure.html", board)
+        html = render.section("failure.html", board, request)
         return HTMLResponse(
             html, status_code=refused.status_code, headers=refused.headers
         )
@@ -58,11 +58,12 @@ def resolved(request: Request, provider: Source | None) -> Response:
                 "The board's page inputs are not available.",
             )
         return render.page(
-            fallback.inputs(request, space, stamps.shown(request, space.state).version)
+            fallback.inputs(request, space, stamps.shown(request, space.state).version),
+            request,
         )
     stamp = stamps.shown(request, space.state, space) if space else None
     board = drawn(request, provider, space, stamp.version if stamp else "")
-    return render.page(board, rendered=stamp.rendered if stamp else "")
+    return render.page(board, request, rendered=stamp.rendered if stamp else "")
 
 
 def drawn(

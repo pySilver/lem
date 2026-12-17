@@ -1,7 +1,7 @@
 {% import 'parts.html' as p %}
 {% from 'assets.html' import head, plain_top %}
 <!doctype html>
-<html lang="en"><head>{{ head('Workspaces · Lem', '/assets') }}</head>
+<html lang="en"><head>{{ head('Workspaces · Lem', '/assets', build) }}</head>
 <body class="app plain" data-controller="clock"><main class="page doc index">{{ plain_top('Workspaces', board.host, board.ask, '/assets') }}
 <div class="workspace-list">{% for machine in board.machines %}
 <section class="machine"{% if machine.host %} aria-label="{{ machine.host }}"{% endif %}>{% if machine.host %}<h2>{{ machine.host }}{% if machine.host == board.host %} <em>this machine</em>{% endif %}</h2>{% endif %}
