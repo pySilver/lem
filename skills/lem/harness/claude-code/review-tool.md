@@ -83,11 +83,11 @@ A round's own files are in `reviews/SLUG/RUN/` (an early read's in its `folder`)
 `prompts/review.md` reads the reports each source gave there, beside OUTPUT:
 `stages/1-found.json` holds every source's reports before the merge, each with its `id`,
 `sources`, `severity`, `confidence`, `title` and `body`; `stages/2-synthesized.json` holds the
-merged set, from which the project's `.revmux/prompts/synthesis.md` may drop a report (one set
-read drops a report of a single source with a confidence under 80 that is neither critical nor
-major; the starter set of revmux 0.6.2 drops none); and `stages/3-verified.json` holds the
+merged set, from which the synthesis may drop a report; and `stages/3-verified.json` holds the
 verifier's `verdict` and `reason` for each kept report, and those it put in `rejected`,
-`immaterial`, `pre_existing` and `open_questions` (read in rounds of revmux v0.5.0, 2026-12-17).
+`immaterial`, `pre_existing` and `open_questions`. A round with no synthesis or no verification
+writes no file of that stage: read the files it wrote, and `stages/1-found.json` is always among
+them (a round of 2026-12-17, and revmux's `app/archive/collect.go`).
 The check of `prompts/review-check.md`, `lem seat run SLUG reviewer --brief FILE`, runs with
 `run_in_background` too, as a round does, so that no 10-minute limit stops it. Its result
 is its one JSON document, in the output file of the background task: on exit 0, the reply is

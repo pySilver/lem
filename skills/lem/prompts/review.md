@@ -149,10 +149,11 @@ one, now, and follow it with the steps below.
    over the bar (step 8).
 
    **A report selected for a check.** Before you call a report wrong or give it a label, ask
-   whether another agent has to try it. A report here names a concrete defect: its place, its
-   input or run, and what goes wrong. Read the reports each source gave, where the harness file
-   names the tool's own files, beside the tool's final output: a report the tool merged, dropped
-   or rejected is still one, and so is one of your own read. Any one reason selects it:
+   whether another agent has to try it. A report here names one failure at a place: where, and
+   what goes wrong there; it may give no input or run at all. Read the reports each source gave,
+   where the harness file names the tool's own files, beside the tool's final output: a report
+   the tool merged, dropped or rejected is still one, and so is one of your own read. Any one
+   reason selects it:
    - *a dispute*: another account of the same failure conflicts with it: a source, the tool's
      verifier or your own read says that its input cannot occur or does no harm. The silence of
      the other sources, a label that differs and nothing more, and a worry that names no failure
@@ -161,14 +162,17 @@ one, now, and follow it with the steps below.
      one of `topics`. Judge that by the consequence, never by its label or the size of the
      review; it holds also when the proof is whole and every source agrees.
    - *a gap*: its proof lacks a link: an input that a normal run reaches, the path from that input
-     to the harm, or the effect itself. A report that shows what a formatter would print, with no
-     scan that puts one repository in both of its lists, has a gap.
+     to the harm, or the effect itself. A report with no input at all has a gap: ask its source
+     for none, since the check looks for one.
    A report whose proof is whole, with no dispute and no serious harm (a routine omission from the
    release notes), and a worry with no failure, you decide here. A should or a nit that you carry
    from an earlier round is no new report, and a must-fix of one is selected only as "A later
-   round" says. With a report selected, give it your call now, and read `review-check.md`, the file
-   beside this one, after step 7: one agent tries every selected case of the round, and its answer
-   comes before your final labels. With none, your review starts no agent and waits for nothing.
+   round" says. A report that first comes in step 7 (a source's lowered bar, a failure your own
+   run there shows) is selected by the same reasons, also when none was before, within what
+   step 1 lets your review read: a short read of a later run selects none. Give a selected report
+   your call when you select it, and read `review-check.md`, the file beside this one, after
+   step 7: one agent tries every selected case of the round, and its answer comes before your
+   final labels. With none, your review starts no agent and waits for nothing.
 
    Read each test, snapshot and test configuration that the diff edits against the criteria. A
    change that makes a test weaker with no criterion that asks for it (a regenerated snapshot, a
@@ -363,7 +367,7 @@ one, now, and follow it with the steps below.
    keeps the case for the other (one case proves two criteria only with a check of its own for
    each). The record names each such test in `out_of_reach` (step 8).
 8. **Write two files** in `reviews/` in the task directory, after the check of
-   `review-check.md` when step 5 selected a report:
+   `review-check.md` when step 5 or step 7 selected a report:
    - `review-N.md`: your careful call with the topics you read the diff against, what you chose
      and why, then each finding with its file, its symbol, its label, why, and the lines that
      confirm it: a must-fix with its case, a should with its bar call (step 5). A path is

@@ -24,11 +24,11 @@ pass.
 - When the run ends red, refused or stopped, nobody waits for you and nobody stops you: run to
   your end in your folder. Your answer then counts for nothing, and the next run's early read has
   a folder of its own.
-- Select reports for a check by step 5, and start no check: `review-check.md` is the review's
-  after a pass, which asks one agent for the cases of the round. Your file gives them under the
-  heading `## Selected for a check`, with `none` under it when you select none: each case with
-  its reports, its reasons, its places, its input or steps, the behavior expected, and your call,
-  which your answer counts as it is.
+- Select reports for a check by step 5, those of step 7 too, and start no check:
+  `review-check.md` is the review's after a pass, which asks one agent for the cases of the
+  round. Your file gives them under the heading `## Selected for a check`, with `none` under it
+  when you select none: each case with its reports, its reasons, its places, its input or steps,
+  the behavior expected, and your call, marked provisional, which your answer counts as it is.
 - In the place of step 8's two files, write two in `folder`: `review.md`, whose first line names
   `run`, `tip` and `range`, then what step 8 asks of `review-N.md`; and your answer at `answer`
   (`review.json`), the record of step 8 with `attempt` and `tip` as the brief has them, `proof`
@@ -61,7 +61,13 @@ and none of step 7 but the proof:
   `review-check.md`, also with an empty `proof`, and change only the calls and the counts that
   its cases move.
 - Write the two files of step 8: `review-N.md` holds the early read's file under one line that
-  names it and its run, then your verdict on each entry of `proof` and the part of
-  `review-check.md`; `review-N.json` is the early answer with your `proof`, `must_fix` and `must`
-  with each must-fix of the proof added, the calls and counts the check moved, and no key
-  `early`. With no proof and no case, the record is the early answer without its key `early`.
+  names it and its run, then your verdict on each entry of `proof`. With a case, the part
+  `## The check` of `review-check.md` takes the place of its `## Selected for a check`, and each
+  call the check moved is final wherever that file gives it: a finding with its heading and
+  label, each list and each count. A case shown wrong is no finding there, and the line of a
+  must-fix of review M that it shows wrong says `rejected`; each line of review M's must-fixes
+  that no case moved stays as the early read gave it. No provisional call stays: the repair reads this
+  file, never the early read's own. `review-N.json` is the early answer with your `proof`,
+  `must_fix` and `must` with each must-fix of the proof added, the calls and counts the check
+  moved, and no key `early`. With no proof and no case, the record is the early answer without
+  its key `early`.

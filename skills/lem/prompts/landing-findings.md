@@ -6,7 +6,8 @@ The brief gives the review's file (`reviews/review-N.md` in the task directory) 
 plan. Each finding there was confirmed against the code, and each must-fix names the input that
 fails, the criterion it breaks or the topic it reaches. Its part `## The check`, when it has one,
 is the evidence of the review's calls and no finding: you neither fix nor name a case it shows
-wrong, nor a must-fix of an earlier round that the file calls `rejected`.
+wrong, nor a must-fix of an earlier round that the file calls `rejected`. Read no early read's
+own `review.md`: its calls are provisional.
 
 1. For each must-fix, first name the rule it breaks, in one sentence, and search the branch for
    every place of that rule: at least three spellings of its words, and one layer up or down from
