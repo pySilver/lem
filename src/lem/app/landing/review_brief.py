@@ -1,6 +1,6 @@
-"""What `lem land read SLUG` gives the review agent: the review that is due, its floor and why,
-the facts of the change, the reviews before it, and its inputs, with nothing of the builder's
-reasoning (`land.cmd_read` on `main`, its output with no record). The brief is published as
+"""What `lem land read SLUG` gives the review agent when it needs one: the review that is due,
+its floor and why, the facts of the change, the reviews before it, and its inputs, with
+nothing of the builder's reasoning. The brief is published as
 `reviews/read-N-DIGEST.json` in the task's folder, N being the attempt, and the agent reads it as
 `prompts/review.md` says; a feature's brief holds what its review reads beside it, which
 `prompts/feature-review.md` says (`review_feature.py`). The base's backlog items and those of
@@ -50,7 +50,7 @@ RANGE_DIFF = "git range-diff {0}..{1} {2}..{3}"
 SHORT = 12
 # The folder of the project's review tool, where it keeps each profile and lens.
 REVIEW_TOOL = ".revmux"
-# Where the review agent writes its record, in the task's folder, by the attempt.
+# Where Lem or the review agent writes the record, in the task's folder, by the attempt.
 RECORD = "reviews/review-{0}.json"
 # The backlog's lists beside the brief, in the task's folder, by their digest: the same lists
 # in a later attempt are the same file.

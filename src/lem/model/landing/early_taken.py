@@ -1,12 +1,12 @@
-"""Whether the briefs after the checks take a fast task's early work (`model/landing/early.py`):
-the early read's answer in the review's brief (`app/landing/review_early.py`), and the early
-page's draft in the explainer's builder's paths (`app/landing/explainer_inputs.py`).
+"""Which run of the checks supplies a fast task's early work (`model/landing/early.py`).
 
-The early work counts only for the run of the checks it began with: the run on record passed, its
-`run` is the run id of the early work's folder, and its tip is the tip the brief is of. A red,
-stopped or refused run, a run again on the same tip, a moved tip, and a run on record in the form
-of the release before, with no `run`, each give no run, so the early work of the run before counts
-for nothing (criteria 3 and 4 of the plan of 2026-12-12, first-read-starts-with-the-checks).
+Lem can record the early review itself or name it in the brief for the agent who judges
+the proof (`app/landing/review_early.py`). The page's builder gets a draft only when
+its `done` names that run (`app/landing/explainer_inputs.py`).
+
+The run on record must have passed on the current tip. Its `run` names the folder of the
+early work. A second run on the same tip has a folder of its own (criteria 3 and 4 of the
+plan of 2026-12-12, first-read-starts-with-the-checks).
 
 Each early brief of the run must describe the same review that is due now. The base of the
 checks identifies the run. The merge base of the change starts the range the reviewer read.
