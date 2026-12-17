@@ -377,6 +377,9 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
         assert_ambiguous(made, capsys, change, GROUP, GROUP_VARIANT)
         # The withdrawal identifies one message even when the quote differs in case and end mark.
         proof = "remove the padding requirement!"
+    elif repeat == GROUP:
+        assert_ambiguous(made, capsys, change, GROUP)
+        proof = WITHDRAW
     elif extra:
         assert_ambiguous(made, capsys, change, GROUP, extra.strip())
         proof = WITHDRAW
@@ -415,6 +418,41 @@ def test_his_typed_no_keeps_the_message_beside_the_proof_after_restart(
     )
     assert changed["result"]["words"] == correction
     assert "board_answer" not in made.run(capsys, "task", "show", SLUG)["result"]
+
+
+PADDING = "Use 14 px."
+REVISED = f"{PADDING} Make that 18 px instead."
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "clarification"),
+    [
+        (REVISED, PADDING, "Set the padding to 14 px."),
+        (PADDING, REVISED, "Set the padding to 18 px."),
+        (REVISED, REVISED, None),
+    ],
+)
+def test_a_repeated_quote_proves_only_identical_complete_messages(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    first: str,
+    second: str,
+    clarification: str | None,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    made.talk.typed(AFTER, first)
+    made.talk.typed(NOW, second)
+    change = ("criteria", "change", SLUG, "--typed")
+    if clarification:
+        assert_ambiguous(made, capsys, change, PADDING)
+        made.talk.typed(NOW, clarification)
+    proof = clarification or PADDING
+    said = made.run(capsys, *change, "--words", proof)
+    assert said["result"]["recorded"] is True
+    answer = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert answer["note"] == proof
+    assert answer["context"] == (clarification or REVISED)
 
 
 def test_a_shared_sentence_cannot_choose_between_different_corrections(

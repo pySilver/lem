@@ -22,7 +22,6 @@ from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.model.decisions.words import spaced
-from lem.model.owner.sentences import sentence_of
 from lem.records.base import Frozen
 from lem.records.questions import Answer
 
@@ -32,8 +31,6 @@ if TYPE_CHECKING:
     from lem.ports.plannotator import Plannotator
     from lem.records.record import Record
 
-PAIR = 2
-
 
 class Note(Frozen, frozen=True, kw_only=True):
     """The quote that proves his No and the messages that hold it, newest first."""
@@ -42,23 +39,17 @@ class Note(Frozen, frozen=True, kw_only=True):
     messages: tuple[str, ...] = ()
 
     def context(self) -> str | None:
-        """Keep one distinct message. The owner can also repeat its proof sentence
-        alone, exactly as he typed it, even when the quote compares folded."""
+        """A shared quote identifies a correction only if the whole messages match."""
         matches = set(self.messages)
         if len(matches) <= 1:
             return next(iter(matches), None)
-        if len(matches) == PAIR:
-            first, second = matches
-            if sentence_of(first, self.quote) == second:
-                return first
-            if sentence_of(second, self.quote) == first:
-                return second
         raise errors.Refusal(
             "owner-word-ambiguous",
             "the quote matches different notes from the owner on the criteria",
-            "confirm any conflict with the owner and quote a sentence unique to "
-            "the full correction. If none exists, ask the owner to restate the "
-            "whole correction in one new sentence and give it to --words",
+            "read the owner's corrections in order and quote a sentence unique to "
+            "the correction that still stands. If that is unclear or no sentence "
+            "identifies it, ask the owner for the whole correction in one new "
+            "sentence and give it to --words",
         )
 
 
