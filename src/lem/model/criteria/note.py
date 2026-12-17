@@ -40,12 +40,13 @@ class Shown(Frozen, frozen=True, kw_only=True):
 
 def resumed(task: Task, shown: str) -> bool:
     """Whether the change on record asks his yes to the bytes of mark `shown`: a run again of
-    the change, after it stopped before its file."""
+    the change, after it stopped before its file. Once he answers the new
+    question, that draft belongs to the preceding change."""
     kept = task.criteria.change
     question = waits.question_of(task)
     if kept is None or question is None or question.asked != kept.at:
         return False
-    return question.digest == shown
+    return question.answer is None and question.digest == shown
 
 
 def made_of(

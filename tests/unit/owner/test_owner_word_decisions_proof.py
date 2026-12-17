@@ -22,22 +22,27 @@ go on, so `lem decisions log` refuses it, the stop stands, and the fix is `lem t
 code before that change the decision is logged and the hold is cleared."""
 
 import shlex
+from datetime import timedelta
 from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
-from lem.app.asks import explained, put, recorded
+from lem.app.asks import explained, page_took, put, recorded
+from lem.app.asks.took_out import PageEnd
 from lem.app.decisions.writing import updated
+from lem.app.tasks import shown_answer
 from lem.model.landing import merge_decided
 from lem.model.task import repairs
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
+from lem.records.ask_steps import PageAnswer
 from lem.records.decisions import Taken
 from lem.records.holds import BreakerHold
 from lem.records.questions import Answer
+from lem.records.record import Record
 from lem.store import tasks
 from unit.asks import pages, test_moved_session, world
 from unit.asks.test_moved_ask import CELL, FORM
@@ -777,6 +782,180 @@ def test_a_typed_proof_alone_cannot_settle_separate_messages(
         assert pending["context"] == proof
         assert "Where is the build log?" not in made.raw()
         assert pending.get("other_notes") == (None if split else {})
+
+
+@pytest.mark.parametrize("moved", [False, True])
+@pytest.mark.parametrize("proof", ["typed", "inbox", None])
+def test_a_no_needs_both_sources_after_a_restart(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    proof: str | None,
+    *,
+    moved: bool,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=moved, text=RESULTS)
+    if moved:
+        ask = put_at(
+            monkeypatch,
+            AFTER,
+            lambda: test_moved_session.moved_now(made.checkout, made.inbox),
+        )
+    else:
+        ask = put_at(
+            monkeypatch,
+            ASKED,
+            lambda: world.past_criteria_ask(
+                made.checkout, made.inbox, world.criteria_named(made.checkout)
+            ),
+        )
+    receipt = ask.receipt
+    assert receipt is not None and ask.criteria is not None
+    made.inbox.clock = AFTER
+    change = ("criteria", "change", SLUG, "--typed", "--words", GROUP)
+    if proof:
+        change += ("--question", ask.criteria.question, "--source", proof)
+    if proof != "inbox":
+        made.inbox.owner_reply(receipt.thread_id, WITHDRAW)
+        made.talk.typed(NOW, GROUP)
+    else:
+        # A move must not cut off his first correction in the session.
+        made.talk.typed(ASKED + timedelta(minutes=1), PADDING)
+        made.talk.typed(AFTER, "Where is the build log?")
+        reply = made.inbox.owner_answers(
+            receipt.thread_id,
+            {f"{receipt.message_id}/q-1": ThreadAnswer(selected=("No",), note=GROUP)},
+            "Use 18 px.",
+        )
+        change += ("--reply", reply)
+    saved = made.run(capsys, *change)
+    assert saved["result"]["recorded"] is True
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert pending["note"] == GROUP
+    assert pending["context"] == (
+        f"{GROUP}\n\nUse 18 px." if proof == "inbox" else GROUP
+    )
+    assert "Where is the build log?" not in made.raw()
+    expected = {"typed_since": msgspec.to_builtins(ASKED), "inbox": [ask.id]}
+    assert pending.get("recover") == expected
+    assert saved["result"]["answer"]["recover"] == expected
+    made.inbox.owner_reply(receipt.thread_id, "Use 20 px.")
+    retry = made.run(capsys, *change)["result"]
+    assert retry["recorded"] is False
+    assert retry["answer"] == pending
+    assert not made.record().task.criteria.approvals
+
+    old = msgspec.json.decode(made.raw())
+    answer = old["task"]["questions"][-1]["answer"]
+    for key in ("came", "context", "other_notes"):
+        answer.pop(key, None)
+    restored = shown_answer.pending(msgspec.convert(old, Record))
+    assert restored is not None
+    assert as_json(restored.recover) == expected
+
+
+def noted_pages(made: Shaped, monkeypatch: pytest.MonkeyPatch) -> str:
+    """Two page reviews of the same question, the second with his withdrawal."""
+    ask = world.ask_of(made.checkout)
+    for number, words in enumerate((PADDING, WITHDRAW), start=1):
+        world.opened(made.checkout, ask, number=number)
+        page = PageEnd(ask=ask.id, page=number, end=Annotated(feedback=words))
+        end = partial(
+            page_took.criteria_ended,
+            (made.state, SLUG),
+            page,
+            PageAnswer(notes=(words,)),
+        )
+        put_at(monkeypatch, ASKED + timedelta(minutes=number), end)
+    return ask.id
+
+
+@pytest.mark.parametrize("proof", ["typed", "page"])
+def test_a_page_and_the_session_both_count_for_the_same_no(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    proof: str,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    ask = world.ask_of(made.checkout)
+    assert ask.criteria is not None
+    made.inbox.inbox_runs = False
+    made.talk.typed(AFTER, GROUP)
+    noted_pages(made, monkeypatch)
+    quote = GROUP if proof == "typed" else WITHDRAW
+    change = (
+        *("criteria", "change", SLUG, "--typed", "--words", quote),
+        *("--question", ask.criteria.question, "--source", proof),
+    )
+    saved = made.run(capsys, *change)
+    assert saved["ok"], saved
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert pending["note"] == quote
+    assert pending.get("recover") == {
+        "typed_since": msgspec.to_builtins(ASKED),
+        "pages": [ask.id],
+    }
+    assert saved["result"]["answer"]["recover"] == pending["recover"]
+
+
+def test_a_bare_inbox_no_still_needs_the_page_and_typed_corrections(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    original = noted_pages(made, monkeypatch)
+    made.talk.typed(AFTER, GROUP)
+    ask = test_moved_session.moved_now(made.checkout, made.inbox)
+    receipt = ask.receipt
+    assert receipt is not None
+    reply = made.inbox.owner_answers(
+        receipt.thread_id,
+        {f"{receipt.message_id}/q-1": ThreadAnswer(selected=("No",))},
+        "",
+    )
+    took = made.run(capsys, "ask", "took", SLUG, "--inbox", reply)
+    assert took["result"]["criteria"]["reading"] == "no"
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert "context" not in pending
+    assert pending.get("recover") == {
+        "typed_since": msgspec.to_builtins(ASKED),
+        "inbox": [ask.id],
+        "pages": [original],
+    }
+
+
+def test_an_old_draft_cannot_resume_over_a_new_no(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True, text=RESULTS)
+    made.talk.typed(AFTER, GROUP)
+    change = ("criteria", "change", SLUG)
+    assert made.run(capsys, *change, "--typed", "--words", GROUP)["ok"]
+    draft = tmp_path / "criteria-change.md"
+    draft.write_text(RESULTS.rstrip() + f" {GROUP}\n")
+    submit = (*change, "--file", str(draft), "--words")
+    assert made.run(capsys, *submit, GROUP)["ok"]
+    assert made.run(capsys, *submit, GROUP)["result"]["resumed"]
+    world.put_criteria(made.checkout, SLUG, made.talk.claude, made.inbox)
+    ask = world.ask_of(made.checkout)
+    made.talk.typed(ask.asked + timedelta(minutes=1), WITHDRAW)
+    saved = put_at(
+        monkeypatch,
+        ask.asked + timedelta(minutes=2),
+        partial(made.run, capsys, *change, "--typed", "--words", WITHDRAW),
+    )
+    assert saved["ok"], saved
+    stale = made.run(capsys, *submit, WITHDRAW)
+    assert stale.get("refusal", {}).get("code") == "unchanged", stale
+    pending = made.run(capsys, "task", "show", SLUG)["result"]["board_answer"]
+    assert pending["note"] == WITHDRAW
+    assert pending["recover"] == {"typed_since": msgspec.to_builtins(ask.asked)}
+    draft.write_text(
+        RESULTS.replace("A result has 14 px of padding above and below it.", GROUP)
+    )
+    changed = made.run(capsys, *submit, WITHDRAW)["result"]
+    assert changed["words"] == WITHDRAW
+    assert "board_answer" not in made.run(capsys, "task", "show", SLUG)["result"]
 
 
 HIS_WORDS = "only when the note is empty"

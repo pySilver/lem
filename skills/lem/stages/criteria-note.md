@@ -1,31 +1,34 @@
 # criteria-note
 
-Read this part when you are a task's session and `lem task show SLUG` gives `board_answer`
-("His No on record" of `prompts/session.md`), before you act on the criteria; after it, go
-back to `prompts/session.md`.
+At interview step 6, read "His words" below. On a restart with `board_answer` in
+`lem task show SLUG`, take this whole part, then return to `prompts/session.md`.
 
 **His No on record.** While `board_answer` is present, his No to that question still waits,
 even when the hold says "changed from the owner's note" after an earlier No.
 Read `SKILL_DIR/stages/interview.md`, step 6. Its first part is done: run no
 `--typed` again and log no decision.
 
-**His words.** `board_answer.note` can be just the sentence that proved his No.
-Find the newest ask in `task.asks` of `task.json` that reached him with
-`criteria.question` equal to `board_answer.key` when you need the source.
+**His words.** Use the saved `answer` of `--typed`, or `board_answer` from
+`lem task show SLUG`. Its `note` can be just the proof. Start with `context` and
+the separate Inbox replies in `other_notes.before` and `.after` around it.
+Even an empty `other_notes` says nothing about another source.
 
-- With `board_answer.other_notes` present, read `before`, then `board_answer.context`,
-  then `after`. Each list holds separate Inbox replies in order. An empty object
-  means there are no other words to read.
-- For `board_answer.came` of `page`, take the latest of that ask's `pages` with
-  `said` by `ended_at`. Read all its `said.notes`.
-- Otherwise, even with `context`, read his messages in the original session or
-  Inbox from that ask through `board_answer.at`. Several messages can each hold
-  a different part. On an older record too, match the question and quote.
-  If you cannot recover the whole correction, confirm it
-  through `ask-owner` before you change the draft or the directions.
+Before any rewrite, direction or `--unchanged`, account for every source in
+`recover` through the answer's `at`. Use what you already read. For what you lack:
 
-For a bare No with no other note on the criteria, follow `ask-owner`. Take HIS NOTE
-as step 6 says for the rewrite and for `--words` with `--file`.
+- From `typed_since`, check his typed messages on this question, even before a
+  move. Search only that interval in the transcripts of `sessions.jsonl`.
+- `pages` and `inbox` name asks in `task.asks` of `task.json`. Take all their
+  `pages[].said.notes`. For the Inbox, read the thread (`inbox-reply`) from
+  each ask's receipt, even when `lem ask show SLUG` lists no reply. Include
+  separate notes. They prove no pick.
+
+On an older record too, match `criteria.question` to the answer's `key`. Without
+`recover`, check the same sources from the first ask. Keep only his corrections
+to this question, withdrawals too, in his words (HIS NOTE). Take a clarification
+he already gave. Never settle a conflict by the order of the sources. If a part
+or a source is missing or still unclear, confirm just the gap through `ask-owner` first.
+Ask what should change on a bare No only when he gave no correction anywhere.
 
 **The change.** Take step 6 from its second part, even with `criteria-change.md` already
 there. For a mockup choice, first check `directions.md` and the outcome and "done when" in

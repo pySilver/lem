@@ -19,11 +19,12 @@ from msgspec.structs import replace
 from lem.app.asks import inbox_first
 from lem.app.criteria import answer_asks, stopped, texts, where
 from lem.app.decisions.writing import Change, written
+from lem.app.tasks import shown_answer
 from lem.kernel import clock, errors
 from lem.model.criteria import change, digest, waits
 from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
-from lem.records.questions import Answer, OtherNotes
+from lem.records.questions import OtherNotes
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -75,7 +76,7 @@ class Answered(Frozen, frozen=True, kw_only=True):
     task: str
     question: str
     recorded: bool
-    answer: Answer | None = None
+    answer: shown_answer.BoardAnswer | None = None
 
 
 class Again(Frozen, frozen=True, kw_only=True):
@@ -121,7 +122,7 @@ def answering(
         task=here.slug,
         question=question.id,
         recorded=after is not record.task,
-        answer=question.answer,
+        answer=shown_answer.for_question(after, question),
     )
     made = partial(replace, task=after)
     if bound and answered.recorded:

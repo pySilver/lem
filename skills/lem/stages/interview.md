@@ -535,14 +535,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       If his choice is unclear or no sentence identifies such a message, use
       `ask-owner` to get his whole correction, withdrawals too, in one sentence
       with distinct words. Quote that sentence.
-      For parts 2 and 3, use all his messages on this question. Read the Inbox
-      replies in `answer.other_notes.before` and `.after` around `answer.context`,
-      or all his typed corrections or page notes. On a restart, follow
-      `stages/criteria-note.md`. HIS NOTE is his whole correction in his words,
-      withdrawals too. A separate reply proves no pick. Take only his corrections
-      to this question into HIS NOTE, the directions and the criteria. Handle
-      unrelated words separately.
-      If the correction is unclear, confirm it through `ask-owner` first.
+      For every No, also one already on record, take HIS NOTE from all sources
+      as "His words" in `stages/criteria-note.md` says before parts 2 and 3.
+      On a restart follow that file through "The change".
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4 (his "criterion 2 must also cover empty rows" gives "An export keeps an empty cell
       and an empty row: order 1042 with no note and a blank line exports both"). Keep the rule his

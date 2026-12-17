@@ -33,7 +33,7 @@ the form, his No; its typed proof is the sentence of `--words`. With `--source p
 `--reply`, the note of `--words` is one whole sentence of a note he wrote on Lem's page of the
 criteria, which `lem ask page` kept (`app/owner/word_page.py`). For a typed or Inbox No, keep
 the words of that message beside the proof for the next session. Keep the other Inbox
-notes separately. The session must read any other typed messages at their source.
+notes separately. The answer's `recover` names the sources to check for that question.
 Only the quote goes into the withdrawal, and the session gives the correction itself with
 `--file`.
 """
@@ -81,7 +81,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def typed_note(folder: Path, found: owner_asked.Asked, words: str) -> typed.Note:
-    """Only identical repeats leave no other message for the session to check."""
+    """Only identical repeats leave no other message in this typed proof search."""
     proofs, count = word_typed.searched(
         found.act, words, state=places.workspace(folder).state, environ=os.environ
     )

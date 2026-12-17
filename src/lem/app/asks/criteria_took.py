@@ -34,7 +34,8 @@ if TYPE_CHECKING:
 
 SAID_NO = "no"
 READ = (
-    "the owner {said}; read each note, and say in the thread, in one line, how you read it: "
+    "the owner {said}; read the owner's notes on this question across the session, pages "
+    "and Inbox before deciding what changes. Say in the thread how you read each note: "
     "one that names a criterion or the set's scope is the owner's No (lem criteria change "
     '{slug} --typed --words "HIS NOTE" --question {question} --source {came} --shown {shown}'
     "{after_no}); one that only gives a direction goes into directions.md, and is his yes only "
@@ -68,8 +69,9 @@ SAYS = MappingProxyType(
     {
         "none": "no answer: the criteria still wait for the owner's yes",
         SAID_NO: (
-            "the owner said No with no note: ask him in the thread, as a :::question-text, "
-            "what should change"
+            "the owner said No with no note here. Check board_answer.recover in lem task "
+            "show {slug} first. Only if the change is still unclear, ask the owner in "
+            "the thread as a :::question-text"
         ),
         "fast": (
             "the owner said No with no words: ask him in the thread what the criterion should "
@@ -139,7 +141,7 @@ def no_taken(
         pick=answer.pick,
         approved=answer.approved,
         recorded=True,
-        say=SAYS[SAID_NO],
+        say=SAYS[SAID_NO].format(slug=where.slug),
     )
 
 

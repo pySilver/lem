@@ -382,9 +382,10 @@ in the Inbox:
 
 - Approve or Yes with no note is his yes: `took` records the approval itself (`criteria.reading`
   is `yes`).
-- No with no note is his No: on the standard track it is recorded with the words "No, with no
-  note", and you ask him, as an ask of one `:::question-text`, what should change; on the fast
-  track nothing is recorded, and you ask him what the criterion should say. Each goes to the
+- No with no note here: on the standard track it is on record as "No, with no note".
+  Take "His words" in `stages/criteria-note.md` as for every No. Ask what should change
+  with one `:::question-text` only if he gave no correction elsewhere. On the fast track
+  nothing is recorded, and you ask him what the criterion should say. Each goes to the
   place of the criteria's ask.
 - A note, with any pick or none, records no answer: `took` prints it (`notes`, `criteria.reading`
   is `note`) for your read, with his pick (`criteria.pick`: `Yes`, `No` or none) and whether he

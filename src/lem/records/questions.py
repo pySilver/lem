@@ -16,7 +16,8 @@ type Topic = Literal["plan", "breaker", "skip", "criterion", "card"]
 
 class OtherNotes(Frozen, frozen=True, kw_only=True):
     """The owner's other notes to read around the message that proved his No, one
-    entry per reply in thread order. An empty set says that message stood alone."""
+    entry per reply in thread order. An empty set speaks only for the source
+    of the proof."""
 
     before: tuple[str, ...] = ()
     after: tuple[str, ...] = ()
@@ -33,8 +34,8 @@ class Answer(Frozen, frozen=True, kw_only=True):
     answer to the criteria's wait came from, a page at the Mac, the Inbox or the terminal, beside
     `source`, which stays `session` for each so that the release before reads it. For a No to
     the criteria, `note` can be just the quote that proved it. `context` keeps the message
-    he typed or his words in the matching Inbox reply. Without `other_notes` the
-    session must recover the rest from the source, even with `context` present."""
+    he typed or his words in the matching Inbox reply. The session checks all
+    sources of that question even with `context` and `other_notes` present."""
 
     option: str
     label: str
