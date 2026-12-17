@@ -48,9 +48,18 @@ After:
 3. The interview and the criteria run in his thread. His typed `Yes` there proves his approval.
 4. `lem session next` opens the build in a new session. His thread keeps its name and stays open.
 
-The one failure: the thread is a child thread, a thread of `codex exec`, or one whose rollout Lem
-cannot find. The open refuses, says why in one line, and the stage opens the task in a session of
-its own (`skills/lem/stages/new.md`, "Open the task", step 5), as it does today for Claude Code.
+The failure that reaches the open: a Codex CLI thread that Codex's shared daemon runs (task 1).
+Its shell commands carry the agterm ids of the pane that started the daemon, so the open cannot
+tell which pane is his. The open refuses, says why in one line, and the stage opens the task in a
+session of its own (`skills/lem/stages/new.md`, "Open the task", step 5), as it does today for
+Claude Code.
+
+The open also refuses a child thread, a thread of `codex exec`, and a thread whose rollout Lem
+cannot find (`codex_talk.belongs`), but none of them reaches it on this path: no owner types
+`/lem new` and `here` in a child or an exec thread, and a CLI thread whose rollout Lem cannot read
+already fails at step 4's copy of the talk (`lem session talk`, through `codex_talk.talk`) and at
+the `--typed` proof of his answer. That is the same failure as on `new` today, at step 2's log and
+step 4. This plan leaves that path as it is: the refusal is a guard, not a path it builds.
 
 ## How it works
 
@@ -72,8 +81,8 @@ holds its task.
 ## Tasks
 
 1. **A Codex thread takes a here shape.** Serves criteria 1, 2 (its step 3) and 3. Tests first: the
-   tests of `tests/unit/sessions/test_here_open.py` and `test_shape_place.py` give the shape, and a
-   red test tells the builder what to make.
+   tests of `tests/unit/sessions/test_here_open.py` give the shape, and a red test tells the
+   builder what to make.
    - `src/lem/app/sessions/opening_here.py`: `talk_of` reads the caller's agent by
      `identity.codex(environ)`, the rule `lem session talk` uses (`cli/session/talk.py`). For a
      Codex caller it takes `codex_talk.own_transcript(environ)`, which refuses a thread with no
@@ -85,50 +94,80 @@ holds its task.
      and no launch line names a seat). `Caller` and `OpenedHere` get `agent`; `OpenedHere.claude`
      stays, since the result's keys are what a caller of the release before reads. The docstring
      says Claude Code or Codex.
-   - `src/lem/app/sessions/shape_place.py`: `talk_model` reads a Codex caller's model from the
-     newest `turn_context` row of the rollout (`payload.model`, seen in a codex-cli 0.178.0
-     rollout of 2026-12-17), in a new adapter function beside `claude_model.newest_model`.
-     `differs` compares the agent too: when the caller's agent is not the seat's
-     (`seating.seat_of("session", ...).agent`), the line names both agents and models and ends
-     "type new for the seat's agent"; `/model` is named only when the agents are the same.
-     A Claude caller's line stays as it is.
+   - The same file, for a Codex caller, before any write: the nearest ancestor process of the
+     command named `codex` (`psutil`, as `adapters/codex_start.py` reads Codex's processes) must
+     not be Codex's shared daemon, the subcommand `app-server`. The daemon runs every client's
+     commands with the `AGTERM_SESSION_ID`, `AGTERM_PANE` and `AGTERM_PANE_ID` of the pane that
+     started it (the mailbox recipe's `is_codex_daemon`, which refuses such a Codex for the same
+     reason; `skills/lem/harness/codex.md`, "The launch and the plugin"). Refused with the code
+     `codex-daemon` and the fix `NEW`. A process tree that names no `codex` ancestor refuses
+     too: nothing then shows whose pane the ids are. The read is a small adapter function beside
+     `codex_start`, which the open calls.
    - `skills/lem/harness/codex.md`, "The owner and the terminal": one bullet, "A here shape": the
-     open reads this thread's rollout by `CODEX_THREAD_ID`; when it refuses (a child thread, a
-     thread of `codex exec`, a rollout Lem cannot find), the task opens in a session of its own.
+     open reads this thread's rollout by `CODEX_THREAD_ID`; a thread of the shared daemon is
+     refused (start `codex --no-daemon` for a here shape), and on a refusal the task opens in a
+     session of its own.
    - Tests: a Codex caller's open writes the line `agent: codex` with the thread's id and rollout,
-     and the open act of its pane; a child thread and a thread with no rollout are refused with
-     the fix `lem session open SLUG --why new` and write nothing; a Claude caller's open writes
-     what it writes today (criterion 3: `test_here_session.py` and `test_here_open.py` already
-     hold the Claude path, and stay green unchanged).
-2. **A session that holds no task proves no yes or No to the criteria.** Serves criterion 2 (its
-   steps 1 and 2). Tests first: the rows of
+     and the open act of its pane; a child thread, a thread with no rollout and a caller under the
+     daemon are refused with the fix `lem session open SLUG --why new` and write nothing; a
+     Claude caller's open writes what it writes today (criterion 3: `test_here_session.py` and
+     `test_here_open.py` already hold the Claude path, and stay green unchanged).
+   - `shape_place.py` does not change: for a Codex caller `talk_model` finds no Claude Code
+     transcript and gives no model, so the line is the plain "Shape SLUG here or in a new
+     session? (here/new)", as for any caller whose transcript does not read.
+2. **Only the shape's own thread proves his yes or No to the criteria and his answers to the
+   shape's questions.** Serves criterion 2 (its steps 1 and 2). Tests first: the rows of
    `test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_and_its_moment` in
    `tests/unit/owner/test_owner_word.py` give the form.
+   - `src/lem/app/owner/word.py`, `Act`: a new field `held: bool = False`, "the act needs a
+     session that holds its task". `asked.criteria` (his yes or No) and `asked.question` (his
+     answer to a question of the talk, `lem ask took`) set it. A call's value, kept in no record,
+     like `reads` and `note_proves`.
    - `src/lem/app/owner/word_typed.py`, `standing_word`: when the session holds no task and the
-     act's kind is `criteria`, refuse with a new code, `owner-word-no-task`, whose `why` says that
-     this session holds no task and its words prove no yes or No to the criteria of `act.task`,
-     and whose fix names the task's session, `--reply ID` and `--source page`. Every other kind
-     keeps today's rule: a merge's standing word, and the moment for the rest (the row
-     `no-task-stop-after` stays green).
+     act is `held`, refuse with a new code, `owner-word-no-task`, whose `why` says that this
+     session holds no task and its words prove no `act.what`, and whose fix names the task's
+     session, `--reply ID` and, for the criteria, `--source page`. Every other act keeps today's
+     rule: a merge's standing word, and the moment for the rest. The decisions of the open, which
+     `new.md` steps 2, 3 and 5 log `--by owner` from his session that holds no task
+     (`decisions.owner_word.act_of`, kind `question`), and a start again (`again_word.act_of`)
+     do not set it. The row `no-task-stop-after` stays green.
+   - `src/lem/hooks/here.py`, `names`: when the open names a `pane_id` and the hook's
+     environment has `AGTERM_PANE_ID`, the pane matches by that token, as `seen.side_of` matches
+     it; else by the side, as today. A thread started in a new pane of the same agterm session
+     after agterm moved the shape's terminal then finds no task, and its start hook writes no line
+     of `sessions.jsonl` that would make it hold the task. The shape's own thread keeps its
+     token, and its `/clear`, compaction and resume still go on record. Standard library only.
    - `skills/lem/SKILL.md`, "His word carries its proof": the sentence "A session that holds a
      task proves only an act of that task." gets its second half: a session that holds no task
-     proves no yes or No to the criteria.
+     proves no yes or No to the criteria and no answer to a question of the talk.
    - Tests: a session of no task, his `Yes` typed after the ask, act `criteria`: refused with
-     `owner-word-no-task`; two Codex threads, the first with the here line on record: his `Yes`
-     in the first proves the criteria, his `Yes` in the second is refused; a line the mailbox
-     queued into the first thread proves nothing (today's
+     `owner-word-no-task`; the same for `asked.question`; a decision of the open logged from a
+     session of no task still proves; two Codex threads, the first with the here line on record:
+     his `Yes` in the first proves the criteria, his `Yes` in the second is refused; the hook in a
+     new pane on the shape's side with another token finds no task, and with the open's token
+     finds it; a line the mailbox queued into the first thread proves nothing (today's
      `test_his_answer_typed_in_a_codex_leads_terminal_proves_his_word_and_lems_line_does_not`
      holds it; the tester adds no case for it unless that test does not fail on a break).
 3. **A live check of both paths, in a throwaway repository.** Serves criteria 1, 2 and 3. No
    tests: it runs the real programs once and reports what it saw. A builder, after tasks 1 and 2,
    with the branch's app (`.venv/bin/lem` of the worktree first on the `PATH`):
-   - in a scratch agterm session it starts itself, a Codex CLI thread in a throwaway repository
-     onboarded with `lem init`: `lem task open`, `lem session open --why here` from the thread,
-     and the line of `sessions.jsonl` and the open act it wrote; a sentence typed in that thread
-     after an ask proves `lem criteria approve --typed`; the same sentence typed in a second Codex
-     thread is refused with `owner-word-no-task`; `lem session next` opens the next session, and
-     the first thread keeps its name and stays open;
-   - the same in a Claude Code session, for criterion 3;
+   - in a scratch agterm session it starts itself, a Codex CLI thread A (`codex --no-daemon`) in
+     a throwaway repository onboarded with `lem init`: `lem task open`, `lem session open --why
+     here` from A, and the line of `sessions.jsonl` and the open act it wrote;
+   - a question of the talk put with `lem ask put`, his answer typed in A proves `lem ask took
+     --typed` there;
+   - the criteria's ask put once, and while it waits, the same `Yes` typed in a second Codex
+     thread B of another agterm session: `lem criteria approve SLUG --typed "Yes."` run in B is
+     refused with `owner-word-no-task`, and the ask still waits (`lem ask show`); then the `Yes`
+     typed in A proves it there;
+   - the fallback of criterion 2, step 3: `lem session open --why here` for a second throwaway
+     task from a thread the shared daemon runs (`codex` with no `--no-daemon`, where the
+     installed codex-cli starts one) is refused with `codex-daemon` and writes nothing;
+   - `lem session next` from A after the yes, then the `lem session close` line it prints
+     (`handing.handed`): the acts file shows the release of A
+     (`closing.released`) and the open of the build's session in phase `build`; `agtermctl tree
+     --json` shows A with its first name and still open, its thread still at its prompt;
+   - the same open, answer, approval and hand-over in a Claude Code session, for criterion 3;
    - then it drops the throwaway task, closes each session it started, and removes the
      repository, so that nothing it made stays.
    When agterm, Codex or a login refuses a step, the report names the step and its words, and the
@@ -139,11 +178,24 @@ holds its task.
 - **The agent of the caller is `identity.codex(environ)`.** It is the rule `lem session talk` and
   the Inbox address already use: a Codex thread's id and no Claude Code session id. A shell with
   both ids reads as Claude Code, as everywhere else in Lem.
-- **The proof rule narrows only for the criteria.** Criterion 2 names the yes to the criteria. A
-  talk's answer (`lem ask took`) and a start again (`app/tasks/again_word.py`) use the kind
-  `question`, and a start again may run where the task's session is not; the review's stop and a
-  breaker keep the row `no-task-stop-after`. Rests on: the criterion's own words and the callers
-  of `word.Act` named here.
+- **The proof rule narrows for the criteria and the talk's answers, by a mark on the act.**
+  Criterion 2 says that only his replies from the correct thread prove what he typed, and the
+  shape's typed replies are his yes or No to the criteria and his answers to the talk's questions.
+  The kind `question` cannot carry the rule: the open's decisions (`new.md` steps 2, 3 and 5) use
+  it and are logged from his session that holds no task, and a start again may run where the
+  task's session is not. So `Act.held` marks the two acts. The review's stop and a breaker keep
+  the row `no-task-stop-after`. Rests on: the criterion's own words and the callers of `word.Act`
+  named here (plan talk, question 3).
+- **The hook matches the shape's pane by its token.** `hooks/here.py` matched by side alone, so a
+  new thread in a pane that took the shape's old side, after agterm moved the shape's terminal,
+  went on the task's record and held the task (plan talk, question 2). Rests on: the open's
+  `pane_id`, which `seen.side_of` already uses for the same move.
+- **A Codex thread of the shared daemon takes no here shape.** Its commands carry the ids of the
+  pane that started the daemon (plan talk, question 5). Rests on: the mailbox recipe's
+  `is_codex_daemon` and `harness/codex.md`, "The launch and the plugin".
+- **The shape's line names no model for a Codex caller.** No criterion asks for a model or agent
+  comparison, and `talk_model` already gives none for a caller with no Claude Code transcript
+  (plan talk, question 7).
 - **No check of the Codex plugin at the here open.** `lem session open` checks Lem's Codex hooks
   for a seat it launches (`codex_plugins.installed`). The here thread is the owner's own, already
   running, and the shape writes no code; the build's session is checked when `lem session next`
