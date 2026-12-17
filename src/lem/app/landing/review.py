@@ -1,7 +1,8 @@
 """The due review under the landing's step lock.
 
 After Jev's read, a valid independent read of the run that passed can supply the review.
-When there is proof to judge, the brief gives the agent that read. A missing or invalid read
+When there is proof to judge, or the session says the task limits the review (`limited`),
+the brief gives the agent that read. A missing or invalid read
 leaves the agent the whole change. Only a brief asks for an agent.
 
 Both a copy and a file submitted with `--record` take the same decision on the bytes Lem

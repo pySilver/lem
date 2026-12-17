@@ -1,7 +1,7 @@
 """The independent read of the run that passed. Take its two files together, once, for
 the review of this change. A missing, stale or incomplete pair leaves the whole review to
-the agent. With proof to judge, the agent gets the source paths. With none, Lem can record
-the answer and copy the report itself.
+the agent. With proof to judge, or with review limits, the agent gets the source paths.
+Otherwise Lem can record the answer and copy the report itself.
 """
 
 from typing import TYPE_CHECKING

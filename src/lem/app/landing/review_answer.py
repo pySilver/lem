@@ -4,7 +4,7 @@
 test to judge, the proof check alone would accept it (`model/landing/green_proof.py`).
 After the checks pass, `review_early.formal` verifies the run id and removes that key
 before the decode. Lem can record the answer itself when the answer and report pass
-their checks and no proof needs judgment.
+their checks, no proof needs judgment and no review limit binds (`--limited`).
 """
 
 from typing import TYPE_CHECKING

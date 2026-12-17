@@ -216,8 +216,8 @@ def made(
     facts: review_due.Facts,
     topics: tuple[str, ...],
 ) -> Brief:
-    """The review due now. With proof to judge, `review.briefed` adds any valid early
-    read before it publishes the brief."""
+    """The review due now. With proof to judge, or with review limits, `review.briefed`
+    adds any valid early read before it publishes the brief."""
     landing, task = context.record.landing or Landing(), context.record.task
     resolution = review_due.resolution_due(landing, context.world)
     later = review.short(context.record, context.world)

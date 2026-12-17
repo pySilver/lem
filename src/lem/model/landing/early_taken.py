@@ -1,8 +1,8 @@
 """Which run of the checks supplies a fast task's early work (`model/landing/early.py`).
 
 Lem can record the early review itself or name it in the brief for the agent who judges
-the proof (`app/landing/review_early.py`). The page's builder gets a draft only when
-its `done` names that run (`app/landing/explainer_inputs.py`).
+the proof or checks the review limits (`app/landing/review_early.py`). The page's builder
+gets a draft only when its `done` names that run (`app/landing/explainer_inputs.py`).
 
 The run on record must have passed on the current tip. Its `run` names the folder of the
 early work. A second run on the same tip has a folder of its own (criteria 3 and 4 of the

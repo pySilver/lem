@@ -29,8 +29,9 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Say what review is due, or record the one the agent ran, with the board's address of
-    the task's thread for the line of a stop that its record makes."""
+    """Say what review is due, or record a review: the early read Lem takes itself, or the
+    one the agent ran (`--record`), with the board's address of the task's thread for the
+    line of a stop that its record makes."""
     folder = place.folder()
     link = thread.link(places.workspace(folder), call.slug)
     return review.run(folder, call.slug, call.record, link, limited=call.limited)
