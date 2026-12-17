@@ -68,7 +68,7 @@ def line(
 
 def said(folder: Path, slug: str, at: Moment, link: str | None) -> str | None:
     """The stop's one line when the write at `at` put the stop's hold on the task `slug`;
-    None otherwise (`lem land read --record`)."""
+    None otherwise (`lem land read`)."""
     workspace = places.workspace(folder)
     record = tasks.read(workspace.state, slug)
     hold = review_stop.waiting(record.task)
@@ -93,7 +93,7 @@ def told(workspace: places.Workspace, record: Record, link: str | None) -> str |
 
 def diffed(context: frame.Context, record: Record) -> None:
     """Write the diff of the stop whose hold the write of a round put on `record`, against
-    origin's base of the world the step read (`lem land read --record`)."""
+    origin's base of the world the step read (`lem land read`)."""
     stop_diff.written(
         context.ports.git, context.worktree, context.world.base, context.folder, record
     )

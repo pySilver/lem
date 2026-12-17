@@ -22,7 +22,6 @@ import msgspec
 from lem.app.landing import (
     feature_brief,
     propose_seen,
-    review_early,
     review_facts,
     review_feature,
     review_proof,
@@ -217,7 +216,8 @@ def made(
     facts: review_due.Facts,
     topics: tuple[str, ...],
 ) -> Brief:
-    """The brief of the review that is due now."""
+    """The review due now. With proof to judge, `review.briefed` adds any valid early
+    read before it publishes the brief."""
     landing, task = context.record.landing or Landing(), context.record.task
     resolution = review_due.resolution_due(landing, context.world)
     later = review.short(context.record, context.world)
@@ -241,9 +241,7 @@ def made(
         inputs=inputs(context, found, topics),
         record=RECORD.format(len(landing.reviews) + 1),
         feature=review_feature.read_of(context),
-        early=review_early.taken(
-            context, of_change=resolution is None and later is None, floor=least.kind
-        ),
+        early=None,
     )
 
 

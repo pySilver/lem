@@ -3,8 +3,8 @@
 stop's round reviewed against its merge base with origin's base, as `git diff` gives it, in
 `stops/round-N.diff` of the task's folder, N being the round across the task.
 
-The command that writes the stop's hold writes the file: `lem land read --record`, with the base
-of the world it read (`review.taken`), and `lem land stop` when the file is not there (a round
+The command that writes the stop's hold writes the file: `lem land read`, with the base
+of the world it read (`review.recorded`), and `lem land stop` when the file is not there (a round
 that a build before this file recorded, or a hold a move cleared), with origin's base as last
 fetched. The stop's message in the Inbox attaches it (`addons/inbox/stop_parts.py`), and the
 stop's one line in the session names its path (`review_stop.line`), so that an answer in either

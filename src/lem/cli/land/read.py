@@ -29,8 +29,6 @@ def run(call: Call) -> Envelope:
     """Say what review is due, or record the one the agent ran, with the board's address of
     the task's thread for the line of a stop that its record makes."""
     folder = place.folder()
-    if call.record is None:
-        return review.run(folder, call.slug, None)
     link = thread.link(places.workspace(folder), call.slug)
     return review.run(folder, call.slug, call.record, link)
 

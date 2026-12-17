@@ -1,20 +1,12 @@
-"""`lem land read`: the brief of the review that is due, or the record of the review an agent
-ran.
+"""The due review under the landing's step lock.
 
-With no file the step asks Jev about each item the branch adds with `worth: no` and each line
-of the report's `## Seen, not filed` that carries `under:`, which may stop it
-(`app/landing/jev_items.py`), then publishes the brief and the backlog's lists beside it
-(`app/landing/review_brief.py`), starts the review's span, and names next the command that
-takes the agent's record. With `--record FILE` it reads the agent's JSON, in the form
-`prompts/review.md` gives
-(`model.landing.review_said.Said`), and records it for the attempt and the tip now, or refuses
-it with what is wrong. A feature's review follows `prompts/feature-review.md`, which its brief
-names. When that record makes the stop after review rounds that keep leaving a must-fix, its
-write holds the stop's hold too, with the list of every reason the pull request is not green
-then, from the world and the change's edits of Lem's settings this command read
-(`review_changes.recorded`); the command writes the diff of the reviewed commit against the
-base into the task's folder (`stop_diff.py`), and its `say` is the stop's one line, which names
-that diff, with the board's address of the task's thread (`review_stop.line`).
+After Jev's read, a valid independent read of the run that passed can supply the review.
+When there is proof to judge, the brief gives the agent that read. A missing or invalid read
+leaves the agent the whole change. Only a brief asks for an agent.
+
+Both a copy and a file submitted with `--record` take the same decision on the bytes Lem
+keeps. The write of the round puts the stop's hold too when it is due. Then the command
+writes the diff and gives the session the stop's line with the address of the task's thread.
 """
 
 from functools import partial
@@ -28,15 +20,16 @@ from lem.app.landing import (
     review_answer,
     review_brief,
     review_changes,
+    review_early,
     review_facts,
     review_stop,
-    step,
 )
+from lem.app.landing.step import held
+from lem.app.landing.step_reply import finished
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
 from lem.model.landing import review, review_due
 from lem.records.base import Frozen
-from lem.records.landing.review import Reviewed
 from lem.settings.load import team_of
 
 # The review's instruction, which a feature's brief names in its own place (`review_feature.py`).
@@ -47,6 +40,7 @@ if TYPE_CHECKING:
 
     from lem.app.landing import frame
     from lem.model.landing.careful import Edits
+    from lem.records.landing.review import Reviewed
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -68,14 +62,25 @@ def known(context: frame.Context) -> tuple[review_facts.Gathered, review_due.Fac
     return found, review_facts.facts(context, found)
 
 
-def briefed(context: frame.Context) -> Briefed:
-    """Publish the brief of the review that is due, and start its span, after Jev's read of
-    each item the branch adds with `worth: no` and each line of the report called under the
-    bar (`jev_items.py`)."""
+def briefed(context: frame.Context) -> Briefed | Reviewed:
+    """Record the early review or ask for the work that remains after the checks."""
     context = jev_items.asked(context, propose_seen.span(context))
     found, facts = known(context)
-    topics = team_of(context.workspace.checkout).flow.topics
-    brief = review_brief.made(context, found, facts, topics)
+    brief = review_brief.made(
+        context, found, facts, team_of(context.workspace.checkout).flow.topics
+    )
+    pair = review_early.taken(context, brief, facts)
+    if pair is not None:
+        if not brief.inputs.proof:
+            return recorded(context, pair.answer, found, facts, report=pair.marked())
+        brief = msgspec.structs.replace(brief, early=pair.source)
+    return requested(context, brief, found)
+
+
+def requested(
+    context: frame.Context, brief: review_brief.Brief, found: review_facts.Gathered
+) -> Briefed:
+    """Start the span and publish the brief for the agent."""
     context.write(
         context.record,
         partial(review_changes.started, attempt=brief.attempt, now=context.world.now),
@@ -93,19 +98,35 @@ def briefed(context: frame.Context) -> Briefed:
 
 def taken(context: frame.Context, *, path: str) -> Reviewed:
     """Record the review of the file at `path`, or refuse it."""
-    read, body = review_answer.active(context.folder, context.record.task.slug, path)
-    found, facts = known(context)
+    answer = review_answer.active(context.folder, context.record.task.slug, path)
+    return recorded(context, answer, *known(context))
+
+
+def recorded(
+    context: frame.Context,
+    answer: review_answer.Answer,
+    found: review_facts.Gathered,
+    facts: review_due.Facts,
+    *,
+    report: bytes | None = None,
+) -> Reviewed:
+    """Decide on the exact bytes that Lem accepts, then keep one round."""
+    read, body = answer
     attempt = review.decide(context.record, context.world, read, facts)
     if isinstance(attempt, Refusal):
         raise attempt
+    if report is not None:
+        review_early.published(context.folder, attempt.attempt, body, report)
     attempt = msgspec.structs.replace(
         attempt, review=review_answer.published(context.folder, body)
     )
-    kept(context, attempt, found.edits)
+    kept(context, attempt, found.edits, automatic=report is not None)
     return attempt
 
 
-def kept(context: frame.Context, attempt: Reviewed, edits: Edits) -> None:
+def kept(
+    context: frame.Context, attempt: Reviewed, edits: Edits, *, automatic: bool
+) -> None:
     """Write the record of `attempt`, with the change's settings `edits`, and the diff of the
     stop's round when that write put the stop's hold (`review_stop.diffed`)."""
     written = context.write(
@@ -115,14 +136,14 @@ def kept(context: frame.Context, attempt: Reviewed, edits: Edits) -> None:
             review=attempt,
             world=context.world,
             edits=edits,
+            automatic=automatic,
         ),
     )
     review_stop.diffed(context, written)
 
 
-def answering(slug: str, envelope: Envelope) -> Envelope:
+def answering(slug: str, envelope: Envelope, found: Briefed) -> Envelope:
     """The envelope of a brief, whose next is the command that takes the agent's record."""
-    found = msgspec.json.decode(envelope.outcome or b"null", type=Briefed)
     attempt = found.attempt
     feature = found.brief.feature
     prompt = feature.prompt if feature else PROMPT
@@ -140,17 +161,13 @@ def answering(slug: str, envelope: Envelope) -> Envelope:
     return msgspec.structs.replace(envelope, following=following)
 
 
-def stopped(folder: Path, slug: str, envelope: Envelope, link: str | None) -> Envelope:
-    """The envelope of a record, with the stop's one line when its write put the stop's hold."""
-    attempt = msgspec.json.decode(envelope.outcome or b"null", type=Reviewed)
-    said = review_stop.said(folder, slug, attempt.at, link)
-    return envelope if said is None else msgspec.structs.replace(envelope, say=said)
-
-
 def run(folder: Path, slug: str, path: str | None, link: str | None = None) -> Envelope:
     """`lem land read SLUG [--record FILE]`, with the board's address `link` of the task's
     thread for the line of a stop."""
-    if path is None:
-        return answering(slug, step.landed(folder, slug, "read", briefed))
-    envelope = step.landed(folder, slug, "read", partial(taken, path=path))
-    return stopped(folder, slug, envelope, link)
+    with held(folder, slug, "read") as context:
+        made = briefed(context) if path is None else taken(context, path=path)
+        envelope = finished(context, "read", made)
+    if isinstance(made, Briefed):
+        return answering(slug, envelope, made)
+    said = review_stop.said(folder, slug, made.at, link)
+    return envelope if said is None else msgspec.structs.replace(envelope, say=said)

@@ -1,5 +1,6 @@
 """The pure changes `read` writes through `store.tasks.update` (`land.cmd_read` on `main`): the
-review's span starts with its brief; its record ends the span, adds the attempt with its round
+review's span starts with its brief or, for a copy of an early read, in the write of the round.
+Its record ends the span, adds the attempt with its round
 in the journal, marks a resolution read, notes once that a review called careful a request
 whose plan did not, and puts the hold of the stop after review rounds that keep leaving a
 must-fix in the same write as the round that makes it (`model/landing/review_stop.py`), with
@@ -73,10 +74,19 @@ def missed(record: Record, review: Reviewed) -> Record:
     return changes.noted(record, entry)
 
 
-def recorded(record: Record, *, review: Reviewed, world: World, edits: Edits) -> Record:
+def recorded(
+    record: Record,
+    *,
+    review: Reviewed,
+    world: World,
+    edits: Edits,
+    automatic: bool = False,
+) -> Record:
     """The record with the review attempt and everything it says, and the stop's hold when
     the attempt makes the stop, with the list of reasons the pull request is not green then,
     which the look `world` and the change's edits of Lem's settings `edits` give."""
+    if automatic:
+        record = started(record, attempt=review.attempt, now=review.at)
     landing = record.landing or Landing()
     resolution = landing.resolution
     read = review.of == "resolution" and review.later_run is None
@@ -87,5 +97,5 @@ def recorded(record: Record, *, review: Reviewed, world: World, edits: Edits) ->
     )
     added = changes.noted(added, ReviewRound(at=review.at, review=review))
     added = ended(added, attempt=review.attempt, now=review.at)
-    listed = stop_list.kept(missed(added, review), world, edits)
-    return review_stop.blocked(listed, review.at)
+    added = stop_list.kept(missed(added, review), world, edits)
+    return review_stop.blocked(added, review.at)
