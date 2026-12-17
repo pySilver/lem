@@ -144,8 +144,9 @@ that mark in a subagent that had all the lead's turns.
 **A worker's seat that failed.** On a `seat-run` refusal whose `why` names an error of
 `claude-code/second-opinion.md`, apply "The fallback check" there with the current limits
 in Constraints. Run `lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"`
-with its `--only-fallback` under a limit. Use the seat you opened for `LINE`, and `builder`
-for a scout's or investigator's failure and retry. Take `blocked: true` as `prompts/session.md`
+with its `--only-fallback` under a limit. Use the seat you opened for `LINE`. A scout's or
+investigator's `ROLE` is `builder` here and in `lem seat show`; its retry keeps its own role
+(`lem seat run SLUG scout ...` or `investigator`). Take `blocked: true` as `prompts/session.md`
 says for a worker's block. Otherwise check the stand-in against the current limits
 (`SKILL.md`) before you retry the worker on it.
 

@@ -117,8 +117,9 @@ sandbox that writes only the worktree, its git folder and the task directory.
 holds an error of `claude-code/second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`,
 `model`), apply "The fallback check" there with the worker's current limits in Constraints.
 Run `lem seat failed SLUG ROLE --seat "LINE" --error KIND --said "ITS WORDS"` with its
-`--only-fallback` under a limit. Use the `seat` you opened for `LINE`, and `builder` for
-an investigator's or a scout's `ROLE` here and at a retry. Take `blocked: true` as
+`--only-fallback` under a limit. Use the `seat` you opened for `LINE`. An investigator's or
+a scout's `ROLE` is `builder` here and in `lem seat show`; its retry keeps its own role
+(`lem seat run SLUG scout ...` or `investigator`). Take `blocked: true` as
 `prompts/session.md` says for a worker's block. Otherwise check the stand-in against
 the current limits (`SKILL.md`) before you retry the worker on it.
 
