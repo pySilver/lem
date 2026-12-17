@@ -34,10 +34,10 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    A companion of the brainstorm that still runs (after a compaction of this session) is taken as
    it is: the harness part finds it by its name at step 3 and opens none.
 2. **The seat and the brief.** `lem seat show SLUG brainstorm` prints the seat (`seat`, with its
-   `model` and its `effort`) and its `fallback`: a Claude seat that may open the brainstorm when
-   the seat's own start fails, or null when none may (`seats.fallback` is off, is not a Claude
-   seat, or is the brainstorm's own seat). Write `brainstorm-brief.md` in the task directory with
-   this and nothing more:
+   `model` and its `effort`) and its `fallback`: a seat, of either agent, that may open the
+   brainstorm when the seat's own start fails, or null when none may (`seats.fallback` is off or
+   is the brainstorm's own seat). Write `brainstorm-brief.md` in the task directory with this and
+   nothing more:
 
    ```
    Read `skills/lem-brainstorm/SKILL.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
@@ -62,7 +62,7 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    - **No start**: `fallback` is null, or the fallback failed too. Close what is left of the
      companion, and log `lem decisions log SLUG --by lem --what "the brainstorm's seat" --chose "no
      brainstorm ran" --why "WHY"`, `WHY` the seat and the error of each start, or with a null
-     fallback the seat's error and that no Claude seat may stand in for it. Say one line, "No
+     fallback the seat's error and that no seat may stand in for it. Say one line, "No
      brainstorm can run for SLUG: WHY. The interview goes on here.", and go on at step 6. No third
      start.
 

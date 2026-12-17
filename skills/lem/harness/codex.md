@@ -211,7 +211,9 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
 - **A task's own session**: `lem session open SLUG`, on the agent its seat names.
 - **The plan talk's pair**: `claude-code/plan-talk.md`. For a Codex defender, the pane's command
   is the `command` that `lem seat show SLUG planner` prints, Lem's one interactive Codex line.
-- **The brainstorm's companion**: `claude-code/brainstorm.md`; its seat is Claude Code's only.
+- **The brainstorm's companion**: `claude-code/brainstorm.md`. For a Codex seat, the pane's
+  command is the `command` that `lem seat show SLUG brainstorm` prints, Lem's one interactive
+  Codex line, and for a Codex fallback its `fallback_command`.
 
 ## second-opinion
 
