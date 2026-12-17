@@ -210,3 +210,75 @@ flowchart TD
   of his typed sentence in a Codex thread is the reader the Codex lead already uses.
 - The scout's question 1 (a Codex thread Lem cannot verify for a here shape): that is the other
   part, `codex-here-interview`.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra, effort high, as its pane's status line showed them; the
+  seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`. Another family than the
+  defender's.
+- the defender: Claude Code, Opus 5.5, effort high, as its pane's status line showed them.
+
+The say-back agreed with the approved criteria and the code: no question 1.
+
+The list, as the reviewer gave it:
+
+2. **The probe's settings file.** The probe set the brainstorm seat in a local settings file of
+   the main checkout, the owner's own `.lem/settings.local.toml` (`store/places.py`,
+   `checkout_of`), and removed it after. Settled: the probe reads the seat in a throwaway
+   repository and opens the companion in the main checkout (3021c7712); then a refutation of
+   its hold (`lem init` gives `--base` as its own fix; `board/duties/runner.py`, `dropped`, takes
+   the gone folder off the board). Settled by the two, not checked by the review.
+3. **What ties the companion's decision to its task.** The companion's line sets no `LEM_TASK`
+   and Lem's launch pattern names a task for `session.md` only, so the owner's typed sentence in
+   the companion proves an act of whichever task its agent names (`word_typed.standing_word`,
+   `decisions/owner_word.py`, `act_of`). The decision now says so (3021c7712). A design choice:
+   - the plan's position: keep the tie as it is on both agents, the brief's slug, as the
+     default Claude seat has it today (`adapters/claude_placed.py`, `launched`); the proof reads
+     only the companion's own thread (`codex_talk.own_transcript`, `belongs`), and the approved
+     criteria ask no new tie;
+   - the reviewer's position: the proof must match the companion's task; replayed, a pick logged
+     with another open task's slug lands on that task (`app/decisions/log.py`, `taking`;
+     `model/decisions/book.py`, `listed`), which reaches the topic of an incorrect task record.
+   It goes to `stages/plan.md`, step 5; its pick is under "Decisions after the talk".
+4. **The owner's direction "Use Astra High and the codex-only profile for this work".** No part
+   of the plan carried it. A decision now says where it reaches the seats (3021c7712). A design
+   choice:
+   - the plan's position: each worker starts on the seat the settings name (`claude/opus:high`
+     since 2026-12-17T21:24:16Z), the lead writes no settings file, the review of a careful
+     change runs the full set, and the report names each seat the direction did not reach;
+   - the reviewer's position: the file's time does not withdraw a direction, and a departure
+     from one is a decision in doubt (`stages/ladder.md`); `codex-only.md` and `comprehensive.md`
+     hold the same four lens groups, and `lem land round` takes a profile per call, so the
+     review can run `codex-only` and keep the full set.
+   It goes to `stages/plan.md`, step 5; its pick is under "Decisions after the talk".
+5. **The ways page of `lem-brainstorm`.** Section 4's form fails `model/asks/checks.py`,
+   `form_faults`, which `app/asks/put.py`, `put`, runs before the send, on both agents. Settled:
+   task 2 brings section 4 to the form the check holds (3021c7712). Settled by the two, not
+   checked by the review.
+6. **`lem doctor` and a brainstorm on Codex.** `cli/doctor/seat_needs.py` reads seven jobs, and
+   the brainstorm is none, so a Codex brainstorm shows the program row alone. The repair made the
+   brainstorm a `Job` (3021c7712). A design choice:
+   - the plan's position: the brainstorm is a `Job`, in `RUNS_LEM` and the sets the builder
+     reads;
+   - the reviewer's position: a `Job` at Lem's default makes Claude Code required on a Mac with
+     only Codex (`active.claude_parts`, `stages/init.md` step 1), and as an optional extra like
+     the experts and the fallback a Codex brainstorm gets no command rule row
+     (`active.codex_parts`); the shared seat rule lists no places.
+   It goes to `stages/plan.md`, step 5; its pick is under "Decisions after the talk".
+7. **The chart's fallback edge.** The chart went from the fallback's open to the owner's pick
+   with no start read. Settled: the edge goes through a start read of the fallback, and an error
+   there goes to "No brainstorm" (3021c7712). Settled by the two, not checked by the review.
+
+Mechanisms a repair added: none. No repair added a guard, a job, a cache, a flag, a sync or a
+retry; no layer stayed.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task: the chart (7); task 1, `seat_needs.py` (6);
+task 2, the probe (2) and section 4 of `lem-brainstorm` (5); task 3, the row of `docs/codex.md`
+(6); the decisions, the tie of the proof (3) and the owner's direction (4).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim.
