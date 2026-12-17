@@ -1,9 +1,10 @@
-"""The briefs after the checks take the early work only of the run that passed, on its own tip
+"""The landing takes the early work only of the run that passed, on its own tip
 and base (`docs/plans/2026-12-12-first-read-starts-with-the-checks.md`, task 2; criteria 3 and
 4), and the early page's draft goes to a folder of its run (task 1; criterion 2).
 
-Criteria 3 and 4: `lem land read SLUG` names the early read's answer in its brief (`early`) only
-when the run of the checks that passed on record is the run the early read began with. Each case
+With proof to judge, `lem land read SLUG` names a valid early read in its brief. Without proof
+it records the review itself, including the stop after three rounds with a must-fix
+(`docs/plans/2026-12-17-fast-track-reuses-valid-review.md`, task 1). Each case
 runs the landing's commands in this process, as the task's session runs them, over git's model:
 `lem land early SLUG` while the checks' step holds the task's step lock with its run id
 (`store/steps.py:step`), the early read's answer in the run's folder (`early/RUN/review.json`),
@@ -20,26 +21,41 @@ the pull request carries.
 
 import json
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 import msgspec
 import pytest
+from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app import wiring
-from lem.app.landing import changes
+from lem.app.landing import changes, checks_criteria, review_files
 from lem.app.landing import world as landing_world
 from lem.app.tasks import where
 from lem.cli import lazy
-from lem.model.landing import checks
-from lem.model.landing.review_said import Said
+from lem.kernel import clock
+from lem.model.landing import checks, green_review, phases, review_run, stop_answer
+from lem.records.journal.landing import ReviewRound
 from lem.records.landing.checks import Checked
+from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Based
+from lem.records.red import Inputs, Red, RedTest
 from lem.store import places, steps, tasks
 from unit.landing.owner_word import hermetic
-from unit.landing.worlds import BRANCH, MOMENT, STARTED, task
+from unit.landing.test_review_stop import at, attempt
+from unit.landing.worlds import (
+    BRANCH,
+    MOMENT,
+    PROPOSED,
+    PULL,
+    SEEN,
+    STARTED,
+    task,
+    world,
+)
 from unit.task.spaces import SETTINGS, workspace
 
 if TYPE_CHECKING:
@@ -54,25 +70,61 @@ TEAM = SETTINGS + '[checks]\ncommands = ["true"]\n'
 ANSWER = "early/{0}/review.json"
 # The brief of a base that has no key `early`.
 MISSING = "no key early"
+HEADER = "Early read of run {run}, tip {tip}, range {base}..{tip}\n\n"
+CLEAN = HEADER + "## Findings\n\nNone.\n\n## Outside this change\n\nNone.\n"
+DIGEST = (
+    HEADER
+    + """The removal reaches no topic. One read covers the change.
+
+## Findings
+
+One should. No must-fix or nit.
+
+### Should 1: The example still names the weekly digest
+
+- Where: `docs/example.md`, the sample schedule
+- Why: The example lists the weekly digest
+  after the task removed it.
+- Bar call: under: Only a reader of the example
+  sees the old name.
+
+## Proof
+
+No tests to judge.
+
+## Outside this change
+
+None.
+"""
+)
 
 
-def answer_of(tip: str, run: str, *, answered: tuple[str, ...] = ("claude",)) -> bytes:
-    """The early read's answer for `run` on `tip`: the review's record of attempt 1, a read
-    that found nothing, with the key `early` that marks it."""
-    said = Said(
-        attempt=1,
-        tip=tip,
-        kind="read",
-        answered=answered,
-        lowered=(),
-        must=(),
-        careful=False,
-        careful_why="it reaches no topic",
-    )
-    return json.dumps({**msgspec.to_builtins(said), "early": run}).encode()
+def answer_of(tip: str, run: str, **fields: object) -> bytes:
+    """Step 8 asks for explicit counts and lists, even those Said would omit by default."""
+    said = {
+        "early": run,
+        "attempt": 1,
+        "tip": tip,
+        "kind": "read",
+        "ran": [],
+        "left_out": [],
+        "answered": ["claude"],
+        "silent": [],
+        "must_fix": 0,
+        "should": 0,
+        "nit": 0,
+        "must": [],
+        "outside": [],
+        "careful": False,
+        "careful_why": "it reaches no topic",
+        "bar": [],
+        "proof": [],
+        **fields,
+    }
+    return json.dumps(said).encode()
 
 
-# ---- criteria 3 and 4: the early work of the run that passed, and of no other ----
+# ---- the early work of the run that passed, and of no other ----
 
 
 @dataclass
@@ -166,12 +218,14 @@ def checks_ran(
     outcome: str,
     *,
     early: bool,
-    answered: tuple[str, ...] = ("claude",),
+    report: str | None = None,
     old_form: bool = False,
+    **answer_fields: object,
 ) -> Run:
     """One run of the checks on the tip now: while its step holds the task's lock, the session
     takes the line `lem: SLUG early` (`lem land early SLUG`) when `early`, and the early read
-    writes its answer; then the run ends with `outcome`, written as the checks write it, its
+    writes its answer (JSON alone for the two briefs of `briefs.py` unless given a report).
+    Then the run ends with `outcome`, written as the checks write it, its
     `run` left out in the form of the release before (`old_form`)."""
     state, tip = place.space.state, place.tip()
     with steps.step(state, SLUG, "checks", MOMENT) as holder:
@@ -179,9 +233,15 @@ def checks_ran(
         assert run is not None
         said = place.lem("land", "early", SLUG) if early else None
         if early:
+            assert said is not None and (said["code"], said.get("ok")) == (0, True), (
+                said
+            )
             answer = place.folder / ANSWER.format(run)
             answer.parent.mkdir(parents=True, exist_ok=True)
-            answer.write_bytes(answer_of(tip, run, answered=answered))
+            answer.write_bytes(answer_of(tip, run, **answer_fields))
+            if report is not None:
+                body = report.format(run=run, tip=tip, base=place.base)
+                answer.with_suffix(".md").write_text(body, encoding="utf-8")
     rules = landing_world.rules(place.space)
     fields: dict[str, object] = {
         "tip": tip,
@@ -201,6 +261,10 @@ def brief_of(place: Shop) -> dict[str, Any]:
     """The brief `lem land read SLUG` publishes, as the review agent reads it."""
     told = place.lem("land", "read", SLUG)
     assert (told["code"], told.get("ok")) == (0, True), told
+    assert told["next"]["do"] == "spawn"
+    assert told["next"]["job"] == "review"
+    record = place.record()
+    assert record.landing is not None and not record.landing.reviews
     named = told["result"]["path"]
     return json.loads((place.folder / named).read_text(encoding="utf-8"))
 
@@ -213,28 +277,92 @@ def names_answer(early: object, run: str) -> bool:
     return any(isinstance(one, str) and one.endswith(wanted) for one in values)
 
 
-def counts(place: Shop) -> tuple[Run, ...]:
-    """The early read of the run that passed: its early work counts."""
-    return (checks_ran(place, "passed", early=True),)
+def digest(place: Shop, report: str = DIGEST) -> tuple[Run, ...]:
+    """The weekly digest's one should, with as much of the report as the reader wrote."""
+    return (checks_ran(place, "passed", early=True, report=report, should=1),)
+
+
+def missing_count(place: Shop) -> tuple[Run, ...]:
+    runs = digest(place)
+    path = place.folder / ANSWER.format(runs[0].run)
+    answer = json.loads(path.read_bytes())
+    del answer["should"]
+    path.write_bytes(json.dumps(answer).encode())
+    return runs
+
+
+def new_topic(place: Shop) -> tuple[Run, ...]:
+    runs = digest(place)
+    settings = place.space.checkout / ".lem/settings.toml"
+    settings.write_text(
+        TEAM + '[flow]\ntopics = ["The schedule is wrong."]\n', encoding="utf-8"
+    )
+    return runs
+
+
+def json_alone(place: Shop) -> tuple[Run, ...]:
+    runs = digest(place)
+    path = place.folder / ANSWER.format(runs[0].run)
+    raw = place.lem("land", "read", SLUG, "--record", str(path))
+    assert (raw["code"], raw["refusal"]["code"]) == (1, "early-answer")
+    path.with_suffix(".md").unlink()
+    return runs
+
+
+def proof_due(place: Shop, *, rejected: bool = False) -> tuple[Run, ...]:
+    """The review must judge u.py. Its verdict cannot supply a missing must-fix for t.py."""
+    bar = {
+        "name": "t.py",
+        "line": 5,
+        "what": "test_login skipped",
+        "reason": None,
+        "holds": False,
+        "why": "The builder gave no reason.",
+    }
+    run = checks_ran(
+        place, "passed", early=True, report=CLEAN, bar=[bar] if rejected else []
+    )
+    test = RedTest(
+        criterion=1,
+        command="python u.py",
+        files=("u.py",),
+        on_branch=0,
+        on_base=1,
+        base_output="base.txt",
+        branch_output="branch.txt",
+    )
+    (place.folder / "base.txt").write_text("AssertionError\n", encoding="utf-8")
+    (place.folder / "branch.txt").write_text("Ran 0 tests\n", encoding="utf-8")
+    proof = Red(
+        ok=True,
+        at=MOMENT,
+        digest="d",
+        inputs=Inputs(tip=place.tip(), base=place.base),
+        tests=(test,),
+    )
+    before = place.record()
+    change = partial(checks_criteria.with_red, made=proof, ran=before, now=MOMENT)
+    tasks.update(place.space.state, SLUG, change, before.revision)
+    return (run,)
 
 
 def silent(place: Shop) -> tuple[Run, ...]:
     """The early read of the run that passed, which no source answered."""
-    return (checks_ran(place, "passed", early=True, answered=()),)
+    return (checks_ran(place, "passed", early=True, report=CLEAN, answered=()),)
 
 
 def again_on_the_same_tip(place: Shop) -> tuple[Run, ...]:
     """The run with the early read is red (the machine lacked a tool); the owner put the
     machine right, and the checks of the same tip ran again and passed, with no early read of
     their own."""
-    first = checks_ran(place, "red", early=True)
+    first = checks_ran(place, "red", early=True, report=CLEAN)
     return (first, checks_ran(place, "passed", early=False))
 
 
 def moved_tip(place: Shop) -> tuple[Run, ...]:
     """The run with the early read is red; a repair moved the tip, and the checks of the new
     tip passed, with no early read of their own."""
-    first = checks_ran(place, "red", early=True)
+    first = checks_ran(place, "red", early=True, report=CLEAN)
     place.committed(b"enabled = None\n")
     place.based()
     return (first, checks_ran(place, "passed", early=False))
@@ -243,11 +371,25 @@ def moved_tip(place: Shop) -> tuple[Run, ...]:
 def old_form(place: Shop) -> tuple[Run, ...]:
     """The run with the early read passed, and its record has no `run`, as the release before
     writes it."""
-    return (checks_ran(place, "passed", early=True, old_form=True),)
+    return (checks_ran(place, "passed", early=True, report=CLEAN, old_form=True),)
 
 
 STORIES = {
-    "the-run-that-passed": (counts, True),
+    "the-run-that-passed": (proof_due, True),
+    "rejected-bar-with-proof-due": (partial(proof_due, rejected=True), False),
+    "new-topic-same-floor": (new_topic, False),
+    "json-alone": (json_alone, False),
+    "missing-should-count": (missing_count, False),
+    "title-only": (partial(digest, report=DIGEST.split("- Where:")[0]), False),
+    "before-bar-call": (partial(digest, report=DIGEST.split("- Bar call:")[0]), False),
+    "bar-call-absent": (
+        partial(
+            digest,
+            report=DIGEST.split("- Bar call:")[0] + "## Outside this change\n\nNone.\n",
+        ),
+        False,
+    ),
+    "wrong-range": (partial(digest, report=DIGEST.replace("{base}", "{tip}")), False),
     "no-source-answered": (silent, False),
     "a-red-run-then-again-on-the-same-tip": (again_on_the_same_tip, False),
     "a-red-run-then-a-moved-tip": (moved_tip, False),
@@ -265,16 +407,120 @@ def test_the_review_s_brief_takes_the_early_read_only_of_the_run_that_passed(
     told, taken = story
     place = shop(tmp_path, monkeypatch, capsys)
     runs = told(place)
-    early = brief_of(place).get("early", MISSING)
+    proof_expected = place.record().task.criteria.red is not None
+    brief = brief_of(place)
+    if proof_expected:
+        [proof] = brief["inputs"]["proof"]
+        assert proof["files"] == ["u.py"]
+        assert proof["evidence"]
+    early = brief.get("early", MISSING)
     if taken:
         assert names_answer(early, runs[0].run), early
     else:
         assert early is None, early
-    for one in runs:
-        assert one.early is None or (one.early["code"], one.early.get("ok")) == (
-            0,
-            True,
-        ), one.early
+
+
+def test_a_pass_records_the_weekly_digest_should_without_a_second_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    [passed] = digest(place)
+    source = place.folder / ANSWER.format(passed.run)
+    answer = json.loads(source.read_bytes())
+    del answer["early"]
+    report = source.with_suffix(".md").read_text(encoding="utf-8")
+
+    told = place.lem("land", "read", SLUG)
+    assert told["code"] == 0, told
+    assert told["next"]["do"] == "run"
+    assert told["next"]["command"] == f"lem land explainer {SLUG}"
+    record = place.record()
+    assert record.landing is not None
+    [review] = record.landing.reviews
+    assert msgspec.convert(told["result"], Reviewed) == review
+    assert review.counts == Counts(should=1)
+    assert review.answered == ("claude",)
+    assert review.review is not None
+    formal = place.folder / "reviews/review-1.json"
+    assert json.loads(formal.read_bytes()) == answer
+    assert formal.read_bytes() == (place.folder / review.review).read_bytes()
+    path = review_files.report(place.folder, record, 1)
+    assert path is not None and place.folder / path == formal.with_suffix(".md")
+    published = (place.folder / path).read_text(encoding="utf-8")
+    assert passed.run in published.splitlines()[0]
+    assert report in published
+
+    # A proposal of the very tip this review covered still needs its own merge read.
+    tip = place.tip()
+    proposal = replace(PROPOSED, tip=tip, base=place.base, at=review.at)
+    opened = changes.landing(
+        record, phase="open", proposed=proposal, pushed=tip, pull=PULL
+    )
+    seen = world(tip=tip, base=place.base, local=tip, pull=replace(SEEN, head=tip))
+    assert phases.due(opened, seen).step == "merge-review"
+
+
+def test_the_third_must_fix_stops_once_across_starts_and_repair_keeps_the_defect(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(clock, "now", lambda: at(3))
+    place = shop(tmp_path, monkeypatch, capsys)
+    place.landed(archived=(attempt(1, 2), attempt(2, 1)))
+    defect = {
+        "where": "login.py:enabled",
+        "title": "Login disabled",
+        "what": "The login fails for every account.",
+    }
+    report = """Early read of run `{run}`, tip `{tip}`, range `{base}..{tip}`.
+
+## Findings
+
+### Must-fix 1: Login disabled
+
+- Where: `login.py:enabled`
+- Why: The login fails for every account.
+
+## Outside this change
+
+None.
+"""
+    checks_ran(place, "passed", early=True, report=report, must_fix=1, must=[defect])
+    told = place.lem("land", "read", SLUG)
+    assert told["code"] == 0, told
+    assert told["next"]["do"] == "wait"
+    diff = place.folder / "stops/round-3.diff"
+    assert str(diff) in told["say"] and diff.is_file()
+    stopped = place.record()
+    assert stopped.task.hold is not None
+    assert place.lem("land", "next", SLUG)["result"]["step"] == "wait"
+    assert place.lem("land", "read", SLUG)["refusal"]["code"] == "not-due"
+    resumed = place.record()
+    assert resumed.task.hold == stopped.task.hold
+    assert resumed.landing is not None
+    assert review_run.stop(resumed.landing) == review_run.Stop(
+        round=3, counts=(2, 1, 1)
+    )
+    [review] = resumed.landing.reviews
+    [must] = review.must
+    assert (must.where, must.title, must.what) == (
+        defect["where"],
+        defect["title"],
+        defect["what"],
+    )
+    assert [
+        entry.review for entry in resumed.journal if isinstance(entry, ReviewRound)
+    ] == [review]
+    [span] = [span for span in resumed.task.spans if span.name == "review"]
+    assert span.end == review.at
+
+    repair = partial(stop_answer.repaired, number=3, now=at(4))
+    requested = tasks.update(place.space.state, SLUG, repair, resumed.revision)
+    assert [reason.key.kind for reason in green_review.review(requested, None)] == [
+        "must-fix"
+    ]
+    due = place.lem("land", "next", SLUG)
+    assert due["result"]["step"] == "review-fix"
+    assert due["next"]["paths"] == [str(place.folder / "reviews/review-1.md")]
 
 
 # ---- criterion 2: the early page's draft has a folder of its run ----
