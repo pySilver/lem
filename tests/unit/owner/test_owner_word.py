@@ -11,6 +11,8 @@ proof; these hold the rest of each rule:
 - the session of a deleted task, which its launch line or the session-start hook's mark still
   names, and a session with no mark at its first start, which gives no standing word
   (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4; criterion 4);
+- the brainstorm's companion, which its brief's first prompt ties to its own task, on Claude Code
+  and on Codex (`docs/plans/2026-12-17-codex-brainstorm-seat.md`, task 2);
 - his reply, which proves only his own message in the thread of Lem's question, after Lem put the
   act to him (criterion 4);
 - the question his reply answers, bound to the tip of the merge, the round of the review's stop,
@@ -29,9 +31,11 @@ from fakes.owner_turns import NO_TASK_MARK, STAMP, Session
 from fakes.owner_turns import SESSION as OWNER_SESSION
 from fakes.plannotator import FakePlannotator
 from fakes.records import MOMENT
+from lem.adapters import claude_transcript, codex_messages
 from lem.addons.inbox import asked_for, store
 from lem.addons.inbox.messages import Sent
 from lem.addons.inbox.records import Entry, Record, Wait
+from lem.app.decisions.owner_word import ANY_TIME
 from lem.app.decisions.owner_word import act_of as decision_act
 from lem.app.owner import asked as asks
 from lem.app.owner import word_reply, word_typed
@@ -200,6 +204,78 @@ def test_criterion_4_the_launch_line_of_a_deleted_task_holds_that_task(
         with pytest.raises(Refusal) as again:
             word_typed.typed_word(merge(task), MERGE_IT, state=state, environ=environ)
         assert again.value.code == "owner-word-other-task", task
+
+
+# The owner's pick, typed in the brainstorm's companion, and the option of Lem's question it is.
+PICKED = "I pick the second way."
+SECOND_WAY = "Second way"
+
+
+def pick_on(task: str) -> Act:
+    """His decision on `task` that the brainstorm logs, as `decisions.owner_word.act_of` makes
+    its act: a question's, with any moment."""
+    return Act(
+        task=task,
+        kind="question",
+        since=ANY_TIME,
+        what=f'the owner\'s decision "{SECOND_WAY}" on {task}',
+        pick=SECOND_WAY,
+        note_proves=True,
+    )
+
+
+def brainstorm_brief(cwd: Path, task: str) -> str:
+    """The first prompt of the brainstorm's companion of `task`
+    (`skills/lem/harness/claude-code/brainstorm.md`, step 2)."""
+    return f"Read {cwd}/.lem/state/tasks/{task}/brainstorm-brief.md and follow it."
+
+
+def companion(tmp_path: Path, agent: str) -> tuple[dict[str, str], Path]:
+    """The environment of the shell of a brainstorm's companion of `SLUG` on `agent`, and its
+    transcript: no `LEM_TASK`, the hook's mark of a session with no task at its first start,
+    the brief as its first prompt, then his pick, typed."""
+    cwd = tmp_path / "shop"
+    brief = brainstorm_brief(cwd, SLUG)
+    if agent == "claude":
+        talk = Session(config=tmp_path / "claude", cwd=cwd, task=None)
+        talk.marked(minutes(-61), "startup", None)
+        talk.prompt(minutes(-60), brief)
+        talk.typed(minutes(20), PICKED)
+        return talk.environ(), talk.transcript
+    rows = [
+        codex_turn(minutes(-60), "t1"),
+        codex_said(minutes(-60), "t1", NO_TASK_MARK, hooked=True),
+        codex_said(minutes(-60), "t1", brief),
+        codex_turn(minutes(20), "t2"),
+        codex_said(minutes(20), "t2", PICKED),
+    ]
+    environ = codex_thread(tmp_path, rows)
+    day = Path(environ["CODEX_HOME"]) / "sessions" / "2026" / "12" / "10"
+    return environ, day / f"rollout-2026-12-10T22-11-11-{THREAD}.jsonl"
+
+
+@pytest.mark.parametrize("agent", ["claude", "codex"])
+def test_a_brainstorms_companion_proves_his_typed_pick_for_its_own_task_only(
+    tmp_path: Path, agent: str
+) -> None:
+    """The companion of `gift-note-in-export`, opened with no `LEM_TASK` while
+    `invoice-dates` is open too: his typed "I pick the second way." proves the decision of
+    `gift-note-in-export` and no decision of `invoice-dates`
+    (`docs/plans/2026-12-17-codex-brainstorm-seat.md`, task 2, decision 4). The brief names
+    the task for this proof only: Lem's readers of a task's own session name none."""
+    state = workspace(tmp_path / "shop").state
+    for task in (SLUG, OTHER):
+        made(places.workspace(tmp_path / "shop"), task, opened=minutes(-120))
+    environ, transcript = companion(tmp_path, agent)
+    word = word_typed.typed_word(pick_on(SLUG), PICKED, state=state, environ=environ)
+    assert (word.source, word.quote) == ("typed", PICKED)
+    with pytest.raises(Refusal) as refused:
+        word_typed.typed_word(pick_on(OTHER), PICKED, state=state, environ=environ)
+    assert refused.value.code == "owner-word-other-task"
+    named = (
+        claude_transcript.task_named if agent == "claude" else codex_messages.task_named
+    )
+    assert named(transcript) is None
 
 
 def test_criterion_4_the_hooks_mark_of_a_deleted_task_holds_it_after_a_clear(
