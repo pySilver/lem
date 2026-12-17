@@ -41,6 +41,14 @@ flowchart TD
 
    Check the other way a process enters the second probe, by its executable alone. Start the child outside both probes before the first look. At the same event, have it replace its program with one in the second probe by `exec`. Wait for that program to confirm entry. Keep the PID and the working folder fixed. Show that a second call to the old `processes` still misses the child and that the new read names it. One path through the shared read suffices for this input.
 
+## Plan talk
+
+The defender and reviewer both ran Codex, GPT 6.3 Astra, high effort (both pane status lines, same family). This machine's `.lem/settings.local.toml` supplied the reviewer seat `codex/gpt-6.3-astra:high`.
+
+2. A second scan can miss a process that runs an executable in the probe under the same PID. In psutil 7.2.2, `process_iter` reuses the object whose `Process.exe` cached the old path. Task 1 now reads a new object for each PID on each scan and checks this case at the first removal event (`5bdb6daa`). The reviewer closed the repair **at the cause**, the choice of process read in Decisions. A new `Process` starts with `_exe = None` (`psutil/__init__.py`, `Process._init`) — settled by the two, not checked by the review.
+
+The reviewer observed the old read miss a real child after `exec` and the proposed read identify it. The sandbox required a supplied PID list and caller set. The check covered the process read alone. Both removal paths still need the Git case in task 1.
+
 ## Decisions
 
 - A look before the loop loses the second probe in the December 17 trial. A look per selected probe costs one process list for a named probe and none when no probe stands (`cleared` returns early). For several probes each extra look costs a scan of the machine. Compare the base and branch on small tasks with no probe, one and several. Report the method, times and counts. The change adds no developer action or agent.
