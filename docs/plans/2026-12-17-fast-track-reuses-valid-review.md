@@ -1,0 +1,79 @@
+# Reuse a valid review on the fast track
+
+careful: yes. The owner called the task careful. Task 1 reaches “A pull request says green when it should not” if Lem accepts an incomplete review.
+
+## Acceptance criteria
+
+Size: full, because a stale review could let a change pass without the required review.
+
+1. On the fast track, Lem records a valid independent early review after the checks pass without a second agent when no test evidence needs judgment.
+   1. The early reviewer finds a “should” issue in the removal of the weekly digest.
+   2. The checks pass for that change. There is no test evidence to judge.
+   3. Lem produces the usual formal review files with the same verdict, sources and findings. The developer sees the issue.
+   ```mermaid
+   flowchart TD
+     A{"Checks passed?"} -->|"No"| B["No reuse"]
+     A -->|"Yes"| C{"Valid early review and no test evidence to judge?"}
+     C -->|"Yes"| D["Lem records the review"]
+     C -->|"No"| E["Use the usual reviewer"]
+   ```
+2. Lem uses the usual reviewer when test evidence needs judgment or the early review is missing, incomplete, invalid or stale.
+   1. The checks run again on the same commit. Only the first run has an early review.
+   2. The second run passes. Lem requires a review for that run.
+   3. Reuse requires the exact run, commit, base, attempt, required review level and range of changes, with valid answers and sources.
+   4. Lem still refuses a raw early answer as a formal review, even with no test evidence.
+   ```mermaid
+   flowchart TD
+     A{"Does the review match and pass validation?"} -->|"No"| B["Use the usual reviewer"]
+     A -->|"Yes"| C{"Test evidence to judge?"}
+     C -->|"Yes"| B
+     C -->|"No"| D["Lem can record the review"]
+   ```
+3. A review counts once, with the same rules for defects, repairs, owner decisions and the independent merge review.
+   1. A third consecutive review round finds a must-fix. Lem stops for the owner.
+   2. The session resumes. Lem keeps the same stop and round count.
+   3. The owner chooses repair. The defect still needs a fix before the pull request can show green.
+   ```mermaid
+   flowchart TD
+     A{"Third consecutive round with a must-fix?"} -->|"Yes"| B["Wait for the owner"]
+     A -->|"No"| C["Apply the usual review rules"]
+     B -->|"Repair"| D["Fix and review again"]
+     B -->|"Merge or drop"| E["Apply the owner's choice"]
+   ```
+4. The owner's rulings require a check of the failure each required agent or instruction prevents with current models. This task applies that rule to the second reviewer.
+   1. Compare real fast-track tasks with and without the second agent. Include the weekly digest example from the December 17 replay.
+   2. Report elapsed time, token use, defects, repair rounds and owner interventions with their sources.
+   3. Identify historical results, replay results and live measurements. Mark each untested effect.
+
+## Rules and their places
+
+**Only a valid early read of this run and change can supply the review after the checks.**
+
+Search: `rg -n 'early_taken|review_early|early_brief|review_brief\.made|early-answer|land read' src tests skills/lem`.
+
+- Task 1, under `src/lem/`: `app/landing/early_brief.py:read_of` gives the early inputs. `model/landing/early.py:track` checks the track. `model/landing/early_taken.py:run_of, counts` and `app/landing/review_early.py:taken` match the run. `app/landing/review_brief.py:made` has the current topics, range and proof. `app/landing/review.py:briefed` takes the decision after Jev. `app/landing/review_answer.py:active` refuses a raw answer. `model/landing/review.py:decide` validates the formal answer.
+- Task 2, `skills/lem/prompts/review.md`, “An early read” and the brief with `early`, and `skills/lem/stages/land.md`, steps 4 and 5, produce the answer and follow the result.
+
+**Both ways to record the review count the round once and give the same next step.**
+
+Search: `rg -n 'review\.run\(|review_changes\.|review_stop\.|matching_report|review_files\.report|review_run\.stop|review\.holds|land read' src tests skills/lem`.
+
+- Task 1, under `src/lem/`: `cli/land/read.py:run` gives the thread link. `app/landing/step.py:held` checks the due step under the lock. In `app/landing/`, `review.py:run, taken, kept, stopped`, `review_answer.py:published`, `review_changes.py:started, recorded`, `review_stop.py:diffed, said` and `step_reply.py:finished` keep the answer and tell the session what comes next.
+- Task 1 checks the readers. `model/landing/review_run.py:stop` counts archived rounds too. `model/landing/phases.py` takes the stop before a repair and requires a merge read on the proposal. `app/landing/review_files.py:matching_report` finds the Markdown by the accepted JSON for `merge_facts.py:review_texts_of`, `review_repair.py` and `addons/inbox/stop_parts.py`.
+- Task 2, `skills/lem/stages/land.md`, step 5, acts on either result. `skills/lem/stages/land-repair.md`, step 5, takes a refusal from Jev.
+
+## Tasks
+
+1. **Record the independent review when its only work left is the copy** (criteria 1–3). Tests first. The command, its files and its next step show the result on the base. Use the landing unit cases around `tests/unit/landing/test_early_work_of_its_run.py`. Check the weekly digest's should, a bad answer or changed topic that would reach a reviewer as usable work today, and the third must-fix across starts. Keep the existing run, repair list and removed test cases meaningful when their fixture writes only JSON. Change the eligibility, dispatch and record sites of task 1 above. Use the ordinary review files and the ordinary decision and stop.
+2. **Have the session start a reviewer only when the command requests one** (criteria 1–3). Tests after. The stage text follows the command's result, and its test is a real task (AGENTS.md). In the task 2 paths above, give the early reader the first line to write. Tell the session to take a recorded result, including its stop, exactly as after `--record`. Keep the instructions for a reviewer who has proof to judge, a whole change to read or an older app's brief. The weekly digest task showed the need.
+
+## Decisions
+
+- D1. Decide inside the due `read` step, after `jev_items.asked`. Match the passed check's run, tip and base, the task, attempt, floor, current range and topics against the early brief. A new topic during the checks needs a fresh read even when the floor stays the same. A conflict resolution, a later test read and a standard task take their own paths. The base of the run and the merge base of the diff have different jobs (`propose_seen.span`). Decision 7 keeps the coverage of an accepted review (`review_cover.covers`).
+- D2. Take the JSON and Markdown of that run together. Check the first line's run, tip and full range, and require a report after it. The December 17 sample has plain values and values in backticks. Decode the answer strictly after removal of only the verified run key. Require sources, empty early proof and a complete answer, including the list of must-fix defects. Give unusable work to nobody (`early: null`). A reviewer judges any actual proof and may take valid early work as today. For empty proof only, apply `review.decide` to the exact formal bytes before publication. Keep the refusal of raw submissions from criterion 5 of `docs/plans/2026-12-12-first-read-starts-with-the-checks.md`.
+- D3. Put the early report under its source and run in `reviews/review-N.md`. The adjacent JSON must match the bytes Lem accepts. Keep retries safe after a partial write. Write the automatic span and round together at the revision after Jev. A separate start would advance that revision before `Context.write` records the round. Return the ordinary recorded result and next step. Only a brief calls for a reviewer. This saves one agent on a match and adds no owner action or wait.
+- D4. The base already has the owner's exact rule (`f1d092ec4`, `docs/rulings/rulings.md`, first group). For criterion 4 the lead replays the six real inputs of December 17 from the early reviewers' transcripts against the build. Compare the formal answers and findings, time the replay and report the historical review spans, tokens, repair rounds and owner interventions with their sources. Keep the evidence in the task directory. A real task and the measurements prove this criterion.
+
+## What this build cannot verify
+
+A replay measures the work after the checks on saved inputs. Live time saved, later defects and any change to the owner's work after review need new live tasks. The independent merge agent still reads each proposal.
