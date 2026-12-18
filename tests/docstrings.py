@@ -3,11 +3,11 @@
 The cap is 15 lines for a module's docstring and 5 for a class's or a function's, counted on
 `inspect.cleandoc` of its text, the blank lines inside it too. The gate reads each Python file
 the branch changes (`levels.diff_of`), at the fork in one `git cat-file --batch` process and at
-the tip from the worktree. A docstring over its cap passes when the fork's same file has one of
-its name as long or longer, or when a docstring of the fork's changed files has its text and is
-not yet claimed: each docstring of the fork lets through one of the tip. So a moved file and a
-renamed function pass, and of a function and its copy one fails; a docstring already too long
-when the gate came stays until someone cuts it.
+the tip from the worktree. A docstring over its cap passes when it claims a docstring of the
+fork's changed files, each of which lets one through, in three passes from the closest match to
+the loosest: the same file, name and text; the same text and cap; the same file and name, as
+long or longer. So a moved file and a renamed function pass, and of a function and its copy one
+fails; a docstring already too long when the gate came stays until someone cuts it.
 
 `findings` is a pure function of the fork's texts and the tip's, for a unit case; `checkout`
 runs it on the branch of a checkout, for the case of `tests/gates.py`.
@@ -23,7 +23,7 @@ from lem.adapters.git_cli_shell import own
 from levels import Unread, diff_of, git_line
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping, Sequence
+    from collections.abc import Callable, Iterator, Mapping, Sequence
     from pathlib import Path
 
 MODULE_CAP = 15
@@ -66,21 +66,19 @@ def findings(fork: Mapping[str, str], tip: Mapping[str, str]) -> list[str]:
     and a text that does not parse."""
     unread: list[str] = []
     old = _all(fork, "fork", unread)
-    over = [doc for doc in _all(tip, "tip", unread) if doc.lines > doc.cap]
+    left = [doc for doc in _all(tip, "tip", unread) if doc.lines > doc.cap]
     claimed: set[int] = set()
-    by_name: dict[tuple[str, str], list[int]] = {}
-    by_text: dict[str, list[int]] = {}
-    for index, doc in enumerate(old):
-        by_name.setdefault((doc.path, doc.name), []).append(index)
-        by_text.setdefault(doc.text, []).append(index)
-    # The fork's docstring of the same name goes first, so a copy placed above its original
-    # cannot take the original's text.
-    kept = [_claim(claimed, _as_long(old, by_name, doc)) for doc in over]
-    new = [doc for doc, held in zip(over, kept, strict=True) if not held]
+    # Each pass claims for every docstring left before the next one starts, so that a looser
+    # match never takes a fork docstring that a closer match of another docstring needs.
+    for key in PASSES:
+        keyed = _keyed(old, key)
+        left = [
+            doc
+            for doc in left
+            if not _claim(claimed, _as_long(old, keyed.get(key(doc), []), doc))
+        ]
     return unread + [
-        f"{doc.path}:{doc.name}: {doc.lines} lines, cap {doc.cap}"
-        for doc in new
-        if not _claim(claimed, by_text.get(doc.text, []))
+        f"{doc.path}:{doc.name}: {doc.lines} lines, cap {doc.cap}" for doc in left
     ]
 
 
@@ -185,17 +183,39 @@ def _held(
     return Docstring(path, name, text, len(text.splitlines()), cap)
 
 
-def _as_long(
-    old: list[Docstring], by_name: dict[tuple[str, str], list[int]], doc: Docstring
-) -> list[int]:
-    """The fork's docstrings of DOC's file and name that are as long as DOC or longer, the one
-    with DOC's text first."""
-    named = [
-        index
-        for index in by_name.get((doc.path, doc.name), [])
-        if old[index].lines >= doc.lines
-    ]
-    return sorted(named, key=lambda index: old[index].text != doc.text)
+def _same(doc: Docstring) -> tuple[str, ...]:
+    """The key of the first pass: the same file, name and text."""
+    return doc.path, doc.name, doc.text
+
+
+def _moved(doc: Docstring) -> tuple[str, ...]:
+    """The key of the second pass: the same text, in a docstring of the same cap."""
+    return doc.text, str(doc.cap)
+
+
+def _named(doc: Docstring) -> tuple[str, ...]:
+    """The key of the last pass: the same file and name, which `_as_long` holds to a docstring
+    as long or longer."""
+    return doc.path, doc.name
+
+
+# The passes of `findings`, from the closest match to the loosest.
+PASSES = (_same, _moved, _named)
+
+
+def _keyed(
+    old: list[Docstring], key: Callable[[Docstring], tuple[str, ...]]
+) -> dict[tuple[str, ...], list[int]]:
+    """The index of each of the fork's docstrings OLD under its KEY."""
+    keyed: dict[tuple[str, ...], list[int]] = {}
+    for index, doc in enumerate(old):
+        keyed.setdefault(key(doc), []).append(index)
+    return keyed
+
+
+def _as_long(old: list[Docstring], candidates: list[int], doc: Docstring) -> list[int]:
+    """The fork's docstrings of CANDIDATES that are as long as DOC or longer."""
+    return [index for index in candidates if old[index].lines >= doc.lines]
 
 
 def _claim(claimed: set[int], candidates: list[int]) -> bool:
