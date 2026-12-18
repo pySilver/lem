@@ -1,10 +1,11 @@
-"""Give both reviews the same rules and separate places for `review/sent.json`, its lock and its
-Inbox thread. Key a repository's messages by checkout and the scan's by Lem's home folder so
-their keys never meet. Keep the thread on each entry for retries.
+"""The place of a review: the folder of its `review/sent.json` and that file's lock, and its Inbox
+thread. Both reviews keep the same rules in separate places. A repository's messages are keyed by
+its checkout and the scan's by Lem's home folder, so their keys never meet. Each entry keeps its
+thread for a retry.
 
-Compare questions by checkout and proposal name (`pairs_of`). A repository's own questions need
-no checkout. Two repositories in a scan can have the same proposal name, so `words_of` gives the
-scan its label `NAME in REPOSITORY` and each place its command.
+Questions compare by checkout and proposal name (`pairs_of`), and a repository's own questions
+need no checkout. Two repositories in a scan can have the same proposal name, so `words_of` gives
+the scan its label `NAME in REPOSITORY` and each place its command.
 """
 
 from pathlib import Path

@@ -1,13 +1,14 @@
-"""Check the transcript before a waiting correction reaches Jev. The hook cannot tell who sent a
-prompt and must stay fast, so the detached worker checks it.
+"""Whether a person typed the message of a waiting correction, read in the session's transcript
+before the correction reaches Jev. The hook cannot tell who sent a prompt and must stay fast, so
+the detached worker reads it.
 
-Claude Code may write after the hook. Wait up to WAIT_SECONDS and leave out scheduled prompts,
-peer and plugin messages, notifications and Lem's first line. If the prompt never appears or an
-older file names no transcript, log the guess and let Jev judge it rather than lose the owner's
-words.
+Claude Code may write the transcript after the hook, so the worker waits up to WAIT_SECONDS.
+Scheduled prompts, peer and plugin messages, notifications and Lem's first line never reach Jev.
+A prompt that never appears, or an older file that names no transcript, is judged as the owner's
+words, and the queue's log notes the guess: the owner's words are never lost.
 
-In a Codex rollout (`adapters/codex_turns.py`), take typed turns and the owner's steer even on a
-queued turn. Leave out queued prompts and turns of unknown origin.
+In a Codex rollout (`adapters/codex_turns.py`), a typed turn is the owner's, and so is his steer
+on a queued turn. A queued prompt and a turn of unknown origin are left out.
 """
 
 import math

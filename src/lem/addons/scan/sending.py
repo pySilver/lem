@@ -1,10 +1,11 @@
-"""Send at most one message in the scan's home thread. Save the pending entry and told files under
-the home lock (`home_written.prepared`), then send outside it (`review_send.py`). Only a message
-needs the Inbox. A failed send stays pending, with a new key only for a refused attachment.
-Check a closed finding against the thread before retrying.
+"""The send of `lem scan tell`: at most one message in the scan's home thread. The pending entry
+and its told files are saved under the home lock (`home_written.prepared`), and the send runs
+outside it (`review_send.py`). Only a message needs the Inbox. A failed send stays pending, with a
+new key only for a refused attachment, and a closed finding is checked against the thread before
+a retry.
 
-Give each newly carried file its first receipt in `scan/told/RUN.json`. Then read his picks once
-to close the review this message replaced or withdrew (`scan/picks.taken`).
+Each newly carried file gets its first receipt in `scan/told/RUN.json`. Then his picks are read
+once, which closes the review this message replaced or withdrew (`scan/picks.taken`).
 """
 
 from dataclasses import dataclass

@@ -1,11 +1,11 @@
-"""Find the one sent question his reply can answer in the board's Inbox record (`records.Record`).
-The command gives it to the app, which imports no add-on. Without a thread or with two matches
-the reply proves nothing.
+"""The one sent question the owner's reply can answer, found in the board's record of the Inbox
+(`records.Record`). The command gives it to the app, which imports no add-on. With no thread, or
+with two matches, the reply proves nothing.
 
-Match a merge or his Repair by task and tip. Withdrawal removes an older read, so the review
-digest need not match. After a Repair without a note, the question of what to repair has its own
-key (`merges.repair_key`) at that tip. Match a review stop by its `blocked` row and round, and a
-breaker by its task.
+A merge, and his Repair on it, match by task and tip. A withdrawal removes an older read, so the
+review digest need not match. After a Repair with no note, the question of what to repair has its
+own key (`merges.repair_key`) at that tip. A review stop matches by its `blocked` row and round,
+and a breaker by its task.
 """
 
 from functools import partial

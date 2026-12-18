@@ -1,10 +1,10 @@
-"""Write Keep or Drop where the question points. A repository's review holds its own records lock
-already. In a scan, use the checkout and proposal name together: two repositories can have the
-same name for a finding.
+"""The write of a Keep or Drop where its question points. A repository's review holds its own
+records lock already. A scan's question names the checkout and the proposal name together: two
+repositories can have the same name for a finding.
 
-Take the checkout's lock inside the home lock, never the reverse, so the judge and the review
-can share the records without deadlock. For a checkout off the list or with no state folder,
-create nothing. Keep the answer for `review_waits.py`.
+The checkout's lock is taken inside the home lock, never the reverse, so the judge and the review
+can share the records without deadlock. A checkout off the list or with no state folder gets
+nothing made in it, and the answer is kept for `review_waits.py`.
 """
 
 from pathlib import Path

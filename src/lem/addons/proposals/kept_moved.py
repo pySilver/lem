@@ -1,13 +1,13 @@
-"""Move kept items of release 0.4.34 into `docs/backlog` so the board shows them and the judge
-still knows the owner kept them.
+"""The kept items of release 0.4.34, moved into `docs/backlog`, so that the board shows them and
+the judge still knows the owner kept them.
 
-Only a kept finding in `review/findings.json` that names its item in `.lem/state/backlog`
-counts. Skip links, missing or unrelated files and items an open task holds for its landing.
-Take the records' lock only when a move waits (`reviewer_items.held`).
+Only a kept finding in `review/findings.json` that names its item in `.lem/state/backlog` counts.
+A link, a missing or unrelated file, and an item an open task holds for its landing stay where
+they are. The move takes the records' lock only when a move waits (`reviewer_items.held`).
 
-Copy the bytes before changing the finding's path. An interrupted move recognizes its own copy
-and finishes. Leave a different file alone and say why. Keep the old copy for the release before
-and the old path in the pass's day record (`record.py`).
+The move copies the bytes before it changes the finding's path, so an interrupted move recognizes
+its own copy and finishes. A different file at the target stays, and the move says why. The old
+copy stays for the release before, and the old path in the pass's day record (`record.py`).
 """
 
 from pathlib import Path, PurePosixPath

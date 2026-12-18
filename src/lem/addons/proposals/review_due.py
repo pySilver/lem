@@ -1,12 +1,13 @@
-"""`lem proposals review`: choose what the repository owes the owner's Inbox.
+"""`lem proposals review`: what the repository's review owes the owner's Inbox now.
 
-Read his picks first (`review_picks.taken`) so a new review leaves out findings he decided. With
-no Inbox, choose from the records alone. A later refusal leaves saved picks for the next read.
+His picks are read first (`review_picks.taken`), so a new review leaves out the findings he
+decided. With no Inbox, the choice comes from the records alone. A later refusal leaves the saved
+picks for the next read.
 
-Retry a pending message before any change. Withdraw a current review with no open finding.
-Otherwise save a new or changed choice as `chosen` under the records' lock. Set aside an unsent
-choice that no longer holds. With no change, send only a retro count that has all its verdicts
-and no told file yet. Otherwise nothing is due.
+A pending message is due again before any change. A current review with no open finding is due
+for a withdrawal. Otherwise a new or changed choice is saved as `chosen` under the records' lock,
+and an unsent choice that no longer holds is set aside. With no change, only a retro's count that
+has all its verdicts and no told file yet is due. Otherwise nothing is due.
 """
 
 from typing import TYPE_CHECKING, Literal

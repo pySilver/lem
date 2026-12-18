@@ -1,11 +1,13 @@
-"""`lem scan review`: choose what the home thread owes the owner. Only the session with the claim
-may run it. Apply waiting answers and read his picks first so a decided finding stays out.
+"""`lem scan review`: what the home thread owes the owner's Inbox now. Only the session with the
+claim may run it. The waiting answers are written and his picks read first, so a decided finding
+stays out.
 
-Choose at most five open scan findings from listed checkouts (`home_choice.py`). Retry a pending
-message first. Withdraw a current review when none is open. Save a changed choice by checkout
-and name, else send nothing. A scan has no builder decisions to count.
+It chooses at most five open scan findings of the listed checkouts (`home_choice.py`). A pending
+message is due again first, and a current review is due for a withdrawal when none is open. A
+changed choice is saved by checkout and name; else nothing is due. A scan has no builder
+decisions to count.
 
-Write `review/sent.json` under the home lock, outside the scan folder. The choice reads
+It writes `review/sent.json` under the home lock, outside the scan folder. The choice reads the
 repositories without their locks. A pick takes the home lock before the checkout's.
 """
 

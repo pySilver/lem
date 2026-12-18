@@ -1,11 +1,11 @@
-"""Keep each finding's harm, reasons and review state in `review/findings.json`, by proposal name
-(`names.name_of`). Record the owner's `MESSAGE/KEY` for Keep or Drop, the kept item's path and
-title even after it goes, and `again` for a return after its work lands.
+"""`review/findings.json`: each finding's harm, reasons and review state, by its proposal's name
+(`names.name_of`). It records the owner's `MESSAGE/KEY` for Keep or Drop, the kept item's path and
+title even after the item goes, and `again` for a return after its work lands.
 
-The day record decides whether a pass stands. Ask only an open finding with a pass and no drop.
-The caller holds `reviewer_items.held` and writes findings first. Skip a finding whose pass
-never reached the day record: a retry writes it again. Older passes without a finding get no
-question. The release before finds kept items by name in the reviewer's folder
+The day record decides whether a pass stands, so only an open finding with a pass and no drop is
+asked. The caller holds `reviewer_items.held`, and a verdict writes the findings first. A finding
+whose pass never reached the day record is read past: a retry writes it again. An older pass with
+no finding gets no question. The release before finds kept items by name in the reviewer's folder
 (`review_keep.py`).
 """
 

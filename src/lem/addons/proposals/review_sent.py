@@ -1,15 +1,15 @@
-"""Keep one numbered sequence of reviews, counts and withdrawals in each place's `review/sent.json`
-(`review_place.py`). The caller holds `reviewer_items.held`. A random folder id keeps keys
+"""`review/sent.json` of each place (`review_place.py`): its reviews, counts and withdrawals in one
+numbered sequence. The caller holds `reviewer_items.held`. A random folder id keeps the keys
 distinct even when a new folder starts again at one.
 
-Save the thread, body and key before sending so `message_of` can retry a pending entry
-unchanged. Answer the last message to reach even an archived thread. Check a pending review
-against the Inbox first if a finding closed meanwhile (`review_send.found`).
+The thread, body and key are saved before the send, so `message_of` sends a pending entry again
+unchanged. Each message answers the last one, which reaches even an archived thread. A pending
+review whose finding closed meanwhile is checked against the Inbox first (`review_send.found`).
 
-Keep the same choice on the same day or set an obsolete choice aside. At receipt `went` replaces
-or withdraws the current review in the same write. A count leaves it current. Pair each scan
-finding with its checkout to tell like names apart. Keep picks on their questions and stop
-reading a replaced or withdrawn review after its last read (`review_picks.py`).
+The same choice on the same day stays, and an obsolete choice is set aside. At the receipt, `went`
+replaces or withdraws the current review in the same write; a count leaves it current. Each scan
+finding is paired with its checkout to tell like names apart. A pick stays on its question, and a
+replaced or withdrawn review is read no more after its last read (`review_picks.py`).
 """
 
 import secrets

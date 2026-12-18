@@ -1,13 +1,15 @@
-"""Build one message for a repository's review or the scan's home thread. Answer the last message
-by `reply_to` so even an archived thread keeps its questions and the Inbox accepts their
+"""The one message of a repository's review or of the scan's home thread. It answers the last
+message by `reply_to`, so even an archived thread keeps its questions and the Inbox accepts their
 replacements.
 
-Ask Keep or Drop for each choice. Put the date in the prompt so an old card says which review
-replaced it. Link each repeated finding by `Replaces: MESSAGE/KEY` and the other old questions
-from the first new one. Use `NAME in REPOSITORY` throughout a scan: names alone can coincide.
+Each chosen finding gets a Keep or Drop question. Its prompt holds the date, so an old card says
+which review replaced it. A repeated finding links its old question by `Replaces: MESSAGE/KEY`,
+and the first new question links the other old ones. A scan says `NAME in REPOSITORY` throughout:
+names alone can coincide.
 
-Link the attached told files and explainer. Include the retro's count, alone if the choice
-stands. A withdrawal names the old message in `supersedes` to close its cards.
+The message links the told files and the explainer it attaches. It carries the retro's count,
+alone when the choice stands. A withdrawal names the old message in `supersedes`, which closes its
+cards.
 """
 
 from typing import TYPE_CHECKING

@@ -1,14 +1,14 @@
-"""Move a talk's lines and criteria to the Inbox while the owner is away. Go first in the
-workspace's pass so the look cannot spend the move's time. Report a failed move even when the
-Inbox is down. `asks.one` covers tasks with no live session.
+"""The move of a talk's lines and criteria to the Inbox while the owner is away. It goes first in
+the workspace's pass, so the look cannot spend the move's time, and it reports a failed move even
+when the Inbox is down. `asks.one` covers a task with no live session.
 
-Move only a talk this Mac shows: another Mac may have the owner in front of it. Freeze one ask
-and retry with its key. Until the receipt arrives the questions stay in the session. Withdraw an
-unsent move when he returns or nothing waits. Recover a lost receipt before withdrawal
-(`moved.held_back`).
+Only a talk this Mac shows moves: another Mac may have the owner in front of it. One ask is frozen
+and sent again with its key, and until its receipt the questions stay in the session. An unsent
+move is withdrawn when he is back or nothing waits, and a moved ask withdrawn before its receipt
+is sent again with its key (`moved.held_back`).
 
-After receipt, retry page stops and withdrawals while due. Wake the session once even if no page
-ran. A missed wake gets no retry.
+After the receipt, page stops and withdrawals run again while due. The session gets one wake even
+when no page ran, and a missed wake gets no retry.
 """
 
 import time

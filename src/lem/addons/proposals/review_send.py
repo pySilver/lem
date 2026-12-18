@@ -1,14 +1,15 @@
-"""Send a pending review entry outside the lock. Rebuild the message from the entry alone so the
-same key recovers a lost reply. Only a refused attachment changes the message and key
-(`review_missing.py`).
+"""The send of a pending review entry, outside the lock. The message is made again from the entry
+alone, so the same key recovers a lost reply. Only a refused attachment changes the message and
+its key (`review_missing.py`).
 
-If the owner decided a finding meanwhile, look in the thread for the same body and parent before
-retrying. Recover a match with its question keys in order and fail on a different count.
-Otherwise set the entry aside and refuse with `review-set-aside` so no decided finding goes out.
+When the owner decided a finding meanwhile, the tell looks in the thread for the same body and
+parent before a retry. A match is recovered with its question keys in order, and a different count
+fails. Without a match, the entry is set aside and the tell refused with `review-set-aside`, so no
+decided finding goes out.
 
-Under the place's lock mark the entry sent and the old review replaced or withdrawn
-(`review_sent.went`). Give each new told file a receipt for its first message. Keep the receipts
-of an earlier or concurrent send.
+Under the place's lock, the entry is marked sent and the old review replaced or withdrawn
+(`review_sent.went`). Each new told file gets a receipt for its first message, and the receipts of
+an earlier or concurrent send stay.
 """
 
 from dataclasses import dataclass

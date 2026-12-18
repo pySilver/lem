@@ -1,12 +1,13 @@
-"""Keep each send in `told/KIND-DAY-N.md` and its receipt beside it, outside folders where
-`days.every` reads every JSON file as a day. Number sends because another run can add to a day.
+"""The files of a told send, `told/KIND-DAY-N.md` and its receipt beside it, outside the folders
+where `days.every` reads every JSON file as a day. `N` numbers the sends, since another run can
+add to a day.
 
-Write the Markdown once before sending so the owner's notes keep their line numbers. Quote every
-line from a proposal or reviewer. Only Lem makes headings, so a note belongs to the nearest
-proposal heading at or above it, and none on the title.
+The Markdown is written once, before the send, so the owner's notes keep their line numbers.
+Every line from a proposal or the reviewer goes in as a quote. Only Lem makes headings, so a note
+belongs to the nearest proposal heading at or above it, and a note on the title to none.
 
-Above the proposals name each empty run and each retro count by its moment so each goes once. A
-file with only those lines names no proposal.
+Above the proposals, a line names each empty run and each retro count by its moment, so each goes
+once. A file with only those lines names no proposal.
 """
 
 import datetime as dt

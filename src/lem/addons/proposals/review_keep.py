@@ -1,10 +1,11 @@
-"""Apply one Keep or Drop under `reviewer_items.held`. Keep writes one backlog item and starts no
-task. Copy its bytes to `.lem/state/backlog` for the release before. If either path holds
-another file, name it and write neither. Drop records his no in the day record for the judge.
+"""The writes of one Keep or Drop, under `reviewer_items.held`. A Keep writes one backlog item and
+starts no task, and copies its bytes to `.lem/state/backlog` for the release before. When either
+path holds another file, the Keep names it and writes neither. A Drop records his no in the day
+record for the judge.
 
-Write the finding's state and `MESSAGE/KEY` first, then the item and copy or the drop. The
-caller saves the pick last in `review/sent.json`. Only that same pick may finish a closed
-finding after an interruption. Give the reason for each other pick not taken.
+The finding's state and `MESSAGE/KEY` go first, then the item and its copy, or the drop. The
+caller saves the pick last in `review/sent.json`, so only that same pick may finish a closed
+finding after an interruption. Each other pick is not taken, and the functions give the reason.
 """
 
 from pathlib import Path

@@ -1,10 +1,11 @@
-"""Apply each Keep or Drop in the checkout the home question names
-(`addons/proposals/review_picks.py`). A name alone could put the item in another repository.
+"""The owner's picks on the scan's home review: each Keep or Drop is written in the checkout its
+question names (`addons/proposals/review_picks.py`), since a name alone could put the item in
+another repository.
 
-Save a pick for a checkout off the list or without a state folder. As soon as it reads again,
-`review_waits.py` takes the answer from `review/sent.json` alone. The board can thus call
-`waited` even with the Inbox down. With a live Inbox `taken` reads the home thread too. Without
-the home record neither has work.
+A pick for a checkout off the list or with no state folder is saved. Once that checkout reads
+again, `review_waits.py` takes the answer from `review/sent.json` alone, so the board can call
+`waited` even with the Inbox down. With a live Inbox, `taken` reads the home thread too. Without
+the home record, neither has work.
 """
 
 from typing import TYPE_CHECKING

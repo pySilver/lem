@@ -1,11 +1,12 @@
-"""Check the explainer before a review goes. Read HTML entities and join spaces. Require each
-finding's whole name and none left out earlier. A digit after the number belongs to it. Match a
-scan's whole `NAME in REPOSITORY`, allowing a final period only at a sentence end.
+"""The checks of the explainer page before a review goes, and their refusals. The page is read with
+its HTML entities read and its spaces joined. It names each finding's whole name, and none a tell
+left out earlier; a digit after the number belongs to it. A scan's `NAME in REPOSITORY` counts
+whole, with a final period only at a sentence's end.
 
-At send time drop choices no longer open and keep the omissions in `review/sent.json`. Ask for a
-new page for the rest. Set the review aside if none remain or the remaining pairs already stand
-(`review_sent.Asking.pair`), so no review replaces itself. Give the next command for its place
-(`review_place.words_of`).
+At the send, the choices no longer open drop out, and `review/sent.json` keeps the omissions. The
+rest needs a new page. The review is set aside when none remain or the remaining pairs already
+stand (`review_sent.Asking.pair`), so no review replaces itself. Each refusal gives the next
+command of its place (`review_place.words_of`).
 """
 
 import html
