@@ -117,7 +117,8 @@ Check [Settings](settings.md#branch) to see who merges when one model family mad
 ## A merge that is yours
 
 Read [the merge review](merge.md#the-merge-review). Choose **Merge** to approve the commit in the question.
-For a [repair](merge.md#repair-it), choose **Repair** and say what to change in a note.
+Choose **Repair** to send the fix the question shows, with an optional note.
+Without a fix, [say what to change](merge.md#repair-it) in a note.
 Choose **Not now** to leave the pull request open.
 If Lem asks again for a new commit, the page opens with what changed since your last look.
 For each change, you see the commit and the reason, such as a review finding or your repair request.
@@ -167,8 +168,11 @@ Commit or remove them, then tell Lem again.
 
 If three consecutive review rounds each leave a must-fix, choose one answer.
 The round that reads your [repair at the merge](merge.md#repair-it) counts too.
+The question shows each open must-fix with its risk and fix.
+Lem recommends **Repair** if each must-fix has a fix that keeps the approved criteria.
 
-- **Repair** permits one more repair and review.
+- **Repair** sends the fixes and your optional note to one builder. One more review round follows.
+  If the builder makes no commit, the question comes back with its reason.
 - **Merge** puts the open findings in the backlog and approves the merge for the reasons you see.
   If the merge agent agrees and the approval stands, Lem merges without another question.
 - **Drop** ends the task. Close any open pull request yourself.

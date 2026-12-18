@@ -60,11 +60,14 @@ The merged pull request shows your words and the time.
 ## Repair it
 
 When the merge is yours, you can ask for a repair of the commit in the merge question.
+A call can show what failed, the risk, a fix and a recommendation.
+If only you can judge the problem, such as how a page looks, the call shows **Check:** in place of a fix.
 
-- In the Inbox, answer **Repair** with a note that says what to change.
-- In the task’s session, type a full sentence. For example, “repair it: the map shows two copies of the legend.”
+- In the Inbox, answer **Repair**. If the question shows a fix, a note is optional.
+- In the task’s session, type “repair”, or a full sentence such as “repair it: the map shows two copies of the legend.”
 
-The builder gets only your words. Lem ignores earlier requests, messages from agents and comments on the pull request.
+The builder gets the fix with your note, or only your words. Lem ignores earlier requests and comments on the pull request.
+A change to an approved criterion still waits for your yes.
 
 One builder makes the repair. Until it ends, Lem blocks the merge even if you select **Merge**.
 This also applies if you or the merge agent already approved the commit. **Waits for you** hides the merge rows.
@@ -76,8 +79,9 @@ With no must-fix, Lem proposes the pull request again and a fresh merge agent re
 A must-fix goes to a builder, and another round reads the fix.
 The round of your repair counts toward [the review’s stop](when-lem-needs-you.md#the-reviews-stop).
 
-- **Repair with no note**. Lem asks in the task’s thread what to change. **Waits for you** shows
+- **Repair with no note and no fix**. Lem asks in the task’s thread what to change. **Waits for you** shows
   “Say what your repair of the pull request should change.” Answer there or in the session.
+- **An older question**. If a newer merge review replaced it, nothing starts. The thread links the new question.
 - **No commit**. The merge question comes again with “Lem asks again, since the repair ‘…’ made
   no commit” and the builder’s reason.
 
