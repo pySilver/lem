@@ -1,13 +1,15 @@
 """The lines of a Python test file that a trim may remove (`trim_lines.py`): the named test
-whole, from its decorators to its last line, with the blank lines around it; or, for a case
-that stands under two criteria, only the named check, the one statement in the test whose
-first line is `OutOfReach.check` and that holds no assertion. A test is a function `test*`
-at the top of the file or in a class there. What only the trimmed test used is
-`trim_names.py`'s.
+whole, from its decorators to its last line, with the blank lines around it; for a case that
+stands under two criteria, only the named check, the one statement in the test whose first
+line is `OutOfReach.check` and that holds no assertion; or, for an entry `test_x[ID]`, only
+the lines of that row of the table test (`trim_rows.py`). A test is a function `test*` at the
+top of the file or in a class there. What only the trimmed test used is `trim_names.py`'s.
 """
 
 import ast
 from typing import TYPE_CHECKING
+
+from lem.model.landing import trim_rows
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -51,7 +53,8 @@ def kept_part(part: str) -> bool:
 
 def parts_of(test: str) -> tuple[str | None, str]:
     """The class and the function a test's name gives (`test_x`, `Case::test_x[a]`,
-    `Case.test_x`, `tests/x.py::test_x`); the class is None when it names none."""
+    `Case.test_x`, `tests/x.py::test_x`); the class is None when it names none. The row of
+    `[a]` is `trim_rows.row_of`'s."""
     bare = test.partition("[")[0]
     parts = list(filter(kept_part, bare.split("::")))
     if len(parts) == 1:
@@ -70,7 +73,8 @@ def in_class(places: list[Place], owner: str | None, name: str) -> list[Test]:
 
 def found(places: list[Place], test: str) -> Test | None:
     """The one test of the file that `test` names, in its class when the file has that class,
-    else at the top of the file; None when it names none or two."""
+    else at the top of the file, the test that holds the row of a row entry; None when it
+    names none or two."""
     owner, name = parts_of(test)
     owned = in_class(places, owner, name) if owner else []
     chosen = owned or in_class(places, None, name)
@@ -133,10 +137,15 @@ def check_block(rows: Rows, node: Test, check: str) -> Block | None:
 
 def entry_block(rows: Rows, places: list[Place], entry: OutOfReach) -> Blocks | None:
     """The block of one entry and the blank lines that may go beside it; None when the entry
-    names no test of the file, or no check of it."""
+    names no test of the file, no check of it, or no row of it (a row entry with a check
+    names none)."""
     node = found(places, entry.test)
     if node is None:
         return None
+    row = trim_rows.row_of(entry.test)
+    if row is not None:
+        lines_of = None if entry.check else trim_rows.row_block(rows, node, row)
+        return None if lines_of is None else ((lines_of,), frozenset())
     if entry.check is not None:
         block = check_block(rows, node, entry.check)
         return None if block is None else ((block,), frozenset())
@@ -161,8 +170,8 @@ def blocks_of(
 
 
 def all_named(places: list[Place], named: Iterable[OutOfReach]) -> bool:
-    """Whether the file holds tests, and the entries name each one whole."""
-    entire = [one.test for one in named if one.check is None]
+    """Whether the file holds tests, and the entries name each one whole: never by a row."""
+    entire = [one.test for one in named if trim_rows.whole(one)]
     whole = {found(places, test) for test in entire}
     left = [node for _, node in places if node not in whole]
     return bool(places) and not left

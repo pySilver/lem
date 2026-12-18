@@ -57,8 +57,9 @@ class Judged(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 class Reach(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """A test the branch adds out of reach of the topics and the compatibility rule: its
-    criterion's number, its file, its name, and for a case under two criteria the first line
-    of this criterion's check in it (`records.OutOfReach`)."""
+    criterion's number, its file, its name (`test_x`, or `test_x[ID]` for one row of a table
+    test), and for a case under two criteria the first line of this criterion's check in it
+    (`records.OutOfReach`)."""
 
     criterion: Annotated[int, msgspec.Meta(ge=1)]
     path: Line = msgspec.field(name="file")

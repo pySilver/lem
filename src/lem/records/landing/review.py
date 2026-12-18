@@ -58,9 +58,9 @@ class Counts(Frozen, frozen=True, kw_only=True):
 class OutOfReach(Frozen, frozen=True, kw_only=True):
     """A test the branch adds for a criterion that reaches no topic and no compatibility rule,
     which the repair deletes (`prompts/review.md`): the criterion's number, the test's file
-    (`path`, the key `file`) and its name (`test_x`, `Case::test_x`); and for a case that
-    stands under two criteria, the check of this one inside it (`check`, the first line of its
-    statement as the file has it), which the repair removes alone."""
+    (`path`, the key `file`), its name (`test_x`, `Case::test_x`, or `test_x[ID]` for one row of
+    a table test); and for a case under two criteria the check of this one inside it (`check`,
+    the first line of its statement as the file has it), which the repair removes alone."""
 
     criterion: int
     path: str = msgspec.field(name="file")
