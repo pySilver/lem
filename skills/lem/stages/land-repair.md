@@ -120,8 +120,9 @@ owner's decision only.
   while it is missing. Then run `lem land next SLUG`: it names the checks after a commit, and then
   the read, which does not ask Jev about that line or item a second time. The same lines reach the
   review as `seen` in its inputs. A `report.md` whose code block never closes stops the read
-  (`report-fence`): close the fence, then run the read again. After either refusal, take the
-  read's answer by step 5 of `stages/land.md`, the record or the brief.
+  (`report-fence`): close the fence, then run the read again (Lem keeps an earlier
+  `--limited`). After either refusal, take the read's answer by step 5 of `stages/land.md`, the
+  record or the brief.
 - *a must-fix*: when `next` names `read` again because the last review left a must-fix, or names
   `review-fix` after the owner answered Repair, the next read waits for the fix. After Repair,
   take the report from `next.paths`, which can name an archive. If Lem gives no report, put the

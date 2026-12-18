@@ -44,6 +44,14 @@ def restarted(entry: object) -> bool:
     )
 
 
+def limited(record: Record, *, now: Moment) -> Record:
+    """The record with the session's word that the task limits the review, kept once: each
+    later read of the task gives a valid early review to a reviewer (`review.limits`)."""
+    if (record.landing or Landing()).review_limited is not None:
+        return record
+    return changes.landing(record, review_limited=now)
+
+
 def current_run(record: Record, run: str) -> bool:
     """A start-over after this run retires its early read. Journal order breaks time ties."""
     for entry in reversed(record.journal):

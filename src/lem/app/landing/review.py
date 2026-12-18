@@ -1,7 +1,8 @@
 """The due review under the landing's step lock.
 
 After Jev's read, a valid independent read of the run that passed can supply the review.
-When there is proof to judge, or the session says the task limits the review (`limited`),
+When there is proof to judge, or the session said once that the task limits the review
+(`--limited`, kept as `Landing.review_limited` before any check of the read can refuse it),
 the brief gives the agent that read. A missing or invalid read
 leaves the agent the whole change. Only a brief asks for an agent.
 
@@ -10,6 +11,7 @@ keeps. The write of the round puts the stop's hold too when it is due. Then the 
 writes the diff and gives the session the stop's line with the address of the task's thread.
 """
 
+import dataclasses
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -31,6 +33,7 @@ from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
 from lem.model.landing import review, review_due
 from lem.records.base import Frozen
+from lem.records.landing.record import Landing
 from lem.settings.load import team_of
 
 # The review's instruction, which a feature's brief names in its own place (`review_feature.py`).
@@ -42,6 +45,7 @@ if TYPE_CHECKING:
     from lem.app.landing import frame
     from lem.model.landing.careful import Edits
     from lem.records.landing.review import Reviewed
+    from lem.records.record import Record
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -63,10 +67,27 @@ def known(context: frame.Context) -> tuple[review_facts.Gathered, review_due.Fac
     return found, review_facts.facts(context, found)
 
 
-def briefed(context: frame.Context, *, limited: bool = False) -> Briefed | Reviewed:
+def bound(record: Record) -> bool:
+    """Whether the session said that the task limits the review (`limits`)."""
+    return (record.landing or Landing()).review_limited is not None
+
+
+def limits(context: frame.Context, *, limited: bool) -> frame.Context:
+    """The context with the session's word `limited` kept in the task's record the first
+    time, before any check of the read can refuse it, so that each later read of the task
+    keeps the limit, also the bare `lem land read SLUG` that Lem prints."""
+    if not limited or bound(context.record):
+        return context
+    record = context.write(
+        context.record, partial(review_changes.limited, now=context.world.now)
+    )
+    return dataclasses.replace(context, record=record)
+
+
+def briefed(context: frame.Context) -> Briefed | Reviewed:
     """Record the early review or ask for the work that remains after the checks.
 
-    Only the session knows the task's review limits. When it says they bind (`limited`),
+    Only the session knows the task's review limits. When it said they bind (`bound`),
     a valid early review goes to the reviewer, which checks it against them, and Lem
     records none itself.
     """
@@ -77,7 +98,7 @@ def briefed(context: frame.Context, *, limited: bool = False) -> Briefed | Revie
     )
     pair = review_early.taken(context, brief, facts)
     if pair is not None:
-        if not brief.inputs.proof and not limited:
+        if not brief.inputs.proof and not bound(context.record):
             return recorded(context, pair.answer, found, facts, report=pair.marked())
         brief = msgspec.structs.replace(brief, early=pair.source)
     return requested(context, brief, found)
@@ -176,14 +197,12 @@ def run(
     limited: bool = False,
 ) -> Envelope:
     """`lem land read SLUG [--record FILE] [--limited]`, with the board's address `link` of
-    the task's thread for the line of a stop. `limited` changes only a brief: a record is
-    decided the same way with it or without it."""
-    with held(folder, slug, "read") as context:
-        made = (
-            briefed(context, limited=limited)
-            if path is None
-            else taken(context, path=path)
-        )
+    the task's thread for the line of a stop. `limited` is kept for each later read of the
+    task (`limits`), and it changes only a brief: a record is decided the same way with it or
+    without it."""
+    with held(folder, slug, "read") as opened:
+        context = limits(opened, limited=limited)
+        made = briefed(context) if path is None else taken(context, path=path)
         envelope = finished(context, "read", made)
     if isinstance(made, Briefed):
         return answering(slug, envelope, made)

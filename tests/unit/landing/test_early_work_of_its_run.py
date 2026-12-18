@@ -643,6 +643,29 @@ def test_a_limited_review_gives_a_valid_early_read_to_a_reviewer(
     assert names_answer(brief["early"], passed.run), brief["early"]
 
 
+def test_a_bare_read_after_a_refused_limited_read_keeps_the_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    place = shop(tmp_path, monkeypatch, capsys)
+    [passed] = digest(place)
+    report = place.folder / "report.md"
+    report.write_text("## Seen, not filed\n\n```\nopen fence\n", encoding="utf-8")
+
+    refused = place.lem("land", "read", SLUG, "--limited")
+    assert (refused["code"], refused["refusal"]["code"]) == (1, "report-fence"), refused
+    report.unlink()
+
+    told = place.lem("land", "read", SLUG)
+    assert told["code"] == 0, told
+    assert (told["next"]["do"], told["next"].get("job")) == ("spawn", "review"), told
+    record = place.record()
+    assert record.landing is not None and not record.landing.reviews
+    brief = json.loads(
+        (place.folder / told["result"]["path"]).read_text(encoding="utf-8")
+    )
+    assert names_answer(brief["early"], passed.run), brief["early"]
+
+
 @pytest.mark.parametrize(
     ("decision", "complete"),
     [

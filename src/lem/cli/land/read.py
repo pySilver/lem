@@ -3,8 +3,9 @@
     lem land read SLUG [--record FILE] [--limited]
 
 The step `land-review` builds it (`app/landing/review.py`). `--limited` is the session's word
-that the task limits the review: Lem then records no early review itself and gives the brief
-to a reviewer, which checks the early answer against the limits.
+that the task limits the review: Lem keeps it in the task's record, and at this read and each
+later one of the task, a bare one too, records no early review itself and gives the brief to a
+reviewer, which checks the early answer against the limits.
 """
 
 from typing import TYPE_CHECKING
@@ -48,8 +49,8 @@ COMMAND = click.Command(
             ["--limited"],
             is_flag=True,
             help=(
-                "the task limits the review: a reviewer checks the early read against the "
-                "limits, and Lem records none itself"
+                "the task limits the review: from this read on, a reviewer checks the early "
+                "read against the limits, and Lem records none itself"
             ),
         ),
     ],

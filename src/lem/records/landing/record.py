@@ -136,7 +136,11 @@ class Landing(Frozen, frozen=True, kw_only=True):
     next approval ranks by its own moment); `repairs` keeps each repair of the owner's at the
     merge call, oldest first, which no new round and no start over clears
     (`model/landing/owner_repair.py`; a key Lem 0.4.33 reads past, and none in a record it
-    wrote)."""
+    wrote); `review_limited` is the moment of the session's first word that the task limits the
+    review (`lem land read SLUG --limited`), by which each later read of the task, a bare one
+    too, gives a valid early review to a reviewer and records none itself
+    (`app/landing/review.py:limits`); nothing clears it (a key Lem 0.4.34 reads past, and none
+    in a record it wrote)."""
 
     round: int = 1
     relands: int = 0
@@ -173,3 +177,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     base_broken: tuple[BaseBroken, ...] = ()
     first_approval: Moment | None = None
     repairs: tuple[OwnerRepair, ...] = ()
+    review_limited: Moment | None = None

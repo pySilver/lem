@@ -241,9 +241,10 @@ last run that passed.
    the newest stop of the server's run of the front: the request then goes on to `propose`, not
    green, and its first lines say why.
 
-   Run `lem land read SLUG`, and `lem land read SLUG --limited` when the task limits the review
-   (`Review limits:`, below): Lem then records no early answer itself and gives a brief. Take its
-   answer:
+   Run `lem land read SLUG`. When the task limits the review (`Review limits:`, below), run the
+   first read as `lem land read SLUG --limited`, also where `next` or a refusal's fix names the
+   bare command. Lem keeps that word for the task: at that read and each later one, it records no
+   early answer itself and gives a brief. Take the read's answer:
    - A refusal `jev-over` or `report-fence`: follow step 5 of `stages/land-repair.md`.
    - A recorded review (`result.of` is `change`): Lem took the early read and wrote
      `reviews/review-N.md` and `reviews/review-N.json` for `result.attempt` N. Start no reviewer
