@@ -7,8 +7,8 @@ project loads no install. Quote for sh, zsh and fish. Claude Code chooses when t
 prefix. The first prompt stays whole for `claude_transcript.LAUNCH` (Claude Code 2.1.346 probe,
 2026-12-11).
 
-The launch and `lem doctor` refuse below `FLOOR`: a version without either flag would close the
-pane at once.
+The launch and `lem doctor` refuse below `FLOOR`: a version that lacks one of the two flags
+would close the pane at once.
 """
 
 import re

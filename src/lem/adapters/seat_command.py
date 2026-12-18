@@ -118,7 +118,7 @@ def claude(seat: Seat, access: Access) -> list[str]:
 
 
 def claude_reach(access: Access) -> list[str]:
-    """Restrict readers to file reads (`claude_reader`). Keep a worker's default tools and
+    """Give a reader no tool that writes (`claude_reader`). Keep a worker's default tools and
     settings so its skills, hooks and the owner's rules apply. Its sandbox writes the worktree,
     shared git folder and task folder from `--add-dir` (Claude Code sandboxing docs, read
     2026-12-11).
