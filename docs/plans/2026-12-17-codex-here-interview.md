@@ -1,5 +1,9 @@
 # A Codex thread takes the shape of a task on `here`
 
+Status: dropped as a task of its own. Tasks 1, 2 and 4 were built on `fix/codex-here-interview`
+(up to `c19d5394c`), which `docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md` merged and
+joined (task 1 there); task 3, the live check, is task 4 there.
+
 careful: yes. The owner called the task careful (2026-12-17T21:18:25Z), and the plan reaches two of
 his topics: "A decision that is the owner's is taken without him" (task 2 changes which session's
 typed words prove his yes to the criteria) and "A task's record is lost or wrong" (task 1 writes the

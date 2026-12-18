@@ -1,5 +1,10 @@
 # Codex in the brainstorm's seat
 
+Status: dropped as a task of its own. Tasks 1 to 4 were built on `fix/codex-brainstorm-seat` (up
+to `a04a48bc0`), which `docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md` merged and
+joined (task 1 there): there the companion proves only the brainstorm's pick, the ways he refused
+and its own asks, and task 4 there runs the Codex companion live.
+
 careful: yes, because the owner called the task careful before its plan, and the change reaches
 two of his topics: a settings value (the brainstorm's seat and its fallback now take a second
 agent) and an owner's decision without proof (his pick in a Codex companion is proved from the
