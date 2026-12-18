@@ -1,5 +1,4 @@
-"""`tasks/SLUG/sessions.jsonl`: the sessions of a task, one framed line each (the design's
-part 3).
+"""`tasks/SLUG/sessions.jsonl`: the sessions of a task, one framed line each.
 
 The `session-start` hook writes a line for each start of a task's session (`lem.hooks.session`),
 and `lem session open SLUG --why here` one for the owner's own session, which started before the
