@@ -1,17 +1,17 @@
-"""The PATH a Codex agent searches for `lem`. A hook gets the process's own environment.
-The shell tool applies `shell_environment_policy` and starts the user's shell, whose login
-files can change PATH again (codex-cli rust-v0.176.1, read through ctx7 on 2026-12-11).
-On a Mac mini the hook found Homebrew's `lem` and the shell the checkout's (codex-cli
-0.177.1, 2026-12-11). So the hook starts the shell as Codex does and reads its PATH.
+"""The PATH a Codex agent searches for `lem`. A hook gets the process's own environment, while
+the shell tool applies `shell_environment_policy` and starts the user's shell, whose login files
+can change PATH again (codex-cli rust-v0.176.1, read through ctx7 on 2026-12-11). On a Mac mini
+the hook found Homebrew's `lem` and the shell the checkout's (codex-cli 0.177.1, 2026-12-11).
+So the hook starts the shell as Codex does and reads its PATH.
 
-Apply the system, user, project and managed settings in order. Only a trusted project's
-files may give the shell variables: check the folder, project root and main checkout in
-that order (`decision_for_dir` in `codex-rs/config/src/loader/mod.rs`, rust-v0.176.1,
-read through ctx7 on 2026-12-12). The hook can run even in an untrusted clone.
+The system, user, project and managed settings apply in that order. Only a trusted project's
+files may give the shell variables, and the trust of the folder, the project's root and the main
+checkout decides in that order (`decision_for_dir` in `codex-rs/config/src/loader/mod.rs`,
+rust-v0.176.1, read through ctx7 on 2026-12-12). The hook can run even in an untrusted clone.
 
-Return None for a policy we cannot follow, a profile, custom project markers, a failed
-read or a shell that fails, times out or prints no mark. The hook cannot see command
-line overrides or settings from a device profile or the cloud.
+The answer is None for a policy the hook cannot follow, a profile, custom project markers, a
+failed read, or a shell that fails, times out or prints no mark. The hook cannot see command line
+overrides or settings from a device profile or the cloud.
 """
 
 import os

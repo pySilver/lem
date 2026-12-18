@@ -1,14 +1,16 @@
-"""Read the team file as `settings.base.team_text` does, with the standard library alone.
-A task's branch cannot set its own fence. Origin's default names the base, which must
-name itself. Take the newer of the local and remote tips, the local one on a split.
-On the base, an edit or deletion against the local commit takes precedence.
+"""The text of the team's file that counts, read as `settings.base.team_text` reads it, with the
+standard library alone. A task's branch never counts, so it cannot set its own fence. Origin's
+default branch names the base, which must name itself. The base's file comes from the newer of
+the local and origin's tips, the local one when they diverge. On the base, the developer's edit
+or deletion against the local commit counts first.
 
-Without a default or its file, use the checkout only if no other branch holds the
-file. Check by branch name, even for equal tips. Read every tip, the checked-out
-one too, so an unreadable object fails here as in the app. A tree is no file.
+With no default branch or no copy of its file, the checked-out file counts only while no other
+branch holds the file. A branch is told by its name, even at an equal tip. Every tip is read,
+the checked-out one too, so an object that does not read fails here as in the app. A tree is no
+file.
 
-A refusal or failed read (`git_files`) raises `LookupError` or `OSError`. The fence
-lets the call through and the next `lem` that needs the settings gives the fault.
+A refusal or a failed read (`git_files`) raises `LookupError` or `OSError`. The load fence then
+lets the call through, and the next `lem` that needs the settings gives the fault.
 """
 
 from lem.hooks import git_files, raw

@@ -1,16 +1,17 @@
-"""The `reach` hook checks Bash and edits before each call in a task's session (`LEM_TASK`).
+"""The `reach` hook: what an agent of a task's session (`LEM_TASK`) may reach, and the load
+fence, checked before each Bash and edit call.
 
-Only the session's own agent may run a command in the owner's name (`reach_owner`).
-Claude Code marks a subagent with `agent_id` (probe of 2.1.345, 2026-12-11).
-`agent_type` can name the session's own agent too (hooks reference, read 2026-12-12).
-`reach_bash` bars pushes, merges through gh, gh API writes and stashes, and keeps git
-changes on the task's branch in its worktree. `reach_edit` checks each path, including
-each file of a Codex patch. The load fence runs last on Bash calls that pass.
+Only the session's own agent may run a command in the owner's name (`reach_owner`). Claude Code
+marks a subagent with `agent_id` (probe of 2.1.345, 2026-12-11); `agent_type` is no such mark,
+since it can name the session's own agent too (hooks reference, read 2026-12-12). `reach_bash`
+bars pushes, merges through gh, gh API writes and stashes, and keeps git changes on the task's
+branch in its worktree. `reach_edit` checks each path, each file of a Codex patch too. The load
+fence runs last, on a Bash call that passes.
 
-Print `{}` on a pass so `hooks/run` knows empty output means a fault. Even on a fault,
-`reach_owner.matched` refuses a subagent's command in the owner's name. Other calls
-pass with a warning. In the owner's session during a here shape only the load fence
-applies, and a fault lets the call through.
+The hook prints `{}` for a pass, so that `hooks/run` takes an empty output for a fault. On a
+fault, `reach_owner.matched` still refuses a subagent's command in the owner's name, and every
+other call passes with a warning. In the owner's session during a here shape only the load fence
+holds, and a fault lets the call through.
 """
 
 from lem.hooks import (
