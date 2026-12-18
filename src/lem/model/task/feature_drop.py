@@ -1,8 +1,7 @@
-"""The drop of a feature, as it is printed and said (`docs/plans/2026-11-27-a-feature-in-parts.md`,
-"The drop"): each part that had not ended was dropped with it, each open pull request stays open,
-and the feature's branch keeps its commits on origin. Lem never deletes that branch: "A
-destructive or outward step is never yours" (`skills/lem/SKILL.md`), so the line names the one
-command that does, for the owner.
+"""The drop of a feature, as it is printed and said: each part that had not ended was dropped with
+it, each open pull request stays open, and the feature's branch keeps its commits on origin. Lem
+never deletes that branch: "A destructive or outward step is never yours"
+(`skills/lem/SKILL.md`), so the line names the one command that does, for the owner.
 """
 
 from lem.kernel.errors import Refusal

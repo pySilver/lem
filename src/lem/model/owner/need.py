@@ -1,24 +1,13 @@
-"""Whether a task is stuck for want of its session, so that the list says so
-(`board_model.session_need` on `main`).
+"""When to show a missing session. `gone` needs a phase that needs an agent and two minutes since
+the session or task opened. `deaf` means a live session left a wake unanswered. Skip parks and
+unknown liveness.
 
-`gone`: the task's phase needs an agent and its newest session is gone from the terminal, two
-minutes after that session or the task opened. `deaf`: its session lives and left a wake-up
-unanswered. The list skips the row when it cannot tell if the session lives, and for a parked
-task. An open task needs its session to restore a review stop, start the merge agent's read, or
-run a new round (`relands` in `merging.py`: a read asked another round, the owner's merge stands on
-a moved base, his careful word came after the proposal, or a builder closes a gap the read names).
-A queued task needs one once the board's server gave it its turn (`turned`): before that, the step
-is the server's, which waits for the tasks before it and for an empty load line. A landed or
-dropped task needs one while its worktree is there, since its cleanup is the session's, unless the
-board's server takes it by the rule of who takes a due step (`model/owner/due.py`).
+An open task needs its session for a review stop, merge read or new round. A queued task needs
+it after its turn, a landed or dropped task for worktree cleanup unless the server takes it
+(`model/owner/due.py`).
 
-While the due step is one of the front's run that the board's server takes (`front_round.py`, by
-the rule of who takes a due step), the task has no `gone` and no `deaf` row: nothing waits for its
-session, and a stop of the server's run sends its own wake.
-
-A task whose session waits for the plan limit has no row of its session: no `gone`, no `deaf` and
-no guard's stop. Nothing of it waits for the owner: the session waits in its own pane, and the
-board's server sends it the wake line at a try. The card's chip says the wait instead.
+Show neither row during the server's front step, which sends its own wake on a stop. A plan
+limit gets a chip alone since the server wakes the pane at a try.
 """
 
 from datetime import timedelta
@@ -40,8 +29,7 @@ if TYPE_CHECKING:
 type Need = Literal["gone", "deaf"]
 
 DEAF: Need = "deaf"
-# The time a session takes from its open to its agent: a guess (`GRACE_MS` on `main`,
-# plan-task-4.md section 2, 2026-11-21).
+# The time a session takes from its open to its agent, an unmeasured estimate.
 GRACE = timedelta(minutes=2)
 ENDED = frozenset(("landed", "answered", "dropped"))
 CLEANED = frozenset(("landed", "dropped"))

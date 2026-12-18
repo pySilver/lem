@@ -1,23 +1,15 @@
-"""The overview that opens the tab Criteria and decisions (criteria 1 and 7 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`), made from the task's record when the
-board draws the page, in the shared part of the three tabs (`inputs/task/glance.py`):
+"""The overview that opens the tab Criteria and decisions. Its verdict is what waits for the
+owner first: a breaker, a changed criterion or the criteria for his yes; with none, who approved
+and how many changed since, by whom. The decisions count as the pull request counts them
+(`app/landing/pr_decisions.py`).
 
-1. the verdict: a decision that waits for the owner first (a breaker that holds the task, his
-   Yes or No on a criterion that his help on a breaker changed, `model/asks/change_answer.py`,
-   the criteria that wait for his yes); with none, who approved the criteria and how many changed
-   after that approval, and by whom (`You approved 5 criteria; 1 changed after, by the agent`);
-2. the strip: the criteria, their changes after the approval, the decisions taken for the owner
-   by the rule of the pull request (`app/landing/pr_decisions.py`, `taken_for`), and the breakers;
-3. the exceptions in view (`flags.py`): the breaker that waits, each change he did not take over,
-   and each important decision with its reason in a few words and a link to its row (`dec-N`);
-4. the fold: the personas' read, the approval and each change, as rows.
+The waiting breaker, each change he did not take over and each important decision with its
+reason stay in view (`flags.py`). The read, the approval and the changes fold under them. The
+decisions stay on their own card, so a `dec-N` link still opens its row.
 
-A task whose journal became one summary has an overview of what its record kept (`kept_of`): the
-approval, each change after it and the flag of each one the owner did not take over, and no read,
-decision or breaker, which went with its events.
-
-The decisions stay rows of their own card under it, each closed until a click, so that a link to
-`dec-N` still opens its row (decision 8 of the plan, by the personas)."""
+A summarized journal shows only the approval, the later changes and their flags (`kept_of`): the
+read, the decisions and the breakers went with the events.
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -169,8 +161,7 @@ def approved_words(approval: Approval) -> str:
 
 
 def changed(changes: tuple[CriterionChanged, ...]) -> tuple[int, str]:
-    """How many criteria changed after the approval, and by whom (`by the agent`, `by the
-    agent and by decision 7`)."""
+    """How many criteria changed after the approval, and by whom."""
     count = len({one.criterion for one in changes})
     whos = list(dict.fromkeys(map(whom, changes)))
     last = whos.pop()

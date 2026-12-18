@@ -1,26 +1,12 @@
-"""Whether a due `start`, `base` or `checks` is the fixed kind, which the session's one
-background command `lem land run` takes (the plan's step 5, 2026-12-02: "the three steps before
-the review: the session's one command takes them"), or why it needs a judgment or the owner:
-`judged(record, world, step)`.
+"""Whether a due `start`, `base` or `checks` is the fixed kind, which the session's command
+`lem land run` takes with no judgment (`judged`). The command takes these steps of an unheld
+task in preparation, never of a feature or a part. Each step reports its own refusals.
+`taker.py` keeps the server's steps for `lem land run --front`.
 
-The command takes the three steps of a task `ready` or `landing` whose landing prepares, with no
-hold, that is no feature and no part of one. A step's own refusal (a worktree with changes, a
-conflict, a failed setup, a teammate's commit) stops the command with that refusal; this rule
-holds only what no step refuses by itself, and reads one fact for it: the newest end of the
-checks when it holds the task (`holding`): red, stopped, or refused after its commands ran, on
-the tip of now. It holds `base` as it holds `checks`, so that a move of origin's base does not
-take the task past its repair or the owner's stop; a new commit of the task (its repair) ends
-it, the block "the base is red" after a red run ends that run's hold, and the owner's word to go
-on after his stop (`go_on`) ends a stop. A stop at the gate that names no tip (an earlier
-Lem wrote it so) holds while it is the newest end and no run began after it: which tip it
-stopped is unknown, and unknown is the safe side. The command prints the end that holds.
-
-A step is taken only by its actor
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3): the session's
-command takes no step that the rule of `taker.py` gives the board's server, and says that the
-server takes it; the server's run (`lem land run --front`) takes only the steps of its run at the
-front of the merge line that the rule gives it (`SERVED`: the start of the open task at the
-front, then `base`, `checks`, `explainer` and `propose`).
+A run red, stopped or refused after its commands holds `base` too, so a moved base cannot skip a
+repair or the owner's stop. A repair commit, a later red-base block or his go-on after a stop
+can lift the hold. A stop with no tip holds until a later start, since which tip it stopped is
+unknown.
 """
 
 from typing import TYPE_CHECKING
@@ -98,12 +84,10 @@ def kept(record: Record, *, server: bool = False) -> str | None:
 
 
 def holding(record: Record, world: World) -> CheckEnd | None:
-    """The newest end of the checks when it holds the task: red, refused after its commands ran,
-    or stopped, on the tip of now (or on the tip that only the items `file` committed lead
-    from), or a stop that names no tip while no run began after it; else None. A refusal before
-    the commands (the criteria's words or tests, the bar, read in about a second) holds nothing:
-    the command takes the step again and gives the refusal of now. A red run that the session
-    judged the base's (the block "the base is red" after it) holds nothing either."""
+    """Give the newest red, stopped or post-command refusal on this tip or one before filed items.
+    A stop without a tip holds until a later start. Ignore a red run since blamed on the base
+    and let a refusal before commands speak for itself again.
+    """
     return held_on(record, world.tip, world.items_from)
 
 

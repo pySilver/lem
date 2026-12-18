@@ -1,22 +1,11 @@
-"""The first half of `lem scan tell`, under the lock of Lem's home folder: which entry of the scan's
-review goes, written whole as `pending` before its send
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 3; decisions 1, 5 and 7).
+"""Prepare one whole pending entry under the home lock for `lem scan tell`. Use the repository
+review's rules (`addons/proposals/review_written.py`), with no count. Retry pending work first
+and refuse a page while it waits.
 
-It takes the order of a repository's tell (`addons/proposals/review_written.py`) and calls the
-modules that hold its rules, with Lem's home folder as the place (`review_place.of_home`): an entry
-that waits as `pending` goes first, as it is, and a page is refused while one waits
-(`review_page.waiting`); with a page, the review that `lem scan review` chose, as
-`review/sent.json` holds it, each finding no longer open left out and the page checked against
-each label (`review_page.kept`, `checked`); with no page, the withdrawal when no scan finding of
-the list is open and a review is current, and nothing else, as `review_due.due_by` gives what is
-due with no count (decision 5), a due review refused (`review_page.unexplained`). A `pending`
-review that asks a finding no longer open names the newest entry that went before it
-(`review_written.before_of`), so the send reads the thread first (`review_send.found`). The open
-findings are those of the checkouts of the list that read (`home_findings.py`), by their pairs.
-
-The message is made by `review_message.py`, and it carries the told files of the scan's runs that
-may go and of the findings it asks (`home_carried.py`), written only here, for it. It takes no
-repository's lock: it only reads their records.
+Check the page against the saved choice by label after leaving out closed findings. Without a
+page only a withdrawal can go. Read the checkouts without their locks and write told files only
+for this message (`home_carried.py`). Give a pending review with a closed finding its
+predecessor so `review_send.found` checks the thread first.
 """
 
 from typing import TYPE_CHECKING

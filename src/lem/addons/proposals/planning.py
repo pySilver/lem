@@ -1,19 +1,10 @@
-"""What a verdict will write, planned in full before anything is written: each pass with the path
-its kept item will get, and the review's findings with each pass `open` and each finding the judge
-found fixed closed. A refuted proposal gets no item: its reason stays in its day's record and the
-owner's notes on it in `refuted_notes.py` (the owner's pick A3 of 2026-12-13).
+"""Plan every verdict before the first write. Open each pass and close what the judge found fixed.
+Reserve a free item name per pass (`item_files.free_name`), but only the owner's Keep writes the
+item in the backlog.
 
-A pass writes no item: the owner's Keep writes it by the name the pass gives,
-`proposal-KIND-DAY-N.md` or the next free name (`item_files.free_name`; the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 1 and 2), into the backlog folder
-(`item_files.kept_path`; decision 4 of `docs/plans/2026-12-14-backlog-counts-only-its-folder.md`).
-The pass still records the path in the reviewer's folder, `.lem/state/backlog/NAME`, as the release
-before does: that release's Keep writes the item at the path the pass names and records that path
-in the finding, where this release's move finds it (`kept_moved.py`, decision 7 of that plan), and
-its drop of the Keep's copy needs the record to name the copy's path. Each pass takes its own name,
-so two passes of one area never share one. A release before this one wrote a `worth: no` item for
-each refuted proposal, and a state folder may still hold one: a retry that passes such a proposal
-removes its item.
+Record the reviewer's path for the release before: its Keep writes there and `kept_moved.py`
+finds that copy. A refutation keeps its reason in the day record and its notes in
+`refuted_notes.py`. A retry that passes it removes any older `worth: no` item.
 """
 
 from dataclasses import dataclass

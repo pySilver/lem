@@ -1,7 +1,6 @@
 """The seats of a grilling: the experts' seats whose agent this machine has, two of two model
 families where both start; where fewer than two start, the fallback seat of the same lab takes
-the second place (the owner, 2026-12-02: "it should be possible to run a review with Agent from
-the same lab. Typical fallback behavior"). With `seats.fallback = false`, or a fallback that is
+the second place. With `seats.fallback = false`, or a fallback that is
 the seat already there, one agent grills alone, and the page says so; with no seat that starts
 here, nobody grills, and `start` says so.
 

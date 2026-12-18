@@ -1,18 +1,17 @@
-"""The developer's two files: `.lem/settings.local.toml`, his for one repository on this
-machine, and `settings.toml` of Lem's home folder, his for every repository.
+"""The developer's two files: `.lem/settings.local.toml`, his for one repository on this machine,
+and `settings.toml` of Lem's home folder, his for every repository.
 
 The local file may say no to the naps and nothing else about them: a nap spends this person's
-tokens, and only the team's file, which everybody reads in git, turns them on. It may set its own
-days for the state folder, lower or higher than the team's: one developer's disk is not
-another's (the owner, 2026-11-21).
+tokens, and only the team's file, which everybody reads in git, turns them on. It may set its
+own days for the state folder, lower or higher than the team's: one developer's disk is not
+another's.
 
-Both files may say that the developer merges, `branch.land = "owner"`: the owner's words of
-2026-12-01, "My colleagues might want to avoid bad merges more than me - and so they might want to
-merge themselves by default". The value joins the team's by its own rule (`land.owner_said`).
-Both may still say `branch.explainer = false`: every approval and every pull request gets its
-explainer page, so the line loads for one release, nothing reads it, and `lem doctor` says that
-it is ignored and can be removed (`cli/doctor/old_settings.py`). Nothing else of `[branch]`
-stands in them. The team's file does not take `explainer`.
+Both files may say that the developer merges, `branch.land = "owner"`. The value joins the
+team's by its own rule (`land.owner_said`). Both may still say `branch.explainer = false`: every
+approval and every pull request gets its explainer page, so the line loads for one release,
+nothing reads it, and `lem doctor` says that it is ignored and can be removed
+(`cli/doctor/old_settings.py`). Nothing else of `[branch]` stands in them. The team's file does
+not take `explainer`.
 """
 
 from typing import Annotated, Literal

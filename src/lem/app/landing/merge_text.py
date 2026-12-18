@@ -1,22 +1,14 @@
 """The lines of a merge on a moved base and its agents in the pull request's text, once
-(`landing.md` E, "Merge taken, text not updated"; `seam:pr-text-edit-fails`;
-`main:land.noted`).
-
-The new text is published at a path of its own and waits on record (`text_waits`) before the
-forge's edit; the record keeps citing the text the forge confirmed until the edit succeeds. The
-edit sends the body alone, so that a title the owner gave on the forge since Lem's look stays
-(`main:land.noted`), and the text confirmed is the body the forge gives back, with the owner's
-own words in it, once it holds every line the edit was for. A failed edit, or a body given back
-without a line, leaves the step due, and the step that needs the line tries again. A body over
-GitHub's limit whose merge's lines alone are over it puts the hold of a release on the task
-(`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, criterion 3): only a newer Lem makes
-those lines shorter, and the board's retry or `lem land merged` is the step again after it.
-
-The merge call edits the text at once after the forge merged (`merged_shown`), so that the line
-of who gave the merge its word is on the merged pull request when the call ends
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, criteria 2, 5 and 10); a
-failed edit there leaves the text waiting on record, and `lem land merged`, which comes next,
-tries it again.
+(`seam:pr-text-edit-fails`; `main:land.noted`). The new text is published at a path of its own
+and waits on record (`text_waits`) before the forge's edit; the record keeps citing the text the
+forge confirmed until the edit succeeds. The edit sends the body alone, so that a title the
+owner gave on the forge since Lem's look stays (`main:land.noted`), and the text confirmed is
+the body the forge gives back, with the owner's own words in it, once it holds every line the
+edit was for. A failed edit, or a body given back without a line, leaves the step due, and the
+step that needs the line tries again. The merge call edits the text at once after the forge merged
+(`merged_shown`), so that the line of who gave the merge its word is on the merged pull request
+when the call ends; a failed edit there leaves the text waiting on record, and `lem land
+merged`, which comes next, tries it again.
 """
 
 from functools import partial
@@ -72,13 +64,10 @@ def named_of(record: Record, body: str) -> str:
 
 
 def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record:
-    """Publish the newer text (`edit`: the pull request and its newer body), note that it
-    waits, and send the body alone to the forge; the body it gives back is the text
-    confirmed. A body over GitHub's limit is refused with what to cut, after the text waits on
-    record and before it is sent (`pr_size.edit_refusal`), so the merge agent's call to the owner
-    waits as after any failed edit, and with the hold of a release on the record of the text
-    that waits when the merge's lines alone are over the limit (`fits`); a failed edit, or a
-    body given back without a line the edit was for, is refused too, and the step stays due."""
+    """Publish the newer pull request body and record that it waits before the send. Refuse an
+    oversized body with what to cut before the forge sees it, so the record still names the
+    edit due.
+    """
     pull, body = edit
     named = named_of(record, body)
     files.publish(context.folder / named, body.encode())
@@ -94,14 +83,10 @@ def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record
 
 
 def fits(context: Context, records: tuple[Record, Record], body: str) -> None:
-    """Refuse the edit's newer `body` when it is over GitHub's limit, with its size, the limit,
-    the larger of the text on GitHub and the merge's lines (each line `merge_notes.wanted`
-    names, by the record the edit was built from), and what to cut, never with the same step
-    again, which gives the same body. When the merge's lines alone are over the limit, the hold
-    of a release after the one that runs goes first on the record of the text that waits
-    (`records`: the record the edit was built from, then that one), through its revision
-    (`Context.write`), never on the first, whose revision that write made stale; a task that a
-    hold keeps already gets no write."""
+    """Refuse an oversized body with the larger part and what to cut. When the merge lines alone
+    exceed the limit, hold for a later release unless already held. Use the waiting record's
+    revision: the write made the first one stale.
+    """
     if not pr_size.over(body):
         return
     record, waits = records

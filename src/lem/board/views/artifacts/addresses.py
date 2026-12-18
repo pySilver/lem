@@ -1,14 +1,14 @@
 """The addresses of a task's files on the board (`board_pages.task_href` with a file, and the
-server's `raw_href` and `media_href` on `main`): the tab Artifacts, which opens on the map of the
-task's files, the tab with its fold "All files" open, a file on the tab, a page of the folder on
-its own, an explainer page over the whole board, and the folder of the task's pictures. Each part
-of a path is encoded, and an address on the tab ends in a slash, so that none ends in an
-extension Turbo refuses to visit; the viewer of a request takes that slash off the file it names
-(`board/pages/viewer.py`, `file_of`).
+server's `raw_href` and `media_href` on `main`): the tab Artifacts, which opens on the map of
+the task's files, the tab with its fold "All files" open, a file on the tab, a page of the
+folder on its own, an explainer page over the whole board, and the folder of the task's
+pictures. Each part of a path is encoded, and an address on the tab ends in a slash, so that
+none ends in an extension Turbo refuses to visit; the viewer of a request takes that slash off
+the file it names (`board/pages/viewer.py`, `file_of`).
 
 The address of the fold open is the tab's with the query `files=all` (`list_href`): a task
-folder may hold a file of any name, and no file's address has a query, so no file can take it
-(the plan's decisions, `docs/plans/2026-12-11-artifacts-tab-rethought.md`)."""
+folder may hold a file of any name, and no file's address has a query, so no file can take it.
+"""
 
 from typing import TYPE_CHECKING
 from urllib.parse import quote

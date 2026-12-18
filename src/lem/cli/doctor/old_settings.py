@@ -1,14 +1,11 @@
-"""The rows of settings an older Lem left: the repository's file that only onboarding imports,
-the tables `[ask]` and `[auto_pick]` of the home file
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3), `[handoff]` of the
-machine's file (`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, task 2) and `start`
-under `[load]` of the machine's file (`docs/plans/2026-12-12-fewer-test-runs-at-once.md`,
-task 3), which load and do nothing, and `branch.explainer = false`. Each such table or key, read
-in its own file, is one optional row, a note and never a failure: it has no effect now, the owner
-can remove it, and no other setting takes its place. With none of them in its file, no row.
-While his local or home file still says `branch.explainer = false`, a row says that Lem ignores
-it, since every approval and every pull request gets its explainer page, and names the line that
-removes it; with no such line, no row.
+"""The rows of settings an older Lem left: the repository's file that only onboarding imports, the
+tables `[ask]` and `[auto_pick]` of the home file, `[handoff]` of the machine's file and `start`
+under `[load]` of the machine's file, which load and do nothing, and `branch.explainer = false`.
+Each such table or key, read in its own file, is one optional row, a note and never a failure:
+it has no effect now, the owner can remove it, and no other setting takes its place. With none
+of them in its file, no row. While his local or home file still says `branch.explainer = false`,
+a row says that Lem ignores it, since every approval and every pull request gets its explainer
+page, and names the line that removes it; with no such line, no row.
 """
 
 from typing import TYPE_CHECKING

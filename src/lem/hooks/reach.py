@@ -1,35 +1,17 @@
-"""The `reach` hook: what an agent of a task's session may reach, and the load fence, in one
-process before each Bash and edit tool's call (`PreToolUse`, matcher
-`Bash|Edit|Write|MultiEdit|NotebookEdit` in Claude Code, `^(Bash|apply_patch)$` in Lem's Codex
-hooks, `hooks/codex.json`).
+"""The `reach` hook: what an agent of a task's session (`LEM_TASK`) may reach, and the load
+fence, checked before each Bash and edit call.
 
-It holds only a task's session (`LEM_TASK`; `hooks/run` starts no app without it or the file of
-a here shape) and every agent of it, the lead and every agent it starts alike. Claude Code marks a
-subagent with the event's `agent_id`; `agent_type` is no such mark, since `claude --agent NAME`
-gives it to the session's own agent too (its hooks reference, read 2026-12-12; a probe of
-2026-12-11 with Claude Code 2.1.345 found `agent_id` in a subagent's event, and none in the
-session's own). In this order:
+Only the session's own agent may run a command in the owner's name (`reach_owner`). Claude Code
+marks a subagent with `agent_id` (probe of 2.1.345, 2026-12-11); `agent_type` is no such mark,
+since it can name the session's own agent too (hooks reference, read 2026-12-12). `reach_bash`
+bars pushes, merges through gh, gh API writes and stashes, and keeps git changes on the task's
+branch in its worktree. `reach_edit` checks each path, each file of a Codex patch too. The load
+fence runs last, on a Bash call that passes.
 
-1. A command in the owner's name from an agent the session started, of any type, is refused
-   (`reach_owner`): only the session's own agent runs his word.
-2. A Bash line (`reach_bash`): no `git push`, `gh pr merge` or `gh api` write (`reach_gh`), no
-   `git stash`, and a git command that changes a repository only in the task's worktree and on
-   its own branch (`reach_git`, `reach_refs`, `reach_rebase`).
-3. An edit tool's file, or each file of a Codex patch (`reach_edit`): the task's worktree, its
-   folder but for Lem's records, or outside the repository.
-4. The load fence (`load_fence`), for a Bash call that goes through: a failure of its own says
-   nothing, as before.
-
-It always prints one JSON object, `{}` for a call that goes through, so that `hooks/run` takes an
-empty output for a fault. Its rule runs whole whatever the versions of the plugin and the app (the
-plan live-sessions-take-a-new-release-without-a-stop, task 1). When the rule fails (an exception
-after it read the event), it answers as `hooks/run` answers a fault: the text match of
-`reach_owner.matched` refuses a subagent's command in the owner's name, and every other call goes
-through with a warning, `systemMessage` for the person and `additionalContext` for the agent.
-
-The owner's own session while a task's shape runs there has no `LEM_TASK` (`hooks/run` starts the
-app for it by the file of a here shape): the rule above is not his, and only the load fence holds
-its calls, with `{}` for every other call and on any failure (`shaped`).
+The hook prints `{}` for a pass, so that `hooks/run` takes an empty output for a fault. On a
+fault, `reach_owner.matched` still refuses a subagent's command in the owner's name, and every
+other call passes with a warning. In the owner's session during a here shape only the load fence
+holds, and a fault lets the call through.
 """
 
 from lem.hooks import (

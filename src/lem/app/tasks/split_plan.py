@@ -1,7 +1,6 @@
-"""The plan of the whole on a feature's branch (`lem task split`;
-`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 1): a feature asked as "plan only" splits
-at the owner's build of the plan he read, and each part reads that plan in its base, so its
-commits go from the branch the lead committed it on onto `feature/NAME`, cut from origin's
+"""The plan of the whole on a feature's branch (`lem task split`): a feature asked as "plan only"
+splits at the owner's build of the plan he read, and each part reads that plan in its base, so
+its commits go from the branch the lead committed it on onto `feature/NAME`, cut from origin's
 base. A feature with no plan on record needs nothing of this.
 """
 

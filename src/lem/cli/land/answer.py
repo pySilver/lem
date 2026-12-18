@@ -3,9 +3,8 @@ must-fix, which the stop's hold names.
 
     lem land answer SLUG --round N repair|merge|drop [--typed SENTENCE | --reply ID]
 
-Task 4 of `docs/plans/2026-12-07-review-rounds-stop-after-three.md` builds it
-(`app/landing/stop_answer.py`). Each answer takes the proof of the owner's word given after the
-stop, `--typed` or `--reply` (`cli/owner_word.py`).
+See `app/landing/stop_answer.py`. Each answer takes the proof of the owner's word given after
+the stop, `--typed` or `--reply` (`cli/owner_word.py`).
 """
 
 from typing import TYPE_CHECKING

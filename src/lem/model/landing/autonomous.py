@@ -1,12 +1,11 @@
-"""The mark of a pull request whose task runs without the owner
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2, criteria 3 and 4).
+"""The mark of a pull request whose task runs without the owner.
 
 Such a task's pull request carries the GitHub label `autonomous`, which the gh adapter makes on
 the repository before the create or the edit that gives it (`gh label create --force`, which
 sets its color and description again each time). A task that ran without him from its open (the
 key `--auto`, or a night's) has the line `LINE` first in its text, with green or not green
-directly below it (`app/landing/pr_head.py`). The label keeps the name `autonomous` while the key
-is `--auto`: the key is what he types, the label is what a reader of the pull request sees.
+directly below it (`app/landing/pr_head.py`). The label keeps the name `autonomous` while the
+key is `--auto`: the key is what he types, the label is what a reader of the pull request sees.
 """
 
 from typing import TYPE_CHECKING

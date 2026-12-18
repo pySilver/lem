@@ -1,17 +1,16 @@
 """The row of a line of an open that waits for the owner with no task, in Waits for you and in the
-sidebar (`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 3; the lines come in
-with the world, `World.lines`).
+sidebar (`World.lines`).
 
 The row reads the request and the short words of its kind (`plan-limit-chip-fits-the-card: here
-or new?`) and the session it waits in, as agterm names it, else as the line's record keeps it. It
-is no task's row: it has no card and no task column, and no reader of a task's row (the pushes,
-the Inbox, the stacks, the task's header) meets it. On a page of this Mac its click brings up the
-session that asks, in whichever window holds it, and opens nothing (`acts/line.py`); on a page a
-joined board relays to this Mac, the click takes the joined jump, as a task's row does
-(`peers/jump.py`; decision 11); through the tailnet door it has no click and no Inbox link, and
-reads that the line waits in that session at the Mac. In the sidebar the row says the short words
-over the request, as a task's row says its verb over the task, and goes to its row in Waits for
-you, as a task's row goes to its panel.
+or new?`) and the session it waits in, as agterm names it, else as the line's record keeps it.
+It is no task's row: it has no card and no task column, and no reader of a task's row (the
+pushes, the Inbox, the stacks, the task's header) meets it. On a page of this Mac its click
+brings up the session that asks, in whichever window holds it, and opens nothing
+(`acts/line.py`); on a page a joined board relays to this Mac, the click takes the joined jump,
+as a task's row does (`peers/jump.py`); through the tailnet door it has no click and no Inbox
+link, and reads that the line waits in that session at the Mac. In the sidebar the row says the
+short words over the request, as a task's row says its verb over the task, and goes to its row
+in Waits for you, as a task's row goes to its panel.
 """
 
 import hashlib

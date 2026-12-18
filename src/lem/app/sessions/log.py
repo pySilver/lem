@@ -1,19 +1,13 @@
 """The file of what Lem did to a task's sessions, `tasks/SLUG/session-acts.jsonl`: one framed line
-for each act of `app/sessions/acts.py`, framed as the lines of `sessions.jsonl` are.
-
-A writer appends a line end, the JSON and a line end in one `os.write`, so two writers never mix
-their bytes; a reader skips an empty line and a damaged one. A session is named by agterm's id,
-which is matched in no regard to case: agterm prints ids in capitals, and a pane's environment
-may hold them in either.
-
-The newest open (`newest_open`) says where and in which phase the task's sessions ran; the session
-that carries the task now (`carrier`) is that open too, but none when it is a here open
-(`acts.HERE`) that a later close of the same session follows: the owner's own session, which
-carries the task no more once its shape let it go.
-
-A reader that reads every task's file again and again, as the board server's list of sessions
-does at each run of its watch, reads them through `kept`: each file's acts are kept with the
-stamp the file had before its read, and read again only when that stamp moved.
+for each act of `app/sessions/acts.py`, framed as the lines of `sessions.jsonl` are. A writer
+appends a line end, the JSON and a line end in one `os.write`, so two writers never mix their
+bytes; a reader skips an empty line and a damaged one. The newest open (`newest_open`) says
+where and in which phase the task's sessions ran; the session that carries the task now
+(`carrier`) is that open too, but none when it is a here open (`acts.HERE`) that a later close
+of the same session follows: the owner's own session, which carries the task no more once its
+shape let it go. A reader that reads every task's file again and again, as the board server's
+list of sessions does at each run of its watch, reads them through `kept`: each file's acts are
+kept with the stamp the file had before its read, and read again only when that stamp moved.
 """
 
 import contextlib

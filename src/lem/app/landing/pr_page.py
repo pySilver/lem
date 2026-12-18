@@ -1,29 +1,11 @@
-"""The line of the pull request's text on its merge page after a clean rebase
-(`docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`, task 3, criteria 2 and 4) or
-after a builder's repair of a conflict
-(`docs/plans/2026-12-12-repair-page-keeps-what-did-not-change.md`, task 3, criterion 5), at the
-end of its head, near the top.
+"""The line near the top of the pull request that tells the owner how the proposed tip got its
+merge page (`Facts.merge_page`). With `copied_from` it names the tip the page was first made for:
+a clean rebase gave the same tree. With `kept_from` it names the conflict's files and the parts
+made again, but not the part on the repair, which is new. With `fresh` it says why a clean
+rebase still needed a new page.
 
-The page record of the proposed tip (`Facts.merge_page`, `records/landing/explainer.Page`) says
-which of three lines the text gets, or none:
-
-- a copy of the page of the tip proposed before, which stood through a clean rebase
-  (`copied_from`): the page was made for the tip a builder first made it for (`Page.first`) and
-  still holds for the tip now, because moving the change onto the new base had no conflict and
-  left every file the same as replaying the tip proposed before gives;
-- a page a builder started from the page of the tip proposed before, after its repair of a
-  conflict (`kept_from`): the page carries over from that tip, the conflict with the base in the
-  conflict files (`conflict`) was repaired in between, and the parts it made again (`remade`,
-  `remade_criteria`), in the words of `REMADE`; the part on the repair is added, not made again,
-  so the line leaves it out;
-- a page a builder made after a clean rebase, whose record keeps why the page proposed before did
-  not stand (`fresh`, with `fresh_part` for the part of the lines that differs): the page is new,
-  and why, in the words of `CAUSES` and `PARTS`.
-
-A page with none of those keys (a builder's whole page after no proposal, after a rebase that
-changed the change, or after a repair Lem could not tell, and each page of Lem 0.4.31) gets no
-line. A cause or a part that this release does not know is named by its key, so a newer
-release's record still gives a line.
+A page record with none of those keys gives no line. A cause or a part this release does not
+know is printed by its key, so a newer record still gives a line.
 """
 
 from types import MappingProxyType

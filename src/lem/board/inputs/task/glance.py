@@ -1,11 +1,11 @@
-"""The overview that opens a tab of the task's panel (criterion 1 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`): a verdict line, a short strip of
-steps, the exceptions in view, and the details in one closed fold. The tabs Checks and review,
-Timeline and Criteria and decisions each fill it with their own facts, from the task's record
-when the board draws the page, and `templates/task/glance.html` (`glance`) draws it in one look.
+"""The overview that opens a tab of the task's panel: a verdict line, a short strip of steps, the
+exceptions in view, and the details in one closed fold. The tabs Checks and review, Timeline and
+Criteria and decisions each fill it with their own facts, from the task's record when the board
+draws the page, and `templates/task/glance.html` (`glance`) draws it in one look.
 
-A command's long last line has a fold of its own (`LastLine`, criterion 9): the text whole, as
-the record has it, which the page escapes and wraps and never cuts."""
+A command's long last line has a fold of its own (`LastLine`): the text whole, as the record has
+it, which the page escapes and wraps and never cuts.
+"""
 
 from lem.board.inputs.parts import Input, Link, Row
 from lem.board.inputs.text import Icon, Inline, Look, Plain

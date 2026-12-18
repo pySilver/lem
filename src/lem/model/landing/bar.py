@@ -1,39 +1,14 @@
-"""The bar as the review judges it: each lowered bar that the newest answered review found in
-the diff, with its verdict, as the reasons of green (`green.found`) and the pull request's lines
-(`app/landing/pr_checks.py`) read it; and the form of one entry of the review's list
-(`review_said.Said`, `bar`), with the pattern of one line of a review's record (`Line`), which
-`review_said` reads from here.
+"""The bar as the review judges it: each lowered bar the newest answered review found, with its
+verdict, put together by file (`grouped`) as the reasons of green (`reasons`) and the pull
+request's lines read it, and the pattern of one line of a review's record (`Line`).
 
-No code finds a lowered bar. The code lists each line the change removes, by file, with no
-pattern of paths, beside the review's brief (`review_brief.Inputs.removed`); which of those
-lines are tests, and what else lowers the bar (a comment that tells a checker to skip a line, a
-test that no longer runs, a weaker assertion), is the reviewer's to find, in any language, and
-it judges each one (`prompts/review.md`, step 7). An entry whose `what` opens with `removed
-test` is a test the change removes (`REMOVED_TEST`), which a file's line counts
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule D). A lowered bar whose reason
-the review holds is the reviewers' judgment and no reason for not green; one whose reason it does
-not hold is, with its file, what it is and the review's sentence. With no answered review there
-is no list, and the request is not green for that (`green_review.py`). The newest answered
-review gives the list, a read of a conflict's resolution too, whose prompt asks it for the list
-of the whole change, as it asks it for each test of the proof (`green_proof.py`); a read of a
-resolution comes only after a review that left no must-fix (`review_due.resolution_due`), and a
-file with a reason the review does not hold is a must-fix (`review_form.bar_refused`).
+No code finds a lowered bar: the reviewer reads every removed line (`review_brief.Inputs.removed`)
+and tells which are tests and where else a check weakens. An entry whose `what` opens with
+`removed test` counts as a lost test. A file holds only when the review holds each of its
+entries; each one not held keeps its own key, so the owner's approvals still match.
 
-The review lists one entry for each place it lowers the bar, one for each test the change
-removes, each with its own verdict; Lem puts the entries of one file together (`grouped`), so
-that the pull request names each file once, with the count of its entries and of its removed
-tests, however many tests it lost (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`); the
-body names the files that lost a test in a fold of its own (`app/landing/pr_removed_tests.py`).
-A file holds only when the review holds the reason of each of its entries. The keys of green
-stay one for each entry not held, as Lem 0.4.28 writes them, so that each approval of the owner
-keeps its keys; the first key of a file carries the file's words, and the others none, so that
-the head names the file once. A file of one entry keeps the words of that release.
-
-A review says that it judged the bar (`Reviewed.bar_listed`). A review of Lem 0.4.17 does not:
-its list held only the files its checks found, and an empty list there says nothing. While the
-newest answered review is one of those, the bar is not judged, and the request is not green for
-one reason of its own (`UNJUDGED`) until the next review. No code reads the marks those checks
-kept (`Checked.lowered`).
+A review with no `Reviewed.bar_listed` may list only the files its checks found: the request
+stays `UNJUDGED` until the next review. `green_review.py` handles a missing review.
 """
 
 from typing import TYPE_CHECKING, Annotated
@@ -174,11 +149,11 @@ def said(lowered: Named) -> str:
 
 
 def file_words(group: Group) -> str:
-    """The reason of a file whose lowered bars the review does not all hold: the words of its
-    one entry, or, for more than one, the file with its counts alone, since the body's line
-    of the file carries the builder's reason and the review's sentence: so a body of 168 files
-    with 1,667 lowered bars, none held, stays under GitHub's limit
-    (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criterion 5)."""
+    """The reason of a file whose lowered bars the review does not all hold: the words of its one
+    entry, or, for more than one, the file with its counts alone, since the body's line of the
+    file carries the builder's reason and the review's sentence: so a body of 168 files with
+    1,667 lowered bars, none held, stays under GitHub's limit.
+    """
     if group.count == 1:
         return words(group.entries[0])
     return f"the bar is lower in `{group.name}` ({counted(group)})"

@@ -151,12 +151,10 @@ def in_words(slugs: tuple[str, ...]) -> str:
 
 
 def removed_trees(git: GitCli, repo: Repo, report: Report) -> None:
-    """Each worktree of an ended task by its own `git worktree remove`, which drops its own
-    entry; no prune runs, since a prune acts on every worktree of the repository and drops the
-    entry and the index of one on a volume that is not mounted. A folder whose name up to its
-    first dot is an open task's slug stays: the task's own worktree, a probe of it
-    (`SLUG.probe-N`) and a worktree of a check of its criteria that runs (`SLUG.red-*`); a slug
-    holds no dot."""
+    """Remove each ended task's worktree with `git worktree remove`. A prune could drop the index
+    of a worktree on an unmounted volume. Keep each open task's worktree, probes and criteria
+    checks: the name up to the first dot is its slug.
+    """
     for tree in repo.trees:
         slug = tree.name.partition(".")[0]
         if slug in repo.open:

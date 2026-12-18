@@ -1,6 +1,5 @@
-"""The one change of the plan a repair of a test the base broke may make in the polish pass:
-files added to the test line of a test Lem named (`polish.frozen`; question 1 of the talk of
-`docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`).
+"""The one change of the plan a repair of a test the base broke may make in the polish pass: files
+added to the test line of a test Lem named (`polish.frozen`).
 
 The plan stays the task's contract. A repair that moves a part of a named test into another file
 names that file on the test's line, and nothing else of the plan may differ: the criteria's

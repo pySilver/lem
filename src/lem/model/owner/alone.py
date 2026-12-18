@@ -1,6 +1,5 @@
 """Whether a task goes alone now: one rule, read from the way the task runs (`way.py`: the key
-`--auto` or a night opened it, or it went alone by the owner's word on Lem 0.4.26)
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, tasks 1, 3 and 5).
+`--auto` or a night opened it, or it went alone by the owner's word on Lem 0.4.26).
 
 A night's task takes the night's path while it runs without him from its open (`night_path`),
 which keeps its own approval of the criteria (`model/criteria/approvers.py`, `by_night`). Every
@@ -8,8 +7,7 @@ task that runs without him, a night's too, asks him nothing until its pull reque
 Lem takes no option for him, and the session decides each question from the project's settings
 and notes and logs it. His order in his words that names no task Lem has is his, and outside the
 night's path it waits for him in his Inbox (`model/task/read_unasked.py`). The machine's word
-"busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a task it sent alone goes on with him
-(task 3).
+"busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a task it sent alone goes on with him.
 """
 
 from typing import TYPE_CHECKING, Literal

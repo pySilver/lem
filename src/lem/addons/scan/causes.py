@@ -1,8 +1,7 @@
 """The cause a finding of the scan names, as `lem scan begin` printed it: one the scan filed, open
-and waiting for the owner's pick in the scan's review or kept with an item that waits, which keeps
-the finding in the report, or one the reviewer refuted, which the finding files again only with
-the new fact its refutation did not know, as `proposals.md`, "It is new", asks of a refute (the
-plan of 2026-12-08, decisions 22 to 24; the plan of 2026-12-13, decision 11).
+and waiting for the owner's pick in the scan's review or kept with an item that waits, which
+keeps the finding in the report, or one the reviewer refuted, which the finding files again only
+with the new fact its refutation did not know, as `proposals.md`, "It is new", asks of a refute.
 
 A finding names its cause and its new fact itself, or takes them from a held finding it names
 that named a refuted cause with a new fact: the session that shows the cause again need not

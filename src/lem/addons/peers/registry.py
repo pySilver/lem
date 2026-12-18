@@ -1,11 +1,10 @@
 """The configured peers of one board server, and the last answer from each.
 
-The watch of the boards (`board/pages/observations.py`, through `watch.py`) starts each due
-look on the server's event loop (`Registry.due`), and a request shows each peer's last answer
-and waits for none: with a peer whose port took the connection and never answered, a click
-took a median of 995 ms while a request waited up to 0.6 s for fresh answers (task 1 of
-docs/plans/2026-11-29-board-card-opens-at-once.md, this Mac, 2026-11-29). Every change of the
-registry runs on the event loop.
+The watch of the boards (`board/pages/observations.py`, through `watch.py`) starts each due look
+on the server's event loop (`Registry.due`), and a request shows each peer's last answer and
+waits for none: with a peer whose port took the connection and never answered, a click took a
+median of 995 ms while a request waited up to 0.6 s for fresh answers (this Mac, 2026-11-29).
+Every change of the registry runs on the event loop.
 """
 
 import asyncio

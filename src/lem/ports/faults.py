@@ -1,6 +1,6 @@
 """What a port raises when the tool behind it could not answer: git, gh or agtermctl did not
 run, timed out, or said something no port reads. Nothing is kept on such a fault, and the step
-or the duty tries again later (`landing.md` E, "Transport fault")."""
+or the duty tries again later."""
 
 from lem.kernel.errors import Fault
 

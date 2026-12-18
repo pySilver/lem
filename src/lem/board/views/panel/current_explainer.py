@@ -1,23 +1,14 @@
-"""The card Explainers on a task's Overview
-(`docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`, criteria 1 to 4): the one page that
-matters now, and every other page of the task in a closed fold "Earlier pages", newest first by
-the time each was made (`explainers.placed_of`).
+"""The card Explainers on a task's Overview: the one page that matters now, and every other page
+in the fold "Earlier pages", newest first (`explainers.placed_of`).
 
-The page it shows, in this order:
+While a decision waits for the owner (an ask, a breaker, a plan to read or a merge call), the
+card shows the newest page on disk of one that waits. A landed task shows the page of the merged
+tip (`Merged.merged_head`), since the merge commit on the base names another commit, else the
+newest page.
 
-1. While a decision waits for the owner, the newest page of one that waits and names a page that
-   is on disk: an ask that waits (its row says "changed criterion" for an ask about a criterion's
-   change), the breaker that holds the task, his hold of a plan to read, and a merge the merge
-   agent calls him for, whose page is that of the tip proposed (`calls`, the rule of the merge
-   review card, `review.asked`).
-2. For a landed task, the page of the tip that was merged (`Merged.merged_head`, never the merge
-   commit on the base), else the newest page.
-3. While a new round of the landing runs and its page is not made yet, the newest merge page,
-   labeled "last proposal": the landing's round is past the round that page's record names. A
-   proposal goes only with its page (`app/landing/propose_picture.py`), so the label stands from
-   the round's start until its page is made; a new round on the same tip counts, since the
-   round, not the tip, is the measure.
-4. Else the newest page.
+While a later round has no page yet, the newest merge page shows, labeled "last proposal". The
+rounds are compared, not the tips, since a new round can run on the same tip. Else the newest
+page shows.
 """
 
 import dataclasses

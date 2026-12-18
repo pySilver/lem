@@ -1,5 +1,4 @@
-"""`start`: a round of the landing begins (`landing.md` B and C, row 1; E, "Recovery", "No
-checks", "Conflicting PR on the forge", "Relands").
+"""`start`: a round of the landing begins.
 
 It holds while the round has started, the worktree is there and clean, and the settings name a
 command of the checks. A `ready` task starts round 1, or goes on with the round on record when a

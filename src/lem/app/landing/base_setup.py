@@ -1,21 +1,16 @@
 """`checks.setup` again after `base`'s move, before its record: when the move brings commits of
-origin's base into the task's worktree (`model/landing/setup_due.py`), the setup runs there, its
-output in `setup.log` of the task's folder, so that the polish pass, a repair builder and the
-checks after it run in the environment the new base gives. A move that brings in nothing of the
-base (the tip holds it already) runs no setup.
-
-The commands come from the main checkout's settings as the base has them (`world.rules`), so a
-task's branch cannot change them. Before the move, the commit of origin's base whose setup the
-worktree has goes on the record as the setup that waits (`Landing.setup_due`), and it leaves the
-record only once the setup after a move passed: a move that git stops, a setup that fails or is
-cut, and every later run of `base` run the setup, whatever the base holds by then, and the step
-stays due while it waits (`setup_due.holds`). A feature's sync and a part's merge, which move a
-feature's worktree outside its landing, write it too (`app/tasks/setup_mark.py`).
-
-The mark of the tip before a move is written here too (`mark`, `base_kept.marked`): a rebase
-writes it before it starts (`base.py`), and a merge of origin's base, which writes none before
-it, writes it before its setup, so that the run after a failed setup reads the move as it does
-after a rebase.
+origin's base into the task's worktree (`model/landing/setup_due.py`), the setup runs there,
+its output in `setup.log` of the task's folder, so that the polish pass, a repair builder and
+the checks after it run in the environment the new base gives. The commands come from the main
+checkout's settings as the base has them (`world.rules`), so a task's branch cannot change
+them. Record `Landing.setup_due` before the move and clear it only on success. A stopped move
+or failed setup must run setup on the next try even if the base no longer moves. A feature's
+sync and a part's merge, which move a feature's worktree outside its landing, write
+`Landing.setup_due` too
+(`app/tasks/setup_mark.py`). The mark of the tip before a move is written here too (`mark`,
+`base_kept.marked`): a rebase writes it before it starts (`base.py`), and a merge of origin's
+base, which writes none before it, writes it before its setup, so that the run after a failed
+setup reads the move as it does after a rebase.
 """
 
 import dataclasses

@@ -1,19 +1,18 @@
-"""What a page was made from, kept beside it, and the copy of a page that stands
-(`docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`, task 2).
+"""What a page was made from, kept beside it, and the copy of a page that stands.
 
-`lem land explainer --made` keeps `explainer/TIP/lines.md`, the drafts' lines file the builder was
-given (`explainer_given.py`) under a first line that names the tip and the landing's round
+`lem land explainer --made` keeps `explainer/TIP/lines.md`, the drafts' lines file the builder
+was given (`explainer_given.py`) under a first line that names the tip and the landing's round
 (`page_stands.first_line`), and `explainer/TIP/notes.md`, a copy of `notes.md` of the task's
 folder, beside the page and before the end that says made: a later round on the same tip writes
-the drafts' file again, and the kept copy still says what the page tells. A copy whose first line
-is not the page record's tip and round is no copy (`page_stands.lines_of`).
+the drafts' file again, and the kept copy still says what the page tells. A copy whose first
+line is not the page record's tip and round is no copy (`page_stands.lines_of`).
 
-When the page of the tip proposed before stands for the tip now (`explainer_stands.py`), the step
-`explainer` copies its page and its picture under the new tip, keeps the lines and the notes now
-under a first line that names the new tip and the landing's round, and writes the record last, as
-a made page of the new tip in that round with the tip and the round it copies, so that the row
-holds only once each file is there (`model/landing/explainer_row.py`). Lem 0.4.31 reads no kept
-file, and its folder takes them with no change.
+When the page of the tip proposed before stands for the tip now (`explainer_stands.py`), the
+step `explainer` copies its page and its picture under the new tip, keeps the lines and the
+notes now under a first line that names the new tip and the landing's round, and writes the
+record last, as a made page of the new tip in that round with the tip and the round it copies,
+so that the row holds only once each file is there (`model/landing/explainer_row.py`). Lem
+0.4.31 reads no kept file, and its folder takes them with no change.
 """
 
 from typing import TYPE_CHECKING

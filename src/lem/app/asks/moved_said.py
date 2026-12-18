@@ -1,11 +1,10 @@
-"""What the session says of a second answer to a moved question
-(`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 4, criterion 5).
+"""What the session says of a second answer to a moved question.
 
-Lem takes the first answer the owner gives to a question a move took to his Inbox, there or typed
-in the session; a later one records nothing (`model/asks/answering.py`). For each such question,
-`lem ask took` gives one line the session says to him: which answer stands, where and when he gave
-it, at the Mac's own hour, and that he changes it by saying so in the session, since no command
-reopens an answer.
+Lem takes the first answer the owner gives to a question a move took to his Inbox, there or
+typed in the session; a later one records nothing (`model/asks/answering.py`). For each such
+question, `lem ask took` gives one line the session says to him: which answer stands, where and
+when he gave it, at the Mac's own hour, and that he changes it by saying so in the session,
+since no command reopens an answer.
 """
 
 from typing import TYPE_CHECKING
@@ -16,7 +15,6 @@ if TYPE_CHECKING:
     from lem.model.asks.answering import Taken
     from lem.records.task import Task
 
-# The line of criterion 5.
 STANDS = (
     "Your answer from {place} at {hour} stands: {prompt} {words}. To change it, say so in this "
     "session."

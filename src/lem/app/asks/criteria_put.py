@@ -1,35 +1,14 @@
-"""`lem ask put SLUG --criteria`: the criteria that wait for the owner's yes, asked once as an ask
-that Lem writes (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer";
-criterion 2).
+"""`lem ask put SLUG --criteria` asks once for the owner's yes. Put the question first, then the
+personas' line, the marked criteria and the cards for doubts and obstacles
+(`criteria_parts.py`). A note naming a criterion is a No.
 
-The decision comes first (`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`,
-criterion 1): one question, "Approve the criteria of SLUG?", with, inside it, the line that says why
-the request is not his own sentence, with its source, when it is not (`mode.not_his`), Lem's line
-that a note naming a criterion is a No and, when they are asked again after his No, his note, and
-Yes and No; the one line of the personas' read or of its skip; the task's `criteria.md` whole, as
-the Inbox draws it, each line that would open a block of the Inbox changed and each change of his
-marked in place; the session's cards (`--cards FILE`: one for each criterion a read of this text
-doubts and each obstacle its code check's line names, which the ask requires, `criteria_parts.py`,
-with that line and "Left out / taken as given"); and last his directions, the personas' own words
-and the grilling in closed folds (`criteria_folds.py`). It has one place
-(`model/asks/place.py`): in a talk the session alone, as one page over it for the standard track's
-set and one line for the fast track's one criterion, with nothing sent, no copy attached and no
-Inbox that must run; otherwise the task's thread in his Inbox, which gives every question a box
-for his note, with a copy of the same criteria attached, so a note on a line comes back with that
-line. The page carries the explainer the session made for it (`explained.py`): its line under the
-title, and in the Inbox the page attached beside the copy; the write refuses a page without it.
-When the owner approved a version of the mockup (`--mockup NAME`), the ask keeps it
-(`Ask.mockup`): the one check of a version refuses it before anything is written
-(`mockup_checks.py`), its page opens it after the explainer, and an ask of the Inbox attaches it
-beside the explainer (`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3).
-It is written before its send (`criteria_ask.py`), which reads its place in that write; sent,
-when its place is the Inbox, as the session that runs the command; and each effect an older
-criteria's ask owes runs after it.
+In a talk use one line on the fast track or one page on the standard track. Else attach the
+criteria to the Inbox ask so a note comes back with its line. Require the page's explainer and
+check any approved mockup before the write (`mockup_checks.py`).
 
-In a task that runs without the owner, the ask is refused before the criteria are read or a
-question is written. Its criteria take `lem criteria approve --alone`, with the approval rule
-of its path (`model/criteria/approvers.py`). In a talk whose questions a move took to his Inbox,
-it is refused the same way while they wait there (`model/asks/moved_line.py`).
+Record the place before the send (`criteria_ask.py`). Refuse before the read while moved
+questions wait in the Inbox or when the task runs without the owner. The latter takes `lem
+criteria approve --alone`.
 """
 
 from typing import TYPE_CHECKING

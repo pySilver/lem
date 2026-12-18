@@ -1,28 +1,14 @@
 """`lem` in a task's session whose hooks no longer reach Lem's app: the one refusal before a
-command's dispatch (`lem.__main__`; review 2 of the plan
-live-sessions-take-a-new-release-without-a-stop, must-fix 1, decision 43; the plan
-hooks-hold-after-the-keg-of-the-old-release-is-gone, task 1).
+command's dispatch (`lem.__main__`).
 
-No version stops a command, but a session can lose its hooks. Lem 0.4.32 opened a Claude Code
-task session with `--plugin-dir` on the keg of its release (`/opt/homebrew/Cellar/lem/0.4.32/...`)
-where the project loads no install of `lem@lem`, and a Codex session with `LEM_HOOK_BIN` on the
-keg's `lem-hook`. `brew upgrade` removes that keg, and each hook of the session then finds no
-`hooks/run` or no app: Claude Code's hooks allow every call with no word, the reach guard's too.
-So in a task's session (`LEM_TASK`) where an absolute folder of its plugin is no folder (the one
-it runs now, `reloads.plugin_now`: the folder of its start or the newer one a reload loaded
-since; or the `root` of its reload record, `reloads.root_of`), or whose absolute `LEM_HOOK_BIN` is
-no program, every command refuses with `plugin-gone`: the cause, that the task's work is kept,
-and the hand-over to a fresh session of the same phase, which this app opens with paths that an
-upgrade moves (`paths.lasting`). A relative folder or program is never read as gone. The steps
-need no stage file, since the session's own went with the keg.
+An upgrade can remove the keg that held the plugin or `LEM_HOOK_BIN`, and Claude Code then lets
+calls through with no reach guard. Only an absolute path is read as gone, the plugin a reload
+named too (`reloads.plugin_now`, `reloads.root_of`). Outside a task this guard has no work.
 
-The commands that answer there are in `cli/gone_words.py`: the root words, the commands of the
-hand-over for the session's own task, and the close of the caller's own pane. A pane that handed
-the task over already, which a newer session carries (`guarded.carrier`, read from the task's
-session acts on this path only), gets no steps: every command but the root words and its own
-close refuses with `plugin-gone`, the session that carries the task, and its close once the owner
-has left it, so that it never writes over the fresh session's `handoff.md`. The owner's own
-session, with no task, runs no reach guard and refuses nothing here.
+`plugin-gone` gives the hand-over to a fresh session of the same phase, which needs none of the
+lost stage files. `cli/gone_words.py` lets through the root words, the task's hand-over and the
+caller's own close. Once another session carries the task (`guarded.carrier`), only the root
+words and that close go through, so that the old pane cannot write over the new `handoff.md`.
 """
 
 import os

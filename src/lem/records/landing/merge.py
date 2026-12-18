@@ -1,5 +1,5 @@
 """The merge and what follows it: a refusal, the intent before the forge call, the forge's
-acceptance, the merge, and the cleanup (`landing.md` A, C and E).
+acceptance, the merge, and the cleanup.
 
 A merge is an intent before the forge call; under the merge lock an intent is reconciled with
 what the forge shows before any new call: replaced by `Merged`, `MergeAccepted` or a definite
@@ -61,12 +61,10 @@ class MergeAccepted(Frozen, frozen=True, kw_only=True):
 
 
 class Merged(Frozen, frozen=True, kw_only=True):
-    """The merge: who and how, the merge commit, the forge's head at the merge and the parent
-    on the base, the destination the forge reports, what the checks and the read covered of
-    the base, what they did not, the base checkout left behind, whether the pull request's
-    text was updated, and the owner's word it went on, from the call that named its head
-    (`proof`, a key the release before reads past; None for the merge agent's merge, a merge
-    on GitHub, and one before Lem kept his words)."""
+    """Who merged what, where the forge put it and how much of the base the checks and review
+    covered. `proof` keeps the owner's word from the call that named the head. It is absent for
+    the merge agent, a merge on GitHub or a merge before Lem kept his words.
+    """
 
     by: Merger
     via: Via

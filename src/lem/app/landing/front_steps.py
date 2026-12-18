@@ -1,6 +1,5 @@
 """The two steps that the board server's run at the front of the merge line takes after its
-checks, beside `start`, `base` and `checks` (`fixed_run.py`;
-`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3), each under its step
+checks, beside `start`, `base` and `checks` (`fixed_run.py`), each under its step
 lock with the rule of `fixed.py` asked again there:
 
 - `explainer` (`explained`): first the judgment of the proposal (`propose.decided`, then

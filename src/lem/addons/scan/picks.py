@@ -1,19 +1,11 @@
-"""The owner's picks on the scan's review in Lem's home folder: each Keep or Drop he sent on a
-question of the home review is written in the repository its question names, by the read of every
-review's picks (`addons/proposals/review_picks.py`) with the home folder as the review's place
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 4, criterion 2; decisions 2 and 3).
+"""The owner's picks on the scan's home review: each Keep or Drop is written in the checkout its
+question names (`addons/proposals/review_picks.py`), since a name alone could put the item in
+another repository.
 
-A question of the home review binds the pair of its finding's checkout and the proposal's name, so
-a Keep on shop's "scan of 2026-12-14 #1" writes one item in shop's backlog and none in blog's. A
-checkout reads when it is on the machine's list (`board/workspaces.listed`) and its state folder is
-there (`review_writes.reads`): a Keep or a Drop on a question whose checkout does not read is saved
-as waiting for it, and is written by the first read after that checkout is on the list again, from
-`review/sent.json` alone, with no read of the Inbox (`review_waits.py`).
-
-`taken` reads through the Inbox bound to Lem's home folder; `waited` writes only the answers that
-wait, with no Inbox; `picks_of` is the call of `lem scan review` and `lem scan tell`, and the
-board's home look (`addons/inbox/home_picks.py`) takes the first two as its Inbox runs or not.
-None of them reads or writes anything when the home folder holds no `review/sent.json`.
+A pick for a checkout off the list or with no state folder is saved. Once that checkout reads
+again, `review_waits.py` takes the answer from `review/sent.json` alone, so the board can call
+`waited` even with the Inbox down. With a live Inbox, `taken` reads the home thread too. Without
+the home record, neither has work.
 """
 
 from typing import TYPE_CHECKING

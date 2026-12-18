@@ -1,9 +1,9 @@
 """A persona's rewrite of a criterion's sentence in the text of the criteria (`lem criteria
-rewrite`; criterion 5 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): the
-new text, with that sentence on one line in its place, every other line kept, and its case kept.
+rewrite`): the new text, with that sentence on one line in its place, every other line kept, and
+its case kept.
 
-The new text is read again, and a text in which anything but that sentence changed is refused:
-a sentence that runs past a blank line, or a `--now` that reads as more than one sentence of a
+The new text is read again, and a text in which anything but that sentence changed is refused: a
+sentence that runs past a blank line, or a `--now` that reads as more than one sentence of a
 criterion.
 """
 

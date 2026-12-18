@@ -1,33 +1,16 @@
-"""The board server's duties across tasks: every TICK seconds, for each workspace on the list,
-each duty of DUTIES in its order, one at a time, never on a request's path (`serve.forge_loop`
-on `main`): the look at the forge first, the keeping of the state folder last.
+"""The board server's duties: every `TICK` seconds, each duty of `DUTIES` in order for each
+workspace on the list, off a request's path, from the look at the forge to the keeping of the
+state folder. A workspace of example tasks owes nothing. A path that is no folder leaves the
+list, and only its line goes; a checkout back on a mounted volume joins again at its next
+command (`board/workspaces.py`).
 
-Before the workspaces run, each tick takes off the list each path that is no folder, such as a
-clone in a task's folder that the task deleted or a checkout on a volume that is not mounted,
-with one line in the server's log for each; the next `lem` command in a checkout that comes back
-puts it on the list again (`board/workspaces.py`). It takes off the line of the list only, never
-a folder, a branch or a worktree, and a folder that is there with no `.lem/` stays, as one may
-set Lem up there again. A failure of that drop is one line in the server's log, and the workspaces
-still run.
+The step of the wait for the plan limit (`app/sessions/limit_step.py`) runs once before the
+workspaces, so that the queue, the wakes and the guard read the same fresh record. Its failure
+shows on every board; a workspace's failure shows on its own board. The other duties and
+workspaces still run after a failure.
 
-Then, once for the tick and before the duties of every workspace, the step of the wait for the
-plan limit (`app/sessions/limit_step.py`) looks at every workspace of the list whose ports bind,
-tries the waiting panes and writes the record of the wait, so that the queue, the wakes and the
-guard of the same tick read the record it just wrote. Its failure costs no duty: it is one line in
-the server's log while its words hold, its traceback at most once an hour for a fault, and a
-problem every board shows until a step runs again.
-
-Each duty is a module of this folder with `tick(duty)`, found by its fixed path. One failure
-costs no other: a workspace whose ports do not bind is its board's problem, and the next
-workspace still runs; a failed look at the forge is its board's problem, and the duties, the
-keeping and the next workspace still run; a failed duty is its board's problem, and the other
-duties, the keeping and the next workspace still run; a failed keeping is one line in the
-server's log. A duty that got no list of sessions from agterm says so in words of its own, with
-no way on for the owner: the next tick runs it again. A failure that is no refusal is a fault
-of Lem: its traceback goes to the server's log too, at most once an hour for each duty, and
-each tick tries the step again. A failure of
-the tick itself ends no server (`board/turns.py`). A workspace of example tasks (its state
-folder holds `demo`) owes nothing.
+A failed step runs again at the next tick. A fault's traceback goes to the server's log at most
+once an hour for each duty, and a failed tick ends no server (`board/turns.py`).
 """
 
 import os

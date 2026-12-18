@@ -1,25 +1,13 @@
-"""The read of a request (`lem task read`): its shape on the record, and the queue and the wait
-it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:` on `main`).
+"""`lem task read` records shape, queue and wait. `--after` names dependencies and `--order` keeps
+his words. Ask which task an unresolved order names, in the Inbox on an autonomous task. A night
+cannot put that wait. Keep the exact question for a move and settle its moved copy in the same
+write (`model/asks/moved_holds.py`).
 
-`--after` queues the task behind others, a task each time it is given; `--order` keeps the
-owner's words, and with no task named the order waits for his answer (`owner: order`), in his
-Inbox in a task that runs without him; a night's task may not put that wait, and no task that runs
-without him may put his one question (`read_unasked.py`). The hold's line keeps the words of the
-question on the order, as it keeps those of the request's one question (`read_question.py`), so
-that a move of the talk to his Inbox asks what the terminal asked. A read that clears or replaces a
-hold whose question a moved ask carries is his answer to that question too, written in the same
-write (`model/asks/moved_holds.py`). A read again with no `--after` lifts a queue by a need that
-went, and one by his order once each task
-it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
-start`). In a task that runs without him, the read again lifts a task that was dropped too,
-since its session decides it (`decide_dropped.py`). A feature's parts stay in its `after`, and it
-waits for each part that has not ended (`read_parts.py`), but a part that was dropped in a
-feature that runs without him: its session decides that one too. What a read again keeps of the read
-before is `read_again.py`'s.
+A fresh read can remove a need. Only his word lifts his order early. Without him the session
+decides drops (`decide_dropped.py`), including dropped parts (`read_parts.py`). See
+`read_again.py` for what carries over.
 
-`--plan-only` and `--build` record the owner's answer to the stop after the plan, which the first
-questions of an interview ask with Lem's guess; a task that runs without him takes the build and
-asks nothing, so `--plan-only` is refused there (`read_unasked.py`).
+An autonomous task takes the build so refuse `--plan-only` (`read_unasked.py`).
 """
 
 from types import MappingProxyType

@@ -1,26 +1,12 @@
-"""The owner's repair at the merge call (`records/landing/repair.py`;
-`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 1): the hold of the tip
-he asked to repair, the step of the task's session while the repair runs, and the moments from
-which the review counts its rounds again.
+"""His unfinished repair at the merge call holds that tip against every merge, his own too
+(`merge_approval.stands`). Wait for his words then for the builder before a new round can rebase
+the tip and leave the repair out (`before_round`).
 
-While his newest repair of the proposed tip has not ended, that tip merges by no route: the merge
-agent's read that says merge clears nothing (`merge_authority.authority`, outside its `verdict`
-gate), his approval of the tip does not stand (`merge_approval.stands`), and his own merge word of
-it is refused (`refusal`, decision 14 of the task). The task's session waits meanwhile: for his
-answer to the question of what to repair while the repair has no words of his, then for the
-builder of the repair (`session_step`), and that wait comes before any new round of the tip while
-its builder committed nothing (`before_round`; `start_said.repairing` refuses the round), since the
-round would rebase the tip and leave the repair out. The builder's commit moves the tip, and the
-new round's review counts its rounds from the repair's moment (`review_due.since`), at least a
-round (`review_due.floor`). A repair that ended with no commit holds nothing and counts nothing: the
-merge of its tip is his again, whatever `branch.land` says now (`ENDED`, decision 13 of the task),
-and an approval of his from before the repair does not stand for it and moves to no new tip
-(`merge_approval.judgment`), so that his merge question goes to him once more.
-
-The writes of `lem land repair` (`app/landing/owner_repair.py`, task 2) are here too: his repair,
-with the start of its builder's span when it has his words (`begun`); his words on a repair that
-waited for them, with that start (`filled`); and its end with no commit, with the end of that
-span (`closed`).
+A builder's commit moves the tip. Count review rounds from the repair with at least one
+(`review_due.since`, `review_due.floor`). With no commit the merge is his again whatever
+`branch.land` says. His earlier approval cannot stand or move to another tip
+(`merge_approval.judgment`). Record the builder's span with his words and close it on an end
+with no commit.
 """
 
 from typing import TYPE_CHECKING
@@ -153,10 +139,11 @@ def before_round(record: Record, world: World) -> Due | None:
 
 
 def refusal(record: Record, *, owner: bool) -> Refusal | None:
-    """Why the owner's own merge of the proposed tip may not go (`owner`: the merge is asked
-    in his name): his newest repair of that tip has not ended (decision 14 of the task). None
-    for any other merge, whose own rules hold it, and after the repair's end with no commit,
-    when his merge of the tip takes effect."""
+    """Why the owner's own merge of the proposed tip may not go (`owner`: the merge is asked in his
+    name): his newest repair of that tip has not ended. None for any other merge, whose own
+    rules hold it, and after the repair's end with no commit, when his merge of the tip takes
+    effect.
+    """
     landing = record.landing or Landing()
     found = running(landing)
     if not owner or found is None:

@@ -1,11 +1,11 @@
-"""A task's record that this release cannot read, what its body still shows of the release its
-task began on and the revision it is at, and the refusal of a command that needs it (the owner's
-ruling of 2026-12-08, "The task runs on": the task's own session repairs the record).
+"""A task's record that this release cannot read, what its body still shows of the release its task
+began on and the revision it is at, and the refusal of a command that needs it, which the task's
+own session repairs.
 
 `Unread` is a `Fault`, so that each scan that catches a fault around the read of a record keeps
 what it does (`store/survey.py`, `app/tasks/parts.py`); the read of one named task for a command
-turns it into the refusal `record-unread` (`store/tasks.py`, `read`), and the repair takes it from
-there (`app/tasks/repair.py`).
+turns it into the refusal `record-unread` (`store/tasks.py`, `read`), and the repair takes it
+from there (`app/tasks/repair.py`).
 
 Every write of Lem puts `schema`, `release` and `revision` first in the body, and always
 (`records/record.py`: the field order of `Record`, and `omit_defaults=False`), so a body cut off

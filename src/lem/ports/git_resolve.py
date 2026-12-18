@@ -1,4 +1,4 @@
-"""The `Git` port's go-on of a stopped rebase (the design's part 4), a part of `GitRewrite`:
+"""The `Git` port's go-on of a stopped rebase, a part of `GitRewrite`:
 what Lem reads and does at a stop of `base`'s rebase whose files are all built files, once their
 commands wrote them (`app/landing/base_rebuild.py`)."""
 
@@ -12,13 +12,10 @@ if TYPE_CHECKING:
 
 
 class GitResolve(Protocol):
-    """What the worktree holds that its commit does not (`Pending`), a fact that changes
-    nothing and that reads any worktree, also one with no rebase (a start again names its
-    `paths` before it removes the worktree); the stage of the paths named (`git add --all`);
-    and the go-on of the rebase with no editor, which gives the new tip, the files of the next
-    stop, or git's refusal of a go-on that stopped with no file in conflict (a hook). The go-on
-    runs with git's recorded resolutions off, as the rebase does, so that the files of a stop
-    are each file git leaves unmerged."""
+    """Read `Pending` even outside a rebase so a start again can name what removal loses. Stage the
+    named paths and continue without an editor or recorded resolutions. Give the new tip, each
+    unmerged file at the next stop, or the refusal when a hook stops git with no conflict.
+    """
 
     def pending(self, where: Path) -> Pending: ...
     def stage(self, worktree: Path, paths: tuple[str, ...]) -> None: ...

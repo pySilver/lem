@@ -45,16 +45,10 @@ class Waited(Frozen, frozen=True, kw_only=True):
 
 
 class Criteria(Frozen, frozen=True, kw_only=True):
-    """What a task knows of its criteria: the size and its reason, the parsed criteria and how
-    the change works, the approvals and the newest wait for one, the persona reads, the skip of
-    a read, when it was written and which approval of the owner made it count, the change that
-    waits and the moment of each change from his notes, the newest run that the tests pass on
-    the branch and fail on the base, the newest such run that did not hold (`failed`, a key the
-    release before reads past; none in a record of that release), and the newest grilling of
-    the criteria against the code before his yes (none when no agent grilled them: the fast
-    track, a task of the night, criteria a lead wrote, or no seat that starts on the machine);
-    and each persona's rewrite taken before his first yes, in their order, none in a record of
-    the release before."""
+    """The parsed criteria with their reads, changes and approvals. The owner's approval tells
+    which skip counts. Keep both the newest proof on branch and base and the newest run that
+    failed it. A record without `failed` or the personas' rewrites reads with neither.
+    """
 
     size: Size | None = None
     why: str | None = None

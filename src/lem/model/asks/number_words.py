@@ -1,7 +1,4 @@
-"""A count as the owner's page says it: in words up to ten, in figures above (criteria 1 and 9 of
-`docs/plans/2026-12-09-lem-proposes-the-split.md`: "This is large: three parts", "One obstacle
-stops criterion 3").
-"""
+"""A count as the owner's page says it: in words up to ten, in figures above."""
 
 WORDS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 

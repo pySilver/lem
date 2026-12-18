@@ -1,10 +1,9 @@
-"""`lem land stop`: put back the hold of the stop after review rounds that keep leaving a
-must-fix, which `lem land next` names while the rule stops the task and its hold is not on it.
+"""`lem land stop`: the hold of the stop after review rounds that keep leaving a must-fix put back,
+which `lem land next` names while the rule stops the task and its hold is not on it.
 
     lem land stop SLUG
 
-Task 2 of `docs/plans/2026-12-07-review-rounds-stop-after-three.md` builds it
-(`app/landing/review_stop.py`).
+See `app/landing/review_stop.py`.
 """
 
 from typing import TYPE_CHECKING

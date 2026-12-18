@@ -1,15 +1,15 @@
 """The owner's answer on a criterion that his help on a breaker changed, as the pull request and
-green read it (`change_ask.py`, `change_back.py`; `docs/plans/2026-12-07-change-ask-five-gaps.md`,
-criteria 3 and 4, decision 3).
+green read it (`change_ask.py`, `change_back.py`).
 
-A change and its change back are no change (`backs_of`), paired only by the record the write of his
-No made (`change_back.answered`): its reason names his ask, and its moment is his No's, beside its
-texts and its decision. A change of the same criterion back to its text that a session records
-itself, after his Yes or while his answer waits, keeps its own line and its own reason. His Yes or
-No on it is not on record while an ask of it has no answer (`unconfirmed`), which keeps the request
-from green. It waits only while a question of the ask is still open (`waits`), the one wait that
-`asked_change.changeable` reads too (`made.waiting`); an ask the session withdrew with no answer
-leaves the change unconfirmed in its own words, and lets a new change of its criterion through.
+A change and its change back are no change (`backs_of`), paired only by the record the write of
+his No made (`change_back.answered`): its reason names his ask, and its moment is his No's,
+beside its texts and its decision. A change of the same criterion back to its text that a
+session records itself, after his Yes or while his answer waits, keeps its own line and its own
+reason. His Yes or No on it is not on record while an ask of it has no answer (`unconfirmed`),
+which keeps the request from green. It waits only while a question of the ask is still open
+(`waits`), the one wait that `asked_change.changeable` reads too (`made.waiting`); an ask the
+session withdrew with no answer leaves the change unconfirmed in its own words, and lets a new
+change of its criterion through.
 """
 
 from typing import TYPE_CHECKING

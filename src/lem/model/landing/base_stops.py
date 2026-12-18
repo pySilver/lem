@@ -82,11 +82,11 @@ def conflict(
     *,
     reapply: bool = False,
 ) -> Refusal:
-    """The refusal of a rebase that stopped on files: undone, the files named, for a builder
-    to resolve in the worktree, with the command of each built file among them. The rebase it
-    names passes `--no-update-refs`, as Lem's own does, so that it moves no other branch and
-    the reach hook takes it under git's `rebase.updateRefs` (decision 32 of
-    `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`)."""
+    """The refusal of a rebase that stopped on files: undone, the files named, for a builder to
+    resolve in the worktree, with the command of each built file among them. The rebase it names
+    passes `--no-update-refs`, as Lem's own does, so that it moves no other branch and the reach
+    hook takes it under git's `rebase.updateRefs`.
+    """
     slug, named = record.task.slug, ", ".join(files)
     onto = world.rules.base
     still = left(world, aborted)

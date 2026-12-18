@@ -1,22 +1,10 @@
 """The facts of git that `team_file` reads: the branches and their tips, which copy of a branch is
 the newer, and the team's file in a commit.
 
-A hook starts no git on its common path: the load fence reads the team's file only on a machine
-that counts its test runs, for a Bash call of a task's agent. Then one read
-runs, in this order:
-
-- one `git for-each-ref` gives the checked-out branch, origin's default branch and every tip,
-  local and origin's, while the first `git cat-file --batch` starts beside it and waits for its
-  names;
-- a `git merge-base` only for a branch whose local tip and origin's differ, since the newer of
-  the two is read (the one that contains the other, the local one when they diverge);
-- one `git cat-file --batch` for the file in each tip asked, the one started beside
-  `for-each-ref` for the first; its answers tell a blob, an object of another type at the
-  file's path (a tree) and a name git answers "missing" apart;
-- a `git ls-tree` only for an answer of "missing", and in `shown` for an object of another type
-  too, which tells a path that is not there (exit 0, no line) from an object that does not read;
-- one `git hash-object` only when the checkout is on the base and holds a file whose bytes are
-  not the text that would count without it.
+Start `git cat-file --batch` beside `git for-each-ref`. Ask `git merge-base` only for
+tips that differ: take the one that contains the other, the local one on a split.
+`git ls-tree` tells a missing path from an unreadable object. Only on the base can
+`git hash-object` tell whether the working file is the developer's edit.
 
 A run of git costs about 10 ms from Python at a load of 42, and more at a higher one (a Mac with
 10 cores, 2026-12-11), so a read runs no git whose answer cannot change the text it gives.

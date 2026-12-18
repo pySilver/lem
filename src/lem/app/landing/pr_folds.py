@@ -1,16 +1,14 @@
-"""The closed folds of the proposal's details, under its decision, its results and its
-explainers (`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): the
-request, the criteria, the checks and the notes each in a `<details>` fold the forge draws closed,
-and the decisions in two of them, which the body of the pull request holds too.
+"""The closed folds of the proposal's details, under its decision, its results and its explainers:
+the request, the criteria, the checks and the notes each in a `<details>` fold the forge draws
+closed, and the decisions in two of them, which the body of the pull request holds too.
 
 "Decided without a person" holds every decision of the record that the owner did not take, each
 by its line (`pr_decisions.line_of`), then the decisions of the build's notes; with none, its
-`none`, so a decision taken for the owner after the proposal finds it (`merge_fold.py`). "Decided
-with the owner" holds each stop of the breaker and each decision he took. So no decision the text
-listed before the folds leaves it. The body of the pull request holds the two folds with each
-decision's line alone (`lined`); the details of the proposal, its whole text, hold each line with
-its story after it where one is stored (`told`, `pr_stories.story_lines`)
-(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
+`none`, so a decision taken for the owner after the proposal finds it (`merge_fold.py`).
+"Decided with the owner" holds each stop of the breaker and each decision he took. So no
+decision the text listed before the folds leaves it. The body of the pull request holds the two
+folds with each decision's line alone (`lined`); the details of the proposal, its whole text,
+hold each line with its story after it where one is stored (`told`, `pr_stories.story_lines`).
 """
 
 from typing import TYPE_CHECKING

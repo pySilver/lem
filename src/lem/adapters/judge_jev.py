@@ -1,5 +1,5 @@
-"""The `Judge` port's first adapter: Jev, TypeSafe's decision model, over `httpx` (the design's
-part 4; `land.ask_jev`, `land.ask_alike` and `jev.py` on `main`).
+"""The `Judge` port's first adapter: Jev, TypeSafe's decision model, over `httpx`
+(`land.ask_jev`, `land.ask_alike` and `jev.py` on `main`).
 
 The key is `JEV_API_KEY` of the environment the command started with, the address
 `JEV_API_URL`, OpenRouter's by default, and the model `JEV_MODEL`; with no key nothing is sent.

@@ -1,16 +1,13 @@
-"""A change of the criteria from the owner's note as the criteria's ask shows it (the owner's ruling
-of 2026-12-02, "The second question shows him the final words and what his pick costs"; the plan
-talk of `decision-pages-put-the-decision-first`, question 11): each pair of
+"""A change of the criteria from the owner's note as the criteria's ask shows it: each pair of
 `lem criteria change SLUG --pairs` in place in the criteria, a changed criterion with
 " (changed)" and the line "Before: TEXT" under it, a removed one as its text before with
 " (removed)", an added one with " (added)", and the load before under the load when the change
 moved it (`criteria_marks.py`). A heading of a part that the change moved, as an order of parts
 in his words that became a heading's mark `(after SLUG)`, marks the first criterion under it with
-" (heading changed)", or adds to its mark, and the line "Heading before: HEADING" under it
-(`docs/plans/2026-12-12-split-names-what-each-part-needs.md`, criterion 8). Only while the
-criteria wait for his yes to the text the change wrote. A persona's rewrite that binds the text
-is marked the same way, with "Original: TEXT" in the place of "Before: TEXT"
-(`rewrite_marks.py`).
+" (heading changed)", or adds to its mark, and the line "Heading before: HEADING" under it. The
+marks show only while the criteria wait for his yes to the text the change wrote. A persona's
+rewrite that binds the text is marked the same way, with "Original: TEXT" in the place of
+"Before: TEXT" (`rewrite_marks.py`).
 """
 
 from operator import attrgetter

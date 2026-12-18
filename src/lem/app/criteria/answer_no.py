@@ -1,16 +1,14 @@
-"""`lem criteria change SLUG --typed --words NOTE --question ID --source WHERE [--shown MARK]`: the
-owner's No to the criteria's wait that question `ID` asks, with his note and where it came from,
-in one write with what the criteria's asks of that question owe
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"; decision 7 of the
-plan's ladder).
+"""`lem criteria change SLUG --typed --words NOTE --question ID --source WHERE [--shown MARK]`:
+the owner's No to the criteria's wait that question `ID` asks, with his note and where it came
+from, in one write with what the criteria's asks of that question owe.
 
-It is `lem criteria change --typed` (`typed.py`) bound to the question: a question that is not the
-wait that stands records nothing and is refused as an answer to an older text, with the answer on
-record and where it came from. With `--shown MARK`, the mark of the criteria his page showed, a
-No to a `criteria.md` whose bytes changed since is refused as his yes is (`stopped.unchanged_since`;
-Lem's read O7a, which the owner approved, in the task visual-pages-for-criteria-and-questions); a
-command with no mark records his No as before. His No typed in the session waits for his earlier
-answer in the Inbox, to a criteria's ask it took (`app/asks/inbox_first.py`).
+It is `lem criteria change --typed` (`typed.py`) bound to the question: a question that is not
+the wait that stands records nothing and is refused as an answer to an older text, with the
+answer on record and where it came from. With `--shown MARK`, the mark of the criteria his page
+showed, a No to a `criteria.md` whose bytes changed since is refused as his yes is
+(`stopped.unchanged_since`); a command with no mark records his No as before. His
+No typed in the session waits for his earlier answer in the Inbox, to a criteria's ask it took
+(`app/asks/inbox_first.py`).
 """
 
 from functools import partial

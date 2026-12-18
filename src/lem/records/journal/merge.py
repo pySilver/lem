@@ -1,5 +1,5 @@
-"""The journal's entries of the merge (`landing.md` I): a merge read, a refusal, the merge,
-and a new round, each with its evidence as the landing record holds it."""
+"""The journal's entries of the merge: a merge read, a refusal, the merge, and a new round,
+each with its evidence as the landing record holds it."""
 
 from lem.records.base import Moment, Tagged
 from lem.records.landing.merge import Merged, Refused

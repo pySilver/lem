@@ -1,13 +1,10 @@
 """What Lem writes inside the criteria's question, the read whose doubts need cards, and his
-directions (criteria 1, 2 and 10 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
+directions.
 
 Inside the question's block, under its first line, stand Lem's proposal of the parts when the
-criteria come in groups under the headings of a feature's parts (criterion 1 of
-`docs/plans/2026-12-09-lem-proposes-the-split.md`: "This is large: three parts, each its own pull
-request into one branch", and how to keep the work whole), and none for flat criteria (its criterion
-2); the line that says why the request is not his own sentence, with its source, when it is not;
-Lem's line that a note naming a criterion is a No; and, when the criteria are asked again after his
+criteria come in groups under the headings of a feature's parts, and none for flat criteria; the
+line that says why the request is not his own sentence, with its source, when it is not; Lem's
+line that a note naming a criterion is a No; and, when the criteria are asked again after his
 No, his note quoted: they are part of the question, as the merge's question carries its context
 (`addons/inbox/body.py` `question`).
 

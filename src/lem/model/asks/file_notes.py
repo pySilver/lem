@@ -1,23 +1,18 @@
 """The owner's notes on a Markdown file that a message of Lem's attached, as his Inbox reply
 carries them: the part of the reply on that file, read entry by entry (`file_entries.py`).
 
-Plannotator 0.29.18 writes the notes on attached files after his words and his answers
-(`attachmentFeedback` of `packages/inbox/attachments.ts`, and `exportLinkedDocAnnotations` of
-`packages/ui/utils/parser.ts`, source at the tag `v0.29.18`): the heading `# Feedback on the
-attached files` (`INBOX_ATTACHMENT_FEEDBACK_TITLE` of `packages/core/inbox-review.ts`) after a
-blank line, a line on what follows, then one `## PATH` part for each file and version, the path
-from the project's folder when the file is in it, else whole, and ` (the version you sent)`
-after it when his notes are on the version sent (`SENT_VERSION_SUFFIX`); the section ends with a
-line `---`. The line numbers are the file's own, from 1. A part on another file, and the rest of
-the reply, are not read here (`feedback.py` reads the answers).
+Plannotator 0.29.18 writes `# Feedback on the attached files` after answers, then `## PATH` per
+file and version with ` (the version you sent)` for the sent copy (`attachmentFeedback` in
+`packages/inbox/attachments.ts`). The line numbers are the file's own, from 1. A part on another
+file, and the rest of the reply, are not read here (`feedback.py` reads the answers).
 
-Plannotator writes his words as he typed them, so a line `---` or `# ...` of his own stands in the
-section too. The section's `---` is the one that the end of the reply, or a part Plannotator writes
-after the section (`FOLLOWERS`), follows; a `---` that his words follow is his. A `---` that an
-unknown level-1 heading follows is a fault, never a guess: it may be his words or a new part of the
-reply, and a guess could end his notes early or read another part as his note. So is a section
-with no such `---`, as after a fence of his that he did not close. A `## ` line starts a file's
-part only in the form `file_form.py` tells; in any other form it is his words.
+Plannotator writes his words as he typed them, so a line `---` or `# ...` of his own stands in
+the section too. The section's `---` is the one that the end of the reply, or a part Plannotator
+writes after the section (`FOLLOWERS`), follows; a `---` that his words follow is his. A `---`
+that an unknown level-1 heading follows is a fault, never a guess: it may be his words or a new
+part of the reply, and a guess could end his notes early or read another part as his note. So is
+a section with no such `---`, as after a fence of his that he did not close. A `## ` line starts
+a file's part only in the form `file_form.py` tells; in any other form it is his words.
 """
 
 import re

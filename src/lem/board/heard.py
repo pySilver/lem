@@ -5,7 +5,7 @@ A server of this build marks its answer with `Lem-Server: lem` and names the por
 its home folder. The release before it answers with `Server: lem-serve ...` and names its home
 folder `config` (`serve.py` `Handler.server_version` and `RUNNING` on `main`). A command of this
 build never stops a server of that form: it says which install serves and changes nothing, and
-the cutover's wipe stops it (the design's part 10).
+the cutover's wipe stops it.
 """
 
 from http import HTTPStatus

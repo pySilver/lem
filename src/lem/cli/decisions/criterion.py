@@ -1,23 +1,17 @@
 """`lem decisions criterion`: log the change of one criterion in the build.
 
-    lem decisions criterion SLUG (--changed N|--added N|--removed N) --why WHY ... [--typed]
-        [--explainer NAME]
-
 N is the criterion's number in the criteria as they stand after every earlier change (`lem
-decisions changes SLUG` gives them); `--was` and `--now` are its whole text, its sentence and the
-steps of its case, word for word. `--decision` names the decision of the record that led to the
-change; without one, `--by lead` is the lead's own change and `--by personas` the personas' clear
-pick, with `--said`.
+decisions changes SLUG` gives them); `--was` and `--now` are its whole text, its sentence and
+the steps of its case, word for word. `--decision` names the decision of the record that led to
+the change; without one, `--by lead` is the lead's own change and `--by personas` the personas'
+clear pick, with `--said`.
 
 When `--decision` is the owner's help on a breaker, the same write records Lem's ask of his one
-Yes or No on the change: `Before: WAS. After: NOW. Yes or No?`. With `--typed`, his help was typed
-in the task's session, and the ask waits there, with the line `say` gives; else it goes to the
-task's thread in his Inbox, which must run, also while the task runs without him. His Yes
-keeps the change; his No records it back in the write of his answer. When the approval keeps a
-chart under the criterion, or its text before or after holds a picture, a table or a chart, the
-ask is a page that shows them under its question, and `--explainer NAME` names the explainer page
-the session made for it and kept with `lem task explainer`; without one the command is refused
-(`explainer-missing`) and writes nothing.
+Yes or No on the change. With `--typed`, his help was typed in the task's session, and the ask
+waits there, with the line `say` gives; else it goes to the task's thread in his Inbox, which
+must run, also while the task runs without him. His Yes keeps the change; his No records it back
+in the write of his answer. A chart, picture or table needs a page with the explainer kept by
+`lem task explainer`. Refuse a missing page before writing.
 """
 
 import os

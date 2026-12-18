@@ -1,8 +1,7 @@
-"""The round of a repair after the front's run on a moved base stopped
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, criterion 8, task 4): a
-red recheck's refusal of the owner's approved merge (`merge_recheck.repair`), or a stop line of
-the server's run that took the task out of the front (`front_stop.out`: a conflict, a changed
-tree, a red run), until the proposal after it.
+"""The round of a repair after the front's run on a moved base stopped: a red recheck's refusal of
+the owner's approved merge (`merge_recheck.repair`), or a stop line of the server's run that
+took the task out of the front (`front_stop.out`: a conflict, a changed tree, a red run), until
+the proposal after it.
 
 A repair takes the newest base one time before its next run of the checks: until the round put
 its tip on a base, or began a run of the checks, after the repair began, its run counts only on

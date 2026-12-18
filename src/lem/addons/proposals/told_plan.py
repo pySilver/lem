@@ -1,23 +1,11 @@
-"""Which told files a tell carries, in three steps that the caller runs inside its send: the plan,
-which writes nothing; the write of the plan's new files; then, after the send, the receipt of
-each (`told_record.py`). So a told file is written only in the call that sends the message that
-carries it (the plan of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`,
-decision 5). The plan and the write are under one hold of the records' lock
-(`reviewer_items.held`), which the caller takes, so no other tell takes a file's name between them.
+"""Plan the told files without writing. Under the same records lock write new files only for the
+message that carries them so no other tell can take a name. Receipt them after the send
+(`told_record.py`).
 
-First each told file with no receipt (`told_sends.waiting_of`), which the message carries again
-as it is; only a `pending` entry of `review/sent.json` goes again under its key
-(`review_send.py`). Then each record of `night/` and `retros/`, of any day, whose proposals all
-have a verdict and which has a run no told file tells yet (`told_sends.waiting_runs`), an empty
-run too: one new file `KIND-DAY-N.md`, `N` after the sends of that record already there, with the
-proposals no told file names yet, a line for each such run that proposed nothing, and in a
-retro's file the line of builder decisions of each such run (`told_files.line_of`), each under
-its own moment (the plan of 2026-12-11, task 2). So two runs of a day before one tell give one
-file with the proposals and the lines of both, and a second plan of that day gives no new file.
-A record with a proposal that has no verdict yet gives nothing and says which ones wait, so a
-night judged a day later is told by the first retro after its verdicts. A record of `scans/` is
-not told here: the scan's review in Lem's home folder asks its findings and carries its own told
-files (`addons/scan/sending.py`), so none reaches the owner twice.
+Carry unreceipted files first, unchanged. Then take each night or retro day with all verdicts
+and runs still untold (`told_sends.waiting_runs`). Put its new proposals, empty runs and retro
+counts in one numbered file, by run moment, so each goes once. Say which verdicts hold back
+other days. The scan carries its own files (`addons/scan/sending.py`).
 """
 
 from pathlib import Path

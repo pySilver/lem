@@ -1,24 +1,15 @@
 """The write of the owner's answers to one ask and what `lem ask took` says of them, for each of
-its sources (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it
-comes from").
-
-The first answer of each question is recorded with the effects it owes in the same write: the
-withdrawal of the questions it answered in the Inbox (not for an answer from the Inbox, where he
-already sent it), the stop of each other page of the ask that still runs (of a talk's page in
-the Inbox, once no question of its ask waits), and the replies Lem handled. Then each effect
-runs; one that fails stays due, and the command is refused with the answers on record, each
-answer Lem could not read and his own words the take gave as its notes, so his words still reach
-the session though the take kept his reply as handled. A
-second answer records nothing and says the first, with where it came from, once: its reply is
-kept as read in the same write, so a refusal says the first answer too
-(`docs/plans/2026-12-04-answered-reply-clears.md`, question 2 of the plan talk). For a question
-a move took to the Inbox, the take adds the line the session says of the answer that stands
-(`moved_said.py`).
-
-The owner's No on a criterion his help on a breaker changed records the change back in the same
-write as his answer, whatever its source (`model/asks/change_back.py`), with Lem's question of
-what the criterion should say instead, whose file is stored first under the task's lock of asks
-(`change_follow.py`).
+its sources. The first answer of each question is recorded with the effects it owes in the same
+write: the withdrawal of the questions it answered in the Inbox (not for an answer from the
+Inbox, where he already sent it), the stop of each other page of the ask that still runs (of a
+talk's page in the Inbox, once no question of its ask waits), and the replies Lem handled. Run
+each effect after the write. A failure leaves it due and refuses with the answers on record. A
+second answer marks the reply read and gives the first answer once. For a question a move took
+to the Inbox, the take adds the line the session says of the answer that stands
+(`moved_said.py`). The owner's No on a criterion his help on a breaker changed records the
+change back in the same write as his answer, whatever its source (`model/asks/change_back.py`),
+with Lem's question of what the criterion should say instead, whose file is stored first under
+the task's lock of asks (`change_follow.py`).
 """
 
 from functools import partial

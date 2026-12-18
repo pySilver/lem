@@ -1,35 +1,14 @@
 """`lem ask took SLUG --typed "HIS WORDS" --question ASK/N [--reply REPLY_ID | --from-page]`: the
-owner's words as the answer to the question `N` of the ask `ASK`, typed in the terminal, written
-in an Inbox reply with no pick, or left on a page of Lem's, which the session read as that answer
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from"). The
-command line checks the proof of his word before this take (`cli/ask/took.py`).
+owner's words as the answer to the question `N` of the ask `ASK`, typed in the terminal,
+written in an Inbox reply with no pick, or left on a page of Lem's, which the session read as
+that answer. The command line checks the proof of his word before this take
+(`cli/ask/took.py`). Words that are an option's label, its spaces and its case aside, record
+that pick. Check for an earlier Inbox answer (`inbox_first.py`). Keep the first answer with the
+withdrawals and page stops it owes. With `--reply` keep the reply's time and mark it read.
 
-Words that are an option's label, its spaces and its case aside, record that pick. The first
-answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
-each page of the ask that runs (of a talk's page in the Inbox, once no question of its ask
-waits); `--reply` names the reply his words came from, which the answer
-keeps, so a later read of the thread does not give his words in that reply again, and which is
-then handled, but while another question of the ask, open, answered or withdrawn, holds words
-that reply carried and no take read, as the Inbox's record of the ask's message gives them: the
-reply stays unhandled, and `lem ask show` lists it, until the session took each
-(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4;
-`docs/plans/2026-12-04-answered-reply-clears.md`, decision 4 of the task). The answer keeps the
-moment the Inbox took that reply (`Answer.sent_at`), read from the ask's thread. A question answered
-or withdrawn before records nothing and its answer on record is said, with where it came from,
-which the session says in the thread; with `--reply`, the question keeps that reply as read, so
-no later read gives his words in it again, but only when the Inbox's record of the question
-holds his words from that reply: a reply named by mistake is kept by nothing. The criteria's
-question is answered by `lem criteria approve` or `change --typed` with `--question`, also where a
-moved ask carries it beside others (`model/asks/moved.py`), whose other questions take his words.
-The question of the ask of a change of his takes a bare Yes or No while it waits: other words are
-refused (`model/asks/bare_answer.py`). A question of the session that a move took to his Inbox is
-refused with the key of the moved ask's question that carries it (`ask-moved`), so the session
-takes his words there and the first answer, wherever he gave it, is the one that stands. So his
-words typed in the session for a question of an ask the Inbox took read its thread once first,
-and are refused while the Inbox holds his sent answer to it (`inbox_first.py`). His words for the
-question of a version of the mockup are refused (`mockup-card`), with nothing recorded: he answers a
-version only on its card in the Inbox (`took_version.py`;
-`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, "His answer on a version: one way in").
+Use the moved key for a moved question so the answer reaches the right ask. Criteria go through
+`lem criteria approve` or `change --typed`. A change of his needs a bare Yes or No. Only the
+Inbox card takes a mockup answer (`took_version.py`).
 """
 
 from typing import TYPE_CHECKING

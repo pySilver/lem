@@ -1,5 +1,4 @@
-"""The move of Lem's own build of `main` to the tip of `origin/main` (the plan
-fresh-lem-after-each-merge, task 1).
+"""The move of Lem's own build of `main` to the tip of `origin/main`.
 
 Under one lock in Lem's home folder, so that two merges close together move one after the
 other, each to the tip it fetched: fetch `main` into Lem's own clone; make the build folder of
@@ -8,8 +7,8 @@ the `uv` that `lem use main` kept, then the mark `built`, written last); switch 
 `current` to it in one rename; then remove the old builds (`old.py`). A folder of the commit
 with no mark, which a stopped move left, is removed and made again. Only a whole build is ever
 linked, and a call that fails leaves `current` where it was, refused with git's or uv's words.
-Each move writes its end into `main/moved` (`ended.py`), done or failed, before its lock goes, so
-that the board and `lem version` say how the last one ended (task 3). The move never reads,
+Each move writes its end into `main/moved` (`ended.py`), done or failed, before its lock goes,
+so that the board and `lem version` say how the last one ended. The move never reads,
 writes or moves the main checkout of any repository.
 """
 

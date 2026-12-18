@@ -110,14 +110,10 @@ def live(folder: Path, own: Own) -> checks_line.Line:
 
 
 def waits(folder: Path, lock: Path, patience: Patience) -> bool | None:
-    """Whether a run waits in the line `folder`, of any repository and of either kind: a file
-    whose lock a process holds, looked at under the hold of `lock`, which the read tries every
-    `pause` seconds for `bound` seconds at most; None when another held it all that time.
-
-    With no file in the line, or no folder, the line is empty, and the read takes no lock and
-    makes no folder: the lock guards the look at a file, which takes the file's lock for a moment
-    and refuses a run that joins then, and a run that joins just after a list with no file is
-    the same as one that joins just after a read under the lock."""
+    """Look for a locked entry of either kind in `folder`. Try `lock` every `pause` seconds for at
+    most `bound` seconds, then return None. An empty or absent folder needs no lock: only a
+    probe of a file's lock could refuse a run as it joins.
+    """
     if not any(folder.glob("*.json")):
         return False
     deadline = time.monotonic() + patience.bound

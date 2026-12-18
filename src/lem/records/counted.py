@@ -1,6 +1,5 @@
-"""One line of `settled.jsonl` in the state folder: a decision that a level took without the
-owner, for his ruling of 2026-12-01 "The queue now, and a count that decides about the
-coordinator". The line stays until the prune deletes its task whole (`store/task_logs.py`).
+"""One line of `settled.jsonl` in the state folder: a decision that a level took without the owner.
+The line stays until the prune deletes its task whole (`store/task_logs.py`).
 
 The question gate's lines are the questions that an earlier answer or a ruling already settled:
 their `why` cites it. Lem appends the file, and reads it only to remove the lines of a task the

@@ -92,11 +92,10 @@ class Needs(msgspec.Struct, frozen=True, kw_only=True):
         return RECOMMENDED if self.covered.issuperset(using) else REQUIRED
 
     def runs_lem(self, agent: str) -> bool:
-        """Whether an agent on `agent` runs `lem` itself: a job of `RUNS_LEM` sits on it, or
-        the fallback on it stands in for a brainstorm that counts, whose companion runs
-        `lem decisions log` and `lem ask took` as the seat's own does
-        (`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, plan talk
-        question 12)."""
+        """Whether an agent on `agent` runs `lem` itself: a job of `RUNS_LEM` sits on it, or the
+        fallback on it stands in for a brainstorm that counts, whose companion runs `lem
+        decisions log` and `lem ask took` as the seat's own does.
+        """
         standing_in = BRAINSTORM in self.agents and self.fallback == agent
         return standing_in or bool(self.on(agent, RUNS_LEM))
 

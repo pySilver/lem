@@ -1,16 +1,15 @@
 """The owner's late answer to an ask none of whose questions waits, as the list of his replies and
-the server's wake read it (`docs/plans/2026-12-04-answered-reply-clears.md`, question 5 of the
-plan talk).
+the server's wake read it.
 
-When the page answered the last question of an ask and its withdrawal in the Inbox is still due,
-he can still answer that question in his Inbox. Such a reply is listed for the ask, and wakes a
-session for it, only when the Inbox's record of the ask's message holds an answer that reply
-sent to one of its questions that a take would say and that no take read: his pick, or words Lem
-cannot read. A plain note, a skip, or a note with no pick after such an ask is never listed and
-wakes nobody, since no take could read it as an answer. Neither is any reply after the criteria's
-ask that no longer waits: its answer is on the criteria's wait, so a take of the reply marks
-nothing and could never clear it. An ask whose question waits counts every reply after its
-message, as before.
+When the page answered the last question of an ask and its withdrawal in the Inbox is still
+due, he can still answer that question in his Inbox. Such a reply is listed for the ask, and
+wakes a session for it, only when the Inbox's record of the ask's message holds an answer that
+reply sent to one of its questions that a take would say and that no take read: his pick, or
+words Lem cannot read. A plain note, a skip, or a note with no pick after such an ask is never
+listed and wakes nobody, since no take could read it as an answer. Neither is any reply after
+the criteria's ask that no longer waits: its answer is on the criteria's wait, so a take of the
+reply marks nothing and could never clear it. An ask whose question waits counts every reply
+after its message, as before.
 """
 
 from typing import TYPE_CHECKING

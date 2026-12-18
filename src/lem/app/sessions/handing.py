@@ -1,35 +1,17 @@
 """`lem session next`: the change of phase, a fresh session for the phase the task's record now
-gives, after the leaving agent wrote its record and `handoff.md`.
+gives, after the leaving agent wrote its record and `handoff.md`. Read the phase left from the
+journal. Require a current handoff for that phase and a phase change unless `same`. Refuse
+while a step holds the step lock (`hand_checks.at_work`) or a probe of the task stands
+(`hand_checks.no_probe`). Open spans go with the task. Refuse if another session took it over.
 
-The phase that ends is the record's, never only the one the newest session opened in: of the
-state entries the journal holds since that session opened, the newest before the run that gives
-the phase the task is in now, else the phase it opened in, so a session that led its task from
-the shape through the build hands off from the build (`session.phase_left` on `main`). It
-refuses while the record still gives that phase, unless `same` (the owner's "hand off" inside a
-phase); and a `handoff.md` that is not in its form, not from the phase that ends, or older than
-that session. Every hand-over waits while a step of the task holds its step lock
-(`hand_checks.at_work`) or a probe of the task stands (`hand_checks.no_probe`); a span that is
-open goes over to the fresh session. The session that leaves is the caller's, else the task's
-newest; it is named `SLUG · handed off`, but the owner's own session of a here shape keeps its
-name (`renames.py`), and the line that closes it once the owner has left it is given for the
-leaving agent to run in the background. When another session of the task runs already, which
-took the task over, it refuses. The open is on record with why it opened: `handoff`, or
-`update`.
-
-An update of Lem hands no task over by itself (the plan
-live-sessions-take-a-new-release-without-a-stop): a live session goes on with its texts, and a
+An update of Lem hands no task over by itself: a live session goes on with its texts, and a
 record that this release cannot read is repaired by that live session (`stages/record.md`). But
 a session whose plugin folder an update removed has no hooks, and hands its task over with the
-why `update` (`cli/plugin_gone.py`; the plan
-hooks-hold-after-the-keg-of-the-old-release-is-gone): an open that Lem starts by itself after a
-release, which waits while a session waits for the plan limit (`limit_hold.AUTOMATIC`). Such a
-hand-over that the wait refuses is put on record in Lem's home (`limit_handed.py`), and the
-board's server wakes its session with `lem: SLUG update` when the wait ends
-(`board/duties/handovers.py`). A record that this release cannot read does not stop it, as in
-Lem 0.4.32: the phase of the newest open ends, and the fresh session opens as the one of an
-unread record (`opening_unread.py`), which repairs it, since the old session repairs nothing. A
-queued task that its session carries is no start, and its fresh session opens
-(`queued.passes`). An open of the why `update` counts as a hand-over's (`brief.HANDED`).
+why `update` (`cli/plugin_gone.py`): an open that Lem starts by itself after a release, which
+waits while a session waits for the plan limit (`limit_hold.AUTOMATIC`). Such a hand-over that
+the wait refuses is put on record in Lem's home (`limit_handed.py`), and the board's server
+wakes its session with `lem: SLUG update` when the wait ends (`board/duties/handovers.py`). The
+fresh session repairs an unreadable record (`opening_unread.py`).
 """
 
 from typing import TYPE_CHECKING

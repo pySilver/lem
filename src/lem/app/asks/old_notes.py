@@ -1,7 +1,6 @@
 """The old notes of the release before in a task's Inbox thread, as files of the task's folder:
 the list Lem's board server keeps (`inbox/kept.json`, the server's alone) and the read marks of
-the task's sessions (`inbox/read.json`, the sessions' alone) (`records/old_notes.py`;
-`docs/plans/2026-12-04-questions-on-plannotator.md`, "A wait from the release before").
+the task's sessions (`inbox/read.json`, the sessions' alone) (`records/old_notes.py`).
 
 The server names each note it keeps after each look; `lem ask show` lists each with the owner's
 replies (`old_listed.py`) and marks it read; the server withdraws a note once a session read it.

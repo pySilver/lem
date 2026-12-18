@@ -1,13 +1,11 @@
-"""The head of an item, a reviewer's or one of the backlog folder, as python-frontmatter reads
-it: its `worth`, and the proposals it names (`project.item_front` and `item_proposals` on
-`main`).
+"""The head of an item, a reviewer's or one of the backlog folder, as python-frontmatter reads it:
+its `worth`, and the proposals it names (`project.item_front` and `item_proposals` on `main`).
 
-An item whose file or head does not read (bytes that are not UTF-8, a head that is not YAML, or a
-value YAML cannot make, as the day `2026-02-30`) has an empty head, so it names no proposal and
-stops no reader that serves the other items: the backlog folder of the checkout holds the items a
-person writes too (`docs/plans/2026-12-14-backlog-counts-only-its-folder.md`, "The readers of an
-item that does not read"). `read` names that file and why in one warning of the log, once in a
-process, so the board server's log has it once and not at each look.
+An item whose file or head does not read (bytes that are not UTF-8, a head that is not YAML, or
+a value YAML cannot make) has an empty head, so it names no proposal and stops no reader that
+serves the other items: the backlog folder of the checkout holds the items a person writes too.
+`read` names that file and why in one warning of the log, once in a process, so the board
+server's log has it once and not at each look.
 """
 
 import functools
@@ -40,8 +38,9 @@ def head_of(text: str) -> Head:
 
 
 def parsed(text: str) -> Head | str:
-    """The head of the item `text`, or why it does not read: YAML that does not parse, or a
-    value YAML cannot make (a `ValueError`, as of the day `2026-02-30`)."""
+    """The head of the item `text`, or why it does not read: YAML that does not parse, or a value
+    YAML cannot make (a `ValueError`).
+    """
     try:
         meta = frontmatter.loads(text).metadata
     except (yaml.YAMLError, ValueError) as error:

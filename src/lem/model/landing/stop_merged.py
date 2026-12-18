@@ -1,27 +1,16 @@
 """The owner's answer "merge with the findings filed" to the stop after review rounds that keep
-leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 5): the
-answer that holds, the items of the round's must-fix, and what the review's row says of them.
+leaving a must-fix: the answer that holds, the items of the round's must-fix, and what the
+review's row says of them.
 
 The answer holds while it names the task's newest answered round (`merged`): a later round is a
-new review, which his answer did not see. Each must-fix of that round, as its review listed it
-(`Reviewed.must`), is one item of the backlog folder with `worth: later`, in the item format and
-by the writer of `lem land file` (`filing_place.itemized`), so that a second answer after a
-refused push finds each item it wrote by its defect and writes none twice (`placed`).
+new review, which his answer did not see. File each must-fix by defect (`filing_place.itemized`)
+so a retry after a refused push finds its item again.
 
-The items of the lowered bars come from the review's list of them (`Reviewed.lowered`), not from
-its words: one for each file whose lowered bars the review does not all hold
-(`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criterion 4). A must-fix whose title is
-the bar's ("lowered bar in FILE", step 7 of the review's prompt) is that file's item; a file no
-such must-fix names gets an item of its own (`bar_finding`), so that a must-fix of another
-defect in the same file never stands in for its bar. A review of Lem 0.4.28 wrote its must-fix
-titles in no fixed form: each is filed, and the item of each file beside them, more items than
-its must-fix and never fewer.
+Use `Reviewed.lowered` for one item per file with a rejected bar. Only a must-fix titled
+"lowered bar in FILE" can stand for it, since another defect may share the file.
 
-The must-fix stays open. While the answer holds and the newest attempt of the landing is that
-round and covers the tip, which the commit of the items keeps by Git's proof
-(`review_cover.covers`), the review's row holds, not green (`chosen`), whatever the count of
-rounds of the landing; the must-fix reason of that review names his choice and each item
-(`words`, which `green_review.fixes` reads).
+The must-fix stays open. `chosen` holds the review row while that attempt still covers the tip
+(`review_cover.covers`). Name his choice and each item, still not green.
 """
 
 import itertools

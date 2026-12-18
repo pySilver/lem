@@ -1,6 +1,5 @@
 """The start of the update of Lem on the owner's confirm: `lem update --to NUMBER --plan DIGEST
---yes` of the installed app, as a process of its own (`docs/plans/2026-12-13-board-offers-the-new-
-release-with-its-changelog.md`, task 3; question 10, decision 16).
+--yes` of the installed app, as a process of its own.
 
 The update runs in a session of its own, with no input and its output in the server's log, so
 that the server's hand-over after the brew step (`handover.py`) does not end it: a pipe to this

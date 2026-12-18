@@ -1,13 +1,11 @@
 """The choice of the scan's review in Lem's home folder: which open findings of the scan it asks
-the owner, at most 5, across the repositories of the machine's list
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 2; decision 4 of the plan of the whole,
-`docs/plans/2026-12-13-periodic-review-one-message.md`).
+the owner, at most 5, across the repositories of the machine's list.
 
-The order is the repository's review's (`review_choice.order_of`: the judge's harm, highest first,
-then the older pass), with the repository's name before the proposal's name, so shop's and blog's
-"scan of 2026-12-14 #1" of one harm and one day stand in the order of their repositories' names.
-It reads nothing that moves with no new fact, so the same open findings give the same 5. Each
-question binds the pair of its finding's checkout and its proposal's name
+The order is the repository's review's (`review_choice.order_of`: the judge's harm, highest
+first, then the older pass), with the repository's name before the proposal's name, so shop's
+and blog's "scan of DATE #1" of one harm and one day stand in the order of their repositories'
+names. It reads nothing that moves with no new fact, so the same open findings give the same 5.
+Each question binds the pair of its finding's checkout and its proposal's name
 (`review_sent.Asking.checkout`), and the choice compares with the current review by those pairs
 (`review_due.due_by`), never by the name alone.
 

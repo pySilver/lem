@@ -1,6 +1,4 @@
-"""The text of a page an ask opens at the Mac, and the keys of the questions it shows
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from": a
-page opened again with only the open questions is a new page with its own list).
+"""The text of a page an ask opens at the Mac, and the keys of the questions it shows.
 
 The page shows the ask's stored file with each question that no longer waits taken out whole,
 from its opener's line to its `:::` line. A line inside a code fence opens and closes no block,

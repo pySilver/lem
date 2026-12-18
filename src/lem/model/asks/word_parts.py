@@ -1,13 +1,12 @@
-"""The parts of an ask whose words the owner reads, each with its own limit (criterion 8 of
-`docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, its decisions 4 and 8): a page
-of three questions holds up to 460 words, and one long question does not hide in a short page.
+"""The parts of an ask whose words the owner reads, each with its own limit: a page of three
+questions holds up to 460 words, and one long question does not hide in a short page.
 
 Its frame is the text before its first question, past its title, and the text after its last
-question: `words_read.FRAME` together. Each question is its block and the text between it and the
-block before it, and for question 1 the charts that stand just above its block, with only blank
-lines between: `words_read.QUESTION`. So a chart placed just above its question counts to that
-question. Each line counts as `words_read.per_line` counts it, its folds read over the whole text,
-so a closed fold counts nothing in whatever part it stands.
+question: `words_read.FRAME` together. Each question is its block and the text between it and
+the block before it, and for question 1 the charts that stand just above its block, with only
+blank lines between: `words_read.QUESTION`. So a chart placed just above its question counts to
+that question. Each line counts as `words_read.per_line` counts it, its folds read over the
+whole text, so a closed fold counts nothing in whatever part it stands.
 """
 
 from typing import TYPE_CHECKING

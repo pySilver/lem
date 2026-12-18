@@ -1,12 +1,13 @@
 """The stop of the board server: sent on the one connection that asked who serves, so that it
 reaches the server that answered as this build's server of this home folder and no other (a
-connection the server closed after its answer is no connection to stop on, and nothing is
-sent), and the wait until its port and home claim are free.
+connection the server closed after its answer is no connection to stop on, and nothing is sent),
+and the wait until its port and home claim are free.
 
-A server that runs a merge refuses the stop with 409 (`own.stop`): that refusal has its own code,
-`WAITS`, which names the merge and says to run the command again when it ends, so that
+A server that runs a merge refuses the stop with 409 (`own.stop`): that refusal has its own
+code, `WAITS`, which names the merge and says to run the command again when it ends, so that
 `lem serve ensure` leaves that server as it is (`ensure.py`) and `lem serve restart` says so to
-the owner (the plan fresh-lem-after-each-merge, task 4)."""
+the owner.
+"""
 
 import socket
 import time

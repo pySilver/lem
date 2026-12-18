@@ -1,8 +1,8 @@
-"""The page of a breaker's stop, or the block in the breaker's place (task 3 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): the page `lem decisions breaker` was given,
-checked (`app/tasks/stop_page.py`), or, with no page and the skill that makes it not installed,
-the `Blocked` hold written at once, so that the stop stands on a record a fresh lead reads, and
-`breaker.md` and `handoff.md` stay where they are (`model/task/stop_pages.py`).
+"""The page of a breaker's stop, or the block in the breaker's place: the page `lem decisions
+breaker` was given, checked (`app/tasks/stop_page.py`), or, with no page and the skill that
+makes it not installed, the `Blocked` hold written at once, so that the stop stands on a record
+a fresh lead reads, and `breaker.md` and `handoff.md` stay where they are
+(`model/task/stop_pages.py`).
 """
 
 from functools import partial

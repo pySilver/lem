@@ -1,6 +1,5 @@
-"""What the owner's first answers to an ask owe, written in the same write as the answers
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from"):
-the withdrawal of the questions they answered in the Inbox, in one message, but for answers that
+"""What the owner's first answers to an ask owe, written in the same write as the answers: the
+withdrawal of the questions they answered in the Inbox, in one message, but for answers that
 came from the Inbox, where he sent them himself; the stop of each other page of the ask that
 still runs, for a talk's page in the Inbox only once no question of its ask waits
 (`owed.stopped`); and the owner's replies Lem handled. A take that records no answer owes
@@ -42,10 +41,10 @@ def handed(done: Applied, handled: tuple[str, ...]) -> Applied:
 
 
 def owes(done: Applied, came: Came, handled: tuple[str, ...]) -> Applied:
-    """`done` with what its answers owe, and the replies `handled`. When it recorded no
-    answer it owes nothing, and of `handled` it hands only the replies whose late answers it
-    kept as read (`Applied.marked`): a separate note of his in another reply stays unhandled
-    (`docs/plans/2026-12-04-answered-reply-clears.md`, question 6 of the plan talk)."""
+    """`done` with what its answers owe, and the replies `handled`. When it recorded no answer it
+    owes nothing, and of `handled` it hands only the replies whose late answers it kept as read
+    (`Applied.marked`): a separate note of his in another reply stays unhandled.
+    """
     if not done.recorded:
         return handed(done, tuple(one for one in handled if one in done.marked))
     _, now, page = came

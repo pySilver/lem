@@ -1,23 +1,17 @@
 """The read kept on a base it does not cover, and an earlier read that called the owner
 (`mergeread.py`, which says what covers a base).
 
-The newest settled read of the proposed tip is kept on a base tree it does not cover when no read
-of the tip says another round and its merge is not the merge agent's: its verdict is not `merge`
-(a call, or the second answer that could not be recorded on a base that did not move), or the
-landing rules make the merge the owner's with no verdict. The reasons that make a merge the
-owner's do not come from the base, so a move of origin's base takes no fresh read for it, and a
-gap a call names stays the task's session's. The read that counts on a base is the read that
-covers it, else the kept read: every reader of whose step it is asks it (`counted_read.py` with
-the world, `model/owner/merging.py` `counted` with the owner list's look). A read that says
-another round is never kept, also once a passed run answered it (`read_round.py`): a fresh merge
-agent reads the tip on the base as it is now. A read the merge agent made on a moved base with
-two unusable answers says another round.
+Keep the newest settled read of the proposed tip if the merge is the owner's and no read asks
+another round. The reasons that make a merge the owner's do not come from the base, so a move of
+origin's base takes no fresh read for it, and a gap a call names stays the task's session's.
+Prefer a covering read to the kept one. A read that says another round is never kept, also once
+a passed run answered it (`read_round.py`): a fresh merge agent reads the tip on the base as it
+is now. A read the merge agent made on a moved base with two unusable answers says another
+round.
 
 An earlier read of the tip that called the owner keeps the merge his whatever a later read of
-any base says (`called`, a reason of `merge.authority`). A builder's resolution of a conflict
-makes a new tip, whose reads alone `called` reads; so for a careful request, the merge that was
-his before the resolution stays his (`before_resolution`): his approval on record then, which
-the proposal of the resolved tip ended, or a read of the tip before it that called him.
+any base says (`called`, a reason of `merge.authority`). After conflict repair a careful merge
+stays his if he approved the old tip or a read called him on it (`before_resolution`).
 """
 
 from functools import partial
@@ -68,12 +62,10 @@ def called(landing: Landing, *, careful: bool) -> MergeRead | None:
 
 
 def calls(landing: Landing, read: MergeRead, *, careful: bool) -> bool:
-    """Whether the settled read `read` called the owner: it says no other round and its
-    verdict is not `merge`. A call that names a gap in a change that was careful when the
-    read was made (`careful` for a reason other than the owner's word, or his word on the
-    task then, `read.owner_careful`) while the task has no gap round does not: that gap is the
-    task's session's (`merge_gap.due`, `merge_gap.session_step`). A gap call after the round
-    does, and so does one made before the change was careful."""
+    """A settled read calls the owner unless it says merge or asks another round. A gap on a change
+    already careful at the read goes first to the session (`merge_gap.due`). After the gap
+    round, or before the change was careful, it calls him.
+    """
     if read.base_call == ROUND or read.verdict == "merge":
         return False
     then = careful or read.owner_careful

@@ -1,19 +1,16 @@
-"""The parts of a feature, from the headings of its criteria (`lem task split`;
-`docs/plans/2026-11-27-a-feature-in-parts.md`, "The order of the parts";
-`docs/plans/2026-12-12-split-names-what-each-part-needs.md`).
+"""The parts of a feature, from the headings of its criteria (`lem task split`).
 
 Each heading but `### The whole feature` is one part, `SLUG: WORDS`, then a mark or none: the
-part's slug, then its ask, the words of the owner's page without the mark. The mark says what the
-part waits for. `(after SLUG)`, with one slug or more separated by commas, waits for those parts
-only, each of which must have its heading above (so no two parts wait for each other, and the
-order of the headings stays the order in which waiting parts get their turn); a name that is
+part's slug, then its ask, the words of the owner's page without the mark. The mark says what
+the part waits for. `(after SLUG)`, with one slug or more separated by commas, waits for those
+parts only, each of which must have its heading above (so no two parts wait for each other, and
+the order of the headings stays the order in which waiting parts get their turn); a name that is
 the part itself, a part below it or no part of the split is refused before any branch or record.
 `(independent)` waits for nothing. A heading with no mark waits for the heading directly above
 it, marked or not, and the first waits for none: the meaning of the criteria the owner approved
 before the marks. A split has one part at the least. The group of the whole feature is there
 only when a criterion needs the parts joined: its criteria are the feature's own, which its end
-proves; a feature whose every criterion belongs to a part has none
-(`docs/plans/2026-12-09-lem-proposes-the-split.md`).
+proves; a feature whose every criterion belongs to a part has none.
 """
 
 import re

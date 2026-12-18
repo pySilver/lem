@@ -1,7 +1,6 @@
 """The merge as the forge shows it after a call, after a stop around the call, or after a merge
-on GitHub (`landing.md` C, "In `open`"; E, "Stop or lost reply around the merge call", "Forge
-took the call, not merged yet", "Retarget after the locked read", "Merge on GitHub between look
-and call", "Closed on GitHub").
+on GitHub: a call the forge took and did not merge yet, a retarget after the locked read, a
+merge on GitHub between the look and the call, and a request closed on GitHub.
 
 An intent on record is replaced by what the forge shows: the merge, a queue that took the call,
 a definite refusal, or the end of a request closed with no merge. With only an open pull request
@@ -45,14 +44,10 @@ class Trees(Frozen, frozen=True, kw_only=True):
 
 
 def pending(landing: Landing, world: World) -> Due | None:
-    """What a merge call left, which comes before anything else of an open request: an
-    intent to reconcile, a merge into another base that waits for the owner, the forge's
-    merge, queue or end to write down, or a refusal kept for this tip, GitHub's or Lem's of
-    the merge agent's merge, after which only the owner's word merges it. A refusal of kind
-    `base` names nothing here: Lem's for a moved base goes to a fresh read of the merge agent,
-    and GitHub's of the merge agent's merge for a conflict to a new round onto the base
-    (`conflict_kept.py`, `phases.pending`), which `lem land start SLUG --conflicting` starts
-    only while this names nothing."""
+    """Reconcile intent, wrong destination, forge outcome or a refusal on the tip before other
+    work. Leave `base` to a new read on a moved base or a conflict round on GitHub's refusal
+    (`phases.pending`). Start that round only with nothing left here.
+    """
     pull = world.pull
     refused = refusal_for_tip(landing)
     intent = reconcile_queue.intent_pending(landing, pull)

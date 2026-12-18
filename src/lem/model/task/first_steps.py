@@ -65,12 +65,10 @@ def fast(line: Line, named: str | None) -> Words:
 
 
 def waits_for_him(line: Line) -> str | None:
-    """What waits for him on the fast track: its one line before the builder, or nothing once
-    the record holds his answer to it. A criterion that waits for his yes says so, someone
-    else's request waits for it before the builder, and a builder that started without it
-    leaves him the pull request. Someone else's request whose criterion he approved is as his
-    own, and his yes answered the one line with it (`stages/new.md`, "The fast track"). A task
-    queued by his order says its wait in place of this."""
+    """Give the fast track's first line until the owner answers. His approval of another person's
+    criterion answers it too (`stages/new.md`). A task queued by his order says what it waits
+    for instead.
+    """
     task = line.task
     approvals = task.criteria.approvals
     his = bool(approvals) and approvals[-1].by == "owner"

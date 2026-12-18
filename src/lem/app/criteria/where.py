@@ -2,7 +2,7 @@
 its worktree, and its plan in the worktree.
 
 The plan is in the settings' `paths.plans` of the task's worktree, named as `paths.plan_file`
-says (`docs/plans/YYYY-MM-DD-SLUG.md` by default), the newest day's when there are several, of
+says, the newest day's when there are several, of
 a day not before the day the task opened, or, for a task resumed from a dropped one, the plan of
 the nearest task it came from that has one, which its branch holds until its lead writes one of
 its own, and, when that line ends at a task the prune deleted, the newest plan file its branch

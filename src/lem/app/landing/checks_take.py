@@ -1,21 +1,14 @@
 """The criteria file taken into the task's record before the checks' first command, and at the
-start of the polish pass, which comes before the checks on the standard track.
-
-The file is the one `lem criteria record` reads: the plan the record names, else the task's
-plan, else `criteria.md` of a fast-track task. It is read and refused as that command reads and
-refuses it, so a criterion reworded with no record of the change is refused with
-`criteria-differ`, and it is written only when it differs from the record, with that command's
-Activity line. So a test line a repair builder or a lead changed is the one the whole run uses,
-with no `lem criteria record` by anyone.
-
-The take comes before the load gate, which may hold a run for many minutes, so that the refusal
-of new words comes within seconds. The step goes on with the record the take wrote: the mark of
-the contract, the run's mark of the criteria and the reread after the commands
+start of the polish pass, which comes before the checks on the standard track. The file is the
+one `lem criteria record` reads: the plan the record names, else the task's plan, else
+`criteria.md` of a fast-track task. It is read and refused as that command reads and refuses
+it, so a criterion reworded with no record of the change is refused with `criteria-differ`, and
+it is written only when it differs from the record, with that command's Activity line. The take
+comes before the load gate, which may hold a run for many minutes, so that the refusal of new
+words comes within seconds. The step goes on with the record the take wrote: the mark of the
+contract, the run's mark of the criteria and the reread after the commands
 (`checks_verdict.Judgment.reread`) all start from it, and no run is thrown away as
-`contract-moved` for the step's own write. A refusal of the take is the run's refused end before
-its first command, written as a refusal of the run itself is; an approved task whose recheck the
-take refuses with `criteria-differ` leaves the merge line as a red run does
-(`model/landing/merge_recheck.py`), and the take's other refusals do not.
+`contract-moved` for the step's own write.
 """
 
 import dataclasses

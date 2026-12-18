@@ -1,7 +1,7 @@
-"""The question for one more fact after a bug was not reproduced
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 3): its one place is the board's server's
-message in the owner's Inbox, which shows the hold's line, so the question (each try in a few
-words, and the one fact asked) is that line, `FACT: QUESTION`."""
+"""The question for one more fact after a bug was not reproduced: its one place is the board's
+server's message in the owner's Inbox, which shows the hold's line, so the question (each try in
+a few words, and the one fact asked) is that line, `FACT: QUESTION`.
+"""
 
 from typing import TYPE_CHECKING
 

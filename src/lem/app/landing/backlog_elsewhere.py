@@ -1,5 +1,5 @@
 """The items each other open task's branch adds to the backlog folder, which count as open items
-before an agent files one (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 2):
+before an agent files one:
 `alike`, `file`, the review's facts and the proposal read them from here.
 
 The tasks are those of Lem's state folder that did not end and have a branch, but the feature

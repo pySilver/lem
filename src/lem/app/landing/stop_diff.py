@@ -1,11 +1,10 @@
-"""The change the owner answers at the review's stop
-(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 3): the diff of the commit the
-stop's round reviewed against its merge base with origin's base, as `git diff` gives it, in
+"""The change the owner answers at the review's stop: the diff of the commit the stop's round
+reviewed against its merge base with origin's base, as `git diff` gives it, in
 `stops/round-N.diff` of the task's folder, N being the round across the task.
 
-The command that writes the stop's hold writes the file: `lem land read`, with the base
-of the world it read (`review.recorded`), and `lem land stop` when the file is not there (a round
-that a build before this file recorded, or a hold a move cleared), with origin's base as last
+The command that writes the stop's hold writes the file: `lem land read`, with the base of the
+world it read (`review.recorded`), and `lem land stop` when the file is not there (a round that
+a build before this file recorded, or a hold a move cleared), with origin's base as last
 fetched. The stop's message in the Inbox attaches it (`addons/inbox/stop_parts.py`), and the
 stop's one line in the session names its path (`review_stop.line`), so that an answer in either
 place has the change before it. A round reviewed one tip, so a file written once stays.

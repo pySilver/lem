@@ -1,7 +1,5 @@
 """`lem board`: the board of a workspace or of one task, or any page of Lem to read, opened as a
-page companion of the session that asks, never as an overlay over it (the owner, 2026-11-18:
-"Command like this and possibly others that opens html overlay should be opened in companion";
-`board.py` on `main`).
+page companion of the session that asks, never as an overlay over it.
 
 The board is the machine's board server's page: a run makes sure the server runs, puts the
 workspace's main checkout on the machine's list (a state folder of example tasks, and a clone

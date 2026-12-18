@@ -1,22 +1,13 @@
-"""The count of the words a person reads of a text the session wrote for the owner, and the
-limits of that text (criterion 6 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`: a page he has to read is short,
-or he approves it blind).
+"""The count of the words the owner reads of a text the session wrote for him: the count of
+`wc -w`, with these exceptions.
 
-A word is what a whitespace split gives, the count of `wc -w`, with three exceptions:
+A closed `<details>` counts nothing, its summary and the folds inside it too. A fold's tags are
+no words, but in inline code they are text. A text whose folds do not all close is refused
+(`balanced`), since a fold left open could hide every later word.
 
-- a closed fold, a `<details>` with no `open`, counts nothing from its opening tag to its closing
-  one, its `<summary>` too: the page and the Inbox draw it closed (the probe of task 1), and he
-  opens it only when he wants its detail. A fold inside a closed one is closed with it. The tags
-  of a fold, `<details>` and `<summary>` with their ends, are no words; a tag in inline code is
-  text the page shows, no fold. A text whose folds do not all close is refused (`balanced`):
-  each word after a fold left open would count nothing;
-- the lines of a code fence's marks (the line that opens it and the one that closes it) are no
-  words, and its lines between count as text;
-- in a fence that draws (`kind.DRAWN`), a chart, only a token that holds a letter counts, and its
-  first line of words (`flowchart TD`) counts nothing: a node's or an edge's text costs its words,
-  and an arrow costs none (the plan's decisions, "A fold is a `<details>` with no `open`, and a
-  chart costs the words of its labels", and its plan talk, question 9).
+A fence's mark lines are no words, and the text inside counts. In a chart (`kind.DRAWN`) the
+first line of words counts nothing and only a token with a letter counts, so a label costs its
+words and an arrow costs none.
 """
 
 import re
@@ -27,9 +18,7 @@ from lem.model.asks import kind
 from lem.model.asks.fold_words import plain, prose
 from lem.model.criteria import fences
 
-# The limits of the session's text, each in counted words. All are unmeasured estimates, the
-# task's decision 12 (decision-pages-put-the-decision-first, 2026-12-06) and criterion 8 of
-# visual-pages-for-criteria-and-questions (2026-12-11): only the owner's next tasks show whether
+# The limits in counted words are unmeasured estimates. Only the owner's next tasks show whether
 # he reads a page of that length.
 # One card of the criteria page: a flagged criterion or an obstacle.
 CARD = 80

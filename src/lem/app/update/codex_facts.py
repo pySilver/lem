@@ -1,16 +1,15 @@
 """Lem in Codex, as the update of Lem reads it: what Codex lists at that moment, never an earlier
-record, and the mark of a half-done update of Codex (`docs/plans/2026-12-13-board-offers-the-new-
-release-with-its-changelog.md`, questions 2, 7 and 14).
+record, and the mark of a half-done update of Codex.
 
 No `codex` program on the search path is no Lem in Codex. A list that does not read, from a
 program that is there, is `codex_lists.Unread`. A plugin `lem@lem` or a marketplace `lem` whose
-source does not name Lem's own GitHub repository (`lems_source.repository_at`) is a fork's, which
-the update leaves.
+source does not name Lem's own GitHub repository (`lems_source.repository_at`) is a fork's,
+which the update leaves.
 
-The mark, `codex-half.json` in Lem's home folder, is written before the first Codex step runs and
-removed only when `codex plugin add lem@lem` ends with Codex listing it at the target: between
-`codex plugin marketplace remove lem` and that add, Codex lists no Lem, and the mark keeps that
-install behind, so the notice stays up and the next update runs its steps again.
+The mark, `codex-half.json` in Lem's home folder, is written before the first Codex step runs
+and removed only when `codex plugin add lem@lem` ends with Codex listing it at the target:
+between `codex plugin marketplace remove lem` and that add, Codex lists no Lem, and the mark
+keeps that install behind, so the notice stays up and the next update runs its steps again.
 """
 
 import shutil

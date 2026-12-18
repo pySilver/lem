@@ -1,6 +1,7 @@
 """The tasks a resumed task came from, read one at a time: the search for its plan reads an
 older task only when the newer ones have none, so a damaged record of another task never stops
-it (decision 30)."""
+it.
+"""
 
 from typing import TYPE_CHECKING
 

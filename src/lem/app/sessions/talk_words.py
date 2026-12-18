@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 
 # How many words of a turn name it.
 FIRST_WORDS = 8
-# A moment's text to its minute: `2026-11-19T14:17`.
+# A moment's text to its minute.
 MINUTE = 16
 
 
@@ -33,7 +33,7 @@ def words_of(text: str) -> str:
 
 
 def when(stamp: str | None) -> str:
-    """`2026-11-19T14:17:34.495Z` as `2026-11-19 14:17 UTC`."""
+    """The moment to the minute in UTC: `2026-11-19T14:17:34.495Z` as `2026-11-19 14:17 UTC`."""
     if not stamp or len(stamp) < MINUTE:
         return "an unknown time"
     minute = stamp[:MINUTE].replace("T", " ")

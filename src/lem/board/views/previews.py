@@ -1,21 +1,14 @@
-"""Read what a page reads of a task's folder: the names of every file of the task the page opens
-(`folder_names.py`) and the plan in its worktree; of any other task, none. Then, of those files,
-the bodies the page shows, the title of each explainer page the Overview lists, the record beside
-each merge page the Overview lists (`explainer/TIP/explainer.json`, the time the page was made
-and its round), and the size and time of each file the page shows them of (`wanted_of`); the
-other files stay names. The tab Artifacts reads the file it shows, the one its address names or
-the one it opens on (`artifacts/front.py`, `opening`), and, when the task has a picture in
-`media/`, the documents of its map and of its fold "All files" that place the pictures on them.
+"""Read files only for the open task. Listing every task folder took 82 of a panel's 113 ms on the
+owner's board of 50 tasks (measured 2026-12-01). `gather.py` still reads session acts and looks
+for each worktree.
 
-The open task's stamp (`pages/stamps.py`) is `watched`: the stamps of the folders the names come
-from and of each file `wanted_of` names, by the same functions the read takes, so that a file the
-panel shows moves the stamp, and a file it does not show moves nothing. A view reads the task's
-files only through what this module puts in its `Seen`.
+List the task's files and worktree plan. Read only the bodies and facts the page shows,
+including explainer titles and merge page records on Overview. Artifacts reads its chosen file
+and, with pictures in `media/`, the documents that place them.
 
-So the walks of task folders that a page makes grow with the files of the task it opens, never
-with every task that ever ended: a panel's request listed every task's folder, 82 of its 113 ms
-on the owner's board of 50 tasks (measured 2026-12-01). Each draw still reads every task's
-session acts and looks for its worktree (`gather.py`)."""
+Give views their files through `Seen`. Use the same `wanted_of` for the read and `watched` so
+the panel stamp follows listed folders and changes to files the tab shows.
+"""
 
 from typing import TYPE_CHECKING
 

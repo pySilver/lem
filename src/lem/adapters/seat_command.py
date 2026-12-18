@@ -14,13 +14,10 @@ if TYPE_CHECKING:
 
 
 class Access(Frozen, frozen=True, kw_only=True):
-    """A one-shot read by default, or a worker with its reach, or a persistent pair seat. A
-    reader names in `read` the folders outside its working directory that its brief names
-    files in (the main checkout, which holds the task's folder, and Lem's root, which holds its
-    standing text), which it reads and does not write. A reader that runs read-only commands
-    (the merge agent) names its working directory in `shell`, which its shell may read and not
-    write, and in `git` the worktree's own git folder and the common git folder, which its shell
-    may not write either."""
+    """A one-shot read by default, a worker or a persistent pair seat. `read` adds folders outside
+    the reader's working directory. For read-only commands name that directory in `shell` and
+    both git folders in `git` so the sandbox bars writes there too.
+    """
 
     reach: seat_profile.Reach | None = None
     read: tuple[str, ...] = ()
@@ -121,14 +118,11 @@ def claude(seat: Seat, access: Access) -> list[str]:
 
 
 def claude_reach(access: Access) -> list[str]:
-    """A reader runs restricted: its file tools stay inside its working directory and the
-    folders of its `read` (`claude_reader`), and it has no tool that writes. A worker
-    runs with neither `--restricted` nor `--safe-mode`, which turn off the user's and the
-    project's settings, or CLAUDE.md, skills, plugins and hooks, and with no `--tools`, whose
-    list would leave out the `Skill` tool and a plugin's agents: it keeps Claude Code's default
-    tools, as a builder of the Agent tool does, and the owner's rules. Its shell runs in Claude
-    Code's sandbox, which writes its worktree and the shared git folder of a linked worktree, and
-    the task's folder that `--add-dir` adds (Claude Code's sandboxing docs, read 2026-12-11)."""
+    """Give a reader no tool that writes (`claude_reader`). Keep a worker's default tools and
+    settings so its skills, hooks and the owner's rules apply. Its sandbox writes the worktree,
+    shared git folder and task folder from `--add-dir` (Claude Code sandboxing docs, read
+    2026-12-11).
+    """
     if access.reach is None:
         return ["--restricted", *CLAUDE_COMMON, *claude_reader(access)]
     return [
@@ -143,13 +137,10 @@ def claude_reach(access: Access) -> list[str]:
 
 
 def claude_reader(access: Access) -> list[str]:
-    """A reader's tools: the file tools, with an `--add-dir` for each folder of its `read`, and
-    for a reader with a shell the shell too, in Claude Code's sandbox, which allows each command
-    and writes no file of `shell`, of the worktree's own git folder or of the common git folder
-    (`git`), which that sandbox would otherwise write for a linked worktree, so that no `git
-    branch -f` of the reader moves a branch, nor of a folder of `read`, which it would otherwise
-    write since `--add-dir` adds it; with no `excludedCommands`, its `lem` runs in the sandbox
-    too, as a Codex reader's does."""
+    """Give a reader file tools and `--add-dir` for each extra folder. For a shell, bar writes
+    there, in `shell` and in both git folders. The sandbox would otherwise let a reader move a
+    branch. Keep `excludedCommands` empty so `lem` stays inside too.
+    """
     added = [word for folder in access.read for word in ("--add-dir", folder)]
     if access.shell is None:
         return ["--tools", "Read,Glob,Grep", *added]

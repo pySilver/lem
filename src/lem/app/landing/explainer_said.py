@@ -22,24 +22,11 @@ JOB = 'prompts/landing-explainer.md, "The explainer page"'
 
 
 class Owed(Frozen, frozen=True, kw_only=True):
-    """The task, the tip the page is of, whether its page is owed and why not, the page's
-    path, the builder's drafts (the page, its Markdown version and, for a proposal, its
-    picture), and its inputs: the merge agent's review of a read that calls the owner, or for a
-    proposal the landing's round, the base its checks ran on, the round's review or the line that
-    says it gave no usable answer, the criteria, the report, the notes of the pull request, the
-    file of the lines Lem gives the page (`lines`: the verdict, the checks, each criterion with
-    what proves it, each decision and what keeps the request from green, `explainer_given.py`),
-    and the owner's last look the page opens with (`since`, None on a first look:
-    `model/landing/last_look.py`); the folder of the early page's draft of the run of the checks
-    that passed on the tip, which the builder finishes the page from (`early`, a proposal's
-    only, `explainer_inputs.early_draft`); the pull request; and, for a page that stands through
-    a clean rebase, the tip proposed before whose page and picture Lem copied under this tip with
-    no builder (`stood`, `explainer_kept.copied`); and, for a page after a builder's repair of a
-    conflict, the tip proposed before whose page the builder starts from (`kept`), the path of
-    that page's Markdown version (`kept_page`), the parts to make again by their names on the page
-    (`remake`), the conflict files, the files the builder changed beyond them (`edited`), the
-    `git range-diff` command from the old change to the new one for both and the `git log` command
-    of the base's commits that touched them since the old base (`explainer_repaired.py`)."""
+    """What the page builder needs and why a page is due. `since` names the owner's last look and
+    `early` the draft of the checks that passed. `stood` names a page copied without a builder.
+    After a conflict `kept` names the source and `remake` the parts the repair calls into
+    question (`explainer_repaired.py`).
+    """
 
     task: str
     tip: str | None = None

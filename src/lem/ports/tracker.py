@@ -1,6 +1,5 @@
-"""The `Tracker` port: the ticket a task came from, and the steps Lem takes on it (the design's
-part 4). GitHub Issues goes through `gh`; Linear through the agent's own tools, which
-`task ticket` records."""
+"""The `Tracker` port: the ticket a task came from, and the steps Lem takes on it. GitHub Issues
+goes through `gh`; Linear through the agent's own tools, which `task ticket` records."""
 
 from typing import Literal, Protocol
 

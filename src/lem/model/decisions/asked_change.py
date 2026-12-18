@@ -1,6 +1,5 @@
 """A change of a criterion whose Yes or No the owner was asked, after his help on a breaker led to
-it (`model/asks/change_ask.py`; criterion 9 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
+it (`model/asks/change_ask.py`).
 
 His answer is about that criterion, so two facts follow it while the criteria change on. Its
 number as the criteria stand (`standing`): a later change that added or removed a criterion

@@ -1,18 +1,11 @@
-"""The paths a kept document of a task names as its proof (`permitted.named_proof`), each placed
-in the folder of the task that holds it.
+"""The paths a kept document of a task names as its proof (`permitted.named_proof`), each placed in
+the folder of the task that holds it.
 
-A document names a path in backticks or as a Markdown link's target, with a line or a symbol after
-a colon allowed (`load-probe/sample2.py:40`). The path takes one of three forms: relative to the
-document's own task (`load-probe/`), under the state folder's tasks
-(`.lem/state/tasks/SLUG/ask/q1/question.md`, absolute too), or with the slug of a task of the
-state folder as its first part (`SLUG/ask/q1/question.md`), since an answer may cite another
-task's files. A bare name (`choice-2.md`, `./mac-mini-probe.txt`) is placed in the document's own
-task, where it keeps a file of that name at the folder's top and nothing else (`permitted.kept`):
-a word of the text that names no such file keeps nothing, and a slug alone names no proof. A
-glob, a web address, a path of another place of the disk and a whole task's folder name no
-proof, and neither does a check log: whether a log stays is its command's outcome
-(`permitted.py`, criterion 2 of the plan
-`docs/plans/2026-12-13-landed-task-keeps-only-what-a-step-reads.md`).
+Read backticks and Markdown targets, with optional line or symbol. Resolve under this task,
+under `.lem/state/tasks/` or by another task's slug since answers can cite other tasks. A bare
+name keeps only a top-level file. A glob, a web address, a path of another place of the disk and
+a whole task's folder name no proof, and neither does a check log: whether a log stays is its
+command's outcome.
 
 A picture is the owner's evidence, which nothing rebuilds, so any kept document names one in any
 form (`permitted.named_pictures`): in backticks, as a link's or an image's target, or as a word

@@ -10,7 +10,7 @@
 - `Note: WORDS`, or `Note:` then `> WORDS` lines.
 
 Each line is read by its form, and a line of no form is a fault: Lem reads an answer it knows,
-or none (criterion 9 of `docs/plans/2026-12-04-questions-on-plannotator.md`).
+or none.
 """
 
 import re

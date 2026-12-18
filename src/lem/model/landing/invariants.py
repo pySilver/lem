@@ -1,4 +1,4 @@
-"""The invariants checked before an effect (`landing.md` H).
+"""The invariants checked before an effect.
 
 1. A push or a merge names a tip that a passed run of the checks covers, with the check
    definitions as now (`merge_evidence.covered`, by the checks' own rule).
@@ -19,9 +19,9 @@ from lem.kernel.errors import Refusal
 if TYPE_CHECKING:
     from lem.model.landing.world import Rules
 
-# The statuses that end a task (the design's part 3).
+# The statuses that end a task.
 ENDED = frozenset(("landed", "answered", "dropped"))
-# The landing's steps that may still run on a task that ended (H 6).
+# The landing's steps that may still run on a task that ended (invariant 6).
 AFTER_END = frozenset(("merged", "clean"))
 
 
@@ -47,7 +47,7 @@ def protected(branch: str, rules: Rules, does: str) -> Refusal | None:
 
 def target(destination: str, rules: Rules, url: str) -> Refusal | None:
     """Why a pull request that went, or goes, into `destination` is not the task's: its base
-    on the forge is not the task's base (H 2)."""
+    on the forge is not the task's base (invariant 2)."""
     if destination == rules.base:
         return None
     return Refusal(
@@ -61,7 +61,7 @@ def target(destination: str, rules: Rules, url: str) -> Refusal | None:
 
 def ended(slug: str, status: str, step: str) -> Refusal | None:
     """Why `step` may not run on the task `slug` in `status`: after the end only the
-    cleanup writes, and no status leaves an ended state (H 6)."""
+    cleanup writes, and no status leaves an ended state (invariant 6)."""
     if status not in ENDED or step in AFTER_END:
         return None
     return Refusal(

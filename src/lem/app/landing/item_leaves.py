@@ -1,21 +1,13 @@
 """The step of `lem land clean` on the backlog item a landed task started from, when git does not
 track it in the main checkout: it goes when nobody changed it since the open
-(`model/landing/item_leaves.py` decides;
-`docs/plans/2026-12-15-untracked-item-leaves-with-its-task.md`, task 2).
-
-The facts are read before the removal, and the bytes once more after it: the item is first moved
-aside to `.NAME.removing` in its own folder (one rename on one disk, a name the board's Backlog
-does not list), its bytes are compared with the copy the open kept (`item-at-open.md`), and it is
-deleted only when they are equal. Else it is linked back to its path (`os.link`, which fails when
-a new file is at the path, so a save after the move stays); a way back that fails leaves
-`.NAME.removing` with the owner's edit in it, and the line names it. No bytes are deleted that
-were not compared.
-
-An item that stays is no refusal, nor is a move aside, the read after it, a delete or a link the
-file system refuses: the cleanup ends as it would, and the step gives the line for the task's
-journal, or None when there is nothing worth telling. A read of the facts before the move that
-fails (git's index, the records, or bytes refused for another reason than their absence) raises,
-and the cleanup stays due.
+(`model/landing/item_leaves.py`). The facts are read before the removal, and the bytes once
+more after it: the item is first moved aside to `.NAME.removing` in its own folder (one rename
+on one disk, a name the board's Backlog does not list), its bytes are compared with the copy
+the open kept (`item-at-open.md`), and it is deleted only when they are equal. Else it is
+linked back to its path (`os.link`, which fails when a new file is at the path, so a save after
+the move stays); a way back that fails leaves `.NAME.removing` with the owner's edit in it, and
+the line names it. A read of the facts before the move that fails (git's index, the records, or
+bytes refused for another reason than their absence) raises, and the cleanup stays due.
 """
 
 import os

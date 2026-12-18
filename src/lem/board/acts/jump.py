@@ -30,10 +30,10 @@ def answered(said: str, status: HTTPStatus, *, done: bool) -> JSONResponse:
 
 
 def named(space: places.Workspace, session: str) -> str | None:
-    """The session that carries a task of the workspace, else the one that asks a line of an
-    open of it, and that `session` names, as Lem keeps its id, or None; a session no readable
-    task and no line names is refused while a record does not read, since that task may be the
-    one (decision 30)."""
+    """The session that carries a task of the workspace, else the one that asks a line of an open
+    of it, and that `session` names, as Lem keeps its id, or None; a session no readable task
+    and no line names is refused while a record does not read, since that task may be the one.
+    """
     records, unread = survey.records(space.state)
     kept = opened_last(space, records, session) or lined(space, session)
     if kept is None:

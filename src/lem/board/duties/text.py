@@ -1,23 +1,10 @@
-"""A duty of the board server: the edit of a pull request's text that failed, tried again
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, decision 30 of the task's record).
+"""Retry a pull request edit left on record after a decision for the owner
+(`app/landing/text_now.py`). His merge call waits for that text and a session may never return.
 
-A command that writes a decision taken for the owner (by Lem or by any level of the ladder but his)
-while a pull request is on record edits its text at once, and a failed edit leaves the newer text
-waiting on record (`text_waits`, `app/landing/text_now.py`). While it waits, the merge agent's call
-to the owner waits too (`model/owner/merge_calls.calling`), so the edit must not wait for a session
-that may never come. So for each task whose pull request is on record with a text that waits, the
-server tries the edit again, by `text_now.edited`, as the command did: at once, and after a failure
-once at each look at the forge (`forge_open.LOOK_SECONDS`). The edit writes the task's record at
-the revision it read under the record's lock (`frame.Context.write`), so a session's edit at the
-same moment makes one of the two stale, and that one is tried again. Never for a task whose merge
-this server runs: the merge's own steps edit its text. A retry that fails is the board's problem
-until a try holds.
-
-Never for a task that the hold of a release keeps (`model/landing/waits_for.py`), which a try
-puts when the merge's lines alone are over GitHub's limit: the same Lem builds the same lines,
-and the hold is the owner's one row of it, so the problem names no such task. A newer Lem lifts
-the hold at the read of the record, and the next look tries the edit again: the step again after
-the release (`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2).
+Try at once, then at each forge look. Write at the revision read so a concurrent edit leaves one
+writer to retry. Show the problem until the edit holds. A running merge edits its own text.
+Leave a release hold alone: the same Lem would exceed GitHub's limit again. A newer Lem lifts
+the hold on read and the next look tries again.
 """
 
 from typing import TYPE_CHECKING

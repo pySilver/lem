@@ -1,23 +1,17 @@
-"""`read`: the review before the pull request, by an agent that did not build the change
-(`landing.md` C, row 5; D, review coverage).
+"""`read`: the review before the pull request, by an agent that did not build the change.
 
 The review holds while the newest answered attempt covers the tip, left no must-fix, and was of
-its floor at the least; or once two rounds were used, or two attempts in a row were silent:
-then the request goes on to the owner, not green. It covers the tip it read, and the commits
-`file` made after it, which only add the backlog items of its defects (`Checked.items_after`,
-or `Landing.filed` after a new run of the checks: `review_cover.filed_since`).
-The carry over a clean rebase is `model/landing/carry.py`'s, which the step `land-base` builds.
-The stop after review rounds that keep leaving a must-fix comes before this row and before the
-limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with
-the findings filed", the round it names holds the row, not green, while it covers the tip and
-meets the review floor (`stop_merged.chosen`).
+its floor at the least; or once two rounds were used, or two attempts in a row were silent: then
+the request goes on to the owner, not green. Filed items keep coverage
+(`review_cover.filed_since`). See `carry.py` for a clean rebase. The stop after review rounds
+that keep leaving a must-fix comes before this row and before the limit of two rounds
+(`review_stop.py`, `phases.preparing`); after the owner's answer "merge with the findings
+filed", the round it names holds the row, not green, while it covers the tip and meets the
+review floor (`stop_merged.chosen`).
 
-After a run of the criteria's tests failed on the tip, or on the checked tip that this one only
-adds items to, a later run on this tip that holds gets one short read of what it printed on the
-branch (`later_run`): the review on record covered the change, and its verdicts bind no run after
-the failure (`green_proof.fenced`). That read is kept apart from the rounds as the read of a
-resolution is, and is one read in a careful request too, since it reads no diff. An open pull
-request gets a new round for it (`phases.pending`).
+After a failure on a covered tip give a later pass one short read of its branch output. Earlier
+verdicts no longer bind (`green_proof.fenced`). It reads no diff, so keep it outside the rounds
+even on a careful task.
 """
 
 from functools import partial

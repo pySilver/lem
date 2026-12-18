@@ -1,21 +1,14 @@
-"""The machine's list of workspaces, `workspaces.json` in Lem's home folder, and the names they
-have in the board's addresses.
+"""The machine's main checkouts, in the order they came, in `workspaces.json` in Lem's home
+folder. A worktree resolves to its checkout first, so a task registers its checkout, but a clone
+inside another checkout's `.lem` is skipped; `lem serve add` adds one by hand. A failed write is
+refused: a workspace not on the list gets no duties of the server.
 
-The list is the main checkouts the server shows, as absolute paths in the order they came. Every
-command of `lem` run in a repository where Lem is set up puts its main checkout there first
-(`cli/listing.py`), and so do the board's commands. A main checkout with a folder named `.lem`
-among its parent folders stays off: it is a repository of its own inside another repository's
-`.lem/`, such as a clone that a session made under `.lem/state/tasks/SLUG/`, and no workspace of
-the owner's. A worktree resolves to its main checkout before that check, so a task's worktree under
-`.lem/worktrees/` still puts its checkout there. `lem serve add` puts any checkout there by hand
-(`board/editing.py`). The board server takes off the list each path that is no folder at the
-start of each run of its duties (`board/duties/runner.py`), and keeps a folder with no `.lem/`;
-the next `lem` command in a checkout that comes back puts it there again. A read of the list
-writes nothing. A write that fails is a refusal: a workspace the list lacks gets no duty of the
-server, and nothing else would say so. A workspace's name is its folder's name in lower case,
-every character but a letter, a digit, `.`, `_` and `-` made `-`; two of one name are `NAME-2`,
-`NAME-3` in the order of the list, so that a name moves only when a checkout before it in the
-list leaves it.
+The server drops a path that is no longer a folder and keeps a folder without `.lem`; every
+command in a checkout registers it again (`cli/listing.py`). A read changes nothing.
+
+An address name is the folder's name in lowercase, each character outside letters, digits,
+dots, underscores and hyphens a hyphen; names alike are numbered in the list's order, so only an
+earlier one that leaves can change a name.
 """
 
 import re

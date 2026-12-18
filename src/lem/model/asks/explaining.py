@@ -1,26 +1,17 @@
-"""The explainer page an ask carries (task 2 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`, criteria 1, 2 and 8; task 1 of
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criteria 1, 2, 3 and 13).
+"""The explainer page an ask carries.
 
-An explainer is asked only of an approval: the criteria's ask (`placed.criteria_kept`) and the
-ask of a change of a criterion that is a page (`app/asks/change_ask.py`, checked before its file
-is stored, in the place his help decides) are refused when they name none. A question page, such
-as the interview's, the brainstorm's ways, a choice after an investigation or a question after
-his yes, goes with no explainer, or with the one it names (`placed.placed`); so does Lem's
-question after his No on a change (`change_follow.py`). When the owner asks for one, the session
-makes it, keeps it with `lem task explainer`, and puts the ask again with it.
+Require an explainer for an approval asked on a page: the criteria's (`placed.criteria_kept`) or
+a change that takes a page (`app/asks/change_ask.py`). An ask of a line needs none, and other
+questions may name one. When the owner asks for one, the
+session makes it, keeps it with `lem task explainer`, and puts the ask again with it.
 
-An ask that names an explainer names the page's file (`Ask.explainer`), its stored question holds
-one line under its title with the board's link and the page's absolute path, and an ask of the
-Inbox attaches the page. Every write refuses an ask that names a page whose file is not there. A
-task that runs without the owner puts no ordinary ask, and its refusal comes before this check
-(`place.placed`). A line, one bare yes or no or one question for his words, needs no explainer.
+An ask that names an explainer names the page's file (`Ask.explainer`), its stored question
+holds one line under its title with the board's link and the page's absolute path, and an ask of
+the Inbox attaches the page. Every write refuses an ask that names a page whose file is not
+there.
 
-The link is chosen before that write, from the place the task stands in then (decision 19 of the
-plan): the board's local address for the criteria's page over the session at the Mac, its
-tailnet address for a message of the Inbox, a talk's page too, which he may read on his phone,
-and the path alone when there is no such
-address (no board that runs, or its door closed for the Inbox); the attachment carries the page.
+Choose the local board link for criteria at the Mac and the tailnet link for the Inbox, since
+the owner may read there by phone. With no address give the path alone.
 """
 
 import re

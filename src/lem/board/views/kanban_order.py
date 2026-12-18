@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     type Placed = tuple[Seen, Standing]
 
 # The ended tasks Done draws as cards: an unmeasured estimate of a column that fits one screen
-# of the large board (`DONE_SHOWN` on `main`, docs/plans/2026-11-21-done-column-shows-newest.md).
+# of the large board (`DONE_SHOWN` on `main`).
 SHOWN = 20
 # What presses most of the owner's, first.
 PRESSING = MappingProxyType(

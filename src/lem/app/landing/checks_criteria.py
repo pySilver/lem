@@ -9,7 +9,7 @@ again at a commit before the tip (`again`), which tells a test the base broke fr
 polish pass or the change broke (`checks_again.py`); that run writes nothing of the record.
 
 A git of the run that fails (`checks_red_run.GitFailed`) holds the task for the owner's step,
-with its status kept, before the refusal goes on (`waits_for.stepped`, the owner's O1a and O10a):
+with its status kept, before the refusal goes on (`waits_for.stepped`):
 the builder's `lem criteria red`, the polish pass and the landing's checks all run it here.
 """
 
@@ -185,13 +185,11 @@ def red(
     now: Moment,
     gate: checks_gate.Gate | None = None,
 ) -> Red:
-    """Run the check, write it on the task's record, and give it. A run with no test holds with
-    no worktree and takes no place; one with tests runs under the task's check lock and, with
-    the `gate` that only `lem criteria red` gives, in a place of the test runs and within the
-    time limit of a test run (`checks_red_run.placed`). The end of what each test printed on
-    each side is written once the run ended and its worktrees were removed, just before the
-    record: a run that was stopped or refused on the way writes none, so the files beside a
-    record are those of its own run (`checks_red_words.py`)."""
+    """Run the criteria check and write it on the task's record. A run with no test needs no
+    worktree and takes no place; one with tests runs under the task's check lock, and only the
+    gate of `lem criteria red` gives it a place and a time limit (`checks_red_run.placed`). What
+    each test printed is written after the worktrees go, just before the record, so a stopped
+    run writes none."""
     slug = record.task.slug
     run = prepared(workspace, record)
     made = run.red(now, (), ())
@@ -234,15 +232,10 @@ def refusal_of(
 def again(
     workspace: places.Workspace, record: Record, tests: Tests, reference: str
 ) -> Tests:
-    """Run `tests` again on the branch at the commit `reference`, in a fresh worktree as a run
-    makes it, with `checks.setup` first, and give each with its exit there as `on_branch` and
-    no other outcome. Only the branch side runs, so the task's base among the run's inputs
-    (`inputs`) is never checked out: what names a test as broken by the base is its exit at
-    `reference`. It writes nothing of the
-    record, so that the run at the tip stays the newest run and the evidence of the review;
-    what a test printed when it failed there, and a command of `checks.setup` that failed,
-    are kept under `again/` of the task's folder, never in a file the run at the tip keeps
-    (`checks_red_words.kept_files`)."""
+    """Run setup and `tests` on `reference` in a fresh worktree. Only `on_branch` there tells
+    whether the base broke a test. Keep failures under `again/` and leave the tip's record and
+    evidence for the review.
+    """
     run = again_run(workspace, record, tests, reference)
     with checks_red_places.ready(workspace, record.task.slug) as both:
         side = run.side(checks_red_run.BRANCH, both[0], [])

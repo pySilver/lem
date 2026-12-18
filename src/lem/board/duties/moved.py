@@ -1,12 +1,11 @@
 """A duty of the board server: the look at how the last move of Lem's own build of `main` ended
-(`main/moved` in Lem's home folder, `app/main_build/ended.py`; the plan
-fresh-lem-after-each-merge, task 3).
+(`main/moved` in Lem's home folder, `app/main_build/ended.py`).
 
-While the switch says `main` and the last move failed, every workspace's board shows its problem,
-with `lem use main` as the way to run the move again; the next move that ends whole clears it at
-the next tick. The server's log says each end once, whichever workspace's tick read it first: the
-end is the Mac's, not a workspace's, so the line is not said again for each board. On a Mac that
-runs the release, an end left from the days of `main` shows nothing.
+While the switch says `main` and the last move failed, every workspace's board shows its
+problem, with `lem use main` as the way to run the move again; the next move that ends whole
+clears it at the next tick. The server's log says each end once, whichever workspace's tick read
+it first: the end is the Mac's, not a workspace's, so the line is not said again for each board.
+On a Mac that runs the release, an end left from the days of `main` shows nothing.
 """
 
 from dataclasses import dataclass

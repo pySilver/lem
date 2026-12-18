@@ -1,6 +1,5 @@
-"""A task that runs without the owner (`model/owner/way.py`), queued after a task that was
-dropped: its session decides it from the project's settings and notes, and asks him nothing
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2). Its start is
+"""A task that runs without the owner (`model/owner/way.py`), queued after a task that was dropped:
+its session decides it from the project's settings and notes, and asks him nothing. Its start is
 refused with the session's decision, once no task it waits for still runs (`behind.behind`), and
 its read again lifts the dropped task, which for a task with the owner only his word does
 (`read.removal_refusal`).

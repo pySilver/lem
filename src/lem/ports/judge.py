@@ -1,4 +1,4 @@
-"""The `Judge` port: Jev's word on a review's finding (the design's part 4): whether an open
+"""The `Judge` port: Jev's word on a review's finding: whether an open
 backlog item already holds it, and whether it is over the bar.
 
 Jev reads each item as the caller gives it, which is the item as the tip's commit holds it,

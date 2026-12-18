@@ -1,8 +1,6 @@
-"""The lead's summary of a plan around the plan's question in its Inbox message (criterion 8 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 12 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): `plan-summary.md` of the task's folder,
-which `lem task plan-waits` checked and copied, each line that would open a block of the Inbox
-unblocked, so no line of it adds a question or eats Lem's.
+"""The lead's summary of a plan around the plan's question in its Inbox message: `plan-summary.md`
+of the task's folder, which `lem task plan-waits` checked and copied, each line that would open
+a block of the Inbox unblocked, so no line of it adds a question or eats Lem's.
 
 Its first paragraph, what the plan builds in the lead's words (`app/tasks/plan_summary.py`,
 `FIX`), opens the message above the question, and the rest of it stands under the question. A

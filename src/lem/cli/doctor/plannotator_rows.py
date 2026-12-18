@@ -4,9 +4,9 @@ its plugin of Claude Code (`plannotator_plugin.py`).
 
 Each row reads through the port's adapter (`lem.adapters.plannotator`), bound to the look's
 environment, so that the check and Lem read Plannotator's output with the same records. The
-Inbox is asked only `inbox status`, which starts nothing (the plan's decision 1). A refusal or a
-fault of the adapter (an output that does not decode, a program that does not answer in time) is
-the failure of its row, with the adapter's words, and every other row still comes.
+Inbox is asked only `inbox status`, which starts nothing. A refusal or a fault of the adapter
+(an output that does not decode, a program that does not answer in time) is the failure of its
+row, with the adapter's words, and every other row still comes.
 """
 
 from typing import TYPE_CHECKING
@@ -89,7 +89,7 @@ def inbox_row(cli: PlannotatorCli) -> tuple[Row, InboxStatus | None]:
 
 def tailnet_row(status: InboxStatus | None) -> Row:
     """Whether the Inbox that runs has an address on the owner's tailnet: a warning with none,
-    as a question still goes to the Inbox (criterion 10)."""
+    as a question still goes to the Inbox."""
     if status is None or not status.running:
         detail = STATUS_UNREAD if status is None else NOT_RUNNING_HERE
         return msgspec.structs.replace(words.TAILNET, detail=detail, without_it=None)

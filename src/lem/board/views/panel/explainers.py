@@ -1,19 +1,10 @@
-"""The rows of a task's explainer pages (criteria 7 and 10 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): every explainer page of the task's
-`explainer/` folder, newest first, each with its title and what it is for, and the address of its
-view over the whole board (`board/explainer_page.py`).
+"""The rows of a task's explainer pages for the Overview, newest first: each approval's
+`KIND-N.html` and each merge's `TIP/explainer.html`, with its title or else its file's name, what
+it is for and its address on the board. Any other file of the folder stays on Artifacts.
 
-A page is an approval's `KIND-N.html` (`model/task/explainers.py`) or a merge's
-`TIP/explainer.html`, the form of Lem 0.4.26 too; any other file of the folder is no explainer,
-and the tab Artifacts still lists it. A page's title is its `<title>` (`explainer_titles.py`),
-else its name.
-
-The Overview takes the rows of `placed_of`
-(`docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`, criterion 5): each at the time it
-was made, which a merge page's record says (`explainer.json` beside it,
-`records/landing/explainer.py:Page.at`), else at its file's time, since a later write (the quiz of
-`model/landing/read_questions.py`) moves the file's time and not the page's; and a merge page with
-its commit and its round. `current_explainer.py` picks the one it shows.
+A page's time is its merge record's (`explainer.json`) when there is one, else its file's, since
+a later quiz moves the file's time with no new page. A merge page keeps its commit and its round
+for `current_explainer.py`.
 """
 
 from dataclasses import dataclass

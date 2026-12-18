@@ -1,13 +1,12 @@
-"""Whether a newer release of Lem is out for this Mac, and what it brings: the rule of the
-board's notice and of `lem update` (`docs/plans/2026-12-13-board-offers-the-new-release-with-
-its-changelog.md`, criteria 1 and 2).
+"""Whether a newer release of Lem is out for this Mac, and what it brings: the rule of the board's
+notice and of `lem update`.
 
 Its facts are the releases of GitHub's last answer (`board/release_look.py`) and the releases of
 each install of Lem that the update takes (`Installs`): the app, and each install of its plugin,
-Claude Code's in each scope and Codex's. Each install is counted, not the app alone: after a brew
-step the app reads the new release, and a plugin install still behind keeps the notice up, so a
-failed plugin step can run again. An install whose release cannot be read is no fact here, but
-an install left as it is, which the update names; a half-done update of Codex is an install
+Claude Code's in each scope and Codex's. Each install is counted, not the app alone: after a
+brew step the app reads the new release, and a plugin install still behind keeps the notice up,
+so a failed plugin step can run again. An install whose release cannot be read is no fact here,
+but an install left as it is, which the update names; a half-done update of Codex is an install
 behind with no release (`version` None), which keeps the notice up until Codex lists Lem at the
 newest release.
 """

@@ -1,12 +1,11 @@
-"""The round's runner in the overlay of the task's session, `lem land round --here`
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2).
+"""The round's runner in the overlay of the task's session, `lem land round --here`.
 
 Its first act is its attempt's claim (`round_claim.py`), before it opens any other file of the
 round: a runner whose claim fails ends at once and touches no `OUTPUT`, `LOG` or `OUTPUT.exit`,
 since the command, or another runner, has that attempt. Then it reads the command's environment
 from the pipe (`round_pipe.py`); with no whole record, it writes a failed round and starts no
-revmux. Then it runs the round (`round_runner.py`) with that environment, but for the names of the
-overlay's own terminal, which keep the overlay's values, and with revmux's log lines on the
+revmux. Then it runs the round (`round_runner.py`) with that environment, but for the names of
+the overlay's own terminal, which keep the overlay's values, and with revmux's log lines on the
 overlay's screen. It holds its claim's lock for its whole life: the system lets it go when the
 process ends, in any way.
 """

@@ -1,32 +1,8 @@
-"""The front of the merge line (the owner's ruling of 2026-11-25 on his approval through a moved
-base, his addition of 2026-11-30, and his ruling F2 of 2026-12-12): the task whose authority
-comes first in the line, read from the task records at each look, with no record of its own.
-
-A task's authority is the owner's approval that stands, or the merge agent's read of the
-proposed tip that says merge, for a request the merge agent may merge (`front_authority.py`,
-which keeps the two apart: the read is never his approval). Who lands (`branch.land`) is the
-settings' word, which each reader gives as it read it (`land`).
-
-A task waits in the line (`waits`, which the board's count of the line reads too) while it is
-open or landing, no merge call of it is on record, no red run of its recheck keeps it out until
-its builder's fix is proposed (`merge_recheck.repair`), no stop line of the server's run of the
-front keeps it out until a proposal after it (a conflict, a changed tree, a red run:
-`front_stop.out`), its newest run is not red, and its authority holds (`front_authority.of`:
-the owner's approval by the one rule, `merge_approval.stands`, which a refusal of its proposed
-tip but Lem's own for a moved base ends; while its recheck runs, stopped or not, the proposal's
-reasons stand in). It holds the front (`holds`) while, beside that, no hold stops the task (a
-park, a block, a breaker, a question to the owner), the review's stop does not wait for the
-owner's answer (`review_run.stop`, also with no hold on the task, as after an update), GitHub
-does not hold its merge in its queue, and the newest run of its round did not end stopped with
-no run begun after it: a stopped run keeps the task's place in the line by the moment of its
-authority, and gives the front to the next one until a run begins again.
-Of the tasks that hold it, one in its run on the moved base comes first
-(`merge_recheck.rechecks`): a task in its `landing`, or open after the round that its authority
-began on a moved base ended green, so that the run keeps the front until the task merges or
-leaves the line; the oldest first authority comes next. The order rule ranks them
-(`order.decide`, which `front` asks), and tells whether a task waits behind the one at the front.
-A task whose conflict a builder repairs gives up the front, and comes back before each task
-approved after it, once the task in its run at that moment is done.
+"""The front of the merge line, read from the task records at each look. A run on the moved base
+ranks first, then the earliest standing approval or merge clearance (`front_authority.py`,
+`order.decide`). A hold, a review stop, a queued merge or a stopped run can give up the front
+without losing that moment. A conflict, a changed tree or a red recheck keeps the task out until
+another proposal (`front_stop.out`).
 
 While a task holds the front, no other task merges through Lem (`front_refusal.refusal`), and a
 task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,
@@ -168,15 +144,10 @@ def approved(
 
 
 def resumes(record: Record, world: World) -> Due | None:
-    """A task's authority on a moved base resumes through its landing steps once it holds the
-    front of the merge line: the owner's approval that stands by the one rule
-    (`merge_approval.stands`), or the merge agent's read of the proposed tip that says merge
-    (`front_authority.of`), read with no look, since the review's cover of the change on the
-    moved base is judged at the proposal after its round; an approval on record that does not
-    stand now leaves the merge to the owner. Its why names that authority (`RESUMES` or
-    `RESUMES_READ`). While another task holds the front, which the order rule tells
-    (`order.held_back`), the task waits, and its run on the moved base starts when it holds the
-    front."""
+    """Resume the front's approved or cleared task through its steps on the moved base. Name the
+    authority in its reason. Wait behind another holder (`order.held_back`) so only one run
+    takes the front.
+    """
     landing = record.landing
     if landing is None or not merge_recheck.moved(landing, world.base):
         return None

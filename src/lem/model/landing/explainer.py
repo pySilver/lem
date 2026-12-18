@@ -1,17 +1,16 @@
-"""The explainer page of a pull request (criteria 4 and 10 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): what his merge question says of the page
-when it goes, and why `lem land explainer` owes no builder for the merge read of a pull request
-that is already open.
+"""The explainer page of a pull request: what his merge question says of the page when it goes, and
+why `lem land explainer` owes no builder for the merge read of a pull request that is already
+open.
 
 Each proposal has its page and its picture before it goes (`explainer_row.py`), so the page is
 there when the merge is his, whatever the reason of the call (a careful change, a change that is
 not green, `branch.land = "owner"`, his "I review this one", the merge agent's call). No setting
 turns it off: an old `branch.explainer = false` still loads, and nothing but `lem doctor`'s row
-of it reads it (`cli/doctor/old_settings.py`). His merge question goes at once with the page that
-exists: the saved page first, whatever the skill's state now; with no page, a `Missing:` line with
-why: given up, the skill not installed, or a pull request opened by Lem 0.4.26, before a page came
-with each proposal. A page made after the send changes no `Wait`, so the question that went is never
-withdrawn for it, and the page stays in the task's folder.
+of it reads it (`cli/doctor/old_settings.py`). His merge question goes at once with the page
+that exists: the saved page first, whatever the skill's state now; with no page, a `Missing:`
+line with why: given up, the skill not installed, or a pull request opened by Lem 0.4.26, before
+a page came with each proposal. A page made after the send changes no `Wait`, so the question
+that went is never withdrawn for it, and the page stays in the task's folder.
 """
 
 from lem.records.base import Frozen

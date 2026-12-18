@@ -1,23 +1,13 @@
-"""The wait for the end of a page an ask opened at the Mac, told apart from the record and the
-tree, never from a guess (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the
-Mac"; decision 5 of the plan's ladder):
+"""The wait for the end of a page an ask opened at the Mac, read from the record and the tree,
+never guessed. Plannotator's program prints the owner's decision. Lem's stop writes the end as
+`stopped` before it stops the program, and the page reads as stopped, with no decision; but a
+decision printed before a move to the Inbox wins and goes to the moved questions
+(`model/asks/moved_page.py`).
 
-- Plannotator's own end: the owner answered, approved, sent his notes or closed the page inside
-  it, and its program printed its decision line.
-- Lem's stop: his answer typed in the terminal (or, for an ask of Lem 0.4.23, sent from the
-  Inbox), or a withdrawal, wrote the page's end as `stopped` before it stopped the program, which
-  then ends with no decision; the page is read as stopped, with no read of a decision and no
-  fault, and `lem ask page` reports the cause (`page.py`). But a page that a move of its questions
-  to the Inbox stopped, after its program printed his decision, is read by that decision: his
-  answer came first, and `lem ask took` writes it on the moved ask's questions
-  (`model/asks/moved_page.py`).
-- His close of agterm's overlay, which leaves the program running: while the page runs, the
-  session's tree is read every `TREE_SECONDS` for the overlay it opened. When that overlay is
-  gone and no end of the page is on record, a whole decision line on disk is his answer, as by
-  Plannotator's own end; only with none is the page closed with no answer.
-
-A tree that cannot be read is said, and the wait goes on for the page's own end, with no guess of
-a close. A program that ends with no decision while no stop of Lem's is on record is a fault.
+A close of the overlay leaves the program running, so the tree is read every `TREE_SECONDS`.
+With the overlay gone and no end on record, a whole decision on disk is the answer; with none,
+the page closed with no answer. A tree that cannot be read is reported, and the wait goes on.
+A program that ends with no decision and no stop on record is a fault.
 """
 
 from dataclasses import dataclass, replace
@@ -36,8 +26,8 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_pages import AnnotateEnd
     from lem.records.ask_steps import Ended
 
-# How often the tree is read for the page's overlay while the page runs, in seconds: "every few
-# seconds" of the plan, an unmeasured estimate. Up to 5 tasks with a page each make about 1.7
+# Seconds between reads of the tree for the page's overlay, an unmeasured estimate.
+# Up to 5 tasks with a page each make about 1.7
 # reads of agterm's tree a second on one Mac.
 TREE_SECONDS = 3.0
 

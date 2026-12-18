@@ -1,15 +1,13 @@
 """Whether an ask opens a page at the Mac or is one line in the terminal, told from the parts of
-its file, never from the session's word (`docs/plans/2026-12-04-questions-on-plannotator.md`,
-"The kind: a page or a line"); and whether a task is past the owner's yes, where a page must
-hold the whole picture.
+its file, never from the session's word; and whether a task is past the owner's yes, where a
+page must hold the whole picture.
 
 A line is a file of one block and nothing else that draws: a `:::question` whose choices are
 exactly a bare `Yes` and a bare `No`, or one `:::question-text`; and no picture, no drawn fence,
 no table. Every other file is a page: more than one block, a choice with a description or a
-picture, any choice but a bare `Yes` and `No`, a picture or a chart. An ask put with an explainer
-is a page whatever its file holds (`asked_kind`): a line says only its prompt in the session, so
-the explainer the owner asked for would not reach him
-(`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, decision 4).
+picture, any choice but a bare `Yes` and `No`, a picture or a chart. An ask put with an
+explainer is a page whatever its file holds (`asked_kind`): a line says only its prompt in the
+session, so the explainer the owner asked for would not reach him.
 """
 
 from typing import TYPE_CHECKING

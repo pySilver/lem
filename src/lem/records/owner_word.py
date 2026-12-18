@@ -1,16 +1,14 @@
 """The owner's word that a command in his name carries, as Lem checked it and keeps it: the one
-record of his words on every record of an act in his name (a merge, his answer to the review's
-stop, a decision; `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1).
+record of his words on every record of an act in his name.
 
-His word is one of two proofs (decision 4 of that task): a sentence of a message he typed in the
-Claude Code session that runs the command (`typed`), or his reply in the task's thread of the
-Inbox that picks an option of the question Lem sent for the act (`reply`). His yes or his No to
-the criteria takes a third, his answer on Lem's page that `lem ask page` kept (`page`, decision 40
-of that task); no command writes such a word on a record, since the criteria's commands keep
-none (decision 37). The record keeps the sentence quoted (for a reply, the option he picked), his
-whole message, so that a quote taken against its meaning is plain to see where he reads it
-(decision 15), its moment, and where it came from. A typed word of a session that holds no task
-is his standing word (criterion 5).
+His word is one of two proofs: a sentence of a message he typed in the Claude Code session that
+runs the command (`typed`), or his reply in the task's thread of the Inbox that picks an option
+of the question Lem sent for the act (`reply`). His yes or his No to the criteria takes a third,
+his answer on Lem's page that `lem ask page` kept (`page`); no command writes such a word on a
+record, since the criteria's commands keep none. The record keeps the sentence quoted (for a
+reply, the option he picked), his whole message, so that a quote taken against its meaning is
+plain to see where he reads it, its moment, and where it came from. A typed word of a session
+that holds no task is his standing word.
 
 Each record that carries it keeps it in a key with a default beside its old ones, which a record
 of the release before reads as None (the two-release rule of AGENTS.md).
@@ -21,7 +19,7 @@ from typing import Literal
 
 from lem.records.base import Frozen, Moment
 
-# How a moment of his shows: in UTC, to the minute (criterion 2, decision 17).
+# How a moment of his shows: in UTC, to the minute.
 SHOWN = "%Y-%m-%d %H:%M UTC"
 
 
@@ -41,7 +39,7 @@ class OwnerWord(Frozen, frozen=True, kw_only=True):
     reply: str | None = None
 
     def when(self) -> str:
-        """His moment as a person reads it: `2026-11-25 10:20 UTC`."""
+        """His moment in UTC to the minute."""
         return shown(self.at)
 
     def line(self) -> str:
@@ -66,5 +64,5 @@ class OwnerWord(Frozen, frozen=True, kw_only=True):
 
 
 def shown(at: Moment) -> str:
-    """A moment as a person reads it, in UTC to the minute: `2026-11-25 10:20 UTC`."""
+    """A moment as a person reads it, in UTC to the minute."""
     return at.astimezone(UTC).strftime(SHOWN)

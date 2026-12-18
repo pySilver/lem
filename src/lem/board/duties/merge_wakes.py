@@ -1,39 +1,14 @@
-"""The wakes of the merge duty (`merge.py`): the session of an open task whose due step is its own
-and free to run, woken once for the tip Lem proposed and the commit of origin's base, which the
-task's session acts keep (`wakes.for_base`), so that a server that starts again sends no second
-wake.
+"""Wake an open task once per proposed tip and base when the session owns the next step
+(`model/owner/due.py`). Count recorded acts across restarts. Leave conflicts and refusals
+without standing approval that `conflict.answered_by_session` takes to that duty.
 
-The step and who takes it come from the rule the board reads for its rows (`model/owner/due.py`
-with `model/landing/taker.py`), over the record and the basis of the tick, with the front of every
-task's record: only a step whose actor is the session gets a wake, and a rest (`taker.RESTS`) has
-no actor, so the gap's `wait` while its builder works, the wait behind the front, the server's
-merge and the owner's merge or answer get none. A step that is the session's is free when:
+Wait out holds, builders, merges and unanswered reads on this tip and base. Before a merge
+review, wait for a quiet base: another task at the front or a merge on its way could make the
+read stale. A server round at the front needs no wake until a stop gives it back.
 
-- no hold stands on the task, no builder span of the task is open (`model/landing/jobs.py`), and
-  this server runs no merge of it;
-- the forge does not call it conflicting, which is the conflict duty's wake;
-- the refusal of the proposed tip on record, if any, is not one that the conflict duty wakes once
-  after the refusal (`conflict.answered_by_session`, with no approval of the owner's that stands):
-  that wake names no head and no base, so `wakes.for_base` could not count it here;
-- the newest start of the merge agent on the proposed tip and the base as it is now
-  (`jobs.dispatched`) has a settled read on record that names it (`mergeread.settled`), or there
-  is none: a refused first reply names it too, and the agent starts again on the same brief;
-- for the merge agent's read (`merge-review`), the base is at rest for the task: no task but
-  itself holds the front of the merge line, this server runs no merge, and no other open task has
-  a merge call on its way to the forge (an intent on record, or a call the forge's queue took). A
-  read made while the base is about to move goes stale.
-
-The front's run on a moved base is the board's server's by the same rule (`front_round.py`): the
-task at the front whose authority holds with the same proof gets no wake for its `start`, nor for
-any step of the round that the server's run opened, until a stop line of the run gives the round
-back. The owner's approval that stands, on a base that moved since its checks ran, gives its
-session the recheck only where the rule leaves its `start` to the session (an approval of the
-release before, which keeps no digest of the criteria; a test changed since; his careful word
-after the proposal): its wake counts only the wakes since his approval, since a wake for the same
-tip and base before it (a read's) was not for it. Each wake gives the reason `refused`, whose
-answer with no refusal on record is `lem land next SLUG`. Before the send, a task whose session's
-turn runs now waits for a later tick (`wakes.turning`); when the session's signs do not read, the
-wake goes.
+For a recheck the session owes on a standing approval count only wakes since approval. An
+earlier read can have the same tip and base. Send `refused` so the session asks for its next
+step. Defer a busy turn but send if its signs do not read.
 """
 
 from dataclasses import dataclass

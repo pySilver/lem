@@ -1,11 +1,11 @@
 """The row of Plannotator's plugin of Claude Code, `plannotator@plannotator`, installed and on in
-the repository of the call (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
+the repository of the call.
 
-A task's session sends its own question to the Inbox, and the owner's reply comes back into
-that session only through this plugin: it sets `PLANNOTATOR_SESSION_TAG` in each command the
-session runs, which files `lem ask put`'s message under the session, and it wakes the session
-with his reply (`plannotator inbox --help`, "Connecting yourself" and "Where replies go",
-0.29.17). The row reads Claude Code's list of plugins and its settings, and writes nothing.
+A task's session sends its own question to the Inbox, and the owner's reply comes back into that
+session only through this plugin: it sets `PLANNOTATOR_SESSION_TAG` in each command the session
+runs, which files `lem ask put`'s message under the session, and it wakes the session with his
+reply (`plannotator inbox --help`, "Connecting yourself" and "Where replies go", 0.29.17). The
+row reads Claude Code's list of plugins and its settings, and writes nothing.
 """
 
 from typing import TYPE_CHECKING

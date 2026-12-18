@@ -37,16 +37,11 @@ class Silent(Frozen, frozen=True, kw_only=True):
 
 
 class PersonaRead(Frozen, frozen=True, kw_only=True):
-    """One read of the criteria by the personas: who ran it, how many were asked and answered,
-    the families that answered, the silent, the criteria read, flagged and split, and how many
-    changes from the owner's notes `Criteria.changed` held when it ended, so that a change and
-    a read keep their order also in the same second. A read with no answer, a flag or a split
-    keeps the criteria for the owner.
-
-    `flagged_on` and `split_on` name the criteria flagged and those the families answered
-    differently, by their numbers, so that the criteria's ask can ask a card for each
-    (`model/asks/criteria_cards.py`). Both are empty in a read of the release before, which
-    kept only the counts."""
+    """One read by the personas. The count of `Criteria.changed` orders a read and a change even in
+    the same second. Silence, a flag or a split keeps the criteria for the owner. `flagged_on`
+    and `split_on` tell `model/asks/criteria_cards.py` which cards to ask for. Older reads kept
+    only counts.
+    """
 
     by: Literal["lem", "lead"]
     started: Moment

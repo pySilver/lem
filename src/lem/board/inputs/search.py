@@ -8,10 +8,10 @@ from lem.board.inputs.text import Href, Look, Plain
 
 
 class Found(Input, frozen=True, kw_only=True):
-    """A row of the search: a task or an item, its key (the slug, or the item's name), its
-    title, its chip (`Waits for you · held`, `parked`, `landed 2026-11-25`, `Backlog ·
-    worth: later`), its look, where it goes, whether the task is open, and whether it opens in
-    the panel."""
+    """A row of the search: a task or an item, its key (the slug, or the item's name), its title,
+    its chip (`Waits for you · held`, `parked`, `landed DATE`, `Backlog · worth: later`), its
+    look, where it goes, whether the task is open, and whether it opens in the panel.
+    """
 
     kind: Literal["task", "item"]
     key: Plain

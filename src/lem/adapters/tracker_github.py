@@ -1,5 +1,5 @@
 """The `Tracker` port's first adapter: GitHub Issues through `gh`, in the main checkout, on the
-issues of origin's repository (the design's part 4).
+issues of origin's repository.
 
 The port's `read` and `step` are here. `lem issue` takes a step in its parts (who is signed in,
 the assignees, the comments with Lem's last line, an add written down before it is made), so the

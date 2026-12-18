@@ -1,26 +1,11 @@
-"""The writes of the owner's pick on one question of a repository's review: his Keep writes one
-item for that finding alone into the backlog folder of the checkout, `docs/backlog`, and starts no
-task, and his Drop writes his no in the day's record, which every judge reads
-(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 2; decisions 2, 3 and 14 of
-`docs/plans/2026-12-13-periodic-review-one-message.md`). The item is an ordinary item of the
-backlog, which the board counts and a task takes by its path, untracked until a commit or a task
-takes it (decision 4 of `docs/plans/2026-12-14-backlog-counts-only-its-folder.md`). For one release
-the Keep also writes the same bytes into the reviewer's folder, `.lem/state/backlog/NAME`, so that
-the release before, which reads a kept item there by its name, still reads the kept cause as there;
-this release reads that copy nowhere (decision 5 of that plan, `noted_items.py`).
+"""The writes of one Keep or Drop, under `reviewer_items.held`. A Keep writes one backlog item and
+starts no task, and copies its bytes to `.lem/state/backlog` for the release before. When either
+path holds another file, the Keep names it and writes neither. A Drop records his no in the day
+record for the judge.
 
-A pick takes effect only on a finding that is open, and is bound by its `MESSAGE/KEY`. Each write
-goes in this order: the finding's state in `review/findings.json`, with the pick that decided it;
-then the item of a Keep, by the name of the path its pass names (`item_files.kept_path`), and its
-copy, or the drop of a Drop; and last, the caller saves the pick in `review/sent.json`. So a pick
-cut off between two writes leaves a finding that is no longer open but names this same pick, and
-the next call with that pick writes what is missing (decision 3 of the part). Any other finding
-that is not open takes no pick, and the function says why, which the caller saves as the pick not
-taken. A Keep never writes over a file that is not its own item, at the item's path or at its
-copy's: it says why, with the path, and writes neither.
-
-The caller holds the records' lock, `reviewer_items.held`, and these functions read the records
-inside it.
+The finding's state and `MESSAGE/KEY` go first, then the item and its copy, or the drop. The
+caller saves the pick last in `review/sent.json`, so only that same pick may finish a closed
+finding after an interruption. Each other pick is not taken, and the functions give the reason.
 """
 
 from pathlib import Path

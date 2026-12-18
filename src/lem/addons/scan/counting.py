@@ -1,14 +1,11 @@
-"""What the code decides of each finding of a run: the sessions it counts, and whether it files,
-in which checkout, or why it stays in the report (the plan of 2026-12-08, "The code, not the
-agent, applies the limit").
+"""What the code decides of each finding of a run: the sessions it counts, and whether it files, in
+which checkout, or why it stays in the report.
 
 A finding counts each distinct pair of a checkout and a transcript of its own sessions and of
 each held finding it names. It files only when it comes back, in two tasks or in two
-repositories: the owner's limit as he passed it on 2026-12-07 ("It files a finding only when the
-finding recurs, in two or more sessions or in two or more repositories"), whose numbers are a
-first guess, counted by task (the plan of 2026-12-08, criterion 2): a task has several
-sessions and an update of Lem restarts one, so two sessions of one task are one incident. A
-finding that names a filed cause stays in the report or files with a new fact (`causes.py`).
+repositories. Count by task: a task has several sessions and an update of Lem restarts one, so
+two sessions of one task are one incident. A finding that names a filed cause stays in the
+report or files with a new fact (`causes.py`).
 """
 
 from typing import TYPE_CHECKING

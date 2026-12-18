@@ -19,13 +19,10 @@ type Judged = Literal["waiting", "refuted", "passed", "dropped", "unread"]
 
 
 class Finding(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One finding of a run: its number in the day, its cause, the proposal's area, move,
-    body and place, the repository that owns the cause (a checkout's path, or `lem`), its
-    sessions, the held findings and the filed or refuted cause it is the same cause as, and
-    whether that cause kept it in the report (a filed cause whose item waits, or a refuted one
-    with no new fact), the sessions and repositories the code counted, the checkout it files
-    in, its proposal's name once filed, why it files nothing, the link of an issue on Lem's
-    project, and the refuted cause it named with a new fact."""
+    """One cause with the sessions and repositories the scan counted, where it belongs and what it
+    filed. A filed item that waits or a refuted cause with no new fact keeps the finding in the
+    report, with the reason it goes no further.
+    """
 
     number: int
     cause: str

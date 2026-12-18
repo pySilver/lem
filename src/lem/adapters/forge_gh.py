@@ -1,5 +1,4 @@
-"""The `Forge` port's first adapter: GitHub through `gh`, run in the main checkout (the design's
-part 4).
+"""The `Forge` port's first adapter: GitHub through `gh`, run in the main checkout.
 
 The port's parts are four classes (`forge_gh_pulls.py`, the comments of a pull request's
 conversation in `forge_gh_comments.py`, and the end of a pull request with no merge in

@@ -1,15 +1,14 @@
 """What `lem ask show` lists of each old note of the release before that Lem's board server keeps
-in a task's thread (`old_notes.py`; `docs/plans/2026-12-04-questions-on-plannotator.md`, "A wait
-from the release before").
+in a task's thread (`old_notes.py`).
 
-It reads the thread of each kept note, once for each thread, and lists the note with the owner's
-replies after it, by their ids and words. An old criteria note names its wait's question by the
-folder of the copy of the criteria it attaches, `inbox/QID/criteria.md`
+It reads the thread of each kept note, once for each thread, and lists the note with the
+owner's replies after it, by their ids and words. An old criteria note names its wait's
+question by the folder of the copy of the criteria it attaches, `inbox/QID/criteria.md`
 (`model/owner/hold_question.py::asked_id`): the listing gives that question's whole id, which
-`lem criteria approve --question ID` and `lem criteria change --typed --question ID` take, and the
-mark of `criteria.md` (`--shown`) only while the copy is the criteria as they are now, so a Yes
-to that note approves no other text. Then each note is marked read, and the server withdraws it
-at its next look. The server decides nothing: only the session records an answer.
+`lem criteria approve --question ID` and `lem criteria change --typed --question ID` take, and
+the mark of `criteria.md` (`--shown`) only while the copy is the criteria as they are now, so a
+Yes to that note approves no other text. Then each note is marked read, and the server
+withdraws it at its next look. The server decides nothing: only the session records an answer.
 """
 
 from functools import partial

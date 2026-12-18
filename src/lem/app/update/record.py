@@ -1,17 +1,18 @@
-"""The record of the update of Lem, `update.json` in Lem's home folder, and its lock, `update.lock`
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, task 2; question 10).
+"""The record of the update of Lem, `update.json` in Lem's home folder, and its lock,
+`update.lock`.
 
-One lock holds one update at a time, the board's and the terminal's alike. The run that takes it
-names itself: it makes an attempt id, writes it into the lock file and into the record at once,
-and prints `attempt: ID` as its first line on standard error. A start that finds the lock held
-prints the id of the run that holds it the same way and starts nothing. Each end of a run, its
-refusal before a step and its fault too, writes its attempt with its end, so that a reader never
-takes an earlier run's result for this one's: the board's overlay shows the record only when its
-`attempt` is the id of its own confirm.
+One lock holds one update at a time, the board's and the terminal's alike. The run that takes
+it names itself: it makes an attempt id, writes it into the lock file and into the record at
+once, and prints `attempt: ID` as its first line on standard error. A start that finds the lock
+held prints the id of the run that holds it the same way and starts nothing. Each end of a run,
+its refusal before a step and its fault too, writes its attempt with its end, so that a reader
+never takes an earlier run's result for this one's: the board's overlay shows the record only
+when its `attempt` is the id of its own confirm.
 
-The record holds the target release, each step with its command, its folder, its state (`waits`,
-`runs`, `done`, `failed`, `not run`), its exit and the last lines of its output, the installs the
-update leaves, the steps for the owner to take by hand, and its end with its refusal.
+The record holds the target release, each step with its command, its folder, its state
+(`waits`, `runs`, `done`, `failed`, `not run`), its exit and the last lines of its output, the
+installs the update leaves, the steps for the owner to take by hand, and its end with its
+refusal.
 """
 
 import secrets

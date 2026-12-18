@@ -1,4 +1,4 @@
-"""`tasks/SLUG/task.json`: one record per task, written whole (the design's part 3).
+"""`tasks/SLUG/task.json`: one record per task, written whole.
 
 `schema` is the form of the record, `release` the release of Lem the task began on (the store
 refuses the write of a newer one), and `revision` counts its writes: a write names the revision it

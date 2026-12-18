@@ -1,7 +1,6 @@
 """The checks of a run's findings against what `lem scan begin` printed for it, before anything is
 written: a session it did not print, a held finding the kept records do not hold, a filed cause
-it did not print, and a repository that is neither a checkout it read nor `lem`, are refused
-(the plan of 2026-12-08, questions 4 and 5, and decisions 22 to 24).
+it did not print, and a repository that is neither a checkout it read nor `lem`, are refused.
 """
 
 from typing import TYPE_CHECKING

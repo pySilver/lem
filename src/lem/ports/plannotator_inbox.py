@@ -24,12 +24,12 @@ class InboxStatus(Frozen, frozen=True, kw_only=True):
 
 
 class Message(Frozen, frozen=True, kw_only=True):
-    """A message to a task's thread. `thread` is the thread's name, never a message id, and
-    every message carries it; a reply also names the message it answers in `reply_to`. The key
+    """Every message names its `thread`, every reply the message it answers in `reply_to`. The key
     makes a second send of the same message change nothing: the Inbox returns the first one
-    (`plannotator inbox --help`, `idempotency_key`). `supersedes` withdraws earlier questions
-    of the thread, each `MESSAGE` or `MESSAGE/KEY`; `attachments` are files shown beside the
-    message, each by its absolute path."""
+    (`plannotator inbox --help`, `idempotency_key`). `supersedes` withdraws earlier questions of
+    the thread, each `MESSAGE` or `MESSAGE/KEY`; `attachments` are files shown beside the
+    message, each by its absolute path.
+    """
 
     thread: str
     body: str

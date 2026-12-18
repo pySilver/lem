@@ -1,20 +1,17 @@
-"""The explainer page of a stop for the owner: a breaker, or a plan to read (task 3 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 3; task 2 of
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criteria 4 and 6).
+"""The explainer page of a stop for the owner: a breaker, or a plan to read.
 
 `lem decisions breaker` and `lem task plan-waits` take `--explainer NAME`, the name `lem task
 explainer` printed, and refuse a name of another kind, or one whose file is not in the task's
 folder (`refused`). A breaker's stop needs its page and refuses a stop with none (`unnamed`); a
 plan's wait goes with no page when none is named. The record names the page it accepted: the
 `Breaker` decision, or the `OwnerHold` of the plan's wait. A plan that waits keeps the page it
-took, or none: the same name again is no change, and another, or a first one on a wait with none,
-is refused (`taken`; decision 21 of the plan of 2026-12-07, decision 3 of the plan of 2026-12-12),
-so the record and the message that went name one page, or none.
+took, or none: the same name again is no change, and another, or a first one on a wait with
+none, is refused (`taken`), so the record and the message that went name one page, or none.
 
 When the skill that makes the breaker's page is not where Claude Code reads it, the lead cannot
-make it, and a bare refusal would leave the stop on no record that a fresh lead reads: the command
-writes the `Blocked` hold instead (`block`, `held`), whose fix is `lem doctor` and the owner's go
-on.
+make it, and a bare refusal would leave the stop on no record that a fresh lead reads: the
+command writes the `Blocked` hold instead (`block`, `held`), whose fix is `lem doctor` and the
+owner's go on.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -74,9 +71,9 @@ def of_kind(name: str, kind: Stop) -> bool:
 
 
 def taken(hold: Hold | None, name: str) -> Refusal | None:
-    """The refusal of the page `name` for a plan that waits already, or None: the hold `hold`
-    keeps the page it accepted, or none, since the message that went carries that page or none
-    (decision 3 of `docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`)."""
+    """The refusal of the page `name` for a plan that waits already, or None: the hold `hold` keeps
+    the page it accepted, or none, since the message that went carries that page or none.
+    """
     if not isinstance(hold, OwnerHold) or hold.explainer == name:
         return None
     on_record = hold.explainer

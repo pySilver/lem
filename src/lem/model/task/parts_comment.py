@@ -1,10 +1,10 @@
-"""The parts comment on a feature's ticket: one line with a box for each part, and Lem's last
-line `lem: NAME parts` (`docs/plans/2026-11-27-a-feature-in-parts.md`, "A part's ticket step").
+"""The parts comment on a feature's ticket: one line with a box for each part, and Lem's last line
+`lem: NAME parts`.
 
-Its text is a function of the records alone: every part of the feature (`feature_parts.py`),
-a box set for each part that landed. A part that ended
-without landing keeps its empty box and says how it ended. So the same records give the same
-text, and a tick run again, or after a tick a stop lost, sets no box twice.
+Its text is a function of the records alone: every part of the feature (`feature_parts.py`), a
+box set for each part that landed. A part that ended without landing keeps its empty box and
+says how it ended. So the same records give the same text, and a tick run again, or after a tick
+a stop lost, sets no box twice.
 """
 
 from typing import TYPE_CHECKING

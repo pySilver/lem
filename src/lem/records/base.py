@@ -2,10 +2,10 @@
 the JSON, and unknown keys read past.
 
 A record is a value: a change makes a new one (`msgspec.structs.replace`). Unknown keys are read
-past, so that a release reads a record that the next release wrote with a key beside the old ones
-(AGENTS.md, "a change of the form of a record takes two releases"). A moment is a UTC `datetime`,
-written `2026-11-24T10:18:18Z`, and one with no zone is refused; a commit is its full sha, 40
-lower-case hex characters.
+past, so that a release reads a record that the next release wrote with a key beside the old
+ones (AGENTS.md, "a change of the form of a record takes two releases"). A moment is a UTC
+`datetime`, and one with no zone is refused; a commit is its full sha, 40 lower-case hex
+characters.
 """
 
 from datetime import date, datetime

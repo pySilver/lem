@@ -91,12 +91,10 @@ def without_of(criteria: Sequence[Criterion]) -> tuple[WithoutTest, ...]:
 
 
 def overlaid(laid: Iterable[str], changed: Collection[str]) -> tuple[str, ...]:
-    """The files of the test lines laid over the base that the branch changed (`changed`, as
-    git names them): they carry the change onto the base, for every test of the run. Each is
-    given once, in its normal form, as git reads and names it (`./a` and `t/../a` are `a`), so
-    that two lines that write one file in two ways name it once, and a file the run laid is
-    never among those it lacked (`Red.run_without`). The records keep each line as it is
-    written."""
+    """The changed test files laid over the base for every test of the run. Count each by git's
+    name once so `./a` and `t/../a` cannot put a file both here and in `Red.run_without`. Keep
+    the lines as written.
+    """
     normal = {posixpath.normpath(name) for name in laid}
     return tuple(sorted(normal.intersection(changed)))
 
@@ -170,12 +168,9 @@ def precondition(
 
 
 def failed(red: Red) -> Refusal | None:
-    """The refusal of a run that did not hold, in the words of its first test with a problem;
-    None when it holds. Its reader repairs the test or its line under the criterion as the stage
-    that runs the check says (in the build, a tester's test that passes on the base or does not
-    start there goes to the tester's repair run; the fast track's builder and a builder of the
-    landing repair the test themselves), then runs the check again: the check is never edited
-    to pass."""
+    """Give the refusal of the first test with a problem, or None on success. Repair the test or
+    its criterion's line before the next run. Never edit the check to pass.
+    """
     bad = next((test for test in red.tests if test.problem), None)
     # The runner sets ok exactly when no test has a problem.
     if red.ok or bad is None:  # pragma: no mutate

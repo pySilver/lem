@@ -1,6 +1,5 @@
 """The decision a page over the session printed just before a move took its questions to the
-Inbox (`model/asks/moved_page.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`,
-task 2, case b of question 1 of the plan talk).
+Inbox (`model/asks/moved_page.py`).
 
 The page is read against its own list of keys, as any page is (`page_took.py`), and his answers
 are written on the moved ask's questions that carry the page's, from the page at the Mac, with

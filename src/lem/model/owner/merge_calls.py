@@ -15,13 +15,10 @@ if TYPE_CHECKING:
 
 
 def calling(look: Look) -> MergeRead | None:
-    """The settled review, if any, of a merge that waits for the owner: the read that counts,
-    which keeps his row and his question through a move of origin's base; with a verdict of
-    `merge`, why the landing rules give the merge to him in place of its why. None while the
-    gap it names is the task's session's: due for a builder, or while its builder works; and
-    while a newer text of the pull request waits for the forge (`text_waits`), so he never
-    reads a call over a text that lacks an option Lem took for him (decision 9 of
-    `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
+    """Give the settled read that keeps his call through a moved base, with the reason a merge
+    verdict still needs him. Wait for the builder and for pending pull request text
+    (`text_waits`) so the owner sees every option Lem took for him.
+    """
     landing = look.record.landing or Landing()
     read = merging.counted(look)
     waits = landing.proposed is not None and landing.proposed.text_waits is not None

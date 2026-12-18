@@ -1,6 +1,6 @@
 """Where a finding whose cause is in Lem itself goes: the one checkout of the run whose plugin
-manifest names the plugin `lem` and whose state folder holds a task of its own, as criterion 3
-of the plan of 2026-12-08 asks for the copy where the owner runs Lem's tasks (question 8).
+manifest names the plugin `lem` and whose state folder holds a task of its own, where the owner
+runs Lem's tasks.
 
 With none, or with two or more, the finding stays in the report, with that reason and a link
 that opens a new issue on Lem's project with the finding's text filled in, the project's address

@@ -1,21 +1,10 @@
-"""Where one pick of the owner is written, and its write: his Keep or Drop on a question of a review
-goes into the state folder of the checkout its question names, or, in a repository's review, whose
-questions name none, into the review's own state folder
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, tasks 1 and 4, decisions 2 and 3).
+"""The write of a Keep or Drop where its question points. A repository's review holds its own
+records lock already. A scan's question names the checkout and the proposal name together: two
+repositories can have the same name for a finding.
 
-A question of the scan's review in Lem's home folder binds the pair of its finding's checkout and
-the proposal's name (`review_sent.Asking.checkout`): shop's and blog's "scan of 2026-12-14 #1" are
-two findings, and his Keep on shop's writes in shop alone, never in a checkout found by the name.
-The read of his picks (`review_picks.py`) holds the lock of the folder of `review/sent.json`; a
-write into a checkout takes that checkout's records lock inside it (`reviewer_items.held`), where
-its judge and its own review write `findings.json` and the day records. Nothing of a repository
-takes the lock of Lem's home folder, so the two never wait for each other in a circle. A write into
-the review's own state folder takes no second lock: the read holds that one already.
-
-A Keep or a Drop whose question names a checkout that does not read now (`reads`: it is off the
-machine's list that the caller gives as `here`, or its state folder is not there) writes nothing
-there and makes no folder: it is saved as waiting for that checkout, and a later read writes it
-once the checkout reads (`review_waits.py`).
+The checkout's lock is taken inside the home lock, never the reverse, so the judge and the review
+can share the records without deadlock. A checkout off the list or with no state folder gets
+nothing made in it, and the answer is kept for `review_waits.py`.
 """
 
 from pathlib import Path

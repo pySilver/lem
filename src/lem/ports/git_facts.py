@@ -54,13 +54,11 @@ class RebaseState(Frozen, frozen=True, kw_only=True):
 
 
 class Lines(Frozen, frozen=True, kw_only=True):
-    """The lines of a file at the older commit that one hunk of a diff with no context changes,
-    `first` to `last`; a hunk that only adds lines has both at the line it adds them after (0
-    at the top). `function` is the line git names in the hunk's header (`@@ ... @@ NAME`): by
-    default the last line before the hunk that begins with a letter, `_` or `$`, or the one a
-    diff driver of the repository's attributes finds; None when git names none. The numbers
-    are those of the older commit; the name tells the place in a newer version of the file
-    too, where lines added above it moved the numbers."""
+    """One hunk's `first` to `last` in the older file. For additions alone both name the line
+    before them, 0 at the top. `function` is git's hunk header name, if any, from its diff
+    driver or the last line that starts with a letter, `_` or `$`. It can still locate a hunk
+    after its lines move.
+    """
 
     first: int
     last: int

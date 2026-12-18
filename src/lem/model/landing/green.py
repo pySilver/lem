@@ -1,5 +1,5 @@
 """Green: the seven conditions under which a pull request says green, in one function
-(`landing.md` H 5; `stages/land.md` step 6), each unmet one a reason the pull request names
+(`stages/land.md` step 6), each unmet one a reason the pull request names
 first (`main:land.not_green`).
 
 The seven: the checks passed with the bar where it was, or lowered only where the review holds

@@ -1,6 +1,5 @@
-"""The two effects of `propose` (`landing.md` E, "Push recorded first"; H 3): the push of the
-checked tip with a lease on Lem's last push, recorded before any call to the forge, and the
-pull request, adopted, edited or opened.
+"""The two effects of `propose`: the push of the checked tip with a lease on Lem's last push,
+recorded before any call to the forge, and the pull request, adopted, edited or opened.
 
 A run cut off after the push finds it as its own; one cut off after the forge's call finds the
 pull request with its head at the pushed commit, and edits it only when its words differ or it

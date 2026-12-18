@@ -1,21 +1,11 @@
-"""A duty of the board server: the wake after a newer Lem lifted a task's hold of a release
-(`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, criterion 8, the owner's O15a: "when a
-newer Lem lifts the hold, the board's server wakes the task's session at once").
+"""Wake an unfinished task once after a newer Lem lifts a release hold (`store/release_wait.py`).
+With no other hold, wake or open its session even in `open`, where the guard does not look. The
+session takes the refused step again.
 
-The read of a record lifts a hold that waits for a release older than the Lem that runs, and puts
-a state entry at the hold's own moment (`store/release_wait.py`). For each task that has not
-ended, that no hold keeps now, and whose journal holds such an entry, the task's session gets the
-line `lem: SLUG lifted` once for its newest lift, and with none alive a session opens, in any
-status of the task, `open` too, which the guard does not watch. The session runs
-`lem land next SLUG` and takes the step that was refused. The act on record says that the wake
-was sent: a `lifted` wake or open strictly after the lift's moment counts for that lift, so the
-next look sends nothing more, also after the server starts again. A wake sent after the release
-is after the hold's moment; one that shares the second of a later hold is not after that hold's
-lift, and counts for it no more.
-
-The guard reads the `lifted` wake as an open (`guard_look.event_of`), so its quiet clock starts
-again from it. Nothing happens while the terminal cannot say which sessions live; an open that
-the wait for the plan limit holds comes at a later tick (`wakes.aimed`).
+Count only a `lifted` wake or open strictly after the newest lift. The lift keeps the hold's
+moment, so a wake in the same second as a later hold cannot answer it. The record survives a
+restart and resets the guard's quiet clock. Wait for another tick if sessions cannot be listed
+or the plan limit holds an open.
 """
 
 from typing import TYPE_CHECKING

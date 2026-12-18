@@ -33,12 +33,10 @@ class ThreadAnswer(Frozen, frozen=True, kw_only=True):
 
 
 class ThreadQuestion(Frozen, frozen=True, kw_only=True):
-    """One question block of a message: its key, its state in the Inbox (`open`, `picked`,
-    `sent`, `closed`, `superseded`, `answered_in_reply`; `superseded` once a later message
-    named it in `supersedes`, read from a run of 0.29.18 on 2026-12-04), its prompt, his answer
-    once he picked one, and the reply that sent it (`InboxQuestion` of
-    `packages/core/inbox-types.ts`, `v0.29.18`). Only a `sent` answer is his: a `picked` one he
-    has not sent yet."""
+    """One `InboxQuestion` with its answer and reply. Only `sent` counts as his answer, since
+    `picked` can still change. A later message that names it in `supersedes` makes it
+    `superseded` (Plannotator 0.29.18, run on 2026-12-04).
+    """
 
     key: str
     state: str

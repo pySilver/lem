@@ -8,10 +8,9 @@ criteria for his yes; after an interview, they need the criteria's load part (`l
 Only his own yes is written as his answer to the wait: an approval without him ends the wait by
 its number, and an answer of his on the wait's question (a No) stays as he gave it. Who may
 approve without him reads the way the task runs (`model/owner/alone.py`): a night's task keeps
-its own rule, and any other task that runs without him takes the rule of `alone_approval.py`
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5). The approval writes
-no decision of Lem's and no merge mark: `lem land propose` writes the owner's merge mark of a
-task that runs without him.
+its own rule, and any other task that runs without him takes the rule of `alone_approval.py`.
+The approval writes no decision of Lem's and no merge mark: `lem land propose` writes the
+owner's merge mark of a task that runs without him.
 """
 
 from typing import TYPE_CHECKING

@@ -1,17 +1,15 @@
-"""The proof of the owner's word on a start again
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`,
-task 3; criterion 1, decisions 2 and 7 of the plan, 7 and 8 of the task's record).
+"""The proof of the owner's word on a start again.
 
-The act's moment is the newest of the breaker's stop, while one waits, and the newest ask of the
-start again in `again.json`: his word counts only after it (`app/owner/word.py`). With a breaker
-newest, his reply must pick Start again on Lem's question of the breaker, which the command
-reads from the board's record of the Inbox; with an ask of the start again newest, his reply must
-pick Start again on that ask's question, and an ask with no question (one a refusal wrote, or a
-line of a talk) takes his typed word alone. A reply proves it only when Start again is among the
-options he picked: his own words in the Other field, or his answer in words ("Start again?"),
-pick nothing. With neither, Lem did not put the start again to him, and nothing proves it:
-`--ask` puts it first. A typed word must be one of the start again's own sentences
-(`model/task/again_words.py`).
+The act's moment is the newest of the breaker's stop, while one waits, and the newest ask of
+the start again in `again.json`: his word counts only after it (`app/owner/word.py`). With a
+breaker newest, his reply must pick Start again on Lem's question of the breaker, which the
+command reads from the board's record of the Inbox; with an ask of the start again newest, his
+reply must pick Start again on that ask's question, and an ask with no question (one a refusal
+wrote, or a line of a talk) takes his typed word alone. A reply proves it only when Start again
+is among the options he picked: his own words in the Other field, or his answer in words
+("Start again?"), pick nothing. With neither, Lem did not put the start again to him, and
+nothing proves it: `--ask` puts it first. A typed word must be one of the start again's own
+sentences (`model/task/again_words.py`).
 """
 
 import os

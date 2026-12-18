@@ -1,16 +1,14 @@
 """What keeps the pull request from green, as `lem land explainer` gives it to the builder of the
-merge page while the landing prepares
-(`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, criterion 1 and decision 15): the
-reasons `propose` puts first, from the same functions on the
-same facts, since the page is the step just before `propose`.
+merge page while the landing prepares: the reasons `propose` puts first, from the same
+functions on the same facts, since the page is the step just before `propose`.
 
-They are the reasons of `propose.made`, with the careful reasons of `propose_careful.why`, on the
-branch's facts that `propose_seen.gathered` reads for them (the paths the branch changes and
-Lem's settings as it changes them, `propose_seen.branch`) and on the world of the tip now. No
-reason reads the notes of the pull request, so the page waits on none. The world is read with no
-fetch of origin, as the edit of the pull request's text reads it (`text_now.py`): the landing's
-step that named the page fetched it. Never `merge_texts.reasons_now`, which reads the proposal on
-record and so cannot see an edit of Lem's settings before the first proposal.
+They are the reasons of `propose.made`, with the careful reasons of `propose_careful.why`, on
+the branch's facts that `propose_seen.gathered` reads for them (the paths the branch changes
+and Lem's settings as it changes them, `propose_seen.branch`) and on the world of the tip now.
+No reason reads the notes of the pull request, so the page waits on none. The world is read
+with no fetch of origin, as the edit of the pull request's text reads it (`text_now.py`): the
+landing's step that named the page fetched it. Never `merge_texts.reasons_now`, which reads the
+proposal on record and so cannot see an edit of Lem's settings before the first proposal.
 """
 
 from typing import TYPE_CHECKING

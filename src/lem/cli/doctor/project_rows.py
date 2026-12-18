@@ -1,15 +1,14 @@
-"""The rows about the repository the check runs in, which never fail the check: the permission
-mode a builder meets there, Lem's plugin when it is installed for the user and so loads in every
+"""The rows about the repository the check runs in, which never fail the check: the permission mode
+a builder meets there, Lem's plugin when it is installed for the user and so loads in every
 repository, and the project's test commands, which the load fence holds for a place of the test
 runs on a machine that counts them.
 
-Lem assumes that Claude Code runs in auto mode (the owner, 2026-11-18: "we assume that automode is
-used in codex and claude code"). `bypassPermissions` and `auto` take effect from the user's
-settings only, never from a repository's (code.claude.com/docs/en/settings-reference,
+Lem assumes that Claude Code runs in auto mode. `bypassPermissions` and `auto` take effect from
+the user's settings only, never from a repository's (code.claude.com/docs/en/settings-reference,
 `permissions.defaultMode`, read through ctx7 on 2026-11-17).
 
-The test commands are `[checks] tests` of the settings in force for the main checkout, whose team's
-file is the one the base has (`settings/base.py`), as the load fence's hook reads it
+The test commands are `[checks] tests` of the settings in force for the main checkout, whose
+team's file is the one the base has (`settings/base.py`), as the load fence's hook reads it
 (`hooks/team_file.py`): a task's branch does not change them.
 """
 

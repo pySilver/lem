@@ -1,5 +1,5 @@
-"""The step lock of a task, `tasks/SLUG/step.lock` (`landing.md` G): it covers a whole landing
-step, its effects included, and a drop's write.
+"""The step lock of a task, `tasks/SLUG/step.lock`: it covers a whole landing step, its
+effects included, and a drop's write.
 
 The file names its holder (step, pid, since) while it is held, and is empty after; a looker reads
 the name and never takes the lock. A second step is refused at once with the holder's name; a

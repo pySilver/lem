@@ -1,5 +1,5 @@
-"""The landing's first steps: `start`, `base` with a conflict's resolution, and the polish pass
-(`landing.md` A)."""
+"""The landing's first steps: `start`, `base` with a conflict's resolution, and the polish
+pass."""
 
 from typing import Literal
 
@@ -30,12 +30,10 @@ class Rebuilt(Frozen, frozen=True, kw_only=True):
 
 
 class Based(Frozen, frozen=True, kw_only=True):
-    """`base`: the tip after the rebase onto `base`, the tip before it, whether the review and
-    checks carried over it and the reviewed tip that carry was judged for, what the rebase
-    changed that no review has shown, and each built file Lem rebuilt in it. On the mark
-    written before a rebase, `rebuilt` holds each rebuild so far, so that a stop between the
-    rebase and its record still names them, and `reviewed` the tip of the review that covers
-    the tip before it, with `carried` false."""
+    """The tips before and after the rebase, what carried and what still needs review. On the
+    mark written before a rebase, `rebuilt` holds each rebuild so far, so that a stop between
+    the rebase and its record still names them, and `reviewed` the tip of the review that
+    covers the tip before it, with `carried` false."""
 
     tip: Sha
     base: Sha

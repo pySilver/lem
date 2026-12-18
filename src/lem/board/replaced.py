@@ -1,24 +1,11 @@
-"""Whether the install a running board server started from was replaced, and the installed
-Lem's `lem` by a path that an update keeps.
+"""Detect a replaced board install and find a command that survives the update. A missing package
+or Python library, a changed release in place or a moved Homebrew link can strand the server. On
+2026-11-27 Lem 0.4.1 lost notifications and then duties after the upgrade to 0.4.2. `stale` lets
+another process replace such a server at any release.
 
-An update replaces the install of a running server in one of four ways: it removes the package
-folder (`brew upgrade` removes the keg of the release before, or of the same release at a
-formula's new revision), it writes another release into the folder (an upgrade of a uv tool),
-it points Homebrew's `opt/lem` at another keg (`brew upgrade` with its clean-up off), or it
-removes the standard library of the server's Python (`brew upgrade python@3.14` with its
-clean-up: the server's process found its modules under that version's own folder). The server's
-code is then of an install that is no longer there, and each step that reads a file of it can
-fail: on 2026-11-27 the server of Lem 0.4.1 lost its notifications and then its duties after
-`brew upgrade` to 0.4.2. `stale` is the same question asked by `lem serve ensure` of another
-process: it replaces such a server whatever its release.
-
-The installed Lem's `lem` is Homebrew's `PREFIX/opt/lem/bin/lem` for a keg, as `lem doctor`
-names it. For Lem's own build of `main` (`lem.hooks.switch`) it is the first `lem` on the
-server's search path that is an installed app's (`lem.hooks.other.installed_command`): its
-launcher sends `lem serve ensure` to the install the switch names, where the `lem` beside the
-build's own Python would be the old build's (the plan fresh-lem-after-each-merge, task 4). Else
-it is the `lem` beside the server's Python, which an upgrade of a uv tool or of a checkout's
-`.venv` keeps in its place.
+Use Homebrew's `PREFIX/opt/lem/bin/lem` for a keg. From a build of `main` use the installed app
+on the search path (`lem.hooks.other.installed_command`) so the launcher follows the switch
+instead of starting the old build. Else use the command beside the server's Python.
 """
 
 from pathlib import Path

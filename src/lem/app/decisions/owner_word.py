@@ -1,26 +1,14 @@
-"""The proof of the owner's word on a decision in his name, `lem decisions log --by owner`
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3; criterion 7,
-decisions 4, 7 and 15).
+"""The proof of the owner's word on a decision in his name, `lem decisions log --by owner`. His
+help on a breaker needs his word given after the breaker stopped the task. His reply proves
+only the option he picked on Lem's question of the breaker, which `--chose` must name; a pick
+of Help names no choice and ends no stop, and the decision of the talk that follows takes the
+sentence he typed. A Start again must end the task. Refuse it here with `lem task again SLUG`
+since a decision would lift the hold (`model/task/again_words.py`).
 
-His help on a breaker needs his word given after the breaker stopped the task. A word of his on
-no breaker is one Lem did not put to him, and has no moment: any message he typed in the session
-proves it (`ANY_TIME`), also one before the task opened, since `stages/new.md` logs his answers on
-the order of an ask after the open that follows them. His reply proves only the option he picked
-on Lem's question of the breaker, which `--chose` must name; a pick of Help names no choice and
-ends no stop, and the decision of the talk that follows takes the sentence he typed. On no
-breaker, his reply proves his pick on an ask of the task, or a whole sentence of his note on it
-(the act's `note_proves`: his Yes to the criteria with the note "One pull request" proves his
-decision on the split), since the Inbox took it: the command binds the reply to that ask and
-gives its receipt as the act's moment (`cli/decisions/log.py`, `app/owner/asked_reply.py`). Lem
-does not read whether a sentence he typed means `--chose`: the decision keeps his whole message
-beside it (`Taken.proof`), and the pull request's list of decisions shows both.
-
-His Start again on a breaker is no decision either: a decision would clear the breaker's hold and
-let the build go on, while his word asked for `lem task again SLUG`, which ends the task and opens
-it anew (`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 4). So a decision on a
-breaker whose `--chose`, or whose reply's pick, is one of the start again's own sentences ("start
-again", "start it again", "start over", "start it over"; `model/task/again_words.py`) is refused
-with that command and the same proof as its fix.
+Outside a breaker a typed message may precede the open (`ANY_TIME`). A reply proves a pick or a
+whole sentence of a note on a task ask. Bind it to that receipt (`app/owner/asked_reply.py`).
+Lem does not read whether a sentence he typed means `--chose`: the decision keeps his whole
+message beside it (`Taken.proof`), and the pull request's list of decisions shows both.
 """
 
 import shlex

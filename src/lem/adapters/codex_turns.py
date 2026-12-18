@@ -88,13 +88,10 @@ class Heard(NamedTuple):
 
 
 class Triggers:
-    """A turn's first attributed text takes the turn's trigger, and a later one is a steer.
-
-    Codex writes no trigger of its own on a steer: it joins the running turn. So the text that
-    opens a turn is judged by the turn's trigger, and the first turn needs proof that the CLI
-    received no initial argument. A text that joins a turn whose start the rollout shows is
-    the owner's, unless its words are Lem's. A turn whose start the rollout does not show
-    keeps every text in it unknown.
+    """A turn's first attributed text takes the turn's trigger, and a later one is a steer. The
+    first turn needs proof the CLI got no initial argument. A steer joins a known turn without
+    a trigger and counts as the owner's unless Lem sent it. Without a recorded start every text
+    stays unknown.
     """
 
     def __init__(self, typed_first: Callable[[], bool]) -> None:

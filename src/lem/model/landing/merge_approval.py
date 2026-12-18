@@ -1,46 +1,15 @@
-"""The one writer of the owner's standing approval of a merge (`Landing.standing`) and of the
-judgment of it that a proposal keeps (`Proposed.owner_merge`) (`landing.md` D, "Standing
-merge"; E, "Owner merge refused for the base"). No other module makes a `Standing` or an
-`OwnerMerge`.
+"""The owner's standing approval and the proposal's judgment of it; no other module makes a
+`Standing` or an `OwnerMerge`. His word holds over a moved base, another task at the front or a
+head GitHub refused as behind; a start over clears it, and a conflict can end it but keep his
+place (`first_of`).
 
-Three acts write it:
+`stands` checks the proposal, the criteria, the reasons and a later word that he reviews it,
+comparing reasons by key, and by a digest of the text for an old key with no facts
+(`merge_texts.holds`). A stop's answer needs a merge read with no earlier call on the tip. His
+repair holds the tip and ends any earlier grant (`owner_repair.held`).
 
-- the grant: his own word for the tip he saw, refused for a moved base, for the front of the
-  merge line, or by GitHub for a head behind its base, stands with the reasons it was not green
-  and the criteria he saw (`granted`). Which refusal keeps his word is the caller's
-  (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`);
-- the carry: a new proposal judges it, and the proposal keeps the view of the rule (`judged`):
-  it stands while it was his merge of the tip proposed before, that tip carries onto the tip
-  now (a review's carry, a resolution's, or git's merge of that tip onto origin's base as it is
-  now, which is the tip's tree: `carry.proposed_carries`), the criteria are the same and each
-  reason is one he approved; else why not (`merge_approval_why.py`). It moves to the new tip
-  while the change and the criteria carry, a new reason too, which holds it only while it is
-  there; it goes when the change or the criteria are not his, when he answered the merge call
-  of the tip proposed before with Repair after it, or, for an approval with no keys or keys of
-  the first form, when the reasons' words changed (`moved`);
-- the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
-
-When a proposal after a conflict's resolution ends it, the landing keeps the moment of his first
-approval (`first_of`, `Landing.first_approval`), and his next approval ranks the task in the
-merge line by that moment (`front_authority.of`; decision 28 of
-`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`).
-
-Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
-the proposal on record, he did not say after it that he reviews this one (`Task.owner_review`),
-the criteria are the ones he approved, each reason it is not green now is one he approved,
-compared by key (`merge_approval_keys.py`), and, for an approval that his answer to the review's
-stop granted, the merge agent's newest read of the proposed tip says merge and no earlier read
-of it called him (`merge_approval_keys.merge_read`): before the first read, and after a call, it
-does not stand, so the board's server merges it in his name only on a read that says merge, and
-a call asks him (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2). While his
-repair at the merge call of the proposed tip has not ended, no approval of that tip stands, and
-after its end with no commit only an approval he gave after his repair stands
-(`owner_repair.held`); an approval that does not stand for that reason moves to no new tip
-(`judgment`). An approval
-with no keys (granted by Lem 0.4.9 or before, or on a proposal of those) or with keys of the
-first form, which hold no facts (Lem 0.4.10 to 0.4.12), is judged by the digest of the reasons'
-words, as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red
-run read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
+A new reason holds the approval only until it goes. A carry and a red run's repair need the
+approval on record even while it cannot stand (`merge_approval_given.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -88,20 +57,10 @@ def granted(
     review_seen: Moment | None,
     review_count: int | None = None,
 ) -> Standing:
-    """His approval of the proposed tip since `now`, by his act (`act`: how he gave it, and the
-    proof of his word), with the reasons and
-    criteria of the proposal he saw: their digest, and the keys of the reasons beside it; and
-    his word that he reviews the task as the record holds it now (`review_seen`, the task's
-    `owner_review`), which each carry to a new tip keeps; for his stop answer, also the number
-    of those words that it saw (`review_count`), which `merge_approval_keys.heard` reads in place
-    of the moment. Each caller of Lem's keeps the digest of the task's criteria with it
-    (`with_criteria`).
-
-    The proof is his word that grants it, as Lem checked it, a required part of `act`, so that
-    each caller passes the word it carries from the call (`merge_standing.kept`,
-    `front_kept.kept`, `behind_kept.behind`) or from the record it continues
-    (`stop_grant.granted`, his stop answer's); None only where that record is of a release
-    before Lem kept his words."""
+    """Grant his approval from `now` for the tip, reasons and criteria he saw. Keep his review mark
+    so a later word can hold it. Take the proof from his call or the record it continues, which
+    can predate proof.
+    """
     via, proof = act
     return Standing(
         tip=proposed.tip,
@@ -126,12 +85,10 @@ def with_criteria(standing: Standing, task: Task) -> Standing:
 def judged(
     landing: Landing, made: Proposed, *, carried: bool, heard: str | None = None
 ) -> OwnerMerge | None:
-    """The view of the rule at the new proposal `made`, which the proposal keeps and its pull
-    request shows: his approval stands while it was his merge of the tip proposed before, that
-    tip carries onto the tip now (`carried`: `proposed_carries`, or a resolution's carry), the
-    criteria are the same, each reason it is not green is one he approved, and no word of his
-    that he reviews the task holds it (`heard`, `merge_approval_keys.heard` of the record, as
-    `stands` reads it); else why not. None with no approval."""
+    """What the proposal shows of his approval, None without one. Require the previous tip to carry
+    with the same criteria, every reason approved and no later word that he reviews the task
+    (`merge_approval_keys.heard`).
+    """
     if landing.standing is None:
         return None
     why, _ = judgment(landing, made, carried=carried)
@@ -142,12 +99,10 @@ def judged(
 
 
 def moved(landing: Landing, made: Proposed, *, carried: bool) -> Standing | None:
-    """His approval after the new proposal `made`: moved to its tip while the change carried
-    and the criteria are the same, also while a new reason holds it (it stands again when the
-    reason goes); gone when the change or the criteria are not the ones he approved, when his
-    repair at the merge call of the tip proposed before came after it (`owner_repair.held`),
-    or, for an approval with no keys or keys of the first form, when the reasons' words
-    changed. None with no approval."""
+    """Move his approval with the change and criteria even while a new reason holds it, since that
+    reason can go. End it for a later repair (`owner_repair.held`) or changed words where old
+    keys need the text. None without approval.
+    """
     kept = landing.standing
     if kept is None:
         return None
@@ -180,14 +135,10 @@ def judgment(
 
 
 def first_of(landing: Landing, approval: Standing | None) -> Moment | None:
-    """The moment of his first approval that a conflict's resolution ended, after a new
-    proposal whose approval is `approval` (`moved` or a grant), read from the landing as the
-    proposal left it (its `proposed` the new one, its `standing` the one before): when the
-    proposal ends an approval in a round with a resolution (`Landing.resolution`, which each
-    round's start clears), the moment that approval kept across every move, or an earlier one
-    kept before; while his approval moves, is granted again or is still gone, the moment kept;
-    None when it ends in a round with no resolution. His next approval ranks the task in the
-    merge line by it (`front_authority.of`)."""
+    """Keep the first approval time when a resolution ends it so the next grant regains its place
+    (`front_authority.of`). Read the new proposal with the old standing approval. An end without
+    a resolution clears the time.
+    """
     kept, before = landing.first_approval, landing.standing
     if approval is not None or before is None:
         return kept

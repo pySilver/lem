@@ -27,8 +27,7 @@ COOKIE = "lem_board"
 # holds (`serve.PANEL_WIDTHS` on `main`).
 NARROWEST = 300
 WIDEST = 4000
-# The sidebar's widths a dragged width may take, in px: the owner's limits
-# (board-quirks-copy-mark-and-spacing, criterion 4), the same as `splitter.js` holds a drag to.
+# The sidebar's limits in px, the same as `splitter.js` holds a drag to.
 SIDE_NARROWEST = 168
 SIDE_WIDEST = 320
 # A request relayed by a joined board, and its mark of a page the owner reads on that board's

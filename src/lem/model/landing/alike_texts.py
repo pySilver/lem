@@ -1,10 +1,10 @@
-"""The items Jev names as the same defect, with what the agent reads of an item another open
-task's branch adds: that task and the item's whole text as that branch's tip holds it, so that it
-never reads that task's branch or worktree
-(`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, criteria 5 and 6).
+"""The items Jev names as the same defect, with what the agent reads of an item another open task's
+branch adds: that task and the item's whole text as that branch's tip holds it, so that it never
+reads that task's branch or worktree.
 
-Inside the app such an item is keyed `SLUG:PATH` (`model/landing/elsewhere.py`); `file`'s refusal
-names it by that key, which `--same` takes, and `alike` shows its path and its task apart.
+Inside the app such an item is keyed `SLUG:PATH` (`model/landing/elsewhere.py`); `file`'s
+refusal names it by that key, which `--same` takes, and `alike` shows its path and its task
+apart.
 """
 
 from typing import TYPE_CHECKING

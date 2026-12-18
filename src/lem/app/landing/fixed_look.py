@@ -55,13 +55,9 @@ class Look:
 
 @dataclasses.dataclass(kw_only=True, slots=True)
 class Driver:
-    """One run of the command: the task's workspace and slug, the pause, the owner's word to go
-    on after his stop, the board's address of the task's thread, the steps it took, whether its
-    next look fetches origin (the first does; a step fetches itself), and the line for the
-    owner: of the run of the checks it took, or of the block a step wrote. `front` is the board
-    server's run at the front of the merge line (`lem land run --front`), which takes only the
-    steps the rule of the front's run gives the server, and `copied` the tip whose page it
-    copied, which a stop before its proposal removes (`front_end.py`)."""
+    """One run of the fixed steps with its workspace, task, pause and the owner's word after a
+    stop. `front` marks the board server's turn at the front of the merge line.
+    """
 
     workspace: places.Workspace
     slug: str

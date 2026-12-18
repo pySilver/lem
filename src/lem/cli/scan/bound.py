@@ -1,8 +1,8 @@
 """What a verb of `lem scan` starts from, in any folder: Lem's home folder, the agterm session the
 command runs in, and the ports of the terminal and of the owner's Inbox, bound with no
 workspace. The Inbox files the scan's review, and reads its thread, under Lem's home folder, the
-scan's own place: its project in the Inbox is that folder, never a repository of the list
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, criterion 1)."""
+scan's own place: its project in the Inbox is that folder, never a repository of the list.
+"""
 
 import os
 from typing import TYPE_CHECKING, cast

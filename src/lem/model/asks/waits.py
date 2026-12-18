@@ -1,7 +1,6 @@
-"""The waits for the owner that no ask carries: an open card question that the release before
-wrote in `Task.questions` and no ask replaced, and the owner's hold of the interview or of the
-criteria with no ask open for it (`docs/plans/2026-12-04-questions-on-plannotator.md`, "A wait
-from the release before").
+"""The waits for the owner that no ask carries: an open card question that the release before wrote
+in `Task.questions` and no ask replaced, and the owner's hold of the interview or of the
+criteria with no ask open for it.
 
 The session asks each again as an ask: a card question with `lem ask put --replaces ID`, which
 the ask keeps, so the card reads as replaced; the criteria with an ask bound to the wait's

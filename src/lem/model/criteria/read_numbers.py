@@ -1,11 +1,10 @@
-"""The numbers of the criteria a read flagged and of those the families answered differently
-(`lem criteria read SLUG done --flagged-on N --split-on N`), checked against the read's counts:
-each names a criterion read, once, the numbers flagged are as many as `--flagged` counts and are
+"""The numbers of the criteria a read flagged and of those the families answered differently (`lem
+criteria read SLUG done --flagged-on N --split-on N`), checked against the read's counts: each
+names a criterion read, once, the numbers flagged are as many as `--flagged` counts and are
 named when the criteria split are, and a criterion split goes with a split and a split with the
-criteria it names (the decision on the read's two keys of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`). A split that names none
-would read as one of the release before, which asks no card for it (decision 23), so the
-criteria's ask would go out with no card for a criterion the models differ on.
+criteria it names. A split that names none would read as one of the release before, which asks
+no card for it, so the criteria's ask would go out with no card for a criterion the models
+differ on.
 """
 
 from typing import TYPE_CHECKING

@@ -1,8 +1,8 @@
-"""The merge agent's read carried over a conflict with the base (`landing.md` D, "Merge read
-carry, conflict"; `stages/conflict.md`): the read before had a real verdict, and the one read
-of the builder's resolution found nothing, was answered and called nothing careful, with no
-commit after the resolution, on the base it was made on, and no must-fix left by the review
-before it. A careful request never carries over a resolved conflict."""
+"""The merge agent's read carried over a conflict with the base (`stages/conflict.md`): the read
+before had a real verdict, and the one read of the builder's resolution found nothing, was
+answered and called nothing careful, with no commit after the resolution, on the base it was
+made on, and no must-fix left by the review before it. A careful request never carries over a
+resolved conflict."""
 
 from typing import TYPE_CHECKING
 
@@ -48,13 +48,10 @@ def clean(review: Reviewed | None) -> bool:
 def tip_carries(
     landing: Landing, world: World, *, careful: bool, base: Sha | None = None
 ) -> bool:
-    """Whether the tip proposed before carries onto the tip now through a builder's
-    resolution: it met that tip on `base` (origin's base as it is now by default; in the round
-    of a repair after its one look at the newest base, the base its checks ran on,
-    `repair_round.base_of`), only filed items can follow it on its base, its one read was
-    clean, the review before covered the tip it met (it read it, or covered it at its proposal:
-    `carry.covers_before`) and left no must-fix, and the request is not careful
-    (`land.tip_carry` and `land.filed_on` on `main`)."""
+    """Carry through a resolution of the proposed tip only outside a careful request. Require the
+    right base (`repair_round.base_of`), only filed items after, a clean resolution read and
+    coverage before it without a must-fix (`carry.covers_before`).
+    """
     resolution, proposed = landing.resolution, landing.proposed
     if careful or resolution is None or proposed is None:
         return False

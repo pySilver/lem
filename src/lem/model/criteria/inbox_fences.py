@@ -1,32 +1,14 @@
 """The check that the criteria stand in the owner's Inbox with no code fence left open: the
 criteria's Markdown stands in the message under Lem's own question and above the cards and the
 closed folds, and a fence that never closes runs to the end of the message, so all of it after
-the fence reads as code. The same check holds other texts the criteria's ask or a plan's
-message shows: the cards, the folds of `directions.md` and `criteria-read.md`, a plan's summary.
+the fence reads as code. Follow `walkTopLevelLines` in `packages/core/question-block.ts`
+(Plannotator 0.29.17 binary, read 2026-12-03). After JavaScript's trim, three or more backticks
+open a fence and at least as many close it. Tildes do neither. Display math with no close
+before a blank line is no math, and a blank line never closes a fence.
 
-It walks the lines as Plannotator 0.29.17 reads a message (`walkTopLevelLines` of
-`packages/core/question-block.ts`, read in the strings of its binary on 2026-12-03), which is not
-CommonMark and not Lem's own reader (`fences.py`, which the landing and the readers of the plan
-keep):
-
-- the spaces of a line are those JavaScript's `trim()` takes, a byte order mark too;
-- a line whose text after any spaces starts with three backticks opens a fence, at any indent and
-  with any text after them, and the first later line of spaces then at least as many backticks
-  closes it, with any text after them; a `~~~` line is no fence;
-- display math, a line whose text after any spaces starts with `$$` or with a backslash and `[`,
-  closes on the same line or on a later one before a blank line, and what follows its close on
-  that line is read again as a line of its own; math with no close before a blank line is no
-  math;
-- a line whose text after any spaces starts with `:::` is a line like any other, since the message
-  changes it so that it opens no block (`model/criteria/unblocked.py`); but a block named in the
-  text after a math close is no such line, and it would run over Lem's own closing `:::`.
-
-It does not model an HTML block, which Plannotator passes over (`htmlBlockEndAt`) before it looks
-for a fence: next to a `<section>` or a `<details>` block, this walk and the Inbox can read a fence
-differently, in both directions.
-
-The text ends where the criteria end: the message puts a blank line after them, which closes no
-fence and ends any math.
+`model/criteria/unblocked.py` disarms `:::` at a line's start. After a math close on that line
+it can still open a block that takes Lem's own close. This walk skips no HTML block, so near
+`<section>` or `<details>` it can disagree with the Inbox either way.
 """
 
 import re

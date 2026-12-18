@@ -1,4 +1,5 @@
-"""Move the previous landing's review files aside before an attempt can start again.
+"""The move of the previous landing's review files into an archive, before a landing that starts
+over can start.
 
 A move that fails is the owner's to put right: the start holds the task for his step
 (`model/landing/waits_for.py`), with the task's status kept, and refuses as before; his go on
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 CODE = "review-archive"
-# The owner's step for a reviews folder Lem cannot move (criterion 4).
+# The owner's step for a reviews folder Lem cannot move.
 STEP = "put the reviews folder right, then say go on"
 
 

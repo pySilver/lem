@@ -7,15 +7,11 @@ markers pass here with the path they write, resolved, so that a link under a tes
 carries none of their writes past it; each reader of a workspace passes here with the workspace.
 A write of the app layer that opens its file itself is fenced only at its state folder.
 
-A trip can end where no case looks: a hook exits 0 whatever happens, a command that faults exits
-3 to a case that may not read its code, and a loop of the board logs a fault and goes on. So each
-trip first appends one line to `ROOT/reached`, the JSON of `Trip`: the path, the root, and the
-case that pytest names in `PYTEST_CURRENT_TEST` in the process that tripped, which a case's
-subprocesses inherit. The tests' `Setup` plugin takes the lines of each case after each of its
-phases and fails that case with them; the entry fails the run on a line no case took. A hook
-writes the same line on the standard library alone (`hooks.fence`). Each writer, and the reader
-that takes a case's lines out, holds the file's lock, so that reader loses no other's line; the
-entry reads the file once more without the lock, after every case ended.
+A hook can exit 0 and a board loop can go on after a fault. So each trip first appends its path,
+root and inherited `PYTEST_CURRENT_TEST` to `ROOT/reached` (`hooks.fence` uses the standard
+library alone). Writers and the tests' `Setup` plugin take the same lock so one case loses no
+other's line. The plugin fails the case after the phase, and the entry fails the run on a line
+no case took.
 """
 
 import fcntl

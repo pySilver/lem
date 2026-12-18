@@ -1,13 +1,13 @@
 """The items another open task's branch adds to the backlog folder, which count as open items
-before an agent files one (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, criterion 6).
+before an agent files one.
 
-An item is the task that adds it and its path: two tasks can name two defects of one title by the
-same file, so an item of another branch is never folded into an item of the own tip or of a
+An item is the task that adds it and its path: two tasks can name two defects of one title by
+the same file, so an item of another branch is never folded into an item of the own tip or of a
 third branch at the same path. Where a path is a key inside the app (Jev's candidate and its
-score, the shelf of `file`, `--same`, a review's `open`), such an item is keyed `SLUG:PATH`; what
-the agent reads shows the path and the task apart. A task's slug holds no `/`, and a path of the
-backlog folder holds one before any `:`, so a key tells which it is. Once that task lands the
-item, the tip holds it by its path, and a key `SLUG:PATH` recorded before reads as that path
+score, the shelf of `file`, `--same`, a review's `open`), such an item is keyed `SLUG:PATH`;
+what the agent reads shows the path and the task apart. A task's slug holds no `/`, and a path
+of the backlog folder holds one before any `:`, so a key tells which it is. Once that task lands
+the item, the tip holds it by its path, and a key `SLUG:PATH` recorded before reads as that path
 (`model/landing/holders.py`).
 """
 

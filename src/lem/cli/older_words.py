@@ -1,5 +1,4 @@
-"""The line after Click's usage error for a word that a release or a merge removed (the plan
-live-sessions-take-a-new-release-without-a-stop, task 2; criterion 7).
+"""The line after Click's usage error for a word that a release or a merge removed.
 
 No word of a Lem before is kept (`docs/rulings/rulings.md`), and no update stops a live session,
 so a session whose texts came from an older release, or from an older commit of `main`, can call

@@ -1,30 +1,14 @@
-"""A duty of the board server: the merges that are the server's to make (`merge … merger` and
-`merge … owner` of `serve.duties` on `main`; the owner's ruling "The board's server runs the
-merge agent's merge, and the agent only writes its review").
+"""A duty of the board server: the merges `merging.merge_wait` gives the server. The merge agent
+only writes its review; the server runs the merge under the command's own rules, an owner's
+approval that stands after a moved base included.
 
-An open task whose merge waits for the server (`merging.merge_wait` gives `merges`: the merge
-agent's review of the proposed tip says `merge`, calls nobody and asks no new round, for a
-request the merge agent may merge; or the owner's merge that a moved base refused stands
-through the rebase and checks) is merged by the server, as `lem land merge SLUG --by
-merger|owner --via server [--standing]` does: the merge's own rules stay the gate, and the server
-only runs it. Never while the forge calls the request conflicting (its session brings it onto
-the base first), while a merge call waits on the forge, or while this server runs its merge. A
-merge that failed waits `memory.RETRY` for the same tip and the same newest read; a new read or
-a new proposal makes a new try at the next tick.
+`front.py` takes the front task's run on a moved base first, and while a task holds the front,
+no other task merges. A conflict is the session's, and a merge already running or on its way to
+the forge is waited out. A merge that failed waits `memory.RETRY` unless the tip or the read
+changes.
 
-While a task holds the front of the merge line (`model/landing/merge_front.py`: a task in its
-run on the moved base or open after it ended green, else the oldest first authority, the owner's
-approval or the merge agent's read that says merge, that still waits in the line), the server
-starts no merge of another task. Before its merges, the server's front duty (`front.py`) takes
-that task's run on a moved base itself, as a process of its own that rebases it, runs the checks
-once and proposes it again, and wakes its session only when that run stops; where the rule leaves
-that run to the session (an approval of the release before, a changed test, his careful word),
-it wakes the session of that task alone for it. When the task merges or leaves the front, the
-next one holds it. Beside that, it wakes the session of
-each open task whose due step is its session's and free to run, once for its tip and base
-(`merge_wakes.py`): no hold, no builder of the task at work, no merge agent of the tip on the
-base as it is now that has not answered, and, for the merge agent's read, a base at rest for
-that task.
+The duty wakes an open task once per tip and base when its next step is its session's and free
+to run (`merge_wakes.py`).
 """
 
 from typing import TYPE_CHECKING

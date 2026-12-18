@@ -34,12 +34,10 @@ class Server(Frozen, frozen=True, kw_only=True):
 
 
 def environment(agent: str, slug: str, access: Access) -> dict[str, str]:
-    """A child cannot register as the lead or inherit the lead's Inbox identity. A Codex child,
-    whose hooks are off, keeps its task in `LEM_TASK`, so that `lem fence` counts its test runs
-    for the task, and a Codex worker carries its profile, which `lem fence` and `lem serial` run
-    its command in (`seat_profile.ENV`). A Claude child runs its hooks, and with `LEM_TASK` it
-    would write a session line of the task, as its lead. Codex marks a command of its own sandbox
-    itself, so the child starts with no such mark of the process that started it."""
+    """A child cannot register as the lead or inherit the lead's Inbox identity. Only Codex keeps
+    `LEM_TASK` for the fence and its worker profile (`seat_profile.ENV`). Claude hooks would
+    register the child as lead. Clear the parent sandbox mark so Codex marks its own commands.
+    """
     excluded = {
         "LEM_TASK",
         "LEM_PLUGIN_ROOT",

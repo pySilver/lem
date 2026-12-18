@@ -1,23 +1,17 @@
 """`merge`: the merge of the open pull request, by the merge agent or on the owner's word
-(`landing.md` C, "In `open`"; D, the standing merge and the safe read; H 2).
+(the standing merge and the safe read).
 
 A merge is an intent written before the forge's call; under the merge lock an intent on record
 is reconciled before any new call (`reconcile.py`), and the evidence is read again
-(`merge_evidence.py`). The merge agent merges a green request, which the newest review made the
-careful call on, where the settings let it, on its read's `merge` for the tip and base, careful
-or not, and never one the owner said he reviews before the merge (`Task.owner_review`) nor one
-that runs without him (`way.autonomous`), which the rule reads from the record under the merge
-lock, before an intent goes on record, nor a tip that an earlier read called the owner on
-(`kept_read.called`). That rule is `merge_authority.py`, apart from the merge's evidence.
-The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
-rebased change takes its checks. While another task holds the front of the merge line, no merge
-of this one goes (`merge_front.py`), whoever asks, and its next step is the wait that names that
-task; the owner's own word refused for it stands, as his approval in the line. While the owner's
-repair at the merge call of the proposed tip has not ended, nothing merges that tip, his own word
-neither (`owner_repair.py`).
-`branch.history` squashes the branch into one commit, or lands its own commits (a rebase on the
-forge). A feature is the owner's to merge, as one squashed commit, and not while an open pull
-request goes into its branch (`feature.py`).
+(`merge_evidence.py`). `merge_authority.py` judges who may merge separately from the evidence.
+Under lock check the owner's review mark, autonomy and earlier calls on the tip before writing
+the intent. The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it
+stands while the rebased change takes its checks. Wait behind another holder of the front
+(`merge_front.py`) and keep his word as approval. While the owner's repair at the merge call of
+the proposed tip has not ended, nothing merges that tip, his own word neither
+(`owner_repair.py`). `branch.history` squashes the branch into one commit, or lands its own
+commits (a rebase on the forge). A feature is the owner's to merge, as one squashed commit, and
+not while an open pull request goes into its branch (`feature.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -78,14 +72,10 @@ def kept(record: Record, world: World) -> MergeRead | None:
 
 
 def due(record: Record, world: World) -> Due:
-    """The merge, and who merges it: the merge agent, the owner's standing merge, which the
-    board's server carries out, or the owner's word; in place of his word, in a careful change,
-    the gap a builder closes that a read names when nothing but its call makes him merge
-    (`merge_gap.py`), and the wait while its builder works. The gap is the one the read that
-    counts names: the read that covers origin's base, else the read kept there. While another
-    task holds the front of the merge line, for which `decide` refuses every merge, the wait
-    that names that task (`front_wait`) comes in place of each merge; the gap and its builder's
-    wait stay as they are, since the gap's builder reads no base."""
+    """Who merges or which gap a builder closes first. While another task holds the front give
+    `front_wait` in place of each merge. Keep the gap and its builder's wait since the builder
+    reads no base.
+    """
     found = lined(record, world)
     if found.step != STEP:
         return found
@@ -168,12 +158,10 @@ def merger_refusal(
 def decide(
     record: Record, world: World, asked: merge_asked.Asked, checks_tree: str
 ) -> Refusal | merge_call.Merging:
-    """The merge to call for `asked`, or why it may not go to the forge with the world as it
-    is now; `checks_tree` is the tree of the base the checks ran on. What was asked (the tip
-    the owner saw, his standing merge) is checked before any evidence, so that no refusal of
-    an ask that does not hold can keep his merge standing (`main:land.cmd_merge`); then, for
-    the owner's merge, his repair at the merge call of that tip while it has not ended
-    (`owner_repair.refusal`)."""
+    """Judge `asked` before the evidence so an invalid ask cannot keep the owner's merge standing.
+    Check his unfinished repair too (`owner_repair.refusal`). `checks_tree` is the base tree the
+    checks ran on.
+    """
     proposed = merge_evidence.new_call_refusal(record) or opened(record)
     if isinstance(proposed, Refusal):
         return proposed

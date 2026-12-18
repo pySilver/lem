@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from lem.records.landing.checks import Outcome
     from lem.records.record import Record
 
-# The check logs, each named by its command's `output` in a check end written from 2026-11-29.
+# Check logs named by the command's `output` in a check end.
 CHECKS = "checks/"
 # The owner's pictures of the request, which the request's last line names
 # (`app/tasks/pictures.py`, `line`), and which the Overview shows under it
@@ -41,10 +41,10 @@ def failed_logs(record: Record) -> frozenset[str]:
 
 
 def unplaced_logs(record: Record, files: Iterable[str]) -> frozenset[str]:
-    """Each check log of `files` that no command on record names, once a command on record
-    failed with no log named: a check end written before Lem kept the path of a command's
-    output (21b2353bd, 2026-11-29) names none, so its failed log is one the record cannot
-    place, and each such log stays (criterion 2: a failed log stays "in any run")."""
+    """Each check log of `files` that no command on record names, once a command on record failed
+    with no log named: a check end written before Lem kept the path of a command's output names
+    none, so its failed log is one the record cannot place, and each such log stays.
+    """
     ran = ran_of(record)
     if all(one.passed or one.output for one in ran):
         return frozenset()

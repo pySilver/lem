@@ -1,27 +1,16 @@
 """`lem ask page SLUG ID [--again]`: the ask's questions that still wait, on one `plannotator
-annotate` page over the task's session at the Mac, and the page's end read as the owner's answer
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac"; criteria 3, 6, 8 and
-12).
-
-The session runs it in the background: it checks the ask (`page_start.py`), opens the page
-(`page_made.py`), shows it with no focus taken and marks the session as waiting
-(`page_shown.py`), and waits for its end (`page_wait.py`). Plannotator's own end, or his answer on
-disk when he closed the overlay after it, is read as `lem ask took --page N` reads it
-(`took_page.py`); his close with no answer marks the ask `dismissed`, and no page of it opens
-again until he asks for it (`--again`). Lem's stop reads nothing, and the command reports its
-cause (`model/asks/page_cause.py`): `answered` after his answer typed in the terminal (or, for an
-ask of Lem 0.4.23, sent from the Inbox), `withdrawn` after any other close
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 2). A stop of a move of its questions to
-the Inbox while he was away from the Mac is `withdrawn` too, and the line the session says is the
-move's, with the thread's link (`model/asks/moved_line.py`). Whatever ended it, the page's file
+annotate` page over the task's session at the Mac, and the page's end read as the owner's
+answer. Check and show it without taking focus. Read an answer left on disk after an overlay
+close as `lem ask took --page N` does. On Lem's stop report the cause
+(`model/asks/page_cause.py`), including a move to the Inbox. Whatever ended it, the page's file
 goes, its overlay closes, and its program stops.
 
-A talk's page (`Ask.at_mac`) is the task's Inbox thread alone over the session, with no program of
-its own (`thread_page.py`, `docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 2):
-it ends when its end is on record, which comes once no question of the ask waits, and reports its
-cause the same way; his close of the overlay marks the ask `dismissed` as above, and its questions
-still wait in the thread. A load that fails ends the page as Lem's stop and is refused with one
-line, its why and the thread's link (`thread_wait.py`).
+A talk's page (`Ask.at_mac`) is the task's Inbox thread alone over the session, with no program
+of its own (`thread_page.py`): it ends when its end is on record, which comes once no question
+of the ask waits, and reports its cause the same way; his close of the overlay marks the ask
+`dismissed`, and its questions still wait in the thread. A load that fails ends the
+page as Lem's stop and is refused with one line, its why and the thread's link
+(`thread_wait.py`).
 """
 
 from contextlib import ExitStack

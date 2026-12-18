@@ -1,13 +1,11 @@
-"""The tables more than one file may hold, `[seats]`, `[naps]` and `[state]`, and the
-developer's `[ask]` (docs/settings.md).
+"""The tables more than one file may hold, `[seats]`, `[naps]` and `[state]`, and the developer's
+`[ask]` (docs/settings.md).
 
-A seat is one string, `agent/model:effort` (the owner, 2026-11-17); `seats.py` reads its parts
-and holds which seat must be written whole. Lem's own seat for each is "claude/opus:high" (the
-owner, 2026-11-22 and 2026-11-23), and its experts are the newest Fable through Claude Code and
-the newest Astra through Codex (2026-11-18). The brainstorm sits on Fable, with the fallback,
-Opus, in its place when Fable cannot start (the owner, 2026-12-08: "we talk to Fable with Opus
-fallback for brainstorm session"), at `high`, the effort of Lem's other Fable seat. The days
-the state folder keeps are the owner's thirty (2026-11-21).
+A seat is one string, `agent/model:effort`; `seats.py` reads its parts and holds which seat must
+be written whole. Lem's own seat for each is "claude/opus:high", and its experts are the newest
+Fable through Claude Code and the newest Astra through Codex. The brainstorm sits on Fable, with
+the fallback, Opus, in its place when Fable cannot start, at `high`, the effort of Lem's other
+Fable seat. The days the state folder keeps are the owner's thirty.
 """
 
 from typing import Annotated, Literal

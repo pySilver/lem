@@ -1,17 +1,16 @@
 """`lem task again SLUG --ask`: Lem puts the start again to the owner, with what it does to the
-task, before his word can prove it (`docs/plans/2026-12-14-start-again-with-what-was-learned.md`,
-task 3; decision 2 of the plan, 8 of the task's record).
+task, before his word can prove it.
 
 The ask goes where the ruling "A question of a task has one place, and the moment decides it"
 puts a task's question: a line in the task's session while the task is a talk he is in
 (`model/asks/place.py`, `talk`), else a question with the one choice Start again in the task's
 thread of his Inbox, where his words typed in the session answer too. It is never refused for a
-task that runs without him or whose questions a move took to his Inbox, since it answers his own
-word; so it does not go through `place.talk_asked`. Its receipt goes into `again.json`
+task that runs without him or whose questions a move took to his Inbox, since it answers his
+own word; so it does not go through `place.talk_asked`. Its receipt goes into `again.json`
 (`records/again.py`), never into the task's record: the moment, and for the Inbox the question
-his reply answers. A task that ended is refused with the line that names `/lem new`, and a start
-again under way asks nothing: its run again takes his word from its intent. A start again that ran
-to its end is no longer under way: its old task ended, and the ask meets that line.
+his reply answers. A task that ended is refused with the line that names `/lem new`, and a
+start again under way asks nothing: its run again takes his word from its intent. A start again
+that ran to its end is no longer under way: its old task ended, and the ask meets that line.
 """
 
 import os

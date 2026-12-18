@@ -1,19 +1,18 @@
 """The Markdown version of an explainer page, inside the page: a closed `<details>` with a
 read-only `<textarea>` before `</body>`, between two marker comments, which the owner opens and
-copies and an agent reads (agdoc's form; criterion 6 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`).
+copies and an agent reads.
 
 The text goes in and comes out word for word. It is escaped with `html.escape`, so no `<` of it
-closes the `<textarea>` and no line of it is a marker. One line end follows the `<textarea>` tag,
-which an HTML parser drops, so a first blank line of the text survives in the browser; the text's
-own line ends stay as they are, a carriage return too. The reader takes the text between the two
-markers, drops exactly that one line end and unescapes it. A second fold of the same page
-replaces what is between the markers, and the look's block after the end marker.
+closes the `<textarea>` and no line of it is a marker. One line end follows the `<textarea>`
+tag, which an HTML parser drops, so a first blank line of the text survives in the browser; the
+text's own line ends stay as they are, a carriage return too. The reader takes the text between
+the two markers, drops exactly that one line end and unescapes it. A second fold of the same
+page replaces what is between the markers, and the look's block after the end marker.
 
-The look of the folds (`explainer_look.py`: the column, the text's height, a Copy button) goes in
-a block of its own right after the end marker, so no reader of the text between the markers reads
-it; the markers, the `<textarea>` tag and the reader keep their bytes, which the release before
-reads.
+The look of the folds (`explainer_look.py`: the column, the text's height, a Copy button) goes
+in a block of its own right after the end marker, so no reader of the text between the markers
+reads it; the markers, the `<textarea>` tag and the reader keep their bytes, which the release
+before reads.
 """
 
 import html

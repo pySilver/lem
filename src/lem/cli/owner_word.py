@@ -1,11 +1,9 @@
 """The two flags that carry the proof of the owner's word on a command in his name, and the check
-of that proof that the command gives the app
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, tasks 2 and 3; decision 33):
-`--typed SENTENCE`, one whole sentence of a message he typed in the session that runs the
-command, and `--reply ID`, his reply in the task's Inbox thread. The app reads the act's moment
-under its lock and asks the check (`app/owner/word.py`, `heard`) with it; with `--reply`, the
-question Lem sent for the act comes from the board's record of the Inbox, which the command
-reads, since the app imports no add-on.
+of that proof that the command gives the app: `--typed SENTENCE`, one whole sentence of a
+message he typed in the session that runs the command, and `--reply ID`, his reply in the task's
+Inbox thread. The app reads the act's moment under its lock and asks the check
+(`app/owner/word.py`, `heard`) with it; with `--reply`, the question Lem sent for the act comes
+from the board's record of the Inbox, which the command reads, since the app imports no add-on.
 """
 
 import os

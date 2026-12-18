@@ -1,10 +1,9 @@
 """The view of one explainer page of a task over the whole board,
 `/HOST/WORKSPACE/tasks/SLUG/explainer/NAME`: the address the card Explainers of the task's
 Overview opens, and the one each question and Inbox message links to
-(`model/task/explainer_address.py`), so it opens alone too, at the Mac and through the door
-(task 6 of `docs/plans/2026-12-07-explainer-at-each-approval.md`). What it shows is
-`views/explainer_view.py`'s; a NAME that is no explainer page, or a page that is not there, is
-not found.
+(`model/task/explainer_address.py`), so it opens alone too, at the Mac and through the door.
+What it shows is `views/explainer_view.py`'s; a NAME that is no explainer page, or a page that
+is not there, is not found.
 """
 
 from http import HTTPStatus

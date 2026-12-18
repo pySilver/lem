@@ -1,5 +1,5 @@
 """`polish` and `checks`: the standard track's polish pass, and the project's commands on the
-tip that will be proposed (`landing.md` C, rows 3 and 4).
+tip that will be proposed.
 
 The checks hold while a passed run covers the tip with the commands as they are now
 (`land.gate_holds` on `main`), on the base it ran on: a move of origin's base after the run does
@@ -92,13 +92,10 @@ def unfinished(record: Record, before: str) -> Due:
 
 
 def holds(record: Record, world: World) -> Held | Due:
-    """Whether a passed run covers the tip with the commands as they are now: on the base it
-    ran on, except in a round of `preparing` that counts a run only on origin's base as it is
-    now (`moved_base.strict`). A run of the criteria's tests on record that kept no branch
-    output, a run of the release before, makes the checks due again, so that they run those
-    tests again before any review reads that run (`unheard`); so does one that ran on a tip
-    the passed checks cover (`covered`) and did not hold (`refuted`), whatever a review said
-    of it."""
+    """Does a pass cover this tip and these commands on the required base (`moved_base.strict`)?
+    Run again for missing branch output (`unheard`) so a reviewer has it, or for a refuted run
+    on a covered tip whatever the review said.
+    """
     landing = record.landing or Landing()
     checked = landing.checked
     if (

@@ -1,8 +1,7 @@
-"""What the view of one explainer page over the whole board shows (`board/explainer_page.py`;
-criterion 7 of `docs/plans/2026-12-07-explainer-at-each-approval.md`): the page's title and what
-it is for, the way back to the task's panel over the view the address names with `?in=`, "Copy
-path" with the page's absolute path on the machine that serves it, and the page itself in the
-sandboxed frame of the task's raw route (`taskfiles.raw`).
+"""What the view of one explainer page over the whole board shows (`board/explainer_page.py`): the
+page's title and what it is for, the way back to the task's panel over the view the address
+names with `?in=`, "Copy path" with the page's absolute path on the machine that serves it, and
+the page itself in the sandboxed frame of the task's raw route (`taskfiles.raw`).
 """
 
 from typing import TYPE_CHECKING, cast

@@ -1,14 +1,14 @@
 """The board's own address of a task's thread in the owner's Inbox, `/HOST/WORKSPACE/inbox/SLUG`:
 the link of the one line a session shows when a question of its task goes to the Inbox only
-(`model/owner/inbox_line.py`; `docs/plans/2026-12-05-one-question-one-place.md`, task 3).
+(`model/owner/inbox_line.py`).
 
 The command writes the line when the wait begins, before the board's server sends its message:
 the Inbox gives a thread its id only with its first message. So the address finds the thread at
 each visit, and goes there at the address the viewer reaches (`views/thread_why.py`), or answers
 a short page that says why it cannot: a page at the Mac goes to the Inbox's own address, and a
-page through the door to its tailnet address. A read a joined board relays gets a short page with
-the thread's tailnet address as its button, and no redirect: the relay drops a `Location` off its
-own origin, and the owner would see a blank page.
+page through the door to its tailnet address. A read a joined board relays gets a short page
+with the thread's tailnet address as its button, and no redirect: the relay drops a `Location`
+off its own origin, and the owner would see a blank page.
 """
 
 from http import HTTPStatus

@@ -1,11 +1,10 @@
-"""What the frame of every page counts of a workspace, read once: the stacks of what waits for
-the owner, the lines of an open that wait for him with no task, where each task stands, and the
-numbers the title, the bars, the sidebar and the switcher say (`board_pages.layout`, `summary_of`
-and `space_says` on `main`).
+"""What the frame of every page counts of a workspace, read once: the stacks of what waits for the
+owner, the lines of an open that wait for him with no task, where each task stands, and the
+numbers the title, the bars, the sidebar and the switcher say (`board_pages.layout`,
+`summary_of` and `space_says` on `main`).
 
 A line of an open counts as one wait beside each task that waits, and the words of the count
-then say "N wait for you", since one of them is no task
-(`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, criterion 3).
+then say "N wait for you", since one of them is no task.
 """
 
 from typing import TYPE_CHECKING, NamedTuple

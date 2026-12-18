@@ -1,18 +1,15 @@
 """`lem session open` for a task whose record this Lem cannot read (`record-unread`): the task's
-own session, which repairs the record (the owner's ruling of 2026-12-08, "The task runs on").
-
-Nothing of the task is read beyond its slug: the session opens in the phase of its newest open in
-the session log, `build` when the log names none, in the workspace of that open
-(`placing.opening_named`), on a brief that names the stage of the repair and the refusal's words
-(`brief.unread_facts`). The open goes to the session log with no read of the record, which
-`log.reached` would refuse, so the act says the task has not ended. A task whose record reads
-opens as every other does (`opening.py`), and the session that still carries the task is given
-as there. A live session of the task repairs the record itself (`stages/record.md`), so a
-session opens here for a task that has none, by `lem session open SLUG --why record` as the
-refusal says, and for the session whose plugin folder an update removed, by its hand-over
-under `update` (`handing.unread_handed`), which names the session it replaces, so that the old
-one is not given as the one that carries the task. Its launch waits, as `opening.py`'s does,
-while a task's session waits for the plan limit and Lem starts the open by itself
+own session, which repairs the record. Nothing of the task is read beyond its slug: the session
+opens in the phase of its newest open in the session log, `build` when the log names none, in
+the workspace of that open (`placing.opening_named`), on a brief that names the stage of the
+repair and the refusal's words (`brief.unread_facts`). The open goes to the session log with no
+read of the record, which `log.reached` would refuse, so the act says the task has not ended. A
+live session of the task repairs the record itself (`stages/record.md`), so a session opens
+here for a task that has none, by `lem session open SLUG --why record` as the refusal says, and
+for the session whose plugin folder an update removed, by its hand-over under `update`
+(`handing.unread_handed`), which names the session it replaces, so that the old one is not
+given as the one that carries the task. Its launch waits, as `opening.py`'s does, while a
+task's session waits for the plan limit and Lem starts the open by itself
 (`limit_hold.checked`).
 """
 

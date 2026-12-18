@@ -1,21 +1,18 @@
-"""Claude Code's installs of the plugin `lem@lem` and its declarations of the marketplace `lem`,
-by scope, which of them are Lem's, and the `claude plugin` calls that remove them.
+"""Claude Code's installs of the plugin `lem@lem` and its declarations of the marketplace `lem`, by
+scope, which of them are Lem's, and the `claude plugin` calls that remove them.
 
-The installs are Claude Code's list of installed plugins, which `claude_plugin` reads; a
-declaration of the marketplace is `extraKnownMarketplaces.lem` of the scope's settings file, or
-for the user also Claude Code's list of known marketplaces. A call for a project or a local scope
-runs in that project's folder, and `marketplace remove` takes `--scope` (the help of Claude Code
-2.1.332, read 2026-11-27). The plugin goes before the marketplace, and the marketplace only when
-every install went.
+`claude_plugin` reads the installs. Check `extraKnownMarketplaces.lem` in each scope and the
+known marketplaces for the user. A call for a project or a local scope runs in that project's
+folder, and `marketplace remove` takes `--scope` (the help of Claude Code 2.1.332, read
+2026-11-27). The plugin goes before the marketplace, and the marketplace only when every install
+went.
 
-A row of an install names no source, so a scope is judged by every source its items can come
-from: the machine's entry `lem` of the list of known marketplaces, and the scope's own declaration.
-Its plugin and its declaration go only when at least one of those is there and each that is there
-names Lem's own GitHub repository (`lems_source`). While an install of `lem@lem` stays, no
-marketplace call of any scope runs, so none reaches the clone a kept plugin came from, and a scope
-whose declaration that holds back keeps its plugin too: the two items of one scope go or stay
-together. Each call reads its scope's sources again just before it runs, since a settings file may
-have changed while the question was open.
+An install names no source. Check the machine's known marketplace and the scope's declaration.
+Its plugin and its declaration go only when at least one of those is there and each that is
+there names Lem's own GitHub repository (`lems_source`). Keep both items of a scope together so
+a marketplace call cannot remove a clone a kept plugin needs. Each call reads its scope's
+sources again just before it runs, since a settings file may have changed while the question was
+open.
 """
 
 import os

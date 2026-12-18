@@ -21,9 +21,7 @@ if TYPE_CHECKING:
 NAME = "merge-review.md"
 LABEL = "The merge review"
 GAP = "a builder closes the gap it names"
-# While the owner's repair at the merge call of the proposed tip runs
-# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3): its builder
-# works, or it waits for his words of what to repair; no merge of the tip is his meanwhile.
+# While the owner's repair waits for his words or its builder, no merge of the tip is his.
 REPAIR = "a builder makes your repair, and nothing merges this commit"
 REPAIR_ASKS = (
     "your repair waits for what it should change, and nothing merges this commit"

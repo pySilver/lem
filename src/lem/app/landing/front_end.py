@@ -1,28 +1,12 @@
-"""What the board server's run at the front of the merge line (`lem land run SLUG --front`,
-`fixed_run.py`) writes beside its steps
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3):
+"""What the board server's run at the front of the merge line (`lem land run SLUG --front`)
+writes beside its steps. The run holds the run lock for its whole life, so no second run takes a
+step. It writes a state line for each step after `start`, and one stop line when it ends before
+its proposal or its start is refused; the stop's head is the proposed tip, which the pull
+request still shows.
 
-- `held`: the run holds the run lock (`store/front_lock.py`) for its whole life, so that no second
-  run takes a step of its round, and a fault of a step writes the stop line `REFUSED` before the
-  command ends with it;
-- `took`: one state line for each step it took after `start`, whose own line is the server's
-  start line (`begin.FRONT`): "the board's server rebased export-notes onto b2…";
-- `stopped`: one stop line (`front_stop.py`) when the run ends before its proposal in a round its
-  start opened, with no stop line after that start, or at a refusal of its `start`, which
-  leaves the task open with no round (a worktree with a file nobody committed): a conflict of
-  the rebase (`CONFLICT`), a changed tree (`TREE`, the proof of the same change failed after the
-  rebase), a red run of the checks, or one refused for its criteria (`RED`), a new proposal
-  that does not keep the run's
-  authority (`JUDGED`), a step's own refusal or a step taken by others for too many looks
-  (`REFUSED`), and a step the run does not take (`STEP`: a page that does not stand, an
-  authority that no longer holds). Its `head` is the
-  proposed tip, which the pull request still shows, since nothing was pushed. The board's front
-  duty wakes the task's session once for it. A page the run copied before such a stop is removed
-  (`explainer_kept.kept`, decision 26), so that the session's `explainer` is due and its builder's
-  page opens with the owner's last look;
-- `lost`: the stop line `REFUSED` for a run that ended with none (a kill, a fault before its
-  lock), which the board's front duty writes for a run it reaped once the task's due step is
-  no longer the server's, and the removal of a page copied in that round.
+The board wakes the session once for a stop. A page the run copied is removed, so that the next
+page opens with the owner's last look. For a reaped run that left no stop, the board writes
+`REFUSED` and removes its copy once the due step is no longer the server's (`lost`).
 """
 
 from contextlib import contextmanager

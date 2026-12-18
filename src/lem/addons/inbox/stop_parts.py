@@ -1,23 +1,11 @@
-"""The parts under the question of the review's stop in its Inbox message, the decision first
-(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, criterion 5): one line that says why
-the task stopped and names the round, the hold's own line when a refused answer wrote it again
-(`model/landing/review_stop.py`), the run's counts ("3 rounds in a row: 11, 9, 2"), and each open
-must-fix of the newest round with its place in the code. A newest round that the release before
-recorded has its count and no list: its part names the count and the review's file in the task's
-folder (`reviews/review-N.md`, or `reviews/landing-K/review-N.md` after a start-over,
-`app/landing/review_archive.py`).
+"""Under a review stop's question give the cause, round, counts and newest open must-fix with their
+places. Keep the hold's words after a refused answer. For an older round with only a count, name
+its archived review (`app/landing/review_archive.py`).
 
-Under the open must-fix, each other reason the pull request is not green on the list the stop's
-round wrote (`model/landing/stop_list.py`), which the answer Merge approves with the must-fix
-(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 3): a decision of Lem's as
-"decision N, taken by WHO: PICK", every other reason in its own words. A round with no list
-(one a build before the list recorded) has no such part. Last, the commit the round reviewed and
-the line of its diff against the base, attached from the task's folder
-(`app/landing/stop_diff.py`), or its `Missing:` line with why, which the line of a refused
-attachment replaces too (`refused.without`).
-
-No part recommends an answer: the three answers are the owner's alone. A text of an agent (the
-review's, a decision's pick) stands on one line, so no line of it opens a block of the Inbox.
+List the other reasons the pull request is not green from that round
+(`model/landing/stop_list.py`): his Merge approves those too. End with the reviewed commit and
+its attached diff against the base, or the reason it is missing. Keep agent text on one line so
+it opens no Inbox block. Only the owner chooses, so recommend nothing.
 """
 
 from typing import TYPE_CHECKING

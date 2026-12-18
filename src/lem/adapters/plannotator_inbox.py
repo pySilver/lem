@@ -1,13 +1,13 @@
-"""The Inbox of the Plannotator port, through Plannotator's own program (the plan's decision 1):
-`plannotator inbox status --json` and `plannotator inbox call ACTION -`, in the main checkout,
-each filed under the checkout's project.
+"""The Inbox of the Plannotator port, through Plannotator's own program: `plannotator inbox status
+--json` and `plannotator inbox call ACTION -`, in the main checkout, each filed under the
+checkout's project.
 
 `inbox call` starts an Inbox that the owner turned on and then stopped (Plannotator's
 `apps/hook/server/index.ts`, each branch's `ensureRunning`), and `inbox status` is the one that
 starts nothing (`statusCommand`). So each call of `inbox call` reads the status first, and with
 no Inbox that runs it is a refusal that names the Inbox, never an empty receipt, and no call of
-Lem starts an Inbox the owner stopped. `inbox status --json` exits 0, 1 or 2 with its report, and
-each is a status, not a failure. The list of the project's threads is a call that names no
+Lem starts an Inbox the owner stopped. `inbox status --json` exits 0, 1 or 2 with its report,
+and each is a status, not a failure. The list of the project's threads is a call that names no
 caller, so that it holds this project's threads and no other's (`CALLER`).
 """
 

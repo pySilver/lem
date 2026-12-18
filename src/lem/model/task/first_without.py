@@ -1,8 +1,7 @@
 """The steps a task's first line names when the task runs without the owner, as its record says
-(`model/owner/way.py`, `autonomous`;
-`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1): in place of his
-interview and his yes, the personas read its criteria and it runs to a pull request whose merge
-is his. An investigation first names the same steps as with him (`first_steps.investigation`).
+(`model/owner/way.py`, `autonomous`): in place of his interview and his yes, the personas read
+its criteria and it runs to a pull request whose merge is his. An investigation first names the
+same steps as with him (`first_steps.investigation`).
 """
 
 from typing import TYPE_CHECKING

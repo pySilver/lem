@@ -4,16 +4,15 @@ A task's session on Claude Code has one row for both: the program on the PATH an
 the user settings, each required, since that session has no stand-in. A task's session on Codex
 has the program's row alone, required in every project, and a row of the waiter of its own only
 while a planner or a reviewer runs on Claude Code (`active.py`): without the waiter, such a pane
-does not wake for the plan talk's messages. That row is recommended when a fallback on another
-agent, whose program is on this Mac, stands in for each of them, and says which of the two holds.
-Both rows share the one read of the waiter, `lacks_waiter`.
+does not wake for the plan talk's messages. Recommend the waiter when a fallback on another
+installed agent stands in for each such seat.
 
 A turn that ended on an API error, such as the 429 of the plan limit, runs Claude Code's
 `StopFailure` hooks instead of its `Stop` hooks, so the waiter wakes a pane that waited for the
-plan limit only with a `StopFailure` entry (the probe of 2026-12-11 on Claude Code 2.1.345, task
-plan-limit-waits-and-wakes-in-place). A row names each missing event with the block to add, in
-the form of the recipe's `Stop` entry, and writes nothing: the settings file is the owner's. A
-missing program's row says in one line what the program is and how to install it.
+plan limit only with a `StopFailure` entry (the probe of 2026-12-11 on Claude Code 2.1.345). A
+row names each missing event with the block to add, in the form of the recipe's `Stop` entry,
+and writes nothing: the settings file is the owner's. A missing program's row says in one line
+what the program is and how to install it.
 """
 
 import shlex

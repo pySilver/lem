@@ -1,6 +1,5 @@
 """An ended task's folder on its way out of the state folder: renamed out of `tasks/` in one
-rename, then deleted whole (task 2 of
-`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`).
+rename, then deleted whole.
 
 The rename puts the folder at `gone/SLUG@STAMP` in the state folder, beside `tasks/` on the same
 file system, so a reader of `tasks/` finds the whole task or none of it. STAMP is the moment of

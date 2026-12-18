@@ -1,6 +1,5 @@
 """How many approved tasks wait at each server call to merge: one framed line of
-`merge-line.jsonl` in the state folder for each (the owner's choice of 2026-11-25, the merge
-line: "the board server records, at each merge, how many approved tasks wait").
+`merge-line.jsonl` in the state folder for each.
 
 A task is approved while its merge is the server's to make (`merging.merge_wait` gives
 `merges`): the merge agent's `merge` for a request it may merge, the owner's merge that stands,

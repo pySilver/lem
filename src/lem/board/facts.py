@@ -3,7 +3,7 @@
 `Facts` is the server's answer to `GET /api/server`, which `serve.json` in Lem's home folder
 holds too while it runs: its process, its port, the machine's name in its addresses, the install
 it runs, and Lem's home folder it serves. `lem serve ensure` reads it to decide whether the server
-that runs stays (the design's part 5, "The server's replace rule").
+that runs stays.
 """
 
 import msgspec

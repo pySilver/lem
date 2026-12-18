@@ -1,20 +1,14 @@
 """Whether a person typed the message of a waiting correction, read in the session's transcript
-by the worker before anything is sent: a scheduled prompt, a peer's or a plugin's, a task's
-notification and Lem's first message to a task's session never reach Jev.
+before the correction reaches Jev. The hook cannot tell who sent a prompt and must stay fast, so
+the detached worker reads it.
 
-The hook's event names no origin of a prompt, and a hook must stay fast, so the hook keeps its
-text test and this one runs in the detached worker. Claude Code writes the transcript after the
-hook fires, and may lag, so the worker waits for the prompt up to WAIT_SECONDS. A prompt that
-never shows, or a correction whose file names no transcript (one of the release before), is
-judged as the owner's words, as before this test, and one note of the queue's log says so: a
-wrong guess is a judgment, never a drop.
+Claude Code may write the transcript after the hook, so the worker waits up to WAIT_SECONDS.
+Scheduled prompts, peer and plugin messages, notifications and Lem's first line never reach Jev.
+A prompt that never appears, or an older file that names no transcript, is judged as the owner's
+words, and the queue's log notes the guess: the owner's words are never lost.
 
-A correction the hook wrote in a Codex session (`agent` of its waiting file) is read in the
-session's rollout (`adapters/codex_turns.py`): a turn the CLI marks as typed is the owner's, and
-a turn it marks as queued, which is how Lem's lines arrive through the agterm mailbox recipe's
-`codex queue`, is not. Words the owner types while a turn runs join that turn (Codex's steer),
-and the reader gives them to him whatever started the turn. There a turn whose origin the
-rollout does not show is never sent (`worker.py`).
+In a Codex rollout (`adapters/codex_turns.py`), a typed turn is the owner's, and so is his steer
+on a queued turn. A queued prompt and a turn of unknown origin are left out.
 """
 
 import math

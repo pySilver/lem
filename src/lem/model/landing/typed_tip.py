@@ -1,8 +1,8 @@
-"""The tip the owner's typed "merge" passes (`docs/plans/2026-12-05-one-question-one-place.md`,
-criterion 5): the tip of the merge question his Inbox holds now, or the proposed tip when a
-refusal of it is kept. After a refusal the board's server sends the refusal as a note and asks no
-merge question of that tip (`addons/inbox/merges.py`, `review_of`), and only his word merges it
-(`merge_asked.github_refusal`), so his word is for the proposed tip.
+"""The tip the owner's typed "merge" passes: the tip of the merge question his Inbox holds now, or
+the proposed tip when a refusal of it is kept. After a refusal the board's server sends the
+refusal as a note and asks no merge question of that tip (`addons/inbox/merges.py`,
+`review_of`), and only his word merges it (`merge_asked.github_refusal`), so his word is for the
+proposed tip.
 """
 
 from typing import TYPE_CHECKING

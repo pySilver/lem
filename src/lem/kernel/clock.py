@@ -1,7 +1,7 @@
 """A moment of Lem: UTC, to the second.
 
-A record holds a `datetime`, which msgspec writes as `2026-11-24T10:18:18Z`. The moment is read
-here once, by the command or the duty that acts, and comes into every rule as an argument.
+A record holds a `datetime`, which msgspec writes with a final `Z`. The moment is read here
+once, by the command or the duty that acts, and comes into every rule as an argument.
 """
 
 from datetime import UTC, datetime
@@ -20,7 +20,7 @@ def of_seconds(seconds: float) -> datetime:
 
 
 def minute(moment: datetime) -> str:
-    """`2026-11-24T10:18Z`: the moment as the board and a line for the owner show it."""
+    """The minute in UTC as the board and a line for the owner show it."""
     return moment.astimezone(UTC).strftime(MINUTES)
 
 

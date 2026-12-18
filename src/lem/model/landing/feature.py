@@ -1,5 +1,4 @@
-"""The end of a feature: where its landing differs from a task's
-(`docs/plans/2026-11-27-a-feature-in-parts.md`, "The end").
+"""The end of a feature: where its landing differs from a task's.
 
 Its `start` waits until every part ended, its `base` takes in origin's base by a merge commit
 (`base.py`), it has no polish pass, since each part had its own, and its merge is the owner's

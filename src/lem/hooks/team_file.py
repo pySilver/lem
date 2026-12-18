@@ -1,31 +1,16 @@
-"""The text of the team's file that counts, read by the rules of `settings.base.team_text`, on
-the standard library only.
+"""The text of the team's file that counts, read as `settings.base.team_text` reads it, with the
+standard library alone. A task's branch never counts, so it cannot set its own fence. Origin's
+default branch names the base, which must name itself. The base's file comes from the newer of
+the local and origin's tips, the local one when they diverge. On the base, the developer's edit
+or deletion against the local commit counts first.
 
-The base is the one that origin's default branch's committed file names, and a base it names
-must name itself. The base's file is read from the newer of the local branch and origin's copy
-of it: the one that contains the other, the local one when they diverge. On the base itself the
-main checkout's working file counts when git says it differs from the local base's committed
-file (the developer's own edit), and a deletion of the file that the local base's commit holds
-counts as his edit too, which leaves no team's file; else the newer copy's committed file
-counts. When the working file holds the bytes of the newer copy's file, both give one text, and
-git is not asked. A task's branch never counts: its worktree's own file is no rule while it is
-not merged.
+With no default branch or no copy of its file, the checked-out file counts only while no other
+branch holds the file. A branch is told by its name, even at an equal tip. Every tip is read,
+the checked-out one too, so an object that does not read fails here as in the app. A tree is no
+file.
 
-When origin names no default branch, or no copy of it holds the file, the checked-out file
-counts only while no other branch, local or origin's copy, holds a committed team's file (Lem is
-not set up yet); else Lem refuses, and here a `LookupError` is raised. The reads of git are
-`git_files`' and its order of runs. A read that git cannot answer, an object that does not
-read, a read past `git_files.GIT_WAIT` and a base named with no file of its own raise an
-`OSError` or a `LookupError`, which the load fence takes as no fence: the call runs, and the
-next `lem` command that reads the team's settings refuses with the fault.
-
-The scan of the branches asks git for every tip in its one batch, the checked-out branch's local
-one and origin's copy too, as the app's `holding` reads every branch before it leaves out the
-checked-out one: a file of the checked-out branch whose object does not read makes the app
-refuse, so here it raises the `OSError` and is no fence, never the working file. Only a branch
-other than the checked-out one, by its name and not by its commit, raises the `LookupError` when
-it holds the file; an object of another type at the file's path (a tree) is no file in the scan,
-as the app's `holds` reads it.
+A refusal or a failed read (`git_files`) raises `LookupError` or `OSError`. The load fence then
+lets the call through, and the next `lem` that needs the settings gives the fault.
 """
 
 from lem.hooks import git_files, raw

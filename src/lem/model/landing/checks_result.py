@@ -1,27 +1,15 @@
-"""The result of the newest run of the checks: the one rule that says whether the checks are green,
-which the board's marks, tags and stats and the pull request's body read, so that the two cannot
-disagree (`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, task 1).
+"""The board and pull request take one result for the newest run. A criteria refusal can follow all
+green commands. A stop at the gate leaves the older run on record but gives a stopped end with
+no command.
 
-The run's result, not each command alone, says green: a run that the check of the criteria refused
-after every command passed is refused, and a stop before the first command is stopped.
+Use the newest `CheckEnd` and its own commands unless `landing.checked` matches by run id
+(`app/landing/checks_kept.py`). With no id on either side, match by tip, order and outcome. One
+id alone never matches. Without an end use `landing.checked` alone.
 
-- The newest `CheckEnd` of the journal gives the outcome, the tip and the length. The commands of
-  `landing.checked` are its commands when the two carry the same run id (`run`), which
-  `app/landing/checks_kept.py` (`end_of`) writes into both from one verdict. An end and a run of
-  the release before carry none: they pair when the tip, the order and the outcome agree. A run id
-  on one side and none on the other pairs nothing. An end that pairs nothing gives its own
-  commands, with their exits where it kept them.
-- A stop at the gate writes only a stopped end, and keeps the run before it on record
-  (`app/landing/checks_ready.py`, `stopped_before`; `model/landing/begin.py`, `again`): that end
-  pairs nothing, so its result is stopped, with no command.
-- With no end in the journal, `landing.checked` alone gives the result.
-- While a run that began after the newest end goes on, there is no result: the start of the run
-  takes the run before it out of force (`checks_ready.began`).
-
-A run's start is the start of its `checks` span, the one whose end is the run's end
-(`checks_record.checked`); `CheckEnd.at` less its seconds comes up to two seconds late. A refused
-run's reason is the end's `refused`, or, for an end of the release before, its line with the slug
-taken off."""
+A later start leaves no result until its end. Use the `checks` span's start since subtraction
+from `CheckEnd.at` can be two seconds late. Read the refusal from `refused`, else the old end's
+line without its slug.
+"""
 
 import re
 from types import MappingProxyType

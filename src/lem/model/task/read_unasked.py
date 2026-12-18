@@ -1,18 +1,17 @@
 """The waits of the owner a read may not put in a task that runs without him, a night's too
 (`model/owner/way.py`): its one question (`--wait request`), and in a night's task his order
-with no task to queue behind (`--order` with no `--after`). Such a task asks him nothing until its
-pull request (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2): the
-session decides the request and logs what it took (decision 24 of that task). Its stop after the
-plan (`--plan-only`) is refused too, as `lem task open` refuses it with `--auto`: the stop waits
-for his read, and such a task takes the build
-(`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, criterion 5).
+with no task to queue behind (`--order` with no `--after`). Such a task asks him nothing until
+its pull request: the session decides the request and logs what it took. Its stop after the plan
+(`--plan-only`) is refused too, as `lem task open` refuses it with `--auto`: the stop waits for
+his read, and such a task takes the build.
 
 His order in his words that names no task Lem has is his to settle, also in a task that runs
-without him (his answer of 2026-12-10, `docs/plans/2026-12-10-after-order-asks-which-task.md`): the
-read with `--order` and no `--after` puts the hold `owner: order` there as in a task with him, whose
-place is his Inbox (`model/asks/place.py`, `hold_place`), and the task builds nothing before his
-answer. A task on the night's path keeps the refusal (`model/owner/alone.py`, `night_path`): the
-night opens backlog items, not his words, and its read takes no order when none fits."""
+without him: the read with `--order` and no `--after` puts the hold `owner: order` there as in a
+task with him, whose place is his Inbox (`model/asks/place.py`, `hold_place`), and the task
+builds nothing before his answer. A task on the night's path keeps the refusal
+(`model/owner/alone.py`, `night_path`): the night opens backlog items, not his words, and its
+read takes no order when none fits.
+"""
 
 from typing import TYPE_CHECKING
 

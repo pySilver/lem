@@ -1,20 +1,15 @@
-"""His typed words wait for his earlier answer in the Inbox
-(`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 4, criterion 5, and decision 13
-of the task: the gate's pick).
-
-The first answer the owner gives to a question is the one Lem takes, in the Inbox or typed in the
-session. An answer he sent from his phone reaches the session only when it reads his reply, so a
-take of his typed words alone could come before an earlier answer that no session read yet. So
-his words typed for a question of an ask the Inbox took (a receipt on record) read that ask's
-thread once before anything is recorded, and are refused (`inbox-answer-first`) while the Inbox
-holds his sent answer to that question: the fix takes that answer first, and his typed words are
-then a second answer, which records nothing and says which one stands (`moved_said.py`). The
-criteria's typed yes or No reads the thread of each criteria's ask of the wait the Inbox took the
-same way, a moved ask that carries the criteria's question too (`model/asks/moved_criteria.py`).
-
-A line or the criteria of a talk that no move took have no receipt, so his typed words there read
-no thread and need no Inbox that runs; a talk's page has its receipt (`Ask.at_mac`), so his words
-for it read its thread first, as for any ask the Inbox took.
+"""His typed words wait for his earlier answer in the Inbox. An answer he sent from his phone
+reaches the session only when it reads his reply, so a take of his typed words alone could come
+before an earlier answer that no session read yet. So his words typed for a question of an ask
+the Inbox took (a receipt on record) read that ask's thread once before anything is recorded,
+and are refused (`inbox-answer-first`) while the Inbox holds his sent answer to that question:
+the fix takes that answer first, and his typed words are then a second answer, which records
+nothing and says which one stands (`moved_said.py`). The criteria's typed yes or No reads the
+thread of each criteria's ask of the wait the Inbox took the same way, a moved ask that carries
+the criteria's question too (`model/asks/moved_criteria.py`). A line or the criteria of a talk
+that no move took have no receipt, so his typed words there read no thread and need no Inbox
+that runs; a talk's page has its receipt (`Ask.at_mac`), so his words for it read its thread
+first, as for any ask the Inbox took.
 """
 
 from typing import TYPE_CHECKING

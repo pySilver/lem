@@ -1,24 +1,17 @@
 """The write profile of a Codex worker that `lem seat run` starts: read on the whole machine;
 write on the task's worktree, its own folder under the common git folder, the common `objects`,
-the branch's own ref with its lock and its reflog, `packed-refs` with its lock, the task's folder
-and the worker's private temporary folder; no network. The profile goes on the command line only
-(`-c`), as the reviewer's `lem_review` does, so Lem writes no file of the developer's Codex
-settings.
+the branch's own ref with its lock and its reflog, `packed-refs` with its lock, the task's
+folder and the worker's private temporary folder; no network. Pass it by `-c` alone. A
+two-worktree probe allowed commits here and refused writes to the main checkout and other
+branch (codex-cli 0.176.0 and git 2.55.0, 2026-12-11).
 
-Measured with codex-cli 0.176.0 and git 2.55.0 (2026-12-11, a throwaway repository with two
-linked worktrees): `codex sandbox` and `codex exec` with this profile ran `git add` and `git
-commit` in the task's worktree, wrote into the task's folder, and refused a write to the main
-checkout's `README.md`, to the second worktree, to another task's folder and to another branch's
-ref ("Operation not permitted"). Git takes `packed-refs.lock` at each commit, which says an error
-and still exits 0 when it is refused, so the profile grants that one file; a branch whose loose
-ref `git pack-refs` removed has no folder for it, and the commit fails ("unable to create
-directory"), so Lem makes the folders of the ref and of its reflog before the worker starts
-(`prepared`). The task's folder comes from the task's record, never from the brief.
-
-`lem fence` and `lem serial` run a Codex worker's command in the same profile, with the network
-on for it alone (`sandboxed`): the worker's environment carries the profile (`ENV`), and the
-command they run carries `HELD`, so that a `lem fence` inside it runs at once and takes no place
-of its own (`held`). Codex marks a command it runs in its sandbox with `CODEX_SANDBOX`.
+Git takes `packed-refs.lock` at each commit, which says an error and still exits 0 when it is
+refused, so the profile grants that one file; a branch whose loose ref `git pack-refs` removed
+has no folder for it, and the commit fails ("unable to create directory"), so Lem makes the
+folders of the ref and of its reflog before the worker starts (`prepared`). The task's folder
+comes from the task's record, never from the brief. The fence and serial commands reuse the
+profile with network access for the command alone. `HELD` keeps a nested fence from taking
+another place.
 """
 
 from pathlib import Path
@@ -162,12 +155,10 @@ def sandboxed(
 
 
 def held(environ: Mapping[str, str]) -> bool:
-    """Whether this run is a command that `lem fence` or `lem serial` runs in a Codex worker's
-    profile, which holds the place already; refused inside a Codex worker's own sandbox, where
-    no `lem` reaches Lem's home. The `lem` rule did not let the call out: either the call was
-    no plain `lem` call, which the rule does not match (`env`, a `NAME=value`, a redirection,
-    a `$(...)` or a pipe around it), or the developer's Codex rules lack the rule. This run
-    cannot see the command line, so the fix names the plain call first, then the rule."""
+    """Whether this command already holds a place under `lem fence` or `lem serial`; refused in a
+    Codex worker's own sandbox, where Lem's home is out of reach. This run cannot see whether the
+    call or the missing rule kept it there, so the fix names the plain call first, then the rule.
+    """
     if not environ.get(SANDBOX) or not environ.get(ENV):
         return False
     if environ.get(HELD):

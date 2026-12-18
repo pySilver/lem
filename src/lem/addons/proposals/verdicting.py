@@ -2,12 +2,11 @@
 lock (`project.cmd_proposals_verdict` on `main`).
 
 Every verdict is checked before any is written (`planning.py`). A pass writes no item: its entry
-in `review/findings.json` (`review_findings.py`), with the kept finding it came back after when its
-verdict names one (`again`), and its day record's `passed` entry, with the path its kept item will
-get. A refuted proposal gets no item, and its record entry keeps its form. The review's findings
-are written before the records, so that a cut-off leaves a proposal with no verdict, which the
-next list gives again, and never a pass with no finding (the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 1). The judgment keeps
+in `review/findings.json` (`review_findings.py`), with the kept finding it came back after when
+its verdict names one (`again`), and its day record's `passed` entry, with the path its kept
+item will get. A refuted proposal gets no item, and its record entry keeps its form. The
+review's findings are written before the records, so that a cut-off leaves a proposal with no
+verdict, which the next list gives again, and never a pass with no finding. The judgment keeps
 `decided_against`, always empty now, since the release before reads it.
 """
 

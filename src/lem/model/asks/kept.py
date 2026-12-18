@@ -1,22 +1,17 @@
 """An ask in the task's record: kept by its id, its receipt, the replies a session was woken for,
 and the asks a later session or Lem's server must send or read.
 
-An ask with no receipt whose place is the Inbox was written and never reached it (its session
-stopped, or the Inbox stopped between the write and the send); the next `lem ask show` sends it
-as the session that runs it, with its stored idempotency key (decision 2 of the plan's ladder),
-and the server sends it while the task has no live session, and a moved ask also while its
-session lives (`addons/inbox/moves.py`). A line or the criteria of a
-talk wait in the session and have no receipt by design: nothing ever sends them; a talk's page is
-an ask of the Inbox (`Ask.at_mac`). A receipt of a send the Inbox
+Retry Inbox asks without receipts with the stored key at `lem ask show`. The server sends while
+no session lives, and sends moves even with a live session (`addons/inbox/moves.py`). A line or
+the criteria of a talk wait in the session and have no receipt by design: nothing ever sends
+them; a talk's page is an ask of the Inbox (`Ask.at_mac`). A receipt of a send the Inbox
 returned from before (`replayed`) leaves one already on record as it is: that one names the
 sender of the message. The first receipt keeps on the ask whether its wait counts past the
-owner's yes (`after_yes.py`), and the receipt of a moved ask moves the questions it carries in the
-same write (`moved_receipt.py`).
+owner's yes (`after_yes.py`), and the receipt of a moved ask moves the questions it carries in
+the same write (`moved_receipt.py`).
 
-A moved ask withdrawn before the Inbox took it is sent again with its key, as long as its
-withdrawal waits for a receipt (`moved.held_back`): a send whose receipt was lost reached the
-Inbox all the same, and only the receipt that send again gets puts the withdrawal due, so no
-question of it stays open in the owner's Inbox.
+Send even a withdrawn move again while it lacks a receipt. A lost receipt may hide a successful
+send. Only its keys put the withdrawal due (`moved.held_back`).
 """
 
 from typing import TYPE_CHECKING

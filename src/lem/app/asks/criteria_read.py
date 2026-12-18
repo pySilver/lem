@@ -1,13 +1,13 @@
-"""The owner's answer to the criteria's ask as the criteria's rule takes it
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"): the option he
-picked, his notes, and whether he pressed Approve, from the page or from the Inbox.
+"""The owner's answer to the criteria's ask as the criteria's rule takes it: the option he picked,
+his notes, and whether he pressed Approve, from the page or from the Inbox.
 
 On the page, his notes are those on the text and the note on his pick; a feedback Lem cannot
 read as answers is one note, whole, for the session's read, but a feedback of only the lines
-Plannotator writes for itself is none, so his Approve with no pick and no note is his yes. In the
-Inbox, his pick is the Inbox's record of the ask's question (`MESSAGE/KEY`), and his notes are the
-note on it and his own words in each reply of his after the ask's message that no `took` handled,
-in their order: a note on the attached copy of the criteria comes back in such a reply.
+Plannotator writes for itself is none, so his Approve with no pick and no note is his yes. In
+the Inbox, his pick is the Inbox's record of the ask's question (`MESSAGE/KEY`), and his notes
+are the note on it and his own words in each reply of his after the ask's message that no
+`took` handled, in their order: a note on the attached copy of the criteria comes back in such
+a reply.
 """
 
 from typing import TYPE_CHECKING

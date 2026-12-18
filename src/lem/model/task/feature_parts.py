@@ -1,9 +1,9 @@
-"""The parts of a feature, as the records name them: each task whose `Task.part_of` names it
-(`docs/plans/2026-11-27-a-feature-in-parts.md`, section 3). The feature carries no key of its
-own, so a task is a feature when a part names it. A part that went on in a resumed part, which
-its feature's `after` holds too, is waited for no more: the resumed part is waited for in its
-place, and no owner's word is needed for the one that was dropped. A part's pull request names
-its feature, its place among the parts and the other parts with their status (`part_said`).
+"""The parts of a feature, as the records name them: each task whose `Task.part_of` names it. The
+feature carries no key of its own, so a task is a feature when a part names it. A part that went
+on in a resumed part, which its feature's `after` holds too, is waited for no more: the resumed
+part is waited for in its place, and no owner's word is needed for the one that was dropped. A
+part's pull request names its feature, its place among the parts and the other parts with their
+status (`part_said`).
 """
 
 from typing import TYPE_CHECKING

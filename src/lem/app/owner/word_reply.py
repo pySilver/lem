@@ -1,23 +1,18 @@
 """The reply proof of the owner's word: his reply in the task's thread of the Inbox that picks the
-act's option on the question Lem sent for this very act
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1; criterion 4,
-decisions 4 and 30).
-
-The reply is read back from the Inbox (`plannotator_messages.Replies`), in the thread of Lem's
-question (`Put`): it is a message of the person's (`author.kind == "person"`), it sent the answer
-of a question block of Lem's message (state `sent`, `sent_reply_id` equal to it, as
-`ports/plannotator_threads.py` reads them), that answer picks the act's option, and the Inbox
-took it after the moment Lem put the act to him. For his decision on no breaker
-(`Act.note_proves`), a whole sentence of the note on his answer proves the act's option beside
-his picks, so his Yes to the criteria with the note "One pull request" proves his decision on the
-split (`docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 2); a breaker, a
-merge, the review's stop, `lem ask took` and a talk's question keep their picks alone. For his
-No to the criteria with a note (`Act.note`), the reply proves the note in place of a pick: a
-note of his answer, or his reply's own text, holds it as a sentence, or his bare No picks No
-(`criteria_note`). A reply to another tip, round, act or task is in another thread or answers
-another message, and its refusal names which. Beside the proof, the reply gives his own words of
-what an act should do where the act takes them (`words_of`): the note on his Repair at the merge
-call, or his answer to Lem's question of what to repair.
+act's option on the question Lem sent for this very act. The reply is read back from the Inbox
+(`plannotator_messages.Replies`), in the thread of Lem's question (`Put`): it is a message of
+the person's (`author.kind == "person"`), it sent the answer of a question block of Lem's
+message (state `sent`, `sent_reply_id` equal to it, as `ports/plannotator_threads.py` reads
+them), that answer picks the act's option, and the Inbox took it after the moment Lem put the
+act to him. For his decision on no breaker (`Act.note_proves`), a whole sentence of the note on
+his answer proves the act's option beside his picks, so his Yes to the criteria with the note
+"One pull request" proves his decision on the split; a breaker, a merge, the review's stop,
+`lem ask took` and a talk's question keep their picks alone. For his No to the criteria with a
+note (`Act.note`), the reply proves the note in place of a pick: a note of his answer, or his
+reply's own text, holds it as a sentence, or his bare No picks No (`criteria_note`). Beside the
+proof, the reply gives his own words of what an act should do where the act takes them
+(`words_of`): the note on his Repair at the merge call, or his answer to Lem's question of what
+to repair.
 """
 
 from typing import TYPE_CHECKING, TypeGuard
@@ -88,12 +83,12 @@ def word_of(
 
 
 def words_of(act: Act, sent: tuple[ThreadAnswer, ...]) -> str | None:
-    """His own words on his answers `sent`, which say what the act should do (his repair at
-    the merge call, `docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task
-    2): for an act with an option (`Act.pick`), the note on each answer that picks it; for one
-    with none, which any answer of his carries out, each answer's words (the labels he picked,
-    his own words for a choice or a question in words, his note). None when he gave no such
-    words: a Repair with no note."""
+    """His own words on his answers `sent`, which say what the act should do: for an act with an
+    option (`Act.pick`), the note on each answer that picks it; for one with none, which any
+    answer of his carries out, each answer's words (the labels he picked, his own words for a
+    choice or a question in words, his note). None when he gave no such words: a Repair with no
+    note.
+    """
     wanted = act.pick
     if wanted is None:
         parts = [part for answer in sent for part in (*picks_of(answer), answer.note)]

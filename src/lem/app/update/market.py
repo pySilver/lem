@@ -1,6 +1,5 @@
 """The release that Lem's marketplace in Claude Code names, read after `claude plugin
-marketplace update lem` and before any `claude plugin update`
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, question 3).
+marketplace update lem` and before any `claude plugin update`.
 
 Each release passes through a time in which the marketplace already names the new release while
 the tap and GitHub do not show it yet (`scripts/release.py`, `AFTER_PUSH`): a plugin installed

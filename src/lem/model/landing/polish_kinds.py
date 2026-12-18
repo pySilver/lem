@@ -1,15 +1,14 @@
 """The kinds of the red tests of a run of the criteria, once the tests that fail on the branch ran
-again at a commit before it (`polish.judged`; task 1 (a) of
-`docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`).
+again at a commit before it (`polish.judged`).
 
 A test that fails on the branch and passes at the reference is the pass's, as before. One that
 fails at the reference too is the base's, except when it did not start at the reference (exit
 126 or 127 there): at both commits that is the machine's, and it keeps the check's own refusal,
-whose words name `checks.setup`; at the reference alone it tells nothing of the base, and the test
-is the pass's, as before the run again. A test that passes on the branch and still has a problem
-(it passes on the base, or does not start there) failed its proof, and is neither the base's nor
-the pass's. A test that fails on the branch and did not run again is the pass's, as every red
-test was before the run again.
+whose words name `checks.setup`; at the reference alone it tells nothing of the base, and the
+test is the pass's, as before the run again. A test that passes on the branch and still has a
+problem (it passes on the base, or does not start there) failed its proof, and is neither the
+base's nor the pass's. A test that fails on the branch and did not run again is the pass's, as
+every red test was before the run again.
 """
 
 import enum

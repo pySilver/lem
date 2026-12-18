@@ -24,18 +24,15 @@ if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.records.record import Record
 
-# A plan of more tasks than this is large: a plan talk before any code. The three-touches
-# plan's own line (2026-11-15), not a measurement.
+# A plan of more tasks than this is large: a plan talk before any code. An unmeasured estimate.
 LARGE_AFTER = 3
 
 
 def own_item(record: Record, facts: Facts) -> Refusal | None:
-    """A task started from a backlog item did that item's work, so its branch removes the
-    item when the branch holds it, and the merge takes it off the base and off the board. An
-    item the branch does not hold goes after the merge instead: the landing removes a reviewer's
-    item of `.lem/state/backlog/` (`app/landing/merge_item.py`), and the cleanup an untracked item
-    of `docs/backlog/`, as the owner's Keep writes one, when nobody changed it
-    (`app/landing/item_leaves.py`)."""
+    """The branch removes the backlog item whose work it did so the merge clears it from the board.
+    For an item outside the branch see `app/landing/merge_item.py` and
+    `app/landing/item_leaves.py`. Cleanup takes an untracked item only while nobody changed it.
+    """
     own, slug = record.task.backlog_item, record.task.slug
     if own is None or own not in facts.in_tip:
         return None

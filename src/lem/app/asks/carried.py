@@ -1,16 +1,14 @@
-"""What Lem's board server does with a task's asks, at each look of the Inbox
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends" and "His reply when the session
-that asked is gone").
+"""What Lem's board server does with a task's asks, at each look of the Inbox.
 
 For a task with no live session, the server runs each effect an answer owes that is still due
 (`due.py`), then sends each ask that has no receipt from its stored message with its own
-idempotency key, as the server (`send.py`): a send the Inbox took just before the session stopped
-comes back as the first message, never as a second one, and the receipt goes into the ask. An
-ask with a receipt is never sent again.
+idempotency key, as the server (`send.py`): a send the Inbox took just before the session
+stopped comes back as the first message, never as a second one, and the receipt goes into the
+ask. An ask with a receipt is never sent again.
 
 For a task with a live session, the server wakes it for the owner's replies to the asks it did
-not send (`woken.py`). While the owner is away from the Mac, the server's move sends the moved ask
-of such a task and runs the effects its asks owe (`addons/inbox/moves.py`).
+not send (`woken.py`). While the owner is away from the Mac, the server's move sends the moved
+ask of such a task and runs the effects its asks owe (`addons/inbox/moves.py`).
 
 The server decides nothing: only a session records an answer.
 """

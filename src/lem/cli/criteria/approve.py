@@ -1,43 +1,14 @@
-"""`lem criteria approve`: approve a task's criteria.
+"""`lem criteria approve`: keep the criteria the owner saw, word for word, without test lines.
 
-    lem criteria approve SLUG --file FILE [--shown DIGEST] (--typed SENTENCE | --reply ID)
-    lem criteria approve SLUG --small [--file FILE]
-    lem criteria approve SLUG --read
-    lem criteria approve SLUG --file FILE --alone
-    lem criteria approve SLUG --shown DIGEST --question ID --source page|inbox|typed
-        [--typed SENTENCE | --reply ID]
+Check his yes against the newest ask (`cli/owner_word.py`): his sentence or Inbox pick after it
+reached him, or the approval `lem ask page` kept. Refuse a different text, even without
+`--shown` after a change. Answer the asks of that wait in the same write and close the page. A
+second Yes to the same question gets its receipt again.
 
-The owner's yes takes the proof of his word (`cli/owner_word.py`;
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 8): one
-whole sentence of a message he typed in this session, or his reply that picks Yes on Lem's
-question in the Inbox, given after the newest ask of the criteria reached him
-(`app/owner/asked.py`); with `--source page` and neither flag, his pick of Yes, or his Approve
-with no pick, on Lem's page of the criteria, which `lem ask page` kept
-(`app/owner/word_page.py`). With no ask put, Lem did not ask him, and his yes is refused whatever
-proof it gives. With no `--shown`, his yes approves the bytes that ask showed.
-
-The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
-showed, and nothing when the file changed since. His yes answers each criteria's ask of the wait
-it ends in the same write, as typed in the terminal, and the page of those criteria that runs
-closes. After a change of the criteria, the mark of the
-text the change put to him is on record, and his yes to a file of other bytes is refused, with or
-without `--shown`. `--small`: Lem approves the one criterion of a
-fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
-unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
-nobody was confused by, as the first contract of a standard-track task from a complete request.
-`--alone`: the session of a task that runs without the owner (a night's task, one the key
-`--auto` opened, or one that went alone by his word on Lem 0.4.26) approves FILE without him; off
-the night's path, only after the personas' read of those very criteria; in the same write it
-withdraws each criteria's ask that still waits in his Inbox, and that withdrawal runs after it.
-It is refused in a task that runs with him. Neither `--read` nor `--alone` is ever his yes, and
-`--small` is refused in a task off the night's path that runs without him.
-
-`--question`: his yes to the criteria's wait that question ID asks (the criteria's ask names it),
-from where it came, recorded on that question in one write with the approval of the task's
-`criteria.md` (or FILE); each criteria's ask of that question is answered, and the withdrawal of
-its Inbox question runs. A question that is not the wait that stands records nothing: answered
-Yes before, its receipt is printed again, with the approval that ended its wait when the record
-names it; else the answer is refused as one to an older text.
+`--small` approves the fast track's first criterion in his name. `--read` freezes the first set
+from a complete request after a clear read. `--alone` approves without him only in a task that
+runs without him and withdraws its open asks. Outside the night it needs the personas' read of
+that very text. Neither `--read` nor `--alone` counts as his yes.
 """
 
 import os

@@ -1,24 +1,11 @@
-"""The transcripts of every task of a workspace, kept in the process from one read to the next
-by the stamps of the files they were read from, for the `Harness` port on Claude Code
-(`harness_claude`).
+"""One map of Claude Code transcripts a workspace, kept across the bindings of the board's ports.
+Each transcript counts once, for the task its first prompt names, else for the task of its
+`sessions.jsonl` line; only Claude Code's lines count.
 
-The rule is the design's part 3: every task's `sessions.jsonl`, the lines of Claude Code's
-sessions alone (a line of another agent names a transcript of that agent), each transcript once,
-counted for the task its first prompt names, else for the task of its line (`claude_transcript`).
-Each read stamps every `sessions.jsonl` and every transcript their lines name (inode, size and
-modification time) and reads again only what moved: the task folders when the stamp of their
-folder `tasks/` moved, the lines of a `sessions.jsonl` whose stamp moved, and the first prompt
-of a transcript whose stamp moved. The hook logs a transcript before
-its first prompt is there, and a prompt that lands after a read moves the transcript's stamp, so
-the next read finds the task it names, a fork logged under another task too. A file is stamped
-before it is read: a write between the two moves the stamp again, and the next read reads it.
-Nothing is kept for a time span, and a read with every stamp unchanged gives what a read of
-every file would give.
-
-One map a workspace, by its state folder, for the whole process: the board's server binds the
-ports again at each step of a loop (`wiring.bound`), and every binding reads the same map, while
-two workspaces never share one. A lock lets one read at a time through, since the server's loops
-run in threads of their own. A command that runs once reads every file once.
+A lock lets one read through at a time, since the server's loops run in threads. Each read stamps
+a file before it reads it and reads again only what moved, the task list too when its folder
+moves. A prompt can land after the hook logged its transcript, even a fork's under another task:
+it moves the stamp, and the next read corrects the count.
 """
 
 import threading
@@ -50,12 +37,10 @@ type Listing = tuple[FolderStamp, list[str]]
 
 
 def task_names(state: Path, kept: Listing | None) -> Listing | None:
-    """The name of every task folder of the state folder, in order, with the stamp of its
-    folder `tasks/`: `kept` while that stamp stays, else listed again (an entry made, removed or
-    renamed in it moves its modification time, a change of who may read it its change time,
-    and a folder made again is a new inode); none when `tasks/` is no folder. The stamp is
-    read before the list, so an entry made between the two moves it again. Refused for the
-    state of the Lem before, which is read at every call."""
+    """List task names in order, or none without a `tasks/` folder. Reuse `kept` while the
+    folder's stamp holds. Stamp before the list so a new entry cannot go unseen. Check for the
+    state of the Lem before at every call and refuse it.
+    """
     folder = state / "tasks"
     stamp = folder_stamp(folder)
     if stamp is None:

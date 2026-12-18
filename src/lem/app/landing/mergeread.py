@@ -1,23 +1,16 @@
-"""`lem land merge-review`: the merge agent's brief, or its reply written down.
-
-With no reply the step starts the merge agent: its dispatch on record and its brief published
-at a path named by the tip and the base it reads, and the command that writes the reply down
-with them and the dispatch's number. The brief names the standing text the merge agent follows
-and the facts of the task (`merge_brief.py`). A reply, or `--no-answer`, of the current dispatch
-of the proposed tip becomes the read of that tip on the brief's base: a verdict, or an answer
-that could not be recorded, the first of which a fresh merge agent answers again
-(`model/landing/mergeread.py`); a reply of a dispatch that a later one took the place of is
-refused (`model/landing/dispatches.py`).
-
-The reply's text goes into the read's own file before the read goes on record, so that a stop
-between the two leaves a file that no read names, and the read is due again; then into
-`merge-review.md`, the newest read's text (`model/landing/merged_read.py`). Both files hold the
-reply without its section "Check your read", which the read is decided before and which goes on
-the owner's explainer page of the tip alone, before the read goes on record
-(`merge_questions.py`).
-
-A read after which the merge is the owner's word goes to his Inbox only, by the board's server:
-the command's `say` is then the one line the session shows (`called_line.py`).
+"""`lem land merge-review`: the merge agent's brief, or its reply written down. With no reply the
+step starts the merge agent: its dispatch on record and its brief published at a path named by
+the tip and the base it reads, and the command that writes the reply down with them and the
+dispatch's number. A reply, or `--no-answer`, of the current dispatch of the proposed tip
+becomes the read of that tip on the brief's base: a verdict, or an answer that could not be
+recorded, the first of which a fresh merge agent answers again (`model/landing/mergeread.py`);
+a reply of a dispatch that a later one took the place of is refused
+(`model/landing/dispatches.py`). The reply's text goes into the read's own file before the read
+goes on record, so that a stop between the two leaves a file that no read names, and the read
+is due again; then into `merge-review.md`, the newest read's text
+(`model/landing/merged_read.py`). A read after which the merge is the owner's word goes to his
+Inbox only, by the board's server: the command's `say` is then the one line the session shows
+(`called_line.py`).
 """
 
 from functools import partial

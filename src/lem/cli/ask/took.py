@@ -1,42 +1,13 @@
-"""`lem ask took`: the owner's answer to a task's ask, from wherever it came.
+"""`lem ask took`: take the owner's first answer to each question of an ask.
 
-    lem ask took SLUG --ask ID --page N --end FILE
-    lem ask took SLUG --inbox REPLY_ID
-    lem ask took SLUG --typed "HIS WORDS" --question ASK/N [--reply REPLY_ID | --from-page]
+Only `lem ask page` can read the end of the page it ran, so refuse `--page`. Leave an unread
+Inbox reply for the session. For `--typed`, check his words against his reply, the note Lem kept
+on the page or a whole sentence he typed after the ask (`cli/owner_word.py`). A mockup takes
+only his pick on its card. Take an earlier Inbox answer before one he typed.
 
-`--page` is refused, whatever FILE says: a page's answer is the owner's only when Lem read the end
-of the page it ran in its own process, which `lem ask page SLUG ID` does
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3). `--inbox`: after the
-owner's reply REPLY_ID, each answer the Inbox holds for the task's asks, by their keys in their
-messages, with his own words in each reply no `took` handled, for the session's read; an answer Lem
-cannot read, his words with no pick too, comes back in `unread`, and its reply stays unhandled.
-`--typed`: his words as the answer to the question ASK/N, typed in the terminal or written in a
-reply with no pick (`--reply` names that reply, handled once no other question of the ask holds
-words of it that no take read).
-Any text of the owner's is a reply like any other, "go alone" or "with me" too.
-On a version of the mockup, `--inbox` takes his pick on its card with his notes in the same reply,
-and `--typed` is refused (`mockup-card`): he answers a version only on its card.
-
-`--typed` takes the proof of his word (`cli/owner_word.py`, criterion 9): with `--reply`, his
-reply that answers the question in the ask's Inbox thread, and when it picks an option the words
-are his answer in it (a label he picked, or his own words there), while a reply of his own words
-with no pick leaves the words to the session's reading of them, as `ask-owner` says; with
-`--from-page`, his own words on a page of Lem's that Lem could not take as an answer by itself
-and kept on the question (`Question.page_words`, `app/owner/word_page.py`; decision 42), the line
-`lem ask page` prints for them; with neither, his words are one whole sentence of a message he
-typed in this session.
-A reply or a sentence is given after the ask reached him (`app/owner/asked.py`).
-
-The first answer of each question is recorded with the withdrawal of the questions it answered in
-the Inbox and the stop of each other page of the ask (of a talk's page in the Inbox, once no
-question of its ask waits); an effect that fails stays due, and the
-command exits 1 with the answers on record. A question answered before records nothing, and its
-answer on record is printed with where it came from; for a question a move took to the Inbox, with
-the line the session says of the answer that stands (`stands`). His words typed for a question of an
-ask the Inbox took read its thread first, and are refused (`inbox-answer-first`) while the Inbox
-holds his earlier answer to it, which the session takes first. The criteria's ask records his yes
-with no note through `lem criteria approve`, his No with no note through `lem criteria change
---typed`, and prints a note for the session's read.
+Record the answer with the withdrawals and page stops it calls for. A failed step stays due and
+the answer stands on another call. For the criteria, pass a bare Yes or No to `lem criteria
+approve` or `lem criteria change` and give a note to the session to read.
 """
 
 import os

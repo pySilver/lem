@@ -1,14 +1,13 @@
-"""The owner's look at a merge page, written at the Inbox's receipt of his merge question
-(criteria 3 and 4 of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`).
+"""The owner's look at a merge page, written at the Inbox's receipt of his merge question.
 
 A merge question that a session answers, and whose message still attaches the page of its tip
 (`explaining.py`), writes his look once, with the base of the proposal of that tip and a copy of
-the page he got (`app/landing/explainer_looks.py`): the page of a later tip opens with what changed
-since it. A note (a wait with no session), a message that went without the page
-(`refused.without`), and a proposal on record of another tip write no look. The receipt of a retry
-under the same key writes it too, as the Inbox gives back the first message. A pending message
-whose wait changed before any receipt came is forgotten (`rules.pending`) and writes no look, so
-the next page is a whole first look (decision 19 of the plan).
+the page he got (`app/landing/explainer_looks.py`): the page of a later tip opens with what
+changed since it. A note (a wait with no session), a message that went without the page
+(`refused.without`), and a proposal on record of another tip write no look. The receipt of a
+retry under the same key writes it too, as the Inbox gives back the first message. A pending
+message whose wait changed before any receipt came is forgotten (`rules.pending`) and writes no
+look, so the next page is a whole first look.
 """
 
 from pathlib import Path

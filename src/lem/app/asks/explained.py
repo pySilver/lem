@@ -3,7 +3,7 @@ criterion`, the name `lem task explainer` printed), in the ask's stored question
 (`model/asks/explaining.py`).
 
 Its line goes under the question's title before the ask is stored, with the link of the place
-the ask takes then (decision 19 of `docs/plans/2026-12-07-explainer-at-each-approval.md`): for
+the ask takes then: for
 an ask of `lem ask put`, the place its write reads, by the task and the ask's kind
 (`model/asks/place.py`, `in_inbox`), so a talk's page stores the Inbox's link (`ask_shown`); for
 the criteria's ask, the place the task stands in (`shown`); and for the ask of a change of a

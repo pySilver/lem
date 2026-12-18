@@ -1,30 +1,11 @@
-"""The lines of an ask's Markdown as the owner's Inbox walks them: each block it opens, of any
-name, and each fence and display math it passes over, with its first and last line, numbered from
-1 among the lines split at each line feed. `inbox_blocks.py` compares its question blocks with
-Lem's own.
+"""Walk the ask as the Inbox does so `inbox_blocks.py` can compare the same line numbers with Lem's
+own read (`reading.py`). Follow Plannotator 0.29.18's `walkTopLevelLines` in
+`packages/core/question-block.ts` and `packages/core/markdown-structure.ts` at `8c711002b`, read
+2026-12-04.
 
-It walks as Plannotator 0.29.18 reads a message (`walkTopLevelLines` of
-`packages/core/question-block.ts`, with `codeFenceCloseIndex`, `scanDisplayMath`,
-`DIRECTIVE_OPEN_RE` and `directiveCloseIndex` of `packages/core/markdown-structure.ts`, read at
-its commit `8c711002b` on 2026-12-04), which is not Lem's own reader (`reading.py`, through
-`model/criteria/fences.py`):
-
-- the lines are split at each line feed, and the spaces of a line are those JavaScript's `trim()`
-  takes, a byte order mark too;
-- outside a block, a line whose text after any spaces starts with three backticks opens a fence,
-  and the first later line of spaces then at least as many backticks closes it; a `~~~` line is
-  no fence;
-- outside a block, display math (`$$`, or a backslash and `[`) is passed over to its close, and
-  the text after a close inside a line is read again as a line of its own: `$$x$$ :::note` opens
-  a block;
-- a line that is `:::NAME` alone after its spaces opens a block of that name, any name, at any
-  indent, `:::note` and `::: Question` too;
-- a block ends at its first later line that is `:::` alone, also inside a fence: blocks do not
-  nest, and no fence is read inside one.
-
-It does not model an HTML block, which Plannotator passes over before it looks for a fence
-(`model/criteria/inbox_fences.py` says the same), nor front matter, which an ask cannot start with:
-its first line is its heading (`checks.py`).
+Count from 1 at line feeds, trim as JavaScript does, byte order mark too. Outside blocks only
+backticks start fences, at any indent. Skip display math and read what follows its close again,
+so `$$x$$ :::note` opens a block. Keep blocks of any name with their first and last lines.
 """
 
 import re

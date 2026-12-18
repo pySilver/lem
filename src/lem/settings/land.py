@@ -22,14 +22,10 @@ def says_owner(tables: Tables) -> bool:
 
 
 def owner_said(files: Sequence[Named]) -> str | None:
-    """The name of the nearest file of `files` that says `branch.land = "owner"`, or None: the
-    value's `from`, and the value is "owner" whatever a nearer or farther file says.
-
-    This is the one place where the files do not join as "the nearest file wins": the merge is
-    the owner's when any of the three files that may hold `branch.land` says so. A colleague's
-    wish to merge himself must not lose against the project's "agent", and nobody's own file
-    can loosen the project's "owner": the developer's two files may say only "owner"
-    (`personal.OwnBranch`)."""
+    """The nearest file that says `branch.land = "owner"`, or None. Any such file wins so a
+    colleague can keep his own merges and nobody can loosen the team's rule. The developer's two
+    files may say only "owner" (`personal.OwnBranch`).
+    """
     return next((name for tables, name in files if says_owner(tables)), None)
 
 

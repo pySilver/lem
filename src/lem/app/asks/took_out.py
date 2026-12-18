@@ -1,6 +1,4 @@
-"""What `lem ask took` says of the owner's answers
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from" and
-"The criteria answer"): each answer it recorded, each
+"""What `lem ask took` says of the owner's answers: each answer it recorded, each
 answer given before with where it came from, which the session says in the thread, the questions
 that still wait, the owner's own words for the session's read, and for the criteria how Lem read
 his answer and what it recorded.
@@ -79,12 +77,10 @@ class Note(Frozen, frozen=True, kw_only=True):
 
 
 class CriteriaTook(Frozen, frozen=True, kw_only=True):
-    """The owner's answer to the criteria as Lem read it: the wait's question, the reading, the
-    option he picked (`Yes`, `No` or None) and whether he pressed Approve, which the session's
-    read of a note needs, the approval on record when it is his yes, whether this command
-    recorded it, the line the session says, and each Inbox reply that carries a note of his on
-    the criteria, by its id, which `lem ask took SLUG --inbox REPLY` takes again while the
-    criteria's ask waits."""
+    """The criteria answer, its pick and Approve mark for the session's read of a note. Include
+    the approval, whether this call recorded it, what to say and the reply ids to read again
+    while the ask waits.
+    """
 
     question: str
     reading: Reading
@@ -97,14 +93,11 @@ class CriteriaTook(Frozen, frozen=True, kw_only=True):
 
 
 class Took(Frozen, frozen=True, kw_only=True):
-    """What `lem ask took` says: the task, each answer it recorded, each answer given before,
-    the questions that still wait, the owner's notes, the answers Lem could not read, and of
-    them each question, by its key `ASK/N`, whose answer is his own words for the session's take
-    (`held`), the criteria's answer, for each answer given before to a moved question, the
-    line the session says of the one that stands (`moved_said.py`), and each question, by its
-    key, whose answer asks for an explainer of the page and records none
-    (`model/asks/explain_asked.py`): the session makes the page, closes the ask and puts its
-    open questions again with it."""
+    """What `lem ask took` gives the session: recorded and earlier answers, notes, open questions
+    and unread answers. `held` names words the session must take. Include the criteria answer
+    and the line for a moved question. An explainer request leaves questions open to ask again
+    with the page.
+    """
 
     task: str
     recorded: tuple[Taken, ...] = ()

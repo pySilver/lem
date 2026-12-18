@@ -1,25 +1,17 @@
 """`lem task overlaps SLUG PATH...`: each other open task whose branch changes one of PATHs, for
-the brief of a builder of the task SLUG
-(`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 1).
-
-A PATH may be written as Git names it, with `./` before it, or as an absolute path under the
-worktree that holds the call's folder (`--repo`, else the working one): each takes its Git form,
-from the top of that worktree, before the match (`model/task/overlap.py`), and one that leaves the
-worktree refuses the whole call. An absolute PATH is under the worktree when a prefix of it
-resolves to the worktree's top (`store/places.py`, `under`). Whether its file exists plays no
-part, so a file only another task's branch adds is found too.
-
-Only the tasks of Lem's state folder are read, so a branch that is no Lem task is never named. A
-task that ended, a task with no branch yet (also a queued or shaping one whose open named a branch
-that does not read), the feature SLUG is a part of (its branch is the part's base) and a task whose
+the brief of a builder of the task SLUG. A PATH may be written as Git names it, with `./`
+before it, or as an absolute path under the worktree that holds the call's folder (`--repo`,
+else the working one): each takes its Git form, from the top of that worktree, before the match
+(`model/task/overlap.py`), and one that leaves the worktree refuses the whole call. Whether its
+file exists plays no part, so a file only another task's branch adds is found too. A task that
+ended, a task with no branch yet (also a queued or shaping one whose open named a branch that
+does not read), the feature SLUG is a part of (its branch is the part's base) and a task whose
 branch shares no path with PATHs are left out (`model/task/overlap.py`, which also says when a
-path meets a PATH). Each file in common
-carries the lines the other branch changes in it, as ranges of the file at the merge base, each
-with the line git names in its hunk's header: the facts that let a builder say where its change
-and the other one meet, with no read of the other branch. A task whose branch, base or merge base
-does not read is listed with no file and the reason, so that the builder knows its facts are not
-complete. The command reads this machine's git with no fetch (`app/tasks/branch_paths.py`) and
-writes nothing: no record, no folder.
+path meets a PATH). Each file in common carries the lines the other branch changes in it, as
+ranges of the file at the merge base, each with the line git names in its hunk's header: the
+facts that let a builder say where its change and the other one meet, with no read of the other
+branch. A task whose branch, base or merge base does not read is listed with no file and the
+reason, so that the builder knows its facts are not complete.
 """
 
 from typing import TYPE_CHECKING

@@ -1,13 +1,13 @@
 """The ways from a thing that waits for the owner to where he answers it (`board_task.
-session_action` and `inbox_action` on `main`): the task's session while it lives, that none does,
-and the task's thread in the Inbox or why the phone cannot open it. A question has one place, and
-the moment decides it (`docs/plans/2026-12-05-one-question-one-place.md`): the session for a
-talk's wait, and for every other the Inbox, where his words typed in the session are the one
-exception, but for a version of the mockup, which he answers only on its card
-(`place_kept.on_card`). The board reads that place as the write of the wait's ask or hold kept it
-(`model/asks/place_kept.py`). The click that goes to the
+session_action` and `inbox_action` on `main`): the task's session while it lives, that none
+does, and the task's thread in the Inbox or why the phone cannot open it. A question has one
+place, and the moment decides it: the session for a talk's wait, and for every other the Inbox,
+where his words typed in the session are the one exception, but for a version of the mockup,
+which he answers only on its card (`place_kept.on_card`). The board reads that place as the
+write of the wait's ask or hold kept it (`model/asks/place_kept.py`). The click that goes to the
 session is the header's and the row's (`go.py`): a way names the session in words, so that the
-panel shows the click once."""
+panel shows the click once.
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING

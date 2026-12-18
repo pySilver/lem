@@ -1,57 +1,15 @@
-"""`review/sent.json` of a review's place: each message of its review thread in one numbered
-sequence (the plan of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`,
-decisions 4, 8 and 13). The place (`review_place.py`) is a repository's state folder with its
-thread `proposals-review`, or Lem's home folder with the scan's thread `proposals-scan-review`;
-the folder is the one every function here takes (`path_of`).
+"""`review/sent.json` of each place (`review_place.py`): its reviews, counts and withdrawals in one
+numbered sequence. The caller holds `reviewer_items.held`. A random folder id keeps the keys
+distinct even when a new folder starts again at one.
 
-An entry is of the kind `review` (the questions on the chosen findings), `count` (the retro's count
-of builder decisions alone, with no question) or `withdraw` (the message that withdraws the open
-questions when no finding is open). Each has its number and its key, `lem-review-HASH-ID-N`,
-`HASH` the first characters of the hash of the place's keyed folder (the checkout, or Lem's home
-folder), as the told sends of the release before keyed their messages, and `ID` the id of the file
-(`Entries.folder_id`), made at random when the file has none and written with its first entry, so
-no two messages of a thread share a key, also after the folder is removed and made again (`lem
-uninstall` with its all choice, then an install), when `N` starts from 1 again; the key is the
-message's idempotency key in the Inbox, and an entry keeps the key it was written with. Each keeps
-the name of its thread, which the place gave when it was opened, so its message is made from the
-entry alone; an entry the release before wrote has no such key and reads as the repository's
-thread, the one thread it knew. A message that follows one that went answers it (`reply_to`), so
-the review stays in its one thread also after the owner archived it (`plannotator inbox --help`:
-"a send with a resolved thread's name starts a new thread, while `reply_to` still reaches it").
+The thread, body and key are saved before the send, so `message_of` sends a pending entry again
+unchanged. Each message answers the last one, which reaches even an archived thread. A pending
+review whose finding closed meanwhile is checked against the Inbox first (`review_send.found`).
 
-A review moves `chosen` (`lem proposals review` wrote its findings), `pending` (its body and keys
-written before the send), `sent` (the Inbox took it), then `replaced` (a newer review went) or
-`withdrawn` (a withdrawal went); a `chosen` one that no tell sent is `set aside` when another
-review is chosen in its place (other findings, or another day), when `lem proposals review` finds
-something else due or a tell writes a count or a withdrawal, or when every finding of it was
-decided before its send; chosen again with the same findings on the same day, it stays as it is
-(`chosen`). A `count` or a `withdraw` goes only from `pending` to
-`sent`. A `pending` entry is sent again as it is, its message rebuilt from the entry alone
-(`message_of`), so a send whose reply was lost comes back under the same key with the same body;
-but a `pending` review that asks a finding decided since it was written, after an entry that went,
-is recorded `sent` from the Inbox's own message of it, or `set aside` when the Inbox holds none
-(`review_send.found`).
-
-The current review is the newest `review` in the state `sent`: a count leaves it current, and a
-withdrawal ends it, after which no review is current (`Entries.current`). Writing an entry
-`sent` makes the rest of those moves at once (`went`).
-
-A question of the scan's review also names the checkout of its finding (`Asking.checkout`), None in
-a repository's review, since two repositories may each hold a finding of one name: the questions
-compare by that pair (`Asking.pair`). It keeps the label its page and its prompt name it by,
-`NAME in REPOSITORY` (`Asking.label`), as `lem scan review` printed it, so the tell checks the page
-against the label the agent was given; a repository's question has none and is named by its
-proposal's name (`Asking.shown`). A read of the owner's picks (`review_picks.py`) saves his
-answer to each question on that question (`Asking.pick`), and closes each review that was
-`replaced` or `withdrawn` when it began (`Entry.closed`): a closed review is read no more. Every
-move above keeps both, since it changes an entry with `msgspec.structs.replace`, and only `keyed`
-makes the questions anew, with their checkouts, at `went` from `pending`, before any of them can
-hold a pick.
-
-No reader of the release before opens `review/` (it globs `night/`, `retros/`, `scans/` and
-`told/`), so the structs are not strict: a key a later release adds is read past
-(`lem.records.base`). Each write is under the lock of the folder that holds the file,
-`reviewer_items.held`, which the caller holds.
+The same choice on the same day stays, and an obsolete choice is set aside. At the receipt, `went`
+replaces or withdraws the current review in the same write; a count leaves it current. Each scan
+finding is paired with its checkout to tell like names apart. A pick stays on its question, and a
+replaced or withdrawn review is read no more after its last read (`review_picks.py`).
 """
 
 import secrets
@@ -121,13 +79,10 @@ class Asking(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """One message of the review thread: its kind, number, key, state and day; the name of its
-    thread, which the place that opened it gave; a review's questions, and the findings a tell
-    left out of it before its send; the message's subject,
-    body, the message it answers, withdrawn questions and attachments, written when it is
-    `pending`; its explainer and its told files; the Inbox's message, thread and link, once it
-    went; the number of the review that replaced it; and whether a read of the owner's picks
-    closed it, after which no read looks at it again."""
+    """One review, count or withdrawal. Keep the pending message and attachments for a retry, then
+    the Inbox receipt and question keys. A replacement names its successor on the old review.
+    Once closed, that review needs no further read.
+    """
 
     kind: Kind
     number: int

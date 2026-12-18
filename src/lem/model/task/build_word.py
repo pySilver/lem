@@ -2,8 +2,8 @@
 `building`, and its stop after the plan (`plan_only`, and `plan_only_word`, which says his "go
 alone, plan only" set it) is cleared in the same write, so that a lead that reads step 3 of
 `stages/plan.md` again after a new session does not stop at the plan a second time. The journal
-keeps the stop (the move to `planned`) and his build; the build adds no key to the record
-(`docs/plans/2026-12-05-fewer-lem-commands.md`, question 3 of the talk)."""
+keeps the stop (the move to `planned`) and his build; the build adds no key to the record.
+"""
 
 from typing import TYPE_CHECKING
 

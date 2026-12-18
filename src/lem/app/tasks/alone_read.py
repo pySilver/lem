@@ -1,6 +1,5 @@
 """Whether a task runs without the owner, which `lem task show` and `lem task list` give as its
-`autonomous` (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1;
-`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1).
+`autonomous`.
 
 The rule is `model/owner/way.py`'s, read from the task's record alone. The place of the question
 of an owner's hold a write puts is `model/asks/place.py`'s (`hold_placed`).

@@ -1,4 +1,4 @@
-"""The `Git` port's first adapter: real `git`, one process for each call (the design's part 4).
+"""The `Git` port's first adapter: real `git`, one process for each call.
 
 The port's parts are classes of seven methods or fewer (`git_cli_facts.py`,
 `git_cli_changes.py`, `git_cli_removed.py`, `git_cli_refs.py`, `git_cli_acts.py`,

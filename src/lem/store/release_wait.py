@@ -1,19 +1,16 @@
-"""The hold of a release, read gone once a newer Lem runs
-(`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, criterion 8).
+"""The hold of a release, read gone once a newer Lem runs.
 
 A refusal that only a release of Lem clears (Lem's own lines make the body of a pull request too
 long) puts a `Blocked` hold with the old keys only, whose `why` opens with "waits for a release
-of Lem after VERSION:" (`model/landing/waits_for.py`), so that the release before reads it as any
-block. When the release that runs is newer than VERSION, the task reads with no hold and with a
-state entry of its status that says so. Every read of a record passes here (`task_file.read`), a
-command's and a scan's, so every command and the board see the task running on the newer Lem at
-once, and the next write of any command keeps that form, as for the release stop of an older Lem
-(`old_stop.py`). The entry takes the hold's own moment, so that each read gives the same record
-and the store reads no clock; the board's server then wakes the task's session once with
-`lem: SLUG lifted` (`board/duties/lifted.py`).
+of Lem after VERSION:" (`model/landing/waits_for.py`), so that the release before reads it as
+any block. When the release that runs is newer than VERSION, the task reads with no hold and
+with a state entry of its status that says so. `task_file.read` lifts it for commands and the
+board alike, and the next write keeps that form. The entry takes the hold's own moment, so that
+each read gives the same record and the store reads no clock; the board's server then wakes the
+task's session once with `lem: SLUG lifted` (`board/duties/lifted.py`).
 
-The rule (`lifted`) takes the running release as an argument; `read` asks `kernel/release.running`
-for it only when the record holds such a hold.
+The rule (`lifted`) takes the running release as an argument; `read` asks
+`kernel/release.running` for it only when the record holds such a hold.
 """
 
 import re

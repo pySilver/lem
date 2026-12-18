@@ -1,5 +1,5 @@
-"""The `Plannotator` port's adapter: Plannotator's own program, `plannotator`, in the main checkout,
-with the command's environment (`docs/plans/2026-12-03-plannotator-port.md`).
+"""The `Plannotator` port's adapter: Plannotator's own program, `plannotator`, in the main
+checkout, with the command's environment.
 
 The parts are in their modules: a page's open and its files (`plannotator_pages`,
 `plannotator_page`), its run and its ready line (`plannotator_process`), its end

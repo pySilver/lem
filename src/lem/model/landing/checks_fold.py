@@ -1,26 +1,19 @@
 """A command of the checks in the text of the pull request: what it gave, in words, and its last
-line whole in a closed fold (`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, criteria
-5 and 9, task 5).
+line whole in a closed fold.
 
-A command passed, failed with its exit, or failed with no exit where an end of the release before
-kept none. Its last line goes into a fold of the shape of `app/landing/pr_folds.py` (`fold`): its
-summary line, a blank line, the line in a fenced code block, a blank line and `</details>`, so
-that nothing of a long line is outside the fold and nothing of it is cut. The fence is the larger
-of three backticks, the least that CommonMark opens a fenced block with, and one more than the
-longest run of backticks in the line, which no run inside it can close (decision 6). So a
+A command passed, failed with its exit, or failed with no exit where an end of the release
+before kept none. Its last line goes into a fold of the shape of `app/landing/pr_folds.py`
+(`fold`): its summary line, a blank line, the line in a fenced code block, a blank line and
+`</details>`, so that nothing of a long line is outside the fold and nothing of it is cut. The
+fence is the larger of three backticks, the least that CommonMark opens a fenced block with, and
+one more than the longest run of backticks in the line, which no run inside it can close. So a
 `</details>`, a `**` or a fence in the line stays literal text, and the fold opens on the line
 byte for byte.
 
-Each line of a fold but a blank one starts with two spaces. Under the list item of a command the
-fold sits in that item; outside a list CommonMark reads it the same, as it takes off up to three
-spaces before a fold's tag and a fence, and before each line of a fenced block as many as before
-its fence. So no line of a command's output starts a row of the text, and none is read as a row
-of Lem's own, such as the opening of the fold of the decisions that `app/landing/merge_fold.py`
-(`placed`) looks for.
-
-The rule sits in `model` because the line of a red run since the owner's approval
-(`runs_said.py`) writes it as well as the results and the details (`app/landing/pr_results.py`,
-`pr_checks.py`)."""
+Indent each nonblank line by two spaces. CommonMark keeps the fold inside a list item and
+removes the indent inside the fence. No output can pass for Lem's own row
+(`app/landing/merge_fold.py`).
+"""
 
 import html
 import re

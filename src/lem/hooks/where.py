@@ -84,12 +84,10 @@ def checkout_here(found: raw.Event, environ: Mapping[str, str]) -> str | None:
 
 
 def task_folder(found: raw.Event, environ: Mapping[str, str]) -> str | None:
-    """The folder of the session's task in the state of its main checkout, or None for a
-    session that is no task's, whose task has no folder there, whose folder a link puts in
-    another place, whose state folder is Lem 0.3's, or, under the tests, whose folder is outside
-    the run's root (`hooks.fence`): a hook touches no file of another checkout, nor of the Lem
-    before. The task is `LEM_TASK`, else the task whose here shape runs in this session and
-    pane (`here_slug`)."""
+    """Find the task by `LEM_TASK` or the here shape of this pane (`here_slug`).
+    Return None for no task, a missing or redirected folder, Lem 0.3 state or a
+    path outside the test root (`hooks.fence`). A hook touches no other checkout.
+    """
     checkout = checkout_here(found, environ) if may_carry(environ) else None
     slug = slug_of(environ) or here_slug(checkout, environ) if checkout else None
     if checkout is None or slug is None:

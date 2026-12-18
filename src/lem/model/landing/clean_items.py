@@ -1,13 +1,12 @@
 """The backlog items a dropped or answered task's branch adds that never landed, named at its
-cleanup so that the owner can keep one (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`,
-criterion 7 and task 3).
+cleanup so that the owner can keep one.
 
 An item never landed when the branch adds it (absent at the merge base, present at the tip) and
 origin's base, at its tip as last fetched, does not hold its text at that path: an item that
 another task landed meanwhile with the same text, by a squash too, is held, and a path the base
-holds with another text is another defect of the same title, so the branch's item is named.
-With no base there, no merge base says what the branch adds, so no item is named and the line
-says why. The names are output only: the record keeps `Cleaned` as it was.
+holds with another text is another defect of the same title, so the branch's item is named. With
+no base there, no merge base says what the branch adds, so no item is named and the line says
+why. The names are output only: the record keeps `Cleaned` as it was.
 """
 
 from typing import TYPE_CHECKING

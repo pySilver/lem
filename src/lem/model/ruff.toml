@@ -1,4 +1,4 @@
-# The model's rules are pure (the design's part 2): no process, no clock, no socket, no os.
+# The model's rules are pure: no process, no clock, no socket, no os.
 # The facts and the moment come in as arguments.
 extend = "../../../pyproject.toml"
 

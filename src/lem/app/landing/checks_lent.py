@@ -1,19 +1,14 @@
 """The places lent by the runs that wait for the repository's serial lock (`checks_lend.py`), as
-the count of places reads them (`checks_place.room` and `taken`), under the hold of `load.lock`.
-
-A run that waits for the serial lock while nothing else of its run goes on lends the place of
-its run: it holds the file `lent/N.lock` in the folder of that place's count with `flock` for its
-wait, and writes into it a `Lent`. A lend is live while its file is held and the place's holder
-still holds place N, as the place's file names it: after a kill of the holder, its place's file
-goes free, the lend counts for nothing, and the run that takes the file is counted. The count of
-a kind is each held place file that no live lend gives away; a take takes the first free file of
-`1 ... places + live lends`, so a number is a file's name, and the count is the rule.
-
-Only the oldest live lend on each free serial lock can reserve a place. Those lends reserve
-in order of age, up to the number of places that active runs leave free. Their reservations
-count as held before a run in the line can start. The release before globs `places/*.lock`
-only, so it sees no lend, and counts a lent place as held: it waits longer, and never passes
-its count.
+the count of places reads them (`checks_place.room` and `taken`), under the hold of
+`load.lock`. A lend is live while its file is held and the place's holder still holds place N,
+as the place's file names it: after a kill of the holder, its place's file goes free, the lend
+counts for nothing, and the run that takes the file is counted. The count of a kind is each
+held place file that no live lend gives away; a take takes the first free file of `1... places
++ live lends`, so a number is a file's name, and the count is the rule. Only the oldest live
+lend on each free serial lock can reserve a place. Those lends reserve in order of age, up to
+the number of places that active runs leave free. Their reservations count as held before a run
+in the line can start. The release before globs `places/*.lock` only, so it sees no lend, and
+counts a lent place as held: it waits longer, and never passes its count.
 """
 
 from itertools import islice

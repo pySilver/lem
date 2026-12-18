@@ -6,13 +6,13 @@ task, which a review names as a defect's `open` item by `SLUG:PATH`, so that no 
 filed for a defect another task filed, with Jev asked or not
 (`app/landing/backlog_elsewhere.py`), each path the change deleted or moved, a move with where
 it went, with no pattern of paths, so that the reviewer sees a test that left what runs, each
-line the change removes, by file, from git alone, which the review's inputs name as a file of its
-own (`review_brief.py`, `removed`), so that the first round judges each test the change removes
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule D), the proof of the criteria on
-record (`app/landing/review_proof.py`), and each line under `## Seen, not filed` of the task's
-report that carries `under:`, a defect a builder or the polish pass saw and gave no item
-(`app/landing/jev_items.py`), so that the review files no second finding for it unless its own
-call is over the bar."""
+line the change removes, by file, from git alone, which the review's inputs name as a file of
+its own (`review_brief.py`, `removed`), so that the first round judges each test the change
+removes, the proof of the criteria on record (`app/landing/review_proof.py`), and each line
+under `## Seen, not filed` of the task's report that carries `under:`, a defect a builder or
+the polish pass saw and gave no item (`app/landing/jev_items.py`), so that the review files no
+second finding for it unless its own call is over the bar.
+"""
 
 import shlex
 from typing import TYPE_CHECKING

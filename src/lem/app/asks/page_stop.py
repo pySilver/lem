@@ -1,5 +1,4 @@
-"""Whether a page of an ask still runs, and Lem's stop of it
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac").
+"""Whether a page of an ask still runs, and Lem's stop of it.
 
 A page runs while its program runs and has printed no decision. Lem stops a page that agterm did
 not show, with its end written as Lem's stop before any answer, and every page whose wait ended

@@ -1,29 +1,15 @@
-"""The owner's feedback split in two: the part "Answers to your questions", which Lem reads by
-its form, and everything else, which is his own words for the session's read (a note on the
-text, a note on an attached file, a word to the agent).
+"""The owner's feedback split in two: "Answers to your questions", which Lem reads by its form,
+and every line outside it that Plannotator did not write, so that even an unknown part reaches
+the session as the owner's words.
 
-A page's feedback is Plannotator's export (`exportAnnotations` of `packages/ui/utils/parser.ts`,
-at the tag `v0.29.18`): a first heading `# ... Feedback`, the answers, his notes, and a closing
-`---`; with nothing in it, the one line "No changes detected.". An Inbox reply is the body
-Plannotator writes (`composeInboxReplyBody` of `packages/core/inbox-questions.ts`): a first line
-"Answered 1 question.", his words, a line on the questions still open, then the answers, then
-his notes on the messages and the files, each part under a heading of its own. The part of the
-answers is its count line, then answers, each a `### ` heading and the lines under it up to a
-blank line (`####` under a `### Your message` group of a reply); it ends at a heading of the first
-or the second level, at the closing `---`, or at a line after a blank one that starts no answer.
-The lines Plannotator writes for itself are taken out of the rest; any other line is his, so a
-part Lem does not know reads as his words, never as nothing.
+A page uses `exportAnnotations` and a reply `composeInboxReplyBody` (Plannotator `v0.29.18`).
+The answers follow a count line under `### ` headings, one level deeper under `### Your message`.
+The part ends at a higher heading, at the closing `---` or at a blank line followed by no answer.
 
-A review of several files (`plannotator annotate EXPLAINER.html page.md`, the criteria's page;
-Plannotator 0.29.29, measured on 2026-12-11 in the probe of the task
-visual-pages-for-criteria-and-questions) puts each file's part under a heading `## PATH`, after
-a line that says so: the part of the answers is `### Answers to your questions` in the part of
-the page's file, each answer a `#### ` heading, and his notes are `### ` headings. Only such an
-export, told by its first heading and that line, is read so, never an Inbox reply, whose notes on
-an attached file have the same form (`file_notes.py`). That part is read one level up, so that
-its answers read as those of a page of one file; it ends at a heading of the first three levels.
-A file's heading over a part that holds nothing else, once the answers are out, is Plannotator's
-own too, so a pick with no note on such a review leaves no words of his.
+`plannotator annotate EXPLAINER.html page.md` puts each file under `## PATH` (Plannotator
+0.29.29, measured 2026-12-11). The page's answers there read one level up, and an empty file
+heading drops. Only an export with both its heading and its notice of several files reads so,
+since an Inbox reply can look the same (`file_notes.py`).
 """
 
 import re
@@ -184,10 +170,10 @@ def parts_of(text: str) -> Parts:
 
 
 def said(text: str | None) -> str:
-    """The feedback `text` as it is, or empty when it holds nothing of his: no part of answers
-    and only the lines Plannotator writes for itself, as an export of an Approve with no pick
-    and no note may (criterion 2.1 of
-    `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`)."""
+    """The feedback `text` as it is, or empty when it holds nothing of his: no part of answers and
+    only the lines Plannotator writes for itself, as an export of an Approve with no pick and no
+    note may.
+    """
     whole = text or ""
     parts = parts_of(whole)
     return whole if parts.answers is not None or parts.rest else ""

@@ -1,13 +1,11 @@
-"""Why Lem closed a page of an ask, as `lem ask page` reports it
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 2 and its decision "A page's record keeps
-today's ends").
+"""Why Lem closed a page of an ask, as `lem ask page` reports it.
 
-The record writes `stopped` for every close of Lem's, so that a `lem ask page` of Lem 0.4.23 that
-still runs after the update ends as it did. The report, which is no record, reads the cause from
-what is on record beside that end, over the questions the page shows: a question answered, by his
-words typed in the terminal or, for an ask of Lem 0.4.23, by his reply in the Inbox, is
-`answered`; any other close (`lem ask close` of a parked or dropped task, the criteria asked again
-over the page) is `withdrawn`.
+The record writes `stopped` for every close of Lem's, so that a `lem ask page` of Lem 0.4.23
+that still runs after the update ends as it did. The report, which is no record, reads the cause
+from what is on record beside that end, over the questions the page shows: a question answered,
+by his words typed in the terminal or, for an ask of Lem 0.4.23, by his reply in the Inbox, is
+`answered`; any other close (`lem ask close` of a parked or dropped task, the criteria asked
+again over the page) is `withdrawn`.
 """
 
 from typing import TYPE_CHECKING, Literal

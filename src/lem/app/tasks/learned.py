@@ -1,7 +1,6 @@
-"""The write of `learned.md` into the old task's folder at a start again, at step 4 of "How it
-works" of `docs/plans/2026-12-14-start-again-with-what-was-learned.md`: after the intent, while
-the old worktree still holds the plan (decision 7 of that plan); step 9 carries it into the new
-task's folder with the other notes (`carry.taken`, `model/task/resume_reads.py`).
+"""The write of `learned.md` into the old task's folder at a start again, after the intent, while
+the old worktree still holds the plan; `carry.taken` brings it into the new task's folder with
+the other notes.
 
 It reads `talk.md`, `criteria.md`, `handoff.md` and each breaker's document from the old task's
 folder, the decisions and the approvals from its record, the plan from its worktree

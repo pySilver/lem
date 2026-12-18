@@ -1,9 +1,7 @@
 """The owner's answers written into an ask: the first answer of each question counts, and a second
 answer to a question answered before, or to one withdrawn, records nothing and says the answer
-on record and where it came from (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
-answer, wherever it comes from"; criterion 4). It says it once: the question keeps the Inbox
-reply of that late answer as read, and no later read says it again
-(`docs/plans/2026-12-04-answered-reply-clears.md`, criteria 1 and 2).
+on record and where it came from. It says it once: the question keeps the Inbox reply of that
+late answer as read, and no later read says it again.
 
 A question of an ask is named by its key `ASK/N`: the ask's id and the question's number in it.
 """
@@ -103,12 +101,10 @@ def recorded_of(was: Ask, done: Ask) -> tuple[Taken, ...]:
 
 
 def applied(ask: Ask, picks: tuple[Pick, ...], came: Came) -> Applied:
-    """`ask` with each pick of `picks` recorded on its open question; `came` is where the
-    picks came from, when, and the page that carried them. A pick of a question answered or
-    withdrawn before records nothing and says the answer on record once: the Inbox reply that
-    carried it is kept on that question as read (`model/asks/late.py`), so neither it nor the
-    answer on record itself, which the Inbox gives at each read of the thread, is said again
-    (`Pick.repeats`)."""
+    """Record each pick on its open question with its source. For an answer or withdrawal already
+    on record, say it once and keep the reply as read (`model/asks/late.py`), since the Inbox
+    returns it at each look (`Pick.repeats`).
+    """
     by_number = {pick.number: pick for pick in picks}
     met = late.late_of(ask, picks)
     questions = (

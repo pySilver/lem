@@ -1,30 +1,14 @@
 """The load fence: a test run of a task's agent goes through `lem fence`, which counts it.
 
-The `reach` hook runs it in its own process before each Bash call that its rule lets through
-(`PreToolUse`), in a task's session and in its subagents alike, and Lem's Codex plugin runs the
-`reach` hook the same way before each Bash call (`hooks/codex.json`). It holds a call only in a
-task's session: `LEM_TASK`, or the owner's own session while a task's shape runs there
-(`where.task_folder`), which `hooks/run` knows by the file of a here shape in Lem's home; it
-starts no Python without one of them. And it holds one only when a part of the command starts
-with an entry of `[checks] tests` (`test_runs`) of the team's file that counts for the main
-checkout, never the task's branch (`team_file`), and only on a machine that counts the places of
-its test runs (`[load] slots` of Lem's home `machine.toml`, 1 when it names none, the gate's
-`LOAD_SLOTS`), since the count holds only while each test run takes a place. With `slots = 0`
-no count holds the test runs, and a call reads no team's file and no git. The machine's load
-decides nothing here: the hook reads no load average and no `[load] start`.
+`reach` checks each Bash call it lets through, also in a subagent or a here shape
+(`where.task_folder`). With `[load] slots` at zero there is no count and no git read.
+Otherwise each run must take a place, whatever the load. Match each command part
+against `[checks] tests` of the main checkout's team file (`team_file`): a task's
+branch cannot lift the fence.
 
-On a machine that counts, each Bash call of a task's agent in a repository that uses Lem reads
-the team's file with git, by the rules of `lem settings show` (`team_file`), in the runs that
-`git_files` lists, two at the least, which take at most `git_files.GIT_WAIT` together. A read
-that git cannot answer, or that Lem refuses (origin names no default branch while another branch
-holds the file), raises, and the reach hook takes it as no fence: the call runs, and the next
-`lem` command that reads the team's settings refuses with the fault, so the hook never holds the
-command that repairs it.
-
-A held call does not start: the reach hook prints Claude Code's deny, and its reason reaches the
-agent as the call's result: one line, its own with `lem fence -- ` before each test part, which
-waits for a place of the test runs in the gate's line, behind no landing. In every other case it
-says nothing, and on any failure the reach hook takes it as nothing: the command runs.
+Refuse a match with the agent's own line and `lem fence -- ` before each test part.
+A fault, even a failed read of the team's settings, lets the call through so the
+agent can repair it. The next `lem` command that needs the settings gives the fault.
 """
 
 from lem.hooks import marker, raw, where

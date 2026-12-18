@@ -1,16 +1,14 @@
-"""The check of a split's criteria against the feature's (`docs/plans/2026-11-27-a-feature-in-
-parts.md`, "The criteria of a part"): the file must be the feature's newest approval word for
-word, each criterion's text and case and the heading it is under, on the standard track, and the
-personas read it or the read was skipped. What a part then takes of it is
-`part_carry.py`'s.
+"""The check of a split's criteria against the feature's: the file must be the feature's newest
+approval word for word, each criterion's text and case and the heading it is under, on the
+standard track, and the personas read it or the read was skipped. What a part then takes of it
+is `part_carry.py`'s.
 
 The headings the file must give, and the parts made before are read against, are
 `part_groups.py`'s: the approval's, else those a split before wrote on the feature's record,
 else the file's own. A part made before is read against its heading's wait too: a part's digest
 holds no heading (`part_carry.numbered`), so a newer approval that only adds a mark to a part
 made `shaping` would pass, and the part would start before the part his newer approval puts it
-after; a split run again refuses it, with the read that queues it
-(`docs/plans/2026-12-12-split-names-what-each-part-needs.md`, task 1).
+after; a split run again refuses it, with the read that queues it.
 """
 
 import shlex

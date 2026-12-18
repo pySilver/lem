@@ -38,12 +38,10 @@ def unread(
     acts: tuple[Act, ...],
     listed: Listed,
 ) -> bool:
-    """Whether the wake line of the task of `listed` waits in the mailbox of `opened`, the
-    session that carries it, after a try of the wait that began at `listed.waits`, the 429 it
-    waits with; False when it does not wait, when no try came after that 429, when the session
-    is in no window, or when the read fails. `shown` is the list's read of the terminal, which
-    holds the command's window only: a session it does not list is read in any window. `acts`
-    are the task's acts as the list read them."""
+    """Check the carrier's mailbox only for a try since this wait's 429. Look in any window when
+    `shown` omits the session: the list sees only its own window. Return False for no wait, try
+    or window, or a failed read.
+    """
     waits = listed.waits
     if waits is None or not tried_since(acts, opened.session, waits):
         return False

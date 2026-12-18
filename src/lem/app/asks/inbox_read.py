@@ -1,24 +1,15 @@
-"""The owner's answers to an ask in the Inbox, read from the Inbox's own record of each question by
-`MESSAGE/KEY` (`read_thread` with `format: "full"`), never from the words of a reply: so a reply
-that answers two messages, each with a Q1, binds each answer to its own message's key
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+"""The owner's answers to an ask in the Inbox, read from the Inbox's own record of each question
+by `MESSAGE/KEY` (`read_thread` with `format: "full"`), never from the words of a reply: so a
+reply that answers two messages, each with a Q1, binds each answer to its own message's key.
+Only a `sent` answer is his: a pick he has not sent yet (`picked`) answers nothing. A bad pick
+or words on a choice leave that question for the session. Skip a fault already handled in the
+same reply. A change of his requires a bare Yes or No (`model/asks/bare_answer.py`).
 
-Only a `sent` answer is his: a pick he has not sent yet (`picked`) answers nothing. A question
-the Inbox holds with no pick still waits. A pick that names no option of the question, or his
-own words for a choice question, under `Other` or with no pick, is a fault for that question
-alone, which the session reads; each fault keeps the reply that carried it. A question whose
-answer on record came from the same reply gives no fault, so a later read of the thread does not
-report again words the session took (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision
-4); his words in another reply, after an answer from a page, the terminal or an earlier reply,
-are a fault until a take read that reply for that question (`Question.late`), so they are never
-dropped with no word, and said once (`docs/plans/2026-12-04-answered-reply-clears.md`, criteria
-1 and 3). On the ask of a change of his, a pick that carries his words is such a fault too, once
-the answer has no fault of form (`model/asks/bare_answer.py`): only a bare Yes or No answers it.
 His words that ask for an explainer of the page, under `Other` or in a question's text box, are
-read before all of that: no answer and no fault, but a request for an explainer of a question that
-waits, given once (`model/asks/explain_asked.py`). On the ask of a change of his they are words
-like any other: that ask is never closed and put again, since only `lem decisions criterion`
-writes it.
+read before all of that: no answer and no fault, but a request for an explainer of a question
+that waits, given once (`model/asks/explain_asked.py`). On the ask of a change of his they are
+words like any other: that ask is never closed and put again, since only `lem decisions
+criterion` writes it.
 """
 
 from functools import reduce

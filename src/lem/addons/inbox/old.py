@@ -1,14 +1,13 @@
-"""The notes of the release before for the interview's and the criteria's holds, which this
-release no longer sends: the look keeps each that is already in the Inbox until a session of its
-task read it, and only then withdraws it (`docs/plans/2026-12-04-questions-on-plannotator.md`,
-"A wait from the release before"; `app/asks/old_notes.py`).
+"""The notes of the release before for the interview's and the criteria's holds, which this release
+no longer sends: the look keeps each that is already in the Inbox until a session of its task
+read it, and only then withdraws it (`app/asks/old_notes.py`).
 
 Before its rules, a look marks as kept each sent note whose row is such a hold of the same
 moment (`Entry.kept`, `Look.shaped`). A kept note stays while no session of its task read it,
 and goes once one did (`Look.read`), or once its task ended or has no record, as no session of
-it reads one then. After each look, each task the look saw gets the list of its kept notes in its
-folder, for `lem ask show`: a note the look withdrew leaves the list, and a task with none keeps
-no list and no read marks.
+it reads one then. After each look, each task the look saw gets the list of its kept notes in
+its folder, for `lem ask show`: a note the look withdrew leaves the list, and a task with none
+keeps no list and no read marks.
 """
 
 from typing import TYPE_CHECKING

@@ -1,20 +1,15 @@
-"""The words of Plannotator's rows: its program, its Inbox, the Inbox's address on the tailnet,
-and the skill `plannotator-visual-explainer`.
+"""The words of Plannotator's rows. Lem needs the program, its Inbox and
+`plannotator-visual-explainer` for approvals and pull requests. Only the owner's phone needs the
+tailnet address.
 
-Plannotator and its Inbox are required (the owner's ruling of 2026-12-03); the tailnet address is
-recommended, since a question goes to the Inbox with none and only the owner's phone needs it
-(criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`); the skill is required,
-since the explainer pages of the criteria, a changed criterion, a breaker and each pull request
-are made with it (the owner, 2026-12-07: "thats hard requirement for now, not optional"). The
-fixes of the program, the Inbox and the skill name the same commands as `docs/install.md`: the
-install line of Plannotator's own install script, `plannotator update`, a bare `plannotator
-inbox`, which opens the Inbox's window and turns it on (`plannotator inbox --help`, 0.29.17), and
-the one line that installs the skill for Claude Code, or for Codex in a task's session on Codex.
-The fix of the tailnet address names the Inbox's own switch, `plannotator inbox --tailscale`. An
-Inbox whose address agterm does not load (plain http to a host that is not local, as
-`plannotator.localhost` from `urlHost` in the owner's Plannotator config) still takes every
-question, so its row says so with the fix in words
-(`BLOCKED`), and fails nothing: Lem changes no file of Plannotator's.
+The fixes follow `docs/install.md` for the agent of the task's session. A bare `plannotator
+inbox` opens the window and turns the Inbox on (`plannotator inbox --help`, 0.29.17).
+`plannotator inbox --tailscale` gives it a tailnet address.
+
+An address agterm cannot load, such as plain HTTP to a host that is not local
+(`plannotator.localhost` from `urlHost` in the owner's Plannotator config), still takes every
+question. Give the fix in words (`BLOCKED`), fail nothing and leave Plannotator's files to the
+owner.
 """
 
 from lem.adapters.claude_skill import EXPLAINER

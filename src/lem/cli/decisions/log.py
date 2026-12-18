@@ -1,39 +1,15 @@
-"""`lem decisions log`: log one decision taken without the owner.
+"""`lem decisions log`: record a choice and why it held.
 
-    lem decisions log SLUG --what W --chose C --why Y --by LEVEL ...
-    lem decisions log SLUG --by experts --experts FOLDER --chose C --why Y ...
+Keep the options, each level's answer and each persona's vote by family. A personas' pick needs
+two votes for it or more. A dialectic, an expert pick or an unsettled choice carries its case
+and cause. Take the experts' question, options and answers from the brief's record so the choice
+matches the question they read.
 
-`--why` holds the gate's cite, `--said` what the personas answered. `--option` is each option the
-decision had, "LABEL: what the person sees after it", `--vote` each persona's answer, "PERSONA,
-FAMILY=OPTION", one for each model family, and `--level` what each level that ran answered,
-"NAME=ANSWER". `--by personas` takes two votes or more, each for the option `--chose` names;
-`--unsettled` goes with `--by lead`. `owner` is a word of the owner's: his help on breaker N
-(`--breaker N`, which settles it, with his words in `--words`), or a word nobody asked for;
-`lem` one that Lem took before the task had a lead, or one the session took in a task that runs
-without the owner, from the project's settings and notes, which goes into the text of a pull
-request on record at once. An important decision, `--by dialectic`,
-`--by experts` or `--unsettled`, carries its story: `--case`, `--case-was` and `--cause`, which
-any other decision may carry too. `--chart FILE` is one mermaid chart, its flowchart texts in
-double quotes. `--experts FOLDER`, with `--by experts`, is
-the folder of this task's question that `lem experts brief --task SLUG` printed: the decision
-takes its question and options from that record, and keeps each answer with the model family of
-the agent that gave it; `--what` and `--option` may be left out then, and given they must be the
-record's.
-
-`--by owner` takes the proof of his word (`cli/owner_word.py`;
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 7):
-`--typed SENTENCE`, one whole sentence of a message he typed in this session, or `--reply ID`,
-his reply whose pick is `--chose`: with `--breaker`, on Lem's question of the breaker in the
-Inbox, given after the breaker stopped the task; with no `--breaker`, on the message of an ask of
-the task in its Inbox thread, given after the Inbox took that ask (`app/owner/asked_reply.py`),
-where a whole sentence of the note on his answer proves `--chose` too (his Yes to the criteria
-with the note "One pull request" proves `--chose "one pull request"`).
-A sentence he typed with no `--breaker` counts at any time in the session. `--task-session` marks a
-decision of the interview (`stages/interview.md`, step 2): only the session that holds the task
-proves it, and a sentence typed in a session of no task is refused with `owner-word-no-task`
-(`docs/plans/2026-12-17-codex-here-interview.md`, task 2). Lem does not read
-whether his sentence means `--chose`: the decision keeps his whole message beside it, and the
-pull request's list of decisions shows both.
+`--by owner` needs his sentence or Inbox reply (`cli/owner_word.py`). His help settles the named
+breaker and must come after its stop. Otherwise his typed sentence can come at any time, or his
+pick or note can answer an ask in the task's thread. For `--task-session` only the session that
+holds the task counts. Lem keeps his whole message beside the choice for the pull request since
+it cannot tell whether his words mean that choice.
 """
 
 import os

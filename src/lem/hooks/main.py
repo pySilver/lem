@@ -1,24 +1,13 @@
 """The command `lem-hook SELECTOR`: the plugin's hooks, on the standard library only.
 
-    corrections      UserPromptSubmit: the owner's message for the correction queue
-    serve            SessionStart (startup, resume): the board server's start, detached
-    session-start    SessionStart (every source): the task's session on record, the plugin's
-                     folder for the session's commands, the older app's line, the other `lem`,
-                     and the lines of an open that a new conversation of the pane takes off
-    precompact       PreCompact: the form of a task's compaction summary
-    stop             Stop, async: the waiting mark of an open page
-    reach            PreToolUse (Bash and the edit tools): what an agent of a task's session
-                     may reach, and the load fence of its test runs, in one process
-
 `hooks/run` starts it with the hook's event on stdin, and passes its output on only when it
 exited 0: a hook that fails never fails the session, and says nothing but for `reach`, whose
 fault `hooks/run` answers with its own text match and warning. A selector's module is
 imported only when it runs. Every selector runs its own work whatever the version of the plugin
 the agent loaded (`CLAUDE_PLUGIN_ROOT` in Claude Code, `PLUGIN_ROOT` in Codex, whose hooks set
 `LEM_AGENT=codex`), as on Lem's own build of `main` (`switch.py`): a new release stops no live
-session (the plan live-sessions-take-a-new-release-without-a-stop, task 1). Only `session-start`
-reads the versions, and says the older app's line (`versions.older_app`) when this app is behind
-the plugin and is no build of `main`.
+session. Only `session-start` reads the versions, and says the older app's line
+(`versions.older_app`) when this app is behind the plugin and is no build of `main`.
 """
 
 import importlib

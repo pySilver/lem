@@ -1,7 +1,6 @@
-"""The records of a split (`lem task split`): the feature queued after all of its parts, its
-turn going to its lead, and one record for each part, an ordinary task on the standard track
-whose criteria are approved and read (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The order
-of the parts").
+"""The records of a split (`lem task split`): the feature queued after all of its parts, its turn
+going to its lead, and one record for each part, an ordinary task on the standard track whose
+criteria are approved and read.
 
 The feature's `then` is `lead`, so its turn starts its end and not a second interview
 (`model/task/queue.py started_in`); a part's record is `part_record.py`'s. A split run again

@@ -1,6 +1,6 @@
 """The owner's notes as `lem proposals list` gives them to the next retro: the import first, then
-each proposal's notes from its item (the plan of 2026-12-05, task 6, and decision 13), and a
-refuted proposal's notes from the store of those with no item (`refuted_notes.py`).
+each proposal's notes from its item, and a refuted proposal's notes from the store of those with
+no item (`refuted_notes.py`).
 
 The import reads the told threads through the Inbox of the command's checkout only when a told
 send has an undecided item, so a list with nothing told calls no program. An Inbox that does not

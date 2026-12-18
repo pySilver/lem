@@ -1,5 +1,4 @@
-"""`Ports`: the six ports a use case takes as its first argument, built at call time (the
-design's part 4).
+"""`Ports`: the six ports a use case takes as its first argument, built at call time.
 
 A test builds `Ports` from its fakes (`tests/fakes`), or replaces one port of the bound set
 (`dataclasses.replace`). The app binds each port to its first adapter with `bound`: the module

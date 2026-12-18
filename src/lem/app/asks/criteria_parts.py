@@ -9,7 +9,7 @@ file copies it as it copies one of `criteria.md`. Its cards have their form and 
 this text doubts (`model/asks/criteria_needs.py`); while a grilling read this text and a reader of
 it did not fail, it needs the code check's line, and an obstacle card for each obstacle that line
 names (`model/asks/verdict_needs.py`); unless the criteria are the fast track's one criterion, a
-line, which takes no card (criterion 11 of the plan, `criteria_draft.page_of`). Every fault refuses
+line, which takes no card (`criteria_draft.page_of`). Every fault refuses
 the ask before anything is written. The parts are checked for a fence left open as the criteria are,
 since a fence that never closes would cover what comes after it.
 """

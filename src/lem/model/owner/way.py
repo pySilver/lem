@@ -1,5 +1,5 @@
 """The way a task runs: with the owner, or without him from its open. Two facts read from the
-task's record (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1).
+task's record.
 
 The key `--auto` or a night's open writes `Task.autonomous` with `mode` `alone` beside it, and
 nothing changes either after that. So `autonomous` holds for such a task and for a task of Lem

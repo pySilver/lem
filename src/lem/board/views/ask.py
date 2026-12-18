@@ -21,14 +21,9 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Ask:
-    """What a page asks of the workspace: who asks, at what minute, at which version, the
-    place, Lem's home, git's facts of the tasks' branches (None when git is not asked), the
-    terminal's list of sessions by task (None when it was not asked), and the
-    branch facts the board server keeps by task (None when it keeps none): a task kept there is
-    not read again, and every other task's branch is read from git, its tip once; the
-    backlog the board server keeps between its pages (None reads it now); and the lines of an
-    open that wait, oldest first, as the board server judged them (`pages/heard.py`; none for a
-    page drawn with no server).
+    """The page's viewer, minute, version and workspace facts. Reuse the server's backlog and
+    branch reads, asking git once per missing tip. Keep unasked sources distinct from empty
+    answers and the server's waiting lines oldest first (`pages/heard.py`).
     """
 
     viewer: Viewer

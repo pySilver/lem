@@ -14,8 +14,8 @@ if TYPE_CHECKING:
 
     from lem.model.landing.items import Defect
 
-# The longest file name an item gets from its title, before `.md` (`SLUG_AT` on `main`): a guess
-# of 2026-11-16, not a measurement, long enough for a title of a dozen words.
+# The longest file name an item gets from its title, before `.md` (`SLUG_AT` on `main`): a guess,
+# not a measurement, long enough for a title of a dozen words.
 SLUG_AT = 80
 # The paragraph of an item filed over the bar for a defect whose open item says `worth: no`:
 # the old item stays as it is, and the new one names it (`NOW_OVER` on `main`).

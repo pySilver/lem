@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from lem.app.sessions.here import Here
 
 # How long `--quiet FILE` waits with no change of FILE before it ends: 45 minutes, the guard's
-# number for a session with no sign of work (the owner's, 2026-11-22), as a guess for a talk.
+# number for a session with no sign of work, as a guess for a talk.
 QUIET_SECONDS = 2700
 
 

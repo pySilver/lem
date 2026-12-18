@@ -1,25 +1,16 @@
-"""The size of the pull request's body before each send of it
-(`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criterion 6 and decision 4;
-`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, criterion 4;
-`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2): GitHub refuses a body over
-65,536 characters, and a send it refuses leaves nothing, so a body over the limit is refused
-before the send, never cut. The refusal gives the body's size, the limit, its largest part, each
-part named where it is made, and what to cut: at the proposal the head, the results, the lines
-of the criteria's tests the base broke, the fold of the repairs' lists, the fold of the files
-that lost a test and each fold of the decisions (`pr_text.parts`); at the merge's edit the
-text on GitHub and the merge's lines (`merge_text.fits`).
-
-The text on GitHub is the larger part of an edit when the owner wrote long words there, or when
-an earlier release of Lem wrote the body whole. No proposal is due on an open pull request
+"""The size of the pull request's body before each send of it: GitHub refuses a body over 65,536
+characters, and a send it refuses leaves nothing, so a body over the limit is refused before
+the send, never cut. The refusal gives the body's size, the limit, its largest part, each part
+named where it is made, and what to cut: at the proposal the head, the results, the lines of
+the criteria's tests the base broke, the fold of the repairs' lists, the fold of the files that
+lost a test and each fold of the decisions (`pr_text.parts`); at the merge's edit the text on
+GitHub and the merge's lines (`merge_text.fits`). No proposal is due on an open pull request
 (`phases.opened`) nor after the merge (`phases.after`), so no step of Lem's replaces that body:
-the owner shortens the text on GitHub. Then the merge review, the board at its look at GitHub
-(`board/duties/text.py`) or, after the merge, `lem land merged` tries the edit again.
-
-Lem's own lines over the limit by themselves are a defect that only a release of Lem clears: at
-the proposal the body printed with no decisions of the build's notes (`ours_refusal`), at the
-merge's edit the merge's lines alone, each with its line break (`ours`). The caller then puts the
-hold of a release on the task (`held`) and refuses as here, with a fix that says the task waits
-for a release of Lem, the owner's word.
+the owner shortens the text on GitHub. Lem's own lines over the limit by themselves are a
+defect that only a release of Lem clears: at the proposal the body printed with no decisions of
+the build's notes (`ours_refusal`), at the merge's edit the merge's lines alone, each with its
+line break (`ours`). The caller then puts the hold of a release on the task (`held`) and
+refuses as here, with a fix that says the task waits for a release of Lem, the owner's word.
 """
 
 from collections import Counter
@@ -103,7 +94,8 @@ def said(body: str, parts: tuple[Part, ...]) -> str:
 def ours(body: str, wanted: tuple[str, ...]) -> int:
     """The size of the merge's lines in the newer `body`: each line of `wanted`
     (`merge_notes.wanted`) that the body holds, those already on GitHub and those the edit
-    adds, with the line break each needs (decision 10 of the plan's talk)."""
+    adds, with the line break each needs.
+    """
     left = Counter(body.splitlines())
     size = 0
     for line in wanted:

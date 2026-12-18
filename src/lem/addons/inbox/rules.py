@@ -1,19 +1,14 @@
-"""What to send, keep, forget, retry, recover or withdraw on one look.
+"""What one look sends, keeps, forgets, retries, recovers or withdraws.
 
-A wait goes to the owner's Inbox, whenever the Inbox runs, one look after it began (its row's
-`since`): at the Mac he often answers in the session within seconds. A row whose `since` is older
-than its wait (a merge, a task queued after a dropped one, the note of a task with no session),
-or after the look's moment, goes at once. A question whose session no longer runs the task is
-kept until a live session runs, so the look reads its thread and wakes that session before it
-replaces the question (`replies.py`); a review stop keeps its round's question through session
-changes. A note of the release before is kept until a session of its task read it (`old.act`).
+Wait one look before sending: the owner often answers at the Mac within seconds. Send at once if
+`since` predates the wait or lies in the future. Keep a question through a gap in sessions so
+the next live session hears his reply before replacement (`replies.py`). Keep a review stop's
+question for its round and an older note until the session reads it.
 
-A plan's wait whose summary changed is a new message. A pending plan message whose wait changed,
-or a review stop's whose wait changed or ended, is sent again with its first payload and key, as
-the Inbox may hold it with its receipt lost, then withdrawn (`Act.recover`); any other pending
-message whose wait changed is forgotten. A question that the owner's unsent pick keeps on a wait
-that still stands (`stands`, `unsent.py`) is kept while the look's wait of its key equals
-`Entry.held`; any other wait withdraws it.
+A changed plan summary is a new message. Recover a pending plan on a changed wait or a pending
+stop on a changed or ended wait with its original payload and key before withdrawal: only the
+receipt may be lost. Forget other pending messages on a changed wait. Keep a question held by an
+unsent pick only while the wait matches `Entry.held`.
 """
 
 from datetime import timedelta

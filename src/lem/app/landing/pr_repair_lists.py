@@ -1,11 +1,10 @@
-"""The part of the pull request that lists each repair's places
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criterion 2, rule C and task 3), in two
+"""The part of the pull request that lists each repair's places, in two
 places: one line for each block of a repair's list in the messages of the branch's commits
 (`Facts.repairs`, `model/landing/repair_list.py`), its rule, its search and its places.
 
 The body holds the lines in a closed fold, one of the body's parts (`pr_text.parts`), so a body
 over GitHub's limit names it (`pr_size.py`); the details, which the merge agent reads, hold the
-same lines under a heading of their own. A branch with no block has neither (criterion 5).
+same lines under a heading of their own. A branch with no block has neither.
 """
 
 import re

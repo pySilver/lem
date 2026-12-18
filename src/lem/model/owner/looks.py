@@ -27,13 +27,10 @@ type Kind = Literal[
 
 
 class Session(Frozen, frozen=True, kw_only=True):
-    """The task's newest session: whether its pane has its agent, when it opened, whether
-    it left the newest wake-up unanswered, whether its newest turn runs, and its signs of work
-    as `lem session list` reads them (whether they read, its newest sign, a shell command that
-    runs, and the moment its newest turn ended, None while it runs or when not known); and,
-    while it waits for the plan limit, since when (the 429 its pane entered the wait with) and
-    the next try of the wait, both None when it does not wait, and the session's name while the
-    wake line of that wait waits unread in its mailbox (`wake_unread_in`), else None."""
+    """The newest session and its signs of work. Keep the 429 and next try while it waits for the
+    plan limit, and `wake_unread_in` while the wake line waits in its mailbox, so the board can
+    tell a wait from a missed wake.
+    """
 
     live: bool
     since: Moment
@@ -86,12 +83,10 @@ class Look(Frozen, frozen=True, kw_only=True):
 
 
 class Row(Frozen, frozen=True, kw_only=True):
-    """One thing that waits for the owner: its kind, its key (the board's, the pushes' and the
-    Inbox's), its task, and since when (the moment its wait began, which the Inbox takes); the
-    moment the newest question of its wait reached him, `asked`, when it is later (`waited`);
-    then the facts of its kind (a stop's `stalled` that no stop was logged, but a due step of
-    the session's did not start, with that step, `step`, when the record names it; a merge's
-    `approval` why the owner's approval on record does not stand now, by the one rule)."""
+    """One wait by its shared key and the moment it began. Keep the newest question distinct from
+    that start. A stalled row can name its due step and a merge row can say why approval no
+    longer stands.
+    """
 
     kind: Kind
     key: str

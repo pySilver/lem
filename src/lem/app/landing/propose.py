@@ -1,22 +1,18 @@
 """`lem land propose`: the pull request's text, the push of the tip and the pull request
-(`landing.md` C, row 7; E, "Push recorded first"; `stages/land.md` step 6).
-
-The gates come first, each a refusal before anything is written or pushed, then Jev's one read
-of each finding called under the bar, which may stop the step once, then the refusal of a body
-over GitHub's limit (`pr_size.py`), which first puts the hold of a release on the task when the
-body printed with no decisions of the build's notes is over the limit still: Lem's own lines,
-which only a newer Lem makes shorter (`model/landing/waits_for.released`); then the body, and
-the details the merge agent reads beside it (`pr_text.details`), are each published at a path of
-their own, the push carries a lease on Lem's last push and is recorded before the forge's call,
-and the forge's pull request is the task's own, edited, or a new one.
-A run cut off anywhere finds what it did in git and on the forge. A feature's text lists its
-parts (`model/landing/feature_said.py`). The proposal alone asks git whether the tip the owner
-approved merges onto origin's base as the tip now (`propose_onto.py`), which carries his
-approval over a clean rebase. A tip with no explainer page or no picture of the landing's round
-is refused first, and the picture goes on the pull request after its update and before the
-proposal's record (`propose_picture.py`). The board server's run at the front of the merge line
-judges the proposal before the push (`front_judge.py`), and pushes nothing for one that does not
-keep the authority of its run.
+(`stages/land.md` step 6). The gates come
+first, each a refusal before anything is written or pushed, then Jev's one read of each finding
+called under the bar, which may stop the step once, then the refusal of a body over GitHub's
+limit (`pr_size.py`), which first puts the hold of a release on the task when the body printed
+with no decisions of the build's notes is over the limit still: Lem's own lines, which only a
+newer Lem makes shorter (`model/landing/waits_for.released`); then the body, and the details
+the merge agent reads beside it (`pr_text.details`), are each published at a path of their own,
+the push carries a lease on Lem's last push and is recorded before the forge's call, and the
+forge's pull request is the task's own, edited, or a new one. A run cut off anywhere finds what
+it did in git and on the forge. A tip with no explainer page or no picture of the landing's
+round is refused first, and the picture goes on the pull request after its update and before
+the proposal's record (`propose_picture.py`). The board server's run at the front of the merge
+line judges the proposal before the push (`front_judge.py`), and pushes nothing for one that
+does not keep the authority of its run.
 """
 
 from dataclasses import replace as with_record

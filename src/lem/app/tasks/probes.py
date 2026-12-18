@@ -1,24 +1,14 @@
 """`lem probe add`: a second copy of the repository for a task's session, as a detached worktree
-`SLUG.probe-N` beside the task's own under `.lem/worktrees/`, never a clone in the task's folder.
-
-A slug holds no dot, so no task can have a probe's name, as `SLUG.red-*` of the criteria's
-check (`app/landing/checks_red_places.py`); N is one more than the highest probe of the task that
-stands, and the folder is claimed by its creation, so two adds at once take two names. The probe
-is detached: it makes no branch, so the cleanup's deletion of the task's branch never meets it.
-It stands at the commit asked for, else at the HEAD of the task's worktree when it is there,
-else at origin's base of the task (`bases.chosen`). Then `checks.setup` runs in it, its log
-`probe-N-setup.log` in the task's folder, never over the task's own `setup.log`.
-
-A task that ended is refused: its cleanup ran or comes next, and gives its stored result on a
-later call without a sweep, so a probe made then would have nobody to remove it. The add takes no
-lock against the cleanup; it reads the task again right after git made the probe, before the
-setup, and when the task ended meanwhile, it removes the probe by its name (`probes_gone.py`) and
-refuses. Every end of a task is on its record before the cleanup's sweep, so the second read sees
-each end whose sweep could have missed the probe. A removal that fails there is named in the
-refusal with git's words.
-
-Git runs through the git adapter's own shell: the `Git` port has no detached worktree yet (a
-stand-in, as `app/landing/checks_git.py`).
+`SLUG.probe-N` beside the task's own under `.lem/worktrees/`, never a clone in the task's
+folder. The probe is detached: it makes no branch, so the cleanup's deletion of the task's
+branch never meets it. It stands at the commit asked for, else at the HEAD of the task's
+worktree when it is there, else at origin's base of the task (`bases.chosen`). Then
+`checks.setup` runs in it, its log `probe-N-setup.log` in the task's folder, never over the
+task's own `setup.log`. The add takes no lock against the cleanup; it reads the task again
+right after git made the probe, before the setup, and when the task ended meanwhile, it removes
+the probe by its name (`probes_gone.py`) and refuses. Every end of a task is on its record
+before the cleanup's sweep, so the second read sees each end whose sweep could have missed the
+probe. A removal that fails there is named in the refusal with git's words.
 """
 
 import itertools

@@ -1,17 +1,17 @@
-"""The lines that open the owner's Inbox merge question on a second look (criterion 6 of
-`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, decisions 16 and 20).
+"""The lines that open the owner's Inbox merge question on a second look.
 
-The opener reads the page that goes, never the look alone: the page's end names the look it opens
-with (`Page.since`, the folder of that look under `explainer/looks/`), so the opener names that
-look's day, in the time zone the machine runs in, and its short commit, also when one tip has two
-looks on two bases. A page with no such look (a first look, a look whose commit is no longer in the
-repository) gives no opener, and a message that does not attach the page gives none either: when
-the Inbox refuses the page, the message goes again without it and without its opener
-(`refused.without`, `unopened`).
+The opener reads the page that goes, never the look alone: the page's end names the look it
+opens with (`Page.since`, the folder of that look under `explainer/looks/`), so the opener names
+that look's day, in the time zone the machine runs in, and its short commit, also when one tip
+has two looks on two bases. A page with no such look (a first look, a look whose commit is no
+longer in the repository) gives no opener, and a message that does not attach the page gives
+none either: when the Inbox refuses the page, the message goes again without it and without its
+opener (`refused.without`, `unopened`).
 
-When the proposal the question names says his earlier merge does not stand (`Proposed.owner_merge`
-with `state` `ended`, the judgment `propose` recorded and the pull request's head says), the line
-after the opener says so with its why and no commit, with or without the page.
+When the proposal the question names says his earlier merge does not stand
+(`Proposed.owner_merge` with `state` `ended`, the judgment `propose` recorded and the pull
+request's head says), the line after the opener says so with its why and no commit, with or
+without the page.
 """
 
 import re

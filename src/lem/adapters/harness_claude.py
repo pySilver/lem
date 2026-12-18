@@ -1,26 +1,11 @@
-"""The `Harness` port on Claude Code (the design's part 4).
+"""The `Harness` port on Claude Code. `claude_launch` gives `--plugin-dir` when the project loads
+no install, and always on `main` where `current` names the build and `LEM_PLUGIN_COMMIT`
+records it. Use Homebrew's `opt` link where it holds the release so hooks and standing texts
+survive removal of the old keg.
 
-`launch` gives the line a login shell runs to start a task's session (`claude_launch`), with
-`--plugin-dir` only where the project loads no installed plugin of Lem (`plugin_folder`,
-`claude_plugin`), and `plugin_release` the release of the plugin that session loads. On a Mac
-that runs Lem's own build of `main`, `--plugin-dir` names its link `current` whatever the project
-installs, and the line names the build's commit in `LEM_PLUGIN_COMMIT` (`main_plugin`). BRIEF is
-the task's `session.md`, whose folder names the task. The line names the file of the standing
-texts of the running Lem's root in Lem's home folder (`claude_texts`), which the launch writes
-when it is not there. Off `main`, `--plugin-dir` and the root the texts name are the app's root
-through Homebrew's `opt` link when that link holds it (`paths.lasting`): an upgrade moves the
-link and removes the keg the session started from, and the session's hooks, and each file of Lem
-it reads later, follow the link to the new release.
-
-A transcript counts for a task by the rule of the design's part 3: read across every task's
-`sessions.jsonl`, each path once, by its first prompt, and by the line's task when the prompt
-names none, so that a fork logged under another task counts for the task its first prompt
-names (`claude_transcript`). A task that ended keeps its `sessions.jsonl`, so its forks still
-count. `transcripts_by_task` gives that rule's answer for every task at once, and `transcripts`
-one task's, both from the workspace's map in this process, which reads again only the files whose
-stamps moved (`claude_task_map`). The signs of one transcript read its process fresh at each read,
-and its end and its subagents' ends again whenever their stamps moved (`claude_signs`,
-`claude_tail`); the tokens read every reply once (`claude_tokens`).
+`claude_task_map` reads each transcript once across tasks. Count a fork for the task its first
+prompt names, else for the task of its `sessions.jsonl` line. Read the process anew at each
+check and the transcript ends when their stamps move (`claude_signs`, `claude_tail`).
 """
 
 import shutil

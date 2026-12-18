@@ -1,14 +1,12 @@
-"""The chart on record of the criterion that a change of the owner's help names (task 1 of
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criterion 3; decision 13 of
-its record).
+"""The chart on record of the criterion that a change of the owner's help names.
 
 A criterion's chart is no part of its text (`model/criteria/digest.py`): the newest approval
 keeps it beside the criterion, and a change names neither. A change names its criterion by its
 number as the criteria stand after every earlier change of that approval
 (`model/decisions/applied.py`), so the number is mapped back to the approved one through each
 earlier change, the newest first: a criterion added before it moves it one down, and one removed
-before it moves it one up. A criterion that a change added has no chart on record, and neither has
-the change that adds one.
+before it moves it one up. A criterion that a change added has no chart on record, and neither
+has the change that adds one.
 """
 
 from functools import reduce

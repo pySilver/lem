@@ -1,10 +1,9 @@
-"""Where a split takes a feature (`lem task split`;
-`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 1): before its build. That is while it
-is shaping, after the owner's yes to criteria with part headings; while it is building with no
-plan on record, the lead's split of a plan that needs more than seven tasks; and at his build of
-a plan he read, a plan of the whole asked as "plan only". While that stop stands (`plan_only`,
-which his build clears in `build_word.built`), the split refuses at every status: a "plan only"
-ask gets one plan of the whole before any part starts.
+"""Where a split takes a feature (`lem task split`): before its build. That is while it is shaping,
+after the owner's yes to criteria with part headings; while it is building with no plan on
+record, the lead's split of a plan that needs more than seven tasks; and at his build of a plan
+he read, a plan of the whole asked as "plan only". While that stop stands (`plan_only`, which
+his build clears in `build_word.built`), the split refuses at every status: a "plan only" ask
+gets one plan of the whole before any part starts.
 """
 
 from typing import TYPE_CHECKING

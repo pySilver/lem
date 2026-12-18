@@ -1,11 +1,11 @@
-"""Jev's read of whether a finding is the same defect as an item of the backlog
-(`land.alike_named` and `land.check_alike` on `main`): the items it names, and what `file`
-refuses when it names one for a defect about to get a file of its own.
+"""Jev's read of whether a finding is the same defect as an item of the backlog (`land.alike_named`
+and `land.check_alike` on `main`): the items it names, and what `file` refuses when it names one
+for a defect about to get a file of its own.
 
 A finding is kept by a digest of its `where`, title and run (`land.finding_key`), so that two
 runs of one place and title are two findings, and Jev is never asked twice about one: a text
-read twice moved by up to 0.11 (jev-advice.md of task backlog-refuted-items-and-jev,
-2026-11-23), so a second ask could name an item the first did not.
+read twice moved by up to 0.11 (jev-advice.md, 2026-11-23), so a second ask could name an item
+the first did not.
 """
 
 import hashlib
@@ -16,12 +16,11 @@ from lem.kernel.errors import Refusal
 from lem.model.landing.items import BacklogItem, Defect, paragraphs
 from lem.records.base import Frozen
 
-# The score at or over which an item is named to the agent: a guess (2026-11-23), so that a weak
-# match never reaches the agent's three, not measured on findings, of which no labeled sample
-# exists (`SAME_AT` on `main`).
+# The score at or over which an item is named to the agent: a guess, so that a weak match never
+# reaches the agent's three, not measured on findings, of which no labeled sample exists
+# (`SAME_AT` on `main`).
 SAME_AT = 0.5
-# The most items named for one finding: the agent reads each (criterion 8 of task
-# backlog-refuted-items-and-jev, 2026-11-23).
+# Limit the matches for one finding since the agent reads each.
 ALIKE_MOST = 3
 # The characters kept in a finding's digest.
 KEY_LENGTH = 16

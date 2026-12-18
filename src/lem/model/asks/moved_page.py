@@ -1,6 +1,4 @@
-"""A page over the session whose questions a move took to the Inbox (`moved.py`;
-`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, case b of question 1 of the
-plan talk).
+"""A page over the session whose questions a move took to the Inbox (`moved.py`).
 
 The receipt's write of a moved ask marks each page of the asks it carries `stopped`, before Lem
 stops its program. When the owner answered on the page just before that write, the page printed

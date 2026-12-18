@@ -1,19 +1,15 @@
 """The board server's look at the panes that wait for the plan limit, in every workspace on its
-list (`app/sessions/limit_step.py`), and the look at one pane once more just before its line.
-
-A pane is the session that carries a task (`log.carrier`: never a here session of the owner's
+list (`app/sessions/limit_step.py`), and the look at one pane once more just before its line. A
+pane is the session that carries a task (`log.carrier`: never a here session of the owner's
 that the shape let go) and lives in any open window of this Mac's own sessions, as
-`Terminal.everywhere` reads them, in any status of the task; it lives by the program in the pane
-its open names (`seen.side_of`), the left one unless it is the owner's own session of a here
-shape, whose split pane on the right is read in the command's window. Its newest turn comes from
-the task's transcripts whose Claude Code session started in that session, read from their ends
-(`signs.combined`); the map from a transcript to its task is made once for each workspace with
-such a pane (`Harness.transcripts_by_task`), never once for each task. The look gives each pane
-of the record, and each other pane whose newest turn is the 429: a pane of the record whose
-session no longer carries its task is gone, and so is one of a checkout that left the list; one
-of a checkout on the list whose ports did not bind is not looked at, and stays as it is. For a
-pane whose turn ended well after its own try, it reads the model of the newest reply after that
-try in its own transcripts.
+`Terminal.everywhere` reads them, in any status of the task; it lives by the program in the
+pane its open names (`seen.side_of`), the left one unless it is the owner's own session of a
+here shape, whose split pane on the right is read in the command's window. The look gives each
+pane of the record, and each other pane whose newest turn is the 429: a pane of the record
+whose session no longer carries its task is gone, and so is one of a checkout that left the
+list; one of a checkout on the list whose ports did not bind is not looked at, and stays as it
+is. For a pane whose turn ended well after its own try, it reads the model of the newest reply
+after that try in its own transcripts.
 """
 
 from dataclasses import dataclass

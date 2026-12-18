@@ -73,15 +73,11 @@ class Message(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Entry(msgspec.Struct, frozen=True, kw_only=True):
-    """One record of a transcript: its type, time and message, whether it is meta, a
-    subagent's (a sidechain), or a compaction's summary, and, for a reply Claude Code wrote in
-    place of the model's, the API error it stands for.
-
-    The error's keys are read as any value, so that a form of them Lem does not know drops no
-    record: Claude Code writes `isApiErrorMessage` true, `error` as a word (`rate_limit`,
-    `server_error`) and `apiErrorStatus` as a number, and no other form (129, 126 and 110 such
-    keys, all on `assistant` records, over the 600 newest transcripts of the owner's Mac,
-    2026-12-11)."""
+    """One transcript record. Accept any value for API error keys so an unfamiliar form loses no
+    record. Claude Code wrote `isApiErrorMessage`, `error` and `apiErrorStatus` only on
+    `assistant` records (129, 126 and 110 keys in the owner's 600 newest transcripts,
+    2026-12-11).
+    """
 
     kind: str = msgspec.field(default="", name="type")
     timestamp: str | None = None

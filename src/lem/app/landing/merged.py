@@ -1,6 +1,5 @@
 """`lem land merged`: the bookkeeping after the forge merged or ended the pull request, and the
-task `landed` (`landing.md` B, `merged`; E, "Forge took the call, not merged yet", "Merge taken,
-text not updated", "Closed on GitHub", "Base checkout cannot follow").
+task `landed`.
 
 A merge someone made on GitHub, or the queue that took Lem's call, is written down first, as the
 forge shows it; a request closed with no merge drops the task. Then the line of a merge on a

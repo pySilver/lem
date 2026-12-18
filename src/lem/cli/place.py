@@ -3,8 +3,7 @@
 One option of the root, so that a builder in another folder runs `lem --repo WORKTREE NOUN ...`
 under the one permission rule `Bash(lem *)`, where `cd WORKTREE && lem ...` would need another.
 This module gives the starting folder only: which checkout is the main one, and where its
-`.lem/` is, is the job of the steps that read the workspace
-(`docs/plans/2026-11-25-lem-built-again/notes/tree.md`).
+`.lem/` is, is the job of the steps that read the workspace.
 """
 
 from pathlib import Path

@@ -1,13 +1,13 @@
-"""The parts of a feature as its landing sees them (`docs/plans/2026-11-27-a-feature-in-parts.md`,
-"The end"): each task that the feature's `Task.after` names and whose `Task.part_of` names the
-feature, as its record reads now, and, while the feature's pull request is open, each open pull
-request on the forge whose base is the feature's branch.
+"""The parts of a feature as its landing sees them: each task that the feature's `Task.after`
+names and whose `Task.part_of` names the feature, as its record reads now, and, while the
+feature's pull request is open, each open pull request on the forge whose base is the feature's
+branch.
 
 A feature's `after` holds every part (`lem task open --part-of` puts it there, and the owner's
-word that starts a feature keeps it), so a decision about one task reads only that task and those
-it names (decision 30): a task whose `after` is empty reads nothing more, and the forge is not
-asked. A part has no parts of its own. A named record that does not read is passed over while no
-other named record is a part; once one is, it is kept in `Feature.unread`, since it may be a part
+word that starts a feature keeps it), so a decision about one task reads only that task and
+those it names: a task whose `after` is empty reads nothing more, and the forge is not asked. A
+part has no parts of its own. A named record that does not read is passed over while no other
+named record is a part; once one is, it is kept in `Feature.unread`, since it may be a part
 that has not ended.
 """
 

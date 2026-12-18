@@ -1,13 +1,11 @@
-"""A page of an ask shown over the task's session at the Mac, and taken down at its end
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac" and "The waiting
-mark"; criteria 3 and 12).
+"""A page of an ask shown over the task's session at the Mac, and taken down at its end.
 
-The page opens in the session's agterm overlay with no focus taken, and the session is marked as
-waiting for the owner; the page's small file under the session's agterm id tells the Stop hook
-to keep that mark while the page's program runs (`hooks/page_mark.py`). An overlay agterm does not
-open (its slot shows another page or a program) ends the page as Lem's stop, before any answer,
-and the command is refused. At the page's end its file goes, and its overlay closes while it
-still shows the page.
+The page opens in the session's agterm overlay with no focus taken, and the session is marked
+as waiting for the owner; the page's small file under the session's agterm id tells the Stop
+hook to keep that mark while the page's program runs (`hooks/page_mark.py`). An overlay agterm
+does not open (its slot shows another page or a program) ends the page as Lem's stop, before
+any answer, and the command is refused. At the page's end its file goes, and its overlay closes
+while it still shows the page.
 """
 
 from dataclasses import dataclass

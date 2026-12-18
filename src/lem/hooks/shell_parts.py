@@ -1,28 +1,13 @@
-"""A shell line cut into its simple commands, each a list of words with where it starts in the line.
+"""Cut a shell line into commands with word positions so the fence can prefix each test.
+`shlex` with `punctuation_chars=True` drops a newline and treats a quoted semicolon
+as a cut (checked 2026-11-30). Cut only outside quotes, skip comments and here-document
+bodies, join escaped newlines and keep redirections whole. Then `shlex.split` unquotes
+each word. Shell keywords stay words.
 
-The load fence asks whether a part of an agent's Bash line starts a test run, and puts `lem fence
--- ` before that part. `shlex` cannot cut the line: with `punctuation_chars=True` it drops a new
-line between two commands and gives a quoted `';'` the same token as a cut (both checked on
-2026-11-30). So this scanner follows the shell's quotes (`'...'`, `"..."`, a backslash) and cuts
-only at an unquoted `&&`, `||`, `;`, `&`, `|`, `(`, `)`, `$(`, a backquote and a new line. An
-unquoted `#` that starts a word drops the rest of its line, as bash does: `echo ready # ; TEST`
-runs no TEST. The `&` of a redirection (`2>&1`, `&>log`) is no cut, and a backslash
-before a new line joins two lines. The body of a here-document (`<<WORD`, `<<'WORD'`, `<<-WORD`)
-is data: the scanner goes on after the line that is the word alone (its tabs taken away for
-`<<-`), and when no such line comes, the body runs to the end, as bash reads it. `<<<` is no
-here-document. Each word is then unquoted with `shlex.split`.
-
-Inside double quotes bash reads a `$(...)` or a backquote as a new command with quotes and
-here-documents of its own, so a `"` inside it does not close the outer quote, and this scanner
-would close it there and read data as commands: `git commit -m "$(cat <<'EOF' ...)"` with a `"`
-in its body. A line with a double-quoted word that holds `$(` or a backquote has no parts, so the
-fence offers nothing for it, and a test run inside such a word, as `out="$(TEST)"`, starts as
-before the fence. The reach hook reads the same line with `read`: such a word is one word of its
-command, and the code inside it is a line of its own, so `git commit -m "$(cat <<'EOF' ...)"`
-is still a `git commit` in its folder.
-
-It knows no keyword, group or other syntax of the shell: `if`, `{` and `!` stay words of their
-part.
+A command inside double quotes has quotes and here-documents of its own. A quote in
+the body could make the fence read data as commands. So the fence takes no parts
+from such a line and misses tests inside it. The reach hook uses `read`: the quoted
+word stays in the outer command and the inner command gets a line of its own.
 """
 
 import re

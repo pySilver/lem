@@ -1,5 +1,4 @@
-"""A duty of the board server: the sync of a feature while it waits for its parts
-(`docs/plans/2026-11-27-a-feature-in-parts.md`, "The sync").
+"""A duty of the board server: the sync of a feature while it waits for its parts.
 
 A feature is a task that a part names in `Task.part_of`. For each feature that is `queued` with
 no hold, whose turn has not come (the queue duty gives it its end, whose landing takes in the

@@ -1,21 +1,11 @@
-"""A duty of the board server: the removal of a gone pane's lines of an open, at each tick
-(`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 2 and decision 13).
+"""Clear lines of an open whose pane closed before the session could take them off
+(`store/open_lines.py`). Only a workspace with lines needs a fresh read of every agterm window
+on this Mac.
 
-A line of an open waits in the file of its pane (`store/open_lines.py`) until the open, an `--off`
-or the next `place` of that pane takes it off. When the session closes first, nothing of the
-session takes it off, and nothing asks the owner again (criterion 5, case 4): this duty removes
-the file of each pane that agterm lists in no open window of this Mac. It reads every window
-itself, at its own tick, never a list a page keeps, and only when a line is on record, so a
-workspace with none pays no read.
-
-A file goes only when agterm listed no such pane, its session or the pane that holds its token,
-and the newest line of the file is older than the moment of that read: a line written after the
-read is of a pane the read could not see, and waits for the next tick. A read that gives no list
-removes nothing, and says so as every duty that reads the sessions does (`seen.Unlisted`): the
-next tick reads again. A pane that agterm lists with no agent in it keeps its file: its line does
-not show (`app/owner/line_looks.py`), and the session-start hook of a conversation that starts
-there takes it off (`hooks/open_lines.py`), unless that conversation is the one that asked it,
-resumed. A file that does not read stays; the next write of its pane replaces it.
+Remove a file only if no pane, session or token holder matches and its newest line predates the
+read. A newer line may belong to a pane the read missed. Keep unreadable files and retry an
+incomplete window list next tick. A listed pane without an agent keeps its hidden line until a
+new conversation starts there (`hooks/open_lines.py`).
 """
 
 from typing import TYPE_CHECKING

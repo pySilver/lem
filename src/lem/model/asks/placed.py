@@ -1,13 +1,10 @@
-"""An ask put on the task's record in the write that decides its place
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 1; `place.py`).
+"""An ask put on the task's record in the write that decides its place.
 
-The place is read inside the write that records the ask, from the record it changes at that moment,
-never before it. In a talk a line waits in the session, and nothing sends it (a move carries its
-open questions to the Inbox in a moved ask of their own, `moved.py`, and while that one waits the
-talk puts no new ask, `moved_line.py`); a page of a talk goes to the Inbox, marked as a talk's page
-(`Ask.at_mac`), and so does every ask of a task that is no talk; its send follows the write. A
-task that runs without the owner, a night's too, puts no ask: the place refuses it before the write
-and in it (`place.placed`).
+The place is read inside the write that records the ask, from the record it changes at that
+moment, never before it. A line of a talk stays in the session. A move blocks new asks until
+answered (`moved_line.py`). Send a talk's page (`Ask.at_mac`) and other Inbox asks after the
+write. A task that runs without the owner, a night's too, puts no ask: the place refuses it
+before the write and in it (`place.placed`).
 
 An ordinary ask goes with no explainer, or with the one it names, and the write refuses one that
 names a page whose file is not there; the criteria's ask, which asks the owner's approval, is
@@ -64,12 +61,10 @@ def placed(record: Record, ask: Ask, *, found: bool) -> tuple[Record, Placed]:
 
 
 def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record:
-    """The record with the criteria's ask `ask` kept in its place as the task stands in this
-    write: the session in a talk, with nothing attached, and the Inbox otherwise, with the copy
-    of the criteria `copy`, the explainer and the approved version of the mockup attached;
-    refused when the task runs without the owner, when the standard track's page lacks its
-    explainer or names one whose file is not there (`found` False), and in a talk whose
-    questions a move took to his Inbox while they wait there (`moved_line.asked_anew`)."""
+    """Keep the criteria in the session for a talk, else attach `copy`, the explainer and approved
+    mockup in the Inbox. Judge the place at this write. Refuse a task without the owner, a
+    missing required page or a talk whose moved questions still wait (`moved_line.asked_anew`).
+    """
     task = record.task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:

@@ -3,7 +3,7 @@
 A state folder or a home folder that holds `lem-state.json` is this Lem's. One that holds anything
 else and no marker holds the files of Lem 0.3: a hook writes nothing into it and reads nothing of
 it. A hook that writes marks an absent or empty folder first, with the same bytes as the first
-write of a command (`notes/core.md`, "The hooks' look at the marker").
+write of a command.
 """
 
 import io

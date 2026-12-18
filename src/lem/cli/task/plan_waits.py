@@ -1,27 +1,13 @@
-"""`lem task plan-waits`: the committed plan waits for the owner's read.
+"""`lem task plan-waits`: hold a planned task for the owner's read (`model/task/plan_read.py`).
 
-    lem task plan-waits SLUG --summary FILE [--explainer NAME]
+After `lem task planned`, check the plan on record and the lead's summary before the hold.
+Refuse another hold, a missing summary, an open fence or more than 300 words outside closed
+folds. Keep the summary as `plan-summary.md`. An optional explainer must be a plan page of this
+task. A second call cannot change the page or add one to a plan already waiting.
 
-The lead runs it when it stops after the plan (the task's record says `plan_only`, which the open
-of a plan only sets, and the owner's "go alone, plan only" of Lem 0.4.26 set), after `lem task
-planned`: the task
-stays `planned`, held for the owner with the line `the owner reads the plan`
-(`model/task/plan_read.py`). FILE is the lead's summary of the plan: what it builds, its number
-of tasks, whether it gets the full review before the merge, and a chart where it branches, in
-300 words at most outside its closed folds and with no code fence left open; it is copied as
-`plan-summary.md` of the task's folder, and a summary that is not there, too long or open is
-refused before the hold. The board's server sends the task's thread in his Inbox one message:
-the line of the explainer page, when the hold names one, and the summary's first paragraph, then
-Build and Drop, then the rest of the summary, with the plan attached (`addons/inbox/summary.py`);
-his `lem task build` or his drop ends the wait. NAME, optional, is the explainer page of the
-plan, the name `lem task explainer` printed: the hold names it, the server's message attaches it,
-and a name that is not a page of the kind `plan` in the task's folder is refused
-(`explainer-missing`). With no NAME, the plan waits with no page, whether the skill that makes one
-is installed or not. A plan that waits already keeps the page it took, or none, and refuses
-another (`explainer-taken`). Its `say` is the one line the session shows: the plan that waits,
-the board's address of the task's thread, and that he may type his answer in the session.
-Refused for a task that is not planned with its plan on record, and for one that another hold
-keeps.
+The board's server sends the summary with Build and Drop in the task's Inbox thread, with the
+plan and any page attached (`addons/inbox/summary.py`). Give the session one line with the
+thread's address and where to type the answer. His build or drop ends the wait.
 """
 
 from pathlib import Path

@@ -1,28 +1,13 @@
 """`lem ask took SLUG --inbox REPLY_ID` on a version of the mockup: the owner's answer on the
-version's card in the Inbox, its one way in
-(`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 2, criterion 5, and "His answer
-on a version: one way in").
-
-The take reads the version's question once, from the Inbox's own record of it: his pick, with his
-notes in the same reply that sent it, those of the answer's box first, then his own words in that
-reply, the feedback on the attached version among them (`mockup_end.answer`). It records them in
-one write, with the replies it handles, so the next version, which waits for that answer
-(`mockup_checks.read_first`), is made from them.
-
-Anything else records nothing, and the take says where he answers in one line (`unread`), with no
-line of `lem ask took --typed`, since his words typed in the session answer no version
-(`took_typed.py`):
-
-- his reply with his own words while the card waits (`stray_of`): no answer, for he answers on
-  the card;
-- his sent answer that answers nothing (`mockup_end.missing`: "Change it" with no note, his words
-  with no pick, a skip), at which the Inbox closed the card: the session closes the ask and puts
-  the version again, and he answers on the new card.
-
-Each such reply is read once: the take hands it, and keeps the one that sent the answer as read on
-the question (`Question.late`), so that no later read of the thread gives it again. A version that
-no longer waits, and his request for an explainer, are read as any ask's (`took_inbox.py`): no
-reply after the answer is a note on that version.
+version's card in the Inbox, its one way in. The take reads the version's question once, from
+the Inbox's own record of it: his pick, with his notes in the same reply that sent it, those of
+the answer's box first, then his own words in that reply, the feedback on the attached version
+among them (`mockup_end.answer`). It records them in one write, with the replies it handles, so
+the next version, which waits for that answer (`mockup_checks.read_first`), is made from them.
+Other replies give the card's directions once, never a typed alternative. Mark the reply read
+so its notes cannot return as a later answer. A version that no longer waits, and his request
+for an explainer, are read as any ask's (`took_inbox.py`): no reply after the answer is a note
+on that version.
 """
 
 from functools import partial

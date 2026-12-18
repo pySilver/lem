@@ -1,5 +1,5 @@
-"""What a merge checks against the world read again under the merge lock (`landing.md` H 1, 2
-and 4; `main:land.merge_locked`): the pull request as proposed and into the task's base, the
+"""What a merge checks against the world read again under the merge lock
+(`main:land.merge_locked`): the pull request as proposed and into the task's base, the
 local tip, the checks of that tip, and origin's base. An owner-approved merge takes checks on
 the current base commit. The merge agent can use a safe read of a moved base.
 
@@ -105,8 +105,8 @@ def forge_side(record: Record, world: World, proposed: Proposed) -> Refusal | No
 
 
 def covered(record: Record, world: World, tip: str) -> Refusal | None:
-    """Why no passed run of the checks covers `tip` with the definitions as now (H 1), by the
-    checks' own rule."""
+    """Why no passed run of the checks covers `tip` with the definitions as now (invariant 1 of
+    `invariants.py`), by the checks' own rule."""
     found = checks.holds(record, replace(world, tip=tip))
     if not isinstance(found, Due):
         return None
@@ -136,12 +136,12 @@ def changed_tip(record: Record, proposed: Proposed, tip: str | None) -> Refusal 
 def base_side(
     record: Record, world: World, checks_tree: str, *, approved: bool = False
 ) -> Refusal | None:
-    """Why origin's base cannot take the merge: protection or missing evidence of this base.
-    The owner's approval (`approved`) is refused for any move of the base commit since the
-    checks; so is the merge agent's read that says merge and holds the task's place in the
-    merge line (`front_authority.cleared`), an equal tree too, before the rule of every merge
-    of the merge agent, so that the front's run runs again on the final commit
-    (`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, decision 21)."""
+    """Why origin's base cannot take the merge: protection or missing evidence of this base. The
+    owner's approval (`approved`) is refused for any move of the base commit since the checks;
+    so is the merge agent's read that says merge and holds the task's place in the merge line
+    (`front_authority.cleared`), an equal tree too, before the rule of every merge of the merge
+    agent, so that the front's run runs again on the final commit.
+    """
     branch = destination.recorded(record.landing) or world.rules.base
     guard = protected(branch, world.rules, "merges")
     if approved:

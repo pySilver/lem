@@ -1,5 +1,6 @@
 """`lem task span`: the start or the end of one span of a task's work, written as it happens,
-so that the time card has exact moments (the owner's pick of 2026-11-17)."""
+so that the time card has exact moments.
+"""
 
 from functools import partial
 from typing import TYPE_CHECKING

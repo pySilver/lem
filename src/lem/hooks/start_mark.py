@@ -1,6 +1,5 @@
 """The session-start hook's mark: one line of context, at each start of a session in a checkout
-with Lem's state, that names the session's task, or says that the session holds none
-(`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4).
+with Lem's state, that names the session's task, or says that the session holds none.
 
 The agent keeps a session-start hook's context in the session's own record, where no message the
 owner types can write it: Claude Code as an `attachment` record with `hookEvent` `SessionStart`,
@@ -8,11 +7,8 @@ of type `hook_success` with the context as `content` when the hook prints plain 
 `hook_additional_context` with the context in its `content` list when the hook prints JSON;
 Codex as a `developer` message whose `content_item_kinds` is `hooks.additional_context`, for
 plain text and JSON alike (probes of Claude Code 2.1.346 and codex-cli 0.177.3 on the owner's
-Mac, 2026-12-14). Claude Code's `/clear` starts a new transcript whose marks come before the
-`/clear` record, and a resume appends to the same transcript, its mark after the messages
-before it. So the mark of a session's first start comes before any message the owner typed in
-it, and the proof of his typed word reads the task of a session whose task folder is gone from
-its marks (`app/owner/word_typed.py`).
+Mac, 2026-12-14). The first mark precedes the owner's words, so proof of his typed word can
+still find the task after its folder goes (`app/owner/word_typed.py`).
 
 The texts are the one form the hook writes and the readers of a transcript read
 (`adapters/claude_placed.py`, `adapters/codex_talk.py`).

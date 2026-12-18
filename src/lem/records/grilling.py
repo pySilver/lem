@@ -1,6 +1,5 @@
-"""The grilling of a task's criteria before the owner's yes: one agent, or two each alone, read
-the criteria against the code for obstacles and write no plan (`stages/interview.md`, step 5;
-the owner's ruling of 2026-12-02).
+"""The grilling of a task's criteria before the owner's yes: one agent, or two each alone, read the
+criteria against the code for obstacles and write no plan (`stages/interview.md`, step 5).
 
 The record keeps each agent's own list whole, as `lem criteria grill SLUG done` checked it: the
 page, the Inbox, the lead and the pull request read this one home, and show each agent's list

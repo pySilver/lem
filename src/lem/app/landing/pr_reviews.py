@@ -8,7 +8,8 @@ A round is named by its place across the task (`review_run.place`), never by
 `Reviewed.attempt`, which counts the attempts that no source answered too, so that no two lines
 name one round; such an attempt keeps its line with no round number. The round that read a
 repair of the owner's at the merge call (`read_repair`) says so, with the commit it read and his
-words (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 6)."""
+words.
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING

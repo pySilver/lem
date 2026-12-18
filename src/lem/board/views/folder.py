@@ -1,7 +1,6 @@
 """The files of a task's folder, for its board: every path in it that is a document of the task,
-with its size and time, and the text of each file the board shows as text, read as it is (the
-design's part 3, "Prose and artifacts"): its markdown, its logs, its records and its pages, up to
-`CAP` bytes each.
+with its size and time, and the text of each file the board shows as text, read as it is: its
+markdown, its logs, its records and its pages, up to `CAP` bytes each.
 
 A folder is listed in one walk of `os.scandir`, which tells a folder from a file with no `stat`,
 and each file is stated once: `is_file()` and then `stat()` on each path made 7,548 `stat` calls

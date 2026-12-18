@@ -1,5 +1,5 @@
-"""The text of the owner's merge page as a person sees it, and whether it holds a line Lem gives it
-(`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, criterion 2 and decision 17).
+"""The text of the owner's merge page as a person sees it, and whether it holds a line Lem gives
+it.
 
 `lem land explainer --made` keeps no page whose drafts leave out the verdict, a line of its
 reasons, the checks line or a decision taken for the owner (`app/landing/explainer_held.py`). It

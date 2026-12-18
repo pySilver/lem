@@ -1,46 +1,14 @@
-"""The reviewer's verdict on the proof of the criteria as a reason of green (`green.found`): each
-test of the run on record whose failure on the base the newest answered review did not say shows
-that the behavior the change adds is absent, or whose branch output it read as no run.
+"""The reviewer's verdict on the proof of the criteria as a reason of green (`green.found`). Code
+checks the exits (`checks_red.py`); the reviewer judges whether the base missed the behavior or
+only a helper, and whether the branch ran the case. Each test takes one verdict, none extra, on
+a resolution too; with none the proof is unknown and the request is not green.
 
-Code holds the exact gate of the proof (the test ran on both sides, its exits, `checks_red.py`);
-whether its failure on the base is the expected one is the reviewer's judgment. The base with
-the test files laid over it differs from the tip only by the branch's change, so a failure there
-that the tip does not have comes from the change's absence; what the reviewer judges is whether
-it is the behavior under test or a missing support of the test (a helper the line does not name,
-a selector that ran nothing). That depends on the test, its line and the criterion it holds, not
-on the words of one run. The reviewer reads too what the test printed on the branch, and takes
-no proof from a test that it shows was skipped or ran no case. So the verdict is bound by its
-digest (`evidence`) to the criterion, the command, the files of its line, its exit on the base
-and whether the run kept the test's branch output: one command under two criteria is judged for
-each criterion's own behavior, so each has its own verdict. A run with the same five keeps it,
-after a clean rebase too, and when a run on the same tip replaces the proof on record; a changed
-line or another exit drops it. Once a run failed on a tip, a later run that holds on that tip, or
-on a tip the same passed checks cover, is bound by no verdict given before that failure, whatever
-its digest: the newest review answered after it binds, the short read of what the later run
-printed on the branch (`review.later_run`) among them, and until one answers each test is
-unknown (`fenced`). The words of both sides are kept and given to the reviewer
-(`app/landing/checks_red_words.py`), and are no part of the digest, since they change from run
-to run; whether the branch output was
-kept is, so that a verdict given on a run of the release before, which kept none, binds no run
-that keeps one. A review of the release before gave no
-verdict: each test is then unknown, and not green until the next review.
+`evidence` binds each verdict to the criterion, the command, the files, the base's exit and
+whether the branch output was kept, never to the words. A failure on a covered tip cuts off
+every earlier verdict (`fenced`) until a review, or a short read (`review.later_run`), answers.
 
-An answered review must hold one verdict for each test of the proof on record, and none for
-evidence that is not there (`refused`, which `read --record` applies): an agent that forgot a
-line is told so at once, and the task does not go to the owner for it. A silent attempt holds
-none, as it holds no word on the bar; a read of a conflict's resolution holds them all, since
-the proof ran again on the new base.
-
-The known limits: when a test's exit on the base changes between two runs and no new review
-comes (a clean rebase carries the review), the request is not green with the reason that no
-review judged the test, which is the safe side. And a clean rebase carries the verdicts to the
-new run's branch output, which no review read: a skip that the base brought is not seen there.
-
-The owner's approval and the merge agent's read keep the digest of the criteria with their tests
-at the moment of the authority (`criteria_digest`), and the server's run of the front of the merge
-line is the server's only while the digest of now is the same (`front_round.py`): `contract.mark`
-holds no test, and an edit of only the tests is taken with no new approval
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, decision 19).
+`contract.mark` leaves tests out. `criteria_digest` keeps them, so a test edit alone gives the
+server's front run back to the session (`front_round.py`).
 """
 
 from collections import Counter
@@ -101,12 +69,10 @@ def evidence(test: RedTest) -> str:
 
 
 def fenced(record: Record) -> Moment | None:
-    """When the run of the criteria's tests on record holds after an earlier run failed on its
-    tip or on the checked tip (a tip that only adds the items `file` committed after the
-    checked one is covered by the same checks, `checks.covered`), the moment that failure was
-    written: no review before it read what the later run printed on the branch. None
-    otherwise: no failure on record, one of another tip, or the run on record is the failed
-    one."""
+    """Give the time a run failed before this pass on the same or covered tip (`checks.covered`),
+    else None. No earlier review saw the later branch output, even when only filed items
+    separate the tips.
+    """
     criteria = record.task.criteria
     red, failed = criteria.red, criteria.failed
     if red is None or failed is None or not red.ok:

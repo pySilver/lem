@@ -1,6 +1,7 @@
-"""Who holds an ended task's ticket now, and what its end still owes it, when some records of
-the workspace did not read: a damaged record may be the resumed task that holds the ticket, so
-the tracker gets no step while the owner restores it (decision 30, amended 2026-11-26)."""
+"""Who holds an ended task's ticket now, and what its end still owes it, when some records of the
+workspace did not read: a damaged record may be the resumed task that holds the ticket, so the
+tracker gets no step while the owner restores it.
+"""
 
 from typing import TYPE_CHECKING, NamedTuple
 

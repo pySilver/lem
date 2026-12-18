@@ -1,31 +1,15 @@
-"""The one message of a tell in a review thread: a retro's in the repository's thread,
-`proposals-review` of its project in the owner's Inbox, or a scan's in the thread
-`proposals-scan-review` of the project of Lem's home folder (the plan of 2026-12-13,
-`docs/plans/2026-12-13-repository-review-one-message.md`, task 4; the plan of the whole,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 8, 10 and 13).
+"""The one message of a repository's review or of the scan's home thread. It answers the last
+message by `reply_to`, so even an archived thread keeps its questions and the Inbox accepts their
+replacements.
 
-A review opens with "This review replaces the review of DATE." when a review is current, then
-asks one `:::question` block for each chosen finding, Keep or Drop, its prompt opening with "The
-review of DATE: ", so that each card the Inbox marks replaced reads "Replaced at TIME by The review
-of DATE: ..." (decision 10). A finding the current review asked carries `Replaces: MESSAGE/KEY` of
-its old question, and the first question also names each other question of the current review, so
-every old card links into the new review; the line goes after the prompt, since the Inbox never
-reads it as the question wherever it sits (`plannotator inbox --help`, "Only in the Inbox"). A
-count goes alone, with no question, when the 5 did not change; a withdrawal names the current
-review's message in `supersedes`, so its cards read "No longer applies" (criterion 5). Each
-message links in its text each told file it attaches (`review_carried.py`), a review its explainer
-too, and carries the retro's count of builder decisions when its told files hold one.
+Each chosen finding gets a Keep or Drop question. Its prompt holds the date, so an old card says
+which review replaced it. A repeated finding links its old question by `Replaces: MESSAGE/KEY`,
+and the first new question links the other old ones. A scan says `NAME in REPOSITORY` throughout:
+names alone can coincide.
 
-A question of the scan's review names its finding by its label, `NAME in REPOSITORY`, in its
-prompt after "The review of DATE: " and on its line of harm, so a replaced card says which
-repository's finding it was (`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 4); its
-`Replaces:` ids and its run's record are found by that label, since two repositories may each
-hold a finding of one name. The opening says whose findings the review asks
-(`review_place.words_of`).
-
-Each message after one that went answers that one (`reply_to`), so the thread stays one when the
-owner archived it, where a send by the thread's name alone would start a new thread, and the
-`Replaces:` ids of a review would name no question of it, which the Inbox refuses.
+The message links the told files and the explainer it attaches. It carries the retro's count,
+alone when the choice stands. A withdrawal names the old message in `supersedes`, which closes its
+cards.
 """
 
 from typing import TYPE_CHECKING

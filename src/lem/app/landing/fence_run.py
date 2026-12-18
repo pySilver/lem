@@ -1,34 +1,15 @@
 """`lem fence`: a test run of a task's agent waits in the machine's one line of the gate, takes a
-place of the test runs, then runs, and gives its own exit.
-
-The plugin's hook holds a test run of a task's agent and offers the agent the same line with
-`lem fence -- ` before the test (`hooks/load_fence.py`). The run joins the line as a test run
-(`checks_gate.Gate` with `test`), behind the test runs that wait before it and no landing, and
-tells its wait on standard error (`checks_tellers.Spoken`). First of the test runs in the line,
-with a place of the test runs free, it takes the place, runs the
-command in a group of its own with every descriptor its shell passed and the place's
-(`checks_group.exited` with `keep_fds`), and frees the place when the command ends; its exit is
-the command's. Past its time limit of 30 minutes (`checks_group.LIMIT`) the run stops the
-command and every process of its group, says so on standard error and exits with
-`checks_group.LIMITED`, so the test counts as failed and its place is free. Inside a run that
-holds a place (`lem serial -- lem fence -- TEST`) it runs at once and takes no second place, and
-its time is the holder's: it has no limit of its own, nor under a command of Lem's own checks
-(`procs.MARK`), also on a machine that counts no places (`limit_of`). Its command runs without the
-mark of a landing's commands (`checks_lender.MARK`), so that a `lem serial` or a test entry
-under a fence lends no place while it waits for the serial lock (`checks_lend.py`). Inside the
-command that a `lem fence` or `lem serial` of a Codex worker runs in that worker's write profile
-(`seat_profile.held`), it runs at once: the run outside holds the place, and nothing inside the
-profile can write Lem's home.
-
-The agent stops the wait with a term to the background command: the run leaves the line and
-exits as the signal says, and no other run waits for it. A stop of the background command may
-end the shell above the run and not the run itself (`harness/claude-code.md`, "run-in-background"),
-so the run keeps the processes above it at its start, and after each step of its pause between
-two looks (`checks_gate.TICK`) it leaves the line when one of them no longer runs
-(`checks_signs.ended`), with the exit of a hang-up and one line on standard error that says the
-test did not run: a check of its parent alone misses an outer shell that ends while an inner
-shell, the run's parent, still waits for it. A run started with a shell's `&` ends so at the
-first step of its pause after the shell that ran the `&` exits.
+place of the test runs, then runs, and gives its own exit. Past its time limit of 30 minutes
+(`checks_group.LIMIT`) the run stops the command and every process of its group, says so on
+standard error and exits with `checks_group.LIMITED`, so the test counts as failed and its
+place is free. Inside a run that holds a place (`lem serial -- lem fence -- TEST`) it runs at
+once and takes no second place, and its time is the holder's: it has no limit of its own, nor
+under a command of Lem's own checks (`procs.MARK`), also on a machine that counts no places
+(`limit_of`). Its command runs without the mark of a landing's commands (`checks_lender.MARK`),
+so that a `lem serial` or a test entry under a fence lends no place while it waits for the
+serial lock (`checks_lend.py`). Watch all ancestors during the wait (`checks_signs.ended`). The
+outer shell may die while the parent still waits. Leave the line with a hangup and say the test
+did not run.
 """
 
 import contextlib

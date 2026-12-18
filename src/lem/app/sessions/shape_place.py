@@ -1,25 +1,14 @@
 """`lem session place SLUG`: whether `/lem new` asks the owner where the shape runs, and the one
-line it asks, before `lem task open` (`docs/plans/2026-12-11-shape-here-or-new-session.md`,
-task 3).
-
-No line comes for a caller that runs in no session of agterm, for a task's own session
-(`LEM_TASK`), or for the session that carries a task that has not ended (`log.carrier`): the
-owner's session during its here shape, until the close that lets it go. The last two are the
-rule by which `lem session open --why here` refuses such a session, read from
-`opening_here.own_task` and `opening_here.carried`.
-
-Else the line is "Shape SLUG here or in a new session? (here/new)", with `here` first as Lem's
-guess.
-
-When the line is asked, it is also written as a line of an open that waits, in the file of the
-caller's pane (`open_line.placed`), in place of every line that pane had, so that the board shows
-it until the open; `recorded` says whether it was written, and is false for a caller in no agterm
-session or in a pane with no stable token (`AGTERM_PANE_ID`), which writes none.
+line it asks, before `lem task open`. No line comes for a caller that runs in no session of
+agterm, for a task's own session (`LEM_TASK`), or for the session that carries a task that has
+not ended (`log.carrier`): the owner's session during its here shape, until the close that lets
+it go. Offer here first. Replace the pane's lines with this question for the board
+(`open_line.placed`). Without a stable token `recorded` is false.
 
 When `seats.session` names a model and the newest assistant turn of the caller's transcript
-runs another, the line names both and tells him to switch with `/model` first; the effort is not
-compared. A bracketed suffix of either side (`opus[1m]`) goes before the comparison. A seat that
-names an alias, one word such as `opus`, compares as a word of the transcript's id
+runs another, the line names both and tells him to switch with `/model` first; the effort is
+not compared. A bracketed suffix of either side (`opus[1m]`) goes before the comparison. A seat
+that names an alias, one word such as `opus`, compares as a word of the transcript's id
 (`claude-opus-5-5`); a seat that names a full id compares it whole. A seat that names no model,
 and a transcript that does not read, give no model part; the result says why it did not read.
 """

@@ -36,12 +36,10 @@ PLACE = ("host", "workspace")
 
 @dataclass(frozen=True, slots=True)
 class Seen:
-    """A tab's page at one read: its stamp, the switcher's rows it was drawn with, its parts
-    (None when they do not compare, which takes the page's refresh), and whether its stamp
-    still names what the draw read (`stamps.moved`). A draw that is not settled may hold a
-    change that its stamp does not name, and that change may go again with no stamp that
-    moved: a line of the server's memory set and taken away between two ticks of the watch.
-    So the next poll draws the page again, whatever the stamp."""
+    """One draw of a tab with its stamp, switcher rows and comparable parts, if any. Draw again
+    next poll if the stamp no longer covers the draw (`stamps.moved`): a change in memory can
+    come and go between ticks without moving the stamp.
+    """
 
     stamp: watched.ViewStamp
     around: str

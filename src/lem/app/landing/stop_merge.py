@@ -1,20 +1,15 @@
 """The owner's answer "merge with the findings filed" to the stop after review rounds that keep
-leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 5), under
-the task's step lock that `lem land answer` holds (`app/landing/stop_answer.py`).
-
-It reads the world after a fetch, passes the gates and writes and commits one item of the backlog
-folder for each must-fix of the round (`app/landing/stop_files.py`), then pushes the branch with
-the lease of Lem's last push, recorded before anything else (`propose_push.pushed`). Only then
-does it keep his answer, with the tip it pushed and the criteria's contract mark
-(`stop_answer.merged`), which ends the stop; `propose` grants his approval from it
-(`model/landing/stop_grant.py`).
-
-When a step fails, it keeps no answer, so the stop still holds, and writes the stop's hold
-again with the refusal and git's words in its `why` and a new `since` (`stop_answer.held_again`),
-so that the board's server sends the owner a new message in the task's thread. What it did
-before the failure stays: the next answer finds each item by its defect, writes none twice, and
-pushes the commit that is there. A commit hook's refusal leaves the items written and staged,
-for a builder to commit in the project's form.
+leaving a must-fix, under the task's step lock that `lem land answer` holds
+(`app/landing/stop_answer.py`). It reads the world after a fetch, passes the gates and writes
+and commits one item of the backlog folder for each must-fix of the round
+(`app/landing/stop_files.py`), then pushes the branch with the lease of Lem's last push,
+recorded before anything else (`propose_push.pushed`). Only then does it keep his answer, with
+the tip it pushed and the criteria's contract mark (`stop_answer.merged`), which ends the stop;
+`propose` grants his approval from it (`model/landing/stop_grant.py`). When a step fails, it
+keeps no answer, so the stop still holds, and writes the stop's hold again with the refusal and
+git's words in its `why` and a new `since` (`stop_answer.held_again`), so that the board's
+server sends the owner a new message in the task's thread. A commit hook's refusal leaves the
+items written and staged, for a builder to commit in the project's form.
 """
 
 from functools import partial

@@ -1,15 +1,14 @@
-"""The tab Timeline of a task, `/HOST/WORKSPACE/tasks/SLUG/timeline` (`board_task.timeline_tab`
-and `feed_card` on `main`): the overview of the task's time (`overview.py`), the card of the
-task's time, and under it the events that explain the chart, the newest first, with every other
-event in one closed fold and its count (criterion 6 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`). The newest move's words are the
-large card's on the Overview, so its row names only the state.
+"""The tab Timeline of a task, `/HOST/WORKSPACE/tasks/SLUG/timeline` (`board_task.timeline_tab` and
+`feed_card` on `main`): the overview of the task's time (`overview.py`), the card of the task's
+time, and under it the events that explain the chart, the newest first, with every other event
+in one closed fold and its count. The newest move's words are the large card's on the Overview,
+so its row names only the state.
 
 The split runs on the whole list the feed's sources give (`activity/happenings.py`), before any
 cut, and the fold holds every other row: the rows that explain the chart are never cut. Timeline
-makes its own rows from the feed's output, which the Activity keeps as it is: a command's row says
-the command, its result and its run's start, with its last line in a closed fold; a new round of
-the landing says why the checks run again; a refused run's end gives its reason.
+makes its own rows from the feed's output, which the Activity keeps as it is: a command's row
+says the command, its result and its run's start, with its last line in a closed fold; a new
+round of the landing says why the checks run again; a refused run's end gives its reason.
 
 A task whose journal the retention of a release before folded into one summary has neither: its
 tab says that they went with its events, and links to its Artifacts.

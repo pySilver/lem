@@ -1,23 +1,12 @@
-"""A talk's page at the Mac: the task's Inbox thread alone in the session's overlay
-(`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 2; criteria 2, 3 and 8).
+"""A talk's page at the Mac: the task's Inbox thread alone in the session's overlay. Require a
+receipt and each question's key so the answers bind. Use the Inbox URL here and the tailnet URL
+when another Mac presents the session. The process is `lem ask page` itself, which keeps the
+Stop hook's mark (`hooks/page_mark.py`).
 
-An ask of a talk of kind `page` (`Ask.at_mac`) waits in the task's Inbox thread, and `lem ask
-page` shows that thread alone over the session: no annotate page opens for it. The page opens only
-for an ask whose receipt is on record and whose every question holds its key in the message, so
-that each answer there binds to its question (question 6 of the plan talk). Its address is the one
-`plannotator inbox status` prints (`url`), or the Inbox's tailnet address (`tailnet_url`) when
-another Mac presents the session and the page opens there, with `?thread-tab=ID#thread=ID`
-(`model/asks/thread_address.py`).
-
-The page is written into the ask in 0.4.27's form, its process the `lem ask page` that shows it, so
-the Stop hook keeps the session's waiting mark while it runs (`hooks/page_mark.py`). A page that
-cannot show (an Inbox that does not run, a presented session whose Inbox has no tailnet address,
-an address agterm does not load, an overlay agterm does not open) is one line: why, the thread's
-link and `lem ask page`'s check, `lem doctor` (`not_shown`); nothing is sent again, and the
-questions still wait in the thread. A command outside agterm is refused with the thread's link,
-never with the line that says the questions in the terminal (question 8 of the plan talk). Each of
-these lines says that the owner answers in the thread or types his answer in the session, but for
-a version of the mockup, which he answers only on its card there (`model/asks/mockup_end.py`).
+If the page cannot show, give the cause and the thread's link. Outside agterm refuse with that
+link. Each of these lines says that the owner answers in the thread or types his answer in the
+session, but for a version of the mockup, which he answers only on its card there
+(`model/asks/mockup_end.py`).
 """
 
 import os

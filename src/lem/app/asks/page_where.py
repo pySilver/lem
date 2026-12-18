@@ -1,5 +1,4 @@
-"""The task a page of an ask at the Mac belongs to, and the page once it runs
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac")."""
+"""The task a page of an ask at the Mac belongs to, and the page once it runs."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING

@@ -1,10 +1,9 @@
 """The pages of the `Terminal` port: a page of a web address in a session's overlay, which the
-owner answers there (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the
-Mac"). Like a session Lem opens, a page Lem shows takes no focus.
+owner answers there. Like a session Lem opens, a page Lem shows takes no focus.
 
 A page's load is what agterm's tree says of it (`htmlOverlays`: `state`, `error` and `page`,
 agterm's reference, read 2026-12-11), never its page id, which agterm gives also for a load that
-fails (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, card O8a).
+fails.
 """
 
 from typing import TYPE_CHECKING, Protocol

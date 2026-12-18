@@ -24,10 +24,10 @@ CHANGES = "a criterion changes through its record: lem decisions criterion SLUG 
 
 
 def no_on_record(task: Task, by: str) -> Refusal | None:
-    """His No to the wait that stands refuses his yes (`by` `owner`), and an approval without
-    him on the night's path: the first answer counts, and the No changes the criteria first. Any
-    other task that runs without him is approved over it (criterion 2 of
-    `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
+    """His No to the wait that stands refuses his yes (`by` `owner`), and an approval without him
+    on the night's path: the first answer counts, and the No changes the criteria first. Any
+    other task that runs without him is approved over it.
+    """
     owner = by == "owner"
     night = by == "alone" and alone.night_path(task)
     said = waits.said_no(task)

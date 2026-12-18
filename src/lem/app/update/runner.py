@@ -1,16 +1,15 @@
-"""The steps of the update of Lem, run one at a time in their order, each step's state written into
-the record (`record.py`) as it starts and as it ends
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, task 2; criteria 4
-and 5).
+"""The steps of the update of Lem, run one at a time in their order, each step's state written
+into the record (`record.py`) as it starts and as it ends.
 
 A step runs in its folder (a project's for a project's install, else the home folder), with no
-input, its output kept to its last lines. The brew step runs with `HOMEBREW_NO_INSTALL_CLEANUP=1`,
-so the old keg that the running `lem update` and each live task session read their files from
-stays until the owner's next `brew cleanup`; each `claude` step runs with `CLAUDECODE` taken out of
-its environment. The update stops at the first step that exits non-zero, and at the first that
-exits 0 while its install is not at the target after it (`after.py`); the steps after it are
-`not run`. The mark of a half-done update of Codex is written before the first Codex step runs,
-and removed when Codex lists Lem at the target after `codex plugin add lem@lem`.
+input, its output kept to its last lines. The brew step runs with
+`HOMEBREW_NO_INSTALL_CLEANUP=1`, so the old keg that the running `lem update` and each live
+task session read their files from stays until the owner's next `brew cleanup`; each `claude`
+step runs with `CLAUDECODE` taken out of its environment. The update stops at the first step
+that exits non-zero, and at the first that exits 0 while its install is not at the target after
+it (`after.py`); the steps after it are `not run`. The mark of a half-done update of Codex is
+written before the first Codex step runs, and removed when Codex lists Lem at the target after
+`codex plugin add lem@lem`.
 """
 
 import shutil

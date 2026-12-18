@@ -1,22 +1,12 @@
 """`learned.md`: what the first attempt of a task tried, what stopped it and what still holds,
-written from its files when the owner starts it again (criterion 8 of
-`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, its task 2, and questions 15 and 17
-of its plan talk).
+written from its files when the owner starts it again.
 
-The new task's interview reads it before its first question and shows the owner two or three of
-its lines, so it is short and in plain words: each part takes named parts of its inputs, never a
-whole file, and the whole files go with it into the new task's folder (`resume_reads.NOTES`):
+The interview reads it before the first question. Take the ask and first sentences of his turns,
+the plan's tasks, settled work, open questions, failures, breaker options and the message that
+proved his restart. Keep whole sources beside it (`resume_reads.NOTES`) and name missing ones.
 
-- **What he asked for**: the ask, and the first sentence of each of the owner's turns of
-  `talk.md` (its `## The owner, DATE` headings).
-- **What the first attempt tried**: the plan's `## Tasks`, and `handoff.md`'s `## Settled`.
-- **What stopped it**: his whole message that proved the start again, each `breaker-N.md` (its
-  title, which is its stop line, and its options), and `handoff.md`'s `## Open` and `## Failed`.
-- **The criteria to propose** and **Changed after his last yes, not approved by him**, from the
-  newest approval and the changes of it on the record (`learned_criteria.py`).
-- **Draft criteria, not approved**: with no approval, each criterion of `criteria.md` on one line,
-  which the interview reads as a draft, never as criteria he approved.
-- **Missing**: each file it looked for and did not find.
+`learned_criteria.py` separates what he approved from later changes. Without approval show
+`criteria.md` as a draft.
 """
 
 from types import MappingProxyType

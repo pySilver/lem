@@ -1,5 +1,6 @@
-"""How an item, a verdict and the list name one proposal: `retro of 2026-11-23 #3`, its run's
-kind, its day and its number in that day's record."""
+"""How an item, a verdict and the list name one proposal: `retro of DATE #3`, its run's kind, its
+day and its number in that day's record.
+"""
 
 import datetime as dt
 import re

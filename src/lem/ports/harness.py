@@ -1,11 +1,11 @@
-"""The `Harness` port: the coding agent that runs a seat, and what its transcripts say (the
-design's part 4); and `Turns`, who wrote a prompt of a session, which the correction worker asks
-before anything is sent.
+"""The `Harness` port: the coding agent that runs a seat, and what its transcripts say; and
+`Turns`, who wrote a prompt of a session, which the correction worker asks before anything is
+sent.
 
-A transcript counts for a task by the rule of part 3: read across every task's sessions file and
-summary, each path once, by its first prompt, and by the recorded task when the prompt names
-none. `transcripts_by_task` gives that rule's answer for every task of the workspace in one
-pass, for a look over all its tasks at once; `transcripts` gives one task's.
+The task a transcript counts for is read across every task's sessions file and summary, each
+path once: by its first prompt, and by the recorded task when the prompt names none.
+`transcripts_by_task` gives that rule's answer for every task of the workspace in one pass, for
+a look over all its tasks at once; `transcripts` gives one task's.
 """
 
 from typing import TYPE_CHECKING, Literal, Protocol
@@ -54,14 +54,10 @@ class Limit(Frozen, frozen=True, kw_only=True):
 
 
 class Signs(Frozen, frozen=True, kw_only=True):
-    """The signs of work of a session: its newest sign, a shell command that runs, whether a
-    turn runs or ended, the moment that turn ended (None while it runs or no record decides),
-    the plan limit that ended it (None for a turn that ended on anything else, or runs),
-    whether its process could be read, whether the record that decides the turn is an API
-    error, the limit's or another (a `server_error`), and whether it is an interrupt (the
-    owner's Esc). The newest sign comes from the transcript and can be known with `read=False`;
-    the turn, its end, its limit, its API error and its interrupt only when the process
-    reads."""
+    """A session's newest sign can come from its transcript even with `read=False`. Only a read of
+    its process tells whether a turn runs, when it ended and whether it met a plan limit,
+    another API error or the owner's interrupt.
+    """
 
     sign: Moment | None = None
     shell: bool = False

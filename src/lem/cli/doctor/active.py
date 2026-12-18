@@ -1,25 +1,14 @@
-"""The rows of the agents this project's seats name, each by the path that starts its seat
-(`seat_needs.py`).
+"""The rows of the agents this project's seats need, by the way each starts (`seat_needs.py`).
 
-A project that sets no seat gets the rows of `main`: Claude Code leads every task, and the parts
-come as `tool_parts.py` and `machine_parts.py` list them. A seat on Codex adds the Codex program;
-a Codex lead, planner or worker, or a Codex brainstorm that a file of the settings names, each of
-which runs `lem`, the developer's rule that lets Codex run it; a Codex lead or planner, which run
-in an agterm pane, Lem's plugin for Codex with each of its hooks, its Inbox tools and its skills;
-and a Codex lead, planner or reviewer, which get pane mail, the Codex side of the mailbox recipe.
-A Codex merge agent or expert alone adds the program only, and a Codex worker or brainstorm the
-program and the rule: `codex exec` starts a worker with plugins and hooks off, and the
-brainstorm's brief reads its skill from Lem's own folder. A Claude Code row comes only
-while a seat names Claude, and the rows of a Claude Code session go when the task's session runs
-on Codex. There the mailbox program keeps its row, required in every project, and a Claude Code
-planner or reviewer, which gets pane mail, adds the row of the mailbox waiter in the Claude Code
-user settings (`mailbox.hook_row`). Each row is required unless a stand-in covers every seat that
-needs it, but for the rule that lets Codex run `lem`: a missing rule is none of the errors at
-which a stand-in takes the seat, so the Codex seat starts and its `lem` is refused, and the rule
-is required whatever the fallback. The rule is required too when the fallback is on Codex and a
-file of the settings names the brainstorm's seat: a Codex companion that stands in for it runs
-`lem` as the seat's own does. A settings file whose seats do not read is a row of its own,
-and every other row still comes.
+A Codex seat needs the program. A seat that runs `lem` needs its allow rule too, even with a
+fallback: a refusal after the seat starts calls no stand-in. That includes a Codex stand-in for
+a named brainstorm. A lead or planner in a pane needs the plugin, hooks, Inbox tools and skills.
+A worker runs with plugins and hooks off.
+
+Keep the mailbox program for every project and check the waiter for the agents that get pane
+mail. With a task session on Codex a Claude Code planner or reviewer still needs its waiter
+(`mailbox.hook_row`). Where a stand-in covers every seat, its rows can be recommendations. A
+settings file that fails to read gets its own row without hiding the others.
 """
 
 from functools import partial

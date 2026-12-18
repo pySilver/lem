@@ -50,7 +50,8 @@ def parse(raw: str) -> Head | str:
 
 def word(said: object) -> str | None:
     """A field of the head as the word written: a truth value as `yes` or `no`, a day as
-    `2026-11-25`."""
+    `YYYY-MM-DD`.
+    """
     if said is None:
         return None
     if isinstance(said, bool):

@@ -1,6 +1,5 @@
 """The part of the pull request that lists each criterion's test the base broke and the landing
-repaired (`docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`, criterion 8, task 3
-and questions 7 and 8 of its plan talk), in two places.
+repaired, in two places.
 
 The body holds a few lines for each test, whatever the size of its diff: the criterion's number
 and text, its command, the base commit whose run named it, and each of its files and each file
@@ -12,8 +11,8 @@ BASE...TIP -- FILES`): the whole test as the task holds it against that base, wh
 no commit of the branch, so no rebase and no resolution of a conflict cuts a part of it.
 
 The tests come from the landing's record (`Landing.base_broken`, `model/landing/repaired.py`),
-and their diffs from the proposal's facts (`Facts.repaired`, gathered by `diffs`). A task with no
-named test has no such part.
+and their diffs from the proposal's facts (`Facts.repaired`, gathered by `diffs`). A task with
+no named test has no such part.
 """
 
 from typing import TYPE_CHECKING

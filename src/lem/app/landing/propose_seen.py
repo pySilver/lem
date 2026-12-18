@@ -111,8 +111,8 @@ def gathered(context: Context, notes: str) -> Facts:
 
 def repairs(context: Context, commits: tuple[str, str]) -> tuple[Repair, ...]:
     """Each block of a repair's list in the messages of the commits of `commits` (`span`),
-    oldest first, each with its commit (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`,
-    rule C)."""
+    oldest first, each with its commit.
+    """
     found = context.ports.git.bodies(context.worktree, *commits)
     return tuple(
         replace(one, commit=message.sha)

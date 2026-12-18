@@ -1,15 +1,14 @@
 """The command `lem`: the command tree on the arguments it was given.
 
-No command refuses for the versions of the plugin a session loaded and of this app (the plan
-live-sessions-take-a-new-release-without-a-stop, task 1, on the owner's word of 2026-12-13: "a new
-release should not block the work of ongoing tasks"). A session whose plugin is older than the app
-runs on, and takes the new release at a reload or at its next phase; one whose plugin is newer
-runs every command the app has, and only a word the app lacks ends as Click's usage error, with
-the older app's line after it (`cli/older_app.py`). Lem's own build of `main` (`hooks/switch.py`)
-runs the same way. `refusal` is the one place a command is refused before its dispatch: only in
-a task's session whose hooks no longer reach this app, since an update removed the folder they run
-(`cli/plugin_gone.py`), with the hand-over to a fresh session. Then, for a command of the tree,
-read past the root's `--repo PATH`, it starts the board server when none lives (`board/look.py`).
+No command refuses for the versions of the plugin a session loaded and of this app. A session
+whose plugin is older than the app runs on, and takes the new release at a reload or at its next
+phase; one whose plugin is newer runs every command the app has, and only a word the app lacks
+ends as Click's usage error, with the older app's line after it (`cli/older_app.py`). Lem's own
+build of `main` (`hooks/switch.py`) runs the same way. `refusal` is the one place a command is
+refused before its dispatch: only in a task's session whose hooks no longer reach this app,
+since an update removed the folder they run (`cli/plugin_gone.py`), with the hand-over to a
+fresh session. Then, for a command of the tree, read past the root's `--repo PATH`, it starts
+the board server when none lives (`board/look.py`).
 """
 
 import os

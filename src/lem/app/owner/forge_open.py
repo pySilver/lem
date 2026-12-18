@@ -22,11 +22,10 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # How often, at most, the server asks the forge about one workspace's open pull requests. A
-# guess (2026-11-20): a merge on GitHub shows within a few minutes, and a call a few minutes
+# guess: a merge on GitHub shows within a few minutes, and a call a few minutes
 # stays far under the forge's limits.
 LOOK_SECONDS = 180
-# A pull request whose clock reaches two look intervals got no look it should have had: the
-# plan's line (docs/plans/2026-11-30-board-looks-at-open-pull-requests.md, criterion 2).
+# A pull request whose clock reaches two look intervals missed a look.
 MISSED_SECONDS = 2 * LOOK_SECONDS
 
 

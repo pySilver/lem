@@ -1,9 +1,7 @@
 """One run of retention over a state folder, for `lem prune` and the board server's hourly duty:
 the store's parts (`store/retention/run.py`), with the whole wipe of each old ended task that no
-live step needs (`store/retention/wipe.py`, `live_steps.py`; task 2 of
-`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`) and the cut of each young ended
-task to its permitted files (task 2 of
-`docs/plans/2026-12-13-landed-task-keeps-only-what-a-step-reads.md`), before the removal of the
+live step needs (`store/retention/wipe.py`, `live_steps.py`) and the cut of each young ended
+task to its permitted files, before the removal of the
 old folders.
 
 The run reads each task's record once (`run.found_of`), and the wipe and the cut take that one
@@ -32,7 +30,7 @@ if TYPE_CHECKING:
     from lem.store.retention.files import Removal
 
 # How long a task's folder is quiet before its cut: no journal entry, no session start or act
-# and no file written in it. A guess (the plan's decision "One hour of quiet", 2026-12-13): the
+# and no file written in it. A guess: the
 # prune's own period, so a cut comes one to two hours after the last activity, and a session or
 # a late agent that still works on the task after its cleanup finds its files.
 QUIET = timedelta(hours=1)

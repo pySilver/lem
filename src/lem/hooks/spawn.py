@@ -6,23 +6,11 @@ in an hour with 40 timed cases, 7,469 were `agtermctl` and 3,072 `git`, nearly a
 (the kit of task lighter-board-server, window after-hour-2, 2026-12-12). A git call that writes
 or reaches a remote never comes here (`git_cli_shell.forked`).
 
-`subprocess` starts a child with `fork` whenever it must close every descriptor the child would
-inherit, and `fork` copies the page tables of the whole process: in a process of 240 MB that cost
-3.25 ms of the parent's CPU and 1.5 to 1.7 ms of the child's for each call, against 0.20 ms and
-0.75 to 0.78 ms with `posix_spawn` (`/usr/bin/true`, 50 and 100 calls, the same day). It takes
-`posix_spawn` only when the program is named by its path and the child keeps the descriptors it
-inherits, so the program is found here on the call's `PATH`, as `exec` would find it, and the
-child is started with `close_fds` off. Python makes every descriptor it opens one that no child
-inherits, but on macOS a pipe or a socket is made first and marked after (the system has no
-`pipe2`), so a child started between the two would hold it. Each start of this module takes one
-lock around the making of its pipes and the start of its child, so no call of it gives its pipes
-to another's child. A descriptor that other code of the process makes in that moment can still
-reach a child, which holds it open until the child ends; the child's own time limit bounds that:
-30 s for `agtermctl` (`agterm_ctl.TIMEOUT`), 10 s for the Inbox's status (`door.SECONDS`), and
-`git_cli_shell.TIMEOUT` for a git read of the local repository. A
-program found nowhere on the `PATH` goes to `subprocess` by its name, which fails as before.
-
-Standard library only: the Stop hook's agterm call runs it too (`agterm_process.py`).
+`fork` copies the parent's page tables. For `posix_spawn`, find the program on PATH
+and turn off `close_fds`. On macOS a pipe exists briefly before Python marks it
+private. Lock pipe creation and child start together so calls here never pass one
+another's pipes to a child. A descriptor made elsewhere can still reach it, but
+only for the child's time limit. The Stop hook needs the standard library alone.
 """
 
 import os

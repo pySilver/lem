@@ -1,9 +1,9 @@
 """One page's files and its command line.
 
 Each page gets a folder of its own, `NAME-N` in the folder the caller names: the document, the
-ready file, the program's output (`answer.json`, whose last line is the decision)
-and its errors. Plannotator keys an annotate page's history by its file's path, so no two pages
-share one (the plan's decision 4).
+ready file, the program's output (`answer.json`, whose last line is the decision) and its
+errors. Plannotator keys an annotate page's history by its file's path, so no two pages share
+one.
 """
 
 import itertools

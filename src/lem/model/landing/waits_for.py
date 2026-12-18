@@ -1,22 +1,10 @@
-"""The hold of a refusal that only the owner clears
-(`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 1), in two forms, each a `Blocked`
-with the old keys only (the owner's O17a), told by the first words of its `why` as
-`review_stop.waiting` tells the stop's, so that Lem 0.4.29 reads it as any block:
+"""The hold of a refusal that only the owner clears, in two `Blocked` forms told apart by the first
+words of `why`, so that Lem 0.4.29 reads both. Neither changes the status: the landing waits,
+`lem land start` refuses and the guard leaves the task alone.
 
-- the hold of a release, "waits for a release of Lem after VERSION: ...": Lem's own lines make
-  the body of a pull request too long, or a task's session cannot go on without a command that
-  only its plugin's newer release has (`lem task wait-app`, `app/tasks/wait_app.py`), and only a
-  newer Lem clears it. The read of the record
-  lifts it once a newer Lem runs (`store/release_wait.py`), and the board's server wakes the
-  task's session with `lem: SLUG lifted` (`board/duties/lifted.py`). Until then the move table
-  refuses every move but a drop (`model/task/table.py`).
-- the hold of the owner's step, "waits for the owner's step: ...": his go on, a move to the
-  status the task has (`lem task move SLUG STATUS --line "go on"`), clears it and keeps the
-  status, as every move clears a block (`model/task/holds.py`).
-
-Either form keeps the task's status. While one stands, the landing waits on it (`due`, read by
-`phases` and `model/owner/due.py`), `lem land start` refuses with its `why`
-(`start_said.held`), and the guard watches the task not (`guard_rule.watched`).
+A release hold allows only a drop until `store/release_wait.py` sees a newer Lem, and the server
+then wakes the session (`board/duties/lifted.py`). A hold for the owner's step clears on his
+go-on, a move to the same status (`model/task/holds.py`).
 """
 
 from typing import TYPE_CHECKING

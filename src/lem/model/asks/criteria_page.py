@@ -1,19 +1,17 @@
-"""The Markdown of the criteria's ask, the decision first (criterion 1 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, and the first chart of its
-"How it works"): a first heading of its own; the question, "Approve the criteria of SLUG?", with
-the line that says why the request is not his own sentence when it is not, Lem's line and, when
-the criteria are asked again, his note inside its block, and its Yes and No;
-the read's one line in plain words, and under it the code check's one line (`code_check.py`); the
-criteria as written, each change of his marked in place (`criteria_marks.py`), each line that would
-open a block of the Inbox changed (`model/criteria/unblocked.py`); what the shape left out or took
-as given, under its heading; the session's cards (`criteria_cards.py`); and last the closed
-folds, his directions, what the test readers said and what the code check found
-(`docs/plans/2026-12-09-lem-proposes-the-split.md`, criteria 9 and 10). The question
-carries no `Recommended:` line: the yes is his to give, and Lem guesses none for him.
+"""The Markdown of the criteria's ask, the decision first: a first heading of its own; the
+question, "Approve the criteria of SLUG?", with the line that says why the request is not his
+own sentence when it is not, Lem's line and, when the criteria are asked again, his note inside
+its block, and its Yes and No; the read's one line in plain words, and under it the code check's
+one line (`code_check.py`); the criteria as written, each change of his marked in place
+(`criteria_marks.py`), each line that would open a block of the Inbox changed
+(`model/criteria/unblocked.py`); what the shape left out or took as given, under its heading;
+the session's cards (`criteria_cards.py`); and last the closed folds, his directions, what the
+test readers said and what the code check found. The question carries no `Recommended:` line:
+the yes is his to give, and Lem guesses none for him.
 
 A line, the fast track's one criterion, stays a line: the criteria and the question, with no
-card and no fold (criterion 11); inside the question it holds only the line that says why the
-request is not his own sentence, when it is not.
+card and no fold; inside the question it holds only the line that says why the request is not
+his own sentence, when it is not.
 """
 
 from lem.model.asks.cards_sections import LEFT_OUT

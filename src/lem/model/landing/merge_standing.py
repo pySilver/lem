@@ -1,6 +1,5 @@
 """What a refusal of the merge keeps, and the owner's merge that a moved base refused
-(`landing.md` D, "Standing merge"; E, "Owner merge refused for the base"; `main:land.cmd_merge`,
-`kept_refusal`).
+(`main:land.cmd_merge`, `kept_refusal`).
 
 The merge agent's merge refused by Lem's rules is kept for its tip (`Refused`), so the server
 tries that tip no more and the owner reads why. The owner's own word, for the tip he saw, refused
@@ -55,12 +54,10 @@ def kind_of(code: str) -> Kind | None:
 
 
 def not_due(refusal: Refusal, due: Due, *, served: bool = False) -> Refusal | None:
-    """The refusal of the server's merge as not due, as a kind the merge keeps: a new round
-    is due (the checks changed, the tip moved, GitHub shows it behind), so its tip waits
-    (`tip`); the merge agent's read of the base as it is now is due, so it is Lem's refusal
-    for a moved base (`base`); None for a wait or a rest, which the board's own rule waits
-    for too, and for a new round whose start the board's server takes (`served`, the rule of
-    the front's run, `front_round.starts`), which its front duty takes at its next tick."""
+    """Keep `tip` for a new round and `base` for a read due on the moved base. Give None for wait,
+    rest or a start the front duty takes (`front_round.starts`), since the board handles those
+    itself.
+    """
     if served and due.step == "start":
         return None
     code = NOT_DUE.get(due.step)

@@ -1,4 +1,4 @@
-"""The `Git` port's facts of the refs (the design's part 4), a part of `GitPlaces`: what the
+"""The `Git` port's facts of the refs, a part of `GitPlaces`: what the
 reader of the team's file asks git (`settings/base.py`) to tell which branch is the base and
 which copy of it is the newer.
 
@@ -27,14 +27,11 @@ class Tips(Frozen, frozen=True, kw_only=True):
 
 
 class GitRefs(Protocol):
-    """Origin's default branch as the clone records it (`git symbolic-ref --quiet
-    refs/remotes/origin/HEAD`), None when it records none; the commit a full ref names, None
-    only when `git rev-parse --verify --quiet` exits 1; every branch, local (`main`) or
-    origin's copy (`origin/main`), whose tip holds `path` (one `git for-each-ref` and one `git
-    cat-file --batch-check`); and whether the checkout's file at `path`, as git would commit it
-    (`git hash-object --path`, its checkout conversion undone), is the text `body`; and the
-    tips of every local branch and of origin's copies, with origin's default branch, in one
-    `git for-each-ref`, which the board server's watch reads each tick."""
+    """Local and origin tips and origin's default in one `git for-each-ref` for each tick of the
+    watch. A full ref gives None only on exit 1 of `git rev-parse --verify --quiet`. Look for a
+    path at each tip and compare checkout text as git would commit it, with checkout conversion
+    undone.
+    """
 
     def origin_default(self, where: Path) -> str | None: ...
     def ref_of(self, where: Path, ref: str) -> Sha | None: ...

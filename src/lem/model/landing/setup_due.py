@@ -57,7 +57,7 @@ def start(landing: Landing, world: World) -> Sha:
 def holds(record: Record, _world: World) -> Held | Due:
     """A setup that waits keeps `base` due, after the rows of `base.holds` and whatever the
     base is: a tip that holds origin's base, also one origin's base went back to, does not
-    clear it (`landing.md` C)."""
+    clear it."""
     if (record.landing or Landing()).setup_due is None:
         return Held(why="no setup of the worktree waits")
     return Due(step="base", why="a setup of the worktree waits (`checks.setup`)")

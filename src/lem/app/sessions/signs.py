@@ -3,9 +3,9 @@ shell command of it runs, whether they could be read, whether its newest turn ru
 that turn ended, the plan limit that ended it, and whether an API error or an interrupt ended it
 (`signs.read_signs` on `main`).
 
-A session's transcripts are the ones of the task (the harness's rule of the design's part 3)
-whose Claude Code session the `session-start` hook put on record in that agterm session, its pane
-matched in no regard to case: an old pane's `/clear`, or a line with no pane, counts for none.
+A session's transcripts are the ones of the task (the rule of the `Harness` port) whose Claude
+Code session the `session-start` hook put on record in that agterm session, its pane matched in
+no regard to case: an old pane's `/clear`, or a line with no pane, counts for none.
 The newest sign is the newest of all transcripts. The turn and shell come from transcripts
 whose process the harness could read, and the turn's end, its limit, its API error and its
 interrupt from the same transcript as the turn.

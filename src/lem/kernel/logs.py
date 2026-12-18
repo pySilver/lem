@@ -4,7 +4,7 @@ maintainer finds the rest.
 Each entry is the moment, the command line, and the traceback, appended under the log's own
 lock; the envelope's `fault` names the line and this file. A command imports this module only
 on a fault (`cli/faults.py`), and it imports no `logging`, which cost about 5 ms a call
-(unmeasured estimate of the step `tree`, notes/tree.md). A log that cannot be written gets the
+(unmeasured estimate). A log that cannot be written gets the
 traceback on standard error, and the envelope says why.
 """
 

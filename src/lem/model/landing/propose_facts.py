@@ -48,27 +48,10 @@ class FileDiff(Frozen, frozen=True, kw_only=True):
 
 
 class Facts(Frozen, frozen=True, kw_only=True):
-    """The facts of one proposal: the paths the branch changes against its merge base with
-    the base, Lem's settings as it changes them, the items it adds to the backlog, which of
-    the paths `propose` asked about the tip holds, the items other open tasks' branches add,
-    each keyed `SLUG:PATH` (`elsewhere`), the head of each of the tip's that is an item, the
-    head of each item another open task's branch adds, with that task (`heads_elsewhere`), the
-    notes, a feature's parts, each a line, where the checks ran as the text is written
-    (`propose_runs.Runs`), and the text of each pick by time's event document by the pick's
-    number, "" when its file is not there (`events`); and whether git's merge of the tip the
-    owner approved, proposed before, onto origin's base as it is now is the tree of the tip
-    now, which holds that base (`approved_onto`, `carry.proposed_carries`), False where it was
-    not asked; and the name inside the task's `explainer/` folder of each explainer page the
-    text names (`explainers`, `app/landing/pr_explainers.py`); for a part of a feature, the
-    line that names the feature, the part's place and the other parts (`part`,
-    `app/landing/pr_feature.py`); each file of a criterion's test that the base broke, with
-    its diff from the base the request lands on (`repaired`, `app/landing/pr_repaired.py`); and
-    the page record of the merge page of the tip (`merge_page`, None while none is there), whose
-    keys say whether the page stood through a clean rebase or why a new one came, or which
-    parts a builder made again after a repair of a conflict (`app/landing/pr_page.py`); and each
-    block of a repair's list in the messages of the branch's commits, oldest first, with its
-    commit (`repairs`, `model/landing/repair_list.py`, `app/landing/pr_repair_lists.py`). The
-    items under the bar carry their text and any reason."""
+    """One proposal's view of the branch against its merge base. Keep edits of Lem's settings and
+    backlog items with the facts of the change, and repair lists with their commits in order so
+    the pull request can name each repair (`model/landing/repair_list.py`).
+    """
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()

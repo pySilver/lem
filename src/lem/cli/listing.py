@@ -1,19 +1,17 @@
 """The machine's list of workspaces, from every command of `lem`: a command that runs in a
-repository whose main checkout has `.lem/settings.toml` puts that checkout there before it
-runs. The board server's duties (its look at GitHub, the merge, the wakes, the queue and the
-guard) run only for a workspace on the list (`board/workspaces.py`), so a task whose workspace
-the list lacks would wait with nothing to tell the owner so; with the list written here, at the
-one door every command passes, no path of a task can miss it.
+repository whose main checkout has `.lem/settings.toml` puts that checkout there before it runs.
+The board server runs its duties only for listed workspaces (`board/workspaces.py`), so a task
+could otherwise wait unseen.
 
 It comes after Click read the command's words, so a wrong call writes nothing, and before the
 command's own work, so a list that cannot be written is a refusal before any effect. A linked
 worktree puts its main checkout there, never itself; a checkout on the list already is no
-change. A main checkout inside another repository's `.lem` folder, such as a clone that a session
-made under `.lem/state/tasks/SLUG/`, stays off the list (`workspaces.noted`): the command runs, and
-the owner's board never shows it. `help`, `version`, `doctor`, `uninstall`, `update` and the
-verbs of `scan` take no part: they do no work in the repository of their folder (the scan reads
-the repositories of the list, from any folder), and `doctor` names the move of a home folder of
-Lem 0.3, which this write refuses.
+change. A main checkout inside another repository's `.lem` folder, such as a clone that a
+session made under `.lem/state/tasks/SLUG/`, stays off the list (`workspaces.noted`): the
+command runs, and the owner's board never shows it. `help`, `version`, `doctor`, `uninstall`,
+`update` and the verbs of `scan` take no part: they do no work in the repository of their folder
+(the scan reads the repositories of the list, from any folder), and `doctor` names the move of a
+home folder of Lem 0.3, which this write refuses.
 """
 
 import copy

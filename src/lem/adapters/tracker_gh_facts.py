@@ -2,8 +2,7 @@
 with its state's reason, labels and author, its comments, and the tracker's check.
 
 These are the facts the steps of `lem issue` need (who is signed in, the assignees, the comments
-with Lem's last line); they go into `lem.ports` when the port takes the methods that give them
-(`notes/task.md`, "issues").
+with Lem's last line); they go into `lem.ports` when the port takes the methods that give them.
 """
 
 from lem.records.base import Frozen

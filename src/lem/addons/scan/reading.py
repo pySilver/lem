@@ -1,14 +1,13 @@
 """What a run of the scan reads of the checkouts of the machine's list (`board/workspaces.py`):
 each checkout whose folder is there, with its `since`, its transcripts and its undecided
-proposals of the kind `scan`; each one it cannot read, with why; and the causes the scan filed in
-each, open and waiting for the owner's pick in the scan's review or kept with an item that waits,
-or which the reviewer refuted.
+proposals of the kind `scan`; each one it cannot read, with why; and the causes the scan filed
+in each, open and waiting for the owner's pick in the scan's review or kept with an item that
+waits, or which the reviewer refuted.
 
 It reads and writes nothing in a checkout. An open cause is filed, so the scan files the same
-cause no second time while the owner has not answered (the plan of 2026-12-13, decision 11). A
-cause whose item is done (gone), or that he dropped, or that the judge closed as fixed, is not
-given, so a finding of that cause goes to the reviewer as any other (the plan of 2026-12-08,
-decisions 22 and 23).
+cause no second time while the owner has not answered. A cause whose item is done (gone), or
+that he dropped, or that the judge closed as fixed, is not given, so a finding of that cause
+goes to the reviewer as any other.
 """
 
 from pathlib import Path

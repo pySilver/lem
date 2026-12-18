@@ -1,20 +1,11 @@
-"""The map of the tab Artifacts: the few files of a task a person reads, in this order, each only
-when the task has it (`docs/plans/2026-12-13-artifacts-shows-one-map.md`, criterion 1):
+"""The map of the tab Artifacts: the few files of a task a person reads, each only when the task
+has it: the request, the criteria or else the plan in the worktree, the report, the proof
+pictures, the pull request text and the merge review. The pictures are the Overview's pairs
+(`model/task/media.py`), the before first and the numbers in their names read as numbers. A file
+that hangs on one of the map is on its row, and the rest fold under "All files".
 
-- `task.md`, the request;
-- `criteria.md`, else the task's plan while its worktree holds it (`listing.plan_of`);
-- `report.md`;
-- the proof pictures: each before and after picture of `media/` that a pair with an after holds
-  (`model/task/media.py`, `shown_pairs`), the pictures the Overview shows and the retention of a
-  landed task keeps, by their name with its numbers as numbers, the before first;
-- the pull request text the record names (`landing.proposed.text`), which the retention of a
-  landed task cuts;
-- `merge-review.md`.
-
-A record or a picture that hangs on a file of the map is on that file's row, and every other
-file of the task is in the fold "All files" (`tab.py`). With no file named in its address, the
-tab shows beside the map the first of the merge review, the report and the request that the task
-has (`opening`); a phone opens on the map alone.
+With no file in its address, the tab opens the merge review, else the report, else the request.
+A phone opens on the map alone.
 """
 
 from typing import TYPE_CHECKING

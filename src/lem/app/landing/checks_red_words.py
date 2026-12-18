@@ -32,7 +32,7 @@ type Tests = tuple[RedTest, ...]
 KEPT = "red"
 # How many characters of the tip a file's name holds.
 SHORT = 12
-# How many bytes of the end of what a test printed on a side are kept. A guess (2026-12-03),
+# How many bytes of the end of what a test printed on a side are kept. A guess,
 # not a measurement: an error that stops a run, a failed assertion, or a runner's summary line
 # (`1 skipped`, `no tests ran`) is at the end.
 TAIL = 65536

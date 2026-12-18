@@ -1,5 +1,4 @@
-"""The explainer pages the pull request's text names after its results
-(`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): each page of the
+"""The explainer pages the pull request's text names after its results: each page of the
 task's approvals, `explainer/KIND-N.html` (`model/task/explainers.py`), by its kind and number,
 then the merge page of the proposed tip, `explainer/TIP/explainer.html`, each where its file is.
 

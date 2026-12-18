@@ -20,7 +20,7 @@
 {%- endmacro %}
 {# A command's last line (`LastLine`) in a closed fold, under the id `id`: the text whole, escaped
    as a plain text and never through the `inline` filter, in a monospace block that wraps, with no
-   cut and no ellipsis (criterion 9). #}
+   cut and no ellipsis. #}
 {% macro last_line(part, id) -%}
 <details class="last-fold" id="{{ id }}"><summary>{{ p.icon('chevron-right', 'ic chev') }}<span>{{ part.said }}</span></summary><pre class="last-line">{{ part.text }}</pre></details>
 {%- endmacro %}

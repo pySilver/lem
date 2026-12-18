@@ -1,17 +1,8 @@
-"""The criteria of a plan, or of `criteria.md` in a task's folder (`criteria.parse` on `main`):
-
-    ## Acceptance criteria
-
-    Size: full, because the export gets a new column and two readers of it.
-
-    1. A CSV export holds the gift note of an order: order 1042 with the note "for Ania" has
-       that text in its row.
-       - test: `python3 -m unittest tests.test_export.GiftNote` in `tests/test_export.py`
-
+"""The criteria of a plan, or of `criteria.md` in a task's folder (`criteria.parse` on `main`).
 `Size` names the track, `full` or `small`, with the reason after `because`. The criteria are
-numbered 1, 2, 3 in order; under each come the steps of its case, its chart in a `mermaid` block,
-and then its tests, or `- no test: REASON`. A chart of several criteria goes under
-`## How it works`, after the section, and the numbers the change must hold under `## The load`
+numbered 1, 2, 3 in order; under each come the steps of its case, its chart in a `mermaid`
+block, and then its tests, or `- no test: REASON`. A chart of several criteria goes under `##
+How it works`, after the section, and the numbers the change must hold under `## The load`
 (`load_text.py`). The criteria of a feature go under a `### ` heading for each of its parts and,
 when a criterion needs the parts joined, `### The whole feature` (`headings.py`). A section that
 does not have this form is refused with the line.

@@ -1,5 +1,4 @@
-"""`propose`: the push and the pull request (`landing.md` C, row 7; E, "Push recorded first";
-`main:land.cmd_propose`).
+"""`propose`: the push and the pull request (`main:land.cmd_propose`).
 
 It holds while the proposal names the tip, Lem's last push is the tip, and the forge's head is
 the tip; before the proposal, the step `explainer` makes the pull request's explainer page and
@@ -41,13 +40,10 @@ STEP = "propose"
 
 
 class Proposal(Frozen, frozen=True, kw_only=True):
-    """What `propose` does: push or not, the pull request it adopts or edits or none, the
-    proposal the record keeps (its text's path comes once the text is published), the
-    reasons the request is careful, the notes by their headings, the merge read it carries,
-    the owner's approval after it (`approval`: moved to its tip, or None with none on
-    record or when the proposal ended it; `proposal_carry.approval`), and whether only the
-    developer's own files made the merge his (`own_land`, `Rules.own_land`), which the pull
-    request's text says."""
+    """What to push and which pull request to adopt or edit. Keep the proposal before publication
+    gives its text a path. Give the approval's fate and `own_land` so the pull request can say
+    when only the developer's own files made the merge his.
+    """
 
     push: bool
     adopt: PullSeen | None = None

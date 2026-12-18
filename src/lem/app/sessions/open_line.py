@@ -1,22 +1,16 @@
 """The lines of an open that wait for the owner, as the caller's pane writes and takes them off
-(`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 1; the record is
-`records/open_lines.py`, its file `store/open_lines.py`).
-
-The pane is the caller's: the agterm session the command runs in (`Here.caller`) and the pane's
-stable token, `AGTERM_PANE_ID`. A caller in no agterm session, or in a pane with no token, writes
-no line and takes none off: there is no session to link to and none whose end could take the row
-off, and no key that keeps one pane's line from another's. `lem session place` and `lem session
-line` say so with `recorded`.
-
-`lem session place` writes its line in place of every line of the pane (`placed`);
-`lem session line` writes the order line and the ask in his words beside the lines of the same
-step, taking off the lines of the earlier steps (`written`), or takes lines off (`taken_off`);
-`lem task open` removes the pane's file once the task's record is made (`opened`). Each write
-reads the session's name from the terminal's list, as `opening_here.py` reads the caller's name,
-and keeps the name it had when the list does not give one. Each write also keeps the caller's
-conversation (`identity.current`), and a write from another conversation than the one on record
-starts with no line of it: those lines were asked by a conversation that is gone, which the
-session-start hook takes off too (`hooks/open_lines.py`).
+(`records/open_lines.py`, `store/open_lines.py`). The pane is the caller's: the agterm session
+the command runs in (`Here.caller`) and the pane's stable token, `AGTERM_PANE_ID`. A caller in
+no agterm session, or in a pane with no token, writes no line and takes none off: there is no
+session to link to and none whose end could take the row off, and no key that keeps one pane's
+line from another's. `lem session place` writes its line in place of every line of the pane
+(`placed`); `lem session line` writes the order line and the ask in his words beside the lines
+of the same step, taking off the lines of the earlier steps (`written`), or takes lines off
+(`taken_off`); `lem task open` removes the pane's file once the task's record is made
+(`opened`). Each write also keeps the caller's conversation (`identity.current`), and a write
+from another conversation than the one on record starts with no line of it: those lines were
+asked by a conversation that is gone, which the session-start hook takes off too
+(`hooks/open_lines.py`).
 """
 
 from typing import TYPE_CHECKING

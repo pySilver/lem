@@ -1,7 +1,7 @@
-"""The merge agent's review on the Overview of a careful task it merged (the list of what
-merged, the owner's pick A1 of 2026-11-30): the review of the read the merge followed, from
-that read's own file. A task the owner merged, a change that is not careful, and a read of Lem
-0.4.3, which names no file of its own, have no such card."""
+"""The merge agent's review on the Overview of a careful task it merged: the review of the read the
+merge followed, from that read's own file. A task the owner merged, a change that is not
+careful, and a read of Lem 0.4.3, which names no file of its own, have no such card.
+"""
 
 from typing import TYPE_CHECKING
 

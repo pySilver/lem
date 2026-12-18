@@ -1,15 +1,14 @@
-"""The command's waits on the round's runner in the overlay
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2, its second chart).
+"""The command's waits on the round's runner in the overlay.
 
 First the start: the runner's claim, its attempt's run file, at most `START` seconds; at that
-limit the command makes the run file itself, and when it does, the runner never started and never
-will. Then the end: every `LOOK` seconds the command looks for `OUTPUT.exit`, and while that file
-is not there, whether the runner still holds the lock on its run file. The runner writes
-`OUTPUT.exit` before it ends, so when the lock is free the command looks for the file once more,
-after that read of the lock, and only no file then is a runner gone with no end. agterm is not
-read for the round's run at all: the exit agterm reports for the overlay, or a program the owner
-opens there later, never stands in for the runner. The wait has no time limit of its own: a round
-runs for minutes (the longest of 92, 25.3 minutes, `review-tool.md`).
+limit the command makes the run file itself, and when it does, the runner never started and
+never will. Then the end: every `LOOK` seconds the command looks for `OUTPUT.exit`, and while
+that file is not there, whether the runner still holds the lock on its run file. The runner
+writes `OUTPUT.exit` before it ends, so when the lock is free the command looks for the file
+once more, after that read of the lock, and only no file then is a runner gone with no end.
+agterm is not read for the round's run at all: the exit agterm reports for the overlay, or a
+program the owner opens there later, never stands in for the runner. The wait has no time limit
+of its own: a round runs for minutes (the longest of 92, 25.3 minutes, `review-tool.md`).
 """
 
 import time

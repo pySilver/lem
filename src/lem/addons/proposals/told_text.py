@@ -1,17 +1,16 @@
-"""The Markdown of one told send (`told_files.py`), the record of a day's runs for agents (the plan
-of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decision 5): a title, a head
-that says what the file holds, then a line for each run it tells that proposed nothing, and in a
-retro's file the line of builder decisions of each run it tells, each under its own moment, then
-for each proposal its Lem heading, its area, its move, body, source and place, and the judge's
-verdict. A pass carries its harm, the judge's line of why, the line that says it came back after
-the work from a finding he kept landed when it did (`review_again.py`), and its state in the
-owner's review (`review_findings.py`), with the path its item gets at his Keep; a pass that the
-release before wrote, which the review does not hold, carries the Backlog item it became, as
-then. A refuted proposal gets no item (`planning.py`), and its line says so.
+"""The Markdown of one told send (`told_files.py`), the record of a day's runs for agents: a title,
+a head that says what the file holds, then a line for each run it tells that proposed nothing,
+and in a retro's file the line of builder decisions of each run it tells, each under its own
+moment, then for each proposal its Lem heading, its area, its move, body, source and place, and
+the judge's verdict. A pass carries its harm, the judge's line of why, the line that says it
+came back after the work from a finding he kept landed when it did (`review_again.py`), and its
+state in the owner's review (`review_findings.py`), with the path its item gets at his Keep; a
+pass that the release before wrote, which the review does not hold, carries the Backlog item it
+became, as then. A refuted proposal gets no item (`planning.py`), and its line says so.
 
-Each text that a run or the judge wrote is quoted, `> ` before each of its lines and a blank line
-after it, so that no heading, list or fence of its Markdown is one of the file, and no line of
-Lem's runs on into the quote.
+Each text that a run or the judge wrote is quoted, `> ` before each of its lines and a blank
+line after it, so that no heading, list or fence of its Markdown is one of the file, and no line
+of Lem's runs on into the quote.
 """
 
 from types import MappingProxyType

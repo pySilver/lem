@@ -1,38 +1,17 @@
-"""A duty of the board server, called from the merge duty before its merges (`merge.tick`): the run
-of the task at the front of the merge line on a moved base
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3).
+"""A duty of the board server, called from the merge duty before its merges (`merge.tick`): the
+run of the task at the front of the merge line on a moved base (`model/landing/front_round.py`).
+It starts `lem land run SLUG --front` as a detached process, never a thread: the checks set
+signal handlers and change the process's environment. A child of this server or the run lock
+stops a second run, also across a restart. No run starts for a task with a hold, during its
+merge or with the server's gate shut; after a fault or a run that took no start, the next waits.
 
-- The run: for the task whose due step is a step of the front's run that the rule gives the server
-  (`model/landing/front_round.py`, read through the board's rule of who takes the due step,
-  `model/owner/due.py`): the `start` of the open task at the front on a base that moved since its
-  checks, or a later step of the round that the server's start opened, it starts one detached
-  process, `lem land run SLUG --front` (`app/landing/fixed_run.py`), never a thread: the checks
-  call `signal.signal`, which only the main thread may (`app/landing/checks_stop.py`,
-  `rebuild_run.py`), and `checks_lender.marked` changes `os.environ` for the whole process. The
-  process outlives a restart of the server. It starts none while the task's run lock is held
-  (`store/front_lock.py`), while a run this server started still lives, for a task with a hold,
-  while this server runs the task's merge, or once the server's gate is shut (a stop accepted, or
-  an install that is not the one the switch names). A run that ended with a fault, or that took no
-  start of a round, waits `memory.RETRY` before the next for that task, so that a run that finds
-  nothing to take is not started again at each tick. Its output goes to `front-run.log` in the
-  task's folder.
-- The wake after a stop: the run writes one stop line for an end before its proposal
-  (`front_stop.STOPS`), and the duty wakes the task's session once for it, also for a task in
-  `landing`, which `merge_wakes.py` does not wake: a conflict as the conflict duty does
-  (`why="conflict"`, the proposed tip, the proposal's moment and the base), so that the conflict
-  duty's count (`wakes.since`) finds it and sends no second wake; any other stop with the reason
-  `refused`, whose answer with no refusal on record is `lem land next SLUG`, counted since the
-  stop line, for the proposed tip and the base, so that the merge duty's wake of an open task
-  whose step the stop gave its session (`merge_wakes.py`, `wakes.for_base`) finds it and sends
-  no second wake. No wake goes once a proposal came after the stop line, nor while the
-  session's turn runs (`wakes.turning`), nor for a parked task.
-- A run that ended with no stop line (a kill, a fault before its lock, a death while the
-  server was down) in the round the server's start opened: while this server keeps no child for
-  the task, no process holds its run lock, and the task's due step is no longer the server's,
-  the duty writes the stop line `REFUSED` itself (`front_end.lost`), so that the round is the
-  session's and the wake above goes once for it, counted since that line also across a restart.
-  A run that outlived a restart holds the lock and is left alone. While the due step is still
-  the server's, the next run takes it, after `memory.RETRY` or at once after a restart.
+The duty wakes the session once for a stop before the proposal, a task in `landing` too. A
+conflict counts from the proposal and any other stop from its line, by tip and base, so that the
+other duties find the wake and send no second. No wake goes for a parked task, during a turn of
+the session, or once a proposal came after the stop.
+
+A run that ended with no stop and left the lock free runs again while its due step is still the
+server's; else the duty writes the lost run's stop (`front_end.lost`), and the session takes it.
 """
 
 import os
@@ -90,12 +69,10 @@ def reaped(duty: Duty, every: tuple[Record, ...]) -> None:
 
 
 def lost(duty: Duty, record: Record, line: Line) -> None:
-    """Write the stop line of a run that ended with none in the round the server's start opened
-    (`front_end.lost`), whichever server started it: while this server keeps no child for the
-    task, no process holds its run lock (a run that outlived a restart holds it), and its due
-    step is no longer the server's; so that the wake after a stop (`stopped`) goes once for
-    it. While the step is still the server's, the next run takes it. The record is read again
-    here, since a run that ended after the tick's read may have written its own line."""
+    """Read again for a stop the run may have written since the tick. With no child, lock holder or
+    server step left, record a lost run's stop (`front_end.lost`) so the session gets one wake.
+    A live run across a restart still holds the lock.
+    """
     slug = record.task.slug
     if slug in duty.kept.fronts or not front_round.running(record):
         return

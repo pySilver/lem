@@ -1,10 +1,10 @@
-"""The overview that opens Timeline (criterion 1 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`), in the shared part of the three tabs
+"""The overview that opens Timeline, in the shared part of the three tabs
 (`inputs/task/glance.py`): the verdict line says where the task stands and how long it took
-(`Landed after 7h 28m`), and the strip of steps gives the time of each part of the task, from the
-stages the chart draws as bands (`stages.py`): the criteria, the build, the queue, the checks and
-the review, the pull request, and the task's end. The events that explain the chart stand under
-the chart, and every other event is in their fold (`explains.py`)."""
+(`Landed after 7h 28m`), and the strip of steps gives the time of each part of the task, from
+the stages the chart draws as bands (`stages.py`): the criteria, the build, the queue, the
+checks and the review, the pull request, and the task's end. The events that explain the chart
+stand under the chart, and every other event is in their fold (`explains.py`).
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING

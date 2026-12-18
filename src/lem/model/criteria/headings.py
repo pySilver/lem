@@ -1,6 +1,5 @@
-"""The headings of a feature's criteria: a `### ` heading for each part, and
-`### The whole feature` for those only the whole feature meets
-(`docs/plans/2026-11-27-a-feature-in-parts.md`, "The criteria of a part").
+"""The headings of a feature's criteria: a `### ` heading for each part, and `### The whole
+feature` for those only the whole feature meets.
 
 Once a section has a heading, each criterion is under one, each heading has a criterion, and no
 heading comes twice. A criterion keeps the heading of its part, each run of spaces as one, and

@@ -1,21 +1,16 @@
 """A run of the checks from its place to its verdict (`land.checks_body` on `main`): the
 preflight, then the stale bytecode removed, the commands and then the serial ones, what they
-left removed, and the judgment in its order: red commands, a changed tree, the criteria's check,
-and the change's size for the review. A stop and a refusal of the run itself end it as stopped
-or refused, with what it found so far. No code reads the bar: the review finds each lowered bar
-and judges it (`model/landing/bar.py`).
-
-The preflight is the criteria's check before the first command, only to refuse: a refusal there
-ends the run before the suite, with the record of that refusal after it, and a pass keeps
-nothing, so that the run after it is the run of `main`. Its check of the criteria is on the
-task's record, and the judgment after the commands takes it by its inputs
-(`checks_judge.criteria_run`): with the same inputs as fresh as it was, with another base,
-setup, serial list or plan by a run of its own. A refusal raised in the preflight, such as
-another check of the task's criteria that holds their lock, means no preflight; but a git of
-its run that failed (`checks_red_run.GitFailed`) has held the task for the owner's step
-(`checks_criteria.red`), and ends the run refused before the first command (the owner's O11a).
-With no preflight, the same failure met by the judgment after the commands ends the run refused,
-as any refusal of the run does, with the task held by the same step.
+left removed, and the judgment in its order: red commands, a changed tree, the criteria's
+check, and the change's size for the review. A stop and a refusal of the run itself end it as
+stopped or refused, with what it found so far. The preflight is the criteria's check before the
+first command, only to refuse: a refusal there ends the run before the suite, with the record
+of that refusal after it, and a pass keeps nothing, so that the run after it is the run of
+`main`. Its check of the criteria is on the task's record, and the judgment after the commands
+takes it by its inputs (`checks_judge.criteria_run`): with the same inputs as fresh as it was,
+with another base, setup, serial list or plan by a run of its own. A refusal raised in the
+preflight, such as another check of the task's criteria that holds their lock, means no
+preflight; but a git of its run that failed (`checks_red_run.GitFailed`) has held the task for
+the owner's step (`checks_criteria.red`), and ends the run refused before the first command.
 """
 
 import contextlib
@@ -171,12 +166,10 @@ class Judgment(Evidence):
         return self.judged(tip)
 
     def preflight(self) -> Verdict | None:
-        """The criteria's check before the first command, only to refuse: the verdict of a
-        check of the criteria that did not pass, else None with nothing kept. A refusal raised
-        in it (another check holds the criteria's lock, a precondition, criteria changed during
-        the gate) leaves the run to its commands and to the judgment after them, which meets it
-        where `main` did; a git of its run that failed, which held the task for the owner's
-        step, and a stop end the run."""
+        """Give a failed criteria verdict before the first command. A pass keeps nothing. Leave a
+        raised refusal such as a busy lock to the judgment after the commands. A stop or git
+        failure ends the run here.
+        """
         with contextlib.ExitStack() as leaving:
             leaving.callback(setattr, self, "found", None)
             try:

@@ -1,13 +1,12 @@
-"""The breaker's document around the question of its Inbox message (criterion 7 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 12 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): above the question, the case in the words
-of the document, its text before the first `## ` heading (its `# ` title in bold, the callout of
-what stopped and why, and the outcome in two sentences); under it, the parts "The options" and
-"The recommendation" of `breaker-N.md` as they are, then each other part, a heading the template
-does not name too, in a closed fold titled with its heading, in the order of the document, so that
-no line of it is lost (`breaker_cut.py`). A document with no text before its first heading opens
-with what stopped, the breaker's own line; with no document that reads, the line of the breaker
-that holds the task opens the message instead, as the owner's Help is its question then.
+"""The breaker's document around the question of its Inbox message: above the question, the case in
+the words of the document, its text before the first `## ` heading (its `# ` title in bold, the
+callout of what stopped and why, and the outcome in two sentences); under it, the parts "The
+options" and "The recommendation" of `breaker-N.md` as they are, then each other part, a heading
+the template does not name too, in a closed fold titled with its heading, in the order of the
+document, so that no line of it is lost (`breaker_cut.py`). A document with no text before its
+first heading opens with what stopped, the breaker's own line; with no document that reads, the
+line of the breaker that holds the task opens the message instead, as the owner's Help is its
+question then.
 
 Each part goes through `model/criteria/unblocked.py`, so a `:::` line of the document shows as
 text and the message holds Lem's one question.

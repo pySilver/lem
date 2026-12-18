@@ -1,6 +1,5 @@
 """His yes to the wait of the criteria, as an approval answers it: his yes is written on the
-wait's question in the same write as the approval, so that the first answer counts (the design's
-part 3, "an answer carries the question's id and the digest it showed")."""
+wait's question in the same write as the approval, so that the first answer counts."""
 
 from typing import TYPE_CHECKING
 

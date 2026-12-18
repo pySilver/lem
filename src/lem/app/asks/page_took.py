@@ -1,21 +1,18 @@
-"""The end of a page of questions read and written
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from";
-criterion 9): the strict reader reads the feedback against
-that page's own list of keys (`model/asks/page_read.py`). A page records what it could read
-(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 6): when each fault is a fault of
-his words, the page's end and its answers are written in one write, with what they owe, each
-question with his words stays open, and its fault comes back as `unread` with the line of
-`lem ask took --typed --from-page` that takes them, his words kept on the question as the proof
-of his word (`Question.page_words`). Any other fault leaves the whole page unread: its end is
-written as `unread`, and the command is refused with what Lem could not read. His words that ask
-for an explainer of the page record no answer, and their question comes back as `explain`
-(`model/asks/explain_asked.py`).
+"""The end of a page of questions read and written: the strict reader reads the feedback against
+that page's own list of keys (`model/asks/page_read.py`). A page records what it could read:
+when each fault is a fault of his words, the page's end and its answers are written in one
+write, with what they owe, each question with his words stays open, and its fault comes back as
+`unread` with the line of `lem ask took --typed --from-page` that takes them, his words kept on
+the question as the proof of his word (`Question.page_words`). Any other fault leaves the whole
+page unread: its end is written as `unread`, and the command is refused with what Lem could not
+read. His words that ask for an explainer of the page record no answer, and their question
+comes back as `explain` (`model/asks/explain_asked.py`).
 
 Each heading is read against the question as the page showed it: the ask's stored file, which
 names each local picture by the absolute path of its copy (`stored.py`), where the record keeps
-the path the ask's text wrote, which a line in the terminal shows. The prompts are read from that
-file as the ask was read, so an ask that waits from a release before reads the same, and no record
-changes (`model/asks/shown_prompts.py`).
+the path the ask's text wrote, which a line in the terminal shows. The prompts are read from
+that file as the ask was read, so an ask that waits from a release before reads the same, and
+no record changes (`model/asks/shown_prompts.py`).
 """
 
 from functools import partial

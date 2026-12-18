@@ -1,14 +1,13 @@
 """The personas' read of the criteria that does not run, because each criterion names only the
-developer (`stages/interview.md`, step 5; the owner's ruling of 2026-12-02, "No read and no
-question").
+developer (`stages/interview.md`, step 5).
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
-criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, in a task on the night's path (`alone.night_path`), and in any other
-task that runs without him (`model/owner/alone.py`).
-His "No, read them", or a change of the criteria's text, takes the skip back, and the read runs.
-A skip with an approval of his after it stays as it was when a task of Lem 0.4.26 went alone
-later: the landing counts it (`model/landing/propose_criteria.py`).
+criteria's message in his Inbox and the pull request say it in one line. A skip is refused once
+a lead of the task started, in a task on the night's path (`alone.night_path`), and in any other
+task that runs without him (`model/owner/alone.py`). His "No, read them", or a change of the
+criteria's text, takes the skip back, and the read runs. A skip with an approval of his after it
+stays as it was when a task of Lem 0.4.26 went alone later: the landing counts it
+(`model/landing/propose_criteria.py`).
 """
 
 from typing import TYPE_CHECKING, Final, Literal

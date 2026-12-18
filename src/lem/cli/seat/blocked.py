@@ -1,6 +1,7 @@
 """The one line of a seat's block, whose one place is the board's server's message in the owner's
-Inbox (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 4): what blocks the task, the
-board's address of the task's thread, and that he may type his answer in the session."""
+Inbox: what blocks the task, the board's address of the task's thread, and that he may type his
+answer in the session.
+"""
 
 from typing import TYPE_CHECKING
 

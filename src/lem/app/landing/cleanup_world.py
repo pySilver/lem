@@ -1,5 +1,5 @@
-"""`cleanup`: the world of `lem land clean` for a task whose cleanup needs no fetch and no forge
-(`landing.md` E, "Clean, dropped or answered").
+"""`cleanup`: the world of `lem land clean` for a task whose cleanup needs no fetch and no
+forge.
 
 The cleanup of a dropped or answered task reads only the settings, origin's base, the worktree
 and the branches (`model/landing/clean.py:ended`, `app/landing/clean.py:facts_of`). It fetches

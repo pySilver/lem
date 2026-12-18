@@ -1,7 +1,6 @@
-"""What the later steps of an ask add to it (`records/asks.py`): each page it opened at the
-Mac, and each effect an answer owes while it has not run
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac" and "One answer,
-wherever it comes from")."""
+"""What the later steps of an ask add to it (`records/asks.py`): each page it opened at the Mac,
+and each effect an answer owes while it has not run.
+"""
 
 from typing import Literal
 
@@ -16,13 +15,12 @@ type Effect = Literal["withdraw", "stop"]
 
 
 class PageAnswer(Frozen, frozen=True, kw_only=True):
-    """What the owner's page of the criteria ended with, as `lem ask page` read it in Lem's own
-    process: the option he picked (None for none), his notes in their order, and whether he
-    pressed Approve. The criteria's ask keeps no answer of its own on its question, so this is
-    the one record of his note on the page, and the proof of his word that `lem criteria change`
-    and `approve` with `--source page` read
-    (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, decision
-    40)."""
+    """What the owner's page of the criteria ended with, as `lem ask page` read it: the option he
+    picked (None for none), his notes in their order, and whether he pressed Approve. The
+    criteria's ask keeps no answer of its own on its question, so this is the one record of his
+    note on the page, and the proof of his word that `lem criteria change` and `approve` with
+    `--source page` read.
+    """
 
     pick: str | None = None
     notes: tuple[str, ...] = ()
@@ -30,12 +28,12 @@ class PageAnswer(Frozen, frozen=True, kw_only=True):
 
 
 class PageWords(Frozen, frozen=True, kw_only=True):
-    """His own words for one question on a page of Lem's, which `lem ask page` read in Lem's
-    own process and could not take as an answer by itself (his words under `Other:`, or with no
+    """His own words for one question on a page of Lem's, which `lem ask page` read in Lem's own
+    process and could not take as an answer by itself (his words under `Other:`, or with no
     pick), kept on the question for the session's take, and when Lem read them. They are the
-    proof of his word that `lem ask took --typed WORDS --question ASK/N --from-page` reads
-    (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3; decisions 40
-    and 42): his words in the session's transcript are not there to find."""
+    proof of his word that `lem ask took --typed WORDS --question ASK/N --from-page` reads: his
+    words in the session's transcript are not there to find.
+    """
 
     words: str
     at: Moment

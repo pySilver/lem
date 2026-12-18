@@ -1,7 +1,5 @@
-"""The document of a pick by time (`model/owner/picked.py`), `event-N.md` in the task's folder.
-The owner reads it far from the task, and rules on the outcome, not on the code (his words of
-2026-12-01: "I need to review a document that describes whole context of the event and what it
-caused").
+"""The document of a pick by time (`model/owner/picked.py`), `event-N.md` in the task's folder. The
+owner reads it far from the task, and rules on the outcome, not on the code.
 
 Lem 0.4.19 wrote it at the pick, with the facts it held: what was asked, from the card's parts,
 what Lem took and when, how a later "no" undoes it, and his four ways to rule. The task's

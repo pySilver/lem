@@ -1,17 +1,16 @@
 """The owner's picks on the scan's review in Lem's home folder, read at each pass of the board
-server's look at the Inbox, after the repositories (`schedule.cycle`;
-`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 4; decision 12 of
-`docs/plans/2026-12-13-periodic-review-one-message.md`).
+server's look at the Inbox, after the repositories (`schedule.cycle`).
 
-The look reads `review/sent.json` of Lem's home folder, and reads nothing more and writes nothing
-when that file is not there, nor makes a folder. It reads the Inbox only while a question of the
-home review waits for a pick (`review_picks.reads`), one read of one thread, and only an Inbox that
-runs, through a call bound to Lem's home folder, the Inbox project of the home review; with no read
-of the Inbox it still writes each answer that waited for a checkout that reads now
-(`addons/scan/picks.py`, `waited`). Each answer saved as not taken, or as waiting for its checkout,
-is one line in the server's log, with why; the next look finds it saved and says it no more. The
-step catches its own fault, as the repository's picks do (`picks.py`): the fault, with the step's
-name, is the home look's problem line and one line in the server's log while it stays the same.
+The look reads `review/sent.json` of Lem's home folder, and reads nothing more and writes
+nothing when that file is not there, nor makes a folder. It reads the Inbox only while a
+question of the home review waits for a pick (`review_picks.reads`), one read of one thread, and
+only an Inbox that runs, through a call bound to Lem's home folder, the Inbox project of the
+home review; with no read of the Inbox it still writes each answer that waited for a checkout
+that reads now (`addons/scan/picks.py`, `waited`). Each answer saved as not taken, or as waiting
+for its checkout, is one line in the server's log, with why; the next look finds it saved and
+says it no more. The step catches its own fault, as the repository's picks do (`picks.py`): the
+fault, with the step's name, is the home look's problem line and one line in the server's log
+while it stays the same.
 """
 
 import logging

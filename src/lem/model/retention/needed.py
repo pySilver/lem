@@ -1,29 +1,12 @@
-"""The rule of a live step (task 1 of
-`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`): the hourly prune deletes an
-ended task whole once it has had no activity for `state.keep_days` days, but keeps its whole
-folder while a live step still needs it, and deletes it at the first run after that need ends
-(criterion 2).
+"""The rule of a live step: an old ended task stays whole while a live step needs it, and the first
+hourly prune after that need ends can remove it. The rule reads every record the caller gives,
+and the worktree git lists by path or branch.
 
-A live step needs an ended task in six cases, each read with the rule that already holds it:
-
-- it is a part of a feature that has not ended (`Task.part_of`, `model/task/feature_parts.py`);
-- a task that has not ended, in any status, names it in its `after`: `model/task/holds.py`
-  `moved` keeps `after` past `queued`, and `model/task/behind.py` `waited` reads it for a task in
-  shaping, building, planned or ready too, where a gone task reads as "no task";
-- a task that has not ended waits for it as the repair of a red base (`model/task/red_base.py`
-  `dependency`), also in the hold a park put aside (`Parked.held`), which its resume gives back
-  (`holds.resumed`);
-- it is a dropped task in the line of a resumed task that has not ended (`Task.resumed_from`,
-  `model/task/resumes.py`), since the criteria of a resumed task read every task of its line;
-- a dropped task that its resume still opens from its breaker names it in its `after`
-  (`resumes.from_breaker`): the resume copies that `after` into the task it opens
-  (`resumes.breaker_task`), which `behind.waited` reads; the need ends when that drop goes on,
-  or when the prune deletes the drop at its own `state.keep_days`;
-- git still lists a worktree of the task, at its path or on its branch: the fact the cleanup
-  refuses on (`app/landing/clean.py` `place_facts`), which the caller reads and gives.
-
-The rule reads no git and no file: the caller gives every record of its read and the path of
-the worktree git lists, or None.
+A part stays until its feature ends, and a dependency named in `after` stays even past the queue
+(`behind.waited`). A park can hide the red-base repair that a resume gives back (`Parked.held`).
+The whole `resumed_from` chain stays, since the criteria read it. A drop that can resume from a
+breaker still needs its `after` until it resumes or ages out, since `resumes.breaker_task`
+copies that order.
 """
 
 from typing import TYPE_CHECKING

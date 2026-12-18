@@ -1,5 +1,5 @@
 """What `base` refuses before its rebase, each with its code, why and the fix that names the
-way on (`landing.md` F, `base`; `land.cmd_base` and `Task.own_remote` on `main`)."""
+way on (`land.cmd_base` and `Task.own_remote` on `main`)."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -45,12 +45,11 @@ def merge_in_progress(record: Record, where: str) -> Refusal:
 
 def pull_of(world: World, where: str) -> str:
     """How a teammate's commits come into the branch, as the commands to run in the worktree
-    `where`: for a feature, whose branch holds merge commits that a rebase drops, a merge;
-    else a fetch, then a rebase that moves no other branch. With git's `rebase.updateRefs` on, a
-    plain rebase also moves each branch that points into the task's commits, so Lem's reach
-    hook refuses it (decision 32 of
-    `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`), and `git pull`
-    takes no `--no-update-refs`."""
+    `where`: for a feature, whose branch holds merge commits that a rebase drops, a merge; else
+    a fetch, then a rebase that moves no other branch. With git's `rebase.updateRefs` on, a
+    plain rebase also moves each branch that points into the task's commits, so Lem's reach hook
+    refuses it, and `git pull` takes no `--no-update-refs`.
+    """
     quoted, branch = shlex.quote(where), world.branch
     if world.feature is not None:
         return f"`git -C {quoted} pull --no-rebase origin {branch}`"
@@ -100,7 +99,7 @@ def again(record: Record, world: World, where: str) -> Refusal | None:
     git may have left a commit out of the first onto a base that held its edit, and a second
     rebase of what it left would lose that commit for good. `main` starts again from the tip
     before Lem's first rebase (`land.cmd_base`, `made`); the `Git` port has no act that moves
-    a branch back yet (`notes/land-base.md`), so the owner's reset does."""
+    a branch back yet, so the owner's reset does."""
     before = remade(record, world)
     if before is None:
         return None

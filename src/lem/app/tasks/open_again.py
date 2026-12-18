@@ -6,8 +6,7 @@ part found again before its feature waits for it goes on to the open's fetch and
 The way a task runs is chosen once, at its open, and read from its record: a retry whose way
 (without the owner for `--auto` or `--night`, `opening.autonomous_of`) is not the one its open
 wrote is refused, so a night's retry of its own open passes and a retry with no key of a task
-`--auto` opened does not (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`,
-task 1, decision 22).
+`--auto` opened does not.
 """
 
 from typing import TYPE_CHECKING

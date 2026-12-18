@@ -1,23 +1,11 @@
-"""A duty of the board server: the fixed part of a landed task's cleanup, which the server takes
-itself, as the plan's step 5 says ("Code takes each fixed step of a landing").
+"""Clean landed tasks the board server can take (`clean_taken.takes`). Use the same step and task
+locks as `lem land clean`. The record says what remains due across restarts, and a worktree or
+branch already gone counts as done.
 
-A landed task that the server takes (`clean_taken.takes`: no hold, no tracker ticket, no
-feature and no part of one) is cleaned while its record says the cleanup is due
-(`phases.settled`, the rule of `lem land next`), with or without its worktree, as `lem land
-clean SLUG` cleans it: its worktree, its branch and the forge's copy go, each only as the cleanup
-allows and each found done when git no longer holds it, under the same step lock and task lock
-as the session's own cleanup, and the record says the server took it. It needs no session and no
-agterm. The record says what is due, so a server that starts again takes a cleanup it did not
-finish.
-
-One cleanup runs at a time in the workspace, in a thread of its own, as the server's merge does,
-since it reads origin and the forge: no other duty waits on it, and an update that finds many
-merged tasks cleans them one after the other. A refusal that needs a person or the network goes on
-the record and is the task's row of "Waits for you"; every failure waits `memory.RETRY` from the
-moment it failed and is tried again, and a fault's traceback goes to the server's log as any
-duty's does. The session's own part (the project's steps for a removed worktree, the plan talk's
-pair, the nap, its close) stays the session's: the `merged` wake goes to a live session after
-the cleanup (`conflict.py`).
+Run one cleanup per workspace in its own thread so origin and the forge hold up no other duty.
+Show a refusal that needs a person or the network on the task's row. Retry failures after
+`memory.RETRY` and log a fault's traceback. Wake a live session after cleanup for its own steps
+(`conflict.py`).
 """
 
 import threading

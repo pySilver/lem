@@ -1,20 +1,16 @@
-"""The table of statuses (the design's part 3): where `lem task move` may take a task, and why
-it may not.
+"""The table of statuses: where `lem task move` may take a task, and why it may not.
 
-The landing's own statuses (`landing`, `open`, `landed`) are entered by `lem land` alone. A
-task with its landing takes no lead's state (a lead that woke late), but for `ready` with a
-start over, which only the landing's refusal names, `shaping` (the owner's standard track) and
-the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
-seat's block by the owner's go on (`lem seat again`) or a drop, the block of a record repaired
-with a loss by his go on (`lem task repair --confirmed`) or a drop, and the stop after review
-rounds that keep leaving a must-fix, with its hold, with none after an update or under another
-hold, by the owner's answer or a drop. A hold that waits for a release of Lem refuses every move
-but a drop, and a newer Lem lifts it; a hold that waits for the owner's step lets a task in its
-landing (`landing`, `open`) move to the status it has, which is his go on that clears it
-(`model/landing/waits_for.py`). Each move of `lem task move`, of his word that starts a
-queued task and of `lem task build`, the three ways into a build, is written through
-`move_write.moved`, the one place that checks the holds and the stop for it, under the record's
-lock.
+The landing's own statuses (`landing`, `open`, `landed`) are entered by `lem land` alone. A task
+with its landing takes no lead's state (a lead that woke late), but for `ready` with a start
+over, which only the landing's refusal names, `shaping` (the owner's standard track) and the
+drop. An ended task stays ended. A park needs a resume, a seat block or lossy repair needs his
+go-on, and a review stop needs his answer even under another hold. Each allows a drop. A hold
+that waits for a release of Lem refuses every move but a drop, and a newer Lem lifts it; a hold
+that waits for the owner's step lets a task in its landing (`landing`, `open`) move to the
+status it has, which is his go on that clears it (`model/landing/waits_for.py`). Each move of
+`lem task move`, of his word that starts a queued task and of `lem task build`, the three ways
+into a build, is written through `move_write.moved`, the one place that checks the holds and the
+stop for it, under the record's lock.
 """
 
 from types import MappingProxyType
@@ -124,13 +120,10 @@ def stop_refusal(slug: str, why: str, fix: str) -> Refusal:
 
 
 def unheld_stop(record: Record, status: Status) -> Refusal | None:
-    """The stop's refusal of every move but a drop while the rule stops the task and its hold
-    is not on it, also for a task a move took out of its landing: with no hold after an update
-    across the third round, or with the owner's wait for his read of the plan, until
-    `lem land stop` puts the stop's hold on, which the way on names; and with another hold
-    that comes first (`other_hold.first`) and that the move does not refuse itself, as a red
-    base's block, which `lem land next` names. A move to the status the task is in passes under
-    that other hold: it lifts the hold, the way on of a red base's block, and starts nothing."""
+    """While the review stop lacks its own hold, refuse every move but a drop even outside landing.
+    A prior hold (`other_hold.first`) can still lift by a move to the same status, since that
+    starts nothing.
+    """
     task = record.task
     found = review_run.stop(record.landing) if record.landing else None
     if found is None or status == DROPPED or held_refusal(task, status) is not None:

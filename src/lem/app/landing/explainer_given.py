@@ -1,28 +1,15 @@
-"""The lines Lem gives the builder of a proposal's merge page, in one file of the drafts' folder,
-`explainer-draft/TIP-lines.md` (`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`,
-criteria 1 and 2), in the order the page tells them
-(`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criterion 9):
+"""The lines Lem gives the builder of a proposal's merge page, `explainer-draft/TIP-lines.md`, in
+the page's order: the verdict and its reasons in plain words, as the owner sees them; the checks
+in one line with no command and no output, since the page is public; each criterion with its
+proof; the decisions taken for the owner and by him, the breaker's stops among them; and what
+keeps the pull request from green (`explainer_open.py`).
 
-- the verdict, in plain words with no Markdown mark, since the check reads the page as a person
-  sees it (`model/landing/page_seen.py`): `Green.`, or `Not green:` and then each reason on a
-  line of its own, in the order the pull request tells them (`verdict_lines`);
-- the checks of the landing on record, in one line of Lem's own words that holds no command and
-  no output line, since the picture of the page is public (`checks_line`);
-- each criterion with what proves it: its tests with what the check and the review gave, or why it
-  has none, as the pull request writes them (`pr_criteria.criterion_lines`);
-- each decision of the record that the owner did not take, by its line in the pull request
-  (`pr_decisions.taken_lines`), with `branch.one_lab` as the settings give it, which the proposal
-  takes (`app/landing/world.py`), since no proposal is there yet;
-- each stop of the breaker and each decision the owner took, by its line in the pull request
-  (`his_lines`), each with who took it;
-- what keeps the pull request from green: the reasons `propose` puts first (`explainer_open.py`).
-
-`lem land explainer` writes the file whenever a page is owed, before it asks whether the page of
-the tip proposed before stands and before it names a builder (`explainer_round.py`), so it says
-the record of that moment; `--made`, and the copy of a page that stands, keep it beside the page
-(`explainer_kept.py`). `lem land explainer --made` reads the record again and keeps no page
-whose drafts leave out the verdict line, a line of a reason, the checks line or the line of a
-decision taken for the owner (`explainer_held.py`).
+`lem land explainer` writes the file whenever a page is owed, before it asks whether the page
+of the tip proposed before stands and before it names a builder (`explainer_round.py`), so it
+says the record of that moment; `--made`, and the copy of a page that stands, keep it beside
+the page (`explainer_kept.py`). `lem land explainer --made` reads the record again and keeps no
+page whose drafts leave out the verdict line, a line of a reason, the checks line or the line
+of a decision taken for the owner (`explainer_held.py`).
 """
 
 from typing import TYPE_CHECKING

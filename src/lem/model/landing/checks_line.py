@@ -1,22 +1,18 @@
-"""The machine's one line of the heavy test runs that wait for a place, and one look of a run in it.
+"""The machine's one line of the heavy test runs that wait for a place, and one look of a run in
+it.
 
-The line is one for every repository on the machine, and it holds two kinds of run: the checks
-of a landing, and a test run of a task's agent (`test`), which `lem fence` and `lem serial` put
-in the line. Each kind has its own count of places (`load.slots` each, `Room`) and looks only at
-the runs of its own kind (`ours`), so a test run is never behind a landing, nor a landing behind
-a test run. Within a kind, a run another open task waits for (`wanted`) goes first, then the run
-whose wait began first, then by the task and the repository, so that every run reads the same
-first. A run starts when it is first of its kind and a place of its kind is free: its place and
-its turn alone decide, and the machine's load decides no start. The order rule decides the order
-and the start (`order.decide`, its part `order_runs.py`): `ours` and `look` ask it and take
-their old result from its steps, and the records of the line, `Entry` and `Room`, sit below the
-rule (`line_records.py`) and are named here again for the callers. A run holds its place until it
-ends or lends it while it waits for the serial lock (`app/landing/checks_lend.py`); a test run
-that an agent started ends at its time limit of 30 minutes (`app/landing/checks_group.py`). A
-stop that Lem makes ends the holder's command with the wait, so the count is one over only for
-the seconds its holder takes to end; a kill of the waiting process alone, from outside Lem, keeps
-it one over until the holder's command ends. The gate admits no new run while the count is at or
-above its limit.
+All repositories share it. `lem fence` and `lem serial` enter as test runs. Each kind has its
+own count of places (`load.slots` each, `Room`) and looks only at the runs of its own kind
+(`ours`), so a test run is never behind a landing, nor a landing behind a test run. Within a
+kind, a run another open task waits for (`wanted`) goes first, then the run whose wait began
+first, then by the task and the repository, so that every run reads the same first. A run starts
+when it is first of its kind and a place of its kind is free: its place and its turn alone
+decide, and the machine's load decides no start. See `order_runs.py` for the order and
+`line_records.py` for the counts. A run holds its place until it ends or lends it while it waits
+for the serial lock (`app/landing/checks_lend.py`); a test run that an agent started ends at its
+time limit of 30 minutes (`app/landing/checks_group.py`). An outside kill of the waiter alone
+can leave the count over until the holder exits. The gate admits no new run while the count is
+at or above its limit.
 """
 
 from types import MappingProxyType

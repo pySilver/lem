@@ -1,9 +1,7 @@
-"""The blocks of a repair's list of places in one commit message
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule C and decision 2).
+"""The blocks of a repair's list of places in one commit message.
 
-The builder that repairs a must-fix, on either track or at the owner's repair at the merge,
-writes one block for each rule it repaired in the message of each commit that fixes a place of
-that rule (`prompts/landing-findings.md`, `prompts/landing-gap.md`):
+Each repair commit gives one block per rule it fixes (`prompts/landing-findings.md`,
+`prompts/landing-gap.md`):
 
     repair of: review M | the owner's repair at the merge
     rule: THE RULE IN ONE SENTENCE

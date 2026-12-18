@@ -30,8 +30,8 @@ if TYPE_CHECKING:
 
     from lem.store.places import Workspace
 
-# How often the watch reads every workspace's files and branch tips, in seconds: the plan's
-# guess inside the 5 s of its criteria (docs/plans/2026-11-29-board-card-opens-at-once.md).
+# Seconds between reads of workspace files and branch tips: a guess, so that a change shows on
+# the board within 5 s.
 TICK_SECONDS = 1.0
 NAME = "the watch of the boards"
 

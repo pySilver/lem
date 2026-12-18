@@ -80,7 +80,7 @@ def review_call(record: Record) -> tuple[str, ...]:
     (`careful_words.called`, as the review's floor and who merges read it). The words are the
     newest answered review's when it said yes, as a proposal of the release before wrote them,
     since the fast track's standing approval keeps a digest of them; else the round's, which a
-    read of a resolution that says no does not take back (a full read of 2026-12-01)."""
+    read of a resolution that says no does not take back."""
     landing = record.landing or Landing()
     last = newest(landing)
     said = last if last is not None and last.careful else careful_words.called(landing)

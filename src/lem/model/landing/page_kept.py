@@ -1,54 +1,15 @@
-"""After a builder's repair of a conflict, which parts of the merge page of the tip proposed before
-its builder makes again, or why it makes the whole page
-(`docs/plans/2026-12-12-repair-page-keeps-what-did-not-change.md`, task 1, criteria 2 and 4).
+"""Which parts of a merge page to make again after conflict repair. Use a whole page unless the
+resolution joins the proposed tip to this one, apart from filed items, and leaves conflict files
+after Lem's rebuilds. Require saved lines for the page and its original. A draft cannot prove
+what a copied part said.
 
-The step `explainer` asks it when no page stands (`page_stands.py`). The builder makes the whole
-page (`Whole`) for the first of these causes that holds:
+Always remake Today and After, files and repair. Compare verdict, checks, decisions and open
+items by heading. Changed notes affect decisions and open items. A later review affects open
+items too. A new look needs what changed since it.
 
-- `no-page`: no tip was proposed before, or its page was not made for it;
-- `no-resolution`: the landing has no resolution of a conflict, or one that is no repair of the
-  tip proposed before: its tip before is another, or its tip after is still its tip before (a
-  resolution that waits), as `model/landing/resolution.tip_carries` asks;
-- `later-commit`: the tip now is not the resolution's tip after, and more than commits of filed
-  items joins the two (a fix of a review of the repair), since neither the old page nor the
-  repair's files tell that commit;
-- `rebuilt`: no conflict file is left (below), so the resolution is Lem's rebuild of its built
-  files, and no builder repaired anything;
-- `no-lines`: Lem kept no lines it can trust for the old page: only its own kept copy
-  (`explainer/OLDTIP/lines.md`) counts, when its first line (`page_stands.first_line`) names the
-  page record's tip and round; never the drafts of Lem 0.4.31, which `page_stands.lines_of` takes
-  for a page that stands, since a kept part is copied beside parts made from new inputs; and for
-  a copy of a page, only when the page it was first made from (`Page.first()`) has its own kept
-  copy too, since a copy of a page of Lem 0.4.31 keeps the notes of the moment of the copy.
-
-Else it gives the parts to make again (`Remade`), by their keys:
-
-- `verdict` and `checks`: when their part of the lines differs from the kept copy's;
-- `decisions`: when the part of the decisions taken for the owner or of those he took differs, or
-  the notes read otherwise (`page_seen.flat`), since the builder copies the notes' decisions;
-- `open`: when the part of what keeps the pull request from green differs, the notes read
-  otherwise, or a review attempt came after the old page, answered or silent;
-- `since`: when a page now opens with a look of the owner;
-- `today`, `files` and `repair`: always, since the fold of the files is read from the diff that a
-  repair changes, no record ties Today and After to a file, and the part on the repair is new;
-
-and each criterion to make again, by its number: one whose block of the part of the criteria
-differs (a block starts at a line that begins with its number, `N. `, as
-`app/landing/pr_criteria.criterion_lines` writes it, so an indented step of its case is a line of
-its block), one that only one side has, and one with a test of a touched file, since a proof line
-names the command and its outcome and no file, and a repair of the test's own file leaves it word
-for word the same.
-
-Two lists of files: the conflict files are the resolution's, less each file Lem rebuilt in the
-move that made it and each written beside one (`app/landing/pr_rebuilt.by_lem`), and they are what
-the part on the repair and the pull request's line name; the touched files add each path that both
-the change and the base touched since the old proposal, which a stop of a later commit that cancels
-out at the tip leaves out of the resolution, and each path the builder's repair changed beyond
-git's stops (a test file it edited so that the checks pass), and they serve only to make a proof
-again.
-
-The rule reads no git and no file. It holds the headings of the parts of the lines, which
-`app/landing/explainer_given.py` writes, since the model imports no module of `app`.
+Remake changed criterion blocks and each proof whose test file was touched, even if its command
+still reads the same. Include paths both sides touched and extra builder edits for that check.
+Only conflict files go in the repair account.
 """
 
 import re
@@ -88,18 +49,10 @@ BLOCKS = re.compile(r"^(?=\d+\. )", re.MULTILINE)
 
 
 class Facts(Frozen, frozen=True, kw_only=True):
-    """What the step `explainer` gathers: the tip proposed before (None when none was) and its page
-    record; the tip now, and whether only commits that add filed items join the resolution's tip
-    after to it (`World.items_from`); the landing's resolution of a conflict (None when there is
-    none) and the rebuilds of the move that made it (`Based.rebuilt` of the move whose tip is its
-    tip after, never `Landing.rebuilt`); each path that both the change and the base touched since
-    the old proposal, and each path the builder's repair changed beyond git's stops
-    (`repair_edits.py`); whether the page the old page was first made from has its own kept
-    copy; the text of the kept copy of the lines the old page was made from, its first line
-    (`page_stands.first_line`) and then those lines, or None; the notes the old page was made from
-    and `notes.md` now (None where there are none); the lines Lem gives a page builder now
-    (`explainer_given.text_of`); the landing's reviews; the task's criteria with the files of each
-    test; and the owner's look a page now opens with (None on a first look)."""
+    """The old page and its inputs beside today's, with the resolution and any filed items since.
+    Keep the conflict files apart from all touched paths. Only the latter tell which test proofs
+    to make again.
+    """
 
     proposed: str | None
     page: Page | None

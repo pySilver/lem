@@ -13,7 +13,7 @@ from lem.adapters import judge_jev_wire as wire
 from lem.ports.judge import Candidate, Defect, NotAsked, Score
 
 # The seconds one whole request may take, its reply read to its end, before it is "no answer":
-# the read only adds a line, and a landing should not wait for it. A guess (2026-11-23), not a
+# the read only adds a line, and a landing should not wait for it. A guess, not a
 # measurement (`JEV_SECONDS` on `main`).
 SECONDS = 20.0
 NO_KEY = NotAsked(why="no key")

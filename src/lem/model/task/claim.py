@@ -1,5 +1,5 @@
-"""The claims of a new task, over every record under the workspace lock (the design's part 3,
-"Locks"): one ticket is one task, and one backlog item is one open task.
+"""The claims of a new task, over every record under the workspace lock:
+one ticket is one task, and one backlog item is one open task.
 
 A ticket stays claimed by a landed task while its record stays, and by a dropped or answered task
 while it owes the ticket a step (`project.released`, `holder_refusal` on `main`); once the prune

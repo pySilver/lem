@@ -18,17 +18,11 @@ class Repo(Frozen, frozen=True, kw_only=True):
 
 
 class Pull(Frozen, frozen=True, kw_only=True):
-    """A pull request as the forge reports it now: its state, who opened it (the forge's
-    login, `author.login` of gh), its text as it stands (an edit keeps what the owner changed
-    in it, `land.noted` on `main`), head and base (the
-    destination, from the forge itself), whether it can merge, the forge's word for a queued
-    merge or for its removal from the queue and why, and once merged: the merge commit, the
-    head it merged, and the commit of the base it went onto (the merge commit's first parent
-    for a squash or a merge, the parent before the first replayed commit for a rebase,
-    `land.moved_line` on `main`). `behind` says that a rule of the base branch wants the head
-    up to date with the base, and it is not (GitHub's `BEHIND`); the forge reads it again at
-    each look, and no record keeps it. `labels` are the names of its labels as they stand,
-    with one the owner removed on GitHub gone."""
+    """The forge's own head, destination, text, labels and merge state at each look, so edits by
+    the owner stand. No record keeps `behind`. The base a merge went onto is the merge commit's
+    first parent for a squash or merge, the parent before the first replayed commit for a
+    rebase.
+    """
 
     number: int
     url: str

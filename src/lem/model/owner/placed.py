@@ -1,25 +1,16 @@
 """Which tasks a session holds by what Lem wrote into its own transcript, which stays after the
-task's folder is gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4;
-criterion 4, decision 8 of the ladder).
+task's folder is gone.
 
-Lem names a session's task in two places of the session's transcript that no message the owner
-types can write: the first prompt Lem opens it with, the launch line of a task's session (`Read
-.../tasks/SLUG/session.md and follow it.`) or the brief of a brainstorm's companion (`Read
-.../tasks/SLUG/brainstorm-brief.md and follow it.`), and the session-start hook's mark at each
-start (`hooks/start_mark.py`). A name holds the
-task of its slug only when its moment is not before that task's `opened`: after the wipe of an
-ended task a new task may take its slug, and a name written before the new task opened names the
-earlier task of that slug, gone, which no act names (`earlier`).
+Read the task from the opening prompt for a session or brainstorm and the hook's marks
+(`hooks/start_mark.py`). Those places are outside the owner's typed messages. Reject names
+before `opened` since a new task can reuse a slug (`earlier`).
 
 A name keeps its kind (`Named.brief`): a brainstorm's brief holds its task for the brainstorm's
-own acts only, and a launch line or a mark for every act (`briefed`;
-`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join). The kind comes
-from the adapter that read the name, and no record keeps it.
+own acts only, and a launch line or a mark for every act (`briefed`). The kind comes from the
+adapter that read the name, and no record keeps it.
 
-The owner's standing word for a merge needs a session that Lem placed as one with no task: its
-transcript's first mark says so, the start of a conversation wrote it, it comes before any prompt
-of whatever origin, and no launch line or mark names a task. A session with no mark at its first
-start, as each one started before the mark, gives none, even when a later resume marks it.
+His standing merge word needs a first start mark before any prompt that says no task, and no
+task named later. A resume cannot supply a missing first mark.
 """
 
 from typing import TYPE_CHECKING

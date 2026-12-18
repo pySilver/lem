@@ -1,16 +1,14 @@
-"""The told files one message of the scan's review in Lem's home folder carries
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 3; decision 7; decision 5 of the plan of
-the whole, `docs/plans/2026-12-13-periodic-review-one-message.md`).
+"""The told files one message of the scan's review in Lem's home folder carries.
 
-A message of the home review, a review or a withdrawal, carries the told file `scan/told/RUN.md` of
-each ended run that filed a proposal, has no receipt and whose proposals all have a verdict or a
-checkout that does not read (`ready_of`); the file is written only for that message
-(`written`), and a run whose told file goes with no home message writes none until one goes. A run
-with a proposal that still waits for its reviewer is held, with why (`held_of`), and its told file
-goes with a later home message. A review also links, for each finding it asks, the told file of
-the run that filed it, by the finding's label: one an earlier message carried, or one this message
-carries; a finding whose run is held links none, as `review_carried.py` says of a repository's
-review. The scan's message carries no count of builder decisions.
+A message of the home review, a review or a withdrawal, carries the told file `scan/told/RUN.md`
+of each ended run that filed a proposal, has no receipt and whose proposals all have a verdict
+or a checkout that does not read (`ready_of`); the file is written only for that message
+(`written`), and a run whose told file goes with no home message writes none until one goes. A
+run with a proposal that still waits for its reviewer is held, with why (`held_of`), and its
+told file goes with a later home message. A review also links, for each finding it asks, the
+told file of the run that filed it, by the finding's label: one an earlier message carried, or
+one this message carries; a finding whose run is held links none, as `review_carried.py` says of
+a repository's review. The scan's message carries no count of builder decisions.
 """
 
 from typing import TYPE_CHECKING

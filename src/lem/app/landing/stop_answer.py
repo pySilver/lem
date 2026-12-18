@@ -1,28 +1,13 @@
-"""`lem land answer SLUG --round N repair|merge|drop`: the owner's answer to the stop after
-review rounds that keep leaving a must-fix
-(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 4).
-
-Every answer first passes `model/landing/stop_answer.refused`: a task that ended, a stop that
-waits on another round (`stale`), no stop, or another hold first is refused, and nothing is
-written. Under its lock, each answer then takes the proof of the owner's word given after the
-stop, his typed sentence or his reply that picks that answer (`owner_proof.stop_heard`;
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2, criterion 6): with
-none, or one that does not hold, it is refused and nothing is written. The answer keeps his word
-(`StopAnswer.proof`), and a drop's line in the journal names it. Then:
-
-- "repair" keeps the answer against its round and lifts the stop's hold, in one write under the
-  task's step lock. The session starts the fix of the open must-fix before the next review
-  (`stages/land-repair.md`, step 5).
-- "drop" drops the task through the owner's drop of `lem task move SLUG dropped`
-  (`app/tasks/drop_feature.py`). It checks the round under the step lock before dropping the
-  task or its parts. Its pull request stays open for the owner to close. The stop's hold lets a
-  drop through (`table.held_refusal`). It keeps no answer: the journal names the round.
-- "merge" (merge with the findings filed) files each must-fix of the round as a backlog item,
-  commits and pushes them, and only then keeps the answer, under the task's step lock
-  (`app/landing/stop_merge.py`); a step that fails keeps no answer, writes the stop's hold
-  again with its refusal, and is refused.
-
-Its `say` is the one line the session shows.
+"""`lem land answer SLUG --round N repair|merge|drop`: the owner's answer to the stop after review
+rounds that keep leaving a must-fix. Every answer first passes
+`model/landing/stop_answer.refused`: a task that ended, a stop that waits on another round
+(`stale`), no stop, or another hold first is refused, and nothing is written. Under its lock,
+each answer then takes the proof of the owner's word given after the stop, his typed sentence
+or his reply that picks that answer (`owner_proof.stop_heard`): with none, or one that does not
+hold, it is refused and nothing is written. The answer keeps his word (`StopAnswer.proof`), and
+a drop's line in the journal names it. Repair lifts the hold, and its `say` tells the session
+to start the fix of the open must-fix. Drop checks the round under the step lock and leaves the
+pull request open. Merge files each must-fix before it takes the approval (`stop_merge.py`).
 """
 
 from typing import TYPE_CHECKING

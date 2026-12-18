@@ -1,24 +1,12 @@
-"""Who takes the due step of a landing: the board's server, the task's session, or the owner (the
-plan's step 5, 2026-12-01: "one rule for the due step and who takes it").
+"""Who takes a landing step. The server records forge merges and takes a cleared or standing merge.
+The owner gives his own word. The session reconciles a pending agent call first.
 
-- `merged`: the server (its forge duty).
-- `merge`: the server for the merge agent's read or the owner's merge that stands, else the
-  owner, for his word; the session while a merge call of the merge agent is on record, which its
-  `lem land merge` reconciles first.
-- `clean`: the server for a landed task with no hold, no ticket, and no feature or part of one;
-  else the session.
-- `start`, `base`, `checks`, `explainer` and `propose` of the front's run on a moved base: the
-  server for the task at the front of the merge line, by the rule of `front_round.py`, until a
-  stop line of its run gives the round back; else the session.
-- each other step: the session; a rest (`wait`, `done`, `none`): nobody.
+The server cleans a landed task with no hold, ticket or feature ties. It takes the front run
+until a stop gives it back (`front_round.py`). Other work goes to the session. A rest or park
+has no actor.
 
-A task the owner parked (`Parked`, which a release before wrote, over a landing that a block
-kept still) has its due step, and nobody takes it until his resume. The step comes from `phases.py`:
-with the world for `lem land next`, or from the record and the last look for the board
-(`model/owner/due.py`), which reads no git; a landing that prepares has a step there that only the
-world names, and each such step is the session's, but the record's row of a round that the
-server's run opened (`record_step.py`). `lem land next`, the board's rows, the server's merge and
-cleanup and the wake of a cleanup read this rule.
+Use `phases.py` with the world or the board's last look. Without git, leave preparation to the
+session except for a round the server opened (`record_step.py`).
 """
 
 from typing import TYPE_CHECKING

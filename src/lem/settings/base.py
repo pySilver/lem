@@ -1,30 +1,17 @@
-"""Which text of the team's file counts: the base branch's committed file, read from the newer
-of the local branch and origin's copy of it, but on the base itself an edit the developer has
-not committed.
+"""Which text of the team's file counts: the base branch's committed file, read from the newer of
+the local branch and origin's copy of it, but on the base itself an edit the developer has not
+committed.
 
-Another branch checked out in the main checkout is no rule for the tasks that run (audit M-F5,
-2026-11-17: `gh pr checkout 57` in the main checkout changed `branch.land` and the topics for
-every task), and no branch chooses its own base: the base is origin's default branch, as the
-clone records it, or the base that branch's committed file names, which must name itself
-(`followed`). Its file is that of the newer copy (`base_copy.py`), so that a clone of one branch
-and a local base older than a merge on GitHub read the merge, while a commit of the local base
-that origin does not have still counts.
+No branch chooses its own base. In audit M-F5 on 2026-11-17, `gh pr checkout 57` in the main
+checkout changed `branch.land` and the topics for every task. Follow origin's recorded default
+to the base its committed file names, which must name itself (`followed`). `base_copy.py` takes
+the newer copy, so a fetch counts even on a clean older checkout.
 
-The checked-out file counts while Lem is not set up: no copy of the default holds the file, and
-no branch other than the checked-out one, nor origin's copy of it, does (an onboarding, which
-`lem init` commits on its own branch first). It counts too in a folder with no `.git`, which
-no repository holds, so that no branch is there to choose anything. Where another branch holds
-it, a clone with no record of origin's default is refused, with the command that records it, as
-is a default whose copies hold none. On the base itself, the working file counts when git,
-with its checkout conversion undone, says it is not the local base's committed file: the
-developer's own edit, which counts at once; a clean checkout of a base older than origin's
-reads origin's copy.
-
-Every read goes through the `Git` port, never the files under `.git`, so that a repository
-whose refs git keeps in a reftable answers too. A read that git cannot answer (a lost object, a
-repository git refuses as another owner's) is refused as `settings-base`, with git's words and
-the command that repairs it (`base_refusals.py`), and never gives the working tree's file in
-its place.
+Use the checkout outside git or at setup when only the checked-out branch or its origin copy has
+the file. If another branch holds it, refuse a missing default or missing file there. On the
+base, let git undo checkout conversion before deciding whether the developer edited it. Ask the
+`Git` port so reftables work too. An unreadable object gives `settings-base` with the repair
+(`base_refusals.py`).
 """
 
 import os

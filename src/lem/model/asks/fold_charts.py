@@ -1,18 +1,17 @@
 """Each chart of a `<details>` fold taken out to the top level of a message, before the outermost
-fold that holds it (criterion 11 of `docs/plans/2026-12-07-explainer-at-each-approval.md`): the
-owner's Inbox draws a fence that draws (`kind.DRAWN`, a ```` ```mermaid ```` block) only at the
-top level, and shows one inside a fold as raw text (his read of safety stop 20 of
-flaky-checks-fixed-not-rerun, 2026-12-07: "in plannotator inbox I see raw flowchart").
+fold that holds it: the owner's Inbox draws a fence that draws (`kind.DRAWN`, a ```` ```mermaid
+```` block) only at the top level, and shows one inside a fold as raw text (the owner's Inbox,
+2026-12-07: "in plannotator inbox I see raw flowchart").
 
-Each chart goes before its own fold, not before the first fold of the message (criterion 7 of
-`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`): on a page of two questions, the
-chart of the second question's fold stands under the second question, never under the first.
+Each chart goes before its own fold, not before the first fold of the message: on a page of two
+questions, the chart of the second question's fold stands under the second question, never under
+the first.
 
-Every line stays: a chart leaves its fold whole, with its fence's indent taken off, and goes before
-the line that opens the outermost fold around it (`fold_depths.py`); the charts of one fold keep
-their order, and the fold keeps the rest of its part. A fence that never closes stays where it is:
-taken out, it would take the rest of the text with it. A text with no chart in a fold comes back
-as it is.
+Every line stays: a chart leaves its fold whole, with its fence's indent taken off, and goes
+before the line that opens the outermost fold around it (`fold_depths.py`); the charts of one
+fold keep their order, and the fold keeps the rest of its part. A fence that never closes stays
+where it is: taken out, it would take the rest of the text with it. A text with no chart in a
+fold comes back as it is.
 """
 
 from typing import TYPE_CHECKING

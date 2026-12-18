@@ -1,11 +1,10 @@
 """The owner's repair at the merge call: his answer Repair to the merge agent's call, which one
-builder makes and one review round reads (`model/landing/owner_repair.py`;
-`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 1).
+builder makes and one review round reads (`model/landing/owner_repair.py`).
 
 A repair keeps the tip he asked to repair, his own words of what to repair (none while the
-question of what to repair waits for his answer), its moment, the proof of his word as Lem checked
-it, and, when its builder ended with no commit, the moment and the builder's reason. Each is a
-record of its own in `Landing.repairs`, a key the release before reads past.
+question of what to repair waits for his answer), its moment, the proof of his word as Lem
+checked it, and, when its builder ended with no commit, the moment and the builder's reason.
+Each is a record of its own in `Landing.repairs`, a key the release before reads past.
 """
 
 from lem.records.base import Frozen, Moment, Sha

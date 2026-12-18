@@ -1,20 +1,11 @@
-"""The stamps of the workspace and task shown by a request: the version of the board the server
-keeps (`observations.py`), and the stamp of the open task, read at the request: what its panel
-reads of its folder and its worktree, and the tip of its branch, which the page then draws that
-task's branch at (`workspace.py`).
+"""Stamp the kept board's version and the open task as the request reads it. Share
+`previews.watched` with the draw: stamp folders whose names it lists and files whose contents or
+facts the tab reads. Without a panel address take every file of the task folder.
 
-What the panel reads is `views/previews.py`'s to say, for the draw and for this stamp alike
-(`previews.watched`): the stamp of each folder whose files' names the panel lists, and of each
-file whose body, title or facts the tab of the request reads, so that a file the panel shows
-moves the stamp, and a file it does not show moves nothing. A stream polls it every 0.5 s while
-its panel is open (`stream.py`). A request that names no panel of a task on the board (a
-stream with no address of a page) takes the stamp of every file of the task's folder.
-
-The tip is in the stamp because a page reads it live, never from the kept board: a commit that
-comes between a panel's draw and its stream's open moves no version, and only the tip in the
-panel's token tells the stream at its open that the tab shows an older commit (`stream.py`,
-`behind`). It is the tip the watch reads (`ref_files.py`), kept while the ref files stay, so a
-poll starts no git while no ref moved."""
+Include the live branch tip. A commit between a panel draw and the stream's open can leave the
+board version unchanged. The tip tells `stream.behind` the tab shows an older commit. Reuse it
+while the ref files stay (`ref_files.py`) so a poll starts no git.
+"""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -73,14 +64,10 @@ def shown(
 
 
 def moved(request: Request, state: Path, stamp: watched.ViewStamp) -> bool:
-    """Whether a watched file, or the server's memory that a page shows (`memory_of`), moved
-    after the request read `stamp`: the kept board's version is of them as the watch's last
-    tick read them, and the open task's stamp of its files at the request, while a draw reads
-    them itself, later. A stream's open takes its own draw for the tab's page when the tab's
-    token is that version, so a file written between the tab's draw and the watch's next tick
-    reaches the open's draw alone, and no push ever sends it (the live sign stayed amber after
-    a fresh look at GitHub, 2026-12-01). A line of the memory set and taken away between two
-    ticks moves no version at all (the sign stayed red, the same day)."""
+    """Check for file or memory changes between the stamp and the draw. A stream could take its own
+    newer draw for the tab's and never send the change. On 2026-12-01 the sign stayed amber
+    after a forge look and red after a problem came and went between ticks.
+    """
     home = request.app.state.home
     memory = memory_of(request, state)
     slug = slug_of(request)

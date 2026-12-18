@@ -1,19 +1,18 @@
-"""The criteria's ask written before its send (`docs/plans/2026-12-04-questions-on-plannotator.md`,
-"The criteria answer"): drafted from the task's `criteria.md` (`criteria_draft.py`), stored once as
-`ask/ID/question.md` with the copy of the criteria beside it, bound to the wait that stands, and
-kept in the record, where each older criteria's ask that still waits is withdrawn in the same
-write.
+"""The criteria's ask written before its send: drafted from the task's `criteria.md`
+(`criteria_draft.py`), stored once as `ask/ID/question.md` with the copy of the criteria beside
+it, bound to the wait that stands, and kept in the record, where each older criteria's ask that
+still waits is withdrawn in the same write.
 
 Its place is read in that write, from the record it changes (`model/asks/placed.py`,
-`criteria_kept`): in a talk it waits in the session and attaches nothing, and otherwise it goes to
-the Inbox with the copy attached. The check of a task that runs without the owner runs again
-there (`criteria_put.asked_of_him`): it refuses the ask in the write, and nothing
-of it goes on record but its stored file. The standard track's page carries the explainer the
-session names, whose line its stored file holds under its title, and which an ask of the Inbox
-attaches (`explained.py`); a write that refuses it for its explainer leaves no stored file. When
-the owner approved a version of the mockup, the ask keeps its name (`Ask.mockup`), which its page
-opens after the explainer and an ask of the Inbox attaches beside it
-(`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3)."""
+`criteria_kept`): in a talk it waits in the session and attaches nothing, and otherwise it goes
+to the Inbox with the copy attached. The check of a task that runs without the owner runs again
+there (`criteria_put.asked_of_him`): it refuses the ask in the write, and nothing of it goes on
+record but its stored file. The standard track's page carries the explainer the session names,
+whose line its stored file holds under its title, and which an ask of the Inbox attaches
+(`explained.py`); a write that refuses it for its explainer leaves no stored file. When the
+owner approved a version of the mockup, the ask keeps its name (`Ask.mockup`), which its page
+opens after the explainer and an ask of the Inbox attaches beside it.
+"""
 
 from dataclasses import dataclass
 from functools import partial

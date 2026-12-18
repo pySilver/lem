@@ -1,12 +1,11 @@
-"""The headings a split puts the feature's criteria under (`lem task split`;
-`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 1).
+"""The headings a split puts the feature's criteria under (`lem task split`).
 
 When the owner approved his criteria under part headings, those are the split's. Over an
 approval with none, the lead's file gives them at the first run, which writes them on the
 feature's own criteria in the write that queues it (`split_records.queued`); from then on a run
-again must give the headings the record holds, and the parts made before are read against
-those (`part_criteria.py`). His approval stays as he gave it, and each part takes the approval's
-own records of its criteria by their numbers, never the file's.
+again must give the headings the record holds, and the parts made before are read against those
+(`part_criteria.py`). His approval stays as he gave it, and each part takes the approval's own
+records of its criteria by their numbers, never the file's.
 """
 
 from typing import TYPE_CHECKING

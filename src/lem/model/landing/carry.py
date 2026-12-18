@@ -1,7 +1,5 @@
-"""Carry and coverage over a rebase (`landing.md` D), computed from facts: git's merge onto the
-new base against the new tree, of the tip before the rebase when the newest review covers it (the
-tip it read, an earlier carry, or the items `file` committed after either), else of the reviewed
-tip; never from a record of the rebase.
+"""Carry and coverage over a rebase, from facts: git's merge onto the new base against the new
+tree, of the tip before the rebase when the newest review covers it, else of the reviewed tip.
 
 A review carries over a rebase only where that merge is clean and is the new tip's tree, the
 same tree id, so the same content and modes; matching patch ids are not enough. A must-fix the
@@ -9,14 +7,11 @@ review left stays open through any carry. A merge read carries over a clean reba
 verdict, and over a conflict only where one read of the resolution found nothing.
 
 The owner's approval of the tip proposed before carries by one more proof, its own and no
-review's: git's merge of that tip onto origin's base as it is now is clean and is the tree of the
-tip now, which holds that base (`onto`, which only `propose` asks git, in
-`app/landing/propose_onto.py`). It judges one clean rebase and many alike, a builder's
-resolution whose tree is that merge too, and never keeps a tip whose tree differs. It counts
-only while his approval on record is of the tip proposed before, or the merge agent's newest
-read of that tip says merge (`approved_tip`), so that the read that cleared the front of the
-merge line carries to the rebased tip with no second read; the read carries by it only while no
-approval of his ended at the new proposal (`proposal_carry.judged`).
+review's: git's merge of that tip onto origin's base as it is now is clean and is the tree of
+the tip now, which holds that base (`onto`, which only `propose` asks git, in
+`app/landing/propose_onto.py`). `approved_tip` needs his approval or a merge verdict on the
+previous tip. A read carries that way only if the new proposal ended no approval
+(`proposal_carry.judged`).
 """
 
 from typing import TYPE_CHECKING
@@ -60,12 +55,10 @@ UNCOVERED = frozenset(("uncovered", "unreviewed"))
 
 
 def proposal_covered(landing: Landing) -> Reviewed | None:
-    """The newest answered review of the change, when the proposal on record judged that it
-    covered the proposed tip: it came no later than the proposal, and the proposal keeps the
-    keys of its reasons (`Proposed.reason_keys`, None before Lem 0.4.10) with none that says
-    the review does not cover the tip. It lasts past a rebase's record, which a conflict's
-    resolution replaces with a `Based` that carried nothing, so that a review that a clean
-    rebase carried onto the proposed tip still covers the tip a conflict then met; else None."""
+    """Give the newest answered review by proposal time if its reason keys exist and none denies
+    coverage, else None. That judgment survives a conflict's `Based` with no carry, so an
+    earlier clean rebase still counts.
+    """
     review, proposed = newest(landing), landing.proposed
     if review is None or proposed is None or proposed.reason_keys is None:
         return None
@@ -107,14 +100,10 @@ def approved_tip(landing: Landing) -> Sha | None:
 
 
 def proposed_carries(landing: Landing, world: World, *, onto: bool = False) -> bool:
-    """Whether the tip proposed before is the change now: the same tip on the base its checks
-    ran on, or the same tip that `base` put on origin's base as it is now and that holds it,
-    so that it merges as that tip; or, while his approval on record is of the tip proposed
-    before, the tip now whose tree is git's merge of that tip onto origin's base as it is now
-    (`onto`); or the tip whose review a rebase git showed carried onto the tip now
-    (`land.tip_carry` on `main`, `same` and `rebase`), or that review's tip with only the items
-    Lem filed after it, as git proved (`World.proposal_items_from`), over each clean rebase that
-    review carried over."""
+    """Whether the old proposal covers this change. Count the same tip on its checked or current
+    base, a proved `onto` with approval, or a review carried through clean rebases. Only items
+    git shows Lem filed after the review may go with it (`World.proposal_items_from`).
+    """
     proposed = landing.proposed
     if proposed is None:
         return False
@@ -169,12 +158,10 @@ def read_carries(
 
 
 def moved(read: MergeRead, world: World, reads: tuple[MergeRead, ...]) -> MergeRead:
-    """The read `read`, one of the landing's `reads`, carried onto the tip and base now, with
-    the gap it names and its review file. The carry has no call on a moved base, so its `why`
-    is the reason for its verdict (`merge_why.verdict_why`), never the sentence of the call
-    of the read it came from, and `verdict_why` holds the same text, which tells it from a
-    carry of Lem 0.4.25. The digest of the criteria that the read kept stays the read's
-    (`MergeRead.criteria_digest`)."""
+    """Carry the read with its gap, review file and criteria digest. A carry has no base call, so
+    put the verdict reason in both `why` and `verdict_why` (`merge_why.verdict_why`). That tells
+    it from a carry of Lem 0.4.25.
+    """
     why = merge_why.verdict_why(read, reads)
     return MergeRead(
         tip=world.tip or read.tip,

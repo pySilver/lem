@@ -73,12 +73,9 @@ def said(name: str, line: str) -> None:
 
 
 def shown(kept: Kept, name: str, key: str, problem: str) -> None:
-    """Show `problem` as the problem `key` on the board of the workspace `name`, and write its
-    line in the server's log only when the board did not show these words under `key` before.
-
-    One line at each tick filled the log to its cap within one day (the server's log,
-    2026-11-30). A new problem, other words, or the same problem after the board forgot it
-    writes its line again."""
+    """Show `problem` under `key` and log it only when new, changed or back after it cleared. A
+    line at every tick filled the server's log in a day (2026-11-30).
+    """
     if kept.problems.get(key) != problem:
         said(name, problem)
     kept.problems[key] = problem

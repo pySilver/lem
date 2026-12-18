@@ -1,27 +1,11 @@
-"""The list of permitted files of an ended task (task 1 of
-`docs/plans/2026-12-13-landed-task-keeps-only-what-a-step-reads.md`): once a task landed, was
-answered or was dropped and its cleanup ran, its folder keeps only the files a later step of Lem
-reads, and every other file goes. The owner's ruling of 2026-12-13: "Artifacts in general should
-be thinner unless its proven value for other Agents and processes".
+"""After cleanup keep only what another step reads. Each pattern names its reader. Only a drop adds
+the files a resume needs (`model/task/resume_reads.py`). Keep failed logs, including unplaced
+logs when a failed command named none, and asks still open or unsent.
 
-Each pattern below names its reader. The list has two parts, and the status chooses only the
-second. The common part holds for every ended status: the record, the sessions and the locks,
-the texts a later step reads, the reviews and their results, the log of each command that failed
-in any run (and each log the record does not place, once a failed command on record names no
-log), the explainer pages and the record beside each merge page, the owner's pictures (each
-picture a kept document or a kept explainer page of the task names too, `named_pictures`), each
-ask whose questions still wait or that waits for its send, the proof a kept document of any task
-names (`named_proof`, `proof.py`), and the approved version of the mockup that the line of
-`directions.md` names (`model/task/mockups.py`), which the cut gets among the named paths. A
-dropped task adds what a resume reads (`model/task/resume_reads.py`), its brief too. A landed or
-answered task adds nothing: its brief has no later reader.
-
-The rule takes paths only: it reads no file. `kept(record, files, named)` takes the task's
-record, each path of its folder (relative, in POSIX form), and the paths of its folder that a
-kept document names; a bare name keeps the file of that name at the folder's top, a named
-folder keeps each file under it, and a named file inside an ask's
-folder (`ask/ID/`) keeps that whole folder, since the ask's answer is beside its text
-(`ask/ID/page-N/answer.json`). The cut that applies the rule, and when, is `app/retention/`'s.
+`app/retention/` supplies relative POSIX paths and the proof and pictures kept documents name
+(`proof.py`). A bare name keeps a top-level file, a folder its contents. A file under `ask/ID/`
+keeps that whole ask since its answer sits beside its text. Include the approved mockup named in
+`directions.md`.
 """
 
 import re
@@ -63,9 +47,8 @@ REPORTS = re.compile(r"reports/[^/]+\.md")
 # The reviews' texts, of this landing and of each landing before, which the feature review
 # takes (`skills/lem/prompts/feature-review.md`).
 REVIEWS = re.compile(r"reviews/(?:landing-[0-9]+/)?review-[0-9]+\.md")
-# The reviews' results, each direct `.json` (decision 7 of the plan's lead): the record of each
-# review and the files of the review tool's run, which Artifacts places beside the review
-# (`board/views/artifacts/reviewed.py`).
+# The reviews' results, each direct `.json`: the record of each review and the files of the review
+# tool's run, which Artifacts places beside the review (`board/views/artifacts/reviewed.py`).
 REVIEW_JSON = re.compile(r"reviews/(?:landing-[0-9]+/)?[^/]+\.json")
 # The explainer pages of the approvals and the merges, which the Overview lists
 # (`board/views/panel/explainers.py`) and `lem task explainer --read` reads

@@ -1,28 +1,12 @@
-"""The builder's end of a proposal's explainer page, while the landing prepares
-(`explainer_round.py`).
+"""Finish the builder's proposal page only for the worktree tip and the landing's round. Before
+`--made` writes, check the drafts (`explainer_held.py`) and ask again why the old page did not
+stand. Write the page, picture, lines and notes before the end so a partial write never
+satisfies the row.
 
-    lem land explainer SLUG --tip TIP --round N --made --page HTML --markdown MD --picture PNG
-    lem land explainer SLUG --tip TIP --round N --missing WHY
-
-Both take the tip of the worktree and the landing's round only. `--made` refuses drafts that leave
-out the verdict, a line of its reasons, the checks line or a decision taken for the owner, with
-each one and the draft that lacks it, before any write (`explainer_held.py`); it writes the page
-whole, then its picture, then the lines and the notes the page was made from
-(`explainer_kept.py`), then the end that says made, so the row holds only once each is there.
-The end names the owner's last look the page opens with (`Page.since`), from the same last
-look the builder was given, which his Inbox merge question names in its first line
-(`addons/inbox/second_look.py`), and why the page of the tip proposed before did not stand after
-a clean rebase (`Page.fresh`), as the rule asked again before any write says
-(`explainer_stands.py`); and, for a page its builder started from the page of the tip proposed
-before after a builder's repair of a conflict, that tip, the parts and the criteria it made again
-and the conflict files, as the step named them to the builder for this tip and round
-(`explainer_repaired.marked`). The command reads what keeps the request from green
-(`explainer_open.py`) once, and only when a page is owed, for the lines Lem gives a page, and
-when `--made` checks drafts and asks the rule again.
-The first `--missing` leaves the row due, and the session starts the builder once more; a second
-`--missing` for the same tip and round since the last block, or one while the skill is not where
-Claude Code reads it, holds the task blocked with the builder's why
-(`model/landing/explainer_block.py`), as a builder that ends twice with no report does.
+Keep the owner's last look, the cause of a fresh page and any repair brief for this tip and
+round (`explainer_repaired.marked`). The first `--missing` leaves the page due. A second since
+the last block for this tip and round, or a missing skill, blocks with the reason
+(`model/landing/explainer_block.py`).
 """
 
 from functools import cache, partial

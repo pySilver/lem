@@ -1,7 +1,6 @@
-"""What the criteria's ask says that Lem reads from the task's record (the owner's rulings of
-2026-11-17, "His yes comes on one page after the personas' read", and of 2026-12-02, "His
-criteria page says so in one line"): his note, inside the question, when the criteria are asked
-again after his No, and the one line of the personas' read, or of its skip, under the question.
+"""What the criteria's ask says that Lem reads from the task's record: his note, inside the
+question, when the criteria are asked again after his No, and the one line of the personas'
+read, or of its skip, under the question.
 
 The read's line, in plain words, is `read_words.py`'s.
 """

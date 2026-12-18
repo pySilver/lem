@@ -1,5 +1,4 @@
-"""The one rule that reads the owner's answer to the criteria, on their page and in the Inbox
-(criterion 5 of `docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"):
+"""The one rule that reads the owner's answer to the criteria, on their page and in the Inbox:
 
 - Approve, or Yes, with no note is his yes;
 - No with no note is his No, with the words "No, with no note";

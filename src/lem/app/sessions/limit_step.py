@@ -1,21 +1,16 @@
 """The board server's step of the wait for the plan limit, once at each tick before the duties of
-every workspace (`board/duties/runner.py`), so that the queue, the wakes and the guard of the same
-tick read the record it just wrote.
-
-It reads the record (`store/plan_limit.py`), looks at the panes of every workspace on the list
-(`limit_look`), reads the newest reply of a waiting model in any transcript of the Mac after the
-newest try or else the newest 429 (`claude_projects.newest_reply`), takes the rule's panes
-(`model/owner/limit_tries.py`), and writes the record before any line. Each line then goes the
-way of every wake of Lem, as mail to the pane of the session that its open names (`Terminal.tell`,
-`seen.side_of`: the left one unless it is the owner's own session of a here shape): it types
-nothing, selects nothing and reads no screen. Just before each line it looks at the pane once more
-(still the session that carries its task, still at its 429), writes the act `tried` of the task's
-session acts and the pane's try into the record, and only then sends; so a send agterm refuses is
-still a try on record, whose next try comes after the wait's time, and the server's log keeps
-agterm's words. A pane whose line of an earlier try still waits in its mailbox gets no second
-line, and its try stays on record. A line of a try that worked takes its pane off the record once
-it went out, so in a burst a pane whose send fails costs only itself. A record that lists no pane
-is written only when the one before listed one.
+every workspace (`board/duties/runner.py`), so that the queue, the wakes and the guard of the
+same tick read the record it just wrote. It reads the record (`store/plan_limit.py`), looks at
+the panes of every workspace on the list (`limit_look`), reads the newest reply of a waiting
+model in any transcript of the Mac after the newest try or else the newest 429
+(`claude_projects.newest_reply`), takes the rule's panes (`model/owner/limit_tries.py`), and
+writes the record before any line. Just before each line it looks at the pane once more (still
+the session that carries its task, still at its 429), writes the act `tried` of the task's
+session acts and the pane's try into the record, and only then sends; so a send agterm refuses
+is still a try on record, whose next try comes after the wait's time, and the server's log
+keeps agterm's words. A pane whose line of an earlier try still waits in its mailbox gets no
+second line, and its try stays on record. A line of a try that worked takes its pane off the
+record once it went out, so in a burst a pane whose send fails costs only itself.
 """
 
 from dataclasses import dataclass

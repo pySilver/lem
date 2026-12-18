@@ -1,28 +1,14 @@
-"""The facts of the rule of a page that stands (`model/landing/page_stands.py`), as the step
-`explainer` gathers them before it names a builder, and as `lem land explainer --made` gathers
-them again before it writes (`docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`,
-task 2).
+"""The facts of the rule of a page that stands (`model/landing/page_stands.py`), gathered before
+a builder starts and again before `--made` writes. The rule is asked only for another tip proposed
+before whose page is made and whose picture reads; else no page stands, and git is not asked.
 
-The rule is asked only for another tip proposed before (`Landing.proposed`) whose page is made for
-it and whose picture reads; else no page stands (`no-page`), and git is not asked. Then:
+The facts: git's merge of the old tip onto the fetched base, against the tree now
+(`propose_onto.onto`); both changes from the bases their checks ran on; the reviews, the kept
+lines and notes, and the owner's last look. A look of the owner does not stop the page when the
+board server's run at the front of the merge line asks: the owner gets no second question there.
 
-- git's merge of that tip onto origin's base now, in the task's worktree, against the tree of the
-  tip now (`propose_onto.onto`), with origin's base and the worktree read as the landing's world
-  reads them, with no fetch, since the landing's step that named the page fetched origin; a tip
-  proposed before that git no longer has merges into no tree;
-- git's `diff_stat` of that tip from the base its checks ran on (`Proposed.base`), and of the tip
-  now from the base the landing's checks ran on now (`explainer_inputs.checked_base`); None where
-  a base is not there or not in the repository;
-- the landing's reviews; the lines Lem gives a page builder now, read once (`explainer_round.py`);
-- the kept copies of the lines and the notes of the old page (`explainer_kept.py`), the drafts'
-  lines file of the old tip with the moment it was written, for a page of Lem 0.4.31, and the
-  notes of the pull request now;
-- the owner's last look a page of the tip now opens with (`explainer_round.Seen.since`);
-- whether the board server's run at the front of the merge line asks, whose authority carries, so
-  that no look of the owner stops the page (`page_stands.Facts.carries`).
-
-`fresh` gives the cause that the page record of a builder's page keeps for the pull request's text
-(criterion 4): every cause but `no-page` and `tree`, which are no clean rebase.
+`fresh` gives the cause the pull request's text keeps for a clean rebase; neither `no-page` nor
+`tree` is one.
 """
 
 from datetime import UTC, datetime

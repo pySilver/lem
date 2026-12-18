@@ -1,16 +1,16 @@
-"""`lem land round`: one review round, in a hidden overlay of the task's session or as before
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2, both charts).
+"""`lem land round`: one review round, in a hidden overlay of the task's session or as before.
 
-The command finds `revmux` on its own `PATH` first; with none, the round fails with exit 127, and
-nothing opens or runs. It removes an old `OUTPUT.exit`, never a run file, and opens on the session
-of `AGTERM_SESSION_ID` (the task's session, which the review agent's shell has) a hidden overlay
-whose program is the runner: `LEM land round --here SLUG` with the command's own options, where
-`LEM` is the `lem` that runs this command. An open that is `opened` or `unanswered` takes the
-overlay's way, never the way as before, so a round never starts twice: the command waits for the
-runner's claim, sends it the command's whole environment over a pipe, and waits for the round's
-end (`round_wait.py`). Only an open that is `refused` takes the way as before: the command runs
-the runner itself, in its own process with no terminal, and its result says why the row showed no
-bar. Either way the result is read from the runner's record (`round_result.py`).
+The command finds `revmux` on its own `PATH` first; with none, the round fails with exit 127,
+and nothing opens or runs. It removes an old `OUTPUT.exit`, never a run file, and opens on the
+session of `AGTERM_SESSION_ID` (the task's session, which the review agent's shell has) a
+hidden overlay whose program is the runner: `LEM land round --here SLUG` with the command's own
+options, where `LEM` is the `lem` that runs this command. An open that is `opened` or
+`unanswered` takes the overlay's way, never the way as before, so a round never starts twice:
+the command waits for the runner's claim, sends it the command's whole environment over a pipe,
+and waits for the round's end (`round_wait.py`). Only an open that is `refused` takes the way
+as before: the command runs the runner itself, in its own process with no terminal, and its
+result says why the row showed no bar. Either way the result is read from the runner's record
+(`round_result.py`).
 """
 
 import os

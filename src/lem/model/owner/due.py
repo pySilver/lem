@@ -1,22 +1,12 @@
-"""The due step of a task and who takes it, as the list of what waits and the server's merge read
-them: from the record and the last look at the world (`looks.Look`), with no read of git or the
-forge, by the rule of `model/landing/taker.py`.
+"""The due step of a task and who takes it, from the record and `looks.Look`, so that the board
+reads no git and no forge. `phases.settled` decides first. For an open request
+`merging.merge_wait` takes the proposed tip and the base as last fetched.
 
-What the record alone decides is `phases.settled`, the rule of `lem land next`. The step of an open
-pull request follows who its merge waits for (`merging.merge_wait`), which reads origin's base as
-it was last fetched and takes the proposed tip as the tip: `reads` is the merge agent's read,
-`relands` a new round, the gap a read names or the builder of the owner's repair, `merges` the
-server's merge, `owner` his merge, and `front` a wait behind the front of the merge line. Four
-cases are kept as `lem land next` names them: the owner's repair at the merge call of the
-proposed tip is a `wait` while it has not ended (`owner_repair.session_step`), for his words of
-what to repair or for its builder, and no merge of his; the gap a read names is `gap` while it is
-due and a `wait` while its builder works; a merge call that GitHub's merge queue took is `merged`,
-the server's bookkeeping; a merge call on record with no answer (the reply was lost) stays his
-merge, whose row asks him to check GitHub. A landing that prepares has a step that only the world
-names (None here), and it is the session's; but a round that opens with the server's start line
-(`front_round.opened`) has the record's row (`record_step.preparing`), which the rule gives to the
-server while the server's run takes it. The rule reads the task at the front, origin's base and
-who lands from the look's merge basis.
+The distinctions of `lem land next` stay: a wait for the repair's words or its builder, a gap
+named until its builder starts, a queued merge recorded, and a lost reply that asks the owner to
+check GitHub. Only the world names a preparing landing's step, except in a round the server
+opened, where the record gives it (`record_step.preparing`). Who takes any step reads the look's
+merge basis (`facts_of`): the task at the front, origin's base, who lands and the feature.
 """
 
 from typing import TYPE_CHECKING
@@ -58,14 +48,10 @@ QUEUED = Due(
 
 
 def due_of(look: Look) -> Due | None:
-    """The task's due step from its record and the last look; None for a landing that
-    prepares, whose step only the world names, but the record's row of a round that the
-    server's run opened (`front_round.opened`). The wait on a hold of a refusal that only the
-    owner clears (`waits_for.due`), then the stop after review rounds that keep leaving a
-    must-fix, come before the due step of an open request (`opened`), so that no merge of the
-    owner's or the server's is due beside the hold; then the wait of the owner's repair at the
-    merge call of the proposed tip while it has not ended (`repair`), so that no merge of that
-    tip is due."""
+    """Read the due step without git. Preparation needs the world except in a round the server
+    opened (`front_round.opened`). Check holds and a pending owner repair before giving a merge
+    of its tip.
+    """
     record = look.record
     settled = phases.settled(record)
     if settled is None and front_round.opened(record) is not None:

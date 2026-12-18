@@ -30,15 +30,10 @@ class Answered(Frozen, frozen=True, kw_only=True):
 
 
 class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
-    """A decision: what was asked, what was chosen and why, by which level, and what each
-    level and persona said. A decision of the owner keeps his word, checked when it was
-    logged (`proof`, a key beside the old ones: the two-release rule). A pick by time is one by
-    `lem`: the recommended option of a card that waited `waited` minutes with no answer of the
-    owner, which makes the pull request his, with its event's document `event-ID.md`; the pick
-    by time is parked, and only a record of Lem 0.4.19 holds one (the two-release rule). A
-    decision of the experts keeps each expert's answer with its model family (`answered`) and
-    the folder of the experts' question that fed it (`brief`); one with no answers settles
-    nothing by either value of `branch.one_lab`."""
+    """A pick with its reason and votes. The owner's word keeps its checked `proof`. Experts settle
+    nothing without answers whatever `branch.one_lab` says, so keep each answer's family and the
+    `brief`. A pick by time in Lem 0.4.19 makes the pull request the owner's.
+    """
 
     id: int
     at: Moment
@@ -83,10 +78,10 @@ class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):
 class Breaker(Tagged, tag="breaker", frozen=True, kw_only=True):
     """The circuit breaker: why it tripped, its document, and the hand-over. It waits for the
     owner's help, his start again or his drop; his help is a decision that names it, and his
-    start again ends the task (`lem task again`). `explainer` is the name of
-    the page of its stop that the command accepted, in the task's `explainer/` folder
-    (`model/task/stop_pages.py`), a key beside the old ones: a breaker of the release before
-    names none (the two-release rule)."""
+    start again ends the task (`lem task again`). `explainer` is the name of the page of its
+    stop that the command accepted, in the task's `explainer/` folder
+    (`model/task/stop_pages.py`). A breaker of the release before names none.
+    """
 
     id: int
     at: Moment

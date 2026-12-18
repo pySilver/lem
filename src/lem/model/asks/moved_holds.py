@@ -1,5 +1,4 @@
-"""The answer to the question of a request or an order hold that a moved ask carries
-(`moved.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2).
+"""The answer to the question of a request or an order hold that a moved ask carries (`moved.py`).
 
 The session takes the owner's answer to such a hold as it takes his typed answer to it: with the
 read of the request (`model/task/read.py`), which clears the hold or puts another. That read is

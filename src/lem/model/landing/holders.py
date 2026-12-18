@@ -1,11 +1,11 @@
 """Where an open item that held a defect is now: `file` and `propose` read a key recorded before
-with it (`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, criterion 6).
+with it.
 
 A finding held by an item another open task's branch adds is recorded by that task and the
 item's path, keyed `SLUG:PATH` (`model/landing/elsewhere.py`). Once that task lands, no open
 branch adds the item, and after the base step the tip holds it by its path: the key reads as
-that path, so the finding stays held and its `worth` is read from the tip. A file the own
-branch adds at that path is the own branch's, never the landed item.
+that path, so the finding stays held and its `worth` is read from the tip. A file the own branch
+adds at that path is the own branch's, never the landed item.
 """
 
 from typing import TYPE_CHECKING

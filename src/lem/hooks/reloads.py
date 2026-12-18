@@ -1,42 +1,15 @@
-"""The line of a reload that did not take, from Lem's app: the second writer beside the plugin's
-module (the plan live-sessions-take-a-new-release-without-a-stop, task 4, decision 25).
+"""The hook gives the line of a failed plugin reload when no module can give it.
 
-Lem's hooks module (`hooks/mod/reloader.ts`) runs `/reload-plugins` once for each newer release in
-a live Claude Code session, and writes the try first into Lem's home, `reloads/SESSION.json`: the
-target, the time (`at`, in milliseconds), `status` `pending`, and the one `line` the person sees
-when the reload does not take. The module the reload loads marks the try `checked_in` or
-`did_not_take`, and the old module, when it is still there after its wait, marks it
-`did_not_take`, each with that line. A reload can load a copy of the plugin with no module (a
-release before the module, or another copy than the target): its hooks run, but nothing checks
-in, and the old module's wait goes with the old module. So the session's hooks read the try here,
-and give the record's own line once, as a `systemMessage`, when it is still `pending`:
+`hooks/mod/reloader.ts` writes a pending try in `reloads/SESSION.json` before a reload.
+A copy with no module cannot check in, and the old module's wait goes with it.
+Give the record's own line once, at `session-start` if another copy loaded, else
+at `corrections` once the try is `WAIT_MS` old. A bad record says nothing and a
+failed write leaves no file beside it. A try never stops the hook's own work.
 
-- at the `session-start` of the plugin a reload loaded, at once when that plugin
-  (`CLAUDE_PLUGIN_ROOT`'s manifest) is not the target, since that start is itself the sign that
-  another copy loaded;
-- at a later hook (`corrections`, on the owner's next message), once the try is `WAIT_MS` old,
-  whatever the plugin: by then any module that loaded has checked in, and an old module that
-  stayed has said the line itself.
-
-A `lem` of the session asks here which plugin the session runs now (`plugin_now`), for the older
-app's line and its hold (`cli/older_app.py`, `app/tasks/wait_app.py`). `LEM_PLUGIN_ROOT`, which
-the `session-start` hook wrote at the session's start, stays the start's folder after a reload in
-the session's shell: a reload fires no SessionStart hook, and that export wins over the module's
-`$.env.set` (Claude Code 2.1.346, 2026-12-13, task 4's live reload). For an install of `lem@lem`,
-whose folder names its release, that is the older release. So each module writes its own folder
-into the session's record as `root`: the one that tries, the one that checks in, and every other
-one at its load, also after a `/reload-plugins` the person typed (a record of the status `loaded`
-where the session had none). The record, by the id Claude Code gives the Bash tool
-(`CLAUDE_CODE_SESSION_ID`), names the folder of a newer release than the start's when a reload
-loaded one. The same folder tells `lem` whether the session's hooks still have their files
-(`cli/plugin_gone.py`).
-
-The text is the module's, from the record: the app writes no copy of it. A hook reads it, so it is
-written with the standard library only. A file that does not read, of another form, or whose
-line is no line of Lem's, says nothing. No read or write of a try raises out of this module (it
-catches the failures `main.FAILURES` names): a record that holds anything odd (a nesting too deep
-to read, an `at` too large for the clock, a text that does not encode) says nothing, and a write
-that fails leaves no file beside the record, so that a hook's own work never stops on a try.
+`plugin_now` reads the folder each module records under `CLAUDE_CODE_SESSION_ID`.
+A reload fires no SessionStart and the shell's old `LEM_PLUGIN_ROOT` wins over
+`$.env.set` (Claude Code 2.1.346, live reload, 2026-12-13). The record tells `lem`
+which newer release loaded and where to look for its hooks (`cli/plugin_gone.py`).
 """
 
 import os

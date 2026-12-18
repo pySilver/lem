@@ -1,6 +1,4 @@
-"""The repair of a task's record that this release cannot read, as `lem task repair` writes it
-(the owner's ruling of 2026-12-08, "The task runs on": the task's own session repairs the record
-and goes on).
+"""The repair of a task's record that this release cannot read, as `lem task repair` writes it.
 
 The session's file names the task, the release and the revision of the old body, and its changes
 on the old body's JSON (`repair_changes.py`). A whole record in place of the changes is for an
@@ -12,8 +10,8 @@ lists it as Lem's, with what it changed and why. A repair that lost a part of th
 the task `Blocked` with the mark `repaired`, which only the owner's go on lifts
 (`model/task/table.py`, `held_refusal`), and a drop ends. A task that ended (dropped, landed or
 answered) takes the repair and its decision too, since a step that needs every record refuses
-while one does not read (`store/tasks.py`, `every`); it waits for nothing, so it keeps its status
-and its hold, and takes no block: the repair's why names what is lost.
+while one does not read (`store/tasks.py`, `every`); it waits for nothing, so it keeps its
+status and its hold, and takes no block: the repair's why names what is lost.
 """
 
 from typing import TYPE_CHECKING
@@ -33,7 +31,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.record import Record
 
-# The fix of a repair's block, which "Waits for you" shows (criterion 5).
+# The fix of a repair's block, which "Waits for you" shows.
 FIX = "the owner confirms or helps in the task's session, or drops it"
 CONFIRMED = "the owner's go on: the repaired record is confirmed"
 WHOLE = "the whole record, written anew from what could be read"

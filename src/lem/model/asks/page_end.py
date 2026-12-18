@@ -1,9 +1,8 @@
-"""The end of a page an ask opened at the Mac, written into the ask
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac"): `answered` when its
-answers were read, `unread` when Lem could not read them, and `dismissed` when the owner closed it
-with no answer, which marks the ask too; and the answers a page carried, written with its end in
-one write: on the ask's questions for a page of questions, and on the page itself (`Page.said`)
-for the criteria's page, whose ask keeps no answer of its own. His own words that a page of
+"""The end of a page an ask opened at the Mac, written into the ask: `answered` when its answers
+were read, `unread` when Lem could not read them, and `dismissed` when the owner closed it with
+no answer, which marks the ask too; and the answers a page carried, written with its end in one
+write: on the ask's questions for a page of questions, and on the page itself (`Page.said`) for
+the criteria's page, whose ask keeps no answer of its own. His own words that a page of
 questions leaves for the session are kept on their question in the same write
 (`Question.page_words`), the proof of his word for the session's take of them.
 """

@@ -1,24 +1,10 @@
-"""The list of every reason the pull request is not green at the review's stop
-(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 1): what the stop's question
-shows the owner, and what his answer "merge with the findings filed" approves beside the
-must-fix (`stop_grant.granted`).
+"""The list of every reason the pull request is not green at the review's stop, written with the
+stopped round: the reasons the proposal would give (`green.found`), from the same settings,
+feature and careful facts, so that each key matches. A refused answer keeps that first list, and
+a round with none approves only the must-fix.
 
-Lem writes it once for each stopped round, in the write of the round that makes the stop
-(`app/landing/review_changes.recorded`), before any answer, so that the Inbox message and a
-Merge typed in the session read the same list. Its reasons are the ones the proposal would give
-at that moment (`green.found`), each with its key and its words: the careful reasons of the
-proposal (`propose_careful.recorded`) from the record, the change's edits of Lem's settings that
-the round's write reads and the world's feature, so that the `fast` reason of a careful task on
-the fast track is on the list with the proposal's key; and the `branch.one_lab` of the settings,
-as `propose` takes it. A later write of the same round's hold (`lem land stop`, the hold of a
-refused answer, `stop_answer.held_again`) keeps the first list, and a round with no list (one
-that a build of `main` before the list recorded) gets none later: his answer to it approves the
-must-fix only.
-
-Both places of his answer show the list in the same words (`said`): the Inbox message
-(`addons/inbox/stop_parts.py`) and the stop's one line in the session
-(`app/landing/review_stop.told`), so that a Merge typed in the session approves no reason the
-line did not show him.
+The Inbox and the session show the same words (`said`), so that a typed Merge covers only
+reasons the owner saw.
 """
 
 from typing import TYPE_CHECKING

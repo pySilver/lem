@@ -1,16 +1,14 @@
-"""The claim of one attempt of a review round, and whether its runner still runs
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2, and the plan talk's questions 2, 5
-and 6).
+"""The claim of one attempt of a review round, and whether its runner still runs.
 
 Each run of `lem land round` is an attempt with an id of its own, and its run file is
 `OUTPUT.run-ATTEMPT`. The runner, as its first act, locks a new file of its own beside `OUTPUT`
-(`fcntl.flock`) and links it to that name (`os.link`, which fails when the name is there): so the
-run file is never there unlocked while the runner lives, and only one side ever makes it. The
-command makes the same name exclusively when the runner did not claim it in time, so a runner
-that agterm starts later (a launch put off while the display sleeps) finds it taken and ends,
-and never meets a later attempt of the round. The system lets the lock go when the runner's
-process ends, in any way, so a lock the command can take is a runner that is gone. No run file is
-ever removed: one of an earlier attempt may be that attempt's claim.
+(`fcntl.flock`) and links it to that name (`os.link`, which fails when the name is there): so
+the run file is never there unlocked while the runner lives, and only one side ever makes it.
+The command makes the same name exclusively when the runner did not claim it in time, so a
+runner that agterm starts later (a launch put off while the display sleeps) finds it taken and
+ends, and never meets a later attempt of the round. The system lets the lock go when the
+runner's process ends, in any way, so a lock the command can take is a runner that is gone. No
+run file is ever removed: one of an earlier attempt may be that attempt's claim.
 """
 
 import fcntl

@@ -1,5 +1,5 @@
-"""`base`: the task's branch on origin's base as it is now (`landing.md` C, row 2; E, "Teammate
-commit", "Conflict with the base", "Rebase refused by git", "Merge-only change").
+"""`base`: the task's branch on origin's base as it is now, with a teammate's commit, a conflict
+with the base, a rebase git refuses, and a change that sat only in a merge commit.
 
 It holds while origin's base is the base the branch was put on and the tip holds it, the tip
 has a commit of its own, origin's task branch holds no commit Lem did not push, and no rebase is
@@ -60,14 +60,10 @@ class Facts(Frozen, frozen=True, kw_only=True):
 
 
 class After(Frozen, frozen=True, kw_only=True):
-    """What `base` reads after its move: the tip and its tree, the commits it has that origin's
-    base lacks, git's merge of the tip before onto the base (None with no rebase) and the paths
-    where the tip's tree differs from it, the merge the review is judged by and the review's
-    tip (`reviewed_tip`: git's merge of the tip before when the newest review covers it, else
-    of the newest reviewed tip, onto the base), the commits the rebase left out, the files of
-    a builder's resolution, and the tip before a rebase a stop cut before its record
-    (`before`), which the record's mark and git's `ORIG_HEAD` both name, and each built file
-    Lem rebuilt in the rebase."""
+    """What git shows after the move. Compare the tree to git's merge of the tip before when the
+    review covers it, else of the reviewed tip. If a stop cut the rebase before its record, the
+    mark and `ORIG_HEAD` must agree on `before`.
+    """
 
     tip: Sha
     tree: Sha
@@ -112,16 +108,11 @@ def holds(record: Record, world: World) -> Held | Due:
 
 
 def moved(record: Record, world: World) -> str | None:
-    """Why a branch off origin's base as it is now goes onto it: no move of `base` on record,
-    a round that counts a run only there (`moved_base.strict`), a pull request that GitHub
-    shows behind its base (`moved_base.behind`), a conflict with it, or a run of the checks
-    that comes anyway, as no passed run covers the tip (the checks' own rule). None while a
-    passed run covers the tip and git's merge onto the new base has no conflict: the run
-    counts, and the branch stays where it is. In the round of a repair once its one look at the
-    newest base is taken (`repair_round.taken`), only a run of the checks that comes anyway
-    takes the branch onto it: a move after a passed run there, conflicting or not, waits for
-    the front's run, and a move between the rebase and the run's start does not leave the run
-    on the older base while its record names origin's base now."""
+    """Why to move onto origin's base: no move on record, a strict round, GitHub's behind mark, a
+    conflict or checks due anyway. After a repair's one look (`repair_round.taken`), move only
+    for checks due anyway so their record names the base they ran on. Leave later moves to the
+    front.
+    """
     landing = record.landing or Landing()
     if landing.based is None:
         return OFF

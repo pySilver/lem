@@ -1,6 +1,6 @@
-"""The journal's entries of a landing (`landing.md` I): the review rounds, the careful call
-missed, the reasons a pull request is not green, and the waits and end of the checks and the
-merge, each written on a change, not on every look."""
+"""The journal's entries of a landing: the review rounds, the careful call missed, the reasons a
+pull request is not green, and the waits and end of the checks and the merge, each written on a
+change, not on every look."""
 
 from typing import Literal
 
@@ -32,19 +32,10 @@ class NotGreen(Tagged, tag="not-green", frozen=True, kw_only=True):
 
 
 class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
-    """The checks wait: for a place of the machine, or behind another run at a place in the
-    line, with that run's repository when it is not this one, why it goes first, the
-    repositories whose state did not read, and the line for the owner (`land.wait_for_load` on
-    `main`). Written on each change of reason or place. The machine's `places` are written when
-    it counts them; a wait for a place writes the `held` ones too, and keeps the reason "load",
-    with the load at the look and `start_below` 0, which the release before reads as a wait for
-    a free place. A wait of the running checks for the serial lock, while their place is lent,
-    is `serial` "wait", and its end `serial` "end" (`checks_lend.py`), each in the same form.
-    Lem 0.4.30 and older also wrote a wait for the load to fall under `start_below` (the reason
-    "load" with no `held`), and a landing's wait for its turn to start, a minute after the
-    landing of `after` started, with the whole seconds until the next start (the reason "after",
-    `starts_in`); this release reads and shows both and writes neither (`test` marks a test run
-    of a wait of that time). The load decides no start."""
+    """Write each change of reason or place. `held` under `load` means a wait for a free place, so
+    older readers understand it. `serial` marks the wait and its end while the run lends its
+    place. Read old `after` and load thresholds for display only. Load decides no start.
+    """
 
     at: Moment
     reason: Literal["load", "behind", "after"]
@@ -78,13 +69,10 @@ class CommandEnd(Frozen, frozen=True, kw_only=True):
 
 
 class CheckEnd(Tagged, tag="check-end", frozen=True, kw_only=True):
-    """The checks ended: the outcome, the line for the owner, each command, how long the run
-    took, the tip it ran on, the commit of the run of the criteria's tests on record that it
-    took (`gate.end` on `main`), what the checks refused in the owner's words
-    (`Verdict.refused`), and the run id of the checks' step lock that the run held, the one
-    `Checked.run` holds, by which the run on record is this end's
-    (`model/landing/checks_result.py`). An end of Lem 0.4.32 or before has neither of the two
-    last."""
+    """The outcome, commands, tip and criteria run the checks took.
+    `model/landing/checks_result.py` matches this end to `Checked.run` by the step lock's run
+    id. An end through Lem 0.4.32 lacks that id and the refusal in the owner's words.
+    """
 
     at: Moment
     outcome: Literal["passed", "red", "refused", "stopped"]

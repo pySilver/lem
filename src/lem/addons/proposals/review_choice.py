@@ -1,18 +1,15 @@
-"""The choice of a repository's review: which open findings it asks the owner, at most 5 (the plan
-of 2026-12-13, `docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 6 and 7).
+"""The choice of a repository's review: which open findings it asks the owner, at most 5.
 
-It takes the open findings of the kinds `night` and `retro` (`told_plan.TOLD`, the kinds the retro
-tells), by the judge's harm, highest first, then the older pass, then the proposal's name in the
-order of its day, its kind and its number. A finding of the kind `scan` stays `open` in
+It takes the open findings of the kinds `night` and `retro` (`told_plan.TOLD`, the kinds the
+retro tells), by the judge's harm, highest first, then the older pass, then the proposal's name
+in the order of its day, its kind and its number. A finding of the kind `scan` stays `open` in
 `review/findings.json`, and this review never asks it: the home review of Lem's home folder asks
-it (decision 4 of that plan; `addons/scan/home_choice.py`, whose order takes this one's with the
-repository's name before the proposal's). The order reads nothing that moves with no new fact, so
-the same open findings give the same 5, and a choice that names the findings the current review
-asks sends nothing (`review_due.due_by`). The 5 is the owner's number from his interview of
-2026-12-13; the order is the session's guess.
+it (`addons/scan/home_choice.py`). The order reads nothing that moves with no new fact, so the
+same open findings give the same 5, and a choice that names the findings the current review asks
+sends nothing (`review_due.due_by`). The order is the session's guess.
 
-A repository holds tens of open findings, not thousands (59 passed in 12 runs in 10 days of Lem's
-own repository, the talk of 2026-12-13), so the choice is one sort.
+A repository holds tens of open findings, not thousands (59 passed in 12 runs in 10 days of
+Lem's own repository, the talk of 2026-12-13), so the choice is one sort.
 """
 
 from typing import TYPE_CHECKING
@@ -25,7 +22,7 @@ if TYPE_CHECKING:
 
     from lem.addons.proposals.review_findings import Finding
 
-# The most questions one review asks the owner (his answer of 2026-12-13).
+# The most questions one review asks the owner.
 ASKED = 5
 
 type Order = tuple[int, dt.date, str, str, int]

@@ -3,8 +3,8 @@ records as `lem proposals list` reads them (`addons/proposals/listing.py`): refu
 reason; passed and open, waiting for the owner's pick in the scan's review; passed and kept into
 its item, done once that item went; dropped by the owner; or still waiting for a verdict. A pass
 an earlier release wrote, which `review/findings.json` does not hold, gives its item as then. A
-checkout that cannot be read now gives `unread` with why (the plan of 2026-12-13, decision
-11)."""
+checkout that cannot be read now gives `unread` with why.
+"""
 
 from pathlib import Path
 from typing import TYPE_CHECKING

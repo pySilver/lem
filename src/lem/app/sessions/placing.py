@@ -5,12 +5,11 @@ A new session opens in the workspace of the task's newest session, else the call
 of a task it is queued after, else that of the repository's newest session, while agterm still
 has that workspace; with none of them it is refused (`session.workspace_for` on `main`). The
 refusal says what Lem saw: no session of the task or of the repository is on record, or no
-session is open in the workspace where they ran, or that workspace is closed, since agterm's list
-of sessions does not tell the two apart. Its fix is the one step that works with no caller: the
-owner runs `lem session open SLUG` in a session of agterm whose folder is in the repository,
-whose workspace is then the caller's (`cli/place.py`, `folder`); a workspace he opens afresh is
-named by no session on record (`docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`,
-decision 3).
+session is open in the workspace where they ran, or that workspace is closed, since agterm's
+list of sessions does not tell the two apart. Its fix is the one step that works with no
+caller: the owner runs `lem session open SLUG` in a session of agterm whose folder is in the
+repository, whose workspace is then the caller's (`cli/place.py`, `folder`); a workspace he
+opens afresh is named by no session on record.
 """
 
 from typing import TYPE_CHECKING
@@ -51,12 +50,10 @@ def workspace_named(here: Here, slug: str, after: tuple[str, ...]) -> str:
 
 
 def refused(slug: str, *, ran: str | None, newest: str | None) -> Refusal:
-    """The refusal when no workspace of agterm is known for the task: no session of it or of
-    the repository is on record (`newest` is none), or no session is open in the workspace where
-    its sessions ran (`ran`), else the repository's newest session, or that workspace is closed:
-    the workspaces Lem knows are those of the sessions agterm lists, so an open workspace with no
-    session looks the same as a closed one. Never that the owner asked, as the board server's
-    wakes reach it too (`board/duties/wakes.py`)."""
+    """The refusal when the task and repository give no known agterm workspace. A workspace
+    without a listed session looks closed. The board's wakes reach this refusal too
+    (`board/duties/wakes.py`), so it cannot say the owner asked.
+    """
     if newest is None:
         gone = (
             "no session of it or of this repository is on record, and this runs in no "

@@ -1,14 +1,13 @@
 """`lem land repair SLUG --none REASON`: the end of the owner's repair at the merge call whose
-builder committed nothing (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`,
-task 2, criterion 5; `app/landing/owner_repair.py` starts the repair).
+builder committed nothing (`app/landing/owner_repair.py`).
 
 It is taken beside the due step while his repair of the proposed tip has his words and has not
 ended, and that step is its wait (`model/landing/owner_repair.session_step`): a commit of the
 builder moves the tip, and the due step is then the new round, so the end with no commit is
-refused for it. It ends the repair with the builder's reason, and the span of its builder when it
-is still open, in one write: the hold of the tip ends, and its merge is the owner's again, whatever
-`branch.land` says now (decision 13 of the task). It takes no proof of his word: his word started
-the repair, and the end is the builder's.
+refused for it. It ends the repair with the builder's reason, and the span of its builder when
+it is still open, in one write: the hold of the tip ends, and its merge is the owner's again,
+whatever `branch.land` says now. It takes no proof of his word: his word started the repair,
+and the end is the builder's.
 """
 
 from functools import partial

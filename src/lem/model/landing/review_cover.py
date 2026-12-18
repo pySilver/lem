@@ -1,4 +1,4 @@
-"""Whether a review covers the change as it is now (`landing.md` D, review coverage), and when
+"""Whether a review covers the change as it is now, and when
 the request goes on without one (`land.due_of` on `main`).
 
 A review covers the tip it read, the tip a clean rebase made of it (`model/landing/carry.py`),

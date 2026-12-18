@@ -1,15 +1,13 @@
-"""The first record of a part of a feature (`lem task split`;
-`docs/plans/2026-11-27-a-feature-in-parts.md`, "The order of the parts").
+"""The first record of a part of a feature (`lem task split`).
 
 A part is an ordinary task on the standard track, whose criteria are approved and read
 (`part_carry.py`). A part that waits for none (first with no mark, or marked independent) opens
 `shaping` with `then` set to `lead`, so its session starts the lead; every other part opens
 `queued` after the parts its heading's mark names, or after the part before it when its heading
-has no mark (`parts.py`), and the queue duty gives it its turn. A heading whose mark names parts,
-in the owner's own approval, is his order: the part's `order` holds it, so only his word lifts
-the wait before those parts land (`docs/plans/2026-12-12-split-names-what-each-part-needs.md`,
-criterion 8). Its Activity says where its read and approval came from, as a resume's carried
-lines do (`carried_from`).
+has no mark (`parts.py`), and the queue duty gives it its turn. A heading whose mark names
+parts, in the owner's own approval, is his order: the part's `order` holds it, so only his word
+lifts the wait before those parts land. Its Activity says where its read and approval came from,
+as a resume's carried lines do (`carried_from`).
 """
 
 from typing import TYPE_CHECKING
@@ -61,13 +59,11 @@ def criteria_lines(criteria: Criteria, origin: str, now: Moment) -> tuple[Entry,
 
 
 def part_task(feature: Task, part: Part, criteria: Criteria, now: Moment) -> Task:
-    """A part's task: queued after the parts it waits for (`parts.py`), with the owner's
-    order when his own approval gave its heading's mark (`part_carry.order_of`), else
-    shaping; its shape the feature's with the lead next, its criteria the ones copied for it,
-    and its way the feature's: a part of a feature that runs without the owner from its open
-    does too (`autonomous`). It takes no stop after the plan (`plan_only`): a feature asked as
-    "plan only" splits at the owner's build of the plan of the whole, so no part stops at a
-    plan of its own (`docs/plans/2026-12-09-lem-proposes-the-split.md`, criterion 3)."""
+    """A part's task: queued after the parts it waits for, else shaping, with the owner's order
+    when his own approval gave its heading's mark (`part_carry.order_of`). It takes the
+    feature's way and autonomy, and no stop after the plan: a "plan only" feature splits at the
+    owner's build of the plan of the whole.
+    """
     status: Status = QUEUED if part.after else "shaping"
     shape = feature.shape
     if shape is not None:

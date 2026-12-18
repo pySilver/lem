@@ -1,19 +1,10 @@
-"""The wait of a thread's page over the task's session, told apart from the record and agterm's
-tree (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 2; criteria 2 and 8):
+"""Watch the thread page through the record and agterm's tree every `TREE_SECONDS`. With no
+question left, `lem ask page` reports the recorded end (`model/asks/page_cause.py`). A missing
+overlay with no end means the owner closed it.
 
-- Lem's end on record: no question of the ask waits after his answer, in the Inbox or typed in
-  the session, or a withdrawal closed the ask (`lem ask close`, an ask put again). The thread
-  page has no program of its own to stop: it reads that end, and `lem ask page` reports its
-  cause (`model/asks/page_cause.py`).
-- His close of the overlay: no overlay of the session shows the page any more, and no end is on
-  record.
-- A load that fails: agterm's tree says `failed`, or the page shows another origin than the
-  address it opened, as after a redirect to `plannotator.localhost`. A page of the same origin
-  with another path or query, as after his click on the Inbox link at its top left, waits on
-  (question 9 of the plan talk).
-
-The record and the tree are read every `TREE_SECONDS`, as an annotate page's tree is. A tree that
-cannot be read is said, and the wait goes on for the end on record.
+A failed load or another origin ends the wait as a failure. A new path or query on the same
+origin can be the owner's click in the Inbox. Keep waiting then, and report an unreadable tree
+while waiting for the recorded end.
 """
 
 from dataclasses import dataclass, replace

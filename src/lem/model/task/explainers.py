@@ -1,11 +1,11 @@
 """The explainer pages of a task's approvals: their kinds and their names in the task's
-`explainer/` folder (task 1 of the plan `docs/plans/2026-12-07-explainer-at-each-approval.md`).
+`explainer/` folder.
 
-A page of an approval is `explainer/KIND-N.html`, N the next free number of its kind, a breaker's
-page too: a breaker's own number is given only by the write of `lem decisions breaker`, after the
-page, so the page cannot take it. The record of the ask or the stop names the file it took. The
-page of a merge keeps its own form, `explainer/TIP/explainer.html` (`model/landing/explainer.py`).
-The board's address of a page is `explainer_address.py`'s.
+A page of an approval is `explainer/KIND-N.html`, N the next free number of its kind, a
+breaker's page too: a breaker's own number is given only by the write of `lem decisions
+breaker`, after the page, so the page cannot take it. The record of the ask or the stop names
+the file it took. The page of a merge keeps its own form, `explainer/TIP/explainer.html`
+(`model/landing/explainer.py`). The board's address of a page is `explainer_address.py`'s.
 """
 
 import re
@@ -26,8 +26,7 @@ NAMED = re.compile(f"(?P<kind>{KIND_WORDS})-(?P<number>[1-9][0-9]*)[.]html")
 MERGE_NAMED = re.compile(f"[0-9a-f]{{40}}/{re.escape(PAGE)}")
 # The largest page of the criteria, in bytes, that their review opens as a document of its own:
 # Plannotator 0.29.29 opens an annotate review of a file of 2,097,152 bytes and refuses one of
-# 2,097,153 at once, "File too large to annotate (max 2MB)" (measured 2026-12-11, case O12 of
-# the probe of `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, task 1).
+# 2,097,153 at once, "File too large to annotate (max 2MB)" (measured 2026-12-11).
 LIMIT = 2_097_152
 
 

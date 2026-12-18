@@ -1,15 +1,14 @@
 """The close of the old task's open pull request at a start again, before its drop, so that no
-merge can come after the old task ends
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`,
-"How it works", step 6; criterion 5, decision 5 of the plan, 6 and 9 of the task's record).
+merge can come after the old task ends.
 
-The request is the one the landing record names, or, when it names none but the branch was pushed,
-the open request whose head is the old branch at Lem's recorded push, as `model/landing/propose.py`
-`adopted` adopts one; a request at another head is somebody else's and stays open, and the line
-names it. A request the forge shows queued is taken out of the queue first and read back out of
-it, since GitHub's docs do not say that a close alone takes it out. A request the forge shows merged
-is refused with the drop's code, `merged`, and its fix: the task lands. A run cut between the
-close's comment and the close finds Lem's own comment and posts no second one.
+The request is the one the landing record names, or, when it names none but the branch was
+pushed, the open request whose head is the old branch at Lem's recorded push, as
+`model/landing/propose.py` `adopted` adopts one; a request at another head is somebody else's
+and stays open, and the line names it. A request the forge shows queued is taken out of the
+queue first and read back out of it, since GitHub's docs do not say that a close alone takes it
+out. A request the forge shows merged is refused with the drop's code, `merged`, and its fix:
+the task lands. A run cut between the close's comment and the close finds Lem's own comment and
+posts no second one.
 """
 
 from typing import TYPE_CHECKING, NamedTuple

@@ -1,14 +1,12 @@
-"""The server's part in the tasks' asks at each look of the Inbox (`app/asks/carried.py` and
-`app/asks/woken.py`;
-`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends" and "His reply when the session
-that asked is gone").
+"""The server's part in the tasks' asks at each look of the Inbox (`app/asks/carried.py`,
+`app/asks/woken.py`).
 
 The asks are in the tasks' records, not in the Inbox's record of the server, so the look reads
-them there. For a task with no live session, it runs the effects an answer owes that are due, and
-sends each ask with no receipt as the server, with the ask's own idempotency key. For a task with
-a live session, it wakes that session once for each reply of the owner to an ask the session did
-not send. An ask the live session sent costs no call. A refusal is one problem line of the look,
-and the rest goes on; each call has the time the look has left.
+them there. For a task with no live session, it runs the effects an answer owes that are due,
+and sends each ask with no receipt as the server, with the ask's own idempotency key. For a task
+with a live session, it wakes that session once for each reply of the owner to an ask the
+session did not send. An ask the live session sent costs no call. A refusal is one problem line
+of the look, and the rest goes on; each call has the time the look has left.
 """
 
 from functools import partial

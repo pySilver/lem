@@ -1,8 +1,7 @@
-"""Why the owner's approval does not carry over a new round (`landing.md` D, "Standing merge";
-`land.moved_carry` on `main`): the rebase began at a tip pushed after the proposal, git could
-not show that the rebase kept the change, the tip changed after the rebase, or else the
-previous approval does not cover the change on the new base (`changed`). The judgment that
-ends it is `merge_approval.judged`."""
+"""Why the owner's approval does not carry over a new round (`land.moved_carry` on `main`): the
+rebase began at a tip pushed after the proposal, git could not show that the rebase kept the
+change, the tip changed after the rebase, or else the previous approval does not cover the
+change on the new base (`changed`). The judgment that ends it is `merge_approval.judged`."""
 
 from typing import TYPE_CHECKING
 

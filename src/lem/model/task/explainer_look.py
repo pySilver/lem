@@ -1,32 +1,12 @@
-"""The look of an explainer page's folds, which the stored page carries in a block of its own right
-after the fold "Markdown for agents" (`explainer_fold.folded`;
-`docs/plans/2026-12-14-explainer-boxes-keep-column-width.md`, task 1, criteria 1 to 4).
+"""The look of an explainer page's folds, kept in the stored page, in a block of its own right
+after the fold "Markdown for agents", so every viewer gets it; the fold's readers read only
+between the fold's markers (`explainer_fold.markdown_of`), so none of the look is in their read.
 
-The fold goes before the page's last `</body>`, after the story's container, so with no look it
-runs from the window's left edge to its right edge with the browser's small text box. Every viewer
-shows the stored file (the Inbox's page view, the criteria's review, a browser), and the board
-serves it too, so the look goes into the file: a style and a small script between two markers of
-their own, after the fold's end marker. The fold's readers read only between the fold's markers
-(`explainer_fold.markdown_of`, "Check your read", the merge agent), so nothing of the look lands
-in their read.
+The fold sits outside the story; the look matches it and the boxes between to the story's column
+at each width, and sizes the text field to its contents by CSS or the script, else it scrolls.
 
-The style shows the text field as a block of text: as wide as the fold, no border of a form field,
-no resize handle and no scroll bar, as high as its whole text (`field-sizing: content` where the
-engine has it). Where it has not, the script sets the height from the text's when the fold opens
-and when the page's width changes; with no script either, the field is many lines high and
-scrolls. The script also finds the story, the tallest element before the fold beside it, and
-lines up the fold, and each element between the story and the fold (the merge page's "Check your
-read"), with the story's column: the content box of the story, or of the one element it wraps,
-narrowed to where its elements are; the first of them comes up into the story's bottom padding,
-16 pixels under its last line. It lines them up again when the page's width changes. The page's
-own layout decides the column, so a page of any width and container takes it.
-
-The script puts a Copy button in the fold, after its summary. A click writes the field's text to
-the clipboard, else selects it and asks the browser to copy the selection; then the button says
-"Copied". When the viewer's frame allows neither, the button says that it could not copy and
-that Cmd+C (Ctrl+C off a Mac) copies, and the whole text stays selected. Everything the script adds
-is made at run time, so the stored page holds no text a person sees beyond the fold's own; and it
-runs once on a page however often the look comes after the fold.
+The script adds Copy once at run time: it tries the clipboard, then a copy of the selection, and
+where the frame allows neither it leaves the text selected and names the keyboard shortcut.
 """
 
 START = "<!-- lem:markdown-look -->"

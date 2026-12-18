@@ -1,5 +1,4 @@
-"""The grilling as the code check's line reads it (criterion 9 of
-`docs/plans/2026-12-09-lem-proposes-the-split.md`, and its plan talk, questions 10 and 11).
+"""The grilling as the code check's line reads it.
 
 A grilling is a check of the text the page shows only while it read that text and one of its
 readers did not fail. Otherwise the page's line is Lem's own, `Code check: none of this text`,

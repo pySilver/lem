@@ -1,44 +1,14 @@
-"""The one order rule of the open tasks: for each task and each run of the checks it is given,
-what it may do next and why
-(`docs/plans/2026-12-13-one-order-rule-for-the-merge-line-and-the-queue.md`).
+"""The one order rule of the open tasks: `decide` gives each open task and each run its next step
+from the caller's `Facts`, so that no caller keeps an order decision of its own. The rule is
+pure: no file, no clock, no process, each fact an argument; and it imports no module of the
+model that calls it, so that no import cycle forms.
 
-Each caller reads its facts as it did, puts them in `Facts`, asks `decide` and takes its old result
-from the steps of the `Order`, so that no caller keeps an order decision of its own. The rule is
-pure: it reads no file, no clock and no process, and takes each fact as an argument. It imports
-only the model, the records, msgspec and the standard library, and never a module of the model
-that calls it, so that no import cycle forms.
-
-The queue's turn (`queued`, which `board/duties/queue.py` reads): a queued task gets `turn` when no
-hold keeps it (a question to the owner, a breaker, a block, a park), it is queued after other
-tasks, and each of them landed or was answered with nothing to merge; in a task that runs without
-the owner, its session also gets the turn to decide about a dropped task it waits for, once
-nothing else it waits for still runs (`behind.session_refusal`). Any other queued task gets
-`wait`, with the refusal's why, and a task that is not queued gets no step. The turns go first, in
-the order of the records given, the task folders by slug, but the turns of one feature's parts:
-they take the places of those parts in the order of `feature_parts.parts_of`, the order of the
-feature's `after`, which the split writes in the order of the part headings, then a part added
-later by when it opened. So when one landing frees two parts, the part whose heading comes first
-gets its turn first. A part whose feature's record is not given keeps its place. The waits follow
-the turns, in the order of the records.
-
-The front of the merge line (`lined`, which `merge_front.front` makes from each task whose
-authority may hold it): a task in its run of the checks on the moved base goes first, then the
-oldest first authority, then the slug. The first gets `front`, each other `behind`, with the
-holder's slug in its why. The order of the tries (`tried`, which `merge_order.ordered` makes, in
-its own order): while a task holds the front (`front`, or else the one that `lined` gives it to),
-that task alone gets `try`, and each other task `behind`; with no holder, each task gets `try`,
-those whose checks passed on the base as it is now first, then those that need new checks, the
-order given kept inside each group. So a caller that asks for one task with the holder of the
-front learns whether the task waits behind it (`held_back`, which `merge_front.resumes` and
-`front_refusal.refusal` ask): no holder, or the task itself, and it goes on (`try`); any other
-holder, and it waits (`behind`).
-
-The runs of the checks (`runs`, which `checks_line.look` and `ours` and `checks_wanted.marked`
-give): which landings another open task waits for, and the order of the machine's line of the
-runs that wait for a place, with the start of a run in it, are the part of `order_runs.py`. A
-run's step carries its whole entry (`Order.runs`), so two runs of one task in one repository are
-two steps; a task's step carries its slug (`Order.of`). The records of a step and of a run sit
-below the rule (`order_step.py`, `line_records.py`).
+A queued task waits for all its dependencies; without the owner, its session can decide a drop
+once the others end. Turns come before waits, and a feature's free parts go in the order of
+`feature_parts.parts_of`, so one landing can free two in heading order. A run on a moved base
+ranks first, then the oldest authority, then the slug. Only the holder tries a merge; with no
+holder, the tasks checked on the current base go first. `order_runs.py` keeps a whole entry for
+each run, since a task can have more than one.
 """
 
 from operator import attrgetter

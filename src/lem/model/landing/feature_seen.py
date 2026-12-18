@@ -1,6 +1,5 @@
 """What the landing of a feature sees of its parts: each part as its record reads now, and each
-open pull request on the forge whose base is the feature's branch
-(`docs/plans/2026-11-27-a-feature-in-parts.md`, "The end").
+open pull request on the forge whose base is the feature's branch.
 
 A feature is a task that a part names in `Task.part_of`; it carries no key of its own. The world
 of a task that no record names holds no `Feature`, so that every rule of `feature.py` leaves it

@@ -1,17 +1,16 @@
 """The tests of the criteria the base broke, after the polish pass: which tests of a red run run
 again, at which commit the checks run them again, how the checks judge them, and the landing's
-list they go on (task 2 of `docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`,
-criterion 7 and questions 3 and 5 of its talk).
+list they go on.
 
 `lem land polish --done` runs a red test again at the pass's start (`polish.judged`). The checks
 run it again at the pass's end, `Polished.after`, which `base_polish.carried` renamed at each
-rebase, and only when that tells the base from the change: a rebase, or a builder's resolution of
-a conflict, moved the branch onto a new base after the pass ended, or the pass made no commit, so
-that `--done` ran no test and the checks' run is the first after the pass. With neither, a red
-test of the checks keeps today's refusal, whatever made it red. A fast-track task has no pass,
-and keeps today's refusal too. At either commit, a test runs again only when the plan there holds
-its line (`line_at`) and each file of that line is a file there: a test the change added since
-cannot fail there for the base's reason.
+rebase, and only when that tells the base from the change: a rebase, or a builder's resolution
+of a conflict, moved the branch onto a new base after the pass ended, or the pass made no
+commit, so that `--done` ran no test and the checks' run is the first after the pass. With
+neither, a red test of the checks keeps today's refusal, whatever made it red. A fast-track task
+has no pass, and keeps today's refusal too. At either commit, a test runs again only when the
+plan there holds its line (`line_at`) and each file of that line is a file there: a test the
+change added since cannot fail there for the base's reason.
 """
 
 from typing import TYPE_CHECKING
@@ -101,12 +100,10 @@ def judged(
 
 
 def listed(record: Record, *, named: Sequence[BaseBroken]) -> Record:
-    """The record with `named` on the landing's list of the tests the base broke: an entry of
-    the same criterion and command gives its place to the newer one, so that the list holds
-    one entry for each test, as Lem named it last, but with the files Lem first named it with.
-    A repair may grow the test's line, and the record takes the grown line: the files of a
-    later naming would then hold each file the repair added, another criterion's test too,
-    and the freeze of the next `--done` would open them (`polish.frozen`)."""
+    """Replace the line for this criterion and command but keep its first files. Otherwise a repair
+    that adds another test to the line could open that test to edits at the next `--done`
+    (`polish.frozen`).
+    """
     landing = record.landing or Landing()
     keys = {(entry.criterion, entry.command) for entry in named}
     kept = tuple(

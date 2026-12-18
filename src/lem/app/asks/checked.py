@@ -1,19 +1,17 @@
-"""The check of an ask's file before anything of it is written: its Markdown, the whole picture of a
-page past the owner's yes that is no talk's, each picture it shows, and the old card question it
-asks again (`model/asks/checks.py`). Each fault is one part of the refusal, which names them all at
-once.
+"""The check of an ask's file before anything of it is written: its Markdown, the whole picture of
+a page past the owner's yes that is no talk's, each picture it shows, and the old card question
+it asks again (`model/asks/checks.py`). Each fault is one part of the refusal, which names them
+all at once.
 
-Each `<details>` fold of it closes (`words_read.balanced`). Then its length (`within`), counted on
-the text as it is stored, after the line of its explainer and with each chart out of its fold
-(`recorded.py`, `written`), before any write: the words the owner reads of each part of it
-(`model/asks/word_parts.py`), past its first heading and, for a line, past what the terminal says
-of its one question block (its marks, its prompt, its options and its `Recommended:` line), are
-100 at most for its frame and 120 at most for each question (criterion 8 of
-`docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`). Every other line of that
-block counts. A line that is only its heading and those lines of its block counts none, so a bare
-yes or no, or one question for his words, meets no limit; a file of prose around one bare yes or
-no, which the Inbox sends whole, counts as a page (criteria 6 and 11 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
+Each `<details>` fold of it closes (`words_read.balanced`). Then its length (`within`), counted
+on the text as it is stored, after the line of its explainer and with each chart out of its
+fold (`recorded.py`, `written`), before any write: the words the owner reads of each part of it
+(`model/asks/word_parts.py`), past its first heading and, for a line, past what the terminal
+says of its one question block (its marks, its prompt, its options and its `Recommended:`
+line), are 100 at most for its frame and 120 at most for each question. Every other line of
+that block counts. A line that is only its heading and those lines of its block counts none, so
+a bare yes or no, or one question for his words, meets no limit; a file of prose around one
+bare yes or no, which the Inbox sends whole, counts as a page.
 """
 
 from typing import TYPE_CHECKING

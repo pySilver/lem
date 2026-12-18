@@ -1,21 +1,15 @@
-"""How the Plannotator adapter runs `plannotator`: one process for each call, in the main checkout,
-its whole output read as one JSON document into the port's records, and the environment of a
-page.
+"""How the Plannotator adapter runs `plannotator`: one process a call, in the main checkout, its
+whole reply decoded as one JSON document. A record that does not decode (a key renamed or
+missing) is `Unanswered` with the decoder's words, which name the key, and the command that
+printed it: never an empty answer. A refusal of `inbox call` (exit 1 or 2, `CODE: message` on
+standard error) is a refusal with Plannotator's code and words.
 
-A record that does not decode (a key renamed or missing) is `Unanswered` with the decoder's
-words, which name the key, and the command that printed it: never an empty answer. A refusal of
-`inbox call` (exit 1 or 2, `CODE: message` on standard error) is a refusal with Plannotator's
-code and words.
-
-A page starts from no `PLANNOTATOR_` variable of the caller's environment but the data folder, then
-sets each value it needs (the plan's decision 10): sharing off, local mode, off the tailnet
-unless the open asks for it, no browser, no advertised host, and a ready file of its own.
-Plannotator 0.29.17 reads about forty such variables, and several move a page off this Mac or off
-its loopback port.
-
-A page on this Mac is given at `http://127.0.0.1:PORT`: the agterm overlay refuses a plain-http
-page on `plannotator.localhost`, the host that `urlHost` in the owner's
-`~/.plannotator/config.json` makes Plannotator advertise (App Transport Security, 2026-12-05).
+A page starts from no `PLANNOTATOR_` variable of the caller's environment but the data folder,
+then sets each value it needs: sharing off, local mode, off the tailnet unless the open asks
+for it, no browser, no advertised host, and a ready file of its own. A page on this Mac is
+given at `http://127.0.0.1:PORT`: the agterm overlay refuses a plain-http page on
+`plannotator.localhost`, the host that `urlHost` in the owner's `~/.plannotator/config.json`
+makes Plannotator advertise (App Transport Security, 2026-12-05).
 """
 
 import re
@@ -39,7 +33,7 @@ PROGRAM = "plannotator"
 PREFIX = "PLANNOTATOR_"
 DATA_FOLDER = "PLANNOTATOR_DATA_DIR"
 # What every page sets. `PLANNOTATOR_REMOTE=0` is set, not only left out: with no value,
-# Plannotator takes remote mode from `SSH_TTY` or `SSH_CONNECTION` (the plan's decision 8).
+# Plannotator takes remote mode from `SSH_TTY` or `SSH_CONNECTION`.
 # `PLANNOTATOR_TAILSCALE=0` outranks the `tailscale` key of the owner's settings, and the flag
 # `--tailscale` outranks it (Plannotator's `packages/shared/config.ts`,
 # `resolveSessionTailscale`).

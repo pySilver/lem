@@ -1,20 +1,16 @@
-"""The row of a due step that a task's session did not start (the plan's gate 4, 2026-12-01:
-"a step that is due and does not start shows as stalled").
+"""The row of a due step that a task's session did not start.
 
 Only where the guard of a stopped session does not watch: a task `open`, or `landed` while its
 worktree is there. In `building`, `ready` and `landing` the guard's own status message, fresh
 session and stop are the signal. The task has no hold and no other row (`waiting.rows_of`: his
-own rows win). Its due step is its live session's by the rule
-of who takes it (`model/owner/due.py`), and that session's signs read and show no work for the
-guard's time, QUIET_SECONDS: no turn that runs, no shell command, no sign of the session, no
-event of the task but the owner's acts, and no open of a session. Signs that do not read are
-unknown, and unknown gives no row, as does a session that waits for the plan limit (the card's chip
-says that wait). Its row is the stop's kind with no stop logged, and names the
-step; it goes when the step moves or a sign of work shows. The row sends nothing and opens
-nothing: the board's server wakes an open task's session once for its own step that is free to
-run, for its tip and base, when no turn of it runs (`board/duties/merge_wakes.py`), and the row
-is for a step that still did not move after that. The owner's number, 2026-11-22: "lets try
-45min".
+own rows win). Its due step is its live session's by the rule of who takes it
+(`model/owner/due.py`), and that session's signs read and show no work for the guard's time,
+QUIET_SECONDS: no turn that runs, no shell command, no sign of the session, no event of the task
+but the owner's acts, and no open of a session. Signs that do not read are unknown, and unknown
+gives no row, as does a session that waits for the plan limit (the card's chip says that wait).
+Its row is the stop's kind with no stop logged, and names the step; it goes when the step moves
+or a sign of work shows. The row itself starts nothing. `board/duties/merge_wakes.py` wakes the
+session once for its tip and base.
 """
 
 from datetime import timedelta

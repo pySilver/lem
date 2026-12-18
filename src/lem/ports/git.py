@@ -1,4 +1,4 @@
-"""The `Git` port: the facts the landing reads and the acts it takes (the design's part 4).
+"""The `Git` port: the facts the landing reads and the acts it takes.
 
 Every path is a checkout or a worktree on disk; every commit is a full sha. A fact never
 changes the repository. An act that git refuses (a conflict, a hook, a lease) gives its typed
@@ -38,17 +38,10 @@ class GitHistory(GitChanges, Protocol):
 
 
 class GitPlaces(GitRefs, Protocol):
-    """Facts of the checkouts: the branch one is on, its cleanness (with its untracked files,
-    or of what git tracks only) and its rebase, a file at a commit, the remote's branch as last
-    fetched, origin's address as the checkout's own configuration names it, and whether the
-    checkout's index holds a path.
-
-    `show` gives None only when the rev names nothing or its tree holds no such path; a commit,
-    a tree or a file that git cannot read raises `Unanswered`, so that no other text stands in
-    for a file that is there. `tracked` reads `path` as it is written, never as a pattern, so
-    that a `*` or a `?` in a file's name matches no other file, and where git folds case
-    (`core.ignorecase`) in any case of its letters, so that a path the disk opens as a tracked
-    file reads as tracked; an index that git cannot read raises `Unanswered`."""
+    """A checkout as git sees it. `show` gives None only for a missing rev or path. An unreadable
+    object or index raises `Unanswered` so no other file stands in. `tracked` takes a literal
+    path and honors `core.ignorecase` so it counts the same file the disk opens.
+    """
 
     def branch_of(self, where: Path) -> str | None: ...
     def clean(self, where: Path, *, untracked: bool = True) -> bool: ...
@@ -64,12 +57,11 @@ class GitFacts(GitHistory, GitPlaces, Protocol):
 
 
 class GitRewrite(GitResolve, Protocol):
-    """The acts on a task's branch: fetch, rebase (with git's recorded resolutions off, its stop
-    on each file git leaves unmerged) and its abort, a merge commit of `ref` into
-    the worktree's branch (which stops on a conflict and leaves it to a builder, or is
-    refused and leaves nothing), commit (which a hook may refuse), and the push of the commit
-    named, never of whatever the branch holds then, with a lease on the commit Lem pushed last
-    (`landing.md` H 3), None when the branch is new."""
+    """Fetch and rewrite a task's branch. Rebase leaves each conflict to the builder with recorded
+    resolutions off. A merge stops on a conflict or leaves nothing on refusal. Push the named
+    commit with a lease on the last one Lem pushed, None for a new branch, so a later move never
+    goes with it.
+    """
 
     def fetch(self, where: Path) -> None: ...
     def rebase(
@@ -98,12 +90,10 @@ class GitTags(Protocol):
 
 
 class GitBranches(GitTags, Protocol):
-    """The acts on worktrees and branches: add and remove a worktree (with a `start`, on a new
-    branch cut from it, refused when the branch is there; with None, on the branch as it is),
-    add a branch with no worktree, move a worktree's branch back to a commit and delete a
-    branch, each only at the commit named, and fast-forward a checkout; and the worktree git
-    still registers for a task (at its path, or any, the main checkout too, that holds its
-    branch), which the cleanup reads before it deletes anything; and a tag (`GitTags`)."""
+    """Worktrees, branches and tags (`GitTags`). A start cuts a new branch and refuses an existing
+    one. Move back or delete only at the named commit. Cleanup looks for a worktree both at the
+    task's path and anywhere git lists its branch, the main checkout too.
+    """
 
     def worktree_add(
         self, checkout: Path, path: Path, branch: str, start: str | None

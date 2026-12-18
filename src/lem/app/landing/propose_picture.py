@@ -1,32 +1,14 @@
-"""The picture of the pull request's explainer page, as one comment of its conversation
-(criterion 4 of `docs/plans/2026-12-07-explainer-at-each-approval.md`, task 4; task 3 of
-`docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`).
-
-`propose` refuses a tip with no page or no picture of the landing's round (`picture_ready`),
-before anything is written or pushed: the row `explainer` holds the step before it, and this
-refusal holds the proposal whatever ran between them. After the pull request's update and before
-the proposal's record, the picture goes as one comment whose text opens with a marker,
-`<!-- lem-explainer TIP ROUND -->` (`picture_posted`). Lem finds its comments by that marker and
-by their author, the account the forge runs as, never by a stored id: one with this tip's and
-round's marker is the picture already made, and nothing is posted or edited again; each other
-comment with a marker is an older proposal's picture, deleted by its id, never by
-`--delete-last`, which takes the last comment of the account. A comment of another account that
-holds the marker is not Lem's: it stays, and it stops no post. A run cut off after the post, or
-after the edit, finds the comment by its marker, and posts no second one. A failed post or edit
-fails the step before its record, so the merge review is never due over a proposal with no
-picture. A pull request that Lem 0.4.26 opened has no picture until its next proposal, which
-posts one.
-
-The page of a tip that stands through a clean rebase is a copy of the page of the tip proposed
-before (`records/landing/explainer.Page.copied_from`), with the same picture. Its comment is not
-posted again: the comment with the marker of the proposal on record (`Landing.proposed.tip` and
-the round of that tip's page record; after A, B and C, the one of B, never of A) is edited in
-place, so the pull request keeps its one picture comment, no picture is uploaded, and no new
-comment notifies a reader. The edit gives it the marker of the new tip and round and a text that
-says the picture was made for the tip a builder first made the page for (`Page.first`) and holds
-for the new tip, and keeps the part of the old text below Lem's two lines, which holds the picture
-gh uploaded. When no comment of Lem's holds either marker (a hand deleted it), the same picture is
-posted as a new comment with that text.
+"""The picture of the pull request's explainer page, as one comment of its conversation. After the
+pull request's update and before the proposal's record, the picture goes as one comment whose
+text opens with a marker, `<!-- lem-explainer TIP ROUND -->` (`picture_posted`). Lem finds its
+comments by that marker and by their author, the account the forge runs as, never by a stored
+id: one with this tip's and round's marker is the picture already made, and nothing is posted
+or edited again; each other comment with a marker is an older proposal's picture, deleted by
+its id, never by `--delete-last`, which takes the last comment of the account. A comment of
+another account that holds the marker is not Lem's: it stays, and it stops no post. A failed
+post or edit fails the step before its record, so the merge review is never due over a proposal
+with no picture. After a clean rebase edit the old marker for the new tip and round when the
+page stands. Post the same picture only when neither marker remains.
 """
 
 import re

@@ -45,13 +45,9 @@ def command(port: int) -> list[str]:
 
 
 def trimmed(log: Path) -> None:
-    """Keep the newest half of the log when it grew past LOG_CAP.
-
-    The half is of the file's size now, which a long run of the server takes far past the cap,
-    and it starts at the first line start in it, so that no line is cut in two; a log still past
-    the cap after the cut is halved again at the next start. The kept bytes go to the start of
-    the same file, which is then cut to their length: whoever holds the log open to append (the
-    hook that started this `lem serve ensure`) goes on writing at its new end.
+    """Keep the newest half of a log past LOG_CAP, from a whole line. A long run can leave it over
+    the cap for another cut next start. Shorten the same file so a writer that holds it open for
+    append keeps writing at its new end.
     """
     with contextlib.suppress(FileNotFoundError):
         size = log.stat().st_size

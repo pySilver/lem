@@ -1,31 +1,13 @@
-"""`lem proposals review`: what the repository's review owes the owner's Inbox now, the first of
-the retro's two commands at its step 7 (the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 7, 8 and 13).
+"""`lem proposals review`: what the repository's review owes the owner's Inbox now.
 
-What is due, in this order:
+His picks are read first (`review_picks.taken`), so a new review leaves out the findings he
+decided. With no Inbox, the choice comes from the records alone. A later refusal leaves the saved
+picks for the next read.
 
-- `pending`: an entry of `review/sent.json` written whole and not sent yet, of any kind, goes
-  again as it is before anything else, so no new choice, count or withdrawal goes while one waits;
-- `withdraw`: no finding is open and a review is current, so its open questions are withdrawn;
-- `review`: the choice (`review_choice.chosen`) is not the findings the current review asks, or
-  no review is current; it is written into `sent.json` as `chosen`, and printed with its texts;
-- `count`: the choice is the current review's, or no finding is open and no review is current,
-  and a retro's run carries a count of builder decisions no told file carries yet, in a record
-  whose proposals all have a verdict (`counting`);
-- `nothing`: none of these.
-
-A `chosen` review that no tell sent is set aside when the choice changed or something else is due;
-nothing of it reached the Inbox. It runs with no proposal and no judge: it reads the states of
-`review/findings.json` as they are, and a finding a judge closed since the last run is simply not
-open. Its own writes are of `sent.json`, under the records' lock.
-
-Before it chooses, it reads the owner's picks from the review thread (`review_picks.taken`), so
-its choice never asks a finding he decided by then, and its result gives each pick that read
-saved and each answer not taken, with his words (the plan of the picks,
-`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decision 7). A refusal after that read,
-from a record that does not read, names those picks nowhere: the next read finds them saved. With
-no Inbox, or one that does not run while the read would call it, it reads nothing and chooses as
-it does with no pick.
+A pending message is due again before any change. A current review with no open finding is due
+for a withdrawal. Otherwise a new or changed choice is saved as `chosen` under the records' lock,
+and an unsent choice that no longer holds is set aside. With no change, only a retro's count that
+has all its verdicts and no told file yet is due. Otherwise nothing is due.
 """
 
 from typing import TYPE_CHECKING, Literal
