@@ -19,6 +19,9 @@ names too, and no question of it stays open. The ids come from Plannotator's own
 quoted pick, and the list of each sentence is read as JSON: the pick is the owner's text, which
 may hold any words or lines, so nothing is read from it. Any other refusal, and a pick sentence
 whose id it cannot read, gives None, which stays an error as before.
+
+The server's withdrawal (`addons/inbox/payload.py`) and a task's own (`app/asks/due.py`) send
+that replace under one form of key (`key_of`), from the one digest of a key (`short`).
 """
 
 import re
@@ -26,6 +29,7 @@ from itertools import chain
 
 import msgspec
 
+from lem.kernel.files import digest
 from lem.records.base import Frozen
 
 # Plannotator's words after the quoted pick of one sentence, up to the list of the id that
@@ -44,6 +48,8 @@ LISTED = re.compile(r"(?:^|; )(?P<question>[^\s;/()@]+/[^\s;/()@]+) \(")
 REVISION = re.compile(r"(?P<question>[^\s/]+/[^\s/@]+)@\d+")
 # The list of one pick sentence: one id, and nothing else.
 ONE_ID = msgspec.json.Decoder(tuple[str])
+# The hex digits of a digest in a key (`short`).
+SHORT = 12
 
 
 class Picks(Frozen, frozen=True, kw_only=True):
@@ -119,3 +125,15 @@ def listing(why: str) -> tuple[str, ...]:
     if not found:
         return ()
     return tuple(one["question"] for one in LISTED.finditer(listed))
+
+
+def key_of(first: str, refs: tuple[str, ...]) -> str:
+    """The idempotency key of a replace on purpose: the first send's key `first` and a short
+    digest of the refs `refs` it sends, so that a pick refusal at another revision gets a key of
+    its own."""
+    return f"{first}-{short(msgspec.json.encode(refs))}"
+
+
+def short(body: bytes) -> str:
+    """The first hex digits of the sha256 of `body`, for a key."""
+    return digest(body)[:SHORT]

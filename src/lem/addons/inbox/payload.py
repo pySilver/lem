@@ -22,7 +22,7 @@ from lem.addons.inbox.merges import repairs
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
-from lem.kernel.files import digest
+from lem.model.asks import unsent_picks
 from lem.model.asks.fold_charts import lifted
 from lem.records.base import Frozen
 
@@ -38,8 +38,6 @@ DOOR_CLOSED = (
     "The board's door to the tailnet is closed, so this message has no link to the board: "
     "the owner opens the door with `/lem serve tailscale`."
 )
-# The hex digits of a digest in the key of a replace or of a held question's note (`short`).
-SHORT = 12
 
 
 class Material(Frozen, frozen=True, kw_only=True):
@@ -180,9 +178,9 @@ def withdrawal(entry: Entry, *, replaced: bool) -> Payload:
 def replacing(sent: Payload, refs: tuple[str, ...]) -> Payload:
     """The withdrawal `sent` again, which replaces on purpose the questions the owner picked
     on: the same words, `reply_to` and thread, `supersedes` the refs a pick refusal gave
-    (`model/asks/unsent_picks.py`), under the key of `sent` and a short digest of those refs, so
-    that a pick refusal at another revision gets a key of its own."""
-    key = f"{sent.idempotency_key}-{short(msgspec.json.encode(refs))}"
+    (`model/asks/unsent_picks.py`), under the key of `sent` and a short digest of those refs
+    (`unsent_picks.key_of`)."""
+    key = unsent_picks.key_of(sent.idempotency_key, refs)
     return msgspec.structs.replace(sent, idempotency_key=key, supersedes=refs)
 
 
@@ -192,15 +190,11 @@ def held_note(entry: Entry, note: Payload, held: Wait) -> Payload:
     a short digest of the held wait, so that a lost receipt gives the first message back and
     a later held wait gets its own."""
     message_id = entry.sent.message_id if entry.sent else None
-    key = f"{entry.key}-held-{short(msgspec.json.encode(held))}"
+    digest = unsent_picks.short(msgspec.json.encode(held))
+    key = f"{entry.key}-held-{digest}"
     return msgspec.structs.replace(
         note, idempotency_key=key, reply_to=message_id, supersedes=()
     )
-
-
-def short(body: bytes) -> str:
-    """The first hex digits of the sha256 of `body`, for a key."""
-    return digest(body)[:SHORT]
 
 
 def answered(message_id: str, why: str) -> bool:

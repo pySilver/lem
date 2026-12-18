@@ -27,12 +27,10 @@ refusal stays due, as before.
 from functools import partial
 from typing import TYPE_CHECKING
 
-import msgspec
 from msgspec.structs import replace
 
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Fault, Refusal
-from lem.kernel.files import digest
 from lem.model.asks import kept, owed, unsent_picks
 from lem.ports.plannotator import Page
 from lem.ports.plannotator_inbox import Message
@@ -48,9 +46,6 @@ if TYPE_CHECKING:
 # Plannotator's words when a ref `@N` names a question whose revision moved since the refusal
 # that gave it (0.29.42, `planSupersede`).
 OUTRUN = "since you asked, so it was not replaced"
-# The hex digits of a replace's digest in its key, as the server takes them
-# (`addons/inbox/payload.py`, `SHORT`).
-SHORT = 12
 
 
 def message_of(ask: Ask, due: Due) -> Message:
@@ -123,17 +118,18 @@ def again(state: Path, slug: str, ask: Ask, due: Due, why: str) -> Due | None:
 def replace_of(ask: Ask, due: Due, why: str) -> Due | None:
     """`due` as its replace on purpose after Plannotator's refusal `why` for the owner's unsent
     pick: the refs the refusal gives in `supersedes`, under the first key and a short digest of
-    those refs. None for any other refusal, for a `Due` with no key, for a whole-message `Due`
-    of an ask that still has a question that waits in the record (decision 9), and for refs
-    that `due` holds already, which would send the refused message again."""
+    those refs (`unsent_picks.key_of`, as the server's replace takes it). None for any other
+    refusal, for a `Due` with no key, for a whole-message `Due` of an ask that still has a
+    question that waits in the record (decision 9), and for refs that `due` holds already,
+    which would send the refused message again."""
     whole = any("/" not in ref for ref in due.supersedes)
-    if due.idempotency_key is None or (whole and waits(ask)):
+    first = first_of(due).idempotency_key
+    if first is None or (whole and waits(ask)):
         return None
     found = unsent_picks.read(why, due.supersedes)
     if found is None or found.refs == due.supersedes:
         return None
-    first = first_of(due).idempotency_key
-    key = f"{first}-{short(found.refs)}"
+    key = unsent_picks.key_of(first, found.refs)
     return replace(due, supersedes=found.refs, idempotency_key=key)
 
 
@@ -155,11 +151,6 @@ def replaced(due: Due) -> bool:
 def waits(ask: Ask) -> bool:
     """Whether a question of `ask` still waits in the task's record."""
     return any(one.state == "open" for one in ask.questions)
-
-
-def short(refs: tuple[str, ...]) -> str:
-    """The first hex digits of the sha256 of `refs` as JSON, as the server's key takes them."""
-    return digest(msgspec.json.encode(refs))[:SHORT]
 
 
 def swapped(record: Record, ask_id: str, old: Due, new: Due) -> Record:
