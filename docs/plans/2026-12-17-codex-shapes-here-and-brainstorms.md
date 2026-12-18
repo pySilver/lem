@@ -15,20 +15,26 @@ Size: full, because two paths of the shape change, the here open and the brainst
    2. He answers `here`.
    3. `lem session list export-notes` names thread `019b2c4e`, agent `codex`, phase `shape`.
    4. He answers the interview's page in his Inbox; the reply comes into thread `019b2c4e`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_open.py tests/unit/sessions/test_here_shape.py` in `tests/unit/sessions/test_here_open.py` `tests/unit/sessions/test_here_shape.py`
 2. A Codex thread that Lem cannot verify takes the shape to a session of its own, with one line of why: thread `019b2c4e` with no rollout file of its own gets "the task opens in a session of its own" and the reason, and `export-notes` opens with `--why new`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_open.py` in `tests/unit/sessions/test_here_open.py`
 3. Only the owner's own words in the shape's own thread prove his word for that task: an agent's words, or his reply in another task's thread, approve no criteria.
    1. The criteria of `export-notes` wait in thread `019b2c4e`.
    2. A subagent of that thread writes "Yes": Lem refuses it as his yes.
    3. His "Yes" in the Inbox thread of `gift-note` is refused for `export-notes`.
    4. His "Yes" typed in thread `019b2c4e` approves them.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word.py` in `tests/unit/owner/test_owner_word.py`
 4. After a here shape ends, the owner's own session holds the task no more, in Claude Code and in Codex: in the session where he shaped `export-notes`, after its build opened elsewhere, he types `/lem new gift-note` and answers `here`, and Lem records that answer for `gift-note` (today it refuses `owner-word-other-task`).
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word.py` in `tests/unit/owner/test_owner_word.py`
 5. `brainstorm = "codex/gpt-6.3-astra:high"` under `[seats]` is a setting Lem reads, as the same line under `planner` is: `lem seat show export-notes brainstorm` prints `codex/gpt-6.3-astra:high`, where today Lem refuses it with "it must be claude".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_load.py` in `tests/unit/settings/test_load.py`
 6. On a Codex brainstorm seat, the owner's "Brainstorm first" opens a companion that runs Codex on that seat's model and effort; his pick there is recorded, the companion closes, and the interview takes the pick as a direction and does not ask what it answers.
    1. The seat is `codex/gpt-6.3-astra:high`; he picks "Brainstorm first".
    2. The companion runs `codex` with the model `gpt-6.3-astra` and the effort `high`.
    3. He picks "a column after the notes" there.
    4. The companion closes; `directions.md` holds his pick.
    5. The interview asks nothing on where the note goes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_codex_lead.py tests/unit/owner/test_owner_word.py` in `tests/unit/sessions/test_codex_lead.py` `tests/unit/owner/test_owner_word.py`
 7. A brainstorm seat whose agent cannot start takes the fallback the settings name, of either family; with no fallback the task blocks with the line of why, as today: a Codex seat with no Codex login opens the companion on `claude/opus:high`, and with fallback off it blocks.
    ```mermaid
    flowchart TD
@@ -38,8 +44,11 @@ Size: full, because two paths of the shape change, the here open and the brainst
      D -->|"yes"| E["The companion runs on the fallback"]
      D -->|"no"| F["The task blocks, with the line of why"]
    ```
+   - no test: a stage text, `skills/lem/stages/brainstorm.md` step 3, which `AGENTS.md` gives a real task to test; the fallback of either family is the seat rule that criterion 5's test reads
 8. After the owner's yes in his own Codex thread, the build opens in a session of its own with the brainstorm's pick in its directions, and his thread stays open under its own name: thread `019b2c4e` keeps its name, and the lead of `export-notes` reads "a column after the notes" in `directions.md`.
+   - no test: the hand-over and the lead's read of `directions.md` are steps of the stage texts (`prompts/session.md`, "A change of phase"; `stages/brainstorm.md`, step 5), which `AGENTS.md` gives a real task to test; that his thread holds the task no more is criterion 4's test
 9. Claude Code with the default seats keeps today's paths: `here` in a Claude Code session, the brainstorm on `claude/fable:high`, and on his "Interview" no companion opens.
+   - no test: the change keeps behavior; the suite holds it
 
 ## The story
 
