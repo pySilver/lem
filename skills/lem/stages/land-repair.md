@@ -87,7 +87,10 @@ count the builders that worked on it. If two did, start no third, and take the l
 approval stands through the run on a moved base. Ask the owner only if a criterion must change or
 the breaker applies. In other landings, run `lem land checks SLUG --repair-limit` to put the block
 on the board, which sends it to his Inbox. Say its `say` line, ask nothing more, and wait for his
-word. On his word, run `lem task move SLUG ready --line "go on"` to lift the block.
+word. On his word, run `lem task move SLUG ready --line "go on"` to lift the block. When his
+word raises a threshold of the checks, log it first, `lem decisions log SLUG --by owner --what
+"THRESHOLD" --chose "NEW" --why "his word" --words "HIS WORDS"` with `--typed` or `--reply` as
+its proof, and start one more repair builder whose brief names that decision by its number.
 
 With fewer than two builders on that failure, `spawn-builder` with the job "the repair of a failed
 check", and as its paths what the refusal names (the commands that failed with their output files,
@@ -138,7 +141,7 @@ owner's decision only.
   gets the blocks from the commits. It fixes each should that is cheap too, with a test for what
   was wrong only where rule 2 of "The rules of a test" in the tester's file gives one, and each
   cheap entry in a commit of its own, which it names in its reply by its id. Beside the must-fix, it deletes each test out of reach that the same review
-  named (`out_of_reach`). Then `lem land next SLUG` names the checks and the next round, which is a
+  named (`out_of_reach`), and only a row's lines where the entry names a row (`test_x[ID]`). Then `lem land next SLUG` names the checks and the next round, which is a
   round of the review tool at the least and reads both. After his repair at the review's stop, add
   to its paths each item its `next.why` names. The builder removes an item named there when it
   fixes that item's finding.

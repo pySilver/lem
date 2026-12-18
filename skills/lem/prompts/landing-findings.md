@@ -23,7 +23,8 @@ fails, the criterion it breaks or the topic it reaches.
    names each lowered bar of that file whose reason the review does not hold: for each of them,
    take the mark out and fix what it hid. Only when a mark is right do you keep it, with the
    reason for that file in the plan
-   under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
+   under `## The bar`, as `- PATH: REASON`, or for removed tests `- PATH: N tests removed,
+   REASON`, or on the fast track in a comment at that line or,
    for a deleted file, in the commit's message; the next review judges that reason.
 
    Each commit that fixes a place of a must-fix's rule lists that rule's places in the body of
@@ -45,8 +46,8 @@ fails, the criterion it breaks or the topic it reaches.
    commit, or one `-m`): each `-m` is a paragraph of its own. The next round checks each place of
    each block, and a place of the rule that your list missed is its finding.
 2. A should that is cheap you fix too; the others you leave, and say which. Each should titled
-   "a test out of reach:" you fix by deleting only the test it names, or only the check inside a
-   case and that criterion's test line, with each import, helper or local that only they used,
+   "a test out of reach:" you fix by deleting only the test it names, only that row's lines when
+   it names a row (`test_x[ID]`), or only the check inside a case and that criterion's test line, with each import, helper or local that only they used,
    and a class or an `if` that is empty without them, and you put `- no test: REASON` in the
    place of each test line you took, in one commit that changes nothing else. When the review left no must-fix, that
    commit is all you do: the review that named the tests covers it, and a commit with any other

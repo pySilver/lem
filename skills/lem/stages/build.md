@@ -24,9 +24,11 @@ in a plan the release before committed, is "tests after". The tester's and the w
 have the lines of a builder's brief of step 2 for their tasks, but the line of code only, the
 lines of red by design and the report file, and add what their step says. The tester's brief
 also has the rule's one line: a criterion gets a test
-only when its change reaches a topic of `flow.topics` in `lem --repo WORKTREE settings show` or a
-compatibility rule that the project's `AGENTS.md` names, and each other one's line is
-`- no test: REASON` (rule 2 of "The rules of a test"); and such a criterion gets a new test only
+only when its change could break silently something a topic of `flow.topics` in `lem --repo
+WORKTREE settings show` names, or a compatibility rule that the project's `AGENTS.md` names, or
+when it is the one journey of a main path; a bug's fix, only when its bug was silent and reaches
+a topic or that rule; and each other one's line is `- no test: REASON` (rule 2 of "The rules of a
+test"); and such a criterion gets a new test only
 for a break that no test on the base catches: in run 2 (run 1 has no code to break), the tester
 breaks its code first in a throwaway copy of the branch's commit, `TASK_DIR/break-copy`, removed
 after its runs, and a test on the base that fails on the break makes its line
@@ -225,7 +227,10 @@ relative to the repository's root, never a path inside the worktree.
   test, and `- no test: the change keeps behavior; the suite holds it` for a rename, a bump or a
   refactor). A criterion that no tester's report names (a plan whose only task is the
   documentation task starts no tester) gets its line from you by the same rule, and that line is
-  always `- no test: REASON`. Commit that, and run `lem criteria record SLUG` and then `lem
+  always `- no test: REASON`. For a fix's test, log `lem decisions log SLUG --by lead --what "the
+  fix's test" --chose "a silent break of TOPIC" --why "WHAT SHOWED NO ERROR"` (or of the
+  compatibility rule), from the tester's report, which the pull request lists. Commit that, and
+  run `lem criteria record SLUG` and then `lem
   criteria red SLUG`. The second one may first wait for a place of the test runs, as `lem fence`
   does, so run it with `run-in-background`. It runs each criterion's tests in a worktree of its
   own, on the branch and on the base commit with the files of every test line laid over it; the
@@ -251,7 +256,8 @@ relative to the repository's root, never a path inside the worktree.
   your report, not yours to set;
 - **the tests**, from the tester's reports: each task "tests first" with the plan's reason; each
   disputed test with the builder's reason and what the tester did, or that it is still open; each
-  removed case with the reason the tester wrote under `## The bar`; an investigator's test the
+  file of removed cases by the tester's line under `## The bar`, `- PATH: N tests removed,
+  REASON`; an investigator's test the
   tester moved, replaced or deleted, and why; and each test the repair run repaired or deleted,
   and why. Leave the heading out when there is none;
 - **not verified**: what you could not or did not check;

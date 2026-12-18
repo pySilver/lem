@@ -47,8 +47,8 @@ met his order: go on.
 
 1. **Write the plan** as one file at the path `lem --repo WORKTREE task plan-file SLUG`
    prints (`path`; its name is the settings' `paths.plan_file`, `YYYY-MM-DD-<slug>.md` unless they
-   say otherwise). Step 2 commits and records it. After a bug, the investigator's test comes
-   before it. It opens with the acceptance criteria, the owner's document: he reads them and not
+   say otherwise). Step 2 commits and records it. After a bug, the investigator's test, when it
+   committed one, comes before it. It opens with the acceptance criteria, the owner's document: he reads them and not
    the rest of the plan. Each takes a test or a `- no test: REASON` line by rule 2 of "The rules
    of a test" in the tester's file. Read `SKILL_DIR/prompts/writing.md` before you write it; the
    plan and your report take its forms.
@@ -118,7 +118,9 @@ met his order: go on.
    - what it will not verify, and why;
    - `## The bar`, only when the change has to lower it (a comment that tells a checker to skip a
      line, a skipped or deleted test, a weaker assertion): one line for each such file,
-     `- PATH: REASON`; the tester adds one for each case it removes. The review finds each lowered
+     `- PATH: REASON`; the tester adds one for each file of the cases it removes, `- PATH: N tests
+     removed, REASON`, and a case that the rules of a test give no place is a reason that holds.
+     The review finds each lowered
      bar in the diff and judges its reason: when it holds, the pull request stays green; when it
      does not, or no reason is given, it is not green and the owner reads that line himself. So
      lower it only where the mark is right.

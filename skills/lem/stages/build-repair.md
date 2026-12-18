@@ -44,8 +44,8 @@ briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and
 - the refusal's line as the check printed it;
 - the run's `run_without`, when it names a file;
 - the job in one sentence, so that a project's own tester that knows only runs 1 and 2 can do it:
-  delete each refused test whose criterion reaches no topic and no compatibility rule (rule 2 of
-  "The rules of a test") and give it the line `- no test: REASON`, make each other one fail on the
+  delete each refused test whose criterion rule 2 of "The rules of a test" gives no test (no
+  silent break of a topic or a compatibility rule, and no one journey of a main path) and give it the line `- no test: REASON`, make each other one fail on the
   base commit for its criterion's reason (rule 1), change no file of the application, and report
   each test's old line and new line.
 

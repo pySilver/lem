@@ -17,7 +17,10 @@ it touches, and look for these in the lines the change wrote or that sit next to
 1. **A comment or a docstring the change made false**: one that describes the old behavior, a
    contract the code no longer keeps (an order, a "callers must", a "never"), a count or a list
    of callers that the change made wrong. Correct it in place, to what the code does. A note on a
-   regular expression or a dense line is corrected, never deleted.
+   regular expression or a dense line is corrected, never deleted. A docstring the change wrote
+   or edited keeps the docstring rule of rule 14 of your standing rules: at most 15 lines for a
+   module and 5 for a function or a class, and no plan, no decision number and no date of a
+   decision; cut one that breaks it to what the code does and why.
 2. **A leftover**: a debug print or log line, dead code, a name nothing uses, a commented-out
    block, a marker of the task's own work (a TODO of this task, a note of a builder to itself).
    Take it out.

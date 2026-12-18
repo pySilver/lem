@@ -21,8 +21,9 @@ a line with its reason under "Seen, not filed". The machine checks and one read 
 takes the standard track, and the flow asks for his attention at three touches: the shape, an
 interview while a scout reads the code around his ask, which ends with the criteria that the
 personas read and agents grill against the code before he does and that he approves, so that they
-are the contract in plain language, each with a test where it reaches what must never go wrong or
-a compatibility rule, else a line of why it needs none; a stop; and the merge, which is his only
+are the contract in plain language, each with a test where it could break silently what must never
+go wrong or a compatibility rule, or is the one journey of a main path, else a line of why it
+needs none; a stop; and the merge, which is his only
 when a fresh merge agent, which reads every proposed task, calls him with its review: for a
 request that is not green, for what it found, for a task he said he reviews ("I review this one")
 or an autonomous one (opened with `--auto`, or a night's), or in every task where the settings say
@@ -43,7 +44,8 @@ track and `full` for the standard track (the `Size:` line of the criteria, `size
 `call` of an investigation), and the state line `small change: one builder` for the fast track's
 builder. Keep those tokens where a command needs them, and say the track's name to a person. A bug
 whose cause the request does not show is investigated before any criterion: a fresh builder
-reproduces it as a failing test and finds its cause, and its report sets the track. A question is
+reproduces it, as a failing test when the bug is silent and reaches a topic or a compatibility
+rule, finds its cause, and its report sets the track. A question is
 the same work, and ends `answered`.
 
 Between the touches, builders write the code of the plan's tasks, a tester their tests, and a writer

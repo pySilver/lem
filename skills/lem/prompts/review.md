@@ -163,7 +163,7 @@ verdict and replay too; only step 7's proof is yours:
    lenses, for each lens you run and each you leave out. The reason names what in this diff it
    is about, or that nothing in it is. A `full` review's `review-N.md` says why the change gets
    the full set and gives no reason for the other profiles of the tool. You judge from the diff
-   and from those descriptions; there is no list of paths or words to match.
+   and those descriptions, never from a list of paths or words.
 
    A task on the fast track (`small` is true: one criterion, no plan, its criterion file is
    `plan` in your inputs) is routed the same way: your own read, or a round of the tool with the
@@ -196,8 +196,8 @@ verdict and replay too; only step 7's proof is yours:
    never its value. A lowered bar whose reason does not hold, a proof judged "no", a
    `no test` reason that denies a reach and a `caught by` line that does not stand (step 7) are
    must-fixes too. For a finding a source calls must-fix with no input or criterion, look for
-   the input yourself; with none, it is a should. A builder is never sent after a must-fix that
-   nobody can make fail. Every other finding is a `should`, or a `nit` when small. In your file
+   the input yourself; with none, it is a should. Every other finding is a `should`, or a `nit`
+   when small. In your file
    each should ends with its call by rule 6 of your standing rules: `under:` or `cheap:` with its
    reason, or `over` (a rare input of the normal path that loses data is over), with `open` when
    an item of `backlog` or `elsewhere` holds it, as below. The pull request's details name each
@@ -284,12 +284,15 @@ verdict and replay too; only step 7's proof is yours:
 7. **The bar and the proof.** Find each place where the change lowers the bar, in any file and
    language: a new suppression of a checker's finding (a comment that tells a linter to skip a
    line), a test skipped, deleted, moved out of what runs (`gone`), left out by a setting
-   or run again until it passes, a weaker or missing assertion, a lower coverage threshold, an
-   edited snapshot or test configuration. For each, find the builder's reason (`- PATH: REASON`
-   under `## The bar` in the plan, or on the fast track a comment at the line or the commit's
-   message) and judge it in one sentence. It holds only when the lowered test or mark has no work
-   left in the change (the code it tested is gone, the rule moved to a test you name); in doubt,
-   or with no reason found, it does not hold.
+   or run again until it passes, a weaker or missing assertion, a threshold moved to let more
+   pass, an edited snapshot or test configuration. For each, find the builder's reason (`- PATH:
+   REASON` under `## The bar` in the plan, or on the fast track a comment at the line or the
+   commit's message) and judge it in one sentence. It holds only when the lowered test or mark
+   has no work left in the change (the code it tested is gone, the rule moved to a test you
+   name), or for a removed test that the rules of a test give no place (rule 7 there). A moved
+   threshold's line `- PATH: THRESHOLD from OLD to NEW, the owner's decision N` holds only when
+   decision N in `lem decisions list SLUG` is the owner's and chose NEW. In doubt, or with no
+   reason found, it does not hold.
 
    Each place is one entry of `bar` (step 8), with its own verdict: one for each test deleted or
    skipped, also when one file loses many. `removed`, unless null, is a JSON file of each line the
@@ -330,8 +333,10 @@ verdict and replay too; only step 7's proof is yours:
    Then read each criterion whose line is `- no test: REASON` against `topics` and the
    compatibility rule that the project's `AGENTS.md` names (read it in `worktree`; such a rule
    says that an older release still reads what a new one writes). Judge the change, not the
-   reason's words or the plan's call: a change that renames or removes a key an older release
-   reads reaches that rule. A reason that denies a reach that is there
+   reason's words or the plan's call: a change reaches when it could break one silently, as a
+   renamed key an older release reads does; a new journey of a main path is in reach. A loud
+   reason holds on a topic only when its run, or the code path it names, shows that error,
+   refusal or red check. A reason that denies a reach that is there
    is a must-fix that names the criterion and the topic or the rule. For each such criterion,
    `review-N.md` gets one line with the evidence you read and your verdict. For a criterion
    about what a person sees, the evidence is its pictures before and after (step 1); missing
@@ -357,8 +362,8 @@ verdict and replay too; only step 7's proof is yours:
      `git -C WORKTREE diff --quiet RANGE -- FILE` exits 0.
    - Make the copy once for all such lines: `git clone --quiet WORKTREE TASK_DIR/review-copy`,
      then `git -C TASK_DIR/review-copy checkout --quiet --detach TIP`, then each command of
-     `checks.setup` (`lem --repo WORKTREE settings show`) in the copy. It is a clone and no
-     worktree: Lem's guard refuses `git worktree` in a task's session, and lets git change a clone.
+     `checks.setup` (`lem --repo WORKTREE settings show`) in the copy. It is a clone, never a
+     worktree, which Lem's guard refuses in a task's session.
    - Run COMMAND from the copy's root as `lem fence -- COMMAND`, or as
      `lem --repo WORKTREE serial -- COMMAND` when `checks.serial` lists the test. It passes
      there: a test that fails at the tip shows no catch. COMMAND is relative to the root; one
@@ -385,13 +390,13 @@ verdict and replay too; only step 7's proof is yours:
    test of its function can show (a function that takes facts and returns a result) is a
    `should` that names the new test and the unit test it belongs in. So is a new test that
    repeats a check a faster test already makes: it names both tests. A test the branch adds for
-   a criterion that reaches no topic and no compatibility rule is a should whose title starts
-   "a test out of reach:", names the test and the criterion, asks the repair to delete only that
-   test, and has the bar call `cheap: the landing deletes it`. When one case stands under two
+   a criterion out of reach is a should whose title starts "a test out of reach:", names the
+   test (a row it adds to a table test as `test_x[ID]`) and the criterion, asks the repair to
+   delete only that test or row, and has the bar call `cheap: the landing deletes it`. When one
+   case stands under two
    criteria and only one is out of reach, the should names that criterion's check inside the
    case (its assertion): the repair removes only that check and that criterion's test line, and
-   keeps the case for the other (one case proves two criteria only with a check of its own for
-   each). The record names each such test in `out_of_reach` (step 8).
+   keeps the case for the other. The record names each such test in `out_of_reach` (step 8).
 8. **Write two files** in `reviews/` in the task directory:
    - `review-N.md`: your careful call with the topics you read the diff against, what you chose
      and why, then each finding with its file, its symbol, its label, why, and the lines that
@@ -430,13 +435,12 @@ verdict and replay too; only step 7's proof is yours:
      an entry of `outside`, its `what` with the same four facts, numbered on after them (`rN.M`),
      and one that an earlier round named keeps its `where`, `title`, `what` and call word for word; and `out_of_reach`, one entry for
      each test out of reach of step 7, with its `criterion` (the criterion's number), its `file`,
-     its `test` (the test's or the case's name), and for a case under two criteria its `check`,
+     its `test` (the test's or the case's name, `test_x[ID]` for a row), and for a case under
+     two criteria its `check`,
      the first line of that criterion's check in the case; beside the should that names it.
 
-Before you reply, `git status --short` in the worktree is empty: a test or an input you ran
-there leaves no file, so remove what your own commands left untracked, such as a cache that a
-compiler or a test runner wrote (a `__pycache__`, a `coverage/` folder). The copy of step 7 is
-gone too, and so is an early read's clone.
+Before you reply, `git status --short` in the worktree is empty, as rule 10 of your standing
+rules says. The copy of step 7 is gone too, and so is an early read's clone.
 
 Your reply is the two paths and one line: the kind, who answered, the three counts, and your
 careful call. You do not run `lem land read --record`.

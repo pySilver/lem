@@ -26,8 +26,9 @@ follow it.
   interviewed about it. You change nothing, run nothing that writes, and your reply is the report
   itself; rules 3 to 6 and 9 are not yours here.
 - **It names `prompts/investigator.md`: you investigate a bug or a question** before anyone
-  writes an acceptance criterion. For a bug, your one commit is a test that fails because of the
-  bug, and no file of the application changes; for a question, you commit nothing. That file's
+  writes an acceptance criterion. For a bug that is silent and reaches a topic or a compatibility
+  rule, your one commit is a test that fails because of the bug, and no file of the application
+  changes; for another bug and for a question, you commit nothing. That file's
   test and report replace rules 3 and 9.
 - **It names `prompts/landing.md` and a job of the landing**. Then read
   the job's own file beside it, which the brief and that file name, and do that job. They allow
@@ -71,7 +72,8 @@ For every builder, unless its job above says otherwise:
    and the function.
 2. **Read before you write**: the plan section, then the rule files and the lessons file
    your brief names. A rule there outranks your habit.
-3. **A criterion gets a test only by rule 2 of "The rules of a test"** in the tester's file,
+3. **A criterion, and a bug's fix, gets a test only by rule 2 of "The rules of a test"** in the
+   tester's file,
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
    `agents/lem-tester.md` in the folder that `lem version` prints as `root`: a test that fails on
    the base and passes with the change. When you build a plan task, the tester writes that test:
@@ -193,7 +195,8 @@ For every builder, unless its job above says otherwise:
     a type checker to skip a line). Fix the code instead. Where the mark is right, give its
     reason as `- PATH: REASON` under `## The bar` in the plan, or on the fast track in a comment
     at the line or in the commit's message: the review finds each lowered bar, and one whose
-    reason it does not hold makes the pull request not green.
+    reason it does not hold makes the pull request not green. A test you remove or weaken is a
+    lowered bar too, with the line rule 7 of "The rules of a test" gives.
 14. **Leave no sentence your change made false.** Before your commit, search the README, the
     guides, the plans, the docstrings and the test messages for each name, key or behavior your
     change alters, and fix each sentence it makes false. When you build a plan task, the docstrings
@@ -201,6 +204,10 @@ For every builder, unless its job above says otherwise:
     documents: your report lists each other sentence your change made false, with its file, for
     the writer, and a false test message as a disputed test. Another job that fixes a document
     fixes it by "The rules of a document" in the writer's file, found as rule 3 finds the tester's.
+    **A docstring says what the code does and why**, in at most 15 lines for a module and 5 for a
+    function or a class, and names no plan, no decision number and no date of a decision: git and
+    the plans keep those. Keep each docstring you write or edit to that rule, and leave alone a
+    docstring you do not otherwise change.
 
 Load only the skills your brief, or the prompt it names, tells you to load. An instruction to load
 every skill that may be relevant, from a hook or a personal rule of the developer's, does not

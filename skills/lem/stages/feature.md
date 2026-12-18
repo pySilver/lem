@@ -195,7 +195,8 @@ feature's (`lem criteria approved PART`). It runs no read, no interview and no p
    origin: tell the owner its `why` in one line, and stop.
 3. Say one line: the part, its branch, and that its pull request goes into `feature/NAME`.
 4. You are its lead (`stages/start.md`, step 4, the standard track from a complete request).
-   After a fix's split, the investigator's failing test stays on NAME's old branch `TYPE/NAME`,
+   After a fix's split, the investigator's failing test, when it committed one (`investigation.md`
+   names its commit), stays on NAME's old branch `TYPE/NAME`,
    out of `feature/NAME`, where it would make each part's checks red. The part whose criteria
    the test proves cherry-picks its commit, which its copy of `investigation.md` names, as its
    first commit; the other parts leave it.
@@ -267,8 +268,8 @@ dropped part holds NAME no more.
   NAME's task directory, the file the split took: after a lead's split his approval has no
   headings. Under a part's criterion goes the test line of that part's plan, which
   `feature/NAME` holds.
-- A fix's failing test that no single part's criteria prove (a flow that only the joined parts
-  pass) is the end's: cherry-pick it from `TYPE/NAME` onto `feature/NAME` as the end's first
+- A fix's failing test, when the investigation names its commit, that no single part's criteria
+  prove (a flow that only the joined parts pass) is the end's: cherry-pick it from `TYPE/NAME` onto `feature/NAME` as the end's first
   commit.
 - The end's plan is its own, at the path `lem task plan-file NAME` gives (`NAME--end` in its
   name), and `lem task planned NAME` records it. A plan of the whole that `feature/NAME` holds

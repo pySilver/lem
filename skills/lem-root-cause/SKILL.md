@@ -1,6 +1,6 @@
 ---
 name: lem-root-cause
-description: "Lem's root-cause method: asks why until the cause is found and a failing test holds it. Lem's investigator loads it; the owner calls it as `/lem root-cause`."
+description: "Lem's root-cause method: asks why until the cause is found and a reproduction holds it, a failing test when the bug is silent and reaches a topic or a compatibility rule. Lem's investigator loads it; the owner calls it as `/lem root-cause`."
 disable-model-invocation: true
 ---
 
