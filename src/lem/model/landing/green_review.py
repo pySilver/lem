@@ -1,11 +1,11 @@
-"""Give each cause its own key. The record shows `unreviewed` when no answer covers the round or
-the last two attempts were silent. `must-fix` names the review that left it. Its words may sit
-under coverage or name the items the owner chose to file (`stop_merged.words`), but its key
-stays.
+"""The reasons of green that the review gives (`main:land.not_green`), each cause with its own
+key. The record shows `unreviewed` when no answer covers the round or the last two attempts were
+silent. `must-fix` names the review that left it. Its words may sit under coverage or name the
+items the owner chose to file (`stop_merged.words`), but its key stays.
 
-For `uncovered` keep `stale` for later changes and `floor` for too little review, with the words
-on the first. Without a world take coverage keys from the proposal
-(`merge_approval_keys.stood_in`) since the record alone cannot judge them.
+`uncovered` keeps `stale` for a change after the review and `floor` for too little review, with
+the words on the first. With no world the coverage keys come from the proposal
+(`merge_approval_keys.stood_in`), since the record alone cannot judge them.
 """
 
 from typing import TYPE_CHECKING

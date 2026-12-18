@@ -1,8 +1,8 @@
-"""Read the front from task records at each look. Rank a run on the moved base first, then the
-earliest standing approval or merge clearance (`front_authority.py`, `order.decide`). A hold,
-review stop, queued merge or stopped run can give up the front without losing that moment. A
-conflict, changed tree or red recheck keeps the task out until another proposal
-(`front_stop.out`).
+"""The front of the merge line, read from the task records at each look. A run on the moved base
+ranks first, then the earliest standing approval or merge clearance (`front_authority.py`,
+`order.decide`). A hold, a review stop, a queued merge or a stopped run can give up the front
+without losing that moment. A conflict, a changed tree or a red recheck keeps the task out until
+another proposal (`front_stop.out`).
 
 While a task holds the front, no other task merges through Lem (`front_refusal.refusal`), and a
 task behind it starts no run of its own (`resumes`): the runs on a moved base go one at a time,

@@ -1,12 +1,13 @@
-"""Take the owner's answer only for the round that waits (`review_run.numbered`), so a late reply
-cannot answer the next stop. With another hold first only a drop can pass.
+"""The owner's answer to the stop after review rounds that keep leaving a must-fix. The stop takes
+an answer only for the round that waits (`review_run.numbered`), so a late reply cannot answer
+the next stop. While another hold comes first, only a drop passes.
 
-A repair answer lifts the hold and restarts the review count (`review_due.counted`). Another
-must-fix stops the task again. A merge answer needs the list of findings. Record it only after
-the items are written, committed and pushed, with the tip, contract, reason keys and review
+A repair answer lifts the hold and restarts the review count (`review_due.counted`); another
+must-fix stops the task again. A merge answer needs the list of findings, and is recorded only
+after the items are written, committed and pushed, with the tip, contract, reason keys and review
 count he saw.
 
-On failure keep the stop and renew the hold with the refusal so the Inbox asks again
+A failure keeps the stop and renews the hold with the refusal, so that the Inbox asks again
 (`held_again`). A later repair leaves the items for the builder to remove as it fixes them.
 """
 

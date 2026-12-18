@@ -1,17 +1,18 @@
 """What an ask's Markdown lacks, each fault one line for the refusal.
 
-Check the heading and each closed block against the lines his Inbox reads (`inbox_blocks.py`). A
-choice needs distinct labels, at least two options and one `Recommended:` line naming the first.
-A choice question whose options are not a bare Yes and No holds what the owner needs to pick,
-inside its block (`form_faults`): a line of context after its question, a story of one run in
-two numbered steps or more, each option a `- [ ]` choice whose own line holds `pro: ...` and
-`cost: ...` after its label and a dash, and a `Why:` line for its guess. A line, one bare yes or
-no or one question for his words, holds none of them, and neither does a bare Yes and No on a
-page. Past the owner's yes a page comes back to him far from the task, so it holds all he needs
-to decide: the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what he
-would see with each option, and for each question `Holds up:` or `Stopped:`. A chart where the
-logic branches is the session's to judge: code cannot tell where the logic branches, so no check
-asks for one. Code checks that each part is there, not how it reads.
+An ask has a first heading and closed blocks that the owner's Inbox reads at Lem's lines
+(`inbox_blocks.py`). A choice has two options or more, each label its own, and one `Recommended:`
+line for the session's guess: one option, or a list of them in a `:::question-multi`, first
+among its options. A choice question whose options are not a bare Yes and No holds what the
+owner needs to pick, inside its block (`form_faults`): a line of context after its question, a
+story of one run in two numbered steps or more, each option a `- [ ]` choice whose own line holds
+`pro: ...` and `cost: ...` after its label and a dash, and a `Why:` line for its guess. A line,
+one bare yes or no or one question for his words, holds none of them, nor does a bare Yes and No
+on a page. Past the owner's yes a page comes back to him far from the task, so it holds all he
+needs to decide: the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what
+he would see with each option, and for each question `Holds up:` or `Stopped:`. A chart where the
+logic branches is the session's to judge, since code cannot tell where it branches; code checks
+that each part is there, not how it reads.
 """
 
 import re

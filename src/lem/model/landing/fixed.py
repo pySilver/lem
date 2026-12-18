@@ -1,11 +1,12 @@
-"""`judged` says when `lem land run` can take `start`, `base` or `checks` without a judgment. The
-session takes an unheld task in preparation, never a feature or part. Each step reports its own
-refusals. `taker.py` keeps the server's steps for `lem land run --front`.
+"""Whether a due `start`, `base` or `checks` is the fixed kind, which the session's command
+`lem land run` takes with no judgment (`judged`). The command takes these steps of an unheld
+task in preparation, never of a feature or a part. Each step reports its own refusals.
+`taker.py` keeps the server's steps for `lem land run --front`.
 
-A red, stopped or refused run after commands holds `base` too, so a moved base cannot skip a
+A run red, stopped or refused after its commands holds `base` too, so a moved base cannot skip a
 repair or the owner's stop. A repair commit, a later red-base block or his go-on after a stop
-can lift the hold. A stop with no tip holds until a later start since we cannot tell which tip
-stopped.
+can lift the hold. A stop with no tip holds until a later start, since which tip it stopped is
+unknown.
 """
 
 from typing import TYPE_CHECKING

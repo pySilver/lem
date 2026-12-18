@@ -1,8 +1,8 @@
-"""Tell two `Blocked` holds apart by the first words of `why` so Lem 0.4.29 can read both. Neither
-changes the status. The landing waits, `lem land start` refuses and the guard leaves the task
-alone.
+"""The hold of a refusal that only the owner clears, in two `Blocked` forms told apart by the first
+words of `why`, so that Lem 0.4.29 reads both. Neither changes the status: the landing waits,
+`lem land start` refuses and the guard leaves the task alone.
 
-A release hold allows only a drop until `store/release_wait.py` sees a newer Lem. The server
+A release hold allows only a drop until `store/release_wait.py` sees a newer Lem, and the server
 then wakes the session (`board/duties/lifted.py`). A hold for the owner's step clears on his
 go-on, a move to the same status (`model/task/holds.py`).
 """

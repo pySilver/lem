@@ -1,9 +1,10 @@
-"""Write the reasons the proposal would give (`green.found`) with the stopped round. Use the same
-settings, feature and careful facts so each key matches. Keep that first list through a refused
-answer. A round without one approves only the must-fix.
+"""The list of every reason the pull request is not green at the review's stop, written with the
+stopped round: the reasons the proposal would give (`green.found`), from the same settings,
+feature and careful facts, so that each key matches. A refused answer keeps that first list, and
+a round with none approves only the must-fix.
 
-Show the same words in the Inbox and the session (`said`) so a typed Merge covers only reasons
-the owner saw.
+The Inbox and the session show the same words (`said`), so that a typed Merge covers only
+reasons the owner saw.
 """
 
 from typing import TYPE_CHECKING

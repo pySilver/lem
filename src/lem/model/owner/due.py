@@ -1,11 +1,12 @@
-"""Give the due step and actor from the record and `looks.Look` so the board need not read git or
-the forge. Use `phases.settled` first. For an open request `merging.merge_wait` takes the
-proposed tip and last fetched base.
+"""The due step of a task and who takes it, from the record and `looks.Look`, so that the board
+reads no git and no forge. `phases.settled` decides first. For an open request
+`merging.merge_wait` takes the proposed tip and the base as last fetched.
 
-Keep the distinctions of `lem land next`: wait for repair words or the builder, name a gap until
-its builder starts, record a queued merge and ask the owner to check GitHub for a lost reply.
-Only the world names a preparation step unless the server opened the round. Then use
-`record_step.preparing` and the merge basis of the look.
+The distinctions of `lem land next` stay: a wait for the repair's words or its builder, a gap
+named until its builder starts, a queued merge recorded, and a lost reply that asks the owner to
+check GitHub. Only the world names a preparing landing's step, except in a round the server
+opened, where the record gives it (`record_step.preparing`). Who takes any step reads the look's
+merge basis (`facts_of`): the task at the front, origin's base, who lands and the feature.
 """
 
 from typing import TYPE_CHECKING

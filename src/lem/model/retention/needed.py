@@ -1,9 +1,10 @@
-"""Keep an old ended task whole while a live step needs it. The first hourly prune after that need
-ends can remove it. Check every record and the worktree git lists by path or branch.
+"""The rule of a live step: an old ended task stays whole while a live step needs it, and the first
+hourly prune after that need ends can remove it. The rule reads every record the caller gives,
+and the worktree git lists by path or branch.
 
-Keep parts until their feature ends and dependencies named in `after` even beyond the queue
-(`behind.waited`). A park can hide the red-base repair a resume will restore (`Parked.held`).
-Keep the full `resumed_from` chain since the criteria read it. A drop that can resume from a
+A part stays until its feature ends, and a dependency named in `after` stays even past the queue
+(`behind.waited`). A park can hide the red-base repair that a resume gives back (`Parked.held`).
+The whole `resumed_from` chain stays, since the criteria read it. A drop that can resume from a
 breaker still needs its `after` until it resumes or ages out, since `resumes.breaker_task`
 copies that order.
 """

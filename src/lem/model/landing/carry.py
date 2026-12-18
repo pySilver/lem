@@ -1,5 +1,5 @@
-"""Compare git's merge onto the new base to the new tree. Merge the tip before if the newest review
-covers it, else the reviewed tip.
+"""Carry and coverage over a rebase, from facts: git's merge onto the new base against the new
+tree, of the tip before the rebase when the newest review covers it, else of the reviewed tip.
 
 A review carries over a rebase only where that merge is clean and is the new tip's tree, the
 same tree id, so the same content and modes; matching patch ids are not enough. A must-fix the

@@ -1,14 +1,15 @@
-"""Read "Answers to your questions" by its form. Keep every line outside it that Plannotator did
-not write, so even an unknown part reaches the session as the owner's words.
+"""The owner's feedback split in two: "Answers to your questions", which Lem reads by its form,
+and every line outside it that Plannotator did not write, so that even an unknown part reaches
+the session as the owner's words.
 
 A page uses `exportAnnotations` and a reply `composeInboxReplyBody` (Plannotator `v0.29.18`).
-Answers follow a count under `### ` headings, one level deeper under `### Your message`. Stop at
-a higher heading, the closing `---` or a blank line followed by no answer.
+The answers follow a count line under `### ` headings, one level deeper under `### Your message`.
+The part ends at a higher heading, at the closing `---` or at a blank line followed by no answer.
 
 `plannotator annotate EXPLAINER.html page.md` puts each file under `## PATH` (Plannotator
-0.29.29, measured 2026-12-11). Read the page's answers one level up and drop empty file
-headings. Require both the export heading and its notice of several files, since an Inbox reply
-can look the same (`file_notes.py`).
+0.29.29, measured 2026-12-11). The page's answers there read one level up, and an empty file
+heading drops. Only an export with both its heading and its notice of several files reads so,
+since an Inbox reply can look the same (`file_notes.py`).
 """
 
 import re

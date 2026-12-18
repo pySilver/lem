@@ -1,14 +1,16 @@
-"""The mark (`read`, the records of each repository of the line that read, which
-`checks_wanted.marked` gives): another open task of a repository waits for a task when that task
-is in the `after` of a queued task, or is the repair a task blocked because the base is red
-waits for (`red_base.after_of`, which names a repair also when it has no record). Each landing
-whose task the tasks of its repository wait for is marked `wanted`; a test run never is, and a
-repository with no records given waits for none. With no `read`, the entries keep the mark they
-were given.
+"""The order rule's part of the runs of the checks: which landings another open task waits for,
+and the order of the runs that wait for a place (`order.decide` calls it with `Facts.runs`).
 
-Order landings and test runs separately. Within each kind put wanted runs first, then oldest
-wait, task and repository. Only the first with a free place starts. Keep whole entries so two
-runs of a task stay apart.
+Another open task of a repository waits for a task when that task is in the `after` of a queued
+task, or is the repair a task blocked because the base is red waits for (`red_base.after_of`,
+which names a repair also when it has no record). The mark (`read`, which `checks_wanted.marked`
+gives) makes each landing whose task the tasks of its repository wait for `wanted`; a test run
+never is, and a repository with no records given waits for none. With no `read`, the entries
+keep the mark they were given.
+
+Landings and test runs are ordered separately. Within each kind wanted runs go first, then the
+oldest wait, the task and the repository. Only the first with a free place starts. The steps
+keep whole entries, so that two runs of a task stay apart.
 """
 
 from itertools import chain, groupby

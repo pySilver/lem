@@ -1,10 +1,13 @@
-"""Count what the owner reads as `wc -w` does, with these exceptions.
+"""The count of the words the owner reads of a text the session wrote for him: the count of
+`wc -w`, with these exceptions.
 
-Skip a closed `<details>` whole, its summary and nested folds too. Ignore fold tags except in
-inline code. Refuse unbalanced folds (`balanced`) since an open one could hide every later word.
+A closed `<details>` counts nothing, its summary and the folds inside it too. A fold's tags are
+no words, but in inline code they are text. A text whose folds do not all close is refused
+(`balanced`), since a fold left open could hide every later word.
 
-Skip fence marks and count the text inside. For a chart (`kind.DRAWN`) skip the first line of
-words and count only tokens with a letter, so the labels cost words and arrows cost none.
+A fence's mark lines are no words, and the text inside counts. In a chart (`kind.DRAWN`) the
+first line of words counts nothing and only a token with a letter counts, so a label costs its
+words and an arrow costs none.
 """
 
 import re
