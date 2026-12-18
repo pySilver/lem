@@ -1,14 +1,14 @@
-"""Keep main checkouts in arrival order in `workspaces.json` in Lem's home folder. Resolve
-worktrees first so a task registers its checkout, but skip a clone inside another checkout's
-`.lem`. `lem serve add` can add one by hand. Refuse a failed write: an unlisted workspace gets
-no server duties.
+"""The machine's main checkouts, in the order they came, in `workspaces.json` in Lem's home
+folder. A worktree resolves to its checkout first, so a task registers its checkout, but a clone
+inside another checkout's `.lem` is skipped; `lem serve add` adds one by hand. A failed write is
+refused: a workspace not on the list gets no duties of the server.
 
-The server drops paths that are no longer folders but keeps folders without `.lem`. A command in
-a checkout that returns registers it again (`cli/listing.py`). A read changes nothing.
+The server drops a path that is no longer a folder and keeps a folder without `.lem`; every
+command in a checkout registers it again (`cli/listing.py`). A read changes nothing.
 
-Build address names from lowercase folder names, replacing characters outside letters, digits,
-dots, underscores and hyphens with hyphens. Number duplicates in list order so only an earlier
-departure can change a name.
+An address name is the folder's name in lowercase, each character outside letters, digits,
+dots, underscores and hyphens a hyphen; names alike are numbered in the list's order, so only an
+earlier one that leaves can change a name.
 """
 
 import re
