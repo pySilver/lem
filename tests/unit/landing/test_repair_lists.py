@@ -26,6 +26,7 @@ from lem.app.landing.world import gather
 from lem.model.landing import repair_list
 from lem.model.landing.propose_facts import Facts
 from unit.landing.briefs import early_read, read_brief
+from unit.landing.owner_repairs import repair, repaired
 from unit.landing.proposals import FULL_NOTES, full
 from unit.landing.test_early_work_of_its_run import shop
 from unit.landing.test_short_body import body_of, details_of, fold_of, proposal_of
@@ -45,6 +46,8 @@ CLAUDE = "src/lem/sessions/claude_read.py:first_start"
 OTHER_RULE = "a queued prompt is no first start"
 OTHER_SEARCH = "rg -n queued src/lem/sessions"
 QUEUED = "src/lem/sessions/queue.py:queued"
+# The merge agent's fix that his bare Repair at the merge call sent.
+HIS_FIX = "remove the 14 references to surfaces.md"
 # The repair of m1.1: its subject, a line of prose, and one block of two places.
 ONE_RULE = "\n".join(
     (
@@ -183,6 +186,11 @@ def test_the_pull_request_has_one_line_for_each_repair_in_its_fold_and_its_detai
     folded = fold_of(body_of(record, both).splitlines(), REPAIRS)
     assert len(naming(folded, RULE, SEARCH)) == 2
     assert len(naming(folded, OTHER_RULE, OTHER_SEARCH, QUEUED)) == 1
+    # his Repair at the merge call that sent the merge agent's fix is one line of the fold and
+    # of the details (`docs/plans/2026-12-18-repairs-carry-their-fix.md`, criterion 6)
+    his = repaired(record, {**repair(MOMENT, what="Repair"), "fix": HIS_FIX})
+    for text in (body_of(his, facts), details_of(his, facts)):
+        assert len(naming(text.splitlines(), HIS_FIX)) == 1, text
 
 
 # ---- criteria 2 and 3: the review's inputs and the proposal's facts read the branch ----

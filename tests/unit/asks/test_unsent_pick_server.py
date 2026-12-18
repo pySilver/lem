@@ -244,11 +244,12 @@ def test_a_kept_question_writes_held_beside_each_key_of_the_release_before(
     guard.writable(state)
     before = {"door": {"running": True, "url": OPEN.url}, "entries": [old_entry]}
     (state / store.RECORD).write_bytes(msgspec.json.encode(before))
-    newer = replace(asked, session=NEWER)
+    # a conflict at the same commit: a new session alone keeps a merge question with no `held`
+    conflict = replace(asked, asks=False, session=None, review_digest=None)
 
-    looked(tmp_path, state, fake, InboxLook(now=LATER, door=OPEN, waits=(newer,)))
+    looked(tmp_path, state, fake, InboxLook(now=LATER, door=OPEN, waits=(conflict,)))
 
     written = msgspec.json.decode((state / store.RECORD).read_bytes())
     (after,) = written["entries"]
     assert {name: after.get(name) for name in old_entry} == old_entry
-    assert after.get("held") == msgspec.to_builtins(newer)
+    assert after.get("held") == msgspec.to_builtins(conflict)

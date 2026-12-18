@@ -70,9 +70,13 @@ def test_a_must_fix_the_newest_review_left_outlives_any_carry(
     assert review_due.resolution_due(landing, world) is None
     held = review.holds(record, world)
     if isinstance(held, Held):
-        assert held.why.startswith("two rounds reviewed it") or review_cover.QUIET in (
-            held.why
-        )
+        # the limit of `review_due.used`: N rounds, or a round ended as out of scope
+        limit = held.why.split(": ", maxsplit=1)[0]
+        assert (
+            limit.endswith(" rounds reviewed it")
+            or limit.startswith(review_due.OUT_OF_SCOPE.split("{", maxsplit=1)[0])
+            or review_cover.QUIET in held.why
+        ), held.why
 
 
 @LANDING

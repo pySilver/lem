@@ -10,15 +10,28 @@ words), never by its words."""
 
 import re
 
+import msgspec
 from msgspec.structs import replace
 
-from lem.app.landing import pr_results, pr_reviews
+from lem.app.landing import merge_notes, pr_results, pr_reviews
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts
-from unit.landing.owner_repairs import REPAIRED, WHAT, repair, repaired
+from unit.landing.owner_repairs import (
+    NO_COMMIT,
+    REPAIRED,
+    WHAT,
+    repair,
+    repaired,
+    word,
+)
 from unit.landing.test_owner_repair_round import at, attempt, landing_of, reviewed
 from unit.landing.worlds import REVIEWED
 
 SHORT = REPAIRED[:9]
+# The merge agent's fix that a bare Repair sent, and the owner's note beside it
+# (`docs/plans/2026-12-18-repairs-carry-their-fix.md`, criterion 6).
+FIX = "remove the 14 references; change only comments and docstrings"
+NOTE = "also check the plan files of 2026-11"
 
 
 def test_the_round_of_his_repair_names_its_number_commit_and_his_words() -> None:
@@ -42,3 +55,20 @@ def test_the_round_of_his_repair_names_its_number_commit_and_his_words() -> None
     results = pr_results.review_line(later, "")
     assert SHORT in results, results
     assert WHAT in results, results
+    # 2026-12-18, criterion 6: a Repair that sent the merge agent's fix, with his note, ends
+    # with no commit, and he answers Repair at a review's stop: the body the merge edits names
+    # each with when he gave it, and the round of a Repair with a fix names that fix
+    sent = {**repair(at(3), what="Repair", ended=at(4)), "fix": FIX, "note": NOTE}
+    raw = msgspec.to_builtins(landing_of(repaired(before, sent)))
+    assert isinstance(raw, dict)
+    stop = {"round": 2, "answer": "repair", "at": at(6), "proof": word(at(6))}
+    answered = {**raw, "answers": [msgspec.to_builtins(stop)]}
+    record = replace(
+        before, landing=msgspec.json.decode(msgspec.json.encode(answered), type=Landing)
+    )
+    body = merge_notes.body_of("", record, None) or ""
+    (merge,) = [line for line in body.splitlines() if word(at(3)).when() in line]
+    assert (FIX in merge, NOTE in merge, NO_COMMIT in merge) == (True, True, True), body
+    assert [line for line in body.splitlines() if word(at(6)).when() in line], body
+    fixed = landing_of(repaired(before, {**repair(at(3), what="Repair"), "fix": FIX}))
+    assert FIX in pr_reviews.lines(fixed, "", full=False)[3]

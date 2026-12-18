@@ -215,27 +215,47 @@ def test_criterion_1_his_repair_typed_after_the_merge_call_starts_one_builder(
     following = said.get("next")
     assert isinstance(following, dict), said
     assert following.get("do") == "spawn", said
+    assert MESSAGE in json.dumps(following), said
     code, said = repair(capsys, made, "--tip", TIP, "--typed", SENTENCE)
     assert code == 1, said
     assert len(repairs_of(made)) == 1
     assert builders(made.record()) == [(JOB, True)]
+    # on a call that proposed FIX_A, his message is his note beside the agent's fix, which
+    # fills none of his words (criterion 3.4 of 2026-12-18)
+    made = shop(tmp_path / "noted", monkeypatch, opened(reads=(offered(FIX_A, 10),)))
+    in_session(made, monkeypatch, SLUG).typed(minutes(20), MESSAGE)
+    code, said = repair(capsys, made, "--tip", TIP, "--typed", SENTENCE)
+    assert code == 0, said
+    (kept,) = json.loads(made.raw())["landing"]["repairs"]
+    assert (kept.get("fix"), kept.get("note")) == (FIX_A, MESSAGE), kept
+    assert FIX_A not in json.dumps(kept["proof"]), kept
+    told = json.dumps(said.get("next"))
+    assert FIX_A in told, said
+    assert MESSAGE in told, said
 
 
 def test_criterion_2_a_word_from_before_the_merge_call_starts_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """His sentence typed after the proposal but before the merge agent's read called him is
-    refused, and no repair and no builder is on record."""
-    made = called(tmp_path, monkeypatch)
-    talk = in_session(made, monkeypatch, SLUG)
-    talk.typed(minutes(5), MESSAGE)
-    code, said = repair(capsys, made, "--tip", TIP, "--typed", SENTENCE)
-    assert code == 1, said
-    refusal = said.get("refusal")
-    assert isinstance(refusal, dict), said
-    assert refusal.get("code") == "owner-word-typed", said
-    assert repairs_of(made) == ()
-    assert builders(made.record()) == []
+    refused, and no repair and no builder is on record. So is a bare "repair" typed after the
+    call in a session that holds no task, on a question that showed a fix: a typed Repair
+    proves his word only in the task's session (criterion 3 of 2026-12-18)."""
+    for folder, (session, minute, typed, refused) in {
+        "before": (SLUG, 5, SENTENCE, "owner-word-typed"),
+        "no-task": (None, 20, "repair", "owner-word-no-task"),
+    }.items():
+        made = shop(tmp_path / folder, monkeypatch, opened(reads=(offered(FIX_A, 10),)))
+        monkeypatch.delenv("LEM_TASK", raising=False)
+        talk = in_session(made, monkeypatch, session)
+        talk.typed(minutes(minute), MESSAGE if session else typed)
+        code, said = repair(capsys, made, "--tip", TIP, "--typed", typed)
+        assert code == 1, (folder, said)
+        refusal = said.get("refusal")
+        assert isinstance(refusal, dict), said
+        assert refusal.get("code") == refused, said
+        assert repairs_of(made) == ()
+        assert builders(made.record()) == []
 
 
 def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(

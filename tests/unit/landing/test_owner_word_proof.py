@@ -10,6 +10,7 @@ the change adds (`lem.records.owner_word`), which it reads on the task's record:
 before the change it fails there, and not on the flags `--typed` and `--reply` that the change
 adds to commands that exist."""
 
+import json
 from typing import TYPE_CHECKING, Any
 
 from fakes.owner_turns import Session
@@ -18,6 +19,7 @@ from lem.addons.inbox import store
 from lem.addons.inbox.messages import Sent
 from lem.addons.inbox.records import Entry, Record, Wait
 from lem.app import wiring
+from lem.app.landing import review_repair
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.landing.record import Landing
@@ -213,23 +215,45 @@ def test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows(
     assert owner_word.shown(proof.at) == owner_word.shown(minutes(-75))
 
 
-def test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from lem.records.owner_word import OwnerWord
-
-    hermetic(monkeypatch)
-    git, made = stop.landed(tmp_path)
+def stopped_at(
+    folder: Path, monkeypatch: pytest.MonkeyPatch, *, as_task: bool = True
+) -> tuple[stop.Landed, Session]:
+    """The task stopped at round 3 in `folder`, with the ports over its model, and the Claude
+    Code session the answer runs from: the task's own, or (`as_task` False) one of no task."""
+    git, made = stop.landed(folder)
     stop.facing(monkeypatch, git)
     ports = stop.ports_of(git)
     monkeypatch.setattr(wiring, "bound", lambda place: ports)
-    monkeypatch.chdir(tmp_path)
-    checkout = made.space.checkout
-    talk = Session(config=tmp_path / "claude", cwd=checkout, task=stop.SLUG)
-    talk.launched(stop.at(-30))
-    talk.recorded(made.space.state, stop.at(-30))
+    task = stop.SLUG if as_task else None
+    talk = Session(config=folder / "claude", cwd=made.space.checkout, task=task)
+    if as_task:
+        talk.launched(stop.at(-30))
+        talk.recorded(made.space.state, stop.at(-30))
     for name, value in talk.environ().items():
         monkeypatch.setenv(name, value)
+    return made, talk
+
+
+def test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """His merge anyway counts only when typed after the stop. A bare "repair" typed in a
+    session of no task proves no Repair, which starts a builder; his Repair typed with a note
+    keeps the note apart, and the fix builder's brief carries it as his words
+    (`docs/plans/2026-12-18-repairs-carry-their-fix.md`, criteria 3 and 3.5)."""
+    from lem.records.owner_word import OwnerWord
+
+    hermetic(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    repair = ("land", "answer", stop.SLUG, "--round", "3", "repair", "--typed")
+    made, elsewhere = stopped_at(tmp_path / "no-task", monkeypatch, as_task=False)
+    elsewhere.typed(stop.at(5), "repair")
+    said = lem(capsys, made.space.checkout, *repair, "repair")
+    refusal = said.get("refusal") or {}
+    assert (said["ok"], refusal.get("code")) == (False, "owner-word-no-task"), said
+    assert (tasks.read(made.space.state, stop.SLUG).landing or Landing()).answers == ()
+    made, talk = stopped_at(tmp_path, monkeypatch)
+    checkout = made.space.checkout
     words = ("land", "answer", stop.SLUG, "--round", "3", "merge", "--typed")
     talk.typed(stop.at(1), "merge anyway")
     said = lem(capsys, checkout, *words, "merge anyway")
@@ -248,3 +272,15 @@ def test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop
     raw = (places.task_folder(made.space.state, stop.SLUG) / "task.json").read_text()
     assert message in raw
     assert "10:05" in raw
+    made, talk = stopped_at(tmp_path / "noted", monkeypatch)
+    note = "Repair it. Also check the plan files of 2026-11."
+    talk.typed(stop.at(5), note)
+    said = lem(capsys, made.space.checkout, *repair, "Repair it.")
+    assert said["ok"] is True, said
+    folder = places.task_folder(made.space.state, stop.SLUG)
+    (kept,) = json.loads((folder / "task.json").read_text())["landing"]["answers"]
+    assert (kept["answer"], kept.get("note")) == ("repair", note), kept
+    state = made.space.state
+    brief = review_repair.following(state, tasks.read(state, stop.SLUG))
+    assert brief is not None
+    assert note in (brief.why or ""), brief
