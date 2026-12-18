@@ -109,7 +109,7 @@ def quoted(repair: OwnerRepair) -> str:
     his words of what to repair on a repair with no fix, on one line and in quotes; nothing
     when the repair has neither."""
     if repair.fix is not None:
-        fix = " ".join(repair.fix.split())
+        fix = pr_his_repairs.one_line(repair.fix)
         return f", the merge agent's fix '{fix}'{pr_his_repairs.note_of(repair.note)}"
     his = " ".join((repair.what or "").split())
     return f", '{his}'" if his else ""
