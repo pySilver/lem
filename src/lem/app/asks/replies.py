@@ -1,14 +1,12 @@
-"""The owner's replies in an ask's thread that no `lem ask took` handled
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "His reply when the session that asked is
-gone").
+"""The owner's replies in an ask's thread that no `lem ask took` handled.
 
-A reply counts for each ask whose message comes before it in the thread and which has not handled
-it, while a question of the ask still waits; for an ask none of whose questions waits, only when
-it is his late answer to it (`late_listed.py`): a plain note or a skip after such an ask is not
-listed. Each is listed once, with those asks. The session takes each with `lem ask took SLUG
---inbox REPLY_ID` before it does anything else with those asks. Any text of his is a reply like
-any other, but a reply that Lem 0.4.26 took as his word and kept on the task's record
-(`Task.heard`), which is never a reply to an ask (`inbox_heard.py`).
+A reply counts for each ask whose message comes before it in the thread and which has not
+handled it, while a question of the ask still waits; for an ask none of whose questions waits,
+only when it is his late answer to it (`late_listed.py`): a plain note or a skip after such an
+ask is not listed. Each is listed once, with those asks. The session takes each with `lem ask
+took SLUG --inbox REPLY_ID` before it does anything else with those asks. Any text of his is a
+reply like any other, but a reply that Lem 0.4.26 took as his word and kept on the task's
+record (`Task.heard`), which is never a reply to an ask (`inbox_heard.py`).
 """
 
 from typing import TYPE_CHECKING

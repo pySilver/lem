@@ -1,27 +1,16 @@
-"""The lend of a place while a run waits for the repository's serial lock (`checks_serial.holding`,
-the one wait that `lem serial` and the browser level of Lem's test entry take). Who may lend is
-`checks_lender.py`; how the count reads a lend is `checks_lent.py`.
+"""The lend of a place while a run waits for the repository's serial lock
+(`checks_serial.holding`, the one wait that `lem serial` and the browser level of Lem's test
+entry take). Who may lend is `checks_lender.py`; how the count reads a lend is
+`checks_lent.py`. The wait finds the place it lends, its own or that of its nearest ancestor
+that holds one, and, under the hold of `load.lock`, holds the file `lent/N.lock` in the folder
+of that place's count for its wait, with the lend in it. When the count admits its return
+(`checks_lent.Count.admits`), it takes the lock with a try and ends its lend at that one moment
+(`act` "take", `lend` "return"; the journal's `serial` "end"). With no place to lend, the wait
+blocks on the lock, as before.
 
-The wait finds the place it lends, its own or that of its nearest ancestor that holds one, and,
-under the hold of `load.lock`, holds the file `lent/N.lock` in the folder of that place's count
-for its wait, with the lend in it. A line of `places.log` says the lend (`act` "free", `lend`
-"lend"), and a landing's journal says the wait (`serial` "wait"), which the board says as a wait
-for the tests that run one at a time. The wait looks every `LOOK` seconds under the same hold.
-When the count admits its return (`checks_lent.Count.admits`), it takes the lock with a try and
-ends its lend at that one moment (`act` "take", `lend` "return"; the journal's `serial` "end").
-With no place to lend, the wait blocks on the lock, as before.
-
-The lend's `flock` goes with its process, so a stop or a kill of the wait ends the lend with no
-take-back that waits, and the holder's place counts as held again, also while another run holds
-the file it took: the machine counts one place over its count until a run ends, and no run
-starts meanwhile, since a take counts again under the hold of `load.lock` (`checks_place.taken`).
-Every stop that Lem makes reaches the holder first and ends the command's whole group with it
-(`checks_group.py`: `lem land checks --stop`, the fence's time limit, a term of the agent's
-shell), so the holder frees its place within the stop's grace, and the count is one over only for
-those seconds; a kill of the waiting process alone, from outside Lem, keeps it one over until
-the holder's command ends. The count may go over for that time, never under, and no level goes
-unrun. A stop writes the return's line on its way out; a kill writes none, and the next line
-counts the places held at its moment.
+A stop or kill drops the lend's lock. The holder counts again even if another run took its
+place. The count can go over until a run ends. `checks_place.taken` counts again under
+`load.lock` so no new run starts then.
 """
 
 import contextlib

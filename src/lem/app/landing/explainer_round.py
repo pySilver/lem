@@ -1,26 +1,16 @@
 """`lem land explainer SLUG` while the landing prepares: the page and the picture owed for the
 proposal of the world's tip in the landing's round (`model/landing/explainer_row.py`), and the
-builder that makes them.
-
-It names the builder with its inputs, none of which needs a pull request (`explainer_inputs.py`):
-the tip (the worktree's HEAD) and the base its checks ran on, the round's review or the line that
-the review gave no usable answer, the criteria, the report, the notes, the owner's last look with
-the `git range-diff` command from it or the line that says why it cannot be shown
-(`explainer_since.py`), the file of the lines Lem gives the page, which it writes then (the
-verdict, the checks, each criterion with what proves it, each decision with `branch.one_lab` as
-the settings give it, and what keeps the request from green, `explainer_given.py`), and the
-drafts to write; or why no page is owed (the page and the picture of that tip are made in this
-round). Before it names the builder, and after it writes the lines, it asks whether the page and
-the picture of the tip proposed before stand for the tip now, after a clean rebase
-(`explainer_stands.py`, `model/landing/page_stands.py`): when they do, it copies them under the
-tip as a page made in the landing's round, names no builder and says for which tip the page was
-made (`explainer_kept.py`, `explainer_told.stood_envelope`). When none stands, it asks whether
-the builder starts from the page of the tip proposed before after a builder's repair of a conflict
-(`explainer_repaired.py`, `model/landing/page_kept.py`): when it does, the builder's brief names
-that page's Markdown version, the parts to make again, the conflict files and the two git commands
-that show the repair; else the builder makes the whole page. With the skill not where Claude Code
-reads it and no page that stands, no builder can make the page: it names the `--missing` end,
-which holds the task blocked at once (`explainer_end.py`).
+builder that makes them. Before it names the builder, and after it writes the lines, it asks
+whether the page and the picture of the tip proposed before stand for the tip now, after a
+clean rebase (`explainer_stands.py`, `model/landing/page_stands.py`): when they do, it copies
+them under the tip as a page made in the landing's round, names no builder and says for which
+tip the page was made (`explainer_kept.py`, `explainer_told.stood_envelope`). When none stands,
+it asks whether the builder starts from the page of the tip proposed before after a builder's
+repair of a conflict (`explainer_repaired.py`, `model/landing/page_kept.py`): when it does, the
+builder's brief names that page's Markdown version, the parts to make again, the conflict files
+and the two git commands that show the repair; else the builder makes the whole page. With the
+skill not where Claude Code reads it and no page that stands, no builder can make the page: it
+names the `--missing` end, which holds the task blocked at once (`explainer_end.py`).
 """
 
 from pathlib import Path
@@ -172,12 +162,10 @@ def owed_envelope(
     stands: Stands = unasked,
     repaired: Repaired = unrepaired,
 ) -> Envelope:
-    """The page owed and its builder, with the file of the lines Lem gives it written, what
-    keeps the request from green read by `not_green` then only (`explainer_open.py`); the page
-    of the tip proposed before copied under the tip, with no builder, when `stands` says it
-    stands; else the builder of the brief `repaired` gives, which starts from that page after a
-    builder's repair of a conflict; the end that blocks when no builder can make it; or why none
-    is owed."""
+    """Write the lines and read `not_green` only for a page owed. Copy a page that stands without
+    a builder. Else give the builder the repair brief or a whole page, and block when no
+    builder can make it.
+    """
     said = told(seen)
     tip = said.tip
     if said.owed and said.lines is not None and tip is not None:

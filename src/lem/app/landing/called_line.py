@@ -1,7 +1,8 @@
-"""The one line of a merge review after which the merge waits for the owner's word, whose one place
-is his Inbox (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 4): the whole tip the
-read covers, why the merge is his, the board's address of the task's thread, and that he may type
-his answer in the session. `lem land merge-review` says it when it records the read."""
+"""The one line of a merge review after which the merge waits for the owner's word, whose one
+place is his Inbox: the whole tip the read covers, why the merge is his, the board's address of
+the task's thread, and that he may type his answer in the session. `lem land merge-review` says
+it when it records the read.
+"""
 
 from typing import TYPE_CHECKING, NamedTuple
 

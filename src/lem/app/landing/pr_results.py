@@ -1,17 +1,16 @@
-"""The end of the pull request's decision and its results, on either track
-(`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): what the owner
-does, by who merges the proposal (`Proposed.who_acts`), and the line on the merge page after a
-clean rebase or a builder's repair of a conflict (`pr_page.py`), then at most five lines of
-results, each the short form of a line the fold of the checks of the proposal's details holds whole
+"""The end of the pull request's decision and its results, on either track: what the owner does,
+by who merges the proposal (`Proposed.who_acts`), and the line on the merge page after a clean
+rebase or a builder's repair of a conflict (`pr_page.py`), then at most five lines of results,
+each the short form of a line the fold of the checks of the proposal's details holds whole
 (`pr_text.details`): the checks, by the result of their newest run and the tip it ran on
-(`model/landing/checks_result.py`), with the reason of a refusal and each failed command with its
-exit, else the command that passed or each command's name when more than one did, and under it
-the last line of each failed command, else of the last command, whole in a closed fold
-(`model/landing/checks_fold.py`, `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`,
-criteria 5 and 9); the criteria's tests, the newest review (with the round that read the
-owner's newest repair at the merge call, when that is another round), the bar and the size. The
-bar's line counts its places: the reason of each one the review does not hold is at the head
-already (`pr_head.verdict`)."""
+(`model/landing/checks_result.py`), with the reason of a refusal and each failed command with
+its exit, else the command that passed or each command's name when more than one did, and under
+it the last line of each failed command, else of the last command, whole in a closed fold
+(`model/landing/checks_fold.py`); the criteria's tests, the newest review (with the round that
+read the owner's newest repair at the merge call, when that is another round), the bar and the
+size. The bar's line counts its places: the reason of each one the review does not hold is at
+the head already (`pr_head.verdict`).
+"""
 
 from typing import TYPE_CHECKING
 

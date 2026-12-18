@@ -67,12 +67,9 @@ def outside(
 
 
 def facts(process: psutil.Process) -> dict[str, Any] | None:
-    """The command line and the folder of `process`, or None when it ended during the read.
-
-    On macOS, psutil raises `SystemError` ("<built-in function proc_cmdline> returned a result
-    with an exception set") in place of `NoSuchProcess` when the process ends while it reads the
-    command line. A process that still runs after that error is a fault of its own, and it goes on
-    up. The read is here and not in `psutil.process_iter`, whose generator ends at the first error.
+    """Read the command and folder here: an error would end `psutil.process_iter`. On macOS a
+    process that ends during the read can give `SystemError` in place of `NoSuchProcess`.
+    Return None if it ended and raise if it still runs.
     """
     try:
         return process.as_dict(["cmdline", "cwd"])

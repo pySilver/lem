@@ -1,33 +1,11 @@
-"""`lem session open SLUG --why here`: the owner's own session becomes the task's session for its
-shape, where he typed `/lem new` and answered `here`.
+"""`lem session open SLUG --why here` gives the shape to the owner's own agterm session. Refuse
+another task's session, an existing open or a task past shape. Read the pane and token, agent,
+transcript and home before writing. Require a root Codex CLI thread: the shared daemon gives
+the ids of the pane that started it (`codex_start.nearest_codex`).
 
-It is refused when the caller runs in no session of agterm, when it is a task's own session
-(`LEM_TASK`, or the session that carries a task that has not ended, as the owner's session does
-during a here shape), when the task already has an open on record, and when the task is past its
-shape. It reads all that the records need before it writes any: the caller's agterm id, its name
-and workspace as agterm lists them, its pane (`AGTERM_PANE`) and that pane's stable token
-(`AGTERM_PANE_ID`, none when agterm gives none), its agent's session and that session's
-transcript, and Lem's home; one that does not read refuses the open before any write, and the
-stage opens the task in a session of its own.
-
-The caller is Claude Code or Codex, by the rule `lem session talk` reads it (`identity.codex`).
-Claude Code's session is `CLAUDE_CODE_SESSION_ID` and its transcript
-(`claude_talk.own_transcript`). Codex's is the thread `CODEX_THREAD_ID` and its one root CLI
-rollout (`codex_talk.own_transcript`, which refuses a child thread, a thread of `codex exec` and a
-rollout it cannot find). A Codex thread is refused too when its nearest `codex` process is the
-shared daemon, `codex app-server`, or when no `codex` process runs the command: the daemon runs
-each client's commands with the agterm ids of the pane that started it, so those ids show no
-pane of the owner's (`codex_start.nearest_codex`).
-
-Then, under the task's lock and at one moment, it writes the brief (`session.md`, `opened because:
-here`), the empty file `here/AGTERM_SESSION_ID` in Lem's home that lets the hooks look for the
-task (the close that lets the session go removes it, `closing.py`), a line of `sessions.jsonl` for
-the caller's session with source `startup`, its agent, and its id under the key `claude`, which
-`word_typed.session_of` reads for either agent (the Inbox takes it for a reply, as a line at the
-open's moment), and last the open act (`acts.HERE`, phase `shape`, the caller's pane and its
-token, by which each read finds the pane after agterm promotes or swaps it). A stop
-between them leaves a file and a line with no open: no open is on record, so the same command
-again writes all three. It launches nothing and renames nothing.
+Under the task lock write the brief, the hook mark in Lem's home and the startup line, then
+`acts.HERE` at the same moment. The stable pane token follows a swap. A line without the final
+open carries no task, so a retry can finish an interrupted open. Launch and rename nothing.
 """
 
 import re

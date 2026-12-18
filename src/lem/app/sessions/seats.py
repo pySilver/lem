@@ -1,20 +1,15 @@
 """The seat a task's role takes, the fallback that stands in when its agent gives an error, and
-the owner's go on (`project.cmd_seat`, `cmd_seat_failed` and `cmd_seat_again` on `main`).
-
-Every stage that opens a seat's agent takes it from `lem seat show`: the fallback while it stands
-in for the task, else the seat the settings name. When a stage sees an error of a seat's agent
-(`seat_lines.ERRORS`), `lem seat failed` decides whether the configured fallback may stand
-in. A stage can narrow that choice with `--only-fallback`. The stand-in holds the seat until
-the task ends or the owner's go on, and the pull request says so. With no permitted stand-in
-the task is blocked with the seat named. `lem seat again` clears that block and ends each
-stand-in of its seat. With `--stand-in ROLE` the owner's retry ends just that role's
-stand-in, even without a block, so the next start reads the settings again.
-
-The brainstorm has no stand-in record: `lem seat show SLUG brainstorm` gives its seat with the
-fallback that may open it in its place by the same rule, or none, each on Claude Code or Codex,
-and the stage that opens it logs which seat ran as a decision of Lem's. A seat on Codex comes
-with Lem's one interactive Codex line (`codex_launch`), its first prompt the task's
-`brainstorm-brief.md`, as the plan talk's Codex defender does (`pair_seat`).
+the owner's go on (`project.cmd_seat`, `cmd_seat_failed` and `cmd_seat_again` on `main`). Every
+stage that opens a seat's agent takes it from `lem seat show`: the fallback while it stands in
+for the task, else the seat the settings name. When a stage sees an error of a seat's agent
+(`seat_lines.ERRORS`), `lem seat failed` decides whether the configured fallback may stand in.
+The stand-in holds the seat until the task ends or the owner's go on, and the pull request says
+so. With no permitted stand-in the task is blocked with the seat named. With `--stand-in ROLE`
+the owner's retry ends just that role's stand-in, even without a block, so the next start reads
+the settings again. The brainstorm has no stand-in record: `lem seat show SLUG brainstorm`
+gives its seat with the fallback that may open it in its place by the same rule, or none, each
+on Claude Code or Codex, and the stage that opens it logs which seat ran as a decision of
+Lem's.
 """
 
 from functools import partial

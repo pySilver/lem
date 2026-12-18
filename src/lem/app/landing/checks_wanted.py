@@ -38,14 +38,10 @@ def waited_for(state: Path) -> Read:
 def marked(
     line: tuple[checks_line.Entry, ...], own: checks_line.Entry
 ) -> tuple[tuple[checks_line.Entry, ...], tuple[str, ...]]:
-    """The line of a look of the run `own`, in its order, with what did not read: for a landing,
-    each landing's entry marked `wanted` by the order rule when another open task of its
-    repository waits for it, from the records read now, once for each repository; for a test
-    run, as its files hold it, with no task record read, since a task waits only for a landing
-    and a test run looks only at the test runs. What did not read: a repository whose state does
-    not (the checkout moved or is gone), whose entries count as wanted by no task for this look,
-    and the folder of a task whose record does not, which waits for no task. The run's own
-    repository that does not read refuses the run, as every step does."""
+    """Mark landings another open task waits for, once per repository. Test runs need only their
+    own line. Report unreadable state or tasks and infer no waits from them. Refuse when the
+    run's own repository does not read.
+    """
     if own.test:
         return line, ()
     read, unread = repositories(line, own)

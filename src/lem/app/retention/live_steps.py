@@ -1,5 +1,5 @@
 """The rule of a live step (`model/retention/needed.py`) as the prune reads it, twice for each
-old ended task (task 2 of `docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`).
+old ended task.
 
 The first check takes the run's one read and no git: a task a live step needs there stays whole,
 and the run names it with its reason. The last check (`last`) is the one `store/retention/

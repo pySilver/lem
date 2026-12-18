@@ -1,21 +1,15 @@
-"""Who may lend a place while it waits for the repository's serial lock (`checks_lend.py`).
-
-The process that waits for the lock is not the process that holds the place: a landing's serial
-command is a `lem serial` of its own (`checks_run.serial_of`), and the browser level of Lem's own
-test entry waits in the entry, a child of the landing's command; the place is held by the
-landing's `lem` process (`checks_place.Held`). A wait lends only when nothing else of its run goes
-on while it waits: when its own process holds the place (a `lem serial` that passed the gate
-itself), or when the place's holder is a landing, whose commands run one after another and whose
-test entry runs its levels one after another.
-
-A landing's checks mark the environment of their commands with `LEM_LANDING`, which holds the
+"""Who may lend a place while it waits for the repository's serial lock (`checks_lend.py`). A wait
+lends only when nothing else of its run goes on while it waits: when its own process holds the
+place (a `lem serial` that passed the gate itself), or when the place's holder is a landing,
+whose commands run one after another and whose test entry runs its levels one after another. A
+landing's checks mark the environment of their commands with `LEM_LANDING`, which holds the
 task and the run (`SLUG RUN`, `marked`); a sync's checks and the polish pass's check set none,
-and `lem fence` takes it out of its command's environment. Under a landing, a `lem serial` lends
-only when its own parent process holds the place, as a landing starts each serial command with no
-shell; a `lem serial` that a shell line starts beside other tests lends nothing. Lem's test entry
-lends the place of its nearest ancestor that holds one, on the mark. A project's whole-suite
-command that starts Lem's test entry beside other tests is the one under-count left, accepted
-(decision 14 of the plan 2026-12-08-test-runs-do-not-wait-behind-landings).
+and `lem fence` takes it out of its command's environment. Under a landing, a `lem serial`
+lends only when its own parent process holds the place, as a landing starts each serial command
+with no shell; a `lem serial` that a shell line starts beside other tests lends nothing. Lem's
+test entry lends the place of its nearest ancestor that holds one, on the mark. A project's
+whole-suite command that starts Lem's test entry beside other tests is the one under-count
+left, accepted.
 """
 
 import dataclasses

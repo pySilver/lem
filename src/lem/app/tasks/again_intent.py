@@ -1,21 +1,12 @@
-"""The owner's word on a start again and its intent
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`,
-"How it works", steps 1 to 3; criteria 1, 2 and 4, decisions 2 and 6).
-
-Step 1 runs with nothing written and no check stopped: the task ended, his word does not prove it,
-or a refusal of the task, its git or its probes (`again_refusals.py`). Step 2 runs under the old
-task's step lock: the refusals the record and the forge answer run again, the drop's
-`merged_refusal` too.
-A refusal of step 1 or 2 in a run whose proof held spends that proof: it writes a new ask into
-`again.json`, and nothing else, so that only a word of his after that refusal proves the next run.
-
-Step 3 writes the intent: the new slug, its branch, the commit of the base it starts from (origin's
-base after a fetch, as every resume takes it; the local base when the fetch fails, with the fetch's
-line), and his word. It reserves the new branch at that commit first, so that a branch of that
-name here or on origin refuses the start again before its pull request closes or a queued task
-names the new one, and spends his word as the refusals before it do. From then on a run again
-reads the intent and never his Inbox or his session, and takes the branch it reserved. An intent
-that is there already is taken as it is.
+"""The owner's word on a start again and its intent. Check before stopping checks and again under
+the step lock (`again_refusals.py`). A refusal spends valid proof by writing a fresh ask, so
+the owner must answer after the refusal. Step 3 writes the intent: the new slug, its branch,
+the commit of the base it starts from (origin's base after a fetch, as every resume takes it;
+the local base when the fetch fails, with the fetch's line), and his word. It reserves the new
+branch at that commit first, so that a branch of that name here or on origin refuses the start
+again before its pull request closes or a queued task names the new one, and spends his word as
+the refusals before it do. From then on a run again reads the intent and never his Inbox or his
+session, and takes the branch it reserved.
 """
 
 from functools import partial

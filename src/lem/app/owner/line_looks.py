@@ -1,19 +1,18 @@
 """The lines of an open that wait for the owner, as the list of what waits and the board's counts
-read them (`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 2; the record is
-`records/open_lines.py`, its file `store/open_lines.py`).
+read them (`records/open_lines.py`, `store/open_lines.py`).
 
-A line shows while agterm lists its session, in any open window of this Mac, and an agent runs in
-the pane that holds the line's pane token now (`Held.tokens`, as `Node.slot` finds a here shape
-after agterm moves its terminal): a pane whose agent left, or that agterm has not drawn, shows no
-line, and a session agterm does not list shows none. When agterm gives no list, every line shows,
-since it may still wait, and its row names the session as the record keeps it (decision 10): an
-empty answer is a fault, not a close ("Agterm is never down", 2026-12-02). The row takes the
-session's name as agterm gives it now, else the record's, else the session's id.
+A line shows while agterm lists its session, in any open window of this Mac, and an agent runs
+in the pane that holds the line's pane token now (`Held.tokens`, as `Node.slot` finds a here
+shape after agterm moves its terminal): a pane whose agent left, or that agterm has not drawn,
+shows no line, and a session agterm does not list shows none. When agterm gives no list, every
+line shows, since it may still wait, and its row names the session as the record keeps it: an
+empty answer is a fault, not a close. The row takes the session's name as agterm gives it now,
+else the record's, else the session's id.
 
-The terminal is read only when a line is on record, so a workspace with none pays no read. A file
-that does not read is a warning, never a refusal of the look (`store/open_lines.every`). The rows
-come oldest first: nothing of the request runs until the owner answers, and no task of it exists
-yet to wait elsewhere.
+The terminal is read only when a line is on record, so a workspace with none pays no read. A
+file that does not read is a warning, never a refusal of the look (`store/open_lines.every`).
+The rows come oldest first: nothing of the request runs until the owner answers, and no task of
+it exists yet to wait elsewhere.
 """
 
 from functools import partial

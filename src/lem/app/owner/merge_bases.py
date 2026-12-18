@@ -142,13 +142,10 @@ TREES = Trees()
 
 @dataclass
 class Fronts:
-    """The front of the merge line (`merge_front.front`) of the last records each loop judged,
-    kept while every record is the same object and who lands (`branch.land`) is the same: a
-    record is frozen, and the board's reads of the records keep each one while its file's stamp
-    stays (`survey.Parsed`), so the same objects are the same records, and the front is a
-    function of the records and that setting alone, so that a `branch.land` changed to `owner`
-    takes a task the merge agent cleared out of the line at the next look. The tuples are
-    held, so no object of them is made again under the same identity."""
+    """Keep `merge_front.front` while the frozen records have the same identities and
+    `branch.land` stays the same. A change to `owner` can take a cleared task out of the line.
+    Hold the tuples so the identities cannot be reused.
+    """
 
     judged: list[Judged] = field(default_factory=list)
     lock: threading.Lock = field(default_factory=threading.Lock)

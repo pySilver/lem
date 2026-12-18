@@ -1,22 +1,14 @@
-"""The one check of a version of the mockup, before an ask shows it to the owner: the version's ask
-(`lem ask put --file FILE --mockup NAME`) and the criteria's ask that shows the approved version
-(`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, "The rules two tasks share").
+"""The one check of a version of the mockup, before an ask shows it to the owner: the version's
+ask (`lem ask put --file FILE --mockup NAME`) and the criteria's ask that shows the approved
+version. A version is a file at the top of the task's folder, `mockup-N.html`, N from 1, of the
+one form of `model/task/mockups.py` (`NAMED`). The check refuses a name of another form, a file
+that is not there, a file past the size a review opens by itself (`explainers.LIMIT`, the one
+limit of each document of a review), and a file that does not say "Mockup, not the product",
+the mark that tells the owner it is no picture of the built change. Each refusal's code is
+named here once, and a refused version leaves nothing written.
 
-A version is a file at the top of the task's folder, `mockup-N.html`, N from 1, of the one form of
-`model/task/mockups.py` (`NAMED`). It is no explainer page: its name is no kind of
-`model/task/explainers.py`. The check refuses a name of another form, a file that is not there, a
-file past the size a review opens by itself (`explainers.LIMIT`, the one limit of each document of
-a review), and a file that does not say "Mockup, not the product", the mark that tells the owner
-it is no picture of the built change.
-Each refusal's code is named here once, and a refused version leaves nothing written.
-
-The ask of a version also has one form (`model/asks/mockup_end.py`, `FORM`), whose three answers
-its reading takes: a file of another form is refused before anything is written (`asked`).
-
-The ask of the next version waits for the owner's answer on the version before (`read_first`;
-"His answer on a version: one way in" of the plan): it is refused while that version still waits
-(`mockup-waits`), so that its card is closed and his answer, with his notes, is on record before
-the next version is made from them.
+Require `model/asks/mockup_end.py`'s form before the write. Refuse the next version while the
+last one waits so its answer and notes reach the next version (`read_first`).
 """
 
 from typing import TYPE_CHECKING

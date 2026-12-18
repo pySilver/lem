@@ -1,10 +1,9 @@
 """The two facts of the repository `lem init` needs from git: where origin is, and its default
 branch.
 
-A task ends as a pull request on GitHub, the one way Lem lands (the owner's GitHub notes,
-2026-11-20: "we can assume that we fully use Github"), so an origin elsewhere is refused and a
-repository with no origin yet is told to add one before its first landing. The `Git` port has
-no fact of origin's address, so this module asks git itself until it has
+A task ends as a pull request on GitHub, the one way Lem lands, so an origin elsewhere is
+refused and a repository with no origin yet is told to add one before its first landing. The
+`Git` port has no fact of origin's address, so this module asks git itself until it has
 (`notes/settings.md`); origin's default branch is read from the file git keeps.
 """
 

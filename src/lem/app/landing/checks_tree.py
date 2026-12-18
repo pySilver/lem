@@ -1,12 +1,10 @@
-"""The tree the checks judge, and the tree they leave (`land.stale_bytecode`, `remove_bytecode`
-and `remove_left` on `main`; the owner's ruling "The checks remove what their own commands
-leave", 2026-11-17).
+"""The tree the checks judge, and the tree they leave.
 
 Before the first command each ignored `__pycache__` with no ignored folder above it goes
 (`model/landing/checks_bytecode.py`). After the last, each file the commands wrote that git
-neither tracks nor ignores goes, with the folders it leaves empty, red, green or stopped, so that
-the next step finds the worktree clean; a file that was there before the run stays. The worktree
-is the task's own, made by Lem.
+neither tracks nor ignores goes, with the folders it leaves empty, red, green or stopped, so
+that the next step finds the worktree clean; a file that was there before the run stays. The
+worktree is the task's own, made by Lem.
 """
 
 import os

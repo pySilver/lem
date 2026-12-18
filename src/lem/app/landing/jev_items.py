@@ -1,21 +1,16 @@
-"""The findings called under the bar that Jev reads before the review: the items the branch
-adds with `worth: no`, as the tip has them, which `propose` also takes as `facts.under`
-(`propose_seen.py`; `docs/plans/2026-12-06-jev-worth-before-the-last-review.md`, task 2,
-criterion 4), and each line under a heading "Seen, not filed" of the task's report, at any
-level, that carries `under:`, which a builder or the polish pass gave in place of an item
-(`docs/plans/2026-12-13-under-bar-defects-get-no-file.md`, task 2). The fast track writes that
-heading as `## Seen, not filed`, and a polish pass often as `### Seen, not filed` under a heading
-of its own, so the level does not count.
-
+"""The findings called under the bar that Jev reads before the review: the items the branch adds
+with `worth: no`, as the tip has them, which `propose` also takes as `facts.under`
+(`propose_seen.py`), and each line under a heading "Seen, not filed" of the task's report, at
+any level, that carries `under:`, which a builder or the polish pass gave in place of an item.
 `lem land read` asks before it publishes the brief, with the reads, the cache and the send rule
 of `propose` (`app/landing/propose_jev.py`). An item or a line that Jev reads as over the bar
-stops the read once, and an item again while it gives no reason
-(`model/landing/jev_stops.py`): its change of `worth`, or the item filed for a line, is then a
-commit the review reads, and no commit for it comes after the last review. A line of the report
-is parsed as `propose` parses a line of the notes (`propose_jev.line_asked`), so its key is the
-one `propose` finds when the session copies the line word for word into the notes, and Jev is
-not asked again. The same lines go into the review's facts (`review_facts.gathered`), so that
-the review files no second finding for a defect a builder already saw.
+stops the read once, and an item again while it gives no reason (`model/landing/jev_stops.py`):
+its change of `worth`, or the item filed for a line, is then a commit the review reads, and no
+commit for it comes after the last review. A line of the report is parsed as `propose` parses a
+line of the notes (`propose_jev.line_asked`), so its key is the one `propose` finds when the
+session copies the line word for word into the notes, and Jev is not asked again. The same
+lines go into the review's facts (`review_facts.gathered`), so that the review files no second
+finding for a defect a builder already saw.
 """
 
 from typing import TYPE_CHECKING

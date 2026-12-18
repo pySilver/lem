@@ -1,7 +1,7 @@
-"""The write of an answer to the ask of a change of the owner's, with Lem's question after his No on
-a criterion that his help on a breaker changed (`model/asks/change_follow.py`; criterion 9 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`), whose file is stored before
-the one write of his answer (`taking.py`), which keeps the question with the change back.
+"""The write of an answer to the ask of a change of the owner's, with Lem's question after his No
+on a criterion that his help on a breaker changed (`model/asks/change_follow.py`), whose file
+is stored before the one write of his answer (`taking.py`), which keeps the question with the
+change back.
 
 The answer's step runs on the ask as the record stands, under the task's lock of asks, so the
 question takes the task's next number: when the step records his No to a change of his that the
@@ -9,9 +9,8 @@ write records back, the question's file is stored. When the write found the reco
 kept no question (the task ended, or the criteria were approved again meanwhile), its folder
 goes again, with its file and the copies of the criterion's pictures, so the next ask of that
 number finds its folder free. An answer to any other ask is written as it is, with no lock of
-asks. The question carries no explainer, no explainer's line and no attachment: it is a question
-page, which needs none (decision 7 of
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`).
+asks. The question carries no explainer, no explainer's line and no attachment: it is a
+question page, which needs none.
 """
 
 from functools import partial

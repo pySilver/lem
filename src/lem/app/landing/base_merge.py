@@ -1,6 +1,6 @@
 """The move of `base` for a feature: origin's base merged into its branch by a merge commit, as
 its sync merges it (`app/tasks/sync_tip.py`), never a rebase, which drops the merge commits of
-its parts and of its syncs (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The end").
+its parts and of its syncs.
 
 A conflict stays in the worktree for a builder, who commits the merge; a merge git refuses
 leaves nothing. What the merge kept of the change, and whether the review carries over it, is

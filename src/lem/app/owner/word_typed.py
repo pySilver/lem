@@ -1,47 +1,15 @@
-"""The typed proof of the owner's word: one whole sentence of a message he typed in the Claude Code
-session or the Codex CLI thread that runs the command
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1; criteria 2, 3 and 5,
-decisions 5, 24 and 28).
+"""Prove a whole sentence the owner typed in this Claude Code session or Codex CLI thread
+(`model/owner/sentences.py`). Read his prompts and messages during a turn, excluding launch
+text, queued mail and command output (`adapters/claude_typed.py`, `adapters/codex_talk.py`).
 
-The session's turns are his typed prompts and the messages he sent while a turn ran, read as the
-reader of his words reads them (`adapters/claude_typed.py`, `own_turns`): no scheduled, peer or
-plugin turn, no task's notification, not Lem's launch line, and no prompt that holds only a
-command's output. In a Codex lead's shell, which has `CODEX_THREAD_ID` and no Claude Code session
-id, they are the turns he typed in the thread's rollout (`adapters/codex_talk.py`, `own_turns`):
-never Lem's launch brief or a line the mailbox recipe queued. The quote must be one whole sentence
-of one of them (`model/owner/sentences.py`).
+Check `LEM_TASK`, the current carrier's session lines (`names`) and the transcript's launch and
+marks (`model/owner/placed.py`). A cleared variable or deleted task folder must not free a
+session to prove another task's act. A name older than this use of the slug belongs to the old
+task. A brainstorm companion proves only its own acts (`word_companion.py`).
 
-A session holds a task when Lem's own record names it (the task whose `sessions.jsonl` names the
-session's Claude Code id, or the Codex thread's, on a line whose agterm session the open that
-carries the task now names, `log.carrier`) or when `LEM_TASK` names one (the launch line of a
-task's session sets it, `claude_launch.launch_words`, `codex_launch`), so that neither a cleared
-`LEM_TASK` nor a missed line of the record makes a task's session read as one with no task
-(decision 24). A line alone holds nothing: the line of a here session that the shape let go, or
-of a here open that stopped before its act, leaves the session with no task by that line
-(`docs/plans/2026-12-17-codex-here-interview.md`, task 2). Such a session proves only
-an act on its own task, and only with a message after the moment Lem put the act to him. A session
-that nothing names holds no task: there any message of his proves a merge, as his standing word
-(criterion 5), when Lem marked the session as one with no task (below); it proves no act that
-needs the session of its task (`Act.held`: his yes or No to the criteria, his answer to a question
-of the talk, a decision of the interview), and every other act still takes its moment.
-
-A session also holds the task that Lem named in its own transcript, which stays after the task's
-folder is gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4;
-criterion 4): Lem's launch line and the session-start hook's marks (`model/owner/placed.py`, read
-by `adapters/claude_placed.py` and `adapters/codex_talk.py`). A brainstorm's companion, which
-sets no `LEM_TASK`, holds the task whose `brainstorm-brief.md` its first prompt names
-(`claude_transcript.BRAINSTORM`), for three acts only: the brainstorm's pick, the ways he refused,
-and his answer to an ask that the companion itself sent (`word_companion.py`). His yes or No to the
-criteria, his answer to a question the task's session put and a decision marked `--task-session`
-are refused there, as in a session of no task
-(`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join). A line of the
-record holds its task only from the moment of the open that carries it (`names`).
-A name written before the task that holds its slug now opened holds the earlier, gone task of
-that slug, which no act names. So the old session of a deleted task, opened again with no
-`LEM_TASK`, proves no act of another task. And the standing word needs a session that Lem placed
-as one with no task, by the mark of its first start before any prompt: in a session
-with no task and no such mark, as each one started before the mark, a merge is proved only by
-his reply in the task's Inbox thread (`unplaced`).
+Check the act's moment. Only a first start marked before any prompt as holding no task gives
+standing word for a merge. An unmarked session with no task needs an Inbox reply for it and
+cannot prove an act that requires the task's session.
 """
 
 from typing import TYPE_CHECKING
@@ -119,12 +87,10 @@ def proofs(
 
 
 def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
-    """Whether the session `environ` names gives his standing word for `act`: a merge, in a
-    session that holds no task and that Lem marked as one with no task at its first start.
-    Refused for an act of a task the session does not hold, for an act that needs the task's
-    session (`Act.held`) in a session of no task, for an act a brainstorm's companion does not
-    prove (`word_companion.proves`), and for a merge in a session of no task that Lem did not mark
-    so."""
+    """Only a merge in a session marked at its first start as holding no task takes standing word.
+    Refuse a different task, a missing session for `Act.held`, an unmarked merge outside a task
+    or an act outside `word_companion.proves`.
+    """
     placing = placing_of(environ)
     moments = opened(state, placing)
     own = held(state, environ)
@@ -178,16 +144,10 @@ def recorded(state: Path, session: str) -> frozenset[str]:
 
 
 def names(task: Path, session: str) -> bool:
-    """Whether the task folder `task` has the session `session` on record: a line of its
-    `sessions.jsonl` that names the session, whose agterm session (`SessionLine.pane`) the
-    open that carries the task now names (`log.carrier`), and whose moment is not before that
-    open's. A line with no pane, or with no such carrier, holds nothing: a here open stopped
-    between its line and its act, or a here session that the shape let go. Nor does a line
-    older than the carrier open: a thread whose here open stopped before its act, when another
-    thread of the same agterm session opened the task after it. The Inbox picks the thread a
-    reply reaches by the same moment (`addons/inbox/live.py`, `session_of`;
-    `docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, plan talk question
-    2)."""
+    """Match `sessions.jsonl` by agent session and the pane of the current open (`log.carrier`).
+    Require a line at or after that open, as `addons/inbox/live.py` does. A stopped here open
+    can leave an older line for another thread of the same agterm session.
+    """
     if not task.is_dir():
         return False
     lines = [line for line in sessions.read(task) if line.claude == session]

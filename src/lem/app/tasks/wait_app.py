@@ -1,22 +1,14 @@
 """The hold of a task whose session cannot go on without a command that only its plugin's newer
-release has (the plan live-sessions-take-a-new-release-without-a-stop, task 1; criterion 9).
-
-A session whose plugin is newer than the app runs every command the app has, and a command the
-app lacks ends as Click's usage error with the older app's line (`cli/older_app.py`), which writes
-no hold. When the task cannot go on without that command, its session runs `lem task wait-app
-SLUG`: the task takes the existing hold of a release (`model/landing/waits_for.of_release`), for
-the app's release, whose `why` names the app and the plugin behind it and whose `fix` names the
-owner's update of the app. The board shows its row in Waits for you as for any block, the guard
-watches the task not, and the read of the record on the newer app lifts it
-(`store/release_wait.lifted`), after which the board's server wakes the task's session once with
-`lem: SLUG lifted`: the owner's update alone lets the task go on in the same session, and the
-session takes the refused command again.
-
-It refuses when the session named no plugin, or when the app is not behind it, so that no hold
-stands on a session that can go on. Over the owner's hold on a plan's read
-(`model/task/plan_read.py`), whose build command, after his "build", is the one that needs the
-newer word, it puts the hold of the release in its place; over every other hold it refuses, and
-the hold stays as it is (`waits_for.put` keeps a hold that stands).
+release has. A session whose plugin is newer than the app runs every command the app has, and a
+command the app lacks ends as Click's usage error with the older app's line
+(`cli/older_app.py`), which writes no hold. Only a session that needs the missing command asks
+for `lem task wait-app SLUG`. A newer app lifts the release hold (`store/release_wait.lifted`)
+and the board wakes the same session to retry. It refuses when the session named no plugin, or
+when the app is not behind it, so that no hold stands on a session that can go on. Over the
+owner's hold on a plan's read (`model/task/plan_read.py`), whose build command, after his
+"build", is the one that needs the newer word, it puts the hold of the release in its place;
+over every other hold it refuses, and the hold stays as it is (`waits_for.put` keeps a hold
+that stands).
 """
 
 from functools import partial

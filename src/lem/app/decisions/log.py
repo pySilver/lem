@@ -1,9 +1,8 @@
 """`lem decisions log`: a decision, written with the number the record gives it
 (`decisions.cmd_log` on `main`).
 
-A decision in the owner's name takes the proof of his word, checked in the write on the record as
-it is (`owner_word.py`; `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task
-3, criterion 7), and keeps it (`Taken.proof`).
+A decision in the owner's name takes the proof of his word, checked in the write on the record
+as it is (`owner_word.py`), and keeps it (`Taken.proof`).
 """
 
 from dataclasses import dataclass

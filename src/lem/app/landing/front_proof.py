@@ -1,15 +1,15 @@
 """The facts of the rule of the front's run (`model/landing/front_round.py`) as a step of the
 landing gathers them with the world: the task at the front, origin's base and who lands, from
-the world; and the proof of the same change, which only git shows
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 2, decision 20).
+the world; and the proof of the same change, which only git shows.
 
 The proof holds while git's merge of the authorized tip (`carry.approved_tip`: the tip proposed
 before, which the owner's approval or the merge agent's read of it holds) onto the base of the
-round's rebase is the tree of the rebased tip, in the task's worktree. It reads the base the round
-is on, not origin's base now, so it holds through a second clean rebase in one round, where
-`Based.before` is the first rebased tip and would not prove it (criterion 9). It is asked only in
-a round that the server's run opened and after that round's rebase; elsewhere it is not read
-(None), and git is not asked. A commit that git no longer has is git's fault (`Unanswered`).
+round's rebase is the tree of the rebased tip, in the task's worktree. It reads the base the
+round is on, not origin's base now, so it holds through a second clean rebase in one round,
+where `Based.before` is the first rebased tip and would not prove it. It is asked
+only in a round that the server's run opened and after that round's rebase; elsewhere it is not
+read (None), and git is not asked. A commit that git no longer has is git's fault
+(`Unanswered`).
 """
 
 from typing import TYPE_CHECKING

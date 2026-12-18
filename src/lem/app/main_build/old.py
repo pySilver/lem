@@ -1,5 +1,4 @@
-"""The removal of old builds of `main`, at the end of each move (the plan
-fresh-lem-after-each-merge, "How it holds the load").
+"""The removal of old builds of `main`, at the end of each move.
 
 A whole build stays for 48 hours after its mark was written, and the three newest whole builds
 stay whatever their age: a process that still runs from one, the board server before its

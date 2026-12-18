@@ -1,5 +1,4 @@
-"""The move of Lem's own build of `main` after a merge of Lem (the plan
-fresh-lem-after-each-merge, task 3).
+"""The move of Lem's own build of `main` after a merge of Lem.
 
 `lem land merged` runs it after its step ended and the task landed, outside the task's step
 lock, so a move never holds the landing. It moves only on a Mac whose switch says `main`, for a

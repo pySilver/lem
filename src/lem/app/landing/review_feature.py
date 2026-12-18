@@ -1,5 +1,4 @@
-"""What the review of a feature's end reads beside the brief of any task
-(`docs/plans/2026-11-27-a-feature-in-parts.md`, "The end"; `prompts/feature-review.md`).
+"""What the review of a feature's end reads beside the brief of any task.
 
 Each part had its own review, so the feature's review reads in full only what no part's review
 read: each commit of the feature's branch since origin's base that is not a part's merge (the

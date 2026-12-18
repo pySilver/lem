@@ -3,8 +3,7 @@
 longer asked: the criteria were approved without you" and its withdrawal in the Inbox due
 (`model/asks/criteria_asks.py`, `approved_alone`); then each effect the task's asks owe runs,
 that withdrawal among them, refused with the approval on record when one fails, and left due for
-the next `lem ask show`
-(`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
+the next `lem ask show`.
 
 A note of his on the criteria kept their ask open past his "go alone" of Lem 0.4.26 until the
 session reads it. His No closes the ask before this approval, through `lem

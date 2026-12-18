@@ -1,22 +1,18 @@
 """`lem land next SLUG --record`: where a landing stands, from the task's record alone, with no
-fetch of origin, no git and no call to the forge, in the form of `model/landing/record_status.py`
-and in plain words (`record_said.py`).
-
-It reads the task's record, every task's record for the front of the merge line, the session's
-acts (`acts.jsonl`) for the bases its wakes named, the step lock's file and the process it names
-(`checks_watch.status`), and the board server's last look at the forge (`forge.json`). The due step
-and who takes it come from the board's rule (`model/owner/due.py`, `model/landing/taker.py`) on the
-newest base on record whose tree the record keeps (`on_record.basis`), never from a wake; a landing
-that prepares has its step from the record's rows (`record_step.py`), which the board's server
-takes while its run at the front of the merge line holds the round (`front_round.py`). The job at
-work is a builder span that is open, any step that holds the step lock, or a merge agent that has
-not answered (`model/landing/jobs.py`, the rule the server's wake reads too): a wake that reaches
-the session after its step started costs one read. The last look also says whether the forge
-calls the open pull request conflicting at the proposed tip (`forge.conflicts`, which the server's
-conflict duty reads), and the record keeps the refusal of the merge of that tip; which hold waits
-for the owner's word is `model/landing/record_held.py`. The session takes the step its `next`
-names, and `lem land next SLUG` reads the world when the record cannot name the step on the base
-as it is now.
+fetch of origin, no git and no call to the forge, in the form of
+`model/landing/record_status.py` and in plain words (`record_said.py`). The due step and who
+takes it come from the board's rule (`model/owner/due.py`, `model/landing/taker.py`) on the
+newest base on record whose tree the record keeps (`on_record.basis`), never from a wake; a
+landing that prepares has its step from the record's rows (`record_step.py`), which the board's
+server takes while its run at the front of the merge line holds the round (`front_round.py`).
+The job at work is a builder span that is open, any step that holds the step lock, or a merge
+agent that has not answered (`model/landing/jobs.py`, the rule the server's wake reads too): a
+wake that reaches the session after its step started costs one read. The last look also says
+whether the forge calls the open pull request conflicting at the proposed tip
+(`forge.conflicts`, which the server's conflict duty reads), and the record keeps the refusal
+of the merge of that tip; which hold waits for the owner's word is
+`model/landing/record_held.py`. The session takes the step its `next` names, and `lem land next
+SLUG` reads the world when the record cannot name the step on the base as it is now.
 """
 
 from typing import TYPE_CHECKING
@@ -214,15 +210,10 @@ def looked_of(look: forge.Look, slug: str) -> Looked:
 
 
 def then(found: Standing) -> Next:
-    """What comes next for the session: a wait while a job works, the conflict's steps while the
-    forge calls the pull request conflicting, a wait for the owner's word after his stop of the
-    checks, the repair of another end of the checks that holds the task, `lem land next SLUG`
-    where the record cannot name the step on the base as it is now (a newer base on record, a
-    row of a landing that prepares, a merge of its own), a wait while the step is not its own,
-    else the due step's command. A step of the front's run that the board's server takes is a
-    wait until a stop line of its run gives the round back (`front_round.py`); after it, the
-    record's row is the session's, and `lem land next SLUG` names the step, the explainer
-    among them."""
+    """Wait for active work, the owner's stop or another actor. Give the conflict or repair steps
+    when due. After the front's stop hands the round back, or when the base needs a fresh read,
+    use `lem land next SLUG` (`front_round.py`).
+    """
     slug = found.task
     look = f"lem land next {slug}"
     if found.job is not None:

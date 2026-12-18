@@ -1,48 +1,15 @@
-"""The facts of the rule of a page kept after a builder's repair of a conflict
-(`model/landing/page_kept.py`), as the step `explainer` gathers them when no page stands, what it
-names to the builder then, and what `lem land explainer --made` keeps of it in the page record
-(`docs/plans/2026-12-12-repair-page-keeps-what-did-not-change.md`, task 2, criteria 1, 3, 4 and 7).
+"""Gather the facts for `model/landing/page_kept.py` after a conflict repair. Without the old
+proposal's page record or Markdown the builder makes the whole page. Use only this move's
+rebuilds, check later item-only commits and compare the kept lines, notes, reviews and owner's
+last look.
 
-The rule is asked only for another tip proposed before (`Landing.proposed`) whose page record is
-there; else the builder makes the whole page (`no-page`), and git is not asked. Then:
+For a kept page find paths touched by both the base and either change (`both_of`), and edits
+beyond git's stops (`edited_of`). Missing diffs must not carry a proof on a guess. Strip the
+old merge agent's questions from the Markdown. Write it and the repair brief with the parts to
+remake and the commands to compare the changes.
 
-- the landing's resolution of a conflict, and the rebuilds of the move that made it
-  (`pr_rebuilt.by_lem`, never `Landing.rebuilt`, which sums the rebuilds of every round);
-- whether only commits that add filed items join the resolution's tip after to the tip now, as
-  `World.items_from` reads it: git's chain of item-only commits from the checked tip, when the
-  checks ran on that tip after (`item_carry.chain`);
-- the kept copies of the old page's lines and notes and the notes now (`explainer_kept.py`), and
-  whether the page the old page was first made from (`Page.first()`) has its own kept copy, under
-  a first line that names its tip and round;
-- the lines Lem gives a page builder now, read once; the landing's reviews; the task's criteria;
-  the owner's last look a page of the tip now opens with (`explainer_round.Seen.since`);
-- only when the rule keeps the page, each path that both the change and the base touched since
-  the old proposal: a path of git's `diff_stat` from the base the old tip's checks ran on
-  (`Proposed.base`) to the base of the resolution that is also a path of the change before (that
-  base to the old tip) or of the change now (the resolution's base to the tip now). When git cannot
-  give one of the three, each test file of each criterion counts, so that every proof with a test
-  is made again rather than kept on a guess;
-- and, only then too, each path the builder's repair changed beyond git's stops: a path whose
-  content at the resolution's tip after differs from the tip proposed before, which the base's
-  diff since the old proposal does not name, and a path of the base's diff that the change now
-  (the resolution's base to its tip after) touches and the change before did not, less the
-  resolution's files and Lem's rebuilds. A rebase carries the first unchanged and never makes the
-  change touch the second, so each is the builder's own edit (a test file it edited so that the
-  checks pass, the base's own test too), which `Resolution.files`, git's stops, leaves out;
-- and the Markdown version of the old page (`app/tasks/explainer_draft.markdown_in`), with no
-  pairs of "Check your read", which are the merge agent's of its read of the old tip
-  (`read_questions.markdown_cleared`); a page with none is made whole (`no-markdown`), since the
-  builder could not copy its parts word for word.
-
-When the rule keeps the page, the step writes the old page's Markdown version as
-`explainer-draft/TIP-old-page.md` and what it names to the builder as
-`explainer-draft/TIP-old-page.json` (`records/landing/explainer.Kept`), and names both to the
-builder with the parts to make again, the conflict files, the files the builder changed beyond
-them, the `git range-diff` command from the old change to the new one for both and the `git log`
-command of the base's commits that touched them since the old base, with the files each touched.
-For a whole page it removes both files, so that a brief of an earlier round never passes for this
-one. `--made` copies that brief, when it is of the tip and the round of the page made, into the
-page record's keys beside those of Lem 0.4.31 (`marked`).
+Remove both drafts for a whole page so an old brief cannot pass for this round. `--made` keeps
+only a brief that matches the tip and round (`marked`).
 """
 
 from typing import TYPE_CHECKING
@@ -265,12 +232,10 @@ def both_of(
 def edited_of(
     git: Git, seen: Seen, proposed: Proposed, facts: page_kept.Facts
 ) -> tuple[str, ...]:
-    """Each path the builder's repair changed beyond git's stops (`repair_edits.builder_edits`): a
-    path whose content at the resolution's tip after differs from its content at the tip proposed
-    before, which the base's diff since the old proposal does not name, and a path of the base's
-    diff that the change now touches and the change before did not, less the resolution's files
-    and Lem's rebuilds; none when git cannot give one of the four diffs, where `both_of` makes
-    every proof with a test again."""
+    """Find edits beyond git's stops and Lem's rebuilds (`repair_edits.builder_edits`): changed
+    paths outside the base diff and base paths newly touched by the change. With a missing diff
+    return none. `both_of` calls for every proof with a test again.
+    """
     resolution = facts.resolution
     if resolution is None:
         return ()

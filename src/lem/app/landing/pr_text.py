@@ -1,33 +1,14 @@
-"""The pull request's body and the proposal's details, in the order the owner reads them
-(`main:land.pr_text`, `small_text`; `docs/plans/2026-12-07-explainer-at-each-approval.md`,
-criterion 5; `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
-
-The body is a short frame (`body`): the decision, green or each reason it is not and what the
-owner does, and, after a clean rebase, whether the merge page stood or why a new one came, or,
-after a builder's repair of a conflict, that the page carries over and which parts were made
-again (`pr_page.py`, through `pr_results.decision_end`); then the results in at most five lines, the
-first naming the tip the checks ran on; then the paths of the task's explainer pages; then the
-line of the issue of a task from one; then a few lines for each criterion's test the
-base broke and the landing repaired (`pr_repaired.py`); then, in a closed fold, one line for
-each block of a repair's list in the branch's commits, its rule, its search and its places
-(`pr_repair_lists.py`); then, in a closed fold, one line for each file that lost a test, its
-count of removed tests and the reason its line of the bar shows, up to a count of files and then
-the count of the rest (`pr_removed_tests.py`); then,
-in two closed folds, each decision
-taken without a person and each one the owner took, one line each with who took it and why, with
-no story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
-decision, the results and the explainers, then, each in a closed fold, the request in the owner's
-words, each criterion's test the base broke with its diff from the base, a feature's parts with
-their pull requests and reviews, the criteria with their tests, each check with what it
-returned, each decision with its story, and the agent's notes with what was seen outside the
-change; and last, under a heading of their own, the lines of the repairs' lists.
+"""The pull request's body and the proposal's details, in the order the owner reads them. Lead
+with the decision, reasons, owner action and merge page status. Give the checked tip, results
+and explainer paths before the issue and repairs. Fold repair lists, test removals and
+decisions into the body. Keep full proofs, reviews, stories and notes in the details for the
+merge agent.
 
 Each text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
 `pr-ROUND-DIGEST.md`, and each details at `pr-details-ROUND-DIGEST.md`
-(`propose.details_published`), which the record cites. The template only prints its blocks. A
-body over GitHub's limit is refused before its send (`pr_size.py`), with its largest part by the
-names of `parts`.
+(`propose.details_published`), which the record cites. A body over GitHub's limit is refused
+before its send (`pr_size.py`), with its largest part by the names of `parts`.
 """
 
 from typing import TYPE_CHECKING

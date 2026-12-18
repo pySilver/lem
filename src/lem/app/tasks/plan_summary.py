@@ -1,11 +1,10 @@
-"""The lead's summary of a plan that waits for the owner's read (`lem task plan-waits SLUG --summary
-FILE`; criterion 8 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): checked,
-then copied as `plan-summary.md` of the task's folder, which the board's server shows under the
-plan's question in his Inbox (`addons/inbox/summary.py`).
+"""The lead's summary of a plan that waits for the owner's read (`lem task plan-waits SLUG
+--summary FILE`): checked, then copied as `plan-summary.md` of the task's folder, which the
+board's server shows under the plan's question in his Inbox (`addons/inbox/summary.py`).
 
 It holds 300 words at most outside its closed folds (`model/asks/words_read.py`, `WHOLE`), no
-`<details>` fold left open (`words_read.balanced`), and no code fence left open, which would cover
-the rest of the message in the owner's Inbox (`model/criteria/inbox_fences.py`).
+`<details>` fold left open (`words_read.balanced`), and no code fence left open, which would
+cover the rest of the message in the owner's Inbox (`model/criteria/inbox_fences.py`).
 """
 
 from typing import TYPE_CHECKING

@@ -1,13 +1,14 @@
-"""A red run of the criteria judged by kind: its tests that fail on the branch run again at a commit
-before the tip, and those red there too are named as broken by the base, on the landing's
-record, in one write (task 2 of `docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`).
+"""A red run of the criteria judged by kind: its tests that fail on the branch run again at a
+commit before the tip, and those red there too are named as broken by the base, on the
+landing's record, in one write.
 
 At `lem land polish --done` the commit is the pass's start (`Polished.before`), and the refusal
-is `polish.judged`'s. In the checks it is the pass's end (`base_broken.reference`), only after a
-rebase or a builder's resolution of a conflict that moved the branch onto a new base after the
-pass, or after a pass with no commit; when that commit is the tip itself, the run at the tip is
-the run at it, and no second run is made. Only a test that is there at that commit runs again
-(`held`). The run again writes nothing of the criteria's record (`checks_criteria.again`).
+is `polish.judged`'s. In the checks it is the pass's end (`base_broken.reference`), only after
+a rebase or a builder's resolution of a conflict that moved the branch onto a new base after
+the pass, or after a pass with no commit; when that commit is the tip itself, the run at the
+tip is the run at it, and no second run is made. Only a test that is there at that commit runs
+again (`held`). The run again writes nothing of the criteria's record
+(`checks_criteria.again`).
 """
 
 from functools import partial

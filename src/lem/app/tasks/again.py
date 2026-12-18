@@ -1,26 +1,13 @@
-"""`lem task again SLUG`: the owner's start again of a task, in his name
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 3; criteria 1 to 7).
+"""`lem task again SLUG`: the owner's start again of a task, in his name. A start again ends the
+task as a drop does and opens a new one, `SLUG-2`, with the same ask, from the base, with
+`learned.md`. Check his proof and the refusals before stopping checks. Check again under the
+step lock and reserve the branch before writing `again.json`. Write `learned.md` while the old
+plan is there. Tag the tip locally, close its pull request and pass the queued tasks and
+cleanup to `again_new.py`.
 
-A start again ends the task as a drop does and opens a new one, `SLUG-2`, with the same ask, from
-the base, with `learned.md`. One command does it all under the old task's step lock, as the drop
-does, in the order of "How it works":
-
-1. The refusals, with nothing written and no check stopped (`again_intent.proven`).
-2. The old task's checks stop, as the drop stops them, and its step lock is taken; under it the
-   refusals the record and the forge answer run again.
-3. The new branch is reserved, then the intent goes into `again.json` (`again_intent.intended`).
-4. `learned.md`, into the old task's folder while its worktree still holds its plan.
-5. The tag `lem/again/SLUG` on the old branch's tip, on this Mac only: Lem pushes nothing.
-6. The close of the old task's open pull request with its comment (`again_pull.py`).
-7. to 10. The queued tasks, the drop and the publish, the new task's files and worktree, and the
-   removal of the old worktree and branch (`again_new.py`).
-
-A run again on the old task, with an intent in its `again.json`, takes that case before the
-refusal of an ended task: it takes the owner's word from the intent and does each of steps 4 to
-10 that is not done. After step 10 the file marks the start again done, and from then on the old
-task is an ended task like any other: a word to start it again meets the line that names `/lem
-new`. `lem task again SLUG --ask` puts the start again to him first
-(`again_ask.py`).
+Read an unfinished intent before refusing an ended task so a retry can finish with the same
+word. A finished intent leaves the old task ended. `lem task again SLUG --ask` puts the start
+again to him first (`again_ask.py`).
 """
 
 from typing import TYPE_CHECKING

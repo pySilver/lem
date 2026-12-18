@@ -1,23 +1,10 @@
-"""The page an ask opens at the Mac, started and written into the ask
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac" and "One answer,
-wherever it comes from").
+"""Open the stored ask with only the questions that wait, in its own `ask/ID/page-N/` folder.
+For criteria open the explainer, any approved mockup and the file under one Approve. Record
+only the page file. Put the Esc line first for a mockup: in Annotate mode the first click
+would pin a comment. A page another Mac presents needs `--tailscale`.
 
-The page is `plannotator annotate` of the ask's stored file with only the questions that still
-wait, in a folder of its own, `ask/ID/page-N/`, so a picture the stored copy names by its absolute
-path shows on it too. The criteria's page opens its explainer first, from its place in the task's
-folder, and that file after it, in one review with one Approve
-(`docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, task 2); the `Page` on record
-still names only the page's own file, so no record changes form. With a version of the mockup the
-owner approved (`Ask.mockup`), the criteria's page opens it between the explainer and that file,
-the order task 1 (b) of `docs/plans/2026-12-14-clickable-mockup-before-the-yes.md` proved. The
-review opens each document in Plannotator's Annotate mode, where his first click on the mockup pins
-a comment, so that file holds one line under its title first, `ESC`, which Lem writes (task 3 of
-that plan; decision 16 of its task's record). Every other page opens its one
-file, an ask with an explainer that is no criteria's ask too. The page of a session another Mac
-presents opens on that Mac, which reaches it only over the tailnet, so it starts with
-`--tailscale` (criterion 8). It is written into the ask, with its own list of keys, before the
-overlay shows it, so an answer given elsewhere at once finds it and stops it; a write that fails
-stops the page.
+Record the page with its keys before the overlay shows it so an answer elsewhere can stop
+it at once. Stop the page if the write fails.
 """
 
 from contextlib import ExitStack

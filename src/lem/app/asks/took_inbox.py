@@ -1,33 +1,15 @@
 """`lem ask took SLUG --inbox REPLY_ID`: the owner's answers in the Inbox, read from the Inbox's
 record of each question of the task's asks by `MESSAGE/KEY` (`read_thread`), never from the
-reply's text (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it
-comes from"; decision 4 of the plan's ladder).
+reply's text. Give the session unhandled words in order. Keep unread answers for its take and
+report an earlier answer only once. Use each reply's own `created_at` for `Answer.sent_at`.
 
-The reply names the thread the session was woken for. The command gives the owner's own words in
-every reply of his in the thread after an ask's message that no `took` handled, in their order,
-for the session's read: after an ask that waits, every such reply, and after an ask none of whose
-questions waits, but the criteria's, only his late answer to it, the reply `lem ask show` lists
-(`late_listed.owed`), which the take then keeps as read, so his words in it come once. A reply is
-handled for an ask once an answer of it is recorded, but for a reply that carried an answer Lem
-could not read (`unread`: his words with the line of `lem ask took --typed` that takes them, any
-other fault with its why alone): it stays unhandled while a read of the thread gives that fault,
-so `lem ask show` lists it until the session took his words
-(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4). His pick for a question
-answered or withdrawn before records nothing and says the answer on record once: the question
-keeps that reply as read, and a take that recorded no answer hands only such a reply, never
-another of his replies (`docs/plans/2026-12-04-answered-reply-clears.md`, criterion 2).
-Each answer keeps the moment the Inbox took the reply that sent it (`Answer.sent_at`, the
-`created_at` of the reply its question names), so two answers that one take reads each keep their
-own reply's time.
-The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
-a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
-A moved ask that carries the criteria's question beside others (`model/asks/moved.py`) gives that
-question alone to the criteria's rule, and its other questions are taken as any ask's.
-His words that ask for an explainer of the page record no answer: the take keeps the reply as read
-on that question, which still waits, hands the reply, and gives the question as one that asks for
-an explainer (`Took.explain`; `model/asks/explain_asked.py`).
-The ask of a version of the mockup takes his answer by the version's rule (`took_version.py`): his
-pick on its card, with his notes in the same reply.
+The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only
+with a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can
+approve. A moved ask that carries the criteria's question beside others (`model/asks/moved.py`)
+gives that question alone to the criteria's rule, and its other questions are taken as any
+ask's. An explainer request leaves the question open and marks its reply read. The ask of a
+version of the mockup takes his answer by the version's rule (`took_version.py`): his pick on
+its card, with his notes in the same reply.
 """
 
 from dataclasses import dataclass

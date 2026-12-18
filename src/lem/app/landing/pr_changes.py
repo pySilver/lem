@@ -3,12 +3,11 @@
 the approval of the owner's that took it over.
 
 A change of the owner's help on a breaker waits for his Yes or No on it
-(`model/asks/change_ask.py`): while his answer waits, its line says that he has not confirmed it,
-and when every ask of it was withdrawn with no answer, that he did not confirm it and its ask was
-withdrawn; a change and the change back that the write of his No recorded are one line that says
-the criterion did not change (`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`,
-criterion 9 and decision 25; `docs/plans/2026-12-07-change-ask-five-gaps.md`, criteria 3 and
-4)."""
+(`model/asks/change_ask.py`): while his answer waits, its line says that he has not confirmed
+it, and when every ask of it was withdrawn with no answer, that he did not confirm it and its
+ask was withdrawn; a change and the change back that the write of his No recorded are one line
+that says the criterion did not change.
+"""
 
 from typing import TYPE_CHECKING
 

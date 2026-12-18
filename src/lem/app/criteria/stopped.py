@@ -42,7 +42,8 @@ def rewrites_shown(task: Task, text: str, name: str) -> None:
     """Refuse the criteria `text`, of the file `name`, that do not show a persona's rewrite
     that binds them (`model/criteria/rewrites.py`): a rewrite that stopped between its record
     and its file, which the page would not show and an approval, his or Lem's, would approve
-    without it (decision 22 of the task decision-pages-put-the-decision-first)."""
+    without it.
+    """
     if not rewrites.binding(task):
         return
     found = rewrite_taken.unshown(task, sheet_of(text, name).criteria)

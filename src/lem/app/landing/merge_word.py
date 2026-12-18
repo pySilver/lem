@@ -85,17 +85,10 @@ def heard(context: Context, record: Record, intent: MergeIntent) -> Record:
 
 
 def admits(asked: Asked, context: Context, due: world.Due) -> bool:
-    """Take the owner's word beside a due read, a due gap or the work of its builder, or a
-    stale approval beside a due recheck; and any merge beside the wait that the front of the
-    merge line puts in place of a merge (`merge.front_wait`), so that the merge meets the
-    front's refusal under the merge lock, and the owner's word refused there is kept as his
-    approval that stands (`front_kept.py`).
-
-    The locked merge records a moved base and the session takes the new round. His word on an
-    approval of his that waits behind the front of the merge line is refused with the task at
-    the front and the approval that stands (`stood`); his word on a task that the merge agent's
-    read holds in the line behind the front is taken as his word beside the front's wait
-    (`behind`), so that the front's refusal under the merge lock keeps it as his approval.
+    """Take the owner's word beside a read, gap, builder or stale approval due for recheck. Let
+    the merge lock judge the front's wait so a refusal keeps his approval (`front_kept.py`). If
+    it already stands, name the task ahead. A moved base goes on record for the session's new
+    round.
     """
     if due == merge.front_wait(context.record, context.world):
         return True

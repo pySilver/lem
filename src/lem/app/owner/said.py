@@ -1,23 +1,11 @@
 """The lines of a bare `/lem`, which `lem waiting` says, so that the session says them as they are
-and writes no summary of its own (`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`,
-criterion 1 and task 3).
-
-One line for each thing that waits, in the board's order: the task's name, what waits (the
-thing's verb, as the board says it, `stacks.thing_of`), and where the owner acts. A question has
-one place (`skills/lem/SKILL.md`; `model/asks/place.py`), so the place goes by the thing's kind:
-a breaker and a plan to read in the task's thread of his Inbox; the criteria and his other waits
-where the write of their hold or ask kept the question (`model/asks/place_kept.py`, as the board
-reads it): a wait of the shape in the task's session, a fact or any other question past his yes in
-the Inbox; a merge review and a merge at the pull request's address, but the question of what
-the owner's repair at the merge call should change, which his Repair with no note left
-(`merges.repair_row`), in the task's thread of his Inbox; a task with no session or
-a stopped one by the command that opens one; a task queued after dropped ones and a block by the
-words their entries carry, but a hold that waits for a release of Lem or for the owner's step,
-whose verb says its fix already, by the task's session (`held_where`). Before them, one line for
-each line of an open that waits with no task, oldest first: its request, its short words and the
-session that asks it, "SLUG: here or new? In session NAME at the Mac." (`line_said`). The lines of
-what Lem cannot see (a task record or a line's file that does not read, the sessions, the forge)
-follow the rows, and with neither a row nor a line the first line says whether the list is whole.
+and writes no summary of its own. Give the lines of an open first, oldest first. Then give each
+task in board order with what waits and where the owner acts. Read the place the hold or ask
+kept (`model/asks/place_kept.py`). A merge points to the pull request, but a Repair without a
+note points to the question in the Inbox (`merges.repair_row`). Give the command for a missing
+or stopped session. The lines of what Lem cannot see (a task record or a line's file that does
+not read, the sessions, the forge) follow the rows, and with neither a row nor a line the first
+line says whether the list is whole.
 """
 
 from typing import TYPE_CHECKING

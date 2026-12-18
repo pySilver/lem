@@ -1,21 +1,17 @@
 """The items of the owner's answer "merge with the findings filed" to the stop after review rounds
-that keep leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task
-5), before its push (`app/landing/stop_merge.py`): its gates, each a refusal before anything is
-written, the items of the round's must-fix written and committed by the writers of `lem land
-file`, and the session's lines.
-
-The gates: a round the release before recorded with no list of its must-fix
-(`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
-would get around (`propose.adopted`), a branch Lem pushes nothing to (`invariants.protected`),
-an unclean or off-branch worktree, and a tip the stopped review did not see (`stop_tip.py`).
-Then one item of the backlog folder for each must-fix that no item holds yet, and one for each
-file whose lowered bars the review does not all hold that no must-fix names by the bar's title
-(`stop_merged.placed`), committed in one commit
-(`filing_commits.commit_round`), and each place with the paths written on the record
-(`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover the
-commit by Git's proof. An item the disk refuses is a refusal that names it, its must-fix and the
-cause, and the items written before it are removed. A run after a refused push finds each item by
-its defect and writes none twice.
+that keep leaving a must-fix, before its push (`app/landing/stop_merge.py`): its gates, each a
+refusal before anything is written, the items of the round's must-fix written and committed by
+the writers of `lem land file`, and the session's lines. The gates: a round the release before
+recorded with no list of its must-fix (`stop_answer.unlisted`), a pull request on the branch
+that is not the task's own, which the push would get around (`propose.adopted`), a branch Lem
+pushes nothing to (`invariants.protected`), an unclean or off-branch worktree, and a tip the
+stopped review did not see (`stop_tip.py`). Then one item of the backlog folder for each
+must-fix that no item holds yet, and one for each file whose lowered bars the review does not
+all hold that no must-fix names by the bar's title (`stop_merged.placed`), committed in one
+commit (`filing_commits.commit_round`), and each place with the paths written on the record
+(`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover
+the commit by Git's proof. A run after a refused push finds each item by its defect and writes
+none twice.
 """
 
 from dataclasses import replace as with_context

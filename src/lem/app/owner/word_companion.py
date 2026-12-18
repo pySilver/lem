@@ -1,17 +1,15 @@
-"""The acts a brainstorm's companion proves with the owner's typed word
-(`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join; plan talk
-question 3, the personas' pick).
+"""The acts a brainstorm's companion proves with the owner's typed word.
 
 A companion sets no `LEM_TASK`, and its first prompt names the task's `brainstorm-brief.md`
-(`claude_transcript.BRAINSTORM`). That brief holds its task for two kinds of act only: a decision
-on no breaker logged without `--task-session` (the brainstorm's pick and the ways he refused are
-such decisions, and any other one is too, as in any session of no task), and his answer to an ask
-that the companion itself sent, its ways page, which `lem ask took --typed` takes. His yes or No
-to the criteria, his answer to a question the task's own session put (the interview's), a
-decision logged with `--task-session` and every other act are refused there, with the fix of a
-session of no task: a companion he resumes after it closed answers no question of the interview.
-A session that holds the task by `LEM_TASK`, a launch line, a mark or a line of the record is no
-companion, also when a brief names the task too.
+(`claude_transcript.BRAINSTORM`). That brief holds its task for two kinds of act only: a
+decision on no breaker logged without `--task-session` (the brainstorm's pick and the ways he
+refused are such decisions, and any other one is too, as in any session of no task), and his
+answer to an ask that the companion itself sent, its ways page, which `lem ask took --typed`
+takes. His yes or No to the criteria, his answer to a question the task's own session put (the
+interview's), a decision logged with `--task-session` and every other act are refused there,
+with the fix of a session of no task: a companion he resumes after it closed answers no
+question of the interview. A session that holds the task by `LEM_TASK`, a launch line, a mark
+or a line of the record is no companion, also when a brief names the task too.
 """
 
 from typing import TYPE_CHECKING

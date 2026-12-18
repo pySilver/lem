@@ -1,25 +1,14 @@
 """The guard of a stopped session, as a rule over the task's timeline: which step is due now
-(`board_model.stop_due` on `main`).
-
-The timeline holds the task's work (every entry of its journal but the owner's acts), and Lem's
-acts on its sessions: the opens, the status wakes (each with whether the session's signs did not
-read when it was sent), the stops, and the turns the guard saw after a status message it sent
-while it could not read the signs (`worked`). Entries of one second keep the acts before the
-work, so that work in the second of a wake or a stop counts as after it.
-
-For a task the guard watches (building, ready or landing, with no hold) whose session lives with
-an agent in its pane and runs no shell command, the newest sign of work is the newest of its
-work, its newest open, the turn of its newest `worked`, and the session's own sign when its
-signs read. Then: `worked` when the signs read and show a turn at or after a status wake the
-unread clock sent; `status` QUIET_SECONDS after that sign with no status wake of its clock since;
-`restart` ANSWER_SECONDS after that wake, with signs that read, once for a run of work; `stopped`
-ANSWER_SECONDS after it, once. No step is due while the session's newest turn is the plan limit:
-the wait for it (`app/sessions/limit_step.py`) wakes that session, and the guard leaves it alone.
-The owner's numbers, 2026-11-22: "lets try 45min" and "I agree with 10min". QUIET_SECONDS lives
-with the list's row of a due step that did not start (`model/owner/stalled.py`), which reads the
-same clock. `main` held the `worked` step back for
-one release (`WRITES_WORKED`); this release reads no record of the one before, so it takes the
-step.
+(`board_model.stop_due` on `main`). Entries of one second keep the acts before the work, so
+that work in the second of a wake or a stop counts as after it. For a task the guard watches
+(building, ready or landing, with no hold) whose session lives with an agent in its pane and
+runs no shell command, the newest sign of work is the newest of its work, its newest open, the
+turn of its newest `worked`, and the session's own sign when its signs read. Then: `worked`
+when the signs read and show a turn at or after a status wake the unread clock sent; `status`
+QUIET_SECONDS after that sign with no status wake of its clock since; `restart` ANSWER_SECONDS
+after that wake, with signs that read, once for a run of work; `stopped` ANSWER_SECONDS after
+it, once. No step is due while the session's newest turn is the plan limit: the wait for it
+(`app/sessions/limit_step.py`) wakes that session, and the guard leaves it alone.
 """
 
 from dataclasses import dataclass

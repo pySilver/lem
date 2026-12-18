@@ -1,6 +1,4 @@
-"""The refusals of a start again, read before anything is written or stopped
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, "How it works", step 1; criteria 2,
-3 and 4, decisions 4, 10 and 12).
+"""The refusals of a start again, read before anything is written or stopped.
 
 - The task ended: a new request starts the work again (`/lem new`).
 - A feature whose parts have not ended, each named: a drop of a feature ends each part, which his

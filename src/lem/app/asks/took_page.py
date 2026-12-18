@@ -1,15 +1,14 @@
-"""The end of the page `N` an ask opened, which `lem ask page` reads in Lem's own process when
-its page ends with a decision (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer,
-wherever it comes from"); `lem ask took --page N --end FILE`, an end from a file the caller
+"""The end of the page `N` an ask opened, which `lem ask page` reads in Lem's own process when its
+page ends with a decision; `lem ask took --page N --end FILE`, an end from a file the caller
 names, is refused (`cli/ask/took.py`).
 
-A page of questions is read by its own list of keys (`page_took.py`); the criteria's page by the
-criteria's rule (`criteria_took.py`), with his pick and his note kept on the page in the write of
-its end (`Page.said`), the proof of his word for the session's command that takes them; a page
-the owner closed with no answer is written as `dismissed`, and the ask too, and nothing is
-recorded. A page that Lem stopped when a move took its questions to the Inbox, and that printed
-his decision just before, is read as his answers to the moved ask's questions that carry its own
-(`took_moved.py`).
+A page of questions is read by its own list of keys (`page_took.py`); the criteria's page by
+the criteria's rule (`criteria_took.py`), with his pick and his note kept on the page in the
+write of its end (`Page.said`), the proof of his word for the session's command that takes
+them; a page the owner closed with no answer is written as `dismissed`, and the ask too, and
+nothing is recorded. A page that Lem stopped when a move took its questions to the Inbox, and
+that printed his decision just before, is read as his answers to the moved ask's questions that
+carry its own (`took_moved.py`).
 """
 
 from typing import TYPE_CHECKING

@@ -1,16 +1,15 @@
-"""`lem task repair`: the task's own session brings a record that this release cannot read to
-the current form, and the owner's go on lifts the block of a repair that lost a part of it (the
-owner's ruling of 2026-12-08, "The task runs on").
+"""`lem task repair`: the task's own session brings a record that this release cannot read to the
+current form, and the owner's go on lifts the block of a repair that lost a part of it.
 
 Under the task's lock the command refuses a record that reads, an old body that does not show
 its form, release and revision at its start (`record-lost`), one of a newer form or release,
 which this Lem would write short (`record-form`, `newer-release`), a file that names another
 task, release or revision, and a repaired record that does not read or that names another
-(`repair_reads.py`, `repair_file.py`). Each refusal writes nothing. Then the old body stays beside
-the record as `task.json.unread-REVISION`, which git ignores with the rest of the state folder,
-and the repaired record is written at the next revision with the repair's decision by `lem`, and
-with `--blocked` the block only the owner's go on lifts (`model/task/repairs.py`); a task that
-ended keeps its status and takes no block.
+(`repair_reads.py`, `repair_file.py`). Each refusal writes nothing. Then the old body stays
+beside the record as `task.json.unread-REVISION`, which git ignores with the rest of the state
+folder, and the repaired record is written at the next revision with the repair's decision by
+`lem`, and with `--blocked` the block only the owner's go on lifts (`model/task/repairs.py`); a
+task that ended keeps its status and takes no block.
 """
 
 from functools import partial

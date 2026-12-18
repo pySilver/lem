@@ -1,24 +1,17 @@
-"""The decisions taken for the owner in the pull request's text, also one taken after it opened
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 3 and task 2; the levels
-but Lem's since decision 14 of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`).
-
-Each decision taken for the owner, by Lem or by any level of the ladder but his
-(`merge_fold.lines`), is a line the text must hold, in the form of the decisions' part
-(`pr_decisions.py`). In a text with the fold "Decided without a person" it
-goes into that fold, its line alone, with no story (`merge_fold.py`), also in a text an earlier
-release wrote with each story in it; the merge agent reads the story from the record. In a text
-that Lem 0.4.26 wrote, with no such fold, it goes under the heading of the decisions' part: in
-place of its `none`, after its last line, or under a heading of its own at the end when the text
-has none (the fast track listed its decisions only when it had some). A decision written before
-the proposal is in its text already, so the edit adds only the lines that are missing, counted
-once (`merge_notes.body_of`, `missing`): a later decision whose line is the same as an earlier
-one's (Yes, No, then Yes again for the same reason) gets a line of its own
-(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1, decision 23).
-
-`lines` gives Lem's own decisions only (`--by lem`: one the session of a task that runs without
-the owner took from the project's settings and notes, a pick or a guess Lem 0.4.26 took for a task
-that went alone, or one Lem took before the task had a lead), the options Lem took for the owner
-that his Inbox questions list (`addons/inbox/alone_plan.py`).
+"""The decisions taken for the owner in the pull request's text, also one taken after it opened.
+In a text with the fold "Decided without a person" it goes into that fold, its line alone, with
+no story (`merge_fold.py`), also in a text an earlier release wrote with each story in it; the
+merge agent reads the story from the record. In a text that Lem 0.4.26 wrote, with no such
+fold, it goes under the heading of the decisions' part: in place of its `none`, after its last
+line, or under a heading of its own at the end when the text has none (the fast track listed
+its decisions only when it had some). A decision written before the proposal is in its text
+already, so the edit adds only the lines that are missing, counted once (`merge_notes.body_of`,
+`missing`): a later decision whose line is the same as an earlier one's (Yes, No, then Yes
+again for the same reason) gets a line of its own. `lines` gives Lem's own decisions only
+(`--by lem`: one the session of a task that runs without the owner took from the project's
+settings and notes, a pick or a guess Lem 0.4.26 took for a task that went alone, or one Lem
+took before the task had a lead), the options Lem took for the owner that his Inbox questions
+list (`addons/inbox/alone_plan.py`).
 """
 
 from collections import Counter

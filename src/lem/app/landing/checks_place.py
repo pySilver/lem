@@ -1,38 +1,14 @@
 """The places of the counted test runs of this machine, in two counts of `load.slots` of
-`machine.toml` each (`checks_gate.py` admits them): the landings' places, for a landing's checks,
-a sync's checks and the polish pass's check of the criteria when they name a test, and the test
-runs' places, for `lem fence` and `lem serial`. A test run never waits for a landing's place,
-nor a landing for a test run's.
+`machine.toml` each (`checks_gate.py` admits them): the landings' places, for a landing's
+checks, a sync's checks and the polish pass's check of the criteria when they name a test, and
+the test runs' places, for `lem fence` and `lem serial`. A test run never waits for a landing's
+place, nor a landing for a test run's. Hold a numbered place by file lock until the run ends.
+Pass no place descriptor to the command: a server left behind must not keep it. The prior
+release sees only `places/*.lock`, not `places/test/`.
 
-A place is a file of Lem's home folder, `places/N.lock` for a landing and `places/test/N.lock`
-for a test run, held with `flock` by the one `lem` process that took it, which writes its
-process id into the file. That process waits for its command, up to the time limit of a test
-run that an agent started (`checks_group.LIMIT`), and ends the command's process group, as Lem
-ends a check's group, before it gives the place back; the system frees the place
-when that process ends, however it ends. No descriptor goes to the commands, so a server a test
-leaves running holds no place. A process the run started and a kill left behind runs on with the
-place free: the smaller failure of the two. The release before reads `places/*.lock` only, so
-the test runs' places are out of its sight, and it counts the landings' places as it did.
-
-A run that waits for the repository's serial lock may lend its place for that wait
-(`checks_lend.py`): the count of a kind includes active runs and reservations for returns.
-A take counts the places of its kind again, under the same hold of `load.lock` as the look, and
-takes the first free file of `1 ... places + live lends` (`checks_lent.py`). A lend ends with
-its process, which needs no lock: when one ended between the look and the take, the holder's
-place counts as held again, the take gives no place, and the run waits for a place until its
-next look, so that no take of the gate puts a count over its limit.
-
-A call is inside a run that holds a place when one of the processes above it holds one of
-either count (`inside`): a landing's `lem serial`, a fence's `lem serial`, a worker two levels
-down. It takes no second place. Each take and each free is one line of `places.log` in Lem's
-home folder, with the moment, the run and its kind, the places of its kind held after it and the
-count in force, and at a take the
-test runs of the repository that hold no place (`checks_outside.py`), so that a trial reads that
-the holders never passed the places and how often a test run went past the count; a run that
-is killed writes no free, and the next line counts the places held at its moment. A lend is a
-line with `act` "free" and `lend` "lend", and its return a line with `act` "take" and `lend`
-"return": the release before reads each `act` as what it does to the count, and passes over the
-key it does not know.
+Count again under `load.lock` at the take since a lend can end after the look. An ancestor
+holding either kind covers nested calls. Record takes, frees, lends and returns in
+`places.log`.
 """
 
 import dataclasses

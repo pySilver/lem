@@ -1,24 +1,10 @@
-"""The checks before a page an ask opens at the Mac (`lem ask page`;
-`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac").
+"""Check the ask before `lem ask page`. Lines and Inbox questions, including moved ones, open no
+page. A talk's `Ask.at_mac` shows its Inbox thread alone. Require a question that waits and the
+owner's word to reopen after a close without an answer (`model/asks/page_open.py`).
 
-An ask whose place is the Inbox opens no page: its question waits in the owner's Inbox alone, and he
-may type his answer in the session (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 3),
-but for a version of the mockup, which he answers only on its card (`model/asks/mockup_end.py`).
-So does an ask whose questions a move took to his Inbox while he was away from the Mac, and the
-moved ask itself: nothing moves back, and the refusal gives the move's line
-(`model/asks/moved_line.py`). A talk's page (`Ask.at_mac`) is the one ask of the Inbox that opens a
-page: its Inbox thread alone over the session (`thread_page.py`), on its own and with `--again` on
-his word. A line opens no page, an ask with nothing that waits has nothing to show, and an ask the
-owner closed with no answer opens no page again but on his word (`model/asks/page_open.py`). A task
-has at most one page that runs at a time ("How it holds the load"); a page on record with no end
-whose program is gone (a `lem ask page` that was killed) holds no other page back. A thread's page
-has no program but its `lem ask page`, so it runs while that process runs (`hooks/page_mark.py`,
-`alive`); an annotate page runs while Plannotator's program runs with no decision. An ask whose
-explainer page is gone from the task's folder opens no page (`model/asks/explaining.py`); one that
-names none, as each ask of Lem 0.4.26, opens as before. Nor does the criteria's ask whose version
-of the mockup (`Ask.mockup`) the one check of a version refuses now, its file gone, past the size a
-review opens or with no mark (`mockup_checks.py`;
-`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 3).
+Allow one live page per task. Check the program, not a stale record: `lem ask page` for a
+thread, Plannotator for an annotate page. Refuse a missing named explainer or a mockup that
+fails `mockup_checks.py` before the owner sees it.
 """
 
 from typing import TYPE_CHECKING

@@ -5,7 +5,7 @@ A breaker's stop needs its page (`breaker`): with no name it is refused, or bloc
 when the skill that makes the page is not where Claude Code reads it
 (`app/landing/explainer_files.py`, the rule of `lem doctor`'s row). A plan's wait takes a page
 only when one is named (`plan`): with no name it goes with none, and no block, whether the skill
-is installed or not (task 2 of `docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`).
+is installed or not.
 """
 
 from typing import TYPE_CHECKING

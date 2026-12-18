@@ -1,23 +1,16 @@
 """`lem land next`: the due step of the landing, who takes it, and why, from the record and the
-world now.
-
-It takes no step lock and changes nothing but origin's refs, which it fetches. What the record
-alone decides (a task not ready, one that ended, a landing after the forge's merge) is said with
-no look at git or the forge; a landing that prepares or whose pull request is open reads the
-world, since its due step depends on it. Who takes the step is the rule of
-`model/landing/taker.py`: a parked task's step is nobody's, and its `next` waits for the owner's
-resume; a step of the front's run on a moved base is the board's server's until a stop line of
-its run, with the facts of that rule gathered beside the world (`front_proof.py`).
-
-When the merge waits for the owner's word, the outcome holds beside the step the tip his typed
-"merge" passes (`inbox_tip`): the tip of the merge question his Inbox holds now, which the command
-line reads from the board's server's record, or the proposed tip when a refusal of it is kept,
-since the server then sends the refusal as a note and asks no merge question of that tip
-(`model/landing/typed_tip.py`). `model/landing/merge_asked.tip_why` refuses every other tip. While
-the Inbox holds no question of the proposed tip and no refusal of it is kept (none yet, or the
-older tip's until the server's next look sends the newer one), the command's `say` tells
-him that the question of the proposed tip reaches the Inbox soon and that he may type "merge"
-again then (`docs/plans/2026-12-05-one-question-one-place.md`, task 3).
+world now. It takes no step lock and changes nothing but origin's refs, which it fetches. What
+the record alone decides (a task not ready, one that ended, a landing after the forge's merge)
+is said with no look at git or the forge; a landing that prepares or whose pull request is open
+reads the world, since its due step depends on it. When the merge waits for the owner's word,
+the outcome holds beside the step the tip his typed "merge" passes (`inbox_tip`): the tip of
+the merge question his Inbox holds now, which the command line reads from the board's server's
+record, or the proposed tip when a refusal of it is kept, since the server then sends the
+refusal as a note and asks no merge question of that tip (`model/landing/typed_tip.py`).
+`model/landing/merge_asked.tip_why` refuses every other tip. While the Inbox holds no question
+of the proposed tip and no refusal of it is kept (none yet, or the older tip's until the
+server's next look sends the newer one), the command's `say` tells him that the question of the
+proposed tip reaches the Inbox soon and that he may type "merge" again then.
 """
 
 from typing import TYPE_CHECKING

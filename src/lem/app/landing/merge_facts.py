@@ -1,27 +1,12 @@
-"""The facts of a task as the merge agent's brief gives them, by the keys of its standing text
-(`skills/lem/prompts/merge.md`; `main:land.cmd_merge_review`): the owner's words as he gave
-them (the record's `ask`), the task's folder and worktree,
-the pull request, the range and its diff, the track, the task's files, the reviews, whether it
-is green (its reasons read again now, `merge_texts.reasons_now`, as `owner_merges` reads them,
-so that a proposal made before a reason stopped counting is judged by the reasons as they count
-now) and careful, who lands, why the owner merges, the task's gap round,
-the pictures, the filed items, the stand-ins, the two ways the owner tries the branch, the base
-it reads, what moved on it, the load the owner approved (`load_part.py`), and the owner's
-answer "merge with the findings filed" to the review's stop when its approval is on record
-(`stop_answer`): the reasons the stop listed, which he approved, and each must-fix he accepted,
-with its backlog item.
+"""Give the merge agent the facts its sandbox may not reach (`skills/lem/prompts/merge.md`).
+Include the owner's request, load and any accepted findings, the diff and what moved on the
+base, the reviews and decisions with their stories. Read the topics from the main checkout and
+the reasons again (`merge_texts.reasons_now`) so a reason that no longer counts cannot decide
+the merge.
 
-What the agent would otherwise look for in the task's folder or ask a `lem` command for, which
-its sandbox may not reach, the facts give by path or whole: each review's own file,
-`reviews/review-N.md` (`review_texts`, beside `reviews`, the records), each decision with its
-story as `lem decisions list` prints it (`decisions_listed`, beside `decisions`, the command,
-which a brief of the release before gave alone), the path of each explainer page the pull
-request's text names (`explainers`), what must never go wrong (`topics`, `flow.topics` of
-the main checkout's settings), and the bar file by its path (`bar_file`).
-
-The gap round (`gap_round`) is the one way the agent has to it: `reviews` are the code reviews of
-`landing.reviews`, while the merge reads, the gap's among them, are in `landing.reads`, which no
-other fact names. With a round on record, a gap the agent names is the owner's call."""
+`reviews` holds code reviews. Only `gap_round` tells the agent of a gap in the merge reads.
+With a round on record a further gap is the owner's call.
+"""
 
 import shlex
 from typing import TYPE_CHECKING

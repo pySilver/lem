@@ -1,22 +1,16 @@
 """The proof of the owner's word on the landing's acts in his name: his merge (`lem land merge
---by owner`) and his answer to the review's stop (`lem land answer`)
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2; criteria 1 to 6,
-decisions 7, 26 and 30).
-
-Each act is checked under its lock, on the record read again: the merge under the merge lock,
-before the owner's word over a kept intent is noted (`merge_word.heard`) and before any refusal
-keeps his approval (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`); the answer
-under the task's step lock, before it files anything or keeps the answer that the grant of his
-approval reads (`stop_grant.granted`). The moment Lem put the act to him is read from that
-record: for a merge, the proposal, or a later refusal, merge call, or repair of his of the
-proposed tip on record, or that repair's end with no commit; for the answer,
-the stop's hold, or the stopped round where the hold is not on the task.
-
-The command line gives the check (`Hear`): the proof the call carries, read against the act
-(`app/owner/word.py`, `heard`). A call that carries none, as the board server's, which merges
-in his name only with `--standing`, hears nothing (`unheard`). The merge agent's merge, his
-standing merge carried out, and the reconcile of a kept intent that makes no new call take no
-proof.
+--by owner`) and his answer to the review's stop (`lem land answer`). Each act is checked under
+its lock, on the record read again: the merge under the merge lock, before the owner's word
+over a kept intent is noted (`merge_word.heard`) and before any refusal keeps his approval
+(`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`); the answer under the task's
+step lock, before it files anything or keeps the answer that the grant of his approval reads
+(`stop_grant.granted`). The moment Lem put the act to him is read from that record: for a
+merge, the proposal, or a later refusal, merge call, or repair of his of the proposed tip on
+record, or that repair's end with no commit; for the answer, the stop's hold, or the stopped
+round where the hold is not on the task. The command line gives the check (`Hear`): the proof
+the call carries, read against the act (`app/owner/word.py`, `heard`). The merge agent's merge,
+his standing merge carried out, and the reconcile of a kept intent that makes no new call take
+no proof.
 """
 
 from typing import TYPE_CHECKING

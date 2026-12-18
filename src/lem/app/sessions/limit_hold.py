@@ -1,16 +1,9 @@
-"""The hold of the wait for the plan limit on each open of a session that Lem starts by itself.
-
-`opening.opened_held` and `opening_unread.unread_held` call `checked` just before their launch,
-so every path to a launch passes it: a wake of a task with no live session (`waking.opened`), a
-queued task's turn, the night's `lem session open --why night`, and the hand-over of a session
-whose plugin folder an update removed, with the why `update` (`handing.py`), which Lem 0.4.32
-and before wrote too; such a hand-over that this refuses is put on record, and the board's server
-wakes its session when the wait ends (`limit_handed.py`). An open whose why is one of
-AUTOMATIC is refused with the code `plan-limit` while the record of the wait
-(`store/plan_limit.py`) lists a pane, whatever its age, or while the open's own read finds a
-waiting pane. That read is the look of the server's step (`limit_look.look`) at each live task
-session of the open's own workspace and of every workspace on the board's list, since the
-record is written only at the server's look and the wait starts at the 429. The whys of the
+"""The hold of the wait for the plan limit on each open of a session that Lem starts by itself. An
+open whose why is one of AUTOMATIC is refused with the code `plan-limit` while the record of
+the wait (`store/plan_limit.py`) lists a pane, whatever its age, or while the open's own read
+finds a waiting pane. That read is the look of the server's step (`limit_look.look`) at each
+live task session of the open's own workspace and of every workspace on the board's list, since
+the record is written only at the server's look and the wait starts at the 429. The whys of the
 owner and of a hand-over (`new`, `owner`, `dead`, `stopped`, `handoff`, `record`) pass. The
 guard's restart opens with `stopped`, as the owner's open over a stop does, so the guard's duty
 holds it itself (`board/duties/guard.py`). A record the server wrote more than STALE_SECONDS

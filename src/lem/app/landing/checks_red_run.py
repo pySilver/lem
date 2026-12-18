@@ -1,32 +1,15 @@
 """One run of the check of the criteria: each side's worktree, its `checks.setup`, and each test,
 on the branch and on the base with the test files laid over it (`criteria.cmd_red` on `main`).
-
 Each command, and each git that may run a hook of the repository (`worktree add`, `checkout`),
-starts in a process group of its own, which is stopped when it ends and when the run is cut off,
-with its output in a file or nowhere: a process a command left behind would hold a pipe open. A
-test of a suite in `checks.serial` runs under the repository's serial lock, through `lem serial`.
-What a test printed is kept in files of the task's folder (`checks_red_words.py`): its end on
-each side, always, which the review reads to judge whether it ran on the branch and whether its
-failure on the base shows that the change is absent; the run gives those ends with its outcomes,
-and they are written once it ended (`checks_criteria.red`). On the branch, the whole of it is
-kept at once when it fails there, and the refusal names that file, since with only its exit
-nobody could read why it failed. What a command of `checks.setup` printed is kept there too when
-it fails, and its refusal names that file.
+starts in a process group of its own, which is stopped when it ends and when the run is cut
+off, with its output in a file or nowhere: a process a command left behind would hold a pipe
+open. A test of a suite in `checks.serial` runs under the repository's serial lock, through
+`lem serial`. Keep output ends for the review and full branch and setup failures for diagnosis
+(`checks_red_words.py`).
 
-The run of `lem criteria red` alone holds a place of the test runs for the run of its tests
-(`placed`, with the `Gate` that command gives), and has the time limit of a test run that an
-agent starts (`checks_group.LIMIT`, the owner's rule of 2026-12-10): one limit over the whole
-run, from its place's take to its end, each command of `checks.setup`, each git and each test of
-both sides among them (`ends`). At the limit the command that runs has its group stopped, no
-further command starts, and the run is refused in words that say so, so that no test reads as
-proved; its worktrees go as after a stop (`checks_red_places.kept`), and its place is freed. The
-check of a landing runs inside the landing's place, and the check of the polish pass inside a
-landing's place only when the criteria name a test (`polish_run.placed`); neither has a limit.
-
-A git of the run that fails is refused with a mark of its own beside the code `criteria`
-(`GitFailed`, the owner's O1a): only the owner puts the repository right, so the check holds the
-task for his step (`checks_criteria.red`), while each other refusal of the code stays the
-session's to repair.
+Only `lem criteria red` takes a test place with one limit across both sides. At expiry stop the
+group, refuse the run and clean up so no test counts as proved. A git failure (`GitFailed`)
+holds the task for the owner. The session repairs other refusals.
 """
 
 import os

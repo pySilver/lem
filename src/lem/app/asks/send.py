@@ -1,33 +1,16 @@
-"""The send of an ask that the task's record holds, and the write of its receipt
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
+"""The send of an ask that the task's record holds, and the write of its receipt. The ask and its
+idempotency key are on record before the send; the send is its stored text in its thread with
+that key, so a second send of the same ask, by this session, a later one or Lem's server,
+returns the first message (`plannotator inbox --help`, `idempotency_key`; the same holds when
+the two senders differ); the receipt is written after it, with the sender and each question's
+key in the message, onto the ask as the record holds it then. A receipt of a send the Inbox
+returned from before (`replayed`) leaves one already on record as it is: that one names the
+sender of the message.
 
-The ask and its idempotency key are on record before the send; the send is its stored text in
-its thread with that key, so a second send of the same ask, by this session, a later one or Lem's
-server, returns the first message (`plannotator inbox --help`, `idempotency_key`; the same holds
-when the two senders differ); the receipt is written after
-it, with the sender and each question's key in the message, onto the ask as the record holds it
-then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
-record as it is: that one names the sender of the message. The receipt keeps when the ask reached
-the owner's Inbox.
-
-A line or the criteria of a talk wait in the task's session alone (`model/asks/place.py`), and
-no path sends them: their send is refused before anything reaches the Inbox. A talk's page
-(`Ask.at_mac`) is an ask of the Inbox, sent here as any other.
-
-Before the send, the stored text is read as the Inbox reads it (`model/asks/inbox_blocks.py`):
-an ask whose question block the Inbox would open or end on another line than Lem is not sent,
-and stays on record with no receipt. Each send passes here: `lem ask put`, whose check refused
-such a text before it was recorded; the send again of `lem ask show` and of the board's server
-of an ask on record with no receipt; and the criteria's ask, whose drafted text was checked before
-it was recorded (`criteria_draft.py`). When the Inbox gives another number of question keys
-than the ask holds (a block whose lines agree but whose body the Inbox does not read as a
-question), the receipt is kept with no key bound and the send is refused: his answers there
-would bind to the wrong questions.
-
-A withdrawal decided while the send was under way (a `lem ask close`) is kept with its words, and
-the receipt's write puts it due with the keys the receipt gives (`model/asks/held.py`); this
-command runs it at once, so the question leaves his Inbox within it, whether a session runs or
-not.
+Refuse session-only questions and blocks the Inbox would read on different lines
+(`model/asks/inbox_blocks.py`). If the key count differs keep the receipt without binding keys
+and refuse: answers could reach the wrong questions. Run any withdrawal made during the send as
+soon as the receipt supplies the keys (`model/asks/held.py`).
 """
 
 from functools import partial
@@ -117,9 +100,9 @@ def receipt_of(
     """The Inbox's receipt of `ask` as the ask keeps it, with its sender and the moment the ask
     reached the owner's Inbox: `now`, Lem's clock before a first send; for a send the Inbox
     returned from before (`replayed`) to an ask with no receipt on record, the `created_at` of
-    that message in its thread, one read on that path only, never the clock of the send again
-    (decision 10 of the task), and the moment the ask was written when the thread no longer
-    holds the message."""
+    that message in its thread, one read on that path only, never the clock of the send again,
+    and the moment the ask was written when the thread no longer holds the message.
+    """
     reached = now
     if sent.replayed and ask.receipt is None:
         thread = inbox.thread(sent.thread_id)

@@ -1,24 +1,12 @@
 """`lem ask show SLUG`: what of the task's asks waits for the session, which every session of the
-task runs at its start and on a wake (`docs/plans/2026-12-04-questions-on-plannotator.md`, "His
-reply when the session that asked is gone" and "A wait from the release before").
-
-It runs each effect an answer owes that is still due (`due.py`), and sends each ask of the Inbox
-that has no receipt (`kept.unsent`: never one that waits in the session) as the session that runs
-it, with the ask's stored idempotency key, and records that session as its sender (decision 2 of the
-plan's ladder). It lists each ask with the key `ASK/N`
-of each question that waits, the owner's replies that no `lem ask took` handled, by their ids, a
-late answer of his to an ask that no longer waits among them (`late_listed.py`), and the waits that
-no ask carries: an open card question of the release before, and the owner's hold of the
-interview or of the criteria with no ask open for it. The ask of a version of the mockup comes
-with the version and his answer on record, with its note. A moved ask whose questions wait in the
-Inbox comes with the line the session says of the move, so that a session the board server woke
-after the move says it (`model/asks/moved_line.py`). It calls the Inbox only when an ask or an
-effect due needs it, and refuses an Inbox that does not run only when an ask is to be sent or
-read, or an old note is kept; an effect due that fails stays due. With no ask that waits, it
-reads the threads for late answers only when the Inbox runs.
-
-It also lists each note of the release before that Lem's board server keeps in the task's thread
-for the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so
+task runs at its start and on a wake. It runs each effect an answer owes that is still due
+(`due.py`), and sends each ask of the Inbox that has no receipt (`kept.unsent`: never one that
+waits in the session) as the session that runs it, with the ask's stored idempotency key, and
+records that session as its sender. List open keys, unhandled replies and late answers. Include
+the move's line and a mockup's version, answer and note so a new session can act on them. With
+no ask that waits, it reads the threads for late answers only when the Inbox runs. It also
+lists each note of the release before that Lem's board server keeps in the task's thread for
+the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so
 that the server withdraws it (`old_listed.py`): the session takes his words there first, as his
 answer to the wait the note names, and asks nothing again that he answered there.
 """
@@ -42,12 +30,10 @@ if TYPE_CHECKING:
 
 
 class Listed(Frozen, frozen=True, kw_only=True):
-    """One ask of the task: its id, its kind, its thread's link once sent, how many of its
-    questions wait and the key `ASK/N` of each, the criteria's wait it is bound to, whose
-    question holds the owner's answer, for a moved ask whose questions wait in the Inbox,
-    the line the session says of the move (`model/asks/moved_line.py`), and for the ask of a
-    version of the mockup, the version it shows, and his answer on record with its note, so
-    that a session after a hand-over acts on an answer the one before did not act on."""
+    """One ask with the keys that wait, its thread, criteria wait and the line for a move
+    (`model/asks/moved_line.py`). Keep the mockup version, answer and note so the next session
+    can act on them after a handover.
+    """
 
     id: str
     kind: Kind

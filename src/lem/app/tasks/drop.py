@@ -1,5 +1,5 @@
-"""The owner's drop of a task, from any status that is not ended (the design's part 11, choice
-4; `landing.md` E, "Drop during a step").
+"""The owner's drop of a task, from any status that is not ended (`landing.md` E,
+"Drop during a step").
 
 It reads the record, stops the task's checks when they run, waits for the landing's step lock,
 and reads the record again under it. When the forge merged the task's pull request into its base

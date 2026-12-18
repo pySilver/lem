@@ -1,24 +1,18 @@
 """`lem serial -- COMMAND...`: one command under the repository's one lock for the tests that two
-tasks cannot run at the same time (`checks.serial`), with its exit status given back.
-
-Another run that holds the lock is waited for, and the wait says on standard error who holds it.
-The lock is the kernel's, so it goes with its process however that ends: a stale lock file of a
+tasks cannot run at the same time (`checks.serial`), with its exit status given back. Another
+run that holds the lock is waited for, and the wait says on standard error who holds it. The
+lock is the kernel's, so it goes with its process however that ends: a stale lock file of a
 dead process blocks nothing. The command runs in a process group of its own
-(`checks_group.py`). The run first goes through the gate as `lem fence` does: first of the test
-runs in the machine's line and a free place of the test runs (`load.slots`), and holds its place
-to its end but for a lend (below); inside a run that holds one
-(a landing's serial command, a fence's command) it neither waits nor takes one. Its command has
-the time limit of `lem fence` (`fence_run.limit_of`): past 30 minutes the run stops it, says so
-with the name `lem serial` and exits with `checks_group.LIMITED`; a run under Lem's own checks,
-such as a landing's serial step, or inside a run that holds a place, has no limit of its own.
-The gate comes before the lock, as in a landing, so no run waits for a place or its turn while
-it holds the lock that a landing which holds a place waits for.
-
-A wait for the lock that may lend its place lends it while it waits, and takes the lock and its
-place back at one moment (`checks_lend.py`): a `lem serial` that holds its own place, one that a
-landing started, whose parent holds the landing's place (`checks_lender.of_serial`), and the
-browser level of Lem's test entry under a landing (`checks_lender.of_entry`). Any other wait
-blocks on the lock, as before.
+(`checks_group.py`). Its command has the time limit of `lem fence` (`fence_run.limit_of`): past
+30 minutes the run stops it, says so with the name `lem serial` and exits with
+`checks_group.LIMITED`; a run under Lem's own checks, such as a landing's serial step, or
+inside a run that holds a place, has no limit of its own. The gate comes before the lock, as in
+a landing, so no run waits for a place or its turn while it holds the lock that a landing which
+holds a place waits for. A wait for the lock that may lend its place lends it while it waits,
+and takes the lock and its place back at one moment (`checks_lend.py`): a `lem serial` that
+holds its own place, one that a landing started, whose parent holds the landing's place
+(`checks_lender.of_serial`), and the browser level of Lem's test entry under a landing
+(`checks_lender.of_entry`).
 """
 
 import os

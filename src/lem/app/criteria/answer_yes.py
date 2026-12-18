@@ -1,6 +1,5 @@
 """`lem criteria approve SLUG --shown MARK --question ID --source WHERE`: the owner's yes to the
-criteria's wait that question `ID` asks, and the approval, in one write
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer").
+criteria's wait that question `ID` asks, and the approval, in one write.
 
 The write records his yes on the wait's question with where it came from (a page, the Inbox, the
 terminal), the approval and the end of the wait, and each criteria's ask of that question

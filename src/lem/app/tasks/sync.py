@@ -1,5 +1,5 @@
 """`lem task sync NAME`: the feature NAME takes in origin's base while it waits `queued` for its
-parts (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The sync").
+parts.
 
 Under the feature's step lock: its worktree is brought to origin's `feature/NAME` by a
 fast-forward, origin's base is merged in by a merge commit, the settings' checks run on the

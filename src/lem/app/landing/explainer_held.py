@@ -1,14 +1,12 @@
 """The check of `lem land explainer --made` that the owner's merge page holds the lines Lem gives
-it word for word (`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, criterion 2;
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criterion 9): the verdict,
-green or `Not green:` with each reason, and the checks line, as `explainer_given.py` builds them
-from the record now and the reasons that keep the pull request from green now; and each decision
-of the record now that the owner did not take, by its line in the pull request
-(`pr_decisions.taken_lines`). Each must be in both drafts, the Markdown version and the page as a
-person sees it (`model/landing/page_seen.py`). The owner's own decisions are not held. Drafts
-that leave one out are refused before any write, with each line and the draft that lacks it: as
-`explainer-verdict` when a line of the verdict or the checks line is left out, else as
-`explainer-decisions`. With no drafts nothing is read here.
+it word for word: the verdict, green or `Not green:` with each reason, and the checks line, as
+`explainer_given.py` builds them from the record now and the reasons that keep the pull request
+from green now; and each decision of the record now that the owner did not take, by its line in
+the pull request (`pr_decisions.taken_lines`). Each must be in both drafts, the Markdown
+version and the page as a person sees it (`model/landing/page_seen.py`). The owner's own
+decisions are not held. Drafts that leave one out are refused before any write, with each line
+and the draft that lacks it: as `explainer-verdict` when a line of the verdict or the checks
+line is left out, else as `explainer-decisions`. With no drafts nothing is read here.
 """
 
 from typing import TYPE_CHECKING

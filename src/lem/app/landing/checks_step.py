@@ -1,17 +1,13 @@
-"""The step `lem land checks`, from its refusals before the first command to its record.
-
-Before anything runs: a command to run, the criteria file taken into the record
-(`checks_take.py`), the polish pass in the tip, and the gate (`checks_ready.py`); the rest
-of the step goes on with the record the take wrote. Once those refusals passed, a fast task's
-session gets the line `lem: SLUG early` before the gate, so that the early read and the draft
-of the page start while the checks run (`checks_early.py`). Then, in the place of the machine
-that the gate gave, with `LEM_LANDING` in the environment of its commands
-(`checks_lender.marked`), which lets a wait of the run for the serial lock lend that place
-(`checks_lend.py`), the preflight of the criteria and the bar, the commands, the serial ones
-when the others passed, and the judgment with the check of the criteria (`checks_verdict.py`).
-A term from `--stop` holds from the gate to the judgment (`checks_stop.py`): it ends what runs,
-and the run is kept as stopped; once the run is judged the handler still holds, so that a term
-changes nothing and the result is kept whole. A refusal of the run itself ends it as refused.
+"""The step `lem land checks`, from its refusals before the first command to its record. Before
+anything runs: a command to run, the criteria file taken into the record (`checks_take.py`),
+the polish pass in the tip, and the gate (`checks_ready.py`); the rest of the step goes on with
+the record the take wrote. Then, in the place of the machine that the gate gave, with
+`LEM_LANDING` in the environment of its commands (`checks_lender.marked`), which lets a wait of
+the run for the serial lock lend that place (`checks_lend.py`), the preflight of the criteria
+and the bar, the commands, the serial ones when the others passed, and the judgment with the
+check of the criteria (`checks_verdict.py`). A term from `--stop` holds from the gate to the
+judgment (`checks_stop.py`): it ends what runs, and the run is kept as stopped; once the run is
+judged the handler still holds, so that a term changes nothing and the result is kept whole.
 Each end is one `CheckEnd` in the journal, with the run on record and the checks' span ended;
 after a pass, origin is read again first, so that its line names the step due on origin's base
 as it is now (`checks_after.py`).

@@ -1,6 +1,5 @@
 """The runner of one review round, which both ways of `lem land round` run: in the overlay of the
-task's session, and in the command's own process when agterm did not open that overlay
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2).
+task's session, and in the command's own process when agterm did not open that overlay.
 
 It opens `OUTPUT` and `LOG` for writing itself, starts revmux by its absolute path with its
 standard output into `OUTPUT` and its standard error read line by line into `LOG` (and onto the

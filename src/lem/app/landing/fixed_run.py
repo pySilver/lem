@@ -1,36 +1,15 @@
-"""`lem land run SLUG`: the one background command of a task's session that takes the fixed
-steps before the review, `start`, a clean `base` with its setup, and `checks`, one after the
-other (the plan's step 5, 2026-12-02: "the three steps before the review: the session's one
-command takes them"). Its end starts the session's next turn, so no wake goes through the
-mailbox. With `--go-on`, the owner's word to go on after he stopped the checks, his stop holds
-the task no more, and the command takes the base when it is due, then the checks.
-
-Each step is its own command's act (`start.act`, `base.act`, `checks_step.act`) under its step
-lock, its task lock and its gate, and the right to take it is checked under that lock, from the
-record and the world of that moment (`model/landing/fixed.py`): a second `lem land run`, or a
-session's own `lem land start`, `base` or `checks` at the same moment, is refused `step-held` or
-finds the step done, and the command looks again (`fixed_look.py`). None runs twice. When the
-same step stays refused for LOOKS looks, the command says so, with the last refusal, which names
-who holds the step.
-
-It stops at the first outcome that needs a judgment or the owner, and prints that outcome
-(`fixed_said.py`): a step's own refusal survives a fault of the look after it, which goes beside
-it as the due step's why; a fault of a step itself is a fault of the command (exit 3). The block
-of `start` for want of a command of the checks gives its line as the command's, with the board's
-address of the task's thread that the command line reads. A step that holds the lock it waits
-for. So a fresh session (each hand-over opens one) starts the same
-command: a valid pass on record gives the review at once, a run that holds the task gives its
-recorded end, a live run is waited for, and else the steps run.
-
-A step is taken only by its actor (`model/landing/fixed.py`, the rule of `taker.py`): the
-session's command takes no step that the rule gives the board's server, and says that the server
-takes it, so a session's `lem land run` that looks between two steps of the server's run runs
-nothing of its own. With `--front`, the board server's run at the front of the merge line
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3), started by the
-board's front duty: it takes `start` of the open task at the front on a moved base, then `base`,
-`checks`, the judgment of the proposal with a page that stands (`explainer`), and `propose`
-(`front_steps.py`), each as the rule gives it to the server, under its run lock, with a state line
-for each step and a stop line for an end before its proposal (`front_end.py`).
+"""`lem land run SLUG`: the one background command of a task's session that takes the fixed steps
+before the review, `start`, a clean `base` with its setup, and `checks`, one after the other.
+Its end starts the session's next turn, so no wake goes through the mailbox. With `--go-on`,
+the owner's word to go on after he stopped the checks, his stop holds the task no more, and the
+command takes the base when it is due, then the checks. Check each step under its own locks and
+gate so two callers cannot take it twice. Look again after a refusal (`fixed_look.py`). When
+the same step stays refused for LOOKS looks, the command says so, with the last refusal, which
+names who holds the step. It stops at the first outcome that needs a judgment or the owner, and
+prints that outcome (`fixed_said.py`): a step's own refusal survives a fault of the look after
+it, which goes beside it as the due step's why; a fault of a step itself is a fault of the
+command (exit 3). With `--front` only the server takes its steps. A new session reads the
+record again so it can resume without repeating a valid pass.
 """
 
 from functools import partial

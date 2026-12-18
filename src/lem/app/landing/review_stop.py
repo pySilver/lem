@@ -1,23 +1,10 @@
 """`lem land stop SLUG`: put back the hold of the stop after review rounds that keep leaving a
-must-fix, under the task's step lock (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`,
-task 2).
-
-`lem land next` names it while the rule stops the task and its hold is not on the task: a move
-cleared it, or the release before recorded the round that makes the stop, so that no write of
-this release put the hold. It puts the hold back, in place of the owner's wait for his read of
-the plan too, whose build waits for his answer to the stop, and does nothing else: the list of
-reasons the pull request is not green at the stop stays as the round's write made it, and a round
-whose write made none gets none (`model/landing/stop_list.py`); with the hold
-of the stop's round already on the task it changes nothing; and it refuses when the rule does not
-stop the task, or when another hold comes first (`model/landing/review_stop.refused`). The
-hold's one place is the board's server's message in the owner's Inbox, so the command's `say` is
-the one line the session shows, as `checks_repair.py`'s: the stop in plain words, each other reason
-the pull request is not green on the stop's list in the words of the Inbox message
-(`stop_list.said`), since his Merge typed in the session approves each of them, the commit the
-stop's round reviewed with the path of its diff in the task's folder, which both commands that
-write the hold write (`stop_diff.py`; `lem land stop` when the file is not there and the task's
-worktree is), the board's address of the task's thread (`link`, which the command line reads),
-and that he may type his answer in the session.
+must-fix, under the task's step lock. `lem land next` names it while the rule stops the task
+and its hold is not on the task: a move cleared it, or the release before recorded the round
+that makes the stop, so that no write of this release put the hold. Preserve the round's
+reasons and any hold that comes first (`model/landing/review_stop.refused`). Show the Inbox
+reasons, reviewed commit, diff and thread link: a Merge typed in the session approves each
+reason. The board sends the question once in the Inbox.
 """
 
 from typing import TYPE_CHECKING

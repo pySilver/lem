@@ -1,6 +1,4 @@
-"""The draft of the criteria's ask from the task's `criteria.md`
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer";
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 1): its Markdown, the
+"""The draft of the criteria's ask from the task's `criteria.md`: its Markdown, the
 decision first, with the parts beside the criteria (`criteria_parts.py`, `criteria_folds.py`)
 and each change of his marked in place (`model/asks/criteria_pairs.py`), the copy of the
 criteria it attaches, its kind from their `Size:` line, and the mark of the bytes it shows. A
@@ -9,7 +7,8 @@ only the line that says why the request is not his own sentence, when it is not.
 when the Inbox would read a fence of the criteria as open, or the question block of the whole
 Markdown on other lines than Lem (`model/asks/inbox_blocks.py`), such as a `:::` line inside the
 question, where the Inbox ends it. The refusal comes before the ask is stored or recorded, so a
-second put after the fix meets no ask of the same criteria that waits."""
+second put after the fix meets no ask of the same criteria that waits.
+"""
 
 from typing import TYPE_CHECKING
 
@@ -78,7 +77,7 @@ def page_of(
     given: tuple[criteria_cards.Cards | None, Sheet],
 ) -> criteria_page.Page | None:
     """The parts beside the criteria of a page, from the session's cards and the sheet of the
-    criteria `given`; for a line, which takes no card and no fold (criterion 11 of the plan),
+    criteria `given`; for a line, which takes no card and no fold,
     only the line of `criteria_above.why_of` inside its question, or None for a request of his
     own: refused when the session gave cards for one."""
     cards, sheet = given

@@ -5,8 +5,8 @@ him: once each task it waits for was dropped, its session opens and decides
 (`decide_dropped.py`). A feature, which a part names, gets its session for a sync while it waits
 for its parts (`board/duties/sync.py`). A queued task that has a session is no start when that
 session, whose plugin folder an update removed, hands it over (`passes`, the why `update`): the
-fresh session takes its place (the plan hooks-hold-after-the-keg-of-the-old-release-is-gone,
-decision 9)."""
+fresh session takes its place.
+"""
 
 from typing import TYPE_CHECKING
 

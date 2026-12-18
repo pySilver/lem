@@ -1,26 +1,16 @@
-"""One command in a process group of its own, so that what it starts ends with it when the run
-is stopped: a term, three seconds, a kill, three seconds more; the run then exits as the signal
-says (`project.cmd_serial` on `main`).
-
-A command of `lem fence` or `lem serial` that an agent started has a time limit (`LIMIT`, the
-owner's rule of 2026-12-10: "A test run gets a time limit (for example 30 minutes, as a test
-level), then it ends and frees its place"). Past it, the run stops the command's whole group,
-with a term's grace longer than the whole stop of a `lem serial` or `lem fence` nested in the
-command, so that the nested run ends its own command's group before the kill can reach it; only
-then it writes its line on standard error (`limit_line`), so that a write that blocks on a full
-pipe never keeps the command alive, and gives the exit `LIMITED`, which counts as failed. A
-term of the agent that cuts a stop of the group runs the stop again, whole, before it goes up,
-so that the run never ends with the group alive (`halted`, as `rebuild_run.ended` does).
+"""Give the command its own process group so a stop reaches its children. At `LIMIT` for an
+agent's `lem fence` or `lem serial`, allow a nested stop to finish before the kill. Stop the
+group before a full pipe can block the report. Repeat an interrupted stop in full (`halted`).
 
 A command starts with the descriptors of Python's default, its standard three only; `lem fence`
 alone keeps every descriptor its shell passed (`keep_fds`), so that a test's word such as the
-`/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true\n')` exits 126 through a Python
-subprocess with the default and 0 with every descriptor kept (run on 2026-11-30).
-
-A command that a Codex worker started, through the developer's rule that lets Codex run `lem`
-outside its sandbox, runs inside that worker's write profile again, with the network on for it
-alone (`seat_profile.sandboxed`): a test's write outside the worker's reach is refused as the
-worker's own write is."""
+`/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true ')` exits 126 through a Python
+subprocess with the default and 0 with every descriptor kept (run on 2026-11-30). A command
+that a Codex worker started, through the developer's rule that lets Codex run `lem` outside its
+sandbox, runs inside that worker's write profile again, with the network on for it alone
+(`seat_profile.sandboxed`): a test's write outside the worker's reach is refused as the
+worker's own write is.
+"""
 
 import os
 import signal
@@ -43,7 +33,7 @@ SIGNALLED = 128
 # How long the command's group has after the term, then after the kill, in seconds.
 GRACE = 3.0
 # The time limit of a test run that an agent starts, in seconds: 30 minutes, the time limit of a
-# test level (the owner, 2026-12-10). The tests' runner sets it short.
+# test level. The tests' runner sets it short.
 LIMIT = 1800.0
 # The exit of a run stopped at its limit, that of coreutils `timeout`.
 LIMITED = 124

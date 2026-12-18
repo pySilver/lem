@@ -1,18 +1,17 @@
-"""A task's threads in the Inbox (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task
-3 and decision 8 of the task; `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 1).
+"""A task's threads in the Inbox.
 
 Every message of Lem's to a task goes to the thread named by its slug (`model/asks/made.py`,
 `addons/inbox/payload.py`), so a task's threads are those its asks' receipts name and those of
 the Inbox's list whose name is the slug: a reply under a plan message of the server's, which no
-ask names, is found all the same. A session's take of his replies (`inbox_thread.py`, the read of
-every `lem ask took --inbox`) finds them by `ids_of`.
+ask names, is found all the same. A session's take of his replies (`inbox_thread.py`, the read
+of every `lem ask took --inbox`) finds them by `ids_of`.
 
 The list is one call, of every session's threads, archived ones too, newest activity first, of
 the most rows the Inbox gives (`MOST_ROWS`). No count of the workspace's records can hold every
-thread once they are more than the Inbox gives, so the list asks for all it gives: a reply of the
-owner's is activity of its thread and brings it to the top, so it is in the list at the next read
-unless 100 or more other threads got newer activity before it. A row of another computer the
-Inbox is linked to is no thread of this one.
+thread once they are more than the Inbox gives, so the list asks for all it gives: a reply of
+the owner's is activity of its thread and brings it to the top, so it is in the list at the
+next read unless 100 or more other threads got newer activity before it. A row of another
+computer the Inbox is linked to is no thread of this one.
 """
 
 from typing import TYPE_CHECKING

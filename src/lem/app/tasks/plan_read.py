@@ -1,13 +1,14 @@
 """`lem task plan-waits`: the committed plan of a planned task waits for the owner's read, as his
-hold on the plan, whose question the board's server sends to his Inbox (`model/task/plan_read.py`).
-The hold's place is task 1's rule's (`alone_read.hold_placed`): a plan's wait is no talk, so its
-place is the Inbox.
+hold on the plan, whose question the board's server sends to his Inbox
+(`model/task/plan_read.py`). The hold's place follows the same rule (`alone_read.hold_placed`): a
+plan's wait is no talk, so its place is the Inbox.
 
 The lead's summary of the plan comes with it, checked and copied into the task's folder before
-the hold (`plan_summary.py`): no summary, no hold. The explainer page of the plan is optional: a
-page named is checked and the hold names it (`stop_page.py`, `plan`); with none, the hold names
-none and its message goes with no page, whether the skill that makes a page is installed or not
-(task 2 of `docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criterion 4)."""
+the hold (`plan_summary.py`): no summary, no hold. The explainer page of the plan is optional:
+a page named is checked and the hold names it (`stop_page.py`, `plan`); with none, the hold
+names none and its message goes with no page, whether the skill that makes a page is installed
+or not.
+"""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -47,12 +48,10 @@ def placed(record: Record, *, now: Moment, explainer: str | None) -> Record:
 def waits(
     workspace: places.Workspace, slug: str, summary: Path, explainer: str | None
 ) -> Waits:
-    """Hold the planned task `slug` for the owner's read of its plan, with the lead's summary
-    of the file `summary` checked and copied into the task's folder first, and the hold
-    naming the page `explainer`, or none. A plan that waits for him already keeps its hold, its
-    moment and its page or none, refuses another page, and takes the new summary: when its text
-    differs, the board's server withdraws the message he reads and sends one with the new
-    summary (`addons/inbox/rules.py`); the same text sends nothing."""
+    """Check and copy the lead's summary before the owner's plan hold. Keep an existing hold's
+    time and page and refuse a different page. Only a changed summary makes the server replace
+    the Inbox message (`addons/inbox/rules.py`).
+    """
     record = release.checked(workspace.state, slug)
     page = paged(workspace, record, explainer)
     plan_summary.kept(workspace.state, slug, summary)

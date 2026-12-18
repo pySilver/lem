@@ -1,20 +1,17 @@
-"""The ask of Lem's that the owner's Inbox reply answers, for his decision on no breaker
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1: "for the criteria
-and a talk's question, the receipt of an ask of `Task.asks` bound to that question"; criterion 9,
-decision 42).
+"""The ask of Lem's that the owner's Inbox reply answers, for his decision on no breaker.
 
 `lem decisions log --by owner --reply ID` with no `--breaker` names no question, so the reply
 names it: the ask of the task whose message in his Inbox holds a question block that the reply
-sent his answer on (state `sent`, `sent_reply_id` equal to it), as `word_reply.py` reads a block.
-The act's moment is that ask's receipt, the moment his Inbox took it, as the Inbox's own record
-of the ask's message gives it (`created_at`), the clock his reply's moment is read by too. The
-question Lem sent is its message, with no key, so that his pick on any block of it that the
-reply sent can be the decision's `--chose`. A whole sentence of the note on his answer counts as
-a pick here, as it proves the decision (`word_reply.note_of`, `Act.note_proves`). When the reply
-sent answers on the messages of two asks, the ask is the one whose answers pick `--chose`. The
-reply proves nothing when no ask of the task reached his Inbox, when it answers no ask's message
-(a reply to Lem's merge question, or one in another task's thread), or when two asks it answers
-both pick `--chose`.
+sent his answer on (state `sent`, `sent_reply_id` equal to it), as `word_reply.py` reads a
+block. The act's moment is that ask's receipt, the moment his Inbox took it, as the Inbox's own
+record of the ask's message gives it (`created_at`), the clock his reply's moment is read by
+too. The question Lem sent is its message, with no key, so that his pick on any block of it
+that the reply sent can be the decision's `--chose`. A whole sentence of the note on his answer
+counts as a pick here, as it proves the decision (`word_reply.note_of`, `Act.note_proves`).
+When the reply sent answers on the messages of two asks, the ask is the one whose answers pick
+`--chose`. The reply proves nothing when no ask of the task reached his Inbox, when it answers
+no ask's message (a reply to Lem's merge question, or one in another task's thread), or when
+two asks it answers both pick `--chose`.
 """
 
 from typing import TYPE_CHECKING

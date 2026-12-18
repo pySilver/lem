@@ -1,14 +1,14 @@
-"""The owner's drop of a feature (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The drop"):
-each of its parts that has not ended first, each through `drop.dropped` under its own step lock,
-then the feature. As for any drop, each open pull request stays open and each branch keeps its
-commits. The line for the owner names each open pull request and the one command that deletes
-the feature's branch on origin, which Lem never runs (`model/task/feature_drop.py`). The ticket's
-"drop" runs as for any dropped task, and the ticket stays open.
+"""The owner's drop of a feature: each of its parts that has not ended first, each through
+`drop.dropped` under its own step lock, then the feature. As for any drop, each open pull
+request stays open and each branch keeps its commits. The line for the owner names each open
+pull request and the one command that deletes the feature's branch on origin, which Lem never
+runs (`model/task/feature_drop.py`). The ticket's "drop" runs as for any dropped task, and the
+ticket stays open.
 
 A feature that the forge merged meanwhile is refused before any part is dropped. A part's drop
-that is refused stops the feature's: the parts dropped stay dropped, the refusal names them, the
-feature that is not dropped and the drop run again, which goes on from there. A task with no
-parts is dropped by `drop.dropped` alone.
+that is refused stops the feature's: the parts dropped stay dropped, the refusal names them,
+the feature that is not dropped and the drop run again, which goes on from there. A task with
+no parts is dropped by `drop.dropped` alone.
 """
 
 from typing import TYPE_CHECKING

@@ -1,18 +1,18 @@
-"""What `lem land read SLUG` gives the review agent when it needs one: the review that is due,
-its floor and why, the facts of the change, the reviews before it, and its inputs, with
-nothing of the builder's reasoning. The brief is published as
-`reviews/read-N-DIGEST.json` in the task's folder, N being the attempt, and the agent reads it as
-`prompts/review.md` says; a feature's brief holds what its review reads beside it, which
-`prompts/feature-review.md` says (`review_feature.py`). The base's backlog items and those of
-other open tasks' branches go beside it, in `reviews/lists-DIGEST.json`, which the brief names:
-the agent reads the brief whole, and it needs these lists only for the `open` of a should or of a
-defect outside the change (`prompts/review.md`, step 5); 65 briefs held 2,620,491 characters of
-them (four-token-cuts-with-no-trial, `token-report/report.md`, 2026-12-11). Each line the change
+"""What `lem land read SLUG` gives the review agent when it needs one: the review that is due, its
+floor and why, the facts of the change, the reviews before it, and its inputs, with nothing of
+the builder's reasoning. The brief is published as `reviews/read-N-DIGEST.json` in the task's
+folder, N being the attempt, and the agent reads it as `prompts/review.md` says; a feature's
+brief holds what its review reads beside it, which `prompts/feature-review.md` says
+(`review_feature.py`). The base's backlog items and those of other open tasks' branches go
+beside it, in `reviews/lists-DIGEST.json`, which the brief names: the agent reads the brief
+whole, and it needs these lists only for the `open` of a should or of a defect outside the
+change (`prompts/review.md`, step 5); 65 briefs held 2,620,491 characters of them
+(four-token-cuts-with-no-trial, `token-report/report.md`, 2026-12-11). Each line the change
 removes, by file, goes beside it too, in `reviews/removed-DIGEST.json`, which the brief names:
 the 466 removed rows of one change are some thousands of lines (unmeasured estimate), and the
-brief stays its size (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule D). One
-function writes every file beside a brief (`beside`), for the review's brief and for the early
-read's (`early_brief.py`), so that the path either names is a file that is there.
+brief stays its size. One function writes every file beside a brief (`beside`), for the
+review's brief and for the early read's (`early_brief.py`), so that the path either names is a
+file that is there.
 """
 
 from typing import TYPE_CHECKING
@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 
 
 # How many changed lines one reader takes as one piece; a larger change is read task by task,
-# in the plan's own cuts. A guess (2026-11-15), not a measurement (`READ_AT` on `main`).
+# in the plan's own cuts. A guess, not a measurement (`READ_AT` on `main`).
 READ_AT = 800
 RANGE_DIFF = "git range-diff {0}..{1} {2}..{3}"
 # The characters of the digest that names a published brief.
@@ -69,22 +69,11 @@ class Lists(Frozen, frozen=True, kw_only=True):
 
 
 class Inputs(Frozen, frozen=True, kw_only=True):
-    """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
-    request, the plan or the criterion's file, the range and the worktree, the topics, the
-    items the branch adds, the lines of the report's `## Seen, not filed` that carry `under:`
-    (`seen`: a defect a builder or the polish pass saw and gave no item), the path of the file
-    of the base's items and of those other open tasks' branches add (`lists`, null when both
-    are empty), each path the change deleted or moved (`gone`), the path of the file of each
-    line the change removes, by file (`removed`, null when it removes none), each block of a
-    repair's list in the messages of the range's commits, oldest first, with its commit
-    (`repairs`, `model/landing/repair_list.py`), which the round checks place by place, the
-    review tool's folder, the load the owner approved (`load_part.py`), read as a criterion,
-    and each test of the proof on record with the files laid over the base that the branch
-    changed (`review_proof.py`).
-    The file of `removed` lists each removed line of every file, a deleted file whole and a file
-    git diffs as binary by its path with no lines, from git alone with no pattern of paths; the
-    reviewer still tells which of them are tests and judges each one, as it finds each other
-    lowered bar in the diff (`prompts/review.md`, step 7)."""
+    """The facts of the change and its proof for the reviewer. `lists` and `removed` point to
+    separate files so the brief need not carry them. Git gives every removed line, a deleted
+    file whole and a binary file by path. The reviewer judges which were tests and checks each
+    repair place by place.
+    """
 
     ask: str
     request: str | None = None
@@ -106,14 +95,10 @@ class Inputs(Frozen, frozen=True, kw_only=True):
 
 
 class Brief(Frozen, frozen=True, kw_only=True):
-    """The review that is due: its attempt and round, the tip it reads, its floor and why, the
-    kinds, each reason the request is careful, the track, the plan's tasks, the change's lines
-    and whether it is read in parts, a conflict's resolution, the moment of the later run of the
-    criteria's tests whose output a short read reads (`later_run`, after a run on the same tip
-    or the checked tip failed; `prompts/review.md`, step 1), the reviews before it, the inputs,
-    where the record goes, for a feature what its review reads beside them, and on the fast
-    track the early read it takes (`early`: its answer, its run, and that run's tip and base,
-    `review_early.py`), null when none counts, which the JSON keeps."""
+    """The review due for this tip and round, with its floor, reasons and inputs. `later_run`
+    names the evidence a short read needs after a failed run. Keep `early` in the JSON even
+    when no fast track read counts (`review_early.py`).
+    """
 
     task: str
     attempt: int

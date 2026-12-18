@@ -1,15 +1,15 @@
 """The write of an ask before its send: its file stored once in the task's folder with its
-pictures, and the ask on record with its digest, its idempotency key and its place, one ask at a
-time for the task, so two asks never take one id
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
+pictures, and the ask on record with its digest, its idempotency key and its place, one ask at
+a time for the task, so two asks never take one id.
 
-The place is read in that write, from the record it changes (`model/asks/placed.py`): a line of a
-talk waits in the session, and any other ask, a talk's page too, in the Inbox. An ask that names
-an explainer is a page (`model/asks/kind.py`, `asked_kind`), and its stored file holds the
-explainer's line under its title with the link of the place the same rule gives (`explained.py`,
-`ask_shown`). The words of each part of the ask are counted
-on that text, with each chart out of its fold as `stored.py` writes it, before anything is written
-(`checked.py`, `within`)."""
+The place is read in that write, from the record it changes (`model/asks/placed.py`): a line of
+a talk waits in the session, and any other ask, a talk's page too, in the Inbox. An ask that
+names an explainer is a page (`model/asks/kind.py`, `asked_kind`), and its stored file holds
+the explainer's line under its title with the link of the place the same rule gives
+(`explained.py`, `ask_shown`). The words of each part of the ask are counted on that text, with
+each chart out of its fold as `stored.py` writes it, before anything is written (`checked.py`,
+`within`).
+"""
 
 from dataclasses import dataclass
 from functools import partial

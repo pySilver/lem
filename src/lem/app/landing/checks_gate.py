@@ -1,27 +1,17 @@
-"""The gate before a counted test run: the first command of a landing's checks, the polish pass's
-check of the criteria when the criteria name a test, a sync's checks, and the command of
-`lem fence` or `lem serial`.
+"""A run waits until it is first of its kind in the machine's one line of the runs that wait
+(`model/landing/checks_line.py`) and a place of its kind is free (`load.slots` for the
+landings, and as many again for the test runs), of any repository: its place and its turn alone
+decide, and the machine's load decides no start, nor does the moment the last landing started.
+A test run never waits behind a landing at the gate. A run takes its place (`checks_place.py`)
+and holds it until the run ends (`freed`), except while it lends the place during a wait for
+the serial lock (`checks_lend.py`); a take that finds the count full again, since a lend ended
+after the look, leaves the run waiting for a place.
 
-A run waits until it is first of its kind in the machine's one line of the runs that wait
-(`model/landing/checks_line.py`) and a place of its kind is free (`load.slots` for the landings,
-and as many again for the test runs), of any repository: its place and its turn alone decide,
-and the machine's load decides no start, nor does the moment the last landing started. A test
-run never waits behind a landing at the gate. A run takes its place (`checks_place.py`) and holds
-it until the run ends (`freed`), except while it lends the place during a wait for the serial
-lock (`checks_lend.py`); a take that finds the count full again, since a lend ended after the
-look, leaves the run waiting for a place. It is in the line from its first look to its start, by
-its own locked file (`checks_queue.py`), and leaves it in a `finally` when its wait ends in any
-other way. A run that waits pauses up to `LOOK` seconds after a look, in steps of `TICK`, and
-looks again at the first step after which a sign of its kind changed (`checks_signs.py`): a
-place of its kind can have freed, or a run before it can have left the line; so it starts within
-about a second of the free, and within `LOOK` seconds when it misses it. The count is read again
-at each look, so that a run that waits takes the developer's new count, or starts at once when
-he set it to 0. A run inside a run that holds a place neither waits nor takes one. Each change of
-why it waits, and each five minutes of the same, is told to the gate's teller
-(`checks_tellers.py`): a landing's checks (`landing`) tell the task's journal, with the load at
-that look, which the wait records and which decides nothing; a test run of a task's agent, and
-the run of `lem criteria red`, is a `Gate` with `test` and the teller `checks_tellers.Spoken`, and
-tells its agent on standard error.
+Keep a locked file in the line until start or exit (`checks_queue.py`). Look again after `LOOK`
+or sooner on a sign of this kind (`checks_signs.py`). The count is read again at each look, so
+that a run that waits takes the developer's new count, or starts at once when he set it to 0. A
+run inside a run that holds a place neither waits nor takes one. Report a changed reason or
+five minutes of the same to the journal or agent (`checks_tellers.py`).
 """
 
 import contextlib
@@ -49,7 +39,7 @@ if TYPE_CHECKING:
 
 # The longest pause of a run that waits between two looks, its step, after which it reads the
 # signs of its kind, and after how long the same wait is told again, in seconds. The step is a
-# guess (the plan of test-run-starts-when-place-frees, 2026-12-12): it leaves 0.75 s of a second
+# guess: it leaves 0.75 s of a second
 # for the look and for the looks of the runs before it.
 LOOK = 15.0
 TICK = 0.25

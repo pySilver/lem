@@ -1,23 +1,12 @@
 """The move of a talk's open questions in the session (its lines and its criteria; a talk's page
 waits in the Inbox already) to the task's thread in the owner's Inbox while he is away from the
 Mac: one moved ask for the task, kept on record before its send, settled by its receipt
-(`model/asks/moved.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, and
-its decision "A move is a moved ask").
-
-A move is two writes of the task's record, each under the task's lock, with the send between
-them. The freeze (`frozen`) writes the moved ask's text once into the task's folder, as `lem ask
-put` stores an ask, with its digest and its own idempotency key, under the task's lock of asks, so
-that no ask of the session takes its id; it attaches each explainer of the asks it carries, with
-the approved version of the mockup beside it (`Ask.mockup`), and, when it carries the criteria's
-question, the copy of the criteria, and is bound to the criteria's wait. It changes nothing else.
-The send (`sent`) sends that stored text with that key, as Lem's server, and its receipt's write
-moves the questions (`model/asks/moved_receipt.py`); so does every later send of it, by the
-server, by `lem ask show`, or again after a failure, so a send whose receipt was lost returns the
-first message. A task with a moved ask that still waits gets no
-second one.
-
-A moved ask the Inbox has not taken is withdrawn unsent (`withdrawn_unsent`) when no question it
-carries still waits, or when the owner is back at the Mac: its questions never left the session.
+(`model/asks/moved.py`). A move is two writes of the task's record, each under the task's lock,
+with the send between them. Freeze the stored text with its digest and idempotency key before
+the send. Only the receipt moves the questions (`model/asks/moved_receipt.py`), even on a
+retry. A task with a moved ask that still waits gets no second one. A moved ask the Inbox has
+not taken is withdrawn unsent (`withdrawn_unsent`) when no question it carries still waits, or
+when the owner is back at the Mac: its questions never left the session.
 """
 
 from functools import partial
@@ -142,13 +131,11 @@ def stored_and_kept(where: Where, text: str, ask: Ask) -> Ask | None:
 
 
 def frozen(where: Where, now: Moment, space: str | None = None) -> Ask | None:
-    """The task's moved ask that waits, or one frozen now of the open questions of its session,
-    on record with its stored text before any send; None when no question waits in the
-    session. `space` is the workspace's address on the owner's tailnet, which the link of an
-    explainer names, None while no such address is known (the page's path stands alone). The
-    moved ask's moment is Lem's clock after the read of the task, never before `now`: a hold
-    the read found was put before it, so its receipt knows the hold it carries
-    (`moved.hold_carried`), whatever time the board server's pass took before this task."""
+    """Keep the moved ask that waits or freeze the session's open questions before any send.
+    Return None if none wait. Link the explainer through `space` when known. Date the ask after
+    the read and no earlier than `now` so the receipt covers the hold we saw
+    (`moved.hold_carried`).
+    """
     folder = places.task_folder(*where)
     with locks.held(folder / recorded.LOCK):
         task = tasks.read(*where).task

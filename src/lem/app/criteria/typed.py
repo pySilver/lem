@@ -5,8 +5,7 @@ criterion (`criteria.cmd_typed` and `cmd_unchanged` on `main`).
 His typed No is the answer to the wait that stands before the session writes a word of the new
 text; an answer of the board that came first refuses it, and says which. In the same write each
 criteria's ask of that wait is answered, as with `--question` (`answer_asks.with_asks`), so its
-page that runs closes; then what those asks owe runs
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 2). After his No whose note is a
+page that runs closes; then what those asks owe runs. After his No whose note is a
 direction or a question, the same `criteria.md` waits for his yes again under a new question,
 since his No refuses every yes to the one he answered.
 """

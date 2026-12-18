@@ -1,10 +1,9 @@
-"""The lines of the pull request's first lines that place a task among a feature's parts
-(`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 2; criteria 3 and 6): for a part, the
-feature's branch it merges into, its place among the parts and the other parts with their status
-(`model/task/feature_parts.py`, `part_said`); for a task whose plan has more than seven tasks and
-no parts, why it stays one pull request, from the decision the lead logs with `--what "the
-split"` (`stages/plan.md`), read from the task's decisions (`model/task/split_word.py`) and
-from no key of its own.
+"""The lines of the pull request's first lines that place a task among a feature's parts: for a
+part, the feature's branch it merges into, its place among the parts and the other parts with
+their status (`model/task/feature_parts.py`, `part_said`); for a task whose plan has more than
+seven tasks and no parts, why it stays one pull request, from the decision the lead logs with
+`--what "the split"` (`stages/plan.md`), read from the task's decisions
+(`model/task/split_word.py`) and from no key of its own.
 """
 
 from typing import TYPE_CHECKING

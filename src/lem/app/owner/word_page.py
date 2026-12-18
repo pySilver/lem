@@ -1,21 +1,15 @@
 """The page's proof of the owner's word: his answer on Lem's page of the criteria, which `lem ask
-page` read in Lem's own process and kept on that page (`Page.said`)
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3: "A page's answer
-is proof only when Lem read it in its own process"; criteria 8 and 9, decisions 39 and 40).
+page` read in Lem's own process and kept on that page (`Page.said`). The page is the newest
+page of the newest ask bound to the criteria's wait that ended with his answer
+(`app/owner/asked.py`), and it must have ended after that ask reached him. His yes takes his
+pick of Yes on it, or his Approve with no pick; his No takes the note of `--words` as one whole
+sentence of a note he wrote on it, by the sentence rule of the typed proof
+(`model/owner/sentences.py`). The page's own files (`answer.json`) are never read: only what
+Lem wrote on the task's record, which no edit tool of a task's session may change.
 
-The page is the newest page of the newest ask bound to the criteria's wait that ended with his
-answer (`app/owner/asked.py`), and it must have ended after that ask reached him. His yes takes
-his pick of Yes on it, or his Approve with no pick; his No takes the note of `--words` as one
-whole sentence of a note he wrote on it, by the sentence rule of the typed proof
-(`model/owner/sentences.py`). The page's own files (`answer.json`) are never read: only what Lem
-wrote on the task's record, which no edit tool of a task's session may change (criterion 12.3).
-
-His answer to a question of a talk on Lem's page takes the same proof for his own words, which
-Lem could not take as an answer by itself and left for the session (decision 42): the words that
-`lem ask page` kept on the question (`Question.page_words`). Their moment is not compared with
-the ask's: Lem keeps them only from a page that showed the question, which opens after its ask,
-or from one whose questions the move of its ask to the Inbox carried, whose moved ask reached
-him later than the page.
+His answer to a question of a talk on Lem's page takes the same proof for his own words,
+which Lem could not take as an answer by itself and left for the session: the words that `lem
+ask page` kept on the question (`Question.page_words`).
 """
 
 from typing import TYPE_CHECKING

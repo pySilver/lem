@@ -1,28 +1,14 @@
 """The signs that a place of one kind of run can have freed, or that a run's turn can have come,
 which a run that waits at the gate reads in the pause between two looks (`checks_gate.py`), so
-that it looks again at once rather than at the end of the pause.
+that it looks again at once rather than at the end of the pause. A run notes the signs of its
+kind under the same hold of `load.lock` as its look, before the look reads the line and the
+places, so that a free during the look or between the look and the pause is not missed
+(`noted`); then, after each step of the pause, it reads whether one changed since
+(`Signs.changed`). Watch for log entries or truncation, a dead holder of a place or lend, or an
+earlier run that left the line or died. New arrivals say nothing.
 
-A run notes the signs of its kind under the same hold of `load.lock` as its look, before the
-look reads the line and the places, so that a free during the look or between the look and the
-pause is not missed (`noted`); then, after each step of the pause, it reads whether one changed
-since (`Signs.changed`). A sign of a kind (the test runs', or the landings') is one of these:
-
-- a new line of `places.log` of that kind (a take, a free, a lend or its return), or a log that
-  got shorter;
-- a place file of that kind, or a lend file of its places, whose process, as the file names it,
-  no longer runs: a holder that a `kill -9` ended writes no line, and a run of the release
-  before ends by the same read;
-- a run of that kind in the line (`load.line/PID.json`) that was there at the note and left
-  it, or whose process no longer runs.
-
-A run that joins the line is no sign. The signs are read with no lock at all, neither
-`load.lock` nor a try of the `flock` of a place, a lend or a line file: a try by a waiting run
-makes the file read as held to a look of either release at that moment, and with one place
-the take of that look then finds no free file and faults (`checks_place.taken`). They are plain
-reads of files and of processes. A line of the log is read once it is whole, at the next step.
-A file in the middle of its write (an empty place file, a line file that does not decode) is read
-as it is: a sign it hides is missed, and the run looks again at the end of its pause, as it would
-with no signs; the look decides every start, and a sign only ends the pause early.
+Read without locks: even a try can make the last free place appear held. A partial write may
+hide a sign until the next look. Only the look starts a run.
 """
 
 import contextlib

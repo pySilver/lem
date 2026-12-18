@@ -1,5 +1,4 @@
-"""The command's environment, sent to the round's runner in the overlay over a named pipe
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2, and the plan's decision 9).
+"""The command's environment, sent to the round's runner in the overlay over a named pipe.
 
 agterm starts the overlay's program with agterm's own environment, whose `PATH` finds none of
 `revmux`, `claude` and `codex`, and which holds none of the shell's names of keys and gateways
@@ -7,10 +6,10 @@ agterm starts the overlay's program with agterm's own environment, whose `PATH` 
 record of names and values, over a pipe (`os.mkfifo`, mode 0600, in a new private folder of
 `tempfile`): a pipe holds no data on disk, and a value on a command line shows in the process
 list, so no value is in a file or an argument. The command writes it once the runner's claim is
-there, and its open waits no longer than its bound; the runner reads it right after its claim, as
-long. Both open without blocking, so neither side waits past its bound for the other: a runner
-that reads no whole record in time writes a failed round with its own words, and the command,
-which removes the pipe and its folder once it wrote or gave up, waits on for that end.
+there, and its open waits no longer than its bound; the runner reads it right after its claim,
+as long. Both open without blocking, so neither side waits past its bound for the other: a
+runner that reads no whole record in time writes a failed round with its own words, and the
+command, which removes the pipe and its folder once it wrote or gave up, waits on for that end.
 """
 
 import contextlib

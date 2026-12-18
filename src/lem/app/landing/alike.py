@@ -4,8 +4,7 @@ defect as a finding (`land.cmd_alike` on `main`). The fast track's builder runs 
 files an item by hand (`prompts/small.md`, step 7).
 
 An item of another branch carries the task that adds it (`task`) and its whole text (`text`), so
-that the agent reads the item it judges from here and never from that task's branch or worktree
-(`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, criteria 5 and 6).
+that the agent reads the item it judges from here and never from that task's branch or worktree.
 
 It reads the worktree and asks Jev (`app/landing/alike_shelf.py`); it takes no lock and writes
 nothing, so a builder runs it while the task's session waits. With Jev not asked, it lists every

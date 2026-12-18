@@ -1,22 +1,17 @@
-"""`lem session close`: put the close of a task's session on record, then close it.
-
-Never a session the owner has selected: refused, or with `when_unselected` waited for until he has
-left it. Never a session the terminal gives no selected mark for: refused, before any record
-(`seen.Unmarked`). With a session named, only one that Lem opened for the task, an older one too,
-since a handoff closes the one before it. The record comes first, since a session that closes
-itself ends with this command; a session the terminal no longer has is put on record as closed and
-given as not closed by Lem. A close that waits ends with no close and no record when the session is
-woken while it waits (a queued task's `lem: SLUG queue`): it has work again, and the close of its
+"""`lem session close`: put the close of a task's session on record, then close it. Never a
+session the owner has selected: refused, or with `when_unselected` waited for until he has left
+it. Never a session the terminal gives no selected mark for: refused, before any record
+(`seen.Unmarked`). The record comes first, since a session that closes itself ends with this
+command; a session the terminal no longer has is put on record as closed and given as not
+closed by Lem. A close that waits ends with no close and no record when the session is woken
+while it waits (a queued task's `lem: SLUG queue`): it has work again, and the close of its
 next change of phase or of its end is the one that closes it. A close for a handoff is refused,
-before any record, while no session of the task opened after the one it closes and the task does
-not wait in the queue: a refused `lem session next` would leave the task with nobody on it
-(`taken_on.py`).
-
-The owner's own session, which a here open (`acts.HERE`) took for a task's shape, is never closed
-and never waited for: its close is put on record at once, whatever its `why` and
-`when_unselected`, the terminal keeps it, the outcome says it stays (`kept`), and the file of Lem's
-home that let the hooks look for the task (`here/AGTERM_SESSION_ID`) goes. From then on it carries
-the task no more (`log.carrier`).
+before any record, while no session of the task opened after the one it closes and the task
+does not wait in the queue: a refused `lem session next` would leave the task with nobody on it
+(`taken_on.py`). The owner's own session, which a here open (`acts.HERE`) took for a task's
+shape, is never closed and never waited for: its close is put on record at once, whatever its
+`why` and `when_unselected`, the terminal keeps it, the outcome says it stays (`kept`), and the
+file of Lem's home that let the hooks look for the task (`here/AGTERM_SESSION_ID`) goes.
 """
 
 from typing import TYPE_CHECKING, Literal

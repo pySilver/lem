@@ -1,29 +1,15 @@
 """`lem land repair`: the owner's repair at the merge call, the act in his name
-(`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 2;
-`model/landing/owner_repair.py` holds its rules).
-
-`lem land repair SLUG --tip TIP --typed SENTENCE|--reply ID` takes his answer Repair to the merge
-call on the proposed tip TIP, with the proof of his word, read under the step lock on the record
-read again: his reply that picks Repair on the merge question of TIP, or a sentence he typed after
-Lem put that merge to him. Its moment is the newest of the proposal or a later refusal or merge
-call (`owner_proof.merge_since`), the merge agent's newest settled read of TIP, and the end of his
-newest repair of TIP, so that a word from before the call, or the word a repair already took,
-proves nothing: one word starts one builder. What to repair is his own words, which the proof
-gives (`word.heard_words`), never an option of the command: the note on his Repair, or the whole
-message that holds his typed sentence.
-
-It is taken beside the due step (`merge_step.Hooks.admits`) while his merge of TIP is his: the due
-step is his merge, or the wait behind the front of the merge line; and while his repair of TIP
-waits for his words, when his answer to the question of what to repair (`--reply` on that
-question, `asked_for.repair_put`) or a sentence he typed gives them. A hold of a step or a release
-comes first, and is no such step, so the repair waits for it (decision 11 of the task).
-
-The write of his repair with his words starts the span of its builder in the same write, and names
-next one builder with the job "the owner's repair at the merge" and the merge agent's review. A
-Repair with no words of his starts no builder: the question of what to repair waits in his Inbox
-thread. When the builder replies with a commit, the tip moved, and `lem land next` names the new
-round, which the session starts before it ends the span. With no commit, `lem land repair SLUG
---none "REASON"` ends the repair with the builder's reason and the span in one write
+(`model/landing/owner_repair.py`). Its moment is the newest of the proposal or a later refusal
+or merge call (`owner_proof.merge_since`), the merge agent's newest settled read of TIP, and
+the end of his newest repair of TIP, so that a word from before the call, or the word a repair
+already took, proves nothing: one word starts one builder. What to repair is his own words,
+which the proof gives (`word.heard_words`), never an option of the command: the note on his
+Repair, or the whole message that holds his typed sentence. A hold of a step or a release comes
+first, so the repair waits for it. Start the builder's span with the
+repair in one write. Without words to act on, ask in the Inbox and start no builder. When the
+builder replies with a commit, the tip moved, and `lem land next` names the new round, which
+the session starts before it ends the span. With no commit, `lem land repair SLUG --none
+"REASON"` ends the repair with the builder's reason and the span in one write
 (`owner_repair_end.py`): the hold of the tip ends, and its merge is his again.
 """
 
@@ -128,7 +114,8 @@ def his_merge(context: Context, due: Due) -> bool:
     """Whether his repair is taken beside the due step `due`: while his repair of the
     proposed tip waits for his words, `due` is its wait; with no repair of it that runs, his
     merge of the proposed tip is his (`merge.lined`), and `due` is that merge or the wait
-    behind the front of the merge line (decision 11 of the task)."""
+    behind the front of the merge line.
+    """
     record, world = context.record, context.world
     found = rules.running(record.landing or Landing())
     if found is not None:

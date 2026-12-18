@@ -1,8 +1,7 @@
 """What a page of an ask at the Mac needs, bound for the command's environment: Plannotator, the
 terminal, the agterm session the command runs in, which is the task's session the page is shown
 over, the system's temporary folder, which the Stop hook reads too, and the pause between two
-looks of a thread's page (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the
-Mac").
+looks of a thread's page.
 
 A command that runs in no agterm session shows no page: the session says the questions of an
 ask of Lem 0.4.27 in its terminal instead, and takes the owner's words with `lem ask took

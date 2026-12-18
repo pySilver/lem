@@ -1,22 +1,10 @@
-"""`lem land explainer`: the explainer page of a pull request (`model/landing/explainer.py`).
+"""`lem land explainer` names the page builder or records its end. While the landing prepares, use
+the worktree tip and the round (`explainer_round.py`, `explainer_end.py`).
 
-    lem land explainer SLUG
-    lem land explainer SLUG --tip TIP --round N --made --page HTML --markdown MD --picture PNG
-    lem land explainer SLUG --tip TIP --round N --missing WHY
-    lem land explainer SLUG --tip TIP --made --page HTML --markdown MD
-    lem land explainer SLUG --tip TIP --missing WHY
-
-While the landing prepares, it is the step `explainer` of the proposal of the worktree's tip
-(`explainer_round.py`, `explainer_end.py`, chosen by `explainer_run.py`). On a pull request that
-is open, the old form: with the task's slug alone,
-it names the builder that makes the page of the tip of the newest read that calls the owner, or
-says why no page is owed: no read calls him, the skill is not where Claude Code reads it, or the
-page of that tip is made or given up; this is the page of a pull request that Lem 0.4.26 opened,
-before a page came with each proposal. With `--tip`, it writes the builder's end beside the page,
-with the landing's round, and refuses a tip that is not the tip of the newest read that calls him,
-so a builder of an earlier tip never writes for a later one. `--made` folds the Markdown version
-into the page and writes the page whole (`explainer_made.py`) before the end that says it is made.
-The old form takes no step lock and changes no record of the task.
+For an open pull request that lacks a proposal page, use the newest read that calls the owner.
+Refuse another tip so a stale builder cannot write for a later one. `--made` folds the Markdown
+into the page and writes it whole before the end (`explainer_made.py`). This form takes no step
+lock and changes no task record.
 """
 
 from typing import TYPE_CHECKING

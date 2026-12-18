@@ -1,19 +1,12 @@
-"""What the pull request's text says of the board server's run at the front of the merge line
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3, "What GitHub
-shows"), in the head of its body, which both the body sent to GitHub and the details print
-(`pr_text.head`):
+"""The pull request's head says what the board server did at the front of the merge line
+(`pr_text.head`).
 
-- `rebased`: in a proposal of the server's run (`front_round.running`: a round its start opened,
-  with no stop line of the run after that start), the line that Lem rebased the request from the
-  base of the proposal before (`Landing.proposed.base`, still the proposal before when the text
-  is written) onto the base its checks ran on now (`Proposed.base`), with the same change as the
-  commit the owner approved or the merge agent cleared; the results below it show the checks of
-  that run;
-- `served`: whether Lem's server merges the proposal with no new read and no question, which
-  `pr_results.owner_does` says: the owner's merge stands after it (`Proposed.owner_merge`), or
-  the merge agent's read carried with the verdict merge and the merge goes to the merge agent
-  (`Proposed.who_acts`; `carry.latest` carries a call too, which this does not take), as the
-  judgment of the run's proposal reads it (`front_judge.keeps`).
+`rebased` names both bases while the server's round runs. The change the owner approved or the
+merge agent cleared is the same. The results show the checks on the new base.
+
+`served` says whether the server merges without a new read or question. The owner's merge must
+stand or the merge agent's verdict must carry as a merge. `carry.latest` can carry a call too,
+which does not suffice (`front_judge.keeps`).
 """
 
 from types import MappingProxyType

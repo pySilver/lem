@@ -1,12 +1,13 @@
-"""The base a task starts from and lands on, for every reader before and after its landing's
-first round (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The base of a task").
+"""The base a task starts from and lands on, for every reader before and after its landing's first
+round.
 
-Once a round started, the base is the one the landing recorded (`Started.base_ref`), so a change
-of the settings cannot move a task's pull request. Before it, a part of a feature starts from the
-feature's branch, and any other task from the settings' `branch.base`. A part is refused before
-any worktree or push when its feature's record does not read, when the feature ended, and when
-origin has no branch of the feature, also after a fetch (`model/task/part_of.py`). A part that
-ended takes its feature's branch whether the feature ended or not, so that its clean-up runs.
+Once a round started, the base is the one the landing recorded (`Started.base_ref`), so a
+change of the settings cannot move a task's pull request. Before it, a part of a feature starts
+from the feature's branch, and any other task from the settings' `branch.base`. A part is
+refused before any worktree or push when its feature's record does not read, when the feature
+ended, and when origin has no branch of the feature, also after a fetch
+(`model/task/part_of.py`). A part that ended takes its feature's branch whether the feature
+ended or not, so that its clean-up runs.
 """
 
 from typing import TYPE_CHECKING

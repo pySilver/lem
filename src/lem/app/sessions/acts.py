@@ -117,12 +117,10 @@ class Missed(Tagged, tag="missed", frozen=True, kw_only=True):
 
 
 class Tried(Tagged, tag="tried", frozen=True, kw_only=True):
-    """A try of the wake line `lem: SLUG limit` in the task's session, which waited for the plan
-    limit since the moment of its 429 (`limit`, None when that time did not read): written before
-    the line is sent, so that a send agterm refuses, or one held back while the line of an
-    earlier try still waits in the session's mailbox, is still a try on record. It is no work of
-    the session and no open (`app/sessions/limit_step.py`). The reader of Lem 0.4.29 skips a
-    line of this kind and reads every other line of the file."""
+    """Record a plan limit wake before the send, even if agterm refuses or earlier mail still
+    waits. Keep the time of the 429 when known. A try counts as neither work nor an open
+    (`app/sessions/limit_step.py`). Lem 0.4.29 skips this line.
+    """
 
     at: Moment
     session: str

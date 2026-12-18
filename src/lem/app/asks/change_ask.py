@@ -1,7 +1,6 @@
-"""The write of `lem decisions criterion SLUG ... --decision HELP`, HELP the owner's help on a
+"""The write of `lem decisions criterion SLUG... --decision HELP`, HELP the owner's help on a
 breaker: the change of the criterion and Lem's ask of his one Yes or No on it, in one write
-(`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 9 and decision 25;
-`model/asks/change_ask.py`).
+(`model/asks/change_ask.py`).
 
 The ask's file is stored first, under the task's lock of asks, so its number is the task's next
 one; then one write of the record holds the change and the ask, so a session that stops leaves
@@ -10,9 +9,9 @@ stored. The ask's place has its own rule (`model/asks/place.py`): the task's ses
 owner typed his help there, else the task's thread in his Inbox (`change_put.py` sends it). An
 ask that is a page, the change of a criterion with a chart on record or whose texts draw
 (`model/asks/change_ask.py`), asks his approval: it carries the explainer the session names,
-whose line its stored file holds under its title (`explained.py`), and it is refused without one
-before its file is stored (`model/asks/explaining.py`): its place is his help's, which no word
-read in the write moves.
+whose line its stored file holds under its title (`explained.py`), and it is refused without
+one before its file is stored (`model/asks/explaining.py`): its place is his help's, which no
+word read in the write moves.
 """
 
 from functools import partial

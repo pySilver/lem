@@ -1,21 +1,17 @@
 """`lem session open`: open the task's session for the phase its record gives, with no focus, or
-give the one that still carries it.
-
-Under the task's own lock (`session.lock` in its folder), so that a click and a duty of the board
-never open two. When the session that carries the task (`log.carrier`) still lives
-(`seen.Seen.carries`: listed, with an agent in the pane its open names, or opened under a minute
-ago), that one is given with `already`, and the owner's own session after its here shape never; a
-session whose agent ended leaves a shell, and the new one opens beside it. Otherwise the brief
-(`session.md`) is written, and the session opens in the main checkout, whose Claude Code setup
-(the plugin, the folder's trust, its settings) is the developer's: the agent works in the task's
-worktree by its path. Its seat is `seats.session`; the harness writes the launch line, with
-`--plugin-dir` where the project has no install of the plugin, and on a Mac that runs Lem's own
-build of `main` (`adapters/main_plugin.py`). The open is put on record at once:
-the session exists from then on. A queued task opens only once its turn came (`queued.behind`),
-but a feature for its sync: it takes in its base while it waits; and the hand-over under `update`
-of a session that carries its task (`queued.passes`). A task whose record this Lem
-cannot read gets its session from `opening_unread.py`. An open that Lem starts by itself waits
-while a task's session waits for the plan limit (`limit_hold.checked`, just before the launch).
+give the one that still carries it. Under the task's own lock (`session.lock` in its folder),
+so that a click and a duty of the board never open two. When the session that carries the task
+(`log.carrier`) still lives (`seen.Seen.carries`: listed, with an agent in the pane its open
+names, or opened under a minute ago), that one is given with `already`, and the owner's own
+session after its here shape never; a session whose agent ended leaves a shell, and the new one
+opens beside it. Otherwise the brief (`session.md`) is written, and the session opens in the
+main checkout, whose Claude Code setup (the plugin, the folder's trust, its settings) is the
+developer's: the agent works in the task's worktree by its path. A queued task opens only once
+its turn came (`queued.behind`), but a feature for its sync: it takes in its base while it
+waits; and the hand-over under `update` of a session that carries its task (`queued.passes`). A
+task whose record this Lem cannot read gets its session from `opening_unread.py`. An open that
+Lem starts by itself waits while a task's session waits for the plan limit
+(`limit_hold.checked`, just before the launch).
 """
 
 from typing import TYPE_CHECKING

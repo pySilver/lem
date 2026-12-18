@@ -24,12 +24,9 @@ if TYPE_CHECKING:
 
 
 def server_kept(context: Context, refusal: Refusal, asked: Asked) -> Refusal:
-    """The refusal of a merge the board's server asked for, before its evidence was read,
-    kept on the record as the merge keeps any refusal (`reconcile.kept`): the one place for
-    each early refusal of the server's merge of the proposed tip. Nothing is kept for a merge
-    asked another way, for a request of another tip than the proposed one (a request older
-    than the proposal, which says nothing of the tip now), or while a merge call is on record,
-    which its reconcile answers."""
+    """Keep an early refusal of the server's merge of the proposed tip (`reconcile.kept`). Another
+    tip says nothing of this proposal. Leave a call already on record to its reconcile.
+    """
     record = context.record
     landing = record.landing or Landing()
     proposed = landing.proposed

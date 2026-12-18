@@ -1,13 +1,12 @@
-"""One review round as `lem land round` runs it
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2): the round as the command names it,
-the words of revmux that the command builds from it, the round's end that its runner writes into
+"""One review round as `lem land round` runs it: the round as the command names it, the words of
+revmux that the command builds from it, the round's end that its runner writes into
 `OUTPUT.exit`, and the files beside `OUTPUT` that an attempt uses.
 
 The round's end passes between the command and the runner it started, two processes of one
-install, so it has no older form to read. It is written whole at once, a temporary file and then a
-rename, so that a reader never finds a part of it: `{"revmux": N}` with revmux's own exit after
-revmux ran, or `{"failed": WORDS}` when no exit of revmux exists (a file that did not open, a
-revmux that did not start, an environment the runner did not read whole).
+install, so it has no older form to read. It is written whole at once, a temporary file and
+then a rename, so that a reader never finds a part of it: `{"revmux": N}` with revmux's own
+exit after revmux ran, or `{"failed": WORDS}` when no exit of revmux exists (a file that did
+not open, a revmux that did not start, an environment the runner did not read whole).
 """
 
 import itertools

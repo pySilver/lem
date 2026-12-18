@@ -1,29 +1,11 @@
-"""The proof of the owner's word on a command in his name: does this proof hold for this act of
-this task, since this moment (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`,
-task 1; criteria 2 to 5, decisions 4, 5, 24, 28 and 30).
+"""Check the owner's word against the act, task, option and moment Lem put it to him (`Act`). A
+typed sentence comes from the session that runs the command (`word_typed.py`). An Inbox reply
+must answer the very question Lem sent for the act (`word_reply.py`). Find it by the board's
+record or the ask's receipt (`Given.put`).
 
-A command that acts in his name (his merge, his answer to the review's stop, his decision on a
-breaker, his yes or No to the criteria, his answer to a question of the talk, his repair at the
-merge call) gives one of two
-proofs, and the call names the act (`Act`): its task, its kind, the moment Lem put it to him, the
-option it carries out, and the act in a refusal's words.
-
-- `--typed SENTENCE`: one whole sentence of a message he typed in the Claude Code session that
-  runs the command (`word_typed.py`).
-- `--reply ID`: his reply in the task's thread of the Inbox that picks the act's option on the
-  question Lem sent for this very act (`word_reply.py`); the command line finds that question
-  (`Given.put`), from the board's record of the Inbox for a merge, the review's stop and a
-  breaker (`addons/inbox/asked_for.py`), and from the receipt of the ask for the criteria and a
-  talk's question.
-
-His yes or his No to the criteria takes a third proof, `--source page`: his answer on Lem's page
-of the criteria, which `lem ask page` read in Lem's own process and kept on the page
-(`word_page.py`; decisions 39 and 40).
-
-The check returns his word to keep (`records.owner_word.OwnerWord`), or refuses with what it
-searched; for his repair at the merge call, it gives his own words of what to repair beside it
-(`heard_words`). A call with no proof is refused with both proofs named, and the session asks him
-when it has neither (criterion 1).
+For the criteria `--source page` takes only the answer Lem's own process kept (`word_page.py`).
+Return the word to keep or refuse with what was searched. For a repair at the merge call give
+his words on what to repair too (`heard_words`).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -46,32 +28,16 @@ if TYPE_CHECKING:
 # The acts in his name: his merge, his answer to the review's stop, his decision on a breaker,
 # his yes or No to the criteria, his answer to a question of the talk, and his repair at the
 # merge call (`lem land repair`). Only a merge takes a standing word, typed in a session that
-# holds no task (criterion 5, decision 5): a repair takes its moment in every session.
+# holds no task: a repair takes its moment in every session.
 type Kind = Literal["merge", "stop", "breaker", "criteria", "question", "repair"]
 
 
 class Act(Frozen, frozen=True, kw_only=True):
-    """One act in the owner's name: its task, its kind, the moment Lem put it to him (the
-    proposal or a later refusal or intent of a merge, or his Repair of the proposed tip and its
-    end with no commit, the stop, the breaker, the newest ask),
-    the act in a refusal's words (`the merge of fix-the-login at 4f2a91c`), the option of
-    Lem's question that the act carries out (`Merge`; None where any answer of his is the
-    act's), whether a reply of his own words with no pick proves the session's reading of
-    them as that option (`reads`: his answer to a talk's question, which `ask-owner` lets the
-    session read from his words), and whether a whole sentence of the note on his answer
-    proves the option beside his picks (`note_proves`: only his decision on no breaker,
-    `lem decisions log --by owner`, whose act `decisions.owner_word.act_of` marks, so that his
-    Yes to the criteria with the note "One pull request" proves his decision on the split;
-    `docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 2), and whether the
-    act needs a session that holds its task (`held`: his yes or No to the criteria and his
-    answer to a question of the talk, which `asked` marks, and a decision of the interview that
-    `lem decisions log --task-session` marks; `docs/plans/2026-12-17-codex-here-interview.md`,
-    task 2), and the session that sent the ask his answer is to (`sender`, as
-    `app/sessions/identity.py` names it: `asked.question` puts the sender of the ask's receipt;
-    None for every other act, and for an ask Lem's server sent or that has no receipt). A
-    brainstorm's companion proves an answer only to an ask it sent itself
-    (`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join). The marks
-    are the call's own values, and no record keeps them."""
+    """The act to prove, with its task, moment and option. `reads` allows words without a pick.
+    `note_proves` admits a sentence of a note for a decision outside a breaker. `held` requires
+    the task's session. A brainstorm companion can prove an answer only to its own ask, by
+    `sender`.
+    """
 
     task: Slug
     kind: Kind
@@ -144,8 +110,8 @@ def heard_words(
 ) -> Heard:
     """The owner's word that `given` proves for `act`, as `heard` checks it, with his own
     words of what the act should do beside it (`Heard.words`): his repair at the merge call,
-    whose builder's job is his words and no agent's
-    (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 2)."""
+    whose builder's job is his words and no agent's.
+    """
     if given.reply is None or given.typed is not None or given.page is not None:
         found = heard(act, given, folder=folder, environ=environ, replies=replies)
         return Heard(

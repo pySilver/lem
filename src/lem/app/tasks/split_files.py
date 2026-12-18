@@ -1,15 +1,14 @@
-"""The feature's files each part's lead reads from its own folder (`prompts/lead.md`, step 2):
-the owner's directions, the scout's report and the investigation, copied by `lem task split`
-into each part's folder once the part's record is published, each one the part lacks
-(`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 1). Not before: a task folder that
-holds a file and no record is a task whose record does not read, which stops every command that
-reads all the tasks (`store/task_file.py`, `published`). A run again copies into every part of
-the split, so a run cut off between a publish and its copy leaves no part without them, and a
-file a part has of its own stays. The split returns, and its parts' sessions open, only after
-the copy.
+"""The feature's files each part's lead reads from its own folder (`prompts/lead.md`, step 2): the
+owner's directions, the scout's report and the investigation, copied by `lem task split` into
+each part's folder once the part's record is published, each one the part lacks. Not before: a
+task folder that holds a file and no record is a task whose record does not read, which stops
+every command that reads all the tasks (`store/task_file.py`, `published`). A run again copies
+into every part of the split, so a run cut off between a publish and its copy leaves no part
+without them, and a file a part has of its own stays. The split returns, and its parts'
+sessions open, only after the copy.
 
-The approved mockup that the line of the feature's `directions.md` names goes to each part beside
-it, under its own name (`model/task/mockups.py`): the part's lead builds to it.
+The approved mockup that the line of the feature's `directions.md` names goes to each part
+beside it, under its own name (`model/task/mockups.py`): the part's lead builds to it.
 
 The split's own file stays in the feature's folder as `criteria.md`, with the headings of its
 parts, the file the plan of the feature's end reads them from (`stages/feature.md`, "The end"):

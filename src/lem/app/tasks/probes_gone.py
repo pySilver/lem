@@ -1,32 +1,16 @@
-"""`lem probe remove`: each probe of a task goes, or the one named, only when the check
-finds it idle, through git and never by a removal of its folder.
-
-A probe is a detached worktree `SLUG.probe-N` beside the task's own under `.lem/worktrees/`
-(`probes.py`); a slug holds no dot, so the name is this task's alone and no task can have it.
-The removal reads no task record: it needs only the slug and the folder of the worktrees, so it
-works where this release cannot read the record.
-
-Each probe gets its own look over the processes (`probes_looked.py`) when its turn comes.
-A process can enter it while git removes another probe. It can still enter after the look
-reads that process and before git removes the probe.
-
-If the look finds a working folder or executable inside the probe, the probe stays.
-The refusal names each such process by its pid and program.
-A command whose own folder is inside a probe keeps that probe too. With nothing in it, `git
-worktree remove --force`, once: what a probe holds is scratch. A probe git does not remove (a
-locked one, an error) stays, named with git's words; no second force, no removal of its folder,
-and no `git worktree prune`, which acts on every worktree of the repository and drops the entry
-and the index of one on a volume that is not mounted (`adapters/git_cli_worktrees.py`). Each
-other probe is still tried, and the refusal names each that stays with its own fix by `--probe
-NAME`: no fix of this command names the whole task, since two builders of one task can each
-hold a probe. The refusal of a name that is no probe that stands (`no-probe`: a typo, or a
-probe removed already) holds it too: its fix sends the agent to the name `lem probe add`
-printed to it, and the removal of the whole task, with no `--probe`, stays the session's own
-step. A pane that handed the task over to another session removes no probe of it
+"""`lem probe remove`: each probe of a task goes, or the one named, only when the check finds it
+idle, through git and never by a removal of its folder. The removal reads no task record: it
+needs only the slug and the folder of the worktrees, so it works where this release cannot read
+the record. Check processes before each removal (`probes_looked.py`). A process can enter after
+the look. Keep a probe with a working folder or executable inside it and name the pid and
+program. With nothing in it, `git worktree remove --force`, once: what a probe holds is
+scratch. Each other probe is still tried, and the refusal names each that stays with its own
+fix by `--probe NAME`: no fix of this command names the whole task, since two builders of one
+task can each hold a probe. The refusal of a name that is no probe that stands (`no-probe`: a
+typo, or a probe removed already) holds it too: its fix sends the agent to the name `lem probe
+add` printed to it, and the removal of the whole task, with no `--probe`, stays the session's
+own step. A pane that handed the task over to another session removes no probe of it
 (`app/sessions/guarded.py`), since the probes may be the other session's.
-
-Git runs through the git adapter's own shell: the `Git` port has no forced removal of a
-worktree yet (a stand-in, as `app/landing/checks_git.py`).
 """
 
 import os

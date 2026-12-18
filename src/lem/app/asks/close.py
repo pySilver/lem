@@ -1,14 +1,13 @@
 """`lem ask close SLUG ID --why WHY`: an ask whose wait left another way (the task was dropped, a
-breaker replaced the question) withdrawn, with no answer of the owner
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One question, one record").
+breaker replaced the question) withdrawn, with no answer of the owner.
 
-Each question that still waits is marked withdrawn, in the same write as the withdrawal of those
-questions in the Inbox, with `No longer asked: WHY` as its message, and the stop of each page of
-the ask that runs; then those run. An ask of the Inbox that the Inbox has not taken yet keeps the
-withdrawal's words until its receipt, which puts it due (`model/asks/held.py`); a line or the
-criteria of a talk, which nothing sends, owe no withdrawal, and a talk's page in the Inbox
-(`Ask.at_mac`) owes it as any ask of the Inbox. A session at its start closes
-no ask before it read his replies with `lem ask show`.
+Each question that still waits is marked withdrawn, in the same write as the withdrawal of
+those questions in the Inbox, with `No longer asked: WHY` as its message, and the stop of each
+page of the ask that runs; then those run. An ask of the Inbox that the Inbox has not taken yet
+keeps the withdrawal's words until its receipt, which puts it due (`model/asks/held.py`); a
+line or the criteria of a talk, which nothing sends, owe no withdrawal, and a talk's page in
+the Inbox (`Ask.at_mac`) owes it as any ask of the Inbox. A session at its start closes no ask
+before it read his replies with `lem ask show`.
 """
 
 from functools import partial

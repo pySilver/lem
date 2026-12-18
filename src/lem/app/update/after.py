@@ -1,15 +1,14 @@
-"""What the update reads after a step that exited 0, before it calls the step done
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, question 4).
+"""What the update reads after a step that exited 0, before it calls the step done.
 
 An exit of 0 does not show that an install moved: `brew upgrade` fetches the tap only when its
-last fetch is 5 minutes old or more, and never with `HOMEBREW_NO_AUTO_UPDATE` set, and then says
-the old release is installed and exits 0 (`/opt/homebrew/Library/Homebrew/utils/auto-update.sh`,
-`auto-update`, read 2026-12-13). So after each install command the update reads that install's
-release again (the app's in `opt/lem` of the keg's prefix, a Claude install's in Claude Code's
-list, Codex's in its list), and a step that left it at another release than the target, older or
-newer, is failed with words. After the marketplace's update it reads the release the marketplace
-names (`market.py`): one that is not the target stops the update before any plugin changes. The
-marketplace commands of Codex use their exit alone.
+last fetch is 5 minutes old or more, and never with `HOMEBREW_NO_AUTO_UPDATE` set, and then
+reports the old release and exits 0 (`/opt/homebrew/Library/Homebrew/utils/auto-update.sh`,
+`auto-update`, read 2026-12-13). So after each install command the update reads
+that install's release again (the app's in `opt/lem` of the keg's prefix, a Claude install's in
+Claude Code's list, Codex's in its list), and a step that left it at another release than the
+target, older or newer, is failed with words. After the marketplace's update it reads the
+release the marketplace names (`market.py`): one that is not the target stops the update before
+any plugin changes. The marketplace commands of Codex use their exit alone.
 """
 
 from typing import TYPE_CHECKING

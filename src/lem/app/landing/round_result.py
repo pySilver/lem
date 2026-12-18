@@ -1,12 +1,11 @@
-"""The result of `lem land round`, read from the runner's record only
-(`docs/plans/2026-12-12-lem-shows-a-progress-bar.md`, task 2).
+"""The result of `lem land round`, read from the runner's record only.
 
 revmux's exit 0 or 1 is a round that ran: revmux exits 1 when a round reports findings
-(`review-tool.md`), and the findings are in `OUTPUT`. Any other exit of revmux, a record that says
-`failed`, a revmux not found (127), and a runner gone with no end, are a failed round, whose why
-names the exit, or the runner's words, and the last lines of `LOG` when revmux ran. Either way
-the result names how the round ran, and the line the review copies into `review-N.md` when the
-row showed no bar (`no_bar`) or the overlay stayed in sight (`shown`).
+(`review-tool.md`), and the findings are in `OUTPUT`. Any other exit of revmux, a record that
+says `failed`, a revmux not found (127), and a runner gone with no end, are a failed round,
+whose why names the exit, or the runner's words, and the last lines of `LOG` when revmux ran.
+Either way the result names how the round ran, and the line the review copies into
+`review-N.md` when the row showed no bar (`no_bar`) or the overlay stayed in sight (`shown`).
 """
 
 from dataclasses import dataclass

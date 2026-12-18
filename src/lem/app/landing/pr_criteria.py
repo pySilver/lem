@@ -1,8 +1,8 @@
-"""The request and the criteria in the proposal's details (`pr_text.details`,
-`main:land.pr_text`, `criteria_lines`, `change_line`, `issue_line`): the owner's words, the issue
-it came from, the track and why, each criterion with its case, what its tests gave and why the
-newest answered review took each test's failure on the base as its proof or not, and each change
-of a criterion during the build. The line of the issue is in the body of the pull request too
+"""The request and the criteria in the proposal's details (`pr_text.details`, `main:land.pr_text`,
+`criteria_lines`, `change_line`, `issue_line`): the owner's words, the issue it came from, the
+track and why, each criterion with its case, what its tests gave and why the newest answered
+review took each test's failure on the base as its proof or not, and each change of a criterion
+during the build. The line of the issue is in the body of the pull request too
 (`pr_text.issued`). The owner's merge page takes the same lines of the criteria
 (`explainer_given.py`).
 
@@ -10,9 +10,9 @@ A test "passes on the branch, fails on the base commit" only when the check saw 
 newest answered review said that its failure on the base shows the change's absence, the one
 judgment that gives no reason of `model/landing/green_proof.reason`; else its line says "no
 proof" with the review's why, or that no review judged it, in the words of that reason, so the
-criteria never read a test as proved that the same pull request lists as not green
-(`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, question 9 of its plan talk).
-Under that line stands the review's verdict on each run of the test, with its sentence of why."""
+criteria never read a test as proved that the same pull request lists as not green. Under that
+line stands the review's verdict on each run of the test, with its sentence of why.
+"""
 
 from typing import TYPE_CHECKING
 

@@ -1,22 +1,15 @@
 """The steps of a start again after the close of the old pull request, each done once, so that a
-run again after a cut does only what is not done
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`,
-"How it works", steps 7 to 10; criteria 3, 6 and 7, decision 13).
+run again after a cut does only what is not done. Each queued task whose `after` names the old
+task names the new one in its place, under its own lock, before the drop, so that no reader
+sees the old task dropped with no successor. A feature whose part goes on keeps its `after` as
+it is: its part rejoins it (`feature.rejoined`). Use the reserved branch. Drop the old task
+under its step lock and publish the new one with the owner's word as its first decision.
 
-7. Each queued task whose `after` names the old task names the new one in its place, under its own
-   lock, before the drop, so that no reader sees the old task dropped with no successor. A feature
-   whose part goes on keeps its `after` as it is: its part rejoins it (`feature.rejoined`).
-8. The new branch, which step 3 reserved at the intent's start, is taken (one there at that
-   commit already is the start again's own), the old task is dropped under the step lock the start
-   again holds, with the line `started again as NEW` (on a record the server's close-drop dropped
-   first, the line alone), and the new task is published with the owner's word as its first
-   decision.
-9. The old notes and `learned.md` go into the new task's folder, each only when it is not there,
-   so a run again never writes over a file of the new interview; each breaker's document goes
-   under the old task's slug (`OLD/breaker-N.md`), where the numbers of the new task's own
-   breakers, counted from its own decisions, never reach it; and the new worktree is made on the
-   reserved branch.
-10. The old worktree goes, then the old branch, only at the tip its tag holds.
+The old notes and `learned.md` go into the new task's folder, each only when it is not there,
+so a run again never writes over a file of the new interview; each breaker's document goes
+under the old task's slug (`OLD/breaker-N.md`), where the numbers of the new task's own
+breakers, counted from its own decisions, never reach it; and the new worktree is made on the
+reserved branch. The old worktree goes, then the old branch, only at the tip its tag holds.
 """
 
 from fnmatch import fnmatchcase

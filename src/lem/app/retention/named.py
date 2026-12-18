@@ -1,28 +1,14 @@
 """The proof that the kept documents of every task of one read name, by the task whose folder
-holds it: the paths of each folder that the cut keeps for a document of any task (the plan's
-decision "The proof is named across folders", 2026-12-13).
-
-A task's kept documents are its `report.md`, its `merge-review.md`, its investigation's report
-(`investigation.md`, and the path its record names) and the review the merge of a careful change
-followed (`record_files.followed_review`). Each is read before any folder of the run is cut or
-deleted, of every task whose record reads, ended or not, since an answer may cite another task's
-files. A document that is a link, lies outside its task's folder, or is not there names
-nothing; one that is there and does not read stops the run, so that no proof it names goes
-unread. An answer that a task writes after this read, and that names a file of a folder the
-same run cuts, finds that file gone: the gap the plan names (plan talk question 4).
-
-Each Markdown document a task keeps by its name or by its record (`permitted.kept_document`),
-`task.md`, `criteria.md`, its notes and its agents' reports too, names pictures that stay
-(`permitted.named_pictures`): a picture is the owner's evidence, and he names it in the request
-that `task.md` holds (review 2 of the task, should 1). So does each explainer page the task
-keeps, which shows a picture of `media/` by its path (`../../media/NAME.png`, or in its caption).
-The run reads those documents at the folder's top, in `reports/`, in `reviews/` and in
-`explainer/`.
-
-A task's `directions.md` names one path that stays, by its one line of the approved mockup
-(`model/task/mockups.py`): the version the owner called right, at the folder's top. As a kept
-document it names its pictures too; no other path of it stays, since it holds his words and no
-proof.
+holds it: the paths of each folder that the cut keeps for a document of any task. Each is read
+before any folder of the run is cut or deleted, of every task whose record reads, ended or not,
+since an answer may cite another task's files. A document that is a link, lies outside its
+task's folder, or is not there names nothing; one that is there and does not read stops the
+run, so that no proof it names goes unread. A later answer can cite a file this run already
+chose to cut. Keep pictures named by retained Markdown and explainer pages
+(`permitted.named_pictures`). A task's `directions.md` names one path that stays, by its one
+line of the approved mockup (`model/task/mockups.py`): the version the owner called right, at
+the folder's top. As a kept document it names its pictures too; no other path of it stays,
+since it holds his words and no proof.
 """
 
 from collections import defaultdict

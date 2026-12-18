@@ -1,16 +1,11 @@
 """A decision taken for the owner after the pull request opened, by Lem or by any level of the
-ladder but his, put into the fold "Decided without a person" of its text
-(`docs/plans/2026-12-07-explainer-at-each-approval.md`, task 5, question 11 of its plan talk; the
-levels but Lem's since decision 14 of
-`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, as the landing's repair climbs the
-ladder after the proposal): its line in place of the fold's own `none`, its first row, else before
-the fold's own `</details>`, its line alone, as the body of the proposal holds each decision
-(`pr_folds.lined`); its story stays in the record, where the merge agent reads it
-(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1). A `none` inside an
-earlier decision's story, which a body of an earlier release holds, stays, and a tag inside a
-code fence of the build's notes opens and closes no fold (`model/asks/fold_depths.py`). A text
-with no such fold, one that Lem 0.4.26 wrote, keeps the rule of the decisions' heading
-(`merge_picks.placed`).
+ladder but his, put into the fold "Decided without a person" of its text: its line in place of
+the fold's own `none`, its first row, else before the fold's own `</details>`, its line alone,
+as the body of the proposal holds each decision (`pr_folds.lined`); its story stays in the
+record, where the merge agent reads it. A `none` inside an earlier decision's story, which a
+body of an earlier release holds, stays, and a tag inside a code fence of the build's notes
+opens and closes no fold (`model/asks/fold_depths.py`). A text with no such fold, one that Lem
+0.4.26 wrote, keeps the rule of the decisions' heading (`merge_picks.placed`).
 """
 
 from typing import TYPE_CHECKING

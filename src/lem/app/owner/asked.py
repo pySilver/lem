@@ -1,17 +1,16 @@
-"""The act in the owner's name that an ask of Lem's put to him, for the proof of his word
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3; criteria 8 and 9,
-decision 25): his yes or his No to the criteria that wait for it, and his answer to a question of
-a talk.
+"""The act in the owner's name that an ask of Lem's put to him, for the proof of his word: his yes
+or his No to the criteria that wait for it, and his answer to a question of a talk.
 
-The act's moment is the moment Lem asked him: the receipt of an ask of his Inbox (the moment the
-Inbox took it), and the `asked` of an ask of the session, a page or a line, which has no send.
-For the criteria it is the newest ask bound to the wait that stands (`Ask.criteria.question`
-equal to the wait's question id); when no ask was put, or none reached him, Lem did not ask him,
-and an act in his name is refused with the fix to put the ask first (criterion 8.4). The
-approval then keeps the mark of the bytes that ask showed (`CriteriaWait.shown`). For a reply,
-the question Lem sent is the ask's message in the task's thread, with the key of its question
-block (`Put`). For his answer on a page of the criteria, it is the newest page of that ask that
-ended with his answer, which `lem ask page` kept (`Page.said`, decision 40).
+The act's moment is the moment Lem asked him: the receipt of an ask of his Inbox (the moment
+the Inbox took it), and the `asked` of an ask of the session, a page or a line, which has no
+send. For the criteria it is the newest ask bound to the wait that stands
+(`Ask.criteria.question` equal to the wait's question id); when no ask was put, or none reached
+him, Lem did not ask him, and an act in his name is refused with the fix to put the ask first.
+The approval then keeps the mark of the bytes that ask showed
+(`CriteriaWait.shown`). For a reply, the question Lem sent is the ask's message in the task's
+thread, with the key of its question block (`Put`). For his answer on a page of the criteria,
+it is the newest page of that ask that ended with his answer, which `lem ask page` kept
+(`Page.said`).
 """
 
 from typing import TYPE_CHECKING

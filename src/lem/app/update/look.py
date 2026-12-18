@@ -1,12 +1,11 @@
 """The look at Lem's releases on GitHub and its record, `release-look.json` in Lem's home folder:
 the board server's look of the hour (`board/release_look.py`) and the start of `lem update` ask
-through `looked` (`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`,
-criteria 9 and 10).
+through `looked`.
 
 An answer writes `asked`, `answered` and its releases; a failed ask writes `asked` and keeps
 `answered` and the releases, so the notice of the last answer stays and no page shows an error.
-No ask and no record on a Mac that runs `main`, or in a run from a clone of Lem's source: Lem asks
-only as an installed app, by the rule of `lem version`'s `runs` (`cli/version.py`).
+No ask and no record on a Mac that runs `main`, or in a run from a clone of Lem's source: Lem
+asks only as an installed app, by the rule of `lem version`'s `runs` (`cli/version.py`).
 """
 
 from typing import TYPE_CHECKING

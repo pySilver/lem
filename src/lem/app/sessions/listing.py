@@ -1,40 +1,17 @@
-"""`lem session list`: each task's session that carries it (`log.carrier`), with the phase its task
-is in now and the one it opened in, whether the terminal still has it, whether an agent runs in
-the pane its open names, whether the owner looks at it, whether its newest wake went unanswered,
-and its signs of work (`session.cmd_list` on `main`).
+"""`lem session list`: each task's session that carries it (`log.carrier`), with the phase its
+task is in now and the one it opened in, whether the terminal still has it, whether an agent
+runs in the pane its open names, whether the owner looks at it, whether its newest wake went
+unanswered, and its signs of work (`session.cmd_list` on `main`). With a task's name it gives
+that task's entry alone, read for that task only (`task_session`): the session's check of
+whether it still carries the task reads one row, not every task's. A departed agent gives no
+signs. Read the transcript map once and processes per entry.
 
-With a task's name it gives that task's entry alone, read for that task only (`task_session`):
-the session's check of whether it still carries the task reads one row, not every task's. A
-name that is no task's, and a task that no session carries, are refused, each with its own way
-on.
-
-A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`,
-`turn`, `ended` (the moment its newest turn ended) and `limit` (the plan limit that ended it, with
-its moment and the model its words name) null, `shell`, `signs`, `api_error` (an API error
-ended its newest turn, the limit's or another) and `interrupted` (an interrupt ended it) false.
-The terminal is asked only when a task has a session on record. The transcripts of every task
-are read once in a list, at the first session that carries its task (`Look`), from the harness's
-map, which reads again only the files whose stamps moved; each session's processes are read at
-its own entry, and the ends of its transcripts again when their stamps moved.
-
-`waits` is since when the session waits for the plan limit, and `next_try` the next try of that
-wait, null when it does not wait. The record of the wait (`store/plan_limit.py`) decides it for a
-session it lists: the 429 its pane entered the wait with, which a try that meets the 429 again
-does not move, also while the turn of a try runs. A session it does not list yet waits when its
-newest turn is the plan limit, with the next try that the board's server sets at its next look
-(`waits_of`).
-
-`wake_unread` says whether the line `lem: SLUG limit` of a try of that wait still waits in the
-mailbox of the pane the session's open names (`limit_unread`), in whichever window of this Mac the
-session runs: the board's server sends no second line then, so the card says "wake unread" and
-the header names the session, in place of a next try that sends nothing. It is read only for a
-session that waits, after `waits` is known, and is false for every other one and for a session in
-no window.
-
-`harness` (`claude` or `codex`) and `agent_session` (the Claude Code session's id or the Codex
-thread's) name the agent's session that the owner's Inbox reply reaches (`reply_line.reached`),
-both null when no line of the task is that one. `agent` says only whether an agent runs in the
-pane, as the board and the session's own check read it.
+Use the first 429 of the recorded wait even while a retry runs. Before the server lists it, use
+the newest turn (`waits_of`). Check `wake_unread` across windows only during a wait so the
+server sends no duplicate. `harness` (`claude` or `codex`) and `agent_session` (the Claude Code
+session's id or the Codex thread's) name the agent's session that the owner's Inbox reply
+reaches (`reply_line.reached`), both null when no line of the task is that one. `agent` says
+only whether an agent runs in the pane, as the board and the session's own check read it.
 """
 
 import functools

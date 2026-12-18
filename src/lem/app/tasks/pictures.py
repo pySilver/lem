@@ -1,14 +1,9 @@
 """The owner's pictures of a new task, as `lem task open --image PATH` takes them from the session
 he asked in: a picture he gave with his ask, as a path he pasted or as the file his agent's
-harness keeps for a picture he pasted.
-
-The rules are those of the board's start in Lem 0.4.6 (`board/acts/images.py` there), since the
-board shows each file of `media/`, also through the tailnet door: at most IMAGES_MAX pictures,
-each a regular file and not a link (the open does not follow one), of at most IMAGE_MEGABYTES,
-and a PNG, JPEG, GIF or WebP by its first bytes, never by its name. Each is read whole before
-anything is written: any other file is the refusal `image`, with what is wrong, and no task opens.
-Lem names each `media/image-NUMBER` with the extension of its format.
-
+harness keeps for a picture he pasted. The board serves `media/` over the tailnet. Check count
+and size, refuse links and require a regular PNG, JPEG, GIF or WebP by its first bytes. Each is
+read whole before anything is written: any other file is the refusal `image`, with what is
+wrong, and no task opens. Lem names each `media/image-NUMBER` with the extension of its format.
 The ask ends with one line that names each picture with the first DIGEST_HEX hex digits of its
 SHA-256, so that the same pictures again give the same ask and the open again is a retry. A new
 task's pictures are published in its folder before its record cites them (`files.publish`: the

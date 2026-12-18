@@ -1,19 +1,15 @@
 """The task's threads in the Inbox as `lem ask took --inbox` reads them: each sent ask with its
-message, the owner's replies after an ask's message that no `took` handled, and his own words in
-them (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
-
-The replies are those `lem ask show` lists, by the same rule (`replies.of_thread`): every reply
-after the message of an ask that waits, and, after an ask none of whose questions waits, only his
-late answer to it (`late_listed.owed`), so his own words in that answer reach the session, and a
-plain note after such an ask is no reply to it. The criteria's ask that no longer waits takes no
-reply.
-
-The task's threads are those its asks' receipts name and those of the Inbox's list whose name is
-its slug (`inbox_words.ids_of`, one list call), so a reply under a message of the server's that
-no ask names is found too. Each thread is read once (`read_thread`, `format: "full"`). The reply
-the session names must be a message of the owner in one of them; a read that names none reads
-them all. Any text of his is a reply like any other, but a reply that Lem 0.4.26 took as his
-word (`Task.heard`), which is no answer (`replies.py`).
+message, the owner's replies after an ask's message that no `took` handled, and his own words
+in them. The replies are those `lem ask show` lists, by the same rule (`replies.of_thread`):
+every reply after the message of an ask that waits, and, after an ask none of whose questions
+waits, only his late answer to it (`late_listed.owed`), so his own words in that answer reach
+the session, and a plain note after such an ask is no reply to it. The criteria's ask that no
+longer waits takes no reply. The task's threads are those its asks' receipts name and those of
+the Inbox's list whose name is its slug (`inbox_words.ids_of`, one list call), so a reply under
+a message of the server's that no ask names is found too. Each thread is read once
+(`read_thread`, `format: "full"`). The reply the session names must be a message of the owner
+in one of them; a read that names none reads them all. Skip replies already taken as his word
+(`Task.heard`).
 """
 
 from typing import TYPE_CHECKING

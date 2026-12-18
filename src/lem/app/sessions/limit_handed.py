@@ -1,11 +1,10 @@
 """The record of a hand-over under `update` that the wait for the plan limit refused
-(`store/limit_handovers.py`), so that the board's server wakes its session when the wait ends
-(the plan hooks-hold-after-the-keg-of-the-old-release-is-gone, decision 12).
+(`store/limit_handovers.py`), so that the board's server wakes its session when the wait ends.
 
 The hand-over (`handing.py`) opens the fresh session inside `noted`: a refusal with the code
-`plan-limit` (`limit_hold.CODE`) of an open of the why `update` goes on record with the task, the
-session that asked and the moment, and is raised as it came, so that the session says it in one
-line and stops. Any other refusal, and any other why, passes untouched.
+`plan-limit` (`limit_hold.CODE`) of an open of the why `update` goes on record with the task,
+the session that asked and the moment, and is raised as it came, so that the session says it in
+one line and stops. Any other refusal, and any other why, passes untouched.
 """
 
 import contextlib

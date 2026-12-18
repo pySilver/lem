@@ -1,40 +1,14 @@
 """`lem ask put SLUG --file FILE`: an ask checked, written once into the task's folder and its
-record, and put in its one place (`docs/plans/2026-12-05-one-question-one-place.md`, "How it
-works"; `model/asks/place.py`).
+record, and put in its one place (`model/asks/place.py`). Refuse an autonomous ask before the
+check. Check the Markdown and kind (`checked.py`). An explainer makes a page. Check the mockup
+and its form before the write. The next version waits for his answer on the one before: its put
+is refused while that one still waits (`mockup_checks.read_first`).
 
-The file's Markdown is checked first (`checked.py`), and its kind told from its parts; an ask put
-with `--explainer` is a page whatever its file holds (`model/asks/kind.py`, `asked_kind`), so the
-explainer reaches the owner where a page goes, and an ask of a file needs none. In a talk a line
-waits in the task's session alone: it is recorded with its place, nothing sends it, and no
-Inbox need run; the session says its question in the terminal. A page of a talk goes to the task's
-thread in the owner's Inbox, as below, marked as a talk's page (`Ask.at_mac`): the session says one
-line with the thread's link and `lem ask page SLUG ID`, which shows that thread over the session,
-and none of its questions, which he reads there; with no Inbox that runs, the put refuses it with
-the words that start the Inbox (`inbox.running`). While the owner is away from the Mac, a move
-carries its open questions to his Inbox in a moved ask
-of their own (`model/asks/moved.py`), and while that one waits there the talk puts no new ask
-(`model/asks/moved_line.py`, `moved-waits`). Every other ask goes to the task's thread in the
-owner's Inbox only, sent as the session that runs it: the Inbox must run, the ask, its stored file
-and its idempotency key go on record before the send, and the receipt after it, so an ask whose send
-did not happen is sent by the next `lem ask show`; the session says one line with the questions, the
-thread's link and that the owner may type his answer there, but for a version of the mockup, which
-he answers only on its card. The sender is the session that runs the
-command, by the name its shell gives it (`app/sessions/identity.py`: Claude Code's
-`CLAUDE_CODE_SESSION_ID`, or `codex:` and Codex's `CODEX_THREAD_ID`), which the server
-compares with the live session's.
-
-An ask put with `--mockup NAME` shows a version of the mockup (`Ask.mockup`): its version passes
-the one check of a version and its file the version's one form, or the put is refused with nothing
-written (`mockup_checks.py`); it is a page, a talk's page in a talk, and its Inbox message attaches
-the version (`model/asks/placed.py`), whose answer has its own reading (`model/asks/mockup_end.py`).
-The next version waits for his answer on the one before: its put is refused while that one still
-waits (`mockup_checks.read_first`).
-
-The place is read again in the write that records the ask (`recorded.py`). A task that runs
-without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its
-pull request: the place refuses the ask before its check, with nothing sent or written and no
-Inbox that must run, and refuses it again in the write
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5).
+In a talk a line waits in the task's session alone: it is recorded with its place, nothing
+sends it, and no Inbox need run; the session says its question in the terminal. A talk's page
+shows the Inbox thread over the session. A move carries open questions there while the owner is
+away. Other asks go only to the thread. Check the place again under the lock (`recorded.py`).
+Store the text and key before the session sends so another sender can retry.
 """
 
 from typing import TYPE_CHECKING

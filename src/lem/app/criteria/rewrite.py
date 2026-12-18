@@ -1,15 +1,13 @@
 """`lem criteria rewrite SLUG --number N --was TEXT --now TEXT --by PERSONA`: a persona's rewrite
 of a criterion's sentence that keeps its rule, taken while the criteria wait for the owner's
-first yes after the personas' read (criterion 5 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`; the owner's ruling "When the
-personas flag a criterion and give a rewrite that keeps its rule, the rewrite is taken").
+first yes after the personas' read.
 
-It writes in the order of `lem criteria change --file` (`change.py`): under the criteria's lock,
-the record first, then `criteria.md` with the sentence of criterion N replaced and its case kept.
-Run again with the same words, it ends a rewrite that stopped between the two: a file that still
-shows `--was` is written, and a file at `--now` changes nothing. A `--was` that is not criterion
-N's sentence now, and no such stopped rewrite, is refused, and so is any call after an approval.
-His page shows the sentence marked as changed with the one before under it
+It writes in the order of `lem criteria change --file` (`change.py`): under the criteria's
+lock, the record first, then `criteria.md` with the sentence of criterion N replaced and its
+case kept. Run again with the same words, it ends a rewrite that stopped between the two: a
+file that still shows `--was` is written, and a file at `--now` changes nothing. A `--was` that
+is not criterion N's sentence now, and no such stopped rewrite, is refused, and so is any call
+after an approval. His page shows the sentence marked as changed with the one before under it
 (`model/asks/rewrite_marks.py`), and the read stays the read of the rewritten text
 (`model/criteria/rewrites.py`).
 """

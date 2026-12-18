@@ -1,18 +1,19 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
-(`main:land.head_lines`): for a task that ran without him from its start (`way.from_start`: the key
-`--auto` or a night opened it), the line `autonomous.LINE` first; green, or not green with each
-reason, the owner's choice to merge with the must-fix filed first; for a part of a feature, the
-feature's branch it merges into, its place and the other parts with their status, and for a plan
-of more than seven tasks with no parts, why it stays one pull request (`pr_feature.py`;
-`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 2); the document of each pick by
-time, folded (`pr_events.py`); for a task that went alone in
-its middle on Lem 0.4.26, the time it first ran without him; why it is careful, which makes no one
-merge it by itself; that the owner reviews it before the merge (`Task.owner_review`), because it
-ran without him from its start or by his word (`autonomous.reviews`; a word said after the text
-was written reaches it at the merge review, `merge_notes.reviewed`); that he merges it by his own
-settings, which the project's file does not say (`Proposal.own_land`); each built file Lem rebuilt
-at a rebase, with the command that ran; and where its checks ran when that is not origin's base
-now or came after his approval (`model/landing/runs_said.py`)."""
+(`main:land.head_lines`): for a task that ran without him from its start (`way.from_start`: the
+key `--auto` or a night opened it), the line `autonomous.LINE` first; green, or not green with
+each reason, the owner's choice to merge with the must-fix filed first; for a part of a
+feature, the feature's branch it merges into, its place and the other parts with their status,
+and for a plan of more than seven tasks with no parts, why it stays one pull request
+(`pr_feature.py`); the document of each pick by time, folded (`pr_events.py`); for a task that
+went alone in its middle on Lem 0.4.26, the time it first ran without him; why it is careful,
+which makes no one merge it by itself; that the owner reviews it before the merge
+(`Task.owner_review`), because it ran without him from its start or by his word
+(`autonomous.reviews`; a word said after the text was written reaches it at the merge review,
+`merge_notes.reviewed`); that he merges it by his own settings, which the project's file does
+not say (`Proposal.own_land`); each built file Lem rebuilt at a rebase, with the command that
+ran; and where its checks ran when that is not origin's base now or came after his approval
+(`model/landing/runs_said.py`).
+"""
 
 from itertools import filterfalse
 from typing import TYPE_CHECKING

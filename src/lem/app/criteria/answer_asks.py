@@ -1,6 +1,5 @@
 """What the owner's answer to the criteria's wait does to the criteria's asks, in the same write
-as the answer (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer";
-decision 7 of the plan's ladder): where it came from goes onto the wait's answer, and each ask
+as the answer: where it came from goes onto the wait's answer, and each ask
 of that question that still waits is answered, with the withdrawal of its Inbox question and the
 stop of its page due; then those run.
 """

@@ -73,9 +73,9 @@ def tracked(named: str | None) -> str | None:
 def contract(record: Record) -> tuple[str, ...]:
     """What the pass may not change, as its builder reads it: each file of a criterion's test,
     sorted, and the plan. A test Lem named as broken by the base stays in it: the landing's
-    repair builder repairs it, not the pass (decision 18 of the task
-    base-broken-criteria-tests-get-repaired). The check of `--done` lets that repair through
-    (`polish.frozen`)."""
+    repair builder repairs it, not the pass. The check of `--done` lets that repair through
+    (`polish.frozen`).
+    """
     files = tuple(sorted(polish.contract_of(record)))
     plan = record.task.plan
     if plan is None:

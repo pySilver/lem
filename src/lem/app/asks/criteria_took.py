@@ -1,5 +1,4 @@
-"""What Lem does with the owner's answer to the criteria's ask, by the criteria's rule
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"; criterion 5).
+"""What Lem does with the owner's answer to the criteria's ask, by the criteria's rule.
 
 The ask keeps no answer of its own: its answer is the wait's question's. Approve or Yes with no
 note runs `lem criteria approve` with the wait's question and the mark the ask shows; No with no
