@@ -167,3 +167,7 @@ What changed in the plan, by task: task 1 took the fix's rule without the journe
 - That the suite stops growing, and the cost of each new rule: the pull request names a comparison of ten tasks after it against the 51 red runs before it (`evidence/failures/report.md` of the task directory), by the owner's rule on a change of Lem.
 - The texts of task 1 by a test: their test is a real task, as `AGENTS.md` says for a stage file.
 - The prune of the tests and the cut of the docstrings: the two later tasks `prune-the-tests` and `cut-the-docstrings`, after a release holds this task's rules.
+
+## The bar
+
+- tests/unit/texts/test_word_counts.py: 2 tests folded into test_each_text_has_its_line_and_is_within_its_ceiling_and_the_total, each check kept (`test_each_text_for_agents_is_within_its_ceiling_and_the_total` is its row `texts-for-agents`, `test_each_guide_page_has_its_line_and_is_within_its_ceiling_and_the_total` its row `guide-pages`), so that the branch's two gates and two unit cases fit the budget of 1,176.

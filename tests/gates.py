@@ -8,8 +8,15 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
+
+import budget
+import docstrings
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = Path(sys.executable).parent
@@ -74,6 +81,29 @@ def test_eslint_holds_the_javascript_to_its_style(pytestconfig: pytest.Config) -
             "and a full run or a landing fails here"
         )
     holds(eslint, ".")
+
+
+@pytest.mark.parametrize(
+    ("found", "fix"),
+    [
+        pytest.param(
+            lambda: [budget.finding(ROOT / "tests")],
+            "",
+            id="test-budget",
+        ),
+        pytest.param(
+            lambda: docstrings.checkout(ROOT),
+            docstrings.FIX,
+            id="docstring-caps",
+        ),
+    ],
+)
+def test_lem_s_suite_holds_its_test_budget_and_its_docstring_caps(
+    found: Callable[[], list[str]], fix: str
+) -> None:
+    said = [line for line in found() if line]
+    if said:
+        pytest.fail("\n".join([*said, fix]).strip(), pytrace=False)
 
 
 def test_shellcheck_holds_the_hooks_launcher() -> None:
