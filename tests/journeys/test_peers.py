@@ -81,7 +81,11 @@ def board(
         routes=[*routes.ROUTES, Route("/api/workspaces", workspaces), *extras]
     )
     app.state.home = home
-    app.state.facts = SimpleNamespace(host=host, door=None)
+    app.state.facts = SimpleNamespace(
+        host=host,
+        door=None,
+        install=facts.Install(version="0.99.0", package=__file__),
+    )
     app.state.peer_own_rows = lambda request: own
     app.state.peer_spaces = routes.spaces
     app.state.memory_revision = live.revision
