@@ -15,15 +15,21 @@ Size: full, because the rules for tests and docstrings change in the tester's, t
      D -->|"yes"| E["One journey for that path"]
      D -->|"no"| F["no test: REASON"]
    ```
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_trim_lines.py` in `tests/unit/landing/test_trim_lines.py`
 2. A bug fix adds a test only when the bug was silent and broke something the project lists as important or a compatibility promise, and its pull request says in one line which of the two it was or why no test was added.
+   - no test: a text for agents (tester rules 2 and 10, the investigator's prompt, the review's step 7, merge.md step 3) that reaches "A criterion's test is taken as its proof when it is not" and "A change bends a ruling of the owner"; its test is a real task, as AGENTS.md says for a stage file
 3. A docstring that Lem writes or edits says what the code does and why, in at most 15 lines for a module and 5 for a function or a class, and names no plan, no decision number and no date of a decision; Lem leaves alone the docstrings it does not otherwise change. In Lem, the 55-line module docstring of `src/lem/addons/proposals/review_sent.py` would fit in 15 lines, with the plan of 2026-12-13 left to git and `docs/plans/`.
+   - no test: a text for agents (builder rule 14, the tester's line, landing-polish.md item 1) that reaches "A change bends a ruling of the owner"; its test is a real task, as AGENTS.md says for a stage file; the cap on Lem's own code is criterion 5's gate
 4. In Lem's own repository only (adopting repositories get no such limit), the tests fail a branch that has more test functions than the recorded budget and print the count and the budget; the budget starts at 1,176 on 2026-12-18, anyone may lower it, only the owner may raise it, and a branch over it either removes low-value tests, listed in its pull request, or waits for the owner.
    1. The budget is 1,176 test functions.
    2. A branch adds 12 tests and removes none: 1,188.
    3. The gates level fails with "1,188 test functions, budget 1,176".
    4. The landing's repair removes 12 tests of low value by the tester's rules, or the owner raises the budget, and the level is green.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_gate_modules.py::test_the_budget_counts_test_functions_by_ast_and_fails_past_it` in `tests/unit/core/test_gate_modules.py`
 5. In Lem's own repository, the tests fail a branch that adds a docstring over the limit of criterion 3 or makes one longer, and the failure names the file and the function; docstrings that were already too long when this check arrived do not fail until someone cuts them. A new function with a 9-line docstring in `src/lem/cli/ask/put.py` fails; the 55 lines of `review_sent.py` do not.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_gate_modules.py::test_a_docstring_over_its_cap_fails_unless_the_fork_held_it` in `tests/unit/core/test_gate_modules.py`
 6. When a branch removes tests that the test rules would not have asked for, the review does not treat that as lowering quality, and the pull request lists them in one line per file with the count and the reason, for example `- tests/unit/sessions/test_seat_run.py: 6 tests removed, they only checked the wording of a message`.
+   - no test: a text for agents (tester rule 7, the review's step 7, small.md, build.md, landing-findings.md) that reaches "A pull request says green when it should not: ... the bar went lower"; its test is a real task, as AGENTS.md says for a stage file; its code part, bar.Group.shown, chooses which entry's reason a file's line shows, and the verdict comes from each entry's holds and not from shown, so a wrong choice sets no verdict
 
 ## How it works
 
