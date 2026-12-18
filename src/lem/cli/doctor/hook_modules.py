@@ -1,7 +1,7 @@
 """The row of the plugin's hooks: the plugin's folder has `hooks/run` and a hooks file whose every
 line starts a selector `lem-hook` knows, and the app's package has `lem-hook` whole.
 
-`lem-hook` imports the standard library only (the design's part 5): its module, each module a
+`lem-hook` imports the standard library only: its module, each module a
 selector runs and each module of `lem.hooks` that one of them imports at its top, read and
 parsed; an import at the top of any of them of a part of Lem outside `lem.hooks` is a hook that
 pays for that part at each start. An import inside a function runs on that function's path

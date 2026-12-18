@@ -89,7 +89,7 @@ def inbox_row(cli: PlannotatorCli) -> tuple[Row, InboxStatus | None]:
 
 def tailnet_row(status: InboxStatus | None) -> Row:
     """Whether the Inbox that runs has an address on the owner's tailnet: a warning with none,
-    as a question still goes to the Inbox (criterion 10)."""
+    as a question still goes to the Inbox."""
     if status is None or not status.running:
         detail = STATUS_UNREAD if status is None else NOT_RUNNING_HERE
         return msgspec.structs.replace(words.TAILNET, detail=detail, without_it=None)

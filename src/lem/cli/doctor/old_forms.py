@@ -3,8 +3,8 @@ workspace of the server's list and of the call, when one holds the files of Lem 
 
 This Lem writes nothing into such a folder and reads nothing of such a state folder: each of its
 commands that would refuses `old-state` (`lem.kernel.folders`). The owner's ruling: his
-repositories start over, and the move of the old files is his act, at the cutover (the design's
-part 10). The check only reads: it marks no folder.
+repositories start over, and the move of the old files is his act, at the cutover. The check
+only reads: it marks no folder.
 """
 
 from pathlib import Path
