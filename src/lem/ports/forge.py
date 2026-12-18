@@ -1,7 +1,7 @@
 """The `Forge` port: the pull requests of the repository on GitHub.
 
 `merge` pins only the head: a retarget after the read is a race no client can close, so the
-caller checks the destination `pull` reports after every merge (`landing.md` H 2). An update
+caller checks the destination `pull` reports after every merge. An update
 with no title changes the body alone, so that a title the owner gave on the forge stays, and
 gives the pull request as the forge holds it after the edit. A create or an update gives the
 pull request each label of `labels`, which the forge makes on the repository first, its color

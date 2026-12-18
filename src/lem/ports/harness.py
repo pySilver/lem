@@ -1,11 +1,11 @@
-"""The `Harness` port: the coding agent that runs a seat, and what its transcripts say (the
-design's part 4); and `Turns`, who wrote a prompt of a session, which the correction worker asks
-before anything is sent.
+"""The `Harness` port: the coding agent that runs a seat, and what its transcripts say; and
+`Turns`, who wrote a prompt of a session, which the correction worker asks before anything is
+sent.
 
-A transcript counts for a task by the rule of part 3: read across every task's sessions file and
-summary, each path once, by its first prompt, and by the recorded task when the prompt names
-none. `transcripts_by_task` gives that rule's answer for every task of the workspace in one
-pass, for a look over all its tasks at once; `transcripts` gives one task's.
+The task a transcript counts for is read across every task's sessions file and summary, each
+path once: by its first prompt, and by the recorded task when the prompt names none.
+`transcripts_by_task` gives that rule's answer for every task of the workspace in one pass, for
+a look over all its tasks at once; `transcripts` gives one task's.
 """
 
 from typing import TYPE_CHECKING, Literal, Protocol
