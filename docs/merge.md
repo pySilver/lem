@@ -104,8 +104,9 @@ Lem skips symbolic links. Without a merge, the file stays.
 
 - **Checks fail on the new base**. Lem pushes nothing. The next task goes first.
   After repair and review, the task returns in its original order.
-- **A conflict**. An Inbox note replaces the merge question. Lem rebuilds [built files](settings.md#built)
-  when it can. A builder resolves other conflicts. Lem checks and reviews the result.
+- **A conflict**. An Inbox note replaces the merge question.
+  If you chose an answer and did not send it, the question stays with your answer. Lem adds the note below it.
+  Lem rebuilds [built files](settings.md#built) when it can. A builder resolves other conflicts. Lem checks and reviews the result.
   For a careful change you must merge, expect the question again.
 - **Your approval**. After a rebase or conflict, the criteria must stay the same.
   Your approval stands if a review covers the change.
