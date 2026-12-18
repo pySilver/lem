@@ -99,7 +99,7 @@ def again(record: Record, world: World, where: str) -> Refusal | None:
     git may have left a commit out of the first onto a base that held its edit, and a second
     rebase of what it left would lose that commit for good. `main` starts again from the tip
     before Lem's first rebase (`land.cmd_base`, `made`); the `Git` port has no act that moves
-    a branch back yet (`notes/land-base.md`), so the owner's reset does."""
+    a branch back yet, so the owner's reset does."""
     before = remade(record, world)
     if before is None:
         return None

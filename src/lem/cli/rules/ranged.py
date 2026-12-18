@@ -4,7 +4,7 @@ share. A side left out is HEAD, as git reads it.
 The two ends are the `Git` port's facts. The names come from `git diff --name-only --no-renames
 -z` itself, as on `main`: a moved file under its old name and its new one, and each name as git
 keeps it, with no quoting and no short form to read back (an arrow in a name is part of the
-name). The port has no such fact yet (`notes/settings.md`, for `core`).
+name). The port has no such fact yet.
 """
 
 import os

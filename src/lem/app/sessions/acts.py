@@ -5,7 +5,7 @@ limit's wake line.
 
 A stand-in for entries of the task's journal (`main`'s `session.open`, `session.close`,
 `session.wake`, `session.stopped`, `session.worked`), which `records/` does not have yet:
-`notes/sessions.md` asks for them, and until then each act is one framed line of the task
+until then each act is one framed line of the task
 folder's `session-acts.jsonl` (`app/sessions/log.py`). Each names the agterm session.
 
 An open with the `why` HERE names the owner's own session, where he typed `/lem new` and answered

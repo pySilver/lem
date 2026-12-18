@@ -119,7 +119,7 @@ class Places(Shell):
         return self.commit_at(where, f"refs/remotes/origin/{branch}")
 
     def origin_url(self, where: Path) -> str | None:
-        # the checkout's own configuration only, as `lem init` reads it (notes/settings.md)
+        # the checkout's own configuration only, as `lem init` reads it
         named = ("config", "--local", "--get", "remote.origin.url")
         return self.tried(where, *named).stdout.strip() or None
 

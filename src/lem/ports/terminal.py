@@ -3,7 +3,7 @@
 A session Lem opens never takes the focus, and a companion opens beside its session; only the
 owner's own act selects one. A page Lem shows in a session's overlay takes no focus either. A
 list that could not be read is `Unreadable`, never an empty list: the session guard tells the two
-apart (`surfaces.md` B).
+apart.
 """
 
 from typing import TYPE_CHECKING, Literal, Protocol

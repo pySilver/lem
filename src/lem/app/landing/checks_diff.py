@@ -2,7 +2,7 @@
 paths it added, the paths it changed, and the paths a commit touched (`changed` and
 `cmd_polish` on `main`).
 
-A stand-in until the port has them (`notes/land-checks.md`).
+A stand-in until the port has them.
 """
 
 from typing import TYPE_CHECKING

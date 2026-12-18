@@ -3,8 +3,8 @@ branch.
 
 A task ends as a pull request on GitHub, the one way Lem lands, so an origin elsewhere is
 refused and a repository with no origin yet is told to add one before its first landing. The
-`Git` port has no fact of origin's address, so this module asks git itself until it has
-(`notes/settings.md`); origin's default branch is read from the file git keeps.
+`Git` port has no fact of origin's address, so this module asks git itself until it has;
+origin's default branch is read from the file git keeps.
 """
 
 import re

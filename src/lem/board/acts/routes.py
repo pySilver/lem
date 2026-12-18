@@ -1,4 +1,4 @@
-"""The owner's acts from the board (`surfaces.md` B): on a task, go to its session, opened first
+"""The owner's acts from the board: on a task, go to its session, opened first
 when none carries it (`session.py`); on a line of an open that waits for him, bring up the session
 that asks it (`line.py`); and the update of Lem to a newer release on his confirm (`update.py`),
 under this board's own addresses."""

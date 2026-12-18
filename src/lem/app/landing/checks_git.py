@@ -3,7 +3,7 @@ neither tracks nor ignores, the status of what it tracks, a path's kind at a com
 of any other git that must succeed (`land.untracked`, `stale_bytecode` and `criteria.cmd_red` on
 `main`).
 
-A stand-in until the port has them (`notes/land-checks.md`): each runs git through the git
+A stand-in until the port has them: each runs git through the git
 adapter's own shell, with the environment the command started with. Paths of git's `-z`
 output are read as bytes and named as the file system names them, never through text mode,
 which turns a carriage return in a name into a line end.

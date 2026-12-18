@@ -1,7 +1,7 @@
 # The board's inputs are msgspec structs on one base of their own (`parts.Input`): msgspec reads
 # their annotations when it first encodes or decodes one, so the types they name are imported for
 # real, as the root's list says of the records' bases. The root's list, with that base beside it
-# (notes/board-inputs.md asks `core` to add it there, which makes this file go).
+# (once the root's list holds that base, this file goes).
 extend = "../../../../pyproject.toml"
 
 [lint.flake8-type-checking]
