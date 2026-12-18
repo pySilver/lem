@@ -39,6 +39,12 @@ The [rules for answers](night.md#the-review) apply here too.
 When the chosen findings change, a new review replaces the old one. With the same findings, the scan sends nothing.
 With no open findings, Lem withdraws the questions.
 
+A scheduled scan that sends you a review keeps its session open. Answer in the scan’s thread.
+That session saves your choices, tells you in the thread what it saved, and does what your reply asks.
+A task that you ask for starts in the repository responsible for the problem.
+Close the session when you do not need it.
+The next scan runs also while that session stays open, and it takes an answer you sent late.
+
 If a repository becomes unavailable, Lem saves your answer without another question.
 Lem applies it when the repository returns to the board’s list and Lem can read it.
 
@@ -71,6 +77,9 @@ Set `JOB_CWD` to a repository that Claude Code trusts and that has `lem@lem`.
     command: "JOB_NAME=lem-scan JOB_WORKSPACE=lem-scan JOB_CWD=$HOME/src/shop JOB_PROMPT='/lem scan' $HOME/.config/cronn/jobs/agent-session-job.sh"
     name: "lem: scan"
 ```
+
+If your script does not close the session of its last run, that session stays open until you close it.
+The next scan runs all the same.
 
 Delete these lines to stop the schedule.
 

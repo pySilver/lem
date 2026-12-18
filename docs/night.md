@@ -47,6 +47,13 @@ Each question gives the reviewer’s score from 1 to 5 and the reason. Send one 
 To comment, add a note to your choice. **Keep** puts it on the item. **Drop** saves it as your reason.
 A note on the attachment never reaches the item.
 
+A scheduled retro that sends you a review keeps its session open. Answer in the review’s thread.
+That session saves your choices and tells you in the thread what it saved. Then it does what your reply asks.
+If your reply asks for a task, the task starts in a new session.
+The session stays open until you close it, or until the next retro if your job script closes the session of its last run.
+If you close the session first, the next retro takes your answer.
+A scheduled retro that sends no review closes its session at its end.
+
 When the chosen findings change, a new review replaces the old one in the same thread.
 Otherwise, Lem sends no new questions. With no open findings, Lem withdraws the questions.
 Lem takes each answer once, even one you sent before a replacement. Answers to closed findings have no effect.
