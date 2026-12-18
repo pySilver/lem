@@ -64,8 +64,10 @@ READY = "PLANNOTATOR_READY_FILE"
 SECONDS = 30
 # The install line of Plannotator's own install script.
 INSTALL = "curl -fsSL https://plannotator.ai/install.sh | bash"
-# The first line of a refusal of `inbox call`: `CODE: message`.
-REFUSED = re.compile(r"(?P<code>[a-z_]+): (?P<said>.+)")
+# A refusal of `inbox call`: `CODE: message`, the message over every line, since the owner's
+# pick that a refusal quotes may hold a line break, and the ids after it are what Lem reads
+# (`model/asks/unsent_picks.py`).
+REFUSED = re.compile(r"(?P<code>[a-z_]+): (?P<said>.+)", re.DOTALL)
 # The fix of every refusal of Plannotator's.
 OTHER_FIX = (
     "read Plannotator's words; plannotator inbox --help says what each code means"
