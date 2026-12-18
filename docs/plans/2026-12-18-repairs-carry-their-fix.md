@@ -55,12 +55,12 @@ The landing after a review round, with this change:
 flowchart TD
   R["A review round leaves a must-fix"] --> T{"Third round in a row with a must-fix?"}
   T -->|"yes"| S["The review's stop: failure, risk, fix, recommendation"]
-  T -->|"no"| C{"Fix inside the approved criteria, no new risk, and can be undone?"}
-  C -->|"yes"| B["One builder fixes it, the checks run, the next round reads it"]
+  T -->|"no"| C{"Each fix of the round inside the approved criteria, no new risk, and can be undone?"}
+  C -->|"yes"| B["One builder fixes them, the checks run, the next round reads it"]
   B --> R2{"Must-fix left?"}
   R2 -->|"no"| P["Proposed: the merge agent reads it"]
   R2 -->|"yes"| T
-  C -->|"no"| N["Proposed at once, not green: the merge agent calls the owner"]
+  C -->|"no, for one or more"| N["No edit, no next round: proposed not green, the merge agent calls the owner"]
   S -->|"Repair"| B
   P -->|"a call with a fix"| Q["His merge question: failure, risk, fix, recommendation"]
   N --> Q
@@ -99,11 +99,12 @@ flowchart TD
   `skills/lem/stages/land-owner.md`, `land.md` (step 5 and the builder's brief),
   `skills/lem/prompts/landing-gap.md` ("The owner's repair at the merge") and
   `skills/lem/harness/claude-code/ask-owner.md` (`inbox-reply`, step 1) (task 5).
-- **A must-fix of a round before the stop goes to a builder before any proposal only when its fix
-  keeps every approved criterion, brings no new risk that needs the owner's consent (one that the
-  approved criteria and the plan's careful reasons do not cover, such as a log line that writes a
-  private value), and takes no step that cannot be undone; else the request goes on, not green,
-  with that reason.** Search: `grep -rn -e "criterion change" -e "scope" -e "cannot be undone" -e
+- **The must-fix of a round before the stop go to a builder before any proposal only when the fix
+  of each of them keeps every approved criterion, brings no new risk that needs the owner's consent
+  (one that the approved criteria and the plan's careful reasons do not cover, such as a log line
+  that writes a private value), and takes no step that cannot be undone; when one of them does not,
+  the builder makes no edit at all, and the request goes on, not green, with that reason (decision
+  15).** Search: `grep -rn -e "criterion change" -e "scope" -e "cannot be undone" -e
   "new risk" skills/lem/prompts/landing-findings.md skills/lem/stages/land.md src/lem/model/landing
   src/lem/app/landing/merge_facts.py`, one layer up (`green_review.fixes`, `review_cover.gone_on`)
   and one layer down (the record of the scope's end). Places: the fix builder's step 1 and its
@@ -227,13 +228,15 @@ flowchart TD
    the code, and a red case tells the builder what to keep.
 4. **Round two gets its repair.** One place holds the landing's round limits; `review_cover.gone_on`
    and `green_review.fixes` read it (question 12): the request goes on after two counted rounds
-   (`review_due.counted`), as today, but when the newest counted round is the second and left a
-   must-fix that its fix builder did not end as out of scope, a third round is due before it goes
-   on; the stop at three in a row (`review_run.STOP_AT`) and the two silent attempts stay as they
-   are. So two clean rounds and a tip they do not cover go on as today. The fix builder's reply
-   ends a must-fix as out of scope when its fix would change an approved criterion, bring a new
-   risk that needs his consent, or take a step that cannot be undone, and makes no edit for it
-   (question 2); a command records that end with its reason, `green_review.fixes` gives the
+   (`review_due.counted`), as today, but when the newest counted round is the second, left a
+   must-fix, and its fix builder ended none of the round's must-fix as out of scope, a third round
+   is due before it goes on (decision 15: one must-fix out of scope decides the whole round); the stop at three in a row (`review_run.STOP_AT`) and the two silent attempts stay as they
+   are. So two clean rounds and a tip they do not cover go on as today. The fix builder first
+   judges the scope of every must-fix of the round, before its first edit: when the fix of one of
+   them would change an approved criterion, bring a new risk that needs his consent, or take a
+   step that cannot be undone, it makes no edit for any of them, and its reply ends the round as
+   out of scope with that reason (question 2, decision 15); a command records that end with its
+   reason, `green_review.fixes` gives the
    request's reason as not green with it, and `merge_facts.py` gives it to the merge agent, whose
    call names it. Serves 7, 8, 9. Files: `src/lem/model/landing/review_due.py`,
    `review_cover.py`, `green_review.py`, `review_run.py`, `src/lem/app/landing/merge_facts.py`,
@@ -243,8 +246,10 @@ flowchart TD
    ended out of scope goes on not green with its reason, round 3 in a row stops, two clean rounds
    go on) is a call of the model's functions.
 5. **The texts of the landing.** `skills/lem/prompts/landing-findings.md` (the false last-round
-   promise; step 1 and the reply: a must-fix whose fix changes a criterion, brings a new risk or
-   cannot be undone gets no edit, and the reply ends it as out of scope with that reason),
+   promise; step 1 and the reply: the scope of every must-fix is judged before the first edit, and
+   when the fix of one of them changes a criterion, brings a new risk or cannot be undone, no
+   must-fix of the round gets an edit, and the reply ends the round as out of scope with that
+   reason, decision 15),
    `skills/lem/stages/land.md` step 5 and the builder's brief (the stop's fix, the review and his
    note), `skills/lem/stages/land-owner.md` ("His Repair at the merge call"),
    `skills/lem/prompts/landing-gap.md` ("The owner's repair at the merge": the agent's fix and his
@@ -267,8 +272,9 @@ flowchart TD
 - "Inside the approved criteria" is the fix builder's call, in its reply, after it read the
   criteria: the review already names the criterion or topic of each must-fix, and the builder is
   the one that knows whether its fix changes a criterion, brings a new risk that needs the owner's
-  consent, or takes a step that cannot be undone (criterion 8). It makes no edit for such a
-  must-fix. Lem records the call; the session does not judge it.
+  consent, or takes a step that cannot be undone (criterion 8). When one must-fix of the round is
+  such a one, it makes no edit at all (decision 15). Lem records the call; the session does not
+  judge it.
 - A message of the owner's that is the one word "repair", typed in the task's session after the
   call, is one whole sentence of his message, and it gives no note (decision 12): today's typed
   proof takes it as it is
@@ -296,8 +302,13 @@ flowchart TD
   agent's: for each must-fix, its fix, its risk and the criterion its fix would change, keys of
   the review's JSON (`review_must.Must`) that `Finding` keeps.
 - The round limit stays two counted rounds before the request goes on, with one exception: a
-  second round whose must-fix its builder did not end as out of scope gets a third round
-  (criterion 7). Two clean rounds and a tip they do not cover go on as today.
+  second round whose must-fix are all inside the scope gets a third round (criterion 7). Two clean
+  rounds and a tip they do not cover go on as today.
+- A round 2 with one must-fix in scope and one out of scope gets no edit and no round 3: criterion
+  8 is the narrower rule over criterion 7, as the owner's Q9 A, which both come from, says ("a
+  change of scope or a new risk still comes to him at once"); his one Repair at the merge question
+  then sends both fixes to one builder. No criterion's text changes (decision 15, by the experts,
+  after the personas' 4 of 4 for the other way).
 
 ## What it will not verify
 
@@ -331,7 +342,10 @@ it, and how each ended (repairs in `d5308fef5`):
 2. The scope's end left out the new risk of criterion 8. Repaired (rule 2, the chart, tasks 4 and
    5), then **open**: the reviewer holds that task 4's wording still lets a mixed round 2 (one
    must-fix in scope, one out) reach round 3, which criterion 8 forbids, since `gone_on` decides
-   once for the whole round. The defender had no refutation. Goes to `stages/plan.md`, step 5.
+   once for the whole round. The defender had no refutation. Goes to `stages/plan.md`, step 5:
+   decision 15, by the experts (both B, after the gate held it, the personas voted 4 of 4 for A,
+   and the dialectic confirmed three breaks of A): one must-fix out of scope decides the whole
+   round, with no edit and no round 3.
 3. A typed "repair" proved his Repair from a session of no task (`Act.held` unset). Settled:
    both repair acts set `Act.held` (`word_typed.standing_word`). Settled by the two, not checked
    by the review.
@@ -345,26 +359,30 @@ it, and how each ended (repairs in `d5308fef5`):
    path is false (`merge_step.allowed` refuses `lem land repair` before `filled`, since
    `his_merge` is false while the repair holds words); at the stop, a fix builder that commits
    nothing ends its span, `phases.due` names `review-fix` again, and a second span starts for one
-   answer. Goes to step 5.
+   answer. Goes to step 5: decision 14, by the gate (checkable): the merge path keeps today's
+   refusal, and at the stop a fix builder that commits nothing ends that Repair.
 7. A Repair after the branch changed from the stopped review. Settled: `review_repair.following`
    takes the check of `review_fix.holds`. Settled by the two, not checked by the review.
 8. The review's input refused a `fix` key. Settled: `review_must.Must` and `Finding` get the fix,
    the risk and the criterion its fix would change. Settled by the two, not checked by the review.
 9. His note at the stop. Repaired (task 3), then **open**: a typed "repair" alone fills the note
    key with "repair" (`word.heard_words`), so the bare pick reads as a note, against criteria 3.2
-   and 3.5. Goes to step 5.
+   and 3.5. Goes to step 5: decision 12, by the gate (checkable, criteria 3.1, 3.2, 3.5): a typed
+   message that holds only the pick gives no note.
 10. Where the offer goes in the merge review. Settled: after the verdict, `Base:` and `Gap:`
     lines, read by label; the builders and carriers of a merge read keep it. Settled by the two,
     not checked by the review.
 11. The pull request's line of his Repair. Repaired (task 3), then **open**: after a merge repair
     that ended with no commit, a direct merge of that tip never publishes the details again
     (`propose.details_published`); only `merge_text.edited` through `merge_notes.body_of` reaches
-    the body, which task 3 does not name. Goes to step 5.
+    the body, which task 3 does not name. Goes to step 5: decision 13, by the gate (checkable,
+    criterion 6): the line goes into the body the merge edits, too.
 12. The round limit for other reviews. Settled: two counted rounds still go on, with one
     exception, an in-scope must-fix of round 2. Settled by the two, not checked by the review.
 13. Which task checks each replay of the brief. Repaired ("What it will not verify"), then
     **open**: the active merge hold is in `tests/unit/landing/test_owner_repair_hold.py`, not in
-    `test_owner_repair_word.py`. Goes to step 5.
+    `test_owner_repair_word.py`. Goes to step 5: decision 11, by the gate (checkable):
+    `test_owner_repair_hold.py` is named for the hold.
 14. The guides and the board's label. Settled: task 6 names the passages of `docs/merge.md` and
     `docs/when-lem-needs-you.md`; rule 1 names `panel/review.py` `asked`. Settled by the two, not
     checked by the review.
@@ -383,6 +401,10 @@ Mechanisms the repairs added, with the decision each sits on and the reviewer's 
   (criterion 2, and the planner's choice); at the cause.
 - The record of the scope's end with its reason (2): sits on "inside the approved criteria is the
   fix builder's call" (criterion 8); open.
+
+After the ladder's picks (decisions 11 to 15), the searches of rules 1 and 2 ran again: the new
+hits keep their rules as they are (`model/landing/green.py` and `green_words.py` give the reasons
+of a changed criterion; `model/task/span_forms.py` names the job of the repair's builder).
 
 No question was raised after the first turn. No addition was refused as unpriced.
 
