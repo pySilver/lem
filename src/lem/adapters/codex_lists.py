@@ -1,6 +1,8 @@
-"""Codex's two lists of plugins and marketplaces, as `codex plugin list --json` and `codex plugin
-marketplace list --json` print them: `lem doctor`'s row of Lem for Codex and the update of Lem
-(`app/update/installs.py`) read them.
+"""Codex's two lists of Lem's plugins and of marketplaces, as `codex plugin list --json -m lem` and
+`codex plugin marketplace list --json` print them: `lem doctor`'s row of Lem for Codex and the
+update of Lem (`app/update/installs.py`) read them. The plugins of the marketplace `lem` alone, as
+Lem reads only `lem@lem`: with codex-cli 0.178.0 the list of every marketplace waited on Codex's
+remote catalog past `WAIT`, and `-m lem` answered in 0.1 s (the owner's Mac, 2026-12-18).
 
 Each plugin and each marketplace may carry its marketplace's source, `marketplaceSource`, which
 Codex reads from the `source_type` and `source` of the marketplace in its own settings: for a Git
@@ -25,10 +27,11 @@ type Words = tuple[str, ...]
 type Env = dict[str, str]
 
 PROGRAM = "codex"
-PLUGINS = ("plugin", "list", "--json")
+MARKET = "lem"
+PLUGINS = ("plugin", "list", "--json", "-m", MARKET)
 MARKETS = ("plugin", "marketplace", "list", "--json")
-# How long one list may take, in seconds. A guess: Codex's plugin list may refresh its remote
-# catalog first; on the owner's Mac it took 0.7 s (codex-cli 0.177.3, 2026-12-13).
+# How long one list may take, in seconds. A guess: on the owner's Mac each took 0.1 s
+# (codex-cli 0.178.0, 2026-12-18).
 WAIT = 60
 
 
@@ -50,7 +53,7 @@ class Listed(msgspec.Struct, frozen=True, kw_only=True, rename="camel"):
 
 
 class Plugins(msgspec.Struct, frozen=True, kw_only=True):
-    """The installed plugins `codex plugin list --json` prints."""
+    """The installed plugins `codex plugin list --json -m lem` prints."""
 
     installed: tuple[Listed, ...] = ()
 
@@ -103,7 +106,8 @@ def decoded[Form](program: Path, words: Words, env: Env, form: type[Form]) -> Fo
 
 
 def plugins(program: Path, environ: Mapping[str, str]) -> Plugins:
-    """The plugins Codex lists as installed; `Unread` when the list does not come or read."""
+    """The plugins of the marketplace `lem` that Codex lists as installed; `Unread` when the
+    list does not come or read."""
     return decoded(program, PLUGINS, dict(environ), Plugins)
 
 

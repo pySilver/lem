@@ -31,7 +31,7 @@ type Environ = Mapping[str, str]
 
 PROGRAM = "codex"
 PLUGIN = "lem@lem"
-MARKET = "lem"
+MARKET = codex_lists.MARKET
 HALF = "codex-half.json"
 
 

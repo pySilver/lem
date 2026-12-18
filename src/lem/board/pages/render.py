@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import jinja2
 from starlette.responses import HTMLResponse, RedirectResponse, Response
 
+from lem.app.update import installs
 from lem.board.inputs.names import task_href
 from lem.board.inputs.page import TaskFrame
 from lem.board.inputs.switcher import Workspaces
@@ -61,9 +62,14 @@ def build_of(request: Request) -> str:
 def section(
     name: str, board: msgspec.Struct, request: Request, rendered: str = ""
 ) -> str:
-    """The HTML of one template and its input, drawn by the server of `request`."""
+    """The HTML of one template and its input, drawn by the server of `request`, with the
+    longest the server's read of the installs may take, which the update overlay waits for."""
     return ENV.get_template(name).render(
-        board=board, symbols=SYMBOLS, rendered=rendered, build=build_of(request)
+        board=board,
+        symbols=SYMBOLS,
+        rendered=rendered,
+        build=build_of(request),
+        update_wait=installs.WAIT,
     )
 
 

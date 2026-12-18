@@ -189,7 +189,7 @@ class Stand:
 
 
 def codex_list(version: str, source: str) -> str:
-    """What `codex plugin list --json` prints for `lem@lem` at `version` from the Git
+    """What `codex plugin list --json -m lem` prints for `lem@lem` at `version` from the Git
     marketplace at `source`."""
     plugin = {
         "pluginId": "lem@lem",
