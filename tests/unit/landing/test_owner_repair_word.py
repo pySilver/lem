@@ -5,18 +5,30 @@ process through the command's own tree, as the task's session runs it.
 The task is the plain landing's open one (`unit.landing.owner_word`): proposed at 10:00, and the
 merge agent's read of the proposed tip calls the owner at 10:10. His word after that call starts
 one builder of his repair, whose job is his own words; a word from before it, and a Repair pick
-with no note, start none (the pick asks him what to repair). When that builder commits nothing,
+with no note on a question that showed no fix, start none (the pick asks him what to repair). A
+bare Repair on a question that showed the merge agent's fix starts one builder with that fix,
+only while the question's review counts (`docs/plans/2026-12-18-repairs-carry-their-fix.md`,
+criteria 5 and 11). When that builder commits nothing,
 `--none` ends the repair with its reason, and the merge question of the tip goes to him again
 with that reason. On the code before the change the command does not exist: each case fails on
 its exit code, but the case of criterion 5, which fails on his merge question with no reason in
 it."""
 
+import json
 from typing import TYPE_CHECKING
 
+import msgspec
 from msgspec.structs import replace
 
-from lem.addons.inbox import body
+from fakes.plannotator import FakePlannotator
+from lem.addons.inbox import body, rules, store
+from lem.addons.inbox import merges as inbox_merges
+from lem.addons.inbox.messages import Door, Sent
+from lem.addons.inbox.records import Entry, Wait
+from lem.addons.inbox.records import Look as InboxLook
+from lem.addons.inbox.records import Record as InboxRecord
 from lem.addons.inbox.source import RowFacts
+from lem.app import wiring
 from lem.app.landing.pull_identity import seen
 from lem.app.owner.said import where_of
 from lem.board.views import where
@@ -24,9 +36,14 @@ from lem.board.views.world import Seen
 from lem.cli import lazy
 from lem.model.owner import merges
 from lem.model.owner.looks import Look, MergeBasis
+from lem.ports.plannotator_inbox import Message
+from lem.ports.plannotator_threads import ThreadAnswer
+from lem.records.landing.propose import MergeRead
 from lem.records.landing.record import Landing
-from unit.landing.merges import facing, opened
+from lem.store import tasks
+from unit.landing.merges import MOVED, MOVED_TREE, facing, opened
 from unit.landing.owner_word import (
+    PROPOSED,
     SLUG,
     Shop,
     lem,
@@ -35,7 +52,7 @@ from unit.landing.owner_word import (
     seen_as,
     shop,
 )
-from unit.landing.test_owner_word_proof import in_session, inbox_of, picked
+from unit.landing.test_owner_word_proof import QUESTION, in_session, inbox_of, picked
 from unit.landing.worlds import BASE, PULL, READ, TIP, TREE
 
 if TYPE_CHECKING:
@@ -45,6 +62,8 @@ if TYPE_CHECKING:
     import pytest
 
     from lem.model.landing.world import World
+    from lem.ports.place import Place
+    from lem.ports.plannotator_inbox import Sent as Posted
     from lem.records.landing.repair import OwnerRepair
     from lem.records.record import Record
 
@@ -60,6 +79,12 @@ JOB = "the owner's repair at the merge"
 NO_COMMIT = "the map already shows one copy of the legend on this tip"
 # The board's address of a task's thread in the owner's Inbox, before the task's name.
 THREAD = "http://board.test/inbox/"
+# The fixes the merge agent proposed in its review A of the proposed tip and, after origin's base
+# moved, in its review B of the same tip (criteria 1 and 5 of the plan of 2026-12-18).
+FIX_A = "remove the 14 references to surfaces.md"
+FIX_B = "remove the 14 references; check the other plan files by their short names"
+# The refusal of a Repair on the question of a review that no longer counts (criterion 5.3).
+OLDER = "repair-older-offer"
 
 
 def called(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Shop:
@@ -72,8 +97,6 @@ def repair(
 ) -> tuple[int, dict[str, object]]:
     """`lem land repair SLUG WORDS` in this process: its exit code and its envelope (none
     when the command printed nothing)."""
-    import json
-
     code = lazy.main(["--repo", str(made.checkout), "land", "repair", SLUG, *words])
     out = capsys.readouterr().out
     return code, (json.loads(out) if out else {})
@@ -96,6 +119,83 @@ def builders(record: Record) -> list[tuple[str | None, bool]]:
 def look_at(record: Record) -> Look:
     """The board's look at `record`, with origin's base as the checks saw it."""
     return Look(record=record, basis=MergeBasis(tree=TREE, base=BASE, land="agent"))
+
+
+def offered(fix: str, minute: int) -> MergeRead:
+    """The merge agent's read at `minute` that calls the owner and proposes `fix`, with Lem's
+    recommendation of Repair (`MergeRead.offer`), read through its JSON as Lem reads a record
+    on disk."""
+    offer = {
+        "failure": "criterion 2 fails: 14 comments still name surfaces.md",
+        "risk": "the docstrings point to files that no longer exist",
+        "fix": fix,
+        "recommended": "Repair",
+        "why": "the fix changes only comments, inside the approved criteria",
+    }
+    raw = msgspec.to_builtins(replace(CALL, at=minutes(minute)))
+    assert isinstance(raw, dict)
+    return msgspec.json.decode(
+        msgspec.json.encode({**raw, "offer": offer}), type=MergeRead
+    )
+
+
+def moved_on(made: Shop) -> None:
+    """Review A read origin's base before it moved, and review B reads it as it is now: the
+    first of the two reads on record names the old base."""
+    record = made.record()
+    landing = record.landing or Landing()
+    older, newer = landing.reads
+    reads = (replace(older, base=MOVED, base_tree=MOVED_TREE), newer)
+
+    def change(one: Record) -> Record:
+        return replace(one, landing=replace(landing, reads=reads))
+
+    tasks.update(made.space.state, SLUG, change, record.revision)
+
+
+def asked_twice(
+    made: Shop, monkeypatch: pytest.MonkeyPatch
+) -> tuple[FakePlannotator, Entry, Posted, Posted]:
+    """The owner's Inbox with Lem's merge question of review A, then of review B, in the
+    task's thread; the board's record of the Inbox keeps B's, sent in the session `claude-1`.
+    The owner's next message is at 10:46."""
+    fake = FakePlannotator(clock=minutes(1))
+    adapter = wiring.adapter
+
+    def bound(module: str, place: Place) -> object:
+        return fake if module == "lem.adapters.plannotator" else adapter(module, place)
+
+    monkeypatch.setattr(wiring, "adapter", bound)
+    posted = [
+        fake.send(Message(thread=SLUG, body=QUESTION, idempotency_key=f"lem-{name}"))
+        for name in ("merge-a", "merge-b")
+    ]
+    newer = (made.record().landing or Landing()).reads[-1]
+    wait = Wait(
+        key=f"merge:{SLUG}",
+        task=SLUG,
+        kind="merge",
+        since=newer.at,
+        asks=True,
+        session="claude-1",
+        tip=TIP,
+        review_digest=inbox_merges.identity(newer),
+    )
+    sent = Sent(message_id=posted[1].message_id, thread_id=posted[1].thread_id)
+    entry = Entry(wait=wait, key="lem-merge-b", sent=sent)
+    store.write(
+        made.space.state, InboxRecord(), InboxRecord(entries=(entry,)), PROPOSED
+    )
+    fake.clock = minutes(45)
+    return fake, entry, posted[0], posted[1]
+
+
+def answered(fake: FakePlannotator, question: Posted, label: str) -> str:
+    """The owner's reply that picks `label` on the question of the message `question`, with
+    no note: its id."""
+    name = f"{question.message_id}/q-1"
+    answer = ThreadAnswer(selected=(label,))
+    return fake.owner_answers(question.thread_id or "", {name: answer}, label)
 
 
 def test_criterion_1_his_repair_typed_after_the_merge_call_starts_one_builder(
@@ -138,14 +238,14 @@ def test_criterion_2_a_word_from_before_the_merge_call_starts_nothing(
     assert builders(made.record()) == []
 
 
-def test_criterion_2_a_repair_pick_with_no_note_starts_no_builder_and_asks_what(
+def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """His Repair pick on the merge question with no note writes his repair with no words and
-    starts no builder; the one wait of the task for him is then the question of what to
-    repair, which the line of a bare `/lem` and the board place in the task's thread of his
-    Inbox, and no merge of the tip waits for him."""
-    made = called(tmp_path, monkeypatch)
+    """A bare Repair on a merge question that showed no fix starts no builder: the question of
+    what to repair waits in his thread (criterion 4). On a question that showed a fix, it
+    starts nothing for an older review, and one builder with the fix while the question's
+    review counts, also after a new session (criteria 5 and 11); see `bare_on_a_shown_fix`."""
+    made = called(tmp_path / "plain", monkeypatch)
     fake = inbox_of(made, monkeypatch)
     reply = picked(fake, SLUG, "Repair")
     code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
@@ -159,6 +259,49 @@ def test_criterion_2_a_repair_pick_with_no_note_starts_no_builder_and_asks_what(
     place = where_of(rows[0], look, lambda slug: f"{THREAD}{slug}")
     assert (f"{THREAD}{SLUG}" in place, PULL.url in place) == (True, False)
     assert where.where(Seen(record=made.record()), rows[0]) == where.REPAIRING
+    bare_on_a_shown_fix(tmp_path / "offered", monkeypatch, capsys)
+
+
+def bare_on_a_shown_fix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Review A proposed `FIX_A`; origin's base moved, and review B of the same tip proposed
+    `FIX_B`, whose question replaced A's. His Repair on A's question starts nothing, and names
+    B's question; the Inbox keeps B's question across a new session; his bare Repair on it
+    starts one builder with `FIX_B`, read twice still one; and the record keeps his pick in
+    `what`, which Lem 0.4.35 reads as a started repair, and the fix apart."""
+    made = shop(
+        tmp_path, monkeypatch, opened(reads=(offered(FIX_A, 10), offered(FIX_B, 40)))
+    )
+    moved_on(made)
+    fake, entry, older, newer = asked_twice(made, monkeypatch)
+    code, said = repair(
+        capsys, made, "--tip", TIP, "--reply", answered(fake, older, "Repair")
+    )
+    refusal = said.get("refusal")
+    assert isinstance(refusal, dict), said
+    assert (code, refusal.get("code")) == (1, OLDER), said
+    assert newer.message_id in f"{refusal.get('why')} {refusal.get('fix')}", refusal
+    assert (repairs_of(made), builders(made.record())) == ((), [])
+    # the task's session changes: the Inbox keeps B's question, and sends no new one
+    door = Door(running=True, url="http://127.0.0.1:19080")
+    waits = (replace(entry.wait, session="claude-2"),)
+    kept = rules.decide(InboxLook(now=minutes(45), door=door, waits=waits), (entry,))
+    assert (kept.withdraw, kept.send) == ((), ())
+    reply = answered(fake, newer, "Repair")
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
+    assert code == 0, said
+    assert builders(made.record()) == [(JOB, True)]
+    assert FIX_B in json.dumps(said.get("next")), said
+    # the next session reads the same reply again: no second builder
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
+    assert code == 1, said
+    assert (len(repairs_of(made)), builders(made.record())) == (1, [(JOB, True)])
+    (kept_repair,) = json.loads(made.raw())["landing"]["repairs"]
+    assert {"tip", "what", "at", "proof"} <= kept_repair.keys()
+    assert (kept_repair.get("fix"), kept_repair.get("note")) == (FIX_B, None)
+    assert kept_repair["what"], kept_repair
+    assert FIX_B not in kept_repair["what"]
 
 
 def test_criterion_5_a_repair_with_no_commit_gives_his_merge_question_back_with_the_reason(

@@ -4,7 +4,9 @@ and 9): `lem land answer SLUG --round N repair|merge|drop` keeps a repair agains
 lifts the hold, and the landing names the fix and one more round past the limit of two rounds in
 a landing; a drop drops the task as `lem task move SLUG dropped` does, with its pull request left
 open, and a drop checks the round again after it waits for the step lock; an answer for another
-round or with no stop is refused, and writes nothing. The answer "merge" is
+round or with no stop is refused, and writes nothing. A fix builder of his Repair that ends
+with no commit ends that Repair, so one answer starts one builder
+(`docs/plans/2026-12-18-repairs-carry-their-fix.md`, criterion 5). The answer "merge" is
 `tests/unit/landing/test_stop_merge.py`'s."""
 
 from contextlib import contextmanager
@@ -18,7 +20,7 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.owner_turns import SAID, heard
 from fakes.ports import fake_ports
-from lem.app.landing import stop_answer
+from lem.app.landing import review_repair, stop_answer
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     begin,
@@ -34,6 +36,7 @@ from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
+from lem.records.work import Span
 from lem.store import steps, tasks
 from unit.landing.test_review_stop import (
     SLUG,
@@ -114,6 +117,13 @@ def test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix(
         "review-fix",
         "the owner asked for the fix of review round 3 before another review",
     )
+    # its fix builder ends with no commit: that ends his Repair, and the same answer starts
+    # no second fix builder (decision 14 of `docs/plans/2026-12-18-repairs-carry-their-fix.md`)
+    builder = Span(name="builder", job=review_repair.JOB, start=at(5), end=at(6))
+    ended = replace(after, task=replace(after.task, spans=(*after.task.spans, builder)))
+    due = phases.due(ended, world())
+    assert due.step in {"wait", "stop"}, due
+    assert review_repair.following(where.state, ended) is None
 
 
 def test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_landing() -> (
