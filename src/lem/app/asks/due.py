@@ -1,21 +1,27 @@
-"""The run of the effects an answer owes, which the task's record keeps while they are due
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+"""The run of the effects an answer owes, which the task's record keeps while they are due.
 
 Each effect runs, and each that ran is taken out of its ask in a write of its own. One that fails
 (the Inbox stopped between the answer and its withdrawal) stays due, and its failure is said; the
-next `lem ask took`, `lem ask show`, `lem criteria approve` or `change --typed` with a question, or
-the look of Lem's board server at a task with no live session, or at a task whose session lives
-once a move took its questions to the Inbox (`addons/inbox/moves.py`), runs it again, with the
-same idempotency key and the same words, so a second withdrawal changes nothing. A task with
-nothing due makes no call.
+next `lem ask took`, `lem ask show`, `lem criteria approve`, `change --typed` with a question, or
+a look of Lem's board server (`addons/inbox/moves.py`) runs it again with the same key and words,
+so a second withdrawal changes nothing. A task with nothing due makes no call.
+
+When Plannotator refuses a withdrawal for the owner's unsent pick (`model/asks/unsent_picks.py`),
+it goes once more as the replace on purpose that the refusal names, under the first key and a
+digest of its refs: every question a task withdraws has ended in its record. A whole-message
+withdrawal is replaced only when no question of its ask still waits. The replace is written into
+the `Due` before its send, so a run after a lost receipt sends it again under its key; a replace
+refused "since you asked" puts the `Due` back at its first refs and key, for a fresh refusal.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Fault, Refusal
-from lem.model.asks import kept, owed
+from lem.model.asks import kept, owed, unsent_picks
 from lem.ports.plannotator import Page
 from lem.ports.plannotator_inbox import Message
 from lem.store import places, tasks
@@ -26,6 +32,10 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_messages import Effects, Messages
     from lem.records.asks import Ask, Due
     from lem.records.record import Record
+
+# Plannotator's words when a ref `@N` names a question whose revision moved since the refusal
+# that gave it (0.29.42, `planSupersede`).
+OUTRUN = "since you asked, so it was not replaced"
 
 
 def message_of(ask: Ask, due: Due) -> Message:
@@ -53,18 +63,90 @@ def page_of(folder: Path, ask: Ask, number: int | None) -> Page | None:
     )
 
 
-def run(plannotator: Effects, folder: Path, ask: Ask, due: Due) -> None:
-    """Run one effect: send the withdrawal, or stop the page. A talk's page in the Inbox
+def run(plannotator: Effects, state: Path, slug: str, ask: Ask, due: Due) -> Due:
+    """Run one effect: send the withdrawal, or stop the page; the `Due` on record that ran,
+    which is the withdrawal's replace when it went as one. A talk's page in the Inbox
     (`at_mac`) is stopped by its end on record alone: its pid is its own `lem ask page`, which
     reads that end, closes its overlay and removes its mark, so no signal goes to it."""
     if due.effect == "withdraw":
-        plannotator.send(message_of(ask, due))
-        return
+        return withdrawn(plannotator, state, slug, ask, due)
     if ask.at_mac:
-        return
-    page = page_of(folder, ask, due.page)
+        return due
+    page = page_of(places.task_folder(state, slug), ask, due.page)
     if page is not None:
         plannotator.stop(page)
+    return due
+
+
+def withdrawn(inbox: Messages, state: Path, slug: str, ask: Ask, due: Due) -> Due:
+    """Send the withdrawal `due` of `ask`; the `Due` on record that went: `due`, or its replace
+    on purpose after a refusal for the owner's unsent pick. A refusal that leaves nothing to
+    send again is raised, and the record keeps what `again` wrote."""
+    try:
+        inbox.send(message_of(ask, due))
+    except Refusal as error:
+        found = again(state, slug, ask, due, error.why)
+        if found is None:
+            raise
+        return withdrawn(inbox, state, slug, ask, found)
+    return due
+
+
+def again(state: Path, slug: str, ask: Ask, due: Due, why: str) -> Due | None:
+    """The `Due` to send in place of `due` after Plannotator's refusal `why`, written into the
+    record before its send: its replace on purpose. None for any other refusal: a replace
+    refused "since you asked" first goes back to its first refs and key in the record."""
+    outrun = replaced(due) and OUTRUN in why
+    found = None if outrun else replace_of(ask, due, why)
+    new = first_of(due) if outrun else found
+    if new is not None:
+        change = partial(swapped, ask_id=ask.id, old=due, new=new)
+        updated(state, slug, change)
+    return found
+
+
+def replace_of(ask: Ask, due: Due, why: str) -> Due | None:
+    """`due` as its replace on purpose after Plannotator's refusal `why` for the owner's unsent
+    pick: the refusal's refs, under the first key and a digest of them (`unsent_picks.key_of`).
+    None for any other refusal, a `Due` with no key, a whole-message `Due` of an ask with a
+    question that still waits, and refs that `due` holds already (the refused send again)."""
+    whole = any("/" not in ref for ref in due.supersedes)
+    first = first_of(due).idempotency_key
+    if first is None or (whole and waits(ask)):
+        return None
+    found = unsent_picks.read(why, due.supersedes)
+    if found is None or found.refs == due.supersedes:
+        return None
+    key = unsent_picks.key_of(first, found.refs)
+    return replace(due, supersedes=found.refs, idempotency_key=key)
+
+
+def first_of(due: Due) -> Due:
+    """`due` at its first refs and key: each ref with no revision `@N`, and the key with no
+    replace's digest (a hex digest, which holds no `-`); `due` itself when it is no replace."""
+    if not replaced(due) or due.idempotency_key is None:
+        return due
+    refs = (ref.partition("@")[0] for ref in due.supersedes)
+    key = due.idempotency_key.rpartition("-")[0]
+    return replace(due, supersedes=tuple(dict.fromkeys(refs)), idempotency_key=key)
+
+
+def replaced(due: Due) -> bool:
+    """Whether `due` is a replace on purpose: a ref of it names a question at a revision."""
+    return any("@" in ref for ref in due.supersedes)
+
+
+def waits(ask: Ask) -> bool:
+    """Whether a question of `ask` still waits in the task's record."""
+    return any(one.state == "open" for one in ask.questions)
+
+
+def swapped(record: Record, ask_id: str, old: Due, new: Due) -> Record:
+    """The record with the ask `ask_id` owing `new` in place of `old`; as it was when the ask
+    no longer owes `old`."""
+    ask = next(one for one in record.task.asks if one.id == ask_id)
+    due = tuple(new if one == old else one for one in ask.due)
+    return kept.kept(record, replace(ask, due=due))
 
 
 def cleared(record: Record, ask_id: str, due: Due) -> Record:
@@ -76,16 +158,15 @@ def cleared(record: Record, ask_id: str, due: Due) -> Record:
 def ran(state: Path, slug: str, plannotator: Effects) -> tuple[str, ...]:
     """Run each effect the task's asks owe; each one that failed, as `ASK: EFFECT: WHY`, which
     stays due."""
-    folder = places.task_folder(state, slug)
     failed: list[str] = []
     for ask in tasks.read(state, slug).task.asks:
         for due in ask.due:
             try:
-                run(plannotator, folder, ask, due)
+                went = run(plannotator, state, slug, ask, due)
             except (Refusal, Fault) as error:
                 failed.append(f"{ask.id}: {due.effect}: {error}")
                 continue
-            updated(state, slug, partial(cleared, ask_id=ask.id, due=due))
+            updated(state, slug, partial(cleared, ask_id=ask.id, due=went))
     return tuple(failed)
 
 
@@ -100,9 +181,9 @@ def withdrew(state: Path, slug: str, inbox: Messages, ask_id: str) -> tuple[str,
         if due.effect != "withdraw":
             continue
         try:
-            inbox.send(message_of(ask, due))
+            went = withdrawn(inbox, state, slug, ask, due)
         except (Refusal, Fault) as error:
             failed.append(f"{ask.id}: {due.effect}: {error}")
             continue
-        updated(state, slug, partial(cleared, ask_id=ask.id, due=due))
+        updated(state, slug, partial(cleared, ask_id=ask.id, due=went))
     return tuple(failed)

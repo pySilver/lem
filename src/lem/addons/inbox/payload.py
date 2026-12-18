@@ -1,8 +1,12 @@
 """Prepare a message before saving it, and withdraw with its own stable key. A pending send is
 retried with its first payload and key (`rules.pending`), or, after the Inbox refused one of its
-attachments, without it (`refused.py`)."""
+attachments, without it (`refused.py`). A withdrawal that the owner's unsent pick refused goes
+again as a replace on purpose under a key of its own (`replacing`), and a merge question his
+pick keeps on a conflict gets the conflict's note under it (`held_note`, `unsent.py`)."""
 
 from typing import TYPE_CHECKING
+
+import msgspec
 
 from lem.addons.inbox import (
     alone_plan,
@@ -18,6 +22,7 @@ from lem.addons.inbox.merges import repairs
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
+from lem.model.asks import unsent_picks
 from lem.model.asks.fold_charts import lifted
 from lem.records.base import Frozen
 
@@ -167,6 +172,28 @@ def withdrawal(entry: Entry, *, replaced: bool) -> Payload:
         idempotency_key=f"{entry.key}-withdrawn",
         reply_to=message_id,
         supersedes=(message_id,),
+    )
+
+
+def replacing(sent: Payload, refs: tuple[str, ...]) -> Payload:
+    """The withdrawal `sent` again, which replaces on purpose the questions the owner picked
+    on: the same words, `reply_to` and thread, `supersedes` the refs a pick refusal gave
+    (`model/asks/unsent_picks.py`), under the key of `sent` and a short digest of those refs
+    (`unsent_picks.key_of`)."""
+    key = unsent_picks.key_of(sent.idempotency_key, refs)
+    return msgspec.structs.replace(sent, idempotency_key=key, supersedes=refs)
+
+
+def held_note(entry: Entry, note: Payload, held: Wait) -> Payload:
+    """The note `note` of the wait `held` as a reply under the question of `entry`, which the
+    owner's unsent pick keeps: in its thread, with no `supersedes`, under the entry's key and
+    a short digest of the held wait, so that a lost receipt gives the first message back and
+    a later held wait gets its own."""
+    message_id = entry.sent.message_id if entry.sent else None
+    digest = unsent_picks.short(msgspec.json.encode(held))
+    key = f"{entry.key}-held-{digest}"
+    return msgspec.structs.replace(
+        note, idempotency_key=key, reply_to=message_id, supersedes=()
     )
 
 

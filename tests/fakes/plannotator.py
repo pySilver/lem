@@ -1,38 +1,19 @@
 """The `Plannotator` port a test holds: it keeps the pages and the messages it was given, and
 answers as the test says.
 
-A page's end is the one the test set for the page's name, or None while it has none (the page
-still runs); a decision the page printed while its program still runs is `on_disk`. It holds
-the port's rules that need no program: the heading of its own, and no Inbox call when the Inbox
-does not run, with the adapter's code.
-
-Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in a data folder of
-its own (`tests/contract/test_plannotator.py`, read at 2b0b24b0c, which no test runs now): a
-message is filed under the session the shell names (`session`), a second send with the same
-idempotency key returns the first message, and the same key with another body is refused; so
-`messages` holds each message once, and `sends` holds each call of `send` as it came, one that
-returned the first message or was refused too, which is how a case tells a second send from a
-second message; each question block gets a key in its message, and `supersedes` makes a question
-`superseded` while it is open or picked, and leaves a sent one as it is. A line `Replaces: ID, ID`
-of a question block does the same to each question it names by `MESSAGE/KEY`, as the Inbox's own
-rule says (`plannotator inbox --help`, "Only in the Inbox"); an id there that names no question
-of the message's thread refuses the whole send with the code `invalid_supersedes`, in the fake's
-own words, and changes nothing. A thread gives each
-message's attachments by their paths, as `read_thread` does, and the moment the Inbox took each
-message
-(`created_at`): the fake's clock, a minute later for each message, or the moment the test gives
-the owner's reply. The owner's reply is `owner_reply`; his answers sent in a reply are
-`owner_answers`, which the thread then gives each question as the Inbox's record does (`state`
-`sent`, its `answer` and the reply that sent it), and his pick not yet sent is `owner_picks`.
-The list of the threads (`listed`) gives each thread by its name, the owner's last message in
-it, newest activity first, up to the limit asked, and keeps each limit asked (`lists`).
-
-It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
-`Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
-step, laid over the commit before it by the check of the criteria, fails at the import of the
-code it tests, not at this fake. The list's row (`ThreadRow`), which the plan of 2026-12-05 adds,
-is imported only where a row is built, for the same reason: a case of that plan that lists no
-thread fails on its own unit, not at this fake.
+A page's end is the one the test set for its name, or None while it runs (`on_disk` holds what it
+printed meanwhile); no Inbox call goes while the Inbox does not run. The Inbox keeps each message
+once (`messages`) and each call of `send` as it came (`sends`): a key sent again gives the first
+message back, and with another body is refused. Each question gets a key and a revision, one more
+at each pick, send or replace. A `supersedes` ref follows Plannotator 0.29.42: a plain ref to a
+question the owner picked and did not send refuses the whole send (`invalid_supersedes`) with the
+id `MESSAGE/KEY@N` that replaces it on purpose; a `@N` ref at the question's revision replaces
+it, one whose revision moved is refused "since you asked"; a ref to a question that no longer
+waits is skipped. A block's `Replaces:` line replaces each question it names that waits, and an id
+there that names no question of the thread refuses the send. The owner acts by `owner_reply`,
+`owner_answers` and `owner_picks`; `listed` gives the threads, newest first. The port's later
+records are imported through their modules, so a case laid over a base without them fails at its
+own unit, not here.
 """
 
 import re
@@ -68,6 +49,18 @@ BLOCK = re.compile(
 REPLACES = re.compile(r"^[ \t]*Replaces:(?P<ids>.*)$", re.MULTILINE)
 # The moment of the fake Inbox's first message.
 FIRST = datetime(2026, 12, 5, 7, 0, tzinfo=UTC)
+# The states of a question that still waits for the owner.
+WAITING = frozenset(("open", "picked"))
+# The start of every refusal of a send, as the adapter gives it (`plannotator_run.refused`).
+SEND_REFUSED = "plannotator inbox call send_message was refused: "
+# What a ref `@N` says of its question when its revision moved, by the question's state now
+# (Plannotator 0.29.42, `planSupersede`).
+MOVED = {
+    "picked": "the person has picked an answer to it",
+    "sent": "the person has answered it",
+    "open": "it has changed",
+    "superseded": "it was replaced",
+}
 
 
 @dataclass
@@ -87,6 +80,7 @@ class FakePlannotator:
     states: dict[str, str] = field(default_factory=dict)
     answers: dict[str, tuple[ThreadAnswer, str | None]] = field(default_factory=dict)
     prompts: dict[str, str] = field(default_factory=dict)
+    revisions: dict[str, int] = field(default_factory=dict)
     clock: datetime = FIRST
     lists: list[int] = field(default_factory=list)
 
@@ -162,20 +156,21 @@ class FakePlannotator:
         return self.posted(message)
 
     def posted(self, message: Message) -> Sent:
-        earlier = [sent for sent, one in self.messages if one.thread == message.thread]
         message_id = f"msg_{len(self.messages) + len(self.posts) + 1}"
-        thread_id = earlier[0].thread_id if earlier else message_id
+        found_thread = self.thread_of(message)
+        thread_id = found_thread or message_id
         asked = tuple(
             plannotator_inbox.Asked(key=f"q-{number}", prompt=found["prompt"].strip())
             for number, found in enumerate(OPENER.finditer(message.body), start=1)
         )
         replaced = self.replaced_of(message.body, thread_id)
-        for named in (*message.supersedes, *replaced):
+        superseded = self.superseded_of(message.supersedes, thread_id)
+        for named in (*superseded, *replaced):
             self.withdrawn(named)
         sent = Sent(
             message_id=message_id,
             thread_id=thread_id,
-            new_thread=not earlier,
+            new_thread=found_thread is None,
             url=f"{INBOX}/t/{thread_id}",
             questions=asked,
             replayed=False,
@@ -183,6 +178,7 @@ class FakePlannotator:
         for one in asked:
             self.states[f"{message_id}/{one.key}"] = "open"
             self.prompts[f"{message_id}/{one.key}"] = one.prompt
+            self.revisions[f"{message_id}/{one.key}"] = 0
         author = Author(
             kind="agent",
             host="claude-code" if self.session else None,
@@ -231,12 +227,105 @@ class FakePlannotator:
             )
         return named
 
+    def thread_of(self, message: Message) -> str | None:
+        """The thread `message` lands in: that of the message it replies to, else the one of
+        its name; None for a message that starts a thread."""
+        replied = (thread for thread, one in self.posts if one.id == message.reply_to)
+        named = (
+            sent.thread_id
+            for sent, one in self.messages
+            if one.thread == message.thread
+        )
+        return next(replied, None) or next(named, None)
+
+    def superseded_of(self, refs: tuple[str, ...], thread_id: str) -> tuple[str, ...]:
+        """The questions `MESSAGE/KEY` that the refs `refs` of `supersedes` replace; refused, as
+        Plannotator 0.29.42 refuses the whole send, for a plain ref to a question the owner
+        picked, and for a ref `@N` whose question's revision moved."""
+        problems: list[str] = []
+        named: list[str] = []
+        for ref in refs:
+            target, _, revision = ref.partition("@")
+            message_id = target.split("/")[0]
+            found = [
+                name
+                for name in self.states
+                if name == target
+                or (target == message_id and name.startswith(f"{target}/"))
+            ]
+            if revision:
+                moved = [one for one in found if self.revisions[one] != int(revision)]
+                problems.extend(self.moved_of(ref, one) for one in moved[:1])
+                if moved:
+                    continue
+            else:
+                picked = [one for one in found if self.states[one] == "picked"]
+                problems.extend(self.picked_of(ref, one) for one in picked)
+                if picked:
+                    continue
+            named.extend(one for one in found if self.states[one] in WAITING)
+        if problems:
+            raise Refusal(
+                "plannotator-invalid_supersedes",
+                f"{SEND_REFUSED}{' '.join(problems)} Nothing was sent. "
+                f"{self.listing_of(thread_id)}",
+                "read Plannotator's words",
+            )
+        return tuple(named)
+
+    def moved_of(self, ref: str, name: str) -> str:
+        """Plannotator's sentence for the ref `ref` with a revision its question `name` no
+        longer has."""
+        did = MOVED.get(self.states[name], "it was closed")
+        return (
+            f"supersedes {ref}: {did} since you asked, so it was not replaced (that could "
+            "lose an answer). Send what you meant to add as a reply in this thread instead: "
+            f"reply_to {name.partition('/')[0]}, without supersedes."
+        )
+
+    def picked_of(self, ref: str, name: str) -> str:
+        """Plannotator's sentence for the plain ref `ref` that names the question `name`,
+        which the owner picked and did not send, with its id to replace it on purpose."""
+        answer, _ = self.answers[name]
+        parts = (*answer.selected, *filter(None, (answer.other, answer.text)))
+        what = (
+            "to skip it"
+            if answer.skipped
+            else " and ".join(f'"{part}"' for part in parts) or "an answer"
+        )
+        return (
+            f"supersedes {ref}: the person has picked {what} on {name} and it may still be "
+            "sent, so it was not replaced. Send what you meant to add as a reply in this "
+            f"thread instead: reply_to {name.partition('/')[0]}, without supersedes. Only if "
+            "your work changed the question so that pick no longer fits, replace it on "
+            f'purpose with supersedes ["{name}@{self.revisions[name]}"].'
+        )
+
+    def listing_of(self, thread_id: str) -> str:
+        """The last sentence of a refusal: the open questions of the thread `thread_id`."""
+        messages = {
+            sent.message_id for sent, _ in self.messages if sent.thread_id == thread_id
+        }
+        waiting = [
+            f"{name} ({self.prompts.get(name, '')})"
+            for name, state in self.states.items()
+            if state in WAITING and name.split("/")[0] in messages
+        ]
+        if not waiting:
+            return "This thread has no open questions."
+        return f"Open questions in this thread: {'; '.join(waiting)}."
+
     def withdrawn(self, named: str) -> None:
         for name in [
             one for one in self.states if one == named or one.startswith(f"{named}/")
         ]:
-            if self.states[name] in {"open", "picked"}:
+            if self.states[name] in WAITING:
                 self.states[name] = "superseded"
+                self.revised(name)
+
+    def revised(self, name: str) -> None:
+        """One more revision of the question `name`."""
+        self.revisions[name] = self.revisions.get(name, 0) + 1
 
     def ticked(self, at: datetime | None) -> datetime:
         """The moment of the next message: `at`, or the clock a minute on."""
@@ -251,15 +340,17 @@ class FakePlannotator:
         go."""
         reply_id = self.owner_reply(thread_id, body)
         for name, answer in answers.items():
-            if self.states.get(name) in {"open", "picked"}:
+            if self.states.get(name) in WAITING:
                 self.states[name] = "sent"
                 self.answers[name] = (answer, reply_id)
+                self.revised(name)
         return reply_id
 
     def owner_picks(self, name: str, answer: ThreadAnswer) -> None:
         """The owner's pick on the question `MESSAGE/KEY`, which he has not sent yet."""
         self.states[name] = "picked"
         self.answers[name] = (answer, None)
+        self.revised(name)
 
     def owner_reply(
         self,
