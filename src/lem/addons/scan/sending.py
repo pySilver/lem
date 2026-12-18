@@ -77,6 +77,8 @@ class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     picks: tuple[review_picks.Took, ...] = ()
     not_taken: tuple[review_picks.NotTaken, ...] = ()
     ended: bool = True
+    # Whether the scan's claim now waits for the owner's reply to its review.
+    waits: bool = False
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
