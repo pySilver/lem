@@ -495,3 +495,22 @@ Inbox picks, the fork case); task 3 (both answers are decisions, step 1 reads th
 the stage's own steps, the Inbox mail in A's pane, the refusals against one waiting ask, the
 hand-over, both Claude paths, which Lem ran); task 5 (the "No brainstorm" row and the typed
 sentence beside the Inbox pick).
+
+The ladder after the talk (`stages/plan.md`, step 5), each pick taken at once and written above:
+
+- Question 2: the gate, `cheap`: kept (decision 14).
+- Question 3: the gate held it; the personas, four of four votes in two families, picked C, an
+  answer only to an ask the companion sent itself (decision 15; commit `e8bf19958`).
+- Question 4: the gate held it; the personas, four of four votes, picked A, the kept stop, with the
+  second option relabeled "continue the interview without a brainstorm" and `SKILL.md`'s
+  `blocked` row named in task 3 (decision 16; commit `e8bf19958`).
+- Question 7: the gate, `checkable`: task 4 corrected from the code (decision 12; `a7bebb43d`).
+- Question 9: the gate, `checkable`: task 4 corrected from criterion 1 and `AGENTS.md` (decision
+  13; `a7bebb43d`).
+- Question 10: the gate, `checkable`: the no-start question's labels are the decisions' `--chose`
+  words, provable by `--typed` or `--reply` (decision 11; `a7bebb43d`), and the question is a page
+  of two options, not a line (`909963cdd`, from a brief check of the panel).
+- Question 11: the gate, `checkable`: the reply's line selector moves into `app/sessions/`, and
+  `addons/inbox/live.py` and `listing.py` call it (decision 10; `a7bebb43d`).
+
+No pick changed the rule of an approved criterion; no breaker.
