@@ -1,25 +1,12 @@
-"""The parts under the plan's question and the lead's summary in a task that went alone
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 5 and decision 6): each
-option Lem took for the owner first, then the approved criteria and the other decisions, each in
-a closed fold (`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 8).
-The question over them is the plan's own, with the plan attached and its choices Build and Drop.
-A task that never went alone gets none of these parts.
+"""Under a plan's summary show the options Lem took for the owner, then the approved criteria and
+other decisions in closed folds. Do this only for a task that went alone
+(`model/task/went_alone.py`). A later return of the owner does not erase the picks. Every merge
+gets these parts, without his own decisions.
 
-Every merge question has the same parts under its question (`merged`, criterion 6 of
-`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`), with a filter that leaves out his
-own decisions: the options Lem took for him, then the approved criteria and the other decisions
-taken for him, each in a closed fold.
-
-A task went alone at any time by the one rule the pull request's head reads too
-(`model/task/went_alone.py`): his "go alone" or his "busy" of Lem 0.4.26 left its merge mark,
-Lem took an option for him, or its word or a night sends it alone; the mark and the picks stay
-after his "with me" or his "back" of that release, so the message still names them.
-
-Each line is Lem's own, read from the task's record: a decision in the form of the pull request's
-part of the decisions (`app/landing/pr_decisions.py`, `merge_picks.py`), and each criterion with
-the steps of its case. The parts stand under the question, outside its block, and each line that
-would open a block of the Inbox is unblocked (`model/criteria/unblocked.py`), so no text of an
-agent's eats or adds a question.
+Read the task's record as the pull request does (`app/landing/pr_decisions.py`,
+`merge_picks.py`). Keep each part outside the question and unblock lines that could open an
+Inbox block (`model/criteria/unblocked.py`), so an agent's text cannot add or swallow a
+question.
 """
 
 from typing import TYPE_CHECKING

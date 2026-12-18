@@ -1,25 +1,12 @@
-"""`review/findings.json` of the state folder: the review's own state of each finding, a proposal
-of the night, the retro or the scan that the judge passed (the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 1, 4 and 6).
+"""Keep each finding's harm, reasons and review state in `review/findings.json`, by proposal name
+(`names.name_of`). Record the owner's `MESSAGE/KEY` for Keep or Drop, the kept item's path and
+title even after it goes, and `again` for a return after its work lands.
 
-A finding is known by its proposal's name, `KIND of DAY #N` (`names.name_of`). The day record is
-the one authority of a pass: this file holds only what the record has no key for, the judge's harm
-from 1 to 5, its line of why, the review's state (`open`, `fixed`, `kept` or `dropped`), the day
-of each change, the judge's reason for `fixed`, and for `kept` or `dropped` the `MESSAGE/KEY` of the
-owner's pick that decided it and, for `kept`, the path and the title of the item his Keep wrote,
-which a later line names after the item went; and `again`, the name of the kept finding a pass
-came back after once that finding's work landed
-(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decisions 3 and 5, and task 5). So a
-finding is open only when its day record holds its `passed` entry and no `dropped` one, and this
-file gives it `open` (`recorded`). A verdict writes this file before the day records, so an entry
-with no pass in its record is one whose verdict was cut off: it is read past here, and the next
-verdict writes it again. A pass that the release before wrote has no entry, and no review asks
-it.
-
-The release before reads this file with the same keys, and finds a kept item by its file name in
-`.lem/state/backlog`, where the Keep writes its copy (`review_keep.py`). The structs are not
-strict: a key a later release adds is read past (`lem.records.base`). Each write is under the
-records' lock, `reviewer_items.held`, which the caller holds.
+The day record decides whether a pass stands. Ask only an open finding with a pass and no drop.
+The caller holds `reviewer_items.held` and writes findings first. Skip a finding whose pass
+never reached the day record: a retry writes it again. Older passes without a finding get no
+question. The release before finds kept items by name in the reviewer's folder
+(`review_keep.py`).
 """
 
 from typing import TYPE_CHECKING, Annotated, Final, Literal

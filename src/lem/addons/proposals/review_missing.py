@@ -1,20 +1,11 @@
-"""A `pending` entry of a review thread that the owner's Inbox refused for one attachment, in either
-place (`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 9).
+"""Retry a pending message without an attachment the Inbox refused. Plannotator 0.29.18 refuses the
+whole send on `validation_error: attachments[N]`. Read both that form and the adapter's separate
+code and reason (`plannotator_run.refused`). A lost file would otherwise hold every later
+review.
 
-A `pending` entry goes again as it was written, under its key, before anything else of its place
-(`review_due.due_by`), since the Inbox may have taken a send whose reply was lost. But the Inbox
-refuses a send whole when it cannot read one of its attachments (`validation_error:
-attachments[N]: ...`, Plannotator 0.29.18, as `addons/inbox/refused.py` reads it; the adapter
-keeps the code in the refusal's code, `plannotator-validation_error`, and the words after it in its
-why, `plannotator_run.refused`, so both forms are read here), for one the
-owner's reset of the scan's folder removed (`rm -r ~/.config/lem/scan`, `docs/scan.md`) or one
-that changed while it read it: such an entry would go again refused at every tell and hold every
-later review of its place. So it goes again without that file, as `refused.without` does for a
-pending ask: its body gives the file's name in place of each link to it and opens with a
-`Missing:` line that names it with the Inbox's words, and it takes a new key, which the entry
-keeps, since the Inbox refuses another message under a key it gave one. The file leaves the
-entry's told files too, so no receipt names a message that did not carry it. Any other refusal
-leaves the entry as it was.
+Replace links with the file's name, open with the refusal's `Missing:` line and drop its told
+file so it gets no receipt. Keep a fresh key for the changed message. For any other failure keep
+the original message and key: only the reply may be lost.
 """
 
 import re

@@ -1,22 +1,10 @@
-"""The open findings of the scan's review in Lem's home folder: each finding of the kind `scan`
-that is open in a checkout of the machine's list, with the list's name of its repository and its
-checkout's path, and each checkout of the list that does not read, with why
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 2; decisions 2 and 4).
+"""Gather open scan findings from listed checkouts for the home review. Leave the records in each
+repository. Pair checkout and proposal name because each repository numbers from one. Show the
+owner `NAME in REPOSITORY` with the list's unique name (`workspaces.named`).
 
-The findings stay in each repository (`review/findings.json` of its state folder,
-`review_findings.open_of`); only their review lives in Lem's home folder. A finding is known by the
-pair of its checkout and its proposal's name, since a proposal's name counts from 1 in each
-repository (`scan/filing.filed_in`): shop's and blog's "scan of 2026-12-14 #1" are two findings.
-Its label, `NAME in REPOSITORY`, names it to the owner, the repository's name being the list's
-(`workspaces.named`, unique on the Mac, with no machine's name taken, as the scan's claim names
-them).
-
-A checkout reads when its folder and its state folder are there, the test the read of his picks
-makes too (`review_writes.reads`), and its day records read, as the scan's own read of the list
-refuses them (`reading.outcome_of`): a checkout that does not read gives no finding, so no
-question asks a finding whose Keep could not be written now. A `review/findings.json` that does not
-read is a fault, as it is for the read of his picks and for `lem scan begin`. It reads and writes
-nothing in a checkout.
+Give the reason for each missing checkout, missing state folder or unread day record. Skip its
+questions since Keep could not write there. An unreadable `review/findings.json` is a fault, as
+in `lem scan begin`.
 """
 
 from pathlib import Path

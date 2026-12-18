@@ -1,28 +1,11 @@
-"""The checks of `lem proposals tell` before a review goes, and their refusals (the plan of
-2026-12-13, `docs/plans/2026-12-13-repository-review-one-message.md`, task 4; the plan of the
-whole, `docs/plans/2026-12-13-periodic-review-one-message.md`, decision 8, the dialectic's pick D).
+"""Check the explainer before a review goes. Read HTML entities and join spaces. Require each
+finding's whole name and none left out earlier. A digit after the number belongs to it. Match a
+scan's whole `NAME in REPOSITORY`, allowing a final period only at a sentence end.
 
-A review goes only with its explainer page, and only when the page names each finding the review
-asks by its proposal's name (criterion 6), and none that a tell left out of it before. The page
-is read as text, its HTML entities read and its spaces joined, and a name counts only when no
-digit follows it, so `retro of 2026-12-14 #1` is not read inside `#10`. The scan's review names
-each finding by its label, `NAME in REPOSITORY` (`review_sent.Asking.label`), and a label counts
-only when no character of a repository's name follows it, and a `.` only at a sentence's end, so
-`in shop` is not read in `in shop-2`, `in shop.v2` or `in shop_dev`
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 4).
-
-At the send a review leaves out each chosen finding that is no longer open (the judge read it as
-fixed, or the owner decided it): when it left out some, the page is refused with their names, and
-the agent makes it again for the rest; when it left out every one, the review is set aside, and
-`lem proposals review` prints what is due then (question 7 of the plan talk). When the findings
-it leaves are those the current review asks, the review is set aside too, so no message replaces a
-review with the same questions: `review_due.due_of` gives the same word for that choice, the count
-when a retro's count waits, else nothing (criterion 4 of the plan of the whole; decision 10 of
-`docs/plans/2026-12-14-scan-review-in-lem-home.md`). Either way nothing went, and
-`review/sent.json` keeps what the tell left out. The findings compare by their pairs
-(`review_sent.Asking.pair`), so the same rule holds for the scan's review, whose questions name
-their checkouts. Each refusal names the commands of its place (`review_place.words_of`):
-`lem proposals` for a repository's review, `lem scan` for the scan's.
+At send time drop choices no longer open and keep the omissions in `review/sent.json`. Ask for a
+new page for the rest. Set the review aside if none remain or the remaining pairs already stand
+(`review_sent.Asking.pair`), so no review replaces itself. Give the next command for its place
+(`review_place.words_of`).
 """
 
 import html

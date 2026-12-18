@@ -1,33 +1,14 @@
-"""The second half of `lem proposals tell` and of `lem scan tell`: the send of one `pending` entry
-of a review thread, then what the send makes true, under the lock of the folder that holds its
-`review/sent.json` (the plan of 2026-12-13,
-`docs/plans/2026-12-13-repository-review-one-message.md`, task 4;
-`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decisions 1 and 9). The caller gives the place
-and how the told files of its message get their receipts (`Sender`): a repository's
-`told/KIND-DAY-N.json` (`receipted`), or the scan's `scan/told/RUN.json`.
+"""Send a pending review entry outside the lock. Rebuild the message from the entry alone so the
+same key recovers a lost reply. Only a refused attachment changes the message and key
+(`review_missing.py`).
 
-The message is made again from the entry alone (`review_sent.message_of`), so a send again of an
-entry whose reply was lost is the same message under the same key, and the Inbox gives back the
-first one. The send runs outside the lock, as the told sends of the release before did. After it
-the entry is `sent` with the Inbox's message, thread, link and question keys, the review it
-replaces `replaced` or the one it withdraws `withdrawn` (`review_sent.went`), and each told file it
-carries for the first time gets its receipt that names this message (`told_record.py`); a told file
-an earlier message carried keeps the receipt of that one. When another tell already wrote the
-entry `sent` meanwhile, its receipts are written too, and nothing is written again.
+If the owner decided a finding meanwhile, look in the thread for the same body and parent before
+retrying. Recover a match with its question keys in order and fail on a different count.
+Otherwise set the entry aside and refuse with `review-set-aside` so no decided finding goes out.
 
-A `pending` entry that the Inbox refuses for one attachment goes again at once without that file,
-under a new key that the entry keeps (`review_missing.py`); any other refusal leaves it `pending`
-as it was, and the next tell sends it again under the same key.
-
-A `pending` review that asks a finding the owner decided since it was written is not sent again
-blind (`found`; the plan of the picks, `docs/plans/2026-12-13-review-picks-keep-or-drop.md`,
-decision 6): the tell reads the review thread once, outside the lock, and looks for a message
-whose body and the message it answers are the entry's. Found, the Inbox took the review and only
-its reply was lost: the entry is recorded sent from that message (its id, the thread, the link of
-the entry that went before, its question blocks' keys in their order, `replayed`), and nothing is
-sent; `Entry.keyed` faults on a count of keys that differs. Not found, the Inbox never took it:
-the entry is `set aside` and the tell is refused with `review-set-aside`, so nothing asks the
-decided finding, and the agent runs the review command of its place again.
+Under the place's lock mark the entry sent and the old review replaced or withdrawn
+(`review_sent.went`). Give each new told file a receipt for its first message. Keep the receipts
+of an earlier or concurrent send.
 """
 
 from dataclasses import dataclass

@@ -43,12 +43,10 @@ def tick(
     *,
     away: Away,
 ) -> Record:
-    """Move the kept items of release 0.4.34 into the backlog folder (`kept_moves.py`), then
-    take the owner's notes on the told files, then his picks on the review's questions, as
-    notes and picks of the day of `now` in the machine's local time, before the look and
-    whatever waits (`notes.py`, `picks.py`), then look at the workspace, read the Mac as `away`
-    does once for the pass; the fault of each step is the problem of the look's record beside
-    the look's own, and stops no merge question."""
+    """Move older kept items, then take notes and picks by local day before the workspace look.
+    Read the Mac once per pass. Keep each step's fault beside the look's own so none stops a
+    merge question.
+    """
     today = now.astimezone().date()
     problems = (
         moved_step(workspace),

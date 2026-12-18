@@ -1,10 +1,10 @@
-"""The proposal, refusal, review and documents an Inbox merge message is about: the merge
-agent's review, and each event document of a pick by time that a line of the question names.
+"""The proposal, refusal, review and documents an Inbox merge message is about: the merge agent's
+review, and each event document of a pick by time that a line of the question names.
 
 The question of what to repair, after the owner's Repair with no note, is a message of the kind
 `merge` too, bound to the tip of his repair, with a key of its own (`model/owner/merges.py`,
-`repair_key`); it asks his words alone, with no review, no document and no choice (`repairs`;
-`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3)."""
+`repair_key`); it asks his words alone, with no review, no document and no choice.
+"""
 
 from typing import TYPE_CHECKING
 

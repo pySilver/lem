@@ -7,12 +7,11 @@ from 1 in the order they came; then the reviewer's verdicts, each proposal refut
 reason or passed with its area and the path of its item; and the owner's drops. Nothing of a
 record is rewritten: a second run of the day adds after the first, and a verdict or a drop adds
 an entry. A pass of this release names the path its item will get in the backlog folder,
-`docs/backlog/proposal-KIND-DAY-N.md`, with no file there until the owner's Keep writes it (a pass
-of an earlier build names `.lem/state/backlog/` there, and its Keep writes the same name into the
-backlog folder), and the review's own state of the pass is in
-`review/findings.json` (`review_findings.py`): the classes keep their form, so the release before
-reads a record this release writes (the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 1).
+`docs/backlog/proposal-KIND-DAY-N.md`, with no file there until the owner's Keep writes it (a
+pass of an earlier build names `.lem/state/backlog/` there, and its Keep writes the same name
+into the backlog folder), and the review's own state of the pass is in `review/findings.json`
+(`review_findings.py`): the classes keep their form, so the release before reads a record this
+release writes.
 """
 
 from typing import Annotated, Literal

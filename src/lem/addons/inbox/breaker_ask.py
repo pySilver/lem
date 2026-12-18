@@ -1,10 +1,9 @@
-"""The question of a breaker's Inbox message (criteria 13 and 14 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): the options of its document, each by its
-label, then Start again and Drop, its prompt their letters ("A, B, Start again or Drop?"); with a
+"""The question of a breaker's Inbox message: the options of its document, each by its label, then
+Start again and Drop, its prompt their letters ("A, B, Start again or Drop?"); with a
 `Recommended:` line, the label exactly as its choice writes it, and a `Why:` line, its reason in
 one line, when the part "The recommendation" names one of them (`model/decisions/options.py`). A
-document with no options, and a breaker with no document that reads, ask Help, Start again or Drop
-(`body.question`), with no recommendation.
+document with no options, and a breaker with no document that reads, ask Help, Start again or
+Drop (`body.question`), with no recommendation.
 
 The owner's pick of an option is his help: the Inbox gives back the bare label (`body.CHOICES`),
 and the task's session records it as his decision (`skills/lem/stages/breaker.md`, "After it").

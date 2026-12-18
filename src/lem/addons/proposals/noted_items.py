@@ -1,13 +1,12 @@
 """The items the owner's notes of a told thread find their proposal in: each item of the backlog
-folder of the checkout, `docs/backlog`, where his Keep writes one, then each reviewer's item of the
-state folder that is no copy of a kept item
-(`docs/plans/2026-12-14-backlog-counts-only-its-folder.md`, decisions 5 and 6).
+folder of the checkout, `docs/backlog`, where his Keep writes one, then each reviewer's item of
+the state folder that is no copy of a kept item.
 
-For one release his Keep also writes the same item into `.lem/state/backlog/` by its name, so that
-the release before still reads the kept cause as there. This release reads that copy nowhere: a
-file of the reviewer's folder whose name is the name of an item a kept finding of
-`review/findings.json` names in the backlog folder is the copy, and is left out. A kept finding of
-release 0.4.34 names its item in the reviewer's folder until the board's look moves it
+For one release his Keep also writes the same item into `.lem/state/backlog/` by its name, so
+that the release before still reads the kept cause as there. This release reads that copy
+nowhere: a file of the reviewer's folder whose name is the name of an item a kept finding of
+`review/findings.json` names in the backlog folder is the copy, and is left out. A kept finding
+of release 0.4.34 names its item in the reviewer's folder until the board's look moves it
 (`kept_moved.py`), and that item is read as before; after the move, as the Keep's copy.
 """
 

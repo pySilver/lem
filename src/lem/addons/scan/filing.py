@@ -1,12 +1,12 @@
 """The filings of a run of the scan: each finding that files becomes a proposal of the kind `scan`
 in the checkout it names, one add of the proposals (`addons/proposals/adding.py`) for each
-checkout, under the run's moment (the plan of 2026-12-08, question 1).
+checkout, under the run's moment.
 
 The day's record in Lem's home folder names each filing before any is made, so a run whose
-session died between two adds is finished by the next `lem scan begin` the same way: an add whose
-record holds a run of that moment already is not made again, and its names are read back from
-that run. A proposal's `source` names each session by its task's folder in its checkout and its
-transcript's path, so that the reviewer reads each record where it is (question 7).
+session died between two adds is finished by the next `lem scan begin` the same way: an add
+whose record holds a run of that moment already is not made again, and its names are read back
+from that run. A proposal's `source` names each session by its task's folder in its checkout and
+its transcript's path, so that the reviewer reads each record where it is (question 7).
 """
 
 from pathlib import Path

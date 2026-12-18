@@ -14,13 +14,10 @@ type Stored = Kind | Literal["card"]
 
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """The identity of what waits and the facts that make it a new message; `takes` is a card's
-    line of the owner's rule of a pick by time, which only a record of the release before holds.
-    `summary_digest` names the lead's summary of a plan that waits (`summary.identity`), so that
-    another summary is a new message, as another review is for a merge; a key with a default
-    beside the old ones, which a record of the release before reads as None (the two-release
-    rule of AGENTS.md). `stop_round` identifies a review stop question even when it went
-    with no session; an older record reads past the key."""
+    """What makes a wait a new message: a changed review, a changed plan summary
+    (`summary.identity`) or another stop round, even with no session. Keep `takes` for older
+    cards and default the new keys so records of both releases read.
+    """
 
     key: str
     task: str

@@ -1,22 +1,11 @@
-"""The question Lem sent to the owner's Inbox for one act in his name, read from the board's record
-of the Inbox (`records.Record`), so that his reply proves only the act Lem asked him about
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1; criterion 4,
-decision 30). The command line reads it and passes it to the app, which imports no add-on.
+"""Find the one sent question his reply can answer in the board's Inbox record (`records.Record`).
+The command gives it to the app, which imports no add-on. Without a thread or with two matches
+the reply proves nothing.
 
-- A merge: the entry of kind `merge` for the task whose `wait.tip` is the tip the call merges.
-  No compare of `wait.review_digest`: a newer read withdraws the old entry, which then leaves the
-  record (`delivery.withdraw`), and no fresh read of the merge agent runs while his merge waits.
-  His Repair on that question is a pick of the same question.
-- The question of what to repair, after his Repair with no note: the entry of kind `merge` for
-  the task at the tip of his repair whose key is the question's own (`merges.repair_key`), which
-  the merge question never has
-  (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, decision 10 of the task).
-- The review's stop: the entry of kind `blocked` (a review stop's row keeps that kind,
-  `source.wait_of`) whose `wait.stop_round` is the round the call answers.
-- A breaker: the entry of kind `breaker` for the task.
-
-An entry counts only once the Inbox took its message (`sent`) with its thread; with none, or with
-more than one that fits, there is no question his reply can answer, and the proof is refused.
+Match a merge or his Repair by task and tip. Withdrawal removes an older read, so the review
+digest need not match. After a Repair without a note, the question of what to repair has its own
+key (`merges.repair_key`) at that tip. Match a review stop by its `blocked` row and round, and a
+breaker by its task.
 """
 
 from functools import partial

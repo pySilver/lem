@@ -83,12 +83,10 @@ class Delivery:
         effects.attempt(self.problem, self.send, entry)
 
     def send(self, entry: Entry) -> None:
-        """On a receipt, keep the link and forget the retried payload, then write the owner's
-        look at the page a merge question carried (`page_look.py`), a retry's receipt too,
-        as the Inbox gives back the first message under the same key. On the Inbox's refusal of
-        one attachment, keep the message without it under a new key and send that
-        (`refused.without`); any other failure, a lost reply too, keeps the first payload and
-        key for the retry."""
+        """Keep the receipt's link and the owner's look at a merge page even on a retry: the Inbox
+        returns the first message for the key. A refused attachment needs a new payload and key
+        (`refused.without`). On any other failure retry with both as they were.
+        """
         if entry.payload is None:
             return
         try:

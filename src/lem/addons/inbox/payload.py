@@ -41,21 +41,11 @@ DOOR_CLOSED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach and the lead's summary of the plan (`plan-summary.md` of the
-    task's folder, which `lem task plan-waits` checked), the breaker's document, and of a merge
-    the files to attach, each with what it is (the merge agent's review, an event document, the
-    explainer page), the `Missing:` line of a part with no file, and the pictures of the task's
-    `media/` folder to show in the text. The summary and the breaker's parts stand around the
-    question (the breaker's case and the summary's first paragraph above it, the rest under it),
-    each line that would open a block of the Inbox unblocked, so no text of a file adds a
-    question or eats Lem's. The parts under the plan's question in a task that went alone are
-    Lem's own lines from the task's record, unblocked too (`alone_plan.py`). The explainer page
-    of a breaker's or a plan's stop is `page`, attached, and `opening` the lines that open the
-    message: its "Explainer:" line, and its `Missing:` line when the page does not go
-    (`stop_page.py`); of a merge, the line that says its attached page opens with what changed
-    since his last look, and the line that says his earlier merge did not go through
-    (`second_look.py`). The review's stop's message attaches the diff of the commit its round
-    reviewed (`stop_diff`), whose line stands under its question (`stop_parts.py`)."""
+    """The files, pictures and lines around a question, with a reason for each missing part. Keep
+    the case above the question and unblock text that could open an Inbox block. Include the
+    stop's page or the merge's second look and, at a review stop, the diff of the commit
+    reviewed.
+    """
 
     plan: str | None = None
     summary: str | None = None
@@ -108,12 +98,10 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The lines that open it (the explainer page of a breaker or a plan, the second look of a
-    merge), then the question
-    with its text in the order of `asked` (around it for a breaker and a plan, above it for any
-    other) and the pictures in and under it, or the note where no session answers, with the
-    same parts around it; each chart of a fold at the top level, before its outermost fold,
-    where the Inbox draws it (`model/asks/fold_charts.py`)."""
+    """Open with the page or second look, then put the pictures and text around the question or the
+    note when no session answers. Lift each chart above its outermost fold where the Inbox draws
+    it (`model/asks/fold_charts.py`).
+    """
     question = bool(wait.session) or wait.stop_round is not None
     parts = asked(wait, found, written) if question else noted(found, written)
     shown = (*written.opening, *parts, *framed.under(written.pictures))
@@ -121,21 +109,10 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:
-    """The case, then the question with its pairs, for a breaker and a plan, then what the
-    owner reads to choose (criteria 7 and 8 of
-    `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 12 of
-    `docs/plans/2026-12-07-explainer-at-each-approval.md`): above a breaker's question, its
-    document's text before the first heading, and under it its options and its
-    recommendation, then its other parts folded (`breaker_parts.py`), the question asking its
-    options (`breaker_ask.py`); above a plan's, the first paragraph of the lead's summary, and
-    under it the rest, then in a task that went alone the options Lem took for the owner, and
-    the criteria and the other decisions folded (`alone_plan.py`). The review's stop's
-    question comes first, and under it why it stopped, the run's counts, the open must-fix, the
-    other reasons of its list and the line of the diff of its commit (`stop_parts.py`). A merge
-    question follows the line of each file, and under it the options Lem took for the owner,
-    then the criteria and the other decisions taken for him folded (`alone_plan.merged`); the
-    question of what to repair, of the kind `merge`, stands alone (`merges.repairs`); any
-    other question follows the line of each file."""
+    """Put the case above a breaker's or plan's question and the rest below. A review stop asks
+    first (`stop_parts.py`). A merge follows the files, with the choices Lem took for the owner
+    underneath (`alone_plan.merged`). A request for repair details stands alone.
+    """
     places = framed.places(written.pictures)
     if wait.kind == "breaker":
         return breaker_ask.asked(found, written.breaker, places)

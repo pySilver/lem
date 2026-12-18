@@ -1,11 +1,10 @@
 """The Mac's read for one pass of the board server's Inbox turn, and the words the server's log
-says of it (`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 3, criteria 1, 2
-and 9).
+says of it.
 
-The read is made at most once for the pass, and only when a workspace has a task whose talk could
-move (`moves.py`), so a pass with no talk question runs no `ioreg`. A read that failed is no
-fact (`ports/mac.py`, `Unread`): it moves nothing and withdraws nothing, and the log has its line
-once for each change of its words (`move_step.py`, `Said`).
+The read is made at most once for the pass, and only when a workspace has a task whose talk
+could move (`moves.py`), so a pass with no talk question runs no `ioreg`. A read that failed is
+no fact (`ports/mac.py`, `Unread`): it moves nothing and withdraws nothing, and the log has its
+line once for each change of its words (`move_step.py`, `Said`).
 """
 
 from dataclasses import dataclass

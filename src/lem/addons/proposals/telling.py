@@ -1,32 +1,14 @@
-"""`lem proposals tell`: one message a call in the repository's review thread of the owner's Inbox,
-the second of the retro's two commands at its step 7 (the plan of 2026-12-13,
-`docs/plans/2026-12-13-repository-review-one-message.md`, task 4; the plan of the whole,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 8, 10 and 13).
+"""`lem proposals tell`: send one message in the repository's review thread. Refuse a stopped Inbox
+before writing. A scan has its own thread (`addons/scan/sending.py`).
 
-What goes, in this order (`review_written.prepared`): an entry of `review/sent.json` that waits as
-`pending` goes again as it is, and the retro runs `lem proposals review` again after it; with an
-explainer page, the review that `lem proposals review` chose, which replaces the current one, the
-retro's count inside it; with no page, the count alone when the choice did not change, or the
-withdrawal of the current review's questions when no finding is open, the count inside it. A due
-review with no page, a page that does not name its findings, and a finding that is no longer open
-at the send are refused before anything goes (`review_page.py`). Each message carries the run's
-told files, attached and linked, written only for it (`review_carried.py`), and each gets its
-receipt after the send (`review_send.py`). A scan's proposals go in the scan's own review, in Lem's
-home folder (`addons/scan/sending.py`).
+Retry a pending entry first. Otherwise send the chosen review with its checked page and retro
+count, a count alone for an unchanged choice or a withdrawal when no finding is open. Attach and
+link the told files and receipt them after the send.
 
-With no Inbox that runs, it is refused before it writes anything. When the Inbox does not take the
-message, the entry stays `pending`, and the next tell sends it again as it is, under the same key;
-when it refuses one attachment of it, the message goes again at once without that file, under a
-new key (`review_missing.py`).
-A `pending` review that asks a finding no longer open is not sent again blind: the tell reads the
-review thread first, and records it sent from the Inbox's own message of it, or sets it aside and
-refuses (`review_send.found`).
-
-It reads no pick of the owner before its send: `lem proposals review` read them before its choice.
-After a message went, it reads the review thread once (`review_picks.taken`), which reads the
-review the send replaced or withdrew a last time and closes it, and its result gives each pick
-that read saved and each answer not taken, with why; so no pick is saved in a call that then
-refuses (the plan of the picks, `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decision 7).
+Keep the key on failure unless an attachment was refused (`review_missing.py`). Check a retry
+with a closed finding against the thread first (`review_send.found`). Only after the send, take
+his picks and close replaced or withdrawn reviews after their last read, so a refused tell saves
+no pick.
 """
 
 from pathlib import Path
@@ -64,12 +46,10 @@ class SentOne(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """What a tell sent: the kind of its message, or `nothing`; whether that message waited as
-    `pending` and went again as it was, after which the retro runs `lem proposals review`
-    again; its number in the review thread and the thread's link; the findings it asks; each
-    told file it carried; each record a verdict still holds back, with why; and each pick of
-    the owner that the read after its send saved, and each of his answers it saved as not taken,
-    with why."""
+    """The message, link, findings and told files, what waits for a verdict and which answers the
+    read saved or refused. A retry sends the old entry first, so the retro must run `lem
+    proposals review` again.
+    """
 
     went: Went
     again: bool

@@ -1,24 +1,10 @@
-"""The owner's answer to one question of a review, a repository's or the scan's in Lem's home
-folder, as a read of his picks saved it on that question in `review/sent.json`
-(`review_sent.Asking.pick`; `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decisions 1 and
-4).
+"""Save the first sent answer on its question in `review/sent.json` so another read leaves it
+alone. Keep the reply, his words, the day and why a pick was not taken. Only one bare Keep or
+Drop decides. A skip, other words or no label decides nothing.
 
-A question holds its saved answer from the first read that found it sent in the Inbox, so a second
-read of the same reply finds it there and writes nothing (criterion 1). It says the pick (`keep`,
-`drop`, or None for an answer that names neither), his note and his own words, the reply that sent
-it, the day it was saved, whether it was taken, and why when it was not. An answer is Keep or Drop
-only when it picks that one label alone, with no words of his under `Other` or in the text box: his
-own words, a skipped question or no label is no decision of his, and is saved as not taken. A Keep
-or a Drop on a question of the scan's review whose checkout does not read is saved as waiting for
-it, not taken yet, and a later read writes it from this file alone (`review_waits.py`;
-`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 3).
-
-Here too are the moves of `sent.json` that a read makes, each on the entries as read under the
-records' lock: an answer saved on its question, and a review closed. Both change an entry with
-`msgspec.structs.replace`, as every move of `review_sent.py` does. They are a module apart from
-`review_sent.py` because that module holds the most members wemake allows one. No reader of the
-release before opens `review/`, so the struct is not strict: a key a later release adds is read
-past (`lem.records.base`).
+A scan pick whose checkout cannot be read waits here for `review_waits.py`. Save answers and
+close reviews on the entries read under the records' lock. Read past keys a later release adds
+(`lem.records.base`).
 """
 
 from typing import TYPE_CHECKING, Final, Literal, Protocol

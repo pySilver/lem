@@ -2,12 +2,11 @@
 `project.item_text` on `main`).
 
 Its head (python-frontmatter writes it) holds `worth`, `where`, `added` and `proposals`, the
-names of the proposals in it, by which a drop finds their records. A verdict writes no item for a
-pass: `passed_text` is the item of one area's passes, `worth: later`, as a release before this one
-wrote it at the verdict, and only a test writes it now. `kept_text` is the item of one finding
-the owner kept in a review, `worth: later`, which his Keep writes at the path its pass names
-(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 2). A refuted proposal gets no item
-(`planning.py`).
+names of the proposals in it, by which a drop finds their records. A verdict writes no item for
+a pass: `passed_text` is the item of one area's passes, `worth: later`, as a release before this
+one wrote it at the verdict, and only a test writes it now. `kept_text` is the item of one
+finding the owner kept in a review, `worth: later`, which his Keep writes at the path its pass
+names. A refuted proposal gets no item (`planning.py`).
 """
 
 from typing import TYPE_CHECKING

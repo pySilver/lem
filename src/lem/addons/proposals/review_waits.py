@@ -1,20 +1,10 @@
-"""The owner's answers that wait for their checkout: a Keep or a Drop on a question of the scan's
-review whose checkout did not read when a read saved it (`review_saved.Saved.waits`), written once
-that checkout reads again (`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 4, decision
-3).
+"""Finish a scan pick when its checkout reads again (`review_writes.reads`). A replacement or
+withdrawal must not lose his answer or ask it again.
 
-His one answer is never lost to a withdrawal or a replacement of its review, and he is never asked
-it again: a read saves it on its question as waiting, also at the last read of a review that was
-replaced or withdrawn, and each later read of his picks writes it before anything else, from
-`review/sent.json` alone (the pick, his note and reply, the review's message and day, the
-question's key and checkout), with no read of the Inbox. It looks at every review, a closed one
-too, whose question holds a waiting answer, and only at a question whose checkout reads now
-(`review_writes.reads`). The write is the one of every pick (`review_writes.applied`): taken, or
-not taken with why when its finding was closed meanwhile (`review_keep.refused`). While it waits,
-its finding stays open, and no choice of the scan asks it, since the choice reads only the
-checkouts that read.
-
-The caller, `review_picks.saved`, holds the lock of the folder of `sent.json`.
+Under the home lock, read even closed reviews for waiting picks before any Inbox read.
+`review/sent.json` holds the whole answer. Apply it as any other pick (`review_writes.applied`)
+or keep why the finding no longer takes it. While the checkout is away the finding stays open
+and out of the scan's choice.
 """
 
 from typing import TYPE_CHECKING

@@ -25,13 +25,11 @@ HELP = (
 )
 AGAIN = "Start again — the task starts over from the base, with what it learned"
 DROP = "Drop — the task ends, and nothing is merged"
-# The question of the review's stop, which comes first in its message
-# (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, criterion 5). The bare label of each
+# The review stop comes first in its message. The bare label of each
 # of its choices, in small letters, is the answer word of `lem land answer`.
 STOP = "Repair, Merge or Drop?"
 REPAIR = "Repair — once more: one builder fixes the open must-fix, and one more review round runs"
-# What Merge does (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, criterion 4): the one
-# answer merges the pull request in his name with the reasons the message lists under the block
+# One answer merges in his name with the reasons the message lists under the block
 # (`stop_parts.py`), also in an autonomous task, and a reason it did not list asks him again.
 FILED = (
     "Merge — with the findings filed: each open must-fix is written as an item in "
@@ -40,10 +38,8 @@ FILED = (
     "new one after this answer, or a call of the merge agent) brings the merge question to "
     "the owner"
 )
-# The owner's Repair on the merge question
-# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3): his note on it
-# is what to repair, which `lem land repair` takes as his word; with no note, the question of
-# what to repair asks it (`ASK_REPAIR`). The bare label is the pick the proof reads.
+# On Repair, `lem land repair` takes the owner's note as his word on what to repair.
+# With no note, ask for it (`ASK_REPAIR`). The proof reads the bare label.
 MERGE_REPAIR = (
     "Repair — one builder makes the repair your note names, then one review round reads it; "
     "the tip does not merge"
@@ -56,12 +52,10 @@ REPAIRS = (
     "repair his answer here names, then one review round reads it; the tip does not merge."
 )
 # The line of the merge question that goes to him again after the builder of his repair of
-# its tip committed nothing, with the words of criterion 5 of that plan.
+# its tip committed nothing.
 NO_COMMIT = "Lem asks again, since the repair '{what}' made no commit: {why}"
-# The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
-# `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
-# gives back the bare label of a choice written `- [ ] LABEL — WHAT HAPPENS` (the probe of that
-# task, `probe/result.md`, `b-reply-bare-label`), so his reply reads as before.
+# Each choice says what happens next. The Inbox gives back the bare label
+# of a choice written `- [ ] LABEL — WHAT HAPPENS` (`b-reply-bare-label`).
 CHOICES = MappingProxyType(
     {
         "breaker": (HELP, AGAIN, DROP),
@@ -80,16 +74,11 @@ CHOICES = MappingProxyType(
 
 
 def question(found: RowFacts, places: str = "") -> str:
-    """The prompt and choices the owner can answer in their thread: a merge with why the
-    merge agent calls him (its whole review is attached when its file is there; else one line
-    says that it is missing, `payload.Material`), and `places`, the lines of its Before and
-    After pairs (`framed.places`), at the question's indent before its choices, where the
-    Inbox draws them, and its `Recommended:` line when its merge agent would merge. A
-    breaker's and a plan's question hold their prompt and their choices alone: the lines of the
-    case stand above the block, and what the owner reads to choose under it
-    (`payload.asked`). The review's stop's holds them alone too, and what the owner reads to
-    choose follows the block. The question of what to repair asks his words, with no choice
-    (`merges.repairs`)."""
+    """Put the merge agent's reason and Before and After pairs inside the question where the Inbox
+    draws them. Recommend Merge only when the agent would merge. Keep a breaker's or plan's case
+    above the block and the rest below it. A review stop asks first. A repair with no note asks
+    for words alone (`merges.repairs`).
+    """
     choices = choices_of(found)
     fence = "question" if choices else "question-text"
     label, context = words(found)
@@ -168,15 +157,10 @@ def repair(found: RowFacts) -> tuple[str, str]:
 
 
 def merge_said(found: RowFacts) -> str:
-    """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its own
-    reason folded into Lem's one line (`merge_reasons.reason`), or, for a review that would
-    merge, the rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and
-    his mark that he reviews the task beside a call, with its reason (a task that ran without
-    him, or his word); then each reason the pull request is not green, and last, under a safe
-    read on a moved base, the move of the base in a line of its own (`merge_reasons.after`). No
-    text of a file stands in the block. After the builder of his repair of the tip committed
-    nothing, the line that says so, with the builder's reason, follows Lem's line
-    (`NO_COMMIT`)."""
+    """Say why the owner decides the merge (`merge_reasons.reason`), including his mark and any
+    repair that made no commit. Follow with each reason the pull request is not green and any
+    safe move of the base (`merge_reasons.after`). Keep file text out of the question block.
+    """
     read = merges.review_of(found)
     record = found.look.record
     reads = record.landing.reads if record.landing else ()

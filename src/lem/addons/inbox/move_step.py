@@ -1,15 +1,14 @@
 """The move's step in one workspace's pass of the Inbox turn, on the real ports: the Inbox through
 the pass's own call (`client.Inbox`, `asks_port.ServerInbox`), read only at its first need; this
 Mac's agterm, which tells whether another Mac presents a task's session; the wake of a session;
-and the server's log (`moves.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`,
-task 3, criteria 8 and 9).
+and the server's log (`moves.py`).
 
 The step has its own time for its calls (`effects.deadline`, one look's `door.SECONDS`), as the
-owner's notes have (`notes.py`), so the look after it spends none of it.
-Each move is one line of the server's log (`serve.log` in Lem's home folder). Each problem of a
-task is a line the board shows at each pass while it lasts, and the log has it once for each
-change of its words, as the board's own problems (`board/duties/context.py`, `shown`): a move the
-Inbox cannot take for a night writes one line, not one every 10 seconds.
+owner's notes have (`notes.py`), so the look after it spends none of it. Each move is one line
+of the server's log (`serve.log` in Lem's home folder). Each problem of a task is a line the
+board shows at each pass while it lasts, and the log has it once for each change of its words,
+as the board's own problems (`board/duties/context.py`, `shown`): a move the Inbox cannot take
+for a night writes one line, not one every 10 seconds.
 """
 
 import logging

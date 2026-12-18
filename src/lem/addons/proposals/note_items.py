@@ -1,14 +1,13 @@
 """The owner's notes in a reviewer's item: its last part, `## The owner's notes`, one entry for
-each note he put on a line of a told file (`told_files.py`), which the board's Backlog view shows
-with the item's text and `lem proposals list` gives to the next retro.
+each note he put on a line of a told file (`told_files.py`), which the board's Backlog view
+shows with the item's text and `lem proposals list` gives to the next retro.
 
 Each entry starts with one line that names the note: its number in his reply and the reply's id,
 the line and the told file it marks, the proposal of that line and the day Lem took it, and the
-words it marks; his words follow as a quote. The reply's id with the note's place is its identity
-(the plan of 2026-12-05, decision 14), so two notes of one reply on proposals that passed into one
-item are both kept, and a note is written once. The release before reads the part as text of the
-item (the board's `views/backlog/head.py`), and its other readers read only the item's head and
-title.
+words it marks; his words follow as a quote. The reply's id with the note's place is its
+identity, so two notes of one reply on proposals that passed into one item are both kept, and a
+note is written once. The release before reads the part as text of the item (the board's
+`views/backlog/head.py`), and its other readers read only the item's head and title.
 """
 
 import datetime as dt

@@ -1,42 +1,14 @@
-"""The read of the owner's picks from a review thread, a repository's or the scan's in Lem's home
-folder: each Keep or Drop he sent on a question of a review is saved once, for the finding that
-question asks, and takes effect only on a finding still open
-(`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 3; decisions 9 and 12 of
-`docs/plans/2026-12-13-periodic-review-one-message.md`).
+"""Save each sent answer once by `MESSAGE/KEY`, since a reply may answer questions of several
+reviews. First finish picks waiting for checkouts that read again (`review_waits.py`), even on
+closed reviews.
 
-A pick is bound by its message and its key, `MESSAGE/KEY`, never by its question's number or its
-words: the read takes the Inbox's own record of each question of a review in the review's message,
-and only in the state `sent` with an answer, as `app/asks/inbox_read.sent` reads one, so a pick he
-has not sent yet answers nothing, and a reply that answers Monday's question 2 and Tuesday's
-question 4 binds each to its own finding. It reads `review/sent.json` first, and reads the Inbox
-only while a review that is not closed holds a question with a key and no saved answer; then it
-reads each thread of those reviews once (the review thread), outside the lock of the folder that
-holds `sent.json`.
+Read each thread with open, unanswered keys once outside the lock. Under the lock read
+`review/sent.json` again. Write each Keep or Drop in its question's place (`review_writes.py`).
+The same pick can finish an interrupted write. Save why any other answer was not taken. A scan
+pick for an unavailable checkout waits on record without another Inbox read.
 
-Under that lock it reads `sent.json` again, and for each answered question that holds no saved
-answer: a Keep or a Drop calls the write of `review_keep.py` in the state folder its question
-names, under that folder's records lock when the question names a checkout (`review_writes.py`;
-`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decisions 2 and 3), which takes effect on an
-open finding, or on one that this same pick decided before it was cut off (decision 3 of the
-part), and says why not on any other; an answer that names neither (his own words, a skipped
-question, no label) writes nothing (decision 4 of the part, `review_saved.picked_of`). Each is
-saved on its question, taken, or not taken with why (`review_saved.Saved`). Then each review that
-was `replaced` or `withdrawn` when the read began is closed: the Inbox lets no answer of its
-questions go after that, so this read was the last that could find one (decision 2 of the part).
-The current review is never closed. Both go in one write of `sent.json`, after the writes of the
-picks, so a stop between them leaves findings that name their pick, which the next read
-finishes.
-
-In the scan's review, a Keep or a Drop whose question names a checkout that does not read now (off
-the machine's list that the caller gives, or with no state folder) is saved as waiting for it, at
-any read, the last read of a review that was replaced or withdrawn too; and each read first writes
-each answer that waits for a checkout that reads now, from `sent.json` alone, in a closed review
-too (`review_waits.py`; `docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 3). A review
-still closes with an answer that waits on it, and no read of the Inbox looks for that answer
-again.
-
-The board's look, `lem proposals review` and the tell after its send call it for a repository's
-review, and `addons/scan/picks.py` for the scan's.
+Save the answers and close only reviews already replaced or withdrawn when the read began in one
+write. This was their last chance for an answer. Keep the current review open.
 """
 
 from typing import TYPE_CHECKING, Final

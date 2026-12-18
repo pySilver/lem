@@ -1,16 +1,15 @@
 """The owner's picks on the questions of a repository's review, read from its review thread at each
-look of the board server at the Inbox (`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task
-4; decision 12 of `docs/plans/2026-12-13-periodic-review-one-message.md`).
+look of the board server at the Inbox.
 
 The look asks it after the owner's notes, before its early return when nothing waits
-(`workspace.tick`), so a quiet repository takes his Keep or Drop too, between two retros. It reads
-the Inbox only while a review that is not closed holds a question with a key and no saved answer
-(`review_picks.reads`), and only an Inbox that runs: one that does not leaves the picks for the
-first look after it starts, or for `lem proposals review`. The read and its writes are
-`addons/proposals/review_picks.py`. Each answer saved as not taken is one line in the server's log,
-with why; the next look finds it saved and says it no more. The step catches its own fault, as the
-owner's notes do (`notes.py`): the look goes on, and the fault, with the step's name, is the
-problem of that look's record and one line in the server's log while it stays the same.
+(`workspace.tick`), so a quiet repository takes his Keep or Drop too, between two retros. It
+reads the Inbox only while a review that is not closed holds a question with a key and no saved
+answer (`review_picks.reads`), and only an Inbox that runs: one that does not leaves the picks
+for the first look after it starts, or for `lem proposals review`. The read and its writes are
+`addons/proposals/review_picks.py`. Each answer saved as not taken is one line in the server's
+log, with why; the next look finds it saved and says it no more. The step catches its own fault,
+as the owner's notes do (`notes.py`): the look goes on, and the fault, with the step's name, is
+the problem of that look's record and one line in the server's log while it stays the same.
 """
 
 import logging

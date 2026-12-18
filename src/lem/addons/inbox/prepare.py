@@ -1,19 +1,14 @@
-"""Attach the task's plan, or to a merge the merge agent's review, the event document of each
-pick by time that its question names (`merges.documents`) and the explainer page
-(`explaining.py`), each named in one line above the question, and show the pictures of the task's
-`media/` folder in a merge's text, its Before and After pairs inside the question; show the
-breaker's document that waits for the owner around its question, and the lead's summary around the
-plan's (`plan-summary.md`, which `lem task plan-waits` checked and copied), whose digest the saved
-entry's wait names as the message carried it, so that a file that changed after the look read it
-makes the next look replace the message (`summary.identity`); open the message of a breaker or a
-plan with the "Explainer:" line of the page its stop accepted, and attach that page
-(`stop_page.py`); attach to the review's stop the diff of the commit its round reviewed
-(`stop_parts.diff`); and add the task's board link, with no link while the board's door is
-closed. A merge with no live session gets the same parts around its note, as the board server
-sends it either way. A part that does not go has its `Missing:` line with why (`shown.py`). The
-criteria that wait for his yes are the session's ask (`lem ask put --criteria`), not a message of
-the server's (`source.shaped`). A merge on a second look opens with the line that says its page
-opens with what changed since his last look (`second_look.py`)."""
+"""Prepare the files and lines around a task's Inbox question. A merger's review, event documents
+and explainer go with the merge, its pictures in the text and Before and After pairs inside the
+question. Keep those parts even on a note with no live session. Open a second look with what
+changed (`second_look.py`).
+
+Put the breaker's document or the lead's summary around the question and attach the stop's page.
+Save the digest of the summary actually sent so a later change replaces the message
+(`summary.identity`). Attach the reviewed diff at a review stop. Give a reason for each missing
+part and link the board only while its door is open. The session asks for approval of the
+criteria itself (`source.shaped`).
+"""
 
 from typing import TYPE_CHECKING
 

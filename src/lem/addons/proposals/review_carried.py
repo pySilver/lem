@@ -1,20 +1,8 @@
-"""The told files one message of the review thread carries, and the retro's count inside it (the
-plan of 2026-12-13, `docs/plans/2026-12-13-repository-review-one-message.md`, task 4; the plan of
-the whole, `docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 5, 8 and 13).
+"""Gather the told files a review message carries and count the retro's builder decisions.
 
-A message carries the run's told files, those of the tell's plan (`told_plan.plan_of`): each that
-waits for its receipt and each new one, which `told_plan.written` writes only when the message
-goes. A review also carries, for each finding it asks, the told file that names it
-(`told_files.numbers_in` over the record's sends, `told_sends.sends_of`): one an earlier message
-carried too, whose receipt keeps naming that message (question 6 of the plan talk), or a new one of
-the plan. A finding whose record a verdict still holds back has no told file yet, and its question
-links none.
-
-The count of builder decisions inside the message is each line of a run that the run's told files
-carry (`told_files.counted_in`), never one of a file an earlier message told already. The Inbox
-takes any number of attachments of any size (`plannotator inbox --help`, `attachments`: "Any
-regular file, of any size", with no limit on their number), so a first tell after the update that
-carries the files of several past runs carries them all in its one message.
+Take new files and those awaiting receipts from `told_plan.plan_of`. Each question also needs
+the file that names its finding, if a verdict has let one through. An earlier attachment keeps
+its first receipt and adds nothing to the count, so a second review cannot count a run twice.
 """
 
 import itertools

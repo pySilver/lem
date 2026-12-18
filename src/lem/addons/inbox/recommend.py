@@ -1,9 +1,8 @@
-"""The `Recommended:` and `Why:` lines of a question card in the owner's Inbox (criterion 14 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`; `plannotator inbox --help`, "Decision
-lines and picture choices"): each card whose record holds a recommendation names it, the label
-exactly as one of its choices writes it, and no card names one that its record does not hold. A
-breaker's comes from the part "The recommendation" of its document (`breaker_ask.py`); a merge's
-is Merge when its merge agent's verdict is merge.
+"""The `Recommended:` and `Why:` lines of a question card in the owner's Inbox: each card whose
+record holds a recommendation names it, the label exactly as one of its choices writes it, and
+no card names one that its record does not hold. A breaker's comes from the part "The
+recommendation" of its document (`breaker_ask.py`); a merge's is Merge when its merge agent's
+verdict is merge.
 """
 
 from typing import TYPE_CHECKING

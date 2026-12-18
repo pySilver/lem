@@ -2,11 +2,10 @@
 whole from the day's record (`scan/DAY.json`) at each write of it, each run under its own time.
 
 Its first lines say what a proposal is, which files a run writes on this Mac, what the scan's
-one review in the Inbox project of Lem's home folder carries to the owner, and what an issue link
-sends to GitHub (the plan of 2026-12-08, question 12; the plan of 2026-12-14, the scan's review in
-Lem's home folder). Each run says what it read, each checkout it did not read,
-and each finding with its repositories, its sessions, and whether it was filed and as which
-proposal, or why not; after `lem scan tell`, the reviewer's verdicts.
+one review in the Inbox project of Lem's home folder carries to the owner, and what an issue
+link sends to GitHub. Each run says what it read, each checkout it did not read, and each
+finding with its repositories, its sessions, and whether it was filed and as which proposal, or
+why not; after `lem scan tell`, the reviewer's verdicts.
 """
 
 from typing import TYPE_CHECKING

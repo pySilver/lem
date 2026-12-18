@@ -47,16 +47,10 @@ class Target(Frozen, frozen=True, kw_only=True):
 def cycle(
     targets: Targets, report: Report, *, mac: Mac, home: Path | None = None
 ) -> None:
-    """One failure does not keep another workspace from its Inbox. The look's moment is the
-    kernel's clock, and the owner's notes read its day in the machine's local time; the Mac `mac`
-    is read once for the pass, at the first workspace that needs it (`away_read.py`). After the
-    workspaces, one look of Lem's home folder `home` takes the owner's picks on the scan's
-    review, with its own problem line, `HOME`; a caller with no home folder gives None, and
-    the pass has no such look.
-
-    Last, the first error of a look that is not `EXPECTED` goes up unchanged, after it was its
-    workspace's line, or the home look's: the server's loop (`board/turns.py`, `kept_up`) logs
-    its traceback."""
+    """Read the Mac once on demand and take notes by local day. Finish every workspace and any home
+    review despite a failed look. Record each problem, then raise the first unexpected error so
+    `board/turns.py` logs its traceback.
+    """
     try:
         listed = targets()
     except (Fault, Refusal, OSError) as error:

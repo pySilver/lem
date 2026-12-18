@@ -1,21 +1,10 @@
-"""The send of `lem scan tell`: at most one message in the scan's review thread,
-`proposals-scan-review` of the Inbox project of Lem's home folder
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 3; decisions 5 to 7 and 9; decisions 5, 8
-and 10 of the plan of the whole, `docs/plans/2026-12-13-periodic-review-one-message.md`).
+"""Send at most one message in the scan's home thread. Save the pending entry and told files under
+the home lock (`home_written.prepared`), then send outside it (`review_send.py`). Only a message
+needs the Inbox. A failed send stays pending, with a new key only for a refused attachment.
+Check a closed finding against the thread before retrying.
 
-Under the lock of Lem's home folder, `home_written.prepared` gives the entry that goes and writes
-it whole as `pending`, with the told files it carries. Then the send, outside the lock, by the one
-send of both places (`review_send.py`): a `pending` entry goes again as it is, or without an
-attachment the Inbox refused, under a new key; a `pending` review that asks a finding no longer
-open is recorded sent from the Inbox's own message of it, or set aside. After it each told file
-the message carries for the first time gets its receipt `scan/told/RUN.json`, in its form of
-today (`records/scan_runs.Receipt`), naming this message (`receipted`), and the owner's picks are
-read once (`scan/picks.taken`), which closes the review the send replaced or withdrew.
-
-The Inbox is bound only when a message goes, so a tell that sends nothing needs no Inbox; one that
-does not run then refuses before the send with `told-unsent` (`review_send.unsent`), as a send the
-Inbox did not take does, and the entry stays `pending` for the next scan's tell. No run sends a
-message of its own any more.
+Give each newly carried file its first receipt in `scan/told/RUN.json`. Then read his picks once
+to close the review this message replaced or withdrew (`scan/picks.taken`).
 """
 
 from dataclasses import dataclass
@@ -59,13 +48,10 @@ class SentRun(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 class Telling(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """What `tell` did: the kind of the message it sent, or `nothing`; whether that message
-    waited as `pending` and went again as it was, after which the agent runs `lem scan review`
-    again; its number in the review thread and the thread's link; the findings it asks, by
-    their labels; each run whose told file it carried; each run whose told file waits for the
-    reviewer's verdicts, with why; each pick of the owner the read after its send saved, and
-    each answer it saved as not taken or waiting, with why; and whether the scan's claim
-    ended."""
+    """The message and link, findings by label, runs told or waiting for verdicts, saved answers
+    and whether the claim ended. A pending message sent again calls for another `lem scan
+    review`.
+    """
 
     went: Went
     again: bool

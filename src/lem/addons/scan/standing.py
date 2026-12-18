@@ -1,7 +1,7 @@
 """Whether the claim of a scan still stands: its session is live by `agents.live` (agterm lists it
-and an agent runs in its main pane, or it opened under a minute ago), from the trees of every open
-window of this Mac, read once (the plan of 2026-12-08, question 3). The scan of a scheduled job
-and the one the owner starts may run in two windows, and one window's tree lists only its own.
+and an agent runs in its main pane, or it opened under a minute ago), from the trees of every
+open window of this Mac, read once. The scan of a scheduled job and the one the owner starts may
+run in two windows, and one window's tree lists only its own.
 
 A claim whose session left every tree, or whose pane holds only a shell, is dead, and the next
 `lem scan begin` takes it over. A tree agterm cannot give takes over nothing: the scan that

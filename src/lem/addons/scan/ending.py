@@ -1,11 +1,11 @@
 """`lem scan end`: the run's findings, checked against what `lem scan begin` printed, counted, and
 filed as proposals where they come back.
 
-The writes go in this order (the plan of 2026-12-08, question 1): the day's record in Lem's home
-folder with the run and each filing it will make, then each checkout's proposals under the run's
-moment, then the run marked ended. An `end` again of a run that did not end makes its filings
-from the record; of one that ended, it is refused. Each checkout the run read whole gets the
-run's moment as its next `since`, and one the run names as not read whole keeps its own.
+The writes go in this order: the day's record in Lem's home folder with the run and each filing
+it will make, then each checkout's proposals under the run's moment, then the run marked ended.
+An `end` again of a run that did not end makes its filings from the record; of one that ended,
+it is refused. Each checkout the run read whole gets the run's moment as its next `since`, and
+one the run names as not read whole keeps its own.
 """
 
 from typing import TYPE_CHECKING

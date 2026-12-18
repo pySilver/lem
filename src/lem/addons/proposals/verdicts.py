@@ -4,13 +4,11 @@ records before any is written (`project.cmd_proposals_verdict` on `main`).
 A verdict names one proposal as the list gives it, `retro of DATE #N`, and either refutes it
 with a reason or passes it with its area, its harm from 1 to 5 and one line of why; a pass of a
 change that came back after the work of a finding the owner kept landed names that earlier
-proposal as `again` (`docs/plans/2026-12-13-review-picks-keep-or-drop.md`, task 5). Only the
-reviewer's prompt of the same release writes the verdict file, so no older reader meets the key.
-Beside the
-verdicts, `fixed` names each open finding the judge read again on the code and found fixed, with
-its reason (`review_findings.py`). A proposal with a verdict already keeps it. `titles`, which an
-earlier release took for the item of each area, is read past: a pass writes no item
-(`docs/plans/2026-12-13-repository-review-one-message.md`, decision 1 of the part).
+proposal as `again`. Only the reviewer's prompt of the same release writes the verdict file, so
+no older reader meets the key. Beside the verdicts, `fixed` names each open finding the judge
+read again on the code and found fixed, with its reason (`review_findings.py`). A proposal with
+a verdict already keeps it. `titles`, which an earlier release took for the item of each area,
+is read past: a pass writes no item.
 """
 
 from typing import TYPE_CHECKING

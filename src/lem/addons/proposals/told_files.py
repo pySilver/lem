@@ -1,24 +1,12 @@
-"""The files of a told send, `told/KIND-DAY-N.md` and `told/KIND-DAY-N.json` of the state folder,
-and which proposal a line of the `.md` file belongs to.
+"""Keep each send in `told/KIND-DAY-N.md` and its receipt beside it, outside folders where
+`days.every` reads every JSON file as a day. Number sends because another run can add to a day.
 
-`N` counts the sends of one day's record, since a night or a retro may add to a day after a send
-of it (`adding.appended`). The `.md` file is written once, before its send, and never again, so
-it is the version the owner's Inbox keeps, and every line of his note points into it. Its
-headings are Lem's only: the title, then one `## NAME` for each proposal (`names.name_of`), and
-every text of a proposal or of the reviewer goes in as a quote, `> ` before each line. So the
-proposal of a line is the nearest Lem heading at or above it (the plan of 2026-12-05, decision
-10): a note on a heading is a note on its proposal, and a note on the title's lines is on none.
+Write the Markdown once before sending so the owner's notes keep their line numbers. Quote every
+line from a proposal or reviewer. Only Lem makes headings, so a note belongs to the nearest
+proposal heading at or above it, and none on the title.
 
-Above its first proposal, a file carries a line for each run of the record it tells that
-proposed nothing, `The KIND's run at MOMENT proposed nothing`, and a retro's file the line of
-builder decisions of each run it tells, `The count of the retro's run at MOMENT: builder decisions
-the plan did not take: ...` (the plan of 2026-12-11, task 2; the plan of 2026-12-13,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decision 5). The run's moment says which
-run is told, so each one goes once; a file that holds such lines only names no proposal, and so
-reads in the release before.
-
-The folder is apart from `night/`, `retros/` and `scans/`, whose every `*.json` `days.every`
-reads as a day's record (the release before reads no `scans/`).
+Above the proposals name each empty run and each retro count by its moment so each goes once. A
+file with only those lines names no proposal.
 """
 
 import datetime as dt

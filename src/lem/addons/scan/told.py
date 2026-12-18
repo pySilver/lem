@@ -1,15 +1,15 @@
 """The told file of a run of the scan, `scan/told/RUN.md` in Lem's home folder, its record for
-agents, written once and never changed after, and its receipt `scan/told/RUN.json`, written after
-the Inbox took the message of the scan's review that carried it (`sending.py`;
-`docs/plans/2026-12-14-scan-review-in-lem-home.md`, decision 7).
+agents, written once and never changed after, and its receipt `scan/told/RUN.json`, written
+after the Inbox took the message of the scan's review that carried it (`sending.py`).
 
 `RUN` is the run's moment, `20261208T030000Z`. The file is written only for a message of the
-scan's review in Lem's home folder, which attaches and links it; no run has a message of its own.
-The receipt keeps its form, and names that message: its thread, `proposals-scan-review`, and its
-key. The file names first each repository the run could not read, or not whole, with why, also one
-where it filed no proposal (`not_read.py`); then each repository with the proposals the run filed
-there, each with its texts quoted, the reviewer's verdict and, for a pass, its state in the
-owner's review, and no finding the run did not file. A refuted proposal gets no item.
+scan's review in Lem's home folder, which attaches and links it; no run has a message of its
+own. The receipt keeps its form, and names that message: its thread, `proposals-scan-review`,
+and its key. The file names first each repository the run could not read, or not whole, with
+why, also one where it filed no proposal (`not_read.py`); then each repository with the
+proposals the run filed there, each with its texts quoted, the reviewer's verdict and, for a
+pass, its state in the owner's review, and no finding the run did not file. A refuted proposal
+gets no item.
 """
 
 from pathlib import Path

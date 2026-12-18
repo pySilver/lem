@@ -1,5 +1,5 @@
 """`state/notes.json`: the owner's replies in each told thread whose notes Lem has taken, by the
-thread's id, so that a look reads a reply once (the plan of 2026-12-05, task 6).
+thread's id, so that a look reads a reply once.
 
 It only spares the reads: the note's identity in the item (`note_items.py`) keeps a note from
 being written twice, so a stop between the item's write and this file's write gives no second

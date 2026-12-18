@@ -1,22 +1,11 @@
-"""The first half of `lem proposals tell`, under the records' lock: which entry of the review
-thread goes, written whole as `pending` before its send (the plan of 2026-12-13,
-`docs/plans/2026-12-13-repository-review-one-message.md`, task 4; the plan of the whole,
-`docs/plans/2026-12-13-periodic-review-one-message.md`, decisions 5, 8 and 13).
+"""Prepare one whole pending message under the records' lock for `lem proposals tell`. With a page
+use the saved choice, drop findings no longer open and check the page (`review_page.py`).
+Without one allow a count or withdrawal only. Write the told files under the lock that reserved
+their names and only for the message that carries them.
 
-A tell with a page sends the review that `lem proposals review` chose, as `review/sent.json` holds
-it, never a choice made again: it leaves out each finding no longer open and checks the page
-(`review_page.py`). A tell with no page sends what is due, as `review_due.due_of` gives it, when
-that is a count or a withdrawal, and refuses a due review. Either way the run's told files
-(`told_plan.plan_of`) are written only here, in the hold of the lock in which they were planned,
-and only for the message that carries them; the entry is written whole as `pending` with its
-message, its explainer and its told files, so a send whose reply was lost goes again as it is.
-
-A `pending` review that asks a finding no longer open, after an entry that went, names that entry
-(`Prepared.before`): the tell reads the review thread before it sends such a review again, and
-records it sent from the Inbox's own message of it, or sets it aside when the Inbox holds none, so
-nothing asks a finding the owner decided since it was written (`review_send.found`; the plan of the
-picks, `docs/plans/2026-12-13-review-picks-keep-or-drop.md`, decision 6). Any other `pending`
-entry goes again as written.
+Retry a pending entry unchanged to recover a lost reply. If a finding closed since, give the
+send the preceding entry so it can check the Inbox before it risks asking again
+(`review_send.found`).
 """
 
 from types import MappingProxyType

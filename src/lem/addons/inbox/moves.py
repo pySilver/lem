@@ -1,30 +1,14 @@
-"""The move of a talk's open questions in the session (its lines and its criteria) to the Inbox
-while the owner is away from the Mac: the board server's own step at each pass of a workspace's
-Inbox turn (`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 3, and its
-decisions 14 and 15).
+"""Move a talk's lines and criteria to the Inbox while the owner is away. Go first in the
+workspace's pass so the look cannot spend the move's time. Report a failed move even when the
+Inbox is down. `asks.one` covers tasks with no live session.
 
-The step runs first in the pass, before any call of the look (`reconcile.py`), so that no other
-call spends its time, and whether or not the Inbox runs, so that a move the Inbox cannot take
-shows its failure. It acts on each task that has a live session: the asks' step of the look acts
-on a task with none (`asks.py`, `one`). For such a task, in the order of the look:
+Move only a talk this Mac shows: another Mac may have the owner in front of it. Freeze one ask
+and retry with its key. Until the receipt arrives the questions stay in the session. Withdraw an
+unsent move when he returns or nothing waits. Recover a lost receipt before withdrawal
+(`moved.held_back`).
 
-- a moved ask the Inbox has not taken is withdrawn unsent when the owner is back at the Mac, or
-  when no question it carries still waits (`moving.withdrawn_unsent`); a moved ask withdrawn
-  before its receipt is sent again with its key (`moved.held_back`), whose receipt puts its
-  withdrawal due;
-- while the owner is away, a task that runs with him and whose session this Mac shows (another
-  Mac that presents it may have him in front of it) moves the open questions of its session in
-  one moved ask (`moving.sent`): frozen when it has none, sent as the server, and its receipt
-  written, which moves the questions. A send that fails leaves the moved ask on record with no
-  receipt and every question in the session, and the next pass sends it again with its key;
-- each stop and withdrawal its asks owe runs while one is due, once a moved ask of it has its
-  receipt, so the page over the session closes, and a stop that failed runs again at the next
-  pass.
-
-After each receipt the step wakes the session once with `lem: SLUG inbox`, whether a page ran or
-not, so that the session hears of the move; a wake agterm did not take is not sent again
-(decision 15). A task the pass has no time left for fails as a move the Inbox did not take, and
-the next pass takes the tasks in the same order (decision 14).
+After receipt, retry page stops and withdrawals while due. Wake the session once even if no page
+ran. A missed wake gets no retry.
 """
 
 import time

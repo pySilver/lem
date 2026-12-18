@@ -5,12 +5,12 @@ documents (`ports/said.py:Notes`), his replies in the Inbox threads of the proje
 (`said_inbox.py`), and his answers on Lem's own pages (`said_pages.py`).
 
 Every reader reads files and programs of this machine; nothing is sent anywhere, so the read
-needs no yes of the machine's (decision 4 of the plan of 2026-12-07). A reader that cannot read
-its source (no Plannotator, no Inbox that runs, a folder that does not read) gives no entries and
-one line of `problems` that names it, and the others still answer; a channel the owner does not
-use gives no entries and no line. Each entry is listed once, oldest first: the same words at the
-same moment in two transcripts (a session resumed into a new file) are one entry, and two notes
-of one bundle that differ in their kind or in the text they mark are two.
+needs no yes of the machine's. A reader that cannot read its source (no Plannotator, no Inbox
+that runs, a folder that does not read) gives no entries and one line of `problems` that names
+it, and the others still answer; a channel the owner does not use gives no entries and no line.
+Each entry is listed once, oldest first: the same words at the same moment in two transcripts (a
+session resumed into a new file) are one entry, and two notes of one bundle that differ in their
+kind or in the text they mark are two.
 """
 
 from dataclasses import dataclass

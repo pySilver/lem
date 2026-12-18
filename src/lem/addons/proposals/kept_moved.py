@@ -1,25 +1,13 @@
-"""The kept items that release 0.4.34 wrote, moved into the backlog folder once
-(`docs/plans/2026-12-14-backlog-counts-only-its-folder.md`, decision 7).
+"""Move kept items of release 0.4.34 into `docs/backlog` so the board shows them and the judge
+still knows the owner kept them.
 
-The Keep of release 0.4.34 wrote the item of a finding the owner kept into the reviewer's folder
-alone, `.lem/state/backlog/NAME`, and the finding in `review/findings.json` names it there. This
-release reads a kept item in the backlog folder of the checkout, `docs/backlog`, and its board reads
-nothing of the reviewer's folder, so such an item would show nowhere while the judge still counts
-its finding as kept. The move writes the item's bytes unchanged at `docs/backlog/NAME`, never over a
-file that is there, then names that path in the finding, as this release's Keep writes it; so it
-takes each item once, and a move cut off after its write finds its own item there and finishes. The
-file in the reviewer's folder stays: the release before reads the kept cause there by its name, and
-this release reads it as the Keep's copy (decision 5). The pass's day record keeps the path it
-names, as no record is rewritten (`record.py`).
+Only a kept finding in `review/findings.json` that names its item in `.lem/state/backlog`
+counts. Skip links, missing or unrelated files and items an open task holds for its landing.
+Take the records' lock only when a move waits (`reviewer_items.held`).
 
-Only a finding that `findings.json` gives as kept with its item in the reviewer's folder moves: an
-old proposal file of that folder has no such finding, whatever its head names, and never moves.
-Nor does an item whose file there is gone, a link, or no item of its finding, or one that a task
-which has not ended holds: that task's landing removes the file, as on the release before. An item
-whose name in the backlog folder holds another file stays where it is, and the move says why.
-
-`moved` reads `findings.json` once with no lock, and takes the records' lock,
-`reviewer_items.held`, only while a finding waits for the move.
+Copy the bytes before changing the finding's path. An interrupted move recognizes its own copy
+and finishes. Leave a different file alone and say why. Keep the old copy for the release before
+and the old path in the pass's day record (`record.py`).
 """
 
 from pathlib import Path, PurePosixPath
