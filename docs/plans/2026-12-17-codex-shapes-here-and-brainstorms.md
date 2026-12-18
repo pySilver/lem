@@ -79,7 +79,10 @@ flowchart TD
   B -->|"the task, by its launch line, its mark, LEM_TASK, or a here line its open still carries"| C["His sentence after Lem's ask proves it"]
   B -->|"the task, by a brainstorm brief only"| D{"Does the act need the task's own session?"}
   D -->|"no: the brainstorm's pick, a way he refused"| C
-  D -->|"yes: the criteria, a talk answer, an interview decision"| E["Refused: only the task's session proves it"]
+  D -->|"an answer to an ask"| S{"Did this session send the ask?"}
+  S -->|"yes: its own ways page"| C
+  S -->|"no: a question the task's session put"| E
+  D -->|"yes: the criteria, an interview decision"| E["Refused: only the task's session proves it"]
   B -->|"another task"| F["Refused: another task"]
   B -->|"no task"| G{"Does the act need the task's own session?"}
   G -->|"yes"| E
@@ -91,16 +94,17 @@ flowchart TD
 - **A session holds a task, for the proof of the owner's typed word, by `LEM_TASK`, by Lem's launch
   line or start mark in its transcript, or by a line of `sessions.jsonl` while the task's carrier
   open names that line's agterm session and the line is not older than that open; a brainstorm's
-  companion holds the task of its brief for every act but the criteria's and a `--task-session`
-  decision.** The search: `held`, `holds`
+  companion holds the task of its brief for the brainstorm's pick, the ways he refused and an
+  answer to an ask that the companion itself sent, and for no other act.** The search: `held`, `holds`
   and `recorded` in `src/lem/app/owner/`; `LAUNCH`, `launched` and `holder` in `src/lem/adapters/`;
   one layer up, `word_typed.standing_word`, its caller `word_typed.searched` and the callers of
   that, `typed_word` and `src/lem/cli/criteria/change.py`; one layer down, `placed.held` in
   `src/lem/model/owner/placed.py`. A here line holds its task only when its moment is not before
   the carrier open's, the rule by which the Inbox's `addons/inbox/live.py:session_of` picks the
   line a reply reaches (question 2 of the plan talk). In a session that holds the task by a
-  brainstorm's brief only, the criteria's act and a decision marked `--task-session` are refused,
-  and an answer to a question of an ask proves (question 3). Its places, all task 1:
+  brainstorm's brief only, an answer to a question of an ask proves only when the ask's receipt
+  names this session as its sender, and the criteria's act and a decision marked
+  `--task-session` are refused (question 3, the personas' pick). Its places, all task 1:
   - `src/lem/app/owner/word_typed.py`: `standing_word`, `recorded`, `names`, `elsewhere`;
   - `src/lem/app/owner/word.py` (`Act`, `held`), `src/lem/app/owner/asked.py` (`criteria`,
     `question`), `src/lem/cli/decisions/log.py` (`logged_of`), `src/lem/model/decisions/log.py`
@@ -110,6 +114,8 @@ flowchart TD
     brief);
   - `src/lem/adapters/claude_placed.py` and `src/lem/adapters/codex_talk.py`: `launched`;
   - `src/lem/adapters/claude_transcript.py`: `BRAINSTORM` and `holder`;
+  - `src/lem/model/asks/kept.py` (`sent_by`) and `src/lem/records/asks.py` (`Sender`), read only:
+    the sender of an ask, which the companion's answer is checked against;
   - `skills/lem/SKILL.md`, "His word carries its proof": a sentence that a brainstorm's companion
     proves the pick and its ways' answers, never the criteria.
 - **A here shape's session is one agent's session in one agterm pane: the here open names it, and
@@ -140,7 +146,7 @@ flowchart TD
 - **A brainstorm that no seat can start stops for the owner's word: the line of why and two
   answers, each a decision of the record.** The search: `no brainstorm ran`, `No start`, `No
   brainstorm` in `skills/` and `docs/`. Its places: `skills/lem/stages/brainstorm.md`, steps 1
-  and 3 (task 3); `docs/settings.md` and `docs/flow.md` (task 5).
+  and 3, and the row `blocked` of `skills/lem/SKILL.md` (task 3); `docs/settings.md` and `docs/flow.md` (task 5).
 
 ## Tasks
 
@@ -164,15 +170,19 @@ flowchart TD
      owner's yes to the criteria, since the companion now holds the task of its brief and
      `Act.held` asks only that the session hold the act's task (the grilling, `grilling/2.md`,
      `word_typed.py:113-121`). A name that a brainstorm's brief gives (`claude_transcript.BRAINSTORM`)
-     holds its task for every act but two: his yes or No to the criteria (the act of
-     `asked.criteria`, and of `lem criteria approve` and `lem criteria change`) and a decision
-     logged with `--task-session`, which are refused there, with `owner-word-no-task`'s fix (the
-     task's session, `--reply ID`, `--source page`). His answer to a question of an ask proves
-     there, though `asked.question` marks it `held`: the companion takes his typed pick on its ways
-     page with `lem ask took SLUG --typed ... --question ASK/N` (`harness/codex.md`,
-     "run-in-background"; `claude-code/ask-owner.md`, "His answer"), which closes the page, and
-     then logs the pick (plan talk, question 3). The brainstorm's pick and the ways he refused
-     prove, as the brainstorm branch made them. The name keeps its kind from the adapter to
+     holds its task for three acts only: the brainstorm's pick and the ways he refused, as the
+     brainstorm branch made them, and his answer to a question of an ask that this same session
+     sent, which `asked.question` marks `held`. The ask's receipt names the session that put it
+     (`records/asks.py:Sender`, written by `lem ask put` from `identity.current`), and
+     `model/asks/kept.py:sent_by` compares it with the session that runs the command: the companion
+     takes his typed pick on its own ways page with `lem ask took SLUG --typed ... --question
+     ASK/N` (`harness/codex.md`, "run-in-background"; `claude-code/ask-owner.md`, "His answer"),
+     which closes the page, then logs the pick. An answer to a question the task's session put
+     (the interview's), his yes or No to the criteria (the act of `asked.criteria`, and of `lem
+     criteria approve` and `lem criteria change`) and a decision logged with `--task-session` are
+     refused there, with `owner-word-no-task`'s fix (the task's session, `--reply ID`, `--source
+     page`). This is the personas' pick on question 3 of the plan talk (four of four votes): a
+     companion the owner resumes after it closed answers no question of the interview. The name keeps its kind from the adapter to
      `placed.held`; no record keeps it.
    - **A here line holds its task only from the carrier open's moment** (plan talk, question 2).
      `word_typed.names` counts a line of `sessions.jsonl` with the session's id and the carrier's
@@ -195,7 +205,9 @@ flowchart TD
    - Red first: a Codex companion and a Claude Code one, each whose first prompt names
      `brainstorm-brief.md` of task T: a "Yes" typed there after the criteria's ask is refused for
      the criteria of T; his typed pick still proves "the brainstorm's pick" of T, and his answer
-     to the ways page's question, taken with `lem ask took --typed`. And the reviewer's input of
+     to the ways page's question, which the companion sent, taken with `lem ask took --typed`; his
+     words typed there after a question of the interview, which T's own session sent, are refused
+     as the answer to that question. And the reviewer's input of
      question 2: thread A's line and no act, then thread B's here open in the same agterm session;
      a "Yes" typed in A after the criteria's ask is refused, and the one typed in B approves.
    - Then the merged branches' tests, in the files each branch changed, and the gates; a test
@@ -233,8 +245,9 @@ flowchart TD
      brainstorm's seat" --chose "no brainstorm ran" --why "WHY"`, as today; then, in place of "The
      interview goes on here", ask one question through `ask-owner`, a choice of two options in
      one `:::question` block: "No brainstorm can run for SLUG: WHY. Brainstorm again, or the
-     interview with no brainstorm?", with the options `brainstorm again` and `no pick: no seat
-     could start`. A choice is a page (`model/asks/kind.py:kind_of`), which in a talk goes to the
+     interview with no brainstorm?", with the options `brainstorm again` and `continue the
+     interview without a brainstorm` (the plain words that all four voters of question 4 asked
+     for, in place of a label that names a seat). A choice is a page (`model/asks/kind.py:kind_of`), which in a talk goes to the
      task's thread in his Inbox at once and shows over this session (`model/asks/place.py`), so
      `ask-owner` marks the session as waiting. The two labels are the decisions' own `--chose`
      words, so that his pick of an option on that page proves the decision with `--reply ID`
@@ -248,10 +261,16 @@ flowchart TD
      - "brainstorm again": `lem decisions log SLUG --by owner --what "the brainstorm's seat"
        --chose "brainstorm again" --words "HIS WORDS" --why "his answer to the line that no
        brainstorm can run"` with its proof, then step 2 (he fixed the login, or set a fallback);
-     - "no pick: no seat could start": `lem decisions log SLUG --by owner --what "the brainstorm's
-       pick" --chose "no pick: no seat could start" --words "HIS WORDS" --why "no seat could start:
-       WHY"` with its proof, then step 6. Step 5 reads `brainstorm.md` only when it is there; a "no
-       pick" writes no line of `directions.md`, as today.
+     - "continue the interview without a brainstorm": `lem decisions log SLUG --by owner --what
+       "the brainstorm's pick" --chose "continue the interview without a brainstorm" --words "HIS
+       WORDS" --why "no seat could start: WHY"` with its proof, then step 6. Step 5 reads
+       `brainstorm.md` only when it is there, and takes this pick as it takes "no pick": no line of
+       `directions.md`; step 6 goes on at the interview's questions.
+   - `skills/lem/SKILL.md`, the row `blocked` of the holds: "a seat that failed with no fallback"
+     names its one case left out, a task that waits for the owner already, whose hold stays, as
+     `app/sessions/seats.py:with_failure` keeps it; a brainstorm that no seat can start is that
+     case, and its stop is the question above (the gate's note on question 4, the personas' pick
+     A).
    - Step 1's list, read in this order after the decisions on "the brainstorm's pick": the newest
      decision whose `what` is "the brainstorm's seat" decides. "no brainstorm ran": ask the line
      again. "brainstorm again": step 2, where a companion that still runs is taken as it is (the
@@ -311,7 +330,7 @@ flowchart TD
      `live-check.md` keeps which command refused and its `code` (criterion 2).
    - **The seat that fails**: with the seat on an unknown model, the start read finds the error and
      the fallback `claude/opus:high` stands in where Claude Code runs; with `fallback = false`, the
-     session in A shows the page of task 3 and waits, and the builder's answer "no pick: no seat could start" logs the
+     session in A shows the page of task 3 and waits, and the builder's answer "continue the interview without a brainstorm" logs the
      decision and the interview goes on (criterion 7).
    - **The hand-over** (question 8): after the approval, the session in A writes its
      `handoff.md` and runs `lem session next export-notes`, as `prompts/session.md`, "A change of
@@ -360,7 +379,7 @@ flowchart TD
   does not already allow (`grilling/2.md`, `word_typed.py:68-77`). Unpriced, so not built.
 - **"The task blocks with the line of why" is a stop for his word, not a `blocked` hold.** The
   brainstorm runs only with him at the Mac, during the interview's own hold; task 3 stops the task
-  with the line of why and waits for his "brainstorm again" or "no pick: no seat could start". A `blocked` hold would need a
+  with the line of why and waits for his "brainstorm again" or "continue the interview without a brainstorm". A `blocked` hold would need a
   seat failure for the role `brainstorm`, which the record's `StandIn.seat` does not take and the
   release before refuses (`src/lem/records/work.py:89-112`), and `lem seat again` reads only
   stand-ins (`seats_again.waiting_seats`). The stop gives him the same: the why, and the way on.
