@@ -3,8 +3,8 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merge_reasons, merges, recommend, stops
-from lem.model.landing import merge_careful, owner_repair
+from lem.addons.inbox import merge_reasons, merges, recommend, review_hold, stops
+from lem.model.landing import merge_careful, owner_repair, stop_offer
 from lem.model.landing.merge import REVIEWS, WITHOUT
 from lem.records.holds import Blocked, OwnerHold
 
@@ -30,6 +30,15 @@ DROP = "Drop — the task ends, and nothing is merged"
 # of its choices, in small letters, is the answer word of `lem land answer`.
 STOP = "Repair, Merge or Drop?"
 REPAIR = "Repair — once more: one builder fixes the open must-fix, and one more review round runs"
+# The Repair of a stop whose round offers a fix (`model/landing/stop_offer.py`): his pick sends
+# each fix listed under the question, and a note of his adds to them.
+STOP_FIX_REPAIR = (
+    "Repair — once more: one builder makes the fixes listed below, with your note when you "
+    "write one, and one more review round runs"
+)
+STOP_DROP = (
+    "Drop — the task ends, and its pull request stays open for the owner to close"
+)
 # One answer merges in his name with the reasons the message lists under the block
 # (`stop_parts.py`), also in an autonomous task, and a reason it did not list asks him again.
 FILED = (
@@ -75,11 +84,7 @@ CHOICES = MappingProxyType(
             "Build — builders start on the task's branch",
             "Drop — the task ends, and nothing is built or merged",
         ),
-        "stop": (
-            REPAIR,
-            FILED,
-            "Drop — the task ends, and its pull request stays open for the owner to close",
-        ),
+        "stop": (REPAIR, FILED, STOP_DROP),
     }
 )
 
@@ -87,25 +92,28 @@ CHOICES = MappingProxyType(
 def question(found: RowFacts, places: str = "") -> str:
     """Put the merge agent's reason, its offer and Before and After pairs inside the question
     where the Inbox draws them. Recommend Merge only when the agent would merge, Repair only when
-    its offer does. Keep a breaker's or plan's case above the block and the rest below it. A
-    review stop asks first. A repair with no note asks for words alone (`merges.repairs`).
+    its offer or the stop's rule does. Keep a breaker's or plan's case above the block and the
+    rest below it. A review stop asks first. A repair with no note asks for words alone.
     """
     choices = choices_of(found)
     fence = "question" if choices else "question-text"
     label, context = words(found)
-    inside = inside_of((context, places), choices, recommend.merge(found))
+    inside = inside_of((context, places), choices, recommend.of(found))
     return f":::{fence}\n{label}\n\n{inside}\n:::"
 
 
 def choices_of(found: RowFacts) -> Lines:
     """The choices of the question of `found`; none for a question in words, as the question
-    of what to repair is (`merges.repairs`). The Repair of a call that offers a fix sends it."""
+    of what to repair is (`merges.repairs`). The Repair of a call or a stop that offers a fix
+    sends it."""
     if merges.repairs(found):
         return ()
     kind = stops.kind_of(found)
     offer = call_offer(merges.review_of(found)) if kind == MERGE else None
     if offer is not None and offer.fix:
         return ("Merge", FIX_REPAIR, "Not now")
+    if kind == "stop" and stop_offer.fixes(review_hold.must(found)):
+        return (STOP_FIX_REPAIR, FILED, STOP_DROP)
     return CHOICES.get(kind, ())
 
 

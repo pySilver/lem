@@ -15,7 +15,7 @@ from lem.app.landing import say, stop_diff
 from lem.app.tasks import bases, ports, release, where
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
-from lem.model.landing import phases, review_stop, stop_list
+from lem.model.landing import phases, review_stop, stop_list, stop_offer
 from lem.model.owner import inbox_line
 from lem.records.landing.record import Landing
 from lem.store import places, steps, tasks
@@ -36,19 +36,18 @@ def line(
     slug: str,
     why: str,
     link: str | None,
-    diff: str | None = None,
+    after: tuple[str | None, ...] = (),
     reasons: tuple[str, ...] = (),
 ) -> str:
     """The one line of the stop's wait, whose hold says `why`, with each other reason the pull
-    request is not green on the stop's list in the words of the Inbox message (`reasons`,
-    `stop_list.said`), the sentence `diff` that names the commit he answers and its diff's
-    path (`stop_diff.said`), and the board's address `link` of its thread."""
+    request is not green on the stop's list in the words of the Inbox message (`reasons`), each
+    sentence of `after` that it has (the commit he answers with its diff's path, then Lem's word
+    on the round's proposed fixes), and the board's address `link` of its thread."""
     parts = [f"The landing of {slug} waits for the owner: {why}"]
     if reasons:
         listed = "; ".join(reasons)
         parts.append(f"The other reasons the pull request is not green: {listed}")
-    if diff is not None:
-        parts.append(diff)
+    parts.extend(filter(None, after))
     what = " ".join(inbox_line.sentence(one) for one in parts)
     return inbox_line.line(what, slug, link)
 
@@ -66,16 +65,20 @@ def said(folder: Path, slug: str, at: Moment, link: str | None) -> str | None:
 
 def told(workspace: places.Workspace, record: Record, link: str | None) -> str | None:
     """The stop's one line while its hold is on the task of `record`, with each other reason
-    on the stop's list, which his Merge typed in the session approves too, and the commit he
-    answers and its diff's path when the diff is in the task's folder; None with no such
-    hold."""
+    on the stop's list, which his Merge typed in the session approves too, the commit he
+    answers and its diff's path when the diff is in the task's folder, and Lem's word on the
+    round's proposed fixes; None with no such hold."""
     hold = review_stop.waiting(record.task)
     if hold is None:
         return None
     slug = record.task.slug
-    named = stop_diff.said(places.task_folder(workspace.state, slug), record)
-    listed = stop_list.current(record.landing or Landing())
-    return line(slug, hold.why, link, named, stop_list.said(record, listed))
+    landing = record.landing or Landing()
+    after = (
+        stop_diff.said(places.task_folder(workspace.state, slug), record),
+        stop_offer.said(stop_offer.must_of(landing)),
+    )
+    reasons = stop_list.said(record, stop_list.current(landing))
+    return line(slug, hold.why, link, after, reasons)
 
 
 def diffed(context: frame.Context, record: Record) -> None:

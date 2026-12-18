@@ -15,9 +15,10 @@ type BarPlace = Literal["over", "under", "cheap"]
 
 
 class Finding(Frozen, frozen=True, kw_only=True):
-    """One finding: its id (`r2.3` for a defect outside the change, `m2.3` for a must-fix of
-    it), level, place, title, the run that shows it, its place against the bar and why, and the
-    open backlog item that already holds it."""
+    """One finding: its id (`r2.3` outside the change, `m2.3` a must-fix of it), level, place,
+    title, run, place against the bar and why, and the open item that holds it. A must-fix may
+    carry the review agent's proposed fix, its risk and the approved criterion that fix would
+    change: keys the release before ignores."""
 
     id: str
     level: Literal["must-fix", "should", "nit"]
@@ -27,6 +28,9 @@ class Finding(Frozen, frozen=True, kw_only=True):
     against: BarPlace
     why: str | None = None
     open: str | None = None
+    fix: str | None = None
+    risk: str | None = None
+    changes_criterion: int | None = None
 
 
 class Named(Frozen, frozen=True, kw_only=True):
