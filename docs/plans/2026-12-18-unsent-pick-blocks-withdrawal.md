@@ -153,6 +153,74 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
    - No wait test here: every withdrawal of this path ends the questions it names (an answer typed
      in the session, a new ask with new words), so criterion 6 does not reach it.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high (its pane's status line; the
+seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`), the one reviewer that sat; and
+the defender, Claude Code, Opus 5.5 at high (its pane's status line). Two families. Six turns,
+seven questions, no question 1: both paragraphs of the say-back agreed with the criteria and the
+code.
+
+The list, as the reviewer gave it:
+
+2. **Task 2 assumes every question a withdrawal names has ended.** A whole-message ref (an ask
+   whose keys Lem could not bind, `owed.supersedes_of`) names questions that may still wait.
+   Repaired in 08cb929e7: task 2 replaces only a `Due` whose every ref names one question. It held
+   at the cause: a full close of such an ask, every question ended, still fails for ever on a
+   readable `@1` refusal; an arrow-only question block passes `send.checked` and the installed
+   parser reads it as a recommendation, and the server sends a stored ask while the session is
+   down (`app/asks/carried.py`), so the owner can pick before the close. The defender's
+   refutation on realism did not close it. A design choice: the restriction to bound refs, which
+   protects a live sibling question (cite: `owed.supersedes_of` names the whole message when no
+   key is bound), against the replace of a whole-message ref when the task's record ended every
+   question (cite: the reviewer's run of `made.received` and `close.closing`). Plan step 5 takes
+   it.
+3. **Task 1 wrote the look's new wait over a kept question's wait.** Then `replies.gone` no longer
+   wakes the live session, and a conflict's note-wait makes `rules.action` forget a question that
+   still holds his pick. Repaired in 08cb929e7, root: the entry keeps its own wait and the look's
+   wait goes into the new key `Entry.held`. Closed, at the cause; the reviewer reads the equality
+   test as needing a held wait that exists (None never matches an absent wait). Settled by the
+   two, not checked by the review.
+4. **The rule of a wait that still stands ignored `since`, the review and `asks`.** Another hold
+   under `held:SLUG` keeps an obsolete question and stops the new one. Repaired in 08cb929e7,
+   root: a wait stands only when every field but its session is the same. Closed, at the cause.
+   Settled by the two, not checked by the review.
+5. **A read error of `plan-summary.md` gives a None digest and drops a pick.** Refuted:
+   `plan_summary.kept` writes it whole through `files.write_whole` (`src/lem/kernel/files.py:74`),
+   and `documents.read` gives None only on an OSError or UnicodeError. Closed. Settled by the two,
+   not checked by the review.
+6. **The session's route cuts a multiline pick.** `REFUSED` in `adapters/plannotator_run.py` stops
+   at the first line. Repaired in 08cb929e7: `re.DOTALL`, and the reader reads the ids from the
+   JSON lists, never from the quoted pick. Closed, at the cause. Settled by the two, not checked
+   by the review.
+7. **A retry after a lost receipt sends the withdrawal twice.** Repaired in 08cb929e7, root: the
+   task's `Due` takes the replace's refs and key before its send. It held at the cause: in the
+   installed Plannotator (`planSupersede`), a whole-message ref with no open question is a skip
+   and the message posts, so the server's first withdrawal, sent again after a lost receipt of
+   the replace, posts a second message (the repair's line on `payload.answered` and the fake's
+   rule are wrong); and on the task path a saved `@N` goes stale when the question's revision
+   moves, and the `Due` never gets a fresh suggestion. The defender had no refutation. A design
+   choice: the repaired plan (write-ahead on the task path, the server's replace under its own
+   key) against those two failures. Plan step 5 takes it.
+8. **The plan's decision says the guides omit withdrawals**, while `docs/merge.md`, "If the merge
+   stops", says "An Inbox note replaces the merge question". Under the repair of question 4, a
+   conflict's new `asks` ends the wait, so the guide stays true: closed for the guide. What the
+   owner sees on a conflict while his pick waits (criterion 6's "whose base moved" against that
+   line of the guide) is open, and plan step 5 takes it up the ladder.
+
+Mechanisms a repair added: the key `Entry.held` (question 3), on the decision "a question kept
+for a pick keeps the question", which rests on criterion 6; the reviewer's word: at the cause.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by question and by task: task 1 takes `records.py` and `rules.py` and
+the key `Entry.held` (3), the narrower rule of a wait that stands (4), and the catch of the
+replace's failure in `withdraw` (7); task 2 takes `adapters/plannotator_run.py` (6), the
+restriction to bound refs (2) and the write-ahead of the replace into the `Due` (7); `## Rules
+and their places` names the producers of a `Due`'s refs, the two routes of a refusal's words,
+`app/asks/send.py` `sent` and the fake (2, 6, 7); `## Decisions` gains the rules of 3, 4 and 7
+and the line on `docs/merge.md` (8).
+
 ## Decisions
 
 - The replace keeps the withdrawal's words (`REPLACED` or `WITHDRAWN`, the `Due`'s body). Rests on:
