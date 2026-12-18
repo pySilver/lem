@@ -6,9 +6,8 @@ fault `hooks/run` answers with its own text match and warning. A selector's modu
 imported only when it runs. Every selector runs its own work whatever the version of the plugin
 the agent loaded (`CLAUDE_PLUGIN_ROOT` in Claude Code, `PLUGIN_ROOT` in Codex, whose hooks set
 `LEM_AGENT=codex`), as on Lem's own build of `main` (`switch.py`): a new release stops no live
-session. Only `session-start`
-reads the versions, and says the older app's line (`versions.older_app`) when this app is behind
-the plugin and is no build of `main`.
+session. Only `session-start` reads the versions, and says the older app's line
+(`versions.older_app`) when this app is behind the plugin and is no build of `main`.
 """
 
 import importlib

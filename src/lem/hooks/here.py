@@ -11,8 +11,7 @@ session and of this pane, and whose record has not ended. The pane matches by th
 agterm gives it (`AGTERM_PANE_ID`) when the open names one (`pane_id`) and the hook has it, as
 `seen.side_of` follows the shape's terminal; else by the side (`AGTERM_PANE`; an open with no
 pane names the left one). A stale file costs a read. A new chat in the same pane finds the task.
-A new pane on
-the old side of a moved terminal has another token and finds none.
+A new pane on the old side of a moved terminal has another token and finds none.
 """
 
 import os

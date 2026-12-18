@@ -10,7 +10,7 @@ A path is one of these places when its text is under the place's, or when the di
 same folder: the path, or a folder above it, from the nearest one that exists up to `/`, has the
 place's device and file number (`os.path.samestat`). The real path keeps the letter case an agent
 wrote, and on a volume that does not tell case apart (macOS's default) `/w/REPO` is the folder of
-the checkout `/w/repo`; on one that does, it is another folder, and the disk says so too.  A folder
+the checkout `/w/repo`; on one that does, it is another folder, and the disk says so too. A folder
 that does not stat is no match, and the look never raises: a fault of the rule lets the call
 through with a warning (`reach.faulted`).
 """

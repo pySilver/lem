@@ -1,7 +1,6 @@
 """The small file of a page that waits for the owner at the Mac, under the agterm id of the
-session it is shown over: `lem ask page` writes it when the page opens and
-removes it when the page ends, and the
-Stop hook reads it with the standard library alone.
+session it is shown over: `lem ask page` writes it when the page opens and removes it when the
+page ends, and the Stop hook reads it with the standard library alone.
 
 It holds the process id of the page's program: Plannotator's for an annotate page, and for a
 talk's page, which is the task's Inbox thread and has no program of its own, the `lem ask page`
