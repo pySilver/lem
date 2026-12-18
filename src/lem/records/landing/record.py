@@ -1,5 +1,5 @@
-"""A task's landing: its round, its phase, and the evidence each step left (`landing.md` A and
-B). The due step is derived from this evidence and the world gathered now (`landing.md` C)."""
+"""A task's landing: its round, its phase, and the evidence each step left. The due step is
+derived from this evidence and the world gathered now."""
 
 from typing import Literal
 

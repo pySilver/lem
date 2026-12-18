@@ -1,5 +1,5 @@
-"""`checks`: the project's commands on a tip, the criteria's check and the size (`landing.md` A,
-`Checked`). The keys of the bar that the checks of Lem 0.4.17 read stay for the record of that
+"""`checks`: the project's commands on a tip, the criteria's check and the size (`Checked`).
+The keys of the bar that the checks of Lem 0.4.17 read stay for the record of that
 release; this release writes none of them, since the review finds each lowered bar
 (`model/landing/bar.py`)."""
 

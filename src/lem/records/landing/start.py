@@ -1,5 +1,5 @@
-"""The landing's first steps: `start`, `base` with a conflict's resolution, and the polish pass
-(`landing.md` A)."""
+"""The landing's first steps: `start`, `base` with a conflict's resolution, and the polish
+pass."""
 
 from typing import Literal
 

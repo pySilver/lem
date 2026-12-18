@@ -1,5 +1,5 @@
 """The merge and what follows it: a refusal, the intent before the forge call, the forge's
-acceptance, the merge, and the cleanup (`landing.md` A, C and E).
+acceptance, the merge, and the cleanup.
 
 A merge is an intent before the forge call; under the merge lock an intent is reconciled with
 what the forge shows before any new call: replaced by `Merged`, `MergeAccepted` or a definite

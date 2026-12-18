@@ -1,6 +1,6 @@
-"""The journal's entries of a landing (`landing.md` I): the review rounds, the careful call
-missed, the reasons a pull request is not green, and the waits and end of the checks and the
-merge, each written on a change, not on every look."""
+"""The journal's entries of a landing: the review rounds, the careful call missed, the reasons a
+pull request is not green, and the waits and end of the checks and the merge, each written on a
+change, not on every look."""
 
 from typing import Literal
 

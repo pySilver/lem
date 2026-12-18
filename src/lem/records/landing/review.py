@@ -1,5 +1,5 @@
-"""The review before a pull request, its findings, and how each was filed (`landing.md` A,
-`Reviewed` and `Filed`)."""
+"""The review before a pull request, its findings, and how each was filed (`Reviewed` and
+`Filed`)."""
 
 from typing import Literal
 

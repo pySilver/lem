@@ -1,5 +1,5 @@
 """The pull request's proposal, each start of the merge agent and its read, and the owner's
-standing merge (`landing.md` A, `Proposed`, `MergeRead`, `Standing`), with the key of each reason
+standing merge (`Proposed`, `MergeRead`, `Standing`), with the key of each reason
 a proposal is not green (`ReasonKey`)."""
 
 from typing import Literal
