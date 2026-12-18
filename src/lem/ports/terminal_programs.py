@@ -3,11 +3,10 @@ focus taken. The program has the overlay's terminal, so what it draws there, a b
 too, reaches the session's row while nobody sees the overlay; the owner opens it with agterm's
 own act.
 
-Only `OpenRefused` proves nothing started. Hide both `Opened` and `OpenUnanswered` at once. A
-late or unreadable answer can mean the program runs, so never start it twice. Both of the last
-two are hidden at once, since the program may run in either. A hide that failed after the open
-is part of the outcome (`shown`), never a reason to close the overlay or to start the program
-again.
+Only `OpenRefused` proves nothing started. A late or unreadable answer (`OpenUnanswered`) can
+mean the program runs, so never start it twice. Hide both `Opened` and `OpenUnanswered` at once.
+A hide that failed after the open is part of the outcome (`shown`), never a reason to close the
+overlay or to start the program again.
 
 The port does not say whether the program still runs: agterm names a session's overlay by its
 session, never by an id of the program, so a later program in that overlay would pass for this
