@@ -1,8 +1,8 @@
-"""What Lem reads beside its settings, each in one place: Lem's own files in `.lem/`, the rules
-for the code where Claude Code loads them by itself, the review tool's folder, and the backlog
-where the agterm cookbook's recipe keeps it (the owner's note of 2026-11-18 on the plan of the
-core and two modes); and the plans folder and the rulings file, which `[paths]` names. `lem path
-NAME` answers for each, and `lem settings show` says whether each is there.
+"""What Lem reads beside its settings, each in one place: Lem's own files in `.lem/`, the rules for
+the code where Claude Code loads them by itself, the review tool's folder, and the backlog where
+the agterm cookbook's recipe keeps it; and the plans folder and the rulings file, which
+`[paths]` names. `lem path NAME` answers for each, and `lem settings show` says whether each is
+there.
 """
 
 from pathlib import Path

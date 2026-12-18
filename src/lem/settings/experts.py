@@ -1,8 +1,8 @@
-"""The seats read into their parts, and the experts of a decision in doubt, each with its place
-in a record and whether it can answer on this machine.
+"""The seats read into their parts, and the experts of a decision in doubt, each with its place in
+a record and whether it can answer on this machine.
 
 An expert answers only where its agent is on the machine: Claude Code is where Lem runs; Codex
-needs its command (the owner, 2026-11-18: without Codex, "degraded to a single expert").
+needs its command.
 """
 
 import re

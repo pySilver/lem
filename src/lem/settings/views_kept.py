@@ -1,27 +1,15 @@
 """The settings of the local views (`board.for_views`), kept in this process while every input of
-their load stays: the board's watch, the Inbox look and the merge duty then read git once for them
-(one `git for-each-ref`), where a load reads it eight times.
+their load stays: the board's watch, the Inbox look and the merge duty then read git once for
+them (one `git for-each-ref`), where a load reads it eight times.
 
-The inputs, each read again at every read, before the load they would keep:
+Before each load check every local and origin tip and origin's HEAD (`GitRefs.branch_tips`). A
+fetch alone moves the base's remote copy, and any branch may hold the team's file. Stamp the
+checkout's HEAD and reftable list and the team, local, home and machine files. Check the
+environment and the resolved paths again (`checked.paths`).
 
-- every local branch's tip, origin's copy of every branch, and the branch origin's HEAD names, in
-  one `git for-each-ref` (`GitRefs.branch_tips`): every ref the load reads (`base.py`,
-  `base_copy.py`), every branch that may hold the team's file when the default holds none
-  (`base.unset`), and origin's copy of the base the default's file names, which a fetch alone
-  moves;
-- the stamps of the files it reads (`files_of`): the branch the main checkout is on (`HEAD` of its
-  git folder, and the list of its reftable where git keeps its refs there), the team's and the
-  local file of the checkout, and the home and the machine file;
-- the environment, which names the files and git's own;
-- what the check of `[paths]` finds on the disk (`checked.paths`), read before the load: the
-  checkout, its plans and its rulings, each resolved, and whether the rulings name a folder;
-- git's answer whether the working team's file is the base's committed one, where the load asked
-  it (`base.edited`): it rests on git's conversion of the file (its attributes and its config),
-  which no stamp or ref shows, so it is asked again, one git call.
-
-Every other thing the load reads is an object of git that those tips name (a commit's file, a
-merge base), which git never changes under its name. A load that is refused is kept by nothing,
-so the next read loads again and is refused as before. Nothing is kept for a time span.
+Where `base.edited` asked git whether the working file matched the commit, ask again. Conversion
+depends on attributes and config that no stamp or ref shows. Git's objects stay the same under
+their names. Keep no refusal and set no time limit.
 """
 
 import contextvars

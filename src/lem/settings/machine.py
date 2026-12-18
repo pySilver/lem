@@ -1,13 +1,12 @@
-"""This machine's file, `machine.toml` of Lem's home folder: what is true for the whole
-machine, which no other file overrides (docs/settings.md).
+"""This machine's file, `machine.toml` of Lem's home folder: what is true for the whole machine,
+which no other file overrides (docs/settings.md).
 
-One landing and one test run go at one time, two counts of the one number, the owner's pick of
-2026-12-12: a run of Lem's own suite starts four workers, so one of each kind puts eight on the
-ten cores of his Mac, where two of each put sixteen and the load climbed past 50
-(`docs/plans/2026-12-12-fewer-test-runs-at-once.md`); 0 takes both counts away. The load decides
-no start: `[load] start` loads and does nothing. Lem sets no number for a task's session's
-compaction, and `[handoff]` loads and does nothing too. The board's ports are a pick of the proof
-of concept, not a measurement. The correction queue is off unless the machine says yes.
+One landing and one test run go at one time, two counts of the one number: a run of Lem's own
+suite starts four workers, so one of each kind puts eight on the ten cores of his Mac, where two
+of each put sixteen and the load climbed past 50; 0 takes both counts away. The load decides no
+start: `[load] start` loads and does nothing. Lem sets no number for a task's session's
+compaction, and `[handoff]` loads and does nothing too. The board's ports are a pick of the
+proof of concept, not a measurement. The correction queue is off unless the machine says yes.
 """
 
 from typing import Annotated
@@ -31,15 +30,10 @@ type Host = Annotated[
 
 
 class Load(Table, frozen=True, kw_only=True):
-    """`[load]`: how many landings, and as many test runs again, go at one time on this machine
-    (`slots`; 0, no count). The landings' count covers a landing's checks, the polish pass's
-    check of the criteria when they name a test, and a sync's checks; the test runs' count
-    covers `lem fence`, `lem serial` and `lem criteria red` (`app/landing/checks_place.py`).
-
-    `start`, the load average under which a run started up to Lem 0.4.30, decides nothing now:
-    a file that holds it still loads, with any number of 0 or more, Lem does not change it, and
-    nothing reads it; `lem doctor` names it as a note (`cli/doctor/old_settings.py`). The next
-    release may drop the key."""
+    """`slots` counts landings and test runs separately, 0 for no count. Polish and sync share the
+    landing places (`app/landing/checks_place.py`). Keep a nonnegative `start` readable for
+    older files. `lem doctor` notes it, but load decides no start.
+    """
 
     start: Annotated[
         float,
