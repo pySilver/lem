@@ -7,6 +7,9 @@ start at both commits is the machine's, and keeps the check's own refusal. A tes
 start at the reference alone, or that the plan there does not hold, says nothing of the base: it
 is not named (`base_broken.line_at`)."""
 
+from typing import TYPE_CHECKING
+
+import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
@@ -28,15 +31,66 @@ from unit.landing.broke import (
 )
 from unit.landing.worlds import BASE
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from lem.kernel.errors import Refusal
+    from lem.records.landing.start import BaseBroken
+    from lem.records.red import Red, RedTest
+
 SHORT = 9
 
 
-def test_a_test_red_at_the_pass_s_start_too_is_named_as_the_base_s() -> None:
-    red = run(tip_test(1, SEATS, branch=1), tip_test(2, WORDS, branch=0))
-    found = polish.judged(red, (again(1, SEATS, 1),), reference=REFERENCE, at=MOMENT)
-    named = (entry(1, SEATS),)
+def the_base_s(_red: Red, named: tuple[BaseBroken, ...]) -> Refusal | None:
+    """The refusal `base-broke` of the tests Lem named."""
+    return polish.base_broke(named)
+
+
+def the_check_s(red: Red, _named: tuple[BaseBroken, ...]) -> Refusal | None:
+    """The check's own refusal of the run."""
+    return checks_red.failed(red)
+
+
+@pytest.mark.parametrize(
+    ("tests", "rerun", "named", "refusal"),
+    [
+        pytest.param(
+            (tip_test(1, SEATS, branch=1), tip_test(2, WORDS, branch=0)),
+            again(1, SEATS, 1),
+            (entry(1, SEATS),),
+            the_base_s,
+            id="red-at-the-pass-s-start-too-is-the-base-s",
+        ),
+        pytest.param(
+            (tip_test(3, LINES, branch=127, base=127),),
+            again(3, LINES, 127),
+            (),
+            the_check_s,
+            id="starts-at-neither-commit-is-the-machine-s",
+        ),
+        pytest.param(
+            (tip_test(1, SEATS, branch=1),),
+            again(1, SEATS, 127),
+            (),
+            "criteria",
+            id="did-not-start-at-the-reference-is-not-named",
+        ),
+    ],
+)
+def test_a_red_test_is_named_as_the_base_s_only_when_red_at_the_pass_s_start_too(
+    tests: tuple[RedTest, ...],
+    rerun: RedTest,
+    named: tuple[BaseBroken, ...],
+    refusal: Callable[[Red, tuple[BaseBroken, ...]], Refusal | None] | str,
+) -> None:
+    red = run(*tests)
+    found = polish.judged(red, (rerun,), reference=REFERENCE, at=MOMENT)
     assert found.named == named
-    assert said(found.refusal) == said(polish.base_broke(named))
+    if isinstance(refusal, str):
+        assert found.refusal is not None
+        assert found.refusal.code == refusal
+    else:
+        assert said(found.refusal) == said(refusal(red, named))
 
 
 def test_the_refusal_base_broke_names_each_test_the_reference_and_the_base() -> None:
@@ -48,21 +102,6 @@ def test_the_refusal_base_broke_names_each_test_the_reference_and_the_base() -> 
         assert one.command in refusal.why
     assert REFERENCE[:SHORT] in refusal.why
     assert BASE[:SHORT] in refusal.why
-
-
-def test_a_test_that_starts_at_neither_commit_is_the_machine_s() -> None:
-    red = run(tip_test(3, LINES, branch=127, base=127))
-    found = polish.judged(red, (again(3, LINES, 127),), reference=REFERENCE, at=MOMENT)
-    assert found.named == ()
-    assert said(found.refusal) == said(checks_red.failed(red))
-
-
-def test_a_test_that_did_not_start_at_the_reference_is_not_named() -> None:
-    red = run(tip_test(1, SEATS, branch=1))
-    found = polish.judged(red, (again(1, SEATS, 127),), reference=REFERENCE, at=MOMENT)
-    assert found.named == ()
-    assert found.refusal is not None
-    assert found.refusal.code == "criteria"
 
 
 def test_a_test_the_plan_at_the_reference_does_not_hold_does_not_run_again() -> None:

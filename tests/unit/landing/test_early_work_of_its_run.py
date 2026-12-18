@@ -626,36 +626,34 @@ def test_a_pass_records_the_weekly_digest_should_without_a_second_reader(
     assert phases.due(opened, seen).step == "merge-review"
 
 
-def test_a_limited_review_gives_a_valid_early_read_to_a_reviewer(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize(
+    "refused_first",
+    [
+        pytest.param(False, id="a-limited-read"),
+        pytest.param(True, id="a-bare-read-after-a-refused-limited-read"),
+    ],
+)
+def test_a_limited_review_gives_a_valid_early_read_to_a_reviewer_and_keeps_its_limit(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    refused_first: bool,
 ) -> None:
     place = shop(tmp_path, monkeypatch, capsys)
     [passed] = digest(place)
-
-    told = place.lem("land", "read", SLUG, "--limited")
-    assert told["code"] == 0, told
-    assert (told["next"]["do"], told["next"].get("job")) == ("spawn", "review"), told
-    record = place.record()
-    assert record.landing is not None and not record.landing.reviews
-    brief = json.loads(
-        (place.folder / told["result"]["path"]).read_text(encoding="utf-8")
-    )
-    assert names_answer(brief["early"], passed.run), brief["early"]
-
-
-def test_a_bare_read_after_a_refused_limited_read_keeps_the_limit(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    place = shop(tmp_path, monkeypatch, capsys)
-    [passed] = digest(place)
-    report = place.folder / "report.md"
-    report.write_text("## Seen, not filed\n\n```\nopen fence\n", encoding="utf-8")
-
-    refused = place.lem("land", "read", SLUG, "--limited")
-    assert (refused["code"], refused["refusal"]["code"]) == (1, "report-fence"), refused
-    report.unlink()
-
-    told = place.lem("land", "read", SLUG)
+    if refused_first:
+        report = place.folder / "report.md"
+        report.write_text("## Seen, not filed\n\n```\nopen fence\n", encoding="utf-8")
+        refused = place.lem("land", "read", SLUG, "--limited")
+        assert (refused["code"], refused["refusal"]["code"]) == (
+            1,
+            "report-fence",
+        ), refused
+        report.unlink()
+        told = place.lem("land", "read", SLUG)
+    else:
+        told = place.lem("land", "read", SLUG, "--limited")
     assert told["code"] == 0, told
     assert (told["next"]["do"], told["next"].get("job")) == ("spawn", "review"), told
     record = place.record()

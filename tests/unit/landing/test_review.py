@@ -53,6 +53,7 @@ from unit.landing.worlds import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from lem.records.record import Record
@@ -805,12 +806,38 @@ def test_a_review_with_findings_cannot_be_recorded_as_silent(
     assert code_of(review.decide(fresh(), world(), form, FACTS)) == "no-careful-call"
 
 
-def test_a_previous_read_below_the_plans_floor_still_needs_a_round() -> None:
+def a_previous_read_below_the_plans_floor() -> Record:
+    """A planned task whose one review was a read."""
     record = task(**PREPARED)
-    planned = replace(
-        record, task=replace(record.task, plan=Plan(path="p.md", tasks=4))
-    )
-    found = review.holds(planned, world())
+    return replace(record, task=replace(record.task, plan=Plan(path="p.md", tasks=4)))
+
+
+def a_resolution_after_a_read_of_the_whole_change() -> Record:
+    """A planned task whose read of the whole change came before a resolution's review."""
+    before = replace(REVIEWED, tip=OTHER)
+    resolved = Resolution(files=("a.py",), before=OTHER, after=TIP, base=BASE, read=2)
+    replied = replace(REVIEWED, attempt=2, of="resolution", scope="resolution")
+    record = task(**{**PREPARED, "reviews": (before, replied), "resolution": resolved})
+    return replace(record, task=replace(record.task, plan=Plan(path="p.md", tasks=4)))
+
+
+@pytest.mark.parametrize(
+    "made",
+    [
+        pytest.param(
+            a_previous_read_below_the_plans_floor,
+            id="a-previous-read-below-the-plans-floor",
+        ),
+        pytest.param(
+            a_resolution_after_a_read_of_the_whole_change,
+            id="a-resolution-keeps-the-floor-of-the-whole-change-recorded-before-it",
+        ),
+    ],
+)
+def test_a_read_below_the_plans_floor_still_needs_a_round(
+    made: Callable[[], Record],
+) -> None:
+    found = review.holds(made(), world())
     assert due_of(found) == "read"
     assert found.why == "it was read, and this change gets round at the least"
 
@@ -821,15 +848,3 @@ def test_another_change_after_an_answered_review_gets_a_whole_change_review() ->
     made = review.decide(record, world(), said(attempt=2), FACTS)
     assert not isinstance(made, Refusal)
     assert (made.of, made.scope) == ("change", "whole")
-
-
-def test_a_resolution_keeps_the_floor_of_the_whole_change_recorded_before_it() -> None:
-    before = replace(REVIEWED, tip=OTHER)
-    resolved = Resolution(files=("a.py",), before=OTHER, after=TIP, base=BASE, read=2)
-    replied = replace(REVIEWED, attempt=2, of="resolution", scope="resolution")
-    record = task(**{**PREPARED, "reviews": (before, replied), "resolution": resolved})
-    large = replace(record, task=replace(record.task, plan=Plan(path="p.md", tasks=4)))
-    assert (
-        review.holds(large, world()).why
-        == "it was read, and this change gets round at the least"
-    )

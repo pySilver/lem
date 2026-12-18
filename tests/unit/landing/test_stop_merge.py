@@ -62,12 +62,14 @@ from unit.landing.worlds import BRANCH, CHECKED, RULES, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from lem.app import wiring
     from lem.model.landing.world import PullSeen, World
     from lem.ports.git_facts import GitRefused
     from lem.records.base import Moment, Sha
+    from lem.records.landing.propose import Proposed
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -298,11 +300,35 @@ def test_criterion_7_the_review_holds_not_green_and_the_proposal_is_due() -> Non
     ]
 
 
-def test_the_review_does_not_hold_by_his_answer_once_it_covers_no_longer() -> None:
+def a_moved_tip() -> tuple[Record, World]:
+    """His answer, and a tip it does not cover."""
+    return merged_record(TIP, AFTER), world(tip=LATER)
+
+
+def a_later_round() -> tuple[Record, World]:
+    """His answer, and a round after the one it named."""
     record = merged_record(TIP, AFTER)
-    moved = world(tip=LATER)
-    assert stop_merged.chosen(record, moved) is None
-    assert phases.due(record, moved).step != "propose"
+    landing = record.landing or Landing()
+    later = replace(attempt(11, 1), tip=AFTER)
+    reviews = (*landing.reviews, later)
+    return replace(record, landing=replace(landing, reviews=reviews)), world(tip=AFTER)
+
+
+@pytest.mark.parametrize(
+    ("made", "unanswered"),
+    [
+        pytest.param(a_moved_tip, False, id="it-covers-no-longer"),
+        pytest.param(a_later_round, True, id="a-later-round-is-not-the-one-it-named"),
+    ],
+)
+def test_the_review_does_not_hold_by_his_answer_once_it_covers_no_longer(
+    made: Callable[[], tuple[Record, World]], *, unanswered: bool
+) -> None:
+    record, now = made()
+    assert (stop_merged.merged(record.landing or Landing()) is None) == unanswered
+    assert stop_merged.chosen(record, now) is None
+    assert phases.due(record, now).step != "propose"
+    assert green.found(record, (), now)[0].text != CHOSE
 
 
 @pytest.mark.parametrize("by_lem", [False, True])
@@ -324,18 +350,6 @@ def test_only_the_commit_lem_filed_carries_the_stopped_review(*, by_lem: bool) -
 
     assert isinstance(checks.holds(record, now), Held)
     assert phases.due(record, now).step == ("propose" if by_lem else "read")
-
-
-def test_a_later_round_is_not_the_one_his_answer_named() -> None:
-    record = merged_record(TIP, AFTER)
-    landing = record.landing or Landing()
-    later = replace(attempt(11, 1), tip=AFTER)
-    record = replace(
-        record, landing=replace(landing, reviews=(*landing.reviews, later))
-    )
-    assert stop_merged.merged(record.landing or Landing()) is None
-    assert stop_merged.chosen(record, world(tip=AFTER)) is None
-    assert green.found(record, (), world(tip=AFTER))[0].text != CHOSE
 
 
 def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_approval() -> (
@@ -361,32 +375,52 @@ def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_ap
 # ---- the grant at the proposal ----
 
 
-def test_no_grant_for_criteria_that_changed_after_his_answer() -> None:
+def criteria_changed_after_his_answer() -> list[tuple[Record, World, Proposed]]:
     record = merged_record(TIP, AFTER)
     landing = record.landing or Landing()
     kept = replace(landing.answers[-1], contract="another mark")
     record = replace(record, landing=replace(landing, answers=(kept,)))
     now = after_items()
-    assert stop_grant.granted(record, now, propose.made(record, now, ())) is None
+    return [(record, now, propose.made(record, now, ()))]
 
 
-def test_no_grant_for_a_proposal_with_another_reason() -> None:
+def a_proposal_with_another_reason() -> list[tuple[Record, World, Proposed]]:
     record = merged_record(TIP, AFTER)
     now = after_items()
     proposed = propose.made(record, now, ())
     other = ReasonKey(kind="unread", subject=None, facts="f")
     more = replace(proposed, reason_keys=(*(proposed.reason_keys or ()), other))
-    assert stop_grant.granted(record, now, more) is None
-    assert stop_grant.granted(record, now, replace(proposed, reason_keys=())) is None
+    return [(record, now, more), (record, now, replace(proposed, reason_keys=()))]
 
 
-def test_no_grant_from_a_repair_answer_or_with_no_answer() -> None:
+def a_repair_answer_or_no_answer() -> list[tuple[Record, World, Proposed]]:
     record = stopped(TIP)
     now = world(tip=TIP)
-    assert stop_grant.granted(record, now, propose.made(record, now, ())) is None
     repaired = answer_rule.repaired(record, 3, ANSWERED)
-    proposed = propose.made(repaired, now, ())
-    assert stop_grant.granted(repaired, now, proposed) is None
+    return [
+        (record, now, propose.made(record, now, ())),
+        (repaired, now, propose.made(repaired, now, ())),
+    ]
+
+
+@pytest.mark.parametrize(
+    "made",
+    [
+        pytest.param(
+            criteria_changed_after_his_answer,
+            id="criteria-that-changed-after-his-answer",
+        ),
+        pytest.param(
+            a_proposal_with_another_reason, id="a-proposal-with-another-reason"
+        ),
+        pytest.param(a_repair_answer_or_no_answer, id="a-repair-answer-or-no-answer"),
+    ],
+)
+def test_no_grant_for_another_change_than_the_one_he_answered(
+    made: Callable[[], list[tuple[Record, World, Proposed]]],
+) -> None:
+    for record, now, proposed in made():
+        assert stop_grant.granted(record, now, proposed) is None
 
 
 # ---- criterion 8: nothing merges when a step fails ----

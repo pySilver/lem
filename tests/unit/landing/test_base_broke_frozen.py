@@ -59,24 +59,30 @@ CHANGES = {
 GROWN = START.replace(SEAT_LINE, f"{SEAT_LINE}, `{WORD_FILES[0]}`")
 
 
-@pytest.mark.parametrize("change", CHANGES.values(), ids=CHANGES.keys())
+@pytest.mark.parametrize(
+    ("change", "opened"),
+    [
+        *(pytest.param(change, None, id=name) for name, change in CHANGES.items()),
+        pytest.param(
+            (SEAT_LINE, f"{SEAT_LINE}, `{WORD_FILES[0]}`"),
+            (),
+            id="another-criterion-s-file-added-to-a-named-line",
+        ),
+    ],
+)
 def test_a_plan_change_beyond_files_added_to_a_named_line_is_frozen(
-    change: tuple[str, str],
+    change: tuple[str, str], opened: tuple[str, ...] | None
 ) -> None:
     was, now = change
     assert was in START
     tip = START.replace(was, now)
-    assert polish_plan.opened(START, tip, (entry(1, SEATS),), PLAN) is None
+    assert polish_plan.opened(START, tip, (entry(1, SEATS),), PLAN) == opened
 
 
 def test_a_test_named_before_the_current_pass_started_is_frozen_again() -> None:
     earlier = replace(entry(2, WORDS), at=MOMENT - timedelta(seconds=1))
     assert polish.current(polishing(earlier)) == ()
     assert polish.current(polishing(entry(2, WORDS))) == (entry(2, WORDS),)
-
-
-def test_another_criterion_s_file_added_to_a_named_line_stays_frozen() -> None:
-    assert polish_plan.opened(START, GROWN, (entry(1, SEATS),), PLAN) == ()
 
 
 def test_a_second_naming_after_a_grown_line_opens_no_other_criterion_s_file() -> None:

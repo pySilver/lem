@@ -122,18 +122,35 @@ def test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase()
     assert carry.read_carries(replace(MOVED_ON, proposed=None), NOW) is None
 
 
-def test_a_read_carries_only_for_the_tip_proposed_before() -> None:
-    # the merge agent read OTHER; the tip proposed before and carried is TIP
-    other = replace(READ, tip=OTHER)
-    assert carry.read_carries(replace(MOVED_ON, reads=(other,)), NOW) is None
-    elsewhere = replace(PROPOSED, tip=OTHER)
-    assert carry.read_carries(replace(MOVED_ON, proposed=elsewhere), NOW) is None
-
-
-def test_an_older_verdict_never_stands_in_for_a_newer_unusable_answer() -> None:
-    unusable = replace(READ, verdict=None, no_answer=True, attempts=2)
-    landing = replace(MOVED_ON, reads=(READ, unusable))
-    assert carry.latest(landing) is None
+@pytest.mark.parametrize(
+    ("landing", "unread"),
+    [
+        # the merge agent read OTHER; the tip proposed before and carried is TIP
+        pytest.param(
+            replace(MOVED_ON, reads=(replace(READ, tip=OTHER),)),
+            False,
+            id="the-merge-agent-read-another-tip",
+        ),
+        pytest.param(
+            replace(MOVED_ON, proposed=replace(PROPOSED, tip=OTHER)),
+            False,
+            id="another-tip-proposed-before",
+        ),
+        pytest.param(
+            replace(
+                MOVED_ON,
+                reads=(READ, replace(READ, verdict=None, no_answer=True, attempts=2)),
+            ),
+            True,
+            id="an-older-verdict-under-a-newer-unusable-answer",
+        ),
+    ],
+)
+def test_a_read_carries_only_the_latest_verdict_of_the_tip_proposed_before(
+    landing: Landing, *, unread: bool
+) -> None:
+    if unread:
+        assert carry.latest(landing) is None
     assert carry.read_carries(landing, NOW) is None
 
 

@@ -10,6 +10,7 @@ owner's ruling "A test only for a break worth catching")."""
 import re
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import pr_repaired, pr_text
@@ -24,6 +25,8 @@ from unit.landing.test_short_body import body_of, details_of, fold_of, proposal_
 from unit.landing.worlds import BASE, MOMENT, TIP
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.records.record import Record
 
 SHORT = 9
@@ -116,21 +119,48 @@ def test_a_task_with_no_named_test_has_no_such_part() -> None:
     assert pr_repaired.PART not in dict(pr_text.parts(record, proposal, facts))
 
 
-def test_a_named_test_whose_command_left_its_line_is_not_green() -> None:
-    assert green.found(named(TESTED.tests[0].command), ()) == ()
-    (reason,) = green.found(named("sh tests/old.sh"), ())
-    assert (reason.key.kind, reason.key.subject) == ("dropped", "1")
-    assert reason.text is not None
-    assert "criterion 1" in reason.text
-    assert "sh tests/old.sh" in reason.text
+def still_on_its_line() -> Record:
+    """Criterion 1's test named with the command its line still holds."""
+    return named(TESTED.tests[0].command)
 
 
-def test_a_named_test_the_review_named_out_of_reach_stays_green_once_deleted() -> None:
-    record = named("sh tests/old.sh")
+def left_its_line() -> Record:
+    """Criterion 1's test named with a command its line no longer holds."""
+    return named("sh tests/old.sh")
+
+
+def named_out_of_reach() -> Record:
+    """The test that left its line, which the newest review named out of reach."""
+    record = left_its_line()
     landing = record.landing
     assert landing is not None
     reach = OutOfReach(criterion=1, path="tests/t.sh", test="test_t")
     last = replace(landing.reviews[-1], out_of_reach=(reach,))
     reviews = (*landing.reviews[:-1], last)
-    trimmed = replace(record, landing=replace(landing, reviews=reviews))
-    assert green.found(trimmed, ()) == ()
+    return replace(record, landing=replace(landing, reviews=reviews))
+
+
+@pytest.mark.parametrize(
+    ("made", "dropped"),
+    [
+        pytest.param(still_on_its_line, False, id="its-command-still-on-its-line"),
+        pytest.param(left_its_line, True, id="its-command-left-its-line"),
+        pytest.param(
+            named_out_of_reach,
+            False,
+            id="the-review-named-it-out-of-reach-once-deleted",
+        ),
+    ],
+)
+def test_a_named_test_whose_command_left_its_line_is_not_green_unless_out_of_reach(
+    made: Callable[[], Record], *, dropped: bool
+) -> None:
+    found = green.found(made(), ())
+    if not dropped:
+        assert found == ()
+        return
+    (reason,) = found
+    assert (reason.key.kind, reason.key.subject) == ("dropped", "1")
+    assert reason.text is not None
+    assert "criterion 1" in reason.text
+    assert "sh tests/old.sh" in reason.text
