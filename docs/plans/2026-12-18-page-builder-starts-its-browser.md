@@ -200,3 +200,63 @@ flowchart TD
 - Astra's trial of one page author after the review (the talk of 2026-12-18, Q10).
 - Lem's own lines on the page (a decision's reason) that hold an absolute path: the builder
   places them today and after the change alike.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high (its pane's status line; the seat
+`codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`, not a stand-in), and the defender,
+Claude Code, Opus 5.5 at high (its pane's status line). Different families. Six turns, in
+`talk-turns.md` of the task directory.
+
+The say-back agreed with the criteria and the code: no question 1.
+
+2. Settled: a picture that fails at `--made` is a give-up that Lem writes, counted by
+   `explainer_end.again` and `blocked`; `land.md` step 6 says the session's action (rule 2,
+   tasks 1 and 2). Closed at the cause. Settled by the two, not checked by the review.
+3. Settled: the browser starts as a group leader (`kernel/procs.py:start_group`), and in every
+   end the whole group is stopped and waited for before the profile goes; the table test checks
+   the flags. Closed as a layer over decision 1, whose cite is criterion 2. Settled by the two,
+   not checked by the review.
+4. Settled: rule 3 keeps the public first screen in the builder's text (task 2). Closed at the
+   cause. Settled by the two, not checked by the review.
+5. Settled: `pinned` loses its picture refusal; `explainer_end.recorded` asks for the picture,
+   `explainer_page.ended` (Lem 0.4.26) does not. Closed at the cause. Settled by the two, not
+   checked by the review.
+6. Design choice. The reviewer: rule 2's places miss three messages that still name the builder
+   for a picture Lem took: `explainer_told.after` ("the builder gave the page up"),
+   `explainer_block.block_of` ("no builder made the explainer page of TIP") and
+   `propose_picture.refusal` ("when the builder said that ... a browser is missing"). The
+   defender: no refutation; rule 2's search spelled no "gave ... up"; a second repair is not
+   allowed in the talk. Plan stage step 5 takes it; its decision is below.
+7. Settled: `tests/conftest.py:isolate` sets `LEM_APPS` to a stand-in browser. Closed as a layer
+   over decision 3, whose cite is existing code (`cli/doctor/look.py`, `LEM_APPS`;
+   `cli/doctor/browser.py:programs`). Settled by the two, not checked by the review.
+8. Design choice. The reviewer: no observed result shows one builder on a real task on both
+   seat paths, and no existing case runs the give-up sequence through go on end to end
+   (`tests/unit/landing/test_hold_old_reader.py` calls `blocked` directly;
+   `tests/unit/landing/test_owner_step_hold.py:stepped` clears another hold;
+   `tests/histories/story.py:explainer` sets the made round directly), so a first picture
+   failure that skipped `explainer_files.written` would pass them all. The defender: both seats
+   get the same brief by construction (`explainer_round.told`, `explainer_told.round_builder`
+   read no seat, which the reviewer agreed); the sequence through go on is today's code
+   (`again`, `blocked`, `explainer_block.spent`); a stage file's test is a real task
+   (AGENTS.md, Checks). Plan stage step 5 takes it; its decision is below.
+
+Mechanisms the repairs added: the whole-group stop of the browser in every end (question 3),
+a layer over decision 1, cite criterion 2; the stand-in browser under `LEM_APPS` (question 7),
+a layer over decision 3, cite existing code.
+
+Raised, not argued: a SIGTERM of Lem during the capture can leave the browser in its own
+session (`kernel/procs.py:start_group`, compare `app/landing/rebuild_run.py:ended`); task 1.
+
+No addition was refused as unpriced.
+
+What changed in the plan (commit e69b837df): a new part "Rules and their places" with three
+rules (question 6); task 1: `made` takes a word from its caller (question 5), `pinned` loses its
+refusal (question 5), a picture failure is a give-up Lem writes (question 2), the group stop in
+every end (question 3), no picture path in the builder's brief and command (question 6),
+`explainer_row.holds` and the CLI's texts (question 6), the stand-in browser for the existing
+cases (question 7), a new test for criterion 2 only (questions 3 and 8); task 2: rule 3's place
+(question 4), the session's action at a picture's give-up in `land.md` step 6 (question 2), the
+prompt's places (question 6); Decisions: decision 2 reworded, decision 3 added (questions 2 and
+7); Out of scope: Lem's own lines with a path (question 4).
