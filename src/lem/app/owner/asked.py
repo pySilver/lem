@@ -162,12 +162,23 @@ def question(task: Task, ask: Ask, number: str) -> Asked:
         since=moment,
         what=f"the owner's answer to the question {key} of {task.slug}",
         held=True,
+        sender=sender_of(ask),
     )
     return Asked(
         act=act,
         put=put_of(ask, asked),
         words=asked.page_words if asked else None,
     )
+
+
+def sender_of(ask: Ask) -> str | None:
+    """The session that sent `ask` to the owner's Inbox, as its receipt names it
+    (`records/asks.py`, `Sender`; the name `model/asks/kept.py:sent_by` compares); None for an
+    ask Lem's server sent, one a session sent with no id, and one with no receipt."""
+    receipt = ask.receipt
+    if receipt is None or receipt.sender.by != "session":
+        return None
+    return receipt.sender.claude
 
 
 def question_of(folder: Path, slug: str, typed: Typed) -> Asked:

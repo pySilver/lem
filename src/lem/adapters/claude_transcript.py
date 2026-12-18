@@ -11,7 +11,7 @@ prompt is that line, whole, is that task's (the forms read on the owner's Mac wi
 """
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import msgspec
 
@@ -34,15 +34,25 @@ BRAINSTORM = re.compile(
 )
 
 
-def holder(words: str) -> str | None:
+class Holder(NamedTuple):
+    """The task a first prompt names, and whether a brainstorm's brief names it (`brief`), not
+    Lem's launch line."""
+
+    task: str
+    brief: bool
+
+
+def holder(words: str) -> Holder | None:
     """The task whose session or brainstorm's companion a first prompt of `words`, whole,
-    opened: Lem's launch line (`LAUNCH`) or a brainstorm's brief (`BRAINSTORM`); None for other
-    words. Read by the proof of the owner's typed word alone (`claude_placed.launched`,
-    `codex_talk.launched`)."""
+    opened: Lem's launch line (`LAUNCH`) or a brainstorm's brief (`BRAINSTORM`), with its kind;
+    None for other words. Read by the proof of the owner's typed word alone
+    (`claude_placed.launched`, `codex_talk.launched`), where a brief holds its task for the
+    brainstorm's own acts only (`model/owner/placed.py`, `briefed`)."""
+    text = words.strip()
     for pattern in (LAUNCH, BRAINSTORM):
-        found = pattern.fullmatch(words.strip())
+        found = pattern.fullmatch(text)
         if found is not None:
-            return found["slug"]
+            return Holder(task=found["slug"], brief=pattern is BRAINSTORM)
     return None
 
 

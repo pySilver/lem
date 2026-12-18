@@ -29,8 +29,13 @@ A session also holds the task that Lem named in its own transcript, which stays 
 folder is gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4;
 criterion 4): Lem's launch line and the session-start hook's marks (`model/owner/placed.py`, read
 by `adapters/claude_placed.py` and `adapters/codex_talk.py`). A brainstorm's companion, which
-sets no `LEM_TASK`, holds the task whose `brainstorm-brief.md` its first prompt names, so his pick
-typed there proves an act of that task only (`claude_transcript.BRAINSTORM`).
+sets no `LEM_TASK`, holds the task whose `brainstorm-brief.md` its first prompt names
+(`claude_transcript.BRAINSTORM`), for three acts only: the brainstorm's pick, the ways he refused,
+and his answer to an ask that the companion itself sent (`word_companion.py`). His yes or No to the
+criteria, his answer to a question the task's session put and a decision marked `--task-session`
+are refused there, as in a session of no task
+(`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join). A line of the
+record holds its task only from the moment of the open that carries it (`names`).
 A name written before the task that holds its slug now opened holds the earlier, gone task of
 that slug, which no act names. So the old session of a deleted task, opened again with no
 `LEM_TASK`, proves no act of another task. And the standing word needs a session that Lem placed
@@ -42,6 +47,7 @@ his reply in the task's Inbox thread (`unplaced`).
 from typing import TYPE_CHECKING
 
 from lem.adapters import claude_placed, claude_typed, codex_talk
+from lem.app.owner import word_companion
 from lem.app.sessions import log
 from lem.kernel.errors import Refusal
 from lem.model.owner import placed
@@ -116,13 +122,16 @@ def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
     """Whether the session `environ` names gives his standing word for `act`: a merge, in a
     session that holds no task and that Lem marked as one with no task at its first start.
     Refused for an act of a task the session does not hold, for an act that needs the task's
-    session (`Act.held`) in a session of no task, and for a merge in a session of no task that
-    Lem did not mark so."""
+    session (`Act.held`) in a session of no task, for an act a brainstorm's companion does not
+    prove (`word_companion.proves`), and for a merge in a session of no task that Lem did not mark
+    so."""
     placing = placing_of(environ)
-    named = placed.held(placing, opened(state, placing))
-    tasks = held(state, environ) | named
+    moments = opened(state, placing)
+    own = held(state, environ)
+    tasks = own | placed.held(placing, moments)
     if act.task not in tasks and (tasks or act.held):
         raise elsewhere(act, tasks)
+    word_companion.check(act, placing, moments, own, environ)
     standing = not tasks and act.kind == "merge"
     if standing and not placing.free:
         raise unplaced(act)
@@ -170,18 +179,24 @@ def recorded(state: Path, session: str) -> frozenset[str]:
 def names(task: Path, session: str) -> bool:
     """Whether the task folder `task` has the session `session` on record: a line of its
     `sessions.jsonl` that names the session, whose agterm session (`SessionLine.pane`) the
-    open that carries the task now names (`log.carrier`). A line with no pane, or with no such
-    carrier, holds nothing: a here open stopped between its line and its act, or a here session
-    that the shape let go."""
+    open that carries the task now names (`log.carrier`), and whose moment is not before that
+    open's. A line with no pane, or with no such carrier, holds nothing: a here open stopped
+    between its line and its act, or a here session that the shape let go. Nor does a line
+    older than the carrier open: a thread whose here open stopped before its act, when another
+    thread of the same agterm session opened the task after it. The Inbox picks the thread a
+    reply reaches by the same moment (`addons/inbox/live.py`, `session_of`;
+    `docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, plan talk question
+    2)."""
     if not task.is_dir():
         return False
-    panes = [line.pane for line in sessions.read(task) if line.claude == session]
-    if not panes:
+    lines = [line for line in sessions.read(task) if line.claude == session]
+    if not lines:
         return False
     carrier = log.carrier(log.read(task))
-    return carrier is not None and any(
-        log.same(carrier.session, pane) for pane in panes
-    )
+    if carrier is None:
+        return False
+    carried = (line for line in lines if line.at >= carrier.at)
+    return any(log.same(carrier.session, line.pane) for line in carried)
 
 
 def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
@@ -232,15 +247,11 @@ def elsewhere(act: Act, tasks: frozenset[str]) -> Refusal:
             f"run it from the session of {act.task} with his words there, or give the id of "
             f"his reply in the Inbox thread of {act.task} with --reply",
         )
-    page = ""
-    if act.kind == "criteria":
-        page = " or his answer on Lem's page with --source page"
     return Refusal(
         "owner-word-no-task",
         f"this session holds no task, and the owner's words in it do not prove {act.what}: "
         f"only the session of {act.task} proves it",
-        f"run it from the session of {act.task} with his words there, or give the id of his "
-        f"reply in the Inbox thread of {act.task} with --reply ID{page}",
+        word_companion.task_session_fix(act),
     )
 
 

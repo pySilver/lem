@@ -248,7 +248,10 @@ def mark_of(row: codex_rollout.Row) -> str | None:
 
 def launched(row: codex_rollout.Row, words: str) -> tuple[Named, ...]:
     """The task Lem's launch brief, or a brainstorm's brief, `words` names, at the moment of
-    `row`; none for other words. A brainstorm's companion holds the task of its brief, so the
-    owner's word typed there proves an act of that task only."""
-    task = claude_transcript.holder(words)
-    return (Named(at=row.timestamp, task=task),) if task else ()
+    `row`, with its kind; none for other words. A brainstorm's companion holds the task of its
+    brief for the brainstorm's own acts only (`placed.briefed`), so the owner's word typed there
+    proves no other act."""
+    named = claude_transcript.holder(words)
+    if named is None:
+        return ()
+    return (Named(at=row.timestamp, task=named.task, brief=named.brief),)

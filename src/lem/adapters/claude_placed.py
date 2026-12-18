@@ -200,18 +200,19 @@ def prompted(line: bytes) -> bool:
 
 def launched(lines: list[bytes]) -> tuple[Named, ...]:
     """The task that Lem's launch line, or a brainstorm's brief, names as the session's first
-    prompt, with its moment; none for a session whose first prompt is neither (a conversation
-    that `/clear` started has none). A brainstorm's companion holds the task of its brief, so
-    the owner's word typed there proves an act of that task only."""
+    prompt, with its moment and its kind; none for a session whose first prompt is neither (a
+    conversation that `/clear` started has none). A brainstorm's companion holds the task of
+    its brief for the brainstorm's own acts only (`placed.briefed`), so the owner's word typed
+    there proves no other act."""
     prompts = claude_prompts.opening(lines, queued=True)
     first = next((entry for entry in prompts if opens(entry[0])), None)
     if first is None:
         return ()
-    task = claude_transcript.holder(first[1])
+    named = claude_transcript.holder(first[1])
     at = Window(since=None).kept(first[0].timestamp)
-    if task is None or at is None:
+    if named is None or at is None:
         return ()
-    return (Named(at=at, task=task),)
+    return (Named(at=at, task=named.task, brief=named.brief),)
 
 
 def opens(prompt: claude_prompts.Prompt) -> bool:

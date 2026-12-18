@@ -66,7 +66,12 @@ class Act(Frozen, frozen=True, kw_only=True):
     act needs a session that holds its task (`held`: his yes or No to the criteria and his
     answer to a question of the talk, which `asked` marks, and a decision of the interview that
     `lem decisions log --task-session` marks; `docs/plans/2026-12-17-codex-here-interview.md`,
-    task 2). The marks are the call's own values, and no record keeps them."""
+    task 2), and the session that sent the ask his answer is to (`sender`, as
+    `app/sessions/identity.py` names it: `asked.question` puts the sender of the ask's receipt;
+    None for every other act, and for an ask Lem's server sent or that has no receipt). A
+    brainstorm's companion proves an answer only to an ask it sent itself
+    (`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join). The marks
+    are the call's own values, and no record keeps them."""
 
     task: Slug
     kind: Kind
@@ -78,6 +83,7 @@ class Act(Frozen, frozen=True, kw_only=True):
     note: str | None = None
     note_proves: bool = False
     held: bool = False
+    sender: str | None = None
 
 
 class Heard(Frozen, frozen=True, kw_only=True):
