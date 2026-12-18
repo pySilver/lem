@@ -1,7 +1,7 @@
-"""`lem land stop`: put back the hold of the stop after review rounds that keep leaving a must-fix,
+"""`lem land stop`: the hold of the stop after review rounds that keep leaving a must-fix put back,
 which `lem land next` names while the rule stops the task and its hold is not on it.
 
-lem land stop SLUG
+    lem land stop SLUG
 
 See `app/landing/review_stop.py`.
 """

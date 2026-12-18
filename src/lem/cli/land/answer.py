@@ -1,7 +1,7 @@
 """`lem land answer`: the owner's answer to the stop after review rounds that keep leaving a
 must-fix, which the stop's hold names.
 
-lem land answer SLUG --round N repair|merge|drop [--typed SENTENCE | --reply ID]
+    lem land answer SLUG --round N repair|merge|drop [--typed SENTENCE | --reply ID]
 
 See `app/landing/stop_answer.py`. Each answer takes the proof of the owner's word given after
 the stop, `--typed` or `--reply` (`cli/owner_word.py`).
