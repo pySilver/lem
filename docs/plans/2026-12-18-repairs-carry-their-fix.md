@@ -302,3 +302,81 @@ flowchart TD
   `test_owner_repair_round.py`, `test_stop_answer.py`): the tester breaks the code first and
   writes `caught by` where one of them catches it, by rule 2 of the tester's rules. How many
   replies the owner saves is measured on the next real tasks, not here.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, model GPT 6.3 Astra, effort high, as its pane's status line showed them; seat
+  `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml` (this machine's choice). Another
+  family than the defender's.
+- Defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The say-back agreed with the criteria and the code: no question 1. The list, as the reviewer gave
+it, and how each ended (repairs in `d5308fef5`):
+
+2. The scope's end left out the new risk of criterion 8. Repaired (rule 2, the chart, tasks 4 and
+   5), then **open**: the reviewer holds that task 4's wording still lets a mixed round 2 (one
+   must-fix in scope, one out) reach round 3, which criterion 8 forbids, since `gone_on` decides
+   once for the whole round. The defender had no refutation. Goes to `stages/plan.md`, step 5.
+3. A typed "repair" proved his Repair from a session of no task (`Act.held` unset). Settled:
+   both repair acts set `Act.held` (`word_typed.standing_word`). Settled by the two, not checked
+   by the review.
+4. A change of session alone withdrew a sent merge question, so his reply on it proved nothing.
+   Settled: `rules.matches` keeps a sent merge question across a change of session, as a stop's.
+   Settled by the two, not checked by the review.
+5. Nobody told the owner why an old answer started nothing. Settled: a refusal of its own names
+   the question that waits now, and `inbox-reply` step 1 posts its link. Settled by the two, not
+   checked by the review.
+6. One builder for one answer. Repaired (task 3), then **open**: the repair's premise on the merge
+   path is false (`merge_step.allowed` refuses `lem land repair` before `filled`, since
+   `his_merge` is false while the repair holds words); at the stop, a fix builder that commits
+   nothing ends its span, `phases.due` names `review-fix` again, and a second span starts for one
+   answer. Goes to step 5.
+7. A Repair after the branch changed from the stopped review. Settled: `review_repair.following`
+   takes the check of `review_fix.holds`. Settled by the two, not checked by the review.
+8. The review's input refused a `fix` key. Settled: `review_must.Must` and `Finding` get the fix,
+   the risk and the criterion its fix would change. Settled by the two, not checked by the review.
+9. His note at the stop. Repaired (task 3), then **open**: a typed "repair" alone fills the note
+   key with "repair" (`word.heard_words`), so the bare pick reads as a note, against criteria 3.2
+   and 3.5. Goes to step 5.
+10. Where the offer goes in the merge review. Settled: after the verdict, `Base:` and `Gap:`
+    lines, read by label; the builders and carriers of a merge read keep it. Settled by the two,
+    not checked by the review.
+11. The pull request's line of his Repair. Repaired (task 3), then **open**: after a merge repair
+    that ended with no commit, a direct merge of that tip never publishes the details again
+    (`propose.details_published`); only `merge_text.edited` through `merge_notes.body_of` reaches
+    the body, which task 3 does not name. Goes to step 5.
+12. The round limit for other reviews. Settled: two counted rounds still go on, with one
+    exception, an in-scope must-fix of round 2. Settled by the two, not checked by the review.
+13. Which task checks each replay of the brief. Repaired ("What it will not verify"), then
+    **open**: the active merge hold is in `tests/unit/landing/test_owner_repair_hold.py`, not in
+    `test_owner_repair_word.py`. Goes to step 5.
+14. The guides and the board's label. Settled: task 6 names the passages of `docs/merge.md` and
+    `docs/when-lem-needs-you.md`; rule 1 names `panel/review.py` `asked`. Settled by the two, not
+    checked by the review.
+
+Mechanisms the repairs added, with the decision each sits on and the reviewer's word:
+
+- `Act.held` on both repair acts (3): sits on "a bare Repair starts a builder" (criterion 3); at
+  the cause.
+- A sent merge question kept across a change of session (4): changes the decision of today's code
+  (`rules.same`); at the cause.
+- A refusal of an older offer that names the question that waits (5): a layer over the refusal
+  of an old offer, cited by criterion 5.3; it stays.
+- The wait while a fix's span is open (6): a layer over the open builder span of
+  `spans.started`; open.
+- Three keys of a must-fix (8): sit on the decision "the stop's recommendation is Lem's rule"
+  (criterion 2, and the planner's choice); at the cause.
+- The record of the scope's end with its reason (2): sits on "inside the approved criteria is the
+  fix builder's call" (criterion 8); open.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan: rules 2 (the scope's end), 3 (a must-fix's offer) and 4 (the merge
+review's labels) are new, and rule 1 and the round-limit rule name more places; task 1 places and
+carries the offer; task 2 carries three keys from the review's input to the stop; task 3 has its
+parts (the note at the stop, the task's session, the offer and its question, one builder, the
+pull request); task 4 states the round rule and the scope's end; task 5 names `landing-gap.md`,
+`land.md`'s brief and `inbox-reply`; task 6 names the guides' passages; the decisions and "What it
+will not verify" follow.
