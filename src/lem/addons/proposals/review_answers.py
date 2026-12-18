@@ -4,7 +4,7 @@ folder, whoever saved them: `lem proposals review` and `lem scan review` give th
 A session that waits for the owner's reply says each of his answers in the review's thread. The
 board's look often saves his picks before that session wakes, and then the read of the command
 saves nothing; so the answers come from the questions of `review/sent.json` as they stand, each in
-the form of a read's own result (`review_picks.outcome_of`): a pick taken, with the item path of a
+the form of a read's own result (`review_picks.result_of`): a pick taken, with the item path of a
 Keep, or an answer not taken, with why.
 """
 
@@ -43,15 +43,13 @@ def answers_of(state: Path, current: Entry | None) -> Answers:
     `state`; none with no current review."""
     if current is None:
         return Answers()
-    every = tuple(
-        review_picks.outcome_of(state, (asked_of(current, one), one.pick))
+    saves = tuple(
+        (asked_of(current, one), one.pick)
         for one in current.findings
         if one.pick is not None
     )
-    return Answers(
-        picks=tuple(one for one in every if isinstance(one, review_picks.Took)),
-        not_taken=tuple(one for one in every if isinstance(one, review_picks.NotTaken)),
-    )
+    taken = review_picks.result_of(state, saves, ())
+    return Answers(picks=taken.picks, not_taken=taken.not_taken)
 
 
 def asked_of(entry: Entry, one: Asking) -> Asked:
