@@ -30,6 +30,11 @@ session runs: the board's server sends no second line then, so the card says "wa
 the header names the session, in place of a next try that sends nothing. It is read only for a
 session that waits, after `waits` is known, and is false for every other one and for a session in
 no window.
+
+`harness` (`claude` or `codex`) and `agent_session` (the Claude Code session's id or the Codex
+thread's) name the agent's session that the owner's Inbox reply reaches (`reply_line.reached`),
+both null when no line of the task is that one. `agent` says only whether an agent runs in the
+pane, as the board and the session's own check read it.
 """
 
 import functools
@@ -39,7 +44,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.app import task_reads
-from lem.app.sessions import agents, limit_unread, log, seen, signs
+from lem.app.sessions import agents, limit_unread, log, reply_line, seen, signs
 from lem.app.sessions.acts import Close
 from lem.app.sessions.phase import Phase
 from lem.app.sessions.unheard import Unheard, unheard_of
@@ -89,6 +94,8 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     waits: Moment | None = None
     next_try: Moment | None = None
     wake_unread: bool = False
+    harness: str | None = None
+    agent_session: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -220,6 +227,7 @@ def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
     pane = look.shown.pane(opened.session)
     read = read_now(here, look, found.slug, opened, now)
     heard = unheard_of(here, found.slug, pane, read, now) if pane else None
+    reached = reply_line.reached(here.folder(found.slug), found.slug, opened.at)
     return Listed(
         task=found.slug,
         session=opened.session,
@@ -239,6 +247,8 @@ def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
         closed=closed_in(found.acts, opened.session),
         unanswered=heard is not None,
         unheard=heard,
+        harness=reached.agent if reached else None,
+        agent_session=reached.session_id if reached else None,
         **msgspec.structs.asdict(read),
     )
 
