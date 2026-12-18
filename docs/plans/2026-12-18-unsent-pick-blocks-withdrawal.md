@@ -24,7 +24,7 @@ Size: full, because two paths that withdraw the owner's Inbox questions change, 
 5. Any other refusal of a withdrawal stays as today: the board shows its error, and the server tries again at its next look. A refusal "idempotency_key_reused" shows on the board as it does now.
    - no test: it keeps today's behavior for every other refusal, so no test can fail on the base commit (rule 5 of "The rules of a test"); the reader gives None for any text with no pick sentence (decision 13). No picture: the board shows the same error line on the base and on the branch, since `src/lem/addons/inbox/unsent.py` `ended` calls `delivery.problem` with the refusal's words when `unsent_picks.read` gives None, as the base's withdrawal does, and the landing's sandbox binds no local port for the board server.
 6. A question whose wait still stands is never replaced, and keeps his unsent pick: his merge question of task C at commit `d41e0a2`, whose base moved, stays in his Inbox with his pick "Merge".
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_server.py::test_criterion_6_a_question_whose_wait_still_stands_keeps_his_pick_through_the_looks` in `tests/unit/asks/test_unsent_pick_server.py`, `tests/fakes/plannotator.py`, `tests/fakes/inbox.py`
+   - no test: it keeps today's behavior: the base replaces no question, so a test of the keep passes on the base commit too (rules 1 and 5 of "The rules of a test"). It reaches "A decision that is the owner's is taken without him", and the case `test_a_question_whose_wait_still_stands_keeps_his_pick_and_is_tried_no_more` in `tests/unit/asks/test_unsent_pick_server.py` holds it on the branch: a replace of a wait that stands fails its check that the question stays `picked` with "Merge". That case also holds the rule of `Entry.held`, which the base lacks and no criterion's words name: the server tries a kept question no more, and a conflict's note goes once under it (decision 10). No picture: what he sees is his own Plannotator Inbox with an unsent pick, which only he can make, and the landing's sandbox binds no local port; the question with his pick is the same on the base and on the branch, and that case checks the conflict's note under it in the fake's thread.
 
 ## How it works
 
@@ -171,7 +171,7 @@ question, is skipped and the send goes.
      of it, a lost reply too, is a problem, and `held` is not written, so the next look tries the
      withdrawal and then the note again. When the conflict's resolution makes a new commit, the
      look's wait differs from `held`, and the question is replaced as any other whose wait ended.
-     Its test: criterion 6's case with a conflict, the question kept with the pick and one note
+     Its test: the case of criterion 6's kept question with a conflict, the question kept with the pick and one note
      under it, at the next look and after it (question 8, decision 10).
    - Server messages carry one question each (`payload.asked`); the builder checks it, and when a
      message can carry two, the replace names the other open question of that message too.
