@@ -29,6 +29,10 @@ which gives the first message when the Inbox took it, that message is withdrawn 
 sent (`Act.recover`; criterion 5 of `docs/plans/2026-12-07-change-ask-five-gaps.md`, decision 11
 of its task). A review stop question takes the same recovery path if the wait changed or ended.
 A pending message of any other kind whose wait changed is forgotten.
+
+A question that the owner's unsent pick keeps on a wait that still stands (`stands`, `unsent.py`)
+is kept while the look's wait of its key is the one it was kept on (`Entry.held`); any other
+wait withdraws it again, and its pick no longer fits.
 """
 
 from datetime import timedelta
@@ -89,14 +93,51 @@ def action(look: Look, entry: Entry) -> Act:
     key = entry.wait.key
     if key in look.held:
         return Act.keep
-    wait = next((one for one in look.waits if one.key == key), None)
+    wait = waiting(look, key)
     if entry.sent is None:
         return pending(look, entry, wait)
-    if same(look, entry, wait):
+    if picked_keeps(entry, wait) or same(look, entry, wait):
         return Act.keep
     if not entry.wait.session and entry.wait.stop_round is None:
         return Act.forget
     return Act.withdraw if look.door.running else Act.keep
+
+
+def waiting(look: Look, key: str) -> Wait | None:
+    """The look's wait of the key `key`, if it has one."""
+    return next((one for one in look.waits if one.key == key), None)
+
+
+def picked_keeps(entry: Entry, wait: Wait | None) -> bool:
+    """A question that the owner's unsent pick keeps (`Entry.held`) stays while the look's wait
+    of its key is the one it was kept on; any other wait, or none, withdraws it."""
+    return entry.held is not None and entry.held == wait
+
+
+def stands(saved: Wait, wait: Wait | None) -> bool:
+    """Whether the look's wait `wait` of a question asked on `saved` still asks what the
+    question asked, so that the owner's unsent pick on it still fits: every field the same but
+    the session, or a merge question whose pull request now conflicts (`conflicted`). A new
+    `since`, review, tip, summary or stop round, or no wait at all, changed its words or its act
+    (`docs/plans/2026-12-18-unsent-pick-blocks-withdrawal.md`, questions 4 and 8)."""
+    if wait is None:
+        return False
+    return replace(wait, session=saved.session) == saved or conflicted(saved, wait)
+
+
+def conflicted(saved: Wait, wait: Wait) -> bool:
+    """A merge question whose look's wait is now a note at the same commit: the conflict of its
+    pull request takes away its review and its session (`merges.review_of`, `source.wait_of`),
+    and the merge still waits on the same `since` and tip."""
+    if saved.kind != "merge" or not saved.asks or wait.asks:
+        return False
+    alike = replace(
+        wait,
+        session=saved.session,
+        asks=saved.asks,
+        review_digest=saved.review_digest,
+    )
+    return alike == saved
 
 
 def same(look: Look, entry: Entry, wait: Wait | None) -> bool:

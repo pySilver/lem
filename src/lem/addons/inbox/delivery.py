@@ -12,7 +12,16 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import effects, old, page_look, payload, refused, rules, store
+from lem.addons.inbox import (
+    effects,
+    old,
+    page_look,
+    payload,
+    refused,
+    rules,
+    store,
+    unsent,
+)
 from lem.addons.inbox.replies import replies
 from lem.kernel.errors import Refusal
 
@@ -95,20 +104,20 @@ class Delivery:
         page_look.looked(self.state, entry, self.now)
 
     def withdraw(self, entry: Entry, look: Look) -> None:
-        """An already answered question leaves the record without a new message."""
+        """An already answered question leaves the record without a new message. A
+        withdrawal that the owner's unsent pick refused goes again as a replace on purpose, or
+        leaves the question with his pick while its wait still stands (`unsent.py`)."""
         replaced = rules.can_send(look) and any(
             wait.key == entry.wait.key for wait in look.waits
         )
+        sent = payload.withdrawal(entry, replaced=replaced)
         try:
-            self.service.send(
-                payload.withdrawal(entry, replaced=replaced),
-                entry.wait.session,
-            )
+            self.service.send(sent, entry.wait.session)
         except Refusal as error:
-            if entry.sent is None or not payload.answered(
+            answered = entry.sent is not None and payload.answered(
                 entry.sent.message_id, error.why
-            ):
-                self.problem(error.why)
+            )
+            if not answered and not unsent.ended(self, entry, look, sent, error.why):
                 return
         self.carried[entry.wait.key] = entry
         self.update(entry, None)
