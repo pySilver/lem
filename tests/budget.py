@@ -1,12 +1,12 @@
 """The budget of Lem's test functions, and what a branch over it reads.
 
 A test function is a `def` or an `async def`, at any depth, whose name starts with `test_`, in a
-`.py` file under a folder, found by `ast`: a line inside a string is no function, and each
-parametrized row of a function counts once. `count` gives the count of a folder, and `finding`
-gives what fails the gates level when the count is over `BUDGET`, with the two ways out: remove
-tests that the rules of a test give no place, or the owner raises the budget. It reads only the
-folder it is given, so the gates' case counts the checkout's `tests/` and a unit case a folder of
-its own. Lem's own suite has this budget; a repository that adopts Lem gets none.
+`.py` file under a folder, found by `ast`: a line inside a string is no function, and a
+parametrized function counts once, whatever its rows. `count` gives the count of a folder, and
+`finding` gives what fails the gates level when the count is over `BUDGET`, with the two ways
+out: remove tests that the rules of a test give no place, or the owner raises the budget. It
+reads only the folder it is given, so the gates' case counts the checkout's `tests/` and a unit
+case a folder of its own. Lem's own suite has this budget; a repository that adopts Lem gets none.
 """
 
 import ast
