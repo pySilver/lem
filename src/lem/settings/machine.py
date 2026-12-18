@@ -30,9 +30,10 @@ type Host = Annotated[
 
 
 class Load(Table, frozen=True, kw_only=True):
-    """`slots` counts landings and test runs separately, 0 for no count. Polish and sync share the
-    landing places (`app/landing/checks_place.py`). Keep a nonnegative `start` readable for
-    older files. `lem doctor` notes it, but load decides no start.
+    """`slots` is one number for both kinds: that many landings, and as many test runs again, go
+    at one time, each kind counted apart; 0 is no count. Polish and sync share the landing places
+    (`app/landing/checks_place.py`). A nonnegative `start` stays readable for older files:
+    `lem doctor` notes it, but load decides no start.
     """
 
     start: Annotated[
