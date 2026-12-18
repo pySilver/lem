@@ -143,8 +143,17 @@ owner's decision only.
   cheap entry in a commit of its own, which it names in its reply by its id. Beside the must-fix, it deletes each test out of reach that the same review
   named (`out_of_reach`), and only a row's lines where the entry names a row (`test_x[ID]`). Then `lem land next SLUG` names the checks and the next round, which is a
   round of the review tool at the least and reads both. After his repair at the review's stop, add
-  to its paths each item its `next.why` names. The builder removes an item named there when it
-  fixes that item's finding.
+  to its paths each item its `next.why` names, and give the brief the line `owner's repair` with
+  that `next.why` word for word: the review's proposed fixes and his note, or the line that he gave
+  none. The builder removes an item named there when it fixes that item's finding.
+  Before its first edit, the builder judges the fix of each must-fix (`landing-findings.md`). A
+  reply that opens with `Out of scope: REASON` made no edit: the owner decides that round, and
+  you ask him nothing. Before the stop, run `lem land scope SLUG --round N --why "REASON"`, N the
+  round of the review it fixed: `lem land next SLUG` then names `propose`, not green with that
+  reason, and the merge agent's call names it. After his Repair at the stop, and for any fix
+  builder of that Repair that committed nothing, run `lem land repair SLUG --none "REASON"` with
+  its reason: that ends his Repair and the builder's span, and the stop's question goes back to
+  him with the reason.
 - *nobody answered*: that is no review. When `next` names `read` once more, take step 5 of
   `stages/land.md`. A review agent that ended with no files of its own (it died, or hit a limit itself)
   wrote no record: you write the record at the brief's `record`,

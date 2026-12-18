@@ -514,6 +514,10 @@ review's stop at round N, the blocked task, his order), and only while that thin
 1. Read `lem task show SLUG` before you act. When the task left that wait (his word at the Mac came
    first, the task is `parked`, a newer state block, another proposal than TIP), act on nothing:
    answer in the thread, as yourself, that the question no longer applies and what took effect.
+   When his Repair is refused `repair-older-offer`, his answer was for an older review of TIP
+   and nothing started: answer in the thread that it was, with the link of the question that
+   waits now (the message its `why` names, or else the question its `fix` points to), and wait
+   for his answer there.
 2. Act as on his typed word, by the stage that waits for it, and log his decision with his words,
    `--by owner`: a breaker as "After it" in `stages/breaker.md` says, Help with the words of his
    note as his part of the talk. Each command takes `--reply ID`, the id of his reply, as the
@@ -527,11 +531,13 @@ review's stop at round N, the blocked task, his order), and only while that thin
    refuses a merge of any other proposal, and nothing is merged that he did not read. His "Not
    now" leaves the pull request open. His Repair on the merge question, and his answer to Lem's
    question of what to repair, is `lem land repair SLUG --tip TIP --reply ID`, TIP the commit the
-   question named, with no `lem decisions log`: the repair keeps his reply as its proof and his
-   words in it as what to repair. Its builder then goes as `stages/land-owner.md`, step 7, says,
-   and `lem land repair SLUG --none "REASON"` ends it when it commits nothing. His Repair, Merge
-   or Drop at the review's stop is `lem land answer SLUG --round N repair|merge|drop --reply ID`,
-   his label in lower case. An
+   question named, with no `lem decisions log`: the repair keeps his reply as its proof, the
+   merge agent's fix that his question showed, and his note in it as his own words. Lem asks what
+   to repair only after a bare Repair on a question that showed no fix. Its builder then goes as
+   `stages/land-owner.md`, step 7, says, and `lem land repair SLUG --none "REASON"` ends it when
+   it commits nothing. His Repair, Merge or Drop at the review's stop is `lem land answer SLUG
+   --round N repair|merge|drop --reply ID`, his label in lower case, and his note on a Repair goes
+   to its fix builder. An
    answer that asks something back or thinks aloud is no pick: say in the thread what you read, and
    wait for his yes there or at the Mac.
 3. Clear the waiting mark (its reverse in `../claude-code.md`), and say in one line here and in one

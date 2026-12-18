@@ -25,18 +25,18 @@ the tip (`git rev-parse HEAD`); the output of `git status --short`.
 
 A part of `landing.md`, which you read first: its rules hold for this job too.
 
-The owner answered the merge agent's call with Repair. The brief gives his words of what to
-repair, as `lem land repair` gave them, and the merge agent's review (the file its `paths` give).
-The pull request is open, and the tip he asked to repair merges by no route until your job ends.
-One review round reads your commit.
+The owner answered the merge agent's call with Repair. The brief's line `owner's repair` gives
+what to repair: the merge agent's fix and his note, his own words, which add to it, or the line
+that he gave none; with no fix, his words alone. Its `paths` give the merge agent's review. The
+tip merges by no route until your job ends, and one review round reads your commit.
 
-1. Read his words, the plan's criteria, the review, and the code his words name. Name the rule his
-   words ask the code to keep, search its places, and repair each that breaks it, with its test,
-   as step 1 of `landing-findings.md` says, inside the approved criteria and nothing else. Your
-   commit's message carries that step's block, with `repair of: the owner's repair at the merge`.
-2. When his words or a place of their rule ask for a change that a criterion does not allow, or a
-   choice that is not yours, change nothing: stop, and say which criterion it would change. The session ends his repair
-   with your reason, and the merge question goes back to him.
+1. Read that line, the plan's criteria, the review, and the code it names. Name the rule it asks
+   the code to keep, search its places, and repair each that breaks it, with its test, as step 1
+   of `landing-findings.md` says, inside the approved criteria and nothing else. Your commit's
+   message carries that step's block, with `repair of: the owner's repair at the merge`.
+2. When the fix, his words or a place of their rule ask for a change that a criterion does not
+   allow, or a choice that is not yours, change nothing: stop, and say which criterion it would
+   change. The session ends his repair with your reason, and the merge question goes back to him.
 3. Run the tests of the files you touched, and commit on the task's branch, in the project's form
    of a message, with a subject that names his repair. The checks, one review round and a fresh
    merge agent then run on the new tip.

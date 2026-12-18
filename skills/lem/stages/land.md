@@ -236,10 +236,14 @@ last run that passed.
      run was red until a new commit of the task (`held`).
 5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
    that covers the change as it is now, with no must-fix left, makes `next` name the step after
-   it; so do two rounds used, and two attempts in a row that nobody answered, each counted after
-   the newest gap round, the owner's newest Repair at the review's stop or at the merge call, and
-   the newest stop of the server's run of the front: the request then goes on to `propose`, not
-   green, and its first lines say why.
+   it; so do two rounds used, a round whose fix builder ended it as out of scope (`lem land
+   scope`, step 5 of `stages/land-repair.md`), and two attempts in a row that nobody answered,
+   each counted after the newest gap round, the owner's newest Repair at the review's stop or at
+   the merge call, and the newest stop of the server's run of the front: the request then goes on
+   to `propose`, not green, and its first lines say why. A second round that left a must-fix is
+   not two rounds used: its fix builder fixes them, and a third round reads the fix before
+   anything is proposed; a must-fix that third round leaves is the review's stop when it is the
+   third in a row, and else goes on as two rounds used do.
 
    Run `lem land read SLUG`. When the task limits the review (`Review limits:`, below), run the
    first read as `lem land read SLUG --limited`, also where `next` or a refusal's fix names the
@@ -286,19 +290,23 @@ last run that passed.
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
      answer SLUG --round N repair|merge|drop`, the round his question names, with its proof:
      `--reply ID`, his reply that picks it, or `--typed "SENTENCE"`, a whole sentence he typed
-     here after the stop. Say its `say`.
+     here after the stop. The words of his reply's note, or of his typed message past the bare
+     pick, are his note to the fix builder; Lem reads them from the proof. Say its `say`.
      The stop's `say` names each other reason on the stop's list, which his Merge typed here
-     approves too, the commit the round reviewed and the path of its diff against the base
-     (`stops/round-N.diff` in the task's folder), which his Inbox question attaches under the
-     open must-fix and the same list: each other reason the pull request is not green now, a
-     decision with its pick. His Merge pushes an item for each open must-fix and approves the
-     merge in his name with the reasons of that list, in an autonomous task too: once the merge
+     approves too, the commit the round reviewed, the path of its diff against the base
+     (`stops/round-N.diff` in the task's folder), and Lem's word on the round's fixes: Repair, or
+     the must-fix that keeps it from one. His Inbox question shows each open must-fix with its
+     risk and its proposed fix, attaches that diff, and holds the same list: each other reason the
+     pull request is not green now, a decision with its pick. His Merge pushes an item for each
+     open must-fix and approves the merge in his name with the reasons of that list, in an
+     autonomous task too: once the merge
      agent's read of the tip says `merge`, the board's server merges it (step 7). A reason not
      on the list, a read that calls him, or his later word that he reviews the task makes the
      merge his merge question. After Repair, run `lem land next SLUG`: if it names `start` for an
      open pull request, start that round; when it names `review-fix`, take the *a must-fix* path
-     of `stages/land-repair.md`, step 5, on a restart too. After a drop, take the rest of "drop"
-     in `stages/correct.md`.
+     of `stages/land-repair.md`, step 5, on a restart too. One answer starts one fix builder:
+     while its span is open, `next` names a wait. After a drop, take the rest of "drop" in
+     `stages/correct.md`.
    - *a must-fix* or *nobody answered*: follow step 5 of `stages/land-repair.md`.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
      have their place (below). The should findings stay open and go into the notes. Tests out of
@@ -526,7 +534,8 @@ last run that passed.
      `lem land next SLUG` names.
    - It is a wait, with a why that the owner merges it: read `stages/land-owner.md` now and
      follow it. His Repair at that call, typed here or in his Inbox, is there too: one builder
-     and one review round of the repair, with no question to him about them.
+     with the merge agent's fix when his question showed one, and one review round of the
+     repair, with no question to him about them.
 
    A first line with no verdict is refused: start the agent once more on the same brief, after the
    seat check of `ask-merger`, which takes a fresh dispatch when the merger's seat changed. On a
@@ -640,7 +649,7 @@ worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
 failed: only when this builder could repeat an attempt, its line from Failed
-owner's words: for the owner's repair at the merge only, his words of what to repair, as `lem land repair` gives them
+owner's repair: for the owner's repair at the merge, and for the fix of a review's findings after his Repair at the review's stop, the `why` of the `next` that starts the builder, word for word: the proposed fix apart from his note, his own words, or the line that he gave none; or, on a question that showed no fix, his words of what to repair
 mockup: for each job but the explainer page and the early page, when the line `The approved mockup:` of `directions.md` in the task directory names a version, that version's absolute path (`TASK_DIR/mockup-N.html`); else no such line
 request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it
@@ -663,6 +672,7 @@ end: `lem land gap` marks its start, and when its builder committed, the end com
 `lem land start` (`stages/land-again.md`). The owner's repair at the merge takes only the end
 too, after a commit: `lem land repair` marks its start, and the end comes after `lem land start`,
 as for a gap; when its builder committed nothing, `lem land repair SLUG --none "REASON"` ends the
-repair and its span in one write. The early read, whose brief is the review's, and the early page
-take the spans of the jobs "the early read" and "the early page", which a run's end
+repair and its span in one write, and so it ends the fix of a review's findings after his Repair
+at the review's stop that committed nothing. The early read, whose brief is the review's, and the
+early page take the spans of the jobs "the early read" and "the early page", which a run's end
 that voids them ends at once (step 4, "The early work").
