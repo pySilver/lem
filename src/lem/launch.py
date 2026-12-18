@@ -1,21 +1,17 @@
 """The launcher that `lem` and `lem-hook` start first: which Lem runs the words, this one or the
-build of `main` (the plan fresh-lem-after-each-merge, task 2).
+build of `main`.
 
-An installed app (its package holds `data`, the rule of `kernel.paths.root`) whose switch in Lem's
-home folder says `main` replaces its own process with the command of the build that the link
-`current` names, with the same words, so that every `lem` and every hook of this Mac runs the
-newest whole build. `lem use ...` and `lem uninstall` always stay in the installed app: the way
-back to the release must work while the build of `main` faults, and `uninstall` removes Lem's
-home folder, the build too, which a process of that build would run from. A checkout never sends
-its words on, so a worktree's `.venv/bin/lem` runs its own code, and a build of `main`, which is a
-checkout, never starts itself again. When the switch says `main` and the build's command is not
-there or does not run, `lem` refuses with the way back, and `lem-hook` runs the release's own
-hook, since a hook never fails a session.
+When the switch in Lem's home folder says `main`, the installed app replaces itself with the
+command under `current`, with the same words. `lem use ...` and `lem uninstall` always stay in
+the installed app: the way back to the release must work while the build of `main` faults, and
+`uninstall` removes Lem's home folder, the build too, which a process of that build would run
+from. A checkout never sends its words on, so a worktree's `.venv/bin/lem` runs its own code,
+and a build of `main`, which is a checkout, never starts itself again. When the switch says
+`main` and the build's command is not there or does not run, `lem` refuses with the way back,
+and `lem-hook` runs the release's own hook, since a hook never fails a session.
 
-It runs before every command and every hook, so it imports `os`, `sys` and the modules of
-`lem.hooks` it needs (`switch`, `raw`, `where`), which use the standard library only, alone (no
-`typing` and no `json`, about 3 ms each on the owner's Mac, `python -X importtime`, 2026-12-11),
-and the app's own modules only once it knows that they run here.
+Before that choice it imports only `os`, `sys` and the hooks it needs (no `typing` and no
+`json`, about 3 ms each on the owner's Mac, `python -X importtime`, 2026-12-11).
 """
 
 import os
