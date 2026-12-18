@@ -11,7 +11,7 @@ into `review/sent.json` as `chosen`), `withdraw`, `count` or `nothing`
 saved and each answer it saved as not taken, with why; in `result.answers` each saved answer of
 the current review, whoever saved it (`addons/proposals/review_answers.py`). The retro's session
 runs it at its step 7, also with no proposal and no reviewer, and acts on the word with `lem
-proposals tell`.
+proposals tell`; on the owner's reply to its review it runs it again and sends nothing.
 """
 
 import os

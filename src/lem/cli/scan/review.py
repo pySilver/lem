@@ -12,7 +12,7 @@ texts (written into `review/sent.json` of Lem's home folder as `chosen`, its num
 checkout of the list that did not read, with why; and in `result.picks` and `result.not_taken`
 each pick its read saved and each answer it saved as not taken, with why; in `result.answers`
 each saved answer of the current review, whoever saved it. The scan's agent acts on the word with
-`lem scan tell`.
+`lem scan tell`, but on the owner's reply to its review it sends nothing.
 """
 
 from typing import TYPE_CHECKING
