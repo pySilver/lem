@@ -1,10 +1,9 @@
 """Another `lem` first on the PATH: the line that names it, read by its real path, never run.
 
-A session's commands run the first `lem` on its PATH. When that is another file than the app
+When the first `lem` is another file than the app
 whose hook runs (an old install, a checkout's), the session's `lem` lines reach a Lem of another
 version; `session-start` says so to the owner, with the folder that must come first: the folder
-of the search path that holds the app's own `lem`, else the folder an installer links `lem` into
-(Homebrew's `bin` of the prefix that holds the app's keg, uv's `~/.local/bin`), never the app's
+that holds the app's own `lem` or the installer's link, never the app's
 own `bin`, which holds its Python and changes its name with each Homebrew update. The search path
 judged is the one the session's agent searches: in Codex, `session-start` gives the environment
 of the agent's shell (`codex_path`), not the hook's.

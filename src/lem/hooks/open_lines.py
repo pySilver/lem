@@ -1,6 +1,5 @@
 """The lines of an open that a new conversation of their pane takes off, at the session-start hook,
-on the standard library only (`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`,
-criterion 5).
+on the standard library only.
 
 A line of an open waits in the file of its pane, `.lem/state/lines/SESSION.PANE.json` of the main
 checkout (`store/open_lines.py`), by the agterm session (`AGTERM_SESSION_ID`) and the pane's stable

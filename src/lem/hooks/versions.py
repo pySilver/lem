@@ -2,7 +2,7 @@
 
 The plugin a session loaded is named by `LEM_PLUGIN_ROOT`, which the `session-start` hook writes;
 the app's own plugin files are its root (`kernel.paths.root`). Two versions stop no command and no
-hook (the plan live-sessions-take-a-new-release-without-a-stop, task 1): `half_behind` is the one
+hook: `half_behind` is the one
 rule of which half is behind, and `older_app` the one line of an app behind its plugin, which the
 `session-start` hook shows and `lem` writes after a usage error (`cli/older_app.py`). `behind`
 names either half for `lem doctor`. A hook reads them, so they are written with the standard

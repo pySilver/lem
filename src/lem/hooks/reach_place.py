@@ -4,16 +4,13 @@ the main checkout, the task's worktree and its folder, and the task's branch.
 The main checkout is the one of the session's project, `CLAUDE_PROJECT_DIR` (the folder `lem
 session open` started the session in, the same for its builders), and of the event's `cwd` only
 when that is not set: a Bash call from `/tmp` that names the main checkout with `git -C` still has
-a worktree to compare with. The task's worktree is `MAIN/.lem/worktrees/$LEM_TASK` and its folder
-`MAIN/.lem/state/tasks/$LEM_TASK`; its branch is `branch` of the task's record there, read with
-`json` since a hook runs no `lem` command.
+a worktree to check. Read the branch with `json`: a hook runs no `lem` command.
 
 A path is one of these places when its text is under the place's, or when the disk says it is the
 same folder: the path, or a folder above it, from the nearest one that exists up to `/`, has the
 place's device and file number (`os.path.samestat`). The real path keeps the letter case an agent
 wrote, and on a volume that does not tell case apart (macOS's default) `/w/REPO` is the folder of
-the checkout `/w/repo`; on one that does, it is another folder, and the disk says so too. A fold
-of the case would take two folders for one there, and would miss a folder's other names. A folder
+the checkout `/w/repo`; on one that does, it is another folder, and the disk says so too.  A folder
 that does not stat is no match, and the look never raises: a fault of the rule lets the call
 through with a warning (`reach.faulted`).
 """

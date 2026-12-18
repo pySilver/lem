@@ -10,12 +10,9 @@ task is the one whose carrier, by the rule of `log.carrier`, is a here open of t
 session and of this pane, and whose record has not ended. The pane matches by the stable token
 agterm gives it (`AGTERM_PANE_ID`) when the open names one (`pane_id`) and the hook has it, as
 `seen.side_of` follows the shape's terminal; else by the side (`AGTERM_PANE`; an open with no
-pane names the left one). So a thread started in a new pane on the shape's side, after agterm
-moved the shape's terminal, finds no task, and its start hook puts no line on the task's record
-(`docs/plans/2026-12-17-codex-here-interview.md`, task 2). A file left behind costs a read of the
-acts files and finds no task. A Claude Code chat in the other pane of the same session finds none
-either, and a fresh chat in the same pane after the first one ended finds the task, since agterm
-gives it the same session and pane.
+pane names the left one). A stale file costs a read. A new chat in the same pane finds the task.
+A new pane on
+the old side of a moved terminal has another token and finds none.
 """
 
 import os

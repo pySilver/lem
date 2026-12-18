@@ -1,28 +1,14 @@
-"""A command in the owner's name, which no agent the task's session started runs: only the
-session's own agent runs his word, with his typed words or his reply as proof (criterion 14 of
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, criteria 1 to 4 of
-`docs/plans/2026-12-12-every-agent-held-to-owner-word.md`).
+"""Only the task session's own agent runs a command in the owner's name, with his proof.
 
-Read two ways. The rule reads a command's words: `lem land merge` and `lem decisions log` with
-`--by owner`, `--typed` or `--reply`; `lem criteria approve` by the owner (none of Lem's own
-`--small`, `--read`, `--alone`) or with a proof; `lem criteria change` with a proof; `lem land
-answer`, `lem land repair` and `lem ask took` in any form, since each records his answer (`ask
-took --inbox` too, `app/asks/took_inbox.py`; `land repair --none` ends the repair his word
-started); and `lem task again` in any form, his start again of a task, which ends it
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 4). Lem is any word whose
-last part is `lem` (`lem`, `.venv/bin/lem`, an absolute path), wherever it stands in the command,
-so that a runner before it (`uv run lem`, `python -m lem`, `sudo lem`) runs it too, and the noun
-and the verb are read past Lem's own options (`lem --repo PATH land merge`). When the guard fails,
-`matched` reads the event's text as `hooks/run` reads it with `grep`, the same patterns: the key
-`"agent_id"` with a value that is not empty, with any JSON spacing, which only an agent the session
-started has; and `lem`, or a quoted path that ends in it, with any number of words before the noun
-(a quoted path with spaces is several), then `lem land answer`, `lem land repair`, `lem ask took`,
-`lem task again` or `lem criteria approve` in any form but Lem's own approvals, or `lem land
-merge`, `lem decisions log` or `lem criteria change` with `--by owner`, `--typed` or `--reply`.
-The key matches only the event's own: a command or a file's text is a JSON string, whose quotes
-JSON writes with a backslash before them, and the inputs of the tools the hook holds have no key
-`agent_id`. That match cannot tell a command from a quote of it, so on a fault it also refuses a
-commit message that quotes one.
+Read the words past runners, paths and Lem's own options. An approval of the criteria
+counts unless it is Lem's own. Proof on a change or approval, or an owner's merge or
+decision, counts too. Every `lem land answer`, `lem land repair`, `lem ask took` and
+`lem task again` records his word, even `land repair --none` which ends his repair.
+
+On a fault `matched` reads the event's text with the same patterns as `hooks/run`.
+A nonempty `agent_id` marks a subagent. Quotes in the command are escaped in JSON,
+so they cannot supply that key. The match cannot tell a command from a quote of it,
+so it also refuses a commit message that quotes one.
 """
 
 import itertools

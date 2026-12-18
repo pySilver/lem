@@ -4,18 +4,15 @@ It reads the message (`prompt`) only where `collect = true` under `[corrections]
 `machine.toml` says yes, in a home folder this Lem made, and only in a repository that uses Lem
 (`.lem/settings.toml`) whose state folder is this Lem's or empty: with no such line, a file that
 does not read, or a folder of Lem 0.3, it sends nothing, since a message leaves the machine only on
-his yes. An empty message, a slash command and the text an agent's machinery puts into a user turn
-are no message of his. The event names no origin of a prompt, so the hook tests its text alone and
-waits for nothing: the worker drops a prompt no person typed by the session's transcript, which
-the hook names to it (`addons/corrections/turn.py`).
+his yes. The worker checks the transcript for prompts no person typed. The hook gives it
+the transcript's path (`addons/corrections/turn.py`).
 
 A message is claimed for one judgment (`claims.py`), written as one correction and handed to the
 worker that asks Jev (`handoff.py`). With no session id nothing tells this message from the same
 words of another session, so it is handed on with no claim; a claim that cannot be made costs a
-double judgment and a note in the queue's log, never the message. It prints nothing for the
-message; it is the later hook that gives the line of a reload of the plugin that did not take, once
-the reload's try in Lem's home is old enough (`reloads.py`), whatever the machine's yes. It reads
-that try only after the message is handed on, and a try that does not read says nothing.
+double judgment and a note in the queue's log, never the message.
+After the handoff the hook gives the line of a failed reload once its try is old enough
+(`reloads.py`), whatever the machine's yes.
 """
 
 import os

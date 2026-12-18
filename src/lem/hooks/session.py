@@ -1,54 +1,17 @@
-"""The `session-start` hook: a task's Claude Code session on record, and the plugin's folder for
-the session's commands.
+"""The `session-start` hook records a task's session, also after `/clear` or compaction.
+`where.task_folder` finds it by `LEM_TASK` or the agterm pane of a here shape.
+Append a framed `SessionLine` in one write so writers never mix bytes. Restore the
+handoff after compaction only for the task's session, never for a review round.
 
-A task's session has `LEM_TASK=SLUG` from its launch line (`lem session open`). For it, the hook
-appends, whatever the versions of the plugin and the app, one framed line to
-`tasks/SLUG/sessions.jsonl` (the design's part 3): a line end, the JSON of
-`records.sessions.SessionLine` and a line end, in one write on a file opened to append, so that
-two writers never mix their bytes. The line says what the hook saw: the Claude Code session
-(`session_id`), its transcript (`transcript_path`), the source, and the agterm session it runs in
-(`AGTERM_SESSION_ID`); the agent, `codex` where Codex's hooks set `LEM_AGENT`, else `claude`;
-and the seat a Codex lead's launch line names in `LEM_SEAT`, which the criteria read on the
-session's own family takes its model from (Claude Code's line names none, and its line has no
-`seat`). A hook never writes `task.json` and never waits on a lock. Under the
-tests it appends no line to a task folder outside the run's root (`hooks.fence`, through
-`where.task_folder`). After a compaction it gives the task's record and handoff
-(`precompact.restored`) to the task's session, never to a review round. The owner's own
-session, while a task's shape runs there, is that task's session too: it has no `LEM_TASK`, and
-`where.task_folder` finds its task by its agterm session and pane (`hooks.here`), so its
-`/clear`, compaction and resume go on record as a task's session's do.
+`start_mark` identifies the task in the transcript after its folder goes. A new
+conversation clears the pane's questions (`open_lines`). Export `LEM_PLUGIN_ROOT`
+in `CLAUDE_ENV_FILE` for the session's commands. After a reload `reloads.plugin_now`
+finds the new folder. Claude Code appends at each start (`~/.claude/session-env/`,
+2026-12-11), so keep the first `LEM_PLUGIN_COMMIT` across compaction and resume.
 
-At each start of every session in a checkout with Lem's state, its context begins with the mark
-of `start_mark`: one line that names the task `LEM_TASK` names, or says that the session holds
-no task (the owner's own session of a here shape too, which has no `LEM_TASK`). The agent keeps
-it in the session's transcript, where it names the session's task after the task's folder is
-gone (`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, task 4).
-
-In every session whose agterm pane holds a line of an open that waits, a start of another
-conversation than the one that asked it takes the line off (`open_lines`): a `/clear`, or the
-agent started again in that pane, asks none of it.
-
-In every session it appends `export LEM_PLUGIN_ROOT=...` to the file `CLAUDE_ENV_FILE` names, which
-the session's Bash tool runs before each command, so that a `lem` of that session knows the plugin
-it loaded (for the older app's line after a usage error, `cli/older_app.py`). A reload fires no
-SessionStart, so after one that export still names the start's folder, and that `lem` takes the
-folder the reload loaded from the session's record in Lem's home (`reloads.plugin_now`). Where the
-plugin is the link `current` of Lem's own build of `main` (`switch.py`) and the session has no
-`LEM_PLUGIN_COMMIT` yet, neither from its launch line nor from an earlier start in that file, it
-appends the commit that link names now: the launch line of `lem session open` writes it first, and
-a launch line that does not go through it (the plan talk's pair, the brainstorm's companion) sets
-it empty. Claude Code keeps that file for the session and appends to it at each start (seen in
-`~/.claude/session-env/`, 2026-12-11), so a compaction or a resume never writes a newer commit over
-the one the session started on. And it says, as a `systemMessage` shown to the owner, the older
-app's line when this app is behind the plugin (`versions.older_app`, given by `main.run`; a plugin
-behind the app says nothing, since the session goes on and takes the new release at a reload or at
-its next phase), the line of a reload of the plugin that loaded a copy with no module to check in
-(`reloads.py`, read only where Lem's home holds the folder of the reload records), and the line
-of another `lem` first on the PATH (`other.py`): the hook's own PATH
-in Claude Code, whose Bash tool inherits it, and in Codex the PATH Codex's shell tool gives the
-agent (`codex_path.py`), with no line when that PATH cannot be known. Claude Code's hooks
-reference, read 2026-11-25: a SessionStart hook's plain stdout is context for Claude, and
-`systemMessage` of its JSON is a warning shown to the user.
+Plain stdout gives context. `systemMessage` warns the owner of an older app, a
+failed reload or another `lem` on the agent's PATH (Claude Code hooks reference,
+read 2026-11-25).
 """
 
 import os

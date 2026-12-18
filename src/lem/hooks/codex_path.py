@@ -1,33 +1,17 @@
-"""The PATH that a Codex agent's shell commands get, which the line of another `lem` judges.
+"""The PATH a Codex agent searches for `lem`. A hook gets the process's own environment.
+The shell tool applies `shell_environment_policy` and starts the user's shell, whose login
+files can change PATH again (codex-cli rust-v0.176.1, read through ctx7 on 2026-12-11).
+On a Mac mini the hook found Homebrew's `lem` and the shell the checkout's (codex-cli
+0.177.1, 2026-12-11). So the hook starts the shell as Codex does and reads its PATH.
 
-A Codex hook runs with the `codex` process's own environment (`std::env::vars_os()` in
-`codex-rs/hooks/src/registry.rs`), while Codex's shell tool builds another for the agent: the
-`shell_environment_policy` of Codex's settings over that environment, then the user's shell as a
-login shell, whose startup files may change the PATH again (codex-cli rust-v0.176.1, read
-through ctx7 on 2026-12-11). On a Mac, `path_helper` of `/etc/zprofile` puts the system's
-folders before the PATH the policy gave, so the policy's `set.PATH` alone is not what the agent
-gets either: the hook starts that shell as Codex starts it and reads the PATH it prints. In the
-trial of 2026-12-11 (codex-cli 0.177.1, a Mac mini) the hook's PATH found Homebrew's `lem` while
-each agent's shell found the checkout's.
+Apply the system, user, project and managed settings in order. Only a trusted project's
+files may give the shell variables: check the folder, project root and main checkout in
+that order (`decision_for_dir` in `codex-rs/config/src/loader/mod.rs`, rust-v0.176.1,
+read through ctx7 on 2026-12-12). The hook can run even in an untrusted clone.
 
-The policy comes from the settings files a hook can see, lowest first, each table over the one
-before: `/etc/codex/config.toml`, the user's `config.toml` in `CODEX_HOME` (else `~/.codex`),
-each `.codex/config.toml` from the project's root (the nearest folder at or above the session's
-that holds `.git`) down to the session's folder, and `/etc/codex/managed_config.toml`. A
-project's file counts only where the owner trusts it, as Codex decides it (`decision_for_dir` in
-`codex-rs/config/src/loader/mod.rs`, rust-v0.176.1, read through ctx7 on 2026-12-12): the
-`projects` table of the other files names the file's folder, else the project's root, else the
-main checkout of its repository, and the first of them it names decides; only `trust_level =
-"trusted"` counts. Lem's plugin is the user's, so its hook runs in any folder, also in a clone
-the owner never trusted, whose settings must start no shell with their variables. The shell is
-the user's login shell when it is zsh, bash or sh, else zsh, then bash, as Codex picks it on a
-Mac (bash first elsewhere); `-lc`, or `-c` where `allow_login_shell = false`.
-
-The PATH is unknown, and the answer None, when a policy holds more than `set`, `inherit = "all"`
-and `ignore_default_excludes` (a filter may drop the PATH), when the settings name a profile or
-their own project markers, when a file does not read, and when the shell fails, takes longer than
-`WAIT` or prints no mark. Not seen at all: a `-c` of Codex's command line, and the settings a
-device profile or a cloud gives; a PATH set there is missed.
+Return None for a policy we cannot follow, a profile, custom project markers, a failed
+read or a shell that fails, times out or prints no mark. The hook cannot see command
+line overrides or settings from a device profile or the cloud.
 """
 
 import os
