@@ -13,11 +13,17 @@ Size: full, because the retro's and the scan's ends change in their stage texts,
    2. His reply comes back to the session: it runs `lem proposals review`, which saves his picks.
    3. It replies in the review's thread with each Keep and its item's path, each Drop, and each answer it could not take with its reason.
    4. It does what his other words in that reply ask.
+   - no test: a change of stage text (skills/lem/stages/learn.md, step 9) that reaches no topic; its `answers` only read the picks that review/sent.json already holds, and a real scheduled retro holds the text.
 2. A scheduled scan that sent the owner a Keep/Drop review stays open with its claim, and on his reply its `lem scan review` saves his picks with no `not-claimed` refusal, says in the thread what it saved, and does what his words there ask: the scan of 07:00 sends three findings; at 09:30 he answers "Keep 1"; the same session saves it and says so in the thread.
+   - no test: loud: without the waiting claim, `lem scan review` in the waiting session refuses with not-claimed; its `answers` reach no topic.
 3. A scheduled retro or scan that asked the owner nothing closes its session as today: a retro whose tell went as `count` or `withdraw`, or sent nothing (`nothing`, or the refusal `told-unsent`), and a scan whose tell went as `withdraw` or `nothing`, each run `lem session close-job`.
+   - no test: a change of stage text that reaches no topic; a run that asked nothing takes today's close.
 4. A session that waits sends no new review after his picks: when `lem proposals review` or `lem scan review` says a new review is due (the next five findings), it waits for the next scheduled run, which sends it.
+   - no test: a change of stage text (skills/lem/stages/learn.md step 9, skills/lem/stages/scan.md step 8) that reaches no topic; its test is a real scheduled retro or scan.
 5. A scan session whose review he never answers does not stop the next scan: the scan of Monday 07:00 sends a review and waits; he does not answer; at Tuesday 07:00 the job closes Monday's session, and Tuesday's scan starts, takes the claim Monday's session held, and reads any answer he gave late.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_review_read_by_release.py` in `tests/contract/test_review_read_by_release.py`
 6. No text of `skills/lem/commands.md`, `skills/lem/stages/init.md`, `skills/lem/harness/claude-code.md`, `skills/lem/harness/claude-code/task-session.md`, `docs/night.md` or `docs/scan.md` still says that every retro or scan session closes itself at its end.
+   - no test: a change of text that reaches no topic; the review reads it.
 
 ## How it works
 
