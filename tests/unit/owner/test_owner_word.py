@@ -46,9 +46,11 @@ from lem.model.owner.sentences import sentence_of
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_messages import Put
 from lem.ports.plannotator_threads import ThreadAnswer
+from lem.records.asks import Ask, Question, Receipt, Sender
 from lem.records.sessions import SessionLine
 from lem.store import places, sessions
-from unit.owner.word_world import AFTER, BEFORE, criteria_wait, interview
+from unit.owner.word_world import AFTER, ASKED, BEFORE, criteria_wait, interview
+from unit.owner.word_world import SLUG as WORLD_SLUG
 from unit.task.spaces import made, workspace
 
 if TYPE_CHECKING:
@@ -718,15 +720,23 @@ def owners_thread(home: Path, thread: str) -> dict[str, str]:
     }
 
 
-def here_on_record(state: Path, *, opened: bool, closed: bool) -> None:
-    """The line of his first thread in the task's `sessions.jsonl`, as the here open writes it,
-    with its agterm session; when `opened`, the here open act of that session after it, and
-    when `closed`, the close by which the shape let the session go."""
+def here_on_record(
+    state: Path,
+    *,
+    opened: bool,
+    closed: bool,
+    thread: str = HERE_THREAD,
+    at: datetime = HERE_OPEN,
+) -> None:
+    """The line of his thread `thread` (his first by default) in the task's `sessions.jsonl` at
+    `at`, as the here open writes it, with its agterm session; when `opened`, the here open act
+    of that session at the same moment, and when `closed`, the close by which the shape let the
+    session go. The acts it writes take the place of those on record."""
     folder = places.task_folder(state, SLUG)
     line = SessionLine(
-        at=HERE_OPEN,
+        at=at,
         source="startup",
-        claude=HERE_THREAD,
+        claude=thread,
         transcript="/codex/sessions/2026/12/10/rollout.jsonl",
         pane=AGTERM,
         task=SLUG,
@@ -738,7 +748,7 @@ def here_on_record(state: Path, *, opened: bool, closed: bool) -> None:
         acts.append(
             {
                 "kind": "open",
-                "at": HERE_OPEN.isoformat(),
+                "at": at.isoformat(),
                 "session": AGTERM,
                 "name": "main",
                 "phase": "shape",
@@ -844,6 +854,31 @@ def test_a_here_line_that_no_open_carries_holds_no_task(
     }
 
 
+def test_a_here_line_older_than_the_open_that_carries_the_task_holds_no_task(
+    tmp_path: Path,
+) -> None:
+    """`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, plan talk
+    question 2: his first thread's here open stopped between its line and its act; then his
+    second thread, in the same agterm session, opened the task here. The first thread's line is
+    older than the open that carries the task, so his "Yes." typed there after Lem's ask proves
+    no yes to the criteria, and the one typed in the second thread proves it."""
+    where = workspace(tmp_path / "shop")
+    made(where, SLUG, status="shaping")
+    home = tmp_path / "codex"
+    first, second = owners_thread(home, HERE_THREAD), owners_thread(home, ELSEWHERE)
+    here_on_record(where.state, opened=False, closed=False, at=minutes(-55))
+    here_on_record(where.state, opened=True, closed=False, thread=ELSEWHERE)
+    criteria = shape_act("criteria")
+    found = {
+        "the first thread": outcome(criteria, YES, where.state, first),
+        "the second thread": outcome(criteria, YES, where.state, second),
+    }
+    assert found == {
+        "the first thread": "owner-word-no-task",
+        "the second thread": ELSEWHERE,
+    }
+
+
 def test_a_session_of_no_task_proves_no_yes_to_the_criteria_and_no_answer_of_the_talk(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -889,4 +924,141 @@ def test_a_session_of_no_task_proves_no_yes_to_the_criteria_and_no_answer_of_the
         "talk from a session of no task": "owner-word-no-task",
         "talk from a session of its task": OWNER_SESSION,
         "the open's decision from a session of no task (talk)": FREE,
+    }
+
+
+# The Claude Code id of a brainstorm's companion, and the way the owner picks there.
+COMPANION = "c0a1b2c3-d4e5-4f60-8a7b-9c0d1e2f3a4b"
+COLUMN = "A column after the notes."
+
+
+def ask_sent_by(sender: str, number: int) -> Ask:
+    """Ask `number` of the task: a page of one question, "Where does the note go?", in the
+    task's Inbox thread, which the session named `sender` (`identity.current`) sent at
+    `ASKED`."""
+    ask_id = f"q{number}-20261218T090000Z"
+    question = Question(
+        number=1,
+        block="question",
+        prompt="Where does the note go?",
+        options=("A column after the notes", "A line under the title"),
+    )
+    receipt = Receipt(
+        message_id=f"msg-{number}",
+        thread_id="thread-1",
+        url="http://inbox.test/thread-1",
+        at=ASKED,
+        sender=Sender(by="session", claude=sender),
+    )
+    return Ask(
+        id=ask_id,
+        kind="page",
+        path=f"asks/{ask_id}.md",
+        digest="0" * 64,
+        title="Where the note goes",
+        thread="thread-1",
+        idempotency_key=f"lem-{ask_id}",
+        asked=ASKED,
+        questions=(question,),
+        receipt=receipt,
+        place="inbox",
+        at_mac=True,
+    )
+
+
+def brainstorm_companion(
+    tmp_path: Path, checkout: Path, config: Path, agent: str
+) -> tuple[dict[str, str], str, str]:
+    """The shell of the brainstorm's companion of the task of `checkout` on `agent`, which
+    holds no `LEM_TASK`: the hook's mark of a session with no task at its first start, the
+    task's brief as its first prompt, then his "Yes." and his pick, typed after Lem's asks. Its
+    environment, the name an ask it sends keeps as its sender, and the id his typed word
+    keeps."""
+    brief = brainstorm_brief(checkout, WORLD_SLUG)
+    if agent == "claude":
+        talk = Session(config=config, cwd=checkout, task=None, claude=COMPANION)
+        talk.marked(BEFORE - timedelta(minutes=1), "startup", None)
+        talk.prompt(BEFORE, brief)
+        talk.typed(AFTER, YES)
+        talk.typed(AFTER + timedelta(seconds=30), COLUMN)
+        return talk.environ(), COMPANION, COMPANION
+    rows = [
+        codex_turn(BEFORE, "t1"),
+        codex_said(BEFORE, "t1", NO_TASK_MARK, hooked=True),
+        codex_said(BEFORE, "t1", brief),
+        codex_turn(AFTER, "t2"),
+        codex_said(AFTER, "t2", YES),
+        codex_turn(AFTER + timedelta(seconds=30), "t3"),
+        codex_said(AFTER + timedelta(seconds=30), "t3", COLUMN),
+    ]
+    return codex_thread(tmp_path, rows), f"codex:{THREAD}", THREAD
+
+
+@pytest.mark.parametrize("agent", ["claude", "codex"])
+def test_a_brainstorms_companion_proves_its_own_asks_and_pick_and_never_the_tasks_acts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, agent: str
+) -> None:
+    """`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, the join, and
+    criterion 3: the brainstorm's companion holds its task by its brief for three acts only.
+    His typed pick proves the brainstorm's pick, and his answer proves the question of the ways
+    page that the companion itself sent. His "Yes." typed there after the criteria's ask is
+    refused for the criteria, his words typed there after a question that the task's own
+    session sent are refused as its answer, and so is a decision of the interview
+    (`--task-session`). In the task's own session, the same "Yes." and the same answer prove
+    both."""
+    made_in = criteria_wait(tmp_path / "shape", monkeypatch, asked=True)
+    environ, sender, said_in = brainstorm_companion(
+        tmp_path, made_in.checkout, made_in.talk.config, agent
+    )
+    made_in.talk.typed(AFTER, YES)
+    made_in.talk.typed(AFTER + timedelta(seconds=30), COLUMN)
+    record = made_in.record()
+    assert record.task.slug == WORLD_SLUG
+    interviews = ask_sent_by(made_in.talk.claude, 1)
+    ways = ask_sent_by(sender, 2)
+    pick = Logged(
+        what="the brainstorm's pick",
+        chose="a column after the notes",
+        why="his pick in the brainstorm",
+        by="owner",
+    )
+    interviewed = Logged(
+        what="where the note goes",
+        chose="a column after the notes",
+        why="his answer in the interview",
+        by="owner",
+        held=True,
+    )
+    yes = asks.criteria(record.task, approves=True).act
+    asked_by_task = asks.question(record.task, interviews, "1").act
+    state = made_in.state
+    found = {
+        "his yes to the criteria": outcome(yes, YES, state, environ),
+        "a question the task's session sent": outcome(
+            asked_by_task, COLUMN, state, environ
+        ),
+        "a decision of the interview": outcome(
+            decision_act(interviewed, record), COLUMN, state, environ
+        ),
+        "the question of its own ways page": outcome(
+            asks.question(record.task, ways, "1").act, COLUMN, state, environ
+        ),
+        "the brainstorm's pick": outcome(
+            decision_act(pick, record), COLUMN, state, environ
+        ),
+        "his yes in the task's session": outcome(
+            yes, YES, state, made_in.talk.environ()
+        ),
+        "the task's question in the task's session": outcome(
+            asked_by_task, COLUMN, state, made_in.talk.environ()
+        ),
+    }
+    assert found == {
+        "his yes to the criteria": "owner-word-no-task",
+        "a question the task's session sent": "owner-word-no-task",
+        "a decision of the interview": "owner-word-no-task",
+        "the question of its own ways page": said_in,
+        "the brainstorm's pick": said_in,
+        "his yes in the task's session": OWNER_SESSION,
+        "the task's question in the task's session": OWNER_SESSION,
     }
