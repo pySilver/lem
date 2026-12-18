@@ -1,7 +1,6 @@
 """What a merge left, written down: the forge's merge, its queue, its refusal in its own words,
 a request it closed, a merge into another base, and what a refusal for a moved base or for the
-front of the merge line keeps
-(`landing.md` C, "In `open`"; E, the merge's rows). The call itself is `merge_called.py`.
+front of the merge line keeps. The call itself is `merge_called.py`.
 """
 
 from functools import partial

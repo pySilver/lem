@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 CODE = "review-archive"
-# The owner's step for a reviews folder Lem cannot move (criterion 4).
+# The owner's step for a reviews folder Lem cannot move.
 STEP = "put the reviews folder right, then say go on"
 
 

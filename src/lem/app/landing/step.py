@@ -1,5 +1,5 @@
 """One landing step: under the task's step lock, the record and the world read fresh, the step
-refused unless it is the due one, its effects, and the due step after it (`landing.md` C and G).
+refused unless it is the due one, its effects, and the due step after it.
 
 A step's act writes its evidence through `store.tasks.update` with the revision it read, or,
 in the checks' step and at the end of the polish pass (`checks_ready.written`,

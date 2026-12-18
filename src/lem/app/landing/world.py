@@ -1,5 +1,4 @@
-"""`gather`: the world a landing step reads, fresh from git, the forge and the settings
-(`landing.md` C).
+"""`gather`: the world a landing step reads, fresh from git, the forge and the settings.
 
 Origin is fetched first, from the main checkout, so origin's base and the task's branch there
 are as they are now; the settings are read before the fetch, so that a read of the base's team

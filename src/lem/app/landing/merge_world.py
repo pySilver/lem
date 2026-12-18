@@ -1,6 +1,5 @@
 """What the merge's steps read from git and the forge beyond the world: the trees a merge is
-judged by, the queue's end, and the facts of a branch the cleanup decides on (`landing.md` D and
-E)."""
+judged by, the queue's end, and the facts of a branch the cleanup decides on."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING

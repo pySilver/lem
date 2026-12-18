@@ -1,6 +1,5 @@
 """The forge's merge call: the intent written first, the call pinned to the proposed tip, and
-its answer written down (`landing.md` C, "In `open`"; E, "Stop or lost reply around the merge
-call"; `main:land.merge_locked`).
+its answer written down (`main:land.merge_locked`).
 
 The intent stays when the call ends with no answer (a lost reply raises `Unanswered`, a fault):
 only what the forge shows replaces it, under the merge lock, before any new call.

@@ -1,6 +1,5 @@
 """`lem task ticket`: one step Lem took on a task's ticket, written down after the tracker took
-it (`assigned` before, with the login), accepted after the task's end too (`landing.md` E,
-"Ticket after the end")."""
+it (`assigned` before, with the login), accepted after the task's end too."""
 
 from typing import TYPE_CHECKING
 

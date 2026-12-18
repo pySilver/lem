@@ -1,6 +1,6 @@
-"""The workspace's merge lock, `.lem/state/locks/merge.lock` (`landing.md` G): one merge call
-at a time, with the recheck of what it relies on. The file names the task that holds it, so a
-merge that finds it held notes whose merge it waits for (`MergeWait`, `main:land.merge_lock`).
+"""The workspace's merge lock, `.lem/state/locks/merge.lock`: one merge call at a time, with
+the recheck of what it relies on. The file names the task that holds it, so a merge that finds
+it held notes whose merge it waits for (`MergeWait`, `main:land.merge_lock`).
 """
 
 import fcntl

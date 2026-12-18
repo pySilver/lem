@@ -1,8 +1,7 @@
 """The lines of a merge on a moved base and its agents in the pull request's text, once
-(`landing.md` E, "Merge taken, text not updated"; `seam:pr-text-edit-fails`;
-`main:land.noted`). The new text is published at a path of its own and waits on record
-(`text_waits`) before the forge's edit; the record keeps citing the text the forge confirmed
-until the edit succeeds. The edit sends the body alone, so that a title the owner gave on the
+(`seam:pr-text-edit-fails`; `main:land.noted`). The new text is published at a path of its own
+and waits on record (`text_waits`) before the forge's edit; the record keeps citing the text the
+forge confirmed until the edit succeeds. The edit sends the body alone, so that a title the owner gave on the
 forge since Lem's look stays (`main:land.noted`), and the text confirmed is the body the forge
 gives back, with the owner's own words in it, once it holds every line the edit was for. A
 failed edit, or a body given back without a line, leaves the step due, and the step that needs

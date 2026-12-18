@@ -1,5 +1,5 @@
 """`lem land propose`: the pull request's text, the push of the tip and the pull request
-(`landing.md` C, row 7; E, "Push recorded first"; `stages/land.md` step 6). The gates come
+(`stages/land.md` step 6). The gates come
 first, each a refusal before anything is written or pushed, then Jev's one read of each finding
 called under the bar, which may stop the step once, then the refusal of a body over GitHub's
 limit (`pr_size.py`), which first puts the hold of a release on the task when the body printed

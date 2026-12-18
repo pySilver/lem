@@ -1,4 +1,4 @@
-"""`lem task move`: a task to a status, by the table of statuses (the design's part 3).
+"""`lem task move`: a task to a status, by the table of statuses.
 
 The table refuses a move of an ended task, a lead's move over a task with its landing, a move
 over a park, a seat's block or the stop after review rounds that keep leaving a must-fix, and a

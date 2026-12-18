@@ -1,8 +1,7 @@
-"""The owner's word over a merge call whose outcome nobody knows (`landing.md` C, "In `open`":
-a new call only on his explicit word after his check of GitHub; E, "Stop or lost reply around
-the merge call"), and his word while the merge agent's read, or the gap a read names, is due,
-or while the builder of that gap works; and any merge while it waits behind the front of the
-merge line, which the merge refuses with the task at the front.
+"""The owner's word over a merge call whose outcome nobody knows (a new call only on his
+explicit word after his check of GitHub), and his word while the merge agent's read, or the
+gap a read names, is due, or while the builder of that gap works; and any merge while it waits
+behind the front of the merge line, which the merge refuses with the task at the front.
 
 His word over a kept intent names the moment of that call (`--checked`), which he reads in the
 refusal that asked him to check GitHub: the command that wrote the intent cannot carry it, so a
