@@ -24,18 +24,11 @@ class OtherNotes(Frozen, frozen=True, kw_only=True):
 
 
 class Answer(Frozen, frozen=True, kw_only=True):
-    """His answer: the option and its label, his note, from where and on what, and when; or
-    the recommended option of a card that a pick by time of Lem 0.4.19 took when he did not
-    answer, with the number of that pick's decision (`decision`; its `source` is `session`),
-    which no later release writes and each still reads. `board`, with
-    `via`, `device` and `agent`, is an answer that the board of Lem 0.4.6 took: no release after
-    it writes one, and the value stays so that an ended or stopped task of that release still
-    reads (`store.tasks.every` refuses a step when one record does not). `came` says where an
-    answer to the criteria's wait came from, a page at the Mac, the Inbox or the terminal, beside
-    `source`, which stays `session` for each so that the release before reads it. For a No to
-    the criteria, `note` can be just the quote that proved it. `context` keeps the message
-    he typed or his words in the matching Inbox reply. The session checks all
-    sources of that question even with `context` and `other_notes` present."""
+    """His answer and its source. For the criteria `came` names the place while `source` stays
+    `session` for older readers. A No can keep only a quote in `note`, so check every source
+    even with `context`. Keep old board answers and picks by time so `store.tasks.every` can
+    read every task.
+    """
 
     option: str
     label: str
@@ -52,13 +45,10 @@ class Answer(Frozen, frozen=True, kw_only=True):
 
 
 class Question(Frozen, frozen=True, kw_only=True):
-    """A question: its id, topic and words, the options, the note shown with it, the digest of what
-    it shows, when it was asked, and his answer once he gave one; a card asked past his yes also
-    keeps the line of what waits for its answer (`meanwhile`), and a card asked before it has none;
-    and how a later "no" of his undoes the step that follows its recommended option (`undo`), which
-    let a pick by time take it, or what that step destroys while the build runs (`irreversible`),
-    which never did. Only a card of Lem 0.4.19 holds these three, and they stay so that its record
-    reads and is written back whole (the two-release rule)."""
+    """What the question showed, its digest and the owner's answer. Keep `meanwhile`, `undo` and
+    `irreversible` to write a card of Lem 0.4.19 back whole. A pick by time needed a way to undo
+    the step and could never take a destructive one.
+    """
 
     id: str
     topic: Topic

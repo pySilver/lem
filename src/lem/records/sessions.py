@@ -1,5 +1,5 @@
 """One line of `tasks/SLUG/sessions.jsonl`: a session of a task, Claude Code's or Codex's, as the
-`session-start` hook appends it (the design's part 3). A hook never writes `task.json`."""
+`session-start` hook appends it. A hook never writes `task.json`."""
 
 from typing import Literal
 

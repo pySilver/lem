@@ -1,5 +1,5 @@
-"""What holds a task where it is, beside its status (the design's part 3, "a status and a
-hold"): the owner's answer, a breaker, a block, his park, or the release stop of an older Lem."""
+"""What holds a task where it is, beside its status: the owner's answer, a breaker, a block,
+his park, or the release stop of an older Lem."""
 
 from typing import Literal
 
@@ -22,16 +22,11 @@ type HoldPlace = Literal["session", "inbox"]
 
 
 class OwnerHold(Tagged, tag="owner", frozen=True, kw_only=True):
-    """The task waits for the owner's answer on `on`; `line` is what the stage says; `place`
-    is the hold's place as the task stood when the hold was put (`model/asks/place.py`), where
-    the question of a request or an order waits, but for a question a move took to the Inbox
-    while the owner was away from the Mac (`model/asks/moved.py`), which keeps the place as it
-    was; that of the interview or the criteria waits
-    where the ask that carries it was kept (`model/asks/place_kept.py`). A hold of the release
-    before, with no key, keeps its message in the Inbox. `explainer` is the name of the page of a
-    plan to read that `lem task plan-waits` accepted, in the task's `explainer/` folder
-    (`model/task/stop_pages.py`), a key beside the old ones: a plan's wait put with no page, and
-    a hold of the release before, name none, and the message goes with no page."""
+    """Where the task waits for the owner's answer. `place` stays as put even after a move to the
+    Inbox (`model/asks/moved.py`), and defaults to the Inbox for an older hold. The ask decides
+    the place of an interview or the criteria (`model/asks/place_kept.py`). With no `explainer`
+    the message goes alone.
+    """
 
     on: OwnerWait
     line: str
@@ -48,12 +43,11 @@ class BreakerHold(Tagged, tag="breaker", frozen=True, kw_only=True):
 
 
 class Blocked(Tagged, tag="blocked", frozen=True, kw_only=True):
-    """A machine failure, a red base, no checks, a failed seat, a gone repair session or a
-    record repaired with a loss: why, the fix that names the way on, and the task whose landing
-    clears it. `repaired` marks the block of a repair that lost a part of the record
-    (`lem task repair --blocked`), which only the owner's go on lifts (`lem task repair
-    --confirmed`); the release before reads past the key, and reads the block as one with no
-    seat."""
+    """Why a task stopped, the fix and the task whose landing clears it. `repaired` marks the block
+    of a repair that lost a part of the record (`lem task repair --blocked`), which only the
+    owner's go on lifts (`lem task repair --confirmed`); the release before reads past the key,
+    and reads the block as one with no seat.
+    """
 
     why: str
     fix: str

@@ -30,12 +30,10 @@ class Finding(Frozen, frozen=True, kw_only=True):
 
 
 class Named(Frozen, frozen=True, kw_only=True):
-    """A reviewer by its name, and why it ran, was left out or was silent; or a lowered bar
-    the review found: its file (`name`), the review's sentence on the builder's reason (`why`),
-    whether that reason holds (`holds`; None in a word that gave none, which leaves the reason
-    the owner's to read), and, beside them, its line, what it is and the reason the review
-    found (`line`, `what`, `reason`: keys Lem 0.4.17 reads past, and none in a review of that
-    release, whose list held only the files its checks found)."""
+    """Why a reviewer ran, stayed out or gave no answer. For a lowered bar, `name` gives the file
+    and `why` the review's judgment of the builder's reason. With no `holds` the owner must read
+    that reason. An older review can name just the file.
+    """
 
     name: str
     why: str
@@ -69,28 +67,11 @@ class OutOfReach(Frozen, frozen=True, kw_only=True):
 
 
 class Reviewed(Frozen, frozen=True, kw_only=True):
-    """One review attempt, as `read --record` took it: the tip, what it read (the change or a
-    conflict's resolution, its scope), the floor and kind, the careful call and why (None for a
-    silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
-    who was silent, the findings, the counts the agent wrote, which go to `file`, each must-fix
-    of the change with its place, its title and what the review found (`must`, one for each
-    must-fix it counts, a key Lem 0.4.27 reads past; none in a review of that release, which
-    has the count alone), each lowered bar the review found, with whether the builder's
-    reason holds (`lowered`, which `model/landing/bar.py` reads; empty when it found none), and
-    whether it judged the bar (`bar_listed`: true in an answered review of this release, a key
-    Lem 0.4.17 reads past; none in a review of that release, whose list held only the files its
-    checks found, so that its empty list says nothing); and its verdict on each test's failure
-    on the base (`proof`, a key the release before reads past; none in a review of that release,
-    which leaves each test's verdict unknown); for the short read of a later run of the
-    criteria's tests on a tip where one failed after the review before it, the moment of the run
-    whose branch output it read (`later_run`, `Red.at`; a key the release before reads past);
-    and each test the branch adds out of reach of the topics and the compatibility rule
-    (`out_of_reach`, a key the release before reads past; none in a review of that release),
-    whose deletion alone this review covers (`review_cover.covers`).
-
-    The short read of a later run is kept apart from the rounds as the read of a resolution
-    is, so it is written `of: resolution`, a value the release before reads, and `later_run`
-    tells the two apart; a later release may give it a value of `of` of its own."""
+    """One attempt. Without `bar_listed` an empty list says nothing about the bar, and missing
+    `proof` leaves the base verdict unknown. `later_run` tells a short read from a resolution
+    under the same `of` so older readers keep both out of rounds. Only deletion of
+    `out_of_reach` tests gets that cover (`review_cover.covers`).
+    """
 
     attempt: int
     tip: Sha

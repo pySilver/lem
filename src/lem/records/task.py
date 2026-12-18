@@ -1,5 +1,5 @@
 """A task: what was asked, its shape, its status and hold, its work, its criteria, its
-decisions, its questions and its asks (the design's part 3)."""
+decisions, its questions and its asks."""
 
 from typing import Literal
 
@@ -48,28 +48,11 @@ class Shape(Frozen, frozen=True, kw_only=True):
 
 
 class Task(Frozen, frozen=True, kw_only=True):
-    """One task. `ask` is the owner's words as given, the one place they are kept: his text,
-    with a backlog item's path in it or not, or the item's path alone when the board's "Start a
-    task" or the night opened it; `backlog_item` is the item whose work the task does, which its
-    branch removes; `after` and `order` queue it behind other tasks, all of them, and by his
-    words; `part_of` is the feature whose branch a part starts from and lands on; `mode` is the
-    owner's own word on the task, `alone` from his "go alone" of Lem 0.4.26 or the open of a
-    task that runs without him, `with-owner` from his "with me" of 0.4.26 or by default, with
-    its moment in `mode_since` (none by default); `autonomous` that the task runs without him
-    from its open, by the key `--auto` or a night's open, written at the open only and changed
-    by nothing, with `mode` `alone` beside it so that Lem 0.4.26 reads the task as one that went
-    alone; and `plan_only` that it stops after its plan, which "go alone, plan only" of 0.4.26
-    set too, with `plan_only_word` when that word set it (a record with no `plan_only_word`
-    holds a stop of the open), which this release reads by no code and clears with `plan_only`
-    at the owner's build (`model/task/build_word.py`); `owner_careful` is when the owner
-    said the task is careful until its merge (his "make it careful"); `owner_review` is when he last
-    said that he reviews it before its merge (`/lem hold-merge`), which makes the merge his;
-    `questions` hold the owner's answer to a hold of his (the criteria's wait, a plan, a
-    breaker), and the cards of the release before, which stay readable and are no longer
-    written; `asks` are the questions Lem put to the owner as Markdown in the task's Inbox
-    thread (`records/asks.py`); `heard` are the ids of the owner's replies in the task's Inbox
-    threads that Lem 0.4.26 took as his word ("go alone", "with me", "busy", "back"), which the
-    reply search skips (`app/asks/inbox_heard.py`) and this release adds none to."""
+    """`ask` keeps the owner's words once. `after` and `order` wait for every task he named. Only
+    the open sets `autonomous`, beside `mode` set to `alone` for Lem 0.4.26. Keep old `heard`
+    ids so a reply never counts twice (`app/asks/inbox_heard.py`). `owner_review` makes the
+    merge his.
+    """
 
     slug: Slug
     ask: str

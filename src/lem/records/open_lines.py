@@ -1,19 +1,17 @@
-"""`lines/SESSION.PANE.json`: the lines of an open that wait for the owner in one pane of a
-session of agterm, before any task of the request exists
-(`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, "How it works").
+"""`lines/SESSION.PANE.json`: the lines of an open that wait for the owner in one pane of a session
+of agterm, before any task of the request exists.
 
-Three lines of `/lem new` wait so: the ask in his words for a ticket in a project with no tracker
-(step 1 of "Open the task", kind `ask`), "Shape SLUG here or in a new session? (here/new)" (step
-2, kind `place`) and "Which task is NAME? Name the task, or say no order." (step 3, kind `order`,
-one for each name). The session asks a later step's line only after the earlier lines have their
-answer, so a line of a later step takes off each line of an earlier step (`PaneLines.added`), and
-a line takes the place of the line of the same kind for the same request and name. The short
-words of each kind (`OpenLine.short`) are the ones the board's row and `lem waiting` say.
+`/lem new` asks for the ticket in his words, where to shape, or which task an order names.
+The session asks a later step's line only after the
+earlier lines have their answer, so a line of a later step takes off each line of an earlier
+step (`PaneLines.added`), and a line takes the place of the line of the same kind for the same
+request and name. The short words of each kind (`OpenLine.short`) are the ones the board's row
+and `lem waiting` say.
 
-The record keeps the session's name as agterm gave it at the write, so that a row still names the
-session when agterm gives no list (decision 10 of the plan), and the conversation of the agent that
-asked the lines (`PaneLines.conversation`), so that a new conversation in the pane takes them off:
-a `/clear`, or the agent started again there (`hooks/open_lines.py`).
+The record keeps the session's name as agterm gave it at the write, so that a row still names
+the session when agterm gives no list, and the conversation of the agent that asked the lines
+(`PaneLines.conversation`), so that a new conversation in the pane takes them off: a `/clear`,
+or the agent started again there (`hooks/open_lines.py`).
 """
 
 from types import MappingProxyType
