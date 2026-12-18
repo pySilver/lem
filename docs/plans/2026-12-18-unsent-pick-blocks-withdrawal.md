@@ -11,11 +11,20 @@ Size: full, because two paths that withdraw the owner's Inbox questions change, 
    2. The task merges as pull request 419, and its merge question no longer waits.
    3. The board server withdraws the question, and Plannotator refuses for the unsent pick.
    4. Lem replaces the question with `q-55a24737@1`, and the question leaves his Inbox.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_server.py::test_criterion_1_a_merged_tasks_question_with_his_unsent_merge_is_replaced_on_purpose` in `tests/unit/asks/test_unsent_pick_server.py`, `tests/fakes/plannotator.py`, `tests/fakes/inbox.py`
 2. After such a replace, the board shows no error for that question: no `invalid_supersedes` line on the workspace, and no problem in the server's Inbox record, at the next look and after it.
+   - no test: the board's error line is the server's record of a look, which no topic of `flow.topics` names; the change keeps no answer of the owner's and makes no merge.
 3. A new question for the same wait goes out once the old one is replaced: when the merge question of task A at commit `c7c24ca` is replaced and a merge question of task A at commit `b5226e9` waits, the new one reaches his Inbox at the server's next look.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_server.py::test_criterion_3_the_merge_question_at_the_new_commit_goes_once_the_old_one_is_replaced` in `tests/unit/asks/test_unsent_pick_server.py`, `tests/fakes/plannotator.py`, `tests/fakes/inbox.py`
 4. A task's own ask that its session withdraws, to put it again with new words, takes the same rule: ask `q1` of task B, with his unsent pick "Build", is replaced on purpose when Plannotator refuses its withdrawal, and its new ask `q2` reaches his Inbox.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_an_ask_withdrawn_with_his_unsent_pick_is_replaced_and_its_new_ask_goes` in `tests/unit/asks/test_unsent_pick_task.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_a_replace_his_new_pick_outran_waits_at_its_first_refs_and_goes_next` in `tests/unit/asks/test_unsent_pick_task.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_a_whole_message_closed_whole_is_replaced_with_each_question_that_waits` in `tests/unit/asks/test_unsent_pick_task.py`, `tests/fakes/plannotator.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_a_refusal_keeps_every_line_of_a_pick_with_a_line_break` in `tests/unit/asks/test_unsent_pick_task.py`
 5. Any other refusal of a withdrawal stays as today: the board shows its error, and the server tries again at its next look. A refusal "idempotency_key_reused" shows on the board as it does now.
+   - no test: it keeps today's behavior for every other refusal, so no test can fail on the base commit (rule 5 of "The rules of a test"); the reader gives None for any text with no pick sentence (decision 13).
 6. A question whose wait still stands is never replaced, and keeps his unsent pick: his merge question of task C at commit `d41e0a2`, whose base moved, stays in his Inbox with his pick "Merge".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_server.py::test_criterion_6_a_question_whose_wait_still_stands_keeps_his_pick_through_the_looks` in `tests/unit/asks/test_unsent_pick_server.py`, `tests/fakes/plannotator.py`, `tests/fakes/inbox.py`
 
 ## How it works
 
@@ -70,7 +79,8 @@ question, is skipped and the send goes.
   through `addons/inbox/asks_port.py` `ServerInbox.send`, which keeps them whole). Places:
   - `src/lem/model/asks/unsent_picks.py` (new), the one reader of the refusal: the ids to send
     again, or None for any other refusal. Task 1.
-  - `src/lem/addons/inbox/delivery.py` `Delivery.withdraw`, and `payload.py` for the replace's
+  - `src/lem/addons/inbox/delivery.py` `Delivery.withdraw`, which calls `src/lem/addons/inbox/unsent.py`
+    (the steps of the refusal, built in task 1), and `payload.py` for the replace's
     payload and key. Task 1.
   - `src/lem/adapters/plannotator_run.py` `REFUSED`: the refusal's words keep every line (question
     6). Task 2.
