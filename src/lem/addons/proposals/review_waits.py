@@ -1,8 +1,9 @@
 """Finish a scan pick when its checkout reads again (`review_writes.reads`). A replacement or
 withdrawal must not lose his answer or ask it again.
 
-Under the home lock, read even closed reviews for waiting picks before any Inbox read.
-`review/sent.json` holds the whole answer. Apply it as any other pick (`review_writes.applied`)
+Under the lock of the folder of `review/sent.json`, each later read of his picks writes a waiting
+pick first, closed reviews too, from that file alone, with no read of the Inbox: the file holds
+the whole answer. Apply it as any other pick (`review_writes.applied`)
 or keep why the finding no longer takes it. While the checkout is away the finding stays open
 and out of the scan's choice.
 """

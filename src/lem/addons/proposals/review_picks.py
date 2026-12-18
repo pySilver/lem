@@ -1,11 +1,12 @@
 """Save each sent answer once by `MESSAGE/KEY`, since a reply may answer questions of several
-reviews. First finish picks waiting for checkouts that read again (`review_waits.py`), even on
-closed reviews.
+reviews.
 
 Read each thread with open, unanswered keys once outside the lock. Under the lock read
-`review/sent.json` again. Write each Keep or Drop in its question's place (`review_writes.py`).
-The same pick can finish an interrupted write. Save why any other answer was not taken. A scan
-pick for an unavailable checkout waits on record without another Inbox read.
+`review/sent.json` again, first finish picks waiting for checkouts that read again
+(`review_waits.py`), even on closed reviews, then write each Keep or Drop in its question's
+place (`review_writes.py`). The same pick can finish an interrupted write. Save why any other
+answer was not taken. A scan pick for an unavailable checkout waits on record without another
+Inbox read.
 
 Save the answers and close only reviews already replaced or withdrawn when the read began in one
 write. This was their last chance for an answer. Keep the current review open.

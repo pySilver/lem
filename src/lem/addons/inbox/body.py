@@ -55,7 +55,7 @@ REPAIRS = (
 # its tip committed nothing.
 NO_COMMIT = "Lem asks again, since the repair '{what}' made no commit: {why}"
 # Each choice says what happens next. The Inbox gives back the bare label
-# of a choice written `- [ ] LABEL — WHAT HAPPENS` (`b-reply-bare-label`).
+# of a choice written `- [ ] LABEL — WHAT HAPPENS`.
 CHOICES = MappingProxyType(
     {
         "breaker": (HELP, AGAIN, DROP),
