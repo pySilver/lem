@@ -28,47 +28,128 @@ flowchart TD
   F -->|"no"| G["The task stops with that reason until the developer says go on"]
 ```
 
+## Rules and their places
+
+1. **The page's builder writes the page and its Markdown version only; Lem takes the page's
+   picture at `--made` of a proposal, and the page of a pull request that Lem 0.4.26 opened
+   still gets no picture and starts no browser.** The search: `picture`, `--picture` and
+   `screenshot` (with `take-screenshot`) in `src/lem/`, `skills/lem/`, `agents/` and `docs/`,
+   kept where they name the explainer page; one layer up, the callers of
+   `explainer_made.made` (`explainer_end.recorded`, `explainer_page.ended`) and of
+   `explainer_told.round_builder` (`explainer_round`), and the readers of `Owed.picture`
+   (`tests/journeys/explaining.py:drafted`). Places:
+   - `src/lem/app/landing/explainer_made.py`: `Drafts`, `drafts_of`, `made`, `picture_bytes` (task 1)
+   - `src/lem/app/landing/explainer_end.py`: `pinned` (its picture refusal goes), `recorded` (task 1)
+   - `src/lem/app/landing/explainer_page.py`: `ended`, the page of Lem 0.4.26, with no picture (task 1)
+   - `src/lem/app/landing/explainer_round.py`: `told`, which names no picture path (task 1)
+   - `src/lem/app/landing/explainer_said.py`: `Owed.picture`, null for a proposal's page (task 1)
+   - `src/lem/app/landing/explainer_told.py`: `round_builder` (its command, `paths` and `why`),
+     `kept_told` ("takes a new picture") (task 1)
+   - `src/lem/model/landing/explainer_row.py`: `holds`, whose `Due` says "a builder makes them" (task 1)
+   - `src/lem/cli/land/explainer.py`: the module docstring, `ONE_END`, `Call.drafts`, the help
+     of `--picture` (task 1)
+   - `src/lem/cli/doctor/browser.py`: the docstring, which names the builder's call as the
+     picture's (task 1, with the finder's move)
+   - `skills/lem/prompts/landing-explainer.md`: the brief's "three paths", steps 2, 3 and 4,
+     "A page after a repair", "The early page" step 2 (task 2)
+   - `skills/lem/stages/land.md`, step 6 (task 2)
+   - `skills/lem/harness/claude-code/take-screenshot.md` (task 2)
+   - `agents/lem-builder.md`, the line on the writes of the explainer page, only when it names
+     the picture; read at 741bf710b it does not (task 2)
+2. **A picture that fails at `--made` is a give-up that Lem writes, with the same count as the
+   builder's `--missing`: the first leaves the page due, the second holds the task blocked
+   with its reason.** The search: `--missing`, `give-up`/`gives up`/`given up`, and
+   `explainer-picture`; one layer up, `explainer_end.ended` and its `again` and `blocked`.
+   Places:
+   - `src/lem/app/landing/explainer_end.py`: `ended`, `recorded` (task 1)
+   - `src/lem/app/landing/explainer_made.py`: `picture_bytes` and its refusal `explainer-picture` (task 1)
+   - `skills/lem/stages/land.md`, step 6 (task 2)
+   - `skills/lem/prompts/landing-explainer.md`, step 4 (task 2)
+3. **The page's first screen, 1440 by 900, is the picture on the pull request, public in a
+   public repository: it shows no secret and no absolute path.** The search: `public`,
+   `secret` and `absolute path` in `skills/lem/prompts/landing-explainer.md` and
+   `skills/lem/prompts/writing.md`. Place: `skills/lem/prompts/landing-explainer.md`, the step
+   where the builder writes the page (task 2), moved from today's step 3.
+
 ## Tasks
 
 1. **Lem takes the picture in `--made`.** Criteria 1, 2 and 3. Tests after: the shape of the
    browser's call (where it is found, how it is stopped) decides where its tests belong.
-   - `src/lem/app/landing/explainer_made.py`: `made` takes the picture of the folded page with
-     the browser, and no longer needs a picture among the drafts. A picture a builder of an
-     older standing text still wrote to the draft's path is no input: the picture is always of
-     the page Lem keeps.
-   - The browser's call, in an adapter of its own beside `seat_process.py` (the app layer may
+   - `src/lem/app/landing/explainer_made.py`: `made` takes a word from its caller whether the
+     page gets a picture. With it, `made` folds the page, writes the folded page to a file of
+     its own in `explainer-draft/` (never under `explainer/`), takes the picture of that file
+     with the browser, and then writes the page and the picture whole, as today. A picture a
+     builder of an older standing text still wrote to the draft's path is no input: the
+     picture is always of the page Lem keeps.
+   - The callers: `explainer_end.recorded` (a proposal's page) asks for the picture;
+     `explainer_page.ended` (a pull request that Lem 0.4.26 opened) does not, so that path
+     starts no browser and keeps no picture, as today. `explainer_end.pinned` loses its refusal
+     "the page of a proposal needs its picture".
+   - The browser's call, in an adapter of its own in `src/lem/adapters/` (the app layer may
      not import `lem.cli`): the program the row `browser` of `lem doctor` finds
-     (`src/lem/cli/doctor/browser.py`, `programs`), so the finder moves to a layer both can
-     import and the doctor's row reads it from there; the call of
+     (`src/lem/cli/doctor/browser.py`, `programs`), so the finder moves to the adapters layer,
+     taking the apps folder, the home and the environment in place of the doctor's `Look`, and
+     the doctor's row reads it from there; the call of
      `skills/lem/harness/claude-code/take-screenshot.md` (`--headless=new`,
      `--use-mock-keychain`, a throwaway `--user-data-dir`, `--hide-scrollbars`,
      `--window-size=1440,900`, `--force-device-scale-factor=2`, `--screenshot=PATH`, the
-     page's `file://` address), no `--virtual-time-budget`; a time limit, after which the
-     process group is stopped; the profile removed in every end.
-   - The refusal `explainer-picture` with the cause (no browser found, the browser did not
-     start, it did not end within the limit, or its file does not read as a PNG), the
-     browser's last words when it ran, and the fix (`lem doctor`, row `browser`), before any
-     write, so a failed picture keeps no page (`made` writes nothing before both are ready, as
-     today). The give-ups after it stay as they are (`explainer_end.py`).
-   - `src/lem/app/landing/explainer_told.py` and `explainer_said.py`: the `why` of the
-     builder's `Next` no longer says that the builder writes the picture; the `--made` command
-     it prints still runs. Keep `--picture` an option the command takes, with no effect on what
-     Lem keeps, so that a line an older session copied still runs (no record changes form).
-   - The case that proves it: a unit case of `made` with a stand-in for the browser's call
-     (criterion 1: the page and a PNG beside it, no picture in the drafts); a contract case of
-     the browser's call on a page file when a browser is on the machine, skipped with the
-     doctor's reason when none is (criterion 2: the profile folder gone, no child left;
-     criterion 3: a program that does not start, and one that does not end in time, each a
-     refusal with no page kept).
-2. **The standing texts and the item.** The writer. The documents the change makes false:
-   - `skills/lem/prompts/landing-explainer.md`: step 3 (the builder takes the picture), the
-     paragraph's "three paths ... and its picture", step 4's "or its picture cannot be made",
-     and "A page after a repair"'s "Take a new picture (step 3)": the builder writes the page
-     and its Markdown version, and Lem takes the picture at `--made`.
+     page's `file://` address), no `--virtual-time-budget`; the program starts as the leader of
+     a process group of its own (`kernel/procs.py`, `start_group`); in every end, an exit with
+     a picture, an exit with an error and the time limit, the whole group is stopped and waited
+     for (`stop_group` with `whole_group`, then `group_gone`) before the profile folder is
+     removed, so a helper that outlives the leader does not hold the profile.
+   - A picture that fails (no browser found, the browser did not start, it did not end within
+     the limit, a helper of it did not end, or its file does not read as a PNG) keeps no page:
+     `made` writes nothing before both are ready, as today. `explainer_end.ended` then writes
+     the end as a give-up, as `--missing` does, with the why: the cause, the browser's last
+     words when it ran, and the fix (`lem doctor`, row `browser`); so `written`, `again` and
+     `blocked` count it, the first leaves the page due and the second holds the task blocked
+     with that why. The command prints the give-up's envelope, as `--missing` prints it.
+   - `src/lem/app/landing/explainer_round.py`, `explainer_said.py` and `explainer_told.py`:
+     the builder's `Next` names no picture: its command has no `--picture`, its `paths` hold no
+     picture path, and its `why` says that the builder writes the page and its Markdown
+     version and that `--made` takes the picture; `kept_told` loses "takes a new picture".
+     `Owed.picture` stays in the form, null for a proposal's page, as it is null for a page of
+     Lem 0.4.26 today. With no picture path in its brief, a builder that still reads an older
+     standing text takes no picture: that text takes one only "when the brief names a
+     picture". Keep `--picture` an option the command takes, with no effect on what Lem keeps,
+     so that a line an older session copied still runs (no record changes form).
+   - `src/lem/model/landing/explainer_row.py`, `holds`: its `Due` says that a builder makes the
+     page and Lem its picture.
+   - `src/lem/cli/land/explainer.py`: the docstring, `ONE_END` and the help of `--picture` say
+     that Lem takes the picture and that the option is no longer read.
+   - The existing cases: `tests/conftest.py:isolate` sets `LEM_APPS` (the doctor's own seam,
+     `cli/doctor/look.py`) to a folder of the test's root that holds a stand-in browser
+     program, which writes a small PNG at its `--screenshot=` path, so that no case starts the
+     developer's own browser and every case of `--made` (the unit cases of
+     `tests/unit/landing/` that hand a page in, and `tests/journeys/explaining.py`) takes its
+     picture from the stand-in; a journey inherits it through the environment. The drafts'
+     own PNGs of those cases, and `drafted`'s read of `result["picture"]`, go.
+   - The case that proves it, for criterion 2 only (a break there is silent and reaches the
+     topic): one table test of the browser's call with stand-in programs, a row each for an
+     exit with a picture, an exit with an error that leaves a helper in its group, and no end
+     before the limit (a limit of a few seconds against a stand-in that sleeps far longer):
+     the program got `--headless=new`, `--use-mock-keychain` and a `--user-data-dir` inside
+     the throwaway folder, no process of its group is left, and the profile folder is gone.
+     Criterion 1: no test: loud: a page with no picture stops the proposal
+     (`explainer_row.unready`, "has no picture that reads"), and every case of `--made` above
+     runs through the new path. Criterion 3: no test: loud: the give-up prints its why, and a
+     second one blocks the task with it.
+2. **The standing texts and the item.** The writer. The places of rules 1 to 3 above that
+   are task 2's, and the documents the change makes false:
+   - `skills/lem/prompts/landing-explainer.md`: the brief gives two paths, the page and its
+     Markdown version; the step where the builder writes the page carries rule 3 (its first
+     screen is the public picture: no secret, no absolute path); step 3 (the builder takes the
+     picture) goes, and with it step 2's "with the picture of step 3", step 4's "or its picture
+     cannot be made", "A page after a repair"'s "Take a new picture (step 3)", and "The early
+     page"'s "Take no picture of the page (step 3)".
    - `skills/lem/stages/land.md`, step 6: the builder writes the page and its Markdown
-     version; Lem takes the picture when the session runs `--made`.
-   - `agents/lem-builder.md` line 35, where it names the writes of the explainer page, when it
-     names the picture.
+     version; Lem takes the picture when the session runs `--made`; a `--made` whose picture
+     fails is a give-up Lem writes, which the session says in one line: the first leaves the
+     page due, so the session starts the builder once more; the second holds the task blocked
+     with its reason, and the session waits.
+   - `agents/lem-builder.md`, the line on the writes of the explainer page, when it names the
+     picture.
    - `skills/lem/harness/claude-code/take-screenshot.md`: the explainer page's picture is Lem's
      own (`lem land explainer --made`); `take-screenshot` stays for a picture of the product.
    - The docs pages of `docs/` that say the builder takes the page's picture, or that name the
@@ -98,8 +179,12 @@ flowchart TD
     sandbox, in both harnesses; and the builder loses one step, the slowest of the job's
     failures. It adds no command, no setting and no tool: the browser is the one the doctor
     already requires for this picture.
-- **A failed picture keeps the give-up path of today** (first give-up leaves the page due, the
-  second blocks the task), so the landing's steps and records do not change.
+- **A failed picture is a give-up of today's path** (first give-up leaves the page due, the
+  second blocks the task), written by Lem at `--made` since the picture is Lem's act, so the
+  landing's steps and records do not change form.
+- **The tests' browser is a stand-in under `LEM_APPS`**, the doctor's existing seam: with the
+  test's empty home, the finder would find no Playwright cache, and on a Mac with Google
+  Chrome it would start the developer's own browser in every case of `--made`.
 
 ## Not verified
 
@@ -113,3 +198,5 @@ flowchart TD
 - A picture of the product by a builder on a seat (PR 432's overlay): the sandbox refuses a local
   port as well as the browser; task 2 files it as a backlog item.
 - Astra's trial of one page author after the review (the talk of 2026-12-18, Q10).
+- Lem's own lines on the page (a decision's reason) that hold an absolute path: the builder
+  places them today and after the change alike.
