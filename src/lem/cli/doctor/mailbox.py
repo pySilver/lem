@@ -5,7 +5,7 @@ the user settings, each required, since that session has no stand-in. A task's s
 has the program's row alone, required in every project, and a row of the waiter of its own only
 while a planner or a reviewer runs on Claude Code (`active.py`): without the waiter, such a pane
 does not wake for the plan talk's messages. Recommend the waiter when a fallback on another
-installed agent covers both.
+installed agent stands in for each such seat.
 
 A turn that ended on an API error, such as the 429 of the plan limit, runs Claude Code's
 `StopFailure` hooks instead of its `Stop` hooks, so the waiter wakes a pane that waited for the

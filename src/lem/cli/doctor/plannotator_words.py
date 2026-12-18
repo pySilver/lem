@@ -6,7 +6,8 @@ The fixes follow `docs/install.md` for the agent of the task's session. A bare `
 inbox` opens the window and turns the Inbox on (`plannotator inbox --help`, 0.29.17).
 `plannotator inbox --tailscale` gives it a tailnet address.
 
-An address agterm cannot load, such as plain HTTP to a host off the Mac, still takes every
+An address agterm cannot load, such as plain HTTP to a host that is not local
+(`plannotator.localhost` from `urlHost` in the owner's Plannotator config), still takes every
 question. Give the fix in words (`BLOCKED`), fail nothing and leave Plannotator's files to the
 owner.
 """

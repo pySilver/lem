@@ -4,8 +4,8 @@ The criteria of the task's plan, or the `criteria.md` of a fast-track task, chec
 their approval and the recorded changes: `small` says which, and `plan` names the file.
 
 `Size` is `full` (the standard track) or `small` (the fast track), with its reason. Under a
-criterion come the steps of its case, its chart in a `mermaid` block, and then its tests or `-
-no test: REASON`; a chart of several criteria goes under `## How it works`, after them.
+criterion come the steps of its case, its chart in a `mermaid` block, and then its tests or
+`- no test: REASON`; a chart of several criteria goes under `## How it works`, after them.
 """
 
 from typing import TYPE_CHECKING

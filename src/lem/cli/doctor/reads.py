@@ -9,7 +9,7 @@ link only when both the asked path and the file it resolves to match an allow ru
 Code 2.1.346 a read through such a link was refused under a rule of the keg's folder alone, and
 allowed under one rule of `PREFIX/*/lem`, probe of 2026-12-13). So the rule names
 `PREFIX/*/lem`, which covers `Cellar/lem` and `opt/lem` in one line, and an update keeps it. A
-`Read` rule with `//` is an absolute path, and one with ``/` is from the home
+`Read` rule with `//` is an absolute path, and one with `~/` is from the home
 (code.claude.com/docs/en/permissions, "How path patterns match", read through ctx7 on
 2026-11-25); a folder of `additionalDirectories` is a working directory, which asks nothing.
 """
