@@ -54,14 +54,10 @@ class Limit(Frozen, frozen=True, kw_only=True):
 
 
 class Signs(Frozen, frozen=True, kw_only=True):
-    """The signs of work of a session: its newest sign, a shell command that runs, whether a
-    turn runs or ended, the moment that turn ended (None while it runs or no record decides),
-    the plan limit that ended it (None for a turn that ended on anything else, or runs),
-    whether its process could be read, whether the record that decides the turn is an API
-    error, the limit's or another (a `server_error`), and whether it is an interrupt (the
-    owner's Esc). The newest sign comes from the transcript and can be known with `read=False`;
-    the turn, its end, its limit, its API error and its interrupt only when the process
-    reads."""
+    """A session's newest sign can come from its transcript even with `read=False`. Only a read of
+    its process tells whether a turn runs, when it ended and whether it met a plan limit,
+    another API error or the owner's interrupt.
+    """
 
     sign: Moment | None = None
     shell: bool = False

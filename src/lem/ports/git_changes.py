@@ -1,4 +1,4 @@
-"""The `Git` port's facts of paths (the design's part 4): the paths a range changed, those it
+"""The `Git` port's facts of paths: the paths a range changed, those it
 deleted or moved, the lines it changed in one of them and its whole diff, the commits of a
 branch that a base holds already by their patch, what a merge commit changed beside git's own
 merge of its parents, the commits of a tip after an earlier one, the message of each commit of a
@@ -56,21 +56,20 @@ class GitPatches(Protocol):
 
 
 class GitMessages(Protocol):
-    """The message of each commit of a range, oldest first, the subject and the body as
-    written (`git log --reverse --format=%B SINCE..UNTIL`): the review's inputs and the pull
-    request read each repair's list of places in them
-    (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule C)."""
+    """The message of each commit of a range, oldest first, the subject and the body as written
+    (`git log --reverse --format=%B SINCE..UNTIL`): the review's inputs and the pull request
+    read each repair's list of places in them.
+    """
 
     def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]: ...
 
 
 class GitRemoved(Protocol):
     """Each path of the older commit whose lines a range removes, in git's order of paths, with
-    each line it removes (`git diff -U0 --no-renames`), a deleted file whole, with no pattern of
-    paths and no language; a file whose diff git gives as binary by its path with no lines; no
-    entry for an added file or one that only gains lines: the first review round reads in them
-    each test the change removes (`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule
-    D)."""
+    each line it removes (`git diff -U0 --no-renames`), a deleted file whole, a file whose diff
+    git gives as binary by its path with no lines; no entry for an added file or one that only
+    gains lines: the first review round reads in them each test the change removes.
+    """
 
     def removed(self, where: Path, since: str, until: str) -> tuple[Removed, ...]: ...
 
@@ -81,18 +80,11 @@ class GitRanges(GitMessages, GitRemoved, Protocol):
 
 
 class GitChanges(GitPatches, GitRanges, Protocol):
-    """The paths that differ between two commits with no rename folded (`git diff --name-only
-    --no-renames -z`), the paths of the older commit that the newer one deleted or moved, in
-    their order, each move with where it went (`git diff --name-status -M --diff-filter=DR
-    -z`), the lines of the older commit that each hunk of one path's diff with no context
-    changes (`git diff -U0`), the whole diff of a range as a person reads it (`git diff
-    --no-color --no-ext-diff --no-textconv`, `patch`); the diff of a merge commit against
-    git's own merge of its parents (`git show --remerge-diff`), empty for a merge git made
-    alone, whose form "is subject to change" (git-show, 2026-11-27); the commit a merge in
-    progress takes in (`MERGE_HEAD`), None while no merge is in progress; and the tip of every
-    branch under `refs/heads`, by its name after that prefix (`git for-each-ref refs/heads`).
-    The commits of a tip by their patch are `GitPatches`; the message of each commit of a range
-    and the lines a range removes are `GitRanges`."""
+    """Changed paths with renames apart, moves with their destinations and hunks in the older
+    file's lines. `patch` gives the plain diff. `git show --remerge-diff` shows what git's own
+    merge did not do. Its form may change (git-show, 2026-11-27). `MERGE_HEAD` names the commit
+    a merge takes in, None outside a merge.
+    """
 
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]: ...
     def gone(self, where: Path, since: str, until: str) -> tuple[Gone, ...]: ...

@@ -19,12 +19,10 @@ type Channel = Literal["typed", "notes", "inbox", "page"]
 
 
 class Said(Frozen, frozen=True, kw_only=True):
-    """One thing the owner wrote: its channel, its moment, his words (for a page's answer, the
-    question, the option he chose and his own words when he typed some; empty for a note that
-    holds no words, as a deletion), and where it came from: the session's id, the document by
-    its path in the checkout, the Inbox thread by its name, the task of the session or of the
-    page. A note also keeps its kind (`COMMENT`, `DELETION`, ...) and the text of the document
-    it marks (`quote`), which are never his words."""
+    """One thing the owner wrote, with its time, channel and source. A page answer keeps the
+    question, his pick and any words he added. A note can have no words, as for a deletion. Its
+    kind and the text it marks (`quote`) are never his words.
+    """
 
     channel: Channel
     at: Moment

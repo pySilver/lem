@@ -17,15 +17,11 @@ class Far(Frozen, frozen=True, kw_only=True):
 
 
 class ThreadRow(Frozen, frozen=True, kw_only=True):
-    """One thread of the list: its id, its name (a task's slug for a thread of Lem's), the
-    owner's last message in it (None when he wrote none; the Inbox's own notes never count),
-    whether he wrote in it something no agent read yet, and the computer it is on, for a row of
-    another computer the Inbox is linked to (`machine`), which this computer's Inbox cannot
-    read by its id; the moment of its newest message and of the owner's last one (`last_at`,
-    `last_person_at`), and whether the owner tagged the caller in it (`tagged_you`), a thread
-    of this project or of another one, which a list that names no caller never marks, as
-    `agentThreadRow` and the description of read_thread in Plannotator's
-    `packages/server/inbox-mcp.ts` name them (read in its program on 2026-12-07)."""
+    """A thread's newest activity and the owner's last message, never an Inbox note. This Inbox
+    cannot read a linked `machine`'s row by id. `tagged_you` can reach across projects but needs
+    a named caller (`agentThreadRow` and `read_thread` in Plannotator's
+    `packages/server/inbox-mcp.ts`, read 2026-12-07).
+    """
 
     thread_id: str
     thread_name: str | None
