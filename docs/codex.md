@@ -23,7 +23,7 @@ For other jobs, follow the steps in the table.
 | Task session | [Command rule](#command-rule), [plugin](#plugin), [mailbox](#mailbox), [skills and Inbox](#skills-and-inbox) |
 | Planner | Command rule, plugin and mailbox |
 | Builder, tester or writer | Command rule |
-| Brainstorm | Command rule |
+| Brainstorm or its fallback | Command rule |
 | Reviewer | Mailbox |
 
 ## Command rule
@@ -87,7 +87,8 @@ Lem cannot use a thread of that server for the interview.
 If Lem cannot use your thread, it says why in one line. Then it opens the task in a new session. Answer the interview there.
 
 With `here`, answer the interview and approve the criteria in your thread.
-A yes that you type in another thread does not approve the criteria.
+Your replies in the Inbox come back to this thread.
+A yes that you type in another thread or in the brainstorm’s session does not approve the criteria.
 The build starts in a new session. Your thread stays open with its name.
 
 ## If a job cannot start

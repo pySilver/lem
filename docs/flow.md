@@ -69,7 +69,12 @@ For a large change, Lem can propose [a feature in parts](features.md).
 
 In a separate session, Lem shows you two to four options, from the cheapest to the largest.
 They always include “as you asked” and “do nothing.” Choose one in the Inbox.
+Then type your choice in one sentence in that session. Lem records only a choice that you type there.
 To skip the brainstorm, say “interview.” To end it early, say “just build it.”
+
+If no seat can start the brainstorm, Lem shows you the error on a page.
+Choose **continue the interview without a brainstorm** or **brainstorm again**.
+Before you brainstorm again, correct the error or set a [fallback](settings.md#seats).
 
 Outside a task, type `/lem brainstorm <request>` to start one in your session.
 
