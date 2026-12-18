@@ -67,9 +67,9 @@ def rounds(landing: Landing) -> tuple[Reviewed, ...]:
 
 
 def since(landing: Landing, stop: Moment | None = None) -> Moment | None:
-    """Count round and silence limits anew after the latest gap round, repair answer, merge repair
-    that did not end without a commit, or front stop for a changed tree or red run. Each needs
-    its own review even after two rounds. None without such a mark.
+    """Count round and silence limits anew after the latest gap round, repair answer or merge
+    repair that did not end without a commit, or front stop for a changed tree or red run. Each
+    needs its own review even after two rounds. None without such a mark.
     """
     gap = landing.gap_round
     marks = [

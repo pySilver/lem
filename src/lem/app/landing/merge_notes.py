@@ -97,7 +97,7 @@ def owed(body: str, record: Record) -> tuple[str, ...]:
 
 def reviewed(body: str, lines: tuple[str, ...]) -> str:
     """The body with each of `lines` once, in their order: the line of the owner's mark that
-    he reviews the task, and the line of who gave the merge its word."""
+    he reviews the task, each Repair of his, and the line of who gave the merge its word."""
     for line in lines:
         body = merge_lines.noted_body(body, line) or body
     return body
