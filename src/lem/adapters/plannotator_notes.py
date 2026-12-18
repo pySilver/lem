@@ -1,25 +1,12 @@
-"""The `Notes` port on Plannotator: the owner's notes on a repository's documents, his reply on a
-page of Plannotator's, one of the four things Lem takes from it (`docs/rulings/rulings.md`).
+"""Read the owner's notes on documents in this repository. `plannotator --help` lists no command
+for them. Read each project's `feedback/PROJECT/index.jsonl` under `plannotator data-dir` and
+check the document path, including each bundle annotation's `documentPath` (help and
+Plannotator 0.29 files, 2026-12-07).
 
-Plannotator has no command that lists them (`plannotator --help`, read 2026-12-07); it keeps each
-page's end as one line of `feedback/PROJECT/index.jsonl` in the folder `plannotator data-dir`
-prints: `ts`, `target` (the `documents` of a bundle by their `path`, or the `filePath` of one
-document) and `annotations`, each with its `type`, his words (`text`), the document's words it
-marks (`originalText`) and, in a bundle, its `documentPath` (the owner's folder of Plannotator
-0.29, read 2026-12-07). Every project's index is read, and a note counts only when its document
-is in the repository, so the name Plannotator gives a project does not matter.
-
-A note keeps its kind and the document's words as `quote`, and its `text` holds only his words:
-a `DELETION` has none, and its quote is the text he would remove. An answer on Lem's own question
-page (a note with a `questionAnswer` on a page in a task's folder) that the page takes, a pick or
-his words for a question in words, is the task's record's, which holds it, and is left out here,
-but for the note on his answer to the criteria's question (`criteria_text.question_of`): the
-criteria's wait keeps no note of its page (`said_pages.of_wait`), so that note is listed here,
-with only his note as its words. A note with no pick, and his words with no pick on a choice
-question, the page takes into no record (`model/asks/page_read.py`), so each is listed here with
-his words and his note: one of the owner's notes on 2026-12-07 has `"selected": []` and a note.
-A note of a page on an agent's message names no document, and reaches the session pasted into a
-message the owner types.
+Keep the marked words as `quote` and his own as `text`. A deletion has only a quote. Leave
+answers the task records to the task, except the note on a criteria answer, which its wait
+drops (`said_pages.of_wait`). Keep his words and note when a choice has no pick
+(`model/asks/page_read.py`, owner's note with `"selected": []` on 2026-12-07).
 """
 
 from pathlib import Path

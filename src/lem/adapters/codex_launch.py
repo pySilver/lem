@@ -1,20 +1,13 @@
-"""Every interactive Codex line Lem gives: the task's lead, which `lem session open` opens
-(`harness_codex`), the plan talk's Codex defender, which `lem seat show SLUG planner` gives the
-lead for the pair's pane (`skills/lem/harness/claude-code/plan-talk.md`), and the brainstorm's
-companion on a Codex seat or a Codex fallback, which `lem seat show SLUG brainstorm` gives the
-task's session (`skills/lem/harness/claude-code/brainstorm.md`).
-
-Each line starts `codex --no-daemon`: the agterm mailbox recipe hands a pane's mail to a Codex
-thread with `codex queue`, and it refuses a Codex that the shared daemon runs (`is_codex_daemon`
-in the recipe's `mailbox-chat.py`, agterm's cookbook, installed 2026-12-02), so a lead or a
-defender the daemon started never gets Lem's lines or the reviewer's first turn. Then the seat's
-model and effort, each only when the seat names it (codex-cli 0.176.0 has no flag of its own for
-the effort, so it goes as `-c model_reasoning_effort=EFFORT`, which its `--help` calls
-deprecated but still reads), and the first prompt, `Read BRIEF and follow it.`.
-
-The line names no sandbox and no approval policy: the developer's own Codex settings decide them,
-as his own settings decide Claude Code's permission mode, and Lem assumes auto mode in both (the
-owner's ruling of 2026-11-18). Each word is quoted as `claude_launch.shell_word` quotes it.
+"""Launch the lead, plan defender and brainstorm companion on Codex. Each line starts `codex
+--no-daemon`: the agterm mailbox recipe hands a pane's mail to a Codex thread with `codex
+queue`, and it refuses a Codex that the shared daemon runs (`is_codex_daemon` in the recipe's
+`mailbox-chat.py`, agterm's cookbook, installed 2026-12-02), so a lead or a defender the daemon
+started never gets Lem's lines or the reviewer's first turn. Then the seat's model and effort,
+each only when the seat names it (codex-cli 0.176.0 has no flag of its own for the effort, so
+it goes as `-c model_reasoning_effort=EFFORT`, which its `--help` calls deprecated but still
+reads), and the first prompt, `Read BRIEF and follow it.`. The developer sets the sandbox and
+approval policy. Lem assumes auto mode. Each word is quoted as `claude_launch.shell_word`
+quotes it.
 """
 
 from typing import TYPE_CHECKING

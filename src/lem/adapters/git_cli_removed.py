@@ -1,13 +1,13 @@
 """The lines a range removes through real git (`GitRemoved`): one `git diff -U0` of the range with
-no rename folded, read file by file, each line the older commit loses kept as written, a deleted
-file whole, with no pattern of paths and no language; a file whose diff git gives as binary by
-its path with no lines, which the reviewer reads in the diff
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, rule D and decision 1).
+no rename folded, read file by file, each line the older commit loses kept as written, a
+deleted file whole, with no pattern of paths and no language; a file whose diff git gives as
+binary by its path with no lines, which the reviewer reads in the diff.
 
 A file's part of the diff opens with its `diff --git a/PATH b/PATH` line, the one place a patch
 names its path; with no rename both sides name the same path, which git quotes in C's way where
 it holds an unusual byte. A path git splits into two parts (a file that became a link) is one
-entry."""
+entry.
+"""
 
 import os
 import re

@@ -1,39 +1,13 @@
-"""The prompts of a Claude Code transcript, and whether a person typed each: the one reader of a
-prompt's origin, for the correction worker (`claude_turn_origin`) and every later reader of the
-owner's typed words.
+"""Read each Claude Code prompt and tell whether the owner typed it. Take the first words for each
+`promptId`: tool results and skills reuse it (2.1.337 transcripts, 2026-12-07). Skip sidechains
+and summaries. Only readers of his words take `queued_command` attachments of human origin (83
+in 2.1.325 to 2.1.336 transcripts, 2026-11-14 to 2026-12-07). The correction hook sees prompts
+alone.
 
-A prompt is a `user` record with words that opens a turn. A tool's result is a `user` record
-too, and so is a skill's text, which is `isMeta`; both carry the `promptId` of the prompt that
-opened their turn and come after it (read in the owner's transcripts, Claude Code 2.1.337,
-2026-12-07). So the first record of each `promptId` with words is the prompt, and a record with
-no `promptId` (a Claude Code before the key) is a prompt when it has words; a subagent's record
-(a sidechain) and a compaction's summary are none.
-
-A message a person sends while a turn runs opens no turn and is no `user` record: it is an
-`attachment` record whose `attachment` has the type `queued_command`, his words as `prompt` (a
-text, or blocks as a message's content) and `origin.kind` `human`; a task's notification, a
-peer's message and an automatic continuation come the same way with another `origin.kind` (83
-of his in the owner's transcripts of this repository, Claude Code 2.1.325 to 2.1.336, 2026-11-14
-to 2026-12-07, none of them also a `user` record). Only a reader of his words reads them
-(`queued`); the correction worker's hook runs for a prompt, and its test reads prompts only.
-
-The forms of a prompt's origin, from the owner's transcripts of Claude Code 2.1.332 to 2.1.337,
-the 7 days to 2026-12-07 (counted by the task night-and-retro-from-his-questions): typed,
-`turnOrigin` `human` and `origin.kind` `human` (591, of which 238 are Lem's first messages to a
-task's session); scheduled, `turnOrigin` `scheduled` and `isMeta` (263); a peer's, `turnOrigin`
-`peer` and `isMeta` (1425); a plugin's, `turnOrigin` `system` and `origin.kind` `plugin` (162); a
-task's notification, `turnOrigin` `task_notification` (1979). A person typed a prompt that is not
-`isMeta`, whose `turnOrigin` and `origin.kind` are `human` or absent (a Claude Code before the
-keys), and that is not Lem's first prompt of a session it opened as the session's first prompt:
-`Read .../.lem/state/tasks/SLUG/FILE.md and follow it.`, the task's session with `session.md`
-(`claude_transcript.LAUNCH`) and the plan talk's pair with `talk-brief.md`
-(`skills/lem/harness/claude-code/plan-talk.md`; 9 such first prompts of the owner's sessions of
-this repository on 2026-12-07 read as typed before this form, `lem corrections said`), and the
-plan talk's reviewer seat in Claude Code with `You are the reviewer. Wait for the first
-message.` and its words on the reply (`skills/lem/harness/claude-code/second-opinion.md`; two of
-the owner's sessions of 2026-11-23 start so, with `turnOrigin` and `origin.kind` `human`). A key
-Lem cannot read makes the record no prompt: a wrong guess this way is a judgment of the owner's
-words, never a drop of them.
+Require human or absent `turnOrigin` and `origin.kind` and no `isMeta`. Exclude Lem's launch
+and reviewer prompts even when both keys say human (owner's transcripts, 2.1.332 to 2.1.337,
+week to 2026-12-07, and reviewer starts on 2026-11-23). An unreadable key makes no prompt, so a
+wrong guess costs a judgment rather than the owner's words.
 """
 
 import re

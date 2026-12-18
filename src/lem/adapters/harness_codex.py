@@ -34,13 +34,11 @@ class CodexHarness:
         self.place = place
 
     def launch(self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None) -> str:
-        """Ask the installed Codex for the effective SessionStart and PreToolUse `reach` hooks
-        before opening a task session (`codex_plugins.installed`), and give the lead's line:
-        the task, the agent and the seat for the plugin's hooks, then Lem's one interactive
-        Codex line (`codex_launch`). A Codex plugin of another release than the app stops no
-        launch, as no version stops a `lem` command: the session reads the app's texts, and a
-        word an older app lacks refuses on its own (`cli/older_app.py`). `plugin_dir`, the
-        folder a Claude Code line names, has no use here."""
+        """Check the installed SessionStart and `reach` hooks (`codex_plugins.installed`) and give
+        the lead's line with its task, agent and seat (`codex_launch`). A version difference
+        allows launch: the session reads the app's texts and an older app refuses a missing
+        word itself (`cli/older_app.py`).
+        """
         plugin = codex_plugins.installed(cwd, self.place.environ)
         words = codex_launch.lead_words(seat, Path(brief), cwd)
         hook = hook_word()

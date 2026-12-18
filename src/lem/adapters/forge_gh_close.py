@@ -1,15 +1,9 @@
 """The end of a pull request with no merge through `gh` (`ForgeEnds`): its removal from the merge
-queue and its close with a comment of text only, which a start again takes.
-
-The removal reads the request's node id, its auto-merge and its entry in the merge queue in one
-GraphQL call, then turns its auto-merge off (`disablePullRequestAutoMerge`, whose input is the
-request's id as `pullRequestId`) and removes it from the queue (`dequeuePullRequest`, whose
-input `id` is "the ID of the pull request to be dequeued"; GitHub's GraphQL reference, "Pulls",
-the inputs `DisablePullRequestAutoMergeInput` and `DequeuePullRequestInput`, read 2026-12-14),
-each only where GitHub shows it, so that no act is sent for a state the request is not in: the
-request is read again after its auto-merge is off, since no page read says whether that act takes
-its entry in the queue too. The caller reads the request back (`pull`) to see it out of the
-queue.
+queue and its close with a comment of text only, which a start again takes. Read the node id,
+auto-merge and queue entry together. Disable auto-merge only when on, then read again: the
+entry may have gone too. Dequeue only an entry still there. Both calls take the pull request id
+(GitHub GraphQL reference, “Pulls”, read 2026-12-14). The caller reads the request back
+(`pull`) to see it out of the queue.
 
 The close reads the request first and posts nothing on one that is not open; then the comment
 goes to `gh pr comment` on its standard input (`--body-file -`), as every text of this adapter

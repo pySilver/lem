@@ -1,25 +1,11 @@
-"""What Lem wrote about a session's task into the session's Claude Code transcript, which stays
-after the task's folder is gone (`model/owner/placed.py`; the proof of the owner's typed word,
-`app/owner/word_typed.py`): Lem's launch line, or a brainstorm's brief, as the session's first
-prompt (`claude_transcript.holder`), and the session-start hook's mark at each start
-(`hooks/start_mark.py`).
+"""Read the task from the first prompt and the SessionStart marks after its folder goes
+(`app/owner/word_typed.py`). Use line order: a `/clear` mark precedes its record but has a
+later timestamp (Claude Code 2.1.346 probe, 2026-12-14).
 
-Claude Code keeps a SessionStart hook's context as an `attachment` record with `hookEvent`
-`SessionStart`: `hook_success` with the context as `content` for a hook that prints plain text,
-and `hook_additional_context` with the context in a `content` list for one that prints JSON. A
-`/clear` starts a new transcript whose marks come before its `/clear` record but a moment after
-it by their `timestamp`, and a resume appends to the same transcript (Claude Code 2.1.346, a
-probe on the owner's Mac, 2026-12-14). So the first start is told by the order of the lines, not
-by the moments: its mark comes before any prompt, of whatever origin.
-
-A `hook_success` record names its start as `hookName` `SessionStart:SOURCE`, with `startup`,
-`resume`, `compact` or `clear` as SOURCE (the owner's transcripts, 2026-12-14: 37 `startup`, 2
-`resume` and 346 `compact`). A `hook_additional_context` record names no source (`hookName`
-`SessionStart`): it comes after the `hook_success` record, with an empty `content`, of each hook of
-the same start, so it takes the source of the last record before it that names one (Claude Code
-2.1.346, `claude -p` with a hook that printed JSON, 2026-12-14). A resume or a compaction is no
-first start: a conversation that `/clear` started before Lem wrote a mark holds no mark, and a
-resume of it writes the first.
+`hook_success` names the source in `SessionStart:SOURCE` (the owner's transcripts, 2026-12-14:
+37 `startup`, 2 `resume` and 346 `compact`). A JSON hook's `hook_additional_context` takes the
+last source before it (Claude Code 2.1.346, `claude -p`, 2026-12-14). A resume or compaction
+can add the first mark to an old conversation. Neither marks its first start.
 """
 
 from typing import TYPE_CHECKING, NamedTuple

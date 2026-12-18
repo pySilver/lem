@@ -176,12 +176,10 @@ def placing(environ: Mapping[str, str]) -> Placing:
 
 
 def placing_in(path: Path) -> Placing:
-    """What Lem wrote about its task into the rollout `path`. Any prompt before the first mark
-    makes that mark no mark of the thread's first start, whoever sent the prompt: one the owner
-    typed, one the mailbox queued, a picture, a goal, or one whose origin Lem cannot tell, as a
-    thread's first prompt reads in a process that resumed the thread
-    (`codex_start.holds_without_prompt`). A resume's mark of a session with no task is then no
-    standing word."""
+    """Read the task marks of rollout `path`. Any prompt before the first mark, even one of
+    unknown origin, rules out a first start (`codex_start.holds_without_prompt`). A resume's
+    mark of no task then carries no weight.
+    """
     marks = Marks()
     for row in rows_of(path):
         marks.take(row)

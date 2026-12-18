@@ -1,7 +1,4 @@
-"""The transcripts of a repository's Claude Code sessions, and the newest reply of a model in
-any transcript of the Mac.
-
-Claude Code keeps a session's transcript as `projects/NAME/ID.jsonl` under `CLAUDE_CONFIG_DIR`,
+"""Claude Code keeps a session's transcript as `projects/NAME/ID.jsonl` under `CLAUDE_CONFIG_DIR`,
 else `~/.claude`, with NAME the folder the session started in, each character but a letter or a
 digit written as `-`: `/Users/me/lem/.lem/worktrees/fix` is `-Users-me-lem--lem-worktrees-fix`
 (read in the owner's folder of Claude Code 2.1.337, 2026-12-07). No file maps a repository to
@@ -11,11 +8,9 @@ folder whose name starts the same, which the check of each record's `cwd` leaves
 transcripts (`transcripts`) leave out a session that started outside the checkout, and a
 subagent's transcript, in a folder below a session's, which holds no words of the owner.
 
-The newest reply (`newest_reply`) is the one read that crosses every project folder: whether a
-model answers again after the plan limit, in any session of the Mac, a subagent's too. It opens
-only the transcripts whose file changed at a moment or after it, reads each from its end until a
-record older than that moment, and reads of a record its type, its time, whether it is an API
-error and its model, and nothing else.
+Only `newest_reply` crosses projects and reads subagents to see whether a model answers after
+the plan limit. Read changed transcripts backward to the cutoff for type, time, API error and
+model alone.
 """
 
 import re
@@ -100,12 +95,10 @@ def folders(home: Path, checkout: Path) -> list[Path]:
 def newest_reply(
     home: Path, models: frozenset[str | None], since: datetime
 ) -> Reply | None:
-    """The newest reply after `since` of a model of `models`, any model when `models` holds None,
-    in any transcript under `home`'s `projects` folder whose file changed at `since` or after
-    it; None when there is none. A reply is an `assistant` record that is no API error and that
-    names its model. A folder Lem cannot list and a file it cannot read give no reply:
-    `Path.glob` passes over a folder it cannot list and raises nothing (Python 3.14.3, the
-    polish pass's probe of 2026-12-11)."""
+    """Find the newest `assistant` reply since `since` across projects. Skip API errors and
+    require a named model in `models` (None allows any). Unreadable files give no reply.
+    `Path.glob` skips unreadable folders (Python 3.14.3 probe, 2026-12-11).
+    """
     projects = home / "projects"
     floor = since.timestamp()
     paths = (path for pattern in EVERY for path in projects.glob(pattern))

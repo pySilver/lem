@@ -1,29 +1,14 @@
-"""The launch line of a task's session on Claude Code, for the `Harness` port on Claude Code
-(`harness_claude`).
+"""Launch a task's Claude Code session (`harness_claude`). Clear the inherited plugin folder, name
+the build on `main` and set `LEM_TASK` for the hook. Give `--plugin-dir` on `main` or when the
+project loads no install. Quote for sh, zsh and fish. Claude Code chooses when to compact.
 
-The line is the plugin's folder of the session it came from, emptied; on a Mac that runs Lem's own
-build of `main`, `LEM_PLUGIN_COMMIT=COMMIT`, the build the session starts on; then `LEM_TASK=SLUG`,
-which the `session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir`
-when the project loads no installed plugin or the Mac runs `main`, the file of the standing texts
-with its two flags (below), and the first prompt, `Read BRIEF and follow it.`. Each word is
-quoted for sh, zsh and fish alike: bare when it needs no quote, in double quotes when it holds
-nothing those read inside them, so that the usual line stays readable in agterm's tree.
+`--append-system-prompt-file` adds the standing texts (`claude_texts`).
+`--exclude-dynamic-system-prompt-sections` keeps a change of git status out of the cached
+prefix. The first prompt stays whole for `claude_transcript.LAUNCH` (Claude Code 2.1.346 probe,
+2026-12-11).
 
-The line sets no number for the session's compaction, and Claude Code compacts it at its own
-(the owner, 2026-12-07: "Lets not be smarter than model providers here"). A `[handoff]` table that
-a machine's file still holds loads and does nothing (`settings/machine.py:Handoff`).
-
-Before the first prompt come the file of the standing texts, which Claude Code puts at the end of
-the session's system prompt (`--append-system-prompt-file`, `claude_texts`), and
-`--exclude-dynamic-system-prompt-sections`, which moves the folder, the environment, the memory
-paths and the git status out of the system prompt into the first message, so that a commit
-between two launches does not change the prefix the cache keeps. The first prompt stays the
-transcript's first `user` record whole (Claude Code 2.1.346, the probe of the task
-standing-texts-in-the-system-prompt, 2026-12-11), so `claude_transcript.LAUNCH` still reads it.
-
-A Claude Code older than `FLOOR` lacks one of those flags and ends at once, and its pane closes
-with the error. So the launch, and the Claude Code row of `lem doctor`, read `claude --version`
-and refuse below it with the update line (`floor_refusal`).
+The launch and `lem doctor` refuse below `FLOOR`: a version without either flag would close the
+pane at once.
 """
 
 import re

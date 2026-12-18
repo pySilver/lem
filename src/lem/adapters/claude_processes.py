@@ -2,27 +2,17 @@
 Claude Code (`harness_claude`).
 
 A transcript is `FOLDER/projects/NAME/ID.jsonl`. The process of a Claude Code session is
-`FOLDER/sessions/PID.json`, with `pid` and `sessionId`, in the folder that holds the transcript,
-never one found from this process's own `CLAUDE_CONFIG_DIR`. Its children in the process table
-are what it runs now: a command of the Bash tool, a background one and a subagent's too, a
-hook's process, `caffeinate` (read on the owner's Mac with Claude Code 2.1.330, 2026-11-22:
-`signs.py` on `main`). The process table is psutil's, behind `Table`, so that a test gives its
-own.
+`FOLDER/sessions/PID.json`, with `pid` and `sessionId`, in the folder that holds the
+transcript, never one found from this process's own `CLAUDE_CONFIG_DIR`. Its children in the
+process table are what it runs now: a command of the Bash tool, a background one and a
+subagent's too, a hook's process, `caffeinate` (read on the owner's Mac with Claude Code
+2.1.330, 2026-11-22: `signs.py` on `main`). The process table is psutil's, behind `Table`, so
+that a test gives its own.
 
-On macOS the children of a process are the kernel's list of the processes whose parent it is
-(`proc_listchildpids` of the system's libproc), one call; psutil's `children` reads the parent
-of every process on the machine to find them, which took 35 ms of CPU for each call with 1,175
-processes on the owner's Mac (2026-12-12, task lighter-board-server), and a list of 36 sessions
-makes 36 calls. Elsewhere psutil's `children` stays.
-
-A process file is read again only when its stamp moved (inode, size, modification time): a list of
-36 sessions reads the process files of the folder once for each of its transcripts, and a
-file that did not change gives the pid and the session it gave. The folder is listed again only
-when its own stamp moved, as a file made, removed or renamed in it moves it; each file is
-stamped at each read. A file or a folder that does not read is kept by nothing, so the next read
-reads it again: a process file does not change while its session lives, and one failed open kept
-under its stamp would hide the session's pid for the session's life. The table is read at each
-read.
+On macOS use `proc_listchildpids`. Scanning every parent with psutil cost 35 ms of CPU per call
+for 1,175 processes (owner's Mac, 2026-12-12). Elsewhere use psutil. Keep lists and files by
+stamp, never failed reads: one failed open could hide a pid for the session's life. Read the
+process table anew each time.
 """
 
 import contextlib

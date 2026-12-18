@@ -1,40 +1,15 @@
-"""The signs of work of a Claude Code transcript, for the `Harness` port on Claude Code
-(`harness_claude`): its newest sign, and whether its turn runs, over its records newest first.
+"""Read the newest sign and turn from Claude Code records, newest first. Only `user` and
+`assistant` records that run a turn give its time. A queue write can touch an idle file. Take
+the first decisive main record. A tool call runs except a question to the owner. Other stops
+and interrupts end the turn. Skip local commands and summaries.
 
-The newest sign is the `timestamp` of the newest `user` or `assistant` record that runs a turn,
-never the file's time: a message that reaches an idle pane writes a `queue-operation` record and
-runs none, and `attachment`, `system`, `cost-state`, `continued-in` and `api-request` records are
-none either.
+Mark interrupts and API errors apart. A rate limit or 429 ends the turn even without a stop.
+Its text can name a model or none (transcript `0170f481-…`, 2026-12-09T01:49:22Z, and session
+limit message, 2026-10-16). All 189 rate limits on the owner's Mac had status 429 and model
+`<synthetic>` (2026-12-11).
 
-The turn is read from the newest decisive record that is not a subagent's (a sidechain). An
-`assistant` record that stopped on a tool runs, but on the question widget, which asks the owner
-and so ended; one that stopped on anything else (`end_turn`, `stop_sequence`, `refusal`,
-`max_tokens`) ended, and one with no stop decides nothing. A `user` record that is an interrupt
-ended; a local command's text and a compaction's summary decide nothing, since none runs a turn;
-any other (a prompt, a tool's result, a task notification, a skill's text) runs. The turn comes
-with the moment of the record that decides it, so that the one read of the transcript's end gives
-the moment an ended turn ended (`claude_tail.newest_turn`); a subagent's record never gives it.
-
-A turn that ended on the plan's usage limit ended on a reply Claude Code wrote in place of the
-model's: an `assistant` record with `isApiErrorMessage` true whose `error` is `rate_limit` or
-whose `apiErrorStatus` is 429, of the model `<synthetic>` and with the stop `stop_sequence`
-(transcript `0170f481-…`, 2026-12-09T01:49:22Z; on the owner's Mac, 2026-12-11, all 189 records
-with the `error` `rate_limit` held the status 429 and the model `<synthetic>`, and all 230 API
-error records the stop `stop_sequence`). Its words name the model whose limit it met (`All
-credentials for model claude-opus-5-5 are cooling down`), or none (`You've hit your session limit
-· resets 1:30am`, 2026-10-16). Such a record ends the turn, also when it has no stop, and the
-turn comes with that limit. A turn whose deciding record is any API error, the limit's or another
-(a `server_error`), comes marked `api_error`, so that a turn that ended on the server's error
-reads apart from one the model ended. A turn whose deciding record is an interrupt comes marked
-`interrupted`, so that a turn the owner stopped reads apart from one the model ended: it says
-nothing of the limit.
-
-Three probes of 2026-11-23 over the 300 newest transcripts on the owner's Mac, Claude Code
-2.1.294 to 2.1.330 (`signs.py` on `main`): the main thread's assistant records stopped 53,528
-times on `tool_use`, 5,411 on `end_turn`, 29 on `stop_sequence`, 3 on null and 1 on `refusal`;
-a `turn_duration` record followed 4,114 of 4,122 ended turns but none of 8 interrupts, so it is no
-mark of an end; and Claude Code's own `status` in `sessions/PID.json` read `busy` for 4 of 26 live
-sessions whose transcript had ended on `end_turn`, so it is no mark of a running turn.
+Claude Code 2.1.294 to 2.1.330 probes on 2026-11-23 found no `turn_duration` after 8 interrupts
+and `busy` after 4 of 26 live sessions ended a turn. Neither decides it.
 """
 
 import re

@@ -1,22 +1,16 @@
 """A program in a session's overlay, opened hidden, for the `Terminal` port on agterm
-(`terminal_agterm`): `session overlay open COMMAND --cwd CWD --target ID`, then `session overlay
-hide --target ID` (agterm 0.46.1, read in `probe-overlay.md` of the task
+(`terminal_agterm`): `session overlay open COMMAND --cwd CWD --target ID`, then `session
+overlay hide --target ID` (agterm 0.46.1, read in `probe-overlay.md` of the task
 lem-shows-a-progress-bar on 2026-12-12).
 
 The open names no `--follow`, so the owner's selected session stays selected, and no `--block`,
 so it answers at once. agterm runs COMMAND as a line of `/bin/sh` (`eval` of the text), so the
 program's words go joined and quoted for that shell: a path with a space stays one word.
 
-Before the open, Lem refuses with words of its own when the session shows any overlay (a page, a
-program, a pane's overlay, shown or hidden), since `overlay hide` hides every overlay of a session
-and would hide one of the owner's, and agterm itself opens a session's overlay beside a hidden
-pane's; and when another Mac presents the session, where the overlay would open. The open's
-answer decides the outcome: an exit other than 0 started nothing (`OpenRefused`, agterm's words);
-no answer in `TIMEOUT`, or an answer Lem cannot read, may have started it (`OpenUnanswered`).
-Both are hidden at once: the session showed no overlay before the open, so the hide reaches only
-the program's. A hide that failed puts agterm's words in the outcome's `shown`, unless the tree
-shows no overlay in sight: a program that ended at once, or an open that started nothing, leaves
-none, and agterm then says `no overlay`.
+Refuse any overlay, even a hidden one: the hide would reach the owner's too. Refuse a session
+another Mac presents, where the program would open. A nonzero exit started nothing. A missing
+or unreadable answer may have started it. Hide at once and report a failed hide unless the tree
+shows nothing in sight.
 """
 
 import shlex

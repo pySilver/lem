@@ -1,6 +1,6 @@
 """Which git calls of the `git` adapter only read the local repository, by their words: those
-start by `posix_spawn` (`hooks/spawn.py`), and every other call starts as `subprocess` starts it,
-with every descriptor of the server closed in the child (`git_cli_shell.py`).
+start by `posix_spawn` (`hooks/spawn.py`), and every other call starts as `subprocess` starts
+it, with every descriptor of the server closed in the child (`git_cli_shell.py`).
 
 A call reads when its first word is a command that never writes and never reaches a remote
 (`rev-parse`, `for-each-ref`, `merge-base`, `log`, `diff` and the others of `READS`), or is one
@@ -8,8 +8,7 @@ of the read forms of a command that can also write: `branch --show-current`, `co
 `--get`, `hash-object` with no `-w`, `symbolic-ref` with one name and no other words but its
 read flags, `worktree list`. A fetch, a push, a merge, a commit, a worktree's add or removal, a
 branch's creation or deletion, a ref's update, and any call whose words this module does not
-know, is no read: a long child must never hold a descriptor of another call (decision 25 of the
-task lighter-board-server).
+know, is no read: a long child must never hold a descriptor of another call.
 """
 
 from types import MappingProxyType

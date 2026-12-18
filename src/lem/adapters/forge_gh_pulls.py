@@ -190,12 +190,10 @@ def outcome(ran: subprocess.CompletedProcess[str], found: Pull) -> MergeOutcome:
 
 
 def denied(ran: subprocess.CompletedProcess[str]) -> MergeDenied | MergeBehind:
-    """GitHub's refusal of a merge, by its words on the line of gh's output that holds them
-    (gh prints its hints after them): a head behind its base that a rule of the base branch
-    wants up to date, a head that moved, a base that cannot take it, or a rule of the base
-    branch. Words that are not GitHub's own answer (a lost connection, a timeout) say nothing
-    of the merge: they are `Unanswered`, and the intent stays for the reconcile (`landing.md`
-    E, "Stop or lost reply around the merge call")."""
+    """Read GitHub's merge refusal before gh's hints: a stale or moved head, a base that cannot
+    take it, or a branch rule. A timeout or lost connection says nothing of the merge. Return
+    `Unanswered` and keep the intent for reconciliation.
+    """
     said = githubs_line(ran)
     if said is None:
         raise Unanswered("gh", last_words(ran))
