@@ -840,18 +840,12 @@ def test_a_here_line_that_no_open_carries_holds_no_task(
     first = owners_thread(tmp_path / "codex", HERE_THREAD)
     here_on_record(where.state, opened=opened, closed=closed)
     place = Logged(what="where the shape runs", chose=NEW, why="his answer", by="owner")
-    found = {
-        "his yes to the criteria": outcome(
-            shape_act("criteria"), YES, where.state, first
-        ),
-        "the open of another task": outcome(
-            decision_act(place, other), NEW, where.state, first
-        ),
-    }
-    assert found == {
-        "his yes to the criteria": "owner-word-no-task",
-        "the open of another task": HERE_THREAD,
-    }
+    # First, and before `shape_act` builds an act the base cannot: this check runs on the base.
+    another = outcome(decision_act(place, other), NEW, where.state, first)
+    assert another == HERE_THREAD
+    assert (
+        outcome(shape_act("criteria"), YES, where.state, first) == "owner-word-no-task"
+    )
 
 
 def test_a_here_line_older_than_the_open_that_carries_the_task_holds_no_task(
