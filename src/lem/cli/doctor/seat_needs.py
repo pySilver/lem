@@ -116,7 +116,8 @@ class Needs(msgspec.Struct, frozen=True, kw_only=True):
 
 # The jobs that count at Lem's own seats.
 AT_DEFAULT = tuple(job for job in JOBS if job not in NAMED_ONLY)
-# Lem's own seats, for a check whose settings do not read: every job on Claude Code.
+# Lem's own seats, for a check whose settings do not read: every job that counts at Lem's
+# default, on Claude Code.
 LEMS = Needs(agents=dict.fromkeys(AT_DEFAULT, CLAUDE), defaults=frozenset(AT_DEFAULT))
 
 

@@ -140,7 +140,8 @@ def standing_word(act: Act, state: Path, environ: Mapping[str, str]) -> bool:
 
 def held(state: Path, environ: Mapping[str, str]) -> frozenset[str]:
     """The tasks the session `environ` names holds: the task `LEM_TASK` names, and each task
-    whose `sessions.jsonl` names the session's id; none for a session of no task."""
+    whose `sessions.jsonl` names the session's id on a line its carrier open holds (`names`);
+    none for a session of no task."""
     named = environ.get("LEM_TASK", "").strip()
     on_record = recorded(state, session_of(environ))
     return frozenset({named} - {""}) | on_record
