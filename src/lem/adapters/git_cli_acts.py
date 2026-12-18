@@ -4,10 +4,9 @@ worktrees and branches (`GitBranches`), and a tag (`GitTags`).
 A merge makes a merge commit of the ref named, never a fast-forward and never a rebase; one that
 stops on a conflict stays for a builder to resolve, and one git refuses leaves nothing behind. A
 merge already in progress is refused and left as it is: only a merge the call started is ever
-aborted. A
-push sends the commit named, never what the branch holds by then, with a lease on the commit
-Lem pushed last, or on no branch at all when it is new (`landing.md` H 3); a branch moves back
-or is deleted only at the commit named, and is never deleted while a worktree has it.
+aborted. A push sends the commit named, never what the branch holds by then, with a lease on
+the commit Lem pushed last, or on no branch at all when it is new; a branch moves back or is
+deleted only at the commit named, and is never deleted while a worktree has it.
 """
 
 from typing import TYPE_CHECKING

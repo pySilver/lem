@@ -1,4 +1,4 @@
-"""The `Terminal` port on agterm, through its command `agtermctl` (the design's part 4).
+"""The `Terminal` port on agterm, through its command `agtermctl`.
 
 A session Lem opens is made with `--no-select`, so it never takes the focus, and goes after the
 last session of its workspace in the one `session new` (`--after` that session, whose workspace
