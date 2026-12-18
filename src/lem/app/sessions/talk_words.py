@@ -33,7 +33,7 @@ def words_of(text: str) -> str:
 
 
 def when(stamp: str | None) -> str:
-    """The moment to the minute in UTC."""
+    """The moment to the minute in UTC: `2026-11-19T14:17:34.495Z` as `2026-11-19 14:17 UTC`."""
     if not stamp or len(stamp) < MINUTE:
         return "an unknown time"
     minute = stamp[:MINUTE].replace("T", " ")

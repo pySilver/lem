@@ -1,17 +1,17 @@
-"""A run waits until it is first of its kind in the machine's one line of the runs that wait
+"""The gate before a counted test run: the first command of a landing's checks, the polish pass's
+check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`.
+
+A run waits until it is first of its kind in the machine's one line of the runs that wait
 (`model/landing/checks_line.py`) and a place of its kind is free (`load.slots` for the
 landings, and as many again for the test runs), of any repository: its place and its turn alone
-decide, and the machine's load decides no start, nor does the moment the last landing started.
-A test run never waits behind a landing at the gate. A run takes its place (`checks_place.py`)
-and holds it until the run ends (`freed`), except while it lends the place during a wait for
-the serial lock (`checks_lend.py`); a take that finds the count full again, since a lend ended
-after the look, leaves the run waiting for a place.
+decide, never the machine's load. A test run never waits behind a landing. A run holds its place
+(`checks_place.py`) until it ends (`freed`), but lends it during a wait for the serial lock
+(`checks_lend.py`); a take that finds the count full again after a lend leaves it waiting.
 
-Keep a locked file in the line until start or exit (`checks_queue.py`). Look again after `LOOK`
-or sooner on a sign of this kind (`checks_signs.py`). The count is read again at each look, so
-that a run that waits takes the developer's new count, or starts at once when he set it to 0. A
-run inside a run that holds a place neither waits nor takes one. Report a changed reason or
-five minutes of the same to the journal or agent (`checks_tellers.py`).
+It stays in the line by its locked file until it starts or exits (`checks_queue.py`), looks again
+after `LOOK` or sooner on a sign of its kind (`checks_signs.py`), and reads the count at each
+look. A run inside a run that holds a place neither waits nor takes one. A changed reason, or
+five minutes of the same, goes to the journal or the agent (`checks_tellers.py`).
 """
 
 import contextlib

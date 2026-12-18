@@ -1,16 +1,18 @@
 """`lem probe remove`: each probe of a task goes, or the one named, only when the check finds it
 idle, through git and never by a removal of its folder. The removal reads no task record: it
 needs only the slug and the folder of the worktrees, so it works where this release cannot read
-the record. Check processes before each removal (`probes_looked.py`). A process can enter after
-the look. Keep a probe with a working folder or executable inside it and name the pid and
-program. With nothing in it, `git worktree remove --force`, once: what a probe holds is
-scratch. Each other probe is still tried, and the refusal names each that stays with its own
-fix by `--probe NAME`: no fix of this command names the whole task, since two builders of one
-task can each hold a probe. The refusal of a name that is no probe that stands (`no-probe`: a
-typo, or a probe removed already) holds it too: its fix sends the agent to the name `lem probe
-add` printed to it, and the removal of the whole task, with no `--probe`, stays the session's
-own step. A pane that handed the task over to another session removes no probe of it
-(`app/sessions/guarded.py`), since the probes may be the other session's.
+the record. Each removal looks for processes first (`probes_looked.py`), though one can enter
+after the look: a probe that is a process's working folder or holds its program stays, named
+with the pid and the program. With nothing in it, `git worktree remove --force`, once: what a
+probe holds is scratch. No second force and no `git worktree prune`, which acts on every
+worktree and drops the entry of one on a volume that is not mounted. Each other probe is still
+tried, and the refusal names each that stays with its own fix by `--probe NAME`: no fix of this
+command names the whole task, since two builders of one task can each hold a probe. The refusal
+of a name that is no probe that stands (`no-probe`: a typo, or a probe removed already) holds it
+too: its fix sends the agent to the name `lem probe add` printed to it, and the removal of the
+whole task, with no `--probe`, stays the session's own step. A pane that handed the task over
+to another session removes no probe of it (`app/sessions/guarded.py`), since the probes may be
+the other session's.
 """
 
 import os

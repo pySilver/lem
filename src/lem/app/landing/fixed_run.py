@@ -2,14 +2,14 @@
 before the review, `start`, a clean `base` with its setup, and `checks`, one after the other.
 Its end starts the session's next turn, so no wake goes through the mailbox. With `--go-on`,
 the owner's word to go on after he stopped the checks, his stop holds the task no more, and the
-command takes the base when it is due, then the checks. Check each step under its own locks and
-gate so two callers cannot take it twice. Look again after a refusal (`fixed_look.py`). When
-the same step stays refused for LOOKS looks, the command says so, with the last refusal, which
-names who holds the step. It stops at the first outcome that needs a judgment or the owner, and
-prints that outcome (`fixed_said.py`): a step's own refusal survives a fault of the look after
-it, which goes beside it as the due step's why; a fault of a step itself is a fault of the
-command (exit 3). With `--front` only the server takes its steps. A new session reads the
-record again so it can resume without repeating a valid pass.
+command takes the base when it is due, then the checks. Each step runs under its own locks and
+gate, so two callers never take it twice; a refusal is looked at again (`fixed_look.py`), and
+the same one for LOOKS looks is said, naming who holds the step. It stops at the first outcome
+that needs a judgment or the owner and prints it (`fixed_said.py`): a step's refusal keeps a
+fault of the look after it beside it as the due step's why; a step's fault is the command's
+(exit 3). A session's run takes no step the rule gives the board server; with `--front`, the
+server's run at the front of the merge line takes those (`front_steps.py`, `front_end.py`). A
+new session reads the record again, so it resumes without repeating a valid pass.
 """
 
 from functools import partial

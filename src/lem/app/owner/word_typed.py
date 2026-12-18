@@ -1,15 +1,15 @@
-"""Prove a whole sentence the owner typed in this Claude Code session or Codex CLI thread
-(`model/owner/sentences.py`). Read his prompts and messages during a turn, excluding launch
-text, queued mail and command output (`adapters/claude_typed.py`, `adapters/codex_talk.py`).
+"""The typed proof of the owner's word: one whole sentence he typed in the Claude Code session or
+the Codex CLI thread that runs the command (`model/owner/sentences.py`), never launch text,
+queued mail or a command's output (`adapters/claude_typed.py`, `adapters/codex_talk.py`).
 
-Check `LEM_TASK`, the current carrier's session lines (`names`) and the transcript's launch and
-marks (`model/owner/placed.py`). A cleared variable or deleted task folder must not free a
-session to prove another task's act. A name older than this use of the slug belongs to the old
-task. A brainstorm companion proves only its own acts (`word_companion.py`).
+A session holds the task `LEM_TASK` names, each task its carrier's session lines name (`names`)
+and each its transcript's launch and marks name (`model/owner/placed.py`), so that no cleared
+variable or deleted task folder frees it to prove another task's act. A name older than this use
+of the slug holds the old task. A brainstorm's companion proves its own acts alone.
 
-Check the act's moment. Only a first start marked before any prompt as holding no task gives
-standing word for a merge. An unmarked session with no task needs an Inbox reply for it and
-cannot prove an act that requires the task's session.
+Each act takes its moment. A session with no task proves no act that needs the task's session
+(`Act.held`), and a merge as his standing word only when Lem marked it at its first start, before
+any prompt, as one with no task; else only his Inbox reply proves the merge.
 """
 
 from typing import TYPE_CHECKING
