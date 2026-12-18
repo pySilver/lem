@@ -43,6 +43,7 @@ from lem.addons.proposals import (
     told_sends,
 )
 from lem.addons.proposals.review_again import came_back_of
+from lem.addons.proposals.review_answers import Answers, answers_of
 from lem.addons.proposals.review_place import Place, of_repository, pairs_of
 from lem.records.base import Frozen
 from lem.store import reviewer_items
@@ -89,6 +90,9 @@ class Reviewed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     counts: tuple[str, ...]
     picks: tuple[review_picks.Took, ...] = ()
     not_taken: tuple[review_picks.NotTaken, ...] = ()
+    # Each saved answer of the current review, whoever saved it (the board's look too), which
+    # the session that waits for the owner's reply says in the review's thread.
+    answers: Answers = msgspec.field(default_factory=Answers)
 
 
 def due_of(
@@ -202,7 +206,10 @@ def reviewed(
     taken = picks_of(state, inbox, today)
     with reviewer_items.held(state):
         found = chosen_of(state, checkout, today)
-    return msgspec.structs.replace(found, picks=taken.picks, not_taken=taken.not_taken)
+        answers = answers_of(state, found.current)
+    return msgspec.structs.replace(
+        found, picks=taken.picks, not_taken=taken.not_taken, answers=answers
+    )
 
 
 def chosen_of(state: Path, checkout: Path, today: dt.date) -> Reviewed:

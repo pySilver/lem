@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.proposals import review_due, review_picks, review_sent
+from lem.addons.proposals import review_answers, review_due, review_picks, review_sent
 from lem.addons.proposals.review_place import of_home
 from lem.addons.scan import claims, home_choice, home_findings, picks
 from lem.records.base import Frozen
@@ -78,6 +78,11 @@ class Reviewed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     unread: tuple[Unread, ...]
     picks: tuple[review_picks.Took, ...] = ()
     not_taken: tuple[review_picks.NotTaken, ...] = ()
+    # Each saved answer of the current review, whoever saved it (the board's look too), which
+    # the session that waits for the owner's reply says in the review's thread.
+    answers: review_answers.Answers = msgspec.field(
+        default_factory=review_answers.Answers
+    )
 
 
 def text_of(one: home_findings.Open) -> Text:
@@ -119,4 +124,7 @@ def reviewed(
     taken = picks.picks_of(home, inbox, today)
     with reviewer_items.held(home):
         found = chosen_of(home, today)
-    return msgspec.structs.replace(found, picks=taken.picks, not_taken=taken.not_taken)
+        answers = review_answers.answers_of(home, found.current)
+    return msgspec.structs.replace(
+        found, picks=taken.picks, not_taken=taken.not_taken, answers=answers
+    )

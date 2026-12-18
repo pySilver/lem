@@ -10,8 +10,9 @@ findings, each with its label `NAME in REPOSITORY`, its repository's name and ch
 texts (written into `review/sent.json` of Lem's home folder as `chosen`, its number in
 `result.entry`), `withdraw` or `nothing` (`addons/scan/home_due.py`); in `result.unread` each
 checkout of the list that did not read, with why; and in `result.picks` and `result.not_taken`
-each pick its read saved and each answer it saved as not taken, with why. The scan's agent acts
-on the word with `lem scan tell`.
+each pick its read saved and each answer it saved as not taken, with why; in `result.answers`
+each saved answer of the current review, whoever saved it. The scan's agent acts on the word with
+`lem scan tell`.
 """
 
 from typing import TYPE_CHECKING
