@@ -130,8 +130,9 @@ page"), which `lem ask put` checks before it sends anything:
 - each way an option, `- [ ] NAME — pro: ...; cost: ...`, with your pick first, as every
   question of Lem puts its guess first, then `Recommended: NAME` and `Why: ...`, its reason.
 
-The block holds 120 words at most outside a fold, so keep its story and each option's line short:
-the detail is in the folds.
+The block holds 120 words at most outside a fold (an unmeasured estimate, criterion 8 of
+visual-pages-for-criteria-and-questions, 2026-12-11; `lem ask put` refuses a longer one), so keep
+its story and each option's line short: the detail is in the folds.
 
 He picks one, joins two, or refuses all of them. When your take of his reply says "answered
 before", the task's session took it first: go on with the answer on record. After a refusal, ask what is wrong with all of
