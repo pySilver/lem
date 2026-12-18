@@ -101,9 +101,10 @@ def every(record: Record) -> Iterator[tuple[Key, Mark]]:
 
 
 def ran_again(journal: tuple[Entry, ...]) -> frozenset[int]:
-    """Locate checks that ran again after a run that did not fail in the same landing round. Show
-    the intervening repair review or, with none, the next step (`checks_next.line`). A repair in
-    preparation writes no `LandAgain` (`model/landing/begin.py`).
+    """The places of each run of the checks that did not fail and that another run followed in
+    the same landing round, and of each review round between the two: the cause. With no review
+    between, the run's line says why (`checks_next.line`). A repair in preparation writes no
+    `LandAgain` (`model/landing/begin.py`).
     """
     spans = again_spans(journal)
     runs = frozenset(start for start, _ in spans)

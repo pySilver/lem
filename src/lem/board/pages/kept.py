@@ -1,5 +1,6 @@
 """Keep one board per workspace for pages and their streams (`observations.py`). Each tick reads
-watched stamps, the results of acts, waits for an open and missed forge looks. Read local tips
+watched stamps, the results of acts, the files of the lines of an open that wait (`heard.py`)
+and `forge.json` for missed forge looks. Read local tips
 and the remote refs the settings need together.
 
 Read changed task records and settings only when their inputs move (`settings/views_kept.py`).
@@ -25,7 +26,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.settings.load import Loaded
 
-# Seconds between reads of sessions and merge bases, a guess within the 5 s limit.
+# Seconds between reads of sessions and merge bases: a guess, so that a change shows on the
+# board within 5 s.
 REFRESH_SECONDS = 2.0
 
 # The tips a task's branch facts were read at: its own, the base's, and the base's name.

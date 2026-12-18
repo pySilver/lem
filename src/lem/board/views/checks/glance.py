@@ -183,9 +183,9 @@ def merges_step(actor: str) -> Step:
 
 
 def actor_of(seen: Seen, proposed: Proposed) -> str:
-    """Name the owner when the merge waits for him, his approval stands or his word holds it. For a
-    merge in GitHub's queue show who asked for it (`reconcile_queue.requester`). Otherwise name
-    who acts on the proposal.
+    """Name the owner when the merge waits for him. Else, for a merge in GitHub's queue, name who
+    asked for it (`reconcile_queue.requester`). Else name the owner while his approval stands or
+    his word holds the merge, and otherwise who acts on the proposal.
     """
     look = seen.merge_look()
     landing = seen.record.landing

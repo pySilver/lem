@@ -30,7 +30,8 @@ if TYPE_CHECKING:
 
     from lem.store.places import Workspace
 
-# Seconds between reads of workspace files and branch tips, a guess within the 5 s limit.
+# Seconds between reads of workspace files and branch tips: a guess, so that a change shows on
+# the board within 5 s.
 TICK_SECONDS = 1.0
 NAME = "the watch of the boards"
 
