@@ -1,19 +1,10 @@
-"""The rows of a task's explainer pages (criteria 7 and 10 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): every explainer page of the task's
-`explainer/` folder, newest first, each with its title and what it is for, and the address of its
-view over the whole board (`board/explainer_page.py`).
+"""List approval pages (`KIND-N.html`) and merge pages (`TIP/explainer.html`) newest first for
+Overview. Give each its title or file name, purpose and board address. Other files stay on
+Artifacts.
 
-A page is an approval's `KIND-N.html` (`model/task/explainers.py`) or a merge's
-`TIP/explainer.html`, the form of Lem 0.4.26 too; any other file of the folder is no explainer,
-and the tab Artifacts still lists it. A page's title is its `<title>` (`explainer_titles.py`),
-else its name.
-
-The Overview takes the rows of `placed_of`
-(`docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`, criterion 5): each at the time it
-was made, which a merge page's record says (`explainer.json` beside it,
-`records/landing/explainer.py:Page.at`), else at its file's time, since a later write (the quiz of
-`model/landing/read_questions.py`) moves the file's time and not the page's; and a merge page with
-its commit and its round. `current_explainer.py` picks the one it shows.
+Use the merge record's time when present (`explainer.json`), else the file's. A later quiz
+changes the file's time without making a new page. Keep the commit and round for
+`current_explainer.py`.
 """
 
 from dataclasses import dataclass

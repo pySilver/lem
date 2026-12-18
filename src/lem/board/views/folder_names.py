@@ -1,20 +1,11 @@
-"""The names of the files of a task's folder, as the panel of the task a page opens lists them,
-with the stamp of each folder they were listed from (`previews.py`, and `pages/stamps.py`, which
-stamps the open task by `previews.watched`).
+"""List names for the open task's panel and keep the stamp of each folder (`pages/stamps.py`). The
+measured panel held 3,407 files in 266 folders (`find -type f`, `find -type d`, 2026-12-12). A
+changed name moves the folder's time and a new folder gets a new inode. List again only when a
+stamp moves or the last read failed. Stamp individual files only where the panel reads their
+text or facts (`previews.wanted_of`).
 
-The panel shows which files the folder holds: their count on the tab Artifacts, the list of all
-of them, and each link to a file the folder holds. A file made, removed or renamed in a folder
-moves that folder's modification time, and a folder made again is a new inode, so the stamps of
-the folders prove the names unchanged: a folder is listed again only when its stamp moved, and
-the walk reads no file's own facts. A folder that does not list is kept by nothing, and listed
-again at the next walk. The files whose text or facts the panel reads are stamped one by one
-(`previews.wanted_of`).
-
-The walk takes the paths `folder.py` takes for a task's documents: none in a folder below the
-task's that holds `.git`, a copy of a repository an agent cloned there; no link to a folder
-followed; and not the task's own record, lock and acts. The panel of
-`codex-can-drive-a-task-twin` in the measuring world of task lighter-board-server holds 3,407
-files in 266 folders (`find -type f`, `find -type d`, 2026-12-12).
+Follow `folder.py`: skip nested repositories, never follow folder links and leave out the task's
+own record, lock and acts.
 """
 
 import contextlib

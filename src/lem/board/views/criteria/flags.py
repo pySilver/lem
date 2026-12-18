@@ -1,10 +1,10 @@
 """The exceptions in view on the overview of the tab Criteria and decisions (`glance.py`): the
 breaker that waits for the owner, each change of an approved criterion he did not take over, and
-each important decision (`says.py`, `importance`) with its reason in a few words, as `Decision 6:
-makes the pull request not green`. A breaker and a decision carry a link that opens their row
-(`breaker-N`, `dec-N`) through `tools/board-kit/controllers/panel.js`, which opens only the named
-`<details>`: no row opens by itself (decision 8 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, by the personas)."""
+each important decision (`says.py`, `importance`) with its reason in a few words, as `Decision
+N: makes the pull request not green`. A breaker and a decision carry a link that opens their row
+(`breaker-N`, `dec-N`) through `tools/board-kit/controllers/panel.js`, which opens only the
+named `<details>`: no row opens by itself.
+"""
 
 from typing import TYPE_CHECKING
 
@@ -28,7 +28,7 @@ YOU: Look = "you"
 
 
 def whom(change: CriterionChanged) -> str:
-    """Who changed a criterion, in a few words: `by the agent`, `by decision 7`."""
+    """Who changed a criterion, in a few words: `by the agent`, `by decision N`."""
     if change.decision is not None:
         return f"by decision {change.decision}"
     who = BY_WHOM[change.by or "lead"]

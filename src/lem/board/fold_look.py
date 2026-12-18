@@ -1,13 +1,11 @@
-"""The look of the folds of an explainer page in the copy the board serves (`taskfiles.raw`;
-criteria 6 and 7 of `docs/plans/2026-12-13-one-current-explainer-on-the-panel.md`, task 2 of
-`docs/plans/2026-12-14-explainer-boxes-keep-column-width.md`).
+"""The look of the folds of an explainer page in the copy the board serves (`taskfiles.raw`).
 
 The board's stylesheet cannot reach the page, whose frame is sandboxed and of another origin, so
 the look of the folds (`model/task/explainer_look.py`: the folds in the story's column, the
-text's whole height, a Copy button) has to be in the page. A page that Lem stores carries it in a
-block of its own right after the fold's end marker, and the board serves that page as stored, so
-the look comes once. A page stored before that block existed has a fold with a text field and no
-block: the board adds the block where `explainer_fold.folded` writes it now, so the old page
+text's whole height, a Copy button) has to be in the page. A page that Lem stores carries it in
+a block of its own right after the fold's end marker, and the board serves that page as stored,
+so the look comes once. A page stored before that block existed has a fold with a text field and
+no block: the board adds the block where `explainer_fold.folded` writes it now, so the old page
 shows the same look and the same Copy button.
 
 Only the response changes: the stored file keeps its bytes, which the readers of the fold read

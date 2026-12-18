@@ -1,12 +1,10 @@
 """`POST /HOST/WORKSPACE/lines/SESSION/session`: the owner's click on the row of a line of an open
-that waits for him, which brings up the session that asks it
-(`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 3; the line's record is
-`store/open_lines.py`).
+that waits for him, which brings up the session that asks it (`store/open_lines.py`).
 
 The session carries no task, so the act is not the task's (`session.py`): it finds the session
-among the lines of the workspace (`jump.lined`), not in the task records, selects it in agterm in
-whichever window of this Mac holds it (`Terminal.select`), opens nothing and writes no journal.
-Through the tailnet door there is no jump, as the phone is not this Mac (`jump.DOOR`).
+among the lines of the workspace (`jump.lined`), not in the task records, selects it in agterm
+in whichever window of this Mac holds it (`Terminal.select`), opens nothing and writes no
+journal. Through the tailnet door there is no jump, as the phone is not this Mac (`jump.DOOR`).
 
 The answer is the board's jump answer, `{"done": true, "said": ...}` or `{"done": false, "said":
 ...}`, which the page shows beside what was clicked.

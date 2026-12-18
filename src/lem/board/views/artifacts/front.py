@@ -1,20 +1,10 @@
-"""The map of the tab Artifacts: the few files of a task a person reads, in this order, each only
-when the task has it (`docs/plans/2026-12-13-artifacts-shows-one-map.md`, criterion 1):
+"""Put the files a person reads first on Artifacts: the request, criteria or worktree plan, report,
+proof pictures, pull request text and merge review, as available. Use the same pairs as Overview
+(`model/task/media.py`), before first and numbers in numeric order. Hang related files on their
+rows and fold the rest under All files.
 
-- `task.md`, the request;
-- `criteria.md`, else the task's plan while its worktree holds it (`listing.plan_of`);
-- `report.md`;
-- the proof pictures: each before and after picture of `media/` that a pair with an after holds
-  (`model/task/media.py`, `shown_pairs`), the pictures the Overview shows and the retention of a
-  landed task keeps, by their name with its numbers as numbers, the before first;
-- the pull request text the record names (`landing.proposed.text`), which the retention of a
-  landed task cuts;
-- `merge-review.md`.
-
-A record or a picture that hangs on a file of the map is on that file's row, and every other
-file of the task is in the fold "All files" (`tab.py`). With no file named in its address, the
-tab shows beside the map the first of the merge review, the report and the request that the task
-has (`opening`); a phone opens on the map alone.
+With no file in the address open the merge review, else the report, else the request. A phone
+opens on the map alone.
 """
 
 from typing import TYPE_CHECKING

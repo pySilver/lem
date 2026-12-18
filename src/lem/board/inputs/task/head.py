@@ -28,12 +28,9 @@ class KeyLine(Input, frozen=True, kw_only=True):
 
 
 class Fact(Input, frozen=True, kw_only=True):
-    """A fact of the header (Type, Careful, Waits for, Parked, Branch, Pull request, Session, In
-    this state) or of the merge step: its key and term, its word in bold, its text, whether the
-    text is a name in monospace, whether it is the owner's (his look), its hover, its link, its
-    time, the line under it, the words a button copies, and its note: a long line that stands
-    under all the facts, across their width, so that it grows no row of them. The note is
-    plain text, as a review writes its careful reason: a path's underscores show as written."""
+    """One fact of the header or merge step with its text, link, time and words to copy. Put a long
+    note across the full width to spare the other rows. Plain text keeps underscores in paths.
+    """
 
     key: Plain
     term: Plain

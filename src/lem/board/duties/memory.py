@@ -1,24 +1,10 @@
-"""What the board server keeps of each workspace between two ticks of its duties, in memory
-only: the files hold the truth, and a server that starts again starts with none of this.
+"""Keep each workspace's duty state between ticks. The files hold the truth across restarts.
+Remember parsed tasks, active merges, cleanups and front runs, last looks, failures and retry
+times, and which problems and tracebacks the server already showed.
 
-For each workspace: when it last looked at the forge and pruned, every task's record as its
-duties last parsed it (`survey.Parsed`), each bookkeeping of a pull
-request the forge ended that ran, each duty that failed with when (it waits RETRY before its next
-try), the merges and the cleanups this server runs (and the last failure of each cleanup, said
-once), the runs at the front of the merge line it started (`front.py`) with when, the line of
-each merge's end, the problems its board shows (`serve.Workspace.forge`, `failed`, `pruned` and
-`session_problem` on `main`), why the last try at each pull request's text that waits failed
-(`text.py`), and when the traceback of each fault of a duty last went to the server's log.
-Beside them, the problem of each loop of the server's life whose last step failed, which every
-board shows.
-
-The gate of the server's merges (`Gate`, the plan fresh-lem-after-each-merge, task 4): one lock
-over every workspace, which a merge's start and the server's stop route (`own.stop`) both take,
-so that no merge starts between the stop route's look at the merges and the stop. While a merge
-of the server runs, the stop route refuses the stop; once it accepts one, no merge starts. While
-the server's install is not the one the switch of Lem's home folder names (`install.unnamed`,
-asked once at the server's start and at each look of `handover.py`), no merge starts either: such
-a server hands its board over and runs no merge meanwhile.
+One `Gate` covers every workspace. A merge start and `own.stop` take the same lock so no merge
+slips between the check and the stop. A running merge bars a stop. An accepted stop bars new
+merges, as does an install that must hand the board over (`install.unnamed`, `handover.py`).
 """
 
 import threading
@@ -34,7 +20,7 @@ if TYPE_CHECKING:
 
     from lem.app.owner.forge import Look
 
-# How long a duty that failed waits before its next try. A guess (2026-11-21): long beside a
+# How long a duty that failed waits before its next try. A guess: long beside a
 # tick, so a call to agterm that is refused or gets no answer for some minutes does not run a
 # command every tick, and short beside the owner's day. The board names a failed start when
 # the task is queued, or shows a "no session" row for a task that needs its session.

@@ -138,13 +138,10 @@ def with_files(found: Snapshot, loaded: Loaded, read: Survey) -> Snapshot:
 
 
 def tips_of(here: Here, base: str | None) -> Tipped:
-    """Every local branch's tip by its name, and by its full ref origin's copy of each branch
-    the settings read (`settings/base.py`): origin's default branch and the base `base` that
-    its file names. All in one read, kept while the ref files stay (`ref_files.py`), which the
-    settings' keeper takes too (`settings/views_kept.py`); none, and why, when git did not
-    say. Origin's copies are there so that a commit of the team's file that a fetch brings to
-    origin's copy alone moves the board's version, as it moves the settings the board reads
-    (`base_copy.newest`)."""
+    """Read local tips and the remote refs the settings use together. Keep them while the ref files
+    stay (`ref_files.py`). Include origin's copies so a fetch of the team's file alone moves the
+    board version with the settings (`base_copy.newest`). Give the reason if git fails.
+    """
     checkout = here.where.checkout
     try:
         found = ref_files.REFS.tips(here.ports.git, checkout)

@@ -1,23 +1,14 @@
-"""The update of Lem from the board, the board's second act, on the owner's confirm
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, task 3; criteria 2,
-3, 5, 7, 8 and 11). Its addresses are this board's own: no route of a joined board's name passes
-them on (`addons/peers/routes.py` relays only a read, and only under a joined board's name), so a
-page updates the Mac whose board serves it.
+"""Update the Mac that serves this board on the owner's confirm. Joined routes relay reads only
+(`addons/peers/routes.py`).
 
-- `GET /api/update`: the body of the update's overlay (`templates/update_body.html`), from what the
-  update offers this Mac now (`app/update/offer.py`). It asks GitHub nothing; it reads the
-  installs, which runs Codex's lists, so only a click on Update asks for it. It installs nothing.
-- `POST /api/update`, with `{"to": NUMBER, "plan": DIGEST}`: the confirm. It is refused, as the
-  session act is, unless it comes from the board's own page on this Mac or through the door
-  (`listener.act_refusal`); else it starts `lem update --to NUMBER --plan DIGEST --yes`
-  (`update_start.py`) and answers `{"attempt": ID}`, the run it started or the one that holds
-  the lock. A start that failed, or said no first line in time, answers `{"said": WHY}`.
-- `GET /api/update/state`: the record of the last update (`update.json`, null with none), the
-  release of the Lem that serves this board, the merges it runs in every workspace (the set its
-  hand-over waits for, `handover.py`), whether the update's step of Lem's app ended done, after
-  which the board restarts on the new release, and, once the update ended, whether the sidebar's
-  notice rests on the installs after it (`release_look.Looker.caught_up`, which reads them again
-  when it does not), so that the page the overlay reloads shows the notice of those installs.
+Read the local offer only on a click: listing installs runs Codex. Accept a confirm only from
+the board's own page or through its door (`listener.act_refusal`). Give `update_start.py` the
+release and digest shown, and return the attempt that started or holds the lock, or why the
+start failed.
+
+The state read gives the last attempt, this server's release and the merges its hand-over waits
+for. Tell the overlay when the app step ended and when the sidebar knows the installs after the
+update (`release_look.Looker.caught_up`), so a reload shows the right notice.
 """
 
 from http import HTTPStatus

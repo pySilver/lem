@@ -1,16 +1,16 @@
-"""A duty of the board server: the look at the forge, and the bookkeeping of each pull request
-the forge calls merged or closed (`serve.forge_once` on `main`).
+"""A duty of the board server: the look at the forge, and the bookkeeping of each pull request the
+forge calls merged or closed (`serve.forge_once` on `main`).
 
 For a pull request merged or closed on the forge the server runs what `lem land merged` runs
 (`app/landing/merged.py`): a merge is written down and the task lands, a close drops it and the
 branch keeps its commits. It also looks at the pull request on record of a task in a new round
 (`landing`), and books only its merge on GitHub: a close or a queue there is the round's own.
 Never for a task whose merge this server runs, when the look begins or when its pull request's
-turn comes: the merge's own step records the landing. A bookkeeping that
-fails is the board's problem and is tried again after `memory.RETRY`; one that ran is not run
-again for that pull request. Each pull request is looked at for its own task: a record that
-does not read keeps what the board knew of it, its last look and its problem, and stops no
-other (decision 30); the workspace page names it.
+turn comes: the merge's own step records the landing. A bookkeeping that fails is the board's
+problem and is tried again after `memory.RETRY`; one that ran is not run again for that pull
+request. Each pull request is looked at for its own task: a record that does not read keeps what
+the board knew of it, its last look and its problem, and stops no other; the workspace page
+names it.
 """
 
 from typing import TYPE_CHECKING

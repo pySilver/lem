@@ -1,19 +1,11 @@
-"""The backlog as the board server keeps it between its pages: its items read again only when a
-file their read reads moved, the items of the backlog folder and each file an item's `where`
-names (`read.py`). A page's read of the whole backlog took 9.7 ms of a panel's 113 ms on the
-owner's board (measured 2026-12-01); a page with nothing moved takes a `stat` of each of those
-files.
+"""Keep backlog items between pages until an item or a file its `where` names moves (`read.py`).
+Reading the whole backlog took 9.7 ms of a panel's 113 ms on the owner's board (measured
+2026-12-01).
 
-Each stamp is read before the items it stands for, so a write between the two leaves the kept
-stamp older than the items, and the next page reads them again. The files an item names come
-from the items kept before, so a read that names others keeps a stamp that the next page finds
-moved, and that page reads the items once more.
-
-A file's stamp is its device, inode, size, change time and modification time. It cannot see a
-write that keeps all five: on a file system whose times are coarser than two writes, the second
-write of the same size within one tick of its clock. Nor does it see a link in a folder above
-an item's `where` file that changes where the path leads, while the file at both ends is the
-same or missing.
+Stamp the inputs before the read so a write between them prompts another read next page. Use the
+previous items' paths: new paths cost one more read. Device, inode, size, change time and
+modification time miss a same-size write within one coarse clock tick or a changed parent link
+that leads to the same file or to another missing path.
 """
 
 import contextlib

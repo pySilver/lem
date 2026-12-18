@@ -1,10 +1,10 @@
-"""What the owner may do with an item of the Backlog view (`board_pages.backlog_item` on
-`main`): copy the line that starts a task from it in a session, and see the task that builds
-it, beside the start line, which Lem refuses while that task holds the item (decision 7 of
-`docs/plans/2026-12-06-board-quirks-copy-mark-and-spacing.md`).
+"""What the owner may do with an item of the Backlog view (`board_pages.backlog_item` on `main`):
+copy the line that starts a task from it in a session, and see the task that builds it, beside
+the start line, which Lem refuses while that task holds the item.
 
 The start line is `/lem new` and the path as it is, whatever its characters: `lem task open`
-takes the whole ask as the item when it is the path of one (`app/tasks/named_item.py`)."""
+takes the whole ask as the item when it is the path of one (`app/tasks/named_item.py`).
+"""
 
 from typing import TYPE_CHECKING
 

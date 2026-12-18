@@ -28,13 +28,10 @@ class Silent(Input, frozen=True, kw_only=True):
 
 
 class Space(Input, frozen=True, kw_only=True):
-    """A workspace of a machine: its id, its name (`studio/shop` with two machines; none for
-    the one item of a machine that has not answered yet), its path, what it says (`2 wait for
-    you · 3 building · 1 queued · 1 in checks and review`), the line of its machine when that
-    machine does not answer, which it says in place of the counts, its hover, the address of
-    its board, whether it is this board, whether something waits there, whether its machine
-    answers, and, for another machine's workspace that answers, when that machine last
-    answered."""
+    """One workspace in the switcher, with its machine when joined. Show counts, waits and the last
+    remote answer, or the machine's problem in place of counts. Keep a row even before its first
+    answer.
+    """
 
     id: Plain
     name: Plain
@@ -74,12 +71,10 @@ class Switcher(Input, frozen=True, kw_only=True):
 
 
 class Box(Input, frozen=True, kw_only=True):
-    """A workspace on the page of every workspace: its id, its name, its path, its board's
-    address (none when its machine does not answer), whether something waits there, its chips
-    (one, with what its row of the switcher says: `2 wait for you · 3 building · 1 queued · 1
-    in checks and review`; none when its machine does not answer, whose line stands over its
-    rows), and, for another machine's workspace that answers, when that machine last
-    answered."""
+    """A row on the workspaces page with its address, wait and switcher counts. A remote row gives
+    the last answer. When its machine is silent the line above replaces the counts and the row
+    has no board link.
+    """
 
     id: Plain
     name: Plain

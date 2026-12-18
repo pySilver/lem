@@ -1,10 +1,10 @@
 """Where the owner answers his own wait (`board_model.answer_of` on `main`, its branches of the
 interview and the criteria), in its one place, as the write of its ask or its hold kept it
-(`model/asks/place_kept.py`; `docs/plans/2026-12-05-one-question-one-place.md`): in a talk, the
-task's session alone for a line or the criteria; else the task's thread in his Inbox, a talk's page
-too, where his words typed in the session are the one exception, but for a version of the mockup,
-which he answers only on its card there (`place_kept.on_card`). A word of his said after that
-write moves nothing."""
+(`model/asks/place_kept.py`): in a talk, the task's session alone for a line or the criteria;
+else the task's thread in his Inbox, a talk's page too, where his words typed in the session are
+the one exception, but for a version of the mockup, which he answers only on its card there
+(`place_kept.on_card`). A word of his said after that write moves nothing.
+"""
 
 from typing import TYPE_CHECKING
 

@@ -1,39 +1,14 @@
-"""A duty of the board server: the turn of a task queued after others, once each of them landed
-or was answered (`open … queue` and `wake … queue` of `serve.duties` on `main`), and while no
-run waits in the machine's load line, the line of the runs that wait for their turn and a place
-(`load.line` of the gate, `app/landing/checks_gate.py`).
+"""Give a queued task its turn once its prerequisites land or get answers. A drop needs the owner's
+word unless a part replaced it or an autonomous session decides (`behind.py`). An unread record
+holds only its dependents. Take feature parts in heading order (`model/landing/order.py`).
 
-A turn, an open or a wake alike, waits while a run of any repository, a landing's checks or a
-test run, waits in that line (`checks_queue.waits`): the line is read again just before each
-turn, and a run that waits ends the tick's turns, so a run that joined during the open of one
-queued task holds the turn of the next. A run whose process ended is no entry, and a run that
-lives holds the turn; a test run that an agent started ends at its time limit of 30 minutes
-(`checks_group.LIMIT`) and frees its place, so a run that waits behind hung test runs takes a
-place and leaves the line once their limit stopped them. The read waits for `load.lock` 5
-seconds at most; then no turn comes on that tick, and the board shows the problem `queue-line`
-until a read finishes or no turn is owed. A failed open or wake shows its cause on the board
-until the task gets its turn or no longer waits for it. A turn waits the same way, with no board
-problem, while the record of the wait for the plan limit lists a pane (`limit_hold.holds`).
+Check the machine's load line before each turn. A live run waiting in any repository stops
+further turns this tick. Show a failed read as `queue-line`. The plan limit holds turns quietly.
+Wait for a list of live sessions before waking one or opening another.
 
-The queued task gets one wake for its wait: its live session (the one its ask was typed in,
-which the owner may keep selected, so that its close never comes) gets the line, and with none
-alive a session opens. A wait begins when the task became queued (`Task.since`), so a task
-queued again behind another task waits anew. Only a `queue` wake or open since then is its
-turn: a feature's `sync` wakes while it waits (`sync.py`) never stand for its end. Nothing
-happens while the terminal cannot say which sessions live. A `queue` wake that a close of the
-woken session follows is no turn: the owner's own session of a here shape, woken in the seconds
-before the close that lets it go, carries the task no more (`log.carrier`), and the next tick
-opens a session. A dropped prerequisite waits for the owner's word unless another part took its
-place, or the task runs without the owner and its session decides (`behind.py`). A record that
-does not read holds only the turn of a task queued after it; the workspace page names it
-(decision 30).
-
-Which queued task's turn came, and the order of the owed turns of a look, the order rule decides
-(`model/landing/order.py`): the order of the task folders, by slug, but the owed parts of one
-feature, which take the places of that feature's owed parts in the order of its part headings.
-So when one landing frees two parts, the part whose heading comes first gets its turn first, and
-a run that waits in the load line holds the turn of the second. This duty keeps the wakes, the
-read of the load line and the board's problems.
+Count only a `queue` wake or open since `Task.since`. A feature sync cannot end the wait. If the
+woken session closes and gives up the task, open one next tick. Keep a failure visible while the
+turn is due.
 """
 
 from typing import TYPE_CHECKING

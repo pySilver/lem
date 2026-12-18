@@ -1,14 +1,13 @@
 """The lines of an open that wait, as the board server keeps them from one tick to the next
-(`docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 3; the record is
-`records/open_lines.py`, the look `app/owner/line_looks.py`).
+(`records/open_lines.py`, `app/owner/line_looks.py`).
 
 The files of `lines/` are read at every tick, as the records are, so that a file an open removed
-takes its row off at the next tick. The read of every window that says which lines show (`Heard`)
-is made with the terminal's other live facts (`snapshot.capture`, once in `kept.REFRESH_SECONDS`)
-and only while a line is on record; between two such reads the lines are judged by the read kept
-(`snapshot.with_files`). A line written after that read is of a session not yet read: it shows,
-named as its record keeps it, until the next read judges it, as a line shows when agterm gives no
-list (decision 10). A workspace of example tasks has no line.
+takes its row off at the next tick. The read of every window that says which lines show
+(`Heard`) is made with the terminal's other live facts (`snapshot.capture`, once in
+`kept.REFRESH_SECONDS`) and only while a line is on record; between two such reads the lines are
+judged by the read kept (`snapshot.with_files`). A line written after that read is of a session
+not yet read: it shows, named as its record keeps it, until the next read judges it, as a line
+shows when agterm gives no list. A workspace of example tasks has no line.
 """
 
 from dataclasses import dataclass

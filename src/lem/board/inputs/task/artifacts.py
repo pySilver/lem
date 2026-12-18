@@ -79,12 +79,9 @@ class Shown(Input, frozen=True, kw_only=True):
 
 
 class Artifacts(Input, frozen=True, kw_only=True):
-    """The tab: the map's files (`front`), or the line in their place (`Nothing to read yet`);
-    the fold "All files" with the count of its files and whether it is open, its sections and
-    its working files with their count; the line under the map (`9 documents, read 16:00`); the
-    file shown or the words in its place; whether a file is chosen in the address, and whether
-    it is an HTML page the whole width shows; and the address of the link "The files" over a
-    file shown, back to the map."""
+    """The Artifacts map, its counts and All files fold, and the chosen file or the words in its
+    place. Keep the link back to the map when an HTML page takes the full width.
+    """
 
     front: tuple[Doc, ...] = ()
     nothing: Plain | None = None

@@ -1,21 +1,11 @@
-"""The overview that opens the tab Checks and review (criteria 1 and 2 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`), made from the task's record when the
-board draws the page, in this order:
+"""Open Checks and review with the newest result, commit and duration. Use
+`model/landing/checks_result.py` so the tab, tag and stat agree.
 
-1. the verdict: the result of the newest run of the checks, its commit and its length (`The checks
-   passed on d43245714 in 233 s`), by the one rule of `model/landing/checks_result.py`, so that the
-   tab, the checks' tag and the Checks stat cannot disagree on green;
-2. the strip: the checks, the newest round of the review with its verdict and what it covered,
-   and who merged the change or who merges it: the owner once the merge waits for him (a merge
-   review that calls him, a refusal by GitHub or by Lem's rules; `model/owner/merging.py`),
-   while his approval stands or a reason of his holds the merge; who asked for a merge that
-   GitHub's queue holds; else who acts on the proposal; while the owner's repair at the merge call
-   of the proposed tip runs, that nobody merges it, and that a builder makes his repair or that it
-   waits for what it should change (`repair_step`);
-3. the exceptions in view: a refused run's reason, each command that did not pass, a stop before
-   the first command, a must-fix of the newest round, and a proposal that is not green with its
-   reasons;
-4. the fold: every round of the review and the proposal."""
+Show the checks, newest review and who merges. During an owner's repair show the builder or the
+wait for his words instead (`repair_step`). Keep refusals, failed commands, early stops, open
+must-fix and reasons the proposal is not green in view. Fold all rounds and the proposal
+underneath.
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -61,9 +51,7 @@ MERGES = MappingProxyType(
 FOLD = "Every round of the review, and the proposal"
 # The icon of the merge's step.
 MERGE_ICON = "code-pull-request"
-# The step of the merge while the owner's repair at the merge call of the proposed tip runs
-# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3), and what
-# it waits for: its builder, or his words of what to repair.
+# What the merge waits for during the owner's repair: the builder or his words.
 REPAIRING = "Nothing merges it while your repair runs"
 REPAIRS = "a builder makes your repair, then one review round reads it"
 ASKS = "your repair waits for what it should change, in the task's thread"
@@ -195,12 +183,10 @@ def merges_step(actor: str) -> Step:
 
 
 def actor_of(seen: Seen, proposed: Proposed) -> str:
-    """Who merges the proposed change now, by the merge's own facts: the owner while the merge
-    waits for him (`merging.merge_wait`), such as after a merge review that calls him; who asked
-    for a merge that GitHub's queue holds (`reconcile_queue.requester`); the owner while his
-    approval stands (`merge_approval.stands`), which the board's server merges in his name, or
-    while a reason of his holds the merge (`merging.owner_reason`), such as his word that he
-    reviews it; else who acts on the proposal."""
+    """Name the owner when the merge waits for him, his approval stands or his word holds it. For a
+    merge in GitHub's queue show who asked for it (`reconcile_queue.requester`). Otherwise name
+    who acts on the proposal.
+    """
     look = seen.merge_look()
     landing = seen.record.landing
     if merging.merge_wait(look) == merging.OWNER:

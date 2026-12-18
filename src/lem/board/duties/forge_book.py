@@ -4,7 +4,7 @@ While the hold of a release keeps a task (`model/landing/waits_for.py`; the edit
 after GitHub's merge found the merge's lines alone over GitHub's limit), `lem land merged` waits
 on it, and each retry fails at its own pace: the hold is the owner's one row of it, so the
 problem names no such task. A newer Lem lifts the hold at the read of the record, and the next
-retry is the step again (`docs/plans/2026-12-11-owner-refusals-hold-the-task.md`, task 2).
+retry is the step again.
 """
 
 from typing import TYPE_CHECKING

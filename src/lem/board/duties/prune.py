@@ -17,7 +17,7 @@ from lem.store.retention import said
 if TYPE_CHECKING:
     from lem.board.duties.context import Duty
 
-# How often the server keeps one workspace's state folder. A guess (2026-11-21): the number it
+# How often the server keeps one workspace's state folder. A guess: the number it
 # keeps is in days, so an hour late costs nothing, and a run reads the tasks' records and walks
 # the ended tasks' folders, which is quick beside an hour. The cut of a young ended task waits
 # for an hour of quiet (`app/retention/run.py`, QUIET), so it comes one to two hours after it.

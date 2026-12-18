@@ -1,19 +1,11 @@
-"""The parts of a board page that its stream pushes, and which of them changed since the draw it
-sent before (`docs/plans/2026-11-29-board-card-opens-at-once.md`, task 4).
+"""Find which `data-part` elements a board stream must push. Compare each part's HTML with its
+immediate parts replaced by their ids. A changed card then goes alone. A change of order or
+membership sends the enclosing part whole. Ignore clock text and elements Turbo keeps. A change
+outside the parts needs a page refresh.
 
-A part is an element the page marks `data-part`, by its id: a card, a column's body, its tab and
-its head, a row of "Waits for you", the open panel's frame, a version token, a row of the
-switcher, and the larger places around them. A part's own text is its HTML with each part right
-inside it as a mark of its id, so no part holds another: a card that changes sends that card
-alone, and a column's body goes only when the set or the order of its cards changed. A part that
-appears or goes changes the own text of the part around it, which then goes whole, with the parts
-inside it. The text that the browser's clock moves on (`data-ago`, `data-since`) and the elements
-a morph keeps (`data-turbo-permanent`) are no change. When the page outside every part changed,
-the tab takes the page's own refresh.
-
-No part holds a permanent element. Turbo renders a push with each permanent element it names
-swapped for a clone of the page's, and the controller on that element starts again: the stream's
-own element (`status.html`) in a part forgot the post it held at each push (2026-12-01).
+Keep permanent elements outside every part. Turbo swaps in a clone on a push and starts its
+controller again. Inside a part the stream's own element (`status.html`) lost the post it held
+at each push (2026-12-01).
 """
 
 import html

@@ -65,12 +65,9 @@ class ViewStamp(msgspec.Struct, frozen=True):
 
 
 def files(state: Path, home: Path) -> Iterable[Path]:
-    """The files shared by the pages of this workspace: each task folder's `task.json`,
-    `sessions.jsonl` and `session-acts.jsonl`, the state folder's shared files, the file of
-    each pane with a line of an open that waits, and its backlog notes, the list of
-    workspaces and the records of the look at Lem's releases and of its update, the settings'
-    inputs and the repository's backlog notes. A path whose file is
-    not there stamps as nothing."""
+    """Stamp the workspace's shared inputs: task and session records, open lines, backlog notes,
+    settings, workspace list and release and update records. A missing file has no stamp.
+    """
     yield from LISTINGS.paths(state / TASKS, task_paths)
     for name in SHARED:
         yield state / name

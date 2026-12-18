@@ -1,21 +1,14 @@
-"""The machine's list of workspaces, `workspaces.json` in Lem's home folder, and the names they
-have in the board's addresses.
+"""Keep main checkouts in arrival order in `workspaces.json` in Lem's home folder. Resolve
+worktrees first so a task registers its checkout, but skip a clone inside another checkout's
+`.lem`. `lem serve add` can add one by hand. Refuse a failed write: an unlisted workspace gets
+no server duties.
 
-The list is the main checkouts the server shows, as absolute paths in the order they came. Every
-command of `lem` run in a repository where Lem is set up puts its main checkout there first
-(`cli/listing.py`), and so do the board's commands. A main checkout with a folder named `.lem`
-among its parent folders stays off: it is a repository of its own inside another repository's
-`.lem/`, such as a clone that a session made under `.lem/state/tasks/SLUG/`, and no workspace of
-the owner's. A worktree resolves to its main checkout before that check, so a task's worktree under
-`.lem/worktrees/` still puts its checkout there. `lem serve add` puts any checkout there by hand
-(`board/editing.py`). The board server takes off the list each path that is no folder at the
-start of each run of its duties (`board/duties/runner.py`), and keeps a folder with no `.lem/`;
-the next `lem` command in a checkout that comes back puts it there again. A read of the list
-writes nothing. A write that fails is a refusal: a workspace the list lacks gets no duty of the
-server, and nothing else would say so. A workspace's name is its folder's name in lower case,
-every character but a letter, a digit, `.`, `_` and `-` made `-`; two of one name are `NAME-2`,
-`NAME-3` in the order of the list, so that a name moves only when a checkout before it in the
-list leaves it.
+The server drops paths that are no longer folders but keeps folders without `.lem`. A command in
+a checkout that returns registers it again (`cli/listing.py`). A read changes nothing.
+
+Build address names from lowercase folder names, replacing characters outside letters, digits,
+dots, underscores and hyphens with hyphens. Number duplicates in list order so only an earlier
+departure can change a name.
 """
 
 import re

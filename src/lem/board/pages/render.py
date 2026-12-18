@@ -45,15 +45,10 @@ HEADERS = MappingProxyType(
 
 
 def build_of(request: Request) -> str:
-    """The install of the server that draws the page of `request`, as each asset address of
-    the page names it (`assets.html`, `head`).
-
-    A page loads its script and its styles once, and a refresh of its stream morphs the markup
-    of a later server into it. Turbo reloads the whole page only when the head's elements
-    marked `data-turbo-track="reload"` differ, so an address that names no install keeps the
-    old script under the new markup: on 2026-12-17 the Update button of 0.4.34 had no
-    controller on a page of 0.4.33, and a click did nothing. The commit moves with each build
-    of `main` at one version, the stamp with each edit of a checkout."""
+    """Name the server install in asset addresses so Turbo reloads scripts with changed markup. On
+    2026-12-17 a page of 0.4.33 showed the Update button of 0.4.34 without its controller. Use
+    the commit for builds of `main` at one version and the stamp for checkout edits.
+    """
     install: Install = request.app.state.facts.install
     made = install.commit or install.stamp
     return install.version if made is None else f"{install.version}-{made}"

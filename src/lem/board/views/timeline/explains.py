@@ -1,8 +1,7 @@
-"""Which events of a task explain its chart on Timeline (criterion 6 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`): the owner's decisions, the holds and
-their end, the changes of a criterion, the failed or refused runs of the checks and the newest
-run, each new round of the landing with its cause (the checks run again), a run that the checks
-ran again after in the same round with its cause (its own line, which says why, such as
+"""Which events of a task explain its chart on Timeline: the owner's decisions, the holds and their
+end, the changes of a criterion, the failed or refused runs of the checks and the newest run,
+each new round of the landing with its cause (the checks run again), a run that the checks ran
+again after in the same round with its cause (its own line, which says why, such as
 `model/landing/checks_next.py`: origin's base moved, so the branch goes onto it; or the round of
 the review between, whose must-fix a builder repaired), and the end of the task. Every other
 event goes in the tab's fold.
@@ -12,7 +11,8 @@ shows. This module reads the task's journal beside them and marks each row they 
 its moment and its words, so that Timeline splits the feed's whole list, before any cut. A
 command's row gets its run's facts too: its result, its run's start (`checks_result.ended`, the
 start of the run's `checks` span) and its last line; a refused run's end its reason; a new round
-the line of the move it made, which says why the checks run again."""
+the line of the move it made, which says why the checks run again.
+"""
 
 from collections import defaultdict, deque
 from itertools import pairwise
@@ -101,13 +101,10 @@ def every(record: Record) -> Iterator[tuple[Key, Mark]]:
 
 
 def ran_again(journal: tuple[Entry, ...]) -> frozenset[int]:
-    """The places of the runs of the checks that did not fail and that another run followed in
-    the same round, with no new round of the landing (`LandAgain`) between them, and of each
-    round of the review between such a run and the next: the cause. A run's line says why the
-    checks ran again when nothing came between, as the step due after it (`checks_next.line`),
-    such as origin's base that moved under it; a round of the review between them is the review
-    whose must-fix a builder repaired before the checks ran again, which in the preparing phase
-    writes no `LandAgain` (`model/landing/begin.py`, `begun`)."""
+    """Locate checks that ran again after a run that did not fail in the same landing round. Show
+    the intervening repair review or, with none, the next step (`checks_next.line`). A repair in
+    preparation writes no `LandAgain` (`model/landing/begin.py`).
+    """
     spans = again_spans(journal)
     runs = frozenset(start for start, _ in spans)
     return runs | frozenset(reviews_between(journal, spans))

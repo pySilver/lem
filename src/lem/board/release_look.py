@@ -1,30 +1,14 @@
-"""The board server's look at Lem's releases on GitHub, at most once an hour, and the record of
-its last answer, `release-look.json` in Lem's home folder (`docs/plans/2026-12-13-board-offers-
-the-new-release-with-its-changelog.md`, task 1; criteria 1, 9 and 10).
+"""Ask GitHub for Lem's releases in a worker at most once an hour. Count from the last ask in
+`release-look.json`, even on failure or restart. Check more often so the loop's first wait adds
+no second hour (`turns.kept_up`).
 
-A loop of the server's life steps every EVERY seconds and asks GitHub only when the record's
-`asked` is an hour old or more, or there is no record: the hour counts from the last ask, success
-or failure, across restarts of the server, so a restart neither asks again within the hour nor
-waits a second hour (`turns.kept_up` waits a whole period before each step, which an hourly
-period would add to the hour). The ask runs in the loop's worker thread, never in a page's
-request. The ask, its record and the rule of where Lem asks nothing are `app/update/look.py`,
-through which `lem update` asks at its start too; a failed ask here is one line in the server's
-log.
+The sidebar reads `HELD`: a page must not wait for Codex to list installs. Read installs one at
+a time on the first step, after an ask and at each update's start and end. Read those marks
+first so an old list cannot count for a finished update. A manual change shows at the next
+hourly ask.
 
-The sidebar's notice of a newer release (`views/frame/notices.py`) reads what the server holds,
-`HELD`, and never the installs or GitHub: a read of the installs runs Codex's lists as processes
-(`app/update/installs.py`), which no page load waits for. The installs are read again only when
-what they rest on moved: at the loop's first step, after each ask (the record's `asked`: the
-look's own once an hour, and the ask of `lem update` at its start), and at the start and the end
-of each update (the attempt and the end in `update.json`). What they rest on is read before
-them, so that facts read before an update ended are never held under its end, and one read runs
-at a time (`Held.reading`). A change of an install that no record shows, such as a plugin update
-typed by hand, reaches the notice at the next hourly ask.
-
-The update's state, which the overlay reads every 2 seconds (`acts/update.py`), reads the
-installs again once the update ended (`Looker.caught_up`), and says whether the notice rests on
-them: the overlay reloads the page only then, so that the page it reloads shows no notice of the
-release the update installed, with no wait for the loop's next step, up to EVERY seconds away.
+`Looker.caught_up` lets the overlay refresh the list after an update before it reloads the page,
+so the sidebar no longer offers the installed release.
 """
 
 import os

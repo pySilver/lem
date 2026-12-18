@@ -1,19 +1,12 @@
-"""The workspace's version and the SSE stream that sends its tab each change. The version is the
-one of the board the server keeps (`pages/observations.py`), so a poll of the stream reads memory,
-and of the open task its own files' stamps and its branch's tip (`pages/stamps.py`), while the
-watch reads the workspace.
+"""Send a tab's changes over SSE. Poll the kept board's version and the open task's stamps and tip
+(`pages/stamps.py`). With `at=` draw the tab at open and on change. Send a Turbo morph for each
+changed part (`pages/parts.py`) to spare a page fetch.
 
-A stream whose open names its tab's address (`at=`) draws that page from the kept board at the
-open, which is the first draw it sent, and at each change draws it again and sends a Turbo
-Stream `replace` with `method="morph"` for each part that changed (`pages/parts.py`), with no
-fetch of the page. The page's own `refresh` stays for a tab that may have missed a change: one
-whose open says `since=`, or names a `rendered=` token that is not the kept board's version (the
-page's token and the open panel's, which differ when a click drew the panel at a newer version
-than the cards), one whose open drew a watched file or a line of the server's memory that
-moved after the version was read (the open's draw reads them itself, so it may hold a change
-the tab's page lacks), and one whose parts do not compare. While its last draw is not settled
-so, the stream draws the page again at each poll, since that change may go again before any
-version moves. A stream with no address sends a `refresh` at each change."""
+Refresh the page if a change may be missing: a reconnect with `since=`, an older page or panel
+token, a change between stamp and draw, or parts that cannot compare. Repeat an unsettled draw
+each poll since a change can vanish before the version moves. Without an address refresh on each
+change.
+"""
 
 from functools import partial
 from typing import TYPE_CHECKING

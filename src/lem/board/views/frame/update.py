@@ -1,6 +1,5 @@
 """The body of the update's overlay, from what the update of Lem offers this Mac now
-(`app/update/offer.py`; `docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`,
-task 3, criteria 2, 3 and 11).
+(`app/update/offer.py`).
 
 The notes of each release newer than Lem's app, newest first, or, when only an install of its
 plugin is behind, one line for each such install; then the commands of the plan in their order,

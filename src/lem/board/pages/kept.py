@@ -1,19 +1,11 @@
-"""One workspace's board as the board server keeps it in memory: the records, the settings, the
-terminal's sessions, the merge bases, the tip of every local branch, the facts of each task's
-branch at its tip, and the version a page and its stream compare. `observations.py` keeps one for
-each workspace, and its watch reads it again each tick.
+"""Keep one board per workspace for pages and their streams (`observations.py`). Each tick reads
+watched stamps, the results of acts, waits for an open and missed forge looks. Read local tips
+and the remote refs the settings need together.
 
-A tick reads what is cheap every time: the stamps of the watched files (`watched.py`), the
-server's results of the owner's acts (`live.py`), every local branch's tip and origin's copy of
-each branch the settings read in one `git for-each-ref`, `forge.json` at the wall clock,
-for the pull requests a missed look starves (`missed.py`), and the files of the lines of an open
-that wait (`heard.py`). The rest is read again only when its
-inputs moved: the records whose `task.json` moved when a stamp moved; the settings when an
-input of their load moved, by the keeper the Inbox look and the merge duty share
-(`settings/views_kept.py`), with this tick's read of the tips; a task's branch facts when its
-tip or its merge base with the base moved, which one `git merge-base` reads when the base's tip
-moved; the terminal's sessions, the read of every window that judges the lines of an open
-(only while one is on record) and the merge bases once in `REFRESH_SECONDS`.
+Read changed task records and settings only when their inputs move (`settings/views_kept.py`).
+Refresh branch facts when a tip or merge base moves. Read sessions and merge bases at
+`REFRESH_SECONDS`, and check every window only while a line of an open waits. The version lets
+each stream follow these reads without repeating them.
 """
 
 from dataclasses import dataclass, field
@@ -33,8 +25,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.settings.load import Loaded
 
-# How often the terminal's sessions and the merge bases are read again, in seconds: the plan's
-# guess inside the 5 s of its criteria (docs/plans/2026-11-29-board-card-opens-at-once.md).
+# Seconds between reads of sessions and merge bases, a guess within the 5 s limit.
 REFRESH_SECONDS = 2.0
 
 # The tips a task's branch facts were read at: its own, the base's, and the base's name.

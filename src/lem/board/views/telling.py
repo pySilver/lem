@@ -42,9 +42,7 @@ BEHIND = MappingProxyType(
     }
 )
 WAITING = frozenset(("landing", "open"))
-# The card's line while the owner's repair at the merge call of the proposed tip runs
-# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3): its builder
-# works, or it waits for his words of what to repair.
+# The card says whether the owner's repair waits for his words or its builder.
 REPAIRS = "A builder makes your repair, then one review round reads it"
 ASKS = "Your repair waits for what it should change: answer in the task's thread"
 

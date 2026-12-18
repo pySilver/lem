@@ -3,10 +3,10 @@ checks' mark (`views/marks.py`): a command's result in a word, its last line in 
 commit as an overview names it.
 
 The fold of a last line holds the line as the record has it, whole: no cut, no ellipsis, and no
-markdown made of it (criterion 9 of `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`).
-The test entry's last line names each text over its soft word limit, which the owner's ruling on
-those limits needs, so the board folds it and never shortens it. The page escapes it and wraps
-it in a monospace block (`templates/task/glance.html`, `last_line`)."""
+markdown made of it. The test entry's last line names each text over its soft word limit, which
+the owner's ruling on those limits needs, so the board folds it and never shortens it. The page
+escapes it and wraps it in a monospace block (`templates/task/glance.html`, `last_line`).
+"""
 
 from typing import TYPE_CHECKING
 

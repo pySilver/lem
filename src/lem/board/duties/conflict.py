@@ -1,31 +1,13 @@
-"""A duty of the board server: the wakes a pull request owes its task's session (`wake …
-merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`).
+"""Wake a task's session once for work its pull request leaves it.
 
-- `merged`: the merge ended the task (`landed`, or `dropped` because its pull request was closed
-  on the forge), its worktree is still there, and no session of it was woken or opened since it
-  ended: one wake, so that its session cleans up; with no live session the wake opens one. A
-  task whose cleanup the server takes (`clean_taken.py`) gets no wake while that cleanup is
-  due, and after it only a session that still lives gets one, for its own part.
-- `conflict`: the forge's last look calls the pull request conflicting at the head Lem proposed
-  last, and no session was woken or opened for a conflict since that proposal, or since the
-  owner's repair of that head at the merge call ended with no commit: one wake for each head,
-  and one more after each such end, since the repair refused the round of the conflict while it
-  ran (`model/landing/start_said.py`, `repairing`); none while it runs. After another task's
-  merge, an open task with no conflict waits as it is (the owner's ruling "After a merge, Lem
-  repairs only a pull request with a conflict").
-- `refused`: a merge of the tip Lem proposed last was refused, the merge agent's, or the owner's
-  because the base moved (Lem's refusal of kind `base`), and no session was woken or opened
-  since the refusal. A refusal whose owner's approval stands is the merge duty's to wake, once
-  for each tip and base while the task holds the front of the merge line (`merge_wakes.py`), so
-  that one duty sends each wake of an approval that stands.
+After a merge or a close, wake for cleanup while the worktree remains. When the server takes
+cleanup, wake only a live session after it ends. For a conflict at the proposed head, wake once
+per proposal and again after an owner's repair ends without a commit: the repair held off the
+conflict round while it ran.
 
-A task whose authority waits in the merge line (the owner's approval that stands, or the merge
-agent's read that says merge) waits for the `conflict` wake while another task holds the front
-of the merge line (`model/landing/merge_front.py`), and gets it once it holds the front: a
-conflict round runs the checks on the new base, and that run waits its turn. The task at the
-front gets no `conflict` wake here while its next round on the moved base is the board server's
-(`front_round.claims`): the server's run meets the conflict, and the front duty wakes the session
-once for it with the same reason, head and moment, which this duty's count finds (`front.py`).
+An approved task waits its turn on a moved base. When the server owns the front round,
+`front.py` wakes for its conflict. Leave a refusal with standing approval to `merge_wakes.py`.
+Otherwise wake once after a refused agent merge or an owner's merge refused for a moved base.
 """
 
 import functools
@@ -82,13 +64,10 @@ def watcher(duty: Duty, records: tuple[Record, ...]) -> Callable[[Record], bool]
 def watched(
     record: Record, holder: Slug | None, land: Land = None, *, feature: bool = False
 ) -> bool:
-    """Whether the task is open and its session may be woken: not a task whose authority (the
-    owner's approval, or the merge agent's read that says merge) waits while another task
-    (`holder`) holds the front of the merge line, as its run on the moved base waits, and not
-    the task at the front while its next round on the moved base is the board server's
-    (`front_round.claims`, with `feature`, whether a part names that task), whose run meets
-    the conflict first and wakes the session once for it (`front.py`); `land` is who lands,
-    as the settings give it."""
+    """Wake only an open task free to take its conflict round. A task with authority waits behind
+    `holder`. At the front, let the server's own run meet the conflict and wake the session once
+    (`front_round.claims`, `front.py`).
+    """
     task = record.task
     if task.status != "open":
         return False
@@ -110,12 +89,10 @@ def ended(record: Record) -> bool:
 
 
 def cleaned(duty: Duty, record: Record, shown: Callable[[], seen.Seen]) -> None:
-    """Wake the ended task once while its worktree stays, so that its session cleans up; a
-    task whose cleanup the server takes, only after that cleanup and only in a session that
-    still lives, for its own part, and none while the cleanup is due. Its acts are read before
-    the look at the terminal (`shown`, the tick's one read), so a task whose wake is on record
-    costs no look, and once more after it, so a wake that lands during the look (an Inbox
-    reply's) still stops this one."""
+    """Wake once for cleanup while the worktree stays. After server cleanup wake only a live
+    session. Check acts before the terminal read to spare a look and again after it to catch a
+    wake that arrived meanwhile.
+    """
     slug = record.task.slug
     if clean_taken.due(duty.state, record):
         return

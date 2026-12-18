@@ -12,8 +12,9 @@ from lem.board.inputs.ways import Go
 
 
 class Reason(Input, frozen=True, kw_only=True):
-    """A reason a pull request is not green: its head (`Decision 1 was taken without the
-    owner`), what it is about, its lines under it, and the decision or breaker it names."""
+    """A reason a pull request is not green: its head, what it is about, its lines under it, and
+    the decision or breaker it names.
+    """
 
     head: Inline
     about: Inline | None = None
@@ -30,12 +31,10 @@ class Reasons(Input, frozen=True, kw_only=True):
 
 
 class Wait(Input, frozen=True, kw_only=True):
-    """One thing the owner does: its id and kind, its look and icon, its verb and the panel it
-    opens, the click of its verb that goes to the task's session (at the Mac; through the
-    tailnet door only the open of a session the task lacks), since when and what that time is,
-    the task's title and status's words, what it is about and its line, its marks (green, the
-    pull request), the reasons it is not green, where he answers, and its thread in his Inbox
-    once a message of it went there."""
+    """One thing the owner does, why it waits and where he answers. Give the panel, status, marks,
+    reasons and Inbox thread. At the Mac the verb can jump to a session. Through the door it can
+    only open one the task lacks.
+    """
 
     id: Plain
     kind: Plain
@@ -56,12 +55,10 @@ class Wait(Input, frozen=True, kw_only=True):
 
 
 class LineRow(Input, frozen=True, kw_only=True):
-    """A line of an open that waits for the owner with no task: its id and key (`SESSION.PANE`,
-    the agterm session that asks it and the pane's token), its kind (`ask`, `place` or
-    `order`), its look and icon, its request and short words (`plan-limit-chip-fits-the-card:
-    here or new?`), the line as the session asked it, since when, the session it waits in
-    (`Waits in session NAME at the Mac`), and the click that brings that session up (at the
-    Mac only; none through the tailnet door)."""
+    """A line that waits for the owner before a task opens. The session and pane token name it.
+    Keep the request, exact question and wait time. Only a click at the Mac can bring up that
+    session.
+    """
 
     id: Plain
     key: Plain

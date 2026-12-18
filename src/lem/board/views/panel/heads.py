@@ -38,9 +38,7 @@ PROPOSED = MappingProxyType(
     }
 )
 GAP = "Proposed: a builder closes the gap the merge agent named, and Lem lands it again"
-# While the owner's repair at the merge call of the proposed tip runs
-# (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, criterion 3): its builder
-# works, or it waits for his words of what to repair.
+# The owner's repair at the merge waits for his words or its builder.
 REPAIR = (
     "Proposed: a builder makes your repair, then one review round reads it, and Lem proposes "
     "it again"

@@ -1,22 +1,10 @@
-"""Which install of Lem a process runs, and whether it replaces the server that runs (the
-design's part 5, "The server's replace rule").
+"""Decide which install may replace the board server. With a switch (`lem.hooks.switch`), only the
+named install may take the board. A late start of another build cannot take it back. An unnamed
+server hands over by itself (`handover.py`).
 
-On a Mac with a switch in Lem's home folder (`lem.hooks.switch`), the switch alone decides: the
-install it names now, the build of `main` that the link `current` names or, for `release`, an
-installed app, replaces a running server of another install, and an install it does not name
-replaces none, whatever its release, so that a late `lem serve ensure` of `main` 0.4.30 does not
-take the board back from the release 0.4.29 after `lem use release` (the plan
-fresh-lem-after-each-merge, task 4, and question 2 of its plan talk). That holds against its own
-server too: a server of an install the switch does not name hands its board over by itself
-(`handover.py`), and the named install brings the new settings with it, so a stop and a start of
-one more unnamed server would buy nothing. Two installed apps that a `release` switch both names
-keep the rule below between them, so that they do not take turns.
-
-With no switch file, the rule of before. The same install, the same package folder, keeps the
-rule of the proof of concept (`serve.ensure_held`): a server whose settings differ, or whose code
-is older than the files of the folder now, is replaced. Another install replaces it only when its
-release is higher; at an equal or a lower one it leaves it, so that two installs on one home
-folder do not take turns at each start, as they did under the rule before (seen on 2026-11-25).
+Without a switch, or between two installed apps the release switch names, replace the same
+package folder's server for changed settings or newer files. Another folder wins only at a
+higher release so two installs sharing a home do not take turns (seen on 2026-11-25).
 """
 
 import os

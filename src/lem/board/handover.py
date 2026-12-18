@@ -1,24 +1,11 @@
-"""The hand-over of a board server to the install that should serve: the installed Lem after an
-update replaced the server's own install (`replaced.py`), or, on a Mac with a switch in Lem's home
-folder, the install the switch names (`install.unnamed`: the link `current` moved after a merge,
-or `lem use` changed the switch).
+"""Hand the board to the installed Lem after replacement (`replaced.py`), or to the install the
+switch names (`install.unnamed`). Check the switch before the loops start and at each look so
+even a late start of another install can run no merge.
 
-Every LOOK seconds the server looks at its install. When an update replaced it, the server's
-answer to `GET /api/server` says why. When it is replaced, or not the install the switch names,
-the server waits for its own merges to end, then starts `lem serve ensure` of the installed Lem
-once for each reason, as the serve hook does, with its output in the server's log; for a build of
-`main` that is the first installed app's `lem` on its search path, whose launcher sends it to the
-install the switch names (`replaced.successor`). That `ensure` stops this server and starts its
-own. A stop that this server refused while a merge of it started after the look (`memory.Gate`)
-is tried again at the first look after its merges end. With no installed Lem, or when that
-`ensure` leaves this server as it is for another reason, the server says why in its log and keeps
-serving what it can.
-
-The look at the start (the plan fresh-lem-after-each-merge, task 4, decision 16 of its log): the
-server asks once, as it starts and before its loops run, whether it is the install the switch
-names, and each look asks again. While it is not, the server's gate refuses every merge, so a
-server that a late `lem serve ensure` of another install started serves for a moment and runs no
-merge, and hands over at its first look.
+Wait for this server's merges, then run the installed `lem serve ensure` once per reason. Its
+launcher follows the switch. If a merge started after the look and barred the stop, try again
+after it ends (`memory.Gate`). Log the result and keep serving what still works if no successor
+takes over.
 """
 
 import os

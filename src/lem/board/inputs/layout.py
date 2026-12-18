@@ -12,16 +12,10 @@ from lem.records.base import Moment
 
 
 class Viewer(Input, frozen=True, kw_only=True):
-    """Who asks for the page: the machine and the workspace of its address and their base
-    (`/studio/shop`), the view under the panel, and the task, tab and file the address opens, and
-    whether it asks for the fold "All files" of the tab Artifacts open (`all_files`).
-    Whether the page is for a Mac with the owner's agterm (the jump to a session: this Mac, or
-    the Mac of the joined board that relays it), whether a joined board relays it, whether it
-    came straight through the tailnet door (where a click opens a session a task lacks, at the
-    Mac), whether it is the Hotwire Native app (every link a whole visit); and the cookie: the
-    folded columns, the folded sidebar and its width in pixels, the panel across the whole
-    width, its width in pixels, the task's header open, and the backlog's groups the owner
-    opened and those he folded, by their keys."""
+    """The page's address and view, the open task, tab and file, and the folds and widths the
+    cookie keeps. The Mac, relay, tailnet door and Hotwire Native app decide which session jumps
+    and visits the page can offer.
+    """
 
     host: Plain
     workspace: Plain
@@ -72,13 +66,10 @@ class Topbar(Input, frozen=True, kw_only=True):
 
 
 class Statusbar(Input, frozen=True, kw_only=True):
-    """The status bar's one live sign and the facts its stream reads in the browser: each line
-    of what is wrong (the page's look bad) and the sign's words for it (`1 file does not read`),
-    when the workspace's files were read, when the board last looked at the forge or the words
-    in place of a look (`GitHub not asked yet`), the seconds of the longest wait of the open
-    pull requests a missed look starves at that read and the hover that names them, the id
-    of the sign the stream draws, and the release of the Lem that serves the board (`0.4.25`),
-    at the footer's right end."""
+    """The live sign and the facts its stream needs: problems, last reads of the files and forge,
+    the longest wait and which pull requests missed a look. The footer names the release that
+    serves the board.
+    """
 
     problems: tuple[Plain, ...] = ()
     bad: Plain | None = None

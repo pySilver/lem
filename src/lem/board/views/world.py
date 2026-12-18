@@ -29,13 +29,10 @@ if TYPE_CHECKING:
 
 
 class Seen(base.Frozen, frozen=True, kw_only=True):
-    """A task's record and what lies beside it: Lem's acts on its sessions, the files of its
-    folder for the task the page opens (`previews.py`), the size and time of each, their text
-    and its worktree plan, the title of each of its explainer pages by its path, the newest
-    commit of its branch, the backlog items its branch adds (None when git cannot tell),
-    whether its worktree is there, its live session as the terminal shows it, the guard's
-    stop that stands over it, and the record of each merge page the Overview lists, by the
-    record's path (`explainer/TIP/explainer.json`; one that does not read is left out)."""
+    """The task record with its session, guard, branch and worktree facts. Only the open task needs
+    its files and plan (`previews.py`). Keep explainer titles and readable merge page records by
+    path. None for branch items means git could not tell.
+    """
 
     record: record.Record
     acts: tuple[Act, ...] = ()
@@ -107,19 +104,11 @@ class Ready:
 
 @dataclass(frozen=True, kw_only=True)
 class World:
-    """One workspace at the minute of a page: who asks, the clock, the version of the state
-    folder, the place, each task, whether the terminal could say which sessions live (None when
-    it could, else why not), the backlog's read, the Inbox's record, the
-    look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
-    does not read (`unread`), the failed queue starts by task, whether the tasks are
-    examples, whether it holds every task whole (`whole`), the lines of an open that wait
-    for the owner, oldest first: no task's, so no reader of a task's row (`waiting`) meets one;
-    and the newer release of Lem that the board server holds for this Mac, if any (`release`).
-
-    A world for the task frame alone (`gather.gather`, `alone`) is not whole: it holds the
-    facts beside the record of the task its viewer opens (`viewer.task`) alone, every other
-    task as its record, and no backlog. It has no slots, so that what waits for the owner is
-    read once for it (`waiting`) and a `replace` of it reads that again."""
+    """One workspace at the page's minute, with tasks, reads, problems and release notice. Keep
+    lines of an open apart from task waits. A frame alone adds details only for the open task
+    and skips the backlog. Leave room to cache `waiting` once per world so a replacement reads
+    it anew.
+    """
 
     viewer: Viewer
     clock: Clock

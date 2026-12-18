@@ -1,24 +1,13 @@
-"""A duty of the board server: the wake of a session whose hand-over after an update the wait for
-the plan limit refused, once the wait ends (the plan
-hooks-hold-after-the-keg-of-the-old-release-is-gone, decision 12; decision 12's own undo in the
-plan plan-limit-waits-and-wakes-in-place).
+"""Wake a session whose update hand-over the plan limit refused. Its last turn shows that refusal,
+so a retry for a 429 would miss it.
 
-A session whose plugin folder an update removed hands its task over with the why `update`, which
-the wait refuses; the refusal is on record in Lem's home (`store/limit_handovers.py`), and the
-session stops. Its newest turn is that refusal and no 429, so no try of the wait wakes it. Once
-the record of the wait lists no pane (`store/plan_limit.py`, which the step of the wait wrote
-before this tick's duties), each such hand-over of this workspace whose session still carries
-its task and lives gets the line `lem: SLUG update`, as mail to the pane of the session that its
-open names (`seen.side_of`), and its agent takes the steps of the hand-over again. The hand-over
-leaves the record as soon as the line went out, so it is sent once, also after the server starts
-again; a wake on record goes beside it, which the reader of a release before this one skips. A
-hand-over whose session no longer carries the task or is gone, or that a later wake or open of
-the why `update` answered, leaves the record with no line. A session lives by the program in its
-pane in any open window of this Mac's own sessions, as the wait itself looks
-(`limit_look.everywhere`, `limit_look.carries`), so a session in a second window is woken too. A
-send agterm refuses waits the retry's wait (`memory.RETRY`), with a line in the server's log.
-While the terminal cannot say which sessions live in every window, the record stays as it is,
-and the duty says so as every duty that reads the sessions does (`seen.Unlisted`).
+Once the wait lists no pane, find the live carrier in any window on this Mac
+(`limit_look.everywhere`). Send `lem: SLUG update` once, record the wake and remove the
+hand-over so a restart sends no second line. Remove stale or already answered entries without a
+wake.
+
+If agterm cannot list every window keep the record. Log a refused send and wait `memory.RETRY`
+before trying again.
 """
 
 from typing import TYPE_CHECKING

@@ -1,7 +1,8 @@
-"""The chip of a card's newest commit (decision 8 of `docs/plans/2026-11-29-board-card-opens-at-
-once.md`): the commit's first characters and how long ago it came, its subject in the chip's
-hover, on a card whose branch has a commit of its own, in Building and in Checks and review. Each
-new tip, a commit or a rebase, changes it, and the browser's clock moves its age."""
+"""The chip of a card's newest commit: the commit's first characters and how long ago it came, its
+subject in the chip's hover, on a card whose branch has a commit of its own, in Building and in
+Checks and review. Each new tip, a commit or a rebase, changes it, and the browser's clock moves
+its age.
+"""
 
 from typing import TYPE_CHECKING
 
