@@ -5,6 +5,7 @@ criterion and its test, and an open pull request gets a new round at once."""
 
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from lem.model.landing import checks, phases
@@ -70,12 +71,30 @@ def with_run(fields: Mapping[str, object], red: Red) -> Record:
     return replace(made, task=replace(made.task, criteria=criteria))
 
 
-def test_a_failed_run_on_the_checked_tip_makes_the_checks_due_and_names_criterion_2() -> (
-    None
-):
-    passed = with_run(PREPARED, run(ok=True))
-    assert checks.holds(passed, world()) == Held(why="the checks passed on this tip")
-    failed = checks.holds(with_run(PREPARED, run(ok=False)), world())
+@pytest.mark.parametrize(
+    ("tip", "chain"),
+    [
+        pytest.param(
+            TIP,
+            None,
+            id="the-checked-tip",
+        ),
+        # The review's items, committed by Lem after the checked tip, make the tip `ITEMS`: the
+        # passed checks of `TIP` cover it, so a run on it that fails undoes them too.
+        pytest.param(
+            ITEMS,
+            (TIP, ITEMS),
+            id="a-tip-that-only-adds-items",
+        ),
+    ],
+)
+def test_a_failed_run_on_the_checked_tip_makes_the_checks_due_and_names_criterion_2(
+    tip: str, chain: tuple[str, ...] | None
+) -> None:
+    now = world() if chain is None else world(tip=tip, item_chain=chain)
+    held = checks.holds(with_run(PREPARED, run(ok=True, tip=tip)), now)
+    assert held == Held(why="the checks passed on this tip")
+    failed = checks.holds(with_run(PREPARED, run(ok=False, tip=tip)), now)
     assert failed == Due(step="checks", why=f"criterion 2: `sh tests/line.sh` {FAILS}")
 
 
@@ -87,13 +106,3 @@ def test_an_open_pull_request_gets_a_new_round_when_a_run_fails_on_its_tip() -> 
         step="start",
         why=f"criterion 2: `sh tests/line.sh` {FAILS}: a new round",
     )
-
-
-def test_a_failed_run_on_a_tip_that_only_adds_items_makes_the_checks_due() -> None:
-    """The review's items, committed by Lem after the checked tip, make the tip `ITEMS`: the
-    passed checks of `TIP` cover it, so a run on it that fails undoes them too."""
-    filed = world(tip=ITEMS, item_chain=(TIP, ITEMS))
-    held = checks.holds(with_run(PREPARED, run(ok=True, tip=ITEMS)), filed)
-    assert held == Held(why="the checks passed on this tip")
-    failed = checks.holds(with_run(PREPARED, run(ok=False, tip=ITEMS)), filed)
-    assert failed == Due(step="checks", why=f"criterion 2: `sh tests/line.sh` {FAILS}")

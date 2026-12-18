@@ -4,6 +4,8 @@ or adds, and no whole slow level."""
 
 from typing import TYPE_CHECKING
 
+import pytest
+
 import levels
 from unit.core.scratch import (
     CARDS,
@@ -14,39 +16,49 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def test_a_diff_that_changes_no_slow_case_file_runs_the_six_fast_levels_only(
-    tmp_path: Path,
-) -> None:
-    choice = choice_of(tmp_path, *CARDS)
-    assert choice.names == (
-        "gates",
-        "unit",
-        "model",
-        "histories",
-        "contract",
-        "hooks",
-    )
-    assert choice.files == ()
-
-
-def test_a_changed_case_file_of_a_slow_level_runs_that_file_and_no_other_of_it(
-    tmp_path: Path,
-) -> None:
-    # Step 3 of criterion 6: the branch changes one browser case file.
-    choice = choice_of(tmp_path, "tests/browser/test_close_refresh.py", *CARDS)
-    assert choice.names == (*levels.FAST, "browser")
-    assert choice.files == (("browser", ("tests/browser/test_close_refresh.py",)),)
-    both = choice_of(
-        tmp_path,
-        "tests/journeys/test_night.py",
-        "tests/browser/test_close_refresh.py",
-        "tests/journeys/landing/test_merge.py",
-    )
-    assert both.names == (*levels.FAST, "journeys", "browser")
-    assert both.files == (
-        (
-            "journeys",
-            ("tests/journeys/landing/test_merge.py", "tests/journeys/test_night.py"),
+@pytest.mark.parametrize(
+    ("changed", "names", "files"),
+    [
+        pytest.param(
+            CARDS,
+            ("gates", "unit", "model", "histories", "contract", "hooks"),
+            (),
+            id="no-slow-case-file",
         ),
-        ("browser", ("tests/browser/test_close_refresh.py",)),
-    )
+        pytest.param(
+            # Step 3 of criterion 6: the branch changes one browser case file.
+            ("tests/browser/test_close_refresh.py", *CARDS),
+            (*levels.FAST, "browser"),
+            (("browser", ("tests/browser/test_close_refresh.py",)),),
+            id="one-browser-case-file",
+        ),
+        pytest.param(
+            (
+                "tests/journeys/test_night.py",
+                "tests/browser/test_close_refresh.py",
+                "tests/journeys/landing/test_merge.py",
+            ),
+            (*levels.FAST, "journeys", "browser"),
+            (
+                (
+                    "journeys",
+                    (
+                        "tests/journeys/landing/test_merge.py",
+                        "tests/journeys/test_night.py",
+                    ),
+                ),
+                ("browser", ("tests/browser/test_close_refresh.py",)),
+            ),
+            id="journeys-and-browser-case-files",
+        ),
+    ],
+)
+def test_a_landing_runs_the_fast_levels_and_only_the_slow_case_files_its_diff_changes(
+    tmp_path: Path,
+    changed: tuple[str, ...],
+    names: tuple[str, ...],
+    files: tuple[tuple[str, tuple[str, ...]], ...],
+) -> None:
+    choice = choice_of(tmp_path, *changed)
+    assert choice.names == names
+    assert choice.files == files

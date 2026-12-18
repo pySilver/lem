@@ -381,28 +381,55 @@ def test_a_review_of_another_change_cannot_carry_the_proposed_tip() -> None:
     assert not carry.proposed_carries(landing, NOW)
 
 
-def test_a_resolution_requires_a_read_of_the_attempt_recorded_for_it() -> None:
-    for missing in (
-        replace(RESOLUTION_READ, attempt=RESOLUTION_READ.attempt + 1),
-        replace(RESOLUTION_READ, of="change"),
-    ):
-        record = replace(RESOLVED, reviews=(REVIEWED, missing))
-        assert not resolution.tip_carries(record, NOW, careful=False)
+# Three reviews of a conflict's repair whose read is the third attempt.
+FIRST_READ = replace(REVIEWED, attempt=1, tip=OTHER)
+SECOND_READ = replace(REVIEWED, attempt=2)
+LAST_READ = replace(RESOLUTION_READ, attempt=3)
+REPAIRED = replace(RESOLVED, resolution=replace(RESOLUTION, read=3))
 
 
-def test_only_the_latest_resolution_read_can_hold_a_merge_across_the_conflict() -> None:
-    first = replace(REVIEWED, attempt=1, tip=OTHER)
-    second = replace(REVIEWED, attempt=2)
-    last = replace(RESOLUTION_READ, attempt=3)
-    repaired = replace(RESOLUTION, read=3)
-    landing = replace(RESOLVED, resolution=repaired, reviews=(first, second, last))
-    assert resolution.tip_carries(landing, NOW, careful=False)
-    assert not resolution.tip_carries(
-        replace(landing, reviews=(last,)), NOW, careful=False
-    )
-    assert not resolution.tip_carries(
-        replace(landing, reviews=(first, second)), NOW, careful=False
-    )
+@pytest.mark.parametrize(
+    ("landing", "carries"),
+    [
+        pytest.param(
+            replace(
+                RESOLVED,
+                reviews=(
+                    REVIEWED,
+                    replace(RESOLUTION_READ, attempt=RESOLUTION_READ.attempt + 1),
+                ),
+            ),
+            False,
+            id="a-read-of-another-attempt",
+        ),
+        pytest.param(
+            replace(
+                RESOLVED, reviews=(REVIEWED, replace(RESOLUTION_READ, of="change"))
+            ),
+            False,
+            id="a-read-of-the-change",
+        ),
+        pytest.param(
+            replace(REPAIRED, reviews=(FIRST_READ, SECOND_READ, LAST_READ)),
+            True,
+            id="the-latest-read-after-two",
+        ),
+        pytest.param(
+            replace(REPAIRED, reviews=(LAST_READ,)),
+            False,
+            id="the-latest-read-alone",
+        ),
+        pytest.param(
+            replace(REPAIRED, reviews=(FIRST_READ, SECOND_READ)),
+            False,
+            id="no-read-of-the-recorded-attempt",
+        ),
+    ],
+)
+def test_only_the_latest_read_of_the_recorded_attempt_holds_a_merge_across_the_conflict(
+    landing: Landing, *, carries: bool
+) -> None:
+    assert resolution.tip_carries(landing, NOW, careful=False) is carries
 
 
 def test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict() -> (

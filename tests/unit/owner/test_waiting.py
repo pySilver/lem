@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
@@ -49,12 +50,36 @@ def held(on: OwnerWait, line: str = "the criteria wait for the owner") -> OwnerH
     return OwnerHold(on=on, line=line, since=MOMENT)
 
 
-def test_a_breaker_is_one_row_and_stays_his_in_a_nights_task() -> None:
-    hold = BreakerHold(number=2, since=MOMENT)
-    breaker = look(status="building", hold=hold)
-    night = look(status="building", hold=hold, night=date(2026, 11, 25))
-    assert rows(breaker) == [("breaker", "breaker:gift-note:2")]
-    assert rows(night) == [("breaker", "breaker:gift-note:2")]
+@pytest.mark.parametrize(
+    ("status", "hold", "night", "found"),
+    [
+        pytest.param(
+            "building",
+            BreakerHold(number=2, since=MOMENT),
+            None,
+            [("breaker", "breaker:gift-note:2")],
+            id="a-breaker",
+        ),
+        pytest.param(
+            "building",
+            BreakerHold(number=2, since=MOMENT),
+            date(2026, 11, 25),
+            [("breaker", "breaker:gift-note:2")],
+            id="a-breaker-in-a-nights-task",
+        ),
+        pytest.param(
+            "queued",
+            held("order", "the order waits for the owner"),
+            date(2026, 11, 25),
+            [("held", "held:gift-note")],
+            id="an-order-that-names-no-task-in-a-nights-task",
+        ),
+    ],
+)
+def test_a_breaker_or_an_order_is_one_row_and_stays_his_in_a_nights_task(
+    status: str, hold: object, night: date | None, found: list[tuple[str, str]]
+) -> None:
+    assert rows(look(status=status, hold=hold, night=night)) == found
 
 
 def test_criteria_that_wait_for_his_yes_are_his_and_a_nights_go_on_without_him() -> (
@@ -66,16 +91,6 @@ def test_criteria_that_wait_for_his_yes_are_his_and_a_nights_go_on_without_him()
     )
     assert rows(criteria) == [("criteria", "held:gift-note")]
     assert rows(night) == []
-
-
-def test_an_order_that_names_no_task_stays_his_in_a_nights_task() -> None:
-    night = date(2026, 11, 25)
-    order = look(
-        status="queued",
-        hold=held("order", "the order waits for the owner"),
-        night=night,
-    )
-    assert rows(order) == [("held", "held:gift-note")]
 
 
 def test_a_new_criteria_approval_gives_the_merge_to_the_owner() -> None:

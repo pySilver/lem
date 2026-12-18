@@ -47,24 +47,34 @@ def test_uv_lock_holds_what_pyproject_asks() -> None:
     holds(uv, "lock", "--check", "--offline")
 
 
-def test_ruff_format_gives_every_python_file_the_one_format() -> None:
-    holds(BIN / "ruff", "format", "--check", "--quiet")
-
-
-def test_ruff_check_finds_no_rule_broken() -> None:
-    holds(BIN / "ruff", "check", "--quiet", "--output-format", "concise")
-
-
-def test_pyrefly_finds_the_types_hold() -> None:
-    holds(BIN / "pyrefly", "check", "--output-format", "min-text")
-
-
-def test_wemake_holds_src_lem_to_its_limits() -> None:
-    holds(BIN / "flake8", "src/lem")
-
-
-def test_import_linter_holds_the_layers() -> None:
-    holds(BIN / "lint-imports", "--no-cache")
+@pytest.mark.parametrize(
+    "command",
+    [
+        pytest.param(
+            ("ruff", "format", "--check", "--quiet"),
+            id="ruff-format-gives-every-python-file-the-one-format",
+        ),
+        pytest.param(
+            ("ruff", "check", "--quiet", "--output-format", "concise"),
+            id="ruff-check-finds-no-rule-broken",
+        ),
+        pytest.param(
+            ("pyrefly", "check", "--output-format", "min-text"),
+            id="pyrefly-finds-the-types-hold",
+        ),
+        pytest.param(
+            ("flake8", "src/lem"),
+            id="wemake-holds-src-lem-to-its-limits",
+        ),
+        pytest.param(
+            ("lint-imports", "--no-cache"),
+            id="import-linter-holds-the-layers",
+        ),
+    ],
+)
+def test_each_python_tool_of_the_venv_holds(command: tuple[str, ...]) -> None:
+    tool, *arguments = command
+    holds(BIN / tool, *arguments)
 
 
 def test_eslint_holds_the_javascript_to_its_style(pytestconfig: pytest.Config) -> None:
