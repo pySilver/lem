@@ -5,17 +5,20 @@ run a global cross-project (singleton) scan too" (the owner, 2026-12-07). It rea
 sessions of every repository Lem knows on this Mac, the board's list, and looks for what came back
 across sessions and repositories, which the retro of one repository cannot see. Each repository
 keeps its own retro (`stages/learn.md`, "retro"). Like the retro, the scan changes no file that git
-tracks, opens no task and waits for no answer of the owner, whether a scheduled job started it
-or he typed it: what comes back is a proposal in the repository that owns its cause, a fresh
-reviewer reads it before he does, and what passes waits as an open finding of that repository,
-with no item, for his Keep or Drop in the scan's one review, which lives in Lem's home folder and
-asks the open findings of the scan of every repository (step 6), never in the repository's own
-review (`stages/learn.md`, retro step 7): only his Keep makes it an item of that repository's
-"Backlog". The rest stays in the scan's report in Lem's home folder, with no backlog file.
+tracks, whether a scheduled job started it or he typed it, and opens a task only when his reply to
+its review asks for one (step 8): what comes back is a proposal in the repository that owns its
+cause, a fresh reviewer reads it before he does, and what passes waits as an open finding of
+that repository, with no item, for his Keep or Drop in the scan's one review, which lives in Lem's
+home folder and asks the open findings of the scan of every repository (step 6), never in the
+repository's own review (`stages/learn.md`, retro step 7): only his Keep makes it an item of that
+repository's "Backlog". The rest stays in the scan's report in Lem's home folder, with no backlog file. A run
+that sent him a review waits for his reply in the review's thread and acts on it (step 8); any
+other run ends.
 
 It runs in any folder, a folder outside git too, and reads no project's settings and no lessons
 file: its repositories are the list's. One scan runs at a time on the Mac, and its claim holds
-while its session's agent runs.
+while its session's agent runs. A claim whose review waits for his reply runs no scan: the next
+`lem scan begin` takes it over in any session, also while its session stays open.
 
 1. **Since when.** `lem scan begin` is the first command, with nothing before it. It takes the
    scan's claim and prints what this run reads:
@@ -36,8 +39,8 @@ while its session's agent runs.
      scan's review, or whose item still waits, by its `checkout`, its `name`, its `move` and its
      `item`, null for an open one; and `refuted`: each one the reviewer refuted, with its
      `reason`;
-   - `took_over`: the scan whose session had ended, or the one this session ran before the
-     owner stopped it, which this run took over, and `finished`: the moments of its runs whose
+   - `took_over`: the scan whose session had ended, the one this session ran before the owner
+     stopped it, or one that waited for his reply to its review, which this run took over, and `finished`: the moments of its runs whose
      filings this `begin` made first. Say that it took that scan over.
 
    A refusal `running` says since when a scan runs and in which session: this run writes
@@ -99,7 +102,7 @@ while its session's agent runs.
    none, or with two or more, it stays in the report with a link that opens an issue on Lem's
    project, which only the owner opens. A refusal names the
    finding and what `begin` did not print: correct the JSON and call it again, twice at most;
-   after that, say its line and go to the owner's Inbox (step 6), which ends the claim. Its
+   after that, say its line and go to the owner's Inbox (step 6). Its
    result gives the day's `report` and `record` in Lem's home folder, `filed` (each `checkout`,
    with the `names` of the proposals filed there, `scan of 2026-12-08 #1`) and `kept` (the
    findings that stay in the report).
@@ -134,7 +137,7 @@ while its session's agent runs.
    it is chosen. Its result's `due` says what the review owes his Inbox, and the run acts on it
    with one `lem scan tell` a message:
    - `nothing`: no message goes. Run `lem scan tell` with no page: it reads the verdicts into the
-     report, sends nothing and ends the claim.
+     report, sends nothing and ends the claim, unless a review of this run left it waiting.
    - `review`: the 5 most harmful open findings of the scan across the repositories, or fewer,
      are not the ones the review he has asks. Its `findings` give each chosen one with its
      `label`, its `name`, its `repository` and `checkout`, harm, why, move, body, source and
@@ -159,8 +162,9 @@ while its session's agent runs.
    Each tell first reads the reviewers' verdicts into the report. Any message whose attachment
    the Inbox refuses, a told file the owner's reset of the scan's folder removed, goes again at
    once without that file, under a new key, with a `Missing:` line that names it. The tell ends
-   the claim, except after a tell that sends you back to `lem scan review`, to the page or to
-   the tell, all in this run, since `lem scan review` needs the claim:
+   the claim, or leaves it waiting for his reply after a review, but keeps it for this run after
+   a tell that sends you back to `lem scan review`, to the page or to the tell, since `lem scan
+   review` needs the claim:
    - `again: true`, or the refusal `review-set-aside` (no chosen finding is open any more, the
      `pending` review asks one no longer open, or the findings still open are those the review he
      has asks): run `lem scan review` again and act on what it prints. So a `pending` review of
@@ -173,11 +177,14 @@ while its session's agent runs.
      chosen review) and `review-pending` (a page while a message waits to go again): take the
      refusal's fix, which runs `lem scan review` or the tell with no page.
 
-   Its result's `ended` says whether the claim ended. After any other end the claim is over, and
-   `lem scan review` and `lem scan tell` refuse with `not-claimed`: a fresh review, withdrawal or
-   nothing sent ends this step; a refusal `told-unsent` says that the Inbox did not take the
-   message, which stays `pending`, and the next scan's tell sends it again first; any other
-   refusal names its fix for the owner. Say its line in the closing report, and go on.
+   Its result's `ended` says whether the claim ended, and `waits` whether the claim now waits
+   for his reply: true when a message of this run went as `review`, also with `again: true`, and
+   no later one went as `withdraw`. After any other end, a fresh review, withdrawal or nothing
+   sent ends this step. Once the claim is over, `lem scan review` and `lem scan tell` refuse
+   with `not-claimed`; a claim that waits keeps `lem scan review` for his reply (step 8). A
+   refusal `told-unsent` says that the Inbox did not take the message, which stays `pending`,
+   and the next scan's tell sends it again first; any other refusal names its fix for the
+   owner. Say its line in the closing report, and go on.
 
    Each message carries the told file of each run not told yet that filed a proposal and whose
    proposals all have a verdict, or a repository that does not read with why: the run's record,
@@ -196,10 +203,25 @@ while its session's agent runs.
    his that `lem scan review` or `lem scan tell` saved, by its finding and repository, as kept
    with the item's path, dropped, not taken with its `why`, or waiting for its repository; and
    the message that `lem scan tell` sent, with what it asked or carried (the findings by label,
-   the withdrawal, the told files), or why none went.
-8. **The end.** `run-in-background` with `lem session close-job`, after the tell, or after the
-   refusal of step 1. It closes the session once the owner is not looking at it, in any folder.
-   A refusal says that the session is the owner's (no job started its agent for this run) or a
-   task's: say its line, and the session stays open. Two answers say that there is nothing to
-   close, and the run ends: exit 0 with `"closed": false`, "the session ID is no longer in
-   agterm's tree", and the refusal "no session to close".
+   the withdrawal, the told files), or why none went. When the last tell's `waits` is true, its
+   last line says that the session waits for his reply in the review's thread.
+8. **The end**, after the tell, or after the refusal of step 1, by the last tell's `waits`.
+   - **True**: the claim waits for his reply. Run no `lem session close-job`, and end the turn:
+     his reply in the review's thread comes back to this session (`inbox-reply`). On his reply,
+     take the steps of a retro that waits (`stages/learn.md`, retro step 9), with `lem scan
+     review` in place of `lem proposals review` and the next scan in place of the next retro, and
+     with three differences:
+     - each answer names its repository, and one may wait for its repository: say so;
+     - a refusal `not-claimed` says that a later scan took the claim over and reads his answer:
+       say so in the thread;
+     - a task he asks for opens in the repository that owns its cause, each command with `lem
+       --repo CHECKOUT`.
+
+     A job's script that does not close the session of the run before leaves this one open, and
+     the next scan runs all the same.
+   - **False, or no tell ran**: `run-in-background` with `lem session close-job`. It closes the
+     session once the owner is not looking at it, in any folder. A refusal says that the session
+     is the owner's (no job started its agent for this run) or a task's: say its line, and the
+     session stays open. Two answers say that there is nothing to close, and the run ends: exit 0
+     with `"closed": false`, "the session ID is no longer in agterm's tree", and the refusal "no
+     session to close".

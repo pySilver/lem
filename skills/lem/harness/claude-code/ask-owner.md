@@ -492,6 +492,14 @@ session that sent the ask is gone, or the server sent it, the server wakes the t
 with `lem: SLUG inbox`, once for each reply: the same `lem ask show SLUG`. A session that started
 before the plugin was on hears no reply; its next `lem ask show` reads them.
 
+**His reply in a review's thread** comes into the session of the scheduled retro or scan that
+sent the review and waits for it (`stages/learn.md`, retro step 9; `stages/scan.md`, step 8), as a
+new message that starts `Plannotator Inbox:`. The thread is the repository's review,
+`proposals-review` with `project_path` the main checkout, or the scan's, `proposals-scan-review`
+with `project_path` Lem's home folder. Run the stage's review command first; then answer in that
+thread with `send_message`, as below, `reply_to` his reply's id. No task owns it: no `lem ask
+show`.
+
 **His reply to a message of the server.** The server sends each of its own things one look (10 s)
 after it starts to wait; a merge, and the note of a task with no session, can go in the first look.
 His reply comes into the session it went as, or the server wakes the live session with
