@@ -1,13 +1,14 @@
-"""Refuse a command before dispatch when a task's session lost its hooks (`lem.__main__`).
+"""`lem` in a task's session whose hooks no longer reach Lem's app: the one refusal before a
+command's dispatch (`lem.__main__`).
 
-An upgrade can remove the keg that held the plugin or `LEM_HOOK_BIN`. Claude Code then lets
-calls through without the reach guard. Check absolute paths only, including the plugin a reload
-named (`reloads.plugin_now`, `reloads.root_of`). Outside a task this guard has no work.
+An upgrade can remove the keg that held the plugin or `LEM_HOOK_BIN`, and Claude Code then lets
+calls through with no reach guard. Only an absolute path is read as gone, the plugin a reload
+named too (`reloads.plugin_now`, `reloads.root_of`). Outside a task this guard has no work.
 
-`plugin-gone` gives the hand-over to a fresh session of the same phase without needing the lost
-stage files. `cli/gone_words.py` allows the root words, the task's hand-over and the caller's
-own close. Once another session carries the task (`guarded.carrier`), allow only the root words
-and that close so the old pane cannot write over the new `handoff.md`.
+`plugin-gone` gives the hand-over to a fresh session of the same phase, which needs none of the
+lost stage files. `cli/gone_words.py` lets through the root words, the task's hand-over and the
+caller's own close. Once another session carries the task (`guarded.carrier`), only the root
+words and that close go through, so that the old pane cannot write over the new `handoff.md`.
 """
 
 import os
