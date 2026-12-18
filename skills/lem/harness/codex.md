@@ -106,10 +106,11 @@ lem seat run SLUG ROLE --brief FILE --report REPORT
 
 `ROLE` is `builder`, `tester` or `writer`, `investigator` (a builder in the task's worktree,
 which `stages/investigate.md` makes before it starts), or `scout` (a builder that reads, in the
-main checkout, before the task has a worktree). Write the brief in the task directory, and give
-the report file the stage names as `REPORT`. Lem puts the role's standing rules before the brief
+main checkout, before the task has a worktree). Write the brief in the task directory; `REPORT`
+is the report file the stage names. Lem puts the role's standing rules before the brief
 (`agents/lem-ROLE.md`, or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's
-default) and starts the seat `lem seat show SLUG ROLE` prints:
+default) and starts the seat `lem seat show SLUG ROLE` prints, both the builder's for a scout or
+investigator:
 
 - a Codex worker runs `codex exec` in the task's worktree with a write profile on the command
   line: the worktree, its own git folders and the task directory. It commits there by itself.
