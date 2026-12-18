@@ -45,8 +45,9 @@ briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and
 - the run's `run_without`, when it names a file;
 - the job in one sentence, so that a project's own tester that knows only runs 1 and 2 can do it:
   delete each refused test whose criterion rule 2 of "The rules of a test" gives no test (no
-  silent break of a topic or a compatibility rule, and no one journey of a main path) and give it the line `- no test: REASON`, make each other one fail on the
-  base commit for its criterion's reason (rule 1), change no file of the application, and report
+  silent break of a topic or a compatibility rule, and, for a criterion that is no bug's fix,
+  no one journey of a main path) and give it the line `- no test: REASON`, make each other one
+  fail on the base commit for its criterion's reason (rule 1), change no file of the application, and report
   each test's old line and new line.
 
 As it starts, run `lem --repo WORKTREE task span SLUG builder start --job "the tests"`, and when it
