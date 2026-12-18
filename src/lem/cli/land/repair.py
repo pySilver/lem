@@ -1,5 +1,5 @@
-"""`lem land repair`: the owner's repair at the merge call, and the end of its builder with no
-commit.
+"""`lem land repair`: the owner's repair at the merge call, and the end with no commit of its
+builder or of the fix builder of his Repair at the review's stop.
 
     lem land repair SLUG --tip TIP [--typed SENTENCE | --reply ID]
     lem land repair SLUG --none REASON
@@ -104,13 +104,15 @@ COMMAND = click.Command(
             metavar="REASON",
             help=(
                 "the end of the repair whose builder committed nothing, with the builder's "
-                "reason: the merge of the tip is the owner's again"
+                "reason: at the merge call the merge of the tip is the owner's again, and at "
+                "the review's stop its question goes back to the owner"
             ),
         ),
     ],
     callback=lambda **words: run(msgspec.convert(given(words), Call)),
     help=(
         "The owner's repair at the merge call, on his word: its record, and the builder that "
-        "makes it; with --none, the end of that builder with no commit."
+        "makes it; with --none, the end with no commit of that builder or of the fix builder "
+        "of his Repair at the review's stop."
     ),
 )
