@@ -1,11 +1,11 @@
-"""Keep one map of Claude Code transcripts per workspace across bindings of the board's ports.
-Count each transcript once for the task its first prompt names, else for the task of its
-`sessions.jsonl` line. Only Claude Code lines count.
+"""One map of Claude Code transcripts a workspace, kept across the bindings of the board's ports.
+Each transcript counts once, for the task its first prompt names, else for the task of its
+`sessions.jsonl` line; only Claude Code's lines count.
 
-Lock reads across threads. Stamp each file before the read and read again only what moved,
-including the task list when its folder changes. A prompt can arrive after the hook logged the
-transcript, even in a fork under another task. The next read sees the new stamp and corrects
-the count.
+A lock lets one read through at a time, since the server's loops run in threads. Each read stamps
+a file before it reads it and reads again only what moved, the task list too when its folder
+moves. A prompt can land after the hook logged its transcript, even a fork's under another task:
+it moves the stamp, and the next read corrects the count.
 """
 
 import threading

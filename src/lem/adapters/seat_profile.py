@@ -155,9 +155,9 @@ def sandboxed(
 
 
 def held(environ: Mapping[str, str]) -> bool:
-    """Tell whether the command already holds a place under `lem fence` or `lem serial`. Refuse in
-    the worker's own sandbox: Lem's home is out of reach. We cannot see whether the call or the
-    rule kept it there, so give the plain call first, then the rule.
+    """Whether this command already holds a place under `lem fence` or `lem serial`; refused in a
+    Codex worker's own sandbox, where Lem's home is out of reach. This run cannot see whether the
+    call or the missing rule kept it there, so the fix names the plain call first, then the rule.
     """
     if not environ.get(SANDBOX) or not environ.get(ENV):
         return False

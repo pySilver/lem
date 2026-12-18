@@ -1,15 +1,16 @@
-"""Read the newest sign and turn from Claude Code records, newest first. Only `user` and
-`assistant` records that run a turn give its time. A queue write can touch an idle file. Take
-the first decisive main record. A tool call runs except a question to the owner. Other stops
-and interrupts end the turn. Skip local commands and summaries.
+"""The newest sign of work of a Claude Code transcript and whether its turn runs, read over its
+records newest first. The sign is the time of the newest `user` or `assistant` record that runs
+a turn, never the file's: a queued message touches an idle file. The first decisive record
+outside a sidechain decides the turn. A tool call runs, but a question to the owner has ended;
+any other stop and an interrupt end the turn, and a local command or a summary decides nothing.
 
-Mark interrupts and API errors apart. A rate limit or 429 ends the turn even without a stop.
-Its text can name a model or none (transcript `0170f481-…`, 2026-12-09T01:49:22Z, and session
-limit message, 2026-10-16). All 189 rate limits on the owner's Mac had status 429 and model
-`<synthetic>` (2026-12-11).
+An interrupt and an API error come marked apart. A rate limit or a 429 ends the turn even with
+no stop, and its text names a model or none (transcript `0170f481-…`, 2026-12-09T01:49:22Z, and
+session limit message, 2026-10-16). All 189 rate limits on the owner's Mac had status 429 and
+model `<synthetic>` (2026-12-11).
 
 Claude Code 2.1.294 to 2.1.330 probes on 2026-11-23 found no `turn_duration` after 8 interrupts
-and `busy` after 4 of 26 live sessions ended a turn. Neither decides it.
+and `busy` for 4 of 26 live sessions whose turn had ended, so neither decides a turn.
 """
 
 import re

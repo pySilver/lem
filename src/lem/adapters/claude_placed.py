@@ -1,11 +1,12 @@
-"""Read the task from the first prompt and the SessionStart marks after its folder goes
-(`app/owner/word_typed.py`). Use line order: a `/clear` mark precedes its record but has a
-later timestamp (Claude Code 2.1.346 probe, 2026-12-14).
+"""What Lem wrote about a session's task into its Claude Code transcript, which stays after the
+task's folder goes (`app/owner/word_typed.py`): the first prompt and the SessionStart marks. The
+first start is told by the order of the lines: a `/clear` writes its mark before its record but
+with a later timestamp (Claude Code 2.1.346 probe, 2026-12-14).
 
 `hook_success` names the source in `SessionStart:SOURCE` (the owner's transcripts, 2026-12-14:
 37 `startup`, 2 `resume` and 346 `compact`). A JSON hook's `hook_additional_context` takes the
-last source before it (Claude Code 2.1.346, `claude -p`, 2026-12-14). A resume or compaction
-can add the first mark to an old conversation. Neither marks its first start.
+last source before it (Claude Code 2.1.346, `claude -p`, 2026-12-14). A resume or a compaction
+can add the first mark to an old conversation, but neither is its first start.
 """
 
 from typing import TYPE_CHECKING, NamedTuple

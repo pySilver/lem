@@ -1,13 +1,13 @@
-"""Read each Claude Code prompt and tell whether the owner typed it. Take the first words for each
-`promptId`: tool results and skills reuse it (2.1.337 transcripts, 2026-12-07). Skip sidechains
-and summaries. Only readers of his words take `queued_command` attachments of human origin (83
-in 2.1.325 to 2.1.336 transcripts, 2026-11-14 to 2026-12-07). The correction hook sees prompts
-alone.
+"""The prompts of a Claude Code transcript, and whether the owner typed each. The first words of
+each `promptId` are its prompt: a tool's result and a skill's text reuse the id (2.1.337
+transcripts, 2026-12-07). A sidechain and a summary are none. Only the readers of his words take
+`queued_command` attachments of human origin (83 in 2.1.325 to 2.1.336 transcripts, 2026-11-14
+to 2026-12-07); the correction hook sees prompts alone.
 
-Require human or absent `turnOrigin` and `origin.kind` and no `isMeta`. Exclude Lem's launch
-and reviewer prompts even when both keys say human (owner's transcripts, 2.1.332 to 2.1.337,
-week to 2026-12-07, and reviewer starts on 2026-11-23). An unreadable key makes no prompt, so a
-wrong guess costs a judgment rather than the owner's words.
+He typed a prompt with no `isMeta` whose `turnOrigin` and `origin.kind` are human or absent.
+Lem's launch and reviewer prompts are not his even when both keys say human (owner's
+transcripts, 2.1.332 to 2.1.337, week to 2026-12-07, and reviewer starts on 2026-11-23). An
+unreadable key makes no prompt, so a wrong guess costs a judgment, never the owner's words.
 """
 
 import re

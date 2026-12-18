@@ -1,7 +1,8 @@
-"""Run `plannotator` in the main checkout and decode its whole reply as JSON. A record that does
-not decode (a key renamed or missing) is `Unanswered` with the decoder's words, which name the
-key, and the command that printed it: never an empty answer. A refusal of `inbox call` (exit 1
-or 2, `CODE: message` on standard error) is a refusal with Plannotator's code and words.
+"""How the Plannotator adapter runs `plannotator`: one process a call, in the main checkout, its
+whole reply decoded as one JSON document. A record that does not decode (a key renamed or
+missing) is `Unanswered` with the decoder's words, which name the key, and the command that
+printed it: never an empty answer. A refusal of `inbox call` (exit 1 or 2, `CODE: message` on
+standard error) is a refusal with Plannotator's code and words.
 
 A page starts from no `PLANNOTATOR_` variable of the caller's environment but the data folder,
 then sets each value it needs: sharing off, local mode, off the tailnet unless the open asks

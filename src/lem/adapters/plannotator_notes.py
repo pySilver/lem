@@ -1,12 +1,13 @@
-"""Read the owner's notes on documents in this repository. `plannotator --help` lists no command
-for them. Read each project's `feedback/PROJECT/index.jsonl` under `plannotator data-dir` and
-check the document path, including each bundle annotation's `documentPath` (help and
-Plannotator 0.29 files, 2026-12-07).
+"""The `Notes` port on Plannotator: the owner's notes on this repository's documents. No command
+lists them (`plannotator --help`), so each project's `feedback/PROJECT/index.jsonl` under
+`plannotator data-dir` is read, and a note counts when its document path, a bundle annotation's
+`documentPath` too, is in the repository (help and Plannotator 0.29 files, 2026-12-07).
 
-Keep the marked words as `quote` and his own as `text`. A deletion has only a quote. Leave
-answers the task records to the task, except the note on a criteria answer, which its wait
-drops (`said_pages.of_wait`). Keep his words and note when a choice has no pick
-(`model/asks/page_read.py`, owner's note with `"selected": []` on 2026-12-07).
+A note keeps the marked words as `quote` and his own as `text`; a deletion has only a quote. An
+answer that the task records is the task's, but for the note on a criteria answer, which its
+wait drops (`said_pages.of_wait`). A choice with no pick keeps his words and note here, since
+the page takes it into no record (`model/asks/page_read.py`, owner's note with `"selected": []`
+on 2026-12-07).
 """
 
 from pathlib import Path

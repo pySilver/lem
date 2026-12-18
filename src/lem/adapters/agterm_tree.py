@@ -1,15 +1,16 @@
-"""Read agterm's workspaces and sessions (`agtermctl tree --json`, reference and tree, 2026-11-21
-and 2026-11-23). A shell leaves out `foreground`. A missing `active` leaves selection unknown,
-so a close refuses (`app/sessions/seen.py`). All 70 sessions in the tree on 2026-12-10 had the
-key.
+"""agterm's tree as `agtermctl tree --json` prints it: the workspaces and their sessions, with what
+Lem reads of each (agterm's reference and tree, 2026-11-21 and 2026-11-23). A shell in the main
+pane leaves out `foreground`. A session with no `active` key has no selected mark, never
+"not selected", so each close refuses it (`app/sessions/seen.py`); all 70 sessions in the tree
+on 2026-12-10 had the key.
 
-`remoteHost` and `remoteSessionID` name the other Mac and session (agterm app strings,
-2026-11-27). `presenters` tells which Mac presents a session. A page opened there has `remote:
-true` in `htmlOverlays` (agterm reference and Mac mini tree, 2026-12-04).
+`remoteHost` and `remoteSessionID` name the other Mac and the session there (agterm app strings,
+2026-11-27). `presenters` names the Mac that presents a session, and a page opened over it there
+has `remote: true` in `htmlOverlays` (agterm reference and Mac mini tree, 2026-12-04).
 
-`overlay` covers the session's pages and programs, even hidden ones. Check `paneOverlays` for
-panes and `hiddenOverlays` for hidden slots (agterm 0.46.1 tree, `probe-overlay.md`,
-2026-12-12).
+`overlay` is true for a session's page or program, shown or hidden. A pane's overlay is in
+`paneOverlays`, and a hidden one names its slot in `hiddenOverlays` (agterm 0.46.1 tree,
+`probe-overlay.md`, 2026-12-12).
 """
 
 import msgspec
