@@ -1,10 +1,12 @@
-"""Keep each workspace's duty state between ticks. The files hold the truth across restarts.
-Remember parsed tasks, active merges, cleanups and front runs, last looks, failures and retry
-times, and which problems and tracebacks the server already showed.
+"""What the board server keeps of each workspace between two ticks of its duties, in memory only:
+the files hold the truth, and a server that starts again starts with none of this. It keeps the
+parsed tasks, the merges, cleanups and front runs it started, its last looks, each failure with
+the time of its retry, and which problems and tracebacks the server already showed.
 
-One `Gate` covers every workspace. A merge start and `own.stop` take the same lock so no merge
-slips between the check and the stop. A running merge bars a stop. An accepted stop bars new
-merges, as does an install that must hand the board over (`install.unnamed`, `handover.py`).
+One `Gate` covers every workspace. A merge's start and the stop route (`own.stop`) take the same
+lock, so that no merge starts between the stop route's look and the stop. A running merge makes
+the stop route refuse; an accepted stop starts no merge more, nor does an install that hands its
+board over (`install.unnamed`, `handover.py`).
 """
 
 import threading

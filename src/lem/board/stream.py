@@ -1,11 +1,12 @@
-"""Send a tab's changes over SSE. Poll the kept board's version and the open task's stamps and tip
-(`pages/stamps.py`). With `at=` draw the tab at open and on change. Send a Turbo morph for each
-changed part (`pages/parts.py`) to spare a page fetch.
+"""The SSE stream that sends a tab each change of its workspace. A poll reads the kept board's
+version and the open task's stamps and tip (`pages/stamps.py`). A stream with `at=` draws the
+tab at its open and at each change, and sends a Turbo morph for each part that changed
+(`pages/parts.py`), with no fetch of the page.
 
-Refresh the page if a change may be missing: a reconnect with `since=`, an older page or panel
-token, a change between stamp and draw, or parts that cannot compare. Repeat an unsettled draw
-each poll since a change can vanish before the version moves. Without an address refresh on each
-change.
+The page's refresh goes where a change may be missing: an open with `since=`, an older page or
+panel token, a change between the stamp and the draw, or parts that do not compare. An unsettled
+draw runs again at each poll, since a change can go before the version moves. A stream with no
+address sends a refresh at each change.
 """
 
 from functools import partial

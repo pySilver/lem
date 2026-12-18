@@ -1,10 +1,11 @@
-"""Open Checks and review with the newest result, commit and duration. Use
-`model/landing/checks_result.py` so the tab, tag and stat agree.
+"""The overview that opens the tab Checks and review. Its verdict is the newest run's result,
+commit and length, by the one rule of `model/landing/checks_result.py`, so that the tab, the
+tag and the stat agree on green.
 
-Show the checks, newest review and who merges. During an owner's repair show the builder or the
-wait for his words instead (`repair_step`). Keep refusals, failed commands, early stops, open
-must-fix and reasons the proposal is not green in view. Fold all rounds and the proposal
-underneath.
+The strip shows the checks, the newest round of the review and who merges; during the owner's
+repair it shows the builder at work or the wait for his words (`repair_step`). A refusal, a
+failed command, a stop before the first command, an open must-fix and the reasons the proposal
+is not green stay in view. Every round and the proposal fold under them.
 """
 
 from types import MappingProxyType

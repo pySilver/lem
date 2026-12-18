@@ -1,15 +1,17 @@
-"""Run the front task on a moved base before any merge (`merge.tick`,
-`model/landing/front_round.py`). Start `lem land run SLUG --front` detached: checks set signal
-handlers and change the process environment. A child or the run lock bars a duplicate even
-across a restart. Respect holds, a running merge and the server's gate. Back off after a fault
-or a run that took no start.
+"""A duty of the board server, called from the merge duty before its merges (`merge.tick`): the
+run of the task at the front of the merge line on a moved base (`model/landing/front_round.py`).
+It starts `lem land run SLUG --front` as a detached process, never a thread: the checks set
+signal handlers and change the process's environment. A child of this server or the run lock
+stops a second run, also across a restart. No run starts for a task with a hold, during its
+merge or with the server's gate shut; after a fault or a run that took no start, the next waits.
 
-Wake the session once for a stop before proposal, even in `landing`. Count a conflict from the
-proposal and a refusal from the stop, by tip and base, so the other duties recognize the wake.
-Skip parked tasks, busy turns and stops since superseded by a proposal.
+The duty wakes the session once for a stop before the proposal, a task in `landing` too. A
+conflict counts from the proposal and any other stop from its line, by tip and base, so that the
+other duties find the wake and send no second. No wake goes for a parked task, during a turn of
+the session, or once a proposal came after the stop.
 
-If a child vanished without a stop and the lock is free, retry a step still due from the server.
-Otherwise record the lost run's refusal (`front_end.lost`) so the session takes over.
+A run that ended with no stop and left the lock free runs again while its due step is still the
+server's; else the duty writes the lost run's stop (`front_end.lost`), and the session takes it.
 """
 
 import os

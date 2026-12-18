@@ -1,10 +1,10 @@
-"""List approval pages (`KIND-N.html`) and merge pages (`TIP/explainer.html`) newest first for
-Overview. Give each its title or file name, purpose and board address. Other files stay on
-Artifacts.
+"""The rows of a task's explainer pages for the Overview, newest first: each approval's
+`KIND-N.html` and each merge's `TIP/explainer.html`, with its title or else its file's name, what
+it is for and its address on the board. Any other file of the folder stays on Artifacts.
 
-Use the merge record's time when present (`explainer.json`), else the file's. A later quiz
-changes the file's time without making a new page. Keep the commit and round for
-`current_explainer.py`.
+A page's time is its merge record's (`explainer.json`) when there is one, else its file's, since
+a later quiz moves the file's time with no new page. A merge page keeps its commit and its round
+for `current_explainer.py`.
 """
 
 from dataclasses import dataclass

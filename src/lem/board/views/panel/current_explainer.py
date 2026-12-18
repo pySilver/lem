@@ -1,12 +1,14 @@
-"""Pick the Overview's current explainer and fold the rest under Earlier pages, newest first
-(`explainers.placed_of`).
+"""The card Explainers on a task's Overview: the one page that matters now, and every other page
+in the fold "Earlier pages", newest first (`explainers.placed_of`).
 
-First take the newest page on disk for a decision that waits: an ask, breaker, plan or merge
-call. For a landed task prefer the merged tip's page (`Merged.merged_head`), since the base's
-merge commit names another commit. Fall back to the newest page.
+While a decision waits for the owner (an ask, a breaker, a plan to read or a merge call), the
+card shows the newest page on disk of one that waits. A landed task shows the page of the merged
+tip (`Merged.merged_head`), since the merge commit on the base names another commit, else the
+newest page.
 
-While a later round has no page, label the newest merge page last proposal. Compare rounds since
-a new one can use the same tip. Otherwise show the newest page.
+While a later round has no page yet, the newest merge page shows, labeled "last proposal". The
+rounds are compared, not the tips, since a new round can run on the same tip. Else the newest
+page shows.
 """
 
 import dataclasses

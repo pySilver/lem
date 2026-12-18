@@ -1,13 +1,14 @@
-"""Open Criteria and decisions with what waits for the owner: a breaker, a changed criterion or the
-criteria for his yes. Otherwise say who approved and who changed how many since. Count decisions
-as the pull request does (`app/landing/pr_decisions.py`).
+"""The overview that opens the tab Criteria and decisions. Its verdict is what waits for the
+owner first: a breaker, a changed criterion or the criteria for his yes; with none, who approved
+and how many changed since, by whom. The decisions count as the pull request counts them
+(`app/landing/pr_decisions.py`).
 
-Keep the waiting breaker, changes he did not take over and important choices with their reasons
-in view (`flags.py`). Fold the read, approval and changes. Keep decisions on their own card so a
-`dec-N` link still opens its row.
+The waiting breaker, each change he did not take over and each important decision with its
+reason stay in view (`flags.py`). The read, the approval and the changes fold under them. The
+decisions stay on their own card, so a `dec-N` link still opens its row.
 
-For a summarized journal show only the approval, later changes and their flags (`kept_of`). The
-read, decisions and breakers went with the events.
+A summarized journal shows only the approval, the later changes and their flags (`kept_of`): the
+read, the decisions and the breakers went with the events.
 """
 
 from types import MappingProxyType

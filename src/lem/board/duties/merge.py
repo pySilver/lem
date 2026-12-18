@@ -1,13 +1,14 @@
-"""Run the merges `merging.merge_wait` gives the board server. The merge agent writes its review.
-The server runs the merge under the command's own rules, including an owner's approval that
-stands after a moved base.
+"""A duty of the board server: the merges `merging.merge_wait` gives the server. The merge agent
+only writes its review; the server runs the merge under the command's own rules, an owner's
+approval that stands after a moved base included.
 
-Let `front.py` take the front task's run on a moved base first. While it holds the front no
-other task merges. Leave a conflict to the session and wait out any merge already running or on
-its way to the forge. After failure wait `memory.RETRY` unless the tip or read changes.
+`front.py` takes the front task's run on a moved base first, and while a task holds the front,
+no other task merges. A conflict is the session's, and a merge already running or on its way to
+the forge is waited out. A merge that failed waits `memory.RETRY` unless the tip or the read
+changes.
 
-Wake an open task once per tip and base when its next step belongs to its session and is free to
-run (`merge_wakes.py`).
+The duty wakes an open task once per tip and base when its next step is its session's and free
+to run (`merge_wakes.py`).
 """
 
 from typing import TYPE_CHECKING

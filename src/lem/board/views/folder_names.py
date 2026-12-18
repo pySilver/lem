@@ -1,11 +1,11 @@
-"""List names for the open task's panel and keep the stamp of each folder (`pages/stamps.py`). The
-measured panel held 3,407 files in 266 folders (`find -type f`, `find -type d`, 2026-12-12). A
-changed name moves the folder's time and a new folder gets a new inode. List again only when a
-stamp moves or the last read failed. Stamp individual files only where the panel reads their
-text or facts (`previews.wanted_of`).
+"""The names of the files of a task's folder, as the open task's panel lists them, with the stamp
+of each folder (`pages/stamps.py`). The measured panel held 3,407 files in 266 folders
+(`find -type f`, `find -type d`, 2026-12-12). A changed name moves the folder's time, and a new
+folder gets a new inode, so a folder is listed again only when its stamp moved or its last read
+failed. Only the files whose text or facts the panel reads get stamps (`previews.wanted_of`).
 
-Follow `folder.py`: skip nested repositories, never follow folder links and leave out the task's
-own record, lock and acts.
+The walk takes the paths `folder.py` takes: no nested repository, no link to a folder followed,
+and not the task's own record, lock and acts.
 """
 
 import contextlib

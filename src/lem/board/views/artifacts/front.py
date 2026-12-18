@@ -1,10 +1,11 @@
-"""Put the files a person reads first on Artifacts: the request, criteria or worktree plan, report,
-proof pictures, pull request text and merge review, as available. Use the same pairs as Overview
-(`model/task/media.py`), before first and numbers in numeric order. Hang related files on their
-rows and fold the rest under All files.
+"""The map of the tab Artifacts: the few files of a task a person reads, each only when the task
+has it: the request, the criteria or else the plan in the worktree, the report, the proof
+pictures, the pull request text and the merge review. The pictures are the Overview's pairs
+(`model/task/media.py`), the before first and the numbers in their names read as numbers. A file
+that hangs on one of the map is on its row, and the rest fold under "All files".
 
-With no file in the address open the merge review, else the report, else the request. A phone
-opens on the map alone.
+With no file in its address, the tab opens the merge review, else the report, else the request.
+A phone opens on the map alone.
 """
 
 from typing import TYPE_CHECKING

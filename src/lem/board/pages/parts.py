@@ -1,11 +1,12 @@
-"""Find which `data-part` elements a board stream must push. Compare each part's HTML with its
-immediate parts replaced by their ids. A changed card then goes alone. A change of order or
-membership sends the enclosing part whole. Ignore clock text and elements Turbo keeps. A change
-outside the parts needs a page refresh.
+"""The `data-part` elements of a board page that its stream pushes, and which of them changed.
+A part's own text is its HTML with each part right inside it replaced by its id, so a changed
+card goes alone, and a change of the order or the set of parts sends the part around them whole.
+The clock's text and the elements Turbo keeps are no change. A change outside every part takes a
+refresh of the page.
 
-Keep permanent elements outside every part. Turbo swaps in a clone on a push and starts its
-controller again. Inside a part the stream's own element (`status.html`) lost the post it held
-at each push (2026-12-01).
+No part holds a permanent element: Turbo swaps in a clone on a push and starts its controller
+again, and inside a part the stream's own element (`status.html`) lost the post it held at each
+push (2026-12-01).
 """
 
 import html

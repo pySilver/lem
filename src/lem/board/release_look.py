@@ -1,14 +1,14 @@
-"""Ask GitHub for Lem's releases in a worker at most once an hour. Count from the last ask in
-`release-look.json`, even on failure or restart. Check more often so the loop's first wait adds
-no second hour (`turns.kept_up`).
+"""The board server's look at Lem's releases on GitHub, in a worker at most once an hour. The
+hour counts from the last ask in `release-look.json`, failed or not, across restarts; the loop
+steps more often, so its first wait adds no second hour (`turns.kept_up`).
 
-The sidebar reads `HELD`: a page must not wait for Codex to list installs. Read installs one at
-a time on the first step, after an ask and at each update's start and end. Read those marks
-first so an old list cannot count for a finished update. A manual change shows at the next
-hourly ask.
+The sidebar reads `HELD`, since no page may wait for Codex to list the installs. The installs
+are read one read at a time: at the first step, after an ask, and at each update's start and
+end. Those marks are read first, so an old list never counts for a finished update. A change
+made by hand shows at the next hourly ask.
 
-`Looker.caught_up` lets the overlay refresh the list after an update before it reloads the page,
-so the sidebar no longer offers the installed release.
+`Looker.caught_up` lets the overlay read the list again after an update before it reloads the
+page, so the sidebar no longer offers the installed release.
 """
 
 import os

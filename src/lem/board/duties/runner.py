@@ -1,13 +1,16 @@
-"""Run the server's duties in order off the request path, once per tick and workspace. Skip example
-tasks. Drop only list entries for absent folders. A checkout back on a mounted volume joins
-again at its next command (`board/workspaces.py`).
+"""The board server's duties: every `TICK` seconds, each duty of `DUTIES` in order for each
+workspace on the list, off a request's path, from the look at the forge to the keeping of the
+state folder. A workspace of example tasks owes nothing. A path that is no folder leaves the
+list, and only its line goes; a checkout back on a mounted volume joins again at its next
+command (`board/workspaces.py`).
 
-Run `app/sessions/limit_step.py` once before the workspaces so the queue, wakes and guard see
-the same fresh wait. A failed step shows on every board. A workspace failure stays local. Run
-the other duties and workspaces even after a failure, from the forge look through state upkeep.
+The step of the wait for the plan limit (`app/sessions/limit_step.py`) runs once before the
+workspaces, so that the queue, the wakes and the guard read the same fresh record. Its failure
+shows on every board; a workspace's failure shows on its own board. The other duties and
+workspaces still run after a failure.
 
-Retry next tick. Log a fault's traceback at most hourly per duty. Even a failed tick leaves the
-server up (`board/turns.py`).
+A failed step runs again at the next tick. A fault's traceback goes to the server's log at most
+once an hour for each duty, and a failed tick ends no server (`board/turns.py`).
 """
 
 import os

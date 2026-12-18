@@ -1,14 +1,16 @@
-"""Give a queued task its turn once its prerequisites land or get answers. A drop needs the owner's
-word unless a part replaced it or an autonomous session decides (`behind.py`). An unread record
-holds only its dependents. Take feature parts in heading order (`model/landing/order.py`).
+"""A duty of the board server: the turn of a queued task, once each task before it landed or was
+answered. A dropped one waits for the owner's word unless a part took its place or the task runs
+without the owner and its session decides (`behind.py`). A record that does not read holds only
+the tasks queued after it. A feature's parts take their turns in heading order
+(`model/landing/order.py`).
 
-Check the machine's load line before each turn. A live run waiting in any repository stops
-further turns this tick. Show a failed read as `queue-line`. The plan limit holds turns quietly.
-Wait for a list of live sessions before waking one or opening another.
+The machine's load line is read before each turn, and a live run that waits in it, of any
+repository, ends the tick's turns. A read that fails shows as `queue-line`; the plan limit holds
+turns with no problem shown. No session is woken or opened while the list of live ones is unknown.
 
-Count only a `queue` wake or open since `Task.since`. A feature sync cannot end the wait. If the
-woken session closes and gives up the task, open one next tick. Keep a failure visible while the
-turn is due.
+Only a `queue` wake or open since `Task.since` is a turn; a feature's sync never ends the wait.
+When the woken session closes and lets the task go, the next tick opens one. A failure stays on
+the board while the turn is owed.
 """
 
 from typing import TYPE_CHECKING

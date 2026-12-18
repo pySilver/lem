@@ -1,12 +1,13 @@
-"""Keep one board per workspace for pages and their streams (`observations.py`). Each tick reads
-watched stamps, the results of acts, the files of the lines of an open that wait (`heard.py`)
-and `forge.json` for missed forge looks. Read local tips
-and the remote refs the settings need together.
+"""One workspace's board as the board server keeps it in memory for its pages and their streams;
+`observations.py` keeps one for each workspace. Each tick reads the stamps of the watched files,
+the results of the owner's acts, the files of the lines of an open that wait (`heard.py`), and
+`forge.json` for the pull requests a missed look starves. One read takes the local tips and the
+remote refs the settings need.
 
-Read changed task records and settings only when their inputs move (`settings/views_kept.py`).
-Refresh branch facts when a tip or merge base moves. Read sessions and merge bases at
-`REFRESH_SECONDS`, and check every window only while a line of an open waits. The version lets
-each stream follow these reads without repeating them.
+The records and the settings are read again only when their inputs move
+(`settings/views_kept.py`), and a task's branch facts when its tip or its merge base moves. The
+sessions and the merge bases are read once in `REFRESH_SECONDS`, and every window only while a
+line of an open waits. The version lets each stream follow these reads without repeating them.
 """
 
 from dataclasses import dataclass, field
