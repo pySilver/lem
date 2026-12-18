@@ -8,13 +8,11 @@ that a record cites by its digest is published at a path of its own before the c
 link that only the first writer wins, and is never written again with other bytes: a cut-off
 between the two leaves an artifact that nothing cites, never a citation of a changed file.
 
-A file written whole that is a link, as the owner's settings file linked from his dotfiles, is
-written at the file at the end of the link, so the link stays: the rename at the link's own path
-would put a plain file in its place. A link whose target's folder is not there, or that leads
-back to itself, is refused before anything is written at the link or its target; Lem makes no
-folder of the owner's.
+A whole file written through a link replaces its target, so the owner's link stays. Refuse a
+loop or a missing target folder before the write. Lem makes no folder of the owner's.
 
-Under the test entry each writer first passes the fence with the path it writes (`kernel.fence`).
+Under the test entry each writer first passes the fence with the path it writes
+(`kernel.fence`).
 """
 
 import contextlib

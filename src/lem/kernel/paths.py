@@ -5,15 +5,11 @@ have in Lem's repository (pyproject.toml), and reads them there, never from the 
 Code loaded: the texts an agent reads are the texts of the `lem` it runs. A checkout (an
 editable install) has no such folder, and its root is the checkout itself.
 
-`root` is the resolved folder, which in a Homebrew install is the keg of one release
-(`/opt/homebrew/Cellar/lem/0.4.32/...`), and `brew upgrade` removes that keg. A path a live
-session keeps for its life (the `--plugin-dir` of its launch line, the root its standing texts
-name, a Codex session's `LEM_HOOK_BIN`) is named through Homebrew's `opt` link instead
-(`lasting`), which the upgrade moves to the new keg: Claude Code 2.1.346 keeps a symlinked
-`--plugin-dir` as given, as the plugin's root and `CLAUDE_PLUGIN_ROOT`, and runs its hooks by
-the link's path, so a session whose link moved and whose old keg went still runs every hook (the
-probe of the task live-sessions-take-a-new-release-without-a-stop, 2026-12-13, a live
-`claude -p` session whose link moved and whose folder went between two prompts).
+`root` resolves to one Homebrew keg, which `brew upgrade` removes. `lasting` names paths a
+session keeps through Homebrew's `opt` link, which moves to the new keg. Claude Code 2.1.346
+keeps a linked `--plugin-dir` as given in `CLAUDE_PLUGIN_ROOT` and runs hooks through it. In a
+live `claude -p` probe on 2026-12-13 the hooks ran after the link moved and the old folder went
+between prompts.
 """
 
 from pathlib import Path
