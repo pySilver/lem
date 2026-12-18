@@ -1,27 +1,17 @@
 """The one reader of Plannotator's refusal of a withdrawal for the owner's unsent pick.
 
-Plannotator 0.29.42 (its `planSupersede`, read in the installed binary on 2026-12-18) refuses a
-plain `supersedes` ref that names a question the owner picked and did not send. It writes one
-sentence for each such question, ends the whole send, and lists the thread's open questions:
+Plannotator 0.29.42 (`planSupersede`) refuses a plain `supersedes` ref to a question the owner
+picked and did not send, with one sentence for each such question, and ends the whole send:
 
-    supersedes MSG: the person has picked "Merge" on MSG/q-1 and it may still be sent, so it was
-    not replaced. Send what you meant to add as a reply in this thread instead: reply_to MSG,
-    without supersedes. Only if your work changed the question so that pick no longer fits,
-    replace it on purpose with supersedes ["MSG/q-1@1"]. Nothing was sent. Open questions in
-    this thread: MSG/q-1 (Merge gift-note at d41e0a2?).
+    ... the person has picked "Merge" on MSG/q-1 and it may still be sent, so it was not
+    replaced. ... replace it on purpose with supersedes ["MSG/q-1@1"]. Nothing was sent. Open
+    questions in this thread: MSG/q-1 (Merge gift-note at d41e0a2?).
 
-`read` takes those words whatever comes before them (the server's client keeps the tool's
-`CODE: WHY`, the session's adapter gives `... was refused: WHY`) and gives the refs to send
-again: each ref of the first send whose questions a sentence names, as the `MESSAGE/KEY@N` ids
-the sentences give, and each other ref as it was. A whole-message ref names every question of
-its message, so its replace names each other open question of that message that the list
-names too, and no question of it stays open. The ids come from Plannotator's own words after the
-quoted pick, and the list of each sentence is read as JSON: the pick is the owner's text, which
-may hold any words or lines, so nothing is read from it. Any other refusal, and a pick sentence
-whose id it cannot read, gives None, which stays an error as before.
-
-The server's withdrawal (`addons/inbox/payload.py`) and a task's own (`app/asks/due.py`) send
-that replace under one form of key (`key_of`), from the one digest of a key (`short`).
+`read` gives the refs to send again: each ref a sentence names, as the `MESSAGE/KEY@N` id it
+gives, read as JSON from Plannotator's words after the quoted pick, which is the owner's text and
+is never read; a whole-message ref adds each other open question that the last sentence lists;
+each other ref stays. Any other refusal, or an id it cannot read, gives None. `key_of` gives the
+one form of key of a replace, for the server's withdrawal and for a task's own.
 """
 
 import re

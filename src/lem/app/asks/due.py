@@ -1,27 +1,17 @@
-"""The run of the effects an answer owes, which the task's record keeps while they are due
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+"""The run of the effects an answer owes, which the task's record keeps while they are due.
 
 Each effect runs, and each that ran is taken out of its ask in a write of its own. One that fails
 (the Inbox stopped between the answer and its withdrawal) stays due, and its failure is said; the
-next `lem ask took`, `lem ask show`, `lem criteria approve` or `change --typed` with a question, or
-the look of Lem's board server at a task with no live session, or at a task whose session lives
-once a move took its questions to the Inbox (`addons/inbox/moves.py`), runs it again, with the
-same idempotency key and the same words, so a second withdrawal changes nothing. A task with
-nothing due makes no call.
+next `lem ask took`, `lem ask show`, `lem criteria approve`, `change --typed` with a question, or
+a look of Lem's board server (`addons/inbox/moves.py`) runs it again with the same key and words,
+so a second withdrawal changes nothing. A task with nothing due makes no call.
 
-Plannotator 0.29.42 refuses the withdrawal of a question the owner picked and did not send, and
-gives the id `MESSAGE/KEY@N` that replaces it on purpose (`model/asks/unsent_picks.py`). Every
-question a task withdraws has ended in its record, so the withdrawal goes once more as that
-replace: the same words, its refs in `supersedes`, and the key of the first send and a short
-digest of those refs (`docs/plans/2026-12-18-unsent-pick-blocks-withdrawal.md`, task 2). A
-withdrawal that names a whole message (an ask whose keys Lem could not bind, `owed.supersedes_of`)
-is replaced only when no question of its ask waits in the record (decision 9), and its replace
-names each other open question of that message too. The replace is written into the `Due` before
-its send, so a run after a lost receipt sends it again under its key and Plannotator gives the
-first message back. When his pick moved the question's revision before the replace went,
-Plannotator refuses it "since you asked", and the `Due` goes back to its first refs and key, so
-the next run gets a fresh refusal with the new revision, or goes through (decision 11). Any other
-refusal stays due, as before.
+When Plannotator refuses a withdrawal for the owner's unsent pick (`model/asks/unsent_picks.py`),
+it goes once more as the replace on purpose that the refusal names, under the first key and a
+digest of its refs: every question a task withdraws has ended in its record. A whole-message
+withdrawal is replaced only when no question of its ask still waits. The replace is written into
+the `Due` before its send, so a run after a lost receipt sends it again under its key; a replace
+refused "since you asked" puts the `Due` back at its first refs and key, for a fresh refusal.
 """
 
 from functools import partial
@@ -117,11 +107,9 @@ def again(state: Path, slug: str, ask: Ask, due: Due, why: str) -> Due | None:
 
 def replace_of(ask: Ask, due: Due, why: str) -> Due | None:
     """`due` as its replace on purpose after Plannotator's refusal `why` for the owner's unsent
-    pick: the refs the refusal gives in `supersedes`, under the first key and a short digest of
-    those refs (`unsent_picks.key_of`, as the server's replace takes it). None for any other
-    refusal, for a `Due` with no key, for a whole-message `Due` of an ask that still has a
-    question that waits in the record (decision 9), and for refs that `due` holds already,
-    which would send the refused message again."""
+    pick: the refusal's refs, under the first key and a digest of them (`unsent_picks.key_of`).
+    None for any other refusal, a `Due` with no key, a whole-message `Due` of an ask with a
+    question that still waits, and refs that `due` holds already (the refused send again)."""
     whole = any("/" not in ref for ref in due.supersedes)
     first = first_of(due).idempotency_key
     if first is None or (whole and waits(ask)):

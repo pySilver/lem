@@ -1,50 +1,19 @@
 """The `Plannotator` port a test holds: it keeps the pages and the messages it was given, and
 answers as the test says.
 
-A page's end is the one the test set for the page's name, or None while it has none (the page
-still runs); a decision the page printed while its program still runs is `on_disk`. It holds
-the port's rules that need no program: the heading of its own, and no Inbox call when the Inbox
-does not run, with the adapter's code.
-
-Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in a data folder of
-its own (`tests/contract/test_plannotator.py`, read at 2b0b24b0c, which no test runs now): a
-message is filed under the session the shell names (`session`), a second send with the same
-idempotency key returns the first message, and the same key with another body is refused; so
-`messages` holds each message once, and `sends` holds each call of `send` as it came, one that
-returned the first message or was refused too, which is how a case tells a second send from a
-second message; each question block gets a key in its message, and a revision, 0 when it is
-asked and one more at each pick, send or replace. A message goes to the thread of the message
-it replies to (`reply_to`), else to the thread of its name.
-
-`supersedes` holds the rules of Plannotator 0.29.42 (its `planSupersede`, read in the installed
-binary on 2026-12-18): a ref `MESSAGE` names each question of that message, `MESSAGE/KEY` one
-question, and `MESSAGE/KEY@N` one question at its revision `N`. A plain ref (no `@N`) to a
-question the owner picked and did not send refuses the whole send with the code
-`invalid_supersedes`, one sentence for each such question that ends with the id to replace it
-on purpose, `["MESSAGE/KEY@N"]`; a `@N` ref at the question's revision replaces it, picked or
-not, and one whose revision moved refuses the whole send "since you asked, so it was not
-replaced". A refusal names the thread's open questions at its end, and changes nothing. A ref
-to a question that no longer waits, and a whole-message ref whose message has no open question,
-is skipped, and the send goes. A line `Replaces: ID, ID`
-of a question block does the same to each question it names by `MESSAGE/KEY`, as the Inbox's own
-rule says (`plannotator inbox --help`, "Only in the Inbox"); an id there that names no question
-of the message's thread refuses the whole send with the code `invalid_supersedes`, in the fake's
-own words, and changes nothing. A thread gives each
-message's attachments by their paths, as `read_thread` does, and the moment the Inbox took each
-message
-(`created_at`): the fake's clock, a minute later for each message, or the moment the test gives
-the owner's reply. The owner's reply is `owner_reply`; his answers sent in a reply are
-`owner_answers`, which the thread then gives each question as the Inbox's record does (`state`
-`sent`, its `answer` and the reply that sent it), and his pick not yet sent is `owner_picks`.
-The list of the threads (`listed`) gives each thread by its name, the owner's last message in
-it, newest activity first, up to the limit asked, and keeps each limit asked (`lists`).
-
-It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
-`Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
-step, laid over the commit before it by the check of the criteria, fails at the import of the
-code it tests, not at this fake. The list's row (`ThreadRow`), which the plan of 2026-12-05 adds,
-is imported only where a row is built, for the same reason: a case of that plan that lists no
-thread fails on its own unit, not at this fake.
+A page's end is the one the test set for its name, or None while it runs (`on_disk` holds what it
+printed meanwhile); no Inbox call goes while the Inbox does not run. The Inbox keeps each message
+once (`messages`) and each call of `send` as it came (`sends`): a key sent again gives the first
+message back, and with another body is refused. Each question gets a key and a revision, one more
+at each pick, send or replace. A `supersedes` ref follows Plannotator 0.29.42: a plain ref to a
+question the owner picked and did not send refuses the whole send (`invalid_supersedes`) with the
+id `MESSAGE/KEY@N` that replaces it on purpose; a `@N` ref at the question's revision replaces
+it, one whose revision moved is refused "since you asked"; a ref to a question that no longer
+waits is skipped. A block's `Replaces:` line replaces each question it names that waits, and an id
+there that names no question of the thread refuses the send. The owner acts by `owner_reply`,
+`owner_answers` and `owner_picks`; `listed` gives the threads, newest first. The port's later
+records are imported through their modules, so a case laid over a base without them fails at its
+own unit, not here.
 """
 
 import re

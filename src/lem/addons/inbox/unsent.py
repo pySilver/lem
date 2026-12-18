@@ -1,23 +1,17 @@
 """A withdrawal that Plannotator refused for the owner's unsent pick.
 
-Plannotator 0.29.42 refuses a plain `supersedes` of a question the owner picked and did not send,
-and gives the id that replaces it on purpose (`model/asks/unsent_picks.py`). When the look's wait
-of the question's key no longer stands (`rules.stands`: the task merged, its merge waits at a new
-commit, its words changed), the server sends the withdrawal once more as that replace
-(`payload.replacing`), and the question leaves his Inbox with his pick. When the wait still
-stands (only its session changed, or its pull request now conflicts at the same commit), the
-question stays with his pick: the entry keeps its own wait, which his reply wakes, and the look's
-wait goes into `Entry.held`, so the next look keeps it and sends nothing more (`rules.action`). A
-merge question kept on a conflict gets the conflict's note under it in the same call, under a key
-of its own (`payload.held_note`); `held` is written only after the note's receipt, so a note that
-fails goes again at the next look.
+Plannotator refuses a plain `supersedes` of a question the owner picked and did not send, and
+gives the id that replaces it on purpose (`model/asks/unsent_picks.py`). When the look's wait of
+the question's key no longer stands (`rules.stands`), the server sends the withdrawal once more
+as that replace (`payload.replacing`), and the question leaves his Inbox with his pick. When the
+wait still stands, the question stays with his pick: the entry keeps its own wait, which his
+reply wakes, and the look's wait goes into `Entry.held`, so the next look sends nothing more. A
+merge question kept on a conflict first gets the conflict's note under it (`payload.held_note`),
+and `held` is written only after the note's receipt, so a note that fails goes again.
 
 The server keeps no replace: each look sends the first withdrawal and builds the replace again
-from the refusal it gets. A replace refused "since you asked" (his pick moved the question's
-revision) needs no undo: the next look gets a fresh pick refusal, or the withdrawal goes. After a
-lost receipt of a replace that went, the next look's withdrawal finds no open question and posts,
-so the thread gets a second withdrawal message once
-(`docs/plans/2026-12-18-unsent-pick-blocks-withdrawal.md`, decision 11).
+from the refusal it gets, so a replace refused "since you asked" needs no undo. After a lost
+receipt of a replace that went, the next look's withdrawal posts a second message in the thread.
 """
 
 from typing import TYPE_CHECKING

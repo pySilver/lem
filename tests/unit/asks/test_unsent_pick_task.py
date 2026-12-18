@@ -1,6 +1,4 @@
-"""A task's own withdrawal of a question that holds the owner's unsent pick
-(`docs/plans/2026-12-18-unsent-pick-blocks-withdrawal.md`, task 2, criterion 4; decisions 9
-and 11; question 6 of its plan talk).
+"""A task's own withdrawal of a question that holds the owner's unsent pick (criterion 4).
 
 The task's session closes its ask to put it again with new words (`lem ask close`, then `lem ask
 put`). Plannotator 0.29.42 refuses the withdrawal of a question the owner picked and did not
@@ -144,8 +142,8 @@ def test_criterion_4_an_ask_withdrawn_with_his_unsent_pick_is_replaced_and_its_n
 def test_criterion_4_a_replace_his_new_pick_outran_waits_at_its_first_refs_and_goes_next(
     tmp_path: Path,
 ) -> None:
-    """Decision 11: the owner picks "Park" between the refusal for his pick "Build" and the
-    replace at its revision, which Plannotator then refuses "since you asked"."""
+    """The owner picks "Park" between the refusal for his pick "Build" and the replace at its
+    revision, which Plannotator then refuses "since you asked"."""
     fake = PickedAgain(session=world.SESSION)
     first = put_first(tmp_path, fake)
     checkout = tmp_path / "shop"
@@ -176,8 +174,7 @@ def test_criterion_4_a_replace_his_new_pick_outran_waits_at_its_first_refs_and_g
 def test_criterion_4_a_whole_message_closed_whole_is_replaced_with_each_question_that_waits(
     tmp_path: Path,
 ) -> None:
-    """Decision 9: the Inbox's keys of the ask were never bound, so its withdrawal names the
-    whole message; the close ends every question of it, and the replace names his picked
+    """The Inbox's keys of the ask were never bound, so its withdrawal names the whole message; the close ends every question of it, and the replace names his picked
     question at its revision and the other one by its id."""
     fake = FakePlannotator(session=world.SESSION)
     first = put_first(tmp_path, fake, world.TWO_ASK)
@@ -198,7 +195,7 @@ def test_criterion_4_a_whole_message_closed_whole_is_replaced_with_each_question
 
 
 def test_criterion_4_a_refusal_keeps_every_line_of_a_pick_with_a_line_break() -> None:
-    """Question 6: a pick of the owner's words over two lines still gives the id after it."""
+    """A pick of the owner's words over two lines still gives the id after it."""
     said = (
         "invalid_supersedes: supersedes msg_1: the person has picked "
         '"Build,\nbut first the export" on msg_1/q-1 and it may still be sent, so it was not '

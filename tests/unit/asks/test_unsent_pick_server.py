@@ -1,6 +1,5 @@
-"""The board server's withdrawal of a question that holds the owner's unsent pick
-(`docs/plans/2026-12-18-unsent-pick-blocks-withdrawal.md`, task 1: criteria 1 and 3, and the
-question of criterion 6 that his pick keeps).
+"""The board server's withdrawal of a question that holds the owner's unsent pick (criteria 1
+and 3, and the question of criterion 6 that his pick keeps).
 
 Plannotator 0.29.42 refuses a plain `supersedes` of a question the owner picked and did not send,
 and names the id that replaces it on purpose, `MESSAGE/KEY@N`. When the question's wait has
@@ -191,7 +190,7 @@ def test_a_question_whose_wait_still_stands_keeps_his_pick_and_is_tried_no_more(
     """Criterion 6 keeps the base's behavior (the base replaces no question), so this case is
     not its test: it holds the keep against a later break of `rules.stands`, and the rule of
     `Entry.held` that the base lacks, a kept question tried no more at the next looks, with a
-    conflict's note once under it (decision 10)."""
+    conflict's note once under it."""
     fake = FakePlannotator()
     asked = merge_wait(TASK_C, "d41e0a2")
     entry, question = asked_and_picked(fake, asked)

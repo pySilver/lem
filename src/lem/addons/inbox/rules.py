@@ -1,38 +1,19 @@
 """What to send, keep, forget, retry, recover or withdraw on one look.
 
-What waits for the owner goes to his Inbox once the Inbox runs, with a tailnet address or none:
-a question goes to the Inbox of this Mac whenever it runs, and `lem doctor` warns when the phone
-cannot reach it (criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`). A wait
-goes one look after it began (its row's `since`), not in the look that first sees it: at the Mac
-he often answers in the session within seconds, and a wait that ended then never reaches the
-phone. A row whose `since` is older than its wait goes in
-the first look that sees it: a merge, whose row carries the task's moment until a merge call
-(`model/owner/merges.py`), a task queued after a dropped one, and the note of a task with no
-session or a stopped one (`model/owner/need.py`). A `since` after the look's
-moment, which only another clock writes, goes at once too.
+A wait goes to the owner's Inbox, whenever the Inbox runs, one look after it began (its row's
+`since`): at the Mac he often answers in the session within seconds. A row whose `since` is older
+than its wait (a merge, a task queued after a dropped one, the note of a task with no session),
+or after the look's moment, goes at once. A question whose session no longer runs the task is
+kept until a live session runs, so the look reads its thread and wakes that session before it
+replaces the question (`replies.py`); a review stop keeps its round's question through session
+changes. A note of the release before is kept until a session of its task read it (`old.act`).
 
-A question whose session no longer runs the task is kept until a live session runs: its row
-stays behind a note (no session of the task runs, or one is still opening), or its wait names no
-session that could take a reply. So the look reads its thread and wakes that session before the
-question is replaced (`replies.py`). A review stop keeps the question of its round through
-session changes, including when it went with no session. The look can read a reply that comes
-after a new session opens, while the same question still waits.
-
-A note of the release before for the interview's or the criteria's hold, which this release no
-longer sends, is kept until a session of its task read it (`old.act`): only then is it
-withdrawn, so his answer there is never withdrawn unread ("A wait from the release before").
-
-A plan's wait whose summary changed is a new message (`Wait.summary_digest`): the old one is
-withdrawn and the new one sent. A pending plan message whose wait changed is not forgotten, as
-the Inbox may hold it with its receipt lost: it is sent again with its first payload and key,
-which gives the first message when the Inbox took it, that message is withdrawn and the new wait
-sent (`Act.recover`; criterion 5 of `docs/plans/2026-12-07-change-ask-five-gaps.md`, decision 11
-of its task). A review stop question takes the same recovery path if the wait changed or ended.
-A pending message of any other kind whose wait changed is forgotten.
-
-A question that the owner's unsent pick keeps on a wait that still stands (`stands`, `unsent.py`)
-is kept while the look's wait of its key is the one it was kept on (`Entry.held`); any other
-wait withdraws it again, and its pick no longer fits.
+A plan's wait whose summary changed is a new message. A pending plan message whose wait changed,
+or a review stop's whose wait changed or ended, is sent again with its first payload and key, as
+the Inbox may hold it with its receipt lost, then withdrawn (`Act.recover`); any other pending
+message whose wait changed is forgotten. A question that the owner's unsent pick keeps on a wait
+that still stands (`stands`, `unsent.py`) is kept while the look's wait of its key equals
+`Entry.held`; any other wait withdraws it.
 """
 
 from datetime import timedelta
@@ -118,8 +99,7 @@ def stands(saved: Wait, wait: Wait | None) -> bool:
     """Whether the look's wait `wait` of a question asked on `saved` still asks what the
     question asked, so that the owner's unsent pick on it still fits: every field the same but
     the session, or a merge question whose pull request now conflicts (`conflicted`). A new
-    `since`, review, tip, summary or stop round, or no wait at all, changed its words or its act
-    (`docs/plans/2026-12-18-unsent-pick-blocks-withdrawal.md`, questions 4 and 8)."""
+    `since`, review, tip, summary or stop round, or no wait at all, changed its words or its act."""
     if wait is None:
         return False
     return replace(wait, session=saved.session) == saved or conflicted(saved, wait)
