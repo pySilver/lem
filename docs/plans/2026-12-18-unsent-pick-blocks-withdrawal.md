@@ -54,55 +54,103 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
   picked question named by the `MESSAGE/KEY@N` id the refusal gives, under an idempotency key of
   its own, unless the server's wait still stands.** Search: `supersedes`, `withdraw`, `withdrawal`,
   `answered(`, `invalid_supersedes`, one layer up (the callers of `Delivery.withdraw`:
-  `effects.attempt` for `Act.withdraw` and `Act.recover`; the callers of `due.run` and
-  `due.withdrew`: `lem ask took`, `ask show`, `criteria approve`, `change --typed`,
-  `addons/inbox/asks.py`, `addons/inbox/moves.py`). Places:
+  `effects.ordered` for `Act.withdraw`, which calls it with no `attempt`, and `effects.recovered`
+  for `Act.recover`; the callers of `due.run` and `due.withdrew`: `lem ask took`, `ask show`,
+  `criteria approve`, `change --typed`, `app/asks/send.py` `sent`, `addons/inbox/asks.py`,
+  `addons/inbox/moves.py`), and one layer down (the producers of a `Due`'s refs:
+  `model/asks/owed.py` `supersedes_of`, which `withdrawal` and `settled` call, and each caller of
+  `owed.withdrawal`: `answer_owes.withdrawal_of`, which `typed_reply.taken` reaches,
+  `moved_receipt.taken_owed` and `closed_owed`, and `held.released`; each passes only the
+  numbers of the questions it ended; the two routes a refusal's words take: the session's,
+  `adapters/plannotator_run.py` `refused`, and the server's, `addons/inbox/client.py` `receipt`
+  through `addons/inbox/asks_port.py` `ServerInbox.send`, which keeps them whole). Places:
   - `src/lem/model/asks/unsent_picks.py` (new), the one reader of the refusal: the ids to send
     again, or None for any other refusal. Task 1.
   - `src/lem/addons/inbox/delivery.py` `Delivery.withdraw`, and `payload.py` for the replace's
     payload and key. Task 1.
-  - `src/lem/app/asks/due.py` `run` and `withdrew`. Task 2.
-- **The server's wait still stands when the look holds a wait of the entry's key with the same
-  `tip`, `summary_digest` and `stop_round`.** A change of session, of the merge agent's review, of
-  `since` or of `asks` (a conflict makes the merge wait a note: `merges.review_of`) leaves it
-  standing; a new tip (criterion 3), a new plan summary, a new stop round, or no wait at all
-  (criterion 1) ends it. Place: `Delivery.withdraw`, with the look it has. Task 1.
+  - `src/lem/adapters/plannotator_run.py` `REFUSED`: the refusal's words keep every line (question
+    6). Task 2.
+  - `src/lem/app/asks/due.py` `run` and `withdrew`, for a `Due` whose every ref names one
+    question (question 2), with the replace written into the `Due` before its send (question 7).
+    Task 2.
+  - `tests/fakes/plannotator.py` `posted` and `withdrawn`: the fake refuses a plain ref to a
+    picked question with the words of 0.29.42, takes a `@N` ref at the question's revision, skips
+    a `MESSAGE/KEY` ref to a closed question and sends, and refuses a whole-message ref with no
+    open question as "that message has no open question". The `Replaces:` lines of a body keep
+    their rule (`tests/unit/addons/flow/test_review_picks.py:269`). Tasks 1 and 2.
+- **The server's wait still stands only when the look holds a wait of the entry's key that
+  equals the entry's wait in every field but `session`** (question 4). A new `since` (another
+  hold under the same key `held:SLUG`, `model/owner/held.py` `key_of`), a new review, a new
+  `asks` (a conflict makes the merge wait a note: `merges.review_of`, `source.wait_of`), a new
+  tip (criterion 3), a new plan summary, a new stop round, or no wait at all (criterion 1) ends
+  it: the question's words or its act changed. The conflict case is question 8 of the talk, open
+  for the ladder (`## Plan talk`). Places: `Delivery.withdraw`, with the look it has. Task 1.
+- **A question that a pick keeps on a wait that still stands keeps its own wait, and the look's
+  wait goes into the new key `Entry.held`** (question 3). `rules.action` keeps an entry whose
+  `held` equals the look's wait of its key, before `same`; any other look's wait withdraws it as
+  today. `replies.gone` still reads `entry.wait.session`, so his reply to the kept question, which
+  Plannotator brings to the session it went as, wakes the live session. Places:
+  `src/lem/addons/inbox/records.py` `Entry`, `src/lem/addons/inbox/rules.py` `action`,
+  `Delivery.withdraw`; consumers read, not changed: `replies.gone`, `rules.same`,
+  `Delivery.new`. Task 1.
 
 ## Tasks
 
 1. **The server's withdrawal takes the pick refusal.** Serves criteria 1, 2, 3, 5 and 6. Files:
    `src/lem/model/asks/unsent_picks.py` (new), `src/lem/addons/inbox/delivery.py`,
-   `src/lem/addons/inbox/payload.py`. Tests first: each criterion's case is a look and a refusal of
-   the fake Inbox, which a red test states before the code.
+   `src/lem/addons/inbox/payload.py`, `src/lem/addons/inbox/records.py`,
+   `src/lem/addons/inbox/rules.py`, `tests/fakes/plannotator.py`. Tests first: each criterion's
+   case is a look and a refusal of the fake Inbox, which a red test states before the code.
    - The reader takes the refusal's text (whatever comes before it: the server's `Refusal.why`
      and the asks' `Refusal` string differ, `adapters/plannotator_run.py:117-127`) and gives the
      refs to send again: each ref of the first send whose questions the refusal names a pick for,
-     changed to the `@N` ids it gives; each other ref as it was. It gives None when the text holds
-     no sentence "has picked ... may still be sent", or a pick sentence whose id it cannot read
+     changed to the `@N` ids it gives; each other ref as it was. It reads the ids from each list
+     after `replace it on purpose with supersedes `, as JSON, never from the quoted pick, whose
+     text is the owner's and may hold any words or lines. It gives None when the text holds no
+     sentence "has picked ... may still be sent", or a pick sentence whose id it cannot read
      (the one failure of `task.md`: that stays an error, as today).
    - `Delivery.withdraw`, on a refusal: `payload.answered` first, as today; then the reader. With
      ids and a wait that no longer stands, send the replace: the same body, `reply_to` and thread,
      `supersedes` the reader's refs, the key `ENTRY_KEY-withdrawn-` plus a short digest of those
      refs (a second pick refusal at another revision gets another key, so Plannotator never
      answers `idempotency_key_reused`). Its receipt ends the entry as a withdrawal does today
-     (`carried`, `update(entry, None)`), with no problem. A refusal of the replace is a problem,
-     as today.
-   - With ids and a wait that still stands, send nothing more: keep the question and his pick in
-     his Inbox, and write the look's wait of that key into the entry (`update(entry, replace(entry,
-     wait=wait))`), so that the next look finds it the same and does not withdraw it again. No
-     problem. The record's form does not change.
+     (`carried`, `update(entry, None)`), with no problem. A refusal of the replace, a lost reply
+     too, is caught in `withdraw` and is a problem, as today: `effects.ordered` calls `withdraw`
+     with no `attempt`. After a lost receipt of the replace, the next look sends the first
+     withdrawal, whose whole-message ref Plannotator refuses as "that message has no open
+     question" (`payload.answered`), so the entry leaves with no second message (question 7).
+   - With ids and a wait that still stands, send nothing more and keep the question and his pick
+     in his Inbox: the entry keeps its own wait, and the look's wait of that key goes into
+     `Entry.held` (`update(entry, replace(entry, held=wait))`). `rules.action` returns `keep` for
+     an entry whose `held` equals the look's wait of its key, so the next look does not withdraw
+     it again; a look whose wait differs from `held` (a new tip, the end of the task) withdraws
+     it, and the pick refusal then finds a wait that no longer stands. No problem. `held` is a
+     new key with the default None beside the old ones (the two-release rule): the release
+     before reads past it (`records/base.py` `Frozen` forbids no unknown key) and, writing the
+     entry back without it, withdraws again and shows the refusal as today. Its test reads a
+     record of the old form, and finds each old key in one the new code writes.
    - Server messages carry one question each (`payload.asked`); the builder checks it, and when a
      message can carry two, the replace names the other open question of that message too.
 2. **A task's own withdrawal takes the pick refusal.** Serves criterion 4, and criterion 5 for
-   this path. File: `src/lem/app/asks/due.py`. Tests first, as task 1.
-   - In `run` and in `withdrew`, a `Refusal` that the reader of task 1 reads gives one more send of
-     the same `Due` with the reader's refs in `supersedes` and the key `DUE_KEY-` plus the same
-     digest; its receipt clears the `Due` as today. Any other refusal, and a refusal of the
-     replace, fails as today (`ASK: EFFECT: WHY`), and stays due.
-   - The `Due` in the task's record keeps its first refs and key: a run after a lost receipt sends
-     the first message again, which Plannotator now skips (the question is no longer open) or
-     refuses for the pick again, which gives the same replace and key.
-   - No wait test here: every withdrawal of this path ends the question it names (an answer typed
+   this path. Files: `src/lem/app/asks/due.py`, `src/lem/adapters/plannotator_run.py`. Tests
+   first, as task 1.
+   - `REFUSED` in `adapters/plannotator_run.py` reads its `said` over every line (`re.DOTALL`),
+     so a pick whose text holds a line break keeps the ids after it (question 6).
+   - In `run` and in `withdrew`, a `Refusal` that the reader of task 1 reads, on a `Due` whose
+     every ref names one question (`MESSAGE/KEY`), gives one more send of the same `Due` with the
+     reader's refs in `supersedes` and the key `DUE_KEY-` plus the same digest. Those refs name
+     only questions the task's record ended (each caller of `owed.withdrawal` passes the numbers
+     of the questions it ended), so the replace drops no pick of a question that still waits. A `Due`
+     with a whole-message ref (an ask whose keys Lem could not bind, `owed.supersedes_of`,
+     `send.keys_differ`) is not replaced: its pick refusal fails as today, the one failure of
+     `task.md` (question 2).
+   - Before the replace's send, the `Due` in the task's record takes the replace's refs and key,
+     in a write of its own (`lem.app.decisions.writing.updated`), as the server writes a payload
+     before any call sends it: a run after a lost receipt sends the replace again under its key,
+     and Plannotator gives the first message back (question 7). Its receipt clears that `Due`. A
+     refusal of the replace fails as today (`ASK: EFFECT: WHY`), and the `Due` stays due with the
+     replace's refs. The form of the `Due` does not change.
+   - No wait test here: every withdrawal of this path ends the questions it names (an answer typed
      in the session, a new ask with new words), so criterion 6 does not reach it.
 
 ## Decisions
@@ -112,17 +160,28 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
 - The review's message (`src/lem/addons/proposals/review_message.py`) keeps today's behavior. Rests
   on: the owner's "Both paths" answered a question that named the board server's path and
   `due.py`, and criterion 5 keeps every other refusal as today.
-- A wait that still stands takes the new wait into its entry and sends nothing. Rests on: criterion
-  6 keeps the question and his pick; without the new wait in the entry, each look withdraws again,
-  which is the defect of this task.
-- No documentation task: the guides do not describe the Inbox's withdrawals (the polish pass
-  checks). The module docstrings change with the code.
+- A wait that still stands is one whose every field but its session is the same (question 4).
+  Rests on: criterion 6 keeps a question whose wait still stands; a new `since`, review, `asks`,
+  tip, summary or stop round changes the question's words or its act, so his pick no longer fits
+  it.
+- A question kept for a pick keeps its own wait and records the look's wait in `Entry.held`
+  (question 3). Rests on: criterion 6 keeps the question and his pick; without a record of the
+  look's wait, each look withdraws again, which is the defect of this task; and with the look's
+  wait written over the entry's, his reply wakes no live session (`replies.gone`) and a note-wait
+  makes `rules.action` forget a question that still holds his pick.
+- A task's replace is written into its `Due` before its send (question 7). Rests on: the
+  server's rule that a payload is kept before any call can send it (`delivery.py`'s docstring).
+- No documentation task under the plan's rule: `docs/merge.md`, "If the merge stops", says "An
+  Inbox note replaces the merge question" on a conflict, and a conflict's new `asks` ends the
+  wait, so that line stays true. Should the ladder's pick on question 8 keep the question on a
+  conflict, the plan gains a writer's task for that line. The module docstrings change with the
+  code.
 
 ## What it will not verify
 
-- The real Plannotator: the tests run against the fake, which task 1's tester makes refuse a plain
-  ref to a picked question in `supersedes` with the words of 0.29.42 above. The fake's `Replaces:`
-  lines keep their rule (`tests/unit/addons/flow/test_review_picks.py:269`), as the review's
-  message is outside this task.
+- The real Plannotator: the tests run against the fake, which tasks 1 and 2 make refuse a plain
+  ref to a picked question in `supersedes` with the words of 0.29.42 above. The fake's
+  `Replaces:` lines keep their rule (`tests/unit/addons/flow/test_review_picks.py:269`), as the
+  review's message is outside this task.
 - A late send of a pick after its question was replaced: Plannotator never sends a pick on a
   replaced question (`plannotator inbox --help`, "A pick on a replaced question is never sent").
