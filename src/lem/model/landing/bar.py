@@ -2,9 +2,10 @@
 Give it all removed lines (`review_brief.Inputs.removed`). Only the reviewer can tell which are
 tests and where else a change weakens a check.
 
-`review_said` reads one `Line` per place. `removed test` opens each entry that counts as a lost
-test. `grouped` lists a file once and holds it only if every reason holds. Keep a key per
-rejected entry so the owner's approvals still match. Only the first gives the file's words.
+`Line` is the pattern of one line of a review's record, which `review_said` reads from here.
+`removed test` opens each entry that counts as a lost test. `grouped` lists a file once and
+holds it only if every reason holds. Keep a key per rejected entry so the owner's approvals
+still match. Only the first gives the file's words.
 
 Without `Reviewed.bar_listed` an empty list may cover only files the checks found. The request
 stays `UNJUDGED` until the next review. `green_review.py` handles a missing review.

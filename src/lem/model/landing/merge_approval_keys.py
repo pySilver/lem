@@ -101,8 +101,8 @@ def held(landing: Landing) -> str | None:
 
 def heard(record: Record) -> str | None:
     """A later word that he reviews the task holds his approval. Compare `owner_review` with
-    `review_seen`. For a stop answer count the decisions too, since two words can come in the
-    same second (`Standing.review_count`).
+    `review_seen`; for a stop answer compare the count of those decisions in its place, since two
+    words can come in the same second (`Standing.review_count`).
     """
     approval = (record.landing or Landing()).standing
     if approval is None:

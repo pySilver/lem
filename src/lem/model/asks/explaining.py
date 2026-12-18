@@ -1,7 +1,8 @@
 """The explainer page an ask carries.
 
-Require a page for approval of the criteria (`placed.criteria_kept`) or a change that takes a
-page (`app/asks/change_ask.py`). Other questions may name one. When the owner asks for one, the
+Require an explainer for an approval asked on a page: the criteria's (`placed.criteria_kept`) or
+a change that takes a page (`app/asks/change_ask.py`). An ask of a line needs none, and other
+questions may name one. When the owner asks for one, the
 session makes it, keeps it with `lem task explainer`, and puts the ask again with it.
 
 An ask that names an explainer names the page's file (`Ask.explainer`), its stored question

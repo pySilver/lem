@@ -3,8 +3,8 @@ green commands. A stop at the gate leaves the older run on record but gives a st
 no command.
 
 Use the newest `CheckEnd` and its own commands unless `landing.checked` matches by run id
-(`app/landing/checks_kept.py`). With neither id match by tip, order and outcome. One id alone
-never matches. Without an end use `landing.checked` alone.
+(`app/landing/checks_kept.py`). With no id on either side, match by tip, order and outcome. One
+id alone never matches. Without an end use `landing.checked` alone.
 
 A later start leaves no result until its end. Use the `checks` span's start since subtraction
 from `CheckEnd.at` can be two seconds late. Read the refusal from `refused`, else the old end's

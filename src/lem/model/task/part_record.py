@@ -59,9 +59,10 @@ def criteria_lines(criteria: Criteria, origin: str, now: Moment) -> tuple[Entry,
 
 
 def part_task(feature: Task, part: Part, criteria: Criteria, now: Moment) -> Task:
-    """Queue a part after its dependencies with the owner's order for a mark he approved
-    (`part_carry.order_of`), else start in shaping. Carry autonomy but no plan stop since the
-    owner already asked to build the whole.
+    """A part's task: queued after the parts it waits for, else shaping, with the owner's order
+    when his own approval gave its heading's mark (`part_carry.order_of`). It takes the
+    feature's way and autonomy, and no stop after the plan: a "plan only" feature splits at the
+    owner's build of the plan of the whole.
     """
     status: Status = QUEUED if part.after else "shaping"
     shape = feature.shape

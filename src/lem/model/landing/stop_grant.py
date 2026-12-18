@@ -4,8 +4,8 @@ Allow the named review's must-fix and only listed reasons, by whole key and coun
 list only the must-fix counts.
 
 Give `merge_approval.granted` the review mark and count his answer saw so a later word holds it
-even in the same second. A grant needs a merge verdict for that tip and a call holds it
-(`merge_approval_keys.merge_read`).
+even in the same second. The approval stands only once the merge agent's read of that tip says
+merge, and a read that calls him holds it (`merge_approval_keys.merge_read`).
 """
 
 from typing import TYPE_CHECKING

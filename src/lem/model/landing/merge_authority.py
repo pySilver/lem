@@ -56,9 +56,9 @@ def authority(
     verdict: bool = True,
     known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
-    """Why the merge agent may not merge, else None. Check the owner's claims, settings and reasons
-    again under lock. Careful alone leaves the merge to the agent, but a call on the tip binds
-    across bases (`kept_read.called`). Omit `verdict` for the brief before the read.
+    """Why the merge agent may not merge, else None. Check the owner's claims, the settings and
+    the reasons, read again now. Careful alone leaves the merge to the agent, but a call on the
+    tip binds across bases (`kept_read.called`). Omit `verdict` for the brief before the read.
     """
     landing = record.landing or Landing()
     last = newest(landing)

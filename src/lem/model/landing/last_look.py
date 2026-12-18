@@ -1,8 +1,9 @@
 """His last look at a task's merge page: which look the page of a new tip opens with, and how its
 builder sees what changed since it.
 
-Take the newest look at another tip. A page no question carried was never his look. `Look` keeps
-the copy he got under `explainer/looks/` by its moment.
+Take the newest look at another tip. A page no question carried was never his look. Each look is
+a `Look` record in a folder of its own under `explainer/looks/`, named by its moment, beside a
+copy of the page he got.
 
 The builder compares the task's own commits across a rebase with each look's own base, by `git
 range-diff OLD_BASE..OLD_TIP NEW_BASE..NEW_TIP`, which leaves merge commits out by default. When

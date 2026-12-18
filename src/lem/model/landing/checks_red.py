@@ -168,8 +168,8 @@ def precondition(
 
 
 def failed(red: Red) -> Refusal | None:
-    """Give the first test's refusal, or None on success. Repair the test or its criterion's line
-    before the next run. Never edit the check to pass.
+    """Give the refusal of the first test with a problem, or None on success. Repair the test or
+    its criterion's line before the next run. Never edit the check to pass.
     """
     bad = next((test for test in red.tests if test.problem), None)
     # The runner sets ok exactly when no test has a problem.

@@ -3,8 +3,8 @@ criteria's Markdown stands in the message under Lem's own question and above the
 closed folds, and a fence that never closes runs to the end of the message, so all of it after
 the fence reads as code. Follow `walkTopLevelLines` in `packages/core/question-block.ts`
 (Plannotator 0.29.17 binary, read 2026-12-03). After JavaScript's trim, three or more backticks
-open a fence and at least as many close it. Tildes do neither. A blank line ends math but never
-a fence.
+open a fence and at least as many close it. Tildes do neither. Display math with no close
+before a blank line is no math, and a blank line never closes a fence.
 
 `model/criteria/unblocked.py` disarms `:::` at a line's start. After a math close on that line
 it can still open a block that takes Lem's own close. This walk skips no HTML block, so near
