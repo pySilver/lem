@@ -1,6 +1,5 @@
 """Where a workspace is, and where it keeps Lem's state: `.lem/state/` of its main checkout,
-which git never sees, a folder for each task, and the shared locks (the design's part 3,
-"Elsewhere").
+which git never sees, a folder for each task, and the shared locks.
 
 `workspace(folder)` turns the folder a call starts from (`lem --repo PATH`, else the working
 one: `cli/place.py`) into the workspace: the main checkout, from a task's worktree too, which is
@@ -97,12 +96,10 @@ def top_of(folder: Path) -> Path:
 
 
 def under(top: Path, path: str) -> str | None:
-    """The part of the absolute `path` below the folder `top`, as written, or None when no
-    prefix of it is `top`.
-
-    A prefix is `top` when it resolves to it, so the links above the top count (`/tmp` is
-    `/private/tmp` on macOS), and the shortest one wins: the part below the top is never
-    resolved, since a link the repository tracks is a path of its own in Git.
+    """The part of the absolute `path` below the folder `top`, as written, or None when no prefix
+    of it is `top`. A prefix is `top` when it resolves to it, so the links above the top count
+    (`/tmp` is `/private/tmp` on macOS), and the shortest one wins: the part below the top is
+    never resolved, since a link the repository tracks is a path of its own in Git.
     """
     steps = path.split("/")
     for count in range(1, len(steps) + 1):

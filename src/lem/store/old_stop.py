@@ -1,12 +1,10 @@
-"""The release stop of an older Lem, read gone (the owner's ruling of 2026-12-08, "The task runs
-on").
+"""The release stop of an older Lem, read gone.
 
 Lem 0.4.28 and the releases before it stopped a task begun two releases back with the hold
 `release` (`ReleaseHold`), which a drop and a resume cleared. No release stops a task now, so a
 task that is not ended and holds that hold reads with no hold, and with a state entry of its
-status that says so. Every read of a record passes here (`task_file.read`), a command's and a
-scan's, so the board's queue and "Waits for you" see the task as running, and the next write of
-any command keeps that form.
+status that says so. `task_file.read` does this for commands and the board. The next write keeps
+that form.
 
 The stop put no state entry of its own and replaced any hold, a park too, and no move can follow
 a park (`model/task/table.py`, `held_refusal`). So when the journal's newest state entry is the

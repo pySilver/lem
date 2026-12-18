@@ -1,33 +1,15 @@
-"""The whole wipe of the old ended tasks that no live step needs (task 2 of
-`docs/plans/2026-12-13-ended-task-goes-whole-after-keep-days.md`, criteria 1 and 3): the store's
-part, which `app/retention/run.py` gives the last check of a live step (`Need`).
+"""Wipe old ended tasks no live step needs. A dry run takes no lock and says what would go.
 
-One run, under the workspace lock (`store/workspace.py`, `LOCK`):
+Take the workspace lock before any task's, as `workspace.claimed` does. Writers of dependencies
+take it too, so the last check sees the dependency or its writer finds no task. List leftovers
+in `gone/` and read every record again. One unreadable record stops all removals since it may
+name any task.
 
-1. Each folder that a stopped run left in `gone/` is listed with its slug and its STAMP
-   (`gone.py`): its lines go in step 4, and step 5 deletes it.
-2. Every record is read again (`tasks.every`). A record that does not read stops every removal of
-   the run, named under `skipped`, since it may name any task; a readable record of a newer
-   release is one that may need a task.
-3. For each old task the caller found no live step for in its own read, under the task's lock:
-   its record is read again, at the revision of that read and still old by its sessions
-   (`old.rechecked`), and `Need` on the records of step 2 finds no live step (the rule of
-   `model/retention/needed.py`, with git's worktree list read now); then its folder is renamed
-   to `gone/SLUG@STAMP`, and the task's lock is left.
-4. The lines of each task of step 1 and of each task renamed in step 3, in the two logs up to its
-   STAMP, go (`task_logs.without`).
-5. Each folder of step 1 is deleted whole.
-
-Then the workspace lock is left, and each folder renamed in step 3 is deleted whole.
-
-The order of the locks is the workspace's, then a task's: nothing here takes the workspace lock
-while it holds a task's lock, as `workspace.claimed` takes the workspace lock and then
-`tasks.create` the task's, and a log's short lock is taken with no task's lock held, as a writer
-takes it inside `tasks.update_held` with no workspace lock. A writer of a dependency (`lem task
-read --after`, a red-base hold, the open of a resumed task or of a feature's part) takes the
-workspace lock too, so the last check sees what it wrote, or the writer finds no task.
-
-A dry run takes no lock and changes nothing: it says what would go.
+Under each task's lock check its revision and age (`old.rechecked`) and ask `Need` again with
+the current worktree list. Rename a task that still qualifies to `gone/SLUG@STAMP`. Take log
+locks with no task lock held. Remove each slug's lines through its stamp, leftovers too, before
+deleting the leftover folders. Release the workspace lock before deleting the newly renamed
+folders.
 """
 
 from contextlib import AbstractContextManager, nullcontext

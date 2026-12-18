@@ -1,8 +1,6 @@
 """`plan-limit-handovers.json` in Lem's home folder, beside the record of the wait for the plan
 limit (`store/plan_limit.py`): each hand-over after an update of Lem that the wait refused, so
-that the board's server wakes its session when the wait ends (the plan
-hooks-hold-after-the-keg-of-the-old-release-is-gone, decision 12; decision 12's own undo in the
-plan plan-limit-waits-and-wakes-in-place).
+that the board's server wakes its session when the wait ends.
 
 A session whose plugin folder an update removed hands its task over with the why `update`
 (`app/sessions/handing.py`), an open that Lem starts by itself, which the wait refuses
@@ -10,9 +8,9 @@ A session whose plugin folder an update removed hands its task over with the why
 no 429, so no try of the wait wakes it. The refused hand-over is put here, one for each task of
 each checkout, with the session that asked and the moment, under the lock
 `plan-limit-handovers.lock`; the server's duty (`board/duties/handovers.py`) sends that session
-`lem: SLUG update` once the record of the wait lists no pane, and takes the line off. Two writers
-take turns under the lock: the hand-over that adds a line, and the duty that takes one off. No
-file is no hand-over to wake. A release before this one reads no such file.
+`lem: SLUG update` once the record of the wait lists no pane, and takes the line off. Two
+writers take turns under the lock: the hand-over that adds a line, and the duty that takes one
+off. No file is no hand-over to wake. A release before this one reads no such file.
 """
 
 from typing import TYPE_CHECKING

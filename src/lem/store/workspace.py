@@ -1,5 +1,5 @@
 """The workspace lock, over a claim: the scan of every task's record and the publication of
-the new task's record, together (the design's part 3, "Locks"); and over the writes that name
+the new task's record, together; and over the writes that name
 another task as one a task waits for (`lem task read` with `--after`, a red-base hold), so that
 the hourly prune's last check of what a live step needs sees them or finds the named task gone.
 

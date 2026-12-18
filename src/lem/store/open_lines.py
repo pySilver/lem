@@ -1,20 +1,17 @@
 """`lines/` of the state folder: the lines of an open that wait for the owner, one file for each
-pane that asks, `lines/SESSION.PANE.json`, by the agterm session's id and the pane's stable token
-(`records/open_lines.py`; `docs/plans/2026-12-13-shape-question-waits-on-the-board.md`, task 1).
+pane that asks, `lines/SESSION.PANE.json`, by the agterm session's id and the pane's stable
+token (`records/open_lines.py`).
 
 No task folder holds a line, so no reader of a task record meets one, and the release before,
-which never lists this folder, reads every task as before. A write passes `guard.writable` first,
-as every writer of the store does, so that a line that is the first write of a new state folder
-gives it its marker and its ignore file. Each file is written whole. One agent asks in a pane, so
-a pane's file has one writer at a time; the open, the board's duty and the session-start hook of a
-new conversation in the pane (`hooks/open_lines.py`) only remove it.
+which never lists this folder, reads every task as before. A write passes `guard.writable`
+first, as every writer of the store does, so that a line that is the first write of a new state
+folder gives it its marker and its ignore file. Each file is written whole. One agent asks in a
+pane, so a pane's file has one writer at a time; the open, the board's duty and the
+session-start hook of a new conversation in the pane (`hooks/open_lines.py`) only remove it.
 
-A file that does not read is a warning of the read of every line (`every`), never a refusal, so
-that no board look stops on it; the next write of its pane replaces it. A record whose session and
-pane do not name its own file is such a file too, so that every pane that reads names a file of
-`lines/` and no other (as `task_file.read` holds a task record to its folder): a session or a pane
-of a record is never the part of a path that `..` or `/` would take out of the folder. A path of
-a session or a pane that names no file is a fault (`path_of`), never a path outside the folder.
+`every` warns and goes on if a file does not read or names another session or pane. The pane's
+next write replaces it. `path_of` faults on a name that cannot name a file here, so neither `..`
+nor `/` takes a path outside `lines/`.
 """
 
 import re

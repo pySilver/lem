@@ -1,5 +1,4 @@
-"""A task's record, `tasks/SLUG/task.json`, read and written whole (the design's part 3, "A
-write").
+"""A task's record, `tasks/SLUG/task.json`, read and written whole.
 
 `update` holds the record lock over its read, the check of the revision the caller read, the
 pure change, and the write, and over nothing else: an effect never runs under it. A stale
