@@ -179,8 +179,7 @@ verdict and replay too; only step 7's proof is yours:
    name each place where the change lowers the bar, with its file and line. Before you write
    `bar`, check each reduction a source reported, whatever its confidence. The round reads the
    worktree and writes nothing into it: the tool's own files, its output and its log go into
-   `reviews/` in the task directory, as the harness file says (an early read's round reads its
-   clone and writes into its `folder`). Where the tool's skill asks its
+   `reviews/` in the task directory, as the harness file says. Where the tool's skill asks its
    user something, offers a next step or reports a status to a person, you decide and go on.
    One round at a time.
 5. **Confirm and label.** A finding counts when the code confirms it: open what it cites. Label
@@ -353,11 +352,11 @@ verdict and replay too; only step 7's proof is yours:
    criterion's number. Replay each such line once, in every review but the short read of a later
    run (step 1). WORKTREE, TASK_DIR, TIP and RANGE are the worktree, the task directory, `tip`
    and `range` of the brief. An early read runs each command below in its clone, `FOLDER/copy`,
-   in the place of `TASK_DIR/review-copy`, and in the place of WORKTREE in each `git` command.
+   in place of `TASK_DIR/review-copy` and of WORKTREE in each `git` command.
    It keeps WORKTREE as the `--repo` of `lem settings show` and of `lem serial`:
    `lem --repo FOLDER/copy serial` would take the clone's own lock, not the one the run's checks
    hold. It makes no second copy: it runs the setup in its clone once, before the first line,
-   and removes the clone only before its reply.
+   and removes it only before its reply.
    - NAME is on the base only when the branch does not change its file:
      `git -C WORKTREE diff --quiet RANGE -- FILE` exits 0.
    - Make the copy once for all such lines: `git clone --quiet WORKTREE TASK_DIR/review-copy`,
@@ -391,19 +390,17 @@ verdict and replay too; only step 7's proof is yours:
    `should` that names the new test and the unit test it belongs in. So is a new test that
    repeats a check a faster test already makes: it names both tests. A test the branch adds for
    a criterion out of reach is a should whose title starts "a test out of reach:", names the
-   test (a row it adds to a table test as `test_x[ID]`) and the criterion, asks the repair to
-   delete only that test or row, and has the bar call `cheap: the landing deletes it`. When one
-   case stands under two
-   criteria and only one is out of reach, the should names that criterion's check inside the
-   case (its assertion): the repair removes only that check and that criterion's test line, and
-   keeps the case for the other. The record names each such test in `out_of_reach` (step 8).
+   test (a row of a table test as `test_x[ID]`) and the criterion, asks the repair to delete
+   only that test or row, and has the bar call `cheap: the landing deletes it`. When one case
+   stands under two criteria and only one is out of reach, the should names that criterion's
+   check (its assertion): the repair removes only that check and that criterion's test line,
+   and keeps the case. The record names each such test in `out_of_reach` (step 8).
 8. **Write two files** in `reviews/` in the task directory:
    - `review-N.md`: your careful call with the topics you read the diff against, what you chose
      and why, then each finding with its file, its symbol, its label, why, and the lines that
      confirm it: a must-fix with its case, a should with its bar call (step 5). A path is
-     relative to the repository's root. With limits, give the evidence of the run here: the
-     command's profile, the models, efforts and lenses it used, as applicable. Name what
-     actually ran in `ran`.
+     relative to the repository's root. With limits, give the run's evidence here: the
+     command's profile, models, efforts and lenses. Name what ran in `ran`.
    - `review-N.json`, the record, at the path `record` of the brief, one JSON object with these
      keys and no other: `attempt` and `tip` as the brief has them; `kind` (`read`, `round` or
      `full`); `ran` and `left_out`, each a list of `{"name": ..., "why": ...}` (`left_out` is
