@@ -58,11 +58,18 @@ flowchart TD
      the picture; read at 741bf710b it does not (task 2)
 2. **A picture that fails at `--made` is a give-up that Lem writes, with the same count as the
    builder's `--missing`: the first leaves the page due, the second holds the task blocked
-   with its reason.** The search: `--missing`, `give-up`/`gives up`/`given up`, and
-   `explainer-picture`; one layer up, `explainer_end.ended` and its `again` and `blocked`.
-   Places:
+   with its reason; no message names the builder for a picture of Lem's that failed.** The
+   search: `--missing`, `give-up`/`gives up`/`given up`/`gave ... up`, `no builder made`,
+   `the builder said`, and `explainer-picture`; one layer up, `explainer_end.ended` and its
+   `again` and `blocked`, and the readers of a give-up's why (`explainer_told.after`,
+   `explainer_block.block_of`, `propose_picture.refusal`). Places:
    - `src/lem/app/landing/explainer_end.py`: `ended`, `recorded` (task 1)
    - `src/lem/app/landing/explainer_made.py`: `picture_bytes` and its refusal `explainer-picture` (task 1)
+   - `src/lem/app/landing/explainer_told.py`: `after`, "the builder gave the page up" (task 1)
+   - `src/lem/model/landing/explainer_block.py`: `block_of`, "no builder made the explainer
+     page of TIP" (task 1)
+   - `src/lem/app/landing/propose_picture.py`: `refusal`, "when the builder said that ... a
+     browser is missing" (task 1)
    - `skills/lem/stages/land.md`, step 6 (task 2)
    - `skills/lem/prompts/landing-explainer.md`, step 4 (task 2)
 3. **The page's first screen, 1440 by 900, is the picture on the pull request, public in a
@@ -105,6 +112,10 @@ flowchart TD
      words when it ran, and the fix (`lem doctor`, row `browser`); so `written`, `again` and
      `blocked` count it, the first leaves the page due and the second holds the task blocked
      with that why. The command prints the give-up's envelope, as `--missing` prints it.
+   - The words that tell who failed (rule 2): `explainer_told.after`,
+     `explainer_block.block_of` and `propose_picture.refusal` say that the page or its picture
+     could not be made, with Lem's cause, and name no builder where Lem's picture failed. Only
+     the words of a value change: no record changes form.
    - `src/lem/app/landing/explainer_round.py`, `explainer_said.py` and `explainer_told.py`:
      the builder's `Next` names no picture: its command has no `--picture`, its `paths` hold no
      picture path, and its `why` says that the builder writes the page and its Markdown
@@ -133,8 +144,14 @@ flowchart TD
      the throwaway folder, no process of its group is left, and the profile folder is gone.
      Criterion 1: no test: loud: a page with no picture stops the proposal
      (`explainer_row.unready`, "has no picture that reads"), and every case of `--made` above
-     runs through the new path. Criterion 3: no test: loud: the give-up prints its why, and a
-     second one blocks the task with it.
+     runs through the new path. Criterion 3: a break of the give-up's record is silent and
+     reaches the topic "A task's record is lost or wrong: its state" (a first picture failure
+     printed but not written by `explainer_files.written` lets `again` find no give-up, and the
+     second never blocks). So one unit case of `explainer_end.ended` with a failing stand-in
+     browser, twice for one tip and round: the first leaves the page due, the second holds the
+     task blocked with the cause. The tester first breaks that write in a throwaway copy, as
+     its rule 2 says: when a case on the base fails there, no new case, and the criterion
+     names that case.
 2. **The standing texts and the item.** The writer. The places of rules 1 to 3 above that
    are task 2's, and the documents the change makes false:
    - `skills/lem/prompts/landing-explainer.md`: the brief gives two paths, the page and its
@@ -192,6 +209,11 @@ flowchart TD
   (`take-screenshot.md`); the time limit is a guess, set well above it.
 - A page whose drawing needs time after its load: the builder's page is a file with no event
   stream, which the call of `take-screenshot.md` takes.
+- One page builder per commit on a real task, on Lem's default seat and on a seat from the
+  settings (criterion 1): both seats get the same brief (`explainer_round.told` and
+  `explainer_told.round_builder` read no seat), but only a real landing on the release that
+  carries this change shows the count in the task's events. A stage file's test is a real task
+  (AGENTS.md, "Checks").
 
 ## Out of scope
 
@@ -227,7 +249,9 @@ The say-back agreed with the criteria and the code: no question 1.
    `explainer_block.block_of` ("no builder made the explainer page of TIP") and
    `propose_picture.refusal` ("when the builder said that ... a browser is missing"). The
    defender: no refutation; rule 2's search spelled no "gave ... up"; a second repair is not
-   allowed in the talk. Plan stage step 5 takes it; its decision is below.
+   allowed in the talk. Plan stage step 5 took it: the gate judged it checkable against
+   criterion 3, whose "says what went wrong: the cause" the three messages break; the pick is
+   the reversed position, the three places in rule 2 and task 1.
 7. Settled: `tests/conftest.py:isolate` sets `LEM_APPS` to a stand-in browser. Closed as a layer
    over decision 3, whose cite is existing code (`cli/doctor/look.py`, `LEM_APPS`;
    `cli/doctor/browser.py:programs`). Settled by the two, not checked by the review.
@@ -240,7 +264,12 @@ The say-back agreed with the criteria and the code: no question 1.
    get the same brief by construction (`explainer_round.told`, `explainer_told.round_builder`
    read no seat, which the reviewer agreed); the sequence through go on is today's code
    (`again`, `blocked`, `explainer_block.spent`); a stage file's test is a real task
-   (AGENTS.md, Checks). Plan stage step 5 takes it; its decision is below.
+   (AGENTS.md, Checks). Plan stage step 5 took it: the gate judged it checkable against the
+   rule of a test only for a break worth catching (AGENTS.md, "Checks"; `agents/lem-tester.md`,
+   rule 2): the skipped write is silent and reaches the topic "A task's record is lost or
+   wrong: its state", so criterion 3 gets one unit case of `explainer_end.ended` under the
+   tester's break-first rule; the builder count of criterion 1 is a stage file's behavior, so
+   it gets a line under "Not verified".
 
 Mechanisms the repairs added: the whole-group stop of the browser in every end (question 3),
 a layer over decision 1, cite criterion 2; the stand-in browser under `LEM_APPS` (question 7),
