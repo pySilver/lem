@@ -58,7 +58,8 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
   for `Act.recover`; the callers of `due.run` and `due.withdrew`: `lem ask took`, `ask show`,
   `criteria approve`, `change --typed`, `app/asks/send.py` `sent`, `addons/inbox/asks.py`,
   `addons/inbox/moves.py`), and one layer down (the producers of a `Due`'s refs:
-  `model/asks/owed.py` `supersedes_of`, which `withdrawal` and `settled` call, and each caller of
+  `model/asks/owed.py` `supersedes_of`, which `withdrawal` and `settled` call (`settled` from
+  `app/asks/close.py` `closing`, the full close of decision 9), and each caller of
   `owed.withdrawal`: `answer_owes.withdrawal_of`, which `typed_reply.taken` reaches,
   `moved_receipt.taken_owed` and `closed_owed`, and `held.released`; each passes only the
   numbers of the questions it ended; the two routes a refusal's words take: the session's,
@@ -71,7 +72,8 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
   - `src/lem/adapters/plannotator_run.py` `REFUSED`: the refusal's words keep every line (question
     6). Task 2.
   - `src/lem/app/asks/due.py` `run` and `withdrew`, for a `Due` whose every ref names one
-    question (question 2), with the replace written into the `Due` before its send (question 7).
+    question, or whose whole-message ref belongs to an ask the task's record ended whole
+    (question 2, decision 9), with the replace written into the `Due` before its send (question 7).
     Task 2.
   - `tests/fakes/plannotator.py` `posted` and `withdrawn`: the fake refuses a plain ref to a
     picked question with the words of 0.29.42, takes a `@N` ref at the question's revision, skips
@@ -79,12 +81,24 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
     open question as "that message has no open question". The `Replaces:` lines of a body keep
     their rule (`tests/unit/addons/flow/test_review_picks.py:269`). Tasks 1 and 2.
 - **The server's wait still stands only when the look holds a wait of the entry's key that
-  equals the entry's wait in every field but `session`** (question 4). A new `since` (another
-  hold under the same key `held:SLUG`, `model/owner/held.py` `key_of`), a new review, a new
-  `asks` (a conflict makes the merge wait a note: `merges.review_of`, `source.wait_of`), a new
+  equals the entry's wait in every field but `session`, or, for a merge question whose pull
+  request now conflicts, in every field but `session`, `asks` and `review_digest`** (question 4;
+  question 8, decision 10). A conflict at the same commit makes the merge wait a note
+  (`merges.review_of` gives None on `row.conflict`, `source.wait_of` then `asks=False`,
+  `session=None`) with the same key, kind, task, `since` and `tip`: the merge still waits, as the
+  approval page's card O1 told the owner for criterion 6. A new `since` (another hold under the
+  same key `held:SLUG`, `model/owner/held.py` `key_of`), a new review with no conflict, a new
   tip (criterion 3), a new plan summary, a new stop round, or no wait at all (criterion 1) ends
-  it: the question's words or its act changed. The conflict case is question 8 of the talk, open
-  for the ladder (`## Plan talk`). Places: `Delivery.withdraw`, with the look it has. Task 1.
+  it: the question's words or its act changed. Places: `Delivery.withdraw`, with the look it has.
+  Task 1.
+- **When a pick keeps a merge question on a conflict, the conflict's note goes once in the same
+  thread, under the question, with no `supersedes`** (question 8, decision 10). It goes in the
+  same call that writes `Entry.held`, under the key `ENTRY_KEY-held-` plus a short digest of the
+  held wait, so a lost receipt gives the first message back and a later held wait gets its own;
+  `held` then holds the note's wait, so the next look sends nothing more. Places:
+  `Delivery.withdraw`, `payload.py`, with `Delivery.prepare` for the note's words
+  (`note.merge_note`). Task 1. `docs/merge.md`, "If the merge stops": the line "A conflict. An
+  Inbox note replaces the merge question." gains the case of an unsent answer. Task 3.
 - **A question that a pick keeps on a wait that still stands keeps its own wait, and the look's
   wait goes into the new key `Entry.held`** (question 3). `rules.action` keeps an entry whose
   `held` equals the look's wait of its key, before `same`; any other look's wait withdraws it as
@@ -129,6 +143,15 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
      before reads past it (`records/base.py` `Frozen` forbids no unknown key) and, writing the
      entry back without it, withdraws again and shows the refusal as today. Its test reads a
      record of the old form, and finds each old key in one the new code writes.
+   - A merge question kept on a conflict (the look's wait of its key has `asks` False and the
+     entry's `tip`): in the same call that writes `held`, send the conflict's note
+     (`Delivery.prepare` of the look's wait, `note.merge_note`) as a reply in the thread with no
+     `supersedes`, under the key `ENTRY_KEY-held-` plus a short digest of the held wait. A refusal
+     of it, a lost reply too, is a problem, and `held` is not written, so the next look tries the
+     withdrawal and then the note again. When the conflict's resolution makes a new commit, the
+     look's wait differs from `held`, and the question is replaced as any other whose wait ended.
+     Its test: criterion 6's case with a conflict, the question kept with the pick and one note
+     under it, at the next look and after it (question 8, decision 10).
    - Server messages carry one question each (`payload.asked`); the builder checks it, and when a
      message can carry two, the replace names the other open question of that message too.
 2. **A task's own withdrawal takes the pick refusal.** Serves criterion 4, and criterion 5 for
@@ -142,8 +165,12 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
      only questions the task's record ended (each caller of `owed.withdrawal` passes the numbers
      of the questions it ended), so the replace drops no pick of a question that still waits. A `Due`
      with a whole-message ref (an ask whose keys Lem could not bind, `owed.supersedes_of`,
-     `send.keys_differ`) is not replaced: its pick refusal fails as today, the one failure of
-     `task.md` (question 2).
+     `send.keys_differ`) is replaced only when the task's record has ended every question of its
+     ask (a full close, `close.closing`): its replace names each `@N` id the refusal gives and each
+     other open question of that message that the refusal's "Open questions in this thread" lists,
+     so no question of the message stays open. With a question of the ask still waiting in the
+     record (a partial answer), its pick refusal fails as today (decision 9, by the gate, on
+     question 2).
    - Before the replace's send, the `Due` in the task's record takes the replace's refs and key,
      in a write of its own (`lem.app.decisions.writing.updated`), as the server writes a payload
      before any call sends it: a run after a lost receipt sends the replace again under its key,
@@ -152,6 +179,11 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
      replace's refs. The form of the `Due` does not change.
    - No wait test here: every withdrawal of this path ends the questions it names (an answer typed
      in the session, a new ask with new words), so criterion 6 does not reach it.
+3. **The guide says what happens to a merge question with an unsent answer on a conflict.** The
+   writer's task. Serves criterion 6. File: `docs/merge.md`, "If the merge stops", the line "A
+   conflict. An Inbox note replaces the merge question.": when you tapped an answer on the merge
+   question and did not send it, the question stays with your answer, and the note comes under
+   it. In ASD-STE100, in the page's voice (question 8, decision 10).
 
 ## Plan talk
 
@@ -228,10 +260,17 @@ and the line on `docs/merge.md` (8).
 - The review's message (`src/lem/addons/proposals/review_message.py`) keeps today's behavior. Rests
   on: the owner's "Both paths" answered a question that named the board server's path and
   `due.py`, and criterion 5 keeps every other refusal as today.
-- A wait that still stands is one whose every field but its session is the same (question 4).
-  Rests on: criterion 6 keeps a question whose wait still stands; a new `since`, review, `asks`,
-  tip, summary or stop round changes the question's words or its act, so his pick no longer fits
-  it.
+- A wait that still stands is one whose every field but its session is the same, or, for a merge
+  question whose pull request now conflicts, every field but its session, `asks` and review
+  (question 4; question 8, decision 10). Rests on: criterion 6 keeps a question whose wait still
+  stands, and the approval page's card O1 told the owner that a conflict is such a case; a new
+  `since`, a new review with no conflict, a new tip, summary or stop round changes the question's
+  words or its act, so his pick no longer fits it.
+- A merge question kept on a conflict gets the conflict's note once under it (question 8,
+  decision 10, unsettled: the experts split). Rests on: the owner's approval of criterion 6 with
+  card O1; the developer persona's "I don't like a page that hides a fact I would want before I
+  send". Against it: criterion 8 of `docs/plans/2026-12-03-owner-merge-keeps-row-on-moved-base.md`
+  and `docs/merge.md` put the note in place of the question.
 - A question kept for a pick keeps its own wait and records the look's wait in `Entry.held`
   (question 3). Rests on: criterion 6 keeps the question and his pick; without a record of the
   look's wait, each look withdraws again, which is the defect of this task; and with the look's
@@ -239,11 +278,9 @@ and the line on `docs/merge.md` (8).
   makes `rules.action` forget a question that still holds his pick.
 - A task's replace is written into its `Due` before its send (question 7). Rests on: the
   server's rule that a payload is kept before any call can send it (`delivery.py`'s docstring).
-- No documentation task under the plan's rule: `docs/merge.md`, "If the merge stops", says "An
-  Inbox note replaces the merge question" on a conflict, and a conflict's new `asks` ends the
-  wait, so that line stays true. Should the ladder's pick on question 8 keep the question on a
-  conflict, the plan gains a writer's task for that line. The module docstrings change with the
-  code.
+- One documentation task, task 3: `docs/merge.md`, "If the merge stops", says "An Inbox note
+  replaces the merge question" on a conflict, which decision 10 makes false for a question with
+  an unsent answer. The module docstrings change with the code.
 
 ## What it will not verify
 
