@@ -13,4 +13,4 @@ the three files of `records/` again with the code of the tag `vRELEASE`; C087 of
 `tests/contract/test_again_read_by_release.py` read the tag it names.
 """
 
-BEFORE = "0.4.33"
+BEFORE = "0.4.34"
