@@ -1,5 +1,6 @@
-"""`lem session close-job`: the last step of a scheduled night, retro or scan, whose session no
-task owns: close it once the owner has left it.
+"""`lem session close-job`: the last step of a scheduled night, and of a scheduled retro or scan
+that sent the owner no review to answer, whose session no task owns: close it once the owner has
+left it.
 
 Its session is the caller's or the one named. In a repository it refuses a session that Lem opened
 for a task, with the line that closes it under its task. Anywhere it refuses a session whose agent

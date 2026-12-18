@@ -13,7 +13,8 @@ and a task that `lem task show SLUG` gives `part_of` or `parts`, also read `stag
 ## Open the task
 
 The part of the session where the owner typed the request. The night takes the same steps, with no
-talk to copy and no line of where the shape runs. The board starts no task: a backlog item's button
+talk to copy and no line of where the shape runs, and so does a retro or a scan that waits for his
+reply in its review's thread, for a task that reply asks for. The board starts no task: a backlog item's button
 copies its line `/lem new PATH`.
 
 1. **An ask that is a ticket.** When the ask is a ticket's id or its URL and `lem settings show`
@@ -41,8 +42,11 @@ copies its line `/lem new PATH`.
    it: every request gets the same line. His answer is `here` or `new` in his words ("here", "new
    session"); an answer you cannot read as one of the two gets the line again, with no command:
    the wait stays. When `asks` is false (this session runs in no agterm session, is a task's own
-   session, or runs the shape of a task), ask nothing: the task opens in a new session as below. Run no `lem session place` and ask nothing for an open with the key `--auto` (step 3)
-   or for the night (`stages/night.md`). Then the open of step 3. His `new` goes on record right
+   session, or runs the shape of a task), ask nothing: the task opens in a new session as below. Run no `lem session place` and ask nothing for an open with the key `--auto` (step 3),
+   for the night (`stages/night.md`), or for a task that a waiting retro or scan opens on his
+   reply in its review's thread (`stages/learn.md`, retro step 9; `stages/scan.md`, step 8): he
+   answered from his Inbox and would not see a line in the terminal, and the job's next run may
+   close the job's session, so the task opens in a new session. Then the open of step 3. His `new` goes on record right
    after it, before step 4:
 
    ```bash

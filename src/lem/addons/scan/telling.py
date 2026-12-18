@@ -1,22 +1,18 @@
 """`lem scan tell`: after the reviewers, the verdicts of the scan's proposals into the report, at
-most one message of the scan's review in Lem's home folder, and the end of the claim
-(`docs/plans/2026-12-14-scan-review-in-lem-home.md`, task 3; decisions 5 to 7).
+most one message of the scan's review in Lem's home folder, then the claim kept, marked waiting or
+ended.
 
 Each ended run that filed a proposal and whose told file has no receipt gets the reviewer's
-verdicts read again into its record and its report, as before. Then the one send of the scan's
-review (`sending.py`): a `pending` entry again as it is; with an explainer page, the review that
-`lem scan review` chose; with no page, the withdrawal when it is due; else nothing. Each message
-carries the told files of the runs that may go (`home_carried.py`); no run sends a message of its
-own.
+verdicts read again into its record and its report. Then the one send of the scan's review
+(`sending.py`): a `pending` entry again as it is; with an explainer page, the review that `lem scan
+review` chose; with no page, the withdrawal when it is due; else nothing. Each message carries the
+told files of the runs that may go (`home_carried.py`); no run sends a message of its own.
 
-The claim ends after the tell, also when the Inbox did not take the message, so a scan that cannot
-tell blocks no other; but not after a tell that sends the agent back to `lem scan review` or to its
-page (decision 6): a `pending` entry that went again (`again`), which the agent follows with
-`lem scan review` and the tell again, and the refusals `review-set-aside`, `review-left-out`,
-`review-explainer-names`, `review-explainer-gone`, `review-explainer` (no page while a review is
-due), `review-not-chosen` (a page with no chosen review) and `review-pending` (a page while an
-entry waits), which `lem scan review`, a new page or the tell with no page, then the tell again,
-answer in the same run, since `lem scan review` needs the claim.
+A review that went, also as a `pending` entry again, marks the claim waiting, so that the session
+reads the owner's reply with `lem scan review`; a tell that sends nothing keeps a claim that waits.
+A `pending` entry that went again keeps the claim, and so do the refusals of `KEEPS`, which the
+same run answers. A withdrawal, nothing from a claim that does not wait, or any other refusal (the
+Inbox did not take the message too) ends it, so that a scan that cannot tell blocks no other.
 """
 
 from typing import TYPE_CHECKING, Final
@@ -33,6 +29,7 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator import Inbox
     from lem.records.base import Moment
+    from lem.records.scan_claim import Claim
     from lem.records.scan_runs import Run
 
 # The refusals of a tell after which the scan's claim stays: each sends the agent back to
@@ -83,18 +80,28 @@ def told_runs(
     explainer: str | None = None,
 ) -> Telling:
     """Read the verdicts of the scan's runs, send the one message the scan's review owes the
-    owner's Inbox, the review with its page `explainer` when one is given, then end the claim
-    of the session `caller`, unless the tell sends the agent back to `lem scan review`, to its
-    page or to the tell."""
+    owner's Inbox, the review with its page `explainer` when one is given, then keep, mark
+    waiting or end the claim of the session `caller` (`kept`)."""
     folder = claims.folder_of(home)
-    claims.held_by(folder, caller)
+    claim = claims.held_by(folder, caller)
     try:
         done = told_home(home, judged_all(folder), bind, now, explainer)
     except Refusal as refusal:
         if refusal.code not in KEEPS:
             claims.ended(folder)
         raise
-    if done.again:
-        return msgspec.structs.replace(done, ended=False)
+    return kept(folder, claim, done, now)
+
+
+def kept(folder: Path, claim: Claim, done: Telling, now: Moment) -> Telling:
+    """What the tell `done` did with the claim `claim` of the scan's folder `folder`: marked
+    waiting from `now` after a review, kept after a `pending` entry that went again or when
+    nothing went from a claim that waits, else ended."""
+    if done.went == "review":
+        claims.write(folder, msgspec.structs.replace(claim, waits=now))
+        return msgspec.structs.replace(done, ended=False, waits=True)
+    waits = claim.waits is not None
+    if done.again or (done.went == "nothing" and waits):
+        return msgspec.structs.replace(done, ended=False, waits=waits)
     claims.ended(folder)
     return done

@@ -8,8 +8,10 @@ with an Inbox that does not run it reads nothing. It prints one word in `result.
 with the entry that waits to go again, `review` with the chosen findings and their texts (written
 into `review/sent.json` as `chosen`), `withdraw`, `count` or `nothing`
 (`addons/proposals/review_due.py`), and in `result.picks` and `result.not_taken` each pick its read
-saved and each answer it saved as not taken, with why. The retro's session runs it at its step 7,
-also with no proposal and no reviewer, and acts on the word with `lem proposals tell`.
+saved and each answer it saved as not taken, with why; in `result.answers` each saved answer of
+the current review, whoever saved it (`addons/proposals/review_answers.py`). The retro's session
+runs it at its step 7, also with no proposal and no reviewer, and acts on the word with `lem
+proposals tell`; on the owner's reply to its review it runs it again and sends nothing.
 """
 
 import os

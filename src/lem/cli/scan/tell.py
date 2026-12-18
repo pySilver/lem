@@ -1,5 +1,5 @@
 """`lem scan tell`: after the reviewers, the verdicts into the report, the one message the scan's
-review in Lem's home folder owes the owner's Inbox, and the end of the claim.
+review in Lem's home folder owes the owner's Inbox, then the claim kept, waiting or ended.
 
     lem scan tell [--explainer PATH]
 
@@ -9,9 +9,8 @@ folder: an entry that waits as `pending`, as it is; with `--explainer PATH`, the
 `lem scan review` chose, its page attached; with no `--explainer`, the withdrawal of the review's
 open questions when no finding of the scan is open; else nothing. It refuses a due review with no
 page, and a page that does not name each chosen finding by its label, `NAME in REPOSITORY`. Its
-result says in `ended` whether the claim ended: not after a `pending` entry that went again
-(`again`), nor after a refusal that sends the agent back to `lem scan review`, to its page or to
-the tell (`telling.KEEPS`).
+result says in `waits` whether the claim waits for the owner's reply, after a review, and in
+`ended` whether it ended (`telling.kept`).
 """
 
 from typing import TYPE_CHECKING
@@ -50,16 +49,18 @@ def went_of(told: telling.Telling) -> str:
 
 def said(told: telling.Telling) -> str:
     """The line for the owner: the message sent, the runs that wait for verdicts, and whether
-    the claim ended."""
+    the claim ended, stays or waits for the owner's reply."""
     held = len(told.held)
     runs = "1 run waits" if held == 1 else f"{held} runs wait"
     claim = "The scan's claim ended." if told.ended else "The scan's claim stays."
+    if told.waits:
+        claim = "The scan's claim waits for the owner's reply to its review."
     return f"{went_of(told)} {runs} for the reviewer's verdicts. {claim}"
 
 
 def run(call: Call) -> Envelope:
-    """Send the one message the scan's review owes the owner's Inbox, and end the claim,
-    unless the tell sends the agent back to `lem scan review`, to its page or to the tell."""
+    """Send the one message the scan's review owes the owner's Inbox, then keep the claim,
+    mark it waiting for the owner's reply, or end it."""
     caller = bound.terminal().here()
     told = telling.told_runs(
         bound.home(), caller, bound.inbox, clock.now(), call.explainer
@@ -85,7 +86,10 @@ COMMAND = click.Command(
         "Read the reviewer's verdicts on the scan's proposals into its report, send the owner "
         "the one message the scan's review in Lem's home folder owes him (a message that "
         "waits to go again, the withdrawal of its open questions, or, with --explainer, the "
-        "new review with its page), and end the scan's claim, but not after a tell that sends "
-        "the agent back to lem scan review, to its page or to the tell."
+        "new review with its page). After a review, the scan's claim waits for the owner's "
+        "reply, so that lem scan review in this session reads it, and the next lem scan begin "
+        "takes it in any session. After a withdrawal, or when nothing went and the claim does "
+        "not wait, the claim ends; it stays after a tell that sends the agent back to lem scan "
+        "review, to its page or to the tell."
     ),
 )

@@ -1,12 +1,13 @@
 """`lem scan begin`: take the claim of the one scan of the Mac, and say what the run reads.
 
-Under the lock `scan/scan.lock`: a claim of another session that stands refuses the run with
-`running`, since when and in which session, and nothing is written; a dead one is taken over, and
-the claim says so. A claim of the caller's own session is taken over too, while its agent runs:
-the owner stopped its run and typed `/lem scan` again there.
-Then each run of a dead scan that did not end makes its filings, before anything is read (the
-plan of 2026-12-08, question 1). Then the run reads the checkouts of the machine's list, and the
-claim keeps what it printed, so that `lem scan end` takes nothing else.
+Under the lock `scan/scan.lock`: a claim of another session that stands and does not wait for
+the owner's reply refuses the run with `running`, since when and in which session, and nothing is
+written; a dead one, or one that waits, is taken over, and the claim says so. A claim of the
+caller's own session is taken over too, while its agent runs: the owner stopped its run and typed
+`/lem scan` again there.
+Then each run of a dead scan that did not end makes its filings, before anything is read. Then the
+run reads the checkouts of the machine's list, and the claim keeps what it printed, so that `lem
+scan end` takes nothing else.
 """
 
 from typing import TYPE_CHECKING
@@ -44,15 +45,14 @@ def finish_dead(folder: Path, now: datetime) -> tuple[Moment, ...]:
 def taken_over(
     terminal: Terminal, before: Claim | None, caller: str, now: datetime
 ) -> Taken | None:
-    """The claim this run takes over, dead or of the session `caller`, None with no claim;
-    refused while another session's stands."""
+    """The claim this run takes over, dead, waiting for the owner's reply or of the session
+    `caller`, None with no claim; refused while another session's stands and runs its scan."""
     if before is None:
         return None
-    if not claims.mine(before.session, caller) and standing.stands(
-        terminal, before, now
-    ):
+    runs = before.waits is None and not claims.mine(before.session, caller)
+    if runs and standing.stands(terminal, before, now):
         raise standing.running(before)
-    return Taken(session=before.session, at=before.at)
+    return Taken(session=before.session, at=before.at, waits=before.waits)
 
 
 def claim_of(home: Path, caller: str, taken: Taken | None, now: datetime) -> Claim:

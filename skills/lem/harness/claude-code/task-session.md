@@ -137,7 +137,7 @@ the limit's or another, and `waits`, `next_try` and `wake_unread`: since when it
 plan limit, its next try, and whether its wake line waits unread (null and false otherwise).
 
 `lem session close-job [--session ID]` closes the session of a scheduled night, retro or scan,
-which no task owns, with the same wait, `terminal` refusal and `--undoable`. In a repository it refuses the id of a task's session,
+which no task owns, at the end of a run that asks the owner nothing, with the same wait, `terminal` refusal and `--undoable`. In a repository it refuses the id of a task's session,
 with the `lem session close` line; in any folder it refuses a session whose `foreground` in
 `agtermctl tree --json` is not an agent's command with `/lem night`, `/lem night N`, `/lem retro`
 or `/lem scan` as its last word: the job's script starts the agent with the prompt as its last argument, so an agent the owner

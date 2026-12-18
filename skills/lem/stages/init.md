@@ -440,7 +440,9 @@ what repo it belongs to" (2026-11-15).
 
 An item of the offers of step 6. Say nothing of cronn before the owner takes it: cronn is
 optional, and only a scheduled job needs it. Two jobs that belong to this repository, each a session started in it with nobody at the terminal, which closes
-itself at its end (`lem session close-job`) once he is not looking at it:
+itself at its end (`lem session close-job`) once he is not looking at it, but for a retro that sent
+him a review, whose session stays open for his reply in the review's thread until he or the
+job's next run closes it:
 
 - a retro each morning (`/lem retro`), which proposes a change for a correction that came back.
   The review in his Inbox asks Keep or Drop on the most harmful findings. Only his Keep writes

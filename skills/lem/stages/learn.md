@@ -87,10 +87,11 @@ on 2026-11-22, and the list gets, under `## Invoices`:
 
 ## retro
 
-`/lem retro` changes no file that git tracks and waits for no answer of the owner, whether a
-scheduled job started it or he typed it. What it finds is a proposal, a fresh reviewer reads each proposal before he does, and
+`/lem retro` changes no file that git tracks, whether a scheduled job started it or he typed it.
+What it finds is a proposal, a fresh reviewer reads each proposal before he does, and
 what passes waits as an open finding for his Keep or Drop in the review of the repository, which
-the retro sends to his Inbox. Only his Keep writes an item in `docs/backlog/`.
+the retro sends to his Inbox. Only his Keep writes an item in `docs/backlog/`. A run that sent him
+a review waits for his reply in the review's thread and acts on it (step 9); any other run ends.
 
 1. **Since when.** `lem proposals list` gives, as `newest.retro.at`, the time of the
    newest run of the retro: this one reads what came after it, and with null (the first retro)
@@ -272,13 +273,39 @@ the retro sends to his Inbox. Only his Keep writes an item in `docs/backlog/`.
    closed as fixed; each answer of his that a command of step 7 saved, by its finding, as kept
    with the item's path, dropped, or not taken with its `why`; and each message that `lem
    proposals tell` sent, with what it asked or carried (the findings by name, the count, the
-   withdrawal, the told files), or why none went.
-9. **The end.** `run-in-background` with `lem session close-job`, after the
-   reviewer's reply and step 7. It closes the session once the owner is not looking at it. A
-   refusal says that the session is the owner's (no job started its agent for this run) or a task's:
-   say its line, and the session stays open. Two answers mean nothing to close, and the run ends:
-   exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the refusal
-   "no session to close", for a run with no agterm session (a `claude -p` from a plain shell).
+   withdrawal, the told files), or why none went. When step 9 waits, its last line says that the
+   session waits for his reply in the review's thread.
+9. **The end**, after the reviewer's reply and step 7, by the messages of step 7's tells.
+   - **A review that asks**: a tell of this run went as `review` (its `went`, also with `again:
+     true`), and no later tell of the run went as `withdraw`. A `pending` review of yesterday
+     that went again still asks when today's tell goes as `count` or `nothing`. Run no `lem
+     session close-job`, and end the turn: his reply in the review's thread comes back to this
+     session (`inbox-reply`). On 2026-12-18 a retro closed its session right after its review,
+     and his answer, with "Start Lem task on one that prevented nightly release", needed a second
+     session that he started. On his reply:
+     1. Run `lem proposals review`. It saves his picks, and its `answers` give each saved answer
+        of the review he answered, whoever saved it: the board's server may have saved them
+        first, and then its `picks` are empty.
+     2. Reply in the review's thread (`inbox-reply`), from `answers`: each Keep with its item's
+        path, each Drop, and each answer not taken with its `why`. A refusal of the command:
+        say its line there and here.
+     3. Do what his other words in that reply ask. A task he asks for opens as `stages/new.md`,
+        "Open the task", says for an open from a review's thread: in a new session, with no line
+        of the open, and `--item` with the item's path when his words name a finding he kept.
+        Then reply in the thread with the task's name, its first line, and that its shape waits
+        for him in its own session.
+     4. Whatever its `due` says, `review`, `count` or `withdraw` too, run no tell: the next retro
+        sends what the review owes his Inbox.
+
+     Say in one line here what his reply did. The session stays open and closes nothing itself:
+     he closes it, or the job's next run does when the job's script closes the session of the run
+     before. A second reply of his in the thread is taken the same way.
+   - **Every other run**: `run-in-background` with `lem session close-job`. It closes the session
+     once the owner is not looking at it. A refusal says that the session is the owner's (no job
+     started its agent for this run) or a task's: say its line, and the session stays open. Two
+     answers mean nothing to close, and the run ends: exit 0 with `"closed": false`, "the session
+     ID is no longer in agterm's tree", and the refusal "no session to close", for a run with no
+     agterm session (a `claude -p` from a plain shell).
 
 ## The correction queue
 
