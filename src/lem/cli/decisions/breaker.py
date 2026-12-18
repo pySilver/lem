@@ -1,7 +1,5 @@
 """`lem decisions breaker`: the circuit breaker: record the stop and hold the task.
 
-    lem decisions breaker SLUG --cause irreversible|criteria [--irreversible WHAT] --explainer NAME
-
 It records the stop with its number, its cause, its document and the explainer page NAME of its
 stop (the name `lem task explainer` printed), and holds the task with the line `breaker N waits
 for the owner`. FILE is `breaker.md` of the task's folder unless named, in the form of

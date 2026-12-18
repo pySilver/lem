@@ -1,22 +1,11 @@
 """`lem criteria show`: a task's criteria, with their state.
 
-    lem criteria show SLUG
-
 The criteria of the task's plan, or the `criteria.md` of a fast-track task, checked against
-their approval and the recorded changes: `small` says which, and `plan` names the file. A plan
-opens with them:
-
-    ## Acceptance criteria
-
-    Size: full, because the export gets a new column and two readers of it.
-
-    1. A CSV export holds the gift note of an order: order 1042 with the note "for Ania" has
-       that text in its row.
-       - test: `python3 -m unittest tests.test_export.GiftNote` in `tests/test_export.py`
+their approval and the recorded changes: `small` says which, and `plan` names the file.
 
 `Size` is `full` (the standard track) or `small` (the fast track), with its reason. Under a
-criterion come the steps of its case, its chart in a `mermaid` block, and then its tests or
-`- no test: REASON`; a chart of several criteria goes under `## How it works`, after them.
+criterion come the steps of its case, its chart in a `mermaid` block, and then its tests or `-
+no test: REASON`; a chart of several criteria goes under `## How it works`, after them.
 """
 
 from typing import TYPE_CHECKING

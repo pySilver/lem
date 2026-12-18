@@ -1,7 +1,5 @@
 """`lem seat run`: one seat's agent on a brief, in the task's worktree.
 
-    lem seat run SLUG ROLE --brief FILE [--report FILE]
-
 The seat is the one `lem seat show SLUG ROLE` prints; an investigator and a scout sit on the
 builder's seat, since each is a builder. A builder, a tester, a writer and an investigator get
 their standing rules before the brief (`agents/lem-ROLE.md`, the builder's for an investigator,
@@ -10,10 +8,10 @@ within their reach in the task's worktree (`adapters/seat_profile.py`); a scout 
 builder's rules and reads, in the main checkout, before the task has a worktree; a planner, a
 reviewer and a merge agent only read, the merge agent with a shell for its read-only commands.
 Each reader also reads the main checkout, which holds the task's folder, and Lem's root, which
-holds its standing text, and writes neither (`seat_command.Access`).
-The agent runs once, with no terminal, and its last text is the reply
-(`adapters/seat_process.py`), which goes into the report file `--report` names, inside the
-task's folder, unless the agent wrote that file in its run.
+holds its standing text, and writes neither (`seat_command.Access`). The agent runs once, with
+no terminal, and its last text is the reply (`adapters/seat_process.py`), which goes into the
+report file `--report` names, inside the task's folder, unless the agent wrote that file in its
+run.
 """
 
 import os

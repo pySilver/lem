@@ -1,19 +1,13 @@
 """`lem criteria read`: the persona read of the criteria: its start, and what it found.
 
-    lem criteria read SLUG start|done|silent --by lem|lead
-    lem criteria read SLUG done --by lem --asked N --answered N [--family F]...
-        [--silent "PERSONA, FAMILY: WHY"]... --criteria N --flagged N [--flagged-on N]...
-        [--split] [--split-on N]... --digest D
-
 `done` gives what `land` compares before the pull request credits the read (`main`'s
-`project.read_form`): the personas asked and answered, each family that answered, each
-silent persona and why, the criteria read and flagged, whether the families split, and the
-digest of the criteria read (`lem criteria digest`); `start` and `silent` take none of it.
-`--flagged-on` names each criterion flagged by its number, as many as `--flagged` counts, and
-`--split-on` each that the families answered differently: the criteria's ask asks a card for
-each (`lem ask put SLUG --criteria --cards FILE`).
-`silent` ends the read that started as one in which nobody answered, for a panel that gave
-nothing to count.
+`project.read_form`): the personas asked and answered, each family that answered, each silent
+persona and why, the criteria read and flagged, whether the families split, and the digest of
+the criteria read (`lem criteria digest`); `start` and `silent` take none of it. `--flagged-on`
+names each criterion flagged by its number, as many as `--flagged` counts, and `--split-on` each
+that the families answered differently: the criteria's ask asks a card for each (`lem ask put
+SLUG --criteria --cards FILE`). `silent` ends the read that started as one in which nobody
+answered, for a panel that gave nothing to count.
 """
 
 from typing import TYPE_CHECKING, Literal

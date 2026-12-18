@@ -1,25 +1,14 @@
-"""`lem ask page`: show an ask's questions that still wait on one page over the task's session at
-the Mac, and wait for the owner's answer there.
+"""`lem ask page`: show the questions that still wait over the task's session, without taking
+focus.
 
-    lem ask page SLUG ID [--again]
+A talk's Inbox page shows its thread alone, over the tailnet when another Mac presents the
+session. Read the ask first so even a refusal outside agterm gives the thread's link. For the
+criteria and older local pages, run `plannotator annotate` with sharing off and mark the session
+as waiting for the owner.
 
-The session runs it in the background, from the task's agterm session. A talk's page, which waits in
-the task's Inbox thread, is that thread alone in the session's overlay, at the Inbox's address (its
-tailnet address for a session another Mac presents): it ends when no question of the ask waits on
-record (`answered` or `withdrawn`) or when the owner closes it (`dismissed`), and a page that cannot
-show is refused with one line, its why and the thread's link (`thread-not-shown`). The command reads
-that ask before it looks for the agterm session, so outside agterm it is refused with the thread's
-link (`thread_page.outside`). Every other page (the criteria's for his yes, and a talk's page of Lem
-0.4.27) is `plannotator annotate` with its sharing off, in the session's overlay with no focus
-taken, and the session is marked as waiting for the owner while the page runs. A session another Mac
-presents gets the page on that Mac, over the tailnet (`--tailscale`). The command ends with the
-page: his answer read as `lem ask took --page N` reads it (`answered`), his close with no answer
-(`dismissed`), or Lem's close, reported by its cause: his answer typed in the terminal (`answered`),
-or a withdrawal (`withdrawn`), whose `say` is the move's line with the thread's link when a move
-took its questions to his Inbox while he was away from the Mac. After his close no page of the ask
-opens again until the owner asks for it: `--again`, which the session passes only on his word. A
-line opens no page, and neither does an ask of the Inbox that is no talk's page, nor an ask whose
-questions a move took (`ask-in-inbox`).
+The page ends on an answer, a withdrawal or his close. A move to the Inbox gives the session the
+line with the thread's link. After his close only `--again`, on his word, opens it again. A
+line, a moved ask and an Inbox ask outside a talk open no page.
 """
 
 import os

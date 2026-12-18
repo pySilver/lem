@@ -1,41 +1,15 @@
-"""`lem criteria change`: the owner's change of a task's criteria.
+"""`lem criteria change`: keep the owner's No and ask again on the standard track before approval.
 
-    lem criteria change SLUG --typed --words NOTE [--question ID --source page|inbox|typed
-                                                   [--shown MARK]] [--reply ID]
-    lem criteria change SLUG --file FILE --words NOTE
-    lem criteria change SLUG --pairs
-    lem criteria change SLUG --unchanged
+`--typed` answers the current wait and its asks in one write before the text changes. Check the
+question and the text shown so a No to older words cannot change the new ones. Check his
+sentence, Inbox reply or page note as for his yes (`cli/owner_word.py`). Keep the message beside
+the proof for the next session and the other Inbox notes apart. Only the quote goes into the
+withdrawal.
 
-A change of the criteria from his note, on the standard track while they wait for his yes; it
-approves nothing, and the criteria wait for his yes again. `--typed`: his No, typed in the task's
-session, recorded as the answer to the wait before the new text is written, with each criteria's
-ask of that wait answered in the same write and its page that runs closed; an answer of the
-board that came first refuses it. `--file`: the text he answered kept, FILE written as the task's
-`criteria.md`, and his yes asked again under a new question; it prints each changed criterion
-before and after (`pairs`), and run again with the same file it ends a change that stopped in
-the middle. `--pairs`: the pairs of the newest change again, while its wait stands.
-`--unchanged`: after his No whose note changes no criterion (a direction, a question), the same
-criteria wait for his yes again. Refused on the fast track, after an approval of the standard
-track (a change is then `lem decisions criterion`), and after an approval since the wait began.
-`--question` with `--typed`: his No to the criteria's wait that question ID asks, from where it
-came, written in one write with each criteria's ask of that question answered, and the
-withdrawal of its Inbox question runs; a question that is not the wait that stands records
-nothing and is refused as an answer to an older text. `--shown` with `--question`: the mark of
-the criteria his page showed, so that a No to a `criteria.md` whose bytes changed since is refused
-as his yes is.
-
-His No takes the proof of his word, as his yes does (`cli/owner_word.py`;
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 9): the
-note of `--words` is one whole sentence of a message he typed in this session, or `--reply ID`
-names his reply on Lem's question in the Inbox that gives that note, or his bare No, given after
-the newest ask of the criteria reached him (`app/owner/asked.py`). `--typed` stays the flag of
-the form, his No; its typed proof is the sentence of `--words`. With `--source page` and no
-`--reply`, the note of `--words` is one whole sentence of a note he wrote on Lem's page of the
-criteria, which `lem ask page` kept (`app/owner/word_page.py`). For a typed or Inbox No, keep
-the words of that message beside the proof for the next session. Keep the other Inbox
-notes separately. The answer's `recover` names the sources to check for that question.
-Only the quote goes into the withdrawal, and the session gives the correction itself with
-`--file`.
+`--file` keeps the old text, writes the correction and asks again under a new question. The same
+file finishes an interrupted change. `--pairs` gives each changed criterion before and after.
+With `--unchanged` his note changes none and the same text waits again. After approval a change
+goes through `lem decisions criterion`.
 """
 
 import os

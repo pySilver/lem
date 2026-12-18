@@ -1,22 +1,18 @@
 """`lem update`: bring each install of Lem on this Mac to the newest release, the steps the board's
-Update runs and the owner's terminal runs alike
-(`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, task 2; criteria 3 to
-6, 8, 11 and 12).
-
-    lem update [--yes] [--to NUMBER] [--plan DIGEST]
+Update runs and the owner's terminal runs alike.
 
 It takes the one lock of the update, names its attempt on its first line of standard error
 (`attempt: ID`), or names the run that holds the lock and starts nothing: the refusal
-`update-runs`, with that run's record as its result. Then it asks GitHub for
-Lem's releases, reads this Mac's installs, and plans the steps (`model/update/plan.py`). It prints
-the notes of each newer release and the steps, asks the owner's yes (`--yes` takes it; with no one
-at the terminal and no `--yes` it refuses), reads the installs again after his yes and asks again
-when the plan changed, then runs the steps one at a time, says each as it ends, and stops at the
+`update-runs`, with that run's record as its result. Then it asks GitHub for Lem's releases,
+reads this Mac's installs, and plans the steps (`model/update/plan.py`). It prints the notes of
+each newer release and the steps, asks the owner's yes (`--yes` takes it; with no one at the
+terminal and no `--yes` it refuses), reads the installs again after his yes and asks again when
+the plan changed, then runs the steps one at a time, says each as it ends, and stops at the
 first that failed. `--to` and `--plan` name the release and the plan's digest that the board's
-overlay showed: another newest release, or another plan, is the refusal `update-changed`, with no
-step. With every install at the newest release it says so and runs nothing; with an app that is no
-Homebrew keg it runs nothing and gives the steps by hand. Each end, a refusal and a fault too,
-writes its attempt with its end into `update.json` (`app/update/record.py`).
+overlay showed: another newest release, or another plan, is the refusal `update-changed`, with
+no step. With every install at the newest release it says so and runs nothing; with an app that
+is no Homebrew keg it runs nothing and gives the steps by hand. Each end, a refusal and a fault
+too, writes its attempt with its end into `update.json` (`app/update/record.py`).
 """
 
 import os

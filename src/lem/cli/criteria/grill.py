@@ -1,19 +1,14 @@
 """`lem criteria grill`: the grilling of the criteria against the code, before the owner's yes.
 
-    lem criteria grill SLUG start
-    lem criteria grill SLUG done --seat N --file ANSWER
-    lem criteria grill SLUG done --seat N --why WHY [--stand-in]
-    lem criteria grill SLUG wait
-
 The one writer of a grilling (`stages/interview.md`, step 5). `start` reads `criteria.md` of the
 task's folder, writes the brief, and gives each agent to start by its number, with its answer
 file; with no seat that starts on this machine it writes nothing and says so. `done` ends the
 agent N: with its answer, in the form of `skills/lem/prompts/grilling.md`, whose obstacles and
 short view it keeps, or refuses with a part missing; or with why it gave none (one that did not
 end in time is one). `--stand-in` asks for the fallback seat in its place, for an error the
-agent reported while time was left, and prints it, or refuses. A closed
-agent takes no second answer. `wait` only reads: it ends when every agent ended or at the bound,
-and gives what `lem criteria grilled` gives, the agents still open and whether the bound passed.
+agent reported while time was left, and prints it, or refuses. A closed agent takes no second
+answer. `wait` only reads: it ends when every agent ended or at the bound, and gives what `lem
+criteria grilled` gives, the agents still open and whether the bound passed.
 """
 
 import time

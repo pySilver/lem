@@ -1,14 +1,11 @@
 """`lem task explainer`: the explainer page of an approval, or of a page the owner asked one for,
 kept in the task, and the Markdown version of a page of the task, read back for an agent.
 
-    lem task explainer SLUG --kind KIND --page HTML --markdown MD
-    lem task explainer SLUG --read NAME
-
-KIND is the page it explains: interview, criteria, question, breaker or plan. The task's
-session or its lead runs it once the skill plannotator-visual-explainer made the page and its
-Markdown version: Lem folds the Markdown into the page and writes it whole as
-`explainer/KIND-N.html` (`app/tasks/explainers.py`), then says its name, its absolute path and
-the board's addresses of it.
+KIND is the page it explains: interview, criteria, question, breaker or plan. The task's session
+or its lead runs it once the skill plannotator-visual-explainer made the page and its Markdown
+version: Lem folds the Markdown into the page and writes it whole as `explainer/KIND-N.html`
+(`app/tasks/explainers.py`), then says its name, its absolute path and the board's addresses of
+it.
 
 With `--read`, an agent with a shell takes the Markdown version of an explainer page word for
 word (the merge agent reads the fold in the page itself, `prompts/merge.md`): NAME is the page's

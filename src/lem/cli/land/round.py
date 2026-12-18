@@ -1,14 +1,11 @@
 """`lem land round`: one review round of revmux, in a hidden overlay of the task's session, so that
 revmux's progress bar shows on the task's row, or as before when agterm does not open it.
 
-    lem land round SLUG --run RUN (--profile PROFILE | --lenses LENSES) --workdir WORKTREE
-        --tasks-dir TASKS_DIR --output OUTPUT --log LOG
-
 The review agent starts it in the background, from the main checkout, as `review-tool.md` says;
 it has no time limit of its own and runs until revmux ends. It prints the round's result: exit 0
 for a round that ran (revmux's exit 0 or 1, the findings in `OUTPUT`), and the refusal
-`round-failed` with exit 1 for a failed round, with the result kept beside the refusal, as
-`lem doctor` keeps its rows, so that a line on the bar still reaches `review-N.md`
+`round-failed` with exit 1 for a failed round, with the result kept beside the refusal, as `lem
+doctor` keeps its rows, so that a line on the bar still reaches `review-N.md`
 (`app/landing/round_run.py`).
 
 The hidden options are the runner's, which the command starts in the overlay: `--here` runs the

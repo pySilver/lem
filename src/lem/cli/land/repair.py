@@ -1,13 +1,12 @@
 """`lem land repair`: the owner's repair at the merge call, and the end of its builder with no
 commit.
 
-    lem land repair SLUG --tip TIP [--typed SENTENCE | --reply ID]
-    lem land repair SLUG --none REASON
+lem land repair SLUG --tip TIP [--typed SENTENCE | --reply ID] lem land repair SLUG --none
+REASON
 
-Task 2 of `docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md` builds it
-(`app/landing/owner_repair.py`, `owner_repair_end.py`). His Repair takes the proof of his word,
-`--typed` or `--reply` (`cli/owner_word.py`); with `--reply`, against Lem's merge question at
-TIP, or against its question of what to repair when his repair of TIP waits for his words.
+See `app/landing/owner_repair.py`, `owner_repair_end.py`. His Repair takes the proof of his
+word, `--typed` or `--reply` (`cli/owner_word.py`); with `--reply`, against Lem's merge question
+at TIP, or against its question of what to repair when his repair of TIP waits for his words.
 `--none` ends the repair whose builder committed nothing, with the builder's reason, and takes
 no proof.
 """
