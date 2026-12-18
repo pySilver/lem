@@ -44,9 +44,12 @@ longer fits, replace it on purpose with supersedes ["MSG/q-55a24737@1"]. Nothing
 questions in this thread: ...
 ```
 
-A ref with `@N` passes the pick check when `N` is the question's revision now; when the question
-changed since, Plannotator refuses it with "it has changed since you asked", which is another
-refusal (criterion 5). A ref that names a question no longer open is skipped and the send goes.
+A ref with `@N` passes the pick check when `N` is the question's revision now. When the revision
+moved since (a pick, a send, a clear, a read, a close), Plannotator refuses it before it looks at
+the question's state: `supersedes MSG/KEY@N: ... since you asked, so it was not replaced (that could
+lose an answer)`. That refusal ends the send too, and a later try with the same `@N` gets it again.
+A plain ref that names a question no longer open, or a whole-message ref whose message has no open
+question, is skipped and the send goes.
 
 ## Rules and their places
 
@@ -73,13 +76,16 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
     6). Task 2.
   - `src/lem/app/asks/due.py` `run` and `withdrew`, for a `Due` whose every ref names one
     question, or whose whole-message ref belongs to an ask the task's record ended whole
-    (question 2, decision 9), with the replace written into the `Due` before its send (question 7).
-    Task 2.
-  - `tests/fakes/plannotator.py` `posted` and `withdrawn`: the fake refuses a plain ref to a
-    picked question with the words of 0.29.42, takes a `@N` ref at the question's revision, skips
-    a `MESSAGE/KEY` ref to a closed question and sends, and refuses a whole-message ref with no
-    open question as "that message has no open question". The `Replaces:` lines of a body keep
-    their rule (`tests/unit/addons/flow/test_review_picks.py:269`). Tasks 1 and 2.
+    (question 2, decision 9), with the replace written into the `Due` before its send, and the
+    `Due` back at its first refs and key when Plannotator refuses the replace "since you asked"
+    (question 7, decision 11). Task 2.
+  - `tests/fakes/plannotator.py` `posted` and `withdrawn`, with the words of 0.29.42: the fake
+    refuses a plain ref to a picked question; takes a `@N` ref at the question's revision and
+    refuses one whose revision moved, "since you asked, so it was not replaced"; skips a
+    `MESSAGE/KEY` ref to a closed question, and a whole-message ref whose message has no open
+    question, and sends; and gives the first message back for a key it stored. The `Replaces:`
+    lines of a body keep their rule (`tests/unit/addons/flow/test_review_picks.py:269`). Tasks 1
+    and 2.
 - **The server's wait still stands only when the look holds a wait of the entry's key that
   equals the entry's wait in every field but `session`, or, for a merge question whose pull
   request now conflicts, in every field but `session`, `asks` and `review_digest`** (question 4;
@@ -130,9 +136,14 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
      answers `idempotency_key_reused`). Its receipt ends the entry as a withdrawal does today
      (`carried`, `update(entry, None)`), with no problem. A refusal of the replace, a lost reply
      too, is caught in `withdraw` and is a problem, as today: `effects.ordered` calls `withdraw`
-     with no `attempt`. After a lost receipt of the replace, the next look sends the first
-     withdrawal, whose whole-message ref Plannotator refuses as "that message has no open
-     question" (`payload.answered`), so the entry leaves with no second message (question 7).
+     with no `attempt`. The server keeps no replace: each look sends the first withdrawal, and
+     builds the replace again from the refusal it gets. So a replace refused "since you asked"
+     needs no undo here: the next look's withdrawal gets a fresh pick refusal (a new `@M`, a new
+     key), or goes through. After a lost receipt of a replace that went through, the next look's
+     withdrawal under `ENTRY_KEY-withdrawn` finds its question replaced, so Plannotator skips the
+     ref and posts it: the thread gets a second withdrawal message, and the entry leaves. Every
+     option of question 7 left the server so (decision 11); it costs one message, after a lost
+     reply only.
    - With ids and a wait that still stands, send nothing more and keep the question and his pick
      in his Inbox: the entry keeps its own wait, and the look's wait of that key goes into
      `Entry.held` (`update(entry, replace(entry, held=wait))`). `rules.action` returns `keep` for
@@ -175,8 +186,19 @@ refusal (criterion 5). A ref that names a question no longer open is skipped and
      in a write of its own (`lem.app.decisions.writing.updated`), as the server writes a payload
      before any call sends it: a run after a lost receipt sends the replace again under its key,
      and Plannotator gives the first message back (question 7). Its receipt clears that `Due`. A
-     refusal of the replace fails as today (`ASK: EFFECT: WHY`), and the `Due` stays due with the
-     replace's refs. The form of the `Due` does not change.
+     refusal of the replace fails that run as today (`ASK: EFFECT: WHY`), and the `Due` stays due.
+     When the refusal's words hold "since you asked, so it was not replaced" (the question's
+     revision moved before the replace went), the `Due` goes back to its first refs and key in
+     one more write: each ref loses its `@N`, and the key loses the replace's `-DIGEST` (a hex
+     digest, with no `-` in it). For a whole-message `Due` of decision 9, the refs it goes back to
+     are the plain `MESSAGE/KEY` refs of its message. The next run then gets a fresh pick refusal
+     and a fresh replace, or goes through: a ref to a question the owner sent or cleared is skipped,
+     and the withdrawal posts. With the replace's `@N` kept, every later run gets the same refusal,
+     and each `lem ask took` of the task stops with `ask-effect-due` for ever (question 7, decision
+     11, by the dialectic). Any other refusal of the replace leaves the replace's refs in place.
+     The form of the `Due` does not change. Its test: criterion 4's case with the revision moved
+     between the pick refusal and the replace, the `Due` back at its first refs after that run and
+     cleared at the next.
    - No wait test here: every withdrawal of this path ends the questions it names (an answer typed
      in the session, a new ask with new words), so criterion 6 does not reach it.
 3. **The guide says what happens to a merge question with an unsent answer on a conflict.** The
@@ -205,8 +227,10 @@ The list, as the reviewer gave it:
    refutation on realism did not close it. A design choice: the restriction to bound refs, which
    protects a live sibling question (cite: `owed.supersedes_of` names the whole message when no
    key is bound), against the replace of a whole-message ref when the task's record ended every
-   question (cite: the reviewer's run of `made.received` and `close.closing`). Plan step 5 takes
-   it.
+   question (cite: the reviewer's run of `made.received` and `close.closing`). Plan step 5 took
+   it: decision 9, by the gate (checkable: `task.md`'s one failure and criteria 4 and 6), the
+   replace of a whole-message ref when the record ended every question of its ask, naming each
+   other open question of the message.
 3. **Task 1 wrote the look's new wait over a kept question's wait.** Then `replies.gone` no longer
    wakes the live session, and a conflict's note-wait makes `rules.action` forget a question that
    still holds his pick. Repaired in 08cb929e7, root: the entry keeps its own wait and the look's
@@ -233,15 +257,23 @@ The list, as the reviewer gave it:
    rule are wrong); and on the task path a saved `@N` goes stale when the question's revision
    moves, and the `Due` never gets a fresh suggestion. The defender had no refutation. A design
    choice: the repaired plan (write-ahead on the task path, the server's replace under its own
-   key) against those two failures. Plan step 5 takes it.
+   key) against those two failures. Plan step 5 took it: decision 11, by the dialectic (the
+   panel 4 of 4 for C, no break found), the write-ahead kept and the `Due` back at its first
+   refs and key on a "since you asked" refusal; the server's second message after a lost reply
+   stays, the same in every option, and task 1's line on it is now true.
 8. **The plan's decision says the guides omit withdrawals**, while `docs/merge.md`, "If the merge
    stops", says "An Inbox note replaces the merge question". Under the repair of question 4, a
    conflict's new `asks` ends the wait, so the guide stays true: closed for the guide. What the
    owner sees on a conflict while his pick waits (criterion 6's "whose base moved" against that
-   line of the guide) is open, and plan step 5 takes it up the ladder.
+   line of the guide) went up the ladder: decision 10, the lead's pick, unsettled (the panel split
+   3 to 1, the dialectic confirmed a break of the other side, the experts split), the question
+   kept with his pick on a conflict and the conflict's note under it, and task 3 for the guide.
 
 Mechanisms a repair added: the key `Entry.held` (question 3), on the decision "a question kept
 for a pick keeps the question", which rests on criterion 6; the reviewer's word: at the cause.
+Mechanisms a ladder pick added, not argued with the reviewer: the conflict's note under a kept
+merge question, under its own key (decision 10); the `Due`'s return to its first refs and key
+(decision 11).
 
 Raised, not argued: none. Refused as unpriced: none.
 
@@ -251,7 +283,10 @@ replace's failure in `withdraw` (7); task 2 takes `adapters/plannotator_run.py` 
 restriction to bound refs (2) and the write-ahead of the replace into the `Due` (7); `## Rules
 and their places` names the producers of a `Due`'s refs, the two routes of a refusal's words,
 `app/asks/send.py` `sent` and the fake (2, 6, 7); `## Decisions` gains the rules of 3, 4 and 7
-and the line on `docs/merge.md` (8).
+and the line on `docs/merge.md` (8). From the ladder: task 2's replace of a whole-message ref
+after a full close (decision 9); the stands rule's case of a conflict, task 1's conflict note
+and task 3 (decision 10); task 2's return to the first refs and key, task 1's line on a lost
+receipt, the fake's rules and `## The refusal Lem reads` (decision 11).
 
 ## Decisions
 
@@ -276,8 +311,15 @@ and the line on `docs/merge.md` (8).
   look's wait, each look withdraws again, which is the defect of this task; and with the look's
   wait written over the entry's, his reply wakes no live session (`replies.gone`) and a note-wait
   makes `rules.action` forget a question that still holds his pick.
-- A task's replace is written into its `Due` before its send (question 7). Rests on: the
-  server's rule that a payload is kept before any call can send it (`delivery.py`'s docstring).
+- A task's replace is written into its `Due` before its send, and the `Due` goes back to its first
+  refs and key when Plannotator refuses the replace "since you asked" (question 7, decision 11, by
+  the dialectic). Rests on: the server's rule that a payload is kept before any call can send it
+  (`delivery.py`'s docstring); Plannotator 0.29.42 refuses a moved `@N` whatever the question's
+  state, and gives a fresh `@N` only to a plain ref; the four personas' pick, against a task
+  stuck for ever (A) and a doubled close message (B).
+- A task's withdrawal of a whole-message ref is replaced only when the task's record ended every
+  question of its ask (question 2, decision 9, by the gate). Rests on: `task.md`'s one failure
+  and criteria 4 and 6: a full close must end, and a question that still waits keeps its pick.
 - One documentation task, task 3: `docs/merge.md`, "If the merge stops", says "An Inbox note
   replaces the merge question" on a conflict, which decision 10 makes false for a question with
   an unsent answer. The module docstrings change with the code.
