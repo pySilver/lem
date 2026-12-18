@@ -15,11 +15,12 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from pathlib import Path
 
-# The most test functions Lem's suite may hold: 1,176, the owner's approved start (2026-12-18).
-# Anyone lowers it in any commit. It goes up only on the owner's word: the task's session logs
-# it with `lem decisions log SLUG --by owner` and its proof, and the repair builder then raises
-# it to his number, with a line under `## The bar` that names that decision.
-BUDGET = 1176
+# The most test functions Lem's suite may hold: 1,181, the owner's raise by 5 from his approved
+# start of 1,176 (2026-12-18). Anyone lowers it in any commit. It goes up only on the owner's
+# word: the task's session logs it with `lem decisions log SLUG --by owner` and its proof, and
+# the repair builder then raises it to his number, with a line under `## The bar` that names
+# that decision.
+BUDGET = 1181
 PREFIX = "test_"
 FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 

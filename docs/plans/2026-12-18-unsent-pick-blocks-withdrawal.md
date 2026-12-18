@@ -18,9 +18,6 @@ Size: full, because two paths that withdraw the owner's Inbox questions change, 
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_server.py::test_criterion_3_the_merge_question_at_the_new_commit_goes_once_the_old_one_is_replaced` in `tests/unit/asks/test_unsent_pick_server.py`, `tests/fakes/plannotator.py`, `tests/fakes/inbox.py`
 4. A task's own ask that its session withdraws, to put it again with new words, takes the same rule: ask `q1` of task B, with his unsent pick "Build", is replaced on purpose when Plannotator refuses its withdrawal, and its new ask `q2` reaches his Inbox.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_an_ask_withdrawn_with_his_unsent_pick_is_replaced_and_its_new_ask_goes` in `tests/unit/asks/test_unsent_pick_task.py`, `tests/fakes/plannotator.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_a_replace_his_new_pick_outran_waits_at_its_first_refs_and_goes_next` in `tests/unit/asks/test_unsent_pick_task.py`, `tests/fakes/plannotator.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_a_whole_message_closed_whole_is_replaced_with_each_question_that_waits` in `tests/unit/asks/test_unsent_pick_task.py`, `tests/fakes/plannotator.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_unsent_pick_task.py::test_criterion_4_a_refusal_keeps_every_line_of_a_pick_with_a_line_break` in `tests/unit/asks/test_unsent_pick_task.py`
 5. Any other refusal of a withdrawal stays as today: the board shows its error, and the server tries again at its next look. A refusal "idempotency_key_reused" shows on the board as it does now.
    - no test: it keeps today's behavior for every other refusal, so no test can fail on the base commit (rule 5 of "The rules of a test"); the reader gives None for any text with no pick sentence (decision 13). No picture: the board shows the same error line on the base and on the branch, since `src/lem/addons/inbox/unsent.py` `ended` calls `delivery.problem` with the refusal's words when `unsent_picks.read` gives None, as the base's withdrawal does, and the landing's sandbox binds no local port for the board server.
 6. A question whose wait still stands is never replaced, and keeps his unsent pick: his merge question of task C at commit `d41e0a2`, whose base moved, stays in his Inbox with his pick "Merge".
@@ -206,9 +203,8 @@ question, is skipped and the send goes.
      and the withdrawal posts. With the replace's `@N` kept, every later run gets the same refusal,
      and each `lem ask took` of the task stops with `ask-effect-due` for ever (question 7, decision
      11, by the dialectic). Any other refusal of the replace leaves the replace's refs in place.
-     The form of the `Due` does not change. Its test: criterion 4's case with the revision moved
-     between the pick refusal and the replace, the `Due` back at its first refs after that run and
-     cleared at the next.
+     The form of the `Due` does not change. It has no test of its own: its case went on the
+     owner's decision 20 (`## The bar`).
    - No wait test here: every withdrawal of this path ends the questions it names (an answer typed
      in the session, a new ask with new words), so criterion 6 does not reach it.
 3. **The guide says what happens to a merge question with an unsent answer on a conflict.** The
@@ -333,6 +329,20 @@ receipt, the fake's rules and `## The refusal Lem reads` (decision 11).
 - One documentation task, task 3: `docs/merge.md`, "If the merge stops", says "An Inbox note
   replaces the merge question" on a conflict, which decision 10 makes false for a question with
   an unsent answer. The module docstrings change with the code.
+
+## The bar
+
+- tests/unit/asks/test_unsent_pick_task.py: 3 tests removed, the owner's decision 20 ("Remove 3,
+  raise by 5"): `test_criterion_4_a_replace_his_new_pick_outran_waits_at_its_first_refs_and_goes_next`,
+  `test_criterion_4_a_whole_message_closed_whole_is_replaced_with_each_question_that_waits` and
+  `test_criterion_4_a_refusal_keeps_every_line_of_a_pick_with_a_line_break`, with the helpers only
+  they used (`PickedAgain`, `PARK`). Each catches only a loud break: a stale `@N`, a whole-message
+  replace that does not go, or a pick cut at its line break leaves the withdrawal due, and the
+  session's `lem ask close` or `lem ask took` refuses with `ask-effect-due`. Criterion 4 keeps its
+  first test.
+- tests/budget.py: `BUDGET` from 1,176 to 1,181, the owner's decision 20 ("Remove 3, raise by
+  5"): the branch's other five new tests guard a silent drop of his unsent Merge pick or the
+  two-release rule.
 
 ## What it will not verify
 
