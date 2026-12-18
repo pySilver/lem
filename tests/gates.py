@@ -2,14 +2,23 @@
 
 Each tool runs from the checkout's .venv at the version of uv.lock, over what pyproject.toml and
 .flake8 name, and says nothing when the code holds. A gate whose inputs do not exist is a skip.
+The test budget (`tests/budget.py`) and the docstring caps (`tests/docstrings.py`) are no tool:
+one case runs both in this process, on the checkout's `tests/` and on the branch's diff.
 """
 
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
+
+import budget
+import docstrings
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = Path(sys.executable).parent
@@ -38,24 +47,34 @@ def test_uv_lock_holds_what_pyproject_asks() -> None:
     holds(uv, "lock", "--check", "--offline")
 
 
-def test_ruff_format_gives_every_python_file_the_one_format() -> None:
-    holds(BIN / "ruff", "format", "--check", "--quiet")
-
-
-def test_ruff_check_finds_no_rule_broken() -> None:
-    holds(BIN / "ruff", "check", "--quiet", "--output-format", "concise")
-
-
-def test_pyrefly_finds_the_types_hold() -> None:
-    holds(BIN / "pyrefly", "check", "--output-format", "min-text")
-
-
-def test_wemake_holds_src_lem_to_its_limits() -> None:
-    holds(BIN / "flake8", "src/lem")
-
-
-def test_import_linter_holds_the_layers() -> None:
-    holds(BIN / "lint-imports", "--no-cache")
+@pytest.mark.parametrize(
+    "command",
+    [
+        pytest.param(
+            ("ruff", "format", "--check", "--quiet"),
+            id="ruff-format-gives-every-python-file-the-one-format",
+        ),
+        pytest.param(
+            ("ruff", "check", "--quiet", "--output-format", "concise"),
+            id="ruff-check-finds-no-rule-broken",
+        ),
+        pytest.param(
+            ("pyrefly", "check", "--output-format", "min-text"),
+            id="pyrefly-finds-the-types-hold",
+        ),
+        pytest.param(
+            ("flake8", "src/lem"),
+            id="wemake-holds-src-lem-to-its-limits",
+        ),
+        pytest.param(
+            ("lint-imports", "--no-cache"),
+            id="import-linter-holds-the-layers",
+        ),
+    ],
+)
+def test_each_python_tool_of_the_venv_holds(command: tuple[str, ...]) -> None:
+    tool, *arguments = command
+    holds(BIN / tool, *arguments)
 
 
 def test_eslint_holds_the_javascript_to_its_style(pytestconfig: pytest.Config) -> None:
@@ -74,6 +93,29 @@ def test_eslint_holds_the_javascript_to_its_style(pytestconfig: pytest.Config) -
             "and a full run or a landing fails here"
         )
     holds(eslint, ".")
+
+
+@pytest.mark.parametrize(
+    ("found", "fix"),
+    [
+        pytest.param(
+            lambda: [budget.finding(ROOT / "tests")],
+            "",
+            id="test-budget",
+        ),
+        pytest.param(
+            lambda: docstrings.checkout(ROOT),
+            docstrings.FIX,
+            id="docstring-caps",
+        ),
+    ],
+)
+def test_lem_s_suite_holds_its_test_budget_and_its_docstring_caps(
+    found: Callable[[], list[str]], fix: str
+) -> None:
+    said = [line for line in found() if line]
+    if said:
+        pytest.fail("\n".join([*said, fix]).strip(), pytrace=False)
 
 
 def test_shellcheck_holds_the_hooks_launcher() -> None:

@@ -13,7 +13,8 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
    `scout.md` and `investigation.md` when it has them: what the owner named in his interview, which
    the plan follows; the ways a brainstorm showed him, the one he picked and why he refused
    the others, the facts a scout read in the code then, and for a fix the investigator's cause, what
-   else it reaches and the commit of the test that reproduces it, which the plan builds on.
+   else it reaches and the commit of the test that reproduces it, when it committed one, which the
+   plan builds on.
    When `The approved mockup:` in `directions.md` names a version (`mockup-N.html` in the task
    directory, also your brief's `mockup:`), read it with his directions at his yes to the
    criteria. His choices override the mockup. A choice he withdrew binds nobody. Leave the

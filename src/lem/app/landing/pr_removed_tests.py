@@ -1,15 +1,15 @@
-"""The part of the pull request's body that names each file that lost a test
-(`docs/plans/2026-12-14-each-place-of-a-rule-listed.md`, criterion 4, rule D and task 4): one line
-for each file of the newest answered review's lowered bars with an entry of a removed test, whose
-`what` opens with `removed test` (`bar.Group.removed`), with its count of removed tests and the
-entry its line of the bar shows (`bar.Group.shown`: its first the review does not hold, else its
-first), so that a rejected skip's reason in the same file is never hidden.
+"""The part of the pull request's body that names each file that lost a test: one line for each
+file of the newest answered review's lowered bars with an entry of a removed test, whose `what`
+opens with `removed test` (`bar.Group.removed`), with its count of removed tests and the entry
+its line of the bar shows (`bar.Group.shown`: its first the review does not hold, else its first
+removed test), so that a rejected skip's reason in the same file is never hidden, and a held one
+never hides the removals'.
 
 The lines go in a closed fold, one of the body's parts (`pr_text.parts`), so a body over GitHub's
 limit names it (`pr_size.py`). The fold names the first `SHOWN` files and then the count of the
 rest, whose lines the details hold (`pr_checks.lowered_lines`): a branch that deletes tests in 168
-files, as the cut of 2026-12-08 did, keeps a body under GitHub's limit (must-fix 2 of review 1). A
-review with no removed test, or no answered review, gives no fold (criterion 5).
+files, as the cut of 2026-12-08 did, keeps a body under GitHub's limit. A review with no removed
+test, or no answered review, gives no fold.
 """
 
 from types import MappingProxyType

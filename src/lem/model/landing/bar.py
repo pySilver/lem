@@ -121,8 +121,9 @@ class Group(Frozen, frozen=True, kw_only=True):
 
     @property
     def shown(self) -> Named:
-        """The entry the file's line and reason show: its first not held, else its first."""
-        return (*self.rejected, *self.entries)[0]
+        """The entry the file's line and reason show: its first not held, else its first
+        removed test, else its first, so that a held skip never hides the removals' reason."""
+        return (*self.rejected, *self.removed, *self.entries)[0]
 
 
 def grouped(lowered: tuple[Named, ...]) -> tuple[Group, ...]:

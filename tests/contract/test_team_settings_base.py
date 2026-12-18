@@ -42,6 +42,7 @@ from unit.landing.worlds import MOMENT, world
 from unit.task.spaces import made, refusal, result, workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 TEAM = ".lem/settings.toml"
@@ -210,15 +211,35 @@ def test_with_no_default_of_origin_the_branchs_own_base_is_refused(
     assert SET_HEAD in found["fix"]
 
 
-def test_a_clone_of_the_branch_alone_reads_the_file_of_origins_main(
-    tmp_path: Path,
-) -> None:
+def a_clone_of_the_branch_alone(tmp_path: Path) -> Path:
+    """A clone of `fix/x` alone, a branch whose own file names itself as the base."""
     repo = RealRepo.init(tmp_path / "repo", {TEAM: topics(TOPIC).encode()})
     on_fix(repo, {TEAM: own_base("fix/x").encode()})
     run_git(repo.checkout, "push", "--quiet", "origin", "fix/x")
     clone = tmp_path / "clone"
     run_git(tmp_path, "clone", "--quiet", "-b", "fix/x", str(repo.origin), str(clone))
-    assert topics_read(clone) == [TOPIC]
+    return clone
+
+
+def a_branch_that_deletes_the_file(tmp_path: Path) -> Path:
+    """The main checkout on `fix/x`, a branch that deletes the team's file of `main`."""
+    return deleted(tmp_path, topics(TOPIC)).checkout
+
+
+@pytest.mark.parametrize(
+    "checkout_of",
+    [
+        pytest.param(a_clone_of_the_branch_alone, id="a-clone-of-the-branch-alone"),
+        pytest.param(
+            a_branch_that_deletes_the_file,
+            id="a-checked-out-branch-that-deletes-the-file",
+        ),
+    ],
+)
+def test_a_branch_that_names_itself_or_deletes_the_file_reads_the_file_of_main(
+    tmp_path: Path, checkout_of: Callable[[Path], Path]
+) -> None:
+    assert topics_read(checkout_of(tmp_path)) == [TOPIC]
 
 
 def test_the_newer_copy_of_main_counts_and_the_local_one_when_it_has_commits_of_its_own(
@@ -259,13 +280,6 @@ def deleted(tmp_path: Path, team: str) -> RealRepo:
     run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
     on_fix(repo, {TEAM: None})
     return repo
-
-
-def test_a_checked_out_branch_that_deletes_the_file_still_reads_mains(
-    tmp_path: Path,
-) -> None:
-    repo = deleted(tmp_path, topics(TOPIC))
-    assert topics_read(repo.checkout) == [TOPIC]
 
 
 def board_of(repo: RealRepo, home: Path) -> Here:

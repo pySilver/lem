@@ -19,17 +19,19 @@ in your turn at once and keep it in the report you return.
 ## A bug
 
 1. **Reproduce it on the base.** The worktree's branch starts at the base branch, so what you run
-   there is the base. Write a test that fails because of the bug, by "The rules of a test" in the
-   tester's file (`.claude/agents/lem-tester.md` in the main checkout when the project has its
-   own, else `agents/lem-tester.md` in the folder that `lem version` prints as `root`), in the
-   project's own test layout and style (`AGENTS.md`, and `lem --repo WORKTREE rules FILE` for the
-   rule files that cover it), and run it: it fails now, and it would
-   pass once the bug is fixed. A test of the project you find wrong, you leave as it is, and the
-   report names it with why. Commit it on the task's branch, alone, as `test(scope): ...`: it is
-   the proof of the cause, and it stays the criterion's test only when the fix reaches a topic or
-   a compatibility rule (rule 10 there). When no test can show the bug (it needs a
-   service the project has no stand-in for, or a person's eye), reproduce it another way, write down
-   how, and commit nothing.
+   there is the base. Read "The rules of a test" in the tester's file
+   (`.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
+   `agents/lem-tester.md` in the folder that `lem version` prints as `root`). When the bug is
+   silent (no error, no refusal and no red check where it happens) and reaches a topic of
+   `flow.topics` in `lem --repo WORKTREE settings show` or a compatibility rule (rule 2 there),
+   write a test that fails because of the bug, by those rules, in the project's own test layout
+   and style (`AGENTS.md`, and `lem --repo WORKTREE rules FILE` for the rule files that cover it),
+   and run it: it fails now, and it would pass once the bug is fixed. A test of the project you
+   find wrong, you leave as it is, and the report names it with why. Commit it on the task's
+   branch, alone, as `test(scope): ...`: it is the proof of the cause and the criterion's test
+   (rule 10 there). For a loud bug, one that reaches neither, or one no test can show (it needs a
+   service the project has no stand-in for, or a person's eye), show it another way, write the
+   command and the output that show it under `## Reproduced`, and commit nothing.
 2. **Find the cause** with the method of the `lem-root-cause` skill: read
    `SKILL_DIR/../lem-root-cause/SKILL.md` and follow its method: ask why until
    the answer is a file and a symbol that is wrong, not a symptom. Read the history of that place
@@ -44,7 +46,8 @@ in your turn at once and keep it in the report you return.
    - *not a bug*: the code does what it should, and the request expected something else;
    - *not reproduced*: no try showed the bug.
 
-Change no behavior: the test is the only commit, and no file of the application changes. Leave no
+Change no behavior: the test, when you write one, is the only commit, and no file of the
+application changes. Leave no
 scratch file, process or container behind.
 
 ## A question
@@ -67,7 +70,7 @@ Call: small | full | not a bug | not reproduced | answer
 
 ## Reproduced
 yes, with `<the test's command>` (commit <short hash>), failing with: <the exact last line>
-| yes, by hand: <the steps and what they showed> | no: <each try and what it showed>
+| yes, by hand: <the command or the steps, and the output that shows the bug> | no: <each try and what it showed>
 (for a question: the question, in one line)
 
 ## Cause

@@ -141,15 +141,16 @@ def precondition(
         return Refusal(
             CODE,
             f"criterion {untested[0]} names no test and no reason for none: a criterion gets "
-            "a test only when it reaches one of the project's topics (`flow.topics` in "
-            "`.lem/settings.toml` of the main checkout) or a compatibility rule that the "
-            "project's `AGENTS.md` names, and a new test only for a break that no test on "
-            "the base catches; every other criterion says why it has none",
-            f"add one line under it in {held_in}: when it reaches a topic or that rule, "
-            "`- no test: caught by NAME in `FILE`, run with `COMMAND`` when NAME, a test on "
-            "the base, fails on its code broken in a throwaway copy of the branch, else "
-            "`- test: `COMMAND` in `FILE``; otherwise `- no test: REASON`, the reason why it "
-            "reaches neither, or why no test can hold it",
+            "a test only when its change could break silently something one of the "
+            "project's topics names (`flow.topics` in `.lem/settings.toml` of the main "
+            "checkout) or a compatibility rule that the project's `AGENTS.md` names, or when "
+            "it is the one journey of a main path, and a new test only for a break that no "
+            "test on the base catches; every other criterion says why it has none",
+            f"add one line under it in {held_in}: when it reaches a topic, that rule or a "
+            "main path, `- no test: caught by NAME in `FILE`, run with `COMMAND`` when NAME, "
+            "a test on the base, fails on its code broken in a throwaway copy of the branch, "
+            "else `- test: `COMMAND` in `FILE``; otherwise `- no test: REASON`, the reason "
+            "why it reaches none, or why no test can hold it",
         )
     if dirty:
         return Refusal(

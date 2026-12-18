@@ -65,8 +65,7 @@ def lowered_lines(landing: Landing) -> Lines:
 
 def reasoned(group: bar.Group) -> str:
     """The lowered bars of one file: the file with their count, and the builder's reason and
-    the review's verdict and sentence of the entry it shows (its first whose reason the review
-    does not hold, else its first)."""
+    the review's verdict and sentence of the entry it shows (`bar.Group.shown`)."""
     shown = group.shown
     why = green_words.reason(shown.reason or bar.NO_REASON)
     verdict = VERDICTS[shown.holds]

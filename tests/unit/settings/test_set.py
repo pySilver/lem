@@ -160,13 +160,6 @@ def test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file(
     assert shown["seats"]["reviewer"]["agent"] == "codex"
 
 
-def test_a_reset_keeps_the_owners_comment_on_the_tables_header(tmp_path: Path) -> None:
-    text = "[seats] # keep this note\nreviewer = 'codex/a:high'\n"
-    setup = given(tmp_path, local=text)
-    set_in(setup, "seats.reviewer", "default", Scope.local)
-    assert "# keep this note" in (setup.checkout / LOCAL).read_text()
-
-
 def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(
     tmp_path: Path,
 ) -> None:
@@ -198,12 +191,29 @@ HIS = "# Mine, for this machine\n[seats]\nmerger = 'claude/opus:low'  # cheap me
 REVIEWER = 'reviewer = "codex/gpt-6.2-sol:high"\n'
 
 
-def test_a_set_keeps_the_owners_comments_and_other_keys_byte_for_byte(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    ("text", "word", "after"),
+    [
+        pytest.param(
+            HIS,
+            "codex/gpt-6.2-sol:high",
+            HIS + REVIEWER,
+            id="a-set-keeps-his-comments-and-other-keys",
+        ),
+        pytest.param(
+            "[seats] # keep this note\nreviewer = 'codex/a:high'\n",
+            "default",
+            "[seats] # keep this note\n",
+            id="a-reset-keeps-his-comment-on-the-tables-header",
+        ),
+    ],
+)
+def test_a_set_or_a_reset_keeps_the_owners_comments_and_other_keys_byte_for_byte(
+    tmp_path: Path, text: str, word: str, after: str
 ) -> None:
-    setup = given(tmp_path, local=HIS)
-    set_in(setup, "seats.reviewer", "codex/gpt-6.2-sol:high", Scope.local)
-    assert (setup.checkout / LOCAL).read_text() == HIS + REVIEWER
+    setup = given(tmp_path, local=text)
+    set_in(setup, "seats.reviewer", word, Scope.local)
+    assert (setup.checkout / LOCAL).read_text() == after
 
 
 def linked(setup: Given, target: Path) -> Path:
@@ -213,31 +223,38 @@ def linked(setup: Given, target: Path) -> Path:
     return link
 
 
+# The first line Lem writes at the top of a local file.
+FIRST = f"# {lines.first_line(Scope.local)}\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "word", "after"),
+    [
+        pytest.param(
+            HIS,
+            "codex/gpt-6.2-sol:high",
+            HIS + REVIEWER,
+            id="a-set-writes-its-target",
+        ),
+        pytest.param(
+            f"{FIRST}[seats]\nreviewer = 'codex/a:high'\n",
+            "default",
+            FIRST,
+            id="a-default-that-leaves-lems-line-alone",
+        ),
+    ],
+)
 def test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link(
-    tmp_path: Path,
+    tmp_path: Path, text: str, word: str, after: str
 ) -> None:
     setup = given(tmp_path)
     target = tmp_path / "dotfiles" / "lem.toml"
     target.parent.mkdir()
-    target.write_text(HIS)
+    target.write_text(text)
     link = linked(setup, target)
-    set_in(setup, "seats.reviewer", "codex/gpt-6.2-sol:high", Scope.local)
+    set_in(setup, "seats.reviewer", word, Scope.local)
     assert link.readlink() == target
-    assert target.read_text() == HIS + REVIEWER
-
-
-def test_a_default_that_leaves_lems_line_alone_in_a_linked_file_keeps_the_link(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path)
-    target = tmp_path / "dotfiles" / "lem.toml"
-    target.parent.mkdir()
-    first = f"# {lines.first_line(Scope.local)}\n"
-    target.write_text(f"{first}[seats]\nreviewer = 'codex/a:high'\n")
-    link = linked(setup, target)
-    set_in(setup, "seats.reviewer", "default", Scope.local)
-    assert link.readlink() == target
-    assert target.read_text() == first
+    assert target.read_text() == after
 
 
 @pytest.mark.parametrize("kind", ["broken", "loop"])

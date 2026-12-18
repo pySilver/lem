@@ -23,6 +23,7 @@ from lem.model.task import red_base
 from lem.records.holds import Blocked, BreakerHold
 
 if TYPE_CHECKING:
+    from lem.model.landing.order_step import Kind
     from lem.records.record import Record
 
 # The tasks of the criteria's cases.
@@ -78,17 +79,30 @@ def test_a_queued_task_gets_its_turn_only_when_nothing_it_waits_for_still_runs(
     assert [(one.subject, one.step) for one in steps] == [(IOS, step)]
 
 
-def test_while_a_task_holds_the_front_only_it_is_tried() -> None:
-    tried = (order.Tried(slug=EXPORT, current=True), order.Tried(slug=GIFT))
-    found = order.decide(order.Facts(tried=tried, front=GIFT))
-    assert found.of("try") == (GIFT,)
-    assert found.of("behind") == (EXPORT,)
-
-
-def test_with_no_front_a_task_with_checks_on_the_current_base_is_tried_first() -> None:
-    tried = (order.Tried(slug=EXPORT), order.Tried(slug=REPORT, current=True))
-    found = order.decide(order.Facts(tried=tried))
-    assert found.of("try") == (REPORT, EXPORT)
+@pytest.mark.parametrize(
+    ("tried", "front", "steps"),
+    [
+        pytest.param(
+            (order.Tried(slug=EXPORT, current=True), order.Tried(slug=GIFT)),
+            GIFT,
+            {"try": (GIFT,), "behind": (EXPORT,)},
+            id="a-task-holds-the-front",
+        ),
+        pytest.param(
+            (order.Tried(slug=EXPORT), order.Tried(slug=REPORT, current=True)),
+            None,
+            {"try": (REPORT, EXPORT)},
+            id="no-front",
+        ),
+    ],
+)
+def test_the_front_alone_is_tried_and_with_none_the_current_base_goes_first(
+    tried: tuple[order.Tried, ...],
+    front: str | None,
+    steps: dict[Kind, tuple[str, ...]],
+) -> None:
+    found = order.decide(order.Facts(tried=tried, front=front))
+    assert {step: found.of(step) for step in steps} == steps
 
 
 def test_a_landing_another_task_waits_for_starts_first_and_no_test_run_is_waited_for() -> (

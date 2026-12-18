@@ -329,30 +329,39 @@ def logged_runs(machine: Machine, *, lend: bool) -> list[tuple[object, ...]]:
     return acts
 
 
-def test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key(
-    machine: Machine,
+@pytest.mark.parametrize(
+    ("lend", "acts"),
+    [
+        pytest.param(
+            False,
+            [
+                ("take", "test", EXPORT, 1, 1, None),
+                ("free", "test", EXPORT, 1, 0, None),
+                ("take", "landing", GIFT, 1, 1, None),
+                ("free", "landing", GIFT, 1, 0, None),
+            ],
+            id="a-take-and-free-of-either-kind",
+        ),
+        # The lend and its return: the key `lend` beside the keys of the release before, which
+        # reads each `act` as what it does to the count.
+        pytest.param(
+            True,
+            [
+                ("take", "test", EXPORT, 1, 1, None),
+                ("free", "test", EXPORT, 1, 0, None),
+                ("take", "landing", GIFT, 1, 1, None),
+                ("free", "landing", GIFT, 1, 0, "lend"),
+                ("take", "landing", GIFT, 1, 1, "return"),
+                ("free", "landing", GIFT, 1, 0, None),
+            ],
+            id="a-lend-and-return-as-a-free-and-take",
+        ),
+    ],
+)
+def test_each_logged_act_reads_in_the_release_before_with_each_key(
+    machine: Machine, *, lend: bool, acts: list[tuple[object, ...]]
 ) -> None:
-    assert logged_runs(machine, lend=False) == [
-        ("take", "test", EXPORT, 1, 1, None),
-        ("free", "test", EXPORT, 1, 0, None),
-        ("take", "landing", GIFT, 1, 1, None),
-        ("free", "landing", GIFT, 1, 0, None),
-    ]
-
-
-def test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take(
-    machine: Machine,
-) -> None:
-    # The lend and its return: the key `lend` beside the keys of the release before, which reads
-    # each `act` as what it does to the count.
-    assert logged_runs(machine, lend=True) == [
-        ("take", "test", EXPORT, 1, 1, None),
-        ("free", "test", EXPORT, 1, 0, None),
-        ("take", "landing", GIFT, 1, 1, None),
-        ("free", "landing", GIFT, 1, 0, "lend"),
-        ("take", "landing", GIFT, 1, 1, "return"),
-        ("free", "landing", GIFT, 1, 0, None),
-    ]
+    assert logged_runs(machine, lend=lend) == acts
 
 
 def test_a_test_runs_place_is_out_of_the_sight_of_the_release_before(

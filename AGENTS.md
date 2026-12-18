@@ -42,6 +42,11 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   owner"; comments, docstrings and the stage files keep their voice. The gates hold the style with
   no `noqa`: ruff, pyrefly, wemake-python-styleguide (up to 15 members and 20 imports a module) and
   import-linter (the layers of `docs/plans/2026-11-25-lem-built-again.md`, part 2).
+- **A docstring says what the code does and why, in at most 15 lines for a module and 5 for a
+  function or a class, and names no plan, no decision number and no date of a decision**: git and
+  `docs/plans/` keep those. Keep each docstring you write or edit to it, and leave alone one you do
+  not otherwise change. The docstring gate of the gates level fails a branch that adds one over its
+  cap or makes one longer; one too long before the gate came passes until someone cuts it.
 - **A change is measured by what it costs a developer on a small task** (the touches it asks of
   him, the waits, the agents it starts) as well as by what it guards.
 - **Lem's own tasks take the same landing steps as any other project's tasks.** The landing
@@ -206,7 +211,7 @@ place that holds it: read it when a change touches one.
 ```bash
 uv sync --locked                                     # .venv: Lem from this checkout, editable, and its tools
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript and TypeScript
-.venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
+.venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint, the test budget, the docstring gate
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
 .venv/bin/python -I -B tests --level release         # the version and archive checks of step 2 of "A release", then the six fast levels
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
@@ -233,8 +238,8 @@ kind, on their own files alone: `.venv/bin/ruff format --check`, `.venv/bin/ruff
 `.venv/bin/pyrefly check` on a Python file, `.venv/bin/flake8` (wemake) too on a file under
 `src/lem`, `node_modules/.bin/eslint` on a JavaScript or TypeScript file, and `shellcheck hooks/run`
 when they changed that file (skipped where the machine has no ShellCheck, as the gate skips it). The lock
-check and import-linter read the whole project, so they run at the landing. `--level landing` runs
-once before `main` moves, which the landing's check runs: the fast levels whole and the journey and
+check, import-linter, the test budget and the docstring gate read the whole project or the whole
+branch, so they run at the landing. `--level landing` runs once before `main` moves, which the landing's check runs: the fast levels whole and the journey and
 browser files the diff touches; the night's full run takes the rest. `--level full` runs once on
 `main` before a release ("A release"), one at a time on a machine (the entry takes
 `/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
@@ -261,16 +266,33 @@ guards is the first part of `docs/rulings/history.md`, "Held by a test or by the
 named there goes only when its replacement guards the same rule, and the commit that removes it
 names the replacement on its line, or `tests/unit/guides/test_rulings.py` fails.
 
-A change gets a test only for a break worth catching: a criterion whose change reaches a topic of
-`flow.topics` in `.lem/settings.toml`, or Lem's compatibility rule, the two-release rule of "Rules
-for a change here" (an older release still reads what a new one writes). Such a criterion gets a
-new test only for a break that no test on the base catches: the agent that writes its test first
-breaks its code in a throwaway copy of the branch. When a test on the base fails there, the
-criterion gets no new test, keeps the break as a patch, and says `- no test: caught by NAME in
-`FILE`, run with `COMMAND``; the review replays that patch, and a NAME that does not fail on it is
-a must-fix. Each other criterion says `- no test: REASON`; rule 2 of "The rules of a test" in
-`agents/lem-tester.md` holds the rule. A change to a stage file has no test: its test is a real
-task, so say in the commit which task showed the need.
+A change gets a test only for a break worth catching: a criterion whose change could break
+silently what a topic of `flow.topics` in `.lem/settings.toml` names, or Lem's compatibility rule,
+the two-release rule of "Rules for a change here" (an older release still reads what a new one
+writes), or that is the one journey of a main path. A silent break shows no error, no refusal and
+no red check where it happens. A bug fix gets a test only when its bug was silent and broke a topic
+or that rule, and the lead (on the fast track, the session) logs that reason as a decision, which
+the pull request lists. Such a criterion gets a new test only for a break that no test on the base
+catches: the agent that writes its test first breaks its code in a throwaway copy of the branch.
+When a test on the base fails there, the criterion gets no new test, keeps the break as a patch,
+and says `- no test: caught by NAME in `FILE`, run with `COMMAND``; the review replays that patch,
+and a NAME that does not fail on it is a must-fix. Each other criterion says `- no test: REASON`, and a loud one names what shows
+the break (`- no test: loud: lem land refuses with no-tip`). Similar cases share one table test,
+each row a `pytest.param(..., id="...")` on lines of its own, so that the review names a row out of
+reach as `test_x[ID]` and the repair deletes that row alone. Rule 2 of "The rules of a test" in
+`agents/lem-tester.md` holds the rule, and rule 4 the table. A change to a stage file has no test:
+its test is a real task, so say in the commit which task showed the need.
+
+The suite holds at most `BUDGET` test functions, the constant of `tests/budget.py`: each function
+whose name starts with `test_`, at any depth of a `.py` file under `tests/`, counted by `ast`. The
+gates level fails a branch over it with `1,188 test functions, budget 1,176` and the two ways out.
+Anyone lowers it. It goes up only on the owner's word: the task's session logs it with `lem
+decisions log SLUG --by owner` and its proof, and the repair builder raises it to his number with a
+line under `## The bar` that names that decision. Otherwise the branch removes tests that the
+rules of a test give no place, with one line for each file under `## The bar` (`- PATH: N tests
+removed, REASON`). The gates level also runs the docstring gate of `tests/docstrings.py` on the
+Python files the branch changes, and fails a docstring that the branch adds over its cap or makes
+longer, one line each (`PATH:NAME: N lines, cap C`).
 
 To run a clone of Lem in one session, load its folder as the plugin
 (Claude Code 2.1.325, 2026-11-17: the session listed every `lem:` skill and `lem:lem-builder`):
@@ -303,9 +325,10 @@ when agterm starts it again.
 
 ## Layout
 
-Each module's docstring says what it does and why, and `ls` shows where each thing is. Part 2 of
-`docs/plans/2026-11-25-lem-built-again.md` gives the package tree, and the contracts of
-`[tool.importlinter]` in `pyproject.toml` hold its layers. This list keeps what none of them says.
+Each module's docstring says what it does and why, in at most 15 lines ("Rules for a change
+here"), and `ls` shows where each thing is. Part 2 of `docs/plans/2026-11-25-lem-built-again.md`
+gives the package tree, and the contracts of `[tool.importlinter]` in `pyproject.toml` hold its
+layers. This list keeps what none of them says.
 
 - `skills/lem/assets/`: `lem.css` and `lem.js` are the look and the palette every page of Lem
   shares, and a new page for the owner links both and brings no style of its own.

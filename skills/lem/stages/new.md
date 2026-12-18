@@ -343,7 +343,7 @@ task (`lem task show SLUG`): ask none of them again.
 2. **The branch** is `<type>/<slug>` with the type of step 1, unless the project's `AGENTS.md`
    gives its own scheme, or a resume made it (above). For a question, choose the type of the change
    its answer would most likely lead to, and say why in one line after the line of step 8; its
-   branch gets a commit only when the investigator reproduces a bug. The branch's type binds
+   branch gets a commit only when the investigator commits a test of a bug. The branch's type binds
    nobody; each commit carries its own. For a ticket, the branch is the name the tracker gives for
    it, when it gives one.
 3. **`task.md`** in the task directory:
@@ -618,7 +618,11 @@ task").
    (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
    `No picture:` line stays as the builder wrote it. The bullets, each
    `` - `PLACE`: TITLE; under: REASON ``, go word for word under `## Seen, not filed` at the end
-   of `report.md`, where the review's read asks the Jev model about each. Its state says what follows:
+   of `report.md`, where the review's read asks the Jev model about each. When the reply names a
+   fix's test, which on this track is one for a compatibility rule (a fix that reaches a topic
+   leaves the track), log it, `lem decisions log SLUG --by lem --what "the fix's test" --chose "a
+   silent break of RULE" --why "WHAT SHOWED NO ERROR"`, from the reply, which the pull request
+   lists. Its state says what follows:
    - `ready`: the landing, `stages/land.md`, here in this session, with the fast track's steps
      there, up to its pull request with no question on the way;
    - `shaping` with the line `the criteria wait for the owner: the small change is a full change`:

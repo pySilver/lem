@@ -23,15 +23,16 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pytest
+
 import levels
 import words
 from sentences import Long
 from words import counts, findings, table
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
-
-    import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 # The lines of criterion 2's case: docs/codex.md at the aim, docs/settings.md at its count.
@@ -48,12 +49,25 @@ SOFT = "over the soft word limit: "
 ALL_GUIDES = "all guides 13,500 of 13,432, ceiling 26,864"
 
 
-def test_each_text_for_agents_is_within_its_ceiling_and_the_total() -> None:
-    assert findings(counts(ROOT), table(ROOT)) == []
-
-
-def test_each_guide_page_has_its_line_and_is_within_its_ceiling_and_the_total() -> None:
-    assert words.guide_findings(words.guide_counts(ROOT), words.guide_table(ROOT)) == []
+@pytest.mark.parametrize(
+    "found",
+    [
+        pytest.param(
+            lambda: findings(counts(ROOT), table(ROOT)),
+            id="texts-for-agents",
+        ),
+        pytest.param(
+            lambda: words.guide_findings(
+                words.guide_counts(ROOT), words.guide_table(ROOT)
+            ),
+            id="guide-pages",
+        ),
+    ],
+)
+def test_each_text_has_its_line_and_is_within_its_ceiling_and_the_total(
+    found: Callable[[], list[str]],
+) -> None:
+    assert found() == []
 
 
 def test_a_guide_page_fails_only_past_two_times_its_line_and_so_do_the_guides() -> None:

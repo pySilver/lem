@@ -99,7 +99,9 @@ prints).
    of the outcome) proves less than its criterion says. For a criterion with `- no test: REASON`,
    the evidence is its reason and the review's line for it in `review-N.md` (its pictures, its run
    or its lines of code); a reason that denies the reach of a topic (`topics`), or of the
-   compatibility rule the project's `AGENTS.md` names, is a reason to call. When that line names
+   compatibility rule the project's `AGENTS.md` names, where the change could break one silently,
+   is a reason to call, and so is a loud reason on a topic whose run, or the code path it names,
+   shows no error, refusal or red check where the break happens. When that line names
    an observation as unsettled, or a criterion asks for an observation the evidence cannot
    settle (how a page looks on a phone, a run against a service the tests stand in for), name that observation and who can make it: the owner on the
    branch (`try`), or a person the request names.

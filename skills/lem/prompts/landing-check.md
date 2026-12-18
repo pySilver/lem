@@ -7,8 +7,11 @@ that hold their output, or the criterion whose test does not hold it, or the cri
 differ from the approved ones, or the criteria's tests that the base broke. No check is ever
 edited to pass, and no expectation of an existing test, no snapshot and no threshold is changed
 to make one pass: what the test expects is what the change must do. When you find that an existing test itself is wrong, change nothing of it: stop,
-and say in your reply which test, what it expects and why that is wrong. The one exception is a
-criterion's test that Lem named as broken by the base, below.
+and say in your reply which test, what it expects and why that is wrong. One exception is a
+criterion's test that Lem named as broken by the base, below. The other is a threshold the owner
+raised by a decision logged in his name, which your brief names by its number: change it to his
+number, and write `- PATH: THRESHOLD from OLD to NEW, the owner's decision N` under `## The bar`
+in the plan.
 
 - *A command of the checks.* Read its output file. Run the command on the base branch too, in a way that
   leaves the worktree as it was. A command of `checks.serial` (`lem --repo WORKTREE settings show`)

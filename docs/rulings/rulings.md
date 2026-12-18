@@ -177,14 +177,25 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   at most twice a task; in the build a refused test gets "one more run to repair it, then the stop".
   (2026-12-08, 2026-12-10)
 - **"A test only for a break worth catching": in every project, a criterion gets a test only when
-  its change reaches one of the project's topics or a compatibility rule its `AGENTS.md` names (in
-  Lem, the two-release rule), and a new test only for a break that no test on the base catches;
-  such a criterion whose break a test on the base catches says `- no test: caught by NAME ...`,
-  which the review replays on the kept break, and each other criterion says `- no test: REASON`.**
-  "This should be a rule from now on". The review proves that criterion; a fix's test of its bug
-  takes the same rule; a new test out of reach is a finding the repair deletes, still green. Each
-  level of Lem's own suite prints its time against a budget, and one over it fails nothing.
-  (2026-12-11, 2026-12-12)
+  its change could break silently one of the project's topics or a compatibility rule its
+  `AGENTS.md` names (in Lem, the two-release rule), or when it is the one journey of a main path; a
+  bug fix gets one only when its bug was silent and broke a topic or such a rule; a new test comes
+  only for a break that no test on the base catches, and a criterion whose break one catches says
+  `- no test: caught by NAME ...`, which the review replays; each other criterion says `- no test:
+  REASON`, and a fix's pull request says in one line which of the two its bug broke, or why it has
+  none.** "This should be a rule from now on". Similar cases share one table test whose rows go one at a
+  time; a new test out of reach is a finding the repair deletes, still green. Each level of Lem's
+  own suite prints its time against a time budget, and one over it fails nothing.
+  (2026-12-11, 2026-12-12, 2026-12-18)
+- **A docstring that Lem writes or edits says what the code does and why, in at most 15 lines for
+  a module and 5 for a function or a class, and names no plan, no decision number and no date of a
+  decision.** "Module 15, other 5". Lem leaves alone a docstring it does not otherwise change. In
+  Lem's own repository the gates level fails a branch that adds one over its cap or makes one
+  longer; one too long before the gate came stays until someone cuts it. (2026-12-18)
+- **Lem's own suite holds at most a budget of test functions, from 1,176: anyone lowers it, and it
+  goes up only on his word.** "Only your word". The gates level fails a branch over it; the branch
+  removes tests that the rules of a test give no place, one line per file under `## The bar`, or
+  waits for him. A repository that adopts Lem gets no such budget. (2026-12-18)
 - **On the standard track a writer, `lem-writer`, writes the documents, and a builder writes
   none.** "a writer on the standard track when the change reaches the docs": the plan's
   documentation task, last, goes to it, by the project's own docs rules; the fast track's one

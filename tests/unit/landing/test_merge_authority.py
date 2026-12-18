@@ -237,13 +237,34 @@ def merger_rule(envelope: dict[str, object], words: str) -> None:
     assert (refusal["code"], words in why) == ("merger-rule", True)
 
 
-def test_his_local_file_refuses_the_merge_agents_merge_and_no_call_reaches_the_forge(
+@pytest.mark.parametrize(
+    ("land", "own", "words"),
+    [
+        pytest.param(
+            "agent",
+            OWNER_LINE,
+            merge.LAND_OWN,
+            id="his-local-file",
+        ),
+        pytest.param(
+            "owner",
+            None,
+            merge.LAND_OWNER,
+            id="the-teams-file",
+        ),
+    ],
+)
+def test_a_file_that_says_owner_refuses_the_merge_agents_merge_and_no_call_reaches_the_forge(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    *,
+    land: str,
+    own: str | None,
+    words: str,
 ) -> None:
-    shop = shop_of(tmp_path, monkeypatch, TEAM.format(land="agent"), OWNER_LINE)
-    merger_rule(merged_by_merger(shop, capsys), merge.LAND_OWN)
+    shop = shop_of(tmp_path, monkeypatch, TEAM.format(land=land), own)
+    merger_rule(merged_by_merger(shop, capsys), words)
     assert shop.forge.merge_calls == []
 
 
@@ -258,16 +279,6 @@ def test_with_his_own_files_unread_the_same_merge_reaches_the_forge(
     envelope = merged_by_merger(shop, capsys)
     assert envelope.get("refusal") is None, envelope
     assert shop.forge.merge_calls == [(1, shop.git.remote[BRANCH])]
-
-
-def test_the_teams_file_refuses_the_merge_agents_merge_and_no_call_reaches_the_forge(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    shop = shop_of(tmp_path, monkeypatch, TEAM.format(land="owner"), None)
-    merger_rule(merged_by_merger(shop, capsys), merge.LAND_OWNER)
-    assert shop.forge.merge_calls == []
 
 
 def test_a_home_line_written_under_the_merge_lock_refuses_the_merge_agent(

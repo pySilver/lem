@@ -5,8 +5,8 @@ and 6 name are all you read of Lem, and for a change to what a person sees, "A p
 screenshot" in `SKILL_DIR/prompts/writing.md`.
 
 1. **Read the criterion** in `criteria.md` in the task directory, and the ask in `task.md`. When
-   `investigation.md` is there, its test on the branch reproduces the bug, and the cause's place
-   is where the change goes; step 3 says whether that test stays. A section `## Review hint` after the
+   `investigation.md` is there, its test on the branch, when it committed one, reproduces the bug,
+   and the cause's place is where the change goes; step 3 says whether that test stays. A section `## Review hint` after the
    criterion is the review's input: leave it as it is.
 2. **Make the change**, after the rule files `lem --repo
    WORKTREE rules FILE ...` prints for your files, and the lessons (`lem path lessons`).
@@ -26,9 +26,11 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
    `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Read them there.
    Their rule 2 in one line, which outranks a project's own tester file where it asks for more
-   tests: the criterion gets a test only when its change reaches a topic of `flow.topics` in
-   `lem --repo WORKTREE settings show` or a compatibility rule the project's `AGENTS.md` names,
-   and otherwise its line is `- no test: REASON`, why it reaches none. An investigator's test with no
+   tests: the criterion gets a test only when its change could break silently something a topic
+   of `flow.topics` in `lem --repo WORKTREE settings show` names, or a compatibility rule the
+   project's `AGENTS.md` names, or it is the one journey of a main path; a fix, only when its bug
+   was silent and reaches a topic or that rule; otherwise its line is `- no test: REASON`, why it
+   reaches none, and a loud reason names what shows the break. An investigator's test with no
    criterion to hold you delete in a commit of its own (rule 10 there), which lowers no bar. A
    change that keeps behavior (a rename, a version bump, a refactor) says `- no test: the change
    keeps behavior; the suite holds it`. Rule 2's break first, in one line: a criterion that gets
@@ -61,7 +63,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    that diff at the end. The task's session moves it to the standard track from there.
    A change that lowers the bar (a comment that tells a checker to skip a line, a skipped or
    deleted test, a weaker assertion) keeps the fast track: lower it only where the mark is
-   right, and give the reason in a comment at that line or in the commit's message. The review
+   right, and give the reason in a comment at that line or in the commit's message; a removed test
+   takes one line per file there, `- PATH: N tests removed, REASON`. The review
    judges the reason, and a reason it does not hold makes the pull request not green.
 6. **Commit** on the task's branch with a semantic message, with each document your change made
    false brought in line in the same commit, by "The rules of a document" in the writer's file,
@@ -110,8 +113,9 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    - what changed and where, with the commit subject;
    - the pictures by their paths, each with a caption of what it shows and what differs, or `No
      picture: REASON` with the reason of step 2, or `no picture: nothing on a screen changed`;
-   - the test and that it failed before the change, or the `no test:` line;
-   - each case you removed, with its reason, or `none`;
+   - the test and that it failed before the change, and for a fix's test the rule its bug broke
+     and what showed no error; or the `no test:` line;
+   - each file of the cases you removed, by its line `- PATH: N tests removed, REASON`, or `none`;
    - the checks you ran, each with the exact last line of its output, and the brief's `check:`
      line, when it has one, with what you did and what you found. Give the facts of rule 8
      here: a local choice and its reason, a failed attempt and its cause even when the next
