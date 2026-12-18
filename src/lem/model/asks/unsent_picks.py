@@ -47,12 +47,9 @@ ONE_ID = msgspec.json.Decoder(tuple[str])
 
 
 class Picks(Frozen, frozen=True, kw_only=True):
-    """What a pick refusal gives: the refs to send again in `supersedes` (`refs`), and the ids
-    `MESSAGE/KEY` of the thread's open questions that its last sentence lists (`open`), a
-    picked one too."""
+    """What a pick refusal gives: the refs to send again in `supersedes` (`refs`)."""
 
     refs: tuple[str, ...]
-    open: tuple[str, ...] = ()
 
 
 def read(why: str, refs: tuple[str, ...]) -> Picks | None:
@@ -69,7 +66,7 @@ def read(why: str, refs: tuple[str, ...]) -> Picks | None:
         return None
     listed = listing(why)
     again = chain.from_iterable(changed(ref, picked, listed) for ref in refs)
-    return Picks(refs=tuple(dict.fromkeys(again)), open=listed)
+    return Picks(refs=tuple(dict.fromkeys(again)))
 
 
 def revised(found: re.Match[str]) -> str | None:
