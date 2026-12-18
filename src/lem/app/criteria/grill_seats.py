@@ -4,7 +4,7 @@ the second place. With `seats.fallback = false`, or a fallback that is
 the seat already there, one agent grills alone, and the page says so; with no seat that starts
 here, nobody grills, and `start` says so.
 
-Each agent is known by its number among the agents of the grilling, 1, 2,..., never by its
+Each agent is known by its number among the agents of the grilling, 1, 2, ..., never by its
 agent and model, which two seats may share. The same fallback stands in once, only when the
 session asks for it (`--stand-in`), for an agent that reported an error while time was left,
 when it does not grill already.

@@ -1,12 +1,11 @@
-"""`lem land repair`: the owner's repair at the merge call, the act in his name
-(`model/landing/owner_repair.py`). Its moment is the newest of the proposal or a later refusal
-or merge call (`owner_proof.merge_since`), the merge agent's newest settled read of TIP, and
-the end of his newest repair of TIP, so that a word from before the call, or the word a repair
-already took, proves nothing: one word starts one builder. What to repair is his own words,
-which the proof gives (`word.heard_words`), never an option of the command: the note on his
-Repair, or the whole message that holds his typed sentence. A hold of a step or a release comes
-first, so the repair waits for it. Start the builder's span with the
-repair in one write. Without words to act on, ask in the Inbox and start no builder. When the
+"""`lem land repair SLUG --tip TIP --typed SENTENCE|--reply ID`: the owner's repair at the merge
+call on the proposed tip TIP, the act in his name (`model/landing/owner_repair.py`). The proof
+of his word has its moment at the newest of the proposal or a later refusal or merge call
+(`owner_proof.merge_since`), the merge agent's newest settled read of TIP, and the end of his
+newest repair of TIP: one word starts one builder. What to repair is his own words, which the
+proof gives (`word.heard_words`), never an option of the command. A hold of a step or a release
+comes first, so the repair waits for it. The builder's span starts with the repair in one write.
+A Repair with no words starts no builder: the question waits in his Inbox thread. When the
 builder replies with a commit, the tip moved, and `lem land next` names the new round, which
 the session starts before it ends the span. With no commit, `lem land repair SLUG --none
 "REASON"` ends the repair with the builder's reason and the span in one write

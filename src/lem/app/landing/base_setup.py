@@ -5,7 +5,8 @@ the checks after it run in the environment the new base gives. The commands come
 checkout's settings as the base has them (`world.rules`), so a task's branch cannot change
 them. Record `Landing.setup_due` before the move and clear it only on success. A stopped move
 or failed setup must run setup on the next try even if the base no longer moves. A feature's
-sync and a part's merge, which move a feature's worktree outside its landing, write it too
+sync and a part's merge, which move a feature's worktree outside its landing, write
+`Landing.setup_due` too
 (`app/tasks/setup_mark.py`). The mark of the tip before a move is written here too (`mark`,
 `base_kept.marked`): a rebase writes it before it starts (`base.py`), and a merge of origin's
 base, which writes none before it, writes it before its setup, so that the run after a failed

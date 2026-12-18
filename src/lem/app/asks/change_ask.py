@@ -1,4 +1,4 @@
-"""The write of `lem decisions criterion SLUG... --decision HELP`, HELP the owner's help on a
+"""The write of `lem decisions criterion SLUG ... --decision HELP`, HELP the owner's help on a
 breaker: the change of the criterion and Lem's ask of his one Yes or No on it, in one write
 (`model/asks/change_ask.py`).
 

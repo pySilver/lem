@@ -1,7 +1,8 @@
 """`lem land explainer` names the page builder or records its end. While the landing prepares, use
 the worktree tip and the round (`explainer_round.py`, `explainer_end.py`).
 
-For an open pull request that lacks a proposal page, use the newest read that calls the owner.
+On a pull request that is open (one that Lem 0.4.26 opened, before a page came with each
+proposal), use the newest read that calls the owner.
 Refuse another tip so a stale builder cannot write for a later one. `--made` folds the Markdown
 into the page and writes it whole before the end (`explainer_made.py`). This form takes no step
 lock and changes no task record.

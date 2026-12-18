@@ -7,11 +7,12 @@ whether it still carries the task reads one row, not every task's. A departed ag
 signs. Read the transcript map once and processes per entry.
 
 Use the first 429 of the recorded wait even while a retry runs. Before the server lists it, use
-the newest turn (`waits_of`). Check `wake_unread` across windows only during a wait so the
-server sends no duplicate. `harness` (`claude` or `codex`) and `agent_session` (the Claude Code
-session's id or the Codex thread's) name the agent's session that the owner's Inbox reply
-reaches (`reply_line.reached`), both null when no line of the task is that one. `agent` says
-only whether an agent runs in the pane, as the board and the session's own check read it.
+the newest turn (`waits_of`). `wake_unread`, read in any window and only for a session that
+waits, says that a try's wake line still waits in the pane's mailbox (`limit_unread`): the
+server sends no second line then. `harness` (`claude` or `codex`) and `agent_session` (the
+Claude Code session's id or the Codex thread's) name the agent's session that the owner's Inbox
+reply reaches (`reply_line.reached`), both null when no line of the task is that one. `agent`
+says only whether an agent runs in the pane, as the board and the session's own check read it.
 """
 
 import functools

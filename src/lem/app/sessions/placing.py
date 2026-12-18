@@ -50,8 +50,8 @@ def workspace_named(here: Here, slug: str, after: tuple[str, ...]) -> str:
 
 
 def refused(slug: str, *, ran: str | None, newest: str | None) -> Refusal:
-    """Refuse when the task and repository give no known agterm workspace. A workspace without a
-    listed session looks closed. The board's wakes reach this refusal too
+    """The refusal when the task and repository give no known agterm workspace. A workspace
+    without a listed session looks closed. The board's wakes reach this refusal too
     (`board/duties/wakes.py`), so it cannot say the owner asked.
     """
     if newest is None:

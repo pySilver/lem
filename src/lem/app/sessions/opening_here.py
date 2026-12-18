@@ -1,5 +1,6 @@
 """`lem session open SLUG --why here` gives the shape to the owner's own agterm session. Refuse
-another task's session, an existing open or a task past shape. Read the pane and token, agent,
+a task's own session (`LEM_TASK`, or one that carries an unended task), an existing open or a
+task past shape. Read the pane and token, agent,
 transcript and home before writing. Require a root Codex CLI thread: the shared daemon gives
 the ids of the pane that started it (`codex_start.nearest_codex`).
 

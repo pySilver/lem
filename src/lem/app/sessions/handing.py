@@ -1,7 +1,8 @@
 """`lem session next`: the change of phase, a fresh session for the phase the task's record now
 gives, after the leaving agent wrote its record and `handoff.md`. Read the phase left from the
-journal. Require a current handoff for that phase and a phase change unless `same`. Wait for
-the step lock and probes. Open spans go with the task. Refuse if another session took it over.
+journal. Require a current handoff for that phase and a phase change unless `same`. Refuse
+while a step holds the step lock (`hand_checks.at_work`) or a probe of the task stands
+(`hand_checks.no_probe`). Open spans go with the task. Refuse if another session took it over.
 
 An update of Lem hands no task over by itself: a live session goes on with its texts, and a
 record that this release cannot read is repaired by that live session (`stages/record.md`). But

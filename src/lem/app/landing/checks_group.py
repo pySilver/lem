@@ -4,7 +4,7 @@ group before a full pipe can block the report. Repeat an interrupted stop in ful
 
 A command starts with the descriptors of Python's default, its standard three only; `lem fence`
 alone keeps every descriptor its shell passed (`keep_fds`), so that a test's word such as the
-`/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true ')` exits 126 through a Python
+`/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true\n')` exits 126 through a Python
 subprocess with the default and 0 with every descriptor kept (run on 2026-11-30). A command
 that a Codex worker started, through the developer's rule that lets Codex run `lem` outside its
 sandbox, runs inside that worker's write profile again, with the network on for it alone

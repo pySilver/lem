@@ -1,7 +1,7 @@
 """`lem task plan-waits`: the committed plan of a planned task waits for the owner's read, as his
 hold on the plan, whose question the board's server sends to his Inbox
-(`model/task/plan_read.py`). The hold's place follows the same rule (`alone_read.hold_placed`): a
-plan's wait is no talk, so its place is the Inbox.
+(`model/task/plan_read.py`). The hold's place is the one `alone_read.hold_placed` gives: a plan's
+wait is no talk, so its place is the Inbox.
 
 The lead's summary of the plan comes with it, checked and copied into the task's folder before
 the hold (`plan_summary.py`): no summary, no hold. The explainer page of the plan is optional:
