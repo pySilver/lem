@@ -48,10 +48,11 @@ class Shape(Frozen, frozen=True, kw_only=True):
 
 
 class Task(Frozen, frozen=True, kw_only=True):
-    """`ask` keeps the owner's words once. `after` and `order` wait for every task he named. Only
-    the open sets `autonomous`, beside `mode` set to `alone` for Lem 0.4.26. Keep old `heard`
-    ids so a reply never counts twice (`app/asks/inbox_heard.py`). `owner_review` makes the
-    merge his.
+    """`ask` keeps the owner's words once; `backlog_item` is the item its branch removes; `after`
+    and `order` wait for every task he named; `part_of` is the feature it starts from and lands
+    on. `mode` is his word on it; only the open sets `autonomous`, beside `alone` for Lem 0.4.26.
+    `plan_only` stops it after its plan. `owner_careful` and `owner_review` are when he made it
+    careful to its merge and the merge his. Old `heard` ids count no reply twice.
     """
 
     slug: Slug
