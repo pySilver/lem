@@ -1,7 +1,7 @@
 """What every hook reads with the `os` and `io` modules alone: its event, a file, a folder.
 
-A hook pays for each module it imports in the session's start (the design's part 5, about 50 ms
-for the whole run), so these read with `os`, `io` and `select`, never `pathlib`. The event is read
+A hook pays for each module it imports in the session's start (a target of about 50 ms for the
+whole run), so these read with `os`, `io` and `select`, never `pathlib`. The event is read
 until its first whole JSON object, or for `WAIT` seconds at most: a pipe that stays open never
 holds the hook. A file is read and appended to through `io.FileIO`, whose one write is one
 `os.write`.
