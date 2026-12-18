@@ -2,6 +2,8 @@
 
 Each tool runs from the checkout's .venv at the version of uv.lock, over what pyproject.toml and
 .flake8 name, and says nothing when the code holds. A gate whose inputs do not exist is a skip.
+The test budget (`tests/budget.py`) and the docstring caps (`tests/docstrings.py`) are no tool:
+one case runs both in this process, on the checkout's `tests/` and on the branch's diff.
 """
 
 import shutil
