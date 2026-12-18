@@ -60,8 +60,7 @@ LEM_HOOK_BIN=HOOK LEM_PLUGIN_ROOT=PLUGIN LEM_AGENT=codex LEM_TASK=SLUG LEM_SEAT=
 `--no-daemon` keeps the session off Codex's shared daemon: the mailbox recipe refuses a Codex the
 daemon runs (`is_codex_daemon` in its `mailbox-chat.py`), so that session would get none of Lem's
 lines. The line names no sandbox and no approval policy: his own Codex settings decide them,
-and Lem assumes auto mode (above). A permission prompt stops
-the task until he answers it.
+and Lem assumes auto mode (above). A permission prompt stops the task until he answers it.
 
 Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills and three hooks
 (`hooks/codex.json`), each run by Lem's app:
@@ -86,8 +85,8 @@ reload (codex-cli 0.177.3, 2026-12-13): a new release waits for a session's next
 Lem sends each of its lines (a wake, "task merged") to the session as agterm pane mail, as for a
 Claude Code session (`agtermctl msg send`). The Codex side of the mailbox recipe hands the mail to
 this thread with `codex queue`, which starts a turn of its own: Lem never types into the box where
-the owner types. The plan talk's mail between the
-defender and the reviewer comes the same way, and stays between those two.
+the owner types. The plan talk's mail between the defender and the reviewer comes the same way,
+and stays between those two.
 
 ## load-skill
 
@@ -168,7 +167,8 @@ checks SLUG --stop`.
 
 ## fan-out
 
-Several at once, each as `run-in-background` says: a `lem seat run` for each worker, or a subagent for each reader (`ask-experts` below).
+Several at once, each as `run-in-background` says: a `lem seat run` for each worker, or a
+subagent for each reader (`ask-experts` below).
 
 ## ask-experts and ask-merger
 

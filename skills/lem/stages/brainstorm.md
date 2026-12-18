@@ -151,8 +151,8 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    - His pick of a way goes into `directions.md`, one line in his words, "The brainstorm's pick:
      HIS PICK", with his why, unless `directions.md` holds that line already. The lead's plan
      follows it. "do nothing", "no pick" and "continue the interview without a brainstorm" write
-   no line here: after "do nothing", only the way
-     he names after his no to the drop goes there (step 6).
+     no line here: after "do nothing", only the way he names after his no to the drop goes there
+     (step 6).
 6. **Back to the interview**, by what ended it:
    - **A way**: the questions on the thing start (`stages/interview.md`, step 2), with
      `brainstorm.md` read first; they ask nothing it answers.
@@ -170,6 +170,5 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
      brainstorm's pick: do nothing" stays in the pull request above the one of his way.
    - **No pick** ("no pick: the owner ended the brainstorm", "no pick: the owner refused every
      way", "no pick: nothing to brainstorm"), or "continue the interview without a brainstorm":
-     the questions on the thing
-     start, as after "Interview". A `brainstorm.md` that is there still answers what it holds, and
-     its `## Open` is what is left to ask.
+     the questions on the thing start, as after "Interview". A `brainstorm.md` that is there still
+     answers what it holds, and its `## Open` is what is left to ask.
