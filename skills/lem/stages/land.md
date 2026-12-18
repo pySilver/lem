@@ -13,8 +13,10 @@ takes it (`stages/land-owner.md`). This session reads no diff and lands no other
 A task on the fast track lands by seven steps and no more: `start`, `base`, `checks`, the review at
 its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
 once, in the checks. The review's read of the change and the draft of the page start with each run
-of the checks. When the early read holds, the review after a pass only judges what the tests
-printed (step 4, "The early work"). Its criterion is `criteria.md` in the task directory, which
+of the checks (step 4, "The early work"). After a pass, Lem records a valid early read itself
+when no test needs judgment and no limit binds the review; else, when the early read holds, the
+reviewer only judges what the tests printed (step 5). Its criterion is `criteria.md` in the task
+directory, which
 the steps read in the place of a plan: a step's word "the plan" means that file.
 
 A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`) land with what
@@ -204,9 +206,9 @@ last run that passed.
    - An early agent replies while the checks still run: mark its end (`lem task span SLUG builder
      end --job "JOB"`) and wait for the checks.
    - The checks passed: when an early read of this run still runs, wait for its reply and mark
-     its end; then take step 5. `lem land read SLUG` gives the review the early read's answer
-     (`early` of its brief) only when it is of the run that passed, on that run's tip and base,
-     for the review that is due; else the review reads the whole change. Nothing waits for the early page: mark
+     its end. Then take step 5. Lem checks the early answer and report against the run that
+     passed, its tip and base, and the task, attempt, floor, range and topics due now.
+     Nothing waits for the early page: mark
      its end at its reply, and `lem land explainer` (step 6) gives its draft to the page's builder
      only when `done` holds the id of the run that passed. When the line of a later run comes
      before that reply, end its span then, and mark no end at its later reply.
@@ -238,10 +240,22 @@ last run that passed.
    the newest gap round, the owner's newest Repair at the review's stop or at the merge call, and
    the newest stop of the server's run of the front: the request then goes on to `propose`, not
    green, and its first lines say why.
-   - `lem land read SLUG` publishes the brief of the review that is due in the task directory
-     (`reviews/read-N-DIGEST.json`, its `result.path`): its `attempt` N, the `tip` it reads, its
-     `floor` and `floor_why`, the least it may be, and what a reviewer gets. Its `next` starts the
-     review agent, a fresh one: `spawn-builder` with one line,
+
+   Run `lem land read SLUG`. When the task limits the review (`Review limits:`, below), run the
+   first read as `lem land read SLUG --limited`, also where `next` or a refusal's fix names the
+   bare command. Lem keeps that word for the task: at that read and each later one, it records no
+   early answer itself and gives a brief. Take the read's answer:
+   - A refusal `jev-over` or `report-fence`: follow step 5 of `stages/land-repair.md`.
+   - A recorded review (`result.of` is `change`): Lem took the early read and wrote
+     `reviews/review-N.md` and `reviews/review-N.json` for `result.attempt` N. Start no reviewer
+     and run no `--record`. Take the record's next step below.
+   - A brief: only when `next.do` is `spawn` and `next.job` is `review`, start a fresh review
+     agent. The brief (`result.path`, `reviews/read-N-DIGEST.json` in the task directory) gives
+     the `attempt` N, `tip`, `floor` and `floor_why`. When `early` names an answer the reviewer
+     judges only the proof. With `early: null` the reviewer reads the whole change unless the
+     brief names a resolution or a later run. Start the reviewer also on a brief with an early
+     answer and no proof (`--limited`, or an older Lem's brief).
+     `spawn-builder` with one line,
      ``Read `skills/lem/prompts/review.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.``,
      and under it the task's slug, its worktree, its task directory and the path of the brief.
      At each start, the early read too, check the review agent's model and effort. When the
@@ -265,9 +279,10 @@ last run that passed.
      (`tip`): `lem land next SLUG` says what is due. A careful call the plan did not make is
      written down as a `careful-missed` entry of the task's record.
 
-   What the record says decides the next step, which `next` names:
-   - *the review's stop*, at the third round in a row with a must-fix across start-overs: say the
-     `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
+   For a review Lem recorded itself and one you gave with `--record`, take the same steps by
+   the record and its `next`:
+   - *the review's stop*, at the third round in a row with a must-fix across start-overs: say
+     the command's `say`, and wait while `next` names the wait; a `lem land stop SLUG` it names
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
      answer SLUG --round N repair|merge|drop`, the round his question names, with its proof:
      `--reply ID`, his reply that picks it, or `--typed "SENTENCE"`, a whole sentence he typed
@@ -284,8 +299,7 @@ last run that passed.
      open pull request, start that round; when it names `review-fix`, take the *a must-fix* path
      of `stages/land-repair.md`, step 5, on a restart too. After a drop, take the rest of "drop"
      in `stages/correct.md`.
-   - *a must-fix*, *nobody answered*, or a refusal `jev-over` or `report-fence` of the read: read
-     `stages/land-repair.md` now and follow it.
+   - *a must-fix* or *nobody answered*: follow step 5 of `stages/land-repair.md`.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
      have their place (below). The should findings stay open and go into the notes. Tests out of
      reach are the one exception, before `file`: when the record names any in `out_of_reach`,

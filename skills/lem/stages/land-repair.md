@@ -108,11 +108,11 @@ owner's decision only.
 
 ## Step 5
 
-- Before it publishes the brief, `lem land read SLUG` asks the Jev model once about each line
-  under `## Seen, not filed` of the task's `report.md` that carries `under:`, a defect a builder
-  or the polish pass gave no item, and about each item the branch adds with `worth: no`, which
-  only a person files. When Jev reads one as over the bar, the read refuses one time
-  (`jev-over`), names the line or the item with its score, and publishes no brief. Look at it
+- Before it records an early read or publishes a brief, `lem land read SLUG` asks the Jev model
+  once about each line under `## Seen, not filed` of the task's `report.md` that carries `under:`,
+  a defect a builder or the polish pass gave no item, and about each item the branch adds with
+  `worth: no`, which only a person files. When Jev reads one as over the bar, the read refuses
+  once (`jev-over`) and names the line or the item with its score. Look at it
   again, or have a builder do it. For a line: file a `worth: later` item for its defect in a
   commit and take the line out of `## Seen, not filed` of `report.md`, or keep the line with its
   reason. For an item: one now called over the bar becomes `worth: later` in a commit; one kept
@@ -120,7 +120,9 @@ owner's decision only.
   while it is missing. Then run `lem land next SLUG`: it names the checks after a commit, and then
   the read, which does not ask Jev about that line or item a second time. The same lines reach the
   review as `seen` in its inputs. A `report.md` whose code block never closes stops the read
-  (`report-fence`): close the fence, then run the read again.
+  (`report-fence`): close the fence, then run the read again (Lem keeps an earlier
+  `--limited`). After either refusal, take the read's answer by step 5 of `stages/land.md`, the
+  record or the brief.
 - *a must-fix*: when `next` names `read` again because the last review left a must-fix, or names
   `review-fix` after the owner answered Repair, the next read waits for the fix. After Repair,
   take the report from `next.paths`, which can name an archive. If Lem gives no report, put the
@@ -140,8 +142,8 @@ owner's decision only.
   round of the review tool at the least and reads both. After his repair at the review's stop, add
   to its paths each item its `next.why` names. The builder removes an item named there when it
   fixes that item's finding.
-- *nobody answered*: that is no review. `next` names `read` once more: start the review agent on the
-  new brief. A review agent that ended with no files of its own (it died, or hit a limit itself)
+- *nobody answered*: that is no review. When `next` names `read` once more, take step 5 of
+  `stages/land.md`. A review agent that ended with no files of its own (it died, or hit a limit itself)
   wrote no record: you write the record at the brief's `record`,
   `{"attempt": N, "tip": TIP, "kind": FLOOR, "answered": [], "silent": [{"name": "the review agent", "why": WHAT ENDED IT}]}`,
   with N, TIP and FLOOR from the brief, and record it as step 5 of `stages/land.md` says. It makes

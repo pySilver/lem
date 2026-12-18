@@ -6,7 +6,7 @@ names the owner's three answers. The task's status stays as it is.
 The hold is the stop's display for the board, `lem waiting` and the Inbox, and it refuses every
 move of the task but a drop (`model/task/table.py`). The stop itself is `review_run.stop`'s: a
 hold that something cleared does not take the task past the owner, since `phases` names the stop
-from the rule, and `lem land stop` puts the hold back. `lem land read --record` puts it in the
+from the rule, and `lem land stop` puts the hold back. `lem land read` puts it in the
 same write as the round that makes the stop (`app/landing/review_changes.py`).
 
 A hold of the stop's round is one whose `why` opens with "the review stopped the task at round

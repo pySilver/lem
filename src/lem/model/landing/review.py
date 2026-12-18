@@ -177,18 +177,23 @@ def short(record: Record, world: World) -> Red | None:
 
 
 def refused(
-    record: Record, world: World, said: review_said.Said, facts: review_due.Facts
+    record: Record,
+    world: World,
+    said: review_said.Said,
+    facts: review_due.Facts,
+    *,
+    early: bool = False,
 ) -> Refusal | None:
-    """Why the review as written down is not one this change may take."""
+    """Why this change cannot take the review. Only the verdicts on the tests wait for
+    the checks. The early read must account for its own lowered bars and must-fix."""
     slug = record.task.slug
-    least = floor_of(record, world, facts)
     recorded = tuple(review.attempt for review in (record.landing or Landing()).reviews)
     # The start and checks must hold before read is due.
     tip = world.tip or ""  # pragma: no mutate
     checks = (
         partial(review_form.attempt_refused, said, len(recorded) + 1, recorded),
         partial(review_form.tip_refused, said.tip, tip, slug),
-        partial(review_form.under_floor, said, least, slug),
+        partial(review_form.under_floor, said, floor_of(record, world, facts), slug),
         partial(
             review_form.call_refused,
             said,
@@ -200,10 +205,11 @@ def refused(
             review_outside.refused, said, facts.folder, facts.at_base | facts.elsewhere
         ),
         partial(review_form.bar_refused, said, slug),
-        partial(green_proof.refused, said, record),
-        partial(must_refused, said),
     )
-    return next(filter(None, (check() for check in checks)), None)
+    found = next(filter(None, (check() for check in checks)), None)
+    if found is None and not early:
+        found = green_proof.refused(said, record)
+    return found or must_refused(said)
 
 
 def decide(

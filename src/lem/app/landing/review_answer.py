@@ -1,10 +1,11 @@
 """Read the review agent's answer once and publish the exact bytes Lem accepts.
 
-The early read's answer is never a review's record: it holds the key `early` with its run id
-(`model/landing/early.py`), which the record's form does not list, and a file with that key is
-refused as `early-answer` before the decode, wherever it lies, so that each pull request rests on
-a review written after its checks passed. The proof's check is no guard here: it passes an answer
-for an empty proof (`model/landing/green_proof.py`)."""
+`--record` refuses a file with the key `early` as `early-answer`, wherever it lies. With no
+test to judge, the proof check alone would accept it (`model/landing/green_proof.py`).
+After the checks pass, `review_early.formal` verifies the run id and removes that key
+before the decode. Lem can record the answer itself when the answer and report pass
+their checks, no proof needs judgment and no review limit binds (`--limited`).
+"""
 
 from typing import TYPE_CHECKING
 
@@ -64,10 +65,9 @@ def early_answer(path: Path, body: bytes) -> Refusal | None:
         return None
     return Refusal(
         "early-answer",
-        f"{path} is the early read's answer (it holds the key `{EARLY}`), which no review's "
-        "record stands in for: the review after the checks writes its own",
-        "the review after the checks reads the early answer and writes the record as "
-        "prompts/review.md, step 8, says, at the path `lem land read SLUG` names",
+        f"{path} is the early read's answer (it holds the key `{EARLY}`) "
+        "and cannot serve as the review's record",
+        "run `lem land read SLUG` and follow the next step it returns",
     )
 
 

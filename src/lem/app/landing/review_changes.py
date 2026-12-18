@@ -1,5 +1,7 @@
 """The pure changes `read` writes through `store.tasks.update` (`land.cmd_read` on `main`): the
-review's span starts with its brief; its record ends the span, adds the attempt with its round
+review's span starts with its brief or, for a copy of an early read, in the write of the round.
+A start-over ends an interrupted review at the move to ready (`app/tasks/move.py`).
+Otherwise its record ends the span, adds the attempt with its round
 in the journal, marks a resolution read, notes once that a review called careful a request
 whose plan did not, and puts the hold of the stop after review rounds that keep leaving a
 must-fix in the same write as the round that makes it (`model/landing/review_stop.py`), with
@@ -11,10 +13,10 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import changes
+from lem.app.landing import changes, review_archive
 from lem.model.landing import review_due, review_stop, stop_list
-from lem.records.journal.landing import CarefulMissed, ReviewRound
-from lem.records.journal.task import SpanMark
+from lem.records.journal.landing import CarefulMissed, CheckEnd, ReviewRound
+from lem.records.journal.task import SpanMark, StateNoted
 from lem.records.landing.record import Landing
 from lem.records.work import Span
 
@@ -33,11 +35,51 @@ def job_of(attempt: int) -> str:
     return f"attempt {attempt}"
 
 
+def restarted(entry: object) -> bool:
+    """The move that resets attempt numbers but keeps the passed checks."""
+    return (
+        isinstance(entry, StateNoted)
+        and entry.status == "ready"
+        and review_archive.boundary(entry)
+    )
+
+
+def limited(record: Record, *, now: Moment) -> Record:
+    """The record with the session's word that the task limits the review, kept once: each
+    later read of the task gives a valid early review to a reviewer (`review.limits`)."""
+    if (record.landing or Landing()).review_limited is not None:
+        return record
+    return changes.landing(record, review_limited=now)
+
+
+def current_run(record: Record, run: str) -> bool:
+    """A start-over after this run retires its early read. Journal order breaks time ties."""
+    for entry in reversed(record.journal):
+        if restarted(entry):
+            return False
+        if isinstance(entry, CheckEnd) and entry.run == run:
+            return True
+    return True
+
+
+def assigned(record: Record, attempt: int) -> bool:
+    """Only a brief starts the span before the round is on record."""
+    job = job_of(attempt)
+    for entry in reversed(record.journal):
+        if restarted(entry):
+            return False
+        if not isinstance(entry, SpanMark):
+            continue
+        if (entry.name, entry.job) == (SPAN, job):
+            return True
+    return False
+
+
 def started(record: Record, *, attempt: int, now: Moment) -> Record:
     """The record with the review's span started, once for its attempt."""
-    job, spans = job_of(attempt), record.task.spans
-    if (SPAN, job) in {(span.name, span.job) for span in spans}:
+    if assigned(record, attempt):
         return record
+    job, spans = job_of(attempt), record.task.spans
     span = Span(name=SPAN, job=job, start=now)
     task = replace(record.task, spans=(*spans, span))
     mark = SpanMark(at=now, name=SPAN, edge="start", job=job)
@@ -73,10 +115,19 @@ def missed(record: Record, review: Reviewed) -> Record:
     return changes.noted(record, entry)
 
 
-def recorded(record: Record, *, review: Reviewed, world: World, edits: Edits) -> Record:
+def recorded(
+    record: Record,
+    *,
+    review: Reviewed,
+    world: World,
+    edits: Edits,
+    automatic: bool = False,
+) -> Record:
     """The record with the review attempt and everything it says, and the stop's hold when
     the attempt makes the stop, with the list of reasons the pull request is not green then,
     which the look `world` and the change's edits of Lem's settings `edits` give."""
+    if automatic:
+        record = started(record, attempt=review.attempt, now=review.at)
     landing = record.landing or Landing()
     resolution = landing.resolution
     read = review.of == "resolution" and review.later_run is None
@@ -87,5 +138,5 @@ def recorded(record: Record, *, review: Reviewed, world: World, edits: Edits) ->
     )
     added = changes.noted(added, ReviewRound(at=review.at, review=review))
     added = ended(added, attempt=review.attempt, now=review.at)
-    listed = stop_list.kept(missed(added, review), world, edits)
-    return review_stop.blocked(listed, review.at)
+    added = stop_list.kept(missed(added, review), world, edits)
+    return review_stop.blocked(added, review.at)

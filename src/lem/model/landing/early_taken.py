@@ -1,58 +1,43 @@
-"""Whether the briefs after the checks take a fast task's early work (`model/landing/early.py`):
-the early read's answer in the review's brief (`app/landing/review_early.py`), and the early
-page's draft in the explainer's builder's paths (`app/landing/explainer_inputs.py`).
+"""Which run of the checks supplies a fast task's early work (`model/landing/early.py`).
 
-The early work counts only for the run of the checks it began with: the run on record passed, its
-`run` is the run id of the early work's folder, and its tip is the tip the brief is of. A red,
-stopped or refused run, a run again on the same tip, a moved tip, and a run on record in the form
-of the release before, with no `run`, each give no run, so the early work of the run before counts
-for nothing (criteria 3 and 4 of the plan of 2026-12-12, first-read-starts-with-the-checks).
+Lem can record the early review itself or name it in the brief for the agent who judges
+the proof or checks the review limits (`app/landing/review_early.py`). The page's builder
+gets a draft only when its `done` names that run (`app/landing/explainer_inputs.py`).
 
-The early read's answer counts too only when four things hold: the review that is due is a review
-of the change (no read of a resolution, and no short read of a later run, which reads no diff);
-its attempt is the one the early read's brief named, so that the early work serves one attempt
-only; its floor is no higher than that brief's, which the owner's careful word during the checks
-raises; and some source answered the early read. Each brief of the run names the run's tip and
-base, and the answer names the tip it read.
+The run on record must have passed on the current tip. Its `run` names the folder of the
+early work. A second run on the same tip has a folder of its own (criteria 3 and 4 of the
+plan of 2026-12-12, first-read-starts-with-the-checks).
+
+Each early brief of the run must describe the same review that is due now. The base of the
+checks identifies the run. The merge base of the change starts the range the reviewer read.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing.review_cover import KINDS
-from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from lem.records.landing.checks import Checked
 
 
-class Begun(Frozen, frozen=True, kw_only=True):
-    """What a review after the checks reads of an early read's brief (`early_brief.Read`): the
-    run, its tip and base, and the attempt and the floor of the review it read for."""
+class Inputs(Frozen, frozen=True, kw_only=True):
+    """What the early reviewer read and the topics it judged the change against."""
 
+    range: str
+    topics: tuple[str, ...] = ()
+
+
+class Begun(Frozen, frozen=True, kw_only=True):
+    """The fields of an early brief that must match the review of the change now."""
+
+    task: str
+    small: bool
     run: str
     tip: str
     base: str
     attempt: int
-    floor: Kind
-
-
-class Answer(Frozen, frozen=True, kw_only=True):
-    """What a review after the checks reads of the early read's answer: the run that marks it
-    (`early`), the tip it read, and each source that answered."""
-
-    early: str
-    tip: str | None = None
-    answered: tuple[str, ...] = ()
-
-
-class Asked(Frozen, frozen=True, kw_only=True):
-    """The review that is due after the checks: whether it is a review of the change, its
-    attempt, and its floor."""
-
-    of_change: bool
-    attempt: int
-    floor: Kind
+    floor: str
+    inputs: Inputs
 
 
 class Early(Frozen, frozen=True, kw_only=True):
@@ -74,21 +59,6 @@ def run_of(checked: Checked | None, tip: str | None) -> str | None:
     return checked.run if checked.tip == tip else None
 
 
-def counts(
-    checked: Checked, asked: Asked, begun: tuple[Begun, ...], answer: Answer | None
-) -> bool:
-    """Whether the early read of the passed run `checked`, with the briefs `begun` of its run
-    and its `answer`, stands for the review `asked` that is due: each brief of the run names that
-    run, its tip and base, the attempt due and a floor no lower than the one due, and the answer
-    marks that run, read its tip and has a source."""
-    if not asked.of_change or not begun or answer is None:
-        return False
-    least = KINDS.index(asked.floor)
-    briefs_hold = all(
-        (one.run, one.tip, one.base, one.attempt)
-        == (checked.run, checked.tip, checked.base, asked.attempt)
-        and KINDS.index(one.floor) >= least
-        for one in begun
-    )
-    read = (answer.early, answer.tip) == (checked.run, checked.tip)
-    return briefs_hold and read and bool(answer.answered)
+def counts(asked: Begun, begun: tuple[Begun, ...]) -> bool:
+    """The answer names the run, not a particular brief. Every brief must agree."""
+    return bool(begun) and all(one == asked for one in begun)

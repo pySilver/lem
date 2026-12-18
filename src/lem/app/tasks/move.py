@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.tasks import drop_feature, move_state, release
 from lem.kernel import clock
-from lem.model.task import ending, move_write, table
+from lem.model.task import ending, move_write, spans, table
 from lem.store import places, task_file, tasks
 
 if TYPE_CHECKING:
@@ -30,6 +30,7 @@ def change(
     """The move as one change of the record: the landing started over first, when asked."""
     if start_over is not None:
         record = ending.started_over(record, start_over)
+        record = spans.ended_if_open(record, "review", now)
         line = ending.start_over_line(start_over)
     return move_write.moved(record, status=status, line=line, now=now)
 
