@@ -90,10 +90,12 @@ flowchart TD
   `same`), with `asked_for.put_of` and `word_reply.answers` that read his reply on it (question 4
   of the talk); the stop's path, `src/lem/cli/land/answer.py` (`run`),
   `src/lem/app/landing/owner_proof.py` (`stop_heard`), `src/lem/app/owner/word_reply.py`
-  (`replied`, `words_of`), `src/lem/model/landing/review_fix.py` (`holds`, `unchanged`) and
+  (`replied`, `words_of`), `src/lem/app/owner/word.py` (`heard_words`, where a typed bare pick
+  gives no note), `src/lem/model/landing/review_fix.py` (`holds`, `unchanged`) and
   `src/lem/app/landing/next.py` (`due_now`); the pull request's lines of his Repairs,
   `src/lem/app/landing/pr_reviews.py` (`read_repair`, `repaired_line`), `pr_results.py`
-  (`review_line`) and the end with no commit, `owner_repair_end.py` (`noned`); the texts
+  (`review_line`), the body the merge edits, `merge_text.py` (`edited`) and `merge_notes.py`
+  (`body_of`), and the end with no commit, `owner_repair_end.py` (`noned`); the texts
   `skills/lem/stages/land-owner.md`, `land.md` (step 5 and the builder's brief),
   `skills/lem/prompts/landing-gap.md` ("The owner's repair at the merge") and
   `skills/lem/harness/claude-code/ask-owner.md` (`inbox-reply`, step 1) (task 5).
@@ -176,10 +178,14 @@ flowchart TD
    (`src/lem/app/landing/review_repair.py`, `src/lem/model/landing/owner_repair.py`,
    `src/lem/app/landing/owner_repair.py`, `src/lem/app/landing/stop_answer.py`,
    `src/lem/records/landing/repair.py`, `src/lem/records/landing/record.py`). Its parts:
-   - **His note at the stop** (question 9). `lem land answer` takes his words as `lem land repair`
+   - **His note** (question 9, decision 12). `lem land answer` takes his words as `lem land repair`
      does: `owner_proof.stop_heard` returns his word with his own words (`word_reply.replied` and
-     `words_of` for a reply, the whole message for a typed word), and `StopAnswer` keeps them in a
-     new optional key, which `review_repair.builder` puts in the brief.
+     `words_of` for a reply, the typed message for a typed word), and `StopAnswer` keeps them in a
+     new optional key, which `review_repair.builder` puts in the brief. At the merge call and at
+     the stop, a typed message that holds only the pick (the word "repair", with no other words)
+     gives no note, and the brief says that he gave no note; a message with more words is his
+     note. The old key of his words still takes the pick, so that Lem 0.4.35 reads a started
+     repair.
    - **His word from the task's session only** (question 3). The repair act of `lem land repair`
      (`owner_repair.act_of`) and the Repair act of `stop_heard` set `Act.held`: a typed "repair"
      proves his Repair only in a session that holds the task, and a session of no task proves it
@@ -198,19 +204,23 @@ flowchart TD
      or a clean rebase, `review_repair.gathered`) starts no fix builder: `review_repair.following`
      takes the check of `review_fix.holds`, so `lem land next` and the spawn give one answer, and a
      new round reads the changed branch as today.
-   - **One builder for one answer** (question 6). The answer is written once: `stop_answer.refused`
-     already refuses a second answer for an answered round; `lem land repair` on a repair that runs
-     and already holds its words or its fix goes today to `filled`, which writes nothing and still
-     prints the spawn (`app/landing/owner_repair.py`, `filled` and `told`), and it now refuses
-     that call and starts nothing. `lem land next` names `spawn` for the fix of a stop's Repair only
-     while no span of its job is open, and names the wait while one is, as `owner_repair.session_step`
-     does for the merge's repair; the session marks the span before it starts the builder, and
-     starts none when the mark is refused.
+   - **One builder for one answer** (question 6, decision 14). The merge path already refuses a
+     second `lem land repair` while a repair runs (`merge_step.allowed`, since `his_merge` is false
+     while the repair holds words; `test_criterion_1_his_repair_typed_after_the_merge_call_starts_one_builder`),
+     and `stop_answer.refused` refuses a second answer for an answered round: neither changes. At
+     the stop, a fix builder of his Repair that ends with no commit ends that Repair, as `lem land
+     repair --none` does at the merge: `review_fix.holds` and `review_repair.following` name no
+     second spawn for the same answer, and the stop's question comes back to him with the
+     builder's reason.
    - **The pull request** (question 11). The details list each Repair of his on record, apart from
      the agent's fix: at the merge call (`Landing.repairs`, also one that ended with no commit) and
      at the stop (the `repair` answers of `Landing.answers`), each with his pick, the source of its
      proof (his reply or his typed sentence) and its time, beside the line of the round that read
-     it (`pr_reviews.repaired_line`, `pr_results.review_line`).
+     it (`pr_reviews.repaired_line`, `pr_results.review_line`). The same lines go into the body that
+     the merge edits (`merge_text.edited`, through `merge_notes.body_of`), so that a merge after a
+     Repair that ended with no commit shows it (decision 13). This also closes the backlog item
+     `docs/backlog/the-guide-promises-a-repairs-line-for-a-repair-at-the-merge-that-made-no-commit.md`
+     when the line covers its whole run, and the builder then removes it.
    - A question with no offer keeps the path of `ASK_REPAIR`.
    Serves 3, 4, 5, 6, 11. Tests first for 5 and 11: their cases (an old offer, an offer kept
    across a change of session, a second read of one answer, a 0.4.35 record) can be written before
@@ -260,7 +270,8 @@ flowchart TD
   consent, or takes a step that cannot be undone (criterion 8). It makes no edit for such a
   must-fix. Lem records the call; the session does not judge it.
 - A message of the owner's that is the one word "repair", typed in the task's session after the
-  call, is one whole sentence of his message: today's typed proof takes it as it is
+  call, is one whole sentence of his message, and it gives no note (decision 12): today's typed
+  proof takes it as it is
   (`src/lem/app/owner/word_typed.py`). Today that proof takes a repair typed in a session of no
   task too, since neither repair act sets `Act.held`; a bare Repair now starts a builder, so both
   set it, and criterion 6's "typed in the task's session" holds.
@@ -298,8 +309,10 @@ flowchart TD
   keeps the note, `lem land repair` keeps the fix); a reply read again after a new session, and a
   merge question kept across that session, are task 3's tests first (an app case of the answer,
   and a call of `rules.decide`). The merge hold while a repair runs, the end with no commit and the
-  round after a commit are cases on the base (`tests/unit/landing/test_owner_repair_word.py`,
-  `test_owner_repair_round.py`, `test_stop_answer.py`): the tester breaks the code first and
+  round after a commit are cases on the base (`tests/unit/landing/test_owner_repair_word.py` for
+  the merge word after the repair ended,
+  `test_owner_repair_round.py`, `test_stop_answer.py`, and for the hold while his repair runs
+  `test_owner_repair_hold.py`, decision 11): the tester breaks the code first and
   writes `caught by` where one of them catches it, by rule 2 of the tester's rules. How many
   replies the owner saves is measured on the next real tasks, not here.
 
