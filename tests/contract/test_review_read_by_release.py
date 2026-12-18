@@ -25,7 +25,7 @@ open. Joe keeps shop's finding. The tag then reads Lem's home folder and each re
 `scans/`: its next scan's read of the list reads both checkouts with no
 refusal and no undecided proposal. It lists shop's kept finding with its item and, from 0.4.34,
 blog's open one with no item, so it files neither again. It reads the home review's receipt
-and finds no run to tell.
+and finds no run to tell, and the scan's claim, which waits for Joe's reply.
 """
 
 import datetime as dt
@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 from fakes.plannotator import FakePlannotator
 from lem.addons.proposals import adding, review_due, telling, verdicting, verdicts
 from lem.addons.proposals.given import Given, RunGiven
-from lem.addons.scan import picks
+from lem.addons.scan import claims, picks
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places
 from unit.scan.world import SCAN, SECOND, Mac, finding, run_of
@@ -208,6 +208,7 @@ from lem.addons.scan import claims, history, past, reading, telling, told
 from lem.records.scan_runs import Receipt
 
 folder = claims.folder_of(home)
+claim = claims.read(folder)
 kept = history.kept(folder)
 runs = past.ended_runs(kept)
 ((_, run),) = runs
@@ -216,7 +217,7 @@ receipt = msgspec.json.decode(path.read_bytes(), type=Receipt)
 assert receipt.run == run.at
 reads = reading.reads_of(home, kept, until)
 print(json.dumps({
-    "claim": claims.read(folder) is not None,
+    "claim": None if claim is None else [claim.session, claim.at.isoformat()],
     "runs": len(runs),
     "message_id": receipt.message_id,
     "untold": len(telling.untold(folder)),
@@ -311,7 +312,11 @@ def test_the_release_before_reads_the_home_folder_and_the_scans_of_the_home_revi
     assert [one.pick for one in kept.picks] == ["keep"], kept
 
     read = scan_by_tag(release_src, mac.home, SCAN_CHILD)
-    assert read["claim"] is False
+    # The review went, so the claim stays and waits for the owner's reply; the tag reads it.
+    waiting = claims.read(mac.folder)
+    assert waiting is not None
+    assert waiting.waits == SECOND
+    assert read["claim"] == [waiting.session, waiting.at.isoformat()]
     assert (read["runs"], read["untold"]) == (1, 0)
     assert read["message_id"] == sent.message_id
     assert read["checkouts"] == [["blog", []], ["shop", []]]
