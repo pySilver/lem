@@ -1,12 +1,12 @@
-"""Keep the look in the stored page so every viewer gets it. Put style and script after the fold's
-markers so `explainer_fold.markdown_of` reads only the Markdown.
+"""The look of an explainer page's folds, kept in the stored page, in a block of its own right
+after the fold "Markdown for agents", so every viewer gets it; the fold's readers read only
+between the fold's markers (`explainer_fold.markdown_of`), so none of the look is in their read.
 
-The fold sits outside the story. Match it and the boxes between to the story's column at each
-width. Size the text field to its contents with CSS or on open and resize with the script.
-Without either it scrolls.
+The fold sits outside the story; the look matches it and the boxes between to the story's column
+at each width, and sizes the text field to its contents by CSS or the script, else it scrolls.
 
-Add Copy once at run time. Try the clipboard then copy the selection. If the frame allows
-neither, leave the text selected and name the keyboard shortcut.
+The script adds Copy once at run time: it tries the clipboard, then a copy of the selection, and
+where the frame allows neither it leaves the text selected and names the keyboard shortcut.
 """
 
 START = "<!-- lem:markdown-look -->"

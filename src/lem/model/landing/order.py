@@ -1,11 +1,14 @@
-"""`decide` gives each open task and each run its next step from the caller's `Facts`. A queued
-task waits for all its dependencies. Without the owner its session can decide a drop once the
-others end. Give turns before waits and order a feature's free parts by
-`feature_parts.parts_of`, so one landing can free two in heading order.
+"""The one order rule of the open tasks: `decide` gives each open task and each run its next step
+from the caller's `Facts`, so that no caller keeps an order decision of its own. The rule is
+pure: no file, no clock, no process, each fact an argument; and it imports no module of the
+model that calls it, so that no import cycle forms.
 
-Rank a run on a moved base first, then oldest authority, then slug. Only the holder tries a
-merge. With no holder try tasks checked on the current base first. `order_runs.py` keeps a whole
-entry per run since a task can have more than one.
+A queued task waits for all its dependencies; without the owner, its session can decide a drop
+once the others end. Turns come before waits, and a feature's free parts go in the order of
+`feature_parts.parts_of`, so one landing can free two in heading order. A run on a moved base
+ranks first, then the oldest authority, then the slug. Only the holder tries a merge; with no
+holder, the tasks checked on the current base go first. `order_runs.py` keeps a whole entry for
+each run, since a task can have more than one.
 """
 
 from operator import attrgetter

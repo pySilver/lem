@@ -1,13 +1,13 @@
-"""The newest answered review judges the whole change, even on a read of a conflict's resolution.
-Give it all removed lines (`review_brief.Inputs.removed`). Only the reviewer can tell which are
-tests and where else a change weakens a check.
+"""The bar as the review judges it: each lowered bar the newest answered review found, with its
+verdict, put together by file (`grouped`) as the reasons of green (`reasons`) and the pull
+request's lines read it, and the pattern of one line of a review's record (`Line`).
 
-`Line` is the pattern of one line of a review's record, which `review_said` reads from here.
-`removed test` opens each entry that counts as a lost test. `grouped` lists a file once and
-holds it only if every reason holds. Keep a key per rejected entry so the owner's approvals
-still match. Only the first gives the file's words.
+No code finds a lowered bar: the reviewer reads every removed line (`review_brief.Inputs.removed`)
+and tells which are tests and where else a check weakens. An entry whose `what` opens with
+`removed test` counts as a lost test. A file holds only when the review holds each of its
+entries; each one not held keeps its own key, so the owner's approvals still match.
 
-Without `Reviewed.bar_listed` an empty list may cover only files the checks found. The request
+A review with no `Reviewed.bar_listed` may list only the files its checks found: the request
 stays `UNJUDGED` until the next review. `green_review.py` handles a missing review.
 """
 

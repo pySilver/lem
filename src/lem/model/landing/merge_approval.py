@@ -1,14 +1,15 @@
-"""Write the owner's standing approval and the proposal's judgment of it. Keep his word for a moved
-base, another task at the front or a head GitHub refused as behind. A start over clears it. A
-conflict can end it but keep his place (`first_of`).
+"""The owner's standing approval and the proposal's judgment of it; no other module makes a
+`Standing` or an `OwnerMerge`. His word holds over a moved base, another task at the front or a
+head GitHub refused as behind; a start over clears it, and a conflict can end it but keep his
+place (`first_of`).
 
-`stands` checks the proposal, criteria, reasons and later word that he reviews it. Compare
-reasons by key, by text digest for old keys without facts (`merge_texts.holds`). A stop answer
-needs a merge read with no earlier call on the tip. His repair holds the tip and ends any
-earlier grant (`owner_repair.held`).
+`stands` checks the proposal, the criteria, the reasons and a later word that he reviews it,
+comparing reasons by key, and by a digest of the text for an old key with no facts
+(`merge_texts.holds`). A stop's answer needs a merge read with no earlier call on the tip. His
+repair holds the tip and ends any earlier grant (`owner_repair.held`).
 
-A new reason holds the approval only until it goes. Carry and red-run repair need the approval
-on record even while it cannot stand (`merge_approval_given.py`).
+A new reason holds the approval only until it goes. A carry and a red run's repair need the
+approval on record even while it cannot stand (`merge_approval_given.py`).
 """
 
 from typing import TYPE_CHECKING

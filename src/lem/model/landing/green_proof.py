@@ -1,13 +1,13 @@
-"""`checks_red.py` checks the exits. The reviewer judges whether the base missed the behavior or
-just a helper, and whether the branch ran the case. Require one verdict per test, none extra,
-even on a resolution. Without one the proof is unknown and the request is not green.
+"""The reviewer's verdict on the proof of the criteria as a reason of green (`green.found`). Code
+checks the exits (`checks_red.py`); the reviewer judges whether the base missed the behavior or
+only a helper, and whether the branch ran the case. Each test takes one verdict, none extra, on
+a resolution too; with none the proof is unknown and the request is not green.
 
-`evidence` binds each verdict to criterion, command, files, base exit and whether branch output
-was kept. Words vary between runs. A clean rebase can keep a verdict and miss a new skip. A
-failure on a covered tip cuts off earlier verdicts even for the same digest (`fenced`). A short
-read of the later run can answer it (`review.later_run`).
+`evidence` binds each verdict to the criterion, the command, the files, the base's exit and
+whether the branch output was kept, never to the words. A failure on a covered tip cuts off
+every earlier verdict (`fenced`) until a review, or a short read (`review.later_run`), answers.
 
-`contract.mark` leaves tests out. `criteria_digest` keeps them so a test edit alone gives the
+`contract.mark` leaves tests out. `criteria_digest` keeps them, so a test edit alone gives the
 server's front run back to the session (`front_round.py`).
 """
 
