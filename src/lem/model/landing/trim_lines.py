@@ -8,16 +8,22 @@ of a table test (`test_x[ID]`, `trim_rows.py`); and beside them what only they u
 whole only when it holds no test the review did not name; a file that is not UTF-8 Python,
 before or after, is never trimmed. The plan's part is `trim_plan.py`.
 
-A deletion is proven by one alignment of the two texts (`difflib`): when it removes no other
-line and adds none, the newer text is the older with only allowed lines removed, whatever lines
-a person meant to delete.
+A deletion is proven against the allowed lines, not by one alignment of the two texts
+(`difflib`): the alignment may add no line, and one place of each run it removes
+(`trim_runs.py`) must remove only allowed lines.
 """
 
 import ast
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING, NamedTuple
 
-from lem.model.landing import trim_imports, trim_names, trim_rows, trim_tests
+from lem.model.landing import (
+    trim_imports,
+    trim_names,
+    trim_rows,
+    trim_runs,
+    trim_tests,
+)
 
 if TYPE_CHECKING:
     from lem.records.landing.review import OutOfReach
@@ -28,6 +34,7 @@ type Lined = trim_imports.Lined
 type Beside = trim_names.Beside
 type Places = list[trim_tests.Place]
 type Named = tuple[OutOfReach, ...]
+type Gone = trim_runs.Gone
 
 EQUAL = "equal"
 REPLACE = "replace"
@@ -60,17 +67,17 @@ def steps_of(old: Rows, new: Rows) -> tuple[Step, ...]:
     return tuple(Step._make(code) for code in matcher.get_opcodes())
 
 
-def removed(old: Rows, new: Rows) -> Block | None:
-    """The lines of `old` that the alignment removes to make `new`; None when it adds or
-    changes a line."""
-    gone: set[int] = set()
+def removed(old: Rows, new: Rows) -> Gone | None:
+    """The runs of `old` that the alignment removes to make `new`, each by its places
+    (`trim_runs.py`); None when it adds or changes a line."""
+    runs: list[range] = []
     for step in steps_of(old, new):
         if step.tag == EQUAL:
             continue
         if step.start != step.stop:
             return None
-        gone.update(range(step.first, step.last))
-    return frozenset(gone)
+        runs.append(range(step.first, step.last))
+    return trim_runs.gone_of(old, tuple(runs))
 
 
 def whole_or_none(block: Block, gone: Block) -> bool:
@@ -137,15 +144,21 @@ def joined(one: trim_tests.Blocks, two: trim_tests.Blocks) -> trim_tests.Blocks:
     return whole, one[1] | two[1]
 
 
-def gone_allowed(old: Lined, new: Lined, gone: Block, named: Named) -> bool:
-    """Whether the removed lines are the named tests or checks, and what only they used."""
+def gone_allowed(old: Lined, new: Lined, gone: Gone, named: Named) -> bool:
+    """Whether each removed run has a place that takes only the named tests or checks, and
+    what only they used."""
     places = trim_tests.tests_in(old.tree)
     blocks = trim_tests.blocks_of(old.rows, places, named)
     if blocks is None:
         return False
     beside = beside_of(old, new, places, named)
-    extra = beside_blocks(old, beside, checked(places, named))
-    return cut_only(gone, joined(blocks, extra))
+    allowed = joined(blocks, beside_blocks(old, beside, checked(places, named)))
+    return all(run_allowed(run, allowed) for run in gone)
+
+
+def run_allowed(run: tuple[Block, ...], allowed: trim_tests.Blocks) -> bool:
+    """Whether one place of a removed run removes only allowed lines."""
+    return any(cut_only(place, allowed) for place in run)
 
 
 def tests_trimmed(old_text: bytes | None, new_text: bytes | None, named: Named) -> bool:

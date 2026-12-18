@@ -57,6 +57,27 @@ ROWS = [
 def test_x(value: int) -> None:
     assert value
 """
+# The named row before a row of the base, each on lines of its own and opened by the same
+# `pytest.param(`, with more text before the table than after it.
+HELPERS = "".join(
+    f"def helper_{at}() -> int:\n    return {at}\n\n\n" for at in range(6)
+)
+FIRST = f"""\
+import pytest
+
+
+{HELPERS}@pytest.mark.parametrize(
+    "value",
+    [
+{ROW}        pytest.param(
+            1,
+            id="base",
+        ),
+    ],
+)
+def test_x(value: int) -> None:
+    assert value
+"""
 ROW_ENTRY = "test_x[new]"
 CART_ENTRY = "TestCart::test_x[new]"
 
@@ -88,6 +109,13 @@ def test_a_check_whose_first_line_starts_two_statements_is_no_check_to_take() ->
             CART_ENTRY,
             True,
             id="the-row-alone-in-a-class",
+        ),
+        pytest.param(
+            FIRST,
+            FIRST.replace(ROW, ""),
+            ROW_ENTRY,
+            True,
+            id="the-first-of-two-long-rows",
         ),
         pytest.param(
             TOP, TOP.replace(f"{TABLE}\n\n", ""), ROW_ENTRY, False, id="the-function"
