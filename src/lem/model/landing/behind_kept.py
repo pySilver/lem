@@ -1,5 +1,5 @@
-"""What GitHub's refusal of a merge for a head behind its base leaves (`landing.md` C, "In
-`open`"): a rule of the base branch wants the head up to date with the base, and it is not.
+"""What GitHub's refusal of a merge for a head behind its base leaves: a rule of the
+base branch wants the head up to date with the base, and it is not.
 
 No refusal is kept, since nothing waits for the owner: the open phase takes a new round onto the
 new base while GitHub shows the pull request behind (`moved_base.behind`), and the release

@@ -1,5 +1,5 @@
 """`polish` and `checks`: the standard track's polish pass, and the project's commands on the
-tip that will be proposed (`landing.md` C, rows 3 and 4).
+tip that will be proposed.
 
 The checks hold while a passed run covers the tip with the commands as they are now
 (`land.gate_holds` on `main`), on the base it ran on: a move of origin's base after the run does

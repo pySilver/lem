@@ -1,5 +1,5 @@
-"""The due step of a landing, derived from the record's evidence and the world gathered now
-(`landing.md` B and C): `due(record, world) -> Due`.
+"""The due step of a landing, derived from the record's evidence and the world gathered now:
+`due(record, world) -> Due`.
 
 Inside an explicit phase the due step is the first whose evidence does not hold. Nothing here
 remembers what the last step did: a step cut off after its effect and before its record is due
@@ -36,7 +36,7 @@ from lem.records.landing.record import Landing
 if TYPE_CHECKING:
     from lem.records.record import Record
 
-# The rows of `preparing`, in their order (`landing.md` C). `propose.holds` names the step
+# The rows of `preparing`, in their order. `propose.holds` names the step
 # `explainer` first (`explainer_row.py`), until the page and the picture of the tip are made.
 PREPARING: tuple[Rule, ...] = (
     start.holds,

@@ -1,5 +1,5 @@
 """`merge`: the merge of the open pull request, by the merge agent or on the owner's word
-(`landing.md` C, "In `open`"; D, the standing merge and the safe read; H 2).
+(the standing merge and the safe read).
 
 A merge is an intent written before the forge's call; under the merge lock an intent on record
 is reconciled before any new call (`reconcile.py`), and the evidence is read again

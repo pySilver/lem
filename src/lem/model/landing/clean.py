@@ -1,6 +1,5 @@
-"""`clean`: what a task that ended leaves goes, and the landing ends (`landing.md` B, `merged`
-to `ended`; E, "Clean, landed", "Clean, the forge's copy", "Clean, dropped or answered",
-"Clean, dirty"; `main:land.cmd_clean`, `after_push`, `drop_forge_copy`).
+"""`clean`: what a task that ended leaves goes, and the landing ends (`main:land.cmd_clean`,
+`after_push`, `drop_forge_copy`).
 
 A landed task's local branch goes when origin's base holds its tip, its tip is the head the
 forge merged, or its tip holds that head's change rebased after Lem's last push; a branch that

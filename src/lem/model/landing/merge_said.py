@@ -1,5 +1,5 @@
 """What the merge agent's reply says, and the lines Lem writes of a reply it cannot record
-(`landing.md` E, "Two unusable answers"; `main:land.verdict_of`, `base_call_of`, `unread_why`).
+(`main:land.verdict_of`, `base_call_of`, `unread_why`).
 
 The verdict is the first line that is not empty, past a heading's, a quote's or a bold mark:
 `Verdict: merge` or `Verdict: call`, the label required, as `main:land.VERDICT` reads it. On a

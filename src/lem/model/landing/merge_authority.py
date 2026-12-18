@@ -1,7 +1,6 @@
-"""Whether the merge agent may merge a request, and why not (`landing.md` C, "In `open`"; D, the
-standing merge and the safe read): the one rule that the server's merge, the merge under its
-lock, the owner's wait, the merge agent's brief and the front of the merge line ask
-(`merge.py`, `front_authority.py`).
+"""Whether the merge agent may merge a request, and why not, with the standing merge and the
+safe read: the one rule that the server's merge, the merge under its lock, the owner's wait,
+the merge agent's brief and the front of the merge line ask (`merge.py`, `front_authority.py`).
 
 A module of its own, apart from the merge step and its evidence (`merge_evidence.py`, which
 reads the checks' rule), so that a rule the checks read may ask who holds the front of the merge

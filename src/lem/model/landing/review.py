@@ -1,5 +1,4 @@
-"""`read`: the review before the pull request, by an agent that did not build the change
-(`landing.md` C, row 5; D, review coverage).
+"""`read`: the review before the pull request, by an agent that did not build the change.
 
 The review holds while the newest answered attempt covers the tip, left no must-fix, and was of
 its floor at the least; or once two rounds were used, or two attempts in a row were silent: then

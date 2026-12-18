@@ -26,7 +26,7 @@ def missing(branch: str) -> Refusal:
 
 def same_pull(record: Record, shown: tuple[int, str] | None) -> Refusal | None:
     """Why the pull request the forge shows is not the one on record: none, or another
-    repository's or number's address (H 2, in the configured repository)."""
+    repository's or number's address (`invariants.py`, 2: in the configured repository)."""
     slug = record.task.slug
     kept = record.landing.pull if record.landing else None
     if kept is not None and shown == (kept.number, kept.url):

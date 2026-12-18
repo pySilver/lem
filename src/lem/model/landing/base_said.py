@@ -1,5 +1,5 @@
 """What `base` refuses before its rebase, each with its code, why and the fix that names the
-way on (`landing.md` F, `base`; `land.cmd_base` and `Task.own_remote` on `main`)."""
+way on (`land.cmd_base` and `Task.own_remote` on `main`)."""
 
 import shlex
 from typing import TYPE_CHECKING

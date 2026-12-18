@@ -1,6 +1,5 @@
 """`file`: every defect a review saw outside the change, and every should of the change it
-called over the bar, gets its place (`landing.md` C, row 6; D, filing; `land.cmd_file` on
-`main`).
+called over the bar, gets its place (`land.cmd_file` on `main`).
 
 It holds while each such finding of the reviews that answered has its place; a should of the
 change is filed by the same steps, `worth: later`. `decide` gives each

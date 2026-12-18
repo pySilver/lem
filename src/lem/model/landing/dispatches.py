@@ -1,5 +1,4 @@
-"""Each start of the merge agent, and the reply that counts from one alone (`landing.md` C, "In
-`open`").
+"""Each start of the merge agent, and the reply that counts from one alone.
 
 A start is a dispatch on the task's record: its number, the tip, base and round of its brief,
 and the seat it was started on. The step that writes a brief again for the same tip, base, round

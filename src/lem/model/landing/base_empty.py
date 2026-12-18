@@ -1,4 +1,4 @@
-"""A branch with no commit of its own (`landing.md` E, "Merge-only change"): a change that sat
+"""A branch with no commit of its own: a change that sat
 only in a merge commit, which a rebase drops, or nothing to land (`land.cmd_base` on `main`).
 
 The tip before the rebase is kept where a retry finds it: in `Based` once the rebase is on

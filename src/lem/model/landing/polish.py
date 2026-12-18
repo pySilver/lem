@@ -1,5 +1,5 @@
-"""`polish`: the standard track's polish pass, and its check when it is done (`landing.md` C,
-row 3; `land.cmd_polish` on `main`; `stages/polish.md`).
+"""`polish`: the standard track's polish pass, and its check when it is done
+(`land.cmd_polish` on `main`; `stages/polish.md`).
 
 The pass reads the task's own commits and fixes what they left around them; it changes no
 behavior. What it may not change is the task's contract: the files of the criteria's tests and

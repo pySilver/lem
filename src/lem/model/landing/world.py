@@ -1,5 +1,5 @@
 """What every stage of the landing reads: the world gathered now, and what a stage says of it,
-held or due (`landing.md` C).
+held or due.
 
 The world is gathered fresh by `app/landing/world.py` before each step: the worktree, origin's
 base and the task's branch there, the forge's pull request, the settings of the main checkout and

@@ -1,6 +1,6 @@
 """The two ends a task's own commands write besides the landing's: `answered`, which has its
-report to show, and the start over of a landing that cannot go on (`landing.md` E, "Start
-over"; `project.answered_form` and `with_start_over` on `main`)."""
+report to show, and the start over of a landing that cannot go on (`project.answered_form` and
+`with_start_over` on `main`)."""
 
 from typing import TYPE_CHECKING
 

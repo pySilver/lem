@@ -1,5 +1,5 @@
 """What `start` refuses, each with its code, why and the fix that names the way on
-(`landing.md` F, `start`; `land.start_locked` and `Task.need_worktree` on `main`)."""
+(`land.start_locked` and `Task.need_worktree` on `main`)."""
 
 from typing import TYPE_CHECKING
 

@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask
     from lem.records.task import Task
 
-# The line of criterion 4, with the thread's link.
+# The line the session says of a moved ask, with the thread's link.
 LINE = (
     "The questions moved to your Inbox while you were away: {0}. You may type your answer "
     "here too."

@@ -1,5 +1,4 @@
-"""`propose`: the push and the pull request (`landing.md` C, row 7; E, "Push recorded first";
-`main:land.cmd_propose`).
+"""`propose`: the push and the pull request (`main:land.cmd_propose`).
 
 It holds while the proposal names the tip, Lem's last push is the tip, and the forge's head is
 the tip; before the proposal, the step `explainer` makes the pull request's explainer page and

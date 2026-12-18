@@ -1,6 +1,5 @@
-"""What a merge is asked with, and why it may not go as asked (`landing.md` E, "Stale tap", "GitHub
-refuses", "Owner merge refused for the base"; `main:land.expected_refusal`, `cmd_merge`,
-`merge_locked`).
+"""What a merge is asked with, and why it may not go as asked (`main:land.expected_refusal`,
+`cmd_merge`, `merge_locked`).
 
 The owner's word is for the tip he saw: another tip merges nothing, and it goes only with its
 proof, which Lem checked under the merge lock (`proof`): every call in his name but `--standing`

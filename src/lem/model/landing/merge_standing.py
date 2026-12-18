@@ -1,6 +1,5 @@
 """What a refusal of the merge keeps, and the owner's merge that a moved base refused
-(`landing.md` D, "Standing merge"; E, "Owner merge refused for the base"; `main:land.cmd_merge`,
-`kept_refusal`).
+(`main:land.cmd_merge`, `kept_refusal`).
 
 The merge agent's merge refused by Lem's rules is kept for its tip (`Refused`), so the server
 tries that tip no more and the owner reads why. The owner's own word, for the tip he saw, refused

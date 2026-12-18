@@ -1,8 +1,8 @@
-"""The merge agent's read carried over a conflict with the base (`landing.md` D, "Merge read
-carry, conflict"; `stages/conflict.md`): the read before had a real verdict, and the one read
-of the builder's resolution found nothing, was answered and called nothing careful, with no
-commit after the resolution, on the base it was made on, and no must-fix left by the review
-before it. A careful request never carries over a resolved conflict."""
+"""The merge agent's read carried over a conflict with the base (`stages/conflict.md`): the read
+before had a real verdict, and the one read of the builder's resolution found nothing, was
+answered and called nothing careful, with no commit after the resolution, on the base it was
+made on, and no must-fix left by the review before it. A careful request never carries over a
+resolved conflict."""
 
 from typing import TYPE_CHECKING
 

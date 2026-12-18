@@ -1,5 +1,5 @@
-"""`base`: the task's branch on origin's base as it is now (`landing.md` C, row 2; E, "Teammate
-commit", "Conflict with the base", "Rebase refused by git", "Merge-only change").
+"""`base`: the task's branch on origin's base as it is now, with a teammate's commit, a conflict
+with the base, a rebase git refuses, and a change that sat only in a merge commit.
 
 It holds while origin's base is the base the branch was put on and the tip holds it, the tip
 has a commit of its own, origin's task branch holds no commit Lem did not push, and no rebase is

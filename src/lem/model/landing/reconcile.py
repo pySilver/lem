@@ -1,7 +1,6 @@
 """The merge as the forge shows it after a call, after a stop around the call, or after a merge
-on GitHub (`landing.md` C, "In `open`"; E, "Stop or lost reply around the merge call", "Forge
-took the call, not merged yet", "Retarget after the locked read", "Merge on GitHub between look
-and call", "Closed on GitHub").
+on GitHub: a call the forge took and did not merge yet, a retarget after the locked read, a
+merge on GitHub between the look and the call, and a request closed on GitHub.
 
 An intent on record is replaced by what the forge shows: the merge, a queue that took the call,
 a definite refusal, or the end of a request closed with no merge. With only an open pull request
