@@ -10,7 +10,8 @@ fallback are seats a task can do without, so their agent alone is only recommend
 brainstorm counts by where its seat comes from: at Lem's default it needs nothing, so a Mac
 with only Codex needs no Claude Code for it; named by a file of the settings, its agent needs
 what its job needs, as any other job's. The rule that lets Codex run `lem` is required
-whatever the stand-in (`active.py`).
+whatever the stand-in (`active.py`), and also for a Codex fallback of a brainstorm that counts,
+whose companion runs `lem` as the seat's own does (`Needs.runs_lem`).
 """
 
 from typing import TYPE_CHECKING, Literal, get_args
@@ -89,6 +90,15 @@ class Needs(msgspec.Struct, frozen=True, kw_only=True):
         if not using:
             return None
         return RECOMMENDED if self.covered.issuperset(using) else REQUIRED
+
+    def runs_lem(self, agent: str) -> bool:
+        """Whether an agent on `agent` runs `lem` itself: a job of `RUNS_LEM` sits on it, or
+        the fallback on it stands in for a brainstorm that counts, whose companion runs
+        `lem decisions log` and `lem ask took` as the seat's own does
+        (`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 1, plan talk
+        question 12)."""
+        standing_in = BRAINSTORM in self.agents and self.fallback == agent
+        return standing_in or bool(self.on(agent, RUNS_LEM))
 
     def on(self, agent: str, jobs: frozenset[Job] = EVERY_JOB) -> tuple[Job, ...]:
         """The jobs of `jobs` that sit on `agent`, in Lem's order."""
