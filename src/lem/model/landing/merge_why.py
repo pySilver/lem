@@ -20,13 +20,10 @@ if TYPE_CHECKING:
 
 
 def verdict_why(read: MergeRead, reads: tuple[MergeRead, ...]) -> str | None:
-    """The merge agent's reason for the verdict of `read`, one of the landing's `reads`, or
-    None: on a read with a call on a moved base its `verdict_why`, which a read of Lem 0.4.25
-    and a read of another round that Lem wrote (`merge_said.unrecorded`) have none of; on any
-    other read its `why`. Lem 0.4.25 carried a read on a moved base with that call's sentence
-    in `why` and no call, and kept the carry beside the read it came from: a carry with no
-    `verdict_why`, which this release always writes beside a `why`, whose `why` is the `why` of
-    a read with a call is such a carry, or a carry of one, and gives None too."""
+    """Give the verdict's reason, `verdict_why` on a moved-base call. Give None when an older read
+    or carry kept only the base sentence. A carry can copy that sentence through more than one
+    read.
+    """
     if read.base_call is not None:
         return read.verdict_why
     old_carry = read.carried_from is not None and read.verdict_why is None

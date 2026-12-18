@@ -1,23 +1,14 @@
-"""The order rule's part of the runs of the checks: which landings another open task waits for,
-and the order of the machine's one line of the runs that wait for a place, with the start of a
-run in it (`order.decide` calls it with `Facts.runs`).
-
-The mark (`read`, the records of each repository of the line that read, which
+"""The mark (`read`, the records of each repository of the line that read, which
 `checks_wanted.marked` gives): another open task of a repository waits for a task when that task
-is in the `after` of a queued task, or is the repair a task blocked because the base is red waits
-for (`red_base.after_of`, which names a repair also when it has no record). Each landing whose
-task the tasks of its repository wait for is marked `wanted`; a test run never is, and a
+is in the `after` of a queued task, or is the repair a task blocked because the base is red
+waits for (`red_base.after_of`, which names a repair also when it has no record). Each landing
+whose task the tasks of its repository wait for is marked `wanted`; a test run never is, and a
 repository with no records given waits for none. With no `read`, the entries keep the mark they
 were given.
 
-The order: each kind of run, the landings and the test runs, is a line of its own, and within a
-kind a run that is `wanted` goes first, then the run whose wait began first, then by the task and
-the repository, so that every run reads the same first. The first of each kind gets `start`, or
-`place` when the places of its kind (`room`, of the kind of the run that looks, `own`) are all
-held; each other run gets `behind`, with the first of its kind and why it goes first: `wanted`,
-`longer` when its wait began earlier, else `first`. A run of the other kind than `own` is judged
-with no count of places, which only its own look reads. The landings' steps go before the test
-runs', and the steps carry each run's whole entry, as the mark left it.
+Order landings and test runs separately. Within each kind put wanted runs first, then oldest
+wait, task and repository. Only the first with a free place starts. Keep whole entries so two
+runs of a task stay apart.
 """
 
 from itertools import chain, groupby

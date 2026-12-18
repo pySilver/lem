@@ -87,12 +87,10 @@ def red(
 
 
 def rechecks(record: Record, since: Moment | None = None) -> bool:
-    """Whether this task, whose authority holds its place in the line since `since` (the
-    owner's approval on record when no moment is given), is in its run on the moved base, or
-    open after it: in its `landing`, or open after a round that began after that moment and
-    held no failed run and no stop line of the server's run that takes the task out of the
-    front (`front_stop.held_in`). The repaired task's round held its red run or its stop, so
-    its fix ranks by its authority alone."""
+    """Does a landing or its open round hold the front since authority took effect? Exclude a
+    failed run or a stop that lost the front (`front_stop.held_in`), so a repair ranks by
+    authority alone.
+    """
     landing = record.landing
     if record.task.status == RECHECK:
         return True

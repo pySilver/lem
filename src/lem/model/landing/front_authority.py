@@ -1,21 +1,15 @@
-"""The one authority that holds a task's place in the merge line (`merge_front.py`;
-`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 1): the owner's
+"""The one authority that holds a task's place in the merge line (`merge_front.py`): the owner's
 approval that stands (`merge_approval.stands`), or the merge agent's read of the proposed tip
 that says merge, for a request the merge agent may merge (`merge.authority` with no verdict).
 
-The two are kept apart (`Authority.by`): the merge agent's read is never his approval (the
-ruling "Nobody else's word is his"), and only his approval writes or keeps a `Standing`. The
-read that counts is the newest settled read of the proposed tip (`mergeread.latest`, of any
-base), never the read on origin's base now, which a moved base never has. A refusal of the
-proposed tip on record but Lem's own for a moved base (GitHub's, for a head it refused) ends
-the read's hold, as it ends his approval (`merge_approval_keys.held`). A task waits in the line
-by the moment of its first authority: his approval's moment, which each carry keeps
-(`merge_approval.moved`), and for the merge agent the moment of the first read of the chain
-that each carry over a rebase or a repair names (`MergeRead.carried_from`), never a carried
-read's own moment, which is the moment of the carry (`carry.moved`). His approval after a
+Only the owner's approval writes or keeps a `Standing`. The read that counts is the newest
+settled read of the proposed tip (`mergeread.latest`, of any base), never the read on origin's
+base now, which a moved base never has. A refusal of the proposed tip on record but Lem's own
+for a moved base (GitHub's, for a head it refused) ends the read's hold, as it ends his approval
+(`merge_approval_keys.held`). Rank by the first approval or the start of the
+`MergeRead.carried_from` chain, since a carry has its own later time. His approval after a
 conflict's resolution ended an earlier one ranks by the moment of the earlier one, which the
-landing keeps (`Landing.first_approval`, decision 28), so that the task comes back before each
-task approved after it.
+landing keeps, so that the task comes back before each task approved after it.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -33,12 +27,10 @@ type Land = Literal["agent", "owner"] | None
 
 
 class Authority(Frozen, frozen=True, kw_only=True):
-    """Whose word holds the task's place in the merge line (`by`: the owner's approval that
-    stands, else the merge agent's read), the moment of its first authority, by which it ranks
-    (`at`), and the moment since which the authority on record holds (`since`), from which a
-    round on the moved base counts as its run (`merge_recheck.rechecks`). The two differ only
-    for his approval after a conflict's resolution ended an earlier one, which ranks by the
-    earlier one (`Landing.first_approval`)."""
+    """`by` names the owner or merge agent. Rank by `at` but count rechecks only from `since`
+    (`merge_recheck.rechecks`). After a conflict a new approval can keep the earlier one's place
+    (`Landing.first_approval`).
+    """
 
     by: By
     at: Moment
@@ -46,12 +38,10 @@ class Authority(Frozen, frozen=True, kw_only=True):
 
 
 def of(record: Record, land: Land) -> Authority | None:
-    """The authority of this task's merge in the merge line, read from the record alone, with
-    `land` as the settings give `branch.land` (None where its reader read no settings: the
-    proposal's own view of who merges, as `merge.authority` reads it); None when neither the
-    owner's approval stands nor the merge agent's read clears it. His approval that stands
-    ranks by the moment of his first approval that a conflict's resolution ended, while the
-    landing keeps it (`merge_approval.first_of`)."""
+    """Read the standing approval or the merge agent's clearance from the record, else None. Use
+    the proposal's view when settings are absent. `merge_approval.first_of` keeps the owner's
+    place after conflict repair.
+    """
     approval = merge_approval.stands(record).standing
     read = cleared(record, land)
     if approval is None:

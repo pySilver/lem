@@ -1,7 +1,6 @@
 """The one line of the personas' read on the criteria page, in plain words, right under the
-question (criterion 1 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): how
-many test readers (personas) answered, how many criteria they flagged, and where the two AI
-models (the model families) answered differently; or the skip's line.
+question: how many test readers (personas) answered, how many criteria they flagged, and where
+the two AI models (the model families) answered differently; or the skip's line.
 
 A read that ended before a change from his note is of the text before it: the line says so,
 since nobody reads the new text again, and the pull request says that the criteria changed after

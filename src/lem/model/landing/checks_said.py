@@ -15,16 +15,12 @@ type Ending = Literal["passed", "red", "refused", "stopped"]
 # looks only at its own kind; it stays, for the journal holds waits of the release before with
 # it (AGENTS.md, the two-release rule).
 type Behind = Literal["landing", "wanted", "longer", "first"]
-# The checks are overdue when they run more than this many times as long as their last
-# finished run: the owner's "three times longer than their last finished run" (criterion 5 of
-# the plan 2026-11-19-landing-in-the-background).
+# How many times the last finished run a check can take before it is overdue.
 OVERDUE_TIMES = 3
-# And only after they ran for at least this many seconds: a last run of 0 or 1 second (a
-# stand-in such as `true`, rounded under load) is no measure, and three times it passed while
-# five Python steps started (the guards check under tests/all.sh, load-gate-default-forty,
-# 2026-11-22). The minute is the criterion of the task overdue-race-after-one-second-run
-# (2026-11-22), a guess that no real suite of the checks ends in under a minute, not a
-# measurement.
+# And only after they ran for at least this many seconds: a last run of 0 or 1 second (a stand-in
+# such as `true`, rounded under load) is no measure, and three times it passed while five Python
+# steps started (the guards check under tests/all.sh, 2026-11-22). The minute is a guess that no
+# real suite of the checks ends in under a minute, not a measurement.
 OVERDUE_FLOOR = 60
 NOTHING = checks_next.NOTHING
 # The change of the test runs' count, on this machine only, as a waiting test run names it.
@@ -55,13 +51,10 @@ BEHIND_WHY = MappingProxyType(
 
 
 class Wait(Frozen, frozen=True, kw_only=True):
-    """Why a run waits at the gate: for a place of its kind, with the machine's places and how
-    many are held, or for its turn behind the first in the line, its repository when not this
-    one, and why it goes first; `unread` names each repository whose state did not read at this
-    look. `load` is the load at the look, which the journal keeps and no word of the wait names:
-    the load decides no start. `after` and `starts_in` are a landing's wait of the release before
-    for its turn to start, a minute after the last start, which `checks_waits.shown` reads from
-    the journal and the gate makes no more."""
+    """Why a run waits for a slot or the first run in line. Keep `load` for the journal alone since
+    it decides no start. `checks_waits.shown` still reads `after` and `starts_in` for an older
+    wait between starts.
+    """
 
     load: float
     places: int | None = None

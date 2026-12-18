@@ -58,12 +58,10 @@ def careful(record: Record) -> bool:
 
 
 def without_word(record: Record) -> bool:
-    """Whether the request is careful for a reason other than the owner's careful word: the
-    shape, the plan's call, the review's standing call, or a proposal made without his word
-    that says careful. A read of the merge agent made before his word was in a careful change
-    only for such a reason (`kept_read.calls`). A proposal made with his word counts as his
-    word alone, since it keeps no other reason apart: a gap call before his word is then the
-    owner's call."""
+    """Was the change careful apart from his word? Check shape, plan, review and a careful proposal
+    made without that word. A proposal with it keeps no separate reason, so it cannot make an
+    earlier gap call the session's (`kept_read.calls`).
+    """
     landing = record.landing or Landing()
     proposed, task = landing.proposed, record.task
     return (

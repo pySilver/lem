@@ -1,15 +1,13 @@
 """The receipt's write of a moved ask (`moved.py`): the one write that moves the questions it
-carries (`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2).
+carries.
 
-In the write that keeps the Inbox's receipt, each question it carries that still waits in the
-session is withdrawn there, which owes the stop of each page of its ask that runs
-(`owed.settled`), and a hold it carries stays as it is: its question now waits in the Inbox. A
-question it carries that the owner answered between the freeze and the receipt gives the moved
-question that answer, and owes its withdrawal in the Inbox with the words of where it came from
-(`answer_owes.told`); so does a moved question an answer took before the receipt (a read of the
-request that cleared the hold it carries, `moved_holds.py`). One the session no longer asks (its
-question withdrawn, or the hold gone with no answer) is withdrawn in the Inbox. From the receipt
-on, each question has one place.
+Withdraw questions still open in the session and stop their pages (`owed.settled`). Keep the
+hold itself. Its question now waits in the Inbox. A question it carries that the owner answered
+between the freeze and the receipt gives the moved question that answer, and owes its withdrawal
+in the Inbox with the words of where it came from (`answer_owes.told`); so does a moved question
+an answer took before the receipt (a read of the request that cleared the hold it carries,
+`moved_holds.py`). One the session no longer asks (its question withdrawn, or the hold gone with
+no answer) is withdrawn in the Inbox. From the receipt on, each question has one place.
 
 A receipt whose keys the Inbox counted otherwise than the moved ask's questions moves nothing:
 the owner's answers there would bind to the wrong questions. The moved ask is withdrawn whole,

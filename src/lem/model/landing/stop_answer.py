@@ -1,34 +1,13 @@
-"""The owner's answer to the stop after review rounds that keep leaving a must-fix
-(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, tasks 4 and 5): which answer the
-stop takes now, and the record with his "repair once more" or his "merge with the findings
-filed".
+"""Take the owner's answer only for the round that waits (`review_run.numbered`), so a late reply
+cannot answer the next stop. With another hold first only a drop can pass.
 
-An answer names the round the stop waits on, task 2's number across the task
-(`review_run.numbered`), which the hold's `why`, the Inbox message and the session's line name.
-An answer for another round is `stale`, as `merge_asked.tip_why` refuses a merge asked for
-another tip, so a late reply to round 3 answers nothing once round 4 stopped. While the rule
-does not stop the task, every answer is refused; and while another hold comes first (a park, a
-seat's block), an answer but a drop is refused too, as `lem land stop` is.
+A repair answer lifts the hold and restarts the review count (`review_due.counted`). Another
+must-fix stops the task again. A merge answer needs the list of findings. Record it only after
+the items are written, committed and pushed, with the tip, contract, reason keys and review
+count he saw.
 
-"Repair once more" keeps the answer against its round (`Landing.answers`), which ends the stop
-(`review_run.stop`), and lifts the stop's hold. The limit of two rounds in a landing counts
-only the rounds after it (`review_due.counted`), so the review's row names the read again,
-which waits for the fix of the open must-fix (`stages/land-repair.md`, step 5); a must-fix in
-that round makes the run one round longer, and the stop comes again. An open request that the
-release before proposed with the stop's round on record gets a new round first
-(`review_run.answered_after_proposal`).
-
-"Merge with the findings filed" (`app/landing/stop_merge.py`) is refused for a round the release
-before recorded with a count and no list of its must-fix (`unlisted`): such a round has nothing
-to file. Once each item is written, committed and pushed, the answer keeps the tip it pushed and
-the criteria's contract mark of that moment, the key of each reason on the list of the round
-(`stop_list.py`) and the number of the owner's "who merges the task" decisions on record, which
-ends the stop and lifts its hold (`merged`); the list stays as the round's write made it;
-when a step fails, no answer is kept, the stop still holds, and its hold is written again with
-the refusal in its `why` and a new `since` (`held_again`), so that the owner's Inbox gets a new
-message. "Repair once more" after such a refusal keeps the items' commit on the branch, and the
-places of the round's must-fix leave the record: the fix builder removes the item of each
-must-fix it fixes, and `propose` misses none of them.
+On failure keep the stop and renew the hold with the refusal so the Inbox asks again
+(`held_again`). A later repair leaves the items for the builder to remove as it fixes them.
 """
 
 from typing import TYPE_CHECKING
@@ -174,13 +153,10 @@ def merged(
     tip: Sha,
     proof: OwnerWord | None = None,
 ) -> Record:
-    """The record with the owner's "merge with the findings filed" to the stop of round
-    `number` at `now`, with the proof of his word that the answer took, which the grant of his
-    approval copies (`stop_grant.granted`), the tip it pushed, the criteria's contract mark of
-    now, his word of now that he reviews the task and the number of those words on record, the
-    key of each reason on the list of the round (`stop_list.keys`), and the stop's hold lifted;
-    its caller filed, committed and pushed each item first, and that push wrote Lem's own mark
-    of a task that runs without him (`propose_push.recorded`), so his answer has seen it."""
+    """Record his merge answer and proof for `number` and lift the stop. File, commit and push
+    first so the answer sees the mark the push gives an autonomous task
+    (`propose_push.recorded`). The grant copies his proof.
+    """
     answer = StopAnswer(
         round=number,
         answer="merge",

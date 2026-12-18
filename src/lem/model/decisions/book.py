@@ -1,12 +1,11 @@
-"""A task's decisions as one record: the next number, the write of one more, and each as it
-stands now (`decisions.Task` on `main`).
+"""A task's decisions as one record: the next number, the write of one more, and each as it stands
+now (`decisions.Task` on `main`).
 
-A decision, a criterion's change and a breaker share one row of numbers, so "decision 3" and
-"breaker 4" never name the same line. A task that ended (dropped, landed or answered) takes no
-write: nobody builds it, so nothing of it is decided or waits any more, and its record stays as
-it ended; only the repair of a record that this release cannot read writes its decision there
-(`appended`), so that the record reads again. A breaker waits until the owner's help settles it,
-a decision that names it.
+A decision, a criterion's change and a breaker share one row of numbers, so a number names just
+one line. A task that ended (dropped, landed or answered) takes no write: nobody builds it, so
+nothing of it is decided or waits any more, and its record stays as it ended; only the repair of
+a record that this release cannot read writes its decision there (`appended`), so that the
+record reads again. A breaker waits until the owner's help settles it, a decision that names it.
 """
 
 from typing import TYPE_CHECKING, Literal

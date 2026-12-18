@@ -1,13 +1,13 @@
 """What the investigation of a bug or of a question found, in the one form the landing and the
-board read (`project.investigation_form` on `main`): its kind, the call that sets the next
-path, one line (the cause, the answer, or what was tried), the cause's place, and for a fix
-whether the bug was reproduced. Its record ends the investigation's span. A bug that was not
-reproduced waits for one more fact from the owner, whose one place is the server's message in his
-Inbox: its question (each try in a few words, and the one fact asked) is the hold's line, which
-the message shows (`docs/plans/2026-12-05-one-question-one-place.md`, task 3). A task that runs
-without him, a night's too (`model/owner/alone.py`, `unasked`), holds nothing for the fact: its
-session ends it as answered, with the fact it lacks in the line, and logs that end
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2)."""
+board read (`project.investigation_form` on `main`): its kind, the call that sets the next path,
+one line (the cause, the answer, or what was tried), the cause's place, and for a fix whether
+the bug was reproduced. Its record ends the investigation's span. A bug that was not reproduced
+waits for one more fact from the owner, whose one place is the server's message in his Inbox:
+its question (each try in a few words, and the one fact asked) is the hold's line, which the
+message shows. A task that runs without him, a night's too (`model/owner/alone.py`, `unasked`),
+holds nothing for the fact: its session ends it as answered, with the fact it lacks in the line,
+and logs that end.
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal

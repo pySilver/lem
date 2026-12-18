@@ -1,23 +1,17 @@
-"""A gap a builder can close, which the merge agent names beside a call (`skills/lem/prompts/
-merge.md`, "Decide"): its line in the reply, when it is due for a builder, and the task's one gap
-round.
+"""The task's one gap round.
 
-The reply is `Verdict: call.` with no sentence of its own, and on the next line that is not empty
-(after the base line on a moved base) `Gap: SENTENCE`. A call with a sentence on its verdict's
-line is the owner's, and a `Gap:` line below it is only text of the review. Lem 0.4.3, which
-reads no gap, takes the `Gap:` line as the call's why on a base that did not move, as this
-release does too: the gap is a key beside the verdict, which keeps its two values.
+A merge agent names the gap beside a call, on its own line.
 
 A gap reaches a builder only in a careful change (`merge_careful.careful`); in any other a call
-with a gap is the owner's, as any call. There, a gap is due while the task used no gap round
-and nothing but the call makes the owner merge (`merge.authority` with no verdict): the task's
+with a gap is the owner's, as any call. There, a gap is due while the task used no gap round and
+nothing but the call makes the owner merge (`merge.authority` with no verdict): the task's
 session runs `lem land gap`, which writes the round and starts the span of its builder, before
 the builder starts. The gap stays the session's while that span is open and the read is still
-the one the round was made of: the builder works on that tip. When its span ends with no
-commit, or a second gap of the task comes, it is the owner's wait. No new round and no start
-over clears the round. While the round is on the proposed tip, no read of that tip that says merge
-lets the merge agent merge it (`held`): only a read of the builder's fix, on a new tip, or the
-owner's own merge ends the hold.
+the one the round was made of: the builder works on that tip. When its span ends with no commit,
+or a second gap of the task comes, it is the owner's wait. No new round and no start over clears
+the round. While the round is on the proposed tip, no read of that tip that says merge lets the
+merge agent merge it (`held`): only a read of the builder's fix, on a new tip, or the owner's
+own merge ends the hold.
 """
 
 import re

@@ -2,13 +2,12 @@
 `open`"): a rule of the base branch wants the head up to date with the base, and it is not.
 
 No refusal is kept, since nothing waits for the owner: the open phase takes a new round onto the
-new base while GitHub shows the pull request behind (`moved_base.behind`), and the release before
-reads the kinds of `Refused` as a closed set. A refusal kept for the proposed tip goes, as
-GitHub's newest answer replaces it. The owner's own word stands as his approval for the tip he
-saw, with the reasons and criteria he saw, as his word refused for a moved base does
-(`merge_standing.kept`): the new round's green run merges with no second approval (ladder
-decision 6 of the task `moved-base-does-not-starve-a-task`, from the ruling of 2026-11-25, "the
-approval stands through a moved base"). An approval of his that already stands keeps its moment.
+new base while GitHub shows the pull request behind (`moved_base.behind`), and the release
+before reads the kinds of `Refused` as a closed set. A refusal kept for the proposed tip goes,
+as GitHub's newest answer replaces it. The owner's own word stands as his approval for the tip
+he saw, with the reasons and criteria he saw, as his word refused for a moved base does
+(`merge_standing.kept`): the new round's green run merges with no second approval. An approval
+of his that already stands keeps its moment.
 """
 
 from typing import TYPE_CHECKING

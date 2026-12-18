@@ -1,24 +1,17 @@
-"""What an ask's Markdown lacks, each fault one line for the refusal
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, task 3).
+"""What an ask's Markdown lacks, each fault one line for the refusal.
 
-Every ask has a first heading of its own and one question block or more, each closed, each with
-its question, and the owner's Inbox reads each block from the same first line to the same last
-line as Lem does (`inbox_blocks.py`); a choice question
-(`:::question`, `:::question-multi`) has two options or more, each label its own, and one
-`Recommended:` line that names the session's guess among them, which stands first among its
-options (criterion 1: "the session's guess first"; the lead's decision 17 of the task:
-Plannotator draws the choices in the file's order). A choice question whose options are not a bare
-Yes and No holds what the owner needs to pick, inside its block (`form_faults`; criteria 4 and 7
-of `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, its decision 5): a line of
-context after its question, a story of one run in two numbered steps or more, each option a
-`- [ ]` choice whose own line holds `pro: ...` and `cost: ...` after its label and a dash, and a
-`Why:` line for its guess. A line, one bare yes or no or one question for his words, holds none
-of them, and neither does a bare Yes and No on a page. Past
-the owner's yes a page comes back to him far from the task, so it holds all he needs to decide:
-the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what he would see with
-each option, and for each question `Holds up:` or `Stopped:`. A chart where the logic branches
-is the session's to judge: code cannot tell where the logic branches, so no check asks for one.
-Code checks that each part is there, not how it reads.
+Check the heading and each closed block against the lines his Inbox reads (`inbox_blocks.py`). A
+choice needs distinct labels, at least two options and one `Recommended:` line naming the first.
+A choice question whose options are not a bare Yes and No holds what the owner needs to pick,
+inside its block (`form_faults`): a line of context after its question, a story of one run in
+two numbered steps or more, each option a `- [ ]` choice whose own line holds `pro: ...` and
+`cost: ...` after its label and a dash, and a `Why:` line for its guess. A line, one bare yes or
+no or one question for his words, holds none of them, and neither does a bare Yes and No on a
+page. Past the owner's yes a page comes back to him far from the task, so it holds all he needs
+to decide: the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what he
+would see with each option, and for each question `Holds up:` or `Stopped:`. A chart where the
+logic branches is the session's to judge: code cannot tell where the logic branches, so no check
+asks for one. Code checks that each part is there, not how it reads.
 """
 
 import re

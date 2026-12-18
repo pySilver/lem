@@ -1,8 +1,9 @@
-"""The plan talk's counts, which the landing reads and the pull request shows, in their one
-form (`project.talk_form` on `main`): who argued the plan with its defender, its turns, the
-questions of the closed list, how many it settled and left open, how many the lead
-repaired, the open ones that are a design choice, the questions not argued, and Fable's three
-counts of a layer of patches (2026-11-16). Its record ends the talk's span."""
+"""The plan talk's counts, which the landing reads and the pull request shows, in their one form
+(`project.talk_form` on `main`): who argued the plan with its defender, its turns, the questions
+of the closed list, how many it settled and left open, how many the lead repaired, the open ones
+that are a design choice, the questions not argued, and Fable's three counts of a layer of
+patches. Its record ends the talk's span.
+"""
 
 from typing import TYPE_CHECKING
 
@@ -16,11 +17,11 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.records.work import Talk
 
-# The most turns a talk of N questions has by the rules of `stages/talk.md`: the reviewer's
-# list, two answers of the defender and two of the reviewer on each question, and the close.
-# Derived from those rules in a Fable second opinion (2026-11-16); no talk under them was
-# measured. It is the defender's to keep, not a check of the record: a talk that ran longer is
-# written as it ran, and its bound says that it went over.
+# The most turns a talk of N questions has by the rules of `stages/talk.md`: the reviewer's list,
+# two answers of the defender and two of the reviewer on each question, and the close. Derived
+# from those rules in a Fable second opinion; no talk under them was measured. It is the
+# defender's to keep, not a check of the record: a talk that ran longer is written as it ran, and
+# its bound says that it went over.
 TURNS_PER_QUESTION = 4
 TURNS_AROUND = 2
 FORM = (

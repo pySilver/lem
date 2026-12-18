@@ -1,14 +1,13 @@
 """The decisions of a task on its split, by their `what` "the split": the newest one the log holds,
 which the pull request's first lines name (`app/landing/pr_feature.py`), and the owner's own
-newest word on it, which keeps a task he chose as one pull request from a split
-(`docs/plans/2026-12-12-split-refuses-after-one-pull-request.md`, task 1).
+newest word on it, which keeps a task he chose as one pull request from a split.
 
 His newest word is the newest by its moment, the time he typed it or replied in the Inbox
 (`OwnerWord.at`), since a session may log his earlier word after a later one
-(`app/decisions/owner_word.py`, `ANY_TIME`): the log's order is not his order. A decision with no
-proof, a record of the release before, goes by its own `at`, and two of the same moment by their
-id. A lead's or Lem's decision on the split never counts as his: the lead logs its own split
-before it runs `lem task split` (`stages/feature.md`, "The lead's split").
+(`app/decisions/owner_word.py`, `ANY_TIME`): the log's order is not his order. A decision with
+no proof, a record of the release before, goes by its own `at`, and two of the same moment by
+their id. A lead's or Lem's decision on the split never counts as his: the lead logs its own
+split before it runs `lem task split` (`stages/feature.md`, "The lead's split").
 """
 
 from typing import TYPE_CHECKING

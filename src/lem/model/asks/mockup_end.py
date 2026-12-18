@@ -1,14 +1,12 @@
 """The end of a version's ask: the owner's answer to "Is the mockup right?" on a version of the
-mockup (`Ask.mockup`), read by its own rule
-(`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`, task 2, criterion 5, and "His answer
-on a version: one way in").
+mockup (`Ask.mockup`), read by its own rule.
 
-The ask has one `:::question` block with three options, "Change it", "It is right" and "Cancel the
-task" (`form_fault`). He answers it only on its card in the Inbox, with one pick and his notes in
-the same reply (`answer`): a pick of "It is right" or "Cancel the task" is that answer, with any
-notes beside it, and "Change it" is that answer with his notes. "Change it" with no note names
-nothing to change, so it answers nothing (`missing`), and neither do his words with no pick nor a
-skip: Lem reads no option from his words by itself.
+The ask has one `:::question` block with three options, "Change it", "It is right" and "Cancel
+the task" (`form_fault`). He answers it only on its card in the Inbox, with one pick and his
+notes in the same reply (`answer`): a pick of "It is right" or "Cancel the task" is that answer,
+with any notes beside it, and "Change it" is that answer with his notes. "Change it" with no
+note names nothing to change, so it answers nothing (`missing`), and neither do his words with
+no pick nor a skip: Lem reads no option from his words by itself.
 """
 
 from typing import TYPE_CHECKING

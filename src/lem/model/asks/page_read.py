@@ -1,26 +1,18 @@
 """The strict read of a page of questions: the part "Answers to your questions" of the owner's
-feedback, read against that page's own list of keys (criterion 9 of
-`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+feedback, read against that page's own list of keys.
 
-Plannotator numbers the questions of the page it shows (`formatQuestionAnswersSection` of
-`packages/core/question-block.ts`, at the tag `v0.29.18`): `### Q1. PROMPT (line L)` is the first
-key of that page, whatever the ask's number of that question, so a page opened again with only
-the open questions reads by its own list. Each answer names a question of the page by its number
-and its prompt as the page showed it (`shown_prompts.py`), and an option the question has. A page
-records what it could read (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 6): his
-words that name no option, with no pick or under `Other:`, are a fault of words, and that question
-alone stays open for the session to read his words, while the page's other answers are taken. Any
-other fault (no part of answers, a heading or a prompt that does not match, a question not on the
-page, an option the question does not have) leaves the whole page unread: every question still
-waits, and the faults say what Lem could not read. A skip, a note with no pick, and the list
-"Unanswered" answer nothing. On the ask of a change of his, which takes a bare Yes or No
-(`bare_answer.py`), his words beside his pick, or a note with no pick, are a fault of words too,
-read only when the answer has no other fault. His words that ask for an explainer of the page,
-with no pick or under `Other:`, are read before all of that: no answer and no fault, and that
-question stays open as one that asks for an explainer (`explain_asked.py`); the take that writes
-the question gives it while it waits (`explain_asked.given_on`). On the ask of a change of his
-they are words like any other: that ask is never closed and put again, since only `lem decisions
-criterion` writes it.
+Match number and prompt against this page (`shown_prompts.py`). A page opened again numbers just
+its remaining questions from 1 (`formatQuestionAnswersSection`, Plannotator `v0.29.18`). A page
+records what it could read: his words that name no option, with no pick or under `Other:`, are a
+fault of words, and that question alone stays open for the session to read his words, while the
+page's other answers are taken. Any other fault (no part of answers, a heading or a prompt that
+does not match, a question not on the page, an option the question does not have) leaves the
+whole page unread: every question still waits, and the faults say what Lem could not read. A
+skip, a note with no pick, and the list "Unanswered" answer nothing. On the ask of a change of
+his, which takes a bare Yes or No (`bare_answer.py`), his words beside his pick, or a note with
+no pick, are a fault of words too, read only when the answer has no other fault. Read requests
+for an explainer first and leave those questions open (`explain_asked.py`). On a change they are
+ordinary words since only `lem decisions criterion` can put that ask.
 """
 
 import re

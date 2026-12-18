@@ -1,15 +1,14 @@
-"""What a merge is asked with, and why it may not go as asked (`landing.md` E, "Stale tap",
-"GitHub refuses", "Owner merge refused for the base"; `main:land.expected_refusal`, `cmd_merge`,
+"""What a merge is asked with, and why it may not go as asked (`landing.md` E, "Stale tap", "GitHub
+refuses", "Owner merge refused for the base"; `main:land.expected_refusal`, `cmd_merge`,
 `merge_locked`).
 
 The owner's word is for the tip he saw: another tip merges nothing, and it goes only with its
-proof, which Lem checked under the merge lock (`proof`;
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2): every call in his
-name but `--standing` takes it, and the server carries out only an approval on record
-(`--standing`), so `--via server` in his name with no `--standing` is refused. His standing merge
-goes only while it stands. After GitHub refused a tip nobody merges it again unasked: only his word
-does. A squash takes the subject of the builder's report, and a merge that keeps the branch's
-commits takes none.
+proof, which Lem checked under the merge lock (`proof`): every call in his name but `--standing`
+takes it, and the server carries out only an approval on record (`--standing`), so `--via
+server` in his name with no `--standing` is refused. His standing merge goes only while it
+stands. After GitHub refused a tip nobody merges it again unasked: only his word does. A squash
+takes the subject of the builder's report, and a merge that keeps the branch's commits takes
+none.
 """
 
 import re
@@ -33,12 +32,10 @@ OWNER: Merger = "owner"
 
 
 class Asked(Frozen, frozen=True, kw_only=True):
-    """A merge asked for: who, through what, the whole commit the caller saw, whether it is
-    the owner's standing merge, the subject of the one commit of a squash, the moment of
-    the merge call on record whose outcome the owner checked on GitHub (`checked`): his word
-    for a new call over it, a word the first call cannot carry; and the proof of his own word,
-    as Lem checked it under the merge lock (`proof`; None before the check, and for the merge
-    agent's merge and his standing merge carried out)."""
+    """Who asks to merge and the whole tip seen. Keep the time of a call the owner checked on
+    GitHub so a retry can name it. His proof comes under the merge lock, never on a merge
+    agent's call or the server's use of a standing merge.
+    """
 
     by: Merger
     via: Via

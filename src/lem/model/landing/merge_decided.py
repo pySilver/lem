@@ -1,18 +1,15 @@
 """The task's decisions in the body of the one commit a squash makes, one line each, so that the
-base's history keeps them after the prune folds the task's record (amendment A2 of the rebuild's
-roadmap, 2026-11-25).
+base's history keeps them after the prune folds the task's record.
 
-A decision taken by a level of the ladder names what was asked, what was chosen, who chose it and
-why, and for one in the owner's name his word as Lem kept it, his whole message too
-(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 7); a
-criterion's change names the criterion and both texts; a stop at the circuit breaker names
-what stopped. A task with no decision adds no lines.
+A decision taken by a level of the ladder names what was asked, what was chosen, who chose it
+and why, and for one in the owner's name his word as Lem kept it, his whole message too; a
+criterion's change names the criterion and both texts; a stop at the circuit breaker names what
+stopped. A task with no decision adds no lines.
 
-Beside them, one line names who gave the merge its word and how (`merged_by`;
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2, criteria 2, 5 and
-10): the owner's quoted sentence or reply, his whole message and its time in UTC, marked as his
-standing word where he typed it in a session that holds no task, or the rule Lem merged by. The
-pull request's text takes the same line after the merge (`app/landing/merge_notes.py`).
+Beside them, one line names who gave the merge its word and how (`merged_by`): the owner's
+quoted sentence or reply, his whole message and its time in UTC, marked as his standing word
+where he typed it in a session that holds no task, or the rule Lem merged by. The pull request's
+text takes the same line after the merge (`app/landing/merge_notes.py`).
 """
 
 import json

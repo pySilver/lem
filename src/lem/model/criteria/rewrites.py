@@ -1,15 +1,13 @@
-"""The personas' rewrites on record, as every reader of the criteria takes them (criterion 5 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, and decision 22 of its task):
-which rewrites bind the text his page shows, and the read that stays the read of the rewritten
-text.
+"""The personas' rewrites on record, as every reader of the criteria takes them: which rewrites
+bind the text his page shows, and the read that stays the read of the rewritten text.
 
 A rewrite binds while the newest read that ended is of the text before any change of his, the
 scope of `model/asks/criteria_above.py` `doubted`: the rewrites taken since that read. After his
 own change of the criteria none binds, and his page shows his change; nor after a change of the
 build (a `CriterionChanged` of the task's decisions), so his approval of the criteria it changed
-meets no rewrite of the text before it. A text that differs from the
-one a read or the grilling marked only by rewrites taken since is the text they read: a rewrite
-keeps its criterion's rule, and the owner's ruling takes it as the personas' own.
+meets no rewrite of the text before it. A text that differs from the one a read or the grilling
+marked only by rewrites taken since is the text they read: a rewrite keeps its criterion's rule,
+and the owner's ruling takes it as the personas' own.
 """
 
 from typing import TYPE_CHECKING

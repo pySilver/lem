@@ -1,9 +1,7 @@
-"""A persona's rewrite as the criteria page shows it (criterion 5 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`; the owner's ruling of
-2026-12-06, "The rewrite, with the original one line under it, marked as changed"): the
-criterion's sentence now, with " (changed)" after it and the line "Original: TEXT" under it, the
-sentence the personas read. Only a rewrite that binds the text (`model/criteria/rewrites.py`):
-after his own change of the criteria, his change is what the page marks.
+"""A persona's rewrite as the criteria page shows it: the criterion's sentence now, with "
+(changed)" after it and the line "Original: TEXT" under it, the sentence the personas read. Only
+a rewrite that binds the text (`model/criteria/rewrites.py`): after his own change of the
+criteria, his change is what the page marks.
 
 A criterion that his change marks too keeps one mark, with both lines under it.
 """

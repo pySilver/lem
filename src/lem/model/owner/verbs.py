@@ -25,7 +25,7 @@ REVIEW_STOP = (
     "Answer the review's stop: repair once more, merge with the findings filed, or drop"
 )
 # The verb of the question of what to repair, after the owner's Repair with no note on the merge
-# question (`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3).
+# question.
 REPAIR = "Say what your repair of the pull request should change"
 # The verbs that follow from the kind alone.
 PLAIN = MappingProxyType(

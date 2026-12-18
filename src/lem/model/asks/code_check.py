@@ -1,22 +1,14 @@
-"""The code check's one line on the criteria page (criterion 9 of
-`docs/plans/2026-12-09-lem-proposes-the-split.md`; the owner's ruling of 2026-12-08: "'Reachable as
-written', or the one obstacle that stops a criterion, with two ways round. All else is in a closed
-fold."). The session writes it into its cards file from the two readers' answers, one line of
-one of two forms:
+"""The code check on the criteria page. The session gives the two readers' result in one line:
 
     Code check: Reachable as written
     Code check: One obstacle stops criterion 3: board/rows.py
     Code check: Two obstacles stop criteria 3 and 5: rows.py (criterion 3); share.py (criterion 5)
 
-The second names each obstacle that stops a criterion as a pair of its place in the code and the
-criterion it stops, the pairs split by `; `: its count in words, the criteria it stops, then each
-place with `(criterion N)`, which a place may leave out when the line names one criterion. The
-obstacle card of each pair has the title `PLACE stops criterion N`
-(`### Obstacle 1: board/rows.py stops criterion 3`), so a pair's card is found by its place and its
-criterion. When no grilling read the text the page shows, Lem writes the third form itself,
-`Code check: none of this text (WHY)` (`code_grilled.py`). Which obstacle stops a criterion is
-the session's judgment: this module reads the line's form, and `verdict_needs.py` matches it
-with the grilling and the cards.
+Name each obstacle by place and criterion so its card can be found. Separate pairs with `; `.
+A place may omit `(criterion N)` when only one criterion is named. With no grilling of this
+text Lem gives `Code check: none of this text (WHY)` (`code_grilled.py`). The session judges
+what stops a criterion. Check the form here and match it to the reads and cards in
+`verdict_needs.py`.
 """
 
 import re

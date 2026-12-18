@@ -170,12 +170,10 @@ def names_refused(said: Said) -> Refusal | None:
 
 
 def bar_refused(said: Said, slug: str) -> Refusal | None:
-    """Why an answered review's list of the lowered bars is not one to take: none given, a
-    reason held that nobody gave, or fewer must-fix than the files with a reason it does not
-    hold (one must-fix for each such file, however many of its tests it lists), so that no
-    later read of a resolution alone can drop a bar it did not hold
-    (`review_due.resolution_due` waits for a review with no must-fix). None for a silent
-    attempt, which judges nothing."""
+    """Refuse an answered review without a list, one that upholds a missing reason, or too few
+    must-fixes for the files it rejects. Each such file needs one so a resolution read cannot
+    drop it (`review_due.resolution_due`). Silence judges nothing.
+    """
     if not said.answered:
         return None
     if said.lowered is None:

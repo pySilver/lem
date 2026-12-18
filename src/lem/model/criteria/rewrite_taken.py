@@ -1,12 +1,12 @@
 """When a persona's rewrite of a criterion is taken, and the task with it on record (`lem criteria
-rewrite`; criterion 5 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
+rewrite`).
 
 A rewrite is taken while the criteria wait for the owner's first yes after the personas' read of
 this text: no approval is on record, the criteria wait for his yes, and the newest read that
-ended read them, before any change of his and with only rewrites taken since. From an approval on,
-a criterion changes through its record (`lem decisions criterion`). The record keeps the rewrite;
-the mark of the file that the wait's question shows, when it has one, moves to the rewritten
-text, so that his yes to it is not refused as a text that moved under his page.
+ended read them, before any change of his and with only rewrites taken since. From an approval
+on, a criterion changes through its record (`lem decisions criterion`). The record keeps the
+rewrite; the mark of the file that the wait's question shows, when it has one, moves to the
+rewritten text, so that his yes to it is not refused as a text that moved under his page.
 """
 
 from typing import TYPE_CHECKING

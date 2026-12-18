@@ -1,12 +1,11 @@
 """A moved ask the Inbox has not taken, and a move that the Inbox read otherwise than Lem
-(`moved.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, case a of
-question 1 of the plan talk).
+(`moved.py`).
 
-A moved ask the Inbox has not taken is withdrawn unsent when the owner is back at the Mac, or when
-no question it carries still waits in the session: its questions never left the session. Its
-withdrawal is held for its receipt, and it is sent again with its key (`moved.held_back`), so that
-a send whose receipt was lost, whose message reached his Inbox all the same, gets the receipt
-that puts the withdrawal due, and no question of it stays open there. That receipt moves
+A moved ask the Inbox has not taken is withdrawn unsent when the owner is back at the Mac, or
+when no question it carries still waits in the session: its questions never left the session.
+Its withdrawal is held for its receipt, and it is sent again with its key (`moved.held_back`),
+so that a send whose receipt was lost, whose message reached his Inbox all the same, gets the
+receipt that puts the withdrawal due, and no question of it stays open there. That receipt moves
 nothing (`moved.took_effect`): the questions it carried wait in the session alone, and a later
 move may carry them again.
 """

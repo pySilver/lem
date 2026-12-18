@@ -1,13 +1,12 @@
-"""The hold of the stop after review rounds that keep leaving a must-fix
-(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 2), in the form of
+"""The hold of the stop after review rounds that keep leaving a must-fix, in the form of
 `repair_limit.py`: a `Blocked` hold whose `why` names the round and the run, and whose `fix`
 names the owner's three answers. The task's status stays as it is.
 
 The hold is the stop's display for the board, `lem waiting` and the Inbox, and it refuses every
 move of the task but a drop (`model/task/table.py`). The stop itself is `review_run.stop`'s: a
 hold that something cleared does not take the task past the owner, since `phases` names the stop
-from the rule, and `lem land stop` puts the hold back. `lem land read` puts it in the
-same write as the round that makes the stop (`app/landing/review_changes.py`).
+from the rule, and `lem land stop` puts the hold back. `lem land read` puts it in the same write
+as the round that makes the stop (`app/landing/review_changes.py`).
 
 A hold of the stop's round is one whose `why` opens with "the review stopped the task at round
 N," (`current`); a later write of the hold for that round keeps that opening.
@@ -82,13 +81,10 @@ def blocked(record: Record, now: Moment) -> Record:
 
 
 def stopped(record: Record, *, out: bool = False) -> Due | None:
-    """The stop's step, before the rows of a landing (after the repair limit, `ahead`, and on an
-    open request after the forge's own answer, `phases.pending`), and of a task that a move
-    took out of its landing (`out`, `phases.settled`): the wait for the owner while
-    the stop's hold is on the task, the wait on another hold that comes first (`other_hold`),
-    else `lem land stop`, which puts it back. While the rule does not stop the task, a new
-    round when the owner answered the stop after the proposal of an open request with no hold,
-    but never for a task out of its landing; else None."""
+    """Give the review stop after the repair limit or an open request's forge answer. A move out of
+    landing cannot clear the stop. Only an unheld open request answered after proposal needs a
+    new round here.
+    """
     landing = record.landing or Landing()
     found = review_run.stop(landing)
     task = record.task

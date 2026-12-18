@@ -1,10 +1,9 @@
-"""What the code check's line asks of the cards (criterion 9 of
-`docs/plans/2026-12-09-lem-proposes-the-split.md`, and its ladder's decisions 21 and 25).
+"""What the code check's line asks of the cards.
 
-When no grilling read the text the page shows (`code_grilled.py`), Lem writes the line itself:
-a line of the session's is refused, "Reachable as written" too, and so is an obstacle card,
-which no line names. While the grilling read it, the ask needs the session's line; each pair it
-names is a place of the grilling and a criterion that an obstacle there touches, and has its own
+When no grilling read the text the page shows (`code_grilled.py`), Lem writes the line itself: a
+line of the session's is refused, "Reachable as written" too, and so is an obstacle card, which
+no line names. While the grilling read it, the ask needs the session's line; each pair it names
+is a place of the grilling and a criterion that an obstacle there touches, and has its own
 obstacle card, so two obstacles at one place that stop two criteria need two cards; an obstacle
 card for a pair the line does not name is refused, and "Reachable as written" takes none. Each
 refusal comes before anything is written.

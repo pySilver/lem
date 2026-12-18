@@ -1,10 +1,10 @@
-"""An ask as the task's record keeps it: made from its parts before its send, and given the
-Inbox's receipt after it (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
+"""An ask as the task's record keeps it: made from its parts before its send, and given the Inbox's
+receipt after it.
 
-An ask's id is `qN-MOMENT`, its number among the task's asks and the moment it was written, so
-a task of the same name that comes later never shares an id, and the idempotency key
-`lem-SLUG-ID` of one ask is never another's: the Inbox refuses a key it took for another body.
-The Inbox's key of each question comes with the receipt, one for each block in its order.
+An ask's id is `qN-MOMENT`, its number among the task's asks and the moment it was written, so a
+task of the same name that comes later never shares an id, and the idempotency key `lem-SLUG-ID`
+of one ask is never another's: the Inbox refuses a key it took for another body. The Inbox's key
+of each question comes with the receipt, one for each block in its order.
 """
 
 from typing import TYPE_CHECKING

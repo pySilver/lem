@@ -1,16 +1,15 @@
-"""When a task first went alone, at any time of its life: the line of the pull request's head
-"It ran without the owner from ..." reads it (`app/landing/pr_head.py`;
-`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criteria 3, 6 and 8), for a task that
-did not run without him from its start (`way.from_start`), which has the line "Autonomous: ..."
-in its place (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2).
+"""When a task first went alone, at any time of its life: the line of the pull request's head "It
+ran without the owner from ..." reads it (`app/landing/pr_head.py`), for a task that did not run
+without him from its start (`way.from_start`), which has the line "Autonomous: ..." in its
+place.
 
 A task goes alone by its key, by his "go alone" or "busy" of Lem 0.4.26, or as a night's task,
 and a "with me" or a "back" of that release brought it back to him; each going alone leaves a
 fact on record that nothing clears: the owner's merge mark it wrote (by the owner, "who merges
 the task", why "go alone" or "busy since ...", `merge_mark.py`), each option Lem 0.4.26 took for
-him because the task went alone (by Lem, why "the task goes alone", `PICKED`), and the task's own
-word while it still stands (`mode_since`, or the open of a night's task). The earliest of them
-is the moment the task first went alone; a task with none of them never did.
+him because the task went alone (by Lem, why "the task goes alone", `PICKED`), and the task's
+own word while it still stands (`mode_since`, or the open of a night's task). The earliest of
+them is the moment the task first went alone; a task with none of them never did.
 """
 
 from typing import TYPE_CHECKING

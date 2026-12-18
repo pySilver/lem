@@ -16,8 +16,7 @@ if TYPE_CHECKING:
 
     from lem.records.base import Moment
 
-# The time between two tries, and from the oldest 429 to the first: the owner's criterion 3
-# (2026-12-11).
+# The time between tries and from the oldest 429 to the first try.
 EVERY_MINUTES = 15
 EVERY = timedelta(minutes=EVERY_MINUTES)
 # The line a try sends as mail, in the form of Lem's other wake lines.

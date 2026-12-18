@@ -1,17 +1,15 @@
 """A decision taken without the owner, or by him, as `lem decisions log` writes it
 (`decisions.cmd_log` on `main`).
 
-`--why` holds the gate's cite, `--said` what the personas answered; `--option` is each option the
-decision had, `--vote` each persona's answer, one for each model family, and `--level` what each
-level that ran answered. `owner` is a word of the owner's: his help on a breaker (`--breaker N`,
-which settles it, with his own words in `--words`), or a word nobody asked for; `lem` one that
-Lem took before the task had a lead, or one the session took in a task that runs without the
-owner. A decision in the owner's name keeps the proof of his word the command checked (`proof`,
-`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3), which the pull
-request's list of decisions shows beside the option. A decision of the experts keeps each
-expert's answer with
-its model family, as the experts' record of `--experts FOLDER` holds them: when every answer
-picked one option, it is the option taken.
+`--why` holds the gate's cite, `--said` what the personas answered; `--option` is each option
+the decision had, `--vote` each persona's answer, one for each model family, and `--level` what
+each level that ran answered. `owner` is a word of the owner's: his help on a breaker
+(`--breaker N`, which settles it, with his own words in `--words`), or a word nobody asked for;
+`lem` one that Lem took before the task had a lead, or one the session took in a task that runs
+without the owner. A decision in the owner's name keeps the proof of his word the command
+checked, which the pull request's list of decisions shows beside the option. A decision of the
+experts keeps each expert's answer with its model family, as the experts' record of `--experts
+FOLDER` holds them: when every answer picked one option, it is the option taken.
 """
 
 from typing import TYPE_CHECKING

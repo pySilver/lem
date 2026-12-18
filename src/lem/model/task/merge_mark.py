@@ -1,14 +1,13 @@
 """The owner's merge mark where a task runs without him: the decision of `/lem hold-merge` ("who
 merges the task": "the owner", by the owner, `model/decisions/marks.py`). His "go alone" and his
-"busy" of Lem 0.4.26 wrote it in the same record write as the word
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, decision 4), and those marks stay.
-`lem land propose` writes it, why `autonomous`, for each task that runs without him and has none,
-in the write of its push (`autonomous`): a task the key `--auto` opened and a night's task, whose
-open writes none (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2).
+"busy" of Lem 0.4.26 wrote it in the same record write as the word, and those marks stay. `lem
+land propose` writes it, why `autonomous`, for each task that runs without him and has none, in
+the write of its push (`autonomous`): a task the key `--auto` opened and a night's task, whose
+open writes none.
 
-The mark is written only when the task has none: no word moves the moment of a mark
-already there, which a merge approval of his checks (`merge_approval.stands`). Nothing clears it,
-so a task that went alone at any time stays his to merge (criterion 3).
+The mark is written only when the task has none: no word moves the moment of a mark already
+there, which a merge approval of his checks (`merge_approval.stands`). Nothing clears it, so a
+task that went alone at any time stays his to merge.
 """
 
 from typing import TYPE_CHECKING

@@ -1,9 +1,9 @@
-"""The spans of a task's time card: the start and the end of each, as `Task.spans` and the
-journal keep them (`project.start_form` and `TASK_JOB` on `main`).
+"""The spans of a task's time card: the start and the end of each, as `Task.spans` and the journal
+keep them (`project.start_form` and `TASK_JOB` on `main`).
 
-Each stage marks its start and its end as they happen, so that the time card has exact moments
-(the owner's pick of 2026-11-17). A span is told apart by its name, and a task of the plan and a
-builder's job by their job too, since two builders may run at one time.
+Each stage marks its start and its end as they happen, so that the time card has exact moments.
+A span is told apart by its name, and a task of the plan and a builder's job by their job too,
+since two builders may run at one time.
 """
 
 import re

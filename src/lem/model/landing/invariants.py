@@ -19,7 +19,7 @@ from lem.kernel.errors import Refusal
 if TYPE_CHECKING:
     from lem.model.landing.world import Rules
 
-# The statuses that end a task (the design's part 3).
+# The statuses that end a task.
 ENDED = frozenset(("landed", "answered", "dropped"))
 # The landing's steps that may still run on a task that ended (H 6).
 AFTER_END = frozenset(("merged", "clean"))

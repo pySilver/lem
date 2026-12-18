@@ -1,11 +1,9 @@
 """Whether the new proposal of the board server's run at the front of the merge line keeps the
-authority of the run (`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3,
-"The proposal is judged before the page and the push"; decision 18): the node "Same criteria,
-proof, authority and reasons" of the plan's chart, where it acts.
+authority of the run.
 
-The run takes `propose.decide` after its checks and stops unless the proposal keeps the authority
-that holds the task's place in the line (`front_authority.of`): for the owner, the proposal carries
-his approval (`Proposal.approval`) and its judgment says that his merge stands
+The run takes `propose.decide` after its checks and stops unless the proposal keeps the
+authority that holds the task's place in the line (`front_authority.of`): for the owner, the
+proposal carries his approval (`Proposal.approval`) and its judgment says that his merge stands
 (`Proposed.owner_merge`, none where his answer at the stop after review rounds granted it anew);
 for the merge agent, the proposal carries its read with the verdict merge (`Proposal.read`,
 `Proposed.merge_review`) and the merge goes to the merge agent (`Proposed.who_acts`). With

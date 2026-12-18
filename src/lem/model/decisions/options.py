@@ -1,17 +1,16 @@
 """The options of a breaker's document and the one it recommends, as the owner's question names
-them (criteria 13 and 14 of `docs/plans/2026-12-07-explainer-at-each-approval.md`).
+them.
 
 `templates/breaker.md` writes each option as `A: LABEL`: a column head of the table of the part
 "The options", and a bold label of the list under it, which may be shorter (`**B: Keep it as a
-measure**` under the head `B: Keep it as a measure that never fails`, safety stop 20 of
-flaky-checks-fixed-not-rerun). The heads of the table are the labels; a part with no such head
-takes the bold labels of its list. The part "The recommendation" names its option in bold, `**A:
-LABEL.**`, and its reason after it on the same line; the option it names is found by its letter,
-so the question's `Recommended:` line is the label exactly as its choice writes it. The Inbox cuts
-a choice's label at its first dash (`model/asks/choices.py:choice_of`), so a label that holds one
-is the words before it: `A: Keep the test — report its time` is the option `A: Keep the test`. A
-recommendation whose letter names no option is none: no card names a recommendation that the
-document does not hold.
+measure**` under the head `B: Keep it as a measure that never fails`). The heads of the table
+are the labels; a part with no such head takes the bold labels of its list. The part "The
+recommendation" names its option in bold, `**A: LABEL.**`, and its reason after it on the same
+line; the option it names is found by its letter, so the question's `Recommended:` line is the
+label exactly as its choice writes it. The Inbox cuts a choice's label at its first dash
+(`model/asks/choices.py:choice_of`), so a label that holds one is the words before it: `A: Keep
+the test — report its time` is the option `A: Keep the test`. A recommendation whose letter
+names no option is none: no card names a recommendation that the document does not hold.
 """
 
 import re

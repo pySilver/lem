@@ -1,20 +1,18 @@
-"""The owner's No on a criterion that his help on a breaker changed (`change_ask.py`; criterion 9
-of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): the write that records his
-No records the change back in the same write, a change of the same criterion from its text after
-to its text before, with the same decision, and Lem's question of what the criterion should say
-instead, in the place of the change's ask (`change_follow.py`). Whatever the answer's source (a
-line typed in the session, a page, the Inbox), it passes the one write of an answer
-(`app/asks/taking.py`).
+"""The owner's No on a criterion that his help on a breaker changed (`change_ask.py`): the write
+that records his No records the change back in the same write, a change of the same criterion
+from its text after to its text before, with the same decision, and Lem's question of what the
+criterion should say instead, in the place of the change's ask (`change_follow.py`). Every
+answer passes through `app/asks/taking.py`.
 
 The change back names the criterion by its number as the criteria stand at his answer
 (`model/decisions/asked_change.py`): a later change that added or removed a criterion before it
-moves it, and while his Yes or No waits no other change of that criterion is recorded. His answer
-is recorded whatever happens; when the criteria were approved again after the change, the change
-is of criteria that no longer stand, and nothing is written back.
+moves it, and while his Yes or No waits no other change of that criterion is recorded. His
+answer is recorded whatever happens; when the criteria were approved again after the change, the
+change is of criteria that no longer stand, and nothing is written back.
 
 The pull request shows a change and the change back as no change (`app/landing/pr_changes.py`),
-which `change_answer.backs_of` finds by the record this write makes: its reason (`back_why`) names
-his ask, and its moment is his No's.
+which `change_answer.backs_of` finds by the record this write makes: its reason (`back_why`)
+names his ask, and its moment is his No's.
 """
 
 from types import MappingProxyType

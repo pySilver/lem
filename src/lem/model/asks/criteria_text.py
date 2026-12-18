@@ -1,13 +1,12 @@
-"""The criteria's ask (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria
-answer"): its question, the copy of the criteria it attaches, its kind, its wait, and the
-withdrawal of an older one. Its Markdown, the decision first, is `criteria_page.py`'s. Its
+"""The criteria's ask: its question, the copy of the criteria it attaches, its kind, its wait, and
+the withdrawal of an older one. Its Markdown, the decision first, is `criteria_page.py`'s. Its
 question carries no `Recommended:` line: the yes is his to give, and Lem guesses none for him.
 
 The ask is bound to the criteria's wait that stands, by the id of its question, with the mark of
 the bytes it shows. Its kind comes from the criteria's `Size:` line: a line for the fast track's
-one criterion, a page for the standard track's set. An older criteria's ask that still waits when
-the criteria are asked again is withdrawn: its question no longer applies, and the newer ask
-follows in the same thread.
+one criterion, a page for the standard track's set. An older criteria's ask that still waits
+when the criteria are asked again is withdrawn: its question no longer applies, and the newer
+ask follows in the same thread.
 """
 
 from typing import TYPE_CHECKING

@@ -1,13 +1,12 @@
 """What started an open task's new round, past GitHub's conflict and the owner's careful word,
 which `begin.line_of` names first: the line of the round's move to `landing`.
 
-The causes come in the order of the approved chart
-(`docs/plans/2026-12-07-new-round-line-names-its-cause.md`, "How it works"): a new commit on the
-tip, the one the gap's builder made while its span is open or any other; a run of the checks that
-holds no more on the same tip, its criteria's tests before its definitions, though `checks.holds`
-tests the definitions first; a later run of the criteria's tests that waits for the short read of
-what it printed (`review.renewal`); and last a base that moved. Each is read from the record and
-the world the start gathered, and no key is added to a record for it.
+The causes come in the order of the approved chart: a new commit on the tip, the one the gap's
+builder made while its span is open or any other; a run of the checks that holds no more on the
+same tip, its criteria's tests before its definitions, though `checks.holds` tests the
+definitions first; a later run of the criteria's tests that waits for the short read of what it
+printed (`review.renewal`); and last a base that moved. Each is read from the record and the
+world the start gathered, and no key is added to a record for it.
 """
 
 from typing import TYPE_CHECKING

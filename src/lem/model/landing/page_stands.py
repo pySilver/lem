@@ -1,41 +1,12 @@
-"""Whether the merge page of the tip proposed before stands for the tip now, so that a clean
-rebase moves the pull request with its old page and picture and no builder
-(`docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`, task 1, criteria 1, 3 and 4).
+"""A clean rebase can keep a merge page and picture. `Fresh` gives the first reason it cannot.
+Check that the old page and picture read and git's clean merge gives this tree. Compare diff
+stats too, since the base can take a commit whole. Even a silent later review changes the
+builder's inputs.
 
-The step `explainer` gathers the facts (`Facts`) and asks `stands` before it names a builder. A
-page stands only when each of these holds, and the first that does not is the cause of a new page
-(`Fresh`), which the pull request names:
-
-- `no-page`: another tip was proposed, its page is made for it, and its picture reads;
-- `tree`: git merges that tip onto origin's base now with no conflict, into exactly the tree of
-  the tip now;
-- `files`: git's `diff_stat` of the old tip from the base its checks ran on is that of the tip now
-  from the base the checks ran on now, since the page's fold of the files is read from that diff,
-  and an exact tree does not show a commit of the change that the base took whole;
-- `review`: no review attempt came after the page was made, answered or silent, since the newest
-  attempt is a builder's input that the lines do not hold: `app/landing/explainer_inputs.owed`
-  gives the builder that attempt's review when it answered, and the line that no review gave a
-  usable answer when it was silent;
-- `no-lines`: Lem kept the lines the old page was made from: the copy `explainer/OLDTIP/lines.md`
-  that `lem land explainer --made` writes, trusted only when its first line (`first_line`) names
-  the page record's tip and round; for a page of Lem 0.4.31, which keeps no copy, the drafts'
-  lines file of the old tip, only when it was not written after the page, since a later round on
-  the same tip writes that file again;
-- `lines`: those lines are word for word the lines Lem gives a page builder now; the cause names
-  the heading of the first part that differs (the verdict, the checks line, a criterion's proof, a
-  decision taken for the owner, one he took, what keeps the pull request from green), or None
-  when only the title differs;
-- `notes`: the notes the old page was made from read as `notes.md` now reads to a person
-  (`page_seen.flat`); a page of Lem 0.4.31 kept no notes, and its notes are not compared;
-- `look`: neither the old page nor a page of the tip now opens with a look of the owner, since a
-  second look opens with what changed since that look, and a copied page does not (the ruling "A
-  page with no code", 2026-12-08); but the board server's run at the front of the merge line,
-  whose proof of the same change holds and whose new proposal keeps the owner's approval or the
-  merge agent's clearance, asks the owner no second question, so no second look opens there
-  (`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 3).
-
-The rule reads no git and no file. It finds the parts of the lines by their `## ` headings, as
-`app/landing/explainer_given.py` writes them, since the model imports no module of `app`.
+Match saved lines by tip and round, then text by heading. Trust an older draft only if no later
+write replaced it. Compare saved notes as a person reads them (`page_seen.flat`). A second look
+needs a new page to show what changed. The front run that keeps the same authority asks no
+second question.
 """
 
 import re
@@ -76,19 +47,10 @@ class Diff(Protocol):
 
 
 class Facts(Frozen, frozen=True, kw_only=True):
-    """What the step `explainer` gathers: the tip proposed before (None when none was), its
-    page record and whether its picture reads; whether git's merge of that tip onto origin's
-    base now is clean and is the tree of the tip now (`onto`); the landing's reviews; the lines
-    Lem gives a page builder now (`explainer_given.text_of`); the text of the kept copy of the
-    lines the old page was made from, its first line (`first_line`) and then those lines, or
-    None; for a page of Lem 0.4.31, the drafts' lines file of the old tip and its modification
-    time (None when there is none); the notes the old page was made from and `notes.md` now
-    (None where there is none); git's `diff_stat` of the old tip from its base and of the tip now
-    from the base now (None when git gave none); the owner's look a page of the tip now would
-    open with (None on a first look); and whether the board server's run at the front of the
-    merge line asks, whose proof of the same change holds and whose new proposal was judged to
-    keep the owner's approval or the merge agent's clearance (`carries`), so that no second
-    question goes to the owner."""
+    """The previous page, git's merge and diff stats, and the inputs the builder would see now.
+    `carries` lets the server keep a page at the front when the change and authority stand,
+    since the owner gets no second question.
+    """
 
     proposed: str | None
     page: Page | None

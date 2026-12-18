@@ -1,14 +1,11 @@
-"""His words taken from an Inbox reply one question at a time, with `lem ask took --typed
---reply`: the reply is handled only once no other question of the ask still holds words of it
-that no take read, whether that question waits, was answered or was withdrawn
-(`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 4;
-`docs/plans/2026-12-04-answered-reply-clears.md`, question 1 of the plan talk). A session that
-stops between two typed takes of one reply leaves the reply unhandled, so `lem ask show` still
-lists it.
+"""His words taken from an Inbox reply one question at a time, with `lem ask took --typed --reply`:
+the reply is handled only once no other question of the ask still holds words of it that no take
+read, whether that question waits, was answered or was withdrawn. A session that stops between
+two typed takes of one reply leaves the reply unhandled, so `lem ask show` still lists it.
 
 His words for a question answered or withdrawn before record nothing; the take keeps the reply
-on that question as read, so no later read gives them again, but only when the Inbox's record
-of that question holds his words from that reply (`carried`): a reply named by mistake marks
+on that question as read, so no later read gives them again, but only when the Inbox's record of
+that question holds his words from that reply (`carried`): a reply named by mistake marks
 nothing and is handled by nothing.
 """
 
@@ -26,9 +23,10 @@ type Replied = tuple[str | None, tuple[int, ...]]
 
 
 def read_first(ask: Ask, number: str) -> bool:
-    """Whether a take of his words for the question `number` of `ask` reads the Inbox's
-    record of the ask first: when the ask has another question, whatever its state, or that
-    question no longer waits (decision 4 of the task)."""
+    """Whether a take of his words for the question `number` of `ask` reads the Inbox's record of
+    the ask first: when the ask has another question, whatever its state, or that question no
+    longer waits.
+    """
     return any(
         str(one.number) != number or one.state != answering.OPEN
         for one in ask.questions

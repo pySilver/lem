@@ -1,15 +1,13 @@
-"""An answer to the criteria named by the question it answers (`--question ID` of `lem criteria
-approve` and `change --typed`; `docs/plans/2026-12-04-questions-on-plannotator.md`, "The
-criteria answer").
+"""An answer to the criteria named by the question it answers.
 
 His answer counts only for the question of the wait that stands: the recorded `criterion`
 question of the wait, or the one its hold names before any is recorded (`model/asks/waits.py`).
 A new wait has a new question id, so an answer to an older one records nothing: a Yes to a
-question answered Yes before repeats its receipt, and names the approval that ended its wait only
-when the record names it exactly (`Waited.ended_by` of the wait that began when that question was
-asked, which the first wait of an interview does not set); any other answer to an older question
-is refused with the answer on record and where it came from, and the session says in the thread
-that he answered an older text.
+question answered Yes before repeats its receipt, and names the approval that ended its wait
+only when the record names it exactly (`Waited.ended_by` of the wait that began when that
+question was asked, which the first wait of an interview does not set); any other answer to an
+older question is refused with the answer on record and where it came from, and the session says
+in the thread that he answered an older text.
 """
 
 from types import MappingProxyType

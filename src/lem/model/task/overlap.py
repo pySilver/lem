@@ -1,20 +1,17 @@
-"""Which other tasks `lem task overlaps` reads, and which of their paths meet the PATHs of the call
-(`docs/plans/2026-11-29-builder-told-of-other-tasks.md`, task 1).
+"""Which other tasks `lem task overlaps` reads, and which of their paths meet the PATHs of the
+call.
 
-A PATH may be written as Git names it, with `./` before it, or as an absolute path under the
-worktree the call runs in; `git_form` turns each into the path from the worktree's top before the
-match, and refuses the whole call for one that leaves the worktree. A relative PATH counts from the
-top, whatever folder the call runs in, as Git names a path: a `./` from a subfolder would make one
-PATH name two files by where the call runs. `./` and empty steps go, `..` steps fold, a final `/`
-stays, and the top itself (`.`, `./`) is a folder that every path lies under.
+Match from the worktree's top even for `./` so the current folder never changes the answer.
+`git_form` takes absolute paths too, folds `..`, keeps the final slash and refuses the call if
+any path leaves the tree.
 
 A path meets a PATH when it is that PATH or lies under it, as Git's pathspec reads it: under a
 PATH that ends in `/`, and under one with no final slash only past a `/`, so `shop/export` meets
 neither `shop/export.py` nor `shop/exports/x.py`. No disk and no index is read.
 
-The tasks read are the other ones that did not end and have a branch, but the feature the task is
-a part of. A queued or shaping task whose branch does not read has no branch yet (`uncut`): its
-open named the branch, and no worktree made it.
+The tasks read are the other ones that did not end and have a branch, but the feature the task
+is a part of. A queued or shaping task whose branch does not read has no branch yet (`uncut`):
+its open named the branch, and no worktree made it.
 """
 
 from functools import partial, reduce

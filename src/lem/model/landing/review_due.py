@@ -23,8 +23,7 @@ if TYPE_CHECKING:
     from lem.records.landing.start import Resolution
     from lem.records.record import Record
 
-# A plan of more tasks than this is large: it gets a round at the least. The three-touches
-# plan's own line (2026-11-15), not a measurement.
+# A plan of more tasks than this is large: it gets a round at the least. An unmeasured estimate.
 LARGE_AFTER = 3
 # The rounds of review a change gets; what the last of them leaves open goes to the owner
 # (`stages/land.md`, step 5).
@@ -62,16 +61,10 @@ def rounds(landing: Landing) -> tuple[Reviewed, ...]:
 
 
 def since(landing: Landing, stop: Moment | None = None) -> Moment | None:
-    """The one mark after which the limits of `ROUNDS` and `SILENT_REVIEWS` count again: the
-    newest of the task's gap round, so that the fix of a gap the merge agent named gets a review
-    of its own (`model/landing/merge_gap.py`), the owner's "repair once more" answers at the stop
-    after review rounds that keep leaving a must-fix, so that the fix he asked for gets one more
-    round (`model/landing/stop_answer.py`), his repairs at the merge call that did not end with
-    no commit, so that his repair gets its round whatever rounds came before
-    (`model/landing/owner_repair.py`), and the newest stop of the server's run of the front for a
-    changed tree or a red run (`stop`, the moment of its line in the task's journal,
-    `front_stop.since`), so that the changed change gets a review of its own also after two
-    rounds. None when there is none."""
+    """Count round and silence limits anew after the latest gap round, repair answer, merge repair
+    that did not end without a commit, or front stop for a changed tree or red run. Each needs
+    its own review even after two rounds. None without such a mark.
+    """
     gap = landing.gap_round
     marks = [answer.at for answer in landing.answers if answer.answer == "repair"]
     marks.extend(owner_repair.marks(landing))
@@ -117,14 +110,10 @@ def silent_run(landing: Landing, stop: Moment | None = None) -> int:
 
 
 def resolution_due(landing: Landing, world: World) -> Resolution | None:
-    """A builder's resolution of a conflict, or Lem's rebuild of its built files, whose one
-    read is due: made on this very tip, not read yet, after the newest answered review read
-    the tip before the rebase, or covered it at its proposal (a clean rebase carried it there,
-    `carry.covers_before`), left no must-fix and judged the bar (`land.cmd_base` and
-    `land.due_of` on `main`). A commit after it, a must-fix the review left, or a review of the
-    release before, which did not judge the bar (`model/landing/bar.py`), makes the change one
-    the rules of a change review whole: a read of the resolution alone carries the list of the
-    lowered bars of a review that made one."""
+    """Read just an unread resolution or rebuild at this tip when the review covered the tip
+    before, judged the bar and left no must-fix. Otherwise review the change as a whole since a
+    resolution read needs the earlier list of lowered bars.
+    """
     found = landing.resolution
     if found is None or found.read is not None or found.after != world.tip:
         return None

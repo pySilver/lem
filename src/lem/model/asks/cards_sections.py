@@ -1,11 +1,11 @@
-"""The two parts of the session's cards file that are no card (criteria 9 and 10 of
-`docs/plans/2026-12-09-lem-proposes-the-split.md`): the code check's one line, a line that opens
-with `Code check:` (`code_check.py`), and the section "Left out / taken as given", from its
-heading `## Left out / taken as given` to the next heading or the file's end, one item to a line
-with its reason in a few words. Each is taken out of the file wherever it stands, outside a code
-block, before the cards are read; a file with two code check lines or two such sections is
-refused. The section is the session's text: Lem shows it as written and checks nothing of it,
-since which decisions count as taken without a question is the session's judgment.
+"""The two parts of the session's cards file that are no card: the code check's one line, a line
+that opens with `Code check:` (`code_check.py`), and the section "Left out / taken as given",
+from its heading `## Left out / taken as given` to the next heading or the file's end, one item
+to a line with its reason in a few words. Each is taken out of the file wherever it stands,
+outside a code block, before the cards are read; a file with two code check lines or two such
+sections is refused. The section is the session's text: Lem shows it as written and checks
+nothing of it, since which decisions count as taken without a question is the session's
+judgment.
 """
 
 import re

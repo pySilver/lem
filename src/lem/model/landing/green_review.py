@@ -1,23 +1,11 @@
-"""The reasons of green that the review gives (`main:land.not_green`), each with its key: no
-answer to the review now due, the must-fix of the newest answered review, and whether that
-review covers the change as it is now.
+"""Give each cause its own key. The record shows `unreviewed` when no answer covers the round or
+the last two attempts were silent. `must-fix` names the review that left it. Its words may sit
+under coverage or name the items the owner chose to file (`stop_merged.words`), but its key
+stays.
 
-A key says the cause, the same for a reader with the world and for one with none; what a reader
-with no world cannot know gives no key there:
-
-- `unreviewed`: no answer covers the round now due: none answered, or the last two attempts
-  were silent. The record alone shows it.
-- `must-fix`: the newest answered review left one; the review that left it (`identity`), since
-  the key names the review, not each must-fix it keeps (`Reviewed.must`): the same review is the
-  same must-fix, and a later one that leaves a must-fix leaves a new one. When the coverage's
-  reason names it, its key goes with no words of its own. When the owner chose to merge with
-  them filed at the stop after review rounds that keep leaving a must-fix, its words name his
-  choice and each item (`stop_merged.words`), and its key stays the same.
-- `uncovered`: the newest answered review does not cover the change now, one key for each
-  cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
-  gets at the least), the first with the reason's words. With no world the coverage is unknown,
-  and no key says it: a reader with no look takes the proposal's keys of it
-  (`merge_approval_keys.stood_in`).
+For `uncovered` keep `stale` for later changes and `floor` for too little review, with the words
+on the first. Without a world take coverage keys from the proposal
+(`merge_approval_keys.stood_in`) since the record alone cannot judge them.
 """
 
 from typing import TYPE_CHECKING

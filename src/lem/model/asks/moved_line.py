@@ -1,6 +1,5 @@
 """What the session says of a move of its talk's questions to the owner's Inbox, and what it may no
-longer ask (`moved.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 4,
-criteria 4 and 6).
+longer ask (`moved.py`).
 
 After the receipt of a moved ask, each question it carries has one place, the Inbox: the session
 says one line with the thread's link and that the owner may type his answer there too, whether

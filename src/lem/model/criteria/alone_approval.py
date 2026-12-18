@@ -1,8 +1,6 @@
 """An approval of a task's criteria without the owner in a task that runs without him off the
-night's path: one the key `--auto` opened, or one that went alone by his word on Lem 0.4.26
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 2 and task 2;
-`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5, questions 2 and 6 of
-its plan talk). A night's task keeps its own rule (`approvers.by_night`).
+night's path: one the key `--auto` opened, or one that went alone by his word on Lem 0.4.26. A
+night's task keeps its own rule (`approvers.by_night`).
 
 Such a task takes the night's path to its criteria: the personas read them on either track and
 never skip, the ladder settles each criterion they flag, and `--alone` approves them. Nothing
@@ -11,9 +9,8 @@ them before. What still refuses: a task that runs with the owner; an approval on
 wait after it, since nothing waits then, unless the fast track approved without him grew into a
 full change (`grown`, `approvers.grew`; `stages/new.md`, "The fast track", step 3), which takes
 that track's approval as in a night's task; and criteria that the newest ended read of the
-personas did not read, by the read's digest (`PersonaRead.digest`, as `clear.clear` checks it for
-`--read`; decision 3 of the task). The fast track's approval in his name (`--small`) is refused in
-such a task, since he is away from it (`in_his_name`).
+personas did not read, by the read's digest. The fast track's approval in his name (`--small`)
+is refused in such a task, since he is away from it (`in_his_name`).
 """
 
 from typing import TYPE_CHECKING

@@ -1,17 +1,16 @@
 """The owner's change of the criteria that wait for his yes, on the standard track
 (`criteria.cmd_typed`, `cmd_change`, `cmd_unchanged` and `waits_for_change` on `main`).
 
-His change is never his yes: his No comes first, typed in the task's session or on the board, and
-the first answer counts. The change keeps the text he answered and asks his yes again under a new
-question, also when it changes only the load part; a No whose note changes no criterion (a
-direction, a question) asks again of the same text. A change that moves only a part's heading
-or its mark is a change too: the owner's order of parts in his words becomes a heading's mark
-`(after SLUG)`, which reaches his yes only as a change
-(`docs/plans/2026-12-12-split-names-what-each-part-needs.md`, criterion 8); `headings` gives
-each heading that moved, for the change's page. A new text takes back a skip of the
-personas' read (`skip.taken_back`), so its read runs unless the session skips it again; a No with
-no new text keeps it. Once the standard track has an approval, a
-criterion changes through its record instead (`lem decisions criterion`).
+His change is never his yes: his No comes first, typed in the task's session or on the board,
+and the first answer counts. The change keeps the text he answered and asks his yes again under
+a new question, also when it changes only the load part; a No whose note changes no criterion (a
+direction, a question) asks again of the same text. A change that moves only a part's heading or
+its mark is a change too: the owner's order of parts in his words becomes a heading's mark
+`(after SLUG)`, which reaches his yes only as a change; `headings` gives each heading that
+moved, for the change's page. A new text takes back a skip of the personas' read
+(`skip.taken_back`), so its read runs unless the session skips it again; a No with no new text
+keeps it. Once the standard track has an approval, a criterion changes through its record
+instead (`lem decisions criterion`).
 """
 
 from typing import TYPE_CHECKING

@@ -95,22 +95,10 @@ class PullSeen(Frozen, frozen=True, kw_only=True):
 
 
 class World(Frozen, frozen=True, kw_only=True):
-    """The facts of one moment: the task's branch and worktree (its tip and tree, clean, a
-    rebase or a merge in progress), origin's base, its tree and whether the tip holds it, and
-    for a tip that does not hold it whether git's merge of the tip onto it has a conflict
-    (`base_conflict`), origin's task branch and whether the tip holds it, the local branch and
-    whether origin's base holds it, the pull request on record, the open ones on the branch
-    while none is on record (`candidates`), the settings and the moment; the checked tip and
-    the commits after it that only add the items `file` named (`item_chain`); the newest
-    answered review's tip when git proves that the tip proposed before is that tip with only
-    the items Lem filed after it (`proposal_items_from`); the newest answered review's tip when
-    git proves that one commit after it, up to the checked tip of `item_chain` or the tip, only
-    trims the tests that review named out of reach (`trimmed_from`, `trim_carry.py`); for an
-    open pull request, the task that holds the front of the merge line (`front`,
-    `merge_front.py`, None when none does or the phase is another); and for a feature, its
-    parts and the open pull requests into its branch (None for a task that no part names); and
-    the landing's round in which the explainer page of the tip and its picture were made, None
-    when they are not (`explained`, `explainer_row.py`)."""
+    """The branch, worktree, base and forge at one moment so each rule judges the same change. Keep
+    git's proofs of what carried and which items Lem added. `explained` names the round that
+    made the page and picture for this tip, None without them.
+    """
 
     rules: Rules
     branch: str

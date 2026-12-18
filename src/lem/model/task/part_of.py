@@ -1,6 +1,5 @@
 """A part of a feature: a task whose `Task.part_of` names the feature, and whose base is the
-feature's branch until its landing records one (`docs/plans/2026-11-27-a-feature-in-parts.md`,
-section 3).
+feature's branch until its landing records one.
 
 A part is opened only beside a feature that is `queued` with its branch on origin, and that is
 no part itself; a part takes no ticket of its own, since the feature holds it. Once open, a part

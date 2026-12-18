@@ -1,14 +1,13 @@
 """The steps of the update of Lem to one release, from the facts of this Mac (`facts.py`): the rule
 of `lem update` and of the board's overlay, which shows the same plan and confirms it by its
-digest (`docs/plans/2026-12-13-board-offers-the-new-release-with-its-changelog.md`, task 2;
-criteria 4, 6 and 11).
+digest.
 
 The steps come in one order, each only for an install behind the target: `brew upgrade` of the
 app; then the steps of Lem's plugin in Claude Code (`claude_plan.py`); then Codex's
-(`codex_plan.py`). An install the update does not take is left, with why and, where there is one,
-the command that updates it by hand. With an app that is no Homebrew keg the update runs no step,
-and the plan gives the commands to run by hand: the app's first, with its path and the words that
-the app at that path stays first on the PATH until it is removed (`hooks/other.py`).
+(`codex_plan.py`). An install the update does not take is left, with why and, where there is
+one, the command that updates it by hand. With an app that is no Homebrew keg the update runs no
+step, and the plan gives the commands to run by hand: the app's first, with its path and the
+words that the app at that path stays first on the PATH until it is removed (`hooks/other.py`).
 """
 
 from typing import TYPE_CHECKING

@@ -1,11 +1,10 @@
-"""The questions of a moved ask that the criteria's wait answers (`moved.py`;
-`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, case e of question 1 of the
-plan talk).
+"""The questions of a moved ask that the criteria's wait answers (`moved.py`).
 
-A moved ask that carries the question of a criteria's ask is bound to the criteria's wait, as that
-ask is, so that the wait's answer, from any place, settles it; but it may carry questions of the
-interview beside it. Only its question that carries the criteria's goes by the criteria's rule,
-read with the kind of the criteria's ask it carries; the others wait for answers of their own.
+A moved ask that carries the question of a criteria's ask is bound to the criteria's wait, as
+that ask is, so that the wait's answer, from any place, settles it; but it may carry questions
+of the interview beside it. Only its question that carries the criteria's goes by the criteria's
+rule, read with the kind of the criteria's ask it carries; the others wait for answers of their
+own.
 """
 
 from typing import TYPE_CHECKING

@@ -1,5 +1,4 @@
-"""The versions of a task's mockup and the one the owner approved (task 4 of the plan
-`docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`).
+"""The versions of a task's mockup and the one the owner approved.
 
 A version is `mockup-N.html` at the top of the task's folder, N from 1. It is no explainer page:
 `explainers.KINDS` stays as it is, since the release before parses only those kinds. His "it is

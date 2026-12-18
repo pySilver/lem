@@ -1,10 +1,10 @@
 """The owner's late answers: an Inbox reply of his that answers a question already answered or
-withdrawn (`docs/plans/2026-12-04-answered-reply-clears.md`, criteria 1 to 3).
+withdrawn.
 
 A late answer records nothing, and the first answer stays. A take says it once: the question
-keeps the reply as read (`Question.late`), one mark for each question, never for the whole reply,
-since one reply can carry words for a question answered before and for one that waits. A later
-read of the thread gives neither a pick nor a fault for a reply so kept.
+keeps the reply as read (`Question.late`), one mark for each question, never for the whole
+reply, since one reply can carry words for a question answered before and for one that waits. A
+later read of the thread gives neither a pick nor a fault for a reply so kept.
 """
 
 from typing import TYPE_CHECKING

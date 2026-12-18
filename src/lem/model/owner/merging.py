@@ -1,30 +1,11 @@
-"""Who the merge of an open pull request waits for
-(`board_model.merge_wait` on `main`): only the owner's is a row of what waits for him.
+"""Who an open merge waits for. Only `owner` gives the owner a row. Use `reads` until a settled
+read counts for the proposed tip and fetched base (`kept_read.kept`). `merges` gives the server
+a cleared, standing or queued merge. `front` waits behind another holder.
 
-`reads`: the merge agent, while no settled read counts for the proposed tip on origin's base as
-last fetched (`counted`: none covers it, and none is kept there because the merge is the owner's
-or its gap the session's, `kept_read.kept`), and after Lem refused a merge because the base
-moved and no read of that tip answered it. `merges`: the board's server, on a read whose verdict
-is `merge` for a request the merge agent may merge, while the owner's merge stands, or while a
-merge call is queued on the forge. `relands`: the task's session, once the owner's careful word
-came after a proposal made without it and no merge call is queued on the forge, after GitHub
-refused the merge agent's merge of the tip for a conflict (`model/landing/conflict_kept.py`),
-once a read of the tip said that the moved base needs another round, while the owner's merge
-stands on a moved base, or the merge agent's read that says merge holds the task's place in the
-merge line on a moved base (`front_authority.py`), or while a read names a
-gap a builder closes, or that builder works, in a careful change, when nothing but its call
-makes the owner merge (`merge_gap.py`), or while the builder of the owner's repair at the merge
-call of the proposed tip works on it, or waits for its end (`model/landing/owner_repair.py`;
-`docs/plans/2026-12-14-owner-repair-at-the-merge-gets-its-review.md`, task 3).
-`front`: the task at the front of the merge line, while the authority of this task (the
-owner's approval that stands, or the merge agent's read that says merge) waits behind it, with
-its base moved or a read that counts for its tip (`model/landing/merge_front.py`,
-`merge_behind.py`). `owner`: an open task with no proposal,
-any other refusal by GitHub, a refusal by Lem's rules, a read that calls him, and a read that
-came after Lem's refusal for the base and gave no verdict, and his repair at the merge call of the
-proposed tip while it waits for his words of what to repair (`repairing`): the question of what
-to repair is then his wait in place of his merge. A merge intent with no outcome on record asks
-the owner to check GitHub. A parked task waits for no new merge.
+`relands` covers a new round, conflict, later careful word, moved-base recheck, gap or repair
+work. While his repair needs words, ask what to repair instead of asking for a merge. A call or
+refusal that needs him stays his. With no outcome for an intent ask him to check GitHub. A park
+asks for no new merge.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -110,12 +91,10 @@ def held_wait(look: Look) -> Wait | None:
 
 
 def repairing(look: Look) -> OwnerRepair | None:
-    """The owner's repair at the merge call of the proposed tip while it has not ended, on a
-    pull request whose merge is pending with no merge call on record
-    (`owner_repair.running`): the question of what to repair waits for his answer while it has
-    no words of his, which is his wait in place of his merge; else its builder works, or the
-    session ends it, which is the task's session's, as the gap's builder is. None otherwise,
-    also once it ended with no commit, when the merge of the tip is his again."""
+    """An unfinished repair on the proposed tip with no merge call pending. Ask the owner for
+    missing words, else let the session wait for its builder or end the repair. None on an end
+    with no commit since the merge is his again.
+    """
     landing = look.record.landing or Landing()
     if not pending(look) or landing.intent is not None or landing.accepted is not None:
         return None

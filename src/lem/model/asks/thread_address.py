@@ -1,15 +1,13 @@
-"""The address of a task's Inbox thread shown alone over the task's session, and what agterm
-loads of it (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 2; criteria 2, 3
-and 8).
+"""The address of a task's Inbox thread shown alone over the task's session, and what agterm loads
+of it.
 
 The thread alone is the Inbox's own address with `?thread-tab=ID#thread=ID` (Plannotator's
 `packages/inbox/threadTab.ts`, from its release 0.29.18; loaded alone in an agterm overlay on
-0.29.27, `investigation.md` of the task, "Later facts"). agterm loads plain http only from a local
-host: `localhost`, a `.local` host or an IP literal (agterm's reference, `session overlay open
---url`); any other http host fails on App Transport Security, as `plannotator.localhost` did on
-2026-12-10. A page is pinned to its origin: a move to another path of the same origin (his click on
-the Inbox link at its top left, which drops `thread-tab`) is no failure, and a move to another
-origin is (question 9 of the plan talk).
+0.29.27). agterm loads plain http only from a local host: `localhost`, a `.local` host or an IP
+literal (agterm's reference, `session overlay open --url`); any other http host fails on App
+Transport Security, as `plannotator.localhost` did on 2026-12-10. A page is pinned to its
+origin: a move to another path of the same origin (his click on the Inbox link at its top left,
+which drops `thread-tab`) is no failure, and a move to another origin is.
 """
 
 import ipaddress

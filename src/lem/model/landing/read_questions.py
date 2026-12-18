@@ -1,14 +1,14 @@
 """The merge agent's questions of "Check your read": the section that may end a review that calls
-the owner (`skills/lem/prompts/merge.md`), taken out of the review and shown on his explainer page
-alone, after the fold of files and before the fold "Markdown for agents", each answer in a closed
-fold of its own (`docs/plans/2026-12-12-merge-explainer-check-your-read.md`).
+the owner (`skills/lem/prompts/merge.md`), taken out of the review and shown on his explainer
+page alone, after the fold of files and before the fold "Markdown for agents", each answer in a
+closed fold of its own.
 
 The read is decided on the whole reply before the section is cut, so the section never changes a
-verdict. The reader never refuses: a pair it cannot read is left out, three pairs at most are kept,
-and a blank line between `Q:` and `A:`, or an answer of more than one line, still reads. The agent's
-text is escaped on the page; the Markdown version, which `explainer_fold` escapes, gets the same
-pairs. A second edit of the page replaces the fold of the first, and an edit with no pairs removes
-it.
+verdict. The reader never refuses: a pair it cannot read is left out, three pairs at most are
+kept, and a blank line between `Q:` and `A:`, or an answer of more than one line, still reads.
+The agent's text is escaped on the page; the Markdown version, which `explainer_fold` escapes,
+gets the same pairs. A second edit of the page replaces the fold of the first, and an edit with
+no pairs removes it.
 """
 
 import html
@@ -17,7 +17,7 @@ import re
 from lem.model.task import explainer_fold
 
 TITLE = "Check your read"
-# The owner chose three questions at most on 2026-12-07.
+# The most questions the owner gets.
 LIMIT = 3
 HEADING = re.compile(rf"^##[ \t]+{TITLE}[ \t]*$", re.MULTILINE | re.IGNORECASE)
 NEXT = re.compile(r"^#", re.MULTILINE)

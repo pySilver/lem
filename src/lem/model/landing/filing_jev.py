@@ -1,5 +1,5 @@
 """Jev's read of each defect `file` planned an item with `worth: no` for, before anything is
-written (`docs/plans/2026-12-13-under-bar-defects-get-no-file.md`, task 1).
+written.
 
 Jev reads the defect as the review wrote it (`filing_place.defect_of`: its place, its title and
 its run), labeled by the planned path, and not the planned item's text, whose line of where it

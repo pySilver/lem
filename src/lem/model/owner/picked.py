@@ -1,11 +1,11 @@
 """A pick by time of the release before: a decision by `lem` with the minutes the card waited
 (`Taken.waited`), its line, and the name of its event's document in the task's folder.
 
-The pick by time is parked (the owner's ruling of 2026-12-03), and no release after Lem 0.4.19
-makes one. A task of that release can still hold one, and until it lands the landing and the
-board read it as that release did: the two-release rule. The merge's question in the Inbox
-names it in the pick's reason of "Not green:" and attaches it (`addons/inbox/merges.events`).
-A pick is a decision of the shared row of numbers, so its document `event-N.md` is named by it.
+The pick by time is parked, and no release after Lem 0.4.19 makes one. A task of that release
+can still hold one, and until it lands the landing and the board read it as that release did:
+the two-release rule. The merge's question in the Inbox names it in the pick's reason of "Not
+green:" and attaches it (`addons/inbox/merges.events`). A pick is a decision of the shared row
+of numbers, so its document `event-N.md` is named by it.
 """
 
 from typing import TYPE_CHECKING

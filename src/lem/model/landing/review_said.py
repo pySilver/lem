@@ -68,13 +68,10 @@ class Reach(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 
 class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """`review-N.json` as the review agent writes it. `outside` is a list; 0 says none, as
-    `main` took it. `bar` lists each lowered bar the review found (`bar.Found`), `[]` for none;
-    an answered record with no `bar` (None) is refused when it is recorded
-    (`review_form.bar_refused`), and so is one with no `must`, or a `must` that does not hold
-    one entry for each must-fix `must_fix` counts (`review_must.refused`).
-    `proof` holds one verdict for each test of the proof the brief gave, and `out_of_reach`
-    each test out of reach that a should of the change asks the repair to delete."""
+    """The review agent's `review-N.json`. An answered review must judge the bar, even when `bar`
+    is empty, and give one verdict per proof test. `out_of_reach` names tests the repair must
+    delete. `outside` takes a list or 0 for none.
+    """
 
     attempt: int
     tip: str

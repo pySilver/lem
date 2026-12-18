@@ -91,12 +91,10 @@ def conflicted(record: Record, world: World, files: tuple[str, ...]) -> Record:
 
 
 def marked(record: Record, world: World, fork: Sha) -> Record:
-    """The record before a rebase: the tip as it is, on the commit it forked from origin's
-    base (`fork`), so that a stop between the rebase and its record still names the tip
-    before it, which git's `ORIG_HEAD` confirms (`base_after.recovered`), and the tip of the
-    review that covers it, read from the record before the mark replaces it
-    (`review_cover.covering`), by which the rebase's record judges the carry. The mark carries
-    nothing (`carried` false), so no reader of the carry takes its review for one."""
+    """Mark the tip and `fork` before the rebase so `base_after.recovered` can check `ORIG_HEAD`
+    after a stop. Save the covering review before replacing its record. The mark itself carries
+    nothing.
+    """
     landing = record.landing or Landing()
     tip, now = world.tip or fork, world.now
     mark = Based(

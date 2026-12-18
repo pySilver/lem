@@ -1,16 +1,15 @@
-"""Whether the cleanup of a task removes the backlog item it started from, when git does not
-track that item in the main checkout
-(`docs/plans/2026-12-15-untracked-item-leaves-with-its-task.md`, task 2, criteria 1 to 4).
+"""Whether the cleanup of a task removes the backlog item it started from, when git does not track
+that item in the main checkout.
 
 Only a landed task removes its item, and only when the open kept a copy of its bytes
-(`app/tasks/item_at_open.py`), its path still resolves to itself inside the checkout, the file is
-there, git does not track it now, no other task that has not ended started from it (by any
-spelling of its path), and its bytes are the copy's. A dropped or answered task did not build the
-item's work, so it keeps it. Every doubt keeps the file: git cannot give back a file it does not
-track.
+(`app/tasks/item_at_open.py`), its path still resolves to itself inside the checkout, the file
+is there, git does not track it now, no other task that has not ended started from it (by any
+spelling of its path), and its bytes are the copy's. A dropped or answered task did not build
+the item's work, so it keeps it. Every doubt keeps the file: git cannot give back a file it does
+not track.
 
-`decide` gives `Goes`, or `Stays` with the reason worth a line in the task's journal; a task with
-no copy, one that did not land, and an item that is gone already get no line.
+`decide` gives `Goes`, or `Stays` with the reason worth a line in the task's journal; a task
+with no copy, one that did not land, and an item that is gone already get no line.
 """
 
 from posixpath import normpath

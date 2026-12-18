@@ -1,19 +1,17 @@
 """`explainer`: the explainer page of the pull request and its picture, made for the tip it will
-propose, after the review and before `propose` (criterion 4 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`, task 4).
+propose, after the review and before `propose`.
 
 It holds while `explainer/TIP/explainer.json` of the world's tip says made in the landing's
 round, and the page `explainer.html` and its picture `explainer.png` are beside it
-(`World.explained`). A page is of one
-proposal, not of one tip: a new round on the same tip (a careful call after the proposal, a read
-that asks another round) makes the page due again, so the page and the picture never tell the
-verdict of an earlier round. A page of Lem 0.4.26 names no round, so its pull request takes a new
-page at its next proposal. A new tip after a clean rebase may take the page of the tip proposed
-before with no builder (`page_stands.py`): the step copies it under the new tip with a record that
-says made in the landing's round, so the row holds for it as for a builder's page. The row reads
-no block: a builder that gave the page up twice, or a
-skill that is not installed, holds the task `blocked` (`explainer_block.py`), and the session stops
-under it as under any block.
+(`World.explained`). A page is of one proposal, not of one tip: a new round on the same tip (a
+careful call after the proposal, a read that asks another round) makes the page due again, so
+the page and the picture never tell the verdict of an earlier round. A page of Lem 0.4.26 names
+no round, so its pull request takes a new page at its next proposal. A new tip after a clean
+rebase may take the page of the tip proposed before with no builder (`page_stands.py`): the step
+copies it under the new tip with a record that says made in the landing's round, so the row
+holds for it as for a builder's page. The row reads no block: a builder that gave the page up
+twice, or a skill that is not installed, holds the task `blocked` (`explainer_block.py`), and
+the session stops under it as under any block.
 """
 
 from typing import TYPE_CHECKING

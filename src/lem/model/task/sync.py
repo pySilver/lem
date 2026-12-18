@@ -1,5 +1,5 @@
 """The sync of a feature: while it waits `queued` for its parts, its branch takes in origin's base
-by a merge commit (`docs/plans/2026-11-27-a-feature-in-parts.md`, "The sync").
+by a merge commit.
 
 A feature is a task that a part names in `Task.part_of`; it carries no key of its own. Only a
 feature that waits `queued` on its branch takes a sync: once its end started, its landing's

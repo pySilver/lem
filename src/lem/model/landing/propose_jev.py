@@ -23,8 +23,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # The score at or over which `propose` refuses once: the starting value of Jev's documentation
-# (jev-advice.md of task backlog-refuted-items-and-jev on `main`, 2026-11-23); a guess, not
-# measured on findings, of which no labeled sample exists.
+# (jev-advice.md, 2026-11-23); a guess, not measured on findings, of which no labeled sample
+# exists.
 OVER_AT = 0.7
 UNDER = re.compile(r"(?i)(?<![\w-])under:[ \t]*(?=\S)")
 PLACE = re.compile(r"`([^`]+)`")

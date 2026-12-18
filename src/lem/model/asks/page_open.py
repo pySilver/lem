@@ -1,6 +1,4 @@
-"""Whether an ask may open a page at the Mac, and the page it opened written into the ask
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The kind: a page or a line" and "The page
-at the Mac"; criterion 6).
+"""Whether an ask may open a page at the Mac, and the page it opened written into the ask.
 
 A line is said in the terminal, never shown as a page. An ask whose questions no longer wait has
 nothing to show. An ask the owner closed with no answer (`dismissed`) opens no page again unless

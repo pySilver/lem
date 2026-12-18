@@ -29,13 +29,10 @@ type Span = tuple[int, int]
 
 
 class Read(Frozen, frozen=True, kw_only=True):
-    """One block as read: its number in the file, its kind, its question, its choices, the text
-    of each `Recommended:` line, the names of its other lines of its own (`holds up`,
-    `stopped`, `why`), whether a `:::` line closed it, whether a line of context follows its
-    question, how many numbered steps of a story it holds, and its first and last line in the
-    text as written, numbered from 1 among the lines split at each line feed, as the owner's
-    Inbox numbers them (`inbox_walk.py`): its opener, and its `:::` line or the text's last
-    line."""
+    """One block with its choices, guesses, context and story steps. Keep its first and last lines
+    from 1, split at line feeds as the owner's Inbox does (`inbox_walk.py`), so the two reads
+    can agree even on a block with no closing `:::`.
+    """
 
     number: int
     block: Block

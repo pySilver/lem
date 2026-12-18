@@ -1,26 +1,14 @@
-"""The rule of the wait for the plan limit, with no I/O: from the record of the wait
-(`store/plan_limit.py`), each pane as the board server's look found it now, and the newest reply
-of a waiting model, the panes that get the wake line now and the record the server writes.
+"""Which panes get a wake line for the plan limit and what the server keeps
+(`store/plan_limit.py`). Keep panes a look missed or a try woke. A running turn hides its 429.
+Drop a gone or superseded session and one that finished a turn without error or interrupt.
 
-The waiting panes are the record's panes and the new ones, never only those whose newest turn
-shows the 429 now: a try's own wake makes the pane's turn run before the model answers. A pane
-enters when its newest turn is the plan limit; it leaves when a turn after its 429 ended with no
-limit, on no API error and with no interrupt, whoever started it, or when its session is gone or
-no longer its task's newest. A pane the look did not reach stays as it is.
+Try one eligible Claude Code pane at a time, oldest last try or 429 first. Count `EVERY` from
+the oldest 429 then the newest try. A newer reply can bring a try forward for its own model or
+an unnamed limit. Ignore replies while a try runs.
 
-A try is one line to one pane. The first comes EVERY after the oldest 429 of the wait, each next
-one EVERY after the newest try, and a reply of a waiting model newer than the newest try (or
-else the newest 429) brings one at once; it goes to the pane whose own newest try, or else its
-429, is oldest, among those that run Claude Code and whose newest turn is the 429, another API
-error or an interrupt. A try that a reply brings goes only to such a pane whose 429 names that
-reply's model or names none, so that a reply of one model never brings a try of a pane that waits
-for another; while the turn of a try runs, a reply in it, a tool call too, decides nothing, and no
-reply brings a try. A try worked when its pane's turn ended with no limit, on no API error and
-with no interrupt: the wait then ends for the panes whose 429 names the model of that reply or
-names none, and each of them that is still at its 429 gets the line in the same look; the panes
-of another model wait on. A turn of a try that ended on the 429 again, on another API error (a
-`server_error`), or on an interrupt (the owner's Esc before the model answered, which says
-nothing of the limit), changes nothing but the time of the next try.
+On success release panes for that model and unnamed limits and wake those still at their 429. A
+fresh limit, other API error or Esc only moves the next try since none proves the model
+answered.
 """
 
 from dataclasses import dataclass

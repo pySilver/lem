@@ -1,8 +1,7 @@
-"""The words of `lem criteria rewrite`, checked, and the text of the criteria they give (criterion
-5 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): a rewrite has a sentence
-before and after on one line each, not the same, and the persona who gave it; its `--was` is the
-sentence of the criterion now, or, in a run again of a rewrite on record, the file may say its
-`--now` already; and the new text leaves no fence open for the owner's Inbox.
+"""The words of `lem criteria rewrite`, checked, and the text of the criteria they give: a rewrite
+has a sentence before and after on one line each, not the same, and the persona who gave it; its
+`--was` is the sentence of the criterion now, or, in a run again of a rewrite on record, the
+file may say its `--now` already; and the new text leaves no fence open for the owner's Inbox.
 """
 
 from typing import TYPE_CHECKING

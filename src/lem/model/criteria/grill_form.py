@@ -1,16 +1,6 @@
 """The form of a grilling agent's answer (`skills/lem/prompts/grilling.md`), read into its
 obstacles and its short view, or refused with the line that does not hold it.
 
-    obstacle: 2
-    place: src/export/rows.py:88
-    means: The export reads 1,000 rows at a time, so the 50,000 rows of criterion 2 take 50 reads.
-
-    obstacle: 1, load
-    place: src/export/rows.py:40
-    means: ...
-
-    view: A column writer beside `write_row`, fed by the note of each order.
-
 Each obstacle opens with `obstacle:` and the numbers of the criteria it touches, or `load`, and
 has one `place:` (a path, which may hold spaces, and its line) and one `means:`, each on one
 line. An answer with no obstacle says so in one line, `no obstacle`, so that an empty or a cut
@@ -36,8 +26,7 @@ FIX = grill_rows.FIX
 AT = re.compile(r"`?([^`]+?:\d+(?:-\d+)?)`?")
 TARGETS = re.compile(r"\s*(?:,|\band\b)\s*", re.IGNORECASE)
 LOAD = "load"
-# How many lines the short view has at most (the owner's answer Q2 of 2026-12-02: "a short view
-# of how it can be built"; the five is the brief's of step 4b).
+# How many lines the short view of how to build it may hold.
 MOST = 5
 
 

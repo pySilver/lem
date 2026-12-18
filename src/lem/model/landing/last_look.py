@@ -1,20 +1,16 @@
-"""His last look at a task's merge page (criteria 3 to 5 of
-`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`): which look the page of a new tip
-opens with, and how its builder sees what changed since it.
+"""His last look at a task's merge page: which look the page of a new tip opens with, and how its
+builder sees what changed since it.
 
-A look is written once, when his merge question goes with the page (`records/landing/explainer.py`,
-`Look`), in a folder of its own under `explainer/looks/`, named by its moment, beside a copy of the
-page he got. His last look for the page of a tip is the newest look of another tip: a page made for
-an earlier commit that no question carried has no look, so it is never his last look, and a look of
-the tip now is the page he already has.
+Take the newest look at another tip. A page no question carried was never his look. `Look` keeps
+the copy he got under `explainer/looks/` by its moment.
 
-The builder compares the task's own commits across a rebase with each look's own base, by
-`git range-diff OLD_BASE..OLD_TIP NEW_BASE..NEW_TIP`, which leaves merge commits out by default.
-When the old or the new range holds a merge commit, whose conflict repair may live only in that
-merge, the command adds `--remerge-diff`, which shows a merge commit by what its resolution changed
-(git 2.55.0, 2026-12-09: a feature commit and a conflicted base merge gave one line by default and
-two with the flag). When the commit of the last look, or its base, is no longer in the repository,
-the builder gets one line that says so in place of the command.
+The builder compares the task's own commits across a rebase with each look's own base, by `git
+range-diff OLD_BASE..OLD_TIP NEW_BASE..NEW_TIP`, which leaves merge commits out by default. When
+the old or the new range holds a merge commit, whose conflict repair may live only in that
+merge, the command adds `--remerge-diff`, which shows a merge commit by what its resolution
+changed (git 2.55.0, 2026-12-09: a feature commit and a conflicted base merge gave one line by
+default and two with the flag). When the commit of the last look, or its base, is no longer in
+the repository, the builder gets one line that says so in place of the command.
 """
 
 from datetime import UTC

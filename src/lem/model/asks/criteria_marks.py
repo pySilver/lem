@@ -1,10 +1,9 @@
-"""The criteria of the criteria's ask with each change marked in place (criterion 5 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, and its plan talk, question 11):
-a changed criterion keeps its text with " (changed)" after its sentence and its text before on a
-line under it; an added one gets " (added)"; a removed one stands as its text before with
-" (removed)", as a paragraph of its own where its number stood; a changed load keeps its load
-before under it. The owner reads the change where it is, in the one list he approves, and no part
-above the criteria repeats it.
+"""The criteria of the criteria's ask with each change marked in place: a changed criterion keeps
+its text with " (changed)" after its sentence and its text before on a line under it; an added
+one gets " (added)"; a removed one stands as its text before with " (removed)", as a paragraph
+of its own where its number stood; a changed load keeps its load before under it. The owner
+reads the change where it is, in the one list he approves, and no part above the criteria
+repeats it.
 
 Only the lines of the criteria's section and of the load part change: every other line stays as
 it is, in the same order (`marks_edits.py`, `marks_lines.py`).

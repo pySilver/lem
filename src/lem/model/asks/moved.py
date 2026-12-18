@@ -1,16 +1,13 @@
-"""The moved ask: the open questions of a talk in the session carried to the task's thread in
-the owner's Inbox while he is away from the Mac, as one message for the task
-(`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, and its decision "A move
-is a moved ask").
+"""The moved ask: the open questions of a talk in the session carried to the task's thread in the
+owner's Inbox while he is away from the Mac, as one message for the task.
 
 The moved ask is one new ask placed in the Inbox. It carries, in their order, each open question
 of each open ask of the task placed in the session but the ask of a change of his, which is no
-talk's and stays there, then the question of an owner's hold of a
-request or an order put in a talk, which has no ask; its `moved_from` names, for each of its
-questions in their order, the question it carries: `ASK/N`, or the hold's `on`. A hold is told
-apart from a later one of the same wait by its moment: the hold it carries was put before the
-moved ask was written. What becomes of a moved ask the Inbox has not taken is
-`moved_unsent.py`'s.
+talk's and stays there, then the question of an owner's hold of a request or an order put in a
+talk, which has no ask; its `moved_from` names, for each of its questions in their order, the
+question it carries: `ASK/N`, or the hold's `on`. A hold is told apart from a later one of the
+same wait by its moment: the hold it carries was put before the moved ask was written. What
+becomes of a moved ask the Inbox has not taken is `moved_unsent.py`'s.
 
 The freeze keeps the moved ask on record before its send (`app/asks/moving.py`) and changes
 nothing else: the asks it carries stay open in the session, a page over the session stays, and
@@ -144,12 +141,10 @@ def hold_carried(task: Task, moved: Ask, on: str) -> bool:
 
 
 def took_effect(ask: Ask) -> bool:
-    """Whether `ask` is a moved ask whose receipt moved its questions: the Inbox took it, gave
-    a key for each of its questions, and one of them was not withdrawn with no answer. A moved
-    ask whose every question was withdrawn unanswered holds none of the questions it carries:
-    its receipt moved nothing (it was withdrawn unsent and sent again for that receipt,
-    `held_back`, or the receipt found each question it carries closed in the session), or each
-    was withdrawn since."""
+    """Whether `ask` is a moved ask whose receipt moved its questions: the Inbox took it, gave a
+    key for each of its questions, and one of them was not withdrawn with no answer. A move
+    withdrawn whole without answers holds no question, even if its receipt came later.
+    """
     keyed = all(one.key for one in ask.questions)
     if not ask.moved_from or ask.receipt is None or not keyed:
         return False

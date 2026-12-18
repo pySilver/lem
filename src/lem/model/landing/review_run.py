@@ -1,12 +1,8 @@
-"""The run of review rounds that each left a must-fix, and the stop it makes
-(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 2).
+"""The run of review rounds that each left a must-fix, and the stop it makes.
 
-Every answered review of the change counts, across the task's landings: those of the landings
-that started over (`Landing.archived`) and those of this one (`Landing.reviews`, which a new
-round of an open request keeps), in the order of their time, a gap round too. The rounds are
-numbered across the task in that order, so "round 3" is the task's third answered review of the
-change. A round with no must-fix ends the run. An attempt that no source answered and the read
-of a conflict's resolution are no rounds: they neither count nor end it.
+Number answered change reviews by time across `Landing.archived` and `Landing.reviews`, gap
+rounds too. A round with no must-fix ends the run. An attempt that no source answered and the
+read of a conflict's resolution are no rounds: they neither count nor end it.
 
 The stop is derived from the rounds and the owner's answers, never stored: while the run's
 newest round is its third or later and no answer of his on the landing (`Landing.answers`) names
@@ -14,8 +10,8 @@ that round, the task waits for him. A hold alone could not stop the task, since 
 the task clears it (`model/task/holds.py`); the hold is the stop's display
 (`model/landing/review_stop.py`).
 
-After the owner answers a stop on an open request that the release before proposed with
-the stop's round on record, a new proposal is due (`answered_after_proposal`).
+After the owner answers a stop on an open request that the release before proposed with the
+stop's round on record, a new proposal is due (`answered_after_proposal`).
 """
 
 from itertools import takewhile
@@ -30,10 +26,7 @@ if TYPE_CHECKING:
     from lem.records.landing.record import Landing, StopAnswer
     from lem.records.landing.review import Reviewed
 
-# The run of rounds with a must-fix that stops the task: the owner's yes of 2026-12-07 to "after
-# three review rounds with must-fix items, the task stops and asks you", from an article he named
-# ("If a check is still failing after three rounds, Claude stops and brings in a human"). His
-# word, not a measurement.
+# Stop for the owner after this many rounds in a row with a must-fix.
 STOP_AT = 3
 # The new round of an open request whose fix the owner asked for (`repaired`).
 AGAIN = (

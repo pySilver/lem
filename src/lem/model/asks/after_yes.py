@@ -1,20 +1,18 @@
-"""Whether an ask's wait is a wait past the owner's yes to the task's criteria, kept on the ask
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 6, decision 13 of the task).
+"""Whether an ask's wait is a wait past the owner's yes to the task's criteria, kept on the ask.
 
 It counts when the ask reached his Inbox after an approval of his own (`by` `owner`) and is no
 criteria's ask, so a question written before his yes and first delivered after it counts. A
 talk's page (`Ask.at_mac`) never counts: it waits in his Inbox, but it is a question of a talk
-with him at the Mac, as it was while it waited in the session, where it had no receipt
-(`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, decision 7 of the task). The
-fact is taken at the receipt's write, when it is true, and kept on the ask (`Ask.after_yes`):
-it stays there until the prune deletes the task whole after `state.keep_days`
+with him at the Mac, as it was while it waited in the session, where it had no receipt. The fact
+is taken at the receipt's write, when it is true, and kept on the ask (`Ask.after_yes`): it
+stays there until the prune deletes the task whole after `state.keep_days`
 (`store/retention/wipe.py`).
 
 An ask whose every question was withdrawn while its first send was under way reached his Inbox
 with nothing that waited: its withdrawal runs in the command that wrote the receipt
-(`model/asks/held.py`). A send the Inbox returned from before (`replayed`) did stand in his Inbox
-from its first send, so its wait counts when that first send reached his Inbox after his yes: the
-receipt's moment is then the first message's, which may be before it.
+(`model/asks/held.py`). A send the Inbox returned from before (`replayed`) did stand in his
+Inbox from its first send, so its wait counts when that first send reached his Inbox after his
+yes: the receipt's moment is then the first message's, which may be before it.
 """
 
 from typing import TYPE_CHECKING

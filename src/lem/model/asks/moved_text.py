@@ -1,8 +1,8 @@
 """The text of a moved ask (`moved.py`): one message for the task, which asks in the owner's Inbox
-what the session asked him (`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2).
+what the session asked him.
 
-Under its title and one line that says why the questions are here, each ask it carries follows in
-its order, as its stored text gives it: its first heading one level down, the line of its
+Under its title and one line that says why the questions are here, each ask it carries follows
+in its order, as its stored text gives it: its first heading one level down, the line of its
 explainer with the link he opens on his phone, and only the blocks of its questions that still
 wait. Then the question of a request or an order hold, in the words of the hold's line, as a
 block for his words. The text is read back as the Inbox reads it, and a text with another number

@@ -1,14 +1,13 @@
-"""Which typed sentence of the owner proves a start again
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`,
-task 3; the task's decision 7).
+"""Which typed sentence of the owner proves a start again.
 
 The check of a typed proof proves only that he typed the sentence after the moment, and reads no
-meaning (`app/owner/word_typed.py`). So a start again takes a typed sentence only when, folded as
-`model/owner/sentences.py` folds one, it is exactly one of the start again's own ("start again",
-"start it again", "start over", "start it over"), or exactly "yes" after the start again's own
-ask, and he typed no `?` among the marks at its end. "No.", "Do not start again.", "Start
-again?", "Start again?!" and "Yes, start it again from main." prove nothing; nor does "Yes." when
-the start again was put to him by a breaker, whose question asks help, start again or drop.
+meaning (`app/owner/word_typed.py`). So a start again takes a typed sentence only when, folded
+as `model/owner/sentences.py` folds one, it is exactly one of the start again's own ("start
+again", "start it again", "start over", "start it over"), or exactly "yes" after the start
+again's own ask, and he typed no `?` among the marks at its end. "No.", "Do not start again.",
+"Start again?", "Start again?!" and "Yes, start it again from main." prove nothing; nor does
+"Yes." when the start again was put to him by a breaker, whose question asks help, start again
+or drop.
 """
 
 from typing import TYPE_CHECKING

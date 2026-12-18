@@ -1,11 +1,10 @@
-"""The criteria's tests that the base broke, as the pull request lists them
-(`docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`, criterion 8 and task 3).
+"""The criteria's tests that the base broke, as the pull request lists them.
 
-Each comes from the landing's record (`Landing.base_broken`), one for each criterion and command,
-however often Lem named it: its files as Lem named it, the files a repair added to its line at
-the tip, as the checks took the plan into the record, and each base whose run named it. Its diff
-runs from the base the request lands on to its tip (`git diff BASE...TIP`), split here by file,
-so that no rebase and no resolution of a conflict cuts a part of it.
+Each comes from the landing's record (`Landing.base_broken`), one for each criterion and
+command, however often Lem named it: its files as Lem named it, the files a repair added to its
+line at the tip, as the checks took the plan into the record, and each base whose run named it.
+Its diff runs from the base the request lands on to its tip (`git diff BASE...TIP`), split here
+by file, so that no rebase and no resolution of a conflict cuts a part of it.
 
 One fact of it makes the request not green (`green_checks.dropped`): a named test whose command
 is no longer on its criterion's test lines, since a repair builder may change those lines after

@@ -56,26 +56,10 @@ def authority(
     verdict: bool = True,
     known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
-    """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`): a
-    feature, a task that runs without him (`way.autonomous`), mark or not, the owner's word
-    that he reviews this one (`Task.owner_review`), the reasons it is not green read again now
-    (the round's from the proposal while a round runs, `not_green`), no careful call, the
-    settings, an earlier read of the tip that called him (`kept_read.called`), which no later
-    read of any base undoes, a careful request whose merge was his before a builder's
-    resolution of a conflict moved its proposed tip (`kept_read.before_resolution`: his
-    approval on record then, or a read of the tip before it that called him), the owner's
-    repair at the merge call of the proposed tip, first of all while it has not ended, when
-    nothing merges the tip, and after its builder committed nothing, when the merge of the tip
-    is his whatever the settings say now (`owner_repair.py`), and, with
-    `verdict`, the read that counts on origin's base now (`kept_read.counts`: the read that
-    covers it, else the read kept there), one read for the tip and that base, which an open
-    gap round on the tip holds (`merge_gap.held`). A careful request is no reason by itself.
-    Without `verdict` it is what the merge agent's brief says before it reads. With no world,
-    the owner list passes what it read of the settings (`known`): who lands, and whether a part
-    names the task. Who lands is `branch.land` as the team's, the local and the developer's
-    home file join, and its words say whose file it is (`merge_careful.own_land`). This is the
-    one place that decides whether the merge agent may merge: the server's merge, the merge
-    under its lock, the owner's wait and the merge agent's brief all ask it."""
+    """Why the merge agent may not merge, else None. Check the owner's claims, settings and reasons
+    again under lock. Careful alone leaves the merge to the agent, but a call on the tip binds
+    across bases (`kept_read.called`). Omit `verdict` for the brief before the read.
+    """
     landing = record.landing or Landing()
     last = newest(landing)
     # the read that counts with no reason of the owner's, since each such reason comes first

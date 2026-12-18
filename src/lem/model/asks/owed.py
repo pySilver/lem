@@ -1,7 +1,6 @@
 """The effects an answer owes, written into the ask in the same write as the answer and run after
 it: the withdrawal of the answered questions in the Inbox, and the stop of each page of the ask
-that still runs (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it
-comes from").
+that still runs.
 
 A withdrawal is one message in the ask's thread with each `MESSAGE/KEY` in `supersedes`, not one
 call for each question. Its idempotency key names the ask and the answer, and its words are kept
@@ -9,8 +8,8 @@ with it, so a second send of it, after a failure, is the same message and change
 (`plannotator inbox --help`, `idempotency_key`). A page Lem stops is marked `stopped` before its
 process ends, so the wait on that page reads no decision and no fault. A talk's page in the
 Inbox (`Ask.at_mac`) is stopped only once no question of its ask waits, and by that mark alone,
-which its own `lem ask page` reads (`app/asks/due.py`, `run`). A withdrawal of an ask the
-Inbox has not taken yet waits for its receipt (`held.py`).
+which its own `lem ask page` reads (`app/asks/due.py`, `run`). A withdrawal of an ask the Inbox
+has not taken yet waits for its receipt (`held.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -64,11 +63,11 @@ def withdrawal(
 
 
 def stopped(ask: Ask, now: Moment, but: int | None = None) -> Ask:
-    """`ask` with each page that still runs, but the page `but`, marked `stopped` and its stop
-    due. A talk's page in the Inbox (`at_mac`) shows every question of its ask in the thread,
-    so its page ends only when no question of the ask waits after this write
-    (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 3); an annotate page
-    ends at the first answer."""
+    """`ask` with each page that still runs, but the page `but`, marked `stopped` and its stop due.
+    A talk's page in the Inbox (`at_mac`) shows every question of its ask in the thread, so its
+    page ends only when no question of the ask waits after this write; an annotate page ends at
+    the first answer.
+    """
     if ask.at_mac and any(one.state == "open" for one in ask.questions):
         return ask
     ended = {page.number for page in ask.pages if page.ended is not None}
@@ -108,15 +107,10 @@ def settled(
     now: Moment,
     keep: frozenset[int] = KEEP_NONE,
 ) -> Ask:
-    """`ask` with each question that waits put in `state`, with no answer of the owner, and
-    what that owes: their withdrawal, of the message's words and the key's part `words`, and
-    the stop of each page that runs. A question withdrawn keeps the moment `now`. An ask of the
-    Inbox that the Inbox has not taken yet keeps the withdrawal's words instead
-    (`held_withdrawal`): its send may be under way, and its receipt puts the withdrawal due with
-    the keys it gives (`model/asks/held.py`). A line or the criteria
-    of a talk (`place` `session`) are never sent, so they owe no withdrawal at all
-    (`docs/plans/2026-12-05-one-question-one-place.md`, task 2). The questions `keep` stay as
-    they are, and an ask with no other question that waits is as it was."""
+    """Set waiting questions outside `keep` to `state` with no answer. Date withdrawals and stop
+    live pages. Keep `held_withdrawal` until a send in flight gives the keys to withdraw
+    (`model/asks/held.py`). Session questions never go out and owe no withdrawal.
+    """
     numbers = tuple(
         one.number
         for one in ask.questions

@@ -1,14 +1,13 @@
 """One answer of the owner held against the question it answers: a pick of an option the question
 has, his words for a question in words, or no answer; and a fault for an answer Lem cannot read
-as one (criterion 9 of `docs/plans/2026-12-04-questions-on-plannotator.md`; criterion 2 of
-`docs/plans/2026-12-04-ask-answers-never-lost.md`).
+as one.
 
 A label is compared with the question's options with its spaces made one, as Plannotator writes
 a label in one line. His own words for a choice question name no option, whether he wrote them
 under `Other:` or in the answer's box with no pick: Lem takes no pick from them by itself. They
 are a fault of words, the session's to read (`model/asks/unread.py`), and `lem ask took --typed`
-takes them as his answer. A skip, or a note with no pick, answers nothing, and the question still
-waits.
+takes them as his answer. A skip, or a note with no pick, answers nothing, and the question
+still waits.
 """
 
 from typing import TYPE_CHECKING

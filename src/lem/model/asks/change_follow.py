@@ -1,21 +1,17 @@
-"""Lem's question after the owner's No on a criterion that his help on a breaker changed (criterion
-9 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): what the criterion should
-say instead, in his words.
+"""Lem's question after the owner's No on a criterion that his help on a breaker changed: what the
+criterion should say instead, in his words.
 
 The write of his No records the change back and this question in one write
 (`change_back.answered`), so no session can stop between the two, and the question has the place
 of the change's ask: the task's session when he typed his help there, else the task's thread in
-his Inbox. It is one `:::question-text`, whose first line holds the whole question, and it keeps
-the change's number in its key `change`, as the change's ask does, and a question in words has no
-option that Lem could take, so nobody words his criterion for him. An ask of the Inbox goes out
-with the next `lem ask show`, or with the look of Lem's board server while the task has no live
-session (`kept.unsent`).
+his Inbox. One `:::question-text` keeps the number in `change` and gives Lem no option to take
+for him. An ask of the Inbox goes out with the next `lem ask show`, or with the look of Lem's
+board server while the task has no live session (`kept.unsent`).
 
 A criterion with a picture, a table or a chart makes the question a page. It is a question page,
-which needs no explainer, so it carries none, no explainer's line and no attachment, also when the
-change's ask came with one (decision 7 of
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`); an ask of this kind that a
-release before put on record keeps what it carries.
+which needs no explainer, so it carries none, no explainer's line and no attachment, also when
+the change's ask came with one; an ask of this kind that a release before put on record keeps
+what it carries.
 """
 
 from typing import TYPE_CHECKING

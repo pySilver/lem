@@ -1,6 +1,6 @@
-"""Where the question of the owner's wait stands now, by the place its write kept
-(`place.py`; `docs/plans/2026-12-05-one-question-one-place.md`, criterion 9): what the board says
-of it comes from the record, never from a word in force now, which moves no question.
+"""Where the question of the owner's wait stands now, by the place its write kept (`place.py`):
+what the board says of it comes from the record, never from a word in force now, which moves no
+question.
 
 A request or an order keeps its place on the owner's hold (`OwnerHold.place`), but for a hold
 whose question a moved ask the Inbox took carries (`moved.py`): that question waits in the Inbox
@@ -8,9 +8,9 @@ now, while the hold keeps its place, so that no other message of the server's go
 The interview and the criteria keep it on the ask that carries the wait (`Ask.place`): for the
 criteria, the ask bound to the wait's question; for the interview, the newest ask that waits;
 never a moved ask whose receipt has not moved its questions yet (`moved.py`). Only while no such
-ask waits does the rule of the moment say where the question will go (`place.talk_on`). An ask of
-the interview that shows a version of the mockup waits on its card in the Inbox, where the owner
-answers it alone, never typed in the session (`on_card`; `mockup_end.py`).
+ask waits does the rule of the moment say where the question will go (`place.talk_on`). An ask
+of the interview that shows a version of the mockup waits on its card in the Inbox, where the
+owner answers it alone, never typed in the session (`on_card`; `mockup_end.py`).
 """
 
 from typing import TYPE_CHECKING

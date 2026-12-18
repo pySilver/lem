@@ -1,11 +1,10 @@
-"""The checks of the session's cards (`criteria_cards.py`; criteria 2, 3 and 6 of
-`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): each card has a `Lem's read:`
-line, the obstacle cards are numbered 1, 2, 3 in order, each titled `PLACE stops criterion N`, the
-code check's line has its form (`code_check.py`), and Lem counts what the owner reads
+"""The checks of the session's cards (`criteria_cards.py`): each card has a `Lem's read:` line, the
+obstacle cards are numbered 1, 2, 3 in order, each titled `PLACE stops criterion N`, the code
+check's line has its form (`code_check.py`), and Lem counts what the owner reads
 (`words_read.counted`): a card over `CARD` words, or the other text over `CARDS_OTHER`, is
-refused with its count. A closed fold of a card counts nothing, and a fold left open in a card or
-in the other text is refused (`words_read.balanced`): Lem places each card apart, with its own
-line under it.
+refused with its count. A closed fold of a card counts nothing, and a fold left open in a card
+or in the other text is refused (`words_read.balanced`): Lem places each card apart, with its
+own line under it.
 """
 
 import re

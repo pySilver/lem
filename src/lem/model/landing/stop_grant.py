@@ -1,33 +1,11 @@
-"""The owner's approval of the merge that his answer "merge with the findings filed" gives, at the
-proposal it judges (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 5; the
-ladder's picks of design choices 2 and 3).
+"""Grant the owner's merge answer at the proposal, when the change he approved can be checked.
+Require the pushed tip plus only proved filed items (`World.item_chain`) and the same contract.
+Allow the named review's must-fix and only listed reasons, by whole key and count. Without a
+list only the must-fix counts.
 
-His answer is his word to merge, but no approval can stand before the proposal it judges, so the
-answer keeps the tip it pushed, the criteria's contract mark of that moment and his word of that
-moment that he reviews the task (`StopAnswer.tip`, `StopAnswer.contract`,
-`StopAnswer.review_seen`), and `propose` grants his approval through the one writer
-(`merge_approval.granted`), with the word his answer saw, so that a word after his answer holds
-the approval (`merge_approval_keys.heard`), only for a proposal that is the change he answered:
-
-- its tip is the pushed tip, or Git proves that only items Lem filed in this landing come after
-  it (`World.item_chain`, the proof by which the checks and the review cover those items), so
-  that no commit he did not see is in it;
-- its contract mark is the one his answer kept, as a changed contract ends a standing approval
-  (`merge_approval.judgment`);
-- each reason it is not green is the `must-fix` of the review his answer names, by kind and
-  subject (`green_review.identity`), or a reason on the list of reasons that the stop's
-  question showed him (`StopAnswer.listed`, `stop_list.py`), by its whole key and as many times
-  as the list has it (`merge_approval_keys.new`); an answer with no list, which only a build of
-  `main` before the list writes, approves the must-fix only.
-
-The approval keeps the number of his "who merges the task" decisions that his answer saw
-(`StopAnswer.review_count`), so that a word of his after his answer holds it, also in the second
-of Lem's own mark (`merge_approval_keys.heard`).
-
-Any other proposal gets no approval from his answer: the merge agent reads it and calls him, as
-for any request that is not green, with his answer on the record. The approval it gives stands
-only once the merge agent's read of the proposed tip says merge, and a read that calls him holds
-it (`merge_approval_keys.merge_read`).
+Give `merge_approval.granted` the review mark and count his answer saw so a later word holds it
+even in the same second. A grant needs a merge verdict for that tip and a call holds it
+(`merge_approval_keys.merge_read`).
 """
 
 from typing import TYPE_CHECKING

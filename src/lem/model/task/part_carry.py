@@ -1,19 +1,16 @@
-"""The criteria a part takes from its feature (`docs/plans/2026-11-27-a-feature-in-parts.md`,
-"The criteria of a part").
+"""The criteria a part takes from its feature.
 
 A part's criteria are the approval's own records of its heading's criteria, numbered from 1,
-with the feature's approval and the personas' read copied onto it with the part's own mark, as
-a resume carries a dropped task's criteria in one record (`model/task/resumes.py
-breaker_task`). So the landing of a part finds a read on record
-(`model/landing/propose_criteria.py unread`) of the criteria it holds
-(`app/landing/pr_unread.py`), and needs no second read and no second yes. A read of other texts
-than the approved ones keeps its own mark, so a part shows the change that read missed, as its
-feature would. The skip of the read goes with his approval in the same way.
+with the feature's approval and the personas' read copied onto it with the part's own mark, as a
+resume carries a dropped task's criteria in one record (`model/task/resumes.py breaker_task`).
+So the landing of a part finds a read on record (`model/landing/propose_criteria.py unread`) of
+the criteria it holds (`app/landing/pr_unread.py`), and needs no second read and no second yes.
+A read of other texts than the approved ones keeps its own mark, so a part shows the change that
+read missed, as its feature would. The skip of the read goes with his approval in the same way.
 
 A part also takes the owner's order from its heading when his own approval gave the heading a
-mark that names parts (`order_of`; `docs/plans/2026-12-12-split-names-what-each-part-needs.md`,
-criterion 8): the part's record and the check of a split run again (`part_criteria.py`) read it
-from here.
+mark that names parts (`order_of`): the part's record and the check of a split run again
+(`part_criteria.py`) read it from here.
 """
 
 from typing import TYPE_CHECKING

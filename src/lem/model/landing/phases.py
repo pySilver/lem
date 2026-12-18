@@ -56,14 +56,10 @@ ENDS = frozenset(("dropped", "answered"))
 
 
 def preparing(record: Record, world: World) -> Due:
-    """The first row of `preparing` whose evidence does not hold; first of all, the wait on a
-    hold of a refusal that only the owner clears (`waits_for.due`); then a pull request on
-    record that the forge merged meanwhile (the owner's merge on GitHub while a new round runs
-    its checks, `main:land.cmd_merged`), whose bookkeeping comes before any row. A request
-    closed meanwhile is refused by `propose`, which names `merged`, taken beside it
-    (`app/landing/merged.py: admits`). Then the repair limit, then the stop after review
-    rounds that keep leaving a must-fix (`review_stop.ahead`): no fix, round, start or
-    proposal is due before the owner's answer."""
+    """The first step whose evidence fails. Check an owner-only refusal and any merge already on
+    the forge before the repair limit and review stop. No fix, new round or proposal may pass a
+    stop that waits for him.
+    """
     held = held_due(record)
     if held is not None:
         return held
@@ -85,17 +81,10 @@ def preparing(record: Record, world: World) -> Due:
 
 
 def pending(record: Record, world: World, landing: Landing) -> Due | None:
-    """Settle a known forge answer first, then the stop after review rounds that keep leaving
-    a must-fix, before any retry of an intent. Settle that intent before starting a new round
-    for an answered stop. Then honor the park or seat block, then the owner's repair at the
-    merge call of the proposed tip while its builder committed nothing, which no new round of
-    that tip may leave out (`before_round`); last, a new round onto the base
-    after GitHub refused the merge agent's merge of the proposed tip for a conflict
-    (`moved_base.conflict_due`), the recheck of a standing approval on a moved base, or its
-    wait behind the front of the merge line, and a new round for a pull request that GitHub
-    shows behind its base, before any merge is tried (`moved_base.round_due`). A new round for
-    the proposed tip whose checks a failed run of the criteria's tests undid, or whose later
-    run waits for its short read (`proposed_again`), comes before those."""
+    """Settle a known forge answer and the review stop before retrying an intent. Settle the intent
+    before another round. Honor a park, block or pending owner repair so no rebase leaves it
+    out. Check `proposed_again` before conflict, recheck and behind rounds.
+    """
     left = reconcile.pending(landing, world)
     found = stopped(record)
     retry = found is None or found.step == start.STEP
@@ -136,12 +125,10 @@ def proposed_again(record: Record, world: World, landing: Landing) -> Due | None
 
 
 def opened(record: Record, world: World) -> Due:
-    """The due step of an open pull request: the wait on a hold of a refusal that only the
-    owner clears (`waits_for.due`), what a merge call left, the owner's repair at the merge
-    call while its builder committed nothing (`owner_repair.before_round`), a new round (a
-    conflict for which GitHub refused the merge agent's merge, a pull request that GitHub shows
-    behind its base, a tip that moved, a read that says another round), the merge agent's read,
-    then the merge."""
+    """An open request takes the owner-only wait, what the merge call left and any pending repair
+    first. Check for a conflict, behind head, moved tip or another round before the merge read
+    and merge.
+    """
     landing = record.landing or Landing()
     left = held_due(record) or pending(record, world, landing)
     if left is not None:
@@ -162,12 +149,10 @@ def opened(record: Record, world: World) -> Due:
 
 
 def settled(record: Record) -> Due | None:
-    """The due step that the record alone decides, with no look at git or the forge: a task
-    not ready to land, one that ended, a landing after the forge's merge; None while the
-    landing prepares or its pull request is open, which the world decides. A task not ready to
-    land that a move of the release before took out of its landing after the stop's round
-    gets the stop after review rounds that keep leaving a must-fix (`review_stop.stopped`)
-    while its rule holds; else nothing until it is ready."""
+    """Give the step the record settles alone. A task moved out of landing can still owe the review
+    stop (`review_stop.stopped`). Return None while preparation or an open request needs git or
+    the forge.
+    """
     landing = record.landing or Landing()
     status = record.task.status
     if status in ENDS:

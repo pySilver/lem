@@ -80,13 +80,10 @@ def plan_opened(
 
 
 def current(record: Record) -> tuple[BaseBroken, ...]:
-    """The tests Lem named as broken by the base during the polish pass on record: each entry
-    named at its start or later (`Polished.at`, which keeps the pass's start until `--done`
-    keeps it done, and which a rebase during the pass leaves as it is). A test named in an
-    earlier pass of the landing, green since its repair, is frozen again (decision 16 of the
-    task base-broken-criteria-tests-get-repaired). The clock keeps whole seconds: an entry
-    named in the second the pass started counts as named during it, since the steps that name
-    one and start a pass are two calls of `lem`, and no pass starts while a step names one."""
+    """Tests named as broken by the base since `Polished.at`, which survives a rebase until
+    `--done`. Count the start second too since naming a test and starting a pass are separate
+    steps that cannot overlap.
+    """
     landing = record.landing or Landing()
     polished = landing.polished
     if polished is None:

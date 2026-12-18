@@ -36,13 +36,10 @@ class Rebased(Frozen, frozen=True, kw_only=True):
 
 
 class Facts(Frozen, frozen=True, kw_only=True):
-    """What git says of the local branch beyond the world: whether the local base branch
-    holds its tip, whether it holds the merged head (commits after it) or the merged head
-    holds it (a commit made on the forge after it), and the rebase's proof when it was
-    asked; and of the worktree, whether its HEAD is the task's branch and whether a
-    cherry-pick runs there; and, when its folder is not where Lem made it, the worktree git
-    still registers for the task (`registered`: at its path, or any that holds its branch)
-    and whether that one's folder is missing."""
+    """Git's facts for cleanup. Compare the branch with the local base and the merged head in both
+    directions to catch later commits. Check HEAD and a cherry-pick, and when the folder moved,
+    find the registered worktree by path or branch even if its folder is gone.
+    """
 
     in_local_base: bool = False
     after_merged: bool = False

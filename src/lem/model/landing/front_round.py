@@ -1,30 +1,11 @@
-"""Which steps of the front's run on a moved base are the board's server's
-(`docs/plans/2026-12-13-server-takes-the-front-of-the-merge-line.md`, task 2): the rule that
-`taker.py` reads for the steps `start`, `base`, `checks`, `explainer` and `propose`; every other
-step stays as `taker.py` gives it.
+"""When `taker.py` gives the front run to the board server. Start only at the front on a moved base
+with authority, no later careful word or server stop and no feature or part. After `start`,
+`checked` is gone. Follow `front_stop.START` until a stop gives the round back.
 
-- `start` (`starts`): the server's for an open task that holds the front of the merge line
-  (`merge_front.front` over every task's record, which its caller reads), on a base that moved
-  since its checks (`merge_recheck.moved`), with the front's authority standing
-  (`front_authority.of`) and the same proof (below), no careful word of the owner's after the
-  proposal, and no stop line of the server's run since the proposal; never for a feature or a
-  part of one, which the server's run does not land.
-- every later step of the round (`runs`): the server's while the round opens with the server's
-  start line (`front_stop.START`, which `begin.line_of` writes for a round whose start is the
-  server's), no stop line of the run came after it (`front_stop.STOPS`), and the same proof
-  holds. "A base that moved since its checks" names no step after `start`: the start clears
-  `checked`, and from then `merge_recheck.moved` is false, so the round is read by its line.
-- the same proof (`proved`): the owner's approval, or the merge agent's read, keeps the digest of
-  the criteria with their tests at the moment of the authority (`Standing.criteria_digest`,
-  `MergeRead.criteria_digest`), and it is the digest now (`green_proof.criteria_digest`). An
-  authority that keeps none, as the release before wrote it, gives the run to the session.
-- the proof of the same change (`same`, a fact of git that its caller reads): `checks`,
-  `explainer` and `propose` are the server's only while git's merge of the authorized tip onto
-  the round's base is the tree of the rebased tip. None where the caller reads no git (the
-  board's rows, `lem land next SLUG --record`): there the run's own stop line for a changed tree
-  gives the round back.
-- `explainer` (`page`, a fact its caller reads): the server's only while the page of the tip
-  proposed before stands for the tip now (`page_stands.py`); a new page is the session's.
+At every step compare `green_proof.criteria_digest` with the approval or read. A missing digest
+gives the run to the session. For `checks`, `explainer` and `propose`, git's merge of the
+authorized tip onto this base must give the rebased tree. Without git use the run's stop line. A
+new page takes the session too (`page_stands.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -53,12 +34,10 @@ PROVED = frozenset(("checks", "explainer", "propose"))
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
-    """What the rule reads beside the record, which its caller gathers: the task that holds the
-    front (`holder`), origin's base now (`base`, None where it is not known), `branch.land` as
-    the settings give it (`land`, None where its caller read no settings), the proof of the same
-    change (`same`, None where its caller reads no git), whether the page of the tip
-    proposed before stands for the tip now (`page`), and whether a part names the task
-    (`feature`)."""
+    """Facts beside the record for the server's turn. A missing `base`, `land` or `same` means the
+    caller lacked the base, settings or git read. `page` says whether the old page stands and
+    `feature` whether a part names this task.
+    """
 
     holder: Slug | None = None
     base: Sha | None = None
@@ -105,13 +84,10 @@ def starts(record: Record, seen: Seen) -> bool:
 def claims(
     record: Record, land: front_authority.Land, *, feature: bool = False
 ) -> bool:
-    """Whether the next round of the open task of `record` on a moved base is the server's by
-    all but the front and the base: the task is no feature (`feature`, a part names it) and no
-    part of one, which the server's run does not land (`fixed.FEATURE`, `fixed.PART`), no
-    careful word of the owner's came after the proposal, no stop line of the server's run came
-    since the proposal, and the front's authority holds with the same proof. The board's
-    conflict duty reads it for the task at the front, which wakes no session for a conflict
-    that the server's run meets first."""
+    """Check the server's claim apart from the front and base. Exclude features, parts, a later
+    careful word or stop and authority without the same proof. The conflict duty can then leave
+    the first try to the server without a session wake.
+    """
     landing, task = record.landing, record.task
     if landing is None or task.status != "open" or feature or task.part_of:
         return False

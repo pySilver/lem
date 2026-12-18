@@ -1,15 +1,15 @@
 """The lines of the pull request's text on where its checks ran, each only while its case holds:
 the base of the checks when origin's base moved since; a rebase after the owner's approval and
 the checks that ran again; and each red run since his approval with the commits after it, which
-the text calls "the commits after the red run" and never the fix alone, since a later review
-fix or a rebased commit can fall in that range too (`propose_runs.py`).
+the text calls "the commits after the red run" and never the fix alone, since a later review fix
+or a rebased commit can fall in that range too (`propose_runs.py`).
 
 A red run's line says its result and its tip, the reason of a refusal and each failed command
-with its exit (`checks_result.ended`), and under it the last line of each failed command whole in
-a closed fold (`checks_fold.py`; `docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`,
-criteria 5 and 9). It is the one line of a red run that reaches a body on GitHub: no body is
-written while the newest run is red or refused (`checks.holds` before `propose.holds` in
-`phases.PREPARING`)."""
+with its exit (`checks_result.ended`), and under it the last line of each failed command whole
+in a closed fold (`checks_fold.py`). It is the one line of a red run that reaches a body on
+GitHub: no body is written while the newest run is red or refused (`checks.holds` before
+`propose.holds` in `phases.PREPARING`).
+"""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING

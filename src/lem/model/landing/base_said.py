@@ -45,12 +45,11 @@ def merge_in_progress(record: Record, where: str) -> Refusal:
 
 def pull_of(world: World, where: str) -> str:
     """How a teammate's commits come into the branch, as the commands to run in the worktree
-    `where`: for a feature, whose branch holds merge commits that a rebase drops, a merge;
-    else a fetch, then a rebase that moves no other branch. With git's `rebase.updateRefs` on, a
-    plain rebase also moves each branch that points into the task's commits, so Lem's reach
-    hook refuses it (decision 32 of
-    `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`), and `git pull`
-    takes no `--no-update-refs`."""
+    `where`: for a feature, whose branch holds merge commits that a rebase drops, a merge; else
+    a fetch, then a rebase that moves no other branch. With git's `rebase.updateRefs` on, a
+    plain rebase also moves each branch that points into the task's commits, so Lem's reach hook
+    refuses it, and `git pull` takes no `--no-update-refs`.
+    """
     quoted, branch = shlex.quote(where), world.branch
     if world.feature is not None:
         return f"`git -C {quoted} pull --no-rebase origin {branch}`"

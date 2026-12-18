@@ -1,26 +1,17 @@
 """An answer of the owner that Lem cannot read for its question, with what the session does with
-it (criterion 9 of `docs/plans/2026-12-04-questions-on-plannotator.md`; criterion 2 of
-`docs/plans/2026-12-04-ask-answers-never-lost.md`; criteria 1 and 3 of
-`docs/plans/2026-12-04-answered-reply-clears.md`).
+it.
 
-His own words for a choice question, under `Other:` or in the answer's box with no pick, are a
-fault of words: Lem takes no pick from them by itself, and the session reads them and takes them
-with `lem ask took --typed`. The fault names the line of that command, with the task, the
-question as `ASK/N` and the Inbox reply that carried them, so the session needs nothing more to
-take them; two questions of one prompt are then two keys. The line names his words under
-`Other:`, escaped for the shell, and `LABEL` for his words with no pick on a question that waits,
-where the session types the option they name. The line takes the proof of his word that fits
-where his words were (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`,
-task 3; decision 42): `--reply` for an Inbox reply, and `--from-page` for a page of Lem's,
+Words under `Other:` or with no pick on a choice need the session's read. Give `lem ask took
+--typed` with `ASK/N` so identical prompts stay apart. Escape his words for the shell or give
+`LABEL` for the option they name when no pick came. The line takes the proof of his word that
+fits where his words were: `--reply` for an Inbox reply, and `--from-page` for a page of Lem's,
 whose words Lem kept on the question (`Question.page_words`), since they are in no turn of the
-session's transcript. The fault of a question that no longer waits says
-so: answered before, with the answer on record and where it came from, or withdrawn, with no
-answer; its line names his words also when he picked none, since no option of them is taken, and
-the session runs it as it is. Any other fault (a line of no answer's form, an option the question
-does not have, two picks of a question that takes one, a pick on a question in words) is the
-session's to say. His words that ask for an explainer of the page are neither an answer nor such a
-fault on a page of questions: its read and the read of an Inbox reply take them first, as a
-request for an explainer (`explain_asked.py`).
+session's transcript. The fault of a question that no longer waits says so: answered before,
+with the answer on record and where it came from, or withdrawn, with no answer; its line names
+his words also when he picked none, since no option of them is taken, and the session runs it as
+it is. The session reports faults of form. His words that ask for an explainer of the page are
+neither an answer nor such a fault on a page of questions: its read and the read of an Inbox
+reply take them first, as a request for an explainer (`explain_asked.py`).
 """
 
 from typing import TYPE_CHECKING

@@ -1,8 +1,7 @@
 """The moved ask made of the open questions of a talk's session, before its file is stored
-(`moved.py`, `moved_text.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`,
-task 2): its questions read from its text, the key of the question each carries
-(`moved_from`), its kind, the files it attaches, and the criteria's wait it is bound to when it
-carries the criteria's question.
+(`moved.py`, `moved_text.py`): its questions read from its text, the key of the question each
+carries (`moved_from`), its kind, the files it attaches, and the criteria's wait it is bound to
+when it carries the criteria's question.
 """
 
 from typing import TYPE_CHECKING

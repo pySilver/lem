@@ -1,21 +1,17 @@
-"""The two parts of `learned.md` that hold the old task's approved criteria (`learned.py`;
-question 15 of the plan talk of `docs/plans/2026-12-14-start-again-with-what-was-learned.md`, and
-the decision 10 of that task's record).
+"""The two parts of `learned.md` that hold the old task's approved criteria (`learned.py`).
 
 "The criteria to propose" are the newest approval's, with each change after it that the owner
-answered Yes to applied in order (`model/asks/change_ask.py`): the rulings "After his answer to a
-breaker changes a criterion, he approves it on one small page" and "After he changes the criteria,
-he approves the changed criteria again" make such a change his. Every other change after that
+answered Yes to applied in order (`model/asks/change_ask.py`). Every other change after that
 approval (the lead's, the personas', one whose Yes still waits or was never given, one with no
 author on record) is a line of "Changed after his last yes, not approved by him", which the new
 interview asks about one by one. A change and the change back that his No recorded are no change
 (`change_answer.backs_of`): neither is applied nor listed.
 
 A change names its criterion by its number among the criteria as they stood when it was
-recorded, every change before it applied. The proposal leaves the changes he did not confirm out,
-so each criterion is followed through every change in order, with its text in the proposal beside
-it: a change he confirmed moves both, any other moves only the criteria as recorded. A change
-whose number names no criterion there changes nothing of the proposal.
+recorded, every change before it applied. The proposal leaves the changes he did not confirm
+out, so each criterion is followed through every change in order, with its text in the proposal
+beside it: a change he confirmed moves both, any other moves only the criteria as recorded. A
+change whose number names no criterion there changes nothing of the proposal.
 """
 
 from typing import TYPE_CHECKING, NamedTuple

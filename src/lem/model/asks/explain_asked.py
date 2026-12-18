@@ -1,16 +1,13 @@
-"""The owner's words that ask for an explainer of a page, which are no answer (task 1 of
-`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criterion 5; plan talk,
-question 7, by the personas).
+"""The owner's words that ask for an explainer of a page, which are no answer.
 
-A question page goes to him with no explainer, and he may ask for one in the page itself: under
-"Other" on a choice question, in the answer's box of a choice question with no pick, or in the
-text box of a question in words. Such words are read before any answer: the take records no
-answer for that question, which still waits, keeps the Inbox reply that carried them as read on
-it (`Question.late`), so no later read gives them again, and gives the question in its result as
-one that asks for an explainer (`Took.explain`). The session then makes the page, closes the ask
-and puts its open questions again with it. The ask of a change of his (`Ask.change`), which only
-`lem decisions criterion` writes, is never read so: a close and a put again would withdraw the
-change's ask, so his words there stay words, read as any words.
+He may ask under "Other", with no pick, or on a question in words. Such words are read before
+any answer: the take records no answer for that question, which still waits, keeps the Inbox
+reply that carried them as read on it (`Question.late`), so no later read gives them again, and
+gives the question in its result as one that asks for an explainer (`Took.explain`). The session
+then makes the page, closes the ask and puts its open questions again with it. The ask of a
+change of his (`Ask.change`), which only `lem decisions criterion` writes, is never read so: a
+close and a put again would withdraw the change's ask, so his words there stay words, read as
+any words.
 
 The words that count are the one list below, a guess: Lem's own words "explain" and "explainer",
 and everyday ones that ask what a page means. They are compared whole, in small letters, with

@@ -54,17 +54,9 @@ class Looked(Frozen, frozen=True, kw_only=True):
 
 
 class Standing(Frozen, frozen=True, kw_only=True):
-    """Where the task's landing stands: its status, its landing's phase, its hold and its line;
-    the due step, why and who takes it (`actor`, none for a rest), and whether the step is the
-    record's row of a landing that prepares (`record_step`) that the world may name otherwise;
-    the base the step was read on (`base`) and a newer base a later record names (`moved`); the
-    newest tip on record; the job at work; the end of the checks that holds the task; whether the
-    forge's last look calls the open pull request conflicting at the proposed tip (`conflict`);
-    the refusal of the merge of the proposed tip on record (`refused`); whether the hold waits
-    for the owner's word (`hold_owner`), and whether a word of his is needed now (`owner`: that
-    hold, his stop of the checks, or a step of his with no job at work); whether the run of the
-    checks takes longer than the last passed run, and its line; the server's last look. `job`,
-    `end` and `overdue` are printed also when they are none, so that the session reads each one."""
+    """The landing's step, its actor and why, with the last server look. Give `job`, `end` and
+    `overdue` even when empty so the session reads each one. Nobody acts on a rest.
+    """
 
     task: str
     status: str

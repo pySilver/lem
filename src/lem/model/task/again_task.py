@@ -1,10 +1,9 @@
-"""The task a start again opens, and the names and lines it gives
-(`docs/plans/2026-12-14-start-again-with-what-was-learned.md`, task 3; decisions 1, 3, 5 and 8).
+"""The task a start again opens, and the names and lines it gives.
 
 The new task has the old one's ask, a record that names it (`resumed_from`), the status
-`shaping`, a branch `TYPE/NEW`, the owner's words on the old task that carry (his careful word, his
-stop after the plan, his "I review this one", his order, and what it waits behind), and his word
-as its first decision, taken by him: the old task keeps its decisions as they were.
+`shaping`, a branch `TYPE/NEW`, the owner's words on the old task that carry (his careful word,
+his stop after the plan, his "I review this one", his order, and what it waits behind), and his
+word as its first decision, taken by him: the old task keeps its decisions as they were.
 """
 
 from typing import TYPE_CHECKING

@@ -1,24 +1,16 @@
-"""The parts of the one rule that says if the owner's approval of a merge stands now
-(`merge_approval.stands`): its answer, what holds the approval to the proposal on record, the
-reasons of now, by their keys, against the ones he approved, and, for an approval of his answer
-to the review's stop, the merge agent's reads of the proposed tip (`merge_read`).
+"""When the owner's approval stands (`merge_approval.stands`).
 
 The reasons are compared by key (`green_reason.py`), never by their words: each key of now must
 be one he approved, as many times as he approved it. A key holds every fact its reason's words
 hold beside their template (`ReasonKey.facts`), so a changed fact is a new key and a changed
-template is not. One that went away does not end his approval; a new one holds it for as long
-as it is there, and when it goes the approval stands again. Keys of the first form, which
-hold no facts (Lem 0.4.10 to 0.4.12 write it), are not compared: such an approval is judged by
-the digest of the words. The test is of the keys' form, not of a release.
+template is not. One that went away does not end his approval; a new one holds it for as long as
+it is there, and when it goes the approval stands again. Keys of the first form, which hold no
+facts (Lem 0.4.10 to 0.4.12 write it), are not compared: such an approval is judged by the
+digest of the words. The test is of the keys' form, not of a release.
 
-Which keys are of now depends on the reader:
-
-- with a look at the repository (the merge's own step, `lem land next`): every reason read now;
-- with none (the board, the line, the owner's rows, the wakes): the coverage of the review, which
-  only such a look can tell, from the proposal; every other reason read now from the record;
-- while a round runs (`preparing`), whose evidence is whole only at its proposal: the round's
-  reasons (the checks and the review) from the proposal, and a red or refused run of the round
-  as a reason of now; the task's own reasons (the criteria, the decisions) read now.
+With a repository look read all causes now. Without one use the proposal for coverage. During a
+round take its checks and review from the proposal but count new red or refused runs and read
+the task's criteria and decisions now.
 """
 
 from collections import Counter
@@ -108,17 +100,10 @@ def held(landing: Landing) -> str | None:
 
 
 def heard(record: Record) -> str | None:
-    """Why his approval on record does not stand for his word that he reviews this one
-    (`Task.owner_review`): the task's mark now is not the one the approval saw when he gave it
-    (`Standing.review_seen`). A fact, not two clocks: an approval and a word in the same second
-    are told apart. A word after his approval holds it, his approval after his word stands, and
-    the same word logged again after that approval holds it again; an approval that a Lem before
-    0.4.15 wrote saw no mark, so a mark holds it.
-
-    An approval that his stop answer granted keeps the number of his "who merges the task"
-    decisions it saw (`Standing.review_count`), Lem's own mark of a task that runs without him
-    among them: one more on record holds it, also when it was logged in the second of that
-    mark, whose moment is the same."""
+    """A later word that he reviews the task holds his approval. Compare `owner_review` with
+    `review_seen`. For a stop answer count the decisions too, since two words can come in the
+    same second (`Standing.review_count`).
+    """
     approval = (record.landing or Landing()).standing
     if approval is None:
         return None
@@ -131,13 +116,10 @@ def heard(record: Record) -> str | None:
 
 
 def merge_read(record: Record) -> str | None:
-    """Why an approval that his answer to the review's stop granted (`Standing.by_act` is
-    `stop-answer`) does not stand for the merge agent's reads on record: no settled read of the
-    proposed tip yet (`mergeread.latest`, of any base), the newest one does not say merge, or an
-    earlier read of that tip called him (`kept_read.called`). His answer saw the reasons the
-    stop listed, never the change as the merge agent reads it, so a call holds his approval and
-    asks him, as for any request that is not green. It reads no world, only the reads on
-    record, as `heard` does. An approval of any other act: None."""
+    """His stop answer approved listed reasons before he saw the merge read. Require a settled
+    merge verdict for this tip with no earlier call (`kept_read.called`). Other approvals give
+    None.
+    """
     landing = record.landing or Landing()
     approval = landing.standing
     if approval is None or approval.by_act != STOP_ANSWER:

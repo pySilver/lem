@@ -34,12 +34,10 @@ REJECTED = "no"
 
 
 class Shelf(Frozen, frozen=True, kw_only=True):
-    """The backlog folder at the tip: the path of each file git has there, each item read,
-    and the names taken on disk besides, a file git does not track among them; the items
-    other open tasks' branches add; and the paths the own branch adds against its merge base.
-    Only a file of the tip, or an item of another open branch, holds a defect; an item another
-    task landed is held by its file of the tip (`Holders.now`); no name on disk is written
-    over, and a name is chosen in the tip's folder alone."""
+    """The backlog at the tip and names taken on disk. A defect counts as held only by a file of
+    the tip or an item another open branch adds (`Holders.now`). Choose a name here without
+    overwriting even an untracked file.
+    """
 
     folder: str
     paths: frozenset[str] = frozenset()

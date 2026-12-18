@@ -1,5 +1,5 @@
 """The holds a task's own commands set and clear: the owner's wait, the resume of a park, and
-what a move or a drop leaves of a hold (the design's part 3, "The task: a status and a hold").
+what a move or a drop leaves of a hold.
 
 No command of this release parks a task: a park is a hold that a release before wrote, and the
 resume gives back the hold that park put aside. A move clears the owner's wait, a breaker and a
