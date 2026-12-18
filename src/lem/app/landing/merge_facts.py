@@ -1,11 +1,11 @@
-"""Give the merge agent the facts its sandbox may not reach (`skills/lem/prompts/merge.md`).
-Include the owner's request, load and any accepted findings, the diff and what moved on the
-base, the reviews and decisions with their stories. Read the topics from the main checkout and
-the reasons again (`merge_texts.reasons_now`) so a reason that no longer counts cannot decide
-the merge.
+"""The facts of a task as the merge agent's brief gives them, with what its sandbox may not
+reach (`skills/lem/prompts/merge.md`): the owner's request, his load and the findings he
+accepted, the diff and what moved on the base, the reviews and the decisions with their
+stories. The topics come from the main checkout, and the reasons are read again
+(`merge_texts.reasons_now`), so that a reason that no longer counts does not decide the merge.
 
-`reviews` holds code reviews. Only `gap_round` tells the agent of a gap in the merge reads.
-With a round on record a further gap is the owner's call.
+`reviews` holds the code reviews; only `gap_round` tells the agent of a gap in the merge reads.
+With a round on record, a further gap is the owner's call.
 """
 
 import shlex

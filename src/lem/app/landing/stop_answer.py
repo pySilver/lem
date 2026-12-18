@@ -5,9 +5,9 @@ rounds that keep leaving a must-fix. Every answer first passes
 each answer then takes the proof of the owner's word given after the stop, his typed sentence
 or his reply that picks that answer (`owner_proof.stop_heard`): with none, or one that does not
 hold, it is refused and nothing is written. The answer keeps his word (`StopAnswer.proof`), and
-a drop's line in the journal names it. Repair lifts the hold and starts another fix. Drop
-checks the round under the step lock and leaves the pull request open. Merge files each
-must-fix before it takes the approval (`stop_merge.py`).
+a drop's line in the journal names it. Repair lifts the hold, and its `say` tells the session
+to start the fix of the open must-fix. Drop checks the round under the step lock and leaves the
+pull request open. Merge files each must-fix before it takes the approval (`stop_merge.py`).
 """
 
 from typing import TYPE_CHECKING

@@ -1,10 +1,11 @@
-"""Tell the owner near the top of the pull request how the proposed tip got its merge page
-(`Facts.merge_page`). For `copied_from`, name the first tip: a clean rebase gave the same tree.
-For `kept_from`, name the conflict files and the parts made again. Leave out the new repair
-section. For `fresh`, say why a clean rebase needed a new page.
+"""The line near the top of the pull request that tells the owner how the proposed tip got its
+merge page (`Facts.merge_page`). With `copied_from` it names the tip the page was first made for:
+a clean rebase gave the same tree. With `kept_from` it names the conflict's files and the parts
+made again, but not the part on the repair, which is new. With `fresh` it says why a clean
+rebase still needed a new page.
 
-Without those keys give no line. Print unknown causes and parts by key so a newer record still
-gives a line.
+A page record with none of those keys gives no line. A cause or a part this release does not
+know is printed by its key, so a newer record still gives a line.
 """
 
 from types import MappingProxyType

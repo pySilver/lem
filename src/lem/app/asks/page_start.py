@@ -1,10 +1,11 @@
-"""Check the ask before `lem ask page`. Lines and Inbox questions, including moved ones, open no
-page. A talk's `Ask.at_mac` shows its Inbox thread alone. Require a question that waits and the
-owner's word to reopen after a close without an answer (`model/asks/page_open.py`).
+"""The checks before a page an ask opens at the Mac (`lem ask page`). A line opens no page, nor
+does a question in the Inbox, one a move took there included; a talk's page (`Ask.at_mac`) shows
+its Inbox thread alone. A page opens only while a question waits, and after a close with no
+answer only on the owner's word (`model/asks/page_open.py`).
 
-Allow one live page per task. Check the program, not a stale record: `lem ask page` for a
-thread, Plannotator for an annotate page. Refuse a missing named explainer or a mockup that
-fails `mockup_checks.py` before the owner sees it.
+A task has one live page at a time, and a page counts as live by its program, not by a stale
+record: `lem ask page` for a thread, Plannotator for an annotate page. A named explainer that is
+gone, or a mockup that `mockup_checks.py` refuses, is refused before the owner sees it.
 """
 
 from typing import TYPE_CHECKING

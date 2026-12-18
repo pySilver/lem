@@ -1,10 +1,12 @@
-"""Write `learned.md` after the intent while the old worktree still holds the plan. `carry.taken`
-brings it into the new task with the other notes. It reads `talk.md`, `criteria.md`,
-`handoff.md` and each breaker's document from the old task's folder, the decisions and the
-approvals from its record, the plan from its worktree (`app/criteria/where.py`, `plan_of`), and
-takes the owner's word that the start again checked. The text is `model/task/learned.py`'s. A
-file that is not there, or does not read, is named under "Missing", and the write goes on: the
-start again does not wait for a note.
+"""The write of `learned.md` into the old task's folder at a start again, after the intent, while
+the old worktree still holds the plan; `carry.taken` brings it into the new task's folder with
+the other notes.
+
+It reads `talk.md`, `criteria.md`, `handoff.md` and each breaker's document from the old task's
+folder, the decisions and the approvals from its record, the plan from its worktree
+(`app/criteria/where.py`, `plan_of`), and takes the owner's word that the start again checked.
+The text is `model/task/learned.py`'s. A file that is not there, or does not read, is named
+under "Missing", and the write goes on: the start again does not wait for a note.
 """
 
 import re

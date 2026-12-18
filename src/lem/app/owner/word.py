@@ -1,11 +1,11 @@
-"""Check the owner's word against the act, task, option and moment Lem put it to him (`Act`). A
-typed sentence comes from the session that runs the command (`word_typed.py`). An Inbox reply
-must answer the very question Lem sent for the act (`word_reply.py`). Find it by the board's
-record or the ask's receipt (`Given.put`).
+"""The proof of the owner's word on a command in his name, checked against the act, its task,
+its option and the moment Lem put it to him (`Act`). A typed sentence comes from the session
+that runs the command (`word_typed.py`). An Inbox reply answers the very question Lem sent for
+the act (`word_reply.py`), which the board's record or the ask's receipt finds (`Given.put`).
 
-For the criteria `--source page` takes only the answer Lem's own process kept (`word_page.py`).
-Return the word to keep or refuse with what was searched. For a repair at the merge call give
-his words on what to repair too (`heard_words`).
+For the criteria, `--source page` takes only the answer Lem's own process kept (`word_page.py`).
+The check returns the word to keep, or refuses with what it searched. For a repair at the merge
+call it also gives his words on what to repair (`heard_words`).
 """
 
 from typing import TYPE_CHECKING, Literal

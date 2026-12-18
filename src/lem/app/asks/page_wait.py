@@ -1,11 +1,13 @@
-"""Read how the page ended. Plannotator prints the decision. Lem records a stop before it stops
-the program and reports the cause without a decision. A decision printed before a move to the
-Inbox wins and goes to the moved questions (`model/asks/moved_page.py`).
+"""The wait for the end of a page an ask opened at the Mac, read from the record and the tree,
+never guessed. Plannotator's program prints the owner's decision. Lem's stop writes the end as
+`stopped` before it stops the program, and the page reads as stopped, with no decision; but a
+decision printed before a move to the Inbox wins and goes to the moved questions
+(`model/asks/moved_page.py`).
 
-Closing the overlay leaves the program alive. Check the tree every `TREE_SECONDS`. With the
-overlay gone and no end on record, use a whole decision on disk or report a close without an
-answer. Report a failed tree read and keep waiting. An exit without a decision or a recorded
-stop is a fault.
+A close of the overlay leaves the program running, so the tree is read every `TREE_SECONDS`.
+With the overlay gone and no end on record, a whole decision on disk is the answer; with none,
+the page closed with no answer. A tree that cannot be read is reported, and the wait goes on.
+A program that ends with no decision and no stop on record is a fault.
 """
 
 from dataclasses import dataclass, replace

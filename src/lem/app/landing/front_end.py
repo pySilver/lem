@@ -1,10 +1,12 @@
-"""Keep the run lock for the whole `lem land run SLUG --front` so no second run takes a step.
-Record each step after `start` and one stop if the run ends before proposal or its start
-refuses. Keep the proposed head: the pull request still shows it.
+"""What the board server's run at the front of the merge line (`lem land run SLUG --front`)
+writes beside its steps. The run holds the run lock for its whole life, so no second run takes a
+step. It writes a state line for each step after `start`, and one stop line when it ends before
+its proposal or its start is refused; the stop's head is the proposed tip, which the pull
+request still shows.
 
-The board wakes the session once. Remove a copied page so the next one opens with the owner's
-last look. If a reaped run left no stop, the board records `REFUSED` and removes its copy once
-the step leaves the server (`lost`).
+The board wakes the session once for a stop. A page the run copied is removed, so that the next
+page opens with the owner's last look. For a reaped run that left no stop, the board writes
+`REFUSED` and removes its copy once the due step is no longer the server's (`lost`).
 """
 
 from contextlib import contextmanager

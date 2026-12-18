@@ -1,10 +1,12 @@
-"""Open the stored ask with only the questions that wait, in its own `ask/ID/page-N/` folder.
-For criteria open the explainer, any approved mockup and the file under one Approve. Record
-only the page file. Put the Esc line first for a mockup: in Annotate mode the first click
-would pin a comment. A page another Mac presents needs `--tailscale`.
+"""The page an ask opens at the Mac: the ask's stored file with only the questions that wait, in
+a folder of its own, `ask/ID/page-N/`. The criteria's page opens its explainer, the version of
+the mockup the owner approved and that file in one review with one Approve; the record names
+only the page's own file. With a mockup, the file holds the line `ESC` under its title: in
+Annotate mode the first click would pin a comment. A page another Mac presents starts with
+`--tailscale`.
 
-Record the page with its keys before the overlay shows it so an answer elsewhere can stop
-it at once. Stop the page if the write fails.
+The page is written into the ask, with its keys, before the overlay shows it, so an answer
+given elsewhere finds it and stops it at once; a write that fails stops the page.
 """
 
 from contextlib import ExitStack

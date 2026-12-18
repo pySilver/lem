@@ -1,7 +1,8 @@
-"""Write `explainer-draft/TIP-lines.md` in page order. Give the plain verdict and reasons the
-owner sees. Keep commands and output out of the public checks line. Include each criterion with
-its proof, decisions by and for the owner, breaker stops and what keeps the request from green
-(`explainer_open.py`).
+"""The lines Lem gives the builder of a proposal's merge page, `explainer-draft/TIP-lines.md`, in
+the page's order: the verdict and its reasons in plain words, as the owner sees them; the checks
+in one line with no command and no output, since the page is public; each criterion with its
+proof; the decisions taken for the owner and by him, the breaker's stops among them; and what
+keeps the pull request from green (`explainer_open.py`).
 
 `lem land explainer` writes the file whenever a page is owed, before it asks whether the page
 of the tip proposed before stands and before it names a builder (`explainer_round.py`), so it

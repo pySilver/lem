@@ -6,13 +6,13 @@ a task that never was or that the hourly prune moved out (`app/sessions/queued.p
 a backlog item and the dropped task it goes on from are claimed under the lock with the scan of
 every record (`model/task/claim.py`); a part joins its feature's `after` there too, before its
 own record is published (`feature.py`). The same words again under the same slug are a retry
-and pass, with no copy; other words, or another way to run, are another request under the same
-name (`open_again.py`). `--auto` opens the task without the owner from its start, as a night's
-open does. Both opens refuse `--plan-only` before anything is written
-(`opening.autonomous_of`). Once the record is made, or found made by a retry, the lines of an
-open that waited in the caller's pane, by `AGTERM_SESSION_ID` and `AGTERM_PANE_ID` of
-`environ`, are removed (`app/sessions/open_line.opened`), and no other pane's; a refused open
-removes nothing.
+and pass, and copy no backlog item again (`item_at_open.py`); other words, or another way to
+run, are another request under the same name (`open_again.py`). `--auto` opens the task without
+the owner from its start, as a night's open does. Both opens refuse `--plan-only` before
+anything is written (`opening.autonomous_of`). Once the record is made, or found made by a
+retry, the lines of an open that waited in the caller's pane, by `AGTERM_SESSION_ID` and
+`AGTERM_PANE_ID` of `environ`, are removed (`app/sessions/open_line.opened`), and no other
+pane's; a refused open removes nothing.
 """
 
 from typing import TYPE_CHECKING

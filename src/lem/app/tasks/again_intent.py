@@ -1,12 +1,16 @@
-"""The owner's word on a start again and its intent. Check before stopping checks and again under
-the step lock (`again_refusals.py`). A refusal spends valid proof by writing a fresh ask, so
-the owner must answer after the refusal. Step 3 writes the intent: the new slug, its branch,
-the commit of the base it starts from (origin's base after a fetch, as every resume takes it;
-the local base when the fetch fails, with the fetch's line), and his word. It reserves the new
-branch at that commit first, so that a branch of that name here or on origin refuses the start
-again before its pull request closes or a queued task names the new one, and spends his word as
-the refusals before it do. From then on a run again reads the intent and never his Inbox or his
-session, and takes the branch it reserved.
+"""The owner's word on a start again, and its intent, in three steps. Step 1 checks his word and
+the refusals of the task, its git and its probes, with nothing written and no check stopped.
+Step 2 runs the refusals the record and the forge answer again, under the old task's step lock
+(`again_refusals.py`). A refusal in a run whose proof held spends that proof with a new ask, so
+only a word of his after the refusal proves the next run.
+
+Step 3 writes the intent: the new slug, its branch, the commit of the base it starts from
+(origin's base after a fetch, as every resume takes it; the local base when the fetch fails,
+with the fetch's line), and his word. It reserves the new branch at that commit first, so that
+a branch of that name here or on origin refuses the start again before its pull request closes
+or a queued task names the new one, and spends his word as the refusals before it do. From then
+on a run again reads the intent and never his Inbox or his session, and takes the branch it
+reserved.
 """
 
 from functools import partial

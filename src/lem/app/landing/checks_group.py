@@ -1,6 +1,7 @@
-"""Give the command its own process group so a stop reaches its children. At `LIMIT` for an
-agent's `lem fence` or `lem serial`, allow a nested stop to finish before the kill. Stop the
-group before a full pipe can block the report. Repeat an interrupted stop in full (`halted`).
+"""One command in a process group of its own, so that a stop reaches what it starts. At `LIMIT`,
+an agent's `lem fence` or `lem serial` stops the whole group with a grace that lets a nested
+stop end first, and writes its line only after, so a full pipe never blocks it. A term that cuts
+a stop runs it again, whole (`halted`).
 
 A command starts with the descriptors of Python's default, its standard three only; `lem fence`
 alone keeps every descriptor its shell passed (`keep_fds`), so that a test's word such as the

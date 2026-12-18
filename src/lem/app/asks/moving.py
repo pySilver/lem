@@ -131,10 +131,10 @@ def stored_and_kept(where: Where, text: str, ask: Ask) -> Ask | None:
 
 
 def frozen(where: Where, now: Moment, space: str | None = None) -> Ask | None:
-    """Keep the moved ask that waits or freeze the session's open questions before any send.
-    Return None if none wait. Link the explainer through `space` when known. Date the ask after
-    the read and no earlier than `now` so the receipt covers the hold we saw
-    (`moved.hold_carried`).
+    """The task's moved ask that waits, or one frozen now of the session's open questions, on
+    record before any send; None when no question waits. `space`, when known, links the
+    explainer. The ask's moment comes after the read of the task, never before `now`, so its
+    receipt knows the hold the read found (`moved.hold_carried`).
     """
     folder = places.task_folder(*where)
     with locks.held(folder / recorded.LOCK):

@@ -1,13 +1,14 @@
-"""Check whether the old proposal's page stands before a builder starts and again before `--made`
-writes (`model/landing/page_stands.py`). Require its page and a readable picture before asking
-git.
+"""The facts of the rule of a page that stands (`model/landing/page_stands.py`), gathered before
+a builder starts and again before `--made` writes. The rule is asked only for another tip proposed
+before whose page is made and whose picture reads; else no page stands, and git is not asked.
 
-Compare the old tip merged onto the fetched base with the tree now (`propose_onto.onto`).
-Compare both changes from their checked bases, reviews, kept lines and notes, and the owner's
-last look. At the front of the merge line the server carries authority across that look.
+The facts: git's merge of the old tip onto the fetched base, against the tree now
+(`propose_onto.onto`); both changes from the bases their checks ran on; the reviews, the kept
+lines and notes, and the owner's last look. A look of the owner does not stop the page when the
+board server's run at the front of the merge line asks: the owner gets no second question there.
 
-`fresh` gives the cause for the pull request on a clean rebase. Neither `no-page` nor `tree`
-counts as one.
+`fresh` gives the cause the pull request's text keeps for a clean rebase; neither `no-page` nor
+`tree` is one.
 """
 
 from datetime import UTC, datetime
