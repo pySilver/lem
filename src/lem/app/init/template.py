@@ -109,14 +109,13 @@ planner = "claude/opus:high"
 experts = [$experts]
 # The agent of the brainstorm, which the owner may take before the interview of a task: a fresh
 # session beside the task's, which looks wide at the ask and shows the owner the ways to its
-# result. Only "claude", since the brainstorm runs in Claude Code only. Left out, it is
-# "claude/fable:high".
-# brainstorm = "claude/model:effort"
+# result: "claude" or "codex". Left out, it is "claude/fable:high".
+# brainstorm = "agent/model:effort"
 # The seat that stands in for the reviewer, the planner, the merge agent, the builder, the
 # tester or the writer when its agent gives an error, so that the task goes on and the pull
 # request says so; for an expert of the same lab
 # that cannot start or fails in the grilling of the criteria; and for the brainstorm when its
-# seat cannot start, if its agent is "claude". false turns it off: a task whose seat failed then
+# seat cannot start, on either agent. false turns it off: a task whose seat failed then
 # waits for the owner, one expert grills alone, and a brainstorm whose seat cannot start does
 # not run. Left out, it is "claude/opus:high".
 # fallback = "agent/model:effort"

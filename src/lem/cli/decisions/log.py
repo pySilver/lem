@@ -28,7 +28,10 @@ Inbox, given after the breaker stopped the task; with no `--breaker`, on the mes
 the task in its Inbox thread, given after the Inbox took that ask (`app/owner/asked_reply.py`),
 where a whole sentence of the note on his answer proves `--chose` too (his Yes to the criteria
 with the note "One pull request" proves `--chose "one pull request"`).
-A sentence he typed with no `--breaker` counts at any time in the session. Lem does not read
+A sentence he typed with no `--breaker` counts at any time in the session. `--task-session` marks a
+decision of the interview (`stages/interview.md`, step 2): only the session that holds the task
+proves it, and a sentence typed in a session of no task is refused with `owner-word-no-task`
+(`docs/plans/2026-12-17-codex-here-interview.md`, task 2). Lem does not read
 whether his sentence means `--chose`: the decision keeps his whole message beside it, and the
 pull request's list of decisions shows both.
 """
@@ -84,6 +87,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     experts: str | None = None
     typed: str | None = None
     reply: str | None = None
+    task_session: bool = False
 
 
 def briefed_of(call: Call) -> experts.Briefed:
@@ -119,6 +123,7 @@ def logged_of(call: Call) -> Logged:
         words=call.words,
         answered=briefed.answered,
         brief=briefed.folder,
+        held=call.task_session,
     )
 
 
@@ -151,11 +156,13 @@ def replied(call: Call, folder: Path, reply: str) -> owner_word.Hear:
 
 
 def fitted(given: Given) -> Given:
-    """Refuse `--typed` or `--reply` on a decision that is not the owner's."""
+    """Refuse `--typed`, `--reply` or `--task-session` on a decision that is not the
+    owner's."""
     proved = [flag for flag in owner_word.PROOFS if given.get(flag) is not None]
-    if proved and given["by"] != "owner":
+    if (proved or given.get("task_session")) and given["by"] != "owner":
         raise click.UsageError(
-            "--typed and --reply prove the owner's word: they go with --by owner",
+            "--typed, --reply and --task-session prove the owner's word: they go with "
+            "--by owner",
             click.get_current_context(),
         )
     return given
@@ -237,6 +244,12 @@ COMMAND = click.Command(
         ),
         owner_word.typed_option(),
         owner_word.reply_option(),
+        click.Option(
+            ["--task-session"],
+            is_flag=True,
+            help="with --by owner: a decision of the interview, which only the session "
+            "that holds the task proves",
+        ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
     help="Log one decision taken without the owner.",

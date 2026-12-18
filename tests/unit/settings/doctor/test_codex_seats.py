@@ -266,6 +266,27 @@ def test_a_codex_builder_needs_the_rule_always_and_the_program_unless_a_stand_in
     assert [row.name for row in gathered(look) if row.name.startswith("Codex")] == []
 
 
+def test_a_brainstorm_a_settings_file_names_on_codex_needs_the_rule_that_lets_codex_run_lem(
+    tmp_path: Path,
+) -> None:
+    """Its agent runs `lem ask page` and `lem decisions log`
+    (`docs/plans/2026-12-17-codex-brainstorm-seat.md`, task 1, criterion 1); at Lem's default
+    the brainstorm adds no row, which the first case of this file holds."""
+    from lem.cli.doctor import active
+
+    stage = Stage(tmp_path)
+    stage.tool("claude")
+    codex_on(stage, [])
+    checkout = seated(stage, {"brainstorm": INIT_CODEX_SEAT})
+    look = stage.look(checkout)
+    needs = {
+        name: part_need
+        for name, part_need, _ in active.parts(look, (*TOOL_PARTS, *MACHINE_PARTS))
+    }
+    assert "configured seats" not in needs
+    assert needs.get("lem rule for Codex") == "required"
+
+
 def codex_listing(stage: Stage, skills: Mapping[str, str]) -> None:
     """A stand-in `codex` whose app-server answers `skills/list` with `skills`, each name and
     the folder of its SKILL.md, all on; it lists no plugin and prints its release otherwise."""

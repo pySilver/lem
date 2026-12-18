@@ -7,11 +7,15 @@ the session go removes the file (`app/sessions/closing.py`). The session has no 
 hook finds its task here: only in a session whose agterm id names such a file (`marked`), and
 then from the acts files of the checkout's state alone (`slug_in`). The file decides nothing: the
 task is the one whose carrier, by the rule of `log.carrier`, is a here open of this agterm
-session and of this pane (`AGTERM_PANE`; an open with no pane names the left one), and whose
-record has not ended. A file left behind costs a read of the acts files and finds no task. A
-Claude Code chat in the other pane of the same session finds none either, and a fresh chat in the
-same pane after the first one ended finds the task, since agterm gives it the same session and
-pane.
+session and of this pane, and whose record has not ended. The pane matches by the stable token
+agterm gives it (`AGTERM_PANE_ID`) when the open names one (`pane_id`) and the hook has it, as
+`seen.side_of` follows the shape's terminal; else by the side (`AGTERM_PANE`; an open with no
+pane names the left one). So a thread started in a new pane on the shape's side, after agterm
+moved the shape's terminal, finds no task, and its start hook puts no line on the task's record
+(`docs/plans/2026-12-17-codex-here-interview.md`, task 2). A file left behind costs a read of the
+acts files and finds no task. A Claude Code chat in the other pane of the same session finds none
+either, and a fresh chat in the same pane after the first one ended finds the task, since agterm
+gives it the same session and pane.
 """
 
 import os
@@ -22,6 +26,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping
     from datetime import datetime
+    from types import UnionType
 
 # A line of the acts file, as JSON reads it.
 type Act = dict[str, object]
@@ -32,10 +37,12 @@ AT = "at"
 NAMED = "session"
 WHY = "why"
 SIDE = "pane"
+PANE_KEY = "pane_id"
 
 # The variables of agterm that name the session and the pane a hook runs in.
 SESSION = "AGTERM_SESSION_ID"
 PANE = "AGTERM_PANE"
+PANE_ID = "AGTERM_PANE_ID"
 # The folder of the files of here sessions in Lem's home (`closing.HERE_FILES`), the file of what
 # Lem did to a task's sessions (`log.ACTS`), and the `why` of a here open (`acts.HERE`).
 FILES = "here"
@@ -47,6 +54,8 @@ LEFT = "left"
 # The texts an open names (`acts.Open`), and the reasons of a close (`acts.CloseWhy`). Tuples, not
 # sets: a damaged line may hold a value that has no hash.
 OPEN_TEXTS = ("session", "name", "phase", "why")
+# The keys of an open that name a text or nothing: its agterm workspace and its pane's token.
+OPEN_NAMES = ("workspace", PANE_KEY)
 CLOSE_WHYS = ("handoff", "ended", "owner")
 # The statuses of a task that ended (`model.task.table.ENDED`).
 ENDED = ("landed", "dropped", "answered")
@@ -54,6 +63,25 @@ ENDED = ("landed", "dropped", "answered")
 ID_LETTERS = frozenset(
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-"
 )
+
+
+class Pane:
+    """The pane a hook runs in: its side (`AGTERM_PANE`) and its stable token
+    (`AGTERM_PANE_ID`, empty when agterm gave none)."""
+
+    __slots__ = ("side", "token")
+
+    def __init__(self, environ: Mapping[str, str]) -> None:
+        self.side = environ.get(PANE, "").strip()
+        self.token = environ.get(PANE_ID, "").strip()
+
+    def holds(self, opened: Act) -> bool:
+        """Whether this is the pane the open names: by the open's token when it names one and
+        this pane has a token, else by the side."""
+        named = opened.get(PANE_KEY)
+        if isinstance(named, str) and named and self.token:
+            return named == self.token
+        return opened.get(SIDE, LEFT) == self.side
 
 
 def session_of(environ: Mapping[str, str]) -> str | None:
@@ -76,14 +104,14 @@ def slug_in(checkout: str, environ: Mapping[str, str]) -> str | None:
     """The task of the checkout's state whose here shape runs in this agterm session and pane;
     the newest such open when two would, which no open of Lem writes; None for none."""
     session = session_of(environ)
-    pane = environ.get(PANE, "").strip()
-    if session is None or pane not in PANES:
+    pane = Pane(environ)
+    if session is None or pane.side not in PANES:
         return None
     held = list(shapes(f"{checkout}/{where.STATE}/tasks", session, pane))
     return max(held)[1] if held else None
 
 
-def shapes(tasks: str, session: str, pane: str) -> Iterator[tuple[datetime, str]]:
+def shapes(tasks: str, session: str, pane: Pane) -> Iterator[tuple[datetime, str]]:
     """The moment and the name of each task of the folder `tasks` whose here shape runs in
     `session` and `pane`."""
     for name in names_in(tasks):
@@ -106,7 +134,7 @@ def is_task(entry: os.DirEntry[str]) -> bool:
     return entry.is_dir(follow_symlinks=False) and set(entry.name) <= where.SLUG_LETTERS
 
 
-def shaped(folder: str, session: str, pane: str) -> datetime | None:
+def shaped(folder: str, session: str, pane: Pane) -> datetime | None:
     """The moment of the here open of `session` in `pane` that carries the task of `folder`;
     None when the carrier is another open or none, and when the task ended."""
     try:
@@ -160,22 +188,26 @@ def well_formed(act: Act) -> bool:
     if kind != "open":
         return False
     texts = written(act, OPEN_TEXTS)
-    named = isinstance(act.get("workspace"), str | None)
+    named = written(act, OPEN_NAMES, str | None)
     flag = isinstance(act.get("after_end", False), bool)
     return texts and named and flag and act.get(SIDE, LEFT) in PANES
 
 
-def written(act: Act, keys: tuple[str, ...]) -> bool:
-    """Whether the act names a text under each of `keys`."""
-    return all(isinstance(act.get(key), str) for key in keys)
+def written(
+    act: Act,
+    keys: tuple[str, ...],
+    kind: type[str] | UnionType = str,
+) -> bool:
+    """Whether the act names a value of `kind` under each of `keys`: a text, by default."""
+    return all(isinstance(act.get(key), kind) for key in keys)
 
 
-def names(opened: Act, session: str, pane: str) -> bool:
+def names(opened: Act, session: str, pane: Pane) -> bool:
     """Whether the open is a here open of the agterm session `session` in the pane `pane`,
-    the session matched in no regard to case."""
+    the session matched in no regard to case; the pane by its token when the open and the hook
+    both have one, else by its side."""
     same = str(opened.get(NAMED)).upper() == session.upper()
-    side = opened.get(SIDE, LEFT)
-    return opened.get(WHY) == HERE and same and side == pane
+    return opened.get(WHY) == HERE and same and pane.holds(opened)
 
 
 def ended(folder: str) -> bool:

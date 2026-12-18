@@ -2,8 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import identity, log
-from lem.store import sessions
+from lem.app.sessions import identity, log, reply_line
 
 if TYPE_CHECKING:
     from lem.app.owner.looking import Looked
@@ -12,22 +11,16 @@ if TYPE_CHECKING:
 
 
 def session_of(here: Here, look: Look) -> str | None:
-    """The newest non-fork hook record for the current live session."""
+    """The session a reply reaches (`reply_line.reached`), by the open that carries the task,
+    while the task's session is live and its newest wake was answered."""
     if look.session is None or not look.session.live or look.session.unanswered:
         return None
     slug = look.record.task.slug
     folder = here.folder(slug)
     opened = log.carrier(log.read(folder))
     since = opened.at if opened else look.session.since
-    lines = (one for one in reversed(sessions.read(folder)) if one.session_id)
-    return next(
-        (
-            identity.named(line.agent, line.session_id)
-            for line in lines
-            if line.source != "fork" and line.at >= since and line.task == slug
-        ),
-        None,
-    )
+    line = reply_line.reached(folder, slug, since)
+    return None if line is None else identity.named(line.agent, line.session_id)
 
 
 def live_of(here: Here, seen: Looked) -> dict[str, str]:

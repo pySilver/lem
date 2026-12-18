@@ -24,8 +24,7 @@ rule `prefix_rule(pattern=["lem"], decision="allow")`, outside its sandbox, so a
 writes Lem's state and reaches agterm's socket. The rule matches a plain call: run each `lem`
 call alone, never inside `$(...)`, with a redirection or a `NAME=value` before it, before a pipe or
 after an `&&` (Codex's text on escalation, rust-v0.172.0, read 2026-12-11). Lem writes no file
-of his Codex settings: where the rule is not there, `lem doctor` names it and the line that adds
-it.
+of his Codex settings: `lem doctor` names a missing rule and the line that adds it.
 Where the shell does not find `lem`, stop and tell the owner `brew install pySilver/tap/lem`.
 
 ## Outside the sandbox
@@ -61,8 +60,7 @@ LEM_HOOK_BIN=HOOK LEM_PLUGIN_ROOT=PLUGIN LEM_AGENT=codex LEM_TASK=SLUG LEM_SEAT=
 `--no-daemon` keeps the session off Codex's shared daemon: the mailbox recipe refuses a Codex the
 daemon runs (`is_codex_daemon` in its `mailbox-chat.py`), so that session would get none of Lem's
 lines. The line names no sandbox and no approval policy: his own Codex settings decide them,
-and Lem assumes that he runs Codex in auto mode, as in Claude Code. A permission prompt stops
-the task until he answers it.
+and Lem assumes auto mode (above). A permission prompt stops the task until he answers it.
 
 Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills and three hooks
 (`hooks/codex.json`), each run by Lem's app:
@@ -87,8 +85,8 @@ reload (codex-cli 0.177.3, 2026-12-13): a new release waits for a session's next
 Lem sends each of its lines (a wake, "task merged") to the session as agterm pane mail, as for a
 Claude Code session (`agtermctl msg send`). The Codex side of the mailbox recipe hands the mail to
 this thread with `codex queue`, which starts a turn of its own: Lem never types into the box where
-the owner types. The rollout marks that turn as queued. The plan talk's mail between the
-defender and the reviewer comes the same way, and stays between those two.
+the owner types. The plan talk's mail between the defender and the reviewer comes the same way,
+and stays between those two.
 
 ## load-skill
 
@@ -108,11 +106,11 @@ lem seat run SLUG ROLE --brief FILE --report REPORT
 
 `ROLE` is `builder`, `tester` or `writer`, `investigator` (a builder in the task's worktree,
 which `stages/investigate.md` makes before it starts), or `scout` (a builder that reads, in the
-main checkout, before the task has a worktree). Write the brief in the task directory, and give
-the report file the stage names as `REPORT`. Lem puts the role's standing rules before the brief
-(`agents/lem-ROLE.md`, the builder's for an investigator and a scout, or the project's own
-`.claude/agents/lem-ROLE.md` while the seat is Lem's default) and starts the seat `lem seat show
-SLUG ROLE` prints, the builder's for an investigator and a scout:
+main checkout, before the task has a worktree). Write the brief in the task directory; `REPORT`
+is the report file the stage names. Lem puts the role's standing rules before the brief
+(`agents/lem-ROLE.md`, or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's
+default) and starts the seat `lem seat show SLUG ROLE` prints, both the builder's for a scout or
+investigator:
 
 - a Codex worker runs `codex exec` in the task's worktree with a write profile on the command
   line: the worktree, its own git folders and the task directory. It commits there by itself.
@@ -170,8 +168,8 @@ checks SLUG --stop`.
 
 ## fan-out
 
-Several at once, each as `run-in-background` says: a `lem seat run` for each worker as a
-background process, or a subagent for each reader (`ask-experts` below).
+Several at once, each as `run-in-background` says: a `lem seat run` for each worker, or a
+subagent for each reader (`ask-experts` below).
 
 ## ask-experts and ask-merger
 
@@ -191,8 +189,8 @@ background process, `claude --print --restricted --strict-mcp-config --permissio
 `--effort` only when the entry names them. Its file tools read only there and in each
 `--add-dir`: `MAIN`, the main checkout (the task folder, the experts' folder); `ROOT`, the `root`
 of `lem version`; and for an expert one more `--add-dir` per path of `files` in the question's
-`record.json` outside `MAIN`, its folder. Not run yet. An entry's agent that is not on this Mac
-is not in the list: `lem experts brief` leaves it out.
+`record.json` outside `MAIN`, its folder. Not run yet. `lem experts brief` leaves out an entry
+whose agent is not on this Mac.
 
 The merge agent of `claude-code/ask-merger.md`, whatever its seat's agent, starts as a background
 process with
@@ -201,7 +199,7 @@ process with
 lem seat run SLUG merger --brief BRIEF --report ANSWER
 ```
 
-`BRIEF` and `ANSWER` being the files that `ask-merger.md` names, which says what its exits mean.
+`BRIEF` and `ANSWER` the files `ask-merger.md` names; it says what the exits mean.
 
 The criteria read of `lem-panel` runs on this session's family: `lem cast run-dir SLUG` prints it
 (`family` codex, and `seat`, this session's).
@@ -210,8 +208,10 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
 
 - **A task's own session**: `lem session open SLUG`, on the agent its seat names.
 - **The plan talk's pair**: `claude-code/plan-talk.md`. For a Codex defender, the pane's command
-  is the `command` that `lem seat show SLUG planner` prints, Lem's one interactive Codex line.
-- **The brainstorm's companion**: `claude-code/brainstorm.md`; its seat is Claude Code's only.
+  is the `command` of `lem seat show SLUG planner`.
+- **The brainstorm's companion**: `claude-code/brainstorm.md`. For a Codex seat, the pane's
+  command is the `command` of `lem seat show SLUG brainstorm`, and for a Codex fallback its
+  `fallback_command`.
 
 ## second-opinion
 
@@ -230,6 +230,9 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
   and a Codex shell seat cannot hold that. Skip the nap, and log the missing capability.
 - **The session's transcript**: `lem session talk` reads this thread's rollout. When Lem cannot
   tell who typed the first turn, ask the owner to say his request again in this session.
+- **A here shape** reads `CODEX_THREAD_ID`'s rollout and refuses the shared daemon's threads
+  (`codex-daemon`), which carry another pane's agterm ids: start `codex --no-daemon`. A refused
+  task opens its own session.
 - **Compaction**: Codex decides when. It shows no PreCompact output. In the task's session,
   keep the handoff as `SKILL.md` says when a choice, limit or failure calls for it. After
   compaction SessionStart gives the newest state and the handoff when present.

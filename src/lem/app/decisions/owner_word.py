@@ -64,7 +64,8 @@ def since_of(record: Record, number: int) -> Moment:
 
 
 def act_of(asked: log.Logged, record: Record) -> Act:
-    """The act of the decision `asked` in the owner's name, on the record as it is."""
+    """The act of the decision `asked` in the owner's name, on the record as it is; one that
+    needs the session of its task when the call says so (`Logged.held`, `--task-session`)."""
     slug = record.task.slug
     number = asked.breaker
     if number is None:
@@ -75,6 +76,7 @@ def act_of(asked: log.Logged, record: Record) -> Act:
             what=f'the owner\'s decision "{asked.chose}" on {slug}',
             pick=asked.chose,
             note_proves=True,
+            held=asked.held,
         )
     return Act(
         task=slug,
@@ -82,6 +84,7 @@ def act_of(asked: log.Logged, record: Record) -> Act:
         since=since_of(record, number),
         what=f"the owner's decision on breaker {number} of {slug}",
         pick=asked.chose,
+        held=asked.held,
     )
 
 

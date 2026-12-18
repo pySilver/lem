@@ -24,20 +24,23 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
      `brainstorm.md` read first;
    - another decision whose `what` is "the brainstorm's pick": the brainstorm ended. Go on at
      step 5;
-   - a decision whose `what` is "the brainstorm's seat" and whose `chose` is "no brainstorm ran":
-     none can run. Go on at step 6;
-   - neither, and `brainstorm.md` is there: it stopped in the talk. Open it again at step 2: its
-     fresh agent reads `brainstorm.md` and goes on;
-   - neither, and no `brainstorm.md`: it never started, and his "Brainstorm first" still holds.
+   - else the newest decision whose `what` is "the brainstorm's seat" decides. When its `chose`
+     is "no brainstorm ran", no seat could start, and step 3's question waits for his answer:
+     when `lem ask show SLUG` lists it as waiting, wait for his answer as step 3 says; else put it
+     again ("No start" of step 3), with that decision's why;
+   - else (its `chose` is "brainstorm again" or the fallback that ran, or there is none), and
+     `brainstorm.md` is there: it stopped in the talk. Open it again at step 2: its fresh agent
+     reads `brainstorm.md` and goes on;
+   - else, and no `brainstorm.md`: it never started, and his "Brainstorm first" still holds.
      Step 2.
 
    A companion of the brainstorm that still runs (after a compaction of this session) is taken as
    it is: the harness part finds it by its name at step 3 and opens none.
 2. **The seat and the brief.** `lem seat show SLUG brainstorm` prints the seat (`seat`, with its
-   `model` and its `effort`) and its `fallback`: a Claude seat that may open the brainstorm when
-   the seat's own start fails, or null when none may (`seats.fallback` is off, is not a Claude
-   seat, or is the brainstorm's own seat). Write `brainstorm-brief.md` in the task directory with
-   this and nothing more:
+   `model` and its `effort`) and its `fallback`: a seat, of either agent, that may open the
+   brainstorm when the seat's own start fails, or null when none may (`seats.fallback` is off or
+   is the brainstorm's own seat). Write `brainstorm-brief.md` in the task directory with this and
+   nothing more:
 
    ```
    Read `skills/lem-brainstorm/SKILL.md` in the folder that `lem version` prints as `root`, and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, with `lem doctor` as the check.
@@ -62,9 +65,43 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    - **No start**: `fallback` is null, or the fallback failed too. Close what is left of the
      companion, and log `lem decisions log SLUG --by lem --what "the brainstorm's seat" --chose "no
      brainstorm ran" --why "WHY"`, `WHY` the seat and the error of each start, or with a null
-     fallback the seat's error and that no Claude seat may stand in for it. Say one line, "No
-     brainstorm can run for SLUG: WHY. The interview goes on here.", and go on at step 6. No third
-     start.
+     fallback the seat's error and that no seat may stand in for it. No third start: the task
+     stops for his word. Write `no-start-ask.md` in the task directory, one block in this form,
+     and put it through `ask-owner`:
+
+     ```
+     # No brainstorm can run for export-notes
+
+     :::question
+     No brainstorm can run for export-notes. Brainstorm again, or the interview?
+
+     No seat could start it, and the interview waits for your word.
+
+     1. You picked "Brainstorm first".
+     2. codex/gpt-6.3-astra:high gave an error as it started: login, "Not logged in".
+     3. `seats.fallback` is off.
+
+     - [ ] continue the interview without a brainstorm — pro: the questions on the thing start at once; cost: only the way you typed is looked at
+     - [ ] brainstorm again — pro: you pick among the ways first; cost: it starts only after you fix the error of step 2, or set a fallback
+
+     Recommended: continue the interview without a brainstorm
+
+     Why: no seat starts until you fix step 2
+     :::
+     ```
+
+     Its story gives `WHY` in steps: each seat with its error, and with a null fallback that no
+     seat may stand in. The two labels are the `--chose` of his decision, so that his pick in his
+     Inbox proves it. It is a talk's page: `ask-owner` sends it to the task's thread and shows it
+     over this session. Nothing else goes on until he answers. Take his answer as `ask-owner`
+     says, and log it as his, with `--typed "SENTENCE"`, one whole sentence of his answer as he
+     typed it here, or `--reply ID` for his answer in his Inbox:
+     - "brainstorm again": `lem decisions log SLUG --by owner --what "the brainstorm's seat"
+       --chose "brainstorm again" --words "HIS WORDS" --why "his answer to the question that no
+       brainstorm can run"`, then step 2: he fixed the error, or set a fallback;
+     - "continue the interview without a brainstorm": `lem decisions log SLUG --by owner --what
+       "the brainstorm's pick" --chose "continue the interview without a brainstorm" --words "HIS
+       WORDS" --why "no seat could start: WHY"`, then step 5.
 
    The board's task panel and the pull request show each of the two lines with its why.
 4. **The mark, the line, the wait.** Once the companion's first turn ended (the harness part says
@@ -105,16 +142,17 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    `stages/correct.md` closes the plan talk's pair.
 5. **Close it, and take what it found.** With the pick on record, close the companion
    (`open-task-session`, the brainstorm's), also when it is gone already. Read `brainstorm.md`
-   in the task directory, whole. His pick is the decision the brainstorm's agent logged as its
-   last act, and nobody logs it again.
+   in the task directory, whole, when it is there. His pick is the decision the brainstorm's
+   agent logged as its last act, or that step 3 or 4 logged, and nobody logs it again.
    - Each way that `## Ways` gives as refused is his decision, which the brainstorm's agent
      logged before his pick, with a sentence he typed in its session as the proof of his word:
      log none here, since his words in that session prove nothing in this one. The pull request
      names each, one line each, under his pick.
    - His pick of a way goes into `directions.md`, one line in his words, "The brainstorm's pick:
      HIS PICK", with his why, unless `directions.md` holds that line already. The lead's plan
-     follows it. "do nothing" and "no pick" write no line here: after "do nothing", only the way
-     he names after his no to the drop goes there (step 6).
+     follows it. "do nothing", "no pick" and "continue the interview without a brainstorm" write
+     no line here: after "do nothing", only the way he names after his no to the drop goes there
+     (step 6).
 6. **Back to the interview**, by what ended it:
    - **A way**: the questions on the thing start (`stages/interview.md`, step 2), with
      `brainstorm.md` read first; they ask nothing it answers.
@@ -131,6 +169,6 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
      why. Then the questions on the thing start. The line "the
      brainstorm's pick: do nothing" stays in the pull request above the one of his way.
    - **No pick** ("no pick: the owner ended the brainstorm", "no pick: the owner refused every
-     way", "no pick: nothing to brainstorm"), or "no brainstorm ran": the questions on the thing
-     start, as after "Interview". A `brainstorm.md` that is there still answers what it holds, and
-     its `## Open` is what is left to ask.
+     way", "no pick: nothing to brainstorm"), or "continue the interview without a brainstorm":
+     the questions on the thing start, as after "Interview". A `brainstorm.md` that is there still
+     answers what it holds, and its `## Open` is what is left to ask.

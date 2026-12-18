@@ -59,6 +59,9 @@ class Logged(Frozen, frozen=True, kw_only=True):
     answered: tuple[Answered, ...] = ()
     brief: str | None = None
     proof: OwnerWord | None = None
+    # A decision of the interview, which only the session that holds the task proves
+    # (`--task-session`); the call's own value, which `taken_of` keeps in no record.
+    held: bool = False
 
 
 def text(words: str | None, flag: str) -> str | None:

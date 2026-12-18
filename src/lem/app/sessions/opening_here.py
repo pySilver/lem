@@ -6,16 +6,25 @@ It is refused when the caller runs in no session of agterm, when it is a task's 
 during a here shape), when the task already has an open on record, and when the task is past its
 shape. It reads all that the records need before it writes any: the caller's agterm id, its name
 and workspace as agterm lists them, its pane (`AGTERM_PANE`) and that pane's stable token
-(`AGTERM_PANE_ID`, none when agterm gives none), its Claude Code session
-(`CLAUDE_CODE_SESSION_ID`) and that session's transcript (`claude_talk.own_transcript`), and Lem's
-home; one that does not read refuses the open before any write, and the stage opens the task in a
-session of its own.
+(`AGTERM_PANE_ID`, none when agterm gives none), its agent's session and that session's
+transcript, and Lem's home; one that does not read refuses the open before any write, and the
+stage opens the task in a session of its own.
+
+The caller is Claude Code or Codex, by the rule `lem session talk` reads it (`identity.codex`).
+Claude Code's session is `CLAUDE_CODE_SESSION_ID` and its transcript
+(`claude_talk.own_transcript`). Codex's is the thread `CODEX_THREAD_ID` and its one root CLI
+rollout (`codex_talk.own_transcript`, which refuses a child thread, a thread of `codex exec` and a
+rollout it cannot find). A Codex thread is refused too when its nearest `codex` process is the
+shared daemon, `codex app-server`, or when no `codex` process runs the command: the daemon runs
+each client's commands with the agterm ids of the pane that started it, so those ids show no
+pane of the owner's (`codex_start.nearest_codex`).
 
 Then, under the task's lock and at one moment, it writes the brief (`session.md`, `opened because:
 here`), the empty file `here/AGTERM_SESSION_ID` in Lem's home that lets the hooks look for the
 task (the close that lets the session go removes it, `closing.py`), a line of `sessions.jsonl` for
-the caller's Claude Code session with source `startup` (the Inbox takes it for a reply, as a line at
-the open's moment), and last the open act (`acts.HERE`, phase `shape`, the caller's pane and its
+the caller's session with source `startup`, its agent, and its id under the key `claude`, which
+`word_typed.session_of` reads for either agent (the Inbox takes it for a reply, as a line at the
+open's moment), and last the open act (`acts.HERE`, phase `shape`, the caller's pane and its
 token, by which each read finds the pane after agterm promotes or swaps it). A stop
 between them leaves a file and a line with no open: no open is on record, so the same command
 again writes all three. It launches nothing and renames nothing.
@@ -24,9 +33,9 @@ again writes all three. It launches nothing and renames nothing.
 import re
 from typing import TYPE_CHECKING
 
-from lem.adapters import claude_talk
+from lem.adapters import claude_talk, codex_start, codex_talk
 from lem.app import task_reads
-from lem.app.sessions import brief, log, seen
+from lem.app.sessions import brief, identity, log, seen
 from lem.app.sessions.acts import HERE, Open
 from lem.app.sessions.closing import HERE_FILES
 from lem.app.sessions.opening import LOCK
@@ -53,25 +62,29 @@ OWNER_FOLDER = 0o700
 # The panes a task's agent runs in; agterm's third, the scratch pane, is none of them.
 SIDES: tuple[Side, ...] = ("left", "right")
 NEW = "the task opens in a session of its own: lem session open {slug} --why new"
+# The subcommand of Codex's shared daemon, which runs the commands of every client.
+DAEMON = "app-server"
 
 
 class Caller(Frozen, frozen=True, kw_only=True):
     """The owner's session that takes the task's shape: its agterm id, its name and workspace as
-    agterm lists them, its pane and that pane's stable token, and its Claude Code id and
-    transcript."""
+    agterm lists them, its pane and that pane's stable token, its agent (`claude` or `codex`),
+    and its agent's id (a Claude Code session or a Codex thread) and transcript."""
 
     session: str
     name: str
     workspace: str | None = None
     pane: Side
     pane_id: str | None = None
+    agent: str
     claude: str
     transcript: str
 
 
 class OpenedHere(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The task, the owner's session that is now its session for the shape (its agterm id, name,
-    workspace and pane, its Claude Code id and transcript), the phase, and the brief it reads."""
+    workspace and pane, its agent, and its agent's id under the key `claude`, which a caller of
+    the release before reads, and transcript), the phase, and the brief it reads."""
 
     task: str
     session: str
@@ -79,6 +92,7 @@ class OpenedHere(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     phase: Phase
     workspace: str | None
     pane: Side
+    agent: str
     claude: str
     transcript: str
     brief: str
@@ -110,6 +124,7 @@ def opened_here(
         phase=SHAPE,
         workspace=caller.workspace,
         pane=caller.pane,
+        agent=caller.agent,
         claude=caller.claude,
         transcript=caller.transcript,
         brief=str(path),
@@ -117,9 +132,8 @@ def opened_here(
 
 
 def caller_of(here: Here, slug: str, environ: Mapping[str, str]) -> Caller:
-    """The caller's session as agterm lists it, with its pane and its Claude Code session;
-    refused when it is no session of agterm, a task's own session, or one of them does not
-    read."""
+    """The caller's session as agterm lists it, with its pane and its agent's session; refused
+    when it is no session of agterm, a task's own session, or one of them does not read."""
     session = agterm_id(here, slug)
     if own_task(environ) or carried(here, session):
         raise Refusal(
@@ -134,13 +148,14 @@ def caller_of(here: Here, slug: str, environ: Mapping[str, str]) -> Caller:
             f"agterm does not list the session {session} that this command runs in",
             NEW.format(slug=slug),
         )
-    claude, transcript = talk_of(slug, environ)
+    agent, claude, transcript = talk_of(slug, environ)
     return Caller(
         session=session,
         name=pane.name,
         workspace=pane.workspace,
         pane=side_of(slug, environ),
         pane_id=environ.get("AGTERM_PANE_ID", "").strip() or None,
+        agent=agent,
         claude=claude,
         transcript=str(transcript),
     )
@@ -189,14 +204,42 @@ def side_of(slug: str, environ: Mapping[str, str]) -> Side:
     )
 
 
-def talk_of(slug: str, environ: Mapping[str, str]) -> tuple[str, Path]:
-    """The Claude Code id of the session this command runs in, and its transcript; refused
-    when either does not read."""
+def talk_of(slug: str, environ: Mapping[str, str]) -> tuple[str, str, Path]:
+    """The agent of the session this command runs in (`identity.codex`), its id (Claude Code's
+    session, or the Codex thread, stripped as `word_typed.session_of` reads it) and its
+    transcript; refused when either does not read, and for a Codex thread whose commands Lem
+    cannot tie to the caller's pane."""
+    codex = identity.codex(environ)
+    own = codex_talk.own_transcript if codex else claude_talk.own_transcript
     try:
-        transcript = claude_talk.own_transcript(environ)
+        transcript = own(environ)
     except Refusal as refusal:
         raise Refusal(refusal.code, refusal.why, NEW.format(slug=slug)) from refusal
-    return environ["CLAUDE_CODE_SESSION_ID"].strip(), transcript
+    if not codex:
+        return "claude", environ["CLAUDE_CODE_SESSION_ID"].strip(), transcript
+    unshared(slug)
+    return "codex", environ["CODEX_THREAD_ID"].strip(), transcript
+
+
+def unshared(slug: str) -> None:
+    """Refuse a Codex thread whose nearest `codex` process is the shared daemon, or which no
+    `codex` process runs: the agterm ids of its commands then show no pane of the owner's."""
+    command = codex_start.nearest_codex()
+    fix = NEW.format(slug=slug)
+    if command is None:
+        raise Refusal(
+            "no-codex-process",
+            "no codex process runs this command, so nothing shows whose agterm pane its ids "
+            "name",
+            fix,
+        )
+    if codex_start.subcommand(command) == DAEMON:
+        raise Refusal(
+            "codex-daemon",
+            "Codex's shared daemon runs this thread, with the agterm ids of the pane that "
+            "started it; a here shape needs a thread of `codex --no-daemon`",
+            fix,
+        )
 
 
 def home_of(here: Here, slug: str) -> Path:
@@ -247,6 +290,7 @@ def put_on_record(
         transcript=caller.transcript,
         pane=caller.session,
         task=slug,
+        agent=caller.agent,
     )
     sessions.append(folder, line)
     act = Open(

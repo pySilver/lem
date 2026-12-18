@@ -148,6 +148,16 @@ copies its line `/lem new PATH`.
    for each turn of his in between that is another topic. It copies the turns word for word into
    `talk.md` in the task directory, also those from before a compaction, and refuses with the fix
    when no turn of his starts with those words.
+
+   On his `here`, a refusal because this session does not read (its transcript or its first turn,
+   not the words of `--from`) means that his typed words here prove nothing, and the shape cannot
+   run here. Say its `why` in one line and take step 5's open with `--why new`, not `--why here`:
+   the talk goes to the new session by hand, as the refusal's fix says. Log the place in Lem's
+   name, never `--by owner`, since no answer of his here has a proof that reads:
+
+   ```bash
+   lem decisions log SLUG --by lem --what "where the shape runs" --chose new --why "his here; this thread does not read: WHY"
+   ```
 5. **Open its session**, on his `new` or with no line asked: `lem session open SLUG --why new`.
    `lem task open` and `lem session open` put the repository's main checkout into the machine's
    list of workspaces, so the board's server shows it from its first task, as "Starting" until its

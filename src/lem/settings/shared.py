@@ -72,7 +72,9 @@ class Seats(Table, frozen=True, kw_only=True):
     brainstorm: Annotated[
         Words,
         msgspec.Meta(
-            description='seats.brainstorm: a whole seat of claude, as "claude/fable:high"'
+            description=(
+                'seats.brainstorm: a whole seat of claude or codex, as "claude/fable:high"'
+            )
         ),
     ] = BRAINSTORM
 

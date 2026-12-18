@@ -269,7 +269,15 @@ background and a wake-up from the board's server.
   question Lem sent for that act, or for a decision on no breaker writes it in his note. His
   answer on Lem's page of the criteria is the proof of `--source page`. He gives it after Lem put the act to him (the proposal of a merge or a later
   refusal of it, the stop, the breaker, the ask): his word from before does not count, and the
-  question to him says so. A session that holds a task proves only an act of that task. Two
+  question to him says so. A session that holds a task proves only an act of that task, and a
+  session that holds no task proves no yes or No to the criteria and no answer to a question of
+  the talk or of the interview (`owner-word-no-task`): the interview's own decisions are logged
+  with `--task-session`. A session holds a task by `LEM_TASK`, by its launch line or a mark, or
+  by its line in the task's `sessions.jsonl` while the open that carries the task names its
+  agterm session and the line is not older than that open. A brainstorm's companion proves only
+  a decision on no breaker logged without `--task-session` (the brainstorm's pick, the ways he
+  refused) and his answers to its own ways page, never his yes or No to the criteria or an answer
+  to the interview (`owner-word-no-task`). Two
   exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
   from a session that holds no task takes his standing word typed there before, but only when
   Lem's session-start mark placed the session as one with no task at its first start; in any
@@ -398,7 +406,7 @@ Beside its status, a hold keeps a task where it is:
 | --- | --- | --- |
 | `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner: in the task's session while it runs with him and waits on its interview, its criteria, a request or an order; else in its thread in his Inbox, or typed in that session |
 | `breaker` | breaker N waits for his help, his start again or his drop, with its document | the owner |
-| `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, the review's stop waits for his answer, or a repair of a record Lem could not read lost a part of it (`stages/record.md`); its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it; for a repaired record, his go on in the task's session |
+| `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback, unless the task waits for the owner already, whose hold stays: a brainstorm that no seat can start asks him, `stages/brainstorm.md`, step 3), the base is red and it waits for the task that repairs it, the review's stop waits for his answer, or a repair of a record Lem could not read lost a part of it (`stages/record.md`); its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it; for a repaired record, his go on in the task's session |
 | `parked` | the owner put it aside with a release before this one: its worktree, branch and files stay | nobody, until his `/lem resume` |
 | `release` | the stop of an older Lem, which only a task that ended may still hold: Lem 0.4.28 and the releases before it stopped a task begun two releases back. No release stops a task now, and a task that has not ended reads with no such hold | nobody; his `/lem resume` of a dropped one starts a new request |
 

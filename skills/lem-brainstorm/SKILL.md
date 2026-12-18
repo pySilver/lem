@@ -119,14 +119,20 @@ The ways go out together and alone. By hand they are one message of their own. I
 one page, put and shown from your own session with `ask-owner` (its part in the harness file of
 your agent, `harness/` in the `lem` skill's directory), with no explainer until he asks for one,
 so it goes to the task's thread in his Inbox, which shows over your session, where he talks with
-you:
+you. Its one `:::question` block has the form of a choice on a page (`ask-owner`, "A choice on a
+page"), which `lem ask put` checks before it sends anything:
 
-- the ways, from the cheapest to the largest, each with its story and its three lines, are the
-  ask's own text above its one question block;
-- past the words an ask holds outside a fold, each story goes into a closed `<details>` fold, and
-  its name and one line stay open;
-- the block lists the same names, bare, with your pick first and its reason, as every question of
-  Lem puts its guess first.
+- above the block, from the cheapest to the largest, each way in a closed fold of its own:
+  `<details><summary>NAME: ITS ONE LINE</summary>`, a blank line, its story, its three lines and
+  its sketch, then `</details>`. A closed fold counts none of the page's words;
+- in the block, the question, then a line of context, then a numbered story of two steps or
+  more: today's run, with real names and values, up to where the ways part;
+- each way an option, `- [ ] NAME — pro: ...; cost: ...`, with your pick first, as every
+  question of Lem puts its guess first, then `Recommended: NAME` and `Why: ...`, its reason.
+
+The block holds 120 words at most outside a fold (an unmeasured estimate, criterion 8 of
+visual-pages-for-criteria-and-questions, 2026-12-11; `lem ask put` refuses a longer one), so keep
+its story and each option's line short: the detail is in the folds.
 
 He picks one, joins two, or refuses all of them. When your take of his reply says "answered
 before", the task's session took it first: go on with the answer on record. After a refusal, ask what is wrong with all of

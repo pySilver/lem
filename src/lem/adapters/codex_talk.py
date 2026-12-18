@@ -1,10 +1,11 @@
 """The owner's conversation in the exact current Codex CLI thread, before or during a task, and
 the messages he typed there, the proof of his typed word on a command in his name
-(`own_turns`), with what Lem wrote there about the thread's task (`placing`): its launch brief as
-the thread's first prompt, and the session-start hook's mark at each start, which Codex keeps as
-a `developer` message whose `content_item_kinds` is `hooks.additional_context`, for a hook that
-prints plain text and one that prints JSON alike; a resume appends its mark to the same rollout
-(codex-cli 0.177.3, 2026-12-14; `hooks/start_mark.py`)."""
+(`own_turns`), with what Lem wrote there about the thread's task (`placing`): its launch brief, or
+a brainstorm's brief, as the thread's first prompt (`claude_transcript.holder`), and the
+session-start hook's mark at each start, which Codex keeps as a `developer` message whose
+`content_item_kinds` is `hooks.additional_context`, for a hook that prints plain text and one
+that prints JSON alike; a resume appends its mark to the same rollout (codex-cli 0.177.3,
+2026-12-14; `hooks/start_mark.py`)."""
 
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -246,7 +247,11 @@ def mark_of(row: codex_rollout.Row) -> str | None:
 
 
 def launched(row: codex_rollout.Row, words: str) -> tuple[Named, ...]:
-    """The task Lem's launch brief `words` names, at the moment of `row`; none for other
-    words."""
-    found = claude_transcript.LAUNCH.fullmatch(words.strip())
-    return (Named(at=row.timestamp, task=found["slug"]),) if found else ()
+    """The task Lem's launch brief, or a brainstorm's brief, `words` names, at the moment of
+    `row`, with its kind; none for other words. A brainstorm's companion holds the task of its
+    brief for the brainstorm's own acts only (`placed.briefed`), so the owner's word typed there
+    proves no other act."""
+    named = claude_transcript.holder(words)
+    if named is None:
+        return ()
+    return (Named(at=row.timestamp, task=named.task, brief=named.brief),)

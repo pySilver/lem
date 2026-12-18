@@ -97,8 +97,8 @@ writer = "claude/opus:high"
 | `seats.writer` | `lem-writer.md` | Updates the docs. |
 | `seats.merger` | `"claude/opus:high"` | Reviews the pull request. |
 | `seats.experts` | `["claude/fable:high", "codex/gpt-6.3-astra:high"]` | One or two available experts check criteria and settle decisions in doubt. |
-| `seats.brainstorm` | `"claude/fable:high"` | Only Claude Code runs the [brainstorm](flow.md#the-brainstorm). |
-| `seats.fallback` | `"claude/opus:high"` | Replaces a failed planner, reviewer, merger, builder, tester, writer or criteria expert unless you set `false`. Each replacement for a plan talk, worker or merge must meet your task’s limits. |
+| `seats.brainstorm` | `"claude/fable:high"` | Runs the [brainstorm](flow.md#the-brainstorm) with `claude` or `codex`. |
+| `seats.fallback` | `"claude/opus:high"` | Replaces a failed planner, reviewer, merger, builder, tester, writer, criteria expert or brainstorm unless you set `false`. Each replacement for a plan talk, worker or merge must meet your task’s limits. |
 
 #### Check a seat
 
@@ -214,7 +214,7 @@ You can change the [paths](#paths) for plans and rulings.
 | Setup failed | Check `setup.log` before you try again. |
 | A seat failed | If the task waits, type “go on” in its session to retry. |
 | A new limit excludes a replacement | Tell the session to retry that role. Lem checks the seat from your settings against the new limit. |
-| No brainstorm | If a different `claude` fallback cannot start it, the interview continues without it. |
+| No brainstorm | Its seat and the fallback cannot start it. [Choose](flow.md#the-brainstorm) to continue the interview or to brainstorm again. |
 | Exit `124` | The 30-minute limit for an agent’s test run applies even with `load.slots = 0`. |
 
 ### Keys Lem no longer reads

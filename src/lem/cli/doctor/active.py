@@ -3,19 +3,22 @@
 
 A project that sets no seat gets the rows of `main`: Claude Code leads every task, and the parts
 come as `tool_parts.py` and `machine_parts.py` list them. A seat on Codex adds the Codex program;
-a Codex lead, planner or worker, each of which runs `lem`, the developer's rule that lets Codex
-run it; a Codex lead or planner, which run in an agterm pane, Lem's plugin for Codex with each of
-its hooks, its Inbox tools and its skills; and a Codex lead, planner or reviewer, which get pane
-mail, the Codex side of the mailbox recipe. A Codex merge agent or expert alone adds the program
-only, and a Codex worker the program and the rule: `codex exec` starts them with plugins and hooks
-off. A Claude Code row comes only
+a Codex lead, planner or worker, or a Codex brainstorm that a file of the settings names, each of
+which runs `lem`, the developer's rule that lets Codex run it; a Codex lead or planner, which run
+in an agterm pane, Lem's plugin for Codex with each of its hooks, its Inbox tools and its skills;
+and a Codex lead, planner or reviewer, which get pane mail, the Codex side of the mailbox recipe.
+A Codex merge agent or expert alone adds the program only, and a Codex worker or brainstorm the
+program and the rule: `codex exec` starts a worker with plugins and hooks off, and the
+brainstorm's brief reads its skill from Lem's own folder. A Claude Code row comes only
 while a seat names Claude, and the rows of a Claude Code session go when the task's session runs
 on Codex. There the mailbox program keeps its row, required in every project, and a Claude Code
 planner or reviewer, which gets pane mail, adds the row of the mailbox waiter in the Claude Code
 user settings (`mailbox.hook_row`). Each row is required unless a stand-in covers every seat that
 needs it, but for the rule that lets Codex run `lem`: a missing rule is none of the errors at
 which a stand-in takes the seat, so the Codex seat starts and its `lem` is refused, and the rule
-is required whatever the fallback. A settings file whose seats do not read is a row of its own,
+is required whatever the fallback. The rule is required too when the fallback is on Codex and a
+file of the settings names the brainstorm's seat: a Codex companion that stands in for it runs
+`lem` as the seat's own does. A settings file whose seats do not read is a row of its own,
 and every other row still comes.
 """
 
@@ -139,14 +142,19 @@ def claude_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
 
 
 def codex_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
-    """Codex as each of its seats needs it, and the row of `main` while no job sits on it."""
+    """Codex as each of its seats needs it, and the row of `main` while no job sits on it;
+    the rule that lets Codex run `lem` too while a Codex fallback stands in for a brainstorm
+    that counts (`seated.Needs.runs_lem`)."""
     need = needs.need(CODEX)
+    rule = (codex_rule.NAME, REQUIRED, partial(codex_rule.rule_row, need=REQUIRED))
     if need is None:
         yield part
+        if needs.runs_lem(CODEX):
+            yield rule
         return
     yield (CODEX, need, partial(codex.program, need=need))
-    if needs.need(CODEX, seated.RUNS_LEM) is not None:
-        yield (codex_rule.NAME, REQUIRED, partial(codex_rule.rule_row, need=REQUIRED))
+    if needs.runs_lem(CODEX):
+        yield rule
     in_a_pane = needs.need(CODEX, seated.IN_A_PANE)
     if in_a_pane is not None:
         yield (

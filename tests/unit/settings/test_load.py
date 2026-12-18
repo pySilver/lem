@@ -432,6 +432,8 @@ SEAT_LINES = (
     ("builder", "codex/b-{0}:high"),
     ("tester", "claude/t-{0}:low"),
     ("writer", "codex:{0}"),
+    # docs/plans/2026-12-17-codex-brainstorm-seat.md, criterion 1: refused before task 1.
+    ("brainstorm", "codex/b-{0}:high"),
 )
 # One name for each case of SEAT_LINES: the seat's, and its agent's where a seat comes twice.
 SEAT_IDS = (
@@ -441,6 +443,7 @@ SEAT_IDS = (
     "builder",
     "tester",
     "writer",
+    "brainstorm-codex",
 )
 PLACES = (("local", LOCAL), ("team", TEAM), ("home", HOME))
 

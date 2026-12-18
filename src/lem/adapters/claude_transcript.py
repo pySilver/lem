@@ -11,7 +11,7 @@ prompt is that line, whole, is that task's (the forms read on the owner's Mac wi
 """
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import msgspec
 
@@ -24,6 +24,36 @@ LAUNCH = re.compile(
     r"Read [^\n]*/\.lem/state/tasks/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)/session\.md and "
     r"follow it\."
 )
+# The first prompt of a brainstorm's companion (`skills/lem/harness/claude-code/brainstorm.md`,
+# step 2, and the Codex line of `lem seat show SLUG brainstorm`). It names the task for the
+# proof of the owner's typed word only (`holder`): `task_named` and `codex_messages.task_named`
+# read `LAUNCH` alone, so the companion's transcript is no task's own session.
+BRAINSTORM = re.compile(
+    r"Read [^\n]*/\.lem/state/tasks/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)/brainstorm-brief\.md "
+    r"and follow it\."
+)
+
+
+class Holder(NamedTuple):
+    """The task a first prompt names, and whether a brainstorm's brief names it (`brief`), not
+    Lem's launch line."""
+
+    task: str
+    brief: bool
+
+
+def holder(words: str) -> Holder | None:
+    """The task whose session or brainstorm's companion a first prompt of `words`, whole,
+    opened: Lem's launch line (`LAUNCH`) or a brainstorm's brief (`BRAINSTORM`), with its kind;
+    None for other words. Read by the proof of the owner's typed word alone
+    (`claude_placed.launched`, `codex_talk.launched`), where a brief holds its task for the
+    brainstorm's own acts only (`model/owner/placed.py`, `briefed`)."""
+    text = words.strip()
+    for pattern in (LAUNCH, BRAINSTORM):
+        found = pattern.fullmatch(text)
+        if found is not None:
+            return Holder(task=found["slug"], brief=pattern is BRAINSTORM)
+    return None
 
 
 class Part(msgspec.Struct, frozen=True, kw_only=True):

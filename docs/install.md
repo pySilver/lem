@@ -42,7 +42,7 @@ Lem assumes auto mode in Claude Code and Codex. A permission prompt stops an age
 
 - [agterm](https://agterm.com) and the agterm skill from its Help menu.
 - [Claude Code](https://code.claude.com/docs) 2.1.98 or newer for the default setup.
-  If you use Codex for all jobs, only the optional brainstorm needs Claude Code.
+  If you set all jobs to Codex, also the optional brainstorm, you do not need Claude Code.
 - [Git](https://git-scm.com) for branches and worktrees.
 - [GitHub CLI](https://cli.github.com) 2.99.0 or newer.
   Sign in with `gh auth login`.

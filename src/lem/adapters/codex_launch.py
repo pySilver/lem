@@ -1,6 +1,8 @@
 """Every interactive Codex line Lem gives: the task's lead, which `lem session open` opens
-(`harness_codex`), and the plan talk's Codex defender, which `lem seat show SLUG planner`
-gives the lead for the pair's pane (`skills/lem/harness/claude-code/plan-talk.md`).
+(`harness_codex`), the plan talk's Codex defender, which `lem seat show SLUG planner` gives the
+lead for the pair's pane (`skills/lem/harness/claude-code/plan-talk.md`), and the brainstorm's
+companion on a Codex seat or a Codex fallback, which `lem seat show SLUG brainstorm` gives the
+task's session (`skills/lem/harness/claude-code/brainstorm.md`).
 
 Each line starts `codex --no-daemon`: the agterm mailbox recipe hands a pane's mail to a Codex
 thread with `codex queue`, and it refuses a Codex that the shared daemon runs (`is_codex_daemon`
