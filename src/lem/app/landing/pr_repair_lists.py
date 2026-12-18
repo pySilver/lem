@@ -1,22 +1,24 @@
 """The part of the pull request that lists each repair's places, in two
-places: one line for each block of a repair's list in the messages of the branch's commits
-(`Facts.repairs`, `model/landing/repair_list.py`), its rule, its search and its places.
+places: the line of each Repair of the owner's on record (`pr_his_repairs.py`), then one line
+for each block of a repair's list in the messages of the branch's commits (`Facts.repairs`,
+`model/landing/repair_list.py`), its rule, its search and its places.
 
 The body holds the lines in a closed fold, one of the body's parts (`pr_text.parts`), so a body
 over GitHub's limit names it (`pr_size.py`); the details, which the merge agent reads, hold the
-same lines under a heading of their own. A branch with no block has neither.
+same lines under a heading of their own. A branch with no block and no Repair of his has neither.
 """
 
 import re
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_folds
+from lem.app.landing import pr_folds, pr_his_repairs
 from lem.app.landing.pr_inputs import Block, block
 
 if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
     from lem.model.landing.propose_facts import Facts
     from lem.model.landing.repair_list import Place, Repair
+    from lem.records.record import Record
 
 SHORT = 9
 # The name of the part, as the body's fold says it and as a refusal of the body's size names it.
@@ -63,17 +65,19 @@ def place_line(place: Place) -> str:
     return f"{code(place.where)} {place.state}"
 
 
-def lines(facts: Facts) -> Lines:
-    """The line of each block, in the order of the branch's commits; none with no block."""
-    return tuple(map(line_of, facts.repairs))
+def lines(record: Record, facts: Facts) -> Lines:
+    """The line of each Repair of the owner's, then of each block, in the order of the
+    branch's commits; none with neither."""
+    his = pr_his_repairs.lines(record.landing)
+    return (*his, *map(line_of, facts.repairs))
 
 
-def folded_repairs(facts: Facts) -> tuple[Block, ...]:
+def folded_repairs(record: Record, facts: Facts) -> tuple[Block, ...]:
     """The body's part: the lines in a closed fold, or nothing."""
-    shown = lines(facts)
+    shown = lines(record, facts)
     return (pr_folds.fold(REPAIRS, shown),) if shown else ()
 
 
-def headed_repairs(facts: Facts) -> tuple[Block, ...]:
+def headed_repairs(record: Record, facts: Facts) -> tuple[Block, ...]:
     """The details' part: the lines under their heading, or nothing."""
-    return block(HEADING, lines(facts))
+    return block(HEADING, lines(record, facts))

@@ -11,12 +11,13 @@ his answer proves the act's option beside his picks, so his Yes to the criteria 
 note (`Act.note`), the reply proves the note in place of a pick: a note of his answer, or his
 reply's own text, holds it as a sentence, or his bare No picks No (`criteria_note`). Beside the
 proof, the reply gives his own words of what an act should do where the act takes them
-(`words_of`): the note on his Repair at the merge call, or his answer to Lem's question of what
-to repair.
+(`words_of`): the note on his Repair, or his answer to Lem's question of what to repair. His
+Repair on an older question of the thread is refused by `reply_older.py`.
 """
 
 from typing import TYPE_CHECKING, TypeGuard
 
+from lem.app.owner import reply_older
 from lem.kernel.errors import Refusal
 from lem.model.asks import criteria_rule, feedback
 from lem.model.owner.sentences import folded, sentence_of, sentences
@@ -56,6 +57,12 @@ def read(
     messages = {one.id: one for one in thread.messages}
     said = his_reply(act, reply, messages.get(reply))
     sent = answers(put, messages.get(put.message_id), reply)
+    if (
+        not sent
+        and act.kind == "repair"
+        and reply_older.elsewhere(put, messages, reply)
+    ):
+        raise reply_older.older(act, put, reply)
     if not sent:
         raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
     return word_of(act, put, said, sent), sent, thread

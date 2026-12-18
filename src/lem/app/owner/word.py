@@ -4,8 +4,9 @@ that runs the command (`word_typed.py`). An Inbox reply answers the very questio
 the act (`word_reply.py`), which the board's record or the ask's receipt finds (`Given.put`).
 
 For the criteria, `--source page` takes only the answer Lem's own process kept (`word_page.py`).
-The check returns the word to keep, or refuses with what it searched. For a repair at the merge
-call it also gives his words on what to repair (`heard_words`).
+The check returns the word to keep, or refuses with what it searched. For a Repair it also
+gives his words on what to repair (`heard_words`): a typed message that holds only the act's
+pick ("repair") gives none, as a reply that picks it with no note gives none.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -14,6 +15,7 @@ from lem.app.asks import inbox
 from lem.app.owner import word_reply, word_typed
 from lem.app.owner.word_page import Paged, page_word
 from lem.kernel.errors import Refusal
+from lem.model.owner.sentences import folded
 from lem.ports.plannotator_messages import Put
 from lem.records.base import Frozen, Moment, Slug
 from lem.records.owner_word import OwnerWord, shown
@@ -109,17 +111,26 @@ def heard_words(
     replies: Replies | None = None,
 ) -> Heard:
     """The owner's word that `given` proves for `act`, as `heard` checks it, with his own
-    words of what the act should do beside it (`Heard.words`): his repair at the merge call,
-    whose builder's job is his words and no agent's.
+    words of what the act should do beside it (`Heard.words`): his Repair, whose builder gets
+    his words beside any agent's fix (`typed_words`).
     """
     if given.reply is None or given.typed is not None or given.page is not None:
         found = heard(act, given, folder=folder, environ=environ, replies=replies)
-        return Heard(
-            word=found, words=found.message if found.source == "typed" else None
-        )
+        return Heard(word=found, words=typed_words(act, found))
     port = replies or inbox.bound(folder, environ)
     found, sent = word_reply.replied(act, given.reply, given.put, port)
     return Heard(word=found, words=word_reply.words_of(act, sent))
+
+
+def typed_words(act: Act, found: OwnerWord) -> str | None:
+    """His words in the typed word `found`: his whole message, but none for a message that
+    holds only the act's pick, such as the one word "repair", which gives no note."""
+    if found.source != "typed":
+        return None
+    pick = act.pick
+    if pick is not None and folded(found.message) == folded(pick):
+        return None
+    return found.message
 
 
 def missing(act: Act) -> Refusal:

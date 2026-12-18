@@ -3,9 +3,10 @@
 with two matches, the reply proves nothing.
 
 A merge, and his Repair on it, match by task and tip. A withdrawal removes an older read, so the
-review digest need not match. After a Repair with no note, the question of what to repair has its
-own key (`merges.repair_key`) at that tip. A review stop matches by its `blocked` row and round,
-and a breaker by its task.
+review digest need not match; the digest of the merge question goes with his Repair, which
+sends only the fix of the read it showed (`merge_shown`). After a Repair with no note, the
+question of what to repair has its own key (`merges.repair_key`) at that tip. A review stop
+matches by its `blocked` row and round, and a breaker by its task.
 """
 
 from functools import partial
@@ -25,6 +26,18 @@ if TYPE_CHECKING:
 def merge_put(state: Path, slug: str, tip: str) -> Put | None:
     """Lem's merge question of the task `slug` at the tip `tip`."""
     return put_of(state, slug, partial(merge_at, tip))
+
+
+def merge_shown(state: Path, slug: str, tip: str) -> str | None:
+    """The identity of the merge agent's read that Lem's merge question of the task `slug` at
+    the tip `tip` showed (`merges.identity`); None with no such one question, or none shown."""
+    entries = store.read(state).entries
+    found = [
+        entry.wait.review_digest
+        for entry in entries
+        if entry.wait.task == slug and merge_at(tip, entry.wait) and put_from(entry)
+    ]
+    return found[0] if len(found) == 1 else None
 
 
 def merge_at(tip: str, wait: Wait) -> bool:

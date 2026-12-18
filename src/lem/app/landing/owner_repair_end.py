@@ -7,7 +7,8 @@ builder moves the tip, and the due step is then the new round, so the end with n
 refused for it. It ends the repair with the builder's reason, and the span of its builder when
 it is still open, in one write: the hold of the tip ends, and its merge is the owner's again,
 whatever `branch.land` says now. It takes no proof of his word: his word started the repair,
-and the end is the builder's.
+and the end is the builder's. With no repair at the merge call that runs, and his Repair at the
+review's stop due, it ends that one (`stop_repair_end.py`).
 """
 
 from functools import partial
@@ -15,13 +16,15 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import merge_step
+from lem.app.landing import merge_step, stop_repair_end
 from lem.app.landing.owner_repair import STEP
 from lem.kernel.errors import Refusal
 from lem.model.landing import owner_repair as rules
+from lem.model.landing import repair_offer, review_run
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 from lem.records.landing.repair import OwnerRepair, RepairEnded
+from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -76,12 +79,25 @@ def said(outcome: object, _due: Due) -> str | None:
     gone = outcome.repair
     why = gone.ended.why if gone.ended else ""
     return (
-        f"the repair {gone.what!r} made no commit: {why}. The merge of {gone.tip} is the "
-        "owner's again."
+        f"the repair {repair_offer.shown(gone)!r} made no commit: {why}. The merge of "
+        f"{gone.tip} is the owner's again."
     )
 
 
+def at_stop(folder: Path, slug: str) -> bool:
+    """Whether the end with no commit is of his Repair at the review's stop: no repair of his
+    at the merge call runs, and a Repair at the stop is due."""
+    state = places.workspace(folder).state
+    landing = tasks.read(state, slug).landing or Landing()
+    if rules.running(landing) is not None:
+        return False
+    return review_run.repairing(landing) is not None
+
+
 def run(folder: Path, slug: str, why: str) -> Envelope:
-    """`lem land repair SLUG --none REASON`."""
+    """`lem land repair SLUG --none REASON`: of his repair at the merge call, else of his
+    Repair at the review's stop."""
+    if at_stop(folder, slug):
+        return stop_repair_end.run(folder, slug, why)
     hooks = merge_step.Hooks(admits=ending, said=said)
     return merge_step.landed(folder, slug, STEP, partial(noned, why=why), hooks)

@@ -21,7 +21,7 @@ from lem.records.landing.propose import (
     ReasonKey,
     Standing,
 )
-from lem.records.landing.repair import OwnerRepair
+from lem.records.landing.repair import OwnerRepair, RepairEnded
 from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import (
     BaseBroken,
@@ -68,7 +68,8 @@ class StopList(Frozen, frozen=True, kw_only=True):
 class StopAnswer(Frozen, frozen=True, kw_only=True):
     """His answer by round across landings. `stop_grant.granted` checks the pushed tip and contract
     and carries his proof and review count. Without `listed` he approved only the must-fix. Keep
-    filed paths on repair so the builder can remove the items even after a restart.
+    filed paths on repair so the builder can remove the items even after a restart. A repair
+    keeps his note (`note`) and its fix builder's end with no commit (`ended`).
     """
 
     round: int
@@ -81,6 +82,8 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     listed: tuple[ReasonKey, ...] | None = None
     review_count: int | None = None
     proof: OwnerWord | None = None
+    note: str | None = None
+    ended: RepairEnded | None = None
 
 
 class ScopeEnd(Frozen, frozen=True, kw_only=True):

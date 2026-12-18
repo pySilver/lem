@@ -21,6 +21,9 @@ GAP_JOB = "the close of a gap"
 # The builder's job of the owner's repair at the merge call, whose start the write of his repair
 # with what to repair marks (`model/landing/owner_repair.py`).
 OWNER_REPAIR_JOB = "the owner's repair at the merge"
+# The builder's job of the fix of a review's findings, also after the owner's Repair at the
+# review's stop (`model/landing/review_fix.py`).
+REVIEW_FIX_JOB = "the fix of a review's findings"
 # The builder's job of the explainer page of a merge that is the owner's, which `lem land
 # explainer` names (`app/landing/explainer_said.py`).
 EXPLAINER_JOB = "the explainer page"
@@ -39,7 +42,7 @@ BUILDER_JOBS = (
     DOCS_JOB,
     "the repair of a conflict with the base",
     "the repair of a failed check",
-    "the fix of a review's findings",
+    REVIEW_FIX_JOB,
     "the removal of the task's item",
     GAP_JOB,
     OWNER_REPAIR_JOB,

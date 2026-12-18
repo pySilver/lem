@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.model.landing.repair_offer import shown
 from lem.model.landing.world import Due, World
 from lem.model.task import span_forms, spans
 from lem.records.landing.record import Landing
@@ -107,7 +108,7 @@ def session_step(record: Record) -> Due | None:
         return Due(step="wait", why=said)
     if spans.open_at(record.task.spans, "builder", BUILDER) is not None:
         said = (
-            f"a builder makes the owner's repair at the merge, {found.what!r}; when it "
+            f"a builder makes the owner's repair at the merge, {shown(found)!r}; when it "
             f"replies with a commit, lem land next {slug} names the new round: run lem land "
             f'start {slug} first, and only then lem task span {slug} builder end --job "'
             f'{BUILDER}"; when it committed nothing, lem land repair {slug} --none "REASON" '
@@ -115,9 +116,9 @@ def session_step(record: Record) -> Due | None:
         )
         return Due(step="wait", why=said)
     said = (
-        f"the span of the builder of the owner's repair, {found.what!r}, ended with no commit "
-        f'and no end of the repair on record: lem land repair {slug} --none "REASON" ends it '
-        "with the builder's reason"
+        f"the span of the builder of the owner's repair, {shown(found)!r}, ended with no "
+        f'commit and no end of the repair on record: lem land repair {slug} --none "REASON" '
+        "ends it with the builder's reason"
     )
     return Due(step="wait", why=said)
 
@@ -149,7 +150,7 @@ def refusal(record: Record, *, owner: bool) -> Refusal | None:
     if not owner or found is None:
         return None
     slug = record.task.slug
-    named = "no words of his yet" if found.what is None else repr(found.what)
+    named = "no words of his yet" if found.what is None else repr(shown(found))
     return Refusal(
         "repair",
         f"the owner's repair of {found.tip} runs ({named}): nothing was merged",

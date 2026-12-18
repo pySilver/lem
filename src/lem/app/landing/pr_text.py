@@ -111,7 +111,7 @@ def listed(record: Record, facts: Facts) -> tuple[Block, ...]:
     fold of the files that lost a test."""
     return (
         *pr_repaired.block(record, facts),
-        *folded_repairs(facts),
+        *folded_repairs(record, facts),
         *folded_removed(record),
     )
 
@@ -143,7 +143,7 @@ def details(record: Record, proposal: Proposal, facts: Facts) -> str:
             *head(record, proposal, facts),
             *outcome(record, proposal, facts),
             *folds(record, proposal, facts),
-            *headed_repairs(facts),
+            *headed_repairs(record, facts),
         )
     )
 
@@ -168,7 +168,7 @@ def parts(record: Record, proposal: Proposal, facts: Facts) -> tuple[Part, ...]:
     if repairs:
         found.append((pr_repaired.PART, len(printed(repairs))))
     closed = (
-        *folded_repairs(facts),
+        *folded_repairs(record, facts),
         *folded_removed(record),
         *decided(record, proposal),
     )

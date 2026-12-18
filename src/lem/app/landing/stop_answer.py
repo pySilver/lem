@@ -17,7 +17,6 @@ import msgspec
 from lem.app.landing import (
     frame,
     owner_proof,
-    review_repair,
     review_stop,
     say,
     stop_files,
@@ -46,6 +45,11 @@ REPAIRED = (
     "The owner answered repair once more at round {round}. Start the fix of the open "
     "must-fix before the next review."
 )
+# What comes after his Repair: the due step, which names the fix builder.
+FIX_NEXT = (
+    "the next step names the fix builder of the owner's Repair, with the round's review, its "
+    "proposed fixes and his note, while the branch still holds the change the round reviewed"
+)
 DROPPED = "{slug} is dropped on the owner's answer at round {round}: "
 OPEN_PULL = "its pull request {0} stays open for the owner to close."
 NO_PULL = "it has no pull request, and its branch keeps its commits."
@@ -64,7 +68,7 @@ def checked(record: Record, number: int, answer: StopWord) -> None:
 
 
 def heard_checked(
-    record: Record, number: int, answer: StopWord, hear: owner_proof.Hear
+    record: Record, number: int, answer: StopWord, hear: owner_proof.StopHear
 ) -> OwnerWord:
     """Refuse the `answer` for the round `number` as `checked` does, then give the owner's
     word for it after the stop, as `hear` checks it (`owner_proof.stop_heard`)."""
@@ -104,20 +108,23 @@ def repair_kept(
     space: places.Workspace,
     asked: tuple[str, int],
     given: Ports | None,
-    hear: owner_proof.Hear,
+    hear: owner_proof.StopHear,
     now: Moment,
 ) -> Record:
     """Under the task's step lock, keep the owner's "repair once more" to the stop of the
-    round `asked` names, of its task, at `now`, with the proof of his word that `hear` checks,
-    and the items a builder committed for that round (`manual_items`)."""
+    round `asked` names, of its task, at `now`, with the proof of his word and his note that
+    `hear` checks, and the items a builder committed for that round (`manual_items`)."""
     slug, number = asked
     record = release.checked(space.state, slug)
-    proof = heard_checked(record, number, "repair", hear)
+    checked(record, number, "repair")
+    heard = owner_proof.stop_words(record, number, "repair", hear)
     manual = manual_items(space, record, number, given)
     return tasks.update(
         space.state,
         slug,
-        lambda _: stop_answer.repaired(record, number, now, manual=manual, proof=proof),
+        lambda _: stop_answer.repaired(
+            record, number, now, manual=manual, heard=(heard.word, heard.words)
+        ),
         record.revision,
     )
 
@@ -127,10 +134,12 @@ def repaired(
     slug: str,
     number: int,
     given: Ports | None,
-    hear: owner_proof.Hear,
+    hear: owner_proof.StopHear,
 ) -> Envelope:
     """Keep the owner's "repair once more" to the stop of round `number`, with the proof of
-    his word that `hear` checks, and lift its hold, under the task's step lock."""
+    his word and his note that `hear` checks, and lift its hold, under the task's step lock.
+    What comes next is `lem land next`, which names the fix builder only while the branch
+    still holds the stopped change (`review_fix.holds`), so one place gives the spawn."""
     now = clock.now()
     with steps.step(space.state, slug, STEP, now):
         updated = repair_kept(space, (slug, number), given, hear, now)
@@ -138,7 +147,7 @@ def repaired(
     return enveloped(
         updated.task,
         REPAIRED.format(round=number) + stop_files.kept(kept),
-        following=review_repair.following(space.state, updated),
+        following=Next(act="run", command=f"lem land next {slug}", why=FIX_NEXT),
     )
 
 
@@ -147,7 +156,7 @@ def merged(
     slug: str,
     number: int,
     given: Ports | None,
-    hear: owner_proof.Hear,
+    hear: owner_proof.StopHear,
 ) -> Envelope:
     """Take the owner's "merge with the findings filed" to the stop of round `number`, with
     the proof of his word that `hear` checks, under the task's step lock; `given` are the
@@ -165,7 +174,7 @@ def dropped(
     slug: str,
     number: int,
     given: Ports | None,
-    hear: owner_proof.Hear,
+    hear: owner_proof.StopHear,
 ) -> Envelope:
     """Wait for the task's step lock without interrupting another step, then drop on the
     owner's answer to the stop of round `number`, with the proof of his word that `hear`
@@ -182,7 +191,7 @@ def dropped(
     return enveloped(moved, dropped_said(record, number))
 
 
-def drop_line(record: Record, number: int, hear: owner_proof.Hear) -> str:
+def drop_line(record: Record, number: int, hear: owner_proof.StopHear) -> str:
     """The journal's line of the owner's drop at the stop of round `number`, with his word for
     it after the stop, as `hear` checks it; refused as `heard_checked` refuses."""
     proof = heard_checked(record, number, "drop", hear)
@@ -203,11 +212,11 @@ def run(
     said: tuple[int, StopWord],
     given: Ports | None = None,
     *,
-    hear: owner_proof.Hear = owner_proof.unheard,
+    hear: owner_proof.StopHear = owner_proof.unheard,
 ) -> Envelope:
     """Take the owner's answer to the stop of a round of the task `slug` (`said`: the round's
     number and his answer), with the proof of his word that `hear` checks (none by default:
-    refused); `given` are the ports a test holds."""
+    refused), and for a Repair his note beside it; `given` are the ports a test holds."""
     number, answer = said
     space = places.workspace(folder)
     tasks.read(space.state, slug)

@@ -6,7 +6,8 @@ read of a conflict's resolution are no rounds: they neither count nor end it.
 
 The stop is derived from the rounds and the owner's answers, never stored: while the run's
 newest round is its third or later and no answer of his on the landing (`Landing.answers`) names
-that round, the task waits for him. A hold alone could not stop the task, since every move of
+that round, the task waits for him; a Repair whose fix builder ended with no commit answers
+nothing, so the stop comes back. A hold alone could not stop the task, since every move of
 the task clears it (`model/task/holds.py`); the hold is the stop's display
 (`model/landing/review_stop.py`).
 
@@ -14,6 +15,7 @@ After the owner answers a stop on an open request that the release before propos
 stop's round on record, a new proposal is due (`answered_after_proposal`).
 """
 
+from functools import partial
 from itertools import takewhile
 from operator import attrgetter
 from typing import TYPE_CHECKING
@@ -107,16 +109,25 @@ def stop(landing: Landing) -> Stop | None:
     if len(found) < STOP_AT:
         return None
     newest = found[-1].number
-    if any(answer.round == newest for answer in landing.answers):
+    if any(map(partial(answers, newest), landing.answers)):
         return None
     return Stop(round=newest, counts=tuple(one.must_fix for one in found))
 
 
+def answers(number: int, answer: StopAnswer) -> bool:
+    """Whether `answer` answers the stop of round `number`: a Repair whose fix builder ended
+    with no commit answers nothing."""
+    return answer.round == number and answer.ended is None
+
+
 def repairing(landing: Landing) -> tuple[StopAnswer, Reviewed] | None:
-    """The latest Repair answer and its review, before another answered round."""
+    """The latest Repair answer and its review, before another answered round, while its fix
+    builder did not end it with no commit."""
     if not landing.answers or landing.answers[-1].answer != "repair":
         return None
     answer = landing.answers[-1]
+    if answer.ended is not None:
+        return None
     found = rounds(landing)
     if not found or answer.round != len(found):
         return None

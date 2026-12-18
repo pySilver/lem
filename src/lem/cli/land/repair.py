@@ -6,9 +6,9 @@ commit.
 
 See `app/landing/owner_repair.py`, `owner_repair_end.py`. His Repair takes the proof of his
 word, `--typed` or `--reply` (`cli/owner_word.py`); with `--reply`, against Lem's merge question
-at TIP, or against its question of what to repair when his repair of TIP waits for his words.
-`--none` ends the repair whose builder committed nothing, with the builder's reason, and takes
-no proof.
+at TIP, with the identity of the read it showed, or against its question of what to repair when
+his repair of TIP waits for his words. `--none` ends the repair whose builder committed nothing,
+at the merge call or at the review's stop, with the builder's reason, and takes no proof.
 """
 
 from typing import TYPE_CHECKING
@@ -22,7 +22,10 @@ from lem.cli import checks, owner_word, place
 from lem.store import places
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.kernel.envelope import Envelope
+    from lem.ports.plannotator_messages import Put
 
 # The words that only the owner's Repair takes, and none of the end with no commit.
 HIS = ("tip", "typed", "reply")
@@ -44,19 +47,29 @@ def run(call: Call) -> Envelope:
     folder = place.folder()
     if call.none is not None or call.tip is None:
         return owner_repair_end.run(folder, call.slug, call.none or "")
-    asked = (None, None)
-    if call.reply is not None:
-        state = places.workspace(folder).state
-        asked = (
-            asked_for.merge_put(state, call.slug, call.tip),
-            asked_for.repair_put(state, call.slug, call.tip),
-        )
+    asked = asked_of(folder, call, call.tip)
     proof = (call.typed, call.reply)
     proofs = owner_repair.Proofs(
         merge=owner_word.hear_words(folder, proof, asked[0]),
         what=owner_word.hear_words(folder, proof, asked[1]),
+        shown=asked[2],
     )
     return owner_repair.run(folder, call.slug, call.tip, proofs)
+
+
+def asked_of(
+    folder: Path, call: Call, tip: str
+) -> tuple[Put | None, Put | None, str | None]:
+    """For a call with `--reply`, Lem's merge question at `tip`, its question of what to
+    repair, and the identity of the read the merge question showed; none for `--typed`."""
+    if call.reply is None:
+        return None, None, None
+    state = places.workspace(folder).state
+    return (
+        asked_for.merge_put(state, call.slug, tip),
+        asked_for.repair_put(state, call.slug, tip),
+        asked_for.merge_shown(state, call.slug, tip),
+    )
 
 
 def given(words: checks.Given) -> checks.Given:

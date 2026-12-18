@@ -72,7 +72,11 @@ def since(landing: Landing, stop: Moment | None = None) -> Moment | None:
     its own review even after two rounds. None without such a mark.
     """
     gap = landing.gap_round
-    marks = [answer.at for answer in landing.answers if answer.answer == "repair"]
+    marks = [
+        answer.at
+        for answer in landing.answers
+        if answer.answer == "repair" and answer.ended is None
+    ]
     marks.extend(owner_repair.marks(landing))
     if gap is not None:
         marks.append(gap.at)
