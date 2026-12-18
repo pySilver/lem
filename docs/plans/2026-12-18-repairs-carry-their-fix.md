@@ -55,7 +55,7 @@ The landing after a review round, with this change:
 flowchart TD
   R["A review round leaves a must-fix"] --> T{"Third round in a row with a must-fix?"}
   T -->|"yes"| S["The review's stop: failure, risk, fix, recommendation"]
-  T -->|"no"| C{"Fix inside the approved criteria, and can be undone?"}
+  T -->|"no"| C{"Fix inside the approved criteria, no new risk, and can be undone?"}
   C -->|"yes"| B["One builder fixes it, the checks run, the next round reads it"]
   B --> R2{"Must-fix left?"}
   R2 -->|"no"| P["Proposed: the merge agent reads it"]
@@ -75,16 +75,54 @@ flowchart TD
   callers of `owner_repair.begun` and `filled`, `cli/land/repair.py`, `app/landing/stop_answer.py`)
   and one layer down (the records `records/landing/repair.py`, `StopAnswer`). Places, each owned
   by task 3 unless named: `src/lem/model/landing/owner_repair.py` (`session_step`, `begun`,
-  `filled`); `src/lem/app/landing/owner_repair.py` (`run`); `src/lem/cli/land/repair.py`;
+  `filled`); `src/lem/app/landing/owner_repair.py` (`run`, `act_of`, `filled`, `told`); `src/lem/cli/land/repair.py`;
   `src/lem/app/landing/stop_answer.py`; `src/lem/app/landing/review_repair.py` (`builder`,
   `following`); `src/lem/model/owner/merges.py` (`repair_key`); `src/lem/model/owner/due.py`,
   `merging.py`, `verbs.py`; `src/lem/app/owner/word.py`, `said.py`, `word_reply.py`;
   `src/lem/addons/inbox/body.py`, `merges.py`, `asked_for.py`, `note.py`, `prepare.py`,
   `source.py` (tasks 1 and 3); `src/lem/app/landing/pr_reviews.py` (the line of criterion 6);
   the board's lines of the question of what to repair, `src/lem/board/views/telling.py`,
-  `where.py`, `panel/heads.py`, `checks/glance.py` (they keep their words for a question with no
-  offer); `src/lem/model/landing/start_said.py`; the texts `skills/lem/stages/land-owner.md`,
-  `land.md` and `skills/lem/harness/claude-code/ask-owner.md` (task 5).
+  `where.py`, `panel/heads.py`, `panel/review.py` (`asked`), `checks/glance.py` (they keep their
+  words for a question with no offer, and a line that prints the repair's `what` prints the
+  agent's fix when the repair has one, never the bare pick that fills `what`, as
+  `owner_repair.session_step` does); `src/lem/model/landing/start_said.py`; the Inbox's keep of a
+  sent merge question across a change of session, `src/lem/addons/inbox/rules.py` (`matches`,
+  `same`), with `asked_for.put_of` and `word_reply.answers` that read his reply on it (question 4
+  of the talk); the stop's path, `src/lem/cli/land/answer.py` (`run`),
+  `src/lem/app/landing/owner_proof.py` (`stop_heard`), `src/lem/app/owner/word_reply.py`
+  (`replied`, `words_of`), `src/lem/model/landing/review_fix.py` (`holds`, `unchanged`) and
+  `src/lem/app/landing/next.py` (`due_now`); the pull request's lines of his Repairs,
+  `src/lem/app/landing/pr_reviews.py` (`read_repair`, `repaired_line`), `pr_results.py`
+  (`review_line`) and the end with no commit, `owner_repair_end.py` (`noned`); the texts
+  `skills/lem/stages/land-owner.md`, `land.md` (step 5 and the builder's brief),
+  `skills/lem/prompts/landing-gap.md` ("The owner's repair at the merge") and
+  `skills/lem/harness/claude-code/ask-owner.md` (`inbox-reply`, step 1) (task 5).
+- **A must-fix of a round before the stop goes to a builder before any proposal only when its fix
+  keeps every approved criterion, brings no new risk that needs the owner's consent (one that the
+  approved criteria and the plan's careful reasons do not cover, such as a log line that writes a
+  private value), and takes no step that cannot be undone; else the request goes on, not green,
+  with that reason.** Search: `grep -rn -e "criterion change" -e "scope" -e "cannot be undone" -e
+  "new risk" skills/lem/prompts/landing-findings.md skills/lem/stages/land.md src/lem/model/landing
+  src/lem/app/landing/merge_facts.py`, one layer up (`green_review.fixes`, `review_cover.gone_on`)
+  and one layer down (the record of the scope's end). Places: the fix builder's step 1 and its
+  reply, `skills/lem/prompts/landing-findings.md` (task 5); the command that records the end and
+  its record, `review_cover.gone_on`, `green_review.fixes` (task 4); the reason in the merge
+  agent's facts, `src/lem/app/landing/merge_facts.py`, and `skills/lem/prompts/merge.md` (task
+  4); `skills/lem/stages/land.md` step 5 (task 5).
+- **A must-fix of a review carries its proposed fix, its risk and the criterion its fix would
+  change, from the review agent's JSON to the stop's question.** Search: `grep -rn -e "class Must"
+  -e "def findings" -e "class Finding" -e "def opened" src/lem`, one layer up (the stop's question,
+  `addons/inbox/stops.py`, `body.py` `question`) and one layer down (`review_said.Said`). Places,
+  task 2: `skills/lem/prompts/review.md`, `src/lem/model/landing/review_must.py` (`Must`,
+  `findings`), `src/lem/records/landing/review.py` (`Finding`), `src/lem/addons/inbox/stop_parts.py`
+  (`opened`), `stops.py`, `body.py` (`question`), and the recommendation's rule beside them.
+- **The merge agent's review is read by its labels, and every place that builds or carries a merge
+  read keeps the offer.** Search: `grep -rn -e "lines_of" -e "base_call_of" -e "gap_of" -e
+  "MergeRead(" src/lem`, one layer up (`merge_brief.FOLLOW`, `proposal_carry.carried_read`) and one
+  layer down (`records/landing/propose.py`). Places, task 1: `src/lem/model/landing/merge_said.py`
+  (`base_call_of`), `merge_gap.py` (`gap_of`), `src/lem/app/landing/merge_brief.py` (`FOLLOW`),
+  `src/lem/model/landing/mergeread.py` (`made`), `carry.py` (`moved`), `proposal_carry.py`
+  (`carried_read`), `src/lem/records/landing/propose.py`, `skills/lem/prompts/merge.md`.
 - **The landing's review limits come from one place: the rounds before the request goes on, the
   stop at the third round in a row with a must-fix, and the two silent attempts.** Search:
   `grep -rn -e ROUNDS -e SILENT_REVIEWS -e STOP_AT -e "two rounds" -e "the last one" src skills`,
@@ -92,26 +130,44 @@ flowchart TD
   `src/lem/model/landing/review_due.py` (`ROUNDS`, `SILENT_REVIEWS`), `green_review.py`
   (`ROUNDS`, `SILENT_REVIEWS`, `fixes`, `review`), `review_cover.py` (`gone_on`,
   `resolution_held`, `later_held`), `review_run.py` (`STOP_AT`), `review.py` (module docstring),
-  `front_stop.py` (docstring); task 5: `skills/lem/prompts/landing-findings.md` step 4,
-  `skills/lem/stages/land.md` step 5, `land-owner.md` step 8, `conflict.md`.
+  `front_stop.py` (docstring); the cases that hold the old limit or its words, which task 4 changes
+  with it: `tests/unit/landing/test_review.py`
+  (`test_a_resolution_of_a_conflict_gets_one_read_of_what_it_changed`),
+  `tests/unit/landing/test_owner_repair_round.py`
+  (`test_after_two_rounds_his_repair_gets_its_round_and_a_third_must_fix_stops`),
+  `tests/model/test_carry.py` (`test_a_must_fix_the_newest_review_left_outlives_any_carry`); task
+  5: `skills/lem/prompts/landing-findings.md` step 4, `skills/lem/stages/land.md` step 5,
+  `land-owner.md` step 8, `conflict.md`.
 
 ## Tasks
 
-1. **The merge agent's offer.** The merge agent's review of a call writes the four parts
-   (`Failure:`, `Risk:`, `Fix:` or `Check:`, `Recommended:` with its reason) in a fixed form under
-   its verdict line; `lem land merge-review` reads them into the merge read on record, as new keys
-   beside the old ones; the merge question in the Inbox shows them, with `Recommended:` and `Why:`
-   by `recommend.py`'s rule, and the choice Repair says that it sends the shown fix. Serves 1.
-   Files: `skills/lem/prompts/merge.md`, `src/lem/records/landing/propose.py`, the reader of the
-   merge review in `src/lem/app/landing/`, `src/lem/addons/inbox/body.py`,
+1. **The merge agent's offer.** The merge agent's review of a call writes the four parts, each on
+   a line of its own label (`Failure:`, `Risk:`, `Fix:` or `Check:`, `Recommended:` with its
+   reason), after the verdict line, the `Base:` line of a moved base and the `Gap:` line of a gap,
+   so that `merge_said.base_call_of` and `merge_gap.gap_of` keep the lines they read today; the
+   reader finds the four by their labels, never by their place (question 10 of the talk).
+   `merge_brief.FOLLOW` names the four lines and where they go. `lem land merge-review` reads them
+   into the merge read on record (`mergeread.made`), as new keys beside the old ones, and
+   `carry.moved` and `proposal_carry.carried_read` carry them with the read to a new tip, so that
+   the question of a carried call shows the same offer. The merge question in the Inbox shows
+   them, with `Recommended:` and `Why:` by `recommend.py`'s rule, and the choice Repair says that it
+   sends the shown fix. Serves 1. Files: `skills/lem/prompts/merge.md`,
+   `src/lem/records/landing/propose.py`, `src/lem/model/landing/merge_said.py`, `merge_gap.py`,
+   `mergeread.py`, `carry.py`, `proposal_carry.py`, `src/lem/app/landing/merge_brief.py`, the
+   reader of the merge review in `src/lem/app/landing/`, `src/lem/addons/inbox/body.py`,
    `src/lem/addons/inbox/recommend.py`. Tests after: the form of the parse decides where its cases
    go.
-2. **The stop's offer.** The review agent writes a fix for each must-fix (`prompts/review.md`), a
-   new optional key of a finding (`src/lem/records/landing/review.py`); the stop's question shows
-   the failure, the risk, the fix and the recommendation of Lem (Repair when each open must-fix of
-   the round has a fix and none needs a criterion to change; else none), with its reason.
-   Serves 2. Files: `skills/lem/prompts/review.md`, `src/lem/records/landing/review.py`,
-   `src/lem/addons/inbox/stops.py` and the stop's parts beside it, `src/lem/app/landing/review_stop.py`.
+2. **The stop's offer.** The review agent writes, for each must-fix, its proposed fix, its risk (one
+   of the five kinds of criterion 2, in a sentence) and the number of the approved criterion its fix
+   would change, if any (`prompts/review.md`): three new optional keys of the review's input entry
+   (`review_must.Must`, which refuses an unknown key today), carried by `review_must.findings` into
+   three new optional keys of `Finding` (`src/lem/records/landing/review.py`) (question 8). The
+   stop's question (`stop_parts.opened`, `stops.py`, `body.py` `question`) shows the failure, the
+   risk, the fix and the recommendation of Lem, with its reason: Repair when each open must-fix of
+   the round has a fix and none names a criterion its fix would change; else no recommendation,
+   with the must-fix that keeps it. Serves 2. Files: `skills/lem/prompts/review.md`,
+   `src/lem/model/landing/review_must.py`, `src/lem/records/landing/review.py`,
+   `src/lem/addons/inbox/stop_parts.py`, `stops.py`, `body.py`, `src/lem/app/landing/review_stop.py`.
    Tests after.
 3. **One Repair carries the fix.** `lem land repair` (merge call) and `lem land answer --round N
    repair` (stop) take a bare Repair on a question that showed a fix: the repair keeps the agent's
@@ -119,31 +175,79 @@ flowchart TD
    reads it and does not wait; the builder's `next` carries the fix, the review and his note
    (`src/lem/app/landing/review_repair.py`, `src/lem/model/landing/owner_repair.py`,
    `src/lem/app/landing/owner_repair.py`, `src/lem/app/landing/stop_answer.py`,
-   `src/lem/records/landing/repair.py`, `src/lem/records/landing/record.py`). The question keeps
-   the offer it sent, bound to its tip and the merge read's identity (`merges.identity`), and a
-   Repair on an older offer starts nothing; the offer stays while `kept_read` keeps its review;
-   one builder for one answer. A question with no offer keeps the path of `ASK_REPAIR`. The pull
-   request's line of the decision shows his pick and the agent's fix apart. Serves 3, 4, 5, 6, 11.
-   Tests first for 5 and 11: their cases (an old offer, a second read, a 0.4.35 record) can be
-   written before the code, and a red case tells the builder what to keep.
-4. **Round two gets its repair.** One place holds the landing's round limits (the rounds before
-   the request goes on, the stop at three in a row, the two silent attempts); `review_cover.gone_on`
-   and `green_review.fixes` read it; the request goes on to `propose` after round 2 only when its
-   must-fix needs a criterion to change or a step that cannot be undone, which the fix builder
-   says in its reply and a command records. Serves 7, 8, 9. Files:
-   `src/lem/model/landing/review_due.py`, `review_cover.py`, `green_review.py`, `review_run.py`,
-   and the command that records the scope's end. Tests first for 7 and 9: a case of the rounds
-   (round 2 with a must-fix names `read` after the fix, round 3 in a row stops) is a call of the
-   model's functions.
+   `src/lem/records/landing/repair.py`, `src/lem/records/landing/record.py`). Its parts:
+   - **His note at the stop** (question 9). `lem land answer` takes his words as `lem land repair`
+     does: `owner_proof.stop_heard` returns his word with his own words (`word_reply.replied` and
+     `words_of` for a reply, the whole message for a typed word), and `StopAnswer` keeps them in a
+     new optional key, which `review_repair.builder` puts in the brief.
+   - **His word from the task's session only** (question 3). The repair act of `lem land repair`
+     (`owner_repair.act_of`) and the Repair act of `stop_heard` set `Act.held`: a typed "repair"
+     proves his Repair only in a session that holds the task, and a session of no task proves it
+     only with `--reply`.
+   - **The offer and its question** (questions 4, 5, 7). The question keeps the offer it sent,
+     bound to its tip and the merge read's identity (`merges.identity`), or for the stop to its
+     round and the stopped review's tip; a Repair on an older offer starts nothing; the offer stays
+     while `kept_read` keeps its review. A sent merge question stays across a change of session
+     alone, as a stop's question does today (`rules.matches`): the Inbox no longer withdraws it for
+     a new session, so his reply on it stays on the record that `asked_for.put_of` reads, and
+     `replies.py` wakes the live session for it. A Repair whose offer no longer holds is refused
+     with its own code, which names the question that waits now (its thread and message, from the
+     Inbox's record, which the command gives the app); the session answers in the thread with that
+     link (`ask-owner.md`, `inbox-reply` step 1, task 5). At the stop, a Repair after the branch
+     changed from the stopped review's tip (other than the items of the round, `stop_tip.written_paths`,
+     or a clean rebase, `review_repair.gathered`) starts no fix builder: `review_repair.following`
+     takes the check of `review_fix.holds`, so `lem land next` and the spawn give one answer, and a
+     new round reads the changed branch as today.
+   - **One builder for one answer** (question 6). The answer is written once: `stop_answer.refused`
+     already refuses a second answer for an answered round; `lem land repair` on a repair that runs
+     and already holds its words or its fix goes today to `filled`, which writes nothing and still
+     prints the spawn (`app/landing/owner_repair.py`, `filled` and `told`), and it now refuses
+     that call and starts nothing. `lem land next` names `spawn` for the fix of a stop's Repair only
+     while no span of its job is open, and names the wait while one is, as `owner_repair.session_step`
+     does for the merge's repair; the session marks the span before it starts the builder, and
+     starts none when the mark is refused.
+   - **The pull request** (question 11). The details list each Repair of his on record, apart from
+     the agent's fix: at the merge call (`Landing.repairs`, also one that ended with no commit) and
+     at the stop (the `repair` answers of `Landing.answers`), each with his pick, the source of its
+     proof (his reply or his typed sentence) and its time, beside the line of the round that read
+     it (`pr_reviews.repaired_line`, `pr_results.review_line`).
+   - A question with no offer keeps the path of `ASK_REPAIR`.
+   Serves 3, 4, 5, 6, 11. Tests first for 5 and 11: their cases (an old offer, an offer kept
+   across a change of session, a second read of one answer, a 0.4.35 record) can be written before
+   the code, and a red case tells the builder what to keep.
+4. **Round two gets its repair.** One place holds the landing's round limits; `review_cover.gone_on`
+   and `green_review.fixes` read it (question 12): the request goes on after two counted rounds
+   (`review_due.counted`), as today, but when the newest counted round is the second and left a
+   must-fix that its fix builder did not end as out of scope, a third round is due before it goes
+   on; the stop at three in a row (`review_run.STOP_AT`) and the two silent attempts stay as they
+   are. So two clean rounds and a tip they do not cover go on as today. The fix builder's reply
+   ends a must-fix as out of scope when its fix would change an approved criterion, bring a new
+   risk that needs his consent, or take a step that cannot be undone, and makes no edit for it
+   (question 2); a command records that end with its reason, `green_review.fixes` gives the
+   request's reason as not green with it, and `merge_facts.py` gives it to the merge agent, whose
+   call names it. Serves 7, 8, 9. Files: `src/lem/model/landing/review_due.py`,
+   `review_cover.py`, `green_review.py`, `review_run.py`, `src/lem/app/landing/merge_facts.py`,
+   `skills/lem/prompts/merge.md` (the call that names the scope's end), the command that records
+   the scope's end, and the three cases named under the rule of the round limits. Tests first for 7 and 9: a
+   case of the rounds (round 2 with an in-scope must-fix names `read` after the fix, a must-fix
+   ended out of scope goes on not green with its reason, round 3 in a row stops, two clean rounds
+   go on) is a call of the model's functions.
 5. **The texts of the landing.** `skills/lem/prompts/landing-findings.md` (the false last-round
-   promise, and the reply that says a must-fix needs a criterion change), `skills/lem/stages/land.md`
-   step 5, `skills/lem/stages/land-owner.md` ("His Repair at the merge call"),
-   `skills/lem/stages/land-repair.md` step 5, and the part of `ask-owner` that names the
-   question of what to repair. Serves 3, 4, 8, 10. No test: stage texts, whose test is a real
-   task.
+   promise; step 1 and the reply: a must-fix whose fix changes a criterion, brings a new risk or
+   cannot be undone gets no edit, and the reply ends it as out of scope with that reason),
+   `skills/lem/stages/land.md` step 5 and the builder's brief (the stop's fix, the review and his
+   note), `skills/lem/stages/land-owner.md` ("His Repair at the merge call"),
+   `skills/lem/prompts/landing-gap.md` ("The owner's repair at the merge": the agent's fix and his
+   note, or his words alone on a question with no offer), `skills/lem/stages/land-repair.md` step 5,
+   and `ask-owner.md` (the question of what to repair, and `inbox-reply` step 1: an answer to an
+   older offer gets the thread line with the link of the question that waits now). Serves 3, 4, 5,
+   8, 10. No test: stage texts, whose test is a real task.
 6. **The documentation task.** The guides of `docs/` that tell the owner what Repair does at the
    merge question and at the review's stop, and what happens after round two: each sentence the
-   change makes false. The writer takes it.
+   change makes false, at the least `docs/merge.md` ("Repair it": the note that says what to
+   change, and "Repair with no note") and `docs/when-lem-needs-you.md` ("choose **Repair** and say
+   what to change in a note"), which become: a bare Repair sends the shown fix, a note adds to it,
+   and a question with no fix still asks what to change (question 14). The writer takes it.
 
 ## Decisions the plan takes
 
@@ -152,11 +256,18 @@ flowchart TD
   started repair; this release reads the agent's fix from its own key.
 - "Inside the approved criteria" is the fix builder's call, in its reply, after it read the
   criteria: the review already names the criterion or topic of each must-fix, and the builder is
-  the one that knows whether its fix changes a criterion. Lem records the call; the session does
-  not judge it.
+  the one that knows whether its fix changes a criterion, brings a new risk that needs the owner's
+  consent, or takes a step that cannot be undone (criterion 8). It makes no edit for such a
+  must-fix. Lem records the call; the session does not judge it.
 - A message of the owner's that is the one word "repair", typed in the task's session after the
   call, is one whole sentence of his message: today's typed proof takes it as it is
-  (`src/lem/app/owner/word_typed.py`), and criterion 6 asks no more of it.
+  (`src/lem/app/owner/word_typed.py`). Today that proof takes a repair typed in a session of no
+  task too, since neither repair act sets `Act.held`; a bare Repair now starts a builder, so both
+  set it, and criterion 6's "typed in the task's session" holds.
+- A sent merge question stays in the Inbox across a change of session alone, as a stop's question
+  does (`addons/inbox/rules.py`, `matches`). Today a new live session withdraws it and sends it
+  again, and his reply on the first one then proves nothing, since `asked_for.put_of` finds the
+  second; criterion 5.4 asks that his Repair survive a new session.
 - At the review's stop with two or more open must-fix, one Repair sends every proposed fix of the
   round to the one builder. A bare Repair at the stop asks nothing today (`addons/inbox/body.py`,
   `REPAIR`; `app/landing/stop_answer.py`, `REPAIRED`), and it still asks nothing when a must-fix
@@ -168,12 +279,26 @@ flowchart TD
 - On Lem 0.4.35, a Repair that this release recorded with a proposed fix holds his pick in the old
   key of his words: 0.4.35 starts its builder with the merge agent's review and that word, asks him
   nothing, and does not know the fix's own key.
-- The stop's recommendation is Lem's rule (Repair when each open must-fix has a fix and none needs
-  a criterion change), not a model's verdict: the review already confirmed each must-fix against
-  the code, and a rule keeps one source for the card.
+- The stop's recommendation is Lem's rule (Repair when each open must-fix has a fix and none names a
+  criterion its fix would change), not a model's verdict: the review already confirmed each
+  must-fix against the code, and a rule keeps one source for the card. Its inputs are the review
+  agent's: for each must-fix, its fix, its risk and the criterion its fix would change, keys of
+  the review's JSON (`review_must.Must`) that `Finding` keeps.
+- The round limit stays two counted rounds before the request goes on, with one exception: a
+  second round whose must-fix its builder did not end as out of scope gets a third round
+  (criterion 7). Two clean rounds and a tip they do not cover go on as today.
 
 ## What it will not verify
 
-- The replays of PR 431, PR 423 and PR 412 run as unit cases of the model on records shaped like
-  theirs, not as live tasks: only a live task can ask the owner. How many replies the owner saves
-  is measured on the next real tasks, not here.
+- The replays of the brief run as cases on records shaped like theirs, not as live tasks: only a
+  live task can ask the owner. Which task holds each (question 13): PR 431 (round 2 in scope,
+  then round 3 and the stop) is task 4's case of the rounds; PR 423 (one Repair on a merge
+  call, one builder, his note apart from the fix) and PR 412 (one Repair at a stop, the note kept)
+  are task 3's cases, at the app's level where the record alone cannot show it (`lem land answer`
+  keeps the note, `lem land repair` keeps the fix); a reply read again after a new session, and a
+  merge question kept across that session, are task 3's tests first (an app case of the answer,
+  and a call of `rules.decide`). The merge hold while a repair runs, the end with no commit and the
+  round after a commit are cases on the base (`tests/unit/landing/test_owner_repair_word.py`,
+  `test_owner_repair_round.py`, `test_stop_answer.py`): the tester breaks the code first and
+  writes `caught by` where one of them catches it, by rule 2 of the tester's rules. How many
+  replies the owner saves is measured on the next real tasks, not here.
