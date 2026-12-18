@@ -275,8 +275,9 @@ background and a wake-up from the board's server.
   with `--task-session`. A session holds a task by `LEM_TASK`, by its launch line or a mark, or
   by its line in the task's `sessions.jsonl` while the open that carries the task names its
   agterm session and the line is not older than that open. A brainstorm's companion proves only
-  the brainstorm's pick, the ways he refused and his answers to its own ways page, never his yes
-  or No to the criteria or an answer to the interview (`owner-word-no-task`). Two
+  a decision on no breaker logged without `--task-session` (the brainstorm's pick, the ways he
+  refused) and his answers to its own ways page, never his yes or No to the criteria or an answer
+  to the interview (`owner-word-no-task`). Two
   exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
   from a session that holds no task takes his standing word typed there before, but only when
   Lem's session-start mark placed the session as one with no task at its first start; in any
