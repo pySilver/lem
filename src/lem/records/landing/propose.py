@@ -1,6 +1,6 @@
-"""The pull request's proposal, each start of the merge agent and its read, and the owner's
-standing merge (`Proposed`, `MergeRead`, `Standing`), with the key of each reason
-a proposal is not green (`ReasonKey`)."""
+"""The pull request's proposal, each start of the merge agent and its read with what a call
+offers the owner, and the owner's standing merge (`Proposed`, `MergeRead`, `MergeOffer`,
+`Standing`), with the key of each reason a proposal is not green (`ReasonKey`)."""
 
 from typing import Literal
 
@@ -67,11 +67,24 @@ class MergeDispatch(Frozen, frozen=True, kw_only=True):
     at: Moment
 
 
+class MergeOffer(Frozen, frozen=True, kw_only=True):
+    """What the merge agent offers the owner with a call: what failed, the risk, the fix a
+    builder can make or what only he can check (never both), and `Repair` with its reason when
+    it recommends that fix (`model/landing/merge_offer.py`)."""
+
+    failure: str | None = None
+    risk: str | None = None
+    fix: str | None = None
+    check: str | None = None
+    recommended: Literal["Repair"] | None = None
+    why: str | None = None
+
+
 class MergeRead(Frozen, frozen=True, kw_only=True):
     """The merge agent's verdict on a tip and base. With `base_call`, `why` explains the moved
     base. Read the verdict through `merge_why.verdict_why` to take either record form. Carry
-    `criteria_digest` with the read. Without a current match the task's session takes the front
-    run.
+    `criteria_digest` and `offer` with the read. Without a current match the task's session
+    takes the front run.
     """
 
     tip: Sha
@@ -91,6 +104,7 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     review: TaskPath | None = None
     owner_careful: bool = False
     criteria_digest: str | None = None
+    offer: MergeOffer | None = None
     at: Moment
 
 

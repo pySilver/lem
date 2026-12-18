@@ -13,7 +13,13 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import green_proof, merge_gap, merge_said, read_round
+from lem.model.landing import (
+    green_proof,
+    merge_gap,
+    merge_offer,
+    merge_said,
+    read_round,
+)
 from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.propose import MergeRead
 from lem.records.landing.record import Landing
@@ -86,9 +92,9 @@ def latest(landing: Landing, tree: str | None = None) -> MergeRead | None:
 def made(
     landing: Landing, briefed: Briefed, reply: str | None, now: Moment
 ) -> MergeRead:
-    """The read of `reply` to the brief `briefed`: a verdict with its why and the gap it
-    names, or an answer that could not be recorded, the first or the second of its tip and
-    base in the landing's round, which settles."""
+    """The read of `reply` to the brief `briefed`: a verdict with its why, the gap it names
+    and what a call offers the owner, or an answer that could not be recorded, the first or the
+    second of its tip and base in the landing's round, which settles."""
     read = MergeRead(
         tip=briefed.tip,
         base=briefed.base,
@@ -101,8 +107,11 @@ def made(
     )
     problem = merge_said.problem_of(reply, moved=briefed.moved)
     if reply is not None and problem is None:
-        gap = merge_gap.gap_of(reply, moved=briefed.moved)
-        return replace(merge_said.answered(read, reply, moved=briefed.moved), gap=gap)
+        return replace(
+            merge_said.answered(read, reply, moved=briefed.moved),
+            gap=merge_gap.gap_of(reply, moved=briefed.moved),
+            offer=merge_offer.offer_of(reply),
+        )
     count = 1 + sum(
         not settled(earlier)
         for earlier in landing.reads

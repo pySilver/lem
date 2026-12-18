@@ -42,8 +42,10 @@ FOLLOW = (
     "call.` with one sentence of why, on a moved base its second line `Base: safe.` or `Base: "
     "another round.` with one sentence of why, and for a gap a builder can close `Verdict: "
     "call.` alone on the first line and `Gap:` with one sentence on the line after the "
-    "verdict, or after the base line; then the results in five lines at most, and the "
-    "explainer page's path."
+    "verdict, or after the base line; for a call that found something to repair or check, "
+    "right after those lines, `Failure:`, `Risk:`, `Fix:` or `Check:`, and after a `Fix:` "
+    "inside what the owner approved `Recommended: Repair.` with one sentence of why, each on "
+    "a line of its own; then the results in five lines at most, and the explainer page's path."
 )
 BODY = (
     "{0}\n\nThe facts of this task, as `lem land merge-review` gave them:\n\n"
