@@ -83,6 +83,16 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     proof: OwnerWord | None = None
 
 
+class ScopeEnd(Frozen, frozen=True, kw_only=True):
+    """The end of review round `round` (numbered across the task) by its fix builder, which
+    made no edit: the fix of one of its must-fix would change an approved criterion, bring a
+    new risk that needs the owner's consent, or take a step that cannot be undone (`why`)."""
+
+    round: int
+    why: str
+    at: Moment
+
+
 class Landing(Frozen, frozen=True, kw_only=True):
     """Keep unconfirmed heads so a retry knows where the rebase began. Match replies to dispatches
     across rounds. A start over clears `first_approval`, the place kept through conflict repair,
@@ -126,3 +136,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     first_approval: Moment | None = None
     repairs: tuple[OwnerRepair, ...] = ()
     review_limited: Moment | None = None
+    scope_ends: tuple[ScopeEnd, ...] = ()

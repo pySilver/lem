@@ -7,11 +7,12 @@ else one read. Which profiles fit a change is read from the diff and from what e
 for, by an agent: no code decides that.
 """
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
 from msgspec.structs import replace
 
-from lem.model.landing import carry, owner_repair, review_run
+from lem.model.landing import carry, owner_repair, review_run, scope_end
 from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -26,11 +27,16 @@ if TYPE_CHECKING:
 # A plan of more tasks than this is large: it gets a round at the least. An unmeasured estimate.
 LARGE_AFTER = 3
 # The rounds of review a change gets; what the last of them leaves open goes to the owner
-# (`stages/land.md`, step 5).
+# (`stages/land.md`, step 5), but a must-fix of the second gets its fix and a third round
+# (`used`). Three rounds in a row with a must-fix stop the task (`review_run.STOP_AT`).
 ROUNDS = 2
 # A review that no source answered is started once more; after this many in a row the request
 # goes on to the owner as not reviewed (`stages/land.md`, step 5).
 SILENT_REVIEWS = 2
+# The rounds as the reason the request goes on says them.
+SPELLED = MappingProxyType({2: "two", 3: "three"})
+# Why the request goes on when the fix builder of its newest round ended it as out of scope.
+OUT_OF_SCOPE = "the fix of round {0} needs the owner ({1})"
 
 
 class Floor(Frozen, frozen=True, kw_only=True):
@@ -81,6 +87,24 @@ def counted(landing: Landing, stop: Moment | None = None) -> tuple[Reviewed, ...
     if mark is None:
         return rounds(landing)
     return tuple(one for one in rounds(landing) if one.at > mark)
+
+
+def used(landing: Landing, stop: Moment | None = None) -> str | None:
+    """Why the rounds after the mark of `since` are used, so that the request goes on: its
+    newest round's fix builder ended it as out of scope, or `ROUNDS` rounds read it and the
+    newest is not a second round that left a must-fix, which gets its fix and a third. None
+    while another round is due."""
+    found = counted(landing, stop)
+    if not found:
+        return None
+    newest = found[-1]
+    end = scope_end.of(landing, newest) if newest.counts.must_fix else None
+    if end is not None:
+        return OUT_OF_SCOPE.format(end.round, end.why)
+    third = len(found) == ROUNDS and newest.counts.must_fix
+    if len(found) < ROUNDS or third:
+        return None
+    return f"{SPELLED.get(len(found), str(len(found)))} rounds reviewed it"
 
 
 def after_merge(landing: Landing) -> Landing:

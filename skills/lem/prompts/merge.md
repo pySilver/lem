@@ -38,6 +38,10 @@ The brief that named this file holds the facts of the task as JSON:
   when he gave none: the review `round` it answers, the words of each reason the stop's question
   `listed`, and each `must_fix` of that round he accepted as a backlog item (its `finding`, `where`
   and `title`, and the `path` of its item from the repository's root).
+- `scope_end`, or null: the review `round` whose fix builder made no edit, `why` it stopped (the
+  fix of one of that round's must-fix would change a criterion he approved, bring a new risk that
+  needs his word, or take a step that cannot be undone), and `at`, when Lem recorded it. That
+  round's must-fix are still in the change.
 - `reviews`, the record of each review, as JSON; `review_texts`, each review's own file,
   `reviews/review-N.md` of `task_directory`, with its careful call and its findings.
 - `decisions_listed`, each decision and breaker of the task as it stands, with its story, as `lem
@@ -184,6 +188,11 @@ whether his merge may go through on this base.
   night's), or no careful call from the review. Then the merge is his whatever you find, and your
   review is what he reads first. Say in your first line what you found, also when it is "nothing
   wrong".
+- **Call** when `scope_end` is not null: the request is not green, and only the owner can let
+  that fix go ahead. Your verdict's sentence names the round and `scope_end.why`. The offer's lines
+  (below) give each open must-fix of that round: its `Failure:` and `Risk:`, and the fix its review
+  proposed as `Fix:`, or as `Check:` when that fix changes a criterion he approved. Write no
+  `Recommended: Repair.` for a fix that `scope_end.why` names.
 - A careful change is no reason to call by itself: it got the project's full review. Merge it when
   you find it right, and call only for a reason below, as for any other change.
 - **Call** when you found something a person must see before it lands: a defect the review missed,
