@@ -59,7 +59,9 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
   document's path. The document stays as it is. This search does not wait for the full run.
 - **A proposal keeps the rules of a change here** (`AGENTS.md`, "Rules for a change here"): a
   number carries its source and date, a stage names a capability and never a tool, a change gets
-  a test only when it reaches a topic or the two-release rule (`AGENTS.md`, "Checks").
+  a test only for a silent break of a topic or of the two-release rule, or as the one journey of a
+  main path, and a docstring keeps to its cap (`AGENTS.md`, "Checks" and "Rules for a change
+  here").
 - **Write each proposal through the command `skills/lem/stages/night.md` names**, never the file
   by hand.
 - **Change no file that git tracks, make no branch and no worktree, and never push.** Never check

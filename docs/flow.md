@@ -88,7 +88,8 @@ Say “make it careful” to request that review. To reserve the merge for yours
 
 ## The checks and the review
 
-Lem runs [your checks](settings.md#checks). Only criteria that can affect a topic or a compatibility rule qualify for a new test.
+Lem runs [your checks](settings.md#checks). A criterion gets a new test only if its change can break a topic or a compatibility rule with no error.
+A bug fix follows the same rule. A main path that people use each day gets one end-to-end test.
 If your tests already detect the defect, Lem uses them. Each criterion without a test explains why.
 
 An agent who did not build the change checks the evidence. The reviewer marks each finding as
