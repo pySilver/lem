@@ -1,15 +1,16 @@
-"""Wipe old ended tasks no live step needs. A dry run takes no lock and says what would go.
+"""The whole wipe of the old ended tasks that no live step needs. A dry run takes no lock and
+says what would go.
 
-Take the workspace lock before any task's, as `workspace.claimed` does. Writers of dependencies
-take it too, so the last check sees the dependency or its writer finds no task. List leftovers
-in `gone/` and read every record again. One unreadable record stops all removals since it may
-name any task.
+A run takes the workspace lock before any task's, as `workspace.claimed` does. A writer of a
+dependency takes it too, so the last check sees the dependency or its writer finds no task. The
+run lists the leftovers in `gone/` and reads every record again; one record that does not read
+stops every removal, since it may name any task.
 
-Under each task's lock check its revision and age (`old.rechecked`) and ask `Need` again with
-the current worktree list. Rename a task that still qualifies to `gone/SLUG@STAMP`. Take log
-locks with no task lock held. Remove each slug's lines through its stamp, leftovers too, before
-deleting the leftover folders. Release the workspace lock before deleting the newly renamed
-folders.
+Under each task's lock the run checks its revision and age (`old.rechecked`) and asks `Need`
+again with the current worktree list; a task that still qualifies is renamed to
+`gone/SLUG@STAMP`. The log locks are taken with no task lock held, and each slug's lines through
+its stamp go, the leftovers' too, before the leftover folders are deleted. The workspace lock is
+left before the newly renamed folders are deleted.
 """
 
 from contextlib import AbstractContextManager, nullcontext
