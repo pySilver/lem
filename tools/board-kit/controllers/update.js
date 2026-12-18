@@ -1,7 +1,9 @@
 // The update of Lem from the board (update.html; the server's side is board/acts/update.py). A click on
 // the Update button of the sidebar's notice (data-update-open, which stands outside the overlay and is
 // caught by a click on the document) opens the overlay and fills its body from GET /api/update: the
-// notes of each newer release, the commands of the update and the confirm "Update to NUMBER". Nothing
+// notes of each newer release, the commands of the update and the confirm "Update to NUMBER". That read
+// waits longer than the server may take for it (data-update-wait-value, the server's read of the
+// installs, which runs Codex's lists), so the server's own words come, never the browser's. Nothing
 // installs before the confirm: an overlay closed with no confirm started nothing.
 //
 // The confirm POSTs the release and the plan's digest the body showed, and the server answers with the
@@ -28,6 +30,9 @@ import { Controller } from '@hotwired/stimulus'
 
 const POLL_MS = 2000
 const ASK_MS = 5000
+// the read of GET /api/update waits the server's own longest (its wait value, in seconds) and this
+// much more, so that a slow server's answer, with its own words, comes before the read stops
+const MARGIN_MS = 15000
 const WAIT_MS = 120000
 const STATES = { waits: 'waits', runs: 'runs', done: 'done', failed: 'failed', 'not run': 'not run' }
 const ENSURE = 'lem serve ensure'
@@ -47,6 +52,7 @@ function made (tag, cls, text) {
 
 export default class extends Controller {
   static targets = ['body', 'close']
+  static values = { wait: Number }
 
   connect () {
     // the attempt the overlay follows, the release it updates to, when it first saw the old board due
@@ -98,7 +104,8 @@ export default class extends Controller {
   async load (note) {
     this.bodyTarget.replaceChildren(made('p', 'up-said', 'Reading what the update takes.'))
     try {
-      const reply = await fetch('/api/update', { cache: 'no-store', signal: AbortSignal.timeout(30000) })
+      const wait = this.waitValue * 1000 + MARGIN_MS
+      const reply = await fetch('/api/update', { cache: 'no-store', signal: AbortSignal.timeout(wait) })
       if (!reply.ok) throw new Error(await reply.text() || `the server answered ${reply.status}`)
       // the server's own markup, every text in it escaped by its template
       this.bodyTarget.innerHTML = await reply.text()

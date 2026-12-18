@@ -12,6 +12,7 @@ no version, unless Codex lists Lem with a version that reads.
 
 import glob
 import re
+import shlex
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -37,6 +38,9 @@ COMMAND = "update"
 SEE = "the owner runs `{line}` to see why, and the update again"
 UNREAD_CLAUDE = "update-claude-unreadable"
 UNREAD_CODEX = "update-codex-unreadable"
+# The longest `gathered` may wait, in seconds: Codex's two lists, one after the other, each up to
+# its wait; the rest reads files. The board's update overlay waits longer than that for it.
+WAIT = 2 * codex_lists.WAIT
 # A folder of a package's path that names its Python's minor version, and its glob.
 PYTHON = re.compile(r"python\d+\.\d+")
 PYTHON_GLOB = "python[0-9]*.[0-9]*"
@@ -117,7 +121,8 @@ def codex_part(environ: Environ, home: Path) -> tuple[Codex | None, Refused | No
     try:
         return codex_facts.codex_of(environ, home, lems_source.lems(COMMAND)), None
     except (codex_lists.Unread, Refusal) as error:
-        return None, refused(error, "codex plugin list --json", UNREAD_CODEX)
+        line = shlex.join((codex_lists.PROGRAM, *codex_lists.PLUGINS))
+        return None, refused(error, line, UNREAD_CODEX)
 
 
 def gathered(environ: Environ, package: Path = paths.PACKAGE) -> Gathered:

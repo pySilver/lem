@@ -166,7 +166,7 @@ def test_the_update_takes_only_lems_own_installs_and_names_each_other(
         ("project", fork, OLD),
         ("project", gone, OLD),
     )
-    stand.answer("codex plugin list --json", print=codex_list(OLD, FORK))
+    stand.answer("codex plugin list --json -m lem", print=codex_list(OLD, FORK))
     stand.answer("codex plugin marketplace list --json", print=codex_markets(FORK))
     found = installs.gathered(stand.environ, stand.keg(OLD))
     plan = plan_of(found.mac, TARGET)

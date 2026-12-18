@@ -46,7 +46,7 @@ Run `lem doctor` for missed installs and the Codex command.
 
 - `lem version` shows the app’s version, commit and which copy runs.
 - `claude plugin list` shows **Version** under `lem@lem`.
-- `codex plugin list --json` and **Lem for Codex** in `lem doctor` show the Codex plugin’s version.
+- `codex plugin list --json -m lem` and **Lem for Codex** in `lem doctor` show the Codex plugin’s version.
 
 Automatic plugin updates are off by default. In Claude Code, type `/plugin`.
 Open **Marketplaces**, select `lem` and turn on auto-update. Update the app yourself.

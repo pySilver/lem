@@ -4,18 +4,20 @@ trusted and on.
 A Codex lead or planner runs in an agterm pane with the plugin, whose hooks write the task's
 session line, send the owner's typed corrections and fence the test runs. The events are read
 from the plugin's own `hooks/codex.json` of this app, so a row comes for each event the plugin
-has. Codex says which plugins are installed (`codex plugin list --json`) and which hooks it runs,
-with each one's trust (`hooks/list` of its app-server, `Look.codex_hooks`). Codex runs a hook
-of a plugin only once the owner trusted it in its `/hooks` view, a step only Codex's own
-interface takes; Lem writes none of Codex's files, and each row gives the owner's step.
+has. Codex says which plugins of the marketplace `lem` are installed (`codex plugin list --json
+-m lem`) and which hooks it runs, with each one's trust (`hooks/list` of its app-server,
+`Look.codex_hooks`). Codex runs a hook of a plugin only once the owner trusted it in its `/hooks`
+view, a step only Codex's own interface takes; Lem writes none of Codex's files, and each row
+gives the owner's step.
 """
 
 import json
+import shlex
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters.codex_lists import Listed, Plugins
+from lem.adapters.codex_lists import PLUGINS, Listed, Plugins
 from lem.cli.doctor.row import Need, Row
 from lem.hooks import versions
 from lem.kernel import paths
@@ -33,6 +35,8 @@ PLUGIN = "lem@lem"
 # The trust of a hook that Codex runs: one the owner trusted, or one a managed setting brings.
 RUNS = frozenset(("trusted", "managed"))
 NO_CODEX = "codex is not on PATH: see the codex row"
+LISTS = shlex.join((PROGRAM, *PLUGINS))
+UNREAD_FIX = f"the owner runs `{LISTS}` to see why, and lem doctor again"
 USED_FOR = (
     "a Codex lead's session line, the owner's corrections and the fence of its tests"
 )
@@ -55,20 +59,16 @@ def events() -> tuple[str, ...]:
 def listed(look: Look) -> Listed | None:
     """Lem's plugin as Codex lists it; None when Codex lists no such plugin."""
     program = look.which(PROGRAM)
-    ran = look.ran((str(program or PROGRAM), "plugin", "list", "--json"))
+    ran = look.ran((str(program or PROGRAM), *PLUGINS))
     if ran is None or ran.returncode:
-        raise Refusal(
-            "codex-unreadable",
-            "`codex plugin list --json` did not answer",
-            "the owner runs `codex plugin list --json` to see why, and lem doctor again",
-        )
+        raise Refusal("codex-unreadable", f"`{LISTS}` did not answer", UNREAD_FIX)
     try:
         plugins = msgspec.json.decode(ran.stdout, type=Plugins)
     except msgspec.DecodeError as error:
         raise Refusal(
             "codex-unreadable",
-            f"`codex plugin list --json` printed no list Lem reads: {error}",
-            "the owner runs `codex plugin list --json` to see why, and lem doctor again",
+            f"`{LISTS}` printed no list Lem reads: {error}",
+            UNREAD_FIX,
         ) from error
     return next((one for one in plugins.installed if one.plugin_id == PLUGIN), None)
 
