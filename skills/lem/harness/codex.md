@@ -110,8 +110,7 @@ which `stages/investigate.md` makes before it starts), or `scout` (a builder tha
 main checkout, before the task has a worktree). Write the brief in the task directory, and give
 the report file the stage names as `REPORT`. Lem puts the role's standing rules before the brief
 (`agents/lem-ROLE.md`, or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's
-default) and starts the seat `lem seat show SLUG ROLE` prints, each the builder's for an
-investigator and a scout:
+default) and starts the seat `lem seat show SLUG ROLE` prints:
 
 - a Codex worker runs `codex exec` in the task's worktree with a write profile on the command
   line: the worktree, its own git folders and the task directory. It commits there by itself.
@@ -208,7 +207,7 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
 
 - **A task's own session**: `lem session open SLUG`, on the agent its seat names.
 - **The plan talk's pair**: `claude-code/plan-talk.md`. For a Codex defender, the pane's command
-  is the `command` that `lem seat show SLUG planner` prints, Lem's one interactive Codex line.
+  is the `command` of `lem seat show SLUG planner`.
 - **The brainstorm's companion**: `claude-code/brainstorm.md`. For a Codex seat, the pane's
   command is the `command` of `lem seat show SLUG brainstorm`, and for a Codex fallback its
   `fallback_command`.
