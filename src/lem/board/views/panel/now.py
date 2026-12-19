@@ -8,6 +8,7 @@ from lem.board.inputs.task.now import Now
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.where import recovery
+from lem.model.landing import review_owed
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 
 if TYPE_CHECKING:
@@ -44,12 +45,14 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
 
 
 def more_of(seen: Seen) -> str | None:
-    """Green or not green under the line of an open pull request."""
+    """Green or not green under the line of an open pull request; not green while its own
+    commits owe the short read of changed output (`review_owed.seen`)."""
     landing = seen.record.landing
     proposed = landing.proposed if landing else None
     if seen.record.task.status != "open" or proposed is None:
         return None
-    return "green" if proposed.green else "not green"
+    green = proposed.green and not review_owed.seen(seen.record)
+    return "green" if green else "not green"
 
 
 def report_of(seen: Seen) -> str | None:

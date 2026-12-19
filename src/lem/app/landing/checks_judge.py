@@ -20,6 +20,7 @@ from lem.app.landing import (
     checks_git,
     checks_plan,
     checks_ready,
+    pr_owed,
 )
 from lem.kernel import clock
 from lem.model.landing import checks, checks_ended
@@ -83,8 +84,9 @@ def criteria_run(
 ) -> Found:
     """The run of the criteria's tests that the checks take: the one on record, with its
     commit, when nothing it depends on changed; else a run of their own. Its start is on
-    record first. The check this run made before its commands (`early`) stands as it was,
-    fresh or taken, while its run is the one on record and nothing it depends on changed."""
+    record first, and the open pull request's line after it (`pr_owed.told`). The check made
+    before the commands (`early`) stands, fresh or taken, while its run is still the one on
+    record and nothing it depends on changed."""
     at = taken(context)
     if (
         early is not None
@@ -93,9 +95,12 @@ def criteria_run(
     ):
         return early
     begun(context, at)
-    if at is not None:
-        return context.record.task.criteria.red, at
-    return checks_criteria.red(context.workspace, context.record, now), None
+    if at is None:
+        found = checks_criteria.red(context.workspace, context.record, now)
+    else:
+        found = context.record.task.criteria.red
+    pr_owed.told(context)
+    return found, at
 
 
 def criteria_of(found: Red | None, taken: str | None) -> tuple[CriterionCheck, ...]:
