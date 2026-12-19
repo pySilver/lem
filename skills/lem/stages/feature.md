@@ -34,8 +34,8 @@ makes ("The lead's split"). A feature has no fast track: `lem task split` refuse
 `/lem new as a feature: <ask>`, an ask that says "in parts", or any ask that the interview reads
 as large. "Open the task" of `stages/new.md` as for any ask. A ticket goes with the feature, never with a part: `lem task open` refuses
 `--ticket` with `--part-of`. The feature takes the standard track with an interview, from a ticket too: the
-read of step 8 of "The request" with `--track full --then interview --wait interview`, then
-`stages/interview.md`, with the steps below in their places.
+read of step 8 of "The request" (`stages/request.md`) with `--track full --then interview --wait
+interview`, then `stages/interview.md`, with the steps below in their places.
 
 ## The criteria in groups
 
@@ -67,7 +67,7 @@ Size: full, because the server and both apps save an item, in three parts.
 ```
 
 - A part's heading is `### SLUG: WHAT IT DOES (NEED)`. The slug follows step 2 of "The request"
-  and is free: no task has it. The words before the mark are the part's ask.
+  (`stages/request.md`) and is free: no task has it. The words before the mark are the part's ask.
 - Each heading you write ends in its need: `(after SLUG)` for the part whose result it needs,
   `(after SLUG-A, SLUG-B)` for two, and `(independent)` for none. A part waits only for the parts
   its mark names, until each lands in `feature/NAME`; a part with `(independent)` starts at the
@@ -151,7 +151,7 @@ NAME, then the split`. A split that was cut off makes only what is missing when 
    in the order of the headings when several are ready.
 3. The tick ("The ticks").
 4. Say in one line the parts, which start now and which wait. Then write `handoff.md`, and close
-   this session as step 7 of "The request" says: `lem session close NAME --why handoff --when-unselected` with
+   this session as step 7 of "The request" (`stages/request.md`) says: `lem session close NAME --why handoff --when-unselected` with
    `run-in-background`.
 
 ## The lead's split
@@ -187,7 +187,7 @@ its plan of the whole, and not before (`stages/plan.md`, step 3).
 A part from the split opens with its read and its criteria on its record, approved with the
 feature's (`lem criteria approved PART`). It runs no read, no interview and no persona read:
 
-1. Write the lead's `brief.md` of step 6 of "The request", with `branch: TYPE/PART`, TYPE the
+1. Write the lead's `brief.md` (`stages/lead-brief.md`), with `branch: TYPE/PART`, TYPE the
    `type` of its shape, and the line `mockup: mockup-N.html` when its copy of `directions.md` names
    one (`The approved mockup:`).
 2. Steps 1 to 3 of `stages/start.md`. `lem task worktree PART` cuts the part's branch from origin's
@@ -206,7 +206,7 @@ merge by the merge agent or by the owner as step 7 of `stages/land.md` says. Aft
 tick ("The ticks"). The owner may drop a part (`/lem drop PART`). NAME then waits for his "start
 NAME now" (`stages/start.md`, "His word to build"), as behind any dropped task. For an autonomous
 NAME, the session takes its turn once no part runs and no checks or test runs wait on this
-machine. The session decides as step 7 of "The request" says.
+machine. The session decides as step 7 of "The request" (`stages/request.md`) says.
 
 ## A part added later
 
@@ -218,9 +218,9 @@ lem task open SLUG --ask "HIS WORDS" --part-of NAME
 ```
 
 It refuses when NAME is not `queued` with its branch on origin, and when NAME is a part itself:
-say its `why`. NAME then waits for this part too. The part's own session takes "The request" as
-any task: its read, its interview or the fast track, and his yes to its criteria. Its worktree
-starts from `feature/NAME`.
+say its `why`. NAME then waits for this part too. The part's own session takes "The request"
+(`stages/request.md`) as any task: its read, its interview or the fast track, and his yes to its
+criteria. Its worktree starts from `feature/NAME`.
 
 ## The sync
 
@@ -256,10 +256,12 @@ handoff --when-unselected` with `run-in-background`. NAME stays `queued`.
 
 When the last part ended and no checks or test runs wait on this machine, the board's server gives
 NAME its turn, `lem: NAME queue`, and its
-session takes it as any queued task whose lead comes next: step 8 of "The request", the standard
+session takes it as any queued task whose lead comes next: step 8 of "The request"
+(`stages/request.md`), the standard
 track from a complete request, and you are the lead of the end. A read keeps the parts in NAME's
 `after`, where its landing finds them, and lifts the queue only once each part landed or was
-answered. Behind a dropped part NAME waits for his word, as step 7 of "The request" says; his
+answered. Behind a dropped part NAME waits for his word, as step 7 of "The request"
+(`stages/request.md`) says; his
 "start NAME now" (`stages/start.md`, "His word to build") keeps the parts too. An autonomous
 NAME's session decides that part as the same step says: its read again keeps the parts, and the
 dropped part holds NAME no more.

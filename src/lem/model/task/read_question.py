@@ -1,4 +1,4 @@
-"""The read's one question (`stages/new.md`, step 1) as the hold `request` keeps it, and the
+"""The read's one question (`stages/request.md`, step 1) as the hold `request` keeps it, and the
 question on the order as the hold `order` keeps it: the question itself on the hold's line, after
 the wait's own words, so that his row of "Waits for you", his Inbox, a session that takes the task
 up and a move of the talk to his Inbox (`model/asks/moved.py`) show it and ask it again; and the

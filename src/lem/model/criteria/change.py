@@ -66,7 +66,7 @@ def changeable(task: Task, size: Size | None) -> Refusal | None:
             "fast-track",
             f"{slug} is on the fast track",
             "the owner's change of its one criterion goes into criteria.md in his words "
-            '(stages/new.md, "The fast track")',
+            "(stages/fast.md)",
         )
     return None
 

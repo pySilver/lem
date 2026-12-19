@@ -199,8 +199,8 @@ and a block of the machine, which waits for his "go on". An autonomous task (`au
 `lem task show SLUG`) takes the night's path for its interview and criteria
 (`stages/interview.md`, "Without him"). A breaker, the review's stop, a plan he asked to read
 (only a task of the release before holds one), a block, and his order that names a task Lem does
-not have and that he has not answered (`stages/new.md`, "The request", step 1) still wait for him.
-While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
+not have and that he has not answered (`stages/request.md`, "The request", step 1) still wait for
+him. While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
 
 ## What holds in every stage
@@ -332,8 +332,8 @@ background and a wake-up from the board's server.
   change is careful is a judgment against the topics, made three times by three agents, and in
   doubt the answer is careful. The task's session reads the ask's words and the scout's facts
   against them, and names a topic in reach in the first line it says to the owner
-  (`stages/new.md`); an ask in reach of one never takes the fast track. The interview's first
-  question puts that read to the owner as Lem's guess, and his "not careful" takes the read's
+  (`stages/request.md`, step 1); an ask in reach of one never takes the fast track. The interview's
+  first question puts that read to the owner as Lem's guess, and his "not careful" takes the read's
   topics off; the plan's call and the review's still stand (`stages/interview.md`, step 2). The
   fast track's builder reads its own change against them before it commits (`prompts/small.md`).
   The lead reads its plan against them (`stages/plan.md`, step 2). The fresh agent that reviews the
@@ -362,7 +362,7 @@ background and a wake-up from the board's server.
   `landing`, `open` or ended) and one queued after a task that has not landed or been answered:
   behind a dropped one it prints the commands of his "start SLUG now", which an agent runs only as
   `may-start` printed them after his word; in an autonomous task it names the session's own
-  decision (`stages/new.md`, step 7 of "The request").
+  decision (`stages/request.md`, step 7 of "The request").
 - **What the owner has to understand is told as one run.** A decision you bring and a confusion
   the owner brings ("I thought X did Y", "why is this happening") get the same form: one
   concrete case in numbered steps, with real names and values, and where each step was read. For

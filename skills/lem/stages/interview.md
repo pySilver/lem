@@ -1,13 +1,13 @@
 # The interview and the acceptance criteria
 
-For the standard track with an interview, after "The request" wrote the task's brief and the state
-`held` with `the interview waits for the owner` (`stages/new.md`), and for criteria that wait for
-his yes. It runs in the task's own session, with him, and ends with the hand-over to the build and
-criteria he approved, which the lead may not change without the record saying so. An autonomous
-task goes on without him ("Without him", at the end). A session that ended early is opened again
-on his word (a click on the board's row, or the command its line in a bare `/lem` names), and
-goes on from the files these steps write: each step writes as it comes, never after the last
-question.
+For the standard track with an interview, after "The request" (`stages/request.md`) wrote the
+task's brief and the state `held` with `the interview waits for the owner`, and for criteria that
+wait for his yes. It runs in the task's own session, with him, and ends with the hand-over to the
+build and criteria he approved, which the lead may not change without the record saying so. An
+autonomous task goes on without him ("Without him", at the end). A session that ended early is
+opened again on his word (a click on the board's row, or the command its line in a bare `/lem`
+names), and goes on from the files these steps write: each step writes as it comes, never after the
+last question.
 
 Criteria that wait for his yes with no interview (a lead's, of a complete request) start at step
 6, from the lead's `report.md`, which holds them on top with the personas' read: write them into
@@ -182,7 +182,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    page. On a kind, the round of `stages/mockup.md` comes at the entry of the questions on the
    thing (below), after the brainstorm when one runs. No mockup question, and no line for it, in a
    task on the fast track, in one that came from there (its `criteria.md` says `Size: small`),
-   whether its builder moved it (`stages/new.md`) or his word did (`stages/correct.md`), in an
+   whether its builder moved it (`stages/fast.md`) or his word did (`stages/correct.md`), in an
    autonomous task ("Without him"), and in a task with no interview.
 
    **The questions on the thing.** **The mockup round comes first**, at this one entry, whatever
@@ -597,7 +597,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      step 6's part 1), then `lem criteria change SLUG --unchanged`, then steps 3 and 5. With no
      pick and no Approve, steps 3 and 5.
    - On the fast track `lem criteria change` refuses the change: his words go into `criteria.md`
-     as "The fast track" of `stages/new.md`, step 1, says, with no `--typed` and no new ask; then
+     as "The fast track" of `stages/fast.md`, step 1, says, with no `--typed` and no new ask; then
      the read of step 3 on the changed criterion, and step 5's `--alone`.
 
    `--alone` withdraws each criteria's question that still waits, with the line "No longer asked:

@@ -84,7 +84,7 @@ after `/issue/`.
 2. A ticket whose `statusType` is `completed`, `canceled` or `duplicate`: say so and ask the
    owner whether the work is wanted again. Do not start it by yourself.
 3. The description is the ask. Do not improve it. When it is empty, the title is the ask, and
-   `stages/new.md` decides whether that is clear enough. The discussion under the ticket is not
+   `stages/request.md` decides whether that is clear enough. The discussion under the ticket is not
    part of the ask, and neither is an attachment or a picture: when the description points at
    one, say so to the owner, who says whether it counts.
 

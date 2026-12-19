@@ -29,7 +29,7 @@ HANDOFF = "handoff.md"
 PLAN = "the plan"
 TURN = "The owner, "
 NONE = ("- none",)
-# The parts the new interview reads by their headings (`skills/lem/stages/new.md`).
+# The parts the new interview reads by their headings (`skills/lem/stages/resumed-request.md`).
 PROPOSED = "The criteria to propose"
 UNCONFIRMED = "Changed after his last yes, not approved by him"
 DRAFT = "Draft criteria, not approved"

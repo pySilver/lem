@@ -7,7 +7,7 @@ never skip, the ladder settles each criterion they flag, and `--alone` approves 
 refuses it because he wrote the request himself or because he said No to the criteria or changed
 them before. What still refuses: a task that runs with the owner; an approval on record with no
 wait after it, since nothing waits then, unless the fast track approved without him grew into a
-full change (`grown`, `approvers.grew`; `stages/new.md`, "The fast track", step 3), which takes
+full change (`grown`, `approvers.grew`; `stages/fast.md`, step 3), which takes
 that track's approval as in a night's task; and criteria that the newest ended read of the
 personas did not read, by the read's digest. The fast track's approval in his name (`--small`)
 is refused in such a task, since he is away from it (`in_his_name`).

@@ -106,15 +106,15 @@ lem task move SLUG shaping
 lem task read SLUG --type TYPE --why "WHY" --track full --then interview --wait interview
 ```
 
-Write the lead's brief of step 6 of "The request" (`stages/new.md`) over the fast track's, and take
+Write the lead's brief (`stages/lead-brief.md`) over the fast track's, and take
 `stages/interview.md` in the task's session. When its builder ran, the interview reads the
 builder's `report.md` as the scout's report. It asks no mockup question, since the task came from
 the fast track (`stages/interview.md`, step 2). A task that is `queued` stays queued, and takes no
 move and no wait: the correction changes only the path its wait ends in. Read it again with
 `--track full --then interview` in place of `--track small --then fast`, with the same `--after`
-and `--order` as before (`lem task show SLUG`), and write the lead's brief of step 6 of "The
-request" over the fast track's; the interview starts when the wait ends (`prompts/session.md`,
-"What comes next"). A
+and `--order` as before (`lem task show SLUG`), and write the lead's brief
+(`stages/lead-brief.md`) over the fast track's; the interview starts when the wait ends
+(`prompts/session.md`, "What comes next"). A
 move from the fast track to the standard track is his or its builder's; a change of the type is his
 only. Once its pull request exists (the task is `open` or ended), say in one line that the track no
 longer changes, and that a new request does it.
@@ -158,8 +158,8 @@ why. The line that tells him the task is dropped names each such item, so that a
 filed does not go with it unseen. Its task
 directory stays, `handoff.md` and each breaker's document (`breaker-N.md`) with it, so that `/lem resume SLUG` opens a new task
 from them and from the branch (`stages/park.md`); say so in the line that tells him it is dropped. A task queued after this one does not
-start: it stays `queued` for his word (step 7 of "The request", `stages/new.md`), but an autonomous
-one, whose session decides with no word of his, as that step says. The same line
+start: it stays `queued` for his word (step 7 of "The request", `stages/request.md`), but an
+autonomous one, whose session decides with no word of his, as that step says. The same line
 that tells him this one is dropped names each such task as one that waits for his word, "start
 SLUG now" or `/lem drop SLUG`: in `lem waiting`, take each `after_dropped` entry whose `after`
 list contains the slug of the task just dropped. Last, the task's session closes: typed there, as its

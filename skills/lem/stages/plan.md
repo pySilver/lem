@@ -19,19 +19,19 @@ lem --repo WORKTREE task read SLUG --type TYPE --why "WHY" --track full --then l
 Take `TYPE`, `WHY` and each `--careful` topic from `shape` in `lem task show SLUG`; the read keeps
 who wrote the request. Keep any other dependencies and the owner's `--order`. End the lead's span
 with `lem task span SLUG lead end`, then write `report.md` as `stages/build.md` gives it and
-`handoff.md`, and close this session as step 7 of "The request" (`stages/new.md`) says. A dropped
-task is no task to queue behind again: what a task started past a dropped task still needs of it,
-its plan builds inside it. Two tasks that only touch the same file each go on: when the first one
-merges, the later pull request is brought onto the base if the forge calls it conflicting.
+`handoff.md`, and close this session as step 7 of "The request" (`stages/request.md`) says. A
+dropped task is no task to queue behind again: what a task started past a dropped task still needs
+of it, its plan builds inside it. Two tasks that only touch the same file each go on: when the first
+one merges, the later pull request is brought onto the base if the forge calls it conflicting.
 
 An order that the owner gave stays, even if the task does not need the result. Read `order` and
 `after` in `lem task show SLUG`, and the words in the ask of `task.md` that put the whole task
 after another task ("After gift-note-in-export: ...", "when the gift note task lands"). For a
-dropped dependency of an autonomous task, follow step 7 of "The request". The owner's
-`lem task start` command clears `order` and `after` and writes `the owner's word` in the task's
-journal (`stages/start.md`, "His word to build"). Read that record before the ask, so his words in
-`task.md` do not bring back an order he removed. A task that started all the same while the task
-he named has not landed or been answered gets no plan and no code: queue it as above, with his
+dropped dependency of an autonomous task, follow step 7 of "The request" (`stages/request.md`).
+The owner's `lem task start` command clears `order` and `after` and writes `the owner's word` in the
+task's journal (`stages/start.md`, "His word to build"). Read that record before the ask, so his
+words in `task.md` do not bring back an order he removed. A task that started all the same while the
+task he named has not landed or been answered gets no plan and no code: queue it as above, with his
 words as the first line, the words of his that give the order on one line,
 
 ```bash
