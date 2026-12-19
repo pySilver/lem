@@ -248,8 +248,8 @@ R and O are the same for today and the check in each row: the projection takes n
 
 Verdict: no check: over both runs, of 4 wrong removals in the rule's reach (8 trials of each arm),
 today's arm caught 8 and the check's arm 8, so the gain is 0; the check's arm raised 7 false alarms
-in 12 trials of the 6 held removals, today's arm 0; inside the rule the check took 8,651 s against
-3,472 s over both runs, and 28,904,699 tokens against 13,514,659 in run 2.
+in 12 trials of the 6 held removals, today's arm 0; inside the rule the check took 3,543 s against
+1,529 s in run 1 and 5,108 s against 1,943 s in run 2, and 28,904,699 tokens against 13,514,659 in run 2.
 
 What the numbers do not show: two samples of each arm on one model, so no rate; run 2's arms were
 subagents, not seats, and ran 24 at once, so each time holds the wait of the others; the token sum
