@@ -161,9 +161,10 @@ def refusal(record: Record, *, owner: bool) -> Refusal | None:
 
 
 def begun(record: Record, *, repair: OwnerRepair) -> Record:
-    """The record with his repair `repair`, and, when it holds his words of what to repair,
-    the start of the span of its builder at its moment: the one write of `lem land repair`.
-    A repair with no words of his starts no builder: the question of what to repair waits."""
+    """The record with his repair `repair`, and, when it holds what to repair (his words, or
+    his pick beside the merge agent's fix), the start of the span of its builder at its moment:
+    the one write of `lem land repair`. A repair with neither starts no builder: the question
+    of what to repair waits."""
     landing = record.landing or Landing()
     kept = replace(landing, repairs=(*landing.repairs, repair))
     made = replace(record, landing=kept)
