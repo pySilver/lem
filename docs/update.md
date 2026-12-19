@@ -76,7 +76,10 @@ For a merge on another computer, run `lem use main` again or wait for the next l
 
 On `main`, Lem skips release checks. The board shows no release notice and `lem update` stops.
 Run `lem use release` to return to Homebrew before you update.
-**When the release next saves a task, it removes fields that only `main` knows.**
+**An older release can lose task details that only `main` uses.**
+
+If Lem reports `record-form` or `newer-release`, your task stays intact.
+Update Lem and try again. If the latest release cannot save your task, run `lem use main`.
 
 ## Remove
 

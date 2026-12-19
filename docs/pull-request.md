@@ -49,8 +49,10 @@ Read each reason before you [merge](merge.md#merge-it).
 - **Tests**. Check for weaker, skipped or removed tests. The details count them by file and say how many are removed tests.
   Check that each new test ran on the branch and failed on the old code.
   Review your project’s first checks too.
-  If a test prints other output than the review read, such as `OK (skipped=1)` for `OK`, an agent reads the new output.
-  Until then, the pull request can show “one read of new test output is due”. Wait for the new result before you merge.
+  If a test prints other output than the review read, Lem asks an agent to read it. For example, `OK` can change to `OK (skipped=1)`.
+  The pull request can show “one read of new test output is due”. Lem tries this read two times.
+  Wait for the result before you merge.
+  If no attempt gets an answer, the pull request stays **not green**. Read the merge review before you merge.
   A new test time from pytest, unittest or the Lem test runner is not other output.
   A new temporary folder from Python `tempfile`, pytest or Lem is not other output.
   A time or a folder in another form, for example from Jest or `mktemp`, gets one more read.
