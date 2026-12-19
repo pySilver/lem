@@ -60,16 +60,19 @@ same folder).
   model layer, given one line and the folders the run used, and it replaces only these (the
   narrower mask of decision 9, which the gate took from criterion 3):
   - the time a test took, in the forms that known runners print it: pytest's summary (`1 passed
-    in 0.12s`, with any counts before `in`), unittest's `Ran 1 test in 0.002s`, and Lem's own
-    runner's `in 2 s` before `, budget` or `, no budget` (that first number only). Any other
-    number with a unit of time stays: `timeout 2 s` and `budget 150 s` are no time the test took;
+    in 0.12s`, its counts before `in` with pytest's own outcome words: `passed`, `failed`,
+    `skipped`, `deselected`, `xfailed`, `xpassed`, `warning`, `error`, the `subtests` ones, or
+    `no tests ran`), with the `=` padding of its whole line, which a longer time narrows, made
+    one `=` on each side; unittest's `Ran 1 test in 0.002s`; and Lem's own runner's `in 2 s`
+    before `, budget` or `, no budget` (that first number only). Any other number with a unit of
+    time stays: `timeout 2 s`, `budget 150 s` and `1 retry in 0.1s` are no time the test took;
   - a temporary folder of the run: the run's two places (`Run.side`), and, under the system's
     temporary folder (`tempfile.gettempdir()`, and `/tmp`, `/private/tmp` and `/var/folders/…/T`
-    in each spelling), a name of the shape `tempfile` makes: `tmp` and its eight random
-    characters, or a prefix that ends in `-` or `_` and eight of them with a letter among them
-    (`lem-test-ab12cd34`, the folder of `tests/__main__.py`), and pytest's
-    `pytest-of-USER/pytest-N`. Any other name there stays: `/tmp/seed-41` and `/tmp/ran.log`
-    are no folder `tempfile` made.
+    in each spelling), only a name Lem or pytest is known to make there: `tempfile`'s own `tmp`
+    and its eight random characters, `lem-test-` and its eight (`lem-test-ab12cd34`, the folder
+    of `tests/__main__.py`), and pytest's `pytest-of-USER/pytest-N`. Any other name there
+    stays: `/tmp/seed-41`, `/tmp/seed-1d095fa2` and `/tmp/ran.log` are no folder of those, and
+    a name of another tool costs one short read when it changes.
   Nothing else is masked: a count (`1 passed`, `2 passed`), `OK` against `OK (skipped=1)`, a
   timestamp, a seed and a port each change the digest. A runner whose time takes another form
   costs one short read when its time changes.
