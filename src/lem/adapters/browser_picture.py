@@ -1,8 +1,9 @@
 """The picture of a page's file, 1440 by 900 at a scale of 2, as the headless browser that
 `browser_programs.found` names takes it (`skills/lem/harness/claude-code/take-screenshot.md`).
 
-The browser gets `--use-mock-keychain` and a profile in a throwaway folder, so the developer
-sees no keychain prompt and his own browser's profile does not change. It starts as the leader of
+The browser gets `--use-mock-keychain`, and a profile and a home of macOS (`CFFIXED_USER_HOME`)
+in a throwaway folder, so the developer sees no keychain prompt and his own browser's profile and
+crash settings, which Chrome keeps under the home, do not change. It starts as the leader of
 a process group of its own (`procs.start_group`), and in every end (an exit, a time limit, a
 term, an interrupt or a hangup of Lem) the whole group is stopped and waited for before the
 folder is removed, so a helper that outlives the leader holds no profile. A signal then ends Lem
@@ -31,6 +32,10 @@ LIMIT = 30.0
 LAST_WORDS = 5
 PREFIX = "lem-picture-"
 PROFILE = "profile"
+# The home that macOS gives the browser, inside the throwaway folder: Google Chrome keeps its
+# crash settings under the home, not the profile, and writes them from each profile it starts.
+HOME = "home"
+HOME_NAMED = "CFFIXED_USER_HOME"
 PICTURE = "picture.png"
 LOG = "browser.log"
 
@@ -54,6 +59,14 @@ def argv_of(program: Path, page: Path, folder: Path) -> list[str]:
         f"--screenshot={picture}",
         page.resolve().as_uri(),
     ]
+
+
+def environ_of(environ: Mapping[str, str], folder: Path) -> dict[str, str]:
+    """`environ` with the home of macOS's own folders in `folder`, so that no file the browser
+    keeps under the home, its crash settings too, is the developer's."""
+    home = folder / HOME
+    home.mkdir()
+    return {**environ, HOME_NAMED: str(home)}
 
 
 def picture_of(page: Path, environ: Mapping[str, str], limit: float = LIMIT) -> bytes:
@@ -89,7 +102,13 @@ def taken(
     """The picture of `page` that `program` writes in `folder`, once no process of its group is
     left; `NoPictureError` for none, with the browser's last words."""
     with stops.trapped() as stop, (folder / LOG).open("wb") as out:
-        proc = started(argv_of(program, page, folder), folder, environ, out, stop)
+        proc = started(
+            argv_of(program, page, folder),
+            folder,
+            environ_of(environ, folder),
+            out,
+            stop,
+        )
         code = stops.ended(proc, limit, stop)
     why = fault(proc, code, folder, limit)
     if why is not None:
