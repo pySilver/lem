@@ -46,7 +46,9 @@ Read each reason before you [merge](merge.md#merge-it).
   Review your project’s first checks too.
   If a test prints other output than the review read, such as `OK (skipped=1)` for `OK`, an agent reads the new output.
   Until then, the pull request can show “one read of new test output is due”. Wait for the new result before you merge.
-  A new test time or temporary folder is not other output.
+  A new test time from pytest, unittest or the Lem test runner is not other output.
+  A new temporary folder from Python `tempfile`, pytest or Lem is not other output.
+  A time or a folder in another form, for example from Jest or `mktemp`, gets one more read.
 - **Review**. Look for an open must-fix or a review that got no answer.
   If you chose **Merge** at [the review’s stop](when-lem-needs-you.md#the-reviews-stop),
   each open must-fix goes to the backlog.
