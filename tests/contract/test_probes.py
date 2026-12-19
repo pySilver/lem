@@ -198,7 +198,8 @@ def enters_during_removal(
     """Start outside the probes, then enter the second before the first removal returns."""
     target = second
     if entry == "exe":
-        target = second / "worker"
+        target = second / "bin" / "worker"
+        target.parent.mkdir()
         subprocess.run(
             ["cc", "-x", "c", "-o", str(target), "-"], input=WORKER, check=True
         )
