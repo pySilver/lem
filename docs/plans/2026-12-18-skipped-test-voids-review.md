@@ -50,17 +50,39 @@ same folder).
 ## How it holds
 
 - **What the reviewer read.** The run of the criteria's tests (`app/landing/checks_red_run.py`,
-  `Run.tried`) keeps the end of what each test printed on the branch (`checks_red_words.End`). It
-  records on each test a digest of that end, with times and the run's temporary folders masked, in
-  a new key of `RedTest` beside the old ones. The mask is a pure function of the model layer,
-  given the bytes and the folders the run used (`Run.side`'s two places, and the system's
-  temporary folder).
+  `Run.tried`) keeps the end of what each test printed on the branch (`checks_red_words.End`,
+  the last `TAIL` bytes). Before that cut, while the whole output is still in its file
+  (`checks_red_words.printed`), it computes a digest of the whole branch output, masked line by
+  line, and records it on the test in a new key of `RedTest` beside the old ones. The digest is
+  of the whole output, not of the kept end: a line that changes before the last `TAIL` bytes
+  (a summary line followed by more suites) changes it, and a time whose length changes cannot
+  move a cut it is taken before (question 3 of the talk). The mask is a pure function of the
+  model layer, given one line and the folders the run used, and it replaces only these:
+  - a time: a number, with or without a decimal part, followed by an optional space and a unit
+    of time (`s`, `ms`, `us`, `sec`, `secs`, `second`, `seconds`, `m`, `min`, `h`), as in `in
+    0.12s`, `Ran 1 test in 0.002s` and `in 2 s, budget 150 s` of Lem's own runner (each such
+    number is masked, also the budget: a budget is no result of the test);
+  - a temporary folder: the run's two places (`Run.side`), and the system's temporary folder
+    with the one name right under it (`tempfile.gettempdir()`, and `/tmp`, `/private/tmp` and
+    `/var/folders/…/T` in each spelling), as a runner's `mkdtemp` makes it.
+  Nothing else is masked: a count (`1 passed`, `2 passed`), `OK` against `OK (skipped=1)`, a
+  timestamp, a seed and a port each change the digest.
 - **The verdict is bound to it.** `green_proof.evidence` takes that digest into the tuple it
   hashes when the test has one, and leaves the tuple as it is when it has none (a run of the
   release before). The brief gives the reviewer that evidence (`app/landing/review_proof.py`
-  calls `green_proof.evidence`), and the reviewer gives it back, so a verdict is bound to the
-  output its brief showed. A run between the brief and the answer changes the evidence, and
-  `green_proof.refused` refuses the answer, as it refuses unknown evidence today.
+  calls `green_proof.evidence`), and the reviewer gives it back. A run between the brief and the
+  answer changes the evidence, and `green_proof.refused` refuses the answer, as it refuses
+  unknown evidence today.
+- **The file the brief names holds the bytes of its key.** Today a run writes each end under one
+  name per test and side (`checks_red_words.tail`) before its record (`checks_criteria.red`:
+  `heard.write`, then `tasks.applied`), and `with_red` can still refuse that record (the criteria
+  changed while it ran), so the file can hold a newer run's words under the older record
+  (question 2 of the talk). The branch end's name takes the first 12 characters of the test's
+  digest (`criterion-2.1.branch.DIGEST`), so a run with another output writes another file, and
+  the record names the file of its own output. After the record is written, `checks_criteria.red`
+  removes each branch end of the task's folder that the record does not name, so the files do
+  not gather. A run of the release before, with no digest, keeps today's name. The base end
+  keeps its one name: the base output is no part of the key.
 - **The release before keeps its key.** `review.decide` writes each verdict with today's key in
   `Proved.evidence` (the formula with no digest, which the release before computes) and the key
   that binds the output in a new key of `Proved` beside it; it finds the test of each answer by
@@ -73,24 +95,75 @@ same folder).
   else (`unmet`), and a test of the run has evidence that none of its verdicts binds. The read is
   the one that exists: `kept_apart`, `short`, `floor_of` and `decide` take it as they take it after
   a failure, with its own silent limit (`review_cover.later_held`). `fenced` stays as it is.
-  `review.renewal` owes the read to an open pull request whose proposal came before that run, by
-  the same rule (`phases.py` and `begin_cause.py` call it).
+- **An open pull request owes the read by the record, not by a clock.** `review.renewal` keeps
+  its rule for the failed run. For changed output it is true while `later_run` is due by that
+  cause and `review_cover.later_held` does not hold, with no comparison of times: `Red.at` is the
+  start of a run, before its wait for a place (`cli/criteria/red.py`), so a run can end after a
+  proposal that never saw it (question 5 of the talk). This needs no guard against a read asked
+  round after round: an answered short read binds the new evidence, so `later_run` is no longer
+  due, and two silent ones end it by `later_held`. `phases.proposed_again` and
+  `begin_cause.cause_of` call `renewal` and follow it with no edit.
 - **No round is lost.** The short read is `of="resolution"`, so it counts no round
   (`review_due.rounds`). A changed output on a tip whose review leaves something else open gets no
   short read: the round that is due reads the run on record, as today.
+- **A short read keeps the code's cover of the review under it.** Today `review.newest` takes the
+  newest answered attempt, a short read too, and `unmet` judges its cover; but a later clean
+  rebase carries the newest review of the change (`carry.newest`, `base_kept.marked`), so after
+  that rebase the short read covers nothing and the task gets `STALE` and a round, or "two rounds
+  reviewed it" (question 4 of the talk, on PR 309's record). So `review_cover.covers` gives a
+  short read of a later run (`later_run` not null on the attempt, as `review_changes.py` already
+  tells it apart) the cover of the review of the change it stood on: it covers its own tip, and
+  each tip that `carry.newest` covers when that review is older than the read. `later_run` needs
+  that review to leave nothing open before a short read is due, so the read never widens a
+  cover. `unmet` uses `covers`, so `review.rounds`, `later_run` and `green_review.review` follow
+  with no edit; `review.newest` and `carry.newest`, each with about ten callers, stay as they
+  are. The must-fix and the floor stay as today: the short read's own counts, and the floor of
+  the round before it (`review_cover.too_small`).
 - **The short read already judges new evidence.** `skills/lem/prompts/review.md` tells the reader
   that a test whose evidence no earlier review judged is judged on both sides. Its sentences that
   say the read follows a failed run alone change, and so does its match of a verdict of `reads`
   with the brief's `evidence`: an entry of `reads` keeps today's key in `evidence`, so the match
   takes the new key where the entry has one, or the reader judges both sides of every test.
+  `skills/lem/prompts/feature-review.md` replaces step 1 of `review.md` for a feature, and
+  `review_brief.made` can give a feature's brief a `later_run` (question 7 of the talk): its step 1
+  says that a brief whose `later_run` is not null is the short read of `review.md`, and that
+  its own steps 1 to 3 do not apply to it.
 
 ## Rules and their places
 
-- **A verdict on a criterion's test binds the masked digest of the branch output it read, when
-  the run kept one.** Searched as `evidence(`, `Proved(` and `branch_output`, and one layer up
-  (the callers of `green_proof.evidence`): `green_proof.evidence`, `green_proof.reasons`,
-  `green_proof.refused` and `review_proof.told`. Only `green_proof.evidence` computes the key, so
-  task 2 owns the one place, and the others follow it.
+Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`, `branch_output`,
+`later_run`, `renewal` and `newest(`, and one layer up (the callers of each).
+
+- **The mask: which differences of an output count.** Task 1 owns it. Its one place is the mask
+  module under `src/lem/model/landing/`; `checks_red_run.Run.tried` applies it to the whole
+  branch output and records the digest in the new key of `RedTest` (`records/red.py`). Task 2
+  never masks: it reads the recorded digest.
+- **The branch end's file holds the bytes of the record's digest.** Task 1 owns it:
+  `checks_red_words.tail` names the file by the digest, `Side.named` puts that name on the test,
+  and `checks_criteria.red` removes the branch ends the record does not name after the record is
+  written. `checks_red_words`' module docstring ("the words are no part of the evidence") changes
+  with it.
+- **A verdict binds the digest of the branch output; today's key stays beside it.** Task 2 owns
+  it. `green_proof.evidence` computes the new key (with the digest when the test has one), and a
+  function beside it, today's formula, gives the key the release before reads. Places that write:
+  `review.decide` (both keys into `Proved`, the new one in a new key of `Proved`,
+  `records/red.py`). Places that match: `green_proof.verdicts` keys each verdict by its new key
+  where it has one, else by `evidence`, so that `green_proof.reason`, `green_proof.reasons`,
+  `green_proof.refused`, `review_proof.told` and `proven` (one entry for each key), and
+  `pr_criteria.judged` and `verdict_lines` follow with no edit, since each looks up
+  `green_proof.evidence(test)` in that map or in a map of its own built the same way. Text: the
+  match of `reads` in `prompts/review.md` (task 3).
+- **When the short read is due: a failed run and a later pass, or a later run whose output no
+  verdict of the newest answered review binds.** Task 2 owns it. Its place is `review.later_run`,
+  and `review.renewal` for an open pull request; `kept_apart`, `short`, `floor_of`, `decide`,
+  `review_brief.made` (through `short`), `phases.proposed_again` and `begin_cause.cause_of`
+  (through `renewal`) follow it with no edit. `review.LATER_RUN` says both causes. Texts: the
+  paragraph of `stages/land.md` on a brief whose `later_run` is not null, `prompts/review.md` and
+  `prompts/feature-review.md` (task 3).
+- **A short read of a later run covers what the review of the change under it covers.** Task 2
+  owns it: the one place is `review_cover.covers`. `unmet`, `review.rounds`, `review.later_run`
+  and `green_review.review` follow it through `unmet`; `review.newest` and `carry.newest` do not
+  change.
 
 ## Decisions
 
@@ -99,7 +172,11 @@ same folder).
   the 14 tasks of the measure above, also when nothing changed. The ask names "changed output".
   The mask errs on the safe side: an output that changes in a way the mask does not know (a random
   seed, a port, a timestamp) starts one short read, and nothing makes an output that changed look
-  the same unless the change is only a time or the run's temporary folder.
+  the same unless the change is only a number with a unit of time or a temporary folder's path, as
+  "How it holds" lists them. Two known costs of that list: a number with a unit of time that is no
+  time of the run (a budget, a timeout in a message) is masked too, and a seed that a test writes
+  only into the name of a folder right under the system's temporary folder (`/tmp/seed-41`) is
+  masked as that folder's name. Neither is a count of tests or a skip.
 - **Only the branch output is bound, not the base output.** The base's exit is in the evidence
   already, so a base that now passes cuts the verdict off today. A base output holds tracebacks
   whose line numbers move with each move of the base, so binding it would start a short read
@@ -121,37 +198,49 @@ same folder).
 
 ## Tasks
 
-1. **The digest of what the reviewer reads.** At the run of the criteria's tests, record on each
-   test the digest of the end of its branch output, with times and the run's temporary folders
-   masked, in a new key of `RedTest` beside the old ones. Serves criteria 3 and 4. Files:
-   `src/lem/records/red.py`, `src/lem/app/landing/checks_red_run.py`, a model module for the mask
-   under `src/lem/model/landing/`. Tests first: the mask is a pure function whose cases (pytest's
-   `1 passed in 0.12s` and `1 passed in 0.31s`, unittest's `Ran 1 test in 0.002s` and `Ran 1 test
-   in 0.004s`, `OK` and `OK (skipped=1)`, two temporary folders, `1 passed` and `2 passed`, two
-   timestamps) a red test states before its code.
+1. **The digest of what the test printed, and the file of the reviewer's bytes.** At the run of
+   the criteria's tests, record on each test the digest of its whole branch output, masked line
+   by line before the cut of the kept end, in a new key of `RedTest` beside the old ones; name the
+   branch end's file by that digest, and after the record is written remove the branch ends the
+   record does not name, as "How it holds" says. Serves criteria 1, 3 and 4. Files:
+   `src/lem/records/red.py`, `src/lem/app/landing/checks_red_run.py`,
+   `src/lem/app/landing/checks_red_words.py`, `src/lem/app/landing/checks_criteria.py`, a model
+   module for the mask under `src/lem/model/landing/`. Tests first: the mask is a pure function
+   whose cases (pytest's `1 passed in 0.12s` and `1 passed in 0.31s`, unittest's `Ran 1 test in
+   0.002s` and `Ran 1 test in 0.004s`, Lem's runner's `in 2 s, budget 150 s` and `in 3 s, budget
+   150 s`, `OK` and `OK (skipped=1)`, a run's place and a `mkdtemp` folder under the system's
+   temporary folder, `1 passed` and `2 passed`, two timestamps) a red test states before its
+   code; and one case of the digest on a whole output longer than `TAIL` whose `OK (skipped=1)`
+   comes before the kept end.
 2. **The verdict bound to the output, and the short read of changed output.**
    `green_proof.evidence` takes the digest when the test has one; `review.decide` writes today's
    key in `Proved.evidence` and the output's key in a new key of `Proved` beside it;
    `green_proof.verdicts` and `reason` match by the new key for a test with a digest and by
    `evidence` otherwise; `review.later_run` is due on a run whose evidence the newest answered
-   review's verdicts do not bind, and `review.renewal` owes it to an open pull request, as "How it
-   holds" says; `review.LATER_RUN` and the docstrings of `green_proof`, `review` and
+   review's verdicts do not bind, and `review.renewal` owes it to an open pull request by the
+   record, with no comparison of times; `review_cover.covers` gives a short read of a later run
+   the cover of the review of the change under it; all as "How it holds" says.
+   `review.LATER_RUN` and the docstrings of `green_proof`, `review`, `review_cover` and
    `RedTest`/`Proved` say both causes. Serves criteria 1, 2 and 4. Files:
    `src/lem/model/landing/green_proof.py`, `src/lem/model/landing/review.py`,
-   `src/lem/records/red.py`, and `src/lem/app/landing/review_proof.py` only if the brief needs it.
+   `src/lem/model/landing/review_cover.py`, `src/lem/records/red.py`, and
+   `src/lem/app/landing/review_proof.py` only if the brief needs it.
    The case that proves it: Astra's skip on a copy of a clean carry, a review with a verdict on
    `OK`, then a run that prints `OK (skipped=1)`: the proof gives a reason and the short read is
-   due; an answer of the short read that says it shows clears it; a record of the release before
-   (a test with no digest) keeps its verdict; a verdict the new code writes keeps in `evidence`
-   the key that `green_proof.evidence` of the tag `v0.4.35` gives for its test. Tests after: where
-   the cases sit depends on the shape of the due rule in `later_run`.
+   due; an answer of the short read that says it shows clears it; a second clean carry after
+   that answer, with the same output, leaves the review held, with no `STALE` and no round (PR
+   309's record, question 4 of the talk); a record of the release before (a test with no digest)
+   keeps its verdict; a verdict the new code writes keeps in `evidence` the key that
+   `green_proof.evidence` of the tag `v0.4.35` gives for its test. Tests after: where the cases
+   sit depends on the shape of the due rule in `later_run`.
 3. **The texts of the short read.** The stage and prompt texts say that the short read follows a
    failed run only: `skills/lem/stages/land.md` (the paragraph on a brief whose `later_run` is not
    null) and `skills/lem/prompts/review.md` (the paragraph "When `later_run` in the brief is not
    null"). Each says the two causes: a failed run and a later pass, or a later run whose output
    differs from the one the newest review read. In `review.md` the match of an entry of `reads`
-   with the brief's `evidence` names the new key of `Proved` where the entry has one. The writer
-   takes it.
+   with the brief's `evidence` names the new key of `Proved` where the entry has one.
+   `skills/lem/prompts/feature-review.md`, in its step 1, sends a brief whose `later_run` is not
+   null to the short read of `review.md`, with its own steps 1 to 3 left out. The writer takes it.
 
 ## What it will not verify
 
@@ -163,3 +252,6 @@ same folder).
   no record keeps the outputs of past runs, and each such case costs one short read, not a false
   green.
 - A historical skip in a real merge: Astra's probe shows the rule, not a past false green.
+- What a reader sees of a change before the kept end: the digest of the whole output makes the
+  short read due, but the reader reads only the last `TAIL` bytes (`checks_red_words.TAIL`, a
+  guess), as every review does today, so a skip printed only before them is not on its page.
