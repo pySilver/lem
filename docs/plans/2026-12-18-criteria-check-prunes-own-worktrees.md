@@ -1,0 +1,39 @@
+# The check of the criteria removes only its own worktrees
+
+careful: yes, because the change decides which worktrees Lem removes in a developer's repository, and the owner's topic says "Lem changes a developer's repository without his word: a push, a merge, a removed worktree or branch".
+
+## Acceptance criteria
+
+Size: full, because the change reaches a careful topic, a removed worktree in a developer's repository, so it cannot take the fast track.
+
+1. The check of the criteria removes only the temporary worktrees of its own task, whose names start with `gift-note.red-`, and leaves every other worktree registered as it is, also one whose folder is out of reach, so the developer's staged and uncommitted work is still there when its folder comes back.
+   1. Bob's repository registers his own worktree `/Volumes/Ext/shop-feature`, and the disk `Ext` is not mounted.
+   2. Before the pull request of the task `gift-note`, Lem runs the check of the criteria, which makes and then removes `gift-note.red-tip` and `gift-note.red-base`.
+   3. `git worktree list` still names `/Volumes/Ext/shop-feature`.
+   4. Bob mounts the disk, and his worktree is there as before, with his staged and uncommitted changes.
+2. After the check, `git worktree list` names neither `gift-note.red-tip` nor `gift-note.red-base`, also when an earlier check stopped partway and left one of them registered, whether or not its folder is still there.
+
+## Context
+
+`removed` in `src/lem/app/landing/checks_red_places.py` removes each worktree of the check with `git worktree unlock` and `git worktree remove --force --force`, then runs `git worktree prune` in the task's checkout. The prune reads every worktree of the repository, and it drops the entry and the index of each one whose folder git cannot reach. A developer's worktree on a disk that is not mounted is such a one. The cleanup then says nothing, and the check goes on as green.
+
+`lem uninstall` took the same fix (bba2bf71e, `src/lem/cli/uninstall/repos.py`): each worktree goes by its own `git worktree remove`, which drops its own entry, and no prune runs. `src/lem/adapters/git_cli_worktrees.py` and `src/lem/app/tasks/probes_gone.py` name the case too, and run no prune.
+
+A probe of git 2.55.0 on this Mac by the task before this one (2026-12-18, a throwaway repository, removed after): `git worktree remove --force --force PATH` on a registered worktree whose folder was deleted exits 0 and drops that entry alone; another entry whose folder was deleted stays, listed as `prunable`. A second probe (2026-12-19, in the task directory, removed after): on a registered worktree whose folder is there with no `.git` file, the same `remove` exits 128 with "validation failed", and the entry stays; once the folder is removed, the same `remove` drops the entry. So the check's own entries need no prune, also after a run that stopped partway, when `removed` tries the `remove` once more after the `shutil.rmtree`.
+
+Other places that name a prune, read and left alone: `src/lem/app/main_build/calls.py` prunes in Lem's own build clone, which is no repository of the developer's; `src/lem/model/landing/clean.py` and `src/lem/model/landing/start_said.py` only say a prune to the owner as a step of his, and run none.
+
+## Tasks
+
+1. **The check removes only its own worktrees** (criteria 1 and 2), tests first: a red test on the base shows the builder the one call to remove, since the prune is the cause. In `src/lem/app/landing/checks_red_places.py`, `removed` runs no `git worktree prune`; each worktree of the check goes by its own `git worktree remove`, as today, and when its entry is still listed after the `shutil.rmtree`, by one more `git worktree remove --force --force` of that path, which then has no folder (criterion 2: a probe of git 2.55.0 showed that a leftover folder with no `.git` file makes the first `remove` exit 128, and that the second one, after the folder is gone, drops the entry). The module docstring says why no prune runs, in the words of `src/lem/cli/uninstall/repos.py`, within the docstring caps. The branch removes the backlog item `docs/backlog/the-check-of-the-criteria-runs-git-worktree-prune-across-the-whole-repository.md`. Files: `src/lem/app/landing/checks_red_places.py`, the test file the tester names, the backlog item.
+
+## Decisions of the plan
+
+- Criterion 1 gets a test: its break is silent (the cleanup reports success while another worktree loses its entry and index) and it reaches the careful topic of a removed worktree. The case runs `removed` on a throwaway repository with real git, since only git shows which entries stay: a registered worktree whose folder is moved away stands for the disk that is not mounted.
+- Criterion 2 gets no test of its own: a worktree of the check that stays registered is loud, since `removed` lists it as stuck and `lem criteria red` refuses with its line and the command to run again. The tester may let the case of criterion 1 also check that the check's own two entries are gone, at no extra case.
+- No documentation task: no guide or page of `docs/` names the prune of the check of the criteria.
+
+## What it will not verify
+
+- A real disk that is not mounted: the case moves the worktree's folder away, which gives git the same missing folder.
+- Other versions of git than 2.55.0 for `git worktree remove` on a missing folder: on a version that refuses it, the entry stays and the check says so loudly (criterion 2), so no worktree of the developer's is at risk.
