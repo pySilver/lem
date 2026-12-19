@@ -82,3 +82,32 @@ flowchart TD
 - The text of merges and pull requests made before this change: the ask leaves them as they are.
 - An answer on Lem's page in a decision's line: no command writes such a proof on a decision today (`records/owner_word.py`), so criterion 1 names the typed and the Inbox channels only; the short line of a page answer changes the same way.
 - The Linear tracker's "drop", where an agent writes the reason in one line from the task's state: no code of Lem's writes that line, so the review reads the text of that skill only.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`; its pane's status line showed `GPT 6.3 Astra high`. Another family than the defender's.
+- Defender: Claude Code; its pane's status line showed `Opus 5.5 high`.
+
+The reviewer's say-back agreed with the criteria and with the code, so the list has no question 1. Six turns (`talk-turns.md` in the task directory).
+
+The list, as the reviewer gave it:
+
+2. **The repair at the merge publishes the whole message** (`app/landing/pr_reviews.py` `quoted`, from `app/owner/word.py` `heard_words`). Repaired in 0cc3bc207: for a typed proof the round's line shows the proof's quote, and `OwnerRepair.what` stays local for the builder; the reviewer closed the typed half at the cause. It held twice on the reply half: the note on a Repair answer, which `word_reply.words_of` gives whole, still goes public. A design choice. Positions: the plan shows the note, his answer on that one question, as the 2026-12-14 plan's criterion 6 shows it ("Round 3 read the owner's repair at the merge (commit e4f5a6b), 'the map shows two copies of the legend'"), while criterion 1, step 5 excludes only other text of his reply; the reviewer shows the checked pick alone, since criterion 3 keeps his whole message off the pull request, also when the note is the whole reply body. Step 5 of `stages/plan.md` takes it.
+3. **The drop's proof needs the drop's own write** (`app/tasks/drop.py` `locked`, `app/tasks/drop_feature.py` `locked`). Repaired in 0cc3bc207: `drop.locked` adds the `StopAnswer` inside its one `tasks.update`. Closed, at the cause. Settled by the two, not checked by the review.
+4. **Records of 0.4.35 still publish the whole message after the update** (an old start again's `why`; an old drop's journal line, which a later session's `lem issue drop` posts from `issues/words.py` `dropped`). Repaired in 0cc3bc207 with `why.replace(proof.local_line(), proof.line())`, a layer over the decision "Old commits and old records stay as they are" (the ask: "Old commits stay as they are"); the drop half was refuted with `stages/correct.md`:146. Held: the replace shows the short proof twice in one line, against criterion 4, and any later session posts an owed drop (`stages/land.md` 47-49, `lem-github/SKILL.md` 100-104). No refutation stood. A design choice. Positions: a layer for records 0.4.35 wrote, against no layer, as the ask leaves old things. Step 5 takes it.
+5. **The owner's own decision logged after the proposal never reaches the pull request** (`app/decisions/said_after.py` `said` edits at once only for a decision taken for him; `app/landing/merge_fold.py` `lines` takes `pr_decisions.taken_for`; `merge_notes.body_of` adds only the line of `autonomous.reviews`). Refuted: the change alters the text of each line Lem prints, not which lines it prints, and the gap is today's. Held: criterion 1 opens "For each decision taken in the owner's name". No repair: the edit at once and the fold placement are built for decisions taken for him. Open, a scope question and what a person sees. Positions: out of this change, against adding his later decisions to the pull request. Step 5 takes it.
+6. **Two picks of one label in one reply are one record** (`app/owner/asked_reply.py` `put_of`, `word_reply.word_of`). Repaired in 0cc3bc207 as a stated limit in the decision "The same answer". Closed. Settled by the two, not checked by the review.
+7. **A back reference by a name that repeats** (`model/decisions/log.py` `taken_of`, `model/decisions/marks.py`). Repaired in 0cc3bc207: a repeat shows its full line when the first decision's name is on another line of the list; the decision "A repeated answer keeps its decision's line" changed. Held: the test counts the repeat's own line, so two same-named decisions with one proof print the proof twice, against criterion 4. No refutation stood. A design choice. Positions: the back reference by name with that fallback, against a reference a reader can place when names repeat. Step 5 takes it.
+8. **The Inbox plan's list repeats a proof** (`addons/inbox/alone_plan.py` `others`). Repaired in 0cc3bc207. Closed. Settled by the two, not checked by the review.
+9. **Another test asserts the whole message in public** (`tests/unit/owner/test_owner_word_decisions_proof.py` `test_criterion_7_...`). Repaired in 0cc3bc207, named in task 1. Closed. Settled by the two, not checked by the review.
+10. **The label rule is not in `## Rules and their places`**. Repaired in 0cc3bc207 with its places `pr_decisions.after` and `merge_decided.line`. Closed. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: the write of the drop's answer inside `drop.locked`'s update (question 3), at the cause, on the decision to keep the whole message of a drop in `Landing.answers` (criterion 3, step 4); the replace of an old `why` (question 4), a layer over "Old commits and old records stay as they are", which held.
+
+Raised, not argued (by the defender, after the first turn): criterion 2, step 4 wants the standing line `the owner's standing word, typed at TIME ahead of this merge: "QUOTE"`, and `OwnerWord.line` says today `typed at TIME in a session that holds no task`; the places of rule 1 do not name the new words (`records/owner_word.py` `OwnerWord.line`, its standing branch).
+
+Refused additions: none.
+
+What changed, by task: task 1 takes `app/landing/pr_reviews.py` (2), `app/tasks/drop.py` and `app/tasks/drop_feature.py` (3), the old `why` in `pr_decisions.after` and `merge_decided.line` (4), `addons/inbox/alone_plan.py` (8) and the test of question 9; `## Rules and their places` gained the label rule (10) and the places above; the decisions "The same answer" (6) and "A repeated answer keeps its decision's line" (7) and the chart of "How it works" (7) changed. Task 2 did not change.
