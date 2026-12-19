@@ -30,19 +30,65 @@ flowchart TD
   G --> H["Print the details and the problems, then the last line"]
 ```
 
+## Rules and their places
+
+- **Each line the reporter prints for a case (its result line, its problems, its details) and
+  each `no result:` line comes in the order of the collection, whatever order the cases end in.**
+  The search: `print(`, `say_result`, `crashed`, `diagnostics`, `problems`, `no result`,
+  `failed_cases` in `tests/`, and one layer out to the readers of the output and of the counts
+  file (`tests/levels.py`, `tests/__main__.py`, `src/lem/model/landing/checks_red_mask.py`).
+  Its places, all task 1's:
+  - `tests/conftest.py`, `Lines.say_result` and `Lines.crashed`: the two places that make a
+    case's result line;
+  - `tests/conftest.py`, `Lines.pytest_runtest_logfinish`: the problems of a case
+    (`incomplete or repeated reports`, `unexpected or repeated result`);
+  - `tests/conftest.py`, `Lines.pytest_sessionfinish`: the lines still waiting, the `no result:`
+    lines, then the problems and the details;
+  - `tests/conftest.py`, `Lines.failed_cases`: already in the order of the collection; it does
+    not change, and its readers, `tests/levels.py` `ended_of` and `level_parts`, read the same
+    list;
+  - `tests/conftest.py`, `Setup.pytest_configure`: registers `Lines` on the controller only, for
+    `tests/__main__.py` `run_pytest`; it does not change;
+  - readers that do not change: `tests/__main__.py` `run_level` prints `levels.time_line`, whose
+    time `checks_red_mask` already masks (`LEVEL`); `checks_red_mask.digest` keeps the order of
+    the lines (criterion 3).
+
 ## Tasks
 
-1. **The reporter prints in the order of the collection** (criteria 1 and 2), tests after: the
-   test needs the shape of the reporter's new order to find its place. In `tests/conftest.py`,
-   class `Lines`: `say_result` and `crashed` keep each case's result line (and its details) by
-   its node id in place of printing it; after each result, the reporter prints the longest run
-   of lines that are next in the order of the collection (`self.names`, which keeps that order);
-   `pytest_sessionfinish` prints each line still waiting, in that order, before the problems,
-   the details and the last line. The details (`self.diagnostics` of a case, the `== NAME` blocks)
-   and the problems of a case (`incomplete or repeated reports`) follow the same order; the
-   problems and details of the collection come first, as today. The `no result:` problems stay
-   where they are, after the results and sorted, which is the same in every run. Counts, the
-   counts file, the exit status and `failed_cases` do not change. Files: `tests/conftest.py`.
+1. **The reporter prints in the order of the collection** (criteria 1, 2 and 3), tests first:
+   the test drives `Lines` through the hooks it has today (`collected`,
+   `pytest_runtest_logreport`, `pytest_runtest_logfinish`) and fails on the base, where reports
+   that end as c, b, a print as c, b, a. In `tests/conftest.py`, class `Lines`: `say_result` and
+   `crashed` add each case's lines (its result line and its details) to the list of that case's
+   lines, in place of printing them. A later line of a case goes at the end of its list and never
+   replaces an earlier one: a worker that dies after the case's `logfinish` and before
+   `runtest_protocol_complete` gives the case an `ok` and a `FAIL` (xdist, `LoadScheduling.remove_node`
+   and `DSession.handle_crashitem`), and both print, with the counts and the exit status of today
+   (the counts then miss the collected, and `add_up` fails the run). After each result, the
+   reporter prints the longest run of cases that are next in the order of the collection
+   (`self.names`, which keeps that order) and have their lines; a line of a case whose place
+   already printed prints at once. `pytest_sessionfinish` prints each line still waiting, in that
+   order, then the `no result:` lines in the order of the collection, then the problems, the
+   details and the last line. The details (`self.diagnostics` of a case, the `== NAME` blocks)
+   and the problems of a case follow the same order; the problems and details of the collection
+   come first, as today; a problem of a node id that the collection does not hold comes after the
+   problems of the cases, sorted by its node id. Counts, the counts file, the exit status and
+   `failed_cases` do not change. Files: `tests/conftest.py`.
+
+   The text that must match is the masked output, `checks_red_mask.digest` of two runs, since that
+   is what a review counts for. The cases, in one table test with a row for each (a new file
+   under `tests/unit/core/`), each feeding `Lines` the reports of one run and reading what it
+   prints: the same three results that end in two orders print the same text (criterion 1); a
+   skip prints its `SKIP` line at its place, and a case that never ends prints its `no result:`
+   line, each in a text that differs from the run with no skip or with the result (criterion 2);
+   a crash after the `ok` of a case prints both lines (criterion 2). Criterion 3 is one row in
+   `PAIRS` of `tests/unit/landing/green/test_printed.py`, two outputs whose lines differ only in
+   order, `same=False`, unless the tester's break of rule 2 finds a case on the base that fails
+   already. The tester's rule 2 decides each criterion's test. The suite is at its budget (1,181
+   functions of 1,181, `budget.count` on 2026-12-19): the new table test's function goes with the
+   removal of one test the rules of a test give no place, with its line under `## The bar`. The
+   builder's own check after the build, in its report: one level with more than one case run
+   twice through the entry with its workers, and the two masked digests equal.
 
 No documentation task: `AGENTS.md`, `tests/__main__.py`'s docstring and `.lem/settings.toml` say
 nothing of the order of the lines; the builder corrects the docstring of `Lines` or of a hook it
