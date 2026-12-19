@@ -322,9 +322,8 @@ verdict and replay too; only step 7's proof is yours:
    and says the repair: name on the test line the file that the base lacked for the test to
    start, take off it a file of `overlaid` that holds the change, or repair the test.
 
-   Read also what the test printed on the branch (`branch_whole` when the entry has it, else
-   `branch_printed`): exit 0 there is no proof
-   that it ran. No when it shows that the test was skipped or ran no case (a skip, no test
+   Read also the test's branch output (`branch_whole`, else `branch_printed`): exit 0 there is
+   no proof that it ran. No when it shows that the test was skipped or ran no case (a skip, no test
    collected, deselected, a runner that says it ran nothing), with that as your why. An empty
    file shows neither a run nor its absence: judge that test from its exits and `printed` alone.
    An entry with no `branch_printed` is no proof either: no, with that as your why. One test
