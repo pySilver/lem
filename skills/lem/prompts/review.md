@@ -194,14 +194,14 @@ verdict and replay too; only step 7's proof is yours:
    A confirmed secret in the change is a must-fix in every round. Give its file, line and commit,
    never its value. A lowered bar whose reason does not hold, a proof judged "no", a
    `no test` reason that denies a reach and a `caught by` line that does not stand (step 7) are
-   must-fixes too. For a finding a source calls must-fix with no input or criterion, look for
-   the input yourself; with none, it is a should. Every other finding is a `should`, or a `nit`
-   when small. Each must-fix gets `risk`, what it breaks (a criterion, a topic, the normal use,
-   an unproved test, a secret); `fix`, what a builder changes, if you know one; and
-   `changes_criterion`, the number of a criterion it changes. In your file
-   each should ends with its call by rule 6 of your standing rules: `under:` or `cheap:` with its
-   reason, or `over` (a rare input of the normal path that loses data is over), with `open` when
-   an item of `backlog` or `elsewhere` holds it, as below. The pull request's details name each
+   must-fixes too. For a source's must-fix without an input or criterion, seek the input.
+   With none, it is a should. Other findings are `should`, or `nit` when small.
+   Give each must-fix a `risk` (what breaks: a criterion, a topic, normal use, a test's proof,
+   a secret) and, if known, a `fix` (what the builder changes). If the fix would change an
+   approved criterion, put its number in `changes_criterion`. Otherwise omit it.
+   End each should with its call by rule 6 of your standing rules: `under:` or `cheap:` with
+   its reason, or `over` (a rare input of the normal path that loses data is over), with
+   `open` when an item of `backlog` or `elsewhere` holds it. The pull request's details name each
    should under "Left open" with that call, and Lem files an item `worth: later` for each should
    over the bar (step 8).
    Read each test, snapshot and test configuration that the diff edits against the criteria. A

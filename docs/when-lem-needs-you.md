@@ -117,8 +117,9 @@ Check [Settings](settings.md#branch) to see who merges when one model family mad
 ## A merge that is yours
 
 Read [the merge review](merge.md#the-merge-review). Choose **Merge** to approve the commit in the question.
-Choose **Repair** to send the fix the question shows, with an optional note.
-Without a fix, [say what to change](merge.md#repair-it) in a note.
+Choose **Repair** to ask for a change.
+If the question shows a fix and no **Check:** line, Lem sends the fix with your optional note.
+Otherwise, [say what to change](merge.md#repair-it) in a note.
 Choose **Not now** to leave the pull request open.
 If Lem asks again for a new commit, the page opens with what changed since your last look.
 For each change, you see the commit and the reason, such as a review finding or your repair request.
