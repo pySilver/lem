@@ -12,24 +12,30 @@ Size: full, because the change has four rules in the pull request and the squash
    3. In the pull request and in the merge commit, the line of that decision ends with `The owner's word: the owner typed "new." at 2026-12-16 18:20 UTC`.
    4. The words "parking report" are in neither of them.
    5. An answer that he picks in his Inbox, the window where he answers Lem's questions, shows as `The owner's word: the owner replied "Careful" in the Inbox at 2026-12-17 02:19 UTC`, with no other text of his reply.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_public_proof.py tests/unit/landing/test_owner_repair_lines.py tests/unit/owner/test_owner_word_decisions_proof.py` in `tests/unit/landing/test_public_proof.py` `tests/unit/landing/test_owner_repair_lines.py` `tests/unit/owner/test_owner_word_decisions_proof.py`
 2. A merge in the owner's name shows the same short line in the pull request and in the squash merge commit.
    1. At 2026-12-11 10:20 UTC the owner types in the task's session the message `I read the diff. ok, merge it please`.
    2. The session merges with `--typed "ok, merge it please"`.
    3. The pull request and the merge commit say `Merged on the owner's word: the owner typed "ok, merge it please" at 2026-12-11 10:20 UTC`, and the words "I read the diff" are in neither.
    4. A standing word that he typed earlier, for every merge of that session, shows only its quote: `Merged on the owner's word: the owner's standing word, typed at 2026-12-11 22:45 UTC ahead of this merge: "Monitor the board for merges and approve in my name."`, without the sentence "You are in charge now." of the same message.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py` in `tests/unit/landing/test_owner_word_proof.py`
 3. The owner's whole message stays on his machine: Lem's record of the task keeps it beside each quote, and no commit, no pull request and no comment on an issue holds it.
    1. After the merge of criterion 2, Lem's record of the task still holds the message "I read the diff. ok, merge it please".
    2. That record is in the task's folder under `.lem/state/`, which git ignores.
    3. At 2026-12-17 09:12 UTC the owner drops, at the review's stop, a task that came from a GitHub issue, with the message `drop it. Please also check the parking report.`
    4. The comment that Lem posts on the issue and the task's line on Lem's board show `the owner typed "drop it." at 2026-12-17 09:12 UTC`, and the words "parking report" are in neither; Lem's record of the task still holds the whole message.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_stop_answer.py tests/unit/landing/test_owner_word_proof.py tests/unit/landing/test_public_proof.py` in `tests/unit/landing/test_stop_answer.py` `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/test_public_proof.py`
 4. One answer of the owner shows its proof once in each list of decisions, also when it proves several decisions, and each decision keeps its own line.
    1. At 2026-12-17 02:19 UTC the owner picks "Careful" in his Inbox reply.
    2. The session logs two decisions with that reply: "whether the task is careful" and, later, "the careful mark of the task".
    3. In the pull request's fold "Decided with the owner" and in the merge commit, the line of "whether the task is careful" ends with `The owner's word: the owner replied "Careful" in the Inbox at 2026-12-17 02:19 UTC`.
    4. The line of "the careful mark of the task" is still there, with its own choice and reason, and ends with `The owner's word: the same answer as for "whether the task is careful"`.
    5. When one Inbox reply answers two questions, "Careful" for one and "Build" for the other, each answer is its own proof, and the line of each decision shows its own quote.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_public_proof.py` in `tests/unit/landing/test_public_proof.py`
 5. No text that Lem writes for a pull request or a merge commit labels the owner's proof "His word": the label is "The owner's word".
+   - no test: a label's words ("The owner's word" in place of "His word"); no topic reaches a label, and the tests of criteria 1, 2 and 4 check the quote, the time and the absent text.
 6. The plan of 2026-12-11, `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, says in its criteria 2 and 5 that a pull request and a merge commit show only the owner's quoted words, where he gave them and when, and that his whole message stays in Lem's record on his own machine, with his word of 2026-12-18 as the reason; and the tests named under those criteria check the new rule.
+   - no test: a text of a plan, the writer's task 2, with no code; the tests named under the old plan's criteria 2 and 5 are the turned rows of `test_criterion_2_a_whole_sentence_he_typed_merges_and_shows_only_its_quote` in `tests/unit/landing/test_owner_word_proof.py`, which criterion 2 runs.
 
 ## How it works
 
