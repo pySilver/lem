@@ -109,6 +109,18 @@ GH_TOO_OLD = (
     "explainer page on a pull request and no proposal goes: the owner updates gh "
     "(`brew upgrade gh`)"
 )
+# The line that signs the GitHub CLI in, and what a gh that holds no login costs.
+GH_LOGIN = "gh auth login"
+GH_SIGNED_OUT = (
+    "a gh that is not signed in opens no pull request and reads no GitHub repository, so no "
+    f"task lands: the owner runs `{GH_LOGIN}`"
+)
+# A gh that holds a login `gh auth status` could not confirm: with no network, `gh auth status`
+# says that a good token is invalid and exits 1 (gh 2.101.0, 2026-12-19).
+GH_UNCONFIRMED = (
+    "holds a login that `gh auth status` did not confirm (no network, or a token GitHub "
+    "refused): `gh auth status` says which"
+)
 PLANNOTATOR_TUI = Tool(
     name="plannotator-tui",
     need=RECOMMENDED,
