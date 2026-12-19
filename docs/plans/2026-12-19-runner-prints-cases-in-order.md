@@ -111,3 +111,49 @@ changes when it names the order.
   case before them. Such a run has no last line and is red; its lost lines cost a look, never a
   green.
 - The timing of a real level's progress: the order lags behind the fastest worker by design.
+
+## Plan talk
+
+Who argued the plan: the reviewer, codex, GPT 6.3 Astra at high (seat `codex/gpt-6.3-astra:high`,
+from `.lem/settings.local.toml`, as its pane's status line showed it; another family than the
+defender's); the defender, claude, Opus 5.5 at high (its pane's status line). Six turns, within the
+bound of 22.
+
+The say-back agreed with the criteria and the code: no question 1.
+
+2. **A crash after a case's `logfinish` gives it a second line** (task 1; xdist
+   `LoadScheduling.remove_node`, `DSession.handle_crashitem`). Repaired in af2fe9338: a case keeps
+   a list of its lines, a later line never replaces one, and a line of a case whose place already
+   printed prints at once. The reviewer held it as a layer over the decision "Lines print as soon
+   as every case before them ended", which rests on the planner's choice only: with input
+   b ok, a ok, c ok, b crash the output is a, b, c, FAIL b, so the `FAIL` is not at b's place.
+   Design choice, to `stages/plan.md` step 5: keep (print each ready run at once; a late line
+   prints out of its place in a run that `add_up` fails anyway) against reverse (print every case
+   line at the session's end in the order of the collection; no progress lines in a long level).
+3. **The `no result:` lines were sorted by node id, not in the order of the collection**
+   (`Lines.pytest_sessionfinish`). Repaired in af2fe9338: they print in the order of
+   `self.names`. Settled, at the cause; settled by the two, not checked by the review.
+4. **Tests after, and which case proves what** (task 1). Repaired in af2fe9338: tests first, since
+   the test needs only today's hooks; the cases named; the masked digest is the compared text; the
+   builder runs a level twice and compares; the budget (1,181 of 1,181) costs one removal under
+   `## The bar`. The reviewer held that a fix gets a test only when its bug was silent and broke a
+   topic (`docs/rulings/rulings.md:182`, `AGENTS.md:273`), and the bug costs one more short read,
+   not a green. The defender's position: the change, not the bug, reaches topic 1
+   (`agents/lem-tester.md` rule 2, "in doubt it reaches"), and a skip row fed out of order fails on
+   the base. Held a second time: design choice, to `stages/plan.md` step 5.
+5. **Criterion 3 has no proof** (task 1). Repaired in af2fe9338: one row of `PAIRS` in
+   `tests/unit/landing/green/test_printed.py`. The reviewer held that the row brings its own bytes
+   and passes on the base, so by rule 1 of a test it proves nothing; the defender had no
+   refutation. Design choice, to `stages/plan.md` step 5.
+6. **The plan had no `## Rules and their places`.** Repaired in af2fe9338. The reviewer held that
+   it missed `Lines.collected` and `Lines.pytest_runtest_logreport`; refuted
+   (`tests/conftest.py:342-356` and `367-378` print no case line). Settled, at the cause;
+   settled by the two, not checked by the review.
+
+Mechanisms a repair added: question 2's "a line behind the printed place prints at once", over
+the uncited decision "Lines print as soon as every case before them ended" (a layer, held).
+Raised after the first turn, not argued: none. Refused additions: none.
+
+What changed, by task: task 1 is tests first; it holds the list of a case's lines, the order of
+the `no result:` lines, the problems of an unknown node id, the cases of its test, the budget and
+the builder's own check of two runs; the plan gained `## Rules and their places`.
