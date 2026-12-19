@@ -45,8 +45,8 @@ def encode(record: Record) -> bytes:
 
 
 def writable(record: Record, running: str) -> None:
-    """Refuse a write of a record that a newer form or a newer release wrote: the write would
-    drop what this release does not know."""
+    """Refuse a write of a record of a form this release does not write, or of a newer release:
+    the write would drop what this release does not know."""
     refusal = forms.refusal(record.task.slug, record.schema, record.release, running)
     if refusal is not None:
         raise refusal
@@ -71,7 +71,8 @@ def read(state: Path, slug: str) -> Record:
 
 
 def create(state: Path, record: Record) -> Record:
-    """Write the first record of a new task, at revision 1; refused when the task exists."""
+    """Write the first record of a new task, at revision 1 and of the form a key of it needs
+    (`forms.marked`); refused when the task exists."""
     slug = record.task.slug
     folder = places.task_folder(state, slug)
     guard.writable(state)
@@ -85,7 +86,7 @@ def create(state: Path, record: Record) -> Record:
                 f"a task {slug} is here already",
                 "name the new task another way",
             )
-        first = msgspec.structs.replace(record, revision=1)
+        first = msgspec.structs.replace(forms.marked(record), revision=1)
         files.write_whole(path, encode(first))
     return first
 
@@ -125,8 +126,10 @@ def update_held(folder: Path, record: Record, change: Change) -> Record:
     """Write the next revision after the caller checked the record under its task lock, then
     the count's line of each decision the change added without the owner (`count.py`), which
     never fails the write; refused, with nothing written, when the change gives an ended task
-    another status."""
-    changed = msgspec.structs.replace(change(record), revision=record.revision + 1)
+    another status. The record keeps its form, or takes the higher one a key of it needs
+    (`forms.marked`), so that the release before refuses to write it."""
+    changed = forms.marked(change(record), record.schema)
+    changed = msgspec.structs.replace(changed, revision=record.revision + 1)
     task, after = record.task, changed.task.status
     slug, status = task.slug, task.status
     if status in ENDED and after != status:

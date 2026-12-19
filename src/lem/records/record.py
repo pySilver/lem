@@ -15,7 +15,8 @@ from lem.records.journal.entry import Entry
 from lem.records.landing.record import Landing
 from lem.records.task import Task
 
-# The form of task.json that this release writes.
+# The default form of task.json, which a record keeps until it holds a key that needs a higher
+# one (`store/forms.py`).
 SCHEMA = 1
 
 
