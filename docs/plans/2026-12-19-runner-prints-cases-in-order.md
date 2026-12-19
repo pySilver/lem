@@ -55,10 +55,9 @@ flowchart TD
 
 ## Tasks
 
-1. **The reporter prints in the order of the collection** (criteria 1, 2 and 3), tests first:
-   the test drives `Lines` through the hooks it has today (`collected`,
-   `pytest_runtest_logreport`, `pytest_runtest_logfinish`) and fails on the base, where reports
-   that end as c, b, a print as c, b, a. In `tests/conftest.py`, class `Lines`: `say_result` and
+1. **The reporter prints in the order of the collection** (criteria 1, 2 and 3), tests after:
+   its criteria take no new test (decisions 10 and 8, below), so the tester's one run writes their
+   `- no test` lines after the build. In `tests/conftest.py`, class `Lines`: `say_result` and
    `crashed` add each case's lines (its result line and its details) to the list of that case's
    lines, in place of printing them. A later line of a case goes at the end of its list and never
    replaces an earlier one: a worker that dies after the case's `logfinish` and before
@@ -76,19 +75,16 @@ flowchart TD
    `failed_cases` do not change. Files: `tests/conftest.py`.
 
    The text that must match is the masked output, `checks_red_mask.digest` of two runs, since that
-   is what a review counts for. The cases, in one table test with a row for each (a new file
-   under `tests/unit/core/`), each feeding `Lines` the reports of one run and reading what it
-   prints: the same three results that end in two orders print the same text (criterion 1); a
-   skip prints its `SKIP` line at its place, and a case that never ends prints its `no result:`
-   line, each in a text that differs from the run with no skip or with the result (criterion 2);
-   a crash after the `ok` of a case prints both lines (criterion 2). Criterion 3 is one row in
-   `PAIRS` of `tests/unit/landing/green/test_printed.py`, two outputs whose lines differ only in
-   order, `same=False`, unless the tester's break of rule 2 finds a case on the base that fails
-   already. The tester's rule 2 decides each criterion's test. The suite is at its budget (1,181
-   functions of 1,181, `budget.count` on 2026-12-19): the new table test's function goes with the
-   removal of one test the rules of a test give no place, with its line under `## The bar`. The
+   is what a review counts for. No test function is added and none is removed (the suite is at
+   its budget, 1,181 functions of 1,181, `budget.count` on 2026-12-19). Criteria 1 and 2 say `- no
+   test:` with the ruling's reason: the bug cost one more short review and never a green, so it
+   was not silent and broke no topic (decision 10). Criterion 3 says `- no test: the change keeps
+   behavior; the suite holds it`, since `checks_red_mask.py` and `src/` do not change, or `- no
+   test: caught by NAME ...` when the tester's break finds a test on the base (decision 8). The
    builder's own check after the build, in its report: one level with more than one case run
-   twice through the entry with its workers, and the two masked digests equal.
+   twice through the entry with its workers, the two masked digests equal; and the same level
+   with one case made to skip in a throwaway edit, whose `SKIP` line sits at its place and whose
+   digest differs.
 
 No documentation task: `AGENTS.md`, `tests/__main__.py`'s docstring and `.lem/settings.toml` say
 nothing of the order of the lines; the builder corrects the docstring of `Lines` or of a hook it
@@ -100,7 +96,13 @@ changes when it names the order.
   prints already, so a level with one worker prints as today, and it needs no sort key of its own.
 - Lines print as soon as every case before them ended, not all at the end: a long level still shows
   its progress, and a level that hangs shows how far the order got. The fix is the same text either
-  way, so this costs nothing in the digest.
+  way, so this costs nothing in the digest. A late line of a case already printed (a worker that
+  dies after the case's `logfinish`) prints at once, out of its place, in a run that `add_up` fails
+  anyway; `failed_cases` keeps the failure at its place. Decision 9, by the gate: cheap to
+  reverse.
+- No new test function (decision 10, by the gate, from the ruling "A test only for a break worth
+  catching"), and criterion 3 keeps no row of its own (decision 8, by the gate, from rules 1 and 2
+  of `agents/lem-tester.md`).
 - The product's mask (`src/lem/model/landing/checks_red_mask.py`) does not change: the ask says so,
   and a mask of line order would let two outputs of a project whose lines changed order count as
   one.
@@ -157,3 +159,9 @@ Raised after the first turn, not argued: none. Refused additions: none.
 What changed, by task: task 1 is tests first; it holds the list of a case's lines, the order of
 the `no result:` lines, the problems of an unknown node id, the cases of its test, the budget and
 the builder's own check of two runs; the plan gained `## Rules and their places`.
+
+The ladder after the talk (`stages/plan.md`, step 5), each settled at the gate: question 2,
+decision 9, keep (cheap to reverse); question 4, decision 10, no new test (the ruling "A test only
+for a break worth catching"); question 5, decision 8, no row for criterion 3 (rules 1 and 2 of
+`agents/lem-tester.md`). Task 1 took the picks: tests after, no test function added or removed,
+and the builder's own check of two runs and of one skip.
