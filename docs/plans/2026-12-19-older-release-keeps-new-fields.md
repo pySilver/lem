@@ -12,10 +12,17 @@ Size: full, because the change is to the write of every task record and to what 
    3. A board server that still runs Lem 0.4.35 tries to change the task's hold.
    4. 0.4.35 refuses with `record-form`, and the refusal's fix says to update Lem.
    5. The task's record is exactly as it was before step 3, with the proposed fix.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_form_by_release.py` in `tests/contract/test_form_by_release.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_store.py` in `tests/unit/store/test_store.py`
 2. The older release still shows such a task: on 0.4.35, `lem task show board-sidebar-wider` shows the task, and `lem task list` lists it.
+   - no test: loud: a release out today that cannot read a record of form 2 refuses `lem task show` and `lem task list` with a code (`record-unread`)
 3. A task whose record holds none of those fields, and never held one, is still changed by the older release with no refusal, as today: on Lem 0.4.35, the move of task `export-notes`, begun on 0.4.35, from `shaping` to `building` goes through.
+   - no test: loud: a record raised with no key of the table makes the release out today refuse its write with `record-form`
 4. On this release and every later one, a task whose record holds one of those fields goes on through its landing as usual, to its pull request and its merge, and Lem never asks the owner to repair that record.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_store.py tests/unit/task/test_unread_record.py` in `tests/unit/store/test_store.py` `tests/unit/task/test_unread_record.py`
 5. A change that adds a field to a task's record fails the unit tests until it says whether the release before must not lose that field, or may lose it and why; the failure names the field and the two places for the choice (for example `landing.example: new since 0.4.34; name it in src/lem/store/forms.py if the release before must not lose it, or in tests/unit/store/test_release_pair.py with the reason if it may`).
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_release_pair.py` in `tests/unit/store/test_release_pair.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_form_by_release.py` in `tests/contract/test_form_by_release.py`
 
 ## How it works
 
