@@ -30,12 +30,12 @@ from lem.model.landing import (
     review_due,
     review_owed,
 )
-from lem.model.landing.review_said import Judged, Said
+from lem.model.landing.review_said import Judged, Named, Said
 from lem.model.landing.world import Due
 from lem.model.owner import merging
 from lem.model.owner.looks import Look
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Filed, Reviewed
+from lem.records.landing.review import Counts, Filed, Reviewed
 from lem.records.landing.start import Based
 from lem.records.red import Failed, Proved, Red, RedTest
 from lem.store import tasks
@@ -280,28 +280,51 @@ def read_output() -> Reviewed:
     return replace(REVIEWED, proof=proof)
 
 
+def silent_read(attempt: int) -> Reviewed:
+    """A short read of the new output on `TIP` in the round it started, which no source
+    answered."""
+    return replace(
+        REVIEWED,
+        attempt=attempt,
+        of="resolution",
+        scope="resolution",
+        answered=(),
+        silent=(Named(name="codex", why="usage limit"),),
+        findings=(),
+        counts=Counts(),
+        to_file=(),
+        bar_listed=False,
+        later_run=MOMENT,
+        at=FAILED_AT,
+    )
+
+
 @pytest.mark.parametrize(
-    ("printed", "owed"),
+    ("printed", "silent", "owed"),
     [
-        pytest.param(READ_OUTPUT, False, id="the-output-the-review-read"),
-        pytest.param(SKIPPED_OUTPUT, True, id="new-output-on-its-own-commits"),
+        pytest.param(READ_OUTPUT, 0, False, id="the-output-the-review-read"),
+        pytest.param(SKIPPED_OUTPUT, 0, True, id="new-output-on-its-own-commits"),
+        pytest.param(SKIPPED_OUTPUT, 2, True, id="new-output-after-two-silent-reads"),
     ],
 )
 def test_an_open_pull_request_whose_tests_print_new_output_is_green_nowhere_until_the_read(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     printed: tuple[RedTest, ...],
+    silent: int,
     *,
     owed: bool,
 ) -> None:
     """Criterion 1 of the task skipped-test-voids-review on an open pull request: a run on its
     own commits whose output no verdict binds gives a new round for the short read, and
     meanwhile the board's panel, the wait of its merge and its text on GitHub, which the checks
-    edit when they take that run, say not green."""
+    edit when they take that run, say not green; two silent reads end the reads, not that."""
     red = replace(run(ok=True), tests=printed)
-    record = with_run({**OPENED, "reviews": (read_output(),)}, red)
+    reads = tuple(silent_read(2 + at) for at in range(silent))
+    record = with_run({**OPENED, "reviews": (read_output(), *reads)}, red)
     found = phases.due(record, world(now=READ_AT))
-    assert (found == Due(step="start", why=f"{review.LATER_RUN}: a new round")) is owed
+    new_round = found == Due(step="start", why=f"{review.LATER_RUN}: a new round")
+    assert new_round is (owed and not silent)
     panel = panel_verdict(Mock(), Seen(record=record))
     assert panel is not None
     assert (panel.look, panel.text == review_owed.REASON) == (

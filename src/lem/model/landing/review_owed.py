@@ -3,9 +3,9 @@ commits, so that nothing shows it green meanwhile: the line Lem writes into its 
 board's panel and the wait of its merge.
 
 The landing asks the one rule of when the read is due, with the world (`owed`:
-`review.renewal`, by changed output, `review.changed`). The board reads no git, and so no
-world: it asks the record alone (`seen`, and `shows_green` for a view that says green or not
-green), as `record_step.py` reads the rows of `phases`. A green
+`review.changed`). The board reads no git, and so no world: it asks the record alone (`seen`,
+and `shows_green` for a view that says green or not green), as `record_step.py` reads the rows
+of `phases`. Two silent reads end the reads (`review.renewal`), never the not green. A green
 proposal stands in for a review that left its tip nothing else open, and the review the
 proposal stood on for the one the read binds. A clean rebase, whose run is on another tip, and a
 failed run are no part of it.
@@ -13,7 +13,7 @@ failed run are no part of it.
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_proof, review, review_cover
+from lem.model.landing import green_proof, review
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -28,25 +28,22 @@ REASON = "one read of new test output is due"
 
 def owed(record: Record, world: World) -> bool:
     """Whether the green proposal of the tip of `world` owes the short read of what a run on
-    that tip printed: `review.renewal` is due, by changed output (`review.changed`)."""
+    that tip printed (`review.changed`), also after two silent reads."""
     proposed = green_of(record)
     if proposed is None or proposed.tip != world.tip:
         return False
-    return review.changed(record, world) is not None and review.renewal(record, world)
+    return review.changed(record, world) is not None
 
 
 def seen(record: Record) -> bool:
     """Whether the record alone shows the read owed: the run on record is on the tip of the
     green proposal, and no verdict of the newest answered review at or before that proposal
-    binds what a test of it printed (`green_proof.unbound`), until two silent reads."""
+    binds what a test of it printed (`green_proof.unbound`), also after two silent reads."""
     proposed, red = green_of(record), record.task.criteria.red
     if proposed is None or red is None or red.inputs.tip != proposed.tip:
         return False
-    landing = record.landing or Landing()
-    stood = stood_on(landing, proposed)
-    if stood is None or review_cover.later_held(landing):
-        return False
-    return green_proof.unbound(red, stood)
+    stood = stood_on(record.landing or Landing(), proposed)
+    return stood is not None and green_proof.unbound(red, stood)
 
 
 def shows_green(record: Record) -> bool:

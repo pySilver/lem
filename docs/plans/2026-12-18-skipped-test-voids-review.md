@@ -131,8 +131,8 @@ same folder).
   `begin_cause.cause_of` call `renewal` and follow it with no edit.
 - **An open pull request stops saying green while the read is due on its own commits**
   (decision 11, the ladder's pick of question 6 of the talk, unsettled). When a run on the
-  proposed tip of an open pull request makes `review.renewal` due by changed output (case 2: the
-  tests ran again on the same commits), Lem writes the line "not green: one read of new test
+  proposed tip of an open pull request prints what no verdict binds (`review.changed`; case 2:
+  the tests ran again on the same commits), also after two silent reads, Lem writes the line "not green: one read of new test
   output is due" into the pull request's description on GitHub at once, with the forge's edit of
   a description that `propose_push.asked` uses, and the board's panel shows the same line in place
   of the last proposal's green (`board/views/panel/verdict.py`), and no "waits for your merge"
@@ -207,8 +207,10 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
 - **While the read of changed output is due on an open pull request's own commits, nothing
   shows it green** (decision 11). Task 4 owns it. Its places: the write of the line after the
   record of the run (`checks_criteria.red`'s caller in the landing, through the forge's edit of a
-  description), `verdict.verdict` of the board's panel, and `merging.proposed_wait`; each asks
-  `review.renewal`, the one place of the rule of when the read is due.
+  description), `verdict.verdict` of the board's panel, and `merging.proposed_wait`. The write
+  asks `review_owed.owed` (`review.changed`), and the views and `proposed_wait` ask the record
+  (`review_owed.seen`, `shows_green`); none of them asks the limit of two silent reads, which
+  ends the reads (`review.renewal`), never the not green.
 - **A short read of a later run covers what the review of the change under it covers.** Task 2
   owns it: the one place is `review_cover.covers`. `unmet`, `review.rounds`, `review.later_run`
   and `green_review.review` follow it through `unmet`; `review.newest` and `carry.newest` do not
