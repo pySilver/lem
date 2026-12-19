@@ -1,14 +1,14 @@
-"""`lem land repair`: the owner's repair at the merge call, and the end of its builder with no
-commit.
+"""`lem land repair`: the owner's repair at the merge call, and the end with no commit of its
+builder or of the fix builder of his Repair at the review's stop.
 
     lem land repair SLUG --tip TIP [--typed SENTENCE | --reply ID]
     lem land repair SLUG --none REASON
 
 See `app/landing/owner_repair.py`, `owner_repair_end.py`. His Repair takes the proof of his
 word, `--typed` or `--reply` (`cli/owner_word.py`); with `--reply`, against Lem's merge question
-at TIP, or against its question of what to repair when his repair of TIP waits for his words.
-`--none` ends the repair whose builder committed nothing, with the builder's reason, and takes
-no proof.
+at TIP, with the identity of the read it showed, or against its question of what to repair when
+his repair of TIP waits for his words. `--none` ends the repair whose builder committed nothing,
+at the merge call or at the review's stop, with the builder's reason, and takes no proof.
 """
 
 from typing import TYPE_CHECKING
@@ -22,7 +22,10 @@ from lem.cli import checks, owner_word, place
 from lem.store import places
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.kernel.envelope import Envelope
+    from lem.ports.plannotator_messages import Put
 
 # The words that only the owner's Repair takes, and none of the end with no commit.
 HIS = ("tip", "typed", "reply")
@@ -44,19 +47,26 @@ def run(call: Call) -> Envelope:
     folder = place.folder()
     if call.none is not None or call.tip is None:
         return owner_repair_end.run(folder, call.slug, call.none or "")
-    asked = (None, None)
-    if call.reply is not None:
-        state = places.workspace(folder).state
-        asked = (
-            asked_for.merge_put(state, call.slug, call.tip),
-            asked_for.repair_put(state, call.slug, call.tip),
-        )
+    asked = asked_of(folder, call, call.tip)
     proof = (call.typed, call.reply)
     proofs = owner_repair.Proofs(
         merge=owner_word.hear_words(folder, proof, asked[0]),
         what=owner_word.hear_words(folder, proof, asked[1]),
+        shown=asked[2],
     )
     return owner_repair.run(folder, call.slug, call.tip, proofs)
+
+
+def asked_of(
+    folder: Path, call: Call, tip: str
+) -> tuple[Put | None, Put | None, str | None]:
+    """For a call with `--reply`, Lem's merge question at `tip`, its question of what to
+    repair, and the identity of the read the merge question showed; none for `--typed`."""
+    if call.reply is None:
+        return None, None, None
+    state = places.workspace(folder).state
+    merge, shown = asked_for.merge_asked(state, call.slug, tip)
+    return merge, asked_for.repair_put(state, call.slug, tip), shown
 
 
 def given(words: checks.Given) -> checks.Given:
@@ -91,13 +101,15 @@ COMMAND = click.Command(
             metavar="REASON",
             help=(
                 "the end of the repair whose builder committed nothing, with the builder's "
-                "reason: the merge of the tip is the owner's again"
+                "reason: at the merge call the merge of the tip is the owner's again, and at "
+                "the review's stop its question goes back to the owner"
             ),
         ),
     ],
     callback=lambda **words: run(msgspec.convert(given(words), Call)),
     help=(
         "The owner's repair at the merge call, on his word: its record, and the builder that "
-        "makes it; with --none, the end of that builder with no commit."
+        "makes it; with --none, the end with no commit of that builder or of the fix builder "
+        "of his Repair at the review's stop."
     ),
 )

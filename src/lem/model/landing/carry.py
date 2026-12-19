@@ -158,9 +158,9 @@ def read_carries(
 
 
 def moved(read: MergeRead, world: World, reads: tuple[MergeRead, ...]) -> MergeRead:
-    """Carry the read with its gap, review file and criteria digest. A carry has no base call, so
-    put the verdict reason in both `why` and `verdict_why` (`merge_why.verdict_why`). That tells
-    it from a carry of Lem 0.4.25.
+    """Carry the read with its gap, offer, review file and criteria digest. A carry has no base
+    call, so put the verdict reason in both `why` and `verdict_why` (`merge_why.verdict_why`).
+    That tells it from a carry of Lem 0.4.25.
     """
     why = merge_why.verdict_why(read, reads)
     return MergeRead(
@@ -177,6 +177,7 @@ def moved(read: MergeRead, world: World, reads: tuple[MergeRead, ...]) -> MergeR
         review=read.review,
         owner_careful=read.owner_careful,
         criteria_digest=read.criteria_digest,
+        offer=read.offer,
         carried_from=read.tip,
         at=world.now,
     )

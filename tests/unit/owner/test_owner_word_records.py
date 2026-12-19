@@ -22,6 +22,7 @@ from lem.records.decisions import Answered, Story, Taken
 from lem.records.landing.merge import MergeAccepted, Merged, MergeIntent
 from lem.records.landing.propose import ReasonKey, Standing
 from lem.records.landing.record import StopAnswer
+from lem.records.landing.repair import RepairEnded
 from lem.records.owner_word import OwnerWord
 
 if TYPE_CHECKING:
@@ -81,6 +82,8 @@ WRITTEN: tuple[tuple[Frozen, str], ...] = (
             listed=KEYS,
             review_count=2,
             proof=WORD,
+            note="also check the plan files of 2026-11",
+            ended=RepairEnded(at=LATER, why="the references were already gone"),
         ),
         "proof",
     ),

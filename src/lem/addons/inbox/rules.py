@@ -3,7 +3,8 @@
 Wait one look before sending: the owner often answers at the Mac within seconds. Send at once if
 `since` predates the wait or lies in the future. Keep a question through a gap in sessions so
 the next live session hears his reply before replacement (`replies.py`). Keep a review stop's
-question for its round and an older note until the session reads it.
+question for its round, a merge question across a new session, and an older note until the
+session reads it.
 
 A changed plan summary is a new message. Recover a pending plan on a changed wait or a pending
 stop on a changed or ended wait with its original payload and key before withdrawal: only the
@@ -145,8 +146,12 @@ def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
 
 
 def matches(saved: Wait, wait: Wait) -> bool:
-    """A session change alone does not replace a review stop question or its pending send."""
-    if saved.stop_round is not None:
+    """A session change alone does not replace a review stop question, a merge question or its
+    pending send, so his reply on the one he saw still proves his word (`asked_for.put_of`).
+    A merge wait saved with no session went as a note with no choices, and a new session
+    replaces it with the question."""
+    merge_asked = saved.kind == "merge" and saved.session is not None
+    if saved.stop_round is not None or merge_asked:
         wait = replace(wait, session=saved.session)
     return saved == wait
 

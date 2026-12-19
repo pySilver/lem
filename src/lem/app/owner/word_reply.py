@@ -11,12 +11,13 @@ his answer proves the act's option beside his picks, so his Yes to the criteria 
 note (`Act.note`), the reply proves the note in place of a pick: a note of his answer, or his
 reply's own text, holds it as a sentence, or his bare No picks No (`criteria_note`). Beside the
 proof, the reply gives his own words of what an act should do where the act takes them
-(`words_of`): the note on his Repair at the merge call, or his answer to Lem's question of what
-to repair.
+(`words_of`): the note on his Repair, or his answer to Lem's question of what to repair. His
+Repair on an older question of the thread is refused by `reply_older.py`.
 """
 
 from typing import TYPE_CHECKING, TypeGuard
 
+from lem.app.owner import reply_older
 from lem.kernel.errors import Refusal
 from lem.model.asks import criteria_rule, feedback
 from lem.model.owner.sentences import folded, sentence_of, sentences
@@ -56,16 +57,31 @@ def read(
     messages = {one.id: one for one in thread.messages}
     said = his_reply(act, reply, messages.get(reply))
     sent = answers(put, messages.get(put.message_id), reply)
-    if not sent:
-        raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
+    if (
+        not sent
+        and act.kind == "repair"
+        and reply_older.elsewhere(put, messages, reply)
+    ):
+        raise reply_older.older(act, put, reply)
     return word_of(act, put, said, sent), sent, thread
 
 
 def word_of(
     act: Act, put: Put, said: ThreadMessage, sent: tuple[ThreadAnswer, ...]
 ) -> OwnerWord:
-    """His quote and its message. For his No to the criteria the message is his own
-    words on that question and in the reply that sent the answer."""
+    """His quote and its message, only for an answer sent after Lem put the act to him.
+    For his No to the criteria the message is his own words on that question and in the
+    reply that sent the answer."""
+    if said.created_at <= act.since:
+        raise refused(
+            act,
+            f"the owner's reply {said.id} came at {shown(said.created_at)}, before Lem put "
+            f"{act.what} to him at {shown(act.since)}",
+        )
+    if not sent:
+        raise refused(
+            act, f"{said.id} sends no answer of the owner's to Lem's question"
+        )
     if act.note is None:
         picked = choice(act, said.id, sent)
         message = said.body.strip() or picked
@@ -105,8 +121,7 @@ def picks(answer: ThreadAnswer, wanted: str) -> bool:
 
 
 def his_reply(act: Act, reply: str, said: ThreadMessage | None) -> ThreadMessage:
-    """The message `said` of the thread of Lem's question, when it is the owner's own and came
-    after Lem put the act to him."""
+    """The message `said` of the thread of Lem's question, when it is the owner's own."""
     if said is None:
         raise refused(
             act,
@@ -115,12 +130,6 @@ def his_reply(act: Act, reply: str, said: ThreadMessage | None) -> ThreadMessage
         )
     if said.author.kind != "person":
         raise refused(act, f"{reply} is an agent's message, not the owner's reply")
-    if said.created_at <= act.since:
-        raise refused(
-            act,
-            f"the owner's reply {reply} came at {shown(said.created_at)}, before Lem put "
-            f"{act.what} to him at {shown(act.since)}",
-        )
     return said
 
 

@@ -11,13 +11,18 @@ The `autonomous` label and the notice above the result mean the merge is yours.
 - **Checks**. Check the commit and the latest result. A refusal gives the reason.
   A failure names the command and exit code. Expand the section to read the command’s full last line.
 - **Review rounds**. Lem numbers the rounds across the task, for example “round 2.”
-  An attempt without a reply has no round number. The review of your [repair at the merge](merge.md#repair-it) shows the commit and your words.
+  An attempt without a reply has no round number. The review of your [repair at the merge](merge.md#repair-it) shows the commit and the merge agent’s fix, or your words.
   The results include that round and the latest review. Here is an illustration.
 
     > Round 3 read the owner’s repair at the merge (commit e4f5a6b12), ‘the map shows two copies of the legend’: no must-fix.
 
-- **Repairs**. You see a line for each must-fix repair and each [repair at the merge](merge.md#repair-it) you requested.
-  It shows the rule and the search. Each place where the rule applies says “fixed” or “keeps it.”
+- **Repairs**. Each **Repair** has a line with where and when you chose it.
+  At the merge, the line gives the agent’s fix, your answer or a request for more detail.
+  At a review stop, the line names the round and says the fixes came from the review.
+  If the builder made no commit, the line gives the reason.
+  The line omits your note and the rest of your message. Lem keeps them on your computer for the builder.
+  Each commit for a must-fix or a repair you requested gives the rule and the search.
+  Each place where the rule applies says “fixed” or “keeps it.”
 - **Removed tests**. Each file that lost a test has a line with its count of removed tests.
   The line gives the builder’s reason and the review’s verdict.
   When more than 20 files lost a test, the fold shows 20 lines and the count of the other files.
@@ -45,6 +50,7 @@ Read each reason before you [merge](merge.md#merge-it).
   Check that each new test ran on the branch and failed on the old code.
   Review your project’s first checks too.
 - **Review**. Look for an open must-fix or a review that got no answer.
+  A reason such as “the fix of round 2 needs the owner” means that the builder changed nothing. The merge agent tells you why.
   If you chose **Merge** at [the review’s stop](when-lem-needs-you.md#the-reviews-stop),
   each open must-fix goes to the backlog.
 - **Criteria**. Compare any change with your request. Approve the revised criteria to clear this reason.

@@ -14,6 +14,7 @@ VERBS = (
     ("round", "lem.cli.land.round"),
     ("stop", "lem.cli.land.stop"),
     ("answer", "lem.cli.land.answer"),
+    ("scope", "lem.cli.land.scope"),
     ("file", "lem.cli.land.file"),
     ("propose", "lem.cli.land.propose"),
     ("merge-review", "lem.cli.land.merge_review"),

@@ -4,7 +4,18 @@ A part of `landing.md`, which you read first: its rules hold for this job too.
 
 The brief gives the review's file (`reviews/review-N.md` in the task directory) and the task's
 plan. Each finding there was confirmed against the code, and each must-fix names the input that
-fails, the criterion it breaks or the topic it reaches.
+fails, the criterion it breaks or the topic it reaches. After the owner's Repair at the review's
+stop, the brief's line `owner's repair` gives the review's proposed fix of each must-fix and his
+note, his own words, which add to the fixes, or that he gave none: each fix is where step 1
+starts.
+
+Before your first edit, read the plan's criteria and judge the fix of every must-fix, his note
+with it. When one of them would change a criterion the owner approved, bring a new risk that needs
+his consent (one that the criteria and the plan's careful reasons do not cover, such as a log line
+that writes a private value), or take a step that cannot be undone (a push to another branch, a
+deleted branch), make no edit at all, for any finding. Your reply then opens with the line
+`Out of scope: REASON`, REASON naming that must-fix and the criterion, the risk or the step: the
+owner decides the whole round.
 
 1. For each must-fix, first name the rule it breaks, in one sentence, and search the branch for
    every place of that rule: at least three spellings of its words, and one layer up or down from
@@ -66,13 +77,13 @@ fails, the criterion it breaks or the topic it reaches.
    number, which `lem land file SLUG --fixed rN.M=COMMIT` records. The item of a must-fix
    (`mN.M`) that the owner's "repair once more" at a stop sent back needs no record: that answer
    dropped its place, and `--fixed` takes an `rN.M` only.
-4. Change nothing else: for a must-fix, that is the places of its rule and no more. The next round reviews what you changed, and it is the last one; a
-   trim alone (step 2) gets none.
+4. Change nothing else: for a must-fix, that is the places of its rule and no more. The next
+   round reviews what you changed; a trim alone (step 2) gets none.
 5. Hold your own lines to the list of "The polish pass" (`landing-polish.md`), items 1 to 4: the polish pass ran
    before the review, and no second one follows your fix. Before you commit, read your diff for
    a comment it made false, a leftover, a name that says another thing, and a document it made
    false.
 
-Your reply: for each finding, what you did, and for each must-fix its rule and the commits whose
-blocks list its places; the tip (`git rev-parse HEAD`); the output of
-`git status --short`.
+Your reply: the line `Out of scope: REASON` first when you made no edit for it; for each finding,
+what you did, and for each must-fix its rule and the commits whose blocks list its places; the tip
+(`git rev-parse HEAD`); the output of `git status --short`.

@@ -8,7 +8,8 @@ step lock, before it files anything or keeps the answer that the grant of his ap
 merge, the proposal, or a later refusal, merge call, or repair of his of the proposed tip on
 record, or that repair's end with no commit; for the answer, the stop's hold, or the stopped
 round where the hold is not on the task. The command line gives the check (`Hear`): the proof
-the call carries, read against the act (`app/owner/word.py`, `heard`). The merge agent's merge,
+the call carries, read against the act (`app/owner/word.py`, `heard`), with his note for a
+Repair at the stop (`StopHear`). The merge agent's merge,
 his standing merge carried out, and the reconcile of a kept intent that makes no new call take
 no proof.
 """
@@ -31,6 +32,9 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 type Hear = Callable[[word.Act], OwnerWord]
+# The check of an answer at the review's stop: his word, or his word with his own words beside
+# it (`word.heard_words`), which a Repair keeps as his note.
+type StopHear = Callable[[word.Act], OwnerWord | word.Heard]
 
 
 def unheard(act: word.Act) -> OwnerWord:
@@ -85,15 +89,32 @@ def stop_since(record: Record, number: int) -> Moment:
     return review_run.rounds(landing)[number - 1].at
 
 
-def stop_heard(record: Record, number: int, answer: StopWord, hear: Hear) -> OwnerWord:
-    """The owner's word for his `answer` to the stop of round `number`, as `hear` checks it
-    against the stop's moment: his typed sentence or his reply that picks that answer."""
+def stop_act(record: Record, number: int, answer: StopWord) -> word.Act:
+    """The act of his `answer` to the stop of round `number`, put to him at the stop's
+    moment; a Repair, which starts a builder, only from the task's own session (`held`)."""
     slug = record.task.slug
-    act = word.Act(
+    return word.Act(
         task=slug,
         kind="stop",
         since=stop_since(record, number),
         what=f"the answer {answer} to the stop of {slug} at review round {number}",
         pick=answer.capitalize(),
+        held=answer == "repair",
     )
-    return hear(act)
+
+
+def stop_heard(
+    record: Record, number: int, answer: StopWord, hear: StopHear
+) -> OwnerWord:
+    """The owner's word for his `answer` to the stop of round `number`, as `hear` checks it
+    against the stop's moment: his typed sentence or his reply that picks that answer."""
+    return stop_words(record, number, answer, hear).word
+
+
+def stop_words(
+    record: Record, number: int, answer: StopWord, hear: StopHear
+) -> word.Heard:
+    """The owner's word for his `answer` to the stop of round `number`, as `stop_heard` checks
+    it, with his own words beside it when `hear` gives them (none for a bare pick)."""
+    found = hear(stop_act(record, number, answer))
+    return found if isinstance(found, word.Heard) else word.Heard(word=found)

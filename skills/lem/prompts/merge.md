@@ -38,6 +38,10 @@ The brief that named this file holds the facts of the task as JSON:
   when he gave none: the review `round` it answers, the words of each reason the stop's question
   `listed`, and each `must_fix` of that round he accepted as a backlog item (its `finding`, `where`
   and `title`, and the `path` of its item from the repository's root).
+- `scope_end`, or null: the review `round` whose fix builder made no edit, `why` it stopped (the
+  fix of one of that round's must-fix would change a criterion he approved, bring a new risk that
+  needs his word, or take a step that cannot be undone), and `at`, when Lem recorded it. That
+  round's must-fix are still in the change.
 - `reviews`, the record of each review, as JSON; `review_texts`, each review's own file,
   `reviews/review-N.md` of `task_directory`, with its careful call and its findings.
 - `decisions_listed`, each decision and breaker of the task as it stands, with its story, as `lem
@@ -184,6 +188,11 @@ whether his merge may go through on this base.
   night's), or no careful call from the review. Then the merge is his whatever you find, and your
   review is what he reads first. Say in your first line what you found, also when it is "nothing
   wrong".
+- **Call** when `scope_end` is not null: the request is not green, and only the owner can let
+  that fix go ahead. Your verdict's sentence names the round and `scope_end.why`. The offer's lines
+  (below) give each open must-fix of that round, in the form for several must-fix: its `Failure:`
+  and `Risk:`, and the fix its review proposed as `Fix:`, or as `Check:` when that fix changes a
+  criterion he approved. Write no `Recommended: Repair.` for a fix that `scope_end.why` names.
 - A careful change is no reason to call by itself: it got the project's full review. Merge it when
   you find it right, and call only for a reason below, as for any other change.
 - **Call** when you found something a person must see before it lands: a defect the review missed,
@@ -237,14 +246,44 @@ the server's new pid, for criterion 2."). A sentence on the verdict's line makes
 owner's, and the landing then reads a `Gap:` line below it as text of the review. When
 `gap_round` is not null, the work a builder could do is `Verdict: call.` with its sentence on the
 verdict line, and the review says that the task used its gap round, the round's gap, what the
-builder's commits closed, and what the new gap is. The landing reads those lines; nothing else of
-it is parsed. It refuses a reply with no call on a moved base, or a call with no sentence, and
-asks a fresh agent again; a second such reply counts as another round. The sentence of a safe
-call goes word for word into the pull request's text and, with a squash merge, into the merge
-commit: write it for someone who reads the history a year later, with the files by name.
+builder's commits closed, and what the new gap is. The landing reads those lines and the offer's
+(below); nothing else of it is parsed. It refuses a reply with no call on a moved base, or a call
+with no sentence, and asks a fresh agent again; a second such reply counts as another round. The
+sentence of a safe call goes word for word into the pull request's text and, with a squash merge,
+into the merge commit: write it for someone who reads the history a year later, with the files by
+name.
+
+A call that found something to repair or to check says what you offer the owner, each part on a
+line of its own that starts with its label, right after the verdict line, the base line and the
+`Gap:` line, those your reply has:
+
+- `Failure:` what fails, in one sentence with its criterion or its file ("Failure: criterion 2
+  fails: 14 comments still name `surfaces.md` and `notes/*.md`.").
+- `Risk:` what it breaks if it lands as it is ("Risk: the docstrings point to files that no
+  longer exist.").
+- `Fix:` the work one builder does on the task's branch, plain enough to start from with no other
+  words: what to change, where, and what to leave alone ("Fix: remove the 14 references; check the
+  other plan files by their short names; change only comments and docstrings."). When only the
+  owner can judge it (a look at a page, a criterion that must change, a change he did not ask for,
+  a decision whose pick you would not take), write `Check:` with what he looks at, in place of
+  `Fix:`.
+- `Recommended: Repair.` followed on the same line by one sentence of why, after a `Fix:` that
+  keeps every criterion he approved, brings no new risk that needs his word, and takes no step
+  that cannot be undone. Leave the line out after `Check:`, or after a fix that does not.
+
+A call about several must-fix (a round that ended out of scope) writes each label once, with
+the part of each must-fix in turn, numbered ("Fix: 1. remove the 14 references; 2. add the plan
+files of 2026-11 to the check."), and writes `Fix:` for the must-fix a builder can make and
+`Check:` for the ones only he can judge. One `Recommended: Repair.` line covers the whole call,
+and only when none of them is a `Check:`.
+
+His merge question shows these lines, and his Repair sends your `Fix:` to the builder as it is.
+With a `Check:` beside it, his Repair asks him what to repair.
+A call with nothing to repair or check (the merge is his for another reason, and you found
+nothing wrong) writes none of them, and so does a gap, whose `Gap:` line is the builder's work.
 
 When `moved` is not null, the lines right after the base line, or after the `Gap:` line when your
-reply names a gap, name each commit of
+reply names a gap, and after the offer's lines when it has them, name each commit of
 `moved.commits`, one line each, as `- SHORT SUBJECT: WHY`, SHORT being the first 9 characters of
 the commit and WHY whether it touches this change ("- 4f2a9c1e0 docs: the board's colors: touches
 no file this change reads"). Name every commit, also when the call is another round.

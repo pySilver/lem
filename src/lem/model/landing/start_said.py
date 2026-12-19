@@ -4,7 +4,7 @@
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import owner_repair, waits_for
+from lem.model.landing import owner_repair, repair_offer, waits_for
 from lem.model.owner import inbox_line
 from lem.records.holds import Blocked
 
@@ -114,8 +114,8 @@ def repairing(record: Record, world: World) -> Refusal | None:
             "repair", f"{why}: a new round of that tip would leave it out", fix
         )
     why = (
-        f"the owner's repair of {found.tip} runs ({found.what!r}), and its builder "
-        "committed nothing"
+        f"the owner's repair of {found.tip} runs ({repair_offer.shown(found)!r}), and its "
+        "builder committed nothing"
     )
     return Refusal(
         "repair",

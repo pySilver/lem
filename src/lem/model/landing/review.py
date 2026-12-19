@@ -1,10 +1,10 @@
 """`read`: the review before the pull request, by an agent that did not build the change.
 
 The review holds while the newest answered attempt covers the tip, left no must-fix, and was of
-its floor at the least; or once two rounds were used, or two attempts in a row were silent: then
-the request goes on to the owner, not green. Filed items keep coverage
+its floor at the least; or once the rounds were used (`review_due.used`), or two attempts in a
+row were silent: then the request goes on to the owner, not green. Filed items keep coverage
 (`review_cover.filed_since`). See `carry.py` for a clean rebase. The stop after review rounds
-that keep leaving a must-fix comes before this row and before the limit of two rounds
+that keep leaving a must-fix comes before this row and before the limit of the rounds
 (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with the findings
 filed", the round it names holds the row, not green, while it covers the tip and meets the
 review floor (`stop_merged.chosen`).

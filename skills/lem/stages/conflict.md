@@ -28,8 +28,9 @@ origin's base as it is then once (`stages/land-repair.md`).
 - `lem land read SLUG` publishes the brief of one read of what the resolution changed
   (`resolution` and `range_diff` in the brief), or the full set for a careful request; start it as
   step 5 says. That read is no round. A finding of it is a review's finding like any other: its
-  fix, and the round that `read` then asks for, are step 5, before `propose`; two rounds used go
-  on to `propose`, not green, as step 5 says.
+  fix, and the round that `read` then asks for, are step 5, before `propose`, with its round
+  limits: two rounds used, or a round ended as out of scope, go on to `propose`, not green, and a
+  second round with a must-fix gets its fix and a third round first.
 - `propose`, with the title of the last proposal (the pull request's title on GitHub, `pull.title`
   in the `result` of that `propose`) and `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task
   directory's full path. The step pushes with a lease and keeps the pull request. Its

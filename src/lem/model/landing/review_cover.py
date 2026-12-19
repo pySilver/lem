@@ -101,19 +101,19 @@ def gone_on(
     floor: review_said.Kind | None = None,
     stop: Moment | None = None,
 ) -> Held | None:
-    """The request goes on to the owner, not green: two rounds were used, or two attempts in
-    a row were silent, after the one mark of `review_due.since` (the gap round, the owner's
-    newest repair at the stop, his repairs at the merge call and the newest stop of the
-    server's run of the front for a changed tree or a red run, `stop`). None while another
-    review is due."""
+    """The request goes on to the owner, not green: the rounds were used (`review_due.used`),
+    or two attempts in a row were silent, after the one mark of `review_due.since` (`stop` is
+    the newest stop of the server's run of the front for a changed tree or a red run). The
+    silent limit holds also while a third round is due. None while another review is due."""
     if floor is not None and not any(
         one.kind == floor for one in review_due.rounds(landing)
     ):
         reviews = tuple(one for one in landing.reviews if one.floor == floor)
         landing = replace(landing, reviews=reviews)
-    if len(review_due.counted(landing, stop)) >= review_due.ROUNDS:
+    used = review_due.used(landing, stop)
+    if used is not None:
         joined = ", and ".join(left)
-        return Held(why=f"two rounds reviewed it: {joined}")
+        return Held(why=f"{used}: {joined}")
     if review_due.silent_run(landing, stop) >= review_due.SILENT_REVIEWS:
         return Held(why=f"{QUIET}: the review of the change")
     return None

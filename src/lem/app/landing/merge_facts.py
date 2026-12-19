@@ -5,7 +5,8 @@ stories. The topics come from the main checkout, and the reasons are read again
 (`merge_texts.reasons_now`), so that a reason that no longer counts does not decide the merge.
 
 `reviews` holds the code reviews; only `gap_round` tells the agent of a gap in the merge reads.
-With a round on record, a further gap is the owner's call.
+With a round on record, a further gap is the owner's call. `scope_end` names the newest review
+round that its fix builder ended as out of scope, whose reason the agent's call names.
 """
 
 import shlex
@@ -30,13 +31,14 @@ from lem.model.landing import (
     merge_approval_given,
     merge_approval_keys,
     merge_texts,
+    scope_end,
     stop_list,
     stop_merged,
 )
 from lem.model.landing.explainer import FOLDER
 from lem.records.base import Frozen, Sha
 from lem.records.landing.propose import GapRound
-from lem.records.landing.record import Landing, Pull
+from lem.records.landing.record import Landing, Pull, ScopeEnd
 from lem.settings.load import team_of
 
 if TYPE_CHECKING:
@@ -130,6 +132,7 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     moved: Moved | None
     load: str | None = None
     stop_answer: StopMerge | None = None
+    scope_end: ScopeEnd | None = None
 
 
 def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
@@ -229,6 +232,7 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         moved=moved_of(context, proposed.tip),
         load=merge_artifacts.load_of(task),
         stop_answer=stop_answer_of(context.record),
+        scope_end=scope_end.newest(landing),
     )
 
 

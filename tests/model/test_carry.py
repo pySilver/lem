@@ -69,10 +69,14 @@ def test_a_must_fix_the_newest_review_left_outlives_any_carry(
     assert green_review.review(record, world)
     assert review_due.resolution_due(landing, world) is None
     held = review.holds(record, world)
-    if isinstance(held, Held):
-        assert held.why.startswith("two rounds reviewed it") or review_cover.QUIET in (
-            held.why
-        )
+    if isinstance(held, Held) and not held.why.startswith(review_cover.QUIET):
+        # landings draws up to three rounds and must_fixed appends one. Neither
+        # draws a scope end. A second round with a must-fix still needs its repair.
+        rounds = review_due.counted(landing)
+        count = len(rounds)
+        assert count >= 3 or (count == 2 and not rounds[-1].counts.must_fix), held.why
+        text = {2: "two", 3: "three", 4: "4"}[count]
+        assert held.why.startswith(f"{text} rounds reviewed it: "), held.why
 
 
 @LANDING

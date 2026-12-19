@@ -4,7 +4,7 @@ must-fix, which the stop's hold names.
     lem land answer SLUG --round N repair|merge|drop [--typed SENTENCE | --reply ID]
 
 See `app/landing/stop_answer.py`. Each answer takes the proof of the owner's word given after
-the stop, `--typed` or `--reply` (`cli/owner_word.py`).
+the stop, `--typed` or `--reply` (`cli/owner_word.py`); a Repair keeps his note from it.
 """
 
 from typing import TYPE_CHECKING
@@ -42,7 +42,7 @@ def run(call: Call) -> Envelope:
     if call.reply is not None:
         state = places.workspace(folder).state
         put = asked_for.stop_put(state, call.slug, call.round)
-    hear = owner_word.hear(folder, (call.typed, call.reply), put)
+    hear = owner_word.hear_words(folder, (call.typed, call.reply), put)
     said = (call.round, call.answer)
     return stop_answer.run(folder, call.slug, said, hear=hear)
 

@@ -95,6 +95,10 @@ If your tests already detect the defect, Lem uses them. Each criterion without a
 An agent who did not build the change checks the evidence. The reviewer marks each finding as
 a **must-fix**, a **should** or a **nit**. Only a must-fix blocks the merge. A builder finds the rule it breaks
 and fixes every violation. The next review checks each place.
+If the second round finds a must-fix, a third round checks its fix before Lem proposes the pull request.
+Three rounds in a row with a must-fix [stop the task](when-lem-needs-you.md#the-reviews-stop).
+If a fix changes a criterion, adds a risk you did not approve or takes a step nobody can undo, the builder changes nothing.
+The merge agent then calls you.
 
 For a **should** that [qualifies for a backlog item](pull-request.md#what-lem-saw-outside-the-task), check the pull request details.
 You see the item, the branch commit with the fix or your reason to defer it.

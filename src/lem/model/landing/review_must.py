@@ -1,6 +1,7 @@
 """The must-fix of the change, as a review's record lists them under `must`: one entry for each
-must-fix that `must_fix` counts, with its place, its title in a few words and what the review
-found, so that the owner reads each one when the rounds stop and each can be filed as an item.
+must-fix that `must_fix` counts, with its place, its title in a few words, what the review found
+and, when the review agent gives them, its proposed fix, its risk and the criterion that fix would
+change, so that the owner reads each one when the rounds stop and each can be filed as an item.
 
 `read --record` refuses an answered record with no list, a list of another length than the
 count, and an entry whose title gives no file name for its item, as it refuses one with no `bar`
@@ -49,11 +50,16 @@ FIX = (
 
 class Must(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """One must-fix of the change: its place (the file, or `file:symbol`), its title in a few
-    words, and what the review found."""
+    words, what the review found, and the review agent's offer when it gives one: the proposed
+    fix, its risk, and the approved criterion that fix would change. A review of the release
+    before writes no offer."""
 
     where: Line
     title: Line
     what: Text
+    fix: Line | None = None
+    risk: Line | None = None
+    changes_criterion: Annotated[int, msgspec.Meta(ge=1)] | None = None
 
 
 def number(said: Said, place: int) -> str:
@@ -63,8 +69,8 @@ def number(said: Said, place: int) -> str:
 
 
 def findings(said: Said) -> tuple[Finding, ...]:
-    """Each must-fix of the change as a finding of its number. A must-fix is over the bar, so
-    an item filed for it is `worth: later`."""
+    """Each must-fix of the change as a finding of its number, with the review agent's offer
+    for it. A must-fix is over the bar, so an item filed for it is `worth: later`."""
     return tuple(
         Finding(
             id=number(said, place),
@@ -73,6 +79,9 @@ def findings(said: Said) -> tuple[Finding, ...]:
             title=found.title,
             what=found.what,
             against="over",
+            fix=found.fix,
+            risk=found.risk,
+            changes_criterion=found.changes_criterion,
         )
         for place, found in enumerate(said.must or (), 1)
     )

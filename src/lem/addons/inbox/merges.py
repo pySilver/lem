@@ -8,10 +8,8 @@ The question of what to repair, after the owner's Repair with no note, is a mess
 
 from typing import TYPE_CHECKING
 
-import msgspec
-
 from lem.addons.inbox import merge_reasons
-from lem.kernel.files import digest
+from lem.model.landing import repair_offer
 from lem.model.owner import merge_calls, picked
 from lem.model.owner.merges import repair_key
 
@@ -59,8 +57,9 @@ def review_of(found: RowFacts) -> MergeRead | None:
 
 
 def identity(review: MergeRead | None) -> str | None:
-    """A new review can change the question without a new proposed tip."""
-    return digest(msgspec.json.encode(review)) if review else None
+    """A new review can change the question without a new proposed tip; his Repair binds to
+    it (`repair_offer.identity`)."""
+    return repair_offer.identity(review)
 
 
 def documents(found: RowFacts) -> list[tuple[str, str]]:

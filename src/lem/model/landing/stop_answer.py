@@ -3,9 +3,10 @@ an answer only for the round that waits (`review_run.numbered`), so a late reply
 the next stop. While another hold comes first, only a drop passes.
 
 A repair answer lifts the hold and restarts the review count (`review_due.counted`); another
-must-fix stops the task again. A merge answer needs the list of findings, and is recorded only
-after the items are written, committed and pushed, with the tip, contract, reason keys and review
-count he saw.
+must-fix stops the task again. When its fix builder commits nothing, the Repair ends with the
+builder's reason, and the stop's hold comes back with it (`ended`). A merge answer needs the
+list of findings, and is recorded only after the items are written, committed and pushed, with
+the tip, contract, reason keys and review count he saw.
 
 A failure keeps the stop and renews the hold with the refusal, so that the Inbox asks again
 (`held_again`). A later repair leaves the items for the builder to remove as it fixes them.
@@ -19,8 +20,10 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.decisions import marks
 from lem.model.landing import review_run, review_stop, stop_list, stop_merged
+from lem.model.task import span_forms, spans
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
+from lem.records.landing.repair import RepairEnded
 
 if TYPE_CHECKING:
     from lem.records.base import Moment, Sha
@@ -36,9 +39,11 @@ MERGED = (
     "the owner answered merge with the findings filed at round {0}: its must-fix are "
     "backlog items, pushed at {1}"
 )
+# The end of his Repair whose fix builder committed nothing, as the stop's hold says it.
+NOTHING = "the fix builder of the owner's Repair at round {0} committed nothing: {1}"
 # The refusal of a merge answer, as the stop's hold says it after its first `why`.
 REFUSED = (
-    "{0}; the answer merge with the findings filed was refused, and nothing merged: {1}"
+    "the answer merge with the findings filed was refused, and nothing merged: {0}"
 )
 type Paths = tuple[str, ...]
 
@@ -105,13 +110,12 @@ def repaired(
     now: Moment,
     *,
     manual: Paths = (),
-    proof: OwnerWord | None = None,
+    heard: tuple[OwnerWord, str | None] | None = None,
 ) -> Record:
     """The record with the owner's "repair once more" to the stop of round `number` at `now`,
-    with the proof of his word that the answer took, the stop's hold lifted, and no place of a
-    must-fix of that round, which a merge answer that the push refused filed as an item: the
-    fix builder removes the item of each must-fix it fixes, including an item a builder
-    committed after a hook refusal (`manual`)."""
+    with his proof and note (`heard`), the stop's hold lifted, and no place of a must-fix of
+    that round that a refused merge answer filed as an item: the fix builder removes the item
+    of each must-fix it fixes, also one a builder committed after a hook refusal (`manual`)."""
     landing = record.landing or Landing()
     ids = must_ids(landing, number)
     kept = tuple(one for one in landing.filed if one.finding not in ids)
@@ -120,10 +124,30 @@ def repaired(
         answer="repair",
         at=now,
         kept_paths=repair_items(landing, number, kept, manual),
-        proof=proof,
     )
+    if heard is not None:
+        answer = replace(answer, proof=heard[0], note=heard[1])
     filed = replace(record, landing=replace(landing, filed=kept))
     return answered(filed, answer, REPAIRED.format(number))
+
+
+def ended(record: Record, why: str, now: Moment) -> Record:
+    """The record with the newest Repair at the stop ended at `now` with no commit for the fix
+    builder's reason `why`, its open span ended, and the stop's hold back with that reason."""
+    made = ended_answer(record, RepairEnded(at=now, why=why))
+    number = (made.landing or Landing()).answers[-1].round
+    return held_with(made, NOTHING.format(number, why), now)
+
+
+def ended_answer(record: Record, gone: RepairEnded) -> Record:
+    """The record with its newest answer, a Repair, ended as `gone` says, and the open span
+    of its fix builder ended at the same moment."""
+    landing = record.landing or Landing()
+    newest = replace(landing.answers[-1], ended=gone)
+    answers = (*landing.answers[:-1], newest)
+    made = replace(record, landing=replace(landing, answers=answers))
+    at = spans.open_at(made.task.spans, "builder", span_forms.REVIEW_FIX_JOB)
+    return made if at is None else spans.closed(made, at, gone.at)
 
 
 def repair_items(
@@ -174,14 +198,20 @@ def merged(
 
 def held_again(record: Record, why: str, now: Moment) -> Record:
     """The record with the stop's hold written again since `now`, with the refusal `why` of a
-    merge answer after the stop's own `why`, while the rule stops the task and no other hold
-    comes first; else the record as it is."""
+    merge answer after the stop's own `why` (`held_with`)."""
+    return held_with(record, REFUSED.format(why), now)
+
+
+def held_with(record: Record, said: str, now: Moment) -> Record:
+    """The record with the stop's hold written again since `now`, with `said` after the stop's
+    own `why`, while the rule stops the task and no other hold comes first; else the record as
+    it is."""
     found = review_run.stop(record.landing or Landing())
     if found is None or review_stop.refused(record) is not None:
         return record
     task = record.task
     first = review_stop.hold_of(task.slug, found, now)
-    hold = replace(first, why=REFUSED.format(first.why, why))
+    hold = replace(first, why=f"{first.why}; {said}")
     return replace(
         record,
         task=replace(task, hold=hold),

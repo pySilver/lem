@@ -9,16 +9,37 @@ must-fix. A line is checked by the values it must carry (the round's number, the
 words), never by its words."""
 
 import re
+from typing import TYPE_CHECKING
 
+import msgspec
 from msgspec.structs import replace
 
-from lem.app.landing import pr_results, pr_reviews
+from lem.app.landing import merge_notes, pr_results, pr_reviews
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts
-from unit.landing.owner_repairs import REPAIRED, WHAT, repair, repaired
+from lem.records.owner_word import OwnerWord
+from unit.landing.owner_repairs import (
+    NO_COMMIT,
+    REPAIRED,
+    WHAT,
+    repair,
+    repaired,
+    word,
+)
 from unit.landing.test_owner_repair_round import at, attempt, landing_of, reviewed
 from unit.landing.worlds import REVIEWED
 
+if TYPE_CHECKING:
+    from lem.records.base import Moment
+
 SHORT = REPAIRED[:9]
+# The merge agent's fix that a bare Repair sent (`docs/plans/2026-12-18-repairs-carry-their-fix.md`,
+# criterion 6), and an invented message the owner typed, whose first sentence Lem checked as his
+# Repair: the rest of it stays off the pull request.
+FIX = "remove the 14 references; change only comments and docstrings"
+QUOTE = "Repair."
+REST = "The orchard report is for Tuesday."
+TYPED = f"{QUOTE} {REST}"
 
 
 def test_the_round_of_his_repair_names_its_number_commit_and_his_words() -> None:
@@ -42,3 +63,36 @@ def test_the_round_of_his_repair_names_its_number_commit_and_his_words() -> None
     results = pr_results.review_line(later, "")
     assert SHORT in results, results
     assert WHAT in results, results
+    # 2026-12-18, criterion 6: a Repair that sent the merge agent's fix ends with no commit, a
+    # Repair with no fix, and he answers Repair at a review's stop, each with the message he
+    # typed: the body the merge edits names each with when he gave it, and the round of a
+    # Repair with a fix names that fix; no line holds the rest of his message, which the record
+    # keeps for the builder (review 2, item 4)
+    sent = {**typed(3, ended=at(4)), "fix": FIX, "note": TYPED}
+    raw = msgspec.to_builtins(landing_of(repaired(before, sent, typed(5))))
+    assert isinstance(raw, dict)
+    stop = {"round": 2, "answer": "repair", "at": at(6), "note": TYPED}
+    stop = {**stop, "proof": typed(6)["proof"]}
+    answered = {**raw, "answers": [msgspec.to_builtins(stop)]}
+    record = replace(
+        before, landing=msgspec.json.decode(msgspec.json.encode(answered), type=Landing)
+    )
+    body = merge_notes.body_of("", record, None) or ""
+    (merge,) = [line for line in body.splitlines() if word(at(3)).when() in line]
+    assert (FIX in merge, NO_COMMIT in merge) == (True, True), body
+    (bare,) = [line for line in body.splitlines() if word(at(5)).when() in line]
+    assert QUOTE in bare, body
+    assert [line for line in body.splitlines() if word(at(6)).when() in line], body
+    assert REST not in body, body
+    fixed = landing_of(repaired(before, {**typed(3), "fix": FIX, "note": TYPED}))
+    assert FIX in pr_reviews.lines(fixed, "", full=False)[3]
+    assert REST not in pr_results.review_line(fixed, ""), fixed
+
+
+def typed(minute: int, *, ended: Moment | None = None) -> dict[str, object]:
+    """His Repair at the merge call at `minute`, by the message `TYPED` he typed in the task's
+    session, whose sentence Lem checked is `QUOTE`; its builder ended with no commit at
+    `ended`."""
+    proof = OwnerWord(source="typed", quote=QUOTE, message=TYPED, at=at(minute))
+    made = repair(at(minute), what=TYPED, ended=ended)
+    return {**made, "proof": msgspec.to_builtins(proof)}

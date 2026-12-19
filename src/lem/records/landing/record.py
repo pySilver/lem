@@ -21,7 +21,7 @@ from lem.records.landing.propose import (
     ReasonKey,
     Standing,
 )
-from lem.records.landing.repair import OwnerRepair
+from lem.records.landing.repair import OwnerRepair, RepairEnded
 from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import (
     BaseBroken,
@@ -68,7 +68,8 @@ class StopList(Frozen, frozen=True, kw_only=True):
 class StopAnswer(Frozen, frozen=True, kw_only=True):
     """His answer by round across landings. `stop_grant.granted` checks the pushed tip and contract
     and carries his proof and review count. Without `listed` he approved only the must-fix. Keep
-    filed paths on repair so the builder can remove the items even after a restart.
+    filed paths on repair so the builder can remove the items even after a restart. A repair
+    keeps his note (`note`) and its fix builder's end with no commit (`ended`).
     """
 
     round: int
@@ -81,6 +82,18 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     listed: tuple[ReasonKey, ...] | None = None
     review_count: int | None = None
     proof: OwnerWord | None = None
+    note: str | None = None
+    ended: RepairEnded | None = None
+
+
+class ScopeEnd(Frozen, frozen=True, kw_only=True):
+    """The end of review round `round` (numbered across the task) by its fix builder, which
+    made no edit: the fix of one of its must-fix would change an approved criterion, bring a
+    new risk that needs the owner's consent, or take a step that cannot be undone (`why`)."""
+
+    round: int
+    why: str
+    at: Moment
 
 
 class Landing(Frozen, frozen=True, kw_only=True):
@@ -126,3 +139,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     first_approval: Moment | None = None
     repairs: tuple[OwnerRepair, ...] = ()
     review_limited: Moment | None = None
+    scope_ends: tuple[ScopeEnd, ...] = ()

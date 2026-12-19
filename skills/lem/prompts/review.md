@@ -194,12 +194,14 @@ verdict and replay too; only step 7's proof is yours:
    A confirmed secret in the change is a must-fix in every round. Give its file, line and commit,
    never its value. A lowered bar whose reason does not hold, a proof judged "no", a
    `no test` reason that denies a reach and a `caught by` line that does not stand (step 7) are
-   must-fixes too. For a finding a source calls must-fix with no input or criterion, look for
-   the input yourself; with none, it is a should. Every other finding is a `should`, or a `nit`
-   when small. In your file
-   each should ends with its call by rule 6 of your standing rules: `under:` or `cheap:` with its
-   reason, or `over` (a rare input of the normal path that loses data is over), with `open` when
-   an item of `backlog` or `elsewhere` holds it, as below. The pull request's details name each
+   must-fixes too. For a source's must-fix without an input or criterion, seek the input.
+   With none, it is a should. Other findings are `should`, or `nit` when small.
+   Give each must-fix a `risk` (what breaks: a criterion, a topic, normal use, a test's proof,
+   a secret) and, if known, a `fix` (what the builder changes). If the fix would change an
+   approved criterion, put its number in `changes_criterion`. Otherwise omit it.
+   End each should with its call by rule 6 of your standing rules: `under:` or `cheap:` with
+   its reason, or `over` (a rare input of the normal path that loses data is over), with
+   `open` when an item of `backlog` or `elsewhere` holds it. The pull request's details name each
    should under "Left open" with that call, and Lem files an item `worth: later` for each should
    over the bar (step 8).
    Read each test, snapshot and test configuration that the diff edits against the criteria. A
@@ -403,15 +405,15 @@ verdict and replay too; only step 7's proof is yours:
      command's profile, models, efforts and lenses. Name what ran in `ran`.
    - `review-N.json`, the record, at the path `record` of the brief, one JSON object with these
      keys and no other: `attempt` and `tip` as the brief has them; `kind` (`read`, `round` or
-     `full`); `ran` and `left_out`, each a list of `{"name": ..., "why": ...}` (`left_out` is
-     `[]` when `kind` is `full`); `answered`, the names of the sources that answered; `silent`,
-     a list of `{"name": ..., "why": ...}`; the counts `must_fix`, `should` and `nit`;
+     `full`); `ran`, `left_out` and `silent`, each a list of `{"name": ..., "why": ...}`
+     (`left_out` is `[]` when `kind` is `full`); `answered`, the sources that answered; the
+     counts `must_fix`, `should` and `nit`;
      `must`, one entry for each must-fix that `must_fix` counts (`[]` for none), with `where`,
      `title` and `what` as `outside` has them, and for the lowered bars one entry for each file
-     whose entries of `bar` do not all hold, its title in the form step 7 gives; `outside`, the
-     list of the defects outside the change in the order of "Outside this change" (`[]` when
-     there is none), each with `where`, `title`, `what` (the run with its four facts of step
-     5, which the Jev model reads) and `bar` (`over`, `under` or `cheap`), `why` for `under` and
+     whose entries of `bar` do not all hold, its title in the form step 7 gives, each with step
+     5's keys; `outside`, the list of the defects outside the change in the order of "Outside
+     this change" (`[]` for none), each with `where`, `title`, `what` (the run with its four
+     facts of step 5, which the Jev model reads) and `bar` (`over`, `under` or `cheap`), `why` for `under` and
      `cheap` (the reason of that call), and `open` where an item of the base or of `elsewhere` holds
      it; `careful` and `careful_why` from step 2; `bar`, the list of step 7, `[]` when you found
      no lowered bar: for each one its file as `name`, its `line` (null for a file deleted or
@@ -419,25 +421,24 @@ verdict and replay too; only step 7's proof is yours:
      "`test_d` skipped"), the `reason` the builder gave as you found it (null for none), `holds`,
      true or false, and `why`, your sentence; and `proof`, one entry for each entry of `proof` in
      your inputs (`[]` when the brief has none): its `evidence` as the brief gives it, `shows`,
-     true or false by step 7, and `why`, your sentence. Each name, each what, each reason and each
-     why is one line.
-     The landing refuses a record with a key it does not list, one with no careful call, a
-     careful one whose kind is not `full`, and an answered one with no `bar` or no `must`, with
-     a `must` longer or shorter than `must_fix` or a title in it that gives no file name, with a
-     reason held that has no `reason`, with fewer `must_fix` than files with a reason not held,
-     or that does not give one verdict for each entry of `proof`.
+     true or false by step 7, and `why`, your sentence. Each name, what, reason and why is one
+     line.
+     The landing refuses a record with a key it does not list, no careful call, a careful call
+     whose kind is not `full`, an answer with no `bar` or `must`, a `must` of another length than
+     `must_fix` or with a title that gives no file name, a reason held with no `reason`, fewer
+     `must_fix` than files with a reason not held, or no verdict for an entry of `proof`.
 
-     Two more keys are among those it lists, each left out or `[]` when it has nothing:
+     Two more keys it lists may be left out or `[]` when empty:
      `should_items`, the shoulds of the change that you call `over` (step 5), each in the form of
      an entry of `outside`, its `what` with the same four facts, numbered on after them (`rN.M`),
      and one that an earlier round named keeps its `where`, `title`, `what` and call word for word; and `out_of_reach`, one entry for
-     each test out of reach of step 7, with its `criterion` (the criterion's number), its `file`,
+     each test out of reach of step 7, with its `criterion` (its number), its `file`,
      its `test` (the test's or the case's name, `test_x[ID]` for a row), and for a case under
      two criteria its `check`,
      the first line of that criterion's check in the case; beside the should that names it.
 
-Before you reply, `git status --short` in the worktree is empty, as rule 10 of your standing
-rules says. The copy of step 7 is gone too, and so is an early read's clone.
+Before you reply, `git status --short` in the worktree is empty (your rule 10), and the copy
+of step 7 and an early read's clone are gone.
 
 Your reply is the two paths and one line: the kind, who answered, the three counts, and your
 careful call. You do not run `lem land read --record`.

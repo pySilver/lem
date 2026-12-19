@@ -14,6 +14,7 @@ words.
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.app.landing import pr_his_repairs
 from lem.app.landing.pr_words import words
 from lem.model.landing import review_run
 from lem.model.landing.propose_runs import SHORT
@@ -104,8 +105,11 @@ def repaired_line(review: Reviewed, landing: Landing, fixed: str) -> str | None:
 
 
 def quoted(repair: OwnerRepair) -> str:
-    """His words of what to repair, on one line and in quotes after a comma; nothing when the
-    repair has none."""
+    """After a comma, the merge agent's fix his Repair sent, never his note, or his words of
+    what to repair on a repair with no fix, on one line and in quotes; nothing when the repair
+    has neither."""
+    if repair.fix is not None:
+        return f", the merge agent's fix '{pr_his_repairs.one_line(repair.fix)}'"
     his = " ".join((repair.what or "").split())
     return f", '{his}'" if his else ""
 

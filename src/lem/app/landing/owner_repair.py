@@ -2,14 +2,12 @@
 call on the proposed tip TIP, the act in his name (`model/landing/owner_repair.py`). The proof
 of his word has its moment at the newest of the proposal or a later refusal or merge call
 (`owner_proof.merge_since`), the merge agent's newest settled read of TIP, and the end of his
-newest repair of TIP: one word starts one builder. What to repair is his own words, which the
-proof gives (`word.heard_words`), never an option of the command. A hold of a step or a release
-comes first, so the repair waits for it. The builder's span starts with the repair in one write.
-A Repair with no words starts no builder: the question waits in his Inbox thread. When the
-builder replies with a commit, the tip moved, and `lem land next` names the new round, which
-the session starts before it ends the span. With no commit, `lem land repair SLUG --none
-"REASON"` ends the repair with the builder's reason and the span in one write
-(`owner_repair_end.py`): the hold of the tip ends, and its merge is his again.
+newest repair of TIP: one word starts one builder. On a question that showed the merge agent's
+fix, his Repair sends that fix, with his note when he wrote one (`word.heard_words`), only while
+the read that question showed counts (`repair_offer`); with no fix, a Repair with no words waits
+for the question of what to repair. The builder's span starts with the repair in one write. When
+the builder commits, `lem land next` names the new round; with no commit, `lem land repair SLUG
+--none "REASON"` ends the repair and the span (`owner_repair_end.py`), and the merge is his.
 """
 
 from functools import partial
@@ -18,7 +16,7 @@ from typing import TYPE_CHECKING
 import msgspec
 from msgspec.structs import replace
 
-from lem.app.landing import merge_step, owner_proof
+from lem.app.landing import merge_step, owner_offer, owner_proof
 from lem.app.landing.mergeread import REVIEW
 from lem.app.owner import word
 from lem.kernel.envelope import Envelope, Next
@@ -43,8 +41,6 @@ if TYPE_CHECKING:
 type HearWords = Callable[[word.Act], word.Heard]
 
 STEP: Verb = "repair"
-# The standing text of the builder's job, by its place in the plugin.
-JOB = 'prompts/landing-gap.md, "The owner\'s repair at the merge"'
 # The option of the merge question that his repair carries out.
 PICK = "Repair"
 
@@ -52,10 +48,12 @@ PICK = "Repair"
 class Proofs(msgspec.Struct, frozen=True, kw_only=True):
     """The check of the proof of his word the call carries: against the merge question of the
     tip (`merge`, his Repair), and against the question of what to repair (`what`, his answer
-    there), each with his own words beside his word."""
+    there), each with his own words beside his word; with a reply, the identity of the read
+    the merge question showed (`shown`)."""
 
     merge: HearWords
     what: HearWords
+    shown: str | None = None
 
 
 class Repaired(Frozen, frozen=True, kw_only=True):
@@ -97,6 +95,7 @@ def act_of(slug: str, tip: str, moment: Moment, *, pick: str | None) -> word.Act
         since=moment,
         what=f"the owner's repair of {slug} at {tip}",
         pick=pick,
+        held=True,
     )
 
 
@@ -134,7 +133,7 @@ def repaired(context: Context, *, tip: str, proofs: Proofs) -> Repaired:
     asked = proposed_at(record, tip)
     found = rules.running(landing)
     if found is None:
-        made = begun(context, tip, proofs.merge, since(landing, asked))
+        made = begun(context, tip, proofs, since(landing, asked))
     else:
         made = filled(context, found, proofs.what)
     return Repaired(repair=made, review=review_of(context))
@@ -155,15 +154,19 @@ def proposed_at(record: Record, tip: str) -> Moment:
     )
 
 
-def begun(context: Context, tip: str, hear: HearWords, moment: Moment) -> OwnerRepair:
-    """Write his new repair of `tip`, with his word that `hear` checks against the moment Lem
+def begun(context: Context, tip: str, proofs: Proofs, moment: Moment) -> OwnerRepair:
+    """Write his new repair of `tip`, with his word that `proofs` check against the moment Lem
     put his merge of it to him (`moment`), and the start of its builder's span when his word
-    gives what to repair."""
+    gives what to repair or the question he answered showed a fix with no `Check:` (`offered`)."""
     record = context.record
-    heard = hear(act_of(record.task.slug, tip, moment, pick=PICK))
+    heard = proofs.merge(act_of(record.task.slug, tip, moment, pick=PICK))
+    fix = owner_offer.offered(context, heard, proofs.shown)
     made = OwnerRepair(
         tip=tip, what=heard.words, at=context.world.now, proof=heard.word
     )
+    if fix is not None:
+        what = heard.words or heard.word.quote
+        made = replace(made, what=what, fix=fix, note=heard.words)
     context.write(record, partial(rules.begun, repair=made))
     return made
 
@@ -190,26 +193,17 @@ def filled(context: Context, found: OwnerRepair, hear: HearWords) -> OwnerRepair
 
 
 def told(slug: str, outcome: object) -> Next | None:
-    """After his repair with his words: its builder, with his words as its job and the merge
-    agent's review."""
+    """After his repair with his words or a fix: its builder, with the fix and his note, or
+    his words, as its job, and the merge agent's review."""
     if not isinstance(outcome, Repaired) or outcome.repair.what is None:
         return None
-    review, what = outcome.review, outcome.repair.what
+    review = outcome.review
     return Next(
         act="spawn",
         job=STEP,
         command=f"lem land next {slug}",
         paths=() if review is None else (review,),
-        why=(
-            f"a builder makes the owner's repair at the merge, as {JOB} says, from his "
-            f"words: {what!r}; it commits on the task's branch. Its span "
-            f"started with this step. When it replies with a commit, lem land next {slug} "
-            f"names the new round: run lem land start {slug} first, and only then lem task "
-            f'span {slug} builder end --job "{rules.BUILDER}", then the rest of the round: '
-            f"the checks, one review round and a fresh merge agent on the new tip. When it "
-            f'committed nothing, lem land repair {slug} --none "REASON" ends the repair and '
-            f"its span with the builder's reason, and the owner's merge of the tip is his again"
-        ),
+        why=owner_offer.job_of(outcome.repair),
     )
 
 

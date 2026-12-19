@@ -3,9 +3,10 @@
 with two matches, the reply proves nothing.
 
 A merge, and his Repair on it, match by task and tip. A withdrawal removes an older read, so the
-review digest need not match. After a Repair with no note, the question of what to repair has its
-own key (`merges.repair_key`) at that tip. A review stop matches by its `blocked` row and round,
-and a breaker by its task.
+review digest need not match; the digest of the merge question goes with his Repair, which
+sends only the fix of the read it showed (`merge_asked`). After a Repair with no note, the
+question of what to repair has its own key (`merges.repair_key`) at that tip. A review stop
+matches by its `blocked` row and round, and a breaker by its task.
 """
 
 from functools import partial
@@ -21,10 +22,29 @@ if TYPE_CHECKING:
 
     from lem.addons.inbox.records import Entry, Wait
 
+# Lem's merge question and the identity of the read it showed (`merge_asked`).
+type Asked = tuple[Put | None, str | None]
+
 
 def merge_put(state: Path, slug: str, tip: str) -> Put | None:
     """Lem's merge question of the task `slug` at the tip `tip`."""
     return put_of(state, slug, partial(merge_at, tip))
+
+
+def merge_asked(state: Path, slug: str, tip: str) -> Asked:
+    """Lem's merge question of the task `slug` at the tip `tip`, and the identity of the merge
+    agent's read it showed (`merges.identity`), from one entry of one read of the record, so
+    that a replacement of the question between two reads never pairs one question with the
+    read of another; (None, None) with no such one question."""
+    entries = store.read(state).entries
+    found = [
+        entry
+        for entry in entries
+        if entry.wait.task == slug and merge_at(tip, entry.wait) and put_from(entry)
+    ]
+    if len(found) != 1:
+        return None, None
+    return put_from(found[0]), found[0].wait.review_digest
 
 
 def merge_at(tip: str, wait: Wait) -> bool:
