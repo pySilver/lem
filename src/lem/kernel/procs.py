@@ -52,13 +52,23 @@ def start_group(
     )
 
 
+def group_present(proc: subprocess.Popen[bytes]) -> bool:
+    """Whether a process of the group of `proc` may still be there. Only ESRCH confirms the end:
+    on macOS a group can give EPERM while its leader still needs a wait."""
+    try:
+        os.killpg(proc.pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def group_gone(proc: subprocess.Popen[bytes], seconds: float) -> bool:
     """Whether no process of the group of `proc` is left within `seconds`."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
-        try:
-            os.killpg(proc.pid, 0)
-        except ProcessLookupError, PermissionError:
+        if not group_present(proc):
             return True
         if proc.poll() is None:
             with contextlib.suppress(subprocess.TimeoutExpired):
@@ -68,23 +78,13 @@ def group_gone(proc: subprocess.Popen[bytes], seconds: float) -> bool:
     return False
 
 
-def signalled(proc: subprocess.Popen[bytes], sign: int) -> bool:
-    """Send `sign` to the group of `proc` (0 only asks whether it is there); False when the
-    group is gone or not this user's."""
-    try:
-        os.killpg(proc.pid, sign)
-    except ProcessLookupError, PermissionError:
-        return False
-    return True
-
-
 def leader_ended(proc: subprocess.Popen[bytes], grace: float) -> bool:
     """Whether `proc` ended within `grace` seconds and left no process in its group."""
     try:
         proc.wait(timeout=grace)
     except subprocess.TimeoutExpired:
         return False
-    return not signalled(proc, 0)
+    return not group_present(proc)
 
 
 def stop_group(
@@ -98,7 +98,13 @@ def stop_group(
     group still there `term_grace` seconds after the term; without, it goes to what is left as
     soon as `proc` ended. `kill_grace` is the wait after the kill."""
     for sign, grace in ((signal.SIGTERM, term_grace), (signal.SIGKILL, kill_grace)):
-        if not signalled(proc, sign):
+        try:
+            os.killpg(proc.pid, sign)
+        except ProcessLookupError:
+            return
+        except PermissionError:
+            # The group may already be on its way out. Wait, but send no further signal.
+            group_gone(proc, grace)
             return
         ended = group_gone(proc, grace) if whole_group else leader_ended(proc, grace)
         if ended:
