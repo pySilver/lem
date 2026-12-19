@@ -1,7 +1,7 @@
-"""The merge agent's fix that the owner's Repair at the merge call sends (`lem land repair`), and
-the job its builder gets: the fix of the read that counts now, which his typed word came after or
-the merge question he replied on showed (`repair_offer`), with his note apart from it as his own
-words. A reply on a question whose read no longer counts starts nothing.
+"""The review that an Inbox Merge or Repair answers, and the job a Repair gives the builder.
+
+Check the reply against the review the question showed. A typed Repair takes the fix of the
+read that counts now. Keep the owner's note apart from the merge agent's fix (`repair_offer`).
 
 The question binds the read as the Inbox shows it (`merge_calls.calling`, which gives a merge
 verdict Lem's reason why the merge is still his), so the read his reply is checked against is

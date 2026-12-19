@@ -88,8 +88,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the request sets no design and did not ask for the plan only.
 
    Log each answer at once, before the next question. Use the same `--reply ID` for the
-   group, and each effective label as `--chose`, including a choice he kept. In the example,
-   "Careful" alone gives "careful", "build" and "interview". Lem checks the
+   group. Give each effective label in lower case as `--chose`, including a choice he kept.
+   In the example, "Careful" alone gives "careful", "build" and "interview". Lem checks the
    options that went to him and quotes the label he actually picked. Use no note as a
    labeled choice. One whole sentence of a note can prove a decision with no label, such
    as "the split". A page proves no decision. For an answer he types in this session,
