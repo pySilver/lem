@@ -62,6 +62,11 @@ def own_seat(needs: seat_needs.Needs, job: str) -> bool:
     return job == MERGER or named
 
 
+def said_of(role: str) -> str:
+    """How a row names `role`: the merge agent by its name, every other role by its word."""
+    return "merge agent" if role == MERGER else role
+
+
 def own_uses(needs: seat_needs.Needs, folder: Path) -> Iterator[Use]:
     """The roles `lem seat run` starts on their own seat on Claude Code, required unless a
     stand-in covers the seat, and those a fallback on Claude Code may take, recommended."""
@@ -70,9 +75,10 @@ def own_uses(needs: seat_needs.Needs, folder: Path) -> Iterator[Use]:
         words = claude_settings(stand_in(shape_of(role), folder))
         if own_seat(needs, job):
             need = RECOMMENDED if job in needs.covered else REQUIRED
-            yield Use(role=role, need=need, words=words)
+            yield Use(role=said_of(role), need=need, words=words)
         elif needs.fallback == seat_needs.CLAUDE and job in needs.stand_ins:
-            yield Use(role=f"fallback as the {role}", need=RECOMMENDED, words=words)
+            said = f"fallback as the {said_of(role)}"
+            yield Use(role=said, need=RECOMMENDED, words=words)
 
 
 def uses(needs: seat_needs.Needs, folder: Path) -> tuple[Use, ...]:

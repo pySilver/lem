@@ -1,12 +1,14 @@
 """The rows of a Claude Code login that a role of Lem's loses through its own flags.
 
-A login by an `apiKeyHelper` lives in a settings file: the user's, or one that a wrapper of
-`claude` passes with `--settings`. The flags Lem starts a role with may leave that file out
-(`claude_roles`). Only when the plain `claude auth status --json` names `apiKeyHelper` does the
-check ask the status again, once for each distinct set of a role's flags in use, and keep only its
-exit, `loggedIn` and `apiKeySource`: a lost login fails a required role, a login from another
-source is a row apart, and a status that does not read proves neither. Lem copies no value of the
-owner's settings into a seat's: a helper is any command and may carry a secret.
+A login may live in a settings file: an `apiKeyHelper` or a key of the `env` block in the user's
+settings, or in one that a wrapper of `claude` passes with `--settings`. The flags Lem starts a
+role with may leave that file out (`claude_roles`). When the plain `claude auth status --json`
+says it is logged in, the check asks the status again, once for each distinct set of a role's
+flags in use, and keeps only its exit, `loggedIn` and `apiKeySource`, the last as one of the
+labels Claude Code prints. A lost login (exit 1, loggedIn false) fails a required role; a login
+from another source is a row apart; any other answer proves neither. A plain status that is not
+logged in asks nothing more, and one that does not read is one row that proves nothing. Lem
+copies no value of the owner's settings into a seat's: a helper is any command.
 """
 
 from typing import TYPE_CHECKING
@@ -24,26 +26,45 @@ if TYPE_CHECKING:
     from lem.cli.doctor.row import Need
 
 NAME = "Claude logins"
-HELPER = "apiKeyHelper"
 STATUS = ("auth", "status", "--json")
+# The labels of `apiKeySource` that Claude Code prints (its own description of the field,
+# read in Claude Code 2.1.353 on 2026-12-19), the legacy ones too. A status that names none is
+# a login with no API key; one that names another word is "another source".
+LABELS = frozenset(
+    (
+        "ANTHROPIC_API_KEY",
+        "apiKeyHelper",
+        "/login managed key",
+        "none",
+        "user",
+        "project",
+        "org",
+        "temporary",
+        "oauth",
+    )
+)
+NO_KEY = "none"
+OTHER = "another source"
 USED_FOR = "the login of a role that Lem starts with Claude Code and flags of its own"
+WAYS = (
+    "The owner puts the settings of the login in the managed settings, which every role "
+    "reads, or makes his `claude` wrapper merge the caller's `--settings` into its own: Lem "
+    "passes its sandbox as an inline `--settings` value with the task's paths, so no fixed file "
+    "can hold it. Lem copies none of the owner's settings into a seat"
+)
 LOST = (
-    "Claude Code takes its login from an apiKeyHelper in a settings file, and the flags Lem "
-    "starts this role with leave that file out: `--restricted` leaves out the user's settings, "
-    "and Lem's own `--settings` takes the place of the one a wrapper of `claude` passes. The "
-    "role fails with no login. The owner puts the gateway's settings where the role still reads "
-    "them: the managed settings, or one settings file that holds both the gateway and Lem's "
-    "sandbox. Lem copies none of the owner's settings into a seat"
+    "Claude Code takes this login from a settings file (an apiKeyHelper or the env block) and "
+    "the flags Lem starts this role with leave that file out: `--restricted` leaves out the "
+    "user's settings, and Lem's own `--settings` takes the place of the one a wrapper of "
+    f"`claude` passes. The role fails with no login. {WAYS}"
 )
 MOVED = (
-    "the role logs in, but not through the apiKeyHelper of the plain `claude`, so its work goes "
-    "to another account or provider than the owner's gateway. The owner puts the gateway's "
-    "settings where the role still reads them: the managed settings, or one settings file that "
-    "holds both the gateway and Lem's sandbox"
+    "the role logs in, but from another source than the plain `claude`, so its work may go "
+    f"to another account or provider. {WAYS}"
 )
 UNREAD = (
-    "the status of Claude Code with this role's flags did not read; that proves neither a "
-    "login nor its loss: the owner runs lem doctor again"
+    "the status of Claude Code did not read; that proves neither a login nor its loss: the "
+    "owner runs `claude auth status --json` to see it, and lem doctor again"
 )
 
 
@@ -54,12 +75,33 @@ type Group = tuple[Words, Need]
 
 
 class Status(msgspec.Struct, frozen=True, kw_only=True):
-    """What one `claude auth status --json` said: its exit, and `loggedIn` and `apiKeySource`
-    when its output read as a status; `logged_in` None when it did not."""
+    """What one `claude auth status --json` said: its exit, whether it is logged in (None when
+    the answer does not read or its exit and `loggedIn` disagree), and the label of its source."""
 
     code: int | None
     logged_in: bool | None = None
-    source: str | None = None
+    source: str = NO_KEY
+
+
+def label_of(source: object) -> str:
+    """The label of an `apiKeySource`: one Claude Code prints, `none` for none, else
+    "another source", so that no other word of the answer reaches a row."""
+    if source is None:
+        return NO_KEY
+    return source if isinstance(source, str) and source in LABELS else OTHER
+
+
+def read(code: int, said: object) -> Status:
+    """The status of an answer that decoded: logged in at exit 0 with loggedIn true, lost at
+    exit 1 with loggedIn false, not known for any other pair."""
+    fields = said if isinstance(said, dict) else {}
+    given = fields.get("loggedIn")
+    logged_in = None
+    if (code, given) in {(0, True), (1, False)}:
+        logged_in = given is True
+    return Status(
+        code=code, logged_in=logged_in, source=label_of(fields.get("apiKeySource"))
+    )
 
 
 def status(look: Look, program: Path, words: Words) -> Status:
@@ -72,15 +114,7 @@ def status(look: Look, program: Path, words: Words) -> Status:
         said = msgspec.json.decode(ran.stdout or "")
     except msgspec.DecodeError:
         return Status(code=ran.returncode)
-    logged_in = said.get("loggedIn") if isinstance(said, dict) else None
-    if not isinstance(logged_in, bool) or (logged_in and ran.returncode):
-        return Status(code=ran.returncode)
-    source = said.get("apiKeySource")
-    return Status(
-        code=ran.returncode,
-        logged_in=logged_in,
-        source=source if isinstance(source, str) else None,
-    )
+    return read(ran.returncode, said)
 
 
 def flags_of(words: Words) -> str:
@@ -96,34 +130,31 @@ def unread(row: Row, flags: str, code: int | None) -> Row:
     return msgspec.structs.replace(row, need=OPTIONAL, detail=detail, without_it=UNREAD)
 
 
-def lost(row: Row, flags: str, code: int | None) -> Row:
+def lost(row: Row, flags: str, plain: Status) -> Row:
     """`row` of a role whose flags lose the login of the plain `claude`."""
     detail = (
-        f"not logged in with {flags} (exit {code}), where the plain `claude` logs in "
-        f"through {HELPER}"
+        f"not logged in with {flags} (exit 1), where the plain `claude` logs in through "
+        f"{plain.source}"
     )
     return msgspec.structs.replace(row, detail=detail)
 
 
-def source_of(source: str | None) -> str:
-    """The words of a status's `apiKeySource`, which a login of another kind leaves out."""
-    return source or "no apiKeySource"
-
-
-def moved(row: Row, roles: str, flags: str, source: str | None) -> Row:
-    """The row apart of a role that logs in through another source than the helper."""
+def moved(row: Row, roles: str, flags: str, source: str, plain: Status) -> Row:
+    """The row apart of a role that logs in through another source than the plain `claude`."""
     return msgspec.structs.replace(
         row,
         name=f"Claude login source of the {roles}",
         need=RECOMMENDED,
         found=False,
-        detail=f"logged in with {flags}, through {source_of(source)} in place of {HELPER}",
+        detail=f"logged in with {flags}, through {source} in place of {plain.source}",
         without_it=MOVED,
     )
 
 
-def rows_of(roles: str, need: Need, words: Words, said: Status) -> tuple[Row, ...]:
-    """The rows of the roles `roles`, which share `words`, by what their status `said`."""
+def rows_of(group: Group, roles: str, said: Status, plain: Status) -> tuple[Row, ...]:
+    """The rows of the roles `roles`, which share the words and the need of `group`, by what
+    their status `said` against the plain one."""
+    words, need = group
     flags = flags_of(words)
     row = Row(
         name=f"Claude login of the {roles}",
@@ -137,10 +168,10 @@ def rows_of(roles: str, need: Need, words: Words, said: Status) -> tuple[Row, ..
     if said.logged_in is None:
         return (unread(row, flags, said.code),)
     if not said.logged_in:
-        return (lost(row, flags, said.code),)
-    if said.source == HELPER:
+        return (lost(row, flags, plain),)
+    if said.source == plain.source:
         return (row,)
-    return (row, moved(row, roles, flags, said.source))
+    return (row, moved(row, roles, flags, said.source, plain))
 
 
 def asked(
@@ -162,10 +193,11 @@ def reported(
     groups: dict[Group, list[str]] = {}
     for use in uses:
         groups.setdefault((use.words, use.need), []).append(use.role)
+    plain = said[()]
     return tuple(
         row
-        for (words, need), roles in groups.items()
-        for row in rows_of(", ".join(roles), need, words, said[words])
+        for group, roles in groups.items()
+        for row in rows_of(group, ", ".join(roles), said[group[0]], plain)
     )
 
 
@@ -177,10 +209,23 @@ def needs_of(look: Look) -> seat_needs.Needs:
         return seat_needs.LEMS
 
 
+def plain_unread(plain: Status) -> Row:
+    """The one row of a plain status that did not read: optional, and it proves nothing."""
+    row = Row(
+        name="Claude login of Lem's roles",
+        need=OPTIONAL,
+        found=False,
+        detail=None,
+        used_for=USED_FOR,
+        without_it=UNREAD,
+    )
+    return unread(row, "no flag", plain.code)
+
+
 def role_rows(look: Look) -> tuple[Row, ...]:
     """The login of each role that starts Claude Code with Lem's flags, while the plain status
-    names an apiKeyHelper; no row and no call past the plain one otherwise. Settings that do
-    not read are their own row (`active.failed_seats`), and Lem's own seats stand for them."""
+    is logged in; no call past the plain one while it is not. Settings that do not read are their
+    own row (`active.failed_seats`), and Lem's own seats stand for them."""
     program = look.which(tool_words.CLAUDE.program)
     if program is None:
         return ()
@@ -188,6 +233,8 @@ def role_rows(look: Look) -> tuple[Row, ...]:
     if not uses:
         return ()
     plain = status(look, program, ())
-    if plain.source != HELPER:
+    if plain.logged_in is None:
+        return (plain_unread(plain),)
+    if not plain.logged_in:
         return ()
     return reported(uses, asked(look, program, uses, plain))

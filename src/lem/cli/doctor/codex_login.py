@@ -3,14 +3,23 @@ read in three states. An exit 0 is signed in; an exit 1 that says "Not logged in
 confirmed missing; anything else (no start, no end, another exit or other words) proves nothing.
 Codex prints its answer to standard error (codex-cli 0.178.0, 2026-12-19), so both streams are
 read, and the row keeps none of their words. A login proves no access to a model.
+
+A Codex whose configuration names a model provider other than OpenAI's works through that
+provider's key, and its `codex login status` still says "Not logged in" (codex-cli 0.178.0, a
+provider with an `env_key`, 2026-12-19): there the status proves nothing either. Only the
+provider's name is read from each file, never a value of it.
 """
 
+import tomllib
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor import tool_words
+from lem.cli.doctor.codex_mailbox import codex_home
 from lem.cli.doctor.row import OPTIONAL, Row
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.cli.doctor.look import Look
     from lem.cli.doctor.row import Need
 
@@ -18,6 +27,32 @@ NAME = "codex login"
 LOGIN = "codex login"
 SIGNED_OUT = "Not logged in"
 USED_FOR = "the login each Codex seat starts with"
+# The provider Codex uses when its configuration names none, which `codex login` signs in to.
+OPENAI = "openai"
+CONFIG = "config.toml"
+
+
+def provider_of(path: Path) -> str:
+    """The model provider a configuration file of Codex names, at its top or in its active
+    profile; OpenAI's when it names none, or does not read."""
+    try:
+        config = tomllib.loads(path.read_text(encoding="utf-8"))
+    except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
+        return OPENAI
+    profiles = config.get("profiles")
+    profile = (
+        profiles.get(config.get("profile")) if isinstance(profiles, dict) else None
+    )
+    named = profile.get("model_provider") if isinstance(profile, dict) else None
+    named = named or config.get("model_provider")
+    return named if isinstance(named, str) else OPENAI
+
+
+def own_provider(look: Look) -> bool:
+    """Whether the user's or this folder's configuration of Codex names a model provider other
+    than OpenAI's."""
+    files = (codex_home(look) / CONFIG, look.folder / ".codex" / CONFIG)
+    return any(provider_of(path) != OPENAI for path in files)
 
 
 def signed_in(look: Look) -> bool | None:
@@ -31,7 +66,9 @@ def signed_in(look: Look) -> bool | None:
     if not ran.returncode:
         return True
     said = (ran.stdout or "") + (ran.stderr or "")
-    return False if ran.returncode == 1 and SIGNED_OUT in said else None
+    if ran.returncode != 1 or SIGNED_OUT not in said:
+        return None
+    return None if own_provider(look) else False
 
 
 def login_rows(look: Look, need: Need) -> tuple[Row, ...]:
@@ -45,7 +82,10 @@ def login_rows(look: Look, need: Need) -> tuple[Row, ...]:
             name=NAME,
             need=OPTIONAL,
             found=False,
-            detail="`codex login status` did not say whether Codex is signed in",
+            detail=(
+                "`codex login status` did not say whether Codex is signed in, or Codex "
+                "uses a model provider of its configuration"
+            ),
             used_for=USED_FOR,
             without_it=(
                 "nothing is known of the login: the owner runs `codex login status` to see "
