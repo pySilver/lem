@@ -4,7 +4,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merge_reasons, merges, recommend, review_hold, stops
-from lem.model.landing import merge_careful, owner_repair, stop_offer
+from lem.model.landing import merge_careful, owner_repair, repair_offer, stop_offer
 from lem.model.landing.merge import REVIEWS, WITHOUT
 from lem.records.holds import Blocked, OwnerHold
 
@@ -222,14 +222,21 @@ def after_said(found: RowFacts) -> Lines:
     (`offered`), when it offers something; the line that says the builder of his repair of the
     proposed tip committed nothing, with the builder's reason, when it did; then the lines of
     `merge_reasons.after`."""
-    landing = found.look.record.landing
-    ended = None if landing is None else owner_repair.ended(landing)
-    said = None
-    if ended is not None and ended.ended is not None:
-        said = NO_COMMIT.format(what=ended.what or "", why=ended.ended.why)
+    said = no_commit(found.look.record.landing)
     offer = offered(merges.review_of(found))
     after = merge_reasons.after(found.look)
     return tuple(filter(None, (offer, said, *after)))
+
+
+def no_commit(landing: Landing | None) -> str | None:
+    """The line that says his newest repair of the proposed tip made no commit, by what its
+    builder made (`repair_offer.shown`, the merge agent's fix when it had one) and the
+    builder's reason; None when no such repair ended."""
+    ended = None if landing is None else owner_repair.ended(landing)
+    if ended is None or ended.ended is None:
+        return None
+    shown = repair_offer.shown(ended) or ""
+    return NO_COMMIT.format(what=shown, why=ended.ended.why)
 
 
 def merge_context(landing: Landing | None, said: str) -> str:
