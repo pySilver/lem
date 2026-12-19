@@ -17,6 +17,7 @@ import pytest
 
 from fakes.owner_turns import Session
 from fakes.plannotator import FakePlannotator
+from lem.addons.inbox import merges as inbox_merges
 from lem.addons.inbox import store
 from lem.addons.inbox.messages import Sent
 from lem.addons.inbox.records import Entry, Record, Wait
@@ -222,11 +223,25 @@ def picked(fake: FakePlannotator, task: str, label: str) -> str:
     return fake.owner_answers(sent.thread_id, {name: answer}, label)
 
 
+@pytest.mark.parametrize(
+    "question",
+    (
+        pytest.param("current", id="current"),
+        pytest.param("before", id="new-review-before-inbox-refresh"),
+        pytest.param("after", id="new-review-after-inbox-refresh"),
+    ),
+)
 def test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_shows(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    question: str,
 ) -> None:
     from lem.records import owner_word
 
+    if question != "current":
+        older_review(tmp_path, monkeypatch, capsys, question)
+        return
     waits = shop(tmp_path / "waits", monkeypatch)
     fake = inbox_of(waits, monkeypatch)
     lems = fake.messages[0][0].message_id
@@ -244,6 +259,45 @@ def test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_show
     proof = proven(made)
     assert (proof.source, proof.quote, proof.reply) == ("reply", "Merge", merge)
     assert owner_word.shown(proof.at) == owner_word.shown(minutes(30))
+
+
+def older_review(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    question: str,
+) -> None:
+    """A second review reads the same tip. His Merge on the first review cannot approve it,
+    even before the board replaces the question in the Inbox."""
+    from msgspec.structs import replace
+
+    from unit.landing import test_owner_repair_word as repair
+    from unit.landing.merges import opened
+
+    first = repair.offered(repair.FIX_A, 10)
+    second = repair.offered(repair.FIX_B, 40)
+    made = shop(tmp_path, monkeypatch, opened(reads=(first, second)))
+    repair.moved_on(made)
+    fake, entry, (older, newer) = repair.asked(made, monkeypatch, "merge-a", "merge-b")
+    if question == "before":
+        read = (made.record().landing or Landing()).reads[0]
+        wait = replace(
+            entry.wait, since=read.at, review_digest=inbox_merges.identity(read)
+        )
+        sent = Sent(message_id=older.message_id, thread_id=older.thread_id)
+        waiting = replace(entry, wait=wait, sent=sent, key="lem-merge-a")
+        state = made.space.state
+        store.write(state, store.read(state), Record(entries=(waiting,)), minutes(41))
+    reply = repair.answered(fake, older, "Merge")
+    said = lem(capsys, made.checkout, *owner_merge("--reply", reply))
+    refused(made, said)
+    assert said["refusal"]["code"] == repair.OLDER, said
+    if question == "after":
+        assert newer.message_id in said["refusal"]["why"]
+        current = repair.answered(fake, newer, "Merge")
+        merged = lem(capsys, made.checkout, *owner_merge("--reply", current))
+        assert merged["ok"], merged
+        assert proven(made).reply == current
 
 
 def stopped_at(

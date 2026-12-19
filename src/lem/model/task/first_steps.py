@@ -7,6 +7,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.model.decisions import marks
+from lem.model.owner.sentences import folded
 from lem.model.task.first_words import correction
 from lem.records.decisions import Taken
 from lem.records.holds import OwnerHold
@@ -19,6 +20,10 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 FAST_STEPS = "Fast track: one builder, the checks, one read, then the pull request."
+CAREFUL_STEPS = (
+    "Fast track, careful by your word: one builder, the checks, the full review, "
+    "then the pull request, which calls you for your merge."
+)
 NOTHING = "Nothing waits for you."
 ONE_LINE = (
     "One question to you comes before the builder starts: go, the standard track, "
@@ -56,12 +61,13 @@ def after_that(line: Line) -> str:
 
 def fast(line: Line, named: str | None) -> Words:
     """The fast track's steps, what waits for him on it, and that his words correct the read."""
-    steps = (
-        FAST_STEPS.replace("Fast", "Then the fast", 1)
-        if line.task.after
-        else FAST_STEPS
-    )
-    return (steps, waits_for_him(line), correction(named))
+    steps = CAREFUL_STEPS if line.task.owner_careful else FAST_STEPS
+    if line.task.after:
+        steps = steps.replace("Fast", "Then the fast", 1)
+    wait = waits_for_him(line)
+    if line.task.owner_careful and wait == NOTHING:
+        wait = None
+    return (steps, wait, correction(named))
 
 
 def waits_for_him(line: Line) -> str | None:
@@ -89,7 +95,9 @@ def answered(task: Task) -> bool:
     if task.owner_careful is not None:
         return True
     return any(
-        isinstance(taken, Taken) and taken.by == "owner" and taken.what == marks.CAREFUL
+        isinstance(taken, Taken)
+        and taken.by == "owner"
+        and folded(taken.what) == marks.CAREFUL
         for taken in task.decisions
     )
 

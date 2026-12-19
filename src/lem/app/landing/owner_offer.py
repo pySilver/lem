@@ -1,7 +1,7 @@
-"""The merge agent's fix that the owner's Repair at the merge call sends (`lem land repair`), and
-the job its builder gets: the fix of the read that counts now, which his typed word came after or
-the merge question he replied on showed (`repair_offer`), with his note apart from it as his own
-words. A reply on a question whose read no longer counts starts nothing.
+"""The review that an Inbox Merge or Repair answers, and the job a Repair gives the builder.
+
+Check the reply against the review the question showed. A typed Repair takes the fix of the
+read that counts now. Keep the owner's note apart from the merge agent's fix (`repair_offer`).
 
 The question binds the read as the Inbox shows it (`merge_calls.calling`, which gives a merge
 verdict Lem's reason why the merge is still his), so the read his reply is checked against is
@@ -30,12 +30,20 @@ def offered(context: Context, heard: word.Heard, shown: str | None) -> str | Non
     when it showed none. A reply on a question of a read that no longer counts is refused."""
     if heard.word.source != "reply":
         return repair_offer.fix_of(counted_read.counted(context.record, context.world))
+    return repair_offer.fix_of(check_read(context, heard.word, shown))
+
+
+def check_read(
+    context: Context, proof: OwnerWord, shown: str | None
+) -> MergeRead | None:
+    """Check a Merge or Repair against the review its question showed. A legacy question
+    with no digest binds only the tip and never supplies a fix."""
     if shown is None:
         return None
     read = shown_read(context)
     if shown != repair_offer.identity(read):
-        raise older(context.record.task.slug, heard.word)
-    return repair_offer.fix_of(read)
+        raise older(context.record.task.slug, proof)
+    return read
 
 
 def shown_read(context: Context) -> MergeRead | None:
@@ -55,13 +63,12 @@ def shown_read(context: Context) -> MergeRead | None:
 
 
 def older(slug: str, proof: OwnerWord) -> Refusal:
-    """The refusal of his Repair on a merge question whose read no longer counts: a newer
-    read of the merge agent's replaces it, and its question goes to his Inbox thread."""
+    """His reply arrived before the Inbox replaced the old review's question."""
     return Refusal(
         reply_older.OLDER,
-        f"the owner's reply {proof.reply} answers a merge question of {slug} for a review of "
-        "the merge agent's that no longer counts: no builder starts, and the question of the "
-        "newer review goes to his Inbox thread",
+        f"the owner's reply {proof.reply} answers a merge question of {slug} for an older "
+        "review: nothing merged, no builder starts. The question of the newer review goes "
+        "to his Inbox thread",
         f"tell the owner in the Inbox thread of {slug} that his answer was for an older "
         "review, and wait for his answer to the question that waits now (lem land next "
         f"{slug} names it)",

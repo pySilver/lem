@@ -192,11 +192,12 @@ def test_only_his_yes_to_the_rebuilt_criteria_approves_them_under_the_repair_blo
 OTHER = "invoice-dates"
 
 
-def inbox_asked(made: Shaped, slug: str) -> Receipt:
-    """Lem's ask of one question, Yes or No, sent to the Inbox thread of the task `slug`, whose
-    questions go to the Inbox: the Inbox's receipt of it."""
-    world.inbox_task(made.checkout, slug)
-    path = world.ask_file(made.checkout.parent / slug, world.LINE_ASK)
+def inbox_asked(
+    made: Shaped, slug: str, text: str = world.LINE_ASK, **fields: object
+) -> Receipt:
+    """The receipt of an ask sent to the Inbox thread of the task `slug`."""
+    world.inbox_task(made.checkout, slug, **fields)
+    path = world.ask_file(made.checkout.parent / slug, text)
     asked = recorded.Asked(
         path=path, replaces=None, claude=world.SESSION, explainer=explained.NONE
     )
@@ -213,12 +214,65 @@ def picked(made: Shaped, message: str, thread: str, label: str) -> str:
     return made.inbox.owner_answers(thread, {f"{message}/q-1": answer}, label)
 
 
+FIRST = """# The first page
+
+:::question-multi
+Keep these settings?
+
+Lem proposes an ordinary review, a build after the plan and an interview.
+
+1. You asked for a gift note on the receipt.
+2. The change adds one field to the receipt.
+
+- [ ] Keep all three — pro: start promptly; cost: no pause
+- [ ] Careful — pro: a full review; cost: more time for the checks
+- [ ] Stop after the plan — pro: you read it first; cost: the builder waits
+- [ ] Brainstorm first — pro: compare designs; cost: a separate session
+
+Recommended: Keep all three
+Why: one field changes.
+:::
+"""
+KEEP = "Keep all three"
+STOP = "Stop after the plan"
+THINK = "Brainstorm first"
+SETTINGS = (
+    "whether the task is careful",
+    "the stop after the plan",
+    "brainstorm first, or the interview",
+)
+ORDINARY = ("Not careful", "Build", "Interview")
+CHANGES = ("Careful", STOP, THINK)
+
+
+@pytest.mark.parametrize(
+    ("selected", "expected"),
+    (
+        pytest.param(None, (), id="single-question"),
+        pytest.param((KEEP,), ORDINARY, id="keep"),
+        pytest.param(("Careful",), ("Careful", "Build", "Interview"), id="change-one"),
+        pytest.param(
+            (KEEP, "Careful"), ("Careful", "Build", "Interview"), id="override-keep"
+        ),
+        pytest.param(CHANGES, CHANGES, id="change-all"),
+        pytest.param((KEEP,), CHANGES, id="reversed-proposals"),
+        pytest.param(("Keep both", STOP), (STOP, "Interview"), id="already-careful"),
+        pytest.param((), (), id="only-another-block"),
+    ),
+)
 def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    selected: tuple[str, ...] | None,
+    expected: tuple[str, ...],
 ) -> None:
     from lem.records.owner_word import OwnerWord
 
     made = shaped(tmp_path, monkeypatch)
+    if selected is not None:
+        first_answer(made, capsys, selected, expected)
+        return
     ours = inbox_asked(made, SLUG)
     theirs = inbox_asked(made, OTHER)
     launched(made)
@@ -265,6 +319,71 @@ def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision
     answer = answers.record().task.asks[-1].questions[0].answer
     assert answer is not None
     assert answer.words == "Yes"
+
+
+def first_answer(
+    made: Shaped,
+    capsys: pytest.CaptureFixture[str],
+    selected: tuple[str, ...],
+    expected: tuple[str, ...],
+) -> None:
+    """Each choice keeps its proof, even when a different change is his only pick."""
+    text = FIRST
+    alternatives = CHANGES
+    marked = len(expected) == 2
+    if expected == CHANGES and selected == (KEEP,):
+        alternatives = ORDINARY
+        text = text.replace(
+            "an ordinary review, a build after the plan and an interview",
+            "a full review, a stop after the plan and a brainstorm",
+        )
+        for change, ordinary in zip(CHANGES, ORDINARY, strict=True):
+            text = text.replace(change, ordinary)
+    if marked:
+        text = text.replace(KEEP, "Keep both").replace("an ordinary review, ", "")
+        text = "\n".join(
+            line for line in text.splitlines() if "[ ] Careful" not in line
+        )
+    text += "\n" + world.LINE_ASK.split("\n", 1)[1]
+    receipt = inbox_asked(made, SLUG, text, owner_careful=BEFORE if marked else None)
+    launched(made)
+    answers = {
+        f"{receipt.message_id}/q-2": ThreadAnswer(selected=("Yes",), note="Careful.")
+    }
+    if selected:
+        answers[f"{receipt.message_id}/q-1"] = ThreadAnswer(selected=selected)
+    reply = made.inbox.owner_answers(receipt.thread_id, answers, ", ".join(selected))
+    log = (
+        "decisions",
+        "log",
+        SLUG,
+        "--by",
+        "owner",
+        "--reply",
+        reply,
+        "--why",
+        "his reply",
+    )
+    start = len(SETTINGS) - len(expected)
+    questions = SETTINGS
+    if selected == ("Careful",):
+        questions = ("Whether the task is careful?", *SETTINGS[1:])
+    for what, chose, change in zip(
+        questions[start:], expected, alternatives[start:], strict=True
+    ):
+        said = made.run(capsys, *log, "--what", what, "--chose", chose)
+        assert said["ok"], said
+        decision = made.record().task.decisions[-1]
+        assert isinstance(decision, Taken) and decision.proof is not None
+        assert decision.proof.quote == (change if change in selected else selected[0])
+    task = made.record().task
+    assert bool(task.owner_careful) == (marked or "Careful" in expected)
+    assert len(task.decisions) == len(expected)
+    wrong = "Not careful" if marked or "Careful" in expected else "Careful"
+    for invalid in (wrong, "Yes", "careful until its merge"):
+        refused = made.run(capsys, *log, "--what", SETTINGS[0], "--chose", invalid)
+        assert refused.get("refusal", {}).get("code") == "owner-word-reply", refused
+    assert made.record().task.decisions == task.decisions
 
 
 @pytest.mark.parametrize(

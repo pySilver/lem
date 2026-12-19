@@ -43,6 +43,7 @@ class Asked(Frozen, frozen=True, kw_only=True):
     subject: str | None = None
     checked: str | None = None
     proof: OwnerWord | None = None
+    review_digest: str | None = None
 
 
 def server_refusal(slug: str, asked: Asked) -> Refusal | None:

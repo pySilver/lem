@@ -12,7 +12,7 @@ note (`Act.note`), the reply proves the note in place of a pick: a note of his a
 reply's own text, holds it as a sentence, or his bare No picks No (`criteria_note`). Beside the
 proof, the reply gives his own words of what an act should do where the act takes them
 (`words_of`): the note on his Repair, or his answer to Lem's question of what to repair. His
-Repair on an older question of the thread is refused by `reply_older.py`.
+Merge or Repair on an older question of the thread is refused by `reply_older.py`.
 """
 
 from typing import TYPE_CHECKING, TypeGuard
@@ -59,7 +59,7 @@ def read(
     sent = answers(put, messages.get(put.message_id), reply)
     if (
         not sent
-        and act.kind == "repair"
+        and act.kind in {"merge", "repair"}
         and reply_older.elsewhere(put, messages, reply)
     ):
         raise reply_older.older(act, put, reply)

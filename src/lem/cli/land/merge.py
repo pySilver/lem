@@ -44,6 +44,11 @@ def run(call: Call) -> Envelope:
     """Merge the pull request, as asked, with the check of the proof of the owner's word the
     call carries; with `--reply`, against Lem's merge question at the tip it names."""
     folder = place.folder()
+    put, shown = None, None
+    if call.reply is not None and call.tip is not None:
+        put, shown = asked_for.merge_asked(
+            places.workspace(folder).state, call.slug, call.tip
+        )
     asked = Asked(
         by=call.by,
         via=call.via,
@@ -51,11 +56,8 @@ def run(call: Call) -> Envelope:
         standing=call.standing,
         subject=call.message,
         checked=call.checked,
+        review_digest=shown,
     )
-    put = None
-    if call.reply is not None and call.tip is not None:
-        state = places.workspace(folder).state
-        put = asked_for.merge_put(state, call.slug, call.tip)
     hear = owner_word.hear(folder, (call.typed, call.reply), put)
     return merge.run(folder, call.slug, asked, hear=hear)
 

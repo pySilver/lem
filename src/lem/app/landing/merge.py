@@ -21,6 +21,7 @@ from lem.app.landing import (
     merge_lock,
     merge_now,
     merge_word,
+    owner_offer,
     reconcile,
 )
 from lem.app.landing.owner_proof import proven, unheard
@@ -63,7 +64,10 @@ def locked(
         found = merge_now.shown(context, intent)
         if not merge_word.explicit(asked, intent, found):
             return reconcile.written(context, record, found, intent.by)
-    return new_call(context, proven(record, asked, hear), say)
+    checked = proven(record, asked, hear)
+    if checked.proof is not None and checked.proof.source == "reply":
+        owner_offer.check_read(context, checked.proof, checked.review_digest)
+    return new_call(context, checked, say)
 
 
 def new_call(

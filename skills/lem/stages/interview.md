@@ -42,70 +42,39 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    report. Write it word for word into `scout.md` in the task directory, and log its end, `lem
    task span SLUG scout end`. It is the one place where knowledge of the code comes up to you,
    and only as facts for the criteria: you still read no diff and write no code.
-2. **The interview.** **Its first questions: careful, the stop after the plan, a brainstorm
-   first, and a mockup first.** Its first ask opens with three questions, and a fourth, the
-   mockup's, when a person sees the outcome (below), each with Lem's guess as its `Recommended:`
-   line and the guess's option first, before any question on what the thing is; the questions on
-   the thing that are ready go into the same ask, after them, unless the guess is "Brainstorm
-   first" or a mockup (below):
+2. **The interview.** Open the first ask with one choice of settings. Give the guess
+   for each, then offer the other label of each pair as a change. The mockup, when a person
+   sees the result, gets its own block. Ask the questions on the thing that are ready in
+   this same ask, unless the guess is a brainstorm or a mockup first.
 
    ```
-   :::question
-   Careful? Lem's guess: no
+   :::question-multi
+   Keep these settings?
 
-   Careful adds a talk on the plan before any code, and the full review before the merge.
+   Lem proposes an ordinary review, a build after the plan and an interview.
 
-   1. You asked: "the export should show the gift notes".
-   2. The read finds no topic of what must never go wrong.
+   1. You asked for a gift note on the receipt.
+   2. The change adds one field to the receipt.
 
-   - [ ] Not careful — pro: the build starts after the plan, with no talk; cost: the review is only as large as the change needs
-   - [ ] Careful — pro: the plan and the diff get the closest read; cost: the talk and the review add time before the merge (not measured)
+   - [ ] Keep all three — pro: start promptly; cost: no pause
+   - [ ] Careful — pro: a full review; cost: more time for the checks
+   - [ ] Stop after the plan — pro: you read it first; cost: the builder waits
+   - [ ] Brainstorm first — pro: compare designs; cost: a separate session on SEAT (time unmeasured)
 
-   Recommended: Not careful
-
-   Why: the read names no topic of what must never go wrong
-   :::
-
-   :::question
-   Stop after the plan for your read, or build? Lem's guess: build
-
-   The lead writes a plan before any code; this sets whether it waits for you there.
-
-   1. You asked: "the export should show the gift notes".
-   2. Your ask says nothing of a read of the plan first.
-
-   - [ ] Build — pro: the lead builds after the plan, with no stop; cost: you see no plan before the code
-   - [ ] Stop after the plan — pro: you read the committed plan before any code; cost: the build waits for your word
-
-   Recommended: Build
-
-   Why: the request sets no design, and you did not ask for the plan only
-   :::
-
-   :::question
-   Brainstorm first, or the interview? Lem's guess: brainstorm first
-
-   A brainstorm shows the ways to your result before the questions narrow it.
-
-   1. You asked: "the export should show the gift notes".
-   2. It names a result and no way to it.
-
-   - [ ] Brainstorm first — pro: you pick a way among several before the questions; cost: one more session beside this one, on claude/fable:high, for some minutes of talk (a guess, not measured)
-   - [ ] Interview — pro: the questions on the thing start here at once; cost: only the way you typed is looked at
-
-   Recommended: Brainstorm first
-
-   Why: the ask names a result and no way to it
+   Recommended: Keep all three
+   Why: one field changes.
    :::
    ```
 
-   Each block takes the form of a choice on a page (`ask-owner`): its context, a story of his
-   ask in his words and of what makes the guess (the read's topic, his words on the plan, the
-   result and the ways his ask names), a pro and a cost on each option's line, and its `Why:`;
-   `lem ask put` refuses a block that lacks one. Keep the lines short: the samples' blocks count
-   115 to 118 of the 120 words a question holds (2026-12-11).
+   Use exactly these pairs: "Careful" and "Not careful", "Stop after the plan" and "Build",
+   "Brainstorm first" and "Interview". Keep the recommended label "Keep all three". A pick
+   changes that setting even beside Keep. Any pick on this block keeps each other guess. A
+   skip, a note alone or an answer on a different block proves none of them. When
+   `lem task show SLUG` already holds `owner_careful`, say "SLUG is careful by your word."
+   Leave that choice out and use "Keep both" as the option and recommendation. A later
+   decision cannot clear his mark.
 
-   The careful guess is the read's: "Careful", with its topic in the `Why:` line, when the read
+   The careful guess comes from the read: "Careful", with its topic in the `Why:` line, when the read
    named one (`shape.careful` in `lem task show SLUG`), else "Not careful". The stop's guess is
    "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), or when
    the request sets a design: it adds product code that later code will copy, a new data model, a
@@ -116,50 +85,30 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the first ask: else a first use of a library is a guess from his words, and his answer
    corrects it. The rule is his of 2026-12-11; how often it guesses right on real requests is not
    measured. The `Why:` line names what the request sets, or his "plan only", or for "Build" that
-   the request sets no design and did not ask for the plan only. "keep each customer's addresses
-   in a table of their own" gets
+   the request sets no design and did not ask for the plan only.
 
-   ```
-   :::question
-   Stop after the plan for your read, or build? Lem's guess: stop after the plan
+   Log each answer at once, before the next question. Use the same `--reply ID` for the
+   group. Give each effective label in lower case as `--chose`, including a choice he kept.
+   In the example, "Careful" alone gives "careful", "build" and "interview". Lem checks the
+   options that went to him and quotes the label he actually picked. Use no note as a
+   labeled choice. One whole sentence of a note can prove a decision with no label, such
+   as "the split". A page proves no decision. For an answer he types in this session,
+   use `--typed "SENTENCE" --task-session` with one whole sentence he typed. His "yes" here
+   keeps each guess. Keep each choice he changed in the same sentence.
 
-   The lead writes a plan before any code; this sets whether it waits for you there.
-
-   1. You asked: "keep each customer's addresses in a table of their own".
-   2. That table is a new data model.
-
-   - [ ] Stop after the plan — pro: you read the committed plan before any code; cost: the build waits for your word
-   - [ ] Build — pro: the lead builds after the plan, with no stop; cost: you see no plan before the code
-
-   Recommended: Stop after the plan
-
-   Why: the request sets a new data model, a table of addresses
-   :::
-   ```
-
-   One answer of his that keeps the guesses ("yes", "ok", Approve) keeps each; he changes one in
-   the same answer ("careful, and build"). When the record already holds his careful word
-   (`owner_careful` in `lem task show SLUG`: his words in the ask, or his "make it careful" after
-   the first line), ask no careful question: say in one line "SLUG is careful by your word.", and
-   log nothing new for it, since nothing clears his mark. Take his answers as they come, before the
-   next question:
-   - log each, as his, with `--typed "SENTENCE"`, one whole sentence of his answer as he typed it
-     here, the proof of his word (`SKILL.md`, "His word carries its proof"), and `--task-session`:
-     only the session that holds the task proves an answer of the interview, and Lem refuses his
-     words from a session of no task (`owner-word-no-task`). Each log of this step that says "as
-     above" takes it too. For his answer in his
-     Inbox, `--reply ID` in place of `--typed`, and `--chose` the label he picked ("careful", "not
-     careful", "build", "stop after the plan"): a "careful" label is what marks the task, and a
-     note such as "Careful until the merge." would not. A reply proves only his pick or a whole
-     sentence of his note on that answer, and the note's sentence is `--chose` only for a decision
-     that has no label, such as "the split" ("One pull request"). His answer on a page proves no
-     decision: ask him to type it here. His careful is `lem
-     decisions log SLUG --by owner --what "whether the task is careful" --chose "careful until its
-     merge" --why "HIS ANSWER" --typed "SENTENCE" --task-session`, which marks the task careful
-     until its merge (`stages/correct.md`, "His careful word"); "not careful" with `--chose "not
-     careful"`, never a `--chose` that starts with "careful", which would mark it; and the stop
-     with `--what "the stop after the plan" --chose "build"` or `--chose "stop after the plan"`;
-   - then the read again, with the words of the read before (`lem task show SLUG`: the type, its
+   - Log his review when the group asks it, and his stop:
+     ```bash
+     lem decisions log SLUG --by owner --what "whether the task is careful" --chose "careful" --why "his pick" --reply ID
+     lem decisions log SLUG --by owner --what "the stop after the plan" --chose "build" --why "his pick" --reply ID
+     ```
+     The other labels are "not careful" and "stop after the plan". For his typed careful
+     word, use "careful until its merge". Log his brainstorm choice below with the same proof.
+   - After a restart, check `lem decisions list SLUG` first. Use the original group and reply
+     for the choices still missing. A release that cannot prove a kept choice refuses the
+     log with `owner-word-reply`. Say why. If the task must continue there, ask only for
+     those choices as separate questions. On `record-form` or `newer-release`, follow
+     `stages/record.md` before you continue.
+   - Run the read again, with the words of the read before (`lem task show SLUG`: the type, its
      reason, the track, `--then interview`, and its order and the tasks it waited for when it has
      them), `--wait interview`, and: each `--careful` topic of the read before for careful, none
      for "not careful", which takes the read's topics off; `--plan-only` for the stop, `--build`
@@ -168,7 +117,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    His "not careful" is his word on the request only. The lead still reads its plan against the
    topics (`stages/plan.md`, step 2), and the review reads the diff against them: when either finds
    a topic in reach, the task is careful again, and the pull request says his answer and why it
-   became careful. The pull request lists his two answers as his decisions.
+   became careful. The pull request lists his choices.
 
    **The brainstorm question.** A brainstorm is a fresh agent that looks wide at the ask before
    the interview narrows it, shows him the ways to his result, and ends at his pick
@@ -177,12 +126,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    "Interview" when it names the thing to build ("add the column gift_note after notes in
    orders.csv"). The rule is a guess from his words of 2026-12-08, not measured: his answer
    corrects it. The `Why:` line names what in the ask made the guess. The `cost:` of "Brainstorm
-   first" names the `seat` that `lem seat show SLUG brainstorm` prints, which a project may set to
-   another than Fable, and keeps its time labeled as a guess. When he picks "Brainstorm first"
+   first" names the `seat` that `lem seat show SLUG brainstorm` prints in place of SEAT,
+   and keeps its time labeled as a guess. When he picks "Brainstorm first"
    against the guess "Interview", his answers to the questions on the thing in that ask stay in
    `interview-notes.md`, which the brainstorm reads. Log his answer as his, `lem decisions log SLUG
    --by owner --what "brainstorm first, or the interview" --chose "brainstorm first"` or `--chose
-   "interview"`, `--why "HIS ANSWER"`, `--typed "SENTENCE"` and `--task-session` as above, which the pull request lists with the two above. On
+   "interview"`, `--why "his pick"` and `--reply ID` or his typed proof as above. On
    "Interview", the questions on the thing start. On "Brainstorm first", read
    `stages/brainstorm.md` and follow it; the questions on the thing wait for its end. A session
    after his answer finds it in `lem decisions list SLUG`, and on "brainstorm first" reads that
@@ -622,14 +571,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 
 1. Each question of the interview takes your guess, first among its options, logged with `lem
    decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why WHY`, and put no
-   ask. The first two of step 2 are such questions: careful takes the read's guess, logged as
+   ask. For the settings of step 2, careful takes the read's guess, logged as
    `--what "whether the task is careful"` with `--chose "not careful"`, or with `--chose
    "careful: TOPIC"` when the read named one, and the read stays as it is; the stop takes build,
    logged as `--what "the stop after the plan" --chose "build"`, whatever step 2 would guess, also
    for a request that sets a design: it is the one guess such a task does not take, since an
-   autonomous task never stops at its plan (his answer of 2026-12-11). The pull request lists both as decisions of Lem's. The third, the
-   brainstorm, is not asked and logs nothing: a task without him has no brainstorm. Nor is the
-   fourth, the mockup, which logs nothing either: a task without him has no mockup. Then end the
+   autonomous task never stops at its plan (his answer of 2026-12-11). The pull request lists both as decisions of Lem's. Skip the brainstorm and the mockup. Log neither. Then end the
    questions as step 3 says.
 
    **His note on the criteria**, when a reply of his in the criteria's open question carries one

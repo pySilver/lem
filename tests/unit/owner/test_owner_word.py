@@ -662,8 +662,8 @@ def test_criterion_4_his_reply_binds_to_the_question_lem_sent_for_that_tip_round
     state = workspace(tmp_path / "shop").state
     store.write(state, Record(), Record(entries=entries), MOMENT)
     found = {
-        "merge at its tip": asked_for.merge_put(state, SLUG, TIP),
-        "merge at a newer tip": asked_for.merge_put(state, SLUG, NEWER),
+        "merge at its tip": asked_for.merge_asked(state, SLUG, TIP)[0],
+        "merge at a newer tip": asked_for.merge_asked(state, SLUG, NEWER)[0],
         "stop of round 3": asked_for.stop_put(state, SLUG, 3),
         "stop of round 2": asked_for.stop_put(state, SLUG, 2),
         "stop not yet sent": asked_for.stop_put(state, SLUG, 4),

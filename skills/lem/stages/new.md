@@ -33,15 +33,13 @@ copies its line `/lem new PATH`.
    of an open task with other words: add a word, as `lem task open` says when it refuses.
 
    **Where the shape runs.** With the slug, before any other question and before the open of step
-   3, run `lem session place SLUG`. When its `asks` is true, ask its `line` as it is, in the
-   terminal, as the last text of your turn: "Shape SLUG here or in a new session? (here/new)", with
-   the model part when the model of this session is not the seat's. It is a line of this session,
-   not of `ask-owner`: no task exists yet, so nothing of it goes to his Inbox, and `lem session
-   place` itself puts it on the board as a wait of this session, in place of the earlier lines of
-   this pane, until the open takes it off. Read no size of the context and no count of turns for
-   it: every request gets the same line. His answer is `here` or `new` in his words ("here", "new
-   session"); an answer you cannot read as one of the two gets the line again, with no command:
-   the wait stays. When `asks` is false (this session runs in no agterm session, is a task's own
+   3, run `lem session place SLUG`. When he asks for the fast track in his own words ("fast
+   task", "fast track"), add `--fast`. Never infer that request from the size of the change.
+   When `asks` is true, ask its `line` as it is, with any model switch, last in this turn, in
+   the terminal. The command puts it on the board until the open. No task exists for an Inbox
+   question yet. His answer is `here` or `new` in his words. On the fast line he may add
+   `careful`. If you cannot tell the place, repeat the line without another command.
+   When `asks` is false (this session runs in no agterm session, is a task's own
    session, or runs the shape of a task), ask nothing: the task opens in a new session as below. Run no `lem session place` and ask nothing for an open with the key `--auto` (step 3),
    for the night (`stages/night.md`), or for a task that a waiting retro or scan opens on his
    reply in its review's thread (`stages/learn.md`, retro step 9; `stages/scan.md`, step 8): he
@@ -269,6 +267,21 @@ task (`lem task show SLUG`): ask none of them again.
    more than one), never start the task against the order: the order is a read for the one
    question below.
 
+   **His answer to the fast line of the open.** Count it only for his own plain change on
+   the fast track, with no topic in reach, in the very session that took the task on his
+   `here` in step 5 of "Open the task". Before the first `lem task read`, log his answer:
+
+   ```bash
+   lem decisions log SLUG --by owner --what "whether the task is careful" --chose "not careful" --why "his answer to the fast line" --typed "SENTENCE" --task-session
+   lem decisions log SLUG --by owner --what "the track" --chose "fast track" --why "his answer to the fast line" --typed "SENTENCE" --task-session
+   ```
+
+   For "here careful" use `--chose "careful until its merge"` on the first command. Keep
+   `--track small`. Use the same whole sentence he typed for both. On a refusal of the first,
+   say why and skip the second. On `new`, a refused `here` or a different track, his answer
+   sets the place only. Without a proven answer, the fast track asks its line at step 4 of
+   `stages/start.md`. A ticket somebody else wrote still takes its own approval below.
+
    **One question when the read is not clear.** When the words and what you looked at do not settle
    the track, the type, whether it is careful or the order, ask once, in one line with your guess
    first, before the read of step 8: "I read this as a fix for the fast track: one rule in
@@ -297,9 +310,8 @@ task (`lem task show SLUG`): ask none of them again.
    of his answer as he typed it, and step 7 still reads the need. An
    answer that still names no task you can tell holds the task for him, as below. One question at
    most; his answer settles it, and you go on. A clear read asks nothing here: on the standard
-   track its interview asks careful and the stop after the plan first (`stages/interview.md`, step
-   2), and on the fast track its one line comes before its builder starts (`stages/start.md`, step
-   4).
+   track the interview opens with the group of settings (`stages/interview.md`, step 2).
+   The fast track asks only for an answer it lacks (`stages/start.md`, step 4).
 
    In an autonomous task (`autonomous` in `lem task show SLUG`), a night's too, ask nothing: take
    the standard track, and careful in doubt, and log each other guess with `lem decisions log SLUG
@@ -479,8 +491,8 @@ task (`lem task show SLUG`): ask none of them again.
 
    - an investigation: step 1 of `stages/investigate.md`, after the worktree, then its step 2;
    - the fast track: its read and its worktree on the branch TYPE/SLUG, each one command, then
-     `stages/start.md`, step 4, which asks the fast track's one line while the task is still in
-     its shape, moves it to `building` after his answer (its step 3) and starts its builder, and
+     `stages/start.md`, step 4, which checks for his answer before it asks, moves the task
+     to `building` after his answer (its step 3) and starts its builder, and
      step 3 of "The fast track" below; in a session that opened because `here`, that step hands
      the task to a new session after his answer, before the move:
 
@@ -515,13 +527,12 @@ task (`lem task show SLUG`): ask none of them again.
 
 ## The fast track
 
-One criterion, his own sentence made exact, nothing careful and no question open: one builder makes
-it, the landing checks it and one read reviews it, and it waits for nothing but a task that step 7
-puts it after, his answer to its one line before its builder starts (`stages/start.md`, step 4),
-and, for a ticket or an item somebody else wrote, his yes to that criterion, which the same line
-asks. It stays in this session from the request to the merge, with no fresh agent at a phase. A
-shape that runs in the owner's own session (his `here`) is the one exception: that session asks
-the one line, then hands the task to a session of the phase `fast` (`stages/start.md`, step 4),
+One criterion, his own sentence made exact, no topic in reach and no question open. One builder
+makes the change. The landing checks it. It gets one read, or the full review on his careful
+word. Before the builder starts, `stages/start.md`, step 4, takes his answer from the open
+or asks its one line. For a ticket or an item somebody else wrote, the line asks for his yes
+to the criterion too. The task stays in this session from the request to the merge, except
+when the owner chose `here`. Then his session hands the task to a session of the phase `fast`,
 which carries it to the merge. A task that step 7 queues closes this session there, and the
 session that takes it on when the wait ends starts at its builder (`prompts/session.md`, "A queued
 task").

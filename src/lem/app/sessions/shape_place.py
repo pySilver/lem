@@ -1,4 +1,4 @@
-"""`lem session place SLUG`: whether `/lem new` asks the owner where the shape runs, and the one
+"""`lem session place SLUG [--fast]`: whether `/lem new` asks where the shape runs, and the one
 line it asks, before `lem task open`. No line comes for a caller that runs in no session of
 agterm, for a task's own session (`LEM_TASK`), or for the session that carries a task that has
 not ended (`log.carrier`): the owner's session during its here shape, until the close that lets
@@ -33,6 +33,7 @@ type Talked = tuple[str | None, str | None]
 # A bracketed suffix of a model's name, such as the `[1m]` of `opus[1m]`.
 SUFFIX = re.compile(r"\[[^\]]*\]$")
 ASKED = "Shape {slug} here or in a new session?{models} (here/new)"
+FAST = "{slug}: fast track, ordinary review. Reply here or new; add careful to change it.{models}"
 MODELS = (
     " Your session runs {talk}, the seat is {seat}:"
     " switch with /model first, or type new."
@@ -51,7 +52,9 @@ class Placed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     recorded: bool = False
 
 
-def place(here: Here, slug: str, environ: Mapping[str, str]) -> Placed:
+def place(
+    here: Here, slug: str, environ: Mapping[str, str], *, fast: bool = False
+) -> Placed:
     """Whether the owner is asked where the shape of the task `slug` runs, and the line."""
     places.task_folder(here.where.state, slug)
     if not here.caller or own_task(environ) or carried(here, here.caller):
@@ -59,7 +62,9 @@ def place(here: Here, slug: str, environ: Mapping[str, str]) -> Placed:
     seat = seating.seat_of("session", here.where.checkout, here.home).model
     talk, unread = talk_model(environ)
     switch = differs(talk, seat)
-    line = ASKED.format(slug=slug, models=models_of(talk, seat, switch=switch))
+    line = (FAST if fast else ASKED).format(
+        slug=slug, models=models_of(talk, seat, switch=switch)
+    )
     return Placed(
         asks=True,
         line=line,

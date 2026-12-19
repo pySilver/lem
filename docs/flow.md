@@ -11,14 +11,19 @@ Say “hand off” for a fresh session at any time.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
-    <img src="assets/flow-light.svg" width="378" alt="On the fast track, Lem asks “Go?” Answer “y” or “careful” for one builder, or “n” for the standard track. The standard track includes an interview if needed, acceptance criteria, a plan and a build. Both tracks end with checks, a review and a pull request.">
+    <img src="assets/flow-light.svg" width="378" alt="The fast track starts with “here” when you ask for it, or with your answer to “Go?”. One builder makes the change. The standard track includes an interview if needed, acceptance criteria, a plan and a build. Both tracks end with checks, a review and a pull request.">
   </picture>
 </p>
 
 ## The fast track
 
 One simple change, such as a typo or a rename, can take the fast track if no questions remain.
-Unless the task is [autonomous](when-lem-needs-you.md#an-autonomous-task), Lem asks once before the builder starts.
+If you ask for the fast track, Lem asks about the session and the review in one line.
+Answer **here** to start in this session. Add **careful** for the full review and your own merge.
+
+If you choose **new**, the new session asks “Go?” before the builder starts.
+Lem also asks “Go?” when it selects the fast track for you.
+[Autonomous tasks](when-lem-needs-you.md#an-autonomous-task) skip this question.
 
 - **y** starts the builder.
 - **n** takes you to the standard track.
@@ -34,8 +39,10 @@ If the builder finds that the change needs more work, Lem switches to the standa
 In the interview, Lem asks what to build, who needs it and what load it must take. A complete ticket can skip
 the interview. Say “interview me” if you want one.
 
-The interview starts with three choices, and a fourth when a person sees the result.
-Lem gives its guess for each. You can accept them all with “yes” or change one in your reply.
+The first Inbox question shows Lem’s choices for the review, the plan and the interview.
+Select **Keep all three** or select only the changes you want.
+If you already chose the full review, **Keep both** accepts the other two choices.
+The mockup has its own question when a person sees the result.
 
 - Does the change need the [full review](#careful)?
 - Do you want to [read the plan](when-lem-needs-you.md#a-plan-to-read) before the build?
