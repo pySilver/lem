@@ -73,7 +73,8 @@ and approval that is lost, so that the pull request says so.
   rest as it is.
 - **It does not parse** (the file ends in its middle): give the whole record as `record` in
   `repair.json`, with no `changes`, written from what the session could read, with the old body's
-  slug, release and revision, and with no approval of the criteria. Take the criteria's text from the plan on the task's branch, in the
+  slug, form (`schema`), release and revision, and with no approval of the criteria. A record of
+  another form is refused with `repair-other`, and one with no `schema` is of form 1. Take the criteria's text from the plan on the task's branch, in the
   plans folder of the settings (`[paths] plans`), the file whose name holds the slug: `git -C
   WORKTREE show HEAD:PATH`, a read that commits nothing and rewrites nothing (`lem task plan-file`
   reads the record, and refuses until the repair). Copy the size, criteria, cases, charts and load, without the plan's test lines, to `criteria.md` in the
