@@ -15,6 +15,8 @@ Install Codex.
 brew install --cask codex
 ```
 
+Sign in with `codex login`. `lem doctor` shows the install and the sign-in in two rows.
+
 For the merge agent or an expert, you need only the program.
 For other jobs, follow the steps in the table.
 

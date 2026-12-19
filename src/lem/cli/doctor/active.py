@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from lem.cli.doctor import (
     claude_seats,
     codex,
+    codex_login,
     codex_mailbox,
     codex_plugin,
     codex_rule,
@@ -158,6 +159,16 @@ def codex_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
         )
 
 
+def codex_login_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
+    """Codex's login at the need of its seats; the part of `main`, recommended, while no job
+    sits on Codex."""
+    need = needs.need(CODEX)
+    if need is None:
+        yield part
+    else:
+        yield (codex_login.NAME, need, partial(codex_login.login_rows, need=need))
+
+
 def mailbox_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
     """The Codex side of the mailbox recipe, for a Codex seat that gets pane mail; the part of
     `main`, with no row, while none does."""
@@ -174,7 +185,12 @@ def mailbox_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
 
 # The parts of the agents themselves, each as the seats need it.
 AGENT_PARTS: Mapping[str, AgentParts] = MappingProxyType(
-    {CLAUDE: claude_parts, CODEX: codex_parts, codex_mailbox.NAME: mailbox_parts}
+    {
+        CLAUDE: claude_parts,
+        CODEX: codex_parts,
+        codex_login.NAME: codex_login_parts,
+        codex_mailbox.NAME: mailbox_parts,
+    }
 )
 
 # The parts of the task's session, on Claude Code (True) or on Codex (False).

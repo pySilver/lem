@@ -50,6 +50,7 @@ still need.
 ### Recommended
 
 - [Codex](https://github.com/openai/codex) for a second model family.
+  Sign in with `codex login`. If Codex is not signed in, `/lem init` sets Claude as the reviewer.
 - [Plannotator Inbox on your tailnet](https://plannotator.ai/inbox/) for
   [replies from your phone](phone.md#answer-from-the-inbox).
 - [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui)

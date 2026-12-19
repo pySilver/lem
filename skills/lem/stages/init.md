@@ -50,6 +50,14 @@ link, and what it writes and where (a program, a skill's folder, a hook in an ag
 as the recipe says, and offer the owner one word: `install`. Install nothing without that word.
 A recipe whose rows are all found is not named and not changed: no update of what is there.
 
+**Codex's sign-in.** The `codex login` row says whether Codex is signed in, apart from the `codex`
+row of its program. Step 1 found no usable Codex when the `codex` row is not found, or when the
+`codex login` row has `signed_in` false: a confirmed missing login. Then this onboarding writes
+no Codex seat (the `--codex no` of steps 2 and 4). A `codex login` row with no `signed_in` is a
+status the check could not read, which proves nothing: count Codex as found. A login proves no
+access to a model, so say nothing more of it than the row says. A missing login is no offer of
+the page: the word of step 6 says it.
+
 On `install`, read each recipe at its link and follow its steps, one recipe after the other. A
 write that your agent refuses you (the harness file says which) ends that recipe: give the owner
 its remaining commands, each on one line, and go on to the next. Then run `lem doctor` again and
@@ -107,9 +115,10 @@ When step 1 shows `settings of Lem 0.3`, use `branch.base` from `.lem/settings.t
 set, then from `.lem/project.toml`, then the base in `examined.md`. In the main checkout, create
 `chore/lem-onboarding` from that base if the branch does not exist. Switch to the onboarding
 branch. Record the keys `.lem/settings.toml` already holds, if the file is there. Run
-`lem init --codex yes`, or `lem init --codex no` if step 1 found no Codex. The old base is a
-default. If the command refuses `no-base`, use the base from `examined.md` in the command of
-step 4. If the command still refuses, stop and give its fix.
+`lem init --codex yes`, or `lem init --codex no` if step 1 found no usable Codex. The old base
+is a default. The command writes a Codex or Claude seat only where neither file names one: a seat
+the owner set in either file stays as he wrote it. If the command refuses `no-base`, use the base
+from `examined.md` in the command of step 4. If the command still refuses, stop and give its fix.
 
 Keep `migration` from the result for the hand-over. `imported` names the settings that came
 from `.lem/project.toml`, `kept` names the keys with a current choice, and `dropped` names the
@@ -217,9 +226,9 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   repository on GitHub whose issues are on and hold no issue, the page says so in one line, and
   that `[tracker]` with `kind = "github"` in `.lem/settings.toml` connects them later;
 - the seats, each whole, as `agent/model:effort`: the command writes them, with `--codex no` when
-  step 1 found no Codex. The reviewer is Codex when step 1 found it, since two model families
-  disagree more usefully than one family twice and a reviewer on another provider's quota does not
-  spend the builders'; otherwise a second Claude. Keep the three lines as written;
+  step 1 found no usable Codex. The reviewer is Codex when step 1 found it, since two model
+  families disagree more usefully than one family twice and a reviewer on another provider's quota
+  does not spend the builders'; otherwise a second Claude. Keep the three lines as written;
 
 Lem assumes that Claude Code and Codex run in auto mode: a builder works in the background, and a
 permission prompt stops it until someone answers. Lem never writes `.claude/settings.json` or any
@@ -368,9 +377,15 @@ questions turn by turn and wonder which one holds. The three models a task runs 
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
 the experts, the newest Fable of Anthropic through Claude Code and the newest Astra of OpenAI
 through Codex (`seats.experts`; "change experts SEAT SEAT"), with a word when the machine check
-found no Codex: then one expert answers alone and its pick settles a decision the experts take,
-green with a line that one lab settled it unless `branch.one_lab` is `owner`, and the panel's
-second family does not answer. And the plugin's file: "the file installs nothing by itself;
+found no usable Codex: then one expert answers alone and its pick settles a decision the experts
+take, green with a line that one lab settled it unless `branch.one_lab` is `owner`, and the
+panel's second family does not answer. When Codex is installed and its `codex login` row says it
+is not signed in, that word says so: Lem wrote Claude in the reviewer's seat and one Claude expert
+because Codex is not signed in. Name the line that signs it in, `codex login`, and how to switch
+Codex on after it: "change reviewer SEAT" and "change experts SEAT SEAT" with the Codex seats that
+`lem init --codex yes` writes, or later the same two keys under `[seats]` of `.lem/settings.toml`.
+A seat the owner set himself that names Codex stays: say that it needs `codex login` before its
+first task. And the plugin's file: "the file installs nothing by itself;
 each person who clones this repository installs Lem once in their own clone, unless they have it
 for every repository already" (`.claude/settings.json`, in the commit; "change plugin mine"
 takes it out of the commit and leaves it untracked), or the line that names the file as his to
