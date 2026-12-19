@@ -12,8 +12,11 @@ Size: full, because the change reaches two careful topics: who merges, as the de
    3. She runs `lem settings show`.
    4. Lem stops with its message that a settings file cannot be read (code `settings-toml`). The message names the link and the missing file, and says to restore the file or remove the link.
    5. A task of hers that waits for its merge does not merge: the merge reads her files again and stops the same way.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_load.py::test_a_file_that_does_not_read_is_refused_by_name_and_never_read_as_no_file` in `tests/unit/settings/test_load.py`
 2. `lem settings show` stops the same way for each of your own settings files: `.lem/settings.local.toml` (your choices for this repository), `~/.config/lem/settings.toml` (your choices for all your repositories) and `~/.config/lem/machine.toml` (the facts about this computer). A link whose file is there keeps working as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_load.py::test_a_file_that_does_not_read_is_refused_by_name_and_never_read_as_no_file` in `tests/unit/settings/test_load.py`
 3. When you have no settings file of your own, and no link in its place, Lem uses the project's `.lem/settings.toml` as it does today: with no `.lem/settings.local.toml`, no `~/.config/lem/settings.toml`, and `branch.land = "agent"` in the project's file, `lem settings show` gives `agent` from the project's file.
+   - no test: the change keeps this behavior; `test_with_no_file_every_value_is_lems_default` and `test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent[team-agent]` in `tests/unit/settings/test_load.py` hold it.
 
 ## Rules and their places
 
