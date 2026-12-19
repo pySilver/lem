@@ -1,8 +1,8 @@
 """Whether a page stands through a rebase (`model/landing/page_stands.py`,
 `docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`, criteria 1 and 3): after a clean
 rebase the rule finds the page of the tip proposed before standing; after a conflict, another
-tree or a commit of the change gone into the base, the rule gives the cause, and an agent makes a
-new page and picture for the new tip, as today."""
+tree or a commit of the change gone into the base, the rule gives the cause, an agent makes a new
+page for the new tip, and Lem takes its picture."""
 
 import pytest
 
