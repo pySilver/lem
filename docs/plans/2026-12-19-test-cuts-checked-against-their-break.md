@@ -97,9 +97,12 @@ Only when task 1's measurement gives criterion 2:
   - `skills/lem/prompts/review.md`, step 7 ("The bar and the proof"): the review reads the trial of
     each removed test as it reads a `caught by` line today, and replays a break whose kept test is
     said to fail.
-  - `skills/lem/prompts/landing-findings.md`, step 1 (lines 32-39): a removal the review did not
-    hold is kept only after the same trial, else the test comes back (question 10). The copy is
-    allowed there already (`skills/lem/prompts/landing.md`, line 4).
+  - `skills/lem/prompts/landing-findings.md`, step 1 (lines 32-39): each removed test the review
+    did not hold comes back, with no trial and no copy, in place of today's keep with a better
+    reason (decision 14, by the experts: `skills/lem/prompts/landing.md` lines 4-5 allow a landing
+    builder the copy only for rule 2's break before a new test, and criterion 4 keeps that file word
+    for word). Its lines 30-31 stay the one way to contest a finding the repair finds wrong: it says
+    why, with the tester's recorded trial, and makes no new copy.
   - `src/lem/model/landing/bar.py:Group.shown`, `src/lem/app/landing/pr_removed_tests.py:line_of`
     and `src/lem/app/landing/pr_checks.py:reasoned` (decision 13): a file's line in the pull
     request names each removed test whose entry the review does not hold, or whose reason names a
@@ -240,7 +243,7 @@ The list, as the reviewer gave it:
    Settled by the two, not checked by the review.
 10. Where a rejected removal gets fixed. Design choice. The plan: `landing-findings.md` step 1
     keeps a removal only after the trial. The reviewer: `skills/lem/prompts/landing.md:4-5`
-    allows the copy only for rule 2's break before a new test. The ladder takes it.
+    allows the copy only for rule 2's break before a new test. The ladder took C (each removed test the review did not hold comes back, no trial in the repair): the gate ruled A out, the personas split, the dialectic found B against criterion 4, and both experts picked C: decision 14.
 11. How one file's line carries each result. Design choice. The plan: `Group.shown` shows a
     rejected entry first, no code changes. The reviewer: in PR 345 two rejected entries of
     `test_open.py` come before the missing record (`review-1.json:9745-9767`), so its reason is
