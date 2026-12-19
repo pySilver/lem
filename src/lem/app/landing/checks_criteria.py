@@ -185,14 +185,13 @@ def red(
     now: Moment,
     gate: checks_gate.Gate | None = None,
 ) -> Red:
-    """Run the criteria check and write it on the task's record. A run with no test needs no
-    worktree and takes no place; one with tests runs under the task's check lock, and only the
-    gate of `lem criteria red` gives it a place and a time limit (`checks_red_run.placed`). What
-    each test printed is written after the worktrees go, just before the record, so a stopped
-    run writes none."""
+    """Run the criteria check under the task's check lock, which first removes what a dead run
+    left, and write it on the task's record. A run with no test makes no worktree and takes no
+    place; only the gate of `lem criteria red` gives one with tests a place and a time limit
+    (`checks_red_run.placed`). What each test printed is written after the worktrees go, just
+    before the record, so a stopped run writes none."""
     slug = record.task.slug
     run = prepared(workspace, record)
-    made = run.red(now, (), ())
     if run.tests:
         try:
             heard = tested(workspace, run, slug, gate)
@@ -200,6 +199,9 @@ def red(
             raise held(workspace, slug, failure) from None
         heard.write(run.folder)
         made = run.red(now, heard.tests, heard.setups)
+    else:
+        with checks_red_places.ready(workspace, slug):
+            made = run.red(now, (), ())
     tasks.applied(
         workspace.state,
         slug,
