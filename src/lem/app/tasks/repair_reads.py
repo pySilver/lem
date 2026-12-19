@@ -1,8 +1,8 @@
 """What `lem task repair` reads and checks under the task's lock, before it writes anything: the
 old body, which must not read; what its start shows of its form, release and revision, which
-this Lem must be able to write and the repair's file must name; and the repaired record, which
-must read as a record of this release with the old body's task, release, revision and form.
-Each refusal writes nothing."""
+this Lem must be able to write and whose release and revision the repair's file must name; and
+the repaired record, which must read as a record of this release with the old body's task,
+release, revision and form. Each refusal writes nothing."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
