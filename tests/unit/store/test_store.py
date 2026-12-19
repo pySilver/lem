@@ -5,13 +5,16 @@ hold of the task lock (C077); a second create of one slug is refused (C078); a f
 the old bytes, and a folder with only a lock and a temporary file is no task (C079); an artifact
 keeps its first bytes (C080); a corrupt record is refused as `record-unread` for its task and stops
 a read of every task (C081); a record that would not read back is never written (C082); a record of
-a newer release or another form is refused for writes (C083).
+a newer release or of a form this release does not write, 0 or one above `forms.NEWEST`, is
+refused for writes (C083); a write gives a record the form that a key with a value needs, keeps a
+form it may write, and never lowers it, so that a release before refuses the record.
 
 Each row runs on a state folder in the case's own temporary folder, with no thread and no wait:
 `flock` refuses a second open of the lock file in the same thread, which is how the spies of C077
 see the lock held.
 """
 
+import json
 import re
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,7 +26,8 @@ from fakes.records import MOMENT, noted, record
 from lem.kernel import files, locks
 from lem.kernel.errors import Fault, Refusal
 from lem.records.landing.record import Landing
-from lem.store import tasks
+from lem.records.questions import Answer, OtherNotes, Question
+from lem.store import forms, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -216,18 +220,109 @@ def row_c082_a_naive_time_is_a_fault_and_no_record_is_written(state: Path) -> No
     assert tasks.every(state) == ()
 
 
-def row_c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes(
+def of_form(state: Path, schema: int) -> str:
+    """Export-notes, building, at revision 1, whose file names the form `schema`; its text."""
+    tasks.create(state, record(SLUG, status="building"))
+    body = record_path(state).read_text()
+    body = body.replace('"schema": 1,', f'"schema": {schema},', 1)
+    record_path(state).write_text(body)
+    return body
+
+
+def form_of(state: Path, slug: str = SLUG) -> int:
+    """The form the record file of `slug` names."""
+    return json.loads(record_path(state, slug).read_bytes())["schema"]
+
+
+def refused_form(state: Path, schema: int) -> None:
+    """A record of the form `schema` is refused by `update` and `applied`, and keeps its text."""
+    body = of_form(state, schema)
+
+    with pytest.raises(Refusal) as by_update:
+        tasks.update(state, SLUG, noted("lost"), 1)
+    with pytest.raises(Refusal) as by_applied:
+        tasks.applied(state, SLUG, noted("lost"))
+
+    assert (by_update.value.code, by_applied.value.code) == (
+        "record-form",
+        "record-form",
+    )
+    assert record_path(state).read_text() == body
+
+
+def row_c083_a_record_of_form_0_is_refused_for_writes_and_keeps_its_bytes(
     state: Path,
 ) -> None:
-    tasks.create(state, record(SLUG, status="building"))
-    body = record_path(state).read_text().replace('"schema": 1,', '"schema": 2,', 1)
-    record_path(state).write_text(body)
+    refused_form(state, 0)
 
-    with pytest.raises(Refusal) as refused:
-        tasks.update(state, SLUG, noted("lost"), 1)
 
-    assert refused.value.code == "record-form"
-    assert record_path(state).read_text() == body
+def row_c083_a_record_of_a_form_above_the_newest_is_refused_for_writes_and_keeps_its_bytes(
+    state: Path,
+) -> None:
+    refused_form(state, forms.NEWEST + 1)
+
+
+def row_c083_no_key_of_the_table_needs_a_form_above_the_newest(state: Path) -> None:
+    above = {path: form for path, form in forms.NEEDS.items() if form > forms.NEWEST}
+    assert above == {}
+
+
+def row_c4_update_applied_and_update_held_write_a_record_of_form_2_and_keep_it(
+    state: Path,
+) -> None:
+    of_form(state, 2)
+    folder = folder_of(state)
+
+    tasks.update(state, SLUG, noted("by update"), 1)
+    tasks.applied(state, SLUG, noted("by applied"))
+    with locks.held(folder / tasks.LOCK):
+        tasks.update_held(folder, tasks.read(state, SLUG), noted("by update_held"))
+
+    written = tasks.read(state, SLUG)
+    lines = [getattr(entry, "line", None) for entry in written.journal]
+    assert lines[-3:] == ["by update", "by applied", "by update_held"]
+    assert (written.revision, form_of(state)) == (4, 2)
+
+
+def row_c4_create_writes_the_form_that_a_key_with_a_value_needs(state: Path) -> None:
+    made = record(SLUG, status="building")
+    tasks.create(state, replace(made, landing=Landing(review_limited=MOMENT)))
+    tasks.create(state, record(OTHER, status="building"))
+
+    assert (form_of(state), form_of(state, OTHER)) == (2, 1)
+
+
+def answered(notes: OtherNotes | None) -> Callable[[Record], Record]:
+    """A change that gives the record's one question an answer No with `notes`."""
+
+    def change(before: Record) -> Record:
+        answer = Answer(
+            option="No", label="No", source="session", at=MOMENT, other_notes=notes
+        )
+        question = replace(before.task.questions[0], answer=answer)
+        return replace(before, task=replace(before.task, questions=(question,)))
+
+    return change
+
+
+def row_c4_an_empty_other_notes_raises_the_form_and_no_write_lowers_it(
+    state: Path,
+) -> None:
+    asked = Question(
+        id="q-1",
+        topic="plan",
+        question="Is the plan right?",
+        options=("Yes", "No"),
+        asked=MOMENT,
+    )
+    tasks.create(state, record(SLUG, status="building", questions=(asked,)))
+    assert form_of(state) == 1
+
+    tasks.update(state, SLUG, answered(OtherNotes()), 1)
+    raised = form_of(state)
+    tasks.update(state, SLUG, answered(None), 2)
+
+    assert (raised, form_of(state)) == (2, 2)
 
 
 def row_c083_a_record_of_a_newer_release_is_refused_for_writes_and_keeps_its_bytes(
@@ -264,7 +359,14 @@ ROWS: tuple[Callable[[Path, pytest.MonkeyPatch], None], ...] = (
     plain(row_c081_a_corrupt_record_is_refused_as_unread_and_every_refuses),
     plain(row_c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes),
     plain(row_c082_a_naive_time_is_a_fault_and_no_record_is_written),
-    plain(row_c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes),
+    plain(row_c083_a_record_of_form_0_is_refused_for_writes_and_keeps_its_bytes),
+    plain(
+        row_c083_a_record_of_a_form_above_the_newest_is_refused_for_writes_and_keeps_its_bytes
+    ),
+    plain(row_c083_no_key_of_the_table_needs_a_form_above_the_newest),
+    plain(row_c4_update_applied_and_update_held_write_a_record_of_form_2_and_keep_it),
+    plain(row_c4_create_writes_the_form_that_a_key_with_a_value_needs),
+    plain(row_c4_an_empty_other_notes_raises_the_form_and_no_write_lowers_it),
     plain(
         row_c083_a_record_of_a_newer_release_is_refused_for_writes_and_keeps_its_bytes
     ),

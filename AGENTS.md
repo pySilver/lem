@@ -78,6 +78,12 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   of the release before and writes one that the release before still reads: a new key goes beside
   the old one, and no key the old reader reads is renamed or removed; the next release may drop
   it. Its test reads a record of the old form, and finds each old key in one the new code writes.
+  The release before also writes, and drops each key it does not know. A new key of a task's
+  record that it must not drop goes into `NEEDS` of `src/lem/store/forms.py`, at a form above the
+  highest form the newest release writes, with `NEWEST` beside it at least that form and never
+  lower: the first write that gives the key a value raises the record's form, and that release
+  then refuses to write the record (`record-form`). A key it may drop goes, with its reason, into the list beside
+  `READ_NOW` in `tests/unit/store/test_release_pair.py`.
 - **A new ruling of the owner is one bullet of `docs/rulings/rulings.md`**, under the heading of
   its group: the rule in one sentence, in bold; only where the sentence alone could mislead, at most
   three lines more, with his words in quotes only where they are the rule or its limit; his day in

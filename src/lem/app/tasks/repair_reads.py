@@ -1,8 +1,8 @@
 """What `lem task repair` reads and checks under the task's lock, before it writes anything: the
 old body, which must not read; what its start shows of its form, release and revision, which
-this Lem must be able to write and the repair's file must name; and the repaired record, which
-must read as a record of this release with the old body's task, release and revision. Each
-refusal writes nothing."""
+this Lem must be able to write and whose release and revision the repair's file must name; and
+the repaired record, which must read as a record of this release with the old body's task,
+release, revision and form. Each refusal writes nothing."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -68,26 +68,28 @@ def shown_of(path: Path, body: bytes, asked: Asked) -> unread.Identity:
     refusal = forms.refusal(slug, shown.schema, shown.release, release.running())
     if refusal is not None:
         raise refusal
-    same(slug, shown, (asked.task, asked.release, asked.revision))
+    same(slug, shown, (asked.task, asked.release, asked.revision, shown.schema))
     return shown
 
 
-def same(slug: str, shown: unread.Identity, named: tuple[str, str, int]) -> None:
-    """Refuse a task, release and revision `named` that are not the old body's."""
-    if named == (slug, shown.release, shown.revision):
+def same(slug: str, shown: unread.Identity, named: tuple[str, str, int, int]) -> None:
+    """Refuse a task, release, revision and form `named` that are not the old body's: a repair
+    that lowers the form would let the release before write the record and drop its keys."""
+    if named == (slug, shown.release, shown.revision, shown.schema):
         return
     raise Refusal(
         OTHER,
-        f"the repair names {named[0]} of Lem {named[1]} at revision {named[2]}, and the old "
-        f"body is {slug} of Lem {shown.release} at revision {shown.revision}; nothing is "
-        "written",
-        "name the task, the release and the revision of the old body, and keep them",
+        f"the repair names {named[0]} of Lem {named[1]} at revision {named[2]} of form "
+        f"{named[3]}, and the old body is {slug} of Lem {shown.release} at revision "
+        f"{shown.revision} of form {shown.schema}; nothing is written",
+        "name the task, the release and the revision of the old body, and keep them and its "
+        "form",
     )
 
 
 def checked(path: Path, body: bytes, shown: unread.Identity) -> Record:
     """The repaired record as the read of `path` gives it; refused when it does not read as a
-    record of this release, or names another task, release or revision."""
+    record of this release, or names another task, release, revision or form."""
     slug = path.parent.name
     try:
         record = msgspec.json.decode(body, type=Record)
@@ -97,7 +99,9 @@ def checked(path: Path, body: bytes, shown: unread.Identity) -> Record:
             f"the repaired record of {slug} does not read: {error}; nothing is written",
             "change each value this Lem does not read, and run the repair again",
         ) from error
-    same(slug, shown, (record.task.slug, record.release, record.revision))
+    same(
+        slug, shown, (record.task.slug, record.release, record.revision, record.schema)
+    )
     return task_file.read(path, body)
 
 
