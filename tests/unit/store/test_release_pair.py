@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from lem.records.record import Record
-from lem.store import guard, tasks
+from lem.store import forms, guard, tasks
 from unit.store.before import BEFORE
 from unit.store.release_shape import shape
 
@@ -47,6 +47,10 @@ RECORDS = Path(__file__).resolve().parent / "records"
 # Each tag or literal value this release reads and writes only from the next release: its key
 # path, its atom as `release_shape.py` writes it, and the line of the change that reads it.
 READ_NOW: tuple[tuple[str, str, str], ...] = ()
+# Each key path new since `BEFORE` that the release before may drop, with the reason: a write of
+# that release loses it with no refusal, since `store/forms.py:NEEDS` does not name it. An entry
+# covers the paths under it, and one whose path the snapshot holds covers nothing.
+MAY_DROP: tuple[tuple[str, str], ...] = ()
 # A key path of a JSON value: its keys and its indexes.
 type KeyPath = tuple[str | int, ...]
 
@@ -213,11 +217,52 @@ def row_c085_each_tag_read_now_is_new_since_before_and_read_now(tmp_path: Path) 
     assert stale == []
 
 
+def covers(entry: str, path: str) -> bool:
+    """Whether the key path `entry` is `path` or holds it: a key, an item or a member under it."""
+    return path == entry or path.startswith(
+        (f"{entry}.", f"{entry}[", f"{entry}<", f"{entry}{{")
+    )
+
+
+def outermost(paths: list[str]) -> list[str]:
+    """Each of `paths` that no other of them holds."""
+    return [
+        path
+        for path in paths
+        if not any(one != path and covers(one, path) for one in paths)
+    ]
+
+
+def may_drop(held: Shape) -> tuple[str, ...]:
+    """Each path of `MAY_DROP` that the shape `held` does not hold: only those cover a path."""
+    return tuple(path for path, _ in MAY_DROP if path not in held)
+
+
+def row_c5_each_key_new_since_before_is_in_the_table_or_may_drop(
+    tmp_path: Path,
+) -> None:
+    before = snapshot()
+    named = (*forms.NEEDS, *may_drop(before))
+    open_paths = [
+        path
+        for path in shape(Record)
+        if path not in before and not any(covers(one, path) for one in named)
+    ]
+    unsorted = [
+        f"{path}: new since {BEFORE}; name it in src/lem/store/forms.py if the release "
+        "before must not lose it, or in tests/unit/store/test_release_pair.py with the "
+        "reason if it may"
+        for path in outermost(open_paths)
+    ]
+    assert unsorted == []
+
+
 ROWS: tuple[Callable[[Path], None], ...] = (
     row_c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path,
     row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_still_decodes,
     row_c085_the_record_types_keep_each_key_tag_and_default_of_before,
     row_c085_each_tag_read_now_is_new_since_before_and_read_now,
+    row_c5_each_key_new_since_before_is_in_the_table_or_may_drop,
 )
 
 

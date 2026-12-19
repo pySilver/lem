@@ -9,7 +9,8 @@ Its write either refuses with `record-form` and leaves the record's bytes as the
 each key path with its value: today the tag refuses; once the newest tag knows the form and each
 key, it keeps them, and the row stays green. The record is `records/before-rich.json` with a value
 at each key path that `records/before-shape.json` does not hold, or at two of them alone (a
-replay of PR 309), or at none, which the tag writes as before.
+replay of PR 309), or at none, which the tag writes as before. Each key new since the tag, and not
+in `MAY_DROP`, needs a form of `forms.NEEDS` above the highest form the tag writes.
 """
 
 import json
@@ -26,7 +27,7 @@ from lem.records.record import Record
 from lem.store import forms, places, tasks
 from unit.store.before_tree import newest, tree
 from unit.store.release_shape import shape
-from unit.store.test_release_pair import at, leaves
+from unit.store.test_release_pair import at, covers, leaves, may_drop, outermost
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -84,20 +85,24 @@ else:
     code = None
 print(json.dumps({"read": read.task.slug, "listed": listed, "refused": code}))
 """
-# The child: the highest form the tag writes, `forms.NEWEST` where it has it, else `SCHEMA`.
+# The child: the highest form the tag writes, `forms.NEWEST` where it has it, else `SCHEMA`, and
+# the shape of the tag's `Record` by this checkout's `release_shape.py`, as `move_before.py` takes
+# it.
 FORM_CHILD = """
+import json
 import sys
 from pathlib import Path
 
-src = sys.argv[1]
-sys.path.insert(0, src)
+src, here = sys.argv[1:]
+sys.path[0:0] = [src, here]
 import lem
-from lem.records.record import SCHEMA
+from lem.records.record import SCHEMA, Record
 from lem.store import forms
+from release_shape import shape
 
 if not Path(lem.__file__).resolve().is_relative_to(Path(src).resolve()):
     raise SystemExit(f"the child read lem from {lem.__file__}, not from the tag's {src}")
-print(getattr(forms, "NEWEST", SCHEMA))
+print(json.dumps({"form": getattr(forms, "NEWEST", SCHEMA), "shape": shape(Record)}))
 """
 
 
@@ -108,12 +113,17 @@ def newest_src(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def new_paths() -> tuple[str, ...]:
-    """Each key path of the current `Record` that `BEFORE`'s snapshot does not hold, and whose
-    key holds no other such path."""
+    """Each key path of the current `Record` that `BEFORE`'s snapshot does not hold, nor
+    `MAY_DROP`, and whose key holds no other such path."""
     before = cast(
         "Shape", json.loads((RECORDS / "before-shape.json").read_bytes())["shape"]
     )
-    fresh = [path for path in shape(Record) if path not in before]
+    dropped = may_drop(before)
+    fresh = [
+        path
+        for path in shape(Record)
+        if path not in before and not any(covers(one, path) for one in dropped)
+    ]
     return tuple(
         path
         for path in fresh
@@ -269,16 +279,44 @@ def row_c3_a_record_with_no_new_key_moves_to_building_on_the_newest_tag(
     assert tasks.read(state, SLUG).task.status == "building"
 
 
-def row_the_newest_form_is_not_below_the_newest_tags(tmp_path: Path, src: Path) -> None:
+def of_tag(src: Path) -> tuple[int, Shape]:
+    """The highest form the tag whose `src` is `src` writes, and the shape of its `Record`."""
     ran = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", FORM_CHILD, str(src)],
+        [sys.executable, "-I", "-B", "-c", FORM_CHILD, str(src), str(RECORDS.parent)],
         capture_output=True,
         text=True,
         check=False,
         timeout=120,
     )
     assert ran.returncode == 0, ran.stderr
-    assert int(ran.stdout) <= forms.NEWEST
+    said = json.loads(ran.stdout)
+    return int(said["form"]), cast("Shape", said["shape"])
+
+
+def row_the_newest_form_is_not_below_the_newest_tags(tmp_path: Path, src: Path) -> None:
+    form, _ = of_tag(src)
+    assert form <= forms.NEWEST
+
+
+def row_c5_each_key_new_since_the_newest_tag_needs_a_form_above_the_tags(
+    tmp_path: Path, src: Path
+) -> None:
+    written_up_to, held = of_tag(src)
+    dropped = may_drop(held)
+    cheap: list[str] = []
+    for path in outermost([path for path in shape(Record) if path not in held]):
+        if any(covers(one, path) for one in dropped):
+            continue
+        priced = (form for entry, form in forms.NEEDS.items() if covers(entry, path))
+        form = max(priced, default=None)
+        if form is None or form <= written_up_to:
+            cheap.append(
+                f"{path}: new since {newest()}, which writes the forms up to "
+                f"{written_up_to}, and its form in src/lem/store/forms.py is {form}; "
+                "give it a form above, or name it in tests/unit/store/test_release_pair.py "
+                "with the reason if that release may lose it"
+            )
+    assert cheap == []
 
 
 ROWS: tuple[Callable[[Path, Path], None], ...] = (
@@ -286,6 +324,7 @@ ROWS: tuple[Callable[[Path, Path], None], ...] = (
     row_c1_a_record_with_only_the_digest_and_the_evidence_is_refused_or_kept,
     row_c3_a_record_with_no_new_key_moves_to_building_on_the_newest_tag,
     row_the_newest_form_is_not_below_the_newest_tags,
+    row_c5_each_key_new_since_the_newest_tag_needs_a_form_above_the_tags,
 )
 
 
