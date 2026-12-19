@@ -63,16 +63,25 @@ def read(
         and reply_older.elsewhere(put, messages, reply)
     ):
         raise reply_older.older(act, put, reply)
-    if not sent:
-        raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
     return word_of(act, put, said, sent), sent, thread
 
 
 def word_of(
     act: Act, put: Put, said: ThreadMessage, sent: tuple[ThreadAnswer, ...]
 ) -> OwnerWord:
-    """His quote and its message. For his No to the criteria the message is his own
-    words on that question and in the reply that sent the answer."""
+    """His quote and its message, only for an answer sent after Lem put the act to him.
+    For his No to the criteria the message is his own words on that question and in the
+    reply that sent the answer."""
+    if said.created_at <= act.since:
+        raise refused(
+            act,
+            f"the owner's reply {said.id} came at {shown(said.created_at)}, before Lem put "
+            f"{act.what} to him at {shown(act.since)}",
+        )
+    if not sent:
+        raise refused(
+            act, f"{said.id} sends no answer of the owner's to Lem's question"
+        )
     if act.note is None:
         picked = choice(act, said.id, sent)
         message = said.body.strip() or picked
@@ -112,8 +121,7 @@ def picks(answer: ThreadAnswer, wanted: str) -> bool:
 
 
 def his_reply(act: Act, reply: str, said: ThreadMessage | None) -> ThreadMessage:
-    """The message `said` of the thread of Lem's question, when it is the owner's own and came
-    after Lem put the act to him."""
+    """The message `said` of the thread of Lem's question, when it is the owner's own."""
     if said is None:
         raise refused(
             act,
@@ -122,12 +130,6 @@ def his_reply(act: Act, reply: str, said: ThreadMessage | None) -> ThreadMessage
         )
     if said.author.kind != "person":
         raise refused(act, f"{reply} is an agent's message, not the owner's reply")
-    if said.created_at <= act.since:
-        raise refused(
-            act,
-            f"the owner's reply {reply} came at {shown(said.created_at)}, before Lem put "
-            f"{act.what} to him at {shown(act.since)}",
-        )
     return said
 
 
