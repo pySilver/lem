@@ -31,6 +31,25 @@ The search: `FileNotFoundError`, `is_symlink`, `readlink` and `read_bytes` in `s
 
 1. **`files.read` refuses a path that is a link to a missing target.** In `src/lem/settings/files.py`, `read` keeps "none" for a path that is not there and is no link. A `FileNotFoundError` on a path that `is_symlink()` raises `Refusal` with the code `settings-toml` (`TOML`), a `why` that names the file and the missing file at the end of its chain of links (`lem.kernel.files.link_target`, which follows every link of a chain with `os.path.realpath`; `path.readlink()` gives only the first link, which may still be there), and a fix that says to restore the target or remove the link. Its docstring says the new rule. Serves criteria 1, 2 and 3. Files: `src/lem/settings/files.py`, and the test file the tester names. Tests first: a red test of the refusal tells the builder exactly which refusal to make.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml` (this machine's choice, not a stand-in), status line "GPT 6.3 Astra high". Another family than the defender.
+- Defender: Claude Code, status line "Opus 5.5 high".
+
+The say-back agreed with the approved criteria and with the code (`files.read`, `settings/landing.landing_of`, `merge_now.decided`), so there is no question 1. Six turns, five questions, all settled; turns in `talk-turns.md` of the task directory.
+
+2. **A broken home link stops `lem serve door off`.** Settled by a repair (commit 92d10fcf5): a decision accepts the stop, as a home file that is not TOML stops it today, and `edit.loaded_with` joins the places. It held once on the clause "loads all four files"; refuted with `settings/reading.py` `read` (lines 123-124): outside a workspace the load reads the home and the machine file only, and the home file is still read, so the stop holds in or outside a workspace. Settled by the two, not checked by the review.
+3. **Task 1 named the first link of a chain, not the missing file.** Settled by a repair (commit 92d10fcf5): task 1 uses `lem.kernel.files.link_target`, which follows the whole chain; the reviewer's simulated chain gave the last file. Reviewer: closed, at the cause. Settled by the two, not checked by the review.
+4. **`lem settings set KEY default` on the broken link restores nothing.** Settled by a repair (commit 92d10fcf5): the decision on `set` names the case, one answer with the file read as empty, and no guard, priced there. It held once on the claim that the next merge reads the file again, which does not cover `--machine`; refuted with `settings/places.py` (the `branch` row): `[branch]` is not valid in the machine file, so a merge that does not read it loses no choice of who merges; the merge's own read is of the local and home files (`places.OWN`), as criterion 1 limits it. Settled by the two, not checked by the review.
+5. **The places missed the doctor's direct reads.** Settled by a repair (commit 92d10fcf5): `cli/doctor/old_settings.parked_in` and `start_rows` join the places, with `cli/doctor/rows.guarded` turning the refusal into a row. Settled by the two, not checked by the review.
+6. **The corrections switch was said to read through the hook's reader.** Settled by a repair (commit 92d10fcf5): it reads through `load.machine_of`, and `says_yes` turns the refusal into "off"; the Jev row of `lem doctor` does use the hook's reader. Settled by the two, not checked by the review.
+
+No repair added a mechanism, no addition was refused, and no question was raised after the first turn.
+
+What changed in the plan: task 1 names the missing file through `lem.kernel.files.link_target` (question 3); "Rules and their places" gains the doctor's two reads and `edit.loaded_with` (questions 2 and 5); "Decisions of the plan" gains the door-off decision and the `default` case of `set` (questions 2 and 4); "What this plan does not verify" names the switch's reader (question 6).
+
 ## Decisions of the plan
 
 - **The fix is made where the file is read, `files.read`, so it covers the machine file too.** The ask names the home file and the local file. The same function reads all three files of the developer's, and a broken link to the machine file loses its settings with no word in the same way. One rule in one place is cheaper than a rule for two of three files.
