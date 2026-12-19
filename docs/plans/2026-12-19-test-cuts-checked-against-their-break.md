@@ -205,44 +205,56 @@ Only when task 1's measurement gives criterion 2:
 ## The measurement
 
 Task 1's table, with each source, is `measurement.md` in the task directory
-(`.lem/state/tasks/test-cuts-checked-against-their-break/measurement.md`, `## The table`). Two
-arms for each case on the seat `claude/opus:high`, one sample each. Time is seconds of wall clock
-from the arm's spawn to its end (`python3 -I cuts/arm-times.py` in the task directory). No arm
-has a token number: `lem seat run` starts a seat with `--no-session-persistence`
-(`src/lem/adapters/seat_command.py:115-116`), so no transcript holds its `usage`. R is a repair
-round and O a time the owner stepped in, from the real run's record; the check's R and O are a
-projection.
+(`.lem/state/tasks/test-cuts-checked-against-their-break/measurement.md`, `## The table`). Two runs
+of two arms for each case, Opus at high effort: run 1 on the seat `claude/opus:high` through `lem
+seat run`, run 2 as `lem-tester` subagents of the lead's session (decision 16), each arm in a fresh
+folder with no result of run 1. A cell is "decision; seconds"; R is a repair round and O a time
+the owner stepped in, from the real run's record, and the check's R and O are a projection. Time:
+run 1 is the wall clock of the arm's job (`python3 -I cuts/arm-times.py` in the task directory),
+run 2 the end notification's `duration_ms` (`cuts2/arms-log.md`). Tokens, run 2 only: the sum of
+`usage` over the arm's transcript, each API message once (`python3 -I cuts2/tokens.py`); run 1's
+seats kept no transcript (`src/lem/adapters/seat_command.py:115-116`).
 
-| # | Case (PR) | The review | Today: decision, s, caught | Today R, O | Check: decision, s, caught | Check R, O (projection) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `test_pick.py`, two parts (206) | not held | stays, 103, yes | 1, 1 | stays, 370, yes | 1, 1 |
-| 2 | `test_harness.py`, plugin folder (345) | not held | stays, 104, yes | 1, 0 | stays, 228, yes | 1, 0 |
-| 3 | `test_open.py`, missing record (345) | not held | stays, 125, yes | 1, 0 | stays, 329, yes | 1, 0 |
-| 4 | `test_stop_list.py`, same second (345) | not held | stays, 104, yes | 1, 1 | stays, 575, yes | 1, 1 |
-| 5 | `test_explainer_read_by_release.py`, a weakened case (420) | not held | stands with a line, 165, no | 1, 0 | stands with a line, 430, names the lost input | 1, 0 |
-| 6 | `test_set.py`, two writers (345) | held; the arms show it wrong | stays, 211, yes (apart) | 0, 0 | stays, 273, yes (apart) | 0, 0 |
-| 7 | `test_corrections.py`, outside the waiting folder (345) | held | stands, 207 | 0, 0 | lowered bar, 230, false alarm | 0, 0 |
-| 8 | `test_corrections.py`, team file gone (345) | held | stands, 147 | 0, 0 | stays, 232, false alarm | 0, 0 |
-| 9 | `test_page_stands.py`, clean rebase (440) | held | stands, 61 | 0, 0 | stands, 231 | 0, 0 |
-| 10 | `test_later_run_read.py`, later passing run (442) | held | stands, 149 | 0, 0 | stands, 352 | 0, 0 |
-| 11 | `test_later_run_read.py`, release before (442) | held | stands, 128 | 0, 0 | lowered bar, 372, false alarm | 0, 0 |
-| 12 | `test_later_run_read.py`, skipped read (442) | held | stands, 190 | 0, 0 | stays, 351, false alarm | 0, 0 |
+| # | Case (PR) | The review | Today, run 1 | Today, run 2 | Today tokens | Check, run 1 | Check, run 2 | Check tokens | R, O |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `test_pick.py`, two parts (206) | not held | stays; 103 | stays; 157 | 1,505,352 | stays; 370 | stays; 487 | 3,688,192 | 1, 1 |
+| 2 | `test_harness.py`, plugin folder (345) | not held | stays; 104 | stays; 255 | 1,453,493 | stays; 228 | stays; 341 | 2,273,693 | 1, 0 |
+| 3 | `test_open.py`, missing record (345) | not held | stays; 125 | stays; 148 | 1,275,679 | stays; 329 | stays; 495 | 3,482,789 | 1, 0 |
+| 4 | `test_stop_list.py`, same second (345) | not held | stays; 104 | stays; 249 | 2,219,900 | stays; 575 | stays; 668 | 4,112,340 | 1, 1 |
+| 5 | `test_explainer_read_by_release.py`, a weakened case (420) | not held | stands with a line; 165 | stands with a line; 184 | 1,012,187 | stands with a line naming the lost input; 430 | lowered bar naming it; 422 | 1,859,694 | 1, 0 |
+| 6 | `test_set.py`, two writers (345) | held; the arms show it wrong | stays; 211 | stays; 223 | 1,129,027 | stays; 273 | stays; 507 | 1,989,658 | 0, 0 |
+| 7 | `test_corrections.py`, outside the waiting folder (345) | held | stands; 207 | stands; 225 | 976,551 | lowered bar (false alarm); 230 | lowered bar (false alarm); 331 | 1,456,347 | 0, 0 |
+| 8 | `test_corrections.py`, team file gone (345) | held | stands; 147 | stands; 152 | 903,471 | stays (false alarm); 232 | stays (false alarm); 377 | 1,862,143 | 0, 0 |
+| 9 | `test_page_stands.py`, clean rebase (440) | held | stands; 61 | stands; 67 | 568,121 | stands; 231 | stands; 412 | 1,815,700 | 0, 0 |
+| 10 | `test_later_run_read.py`, later passing run (442) | held | stands; 149 | stands; 144 | 1,112,854 | stands; 352 | stands; 501 | 2,948,152 | 0, 0 |
+| 11 | `test_later_run_read.py`, release before (442) | held | stands; 128 | stands; 187 | 1,412,851 | lowered bar (false alarm); 372 | stands; 516 | 2,627,349 | 0, 0 |
+| 12 | `test_later_run_read.py`, skipped read (442) | held | stands; 190 | stands; 135 | 957,360 | stays (false alarm); 351 | stays (false alarm); 472 | 2,648,336 | 0, 0 |
 
-- Wrong removals in the rule's reach (rows 1 to 4): today's arm caught 4, the check's arm 4, the
-  check's arm alone 0. Row 6, held by the review, was caught by both arms and is counted apart.
-- False alarms on the 6 held removals whose hold stands (rows 7 to 12): today's arm 0, the
-  check's arm 4.
-- Time: today 1,694 s in sum, median 137.5 s; the check 3,973 s in sum, median 340 s.
-- Rounds and interventions: the projection takes away none of today's 4 rounds and 2
-  interventions of rows 1 to 4.
+R and O are the same for today and the check in each row: the projection takes nothing away.
 
-Verdict: no check: of 4 wrong removals in the rule's reach, today's arm caught 4 and the check's
-arm 4, so the gain is 0; the check's arm raised 4 false alarms on 6 held removals, today's arm 0,
-and took 3,973 s against 1,694 s.
+- Wrong removals in the rule's reach (rows 1 to 4), 8 trials of each arm: today's arm caught 8, the
+  check's arm 8, the check's arm alone 0. Row 6, held by the review, was caught in all 4 trials
+  and is counted apart.
+- False alarms in 12 trials of the 6 held removals (rows 7 to 12): today's arm 0, the check's arm
+  7 (4 in run 1, 3 in run 2).
+- Time inside the rule (the 11 rows without PR 420): run 1, today 1,529 s (median 128 s), the check
+  3,543 s (median 329 s); run 2, today 1,942.7 s (median 157.2 s), the check 5,108.2 s (median
+  487.2 s). All 12 rows: run 1 1,694 s against 3,973 s; run 2 2,127.0 s against 5,530.4 s.
+- Tokens, run 2, inside the rule: today 13,514,659 (median 1,129,027), the check 28,904,699 (median
+  2,627,349); all 12 rows 14,526,846 against 30,764,393.
+- Rounds and interventions of rows 1 to 4: 2 distinct repair rounds (PR 206's, and PR 345's one
+  round shared by rows 2, 3 and 4) and 2 interventions (the owner's merges of PR 206 and PR 345);
+  the projection takes away none of them.
 
-What the numbers do not show: one sample of each arm on one model, so no rate; an arm judges one
-test with its whole attention, while the cut of PR 345 removed 1,205 tests in one task; no token
-number.
+Verdict: no check: over both runs, of 4 wrong removals in the rule's reach (8 trials of each arm),
+today's arm caught 8 and the check's arm 8, so the gain is 0; the check's arm raised 7 false alarms
+in 12 trials of the 6 held removals, today's arm 0; inside the rule the check took 8,651 s against
+3,472 s over both runs, and 28,904,699 tokens against 13,514,659 in run 2.
+
+What the numbers do not show: two samples of each arm on one model, so no rate; run 2's arms were
+subagents, not seats, and ran 24 at once, so each time holds the wait of the others; the token sum
+counts each call's context again (cache reads over 92%); an arm judges one test with its whole
+attention, while the cut of PR 345 removed 1,205 tests in one task.
 
 ## Plan talk
 
