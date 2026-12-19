@@ -66,8 +66,8 @@ Size: full, because the server and both apps save an item, in three parts.
 4. An item saved on the iOS app shows on the Android app: item 17 shows on both.
 ```
 
-- A part's heading is `### SLUG: WHAT IT DOES (NEED)`. The slug follows step 2 of "The request"
-  (`stages/request.md`) and is free: no task has it. The words before the mark are the part's ask.
+- A part's heading is `### SLUG: WHAT IT DOES (NEED)`. The slug follows step 2 of "Open the task"
+  (`stages/new.md`) and is free: no task has it. The words before the mark are the part's ask.
 - Each heading you write ends in its need: `(after SLUG)` for the part whose result it needs,
   `(after SLUG-A, SLUG-B)` for two, and `(independent)` for none. A part waits only for the parts
   its mark names, until each lands in `feature/NAME`; a part with `(independent)` starts at the
