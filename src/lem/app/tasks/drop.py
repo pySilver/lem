@@ -101,11 +101,11 @@ def checked(record: Record) -> None:
 def locked(
     where: places.Workspace,
     record: Record,
-    line: Said,
+    said: Said,
     given: Ports | None,
     now: Moment,
 ) -> table.Moved:
-    """Drop a task that the caller read under its step lock, with the line of `line` and the
+    """Drop a task that the caller read under its step lock, with the line of `said` and the
     owner's answer it carries, in one write."""
     checked(record)
     merged_refusal(given, where, record)
@@ -116,7 +116,7 @@ def locked(
         slug,
         lambda before: move_state.noted(
             holds.moved(
-                kept(before, line), status=DROPPED, line=line_of(line), now=now
+                kept(before, said), status=DROPPED, line=line_of(said), now=now
             ),
             worktree,
         ),
