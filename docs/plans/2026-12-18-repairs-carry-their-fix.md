@@ -48,9 +48,9 @@ Size: full, because the change adds a part to the merge agent's review and to th
    2. Nothing is proposed, and the merge agent is not called: one builder fixes the 14 references, the checks run, and round 3 reads the fix.
    3. Round 3 leaves no must-fix: the task is proposed, and a fresh merge agent reads it.
    4. Round 3 leaves a must-fix: that is the third round in a row with a must-fix, and the review's stop asks the owner (criterion 2).
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_repair_round.py` in `tests/unit/landing/test_owner_repair_round.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_repair_round.py::test_round_two_s_must_fix_gets_round_three_unless_out_of_scope_then_his_repair_stops[inside-what-he-approved]` in `tests/unit/landing/test_owner_repair_round.py`
 8. If round 2 finds a must-fix whose fix would change what the owner approved, bring a new risk that needs his consent (one that the approved criteria and the plan's careful reasons do not cover), or take a step that cannot be undone (such as a push to another branch or a deleted branch), Lem runs no round 3: it opens the pull request marked not green, and the merge agent calls the owner with that reason.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_repair_round.py` in `tests/unit/landing/test_owner_repair_round.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_repair_round.py::test_round_two_s_must_fix_gets_round_three_unless_out_of_scope_then_his_repair_stops[out-of-scope]` in `tests/unit/landing/test_owner_repair_round.py`
 9. Lem still stops and asks the owner after three review rounds in a row that each leave a must-fix, also when the task starts its landing over, and the request still goes on as not reviewed after two review attempts in a row that get no answer; the step that starts the next round and the pull request's verdict read these limits from one place in the code.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_repair_round.py` in `tests/unit/landing/test_owner_repair_round.py`
 10. The builder that fixes a review's findings is not told that the next review round is the last one.
