@@ -1,7 +1,8 @@
 """The review on the tab Checks and review (`board_task.checks_tab` on `main`), which the
 overview folds (`checks/glance.py`): each round with who answered, who was silent and why, the
 profiles it ran and left out and the commit it read; then the proposal, green with what green
-means or not green with how many reasons."""
+means, or not green with how many reasons or with the short read of changed output that its own
+commits owe."""
 
 from typing import TYPE_CHECKING
 
@@ -9,7 +10,8 @@ from lem.board.inputs.clock import stamp
 from lem.board.inputs.names import plural
 from lem.board.inputs.parts import Row
 from lem.board.views import rounds
-from lem.model.landing import green
+from lem.board.views.words import capital
+from lem.model.landing import green, review_owed
 
 if TYPE_CHECKING:
     from lem.board.views.world import World
@@ -69,11 +71,21 @@ def rows(world: World, landing: Landing) -> tuple[Row, ...]:
 
 def proposal(world: World, record: Record) -> Row | None:
     """The proposal as a row: green with what green means, or not green with how many reasons,
-    which the overview shows in view (`checks/glance.py`)."""
+    which the overview shows in view (`checks/glance.py`), or with the short read of changed
+    output that its own commits owe (`review_owed.seen`)."""
     proposed = record.landing.proposed if record.landing else None
     if proposed is None:
         return None
     time = stamp(proposed.at, world.clock.now, world.clock.zone)
+    if review_owed.seen(record):
+        return Row(
+            id="proposed",
+            look="you",
+            icon="triangle-exclamation",
+            head="Proposed: not green",
+            subs=(capital(review_owed.REASON),),
+            time=time,
+        )
     if proposed.green:
         return Row(
             id="proposed",

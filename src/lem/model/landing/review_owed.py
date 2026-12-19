@@ -4,7 +4,8 @@ board's panel and the wait of its merge.
 
 The landing asks the one rule of when the read is due, with the world (`owed`:
 `review.renewal`, by changed output, `review.changed`). The board reads no git, and so no
-world: it asks the record alone (`seen`), as `record_step.py` reads the rows of `phases`. A green
+world: it asks the record alone (`seen`, and `shows_green` for a view that says green or not
+green), as `record_step.py` reads the rows of `phases`. A green
 proposal stands in for a review that left its tip nothing else open, and the review the
 proposal stood on for the one the read binds. A clean rebase, whose run is on another tip, and a
 failed run are no part of it.
@@ -46,6 +47,12 @@ def seen(record: Record) -> bool:
     if stood is None or review_cover.later_held(landing):
         return False
     return green_proof.unbound(red, stood)
+
+
+def shows_green(record: Record) -> bool:
+    """Whether the board shows the proposal on record green: it said green, and its own
+    commits owe no read (`seen`)."""
+    return green_of(record) is not None and not seen(record)
 
 
 def stood_on(landing: Landing, proposed: Proposed) -> Reviewed | None:

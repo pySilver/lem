@@ -9,6 +9,7 @@ from lem.board.inputs.names import pull_link
 from lem.board.inputs.task.head import Fact
 from lem.board.views import sessions
 from lem.board.views.panel.common import closed, pull_of, stamp
+from lem.model.landing import review_owed
 from lem.model.owner import turns
 
 if TYPE_CHECKING:
@@ -39,7 +40,8 @@ def branch_fact(seen: Seen) -> Fact | None:
 
 
 def pull_fact(seen: Seen) -> Fact | None:
-    """The pull request as a link, with green or not green under it."""
+    """The pull request as a link, with green or not green under it; not green while its own
+    commits owe the short read of changed output (`review_owed.shows_green`)."""
     record = seen.record
     pull = pull_of(record)
     if pull is None:
@@ -47,7 +49,7 @@ def pull_fact(seen: Seen) -> Fact | None:
     proposed = record.landing.proposed if record.landing else None
     word = None
     if proposed is not None:
-        word = "green" if proposed.green else "not green"
+        word = "green" if review_owed.shows_green(record) else "not green"
     return Fact(
         key="pr", term="Pull request", link=pull_link(pull, whole=True), sub=word
     )

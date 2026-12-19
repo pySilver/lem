@@ -1,13 +1,14 @@
 """The facts under a row's verb on Waits for you (`board_pages.wait_article` on `main`): a
 breaker's what and why, the line of the owner's wait when the verb does not say it, and a
-merge's marks and its reasons, or what green means."""
+merge's marks and its reasons, or what green means, or the short read of changed output that
+its own commits owe (`review_owed.seen`)."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.inputs import names
 from lem.board.inputs.parts import Chip
 from lem.board.views import hovers, reasons, words
-from lem.model.landing import green
+from lem.model.landing import green, review_owed
 from lem.records.decisions import Breaker
 from lem.records.holds import OwnerHold
 from lem.records.landing.record import Landing
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     from lem.board.inputs.waits import Reasons
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Row
+    from lem.records.record import Record
 
 GREEN = f"{green.MEANS}."
 
@@ -64,22 +66,26 @@ def breaker_facts(seen: Seen) -> Facts:
 
 def merge_facts(world: World, seen: Seen) -> Facts:
     """A merge's marks (green or not, the pull request) and its reasons, or what green
-    means."""
-    landing = seen.record.landing or Landing()
-    proposed = landing.proposed
-    marks = marks_of(landing)
-    if proposed is not None and proposed.green:
+    means, or the short read of changed output that its own commits owe."""
+    record = seen.record
+    marks = marks_of(record)
+    if review_owed.seen(record):
+        return Facts(marks=marks, sub=words.capital(review_owed.REASON))
+    if review_owed.shows_green(record):
         return Facts(marks=marks, sub=GREEN)
-    slug = seen.record.task.slug
-    shown = reasons.reasons(seen.record, f"wr-{slug}", "waits", world.viewer.base)
+    slug = record.task.slug
+    shown = reasons.reasons(record, f"wr-{slug}", "waits", world.viewer.base)
     return Facts(marks=marks, reasons=shown)
 
 
-def marks_of(landing: Landing) -> tuple[Chip, ...]:
-    """A merge's marks: green or not green, and the pull request."""
+def marks_of(record: Record) -> tuple[Chip, ...]:
+    """A merge's marks: green or not green (`review_owed.shows_green`), and the pull
+    request."""
+    landing = record.landing or Landing()
     proposed, pull = landing.proposed, landing.pull
+    green = review_owed.shows_green(record)
     found = (
-        verdict_chip(green=proposed.green) if proposed else None,
+        verdict_chip(green=green) if proposed else None,
         names.pull_chip(pull, whole=True) if pull else None,
     )
     return tuple(chip for chip in found if chip is not None)
