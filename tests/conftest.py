@@ -301,7 +301,10 @@ def reason(report: pytest.TestReport) -> str:
 
 
 class Lines:
-    """Count the collected cases, give each one result line, and add them up at the end."""
+    """Count the collected cases, give each one result line, and add them up at the end.
+    Each line of a case (its result, its problems, its details) prints in the order of the
+    collection, whatever order the workers end the cases in, so two runs with the same
+    results print the same text."""
 
     def __init__(
         self, rootdir: Path, *, counts_file: Path | None = None, part: bool = False
@@ -312,6 +315,13 @@ class Lines:
         self.counts_file = counts_file
         self.part = part
         self.names: dict[str, str] = {}
+        # The collected cases in their order, each one's place in it, and how many cases from
+        # the first have printed their result lines.
+        self.order: tuple[str, ...] = ()
+        self.places: dict[str, int] = {}
+        self.printed = 0
+        # The result lines of each case that ended and whose place has not printed yet.
+        self.waiting: dict[str, list[str]] = {}
         self.collections: list[tuple[str, ...]] = []
         self.results: set[str] = set()
         self.reports: dict[str, list[pytest.TestReport]] = {}
@@ -321,8 +331,12 @@ class Lines:
         self.deselected = 0
         # The files (or folders) whose collection failed: their cases are in no count.
         self.uncollected: set[str] = set()
+        # The problems and details of the collection and of the run as a whole, then those of
+        # each case by its node id.
         self.problems: list[str] = []
         self.diagnostics: list[str] = []
+        self.case_problems: dict[str, list[str]] = {}
+        self.details: dict[str, list[str]] = {}
 
     def pytest_deselected(self, items: list[pytest.Item]) -> None:
         self.deselected += len(items)
@@ -354,6 +368,8 @@ class Lines:
                 self.problems.append(f"duplicate case: {name}")
             self.names[nodeid] = name
             names.add(name)
+        self.order = tuple(self.names)
+        self.places = {nodeid: at for at, nodeid in enumerate(self.order)}
 
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         self.collected([item.nodeid for item in session.items])
@@ -384,13 +400,38 @@ class Lines:
         self.results.add(report.nodeid)
         self.counts["FAIL"] += 1
         self.failures.append(report.nodeid)
-        print(f"FAIL {name}: {reason(report)}", flush=True)
+        self.ended(report.nodeid, f"FAIL {name}: {reason(report)}")
+
+    def ended(self, nodeid: str, *lines: str) -> None:
+        """Hold the lines of the case `nodeid`, then print each case that is next in the order
+        of the collection. A later line of a case whose place printed already prints at once:
+        a worker that died after the case's end gives it a second line."""
+        if self.places.get(nodeid, len(self.places)) < self.printed:
+            for line in lines:
+                print(line, flush=True)
+            return
+        self.waiting.setdefault(nodeid, []).extend(lines)
+        while (
+            self.printed < len(self.order) and self.order[self.printed] in self.waiting
+        ):
+            for line in self.waiting.pop(self.order[self.printed]):
+                print(line, flush=True)
+            self.printed += 1
+
+    def in_order(self, by_case: dict[str, list[str]]) -> list[str]:
+        """The lines of `by_case`, those of the collected cases in the order of the collection,
+        then those of a node id the collection does not hold, sorted by it."""
+        known = [nodeid for nodeid in self.names if nodeid in by_case]
+        stray = sorted(by_case.keys() - self.names.keys())
+        return [line for nodeid in (*known, *stray) for line in by_case[nodeid]]
 
     def pytest_runtest_logfinish(self, nodeid: str) -> None:
         name = self.names.get(nodeid)
         reports = self.reports.pop(nodeid, [])
         if name is None or nodeid in self.results:
-            self.problems.append(f"unexpected or repeated result: {nodeid}")
+            self.case_problems.setdefault(nodeid, []).append(
+                f"unexpected or repeated result: {nodeid}"
+            )
             return
 
         phases = [
@@ -402,7 +443,11 @@ class Lines:
             else ["setup", "teardown"]
         )
         if [report.when for report in phases] != expected:
-            self.problems.append(f"incomplete or repeated reports: {name}")
+            self.case_problems.setdefault(nodeid, []).append(
+                f"incomplete or repeated reports: {name}"
+            )
+            # The case ended with no result line: the cases after it need not wait for it.
+            self.ended(nodeid)
             return
 
         self.results.add(nodeid)
@@ -420,30 +465,30 @@ class Lines:
             self.counts["FAIL"] += 1
             self.failures.append(nodeid)
             why = MARKED_TO_FAIL if marked else reason(bad[0])
-            print(f"FAIL {name}: {why}", flush=True)
+            line = f"FAIL {name}: {why}"
         elif skips:
             self.counts["SKIP"] += 1
-            print(f"SKIP {name}: {reason(skips[0])}", flush=True)
+            line = f"SKIP {name}: {reason(skips[0])}"
         else:
             self.counts["ok"] += 1
-            print(f"ok   {name}", flush=True)
+            line = f"ok   {name}"
 
         sections = dict.fromkeys(
             section for report in reports for section in report.sections
         )
-        if not (bad or sections):
-            return
-
-        self.diagnostics.append(f"== {name}")
-        for report in bad:
-            title = (
-                report.head_line
-                if isinstance(report, pytest.SubtestReport)
-                else report.when
-            )
-            if report.longreprtext:
-                self.diagnostics.append(f"{title}\n{report.longreprtext}")
-        self.diagnostics.extend(f"{label}\n{content}" for label, content in sections)
+        if bad or sections:
+            details = self.details.setdefault(nodeid, [])
+            details.append(f"== {name}")
+            for report in bad:
+                title = (
+                    report.head_line
+                    if isinstance(report, pytest.SubtestReport)
+                    else report.when
+                )
+                if report.longreprtext:
+                    details.append(f"{title}\n{report.longreprtext}")
+            details.extend(f"{label}\n{content}" for label, content in sections)
+        self.ended(nodeid, line)
 
     def add_up(self) -> str:
         """The run's last line; a problem too when passed and skipped miss the collected."""
@@ -494,13 +539,19 @@ class Lines:
 
     @pytest.hookimpl(trylast=True)
     def pytest_sessionfinish(self, session: pytest.Session) -> None:
+        for line in self.in_order(self.waiting):
+            print(line, flush=True)
+        self.problems.extend(self.in_order(self.case_problems))
         if self.deselected:
             self.problems.append(f"the run deselected {self.deselected} cases")
-        for nodeid in sorted(self.names.keys() - self.results):
-            self.problems.append(f"no result: {self.names[nodeid]}")
+        self.problems.extend(
+            f"no result: {name}"
+            for nodeid, name in self.names.items()
+            if nodeid not in self.results
+        )
         total = self.add_up()
 
-        for detail in [*self.problems, *self.diagnostics]:
+        for detail in [*self.problems, *self.diagnostics, *self.in_order(self.details)]:
             if detail:
                 print(indent(detail, "  "), flush=True)
         if self.counts_file is not None:
