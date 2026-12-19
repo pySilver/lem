@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock, names
 from lem.board.inputs.tasks import Progress, TaskCard
 from lem.board.views import chips, hovers, newest, owed, telling, words
+from lem.model.landing import review_owed
 from lem.model.owner import turns
 
 if TYPE_CHECKING:
@@ -100,7 +101,10 @@ def running_task(seen: Seen) -> int | None:
 
 
 def not_green(seen: Seen) -> str | None:
-    """`not green` for a task whose proposal is not green, the hover of its line."""
-    landing = seen.record.landing
-    proposed = landing.proposed if landing else None
+    """`not green` for a task whose proposal is not green, the hover of its line; with the
+    reason while its own commits owe the short read of changed output."""
+    record = seen.record
+    if review_owed.seen(record):
+        return f"not green: {review_owed.REASON}"
+    proposed = record.landing.proposed if record.landing else None
     return "not green" if proposed and not proposed.green else None

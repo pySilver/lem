@@ -17,7 +17,7 @@ from lem.board.inputs import clock
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
 from lem.board.views.glance import short, word_of
-from lem.model.landing import checks_result, green
+from lem.model.landing import checks_result, green, review_owed
 from lem.model.owner.limit_record import EVERY_MINUTES
 from lem.model.owner.stalled import QUIET_SECONDS
 
@@ -229,11 +229,14 @@ def review(record: Record) -> Chip | None:
 
 
 def verdict(record: Record) -> Chip | None:
-    """Green or not green, with what green means or the reasons."""
+    """Green or not green, with what green means or the reasons; not green with its reason
+    while its own commits owe the short read of changed output (`review_owed.seen`)."""
     landing: Landing | None = record.landing
     proposed = landing.proposed if landing else None
     if proposed is None:
         return None
+    if review_owed.seen(record):
+        return Chip(label="not green", icon=ALERT, look="you", title=review_owed.REASON)
     if proposed.green:
         return Chip(label="green", icon="check", look="ok", title=GREEN)
     title = "\n".join(proposed.reasons)

@@ -17,7 +17,12 @@ from lem.board.views import rounds
 from lem.board.views.checks import commands, reviews
 from lem.board.views.glance import short, word_of
 from lem.board.views.reasons import reasons
-from lem.model.landing import checks_result, merge_approval, reconcile_queue
+from lem.model.landing import (
+    checks_result,
+    merge_approval,
+    reconcile_queue,
+    review_owed,
+)
 from lem.model.owner import merging
 from lem.records.landing.record import Landing
 
@@ -233,10 +238,14 @@ def must_fix(record: Record) -> tuple[Flag, ...]:
 
 
 def not_green(record: Record) -> tuple[Flag, ...]:
-    """A proposal that is not green, with how many reasons, which the list under it gives."""
+    """A proposal that is not green, with how many reasons, which the list under it gives, or
+    with the short read of changed output that its own commits owe (`review_owed.seen`)."""
     proposed = record.landing.proposed if record.landing else None
-    if proposed is None or proposed.green:
+    if review_owed.seen(record):
+        said = f"Proposed: not green: {review_owed.REASON}"
+    elif proposed is None or proposed.green:
         return ()
-    count = len(proposed.reasons)
-    said = f"Proposed: not green, for {plural(count, 'reason')}" if count else None
+    else:
+        count = len(proposed.reasons)
+        said = f"Proposed: not green, for {plural(count, 'reason')}" if count else None
     return (Flag(said=said or "Proposed: not green", look="you"),)

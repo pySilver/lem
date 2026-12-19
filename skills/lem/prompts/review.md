@@ -22,8 +22,8 @@ In `inputs`:
   and `repairs` (step 5).
 - `proof` for each test that passed on the branch and failed on the base: `criterion`,
   `command`, `files`, exit `on_base`, the files holding the last output on the base (`printed`)
-  and branch (`branch_printed`), and `evidence`. The branch changed the test lines' files
-  listed in `overlaid`.
+  and branch (`branch_printed`), all of a long branch pass (`branch_whole`), and `evidence`.
+  The branch changed the test lines' files listed in `overlaid`.
 
 Even after compaction, recover from your brief and review limits alone. Leave `handoff.md`,
 `report.md`, the builder's messages and each decision but step 7's unread.
@@ -110,19 +110,20 @@ verdict and replay too; only step 7's proof is yours:
    tip before it carries onto the new tip, and no merge agent reads the task again. The careful
    call of step 2 still covers the whole diff. Apply step 3 to the resolution: full coverage
    in `Review limits:` requires `kind: full` even with a `read` floor.
-   When `later_run` in the brief is not null, the review that is due is a short read of a later
-   run of the criteria's tests: a run on this tip, or on the checked tip that this one only adds
-   items to, failed after the newest review, and a later run passed. Read what each test printed
-   on the branch in that run (`branch_printed` of each entry of `proof`), by the fourth paragraph
-   of step 7, and nothing of the diff: no careful call of your own, no route and no tool (steps 2
-   to 6). The newest entry of `reads` whose `answered` is not empty stands for the rest: write its
-   `careful`, `careful_why` and `lowered` as your `careful`, `careful_why` and `bar`. For each
-   entry of `proof`, `shows` is false when the branch output shows that the test did not run.
-   Else, when that entry of `reads` gave a verdict on the same `evidence`, `shows` is that
-   verdict. Else no review judged this evidence (such as a test whose exit on the base differs
-   from the run that review read): judge `printed` too, by the third paragraph of step 7, and
-   `shows` is true only when both sides hold. A false is a must-fix, as step 7 says.
-   Its record is `kind: read`, whatever the earlier floor or the coverage for a diff.
+   When `later_run` in the brief is not null, the review due is a short read of a later run of
+   the criteria's tests that passed on this tip: a run on it, or on the checked tip it only adds
+   items to, failed after the newest review, or a test printed what that review did not read.
+   Read each entry's branch output in that run (`branch_whole`, else `branch_printed`), by the
+   fourth paragraph of step 7, and nothing of the diff: no careful call of your own, no route
+   and no tool (steps 2 to 6). The newest entry of `reads` whose `answered` is not empty stands
+   for the rest: write its `careful`, `careful_why` and `lowered` as your `careful`,
+   `careful_why` and `bar`. For each entry of `proof`, `shows` is false when that output shows
+   the test did not run. Else, when that entry of `reads` gave a verdict whose
+   `output_evidence`, else its `evidence`, is this entry's `evidence`, `shows` is that verdict.
+   Else no review judged this evidence (a new output or base exit): judge `printed` too, by the
+   third paragraph of step 7, and `shows` is true only when both sides hold. A false is a
+   must-fix, as step 7 says. Its record is `kind: read`, whatever the earlier floor or the
+   coverage for a diff.
 2. **The careful call.** `topics` in your inputs are the project's sentences of what must never go
    wrong, as the main checkout's settings hold them. Read the diff against each one: does a line
    of it change how that thing behaves, or could a defect in it reach it? Follow a changed
@@ -323,8 +324,8 @@ verdict and replay too; only step 7's proof is yours:
    and says the repair: name on the test line the file that the base lacked for the test to
    start, take off it a file of `overlaid` that holds the change, or repair the test.
 
-   Read also what the test printed on the branch (`branch_printed`): exit 0 there is no proof
-   that it ran. No when it shows that the test was skipped or ran no case (a skip, no test
+   Read also the test's branch output (`branch_whole`, else `branch_printed`): exit 0 there is
+   no proof that it ran. No when it shows that the test was skipped or ran no case (a skip, no test
    collected, deselected, a runner that says it ran nothing), with that as your why. An empty
    file shows neither a run nor its absence: judge that test from its exits and `printed` alone.
    An entry with no `branch_printed` is no proof either: no, with that as your why. One test

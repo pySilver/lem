@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.board.views import rounds, telling
 from lem.board.views.panel import plan
+from lem.model.landing import review_owed
 
 if TYPE_CHECKING:
     from lem.records.landing.record import Landing
@@ -30,6 +31,8 @@ def phase_line(record: Record, step: int) -> str:
     """The line under a phase of the standard track."""
     if step == BUILD:
         return build_line(record)
+    if step == PROPOSED:
+        return proposed_line(record)
     said = LINES.get(step)
     landing = record.landing
     return said(landing) if said and landing else ""
@@ -40,12 +43,13 @@ def review_line(landing: Landing) -> str:
     return rounds.verdict(landing.reviews[-1]) if landing.reviews else ""
 
 
-def proposed_line(landing: Landing) -> str:
-    """Green or not green, once proposed."""
-    proposed = landing.proposed
+def proposed_line(record: Record) -> str:
+    """Green or not green, once proposed; not green while its own commits owe the short read
+    of changed output (`review_owed.shows_green`)."""
+    proposed = record.landing.proposed if record.landing else None
     if proposed is None:
         return ""
-    return "green" if proposed.green else "not green"
+    return "green" if review_owed.shows_green(record) else "not green"
 
 
 def checks_line(landing: Landing) -> str:
@@ -66,7 +70,5 @@ def build_line(record: Record) -> str:
     return f"task {at} of {progress.of}"
 
 
-# The line of each phase after the build, from the landing.
-LINES = MappingProxyType(
-    {CHECKS: checks_line, REVIEW: review_line, PROPOSED: proposed_line}
-)
+# The line of the checks and of the review, from the landing.
+LINES = MappingProxyType({CHECKS: checks_line, REVIEW: review_line})

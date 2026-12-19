@@ -4,8 +4,8 @@ Each command, and each git that may run a hook of the repository (`worktree add`
 starts in a process group of its own, which is stopped when it ends and when the run is cut
 off, with its output in a file or nowhere: a process a command left behind would hold a pipe
 open. A test of a suite in `checks.serial` runs under the repository's serial lock, through
-`lem serial`. Keep output ends for the review and full branch and setup failures for diagnosis
-(`checks_red_words.py`).
+`lem serial`. Keep output ends for the review, a branch output's masked digest and the whole
+of a long pass, and full branch and setup failures for diagnosis (`checks_red_words.py`).
 
 Only `lem criteria red` takes a test place with one limit across both sides. At expiry stop the
 group, refuse the run and clean up so no test counts as proved. A git failure (`GitFailed`)
@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 GRACE = 3.0
 SERIAL_GRACE = 7.0
 SHELL = "/bin/sh"
-BRANCH = "branch"
+BRANCH = checks_red_words.BRANCH
 BASE = "base"
 CODE = "criteria"
 # The tests and the setup runs of a run.
@@ -152,6 +152,11 @@ def set_up(command: str, place: Path, kept: Path, ends: float | None) -> int:
     return code
 
 
+def where_of(side: str, places: tuple[Path, Path]) -> Path:
+    """The worktree of `side` among the run's two `places`, the branch's first."""
+    return places[0] if side == BRANCH else places[1]
+
+
 def outcome(
     test: RedTest,
     passed: int,
@@ -189,15 +194,19 @@ class Side(msgspec.Struct, frozen=True, kw_only=True):
     def heard(self, tests: Tests) -> Tests:
         """Each test with the file that keeps the end of what it printed on this side."""
         return tuple(
-            self.named(test, end.name)
+            self.named(test, end)
             for test, (_, end) in zip(tests, self.ran, strict=True)
         )
 
-    def named(self, test: RedTest, name: str) -> RedTest:
-        """The test with `name` as the file of this side's key."""
-        if self.name == BRANCH:
-            return msgspec.structs.replace(test, branch_output=name)
-        return msgspec.structs.replace(test, base_output=name)
+    def named(self, test: RedTest, end: checks_red_words.End) -> RedTest:
+        """The test with the file of `end` as this side's; on the branch, the digest of all it
+        printed there, and the file that keeps all of it when the run kept it."""
+        if self.name != BRANCH:
+            return msgspec.structs.replace(test, base_output=end.name)
+        whole = None if end.whole is None else end.whole.name
+        return msgspec.structs.replace(
+            test, branch_output=end.name, branch_digest=end.digest, branch_whole=whole
+        )
 
 
 class Heard(msgspec.Struct, frozen=True, kw_only=True):
@@ -270,21 +279,25 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
         return exit_of(argv, where, output, os.environ, stop)
 
     def tried(
-        self, side: str, place: Path, index: int
+        self, side: str, places: tuple[Path, Path], index: int
     ) -> tuple[int, checks_red_words.End]:
-        """Run the test at `index` on one side, and give its exit and the end of what it
-        printed, in memory, with the name of its file by the test's place among its
-        criterion's tests (`checks_red_words.place_of`). What it printed on the branch is kept
-        whole in its file at once when it fails there, since its refusal names that file."""
+        """Run the test at `index` on one side of the run's `places`, and give its exit and the
+        end of what it printed, in memory, named by the test's place among its criterion's
+        tests (`checks_red_words.place_of`) and, on the branch, by the digest of all it printed
+        there, masked with both places. What it printed on the branch is kept whole in its
+        file at once when it fails there, since its refusal names that file."""
         test = self.tests[index]
-        name = checks_red_words.tail(
-            test, checks_red_words.place_of(self.tests, index), side
-        )
+        place = checks_red_words.place_of(self.tests, index)
         with checks_red_words.printed() as output:
-            code = self.test(test.command, place, output)
-            if side == BRANCH and code:
+            code = self.test(test.command, where_of(side, places), output)
+            if side != BRANCH:
+                ended = checks_red_words.tail(test, place, side)
+                return code, checks_red_words.End.of(ended, output)
+            if code:
                 checks_red_words.whole(self.kept[index], output)
-            return code, checks_red_words.End.of(name, output)
+            return code, checks_red_words.End.branch(
+                test, place, output, places, passed=not code
+            )
 
     def setup(self, side: str, place: Path, setups: list[SetupRun]) -> None:
         """Run each command of `checks.setup` in a fresh worktree; one that fails is refused, as
@@ -306,16 +319,19 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
                     "correct that command in .lem/settings.toml",
                 )
 
-    def side(self, side: str, place: Path, setups: list[SetupRun]) -> Side:
-        """Make one side's worktree, set it up, and run each test there: their exits, and
-        the end of what each printed there."""
+    def side(
+        self, side: str, places: tuple[Path, Path], setups: list[SetupRun]
+    ) -> Side:
+        """Make the worktree of one side of the run's `places`, set it up, and run each test
+        there: their exits, and the end of what each printed there."""
+        place = where_of(side, places)
         rev = self.found.tip if side == BRANCH else self.found.base
         self.git(self.checkout, "worktree", "add", "-q", "--detach", str(place), rev)
         if side == BASE and self.laid:
             self.git(place, "checkout", self.found.tip, "--", *self.laid)
         self.setup(side, place, setups)
         count = len(self.tests)
-        ran = [self.tried(side, place, at) for at in range(count)]
+        ran = [self.tried(side, places, at) for at in range(count)]
         return Side(name=side, ran=tuple(ran))
 
     def outcomes(self, places: tuple[Path, Path]) -> Heard:
@@ -324,8 +340,8 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
         overlay that the branch changed (`checks_red.overlaid`, which the review is told
         too)."""
         setups: list[SetupRun] = []
-        green = self.side(BRANCH, places[0], setups)
-        red = self.side(BASE, places[1], setups)
+        green = self.side(BRANCH, places, setups)
+        red = self.side(BASE, places, setups)
         carried = checks_red.overlaid(self.laid, self.changed)
         ran = zip(
             red.heard(green.heard(self.tests)),

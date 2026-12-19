@@ -7,6 +7,7 @@ are read by the release before."""
 
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
+from unittest.mock import Mock
 
 import msgspec
 import pytest
@@ -15,9 +16,11 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.app.landing import checks_criteria
+from lem.app.landing import checks_criteria, checks_judge, frame, pr_head
 from lem.app.landing.world import gather
 from lem.app.tasks import where
+from lem.board.views.panel.verdict import verdict as panel_verdict
+from lem.board.views.world import Seen
 from lem.model.landing import (
     begin_cause,
     green,
@@ -25,14 +28,17 @@ from lem.model.landing import (
     phases,
     review,
     review_due,
+    review_owed,
 )
-from lem.model.landing.review_said import Judged, Said
+from lem.model.landing.review_said import Judged, Named, Said
 from lem.model.landing.world import Due
-from lem.records.criteria import Criteria
+from lem.model.owner import merging
+from lem.model.owner.looks import Look
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Filed, Reviewed
+from lem.records.landing.review import Counts, Filed, Reviewed
 from lem.records.landing.start import Based
 from lem.records.red import Failed, Proved, Red, RedTest
+from lem.store import tasks
 from unit.landing.proposals import full, with_landing
 from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run, with_run
 from unit.landing.worlds import (
@@ -41,6 +47,7 @@ from unit.landing.worlds import (
     PREPARED,
     PROPOSED,
     REVIEWED,
+    SEEN,
     TIP,
     world,
 )
@@ -56,7 +63,6 @@ if TYPE_CHECKING:
 FAILED_AT = MOMENT + timedelta(hours=1)
 READ_AT = MOMENT + timedelta(hours=2)
 FACTS = review_due.Facts()
-SKIPPED = "the test was skipped on the branch"
 # The item Lem filed after round 1 (criterion 1 of
 # `docs/plans/2026-12-11-green-again-after-a-backlog-only-tip.md`), and the file of criterion 2
 # that is no item Lem filed.
@@ -90,23 +96,6 @@ def reviews_of(record: Record) -> tuple[Reviewed, ...]:
     return (record.landing or Landing()).reviews
 
 
-def short_read(*, second: bool = True) -> Reviewed:
-    """The short read of the later run on `TIP`: it says that the test of criterion 2 ran,
-    or that it was skipped on the branch."""
-    return replace(
-        REVIEWED,
-        attempt=2,
-        of="resolution",
-        scope="resolution",
-        later_run=MOMENT,
-        proof=(
-            verdict(FIRST),
-            verdict(SECOND, shows=second, why="it ran" if second else SKIPPED),
-        ),
-        at=READ_AT,
-    )
-
-
 def said(**fields: object) -> Said:
     """The record of the short read as its agent writes it: attempt 2 on `TIP`, one read that
     says each test ran."""
@@ -125,18 +114,6 @@ def said(**fields: object) -> Said:
         ),
     )
     return replace(made, **fields)
-
-
-def test_a_later_passing_run_is_not_green_until_a_short_read_of_what_it_printed() -> (
-    None
-):
-    assert green.reasons(reviewed(failed=False), ()) == ()
-    unread = green.reasons(reviewed(failed=True), ())
-    assert unread == tuple(
-        f"criterion {one.criterion}: no review said whether its test `{one.command}` failed "
-        "on the base because the change is absent"
-        for one in (FIRST, SECOND)
-    )
 
 
 def test_a_later_run_on_a_tip_that_only_adds_items_waits_for_the_short_read() -> None:
@@ -249,18 +226,6 @@ def test_a_later_run_after_the_checks_ran_again_on_lem_s_items_waits_for_the_sho
     assert green.reasons(after, (), seen) == ()
 
 
-def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it() -> (
-    None
-):
-    before = reviewed(failed=True)
-    record = with_landing(
-        before, reviews=(*reviews_of(before), short_read(second=False))
-    )
-    assert green.reasons(record, ()) == (
-        f"criterion 2: no proof, {SKIPPED} (`sh tests/line.sh`)",
-    )
-
-
 def with_failure(record: Record) -> Record:
     """The record with a run on `TIP` that failed after its review, as the newest failure."""
     criteria = replace(record.task.criteria, failed=Failed(tip=TIP, at=FAILED_AT))
@@ -288,6 +253,103 @@ def test_an_open_pull_request_gets_a_new_round_for_the_short_read_of_a_later_run
     assert phases.due(round_two, world(now=READ_AT)) == Due(
         step="read", why=review.LATER_RUN
     )
+
+
+# What each test of the run printed on the branch, by the masked digest the run records: as the
+# review read it, then with criterion 2's test skipped on the same commits.
+READ_OUTPUT = (
+    replace(FIRST, branch_digest="a" * 64),
+    replace(SECOND, branch_digest="b" * 64),
+)
+SKIPPED_OUTPUT = (READ_OUTPUT[0], replace(SECOND, branch_digest="c" * 64))
+BODY = f"{pr_head.GREEN}\n\nThe rest of the text."
+
+
+def read_output() -> Reviewed:
+    """The review of the change, whose verdicts bind the output it read, by both keys as
+    `review.decide` writes them."""
+    proof = tuple(
+        Proved(
+            evidence=green_proof.plain(one),
+            output_evidence=green_proof.evidence(one),
+            shows=True,
+            why="it fails on it",
+        )
+        for one in READ_OUTPUT
+    )
+    return replace(REVIEWED, proof=proof)
+
+
+def silent_read(attempt: int) -> Reviewed:
+    """A short read of the new output on `TIP` in the round it started, which no source
+    answered."""
+    return replace(
+        REVIEWED,
+        attempt=attempt,
+        of="resolution",
+        scope="resolution",
+        answered=(),
+        silent=(Named(name="codex", why="usage limit"),),
+        findings=(),
+        counts=Counts(),
+        to_file=(),
+        bar_listed=False,
+        later_run=MOMENT,
+        at=FAILED_AT,
+    )
+
+
+@pytest.mark.parametrize(
+    ("printed", "silent", "owed"),
+    [
+        pytest.param(READ_OUTPUT, 0, False, id="the-output-the-review-read"),
+        pytest.param(SKIPPED_OUTPUT, 0, True, id="new-output-on-its-own-commits"),
+        pytest.param(SKIPPED_OUTPUT, 2, True, id="new-output-after-two-silent-reads"),
+    ],
+)
+def test_an_open_pull_request_whose_tests_print_new_output_is_green_nowhere_until_the_read(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    printed: tuple[RedTest, ...],
+    silent: int,
+    *,
+    owed: bool,
+) -> None:
+    """Criterion 1 of the task skipped-test-voids-review on an open pull request: a run on its
+    own commits whose output no verdict binds gives a new round for the short read, and
+    meanwhile the board's panel, the wait of its merge and its text on GitHub, which the checks
+    edit when they take that run, say not green; two silent reads end the reads, not that."""
+    red = replace(run(ok=True), tests=printed)
+    reads = tuple(silent_read(2 + at) for at in range(silent))
+    record = with_run({**OPENED, "reviews": (read_output(), *reads)}, red)
+    found = phases.due(record, world(now=READ_AT))
+    new_round = found == Due(step="start", why=f"{review.LATER_RUN}: a new round")
+    assert new_round is (owed and not silent)
+    panel = panel_verdict(Mock(), Seen(record=record))
+    assert panel is not None
+    assert (panel.look, panel.text == review_owed.REASON) == (
+        ("you", True) if owed else ("done", False)
+    )
+    wait = merging.proposed_wait(Look(record=record), record.landing or Landing())
+    assert (wait == merging.RELANDS) is owed
+    space = workspace(tmp_path)
+    ports = Mock()
+    context = frame.Context(
+        ports=ports,
+        workspace=space,
+        record=tasks.create(space.state, record),
+        world=world(pull=replace(SEEN, body=BODY), now=READ_AT),
+    )
+    monkeypatch.setattr(checks_judge, "taken", lambda _: TIP)
+    monkeypatch.setattr(checks_judge, "begun", lambda *_: None)
+    assert checks_judge.criteria_run(context, READ_AT) == (red, TIP)
+    edits = [
+        (number, pr_head.GREEN in body, review_owed.REASON in body)
+        for number, _, body in (
+            one.args for one in ports.forge.update_pull.call_args_list
+        )
+    ]
+    assert edits == ([(SEEN.number, False, True)] if owed else [])
 
 
 def test_the_record_keeps_the_newest_failed_run_past_a_later_one_that_holds() -> None:
@@ -338,14 +400,3 @@ def test_the_release_before_reads_the_short_read_and_the_failed_run() -> None:
     )
     criteria = msgspec.json.encode(record.task.criteria)
     assert msgspec.json.decode(criteria, type=CriteriaBefore).red == run(ok=True)
-
-
-def test_this_release_reads_a_review_and_criteria_of_the_release_before() -> None:
-    old_review = msgspec.json.decode(msgspec.json.encode(REVIEWED), type=dict)
-    assert "later_run" not in old_review
-    assert (
-        msgspec.json.decode(msgspec.json.encode(old_review), type=Reviewed) == REVIEWED
-    )
-    old_criteria = {"red": msgspec.to_builtins(run(ok=True))}
-    read = msgspec.json.decode(msgspec.json.encode(old_criteria), type=Criteria)
-    assert (read.red, read.failed) == (run(ok=True), None)

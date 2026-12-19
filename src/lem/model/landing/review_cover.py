@@ -8,7 +8,9 @@ when Git proves their history from the review's tip or the tip a clean rebase ca
 (`filed_since`), so that a new run of the checks on those items keeps the cover. A review that
 named tests out of reach (`out_of_reach`) covers too the one commit after its tip that only
 deletes them, which git proves (`app/landing/trim_carry.py`, `World.trimmed_from`), and the
-items `file` adds after that commit's checks.
+items `file` adds after that commit's checks. A short read of a later run's output, after a
+failed run or of output no verdict binds, covers too what the review of the change under it
+covers, which a clean rebase carries.
 """
 
 from typing import TYPE_CHECKING, get_args
@@ -31,11 +33,26 @@ QUIET = "not reviewed: two attempts in a row, and no source answered"
 
 
 def covers(review: Reviewed, landing: Landing, world: World) -> bool:
-    """Whether the review covers the tip: the tip it read, the tip `base` showed by git's
-    merge to be that tip on this base (`carry.source`), the commit after it that only trims
-    the tests it named out of reach, or the commit `file` made after either with only the items
-    of its defects; after the tip it read or its carry, also after a new run of the checks
-    (`filed_since`)."""
+    """Whether the review covers the tip (`read_cover`). A short read of a later run's output
+    covers too what the review of the change under it covers (`carry.newest`, older than the
+    read), so that a clean rebase, which carries only that review, keeps the read's cover; a
+    short read is due only when that review leaves nothing open, so this widens no cover."""
+    if read_cover(review, landing, world):
+        return True
+    if review.later_run is None:
+        return False
+    under = carry.newest(landing)
+    return (
+        under is not None and under.at < review.at and read_cover(under, landing, world)
+    )
+
+
+def read_cover(review: Reviewed, landing: Landing, world: World) -> bool:
+    """Whether the review covers the tip by what it read: the tip it read, the tip `base`
+    showed by git's merge to be that tip on this base (`carry.source`), the commit after it
+    that only trims the tests it named out of reach, or the commit `file` made after either
+    with only the items of its defects; after the tip it read or its carry, also after a new
+    run of the checks (`filed_since`)."""
     if review.tip == world.own_item_removed_from:
         return True
     trimmed = world.trimmed_from if review.out_of_reach else None
