@@ -331,7 +331,8 @@ class Lines:
         self.deselected = 0
         # The files (or folders) whose collection failed: their cases are in no count.
         self.uncollected: set[str] = set()
-        # The problems and details of the collection, then those of each case by its node id.
+        # The problems and details of the collection and of the run as a whole, then those of
+        # each case by its node id.
         self.problems: list[str] = []
         self.diagnostics: list[str] = []
         self.case_problems: dict[str, list[str]] = {}
