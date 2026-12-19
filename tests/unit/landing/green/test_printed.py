@@ -4,20 +4,24 @@ with places of its own, and reads whether the two branch outputs count as one: b
 each line (`checks_red_mask.masked`), and by the digest the run records on the test
 (`RedTest.branch_digest`). Only the time a test took and a folder of the run are masked. A test
 that passes and prints more than `checks_red_words.TAIL` bytes keeps its whole output too
-(`RedTest.branch_whole`), so that a skip before the kept end is on the reader's page."""
+(`RedTest.branch_whole`), so that a skip before the kept end is on the reader's page. The two
+runs of a row share the task's folder, and the review's brief (`review_proof.told`) gives each
+the files of its own output, which a run with another output does not write over."""
 
 import tempfile
-from typing import TYPE_CHECKING, NamedTuple
+from pathlib import Path
+from typing import TYPE_CHECKING, NamedTuple, cast
+from unittest.mock import Mock
 
 import pytest
 
-from lem.app.landing import checks_red_run, checks_red_words
+from lem.app.landing import checks_red_run, checks_red_words, review_proof
 from lem.model.landing import checks_red_mask
 from lem.records.red import Inputs, RedTest
 from unit.landing.worlds import BASE, TIP
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    from lem.app.landing import frame
 
 # Where a row's output names the branch place of its run, and the system's temporary folder.
 PLACE = b"{place}"
@@ -32,6 +36,9 @@ UNITTEST = b"Ran 1 test in {0}s\n\n{1}\n"
 LEVEL = (
     b"level unit: collected 1, passed 1, skipped 0, failed 0, in {0} s, budget 150 s\n"
 )
+# pytest's summary at a width of 80 (`TerminalWriter.sep`): a longer time takes one `=`.
+PADDED_FAST = b"=" * 30 + b" 1 passed in 0.01s " + b"=" * 31 + b"\n"
+PADDED_SLOW = b"=" * 30 + b" 1 passed in 10.07s " + b"=" * 30 + b"\n"
 
 
 class Pair(NamedTuple):
@@ -124,6 +131,34 @@ PAIRS = [
         ),
         id="kept-a-skip-before-the-kept-end",
     ),
+    pytest.param(
+        Pair(b"wrote /tmp/seed-1d095fa2\n", b"wrote /tmp/seed-deadbeef\n", same=False),
+        id="kept-two-hex-names-under-tmp",
+    ),
+    pytest.param(
+        Pair(
+            b"wrote /tmp/fixture-expected\n",
+            b"wrote /tmp/fixture-replaced\n",
+            same=False,
+        ),
+        id="kept-two-fixture-names-under-tmp",
+    ),
+    pytest.param(
+        Pair(b"1 retry in 0.1s\n", b"1 retry in 0.3s\n", same=False),
+        id="kept-a-time-after-a-word-pytest-does-not-print",
+    ),
+    pytest.param(
+        Pair(PADDED_FAST, PADDED_SLOW, same=True),
+        id="masked-pytest-s-padding-of-a-longer-time",
+    ),
+    pytest.param(
+        Pair(
+            b"=" * 25 + b" 1 passed, 1 skipped in 0.01s " + b"=" * 25 + b"\n",
+            PADDED_SLOW,
+            same=False,
+        ),
+        id="kept-a-skip-in-a-padded-summary",
+    ),
 ]
 
 
@@ -141,9 +176,10 @@ def no_git(_run: checks_red_run.Run, _where: Path, *_args: str) -> None:
     """Stand in for the run's git: the row makes each place itself."""
 
 
-def printed(root: Path, output: bytes) -> Printed:
+def printed(root: Path, output: bytes, folder: Path) -> Printed:
     """Run one test that prints `output`, with the branch place in it, in places of its own
-    under `root`, on the branch and on the base; then write what the run keeps."""
+    under `root`, on the branch and on the base; then write what the run keeps into the
+    task's `folder`, which the two runs of a row share."""
     places = (root / "task.red-tip", root / "task.red-base")
     for place in places:
         place.mkdir(parents=True)
@@ -152,7 +188,6 @@ def printed(root: Path, output: bytes) -> Printed:
     source = root / "output.txt"
     source.write_bytes(words)
     command = f"cat '{source}' && test -f {MARKER}"
-    folder = root / "task"
     run = checks_red_run.Run(
         checkout=root,
         folder=folder,
@@ -176,10 +211,17 @@ def masked(seen: Printed) -> list[bytes]:
     return [checks_red_mask.masked(line, seen.places) for line in lines]
 
 
-def whole(seen: Printed) -> bytes | None:
-    """The whole branch output the run keeps beside the end, or None when it keeps none."""
-    name = seen.test.branch_whole
-    return None if name is None else (seen.folder / name).read_bytes()
+def read(path: str | None) -> bytes | None:
+    """The bytes of the file at `path`, or None for no file."""
+    return None if path is None else Path(path).read_bytes()
+
+
+def given(seen: Printed) -> tuple[bytes | None, bytes | None]:
+    """What the review's brief gives its reader of the run's branch output
+    (`review_proof.told`): the file of the end, and the file of all of it, read."""
+    context = cast("frame.Context", Mock(folder=seen.folder))
+    told = review_proof.told(context, seen.test)
+    return read(told.branch_printed), read(told.branch_whole)
 
 
 @pytest.mark.parametrize("pair", PAIRS)
@@ -187,8 +229,9 @@ def test_changed_output(
     pair: Pair, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(checks_red_run.Run, "git", no_git)
-    first = printed(tmp_path / "first", pair.first)
-    second = printed(tmp_path / "second", pair.second)
+    folder = tmp_path / "task"
+    first = printed(tmp_path / "first", pair.first, folder)
+    second = printed(tmp_path / "second", pair.second, folder)
     exits = (first.test.on_branch, first.test.on_base, first.test.problem)
     assert exits == (0, 1, None)
     assert (masked(first) == masked(second)) is pair.same
@@ -197,4 +240,9 @@ def test_changed_output(
     assert (digests[0] == digests[1]) is pair.same
     for seen in (first, second):
         longer = len(seen.output) > checks_red_words.TAIL
-        assert whole(seen) == (seen.output if longer else None)
+        assert given(seen)[1] == (seen.output if longer else None)
+    # The second run writes over the end the first kept only when the two count as one.
+    ends = [given(seen)[0] for seen in (first, second)]
+    kept = [seen.output[-checks_red_words.TAIL :] for seen in (first, second)]
+    assert ends[1] == kept[1]
+    assert (ends[0] == kept[0]) is (not pair.same or kept[0] == kept[1])

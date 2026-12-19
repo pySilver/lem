@@ -1,10 +1,13 @@
 """The proof of the criteria: rows C016 (with its input X013), C017, C019, C020 and C021 of the
 merged list of the new suite. Each case reads the keys of what the code gives (a refusal's code,
-a flag, a reason's kind and subject, a file of the record), never its words."""
+a flag, a reason's kind and subject, a file of the record), never its words. A verdict binds the
+output its test printed, and keeps the key the release before reads (criteria 1 and 4 of the
+task skipped-test-voids-review)."""
 
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import Mock
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
@@ -17,6 +20,7 @@ from lem.app.landing import (
     frame,
 )
 from lem.app.tasks import bases
+from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.model.landing import checks_red, green, green_proof, review, review_due
 from lem.model.landing.review_said import Judged, Named, Said
@@ -221,6 +225,19 @@ AGAIN = replace(
     base_output="red/criterion-1.2-base.log",
     branch_output="red/criterion-1.2-branch.log",
 )
+# Criterion 1's test in a run that records the masked digest of its branch output: `OK` as the
+# review read it, then `OK (skipped=1)` after a clean rebase (criterion 1 of the task
+# skipped-test-voids-review).
+READ = replace(ONE, branch_digest="d" * 64)
+SKIPPED = replace(ONE, branch_digest="e" * 64)
+
+
+def before_key(test: RedTest) -> str:
+    """The key of a verdict on `test` as the release before computes and reads it, the formula
+    of `green_proof.evidence` at the tag v0.4.35: it binds no output."""
+    kept = test.branch_output is not None
+    read = (test.criterion, test.command, test.files, test.on_base, kept)
+    return files.digest(msgspec.json.encode(read))
 
 
 def yes(test: RedTest) -> Judged:
@@ -313,6 +330,14 @@ VERDICTS = [
         ),
         id="c021-no-kept-branch-output",
     ),
+    pytest.param(
+        VerdictCase((READ,), (yes(READ),), None, ("1",), now=(SKIPPED,)),
+        id="new-output-after-the-review",
+    ),
+    pytest.param(
+        VerdictCase((ONE,), (yes(ONE),), None, ("1",), now=(READ,)),
+        id="a-verdict-from-before-the-update-and-a-run-with-a-digest",
+    ),
 ]
 
 
@@ -359,6 +384,10 @@ def test_proof_verdict(case: VerdictCase) -> None:
     assert code == case.code, made
     if not isinstance(made, Reviewed):
         return
+    # Each verdict keeps the key the release before reads (AGENTS.md, two releases).
+    asked = {green_proof.evidence(one): one for one in case.asked}
+    kept = [before_key(asked[one.evidence]) for one in case.given]
+    assert [one.evidence for one in made.proof] == kept
     later = proven(case.asked if case.now is None else case.now)
     found = green.found(with_landing(later, reviews=(made,)), (), world())
     unjudged = tuple(one.key.subject for one in found if one.key.kind == BASE_FAILURE)

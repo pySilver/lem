@@ -321,6 +321,20 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   proposes again; a person who merges there merges those old commits, as today. Lem's own call of
   green for the rebased commits comes only at that proposal, after the read.
 
+## The bar
+
+- tests/unit/landing/test_later_run_read.py: 2 tests removed, each held by cases that stay, to
+  keep the suite at its budget of 1,181 (this task's tests add two functions).
+  `test_this_release_reads_a_review_and_criteria_of_the_release_before`: held by
+  `test_release_pair[c084-a-rich-record-of-before-reads-and-a-write-keeps-each-key-path]`, whose
+  record of the release before has reviews with no `later_run` and criteria with no `failed`,
+  and by `[c085-the-record-types-keep-each-key-tag-and-default-of-before]`.
+  `test_a_later_passing_run_is_not_green_until_a_short_read_of_what_it_printed`: held by
+  `test_a_later_run_after_the_checks_ran_again_on_lem_s_items_waits_for_the_short_read[items-after-the-review]`
+  (a failed run, then a pass on the tip, leaves both criteria with no verdict) and by
+  `test_proof_verdict[c019-one-verdict-for-each-test]` (with no failed run, a verdict for each
+  test leaves none).
+
 ## Plan talk
 
 Who argued the plan: the reviewer, Codex `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`
