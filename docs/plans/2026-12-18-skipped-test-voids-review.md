@@ -57,16 +57,29 @@ same folder).
   of the whole output, not of the kept end: a line that changes before the last `TAIL` bytes
   (a summary line followed by more suites) changes it, and a time whose length changes cannot
   move a cut it is taken before (question 3 of the talk). The mask is a pure function of the
-  model layer, given one line and the folders the run used, and it replaces only these:
-  - a time: a number, with or without a decimal part, followed by an optional space and a unit
-    of time (`s`, `ms`, `us`, `sec`, `secs`, `second`, `seconds`, `m`, `min`, `h`), as in `in
-    0.12s`, `Ran 1 test in 0.002s` and `in 2 s, budget 150 s` of Lem's own runner (each such
-    number is masked, also the budget: a budget is no result of the test);
-  - a temporary folder: the run's two places (`Run.side`), and the system's temporary folder
-    with the one name right under it (`tempfile.gettempdir()`, and `/tmp`, `/private/tmp` and
-    `/var/folders/…/T` in each spelling), as a runner's `mkdtemp` makes it.
+  model layer, given one line and the folders the run used, and it replaces only these (the
+  narrower mask of decision 9, which the gate took from criterion 3):
+  - the time a test took, in the forms that known runners print it: pytest's summary (`1 passed
+    in 0.12s`, with any counts before `in`), unittest's `Ran 1 test in 0.002s`, and Lem's own
+    runner's `in 2 s` before `, budget` or `, no budget` (that first number only). Any other
+    number with a unit of time stays: `timeout 2 s` and `budget 150 s` are no time the test took;
+  - a temporary folder of the run: the run's two places (`Run.side`), and, under the system's
+    temporary folder (`tempfile.gettempdir()`, and `/tmp`, `/private/tmp` and `/var/folders/…/T`
+    in each spelling), a name of the shape `tempfile` makes: `tmp` and its eight random
+    characters, or a prefix that ends in `-` or `_` and eight of them with a letter among them
+    (`lem-test-ab12cd34`, the folder of `tests/__main__.py`), and pytest's
+    `pytest-of-USER/pytest-N`. Any other name there stays: `/tmp/seed-41` and `/tmp/ran.log`
+    are no folder `tempfile` made.
   Nothing else is masked: a count (`1 passed`, `2 passed`), `OK` against `OK (skipped=1)`, a
-  timestamp, a seed and a port each change the digest.
+  timestamp, a seed and a port each change the digest. A runner whose time takes another form
+  costs one short read when its time changes.
+- **What the reader of changed output reads** (decision 10, which the gate took from criterion
+  1). When a test passes on the branch and prints more than `TAIL` bytes there, the run also
+  keeps its whole branch output, as `checks_red_words.whole` keeps it today for a test that fails
+  there, in a file named by the same digest, written and removed with the kept end. The brief
+  gives its path beside `branch_printed` (`review_proof.Proven`, a new key), and the short read of
+  changed output reads the whole file when the brief gives one, so a skip printed before the last
+  `TAIL` bytes is on its page. A review of the change reads the kept end, as today.
 - **The verdict is bound to it.** `green_proof.evidence` takes that digest into the tuple it
   hashes when the test has one, and leaves the tuple as it is when it has none (a run of the
   release before). The brief gives the reviewer that evidence (`app/landing/review_proof.py`
@@ -79,10 +92,15 @@ same folder).
   changed while it ran), so the file can hold a newer run's words under the older record
   (question 2 of the talk). The branch end's name takes the first 12 characters of the test's
   digest (`criterion-2.1.branch.DIGEST`), so a run with another output writes another file, and
-  the record names the file of its own output. After the record is written, `checks_criteria.red`
-  removes each branch end of the task's folder that the record does not name, so the files do
-  not gather. A run of the release before, with no digest, keeps today's name. The base end
-  keeps its one name: the base output is no part of the key.
+  the record names the file of its own output. Each branch file is written whole or not at all,
+  through `kernel.files.write_whole` in place of `Path.write_bytes` (decision 8, which the gate
+  took from the rule of `kernel/files.py`: a reader finds the old file or the new one, never a
+  part), so a full disk during a rerun of the same output cannot leave an empty file under the
+  record. `kernel.files.publish` does not fit: two runs whose outputs differ only in a time share
+  one name with other bytes. After the record is written, `checks_criteria.red` removes each
+  branch file of the task's folder that the record does not name, so the files do not gather. A
+  run of the release before, with no digest, keeps today's name. The base end keeps its one name:
+  the base output is no part of the key.
 - **The release before keeps its key.** `review.decide` writes each verdict with today's key in
   `Proved.evidence` (the formula with no digest, which the release before computes) and the key
   that binds the output in a new key of `Proved` beside it; it finds the test of each answer by
@@ -138,11 +156,16 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   module under `src/lem/model/landing/`; `checks_red_run.Run.tried` applies it to the whole
   branch output and records the digest in the new key of `RedTest` (`records/red.py`). Task 2
   never masks: it reads the recorded digest.
-- **The branch end's file holds the bytes of the record's digest.** Task 1 owns it:
-  `checks_red_words.tail` names the file by the digest, `Side.named` puts that name on the test,
-  and `checks_criteria.red` removes the branch ends the record does not name after the record is
-  written. `checks_red_words`' module docstring ("the words are no part of the evidence") changes
-  with it.
+- **The branch files hold the bytes of the record's digest, whole or not at all.** Task 1 owns
+  it: `checks_red_words.tail` names the kept end, and the whole output of a long passing test, by
+  the digest; `End.write` writes through `kernel.files.write_whole` (decision 8); `Side.named` puts
+  the names on the test; and `checks_criteria.red` removes the branch files the record does not
+  name after the record is written. `checks_red_words`' module docstring ("the words are no part
+  of the evidence") changes with it.
+- **The short read of changed output reads the whole output when Lem kept it** (decision 10).
+  Task 2 owns the brief's side: `review_proof.Proven` gives the whole file's path beside
+  `branch_printed`. Task 3 owns the text: the paragraph of `prompts/review.md` on a brief whose
+  `later_run` is not null.
 - **A verdict binds the digest of the branch output; today's key stays beside it.** Task 2 owns
   it. `green_proof.evidence` computes the new key (with the digest when the test has one), and a
   function beside it, today's formula, gives the key the release before reads. Places that write:
@@ -171,12 +194,10 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   after every clean rebase whose checks ran again, needs no mask but starts a reader in each of
   the 14 tasks of the measure above, also when nothing changed. The ask names "changed output".
   The mask errs on the safe side: an output that changes in a way the mask does not know (a random
-  seed, a port, a timestamp) starts one short read, and nothing makes an output that changed look
-  the same unless the change is only a number with a unit of time or a temporary folder's path, as
-  "How it holds" lists them. Two known costs of that list: a number with a unit of time that is no
-  time of the run (a budget, a timeout in a message) is masked too, and a seed that a test writes
-  only into the name of a folder right under the system's temporary folder (`/tmp/seed-41`) is
-  masked as that folder's name. Neither is a count of tests or a skip.
+  seed, a port, a timestamp, a time in a runner's form the mask does not list) starts one short
+  read, and nothing makes an output that changed look the same unless the change is only the time
+  the test took or a temporary folder of the run, in the forms "How it holds" lists (decision 9,
+  the narrower mask, from criterion 3).
 - **Only the branch output is bound, not the base output.** The base's exit is in the evidence
   already, so a base that now passes cuts the verdict off today. A base output holds tracebacks
   whose line numbers move with each move of the base, so binding it would start a short read
@@ -200,18 +221,22 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
 
 1. **The digest of what the test printed, and the file of the reviewer's bytes.** At the run of
    the criteria's tests, record on each test the digest of its whole branch output, masked line
-   by line before the cut of the kept end, in a new key of `RedTest` beside the old ones; name the
-   branch end's file by that digest, and after the record is written remove the branch ends the
-   record does not name, as "How it holds" says. Serves criteria 1, 3 and 4. Files:
+   by line before the cut of the kept end, in a new key of `RedTest` beside the old ones; keep the
+   whole branch output of a passing test longer than `TAIL` too (decision 10); name the branch
+   files by that digest and write them through `kernel.files.write_whole` (decision 8); and after
+   the record is written remove the branch files the record does not name, as "How it holds"
+   says. Serves criteria 1, 3 and 4. Files:
    `src/lem/records/red.py`, `src/lem/app/landing/checks_red_run.py`,
    `src/lem/app/landing/checks_red_words.py`, `src/lem/app/landing/checks_criteria.py`, a model
    module for the mask under `src/lem/model/landing/`. Tests first: the mask is a pure function
    whose cases (pytest's `1 passed in 0.12s` and `1 passed in 0.31s`, unittest's `Ran 1 test in
    0.002s` and `Ran 1 test in 0.004s`, Lem's runner's `in 2 s, budget 150 s` and `in 3 s, budget
-   150 s`, `OK` and `OK (skipped=1)`, a run's place and a `mkdtemp` folder under the system's
-   temporary folder, `1 passed` and `2 passed`, two timestamps) a red test states before its
-   code; and one case of the digest on a whole output longer than `TAIL` whose `OK (skipped=1)`
-   comes before the kept end.
+   150 s`, a run's place and a `tempfile` folder (`lem-test-ab12cd34`) under the system's
+   temporary folder: each masked; `OK` and `OK (skipped=1)`, `1 passed` and `2 passed`, two
+   timestamps, `timeout 2 s` and `timeout 3 s`, `/tmp/seed-41` and `/tmp/seed-42`, `/tmp/ran.log`
+   and `/tmp/skipped.log`: each kept) a red test states before its code; and one case of the
+   digest on a whole output longer than `TAIL` whose `OK (skipped=1)` comes before the kept end,
+   with the whole output kept.
 2. **The verdict bound to the output, and the short read of changed output.**
    `green_proof.evidence` takes the digest when the test has one; `review.decide` writes today's
    key in `Proved.evidence` and the output's key in a new key of `Proved` beside it;
@@ -224,7 +249,7 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
    `review_brief.Brief` and `RedTest`/`Proved` say both causes. Serves criteria 1, 2 and 4. Files:
    `src/lem/model/landing/green_proof.py`, `src/lem/model/landing/review.py`,
    `src/lem/model/landing/review_cover.py`, `src/lem/records/red.py`, and
-   `src/lem/app/landing/review_proof.py` only if the brief needs it.
+   `src/lem/app/landing/review_proof.py` (the evidence, and the whole file's path of decision 10).
    The case that proves it: Astra's skip on a copy of a clean carry, a review with a verdict on
    `OK`, then a run that prints `OK (skipped=1)`: the proof gives a reason and the short read is
    due; an answer of the short read that says it shows clears it; a second clean carry after
@@ -238,8 +263,9 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
    null) and `skills/lem/prompts/review.md` (the paragraph "When `later_run` in the brief is not
    null"). Each says the two causes: a failed run and a later pass, or a later run whose output
    differs from the one the newest review read. In `review.md` the match of an entry of `reads`
-   with the brief's `evidence` names the new key of `Proved` where the entry has one.
-   `skills/lem/prompts/feature-review.md`, in its step 1, sends a brief whose `later_run` is not
+   with the brief's `evidence` names the new key of `Proved` where the entry has one, and the
+   short read of changed output reads the whole branch output when the brief gives its path
+   (decision 10). `skills/lem/prompts/feature-review.md`, in its step 1, sends a brief whose `later_run` is not
    null to the short read of `review.md`, with its own steps 1 to 3 left out. The writer takes it.
 
 ## What it will not verify
@@ -252,9 +278,6 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   no record keeps the outputs of past runs, and each such case costs one short read, not a false
   green.
 - A historical skip in a real merge: Astra's probe shows the rule, not a past false green.
-- What a reader sees of a change before the kept end: the digest of the whole output makes the
-  short read due, but the reader reads only the last `TAIL` bytes (`checks_red_words.TAIL`, a
-  guess), as every review does today, so a skip printed only before them is not on its page.
 
 ## Plan talk
 
@@ -274,14 +297,15 @@ The list, as the reviewer gave it:
    `prompts/review.md`, step 7, lets an empty file pass on the exits and the base output. The
    defender's refutation: today's `End.write` truncates in the same way on every run, and the
    repair does not widen it. **A design choice**: the plan's file named by its digest, written in
-   place, against a write that cannot leave an empty file under a record. The ladder decides it
-   (step 5 of `stages/plan.md`).
+   place, against a write that cannot leave an empty file under a record. The ladder decided it at
+   the gate: decision 8, the write whole through `kernel.files.write_whole`.
 3. **The 64 KB cut comes before the mask.** Repaired in 847ae8c81: the digest is of the whole
    branch output, masked before the cut. Held at the cause twice: the reader still reads only the
    kept end, so a skip printed before it can be cleared unseen. The defender's refutation: every
    review reads that same kept end (`review_proof.told`, `checks_red_words.TAIL`), and criterion 1
    holds by the whole digest. **A design choice**: the kept end as the reader's page, against a
-   reader who must see the changed line before it clears the test. The ladder decides it.
+   reader who must see the changed line before it clears the test. The ladder decided it at the
+   gate: decision 10, the whole output of a long passing test kept for the short read.
 4. **After a short read, the next clean carry leaves `STALE`.** Repaired in 847ae8c81:
    `review_cover.covers` gives a short read of a later run the cover of the review of the change
    under it. Closed, layer over `carry.newest`, which takes only reviews of the change (existing
@@ -305,7 +329,8 @@ The list, as the reviewer gave it:
    mask. Held at the cause: "timeout 2 s" against "timeout 3 s", `/tmp/seed-41` against
    `/tmp/seed-42`, and `/tmp/ran.log` against `/tmp/skipped.log` are masked, against criterion 3.
    No refutation. **A design choice**: the plan's mask against a narrower one (only the elapsed
-   time of known runners; only folders the run made). The ladder decides it.
+   time of known runners; only folders the run made). The ladder decided it at the gate: decision
+   9, the narrower mask, from criterion 3's own words.
 10. **"Rules and their places" missed places.** Repaired in 847ae8c81: five rules, each with its
     owner task, its one place and the places that follow it. Closed; `review_brief.Brief`'s
     docstring added to task 2 at the close. Settled by the two, not checked by the review.
