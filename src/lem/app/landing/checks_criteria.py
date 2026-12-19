@@ -207,6 +207,8 @@ def red(
         slug,
         lambda before: with_red(before, made=made, ran=record, now=clock.now()),
     )
+    if run.tests:
+        checks_red_words.pruned(run.folder, made.tests)
     return made
 
 
@@ -240,7 +242,7 @@ def again(
     """
     run = again_run(workspace, record, tests, reference)
     with checks_red_places.ready(workspace, record.task.slug) as both:
-        side = run.side(checks_red_run.BRANCH, both[0], [])
+        side = run.side(checks_red_run.BRANCH, both, [])
     return tuple(
         RedTest(
             criterion=test.criterion,

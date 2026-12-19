@@ -5,10 +5,11 @@ from lem.records.base import Frozen, Moment, Sha, TaskPath
 
 
 class RedTest(Frozen, frozen=True, kw_only=True):
-    """One test of one criterion, run on both sides: the exit codes, what went wrong, and the
-    files of the task's folder that keep the end of what it printed on the base
-    (`base_output`) and on the branch (`branch_output`, a key the release before reads past;
-    None in a run of that release, which kept no branch output)."""
+    """One test of one criterion, run on both sides: the exits, what went wrong, the files of
+    the task's folder that keep the end of what it printed on each side (`base_output`,
+    `branch_output`), the digest of all it printed on the branch, masked (`branch_digest`), and
+    the file that keeps all of it when it passed there past the end (`branch_whole`). A run of
+    an older release lacks the keys it did not write; the release before reads past the new."""
 
     criterion: int
     command: str
@@ -18,6 +19,8 @@ class RedTest(Frozen, frozen=True, kw_only=True):
     problem: str | None = None
     base_output: TaskPath | None = None
     branch_output: TaskPath | None = None
+    branch_digest: str | None = None
+    branch_whole: TaskPath | None = None
 
 
 class Proved(Frozen, frozen=True, kw_only=True):
