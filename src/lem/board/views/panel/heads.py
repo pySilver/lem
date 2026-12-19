@@ -34,7 +34,7 @@ PROPOSED = MappingProxyType(
     {
         "reads": "Proposed: the merge agent reads it",
         "merges": "Proposed: the merge agent found nothing for you, and Lem merges it",
-        "relands": "Proposed: Lem lands it again on the moved base",
+        "relands": "Proposed: Lem lands it again",
     }
 )
 GAP = "Proposed: a builder closes the gap the merge agent named, and Lem lands it again"
