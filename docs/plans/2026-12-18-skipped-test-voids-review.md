@@ -121,6 +121,19 @@ same folder).
   round after round: an answered short read binds the new evidence, so `later_run` is no longer
   due, and two silent ones end it by `later_held`. `phases.proposed_again` and
   `begin_cause.cause_of` call `renewal` and follow it with no edit.
+- **An open pull request stops saying green while the read is due on its own commits**
+  (decision 11, the ladder's pick of question 6 of the talk, unsettled). When a run on the
+  proposed tip of an open pull request makes `review.renewal` due by changed output (case 2: the
+  tests ran again on the same commits), Lem writes the line "not green: one read of new test
+  output is due" into the pull request's description on GitHub at once, with the forge's edit of
+  a description that `propose_push.asked` uses, and the board's panel shows the same line in place
+  of the last proposal's green (`board/views/panel/verdict.py`), and no "waits for your merge"
+  (`model/owner/merging.py`, `proposed_wait`, which today does not ask `renewal`). The
+  `proposed` record is not changed, so the merge agent is not called for the line; the round's
+  new proposal writes the description again, green or not green with its reason. A clean rebase
+  (case 1) keeps today's path: the round already runs, the board says "Checks and review", and
+  GitHub still shows the old commits until the proposal. The failed-run case keeps today's path
+  too: it is a defect outside the task (the ruling on defects outside the task), for an item.
 - **No round is lost.** The short read is `of="resolution"`, so it counts no round
   (`review_due.rounds`). A changed output on a tip whose review leaves something else open gets no
   short read: the round that is due reads the run on record, as today.
@@ -183,6 +196,11 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   (through `renewal`) follow it with no edit. `review.LATER_RUN` says both causes. Texts: the
   paragraph of `stages/land.md` on a brief whose `later_run` is not null, `prompts/review.md` and
   `prompts/feature-review.md` (task 3).
+- **While the read of changed output is due on an open pull request's own commits, nothing
+  shows it green** (decision 11). Task 4 owns it. Its places: the write of the line after the
+  record of the run (`checks_criteria.red`'s caller in the landing, through the forge's edit of a
+  description), `verdict.verdict` of the board's panel, and `merging.proposed_wait`; each asks
+  `review.renewal`, the one place of the rule of when the read is due.
 - **A short read of a later run covers what the review of the change under it covers.** Task 2
   owns it: the one place is `review_cover.covers`. `unmet`, `review.rounds`, `review.later_run`
   and `green_review.review` follow it through `unmet`; `review.newest` and `carry.newest` do not
@@ -268,6 +286,24 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
    (decision 10). `skills/lem/prompts/feature-review.md`, in its step 1, sends a brief whose `later_run` is not
    null to the short read of `review.md`, with its own steps 1 to 3 left out. The writer takes it.
 
+4. **What an open pull request shows while the read is due** (decision 11). When the run of
+   the criteria's tests is recorded on the proposed tip of an open pull request and
+   `review.renewal` is due by changed output, write "not green: one read of new test output is
+   due" into the pull request's description through the forge, without a change of `proposed`;
+   the board's panel (`board/views/panel/verdict.py`) shows that line in place of the green, and
+   `model/owner/merging.py`, `proposed_wait`, gives the new round's wait in place of "waits for
+   your merge"; as "How it holds" says. Serves criterion 1. Files: the landing's write after the
+   record (`src/lem/app/landing/checks_criteria.py` or its caller), `src/lem/board/views/panel/verdict.py`,
+   `src/lem/model/owner/merging.py`. After task 2. Tests after: one case of the panel's line and
+   of `proposed_wait` on a record with an open proposal and a run that `renewal` finds due.
+
+## Seen outside the task
+
+- A failed run followed by a pass on an open pull request's own commits shows the same green and
+  "waits for your merge" while Lem refuses its merge (the talk's question 6, decision 11): a
+  defect outside this task, over the bar of the ruling on defects outside the task ("confuse my
+  users"), which the lead files as a `worth: later` item.
+
 ## What it will not verify
 
 - A move back to the release before shows a pull request as that release judges it: a test that
@@ -278,6 +314,9 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   no record keeps the outputs of past runs, and each such case costs one short read, not a false
   green.
 - A historical skip in a real merge: Astra's probe shows the rule, not a past false green.
+- In a clean rebase, GitHub shows the old commits with the last proposal's green until the round
+  proposes again; a person who merges there merges those old commits, as today. Lem's own call of
+  green for the rebased commits comes only at that proposal, after the read.
 
 ## Plan talk
 
@@ -318,7 +357,8 @@ The list, as the reviewer gave it:
    is not the two agents' to settle. The reviewer: `begin.again` keeps the proposal, and
    `board/views/panel/verdict.py` reads its green until the next proposal. The defender:
    `merge_step.allowed` refuses the merge while `phases.proposed_again` gives a round, as for a
-   failed run today. The ladder takes it.
+   failed run today. The ladder took it to the experts, who split (Fable B, Astra none fits); the
+   pick is decision 11, unsettled: B, task 4.
 7. **A feature's review prompt sends the short read to the code.** Repaired in 847ae8c81: task 3
    changes step 1 of `prompts/feature-review.md`. Closed, at the cause. Settled by the two, not
    checked by the review.
