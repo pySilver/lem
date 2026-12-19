@@ -12,8 +12,9 @@ brew install git gh
 brew install --cask umputun/apps/revmux umputun/apps/agterm google-chrome codex claude-code
 ```
 
-After the install, run `lem doctor` in your repository. It checks each item below. Its Homebrew
-commands list only the programs you still need.
+After the install, run `lem doctor` in your repository. It checks most items below, but not the
+Mac, the GitHub `origin` or auto mode in Codex. Its Homebrew commands list only the programs you
+still need.
 
 ### Required
 
@@ -41,7 +42,7 @@ commands list only the programs you still need.
 - [Plannotator Inbox](https://plannotator.ai/inbox/) for questions and replies.
   [Set up Plannotator](#set-up-plannotator) turns it on. For task sessions in Claude Code,
   install the `plannotator@plannotator` plugin from `backnotprop/plannotator`.
-  Turn it on before you start a task.
+  Turn on the plugin before you start a task.
 - The [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
   for explainer pages.
 - [Chrome](https://www.google.com/chrome/) or Chromium for the picture on each pull request.
