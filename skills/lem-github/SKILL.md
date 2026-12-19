@@ -74,11 +74,11 @@ lem issue read 42
 3. An issue whose `state` is `closed`: say so and ask the owner whether the work is wanted again.
    Do not start it by yourself.
 4. The text is the ask. Do not improve it. When it is empty, the title is the ask (`ask` and
-   `ask_is` give which), and `stages/new.md` decides whether that is clear enough. The comments
+   `ask_is` give which), and `stages/request.md` decides whether that is clear enough. The comments
    under the issue are not part of the ask, and neither is a picture or a file it links: when the
    text points at one, say so to the owner, who says whether it counts.
-5. `author` is the person who asked, for the rule of `request by: someone else` (`stages/new.md`,
-   "Which path"): an issue the owner did not open is someone else's request.
+5. `author` is the person who asked, for the rule of `request by: someone else`
+   (`stages/request.md`, "Which path"): an issue the owner did not open is someone else's request.
 
 Reading writes nothing to the issue.
 

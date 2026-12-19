@@ -18,7 +18,7 @@ proposes, read its part below first.
    either, whose head names its `proposals`: it waits for the owner's start (the ruling on Lem's
    agreed paths). Leave out an item that is decided against (`worth: no`); one that a branch,
    a worktree, an open plan or a task already holds; one that asks for a choice and states no
-   defect or job; and one in reach of a topic (`flow.topics` in `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful
+   defect or job; and one in reach of a topic (`flow.topics` in `lem settings show`) or in doubt, read as step 1 of `stages/request.md` reads an ask: a careful
    change needs the owner and the plan talk. Give the rest a track as that step does for an ask, and order
    them: the fast track first, then the others by how much they change, and within one track
    `worth: yes` first. Take the first one, or N when the job's line is `/lem night N`
@@ -29,7 +29,7 @@ proposes, read its part below first.
    open SLUG --ask PATH --item PATH --night YYYY-MM-DD` with the item's path and the night's date, and `lem session open SLUG
    --why night`. The mark makes it the night's: it runs without the owner until it ends, and no
    word of his changes that (`stages/correct.md`, "A word to go alone"). Its
-   session takes the path "The request" chooses, as a task of the night does there; its brief carries `request by: someone
+   session takes the path "The request" (`stages/request.md`) chooses, as a task of the night does there; its brief carries `request by: someone
    else`, since nobody at the terminal read the item, so its criteria are approved with `--alone`
    on both tracks (the fast track's with `lem criteria approve SLUG --file TASK_DIR/criteria.md
    --alone`), and its pull request is not green for them: the merge agent calls the owner.

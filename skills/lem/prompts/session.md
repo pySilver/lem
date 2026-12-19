@@ -103,37 +103,38 @@ you to `SKILL_DIR/stages/feature.md` first.
   builder's seat covers the scout and the investigator too, and each starts again in its
   own role. A reviewer, planner or merger seat in `seat_blocks` takes its block's route below.
 - **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
-  `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
-  is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the fast
-  track's one line, which `SKILL_DIR/stages/start.md`, step 4, asks again and takes on from his
+  `the request waits for the owner`: "The request" of `SKILL_DIR/stages/request.md`, whose one
+  question is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the
+  fast track's one line, which `SKILL_DIR/stages/start.md`, step 4, asks again and takes on from his
   answer. Opened because `new` or `here`,
   your first words to the owner are the `say` that `lem task read` prints for the task's shape (its
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
   line, and it is where he corrects your read. The owner's hold with the line `the criteria wait for
   the owner: a small change that someone else asked for`: the fast track's wait for his yes to its
-  one criterion ("The fast track" of `SKILL_DIR/stages/new.md`, step 1), never the interview. With
+  one criterion ("The fast track" of `SKILL_DIR/stages/fast.md`, step 1), never the interview. With
   his approval on record (`by: owner` in `lem criteria approved SLUG`, from a session before you),
   take `SKILL_DIR/stages/start.md`, which starts its one builder;
   otherwise show him the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
   hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand. The owner's
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
-  the order (`the order waits for the owner`): step 1 of "The request" for its one question on
-  the order, and on from there. In an autonomous task that question waits in his Inbox, where the
-  board's server sent it: ask nothing, say in one line that it waits there, and take his reply in
-  the task's thread as step 1 says for an autonomous task.
+  the order (`the order waits for the owner`): step 1 of "The request"
+  (`SKILL_DIR/stages/request.md`) for its one question on the order, and on from there. In an
+  autonomous task that question waits in his Inbox, where the board's server sent it: ask nothing,
+  say in one line that it waits there, and take his reply in the task's thread as step 1 says for an
+  autonomous task.
 - **A queued task**: `queued`, whatever else its files hold. While the task its `after` names
   has not landed or been answered, it still waits: write `handoff.md` and close this session as step
-  7 of "The request" says. When that task was dropped, it stays `queued` for his word, "start SLUG
-  now" or `/lem drop SLUG`, as step 7 says: tell him so in one line, and run nothing that `lem
-  task may-start SLUG` printed before his word; in an autonomous task, decide it as step 7 says,
-  with no word of his. When that task landed or was answered, or its
+  7 of "The request" (`SKILL_DIR/stages/request.md`) says. When that task was dropped, it stays
+  `queued` for his word, "start SLUG now" or `/lem drop SLUG`, as step 7 says: tell him so in one
+  line, and run nothing that `lem task may-start SLUG` printed before his word; in an autonomous
+  task, decide it as step 7 says, with no word of his. When that task landed or was answered, or its
   record names no `after` (his word removed his order or started it past a dropped task,
   `SKILL_DIR/stages/start.md`, "His word to build"), it goes on where it stopped. A task its lead queued
   (its record names a `lead`) takes `SKILL_DIR/stages/start.md`. A task no lead started is in the
-  shape, and takes step 8 of "The request" by the `then` of its shape or its investigation. Before
-  step 8:
+  shape, and takes step 8 of "The request" (`SKILL_DIR/stages/request.md`) by the `then` of its
+  shape or its investigation. Before step 8:
   1. Read the need of step 7 again, and the need only: an ask that needs the result of another
      task that has not ended (not landed, answered or dropped) is queued again behind that one,
      where step 7 says: before a scout or an investigator reads the code, and on the standard
@@ -142,18 +143,18 @@ you to `SKILL_DIR/stages/feature.md` first.
   2. On `then` `interview`, take the interview's hold of step 8 (`lem task read SLUG ... --wait
      interview`).
   3. On `then` `fast`, whose criterion and brief were written before step 7 ("The fast
-     track", steps 1 and 2), take `SKILL_DIR/stages/start.md`, which starts its one builder, and
-     never the fast track's step 1 or step 7 again, but for one part of step 1: a ticket or an item
-     somebody else wrote whose criterion has no approval yet waits for his yes there first, or
-     takes its `--alone` in an autonomous task.
+     track" of `SKILL_DIR/stages/fast.md`, steps 1 and 2), take `SKILL_DIR/stages/start.md`, which
+     starts its one builder, and never the fast track's step 1 or step 7 again, but for one part of
+     step 1: a ticket or an item somebody else wrote whose criterion has no approval yet waits for
+     his yes there first, or takes its `--alone` in an autonomous task.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
-  track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
+  track" of `SKILL_DIR/stages/fast.md`. It stays one session up to the merge: its builder is a
   subagent, and the landing runs here, step by step as `lem land next SLUG` gives it. A session of
   the phase `fast` that a hand-over from the shape opened (`opened because: handoff`, and `from
   shape` in `handoff.md`: the owner's own session ran the shape and asked the one line) goes in
   where a queued fast task goes in ("A queued task", step 3): `SKILL_DIR/stages/start.md`, whose
   step 4 finds his answer on record, asks nothing, and starts the one builder; never the fast
-  track's step 1 or step 7 of "The request" again.
+  track's step 1 or step 7 of "The request" (`SKILL_DIR/stages/request.md`) again.
 - **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat,
   the review's stop, and a hold for the owner in `ready`, `landing` or `open`, all the landing's,
   below), or a breaker's hold: read `brief.md` in the task directory and follow it; it names
@@ -314,8 +315,8 @@ question from the project's settings and notes, and logs each
 decision with `lem decisions log SLUG --by lem` (`ask-owner`); its shape goes on as "Without him"
 of `SKILL_DIR/stages/interview.md`. A breaker, the review's stop, a plan he asked to read (only a
 task of the release before holds one), a block, and his order that names a task Lem does not have
-and that he has not answered (`SKILL_DIR/stages/new.md`, "The request", step 1) still wait for him
-in his Inbox.
+and that he has not answered (`SKILL_DIR/stages/request.md`, "The request", step 1) still wait for
+him in his Inbox.
 
 A page he closes with no answer sends you back to the conversation: say so in one line, go on
 there, and open that page again only on his word. Nothing needs a watch of yours. The board's

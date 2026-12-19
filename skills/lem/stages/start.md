@@ -4,17 +4,18 @@ Every start of a task's build goes this way: the owner's yes to the criteria, a 
 the fast track's builder, a queued task whose turn came, his word to build a plan he read, and a
 task he resumed. The investigator of a bug or a question takes steps 1 and 2.
 
-1. **May it start?** After an interview and his yes, ask step 7 of "The request" (`stages/new.md`)
-   first: a task that needs the result of another task that has not ended (not landed, answered
-   or dropped) is `queued` behind it as that step says, and this session hands over and closes
-   there. A dropped task is no task to queue behind again: what a task started past a dropped task
-   still needs is planned inside it. Then `lem task may-start SLUG`. On exit 1 for a task queued after a task that has not
-   ended, it stays `queued`: write `handoff.md` and close this session as step 7 of "The request"
-   says. For a task that runs with the owner, his order (`order` in `lem task show SLUG`) holds it
-   until the task before it is landed or answered, or his word removes the order ("His word to
-   build"). If the task before it was dropped, tell him in one line that it waits for "start SLUG
-   now" or `/lem drop SLUG`, and on his word do what "His word to build" says. In an autonomous
-   task, the refusal `after-dropped-decide` sends the session to step 7 of "The request" to decide.
+1. **May it start?** After an interview and his yes, ask step 7 of "The request"
+   (`stages/request.md`) first: a task that needs the result of another task that has not ended (not
+   landed, answered or dropped) is `queued` behind it as that step says, and this session hands over
+   and closes there. A dropped task is no task to queue behind again: what a task started past a
+   dropped task still needs is planned inside it. Then `lem task may-start SLUG`. On exit 1 for a
+   task queued after a task that has not ended, it stays `queued`: write `handoff.md` and close this
+   session as step 7 of "The request" (`stages/request.md`) says. For a task that runs with the
+   owner, his order (`order` in `lem task show SLUG`) holds it until the task before it is landed or
+   answered, or his word removes the order ("His word to build"). If the task before it was dropped,
+   tell him in one line that it waits for "start SLUG now" or `/lem drop SLUG`, and on his word do
+   what "His word to build" says. In an autonomous task, the refusal `after-dropped-decide` sends
+   the session to step 7 of "The request" (`stages/request.md`) to decide.
    A task in `landing`, `open`, `landed`, `answered` or `dropped`, or one he parked, gets no lead at
    all, and the step says so: it is no task to queue.
 2. **The worktree.** When the task has one, use it. When it has none, make it at the path in the
@@ -30,7 +31,8 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
    in the checkout, not in the task's state directory, which is in the main checkout's state folder
    (`.lem/state/`).
 3. **The state**: `lem task move SLUG building`. The type, the track and each careful topic are
-   on the record already, from the read of step 8 of "The request", which printed the first line;
+   on the record already, from the read of step 8 of "The request" (`stages/request.md`), which
+   printed the first line;
    a move prints no `say` of its own. On the fast track the move comes after his answer to the
    one line of step 4, which waits on record while the task is still `shaping` or `queued`. For a
    task that came from a ticket, the tracker then marks the ticket as started (its "start"),
@@ -38,7 +40,8 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
 4. **Who builds.**
    - *The fast track*: check `lem decisions list SLUG` before any wait. His decision on
      `whether the task is careful` answers this line, also from the fast line of the open or
-     the approval of a ticket (`stages/new.md`). In that case skip the question and both
+     the approval of a ticket (`stages/request.md`, step 1, and `stages/fast.md`, step 1). In that
+     case skip the question and both
      logs. If a request hold still waits, lift it with the read below. The first line
      already says when he chose the full review.
      Otherwise, unless autonomous or already careful by his word (below), put the question
@@ -87,13 +90,13 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
      The builder: `spawn-builder` with one line, `Read TASK_DIRECTORY/brief.md and follow
      it.`, and as it starts, `lem task span SLUG small start`. Its reply wakes this session
      ("The fast track" of
-     `stages/new.md`, step 3).
+     `stages/fast.md`, step 3).
    - *After his yes to an interview's criteria, in the shape's session*: hand the task to a fresh
      lead, as `prompts/session.md` says under "A change of phase". Only an interview's session
      hands over here.
    - *In a session whose phase is the build, or on the standard track from a complete request*:
      you are the lead, but in a session that opened because `here`, which hands the task to a lead
-     in a new session first (step 8 of "The request"). Mark its start, `lem task span SLUG lead start --by builder`, then read `brief.md` and
+     in a new session first (step 8 of "The request", `stages/request.md`). Mark its start, `lem task span SLUG lead start --by builder`, then read `brief.md` and
      follow it. A lead that stopped for his yes after the
      personas' read (`stages/plan.md`, step 1) goes on as the lead after it, and hands nothing over.
 
@@ -122,7 +125,8 @@ task that has not ended and behind a dropped one alike, run `lem task start SLUG
 with his words as he typed them: it records his words and takes the task out of the queue, its
 order and the task it waited for. Then `lem session wake SLUG --why owner`: it wakes the task's
 session when one runs, also when you are that session, and opens one when none does. A close of
-step 7 of "The request" that still waits for him to leave the session then ends with no close:
+step 7 of "The request" (`stages/request.md`) that still waits for him to leave the session then
+ends with no close:
 `lem session close` gives up on a session woken after it started. Typed in the task's own session,
 go on at once as `prompts/session.md` says for a queued task whose wait ended; the wake's line that
 comes back changes nothing. Typed elsewhere, say the wake's `say`, which names the task's session.

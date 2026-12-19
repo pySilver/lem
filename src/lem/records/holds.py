@@ -6,7 +6,7 @@ from typing import Literal
 from lem.records.base import Moment, Slug, Tagged
 
 # What the owner's answer is awaited on.
-# `request` is the read of the request's one question (`stages/new.md` step 1). No release after
+# `request` is the read of the request's one question (`stages/request.md` step 1). No release after
 # Lem 0.4.8 writes `skip-read`, and a task that holds it began on 0.4.8 or before. The value stays
 # so that such a record still reads: `store.tasks.every` refuses a step when one record does not.
 type OwnerWait = Literal[

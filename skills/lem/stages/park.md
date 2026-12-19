@@ -47,7 +47,7 @@ lem task resume SLUG
   notes (its Markdown documents, each breaker's document, `media/` and the ticket's files) and the
   ask; its record is new, on this release, and names the old slug (`resumed_from`), with nothing
   of the old record and no worktree: those are an older Lem's. Then run the `next` its result names, `lem session open SLUG-2
-  --why new`: the new session takes the shape anew from the notes (`stages/new.md`, "The
+  --why new`: the new session takes the shape anew from the notes (`stages/request.md`, "The
   request"), and the owner approves the criteria once more.
 
 Say its `say` in one line: what came back, and the session where he talks it through.

@@ -73,7 +73,7 @@ def small_plan(sheet: Sheet, name: str) -> Refusal | None:
         "small-plan",
         f"{name} says Size: small, and a plan never puts a task on the fast track",
         "a plan's criteria are the standard track's: Size: full, because WHY; one plain "
-        'change keeps its criterion in criteria.md (stages/new.md, "The fast track")',
+        "change keeps its criterion in criteria.md (stages/fast.md)",
     )
 
 

@@ -21,7 +21,7 @@ bullet.
   `skills/lem/stages/init.md` (step 6, the question page comes with Lem). (2026-11-14)
 - **A task has a type and a track, and they are two words.**
   `tests/unit/task/test_queue.py::test_the_read_keeps_the_type_the_track_and_what_comes_next`;
-  `skills/lem/stages/new.md` (the first line). (2026-11-17)
+  `skills/lem/stages/request.md` (the first line). (2026-11-17)
 - **Every edit of the settings file is careful.**
   `tests/journeys/landing/test_review.py::test_an_edit_of_lem_s_own_settings_gets_the_full_set_whatever_the_shape_says`. (decided 2026-11-17)
 - **A persona's file names its models.**

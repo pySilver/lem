@@ -72,7 +72,7 @@ def fast(line: Line, named: str | None) -> Words:
 
 def waits_for_him(line: Line) -> str | None:
     """Give the fast track's first line until the owner answers. His approval of another person's
-    criterion answers it too (`stages/new.md`). A task queued by his order says what it waits
+    criterion answers it too (`stages/fast.md`). A task queued by his order says what it waits
     for instead.
     """
     task = line.task

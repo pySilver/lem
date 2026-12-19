@@ -11,14 +11,14 @@ task.
    investigation`, and `lem task show SLUG` gives either no `investigation` yet or one whose
    `call` is `not-reproduced`, which waits for the second investigator. A task with no read yet
    gets it here, on the standard track until the investigation's call, with each `--careful`
-   topic of step 1 of "The request" when it found a topic in reach:
+   topic of step 1 of "The request" (`stages/request.md`) when it found a topic in reach:
 
    ```bash
    lem task read SLUG --type fix --why "WHY" --track full --then investigation
    ```
 
    with `--type question` for a question. When this is the task's first read, it prints `say`:
-   say it as it is before step 2, as step 8 of "The request" (`stages/new.md`) says. Then the
+   say it as it is before step 2, as step 8 of "The request" (`stages/request.md`) says. Then the
    state, with what the investigator does in one line, unless the task is `building` already (the
    second investigator, after his fact):
 
@@ -34,7 +34,7 @@ task.
    request: TASK_DIRECTORY/task.md
    type: fix or question
    worktree: the path `lem task worktree SLUG --path` prints
-   branch: the branch of step 2 of "The request"
+   branch: the branch of step 2 of "The request" (`stages/request.md`)
    task directory: TASK_DIRECTORY
    ```
 
@@ -71,7 +71,8 @@ task.
 4. **The path**, from the call:
    - *small*: the fast track, with its one criterion the rule that removes the cause, in his
      words made exact, and with nothing careful. Read the cause, its place and how far
-     the report says it reaches against each topic, as step 1 of "The request" reads an ask. The
+     the report says it reaches against each topic, as step 1 of "The request"
+     (`stages/request.md`) reads an ask. The
      fast track's builder keeps the reproducing test, when the investigator committed one, as the
      criterion's test or deletes it, by rule 10 of "The rules of a test" in the tester's file.
      Move the task back to its shape and read it for the fast track:
@@ -83,7 +84,7 @@ task.
 
      Tell him in one line the criterion and the track, in the first line's words ("Fast track:
      one builder, the checks, one read, then the pull request."), and go on with "The fast track"
-     (`stages/new.md`).
+     (`stages/fast.md`).
    - *full*: the standard track with an interview and no scout, whose interview starts from the cause
      ("the total adds the refund as a payment, in `billing/invoice.py:total`; should the refund
      lower the total, or stand as a line of its own?"). Move the task back to its shape first,
@@ -94,7 +95,7 @@ task.
      lem task read SLUG --type fix --why "WHY" --track full --then interview --wait interview
      ```
 
-     Then write the lead's `brief.md` as step 6 of "The request" says, and take
+     Then write the lead's `brief.md` as `stages/lead-brief.md` says, and take
      `stages/interview.md` here: it reads `investigation.md` as the scout's report.
    - *not a bug*: tell him what the code does in his case and why, as one run (`SKILL.md`, "What
      the owner has to understand is told as one run"), with where each step was read.
@@ -137,6 +138,6 @@ task.
    task whole, its report and its record with it, once nothing of the task happened for
    `state.keep_days` days and no live step needs it; after that a task starts from his words alone. Copy the
    report into the new task's directory as `investigation.md`, name it in its `task.md`, and take
-   its path in step 4 of "The request": when the report and his words settle what is wanted, that
-   is the standard track from a complete request, and when they ask for one plain change, the fast
-   track. The answered task's branch may hold a test the new task can take.
+   its path in step 4 of "The request" (`stages/request.md`): when the report and his words settle
+   what is wanted, that is the standard track from a complete request, and when they ask for one
+   plain change, the fast track. The answered task's branch may hold a test the new task can take.

@@ -22,7 +22,7 @@ from lem.records.task import Shape, Task, Then
 
 LEM = re.compile(r"^/lem\s+")
 # The holds under which the read waits for his answer: his order that names no task, and the one
-# question of a read that is not clear (`stages/new.md`, step 1). The line comes with his answer.
+# question of a read that is not clear (`stages/request.md` step 1). The line comes with his answer.
 ASKED = frozenset(("order", "request"))
 
 

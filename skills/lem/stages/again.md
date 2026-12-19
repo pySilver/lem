@@ -81,6 +81,6 @@ lem/again/gift-note-export, and pull request 412 is closed." A task with no bran
 tag, and the line says so. Close the plan talk's pair and the brainstorm's companion
 (`SLUG · brainstorm`), each when one is open (`open-task-session`), as the drop does. Then run its
 `next`, which opens the new task's session: its interview reads `learned.md` first
-(`stages/new.md`, "A request a resume made"). Last, this session closes itself, `lem session
-close SLUG --why owner --when-unselected` with `run-in-background`; a session that opened because
-`here` stays open, as the owner's own.
+(`stages/resumed-request.md`, "A request a resume made"). Last, this session closes itself, `lem
+session close SLUG --why owner --when-unselected` with `run-in-background`; a session that opened
+because `here` stays open, as the owner's own.
