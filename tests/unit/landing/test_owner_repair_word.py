@@ -332,6 +332,7 @@ def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     place = where_of(rows[0], look, lambda slug: f"{THREAD}{slug}")
     assert (f"{THREAD}{SLUG}" in place, PULL.url in place) == (True, False)
     assert where.where(Seen(record=made.record()), rows[0]) == where.REPAIRING
+    kept_for_the_release_before(tmp_path / "kept", monkeypatch, capsys)
     # a task he marked for his review, whose merge agent said merge: the question shows the
     # read with Lem's reason why the merge is his, and his bare Repair on it asks what to
     # repair, never refused as an answer to an older review (review 1, must-fix 1)
@@ -346,14 +347,32 @@ def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     bare_on_a_shown_fix(tmp_path / "offered", monkeypatch, capsys)
 
 
+def kept_for_the_release_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Criterion 11: his bare Repair on a question that showed `FIX_A` keeps the keys of a
+    repair that Lem 0.4.35 reads, with his pick in `what`, so that release reads a started
+    repair that waits for no words of his, and the fix apart. The record is checked before
+    the exit code: on the code before the change this repair waits with no `what`."""
+    made = shop(tmp_path, monkeypatch, opened(reads=(offered(FIX_A, 10),)))
+    fake, _, (question,) = asked(made, monkeypatch, "merge")
+    reply = answered(fake, question, "Repair")
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
+    (kept,) = json.loads(made.raw())["landing"]["repairs"]
+    assert {"tip", "what", "at", "proof"} <= kept.keys(), kept
+    assert kept["what"], kept
+    assert FIX_A not in kept["what"]
+    assert (kept.get("fix"), kept.get("note")) == (FIX_A, None)
+    assert code == 0, said
+
+
 def bare_on_a_shown_fix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Review A proposed `FIX_A`; origin's base moved, and review B of the same tip proposed
     `FIX_B`, whose question replaced A's. His Repair on A's question starts nothing, and names
     B's question; the Inbox keeps B's question across a new session; his bare Repair on it
-    starts one builder with `FIX_B`, read twice still one; and the record keeps his pick in
-    `what`, which Lem 0.4.35 reads as a started repair, and the fix apart."""
+    starts one builder with `FIX_B`, read twice still one, and the record keeps `FIX_B`."""
     made = shop(
         tmp_path, monkeypatch, opened(reads=(offered(FIX_A, 10), offered(FIX_B, 40)))
     )
@@ -406,10 +425,7 @@ def bare_on_a_shown_fix(
     assert code == 1, said
     assert (len(repairs_of(made)), builders(made.record())) == (1, [(JOB, True)])
     (kept_repair,) = json.loads(made.raw())["landing"]["repairs"]
-    assert {"tip", "what", "at", "proof"} <= kept_repair.keys()
     assert (kept_repair.get("fix"), kept_repair.get("note")) == (FIX_B, None)
-    assert kept_repair["what"], kept_repair
-    assert FIX_B not in kept_repair["what"]
 
 
 def test_criterion_5_a_repair_with_no_commit_gives_his_merge_question_back_with_the_reason(
