@@ -175,6 +175,71 @@ Only when task 1's measurement gives criterion 2:
    the whole table in `report.md`'s part "the tests", which the notes carry under `## The tests`
    (`stages/land.md`, step 6) into the details.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high effort as its pane's status line
+showed (the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`, another family than
+the defender's); the defender, Claude Code, Opus 5.5 at high effort as its pane's status line
+showed. Seven turns, all in `talk-turns.md` of the task directory. The say-back agreed with the
+criteria and the code, so there is no question 1. The repairs are in `f98f425ee`.
+
+The list, as the reviewer gave it:
+
+2. Which result selects criterion 2 (the decision "A gain" against criteria 2 and 3). Settled:
+   repaired at the cause; a gain is a wrong removal the check's arm catches and today's arm lets
+   go to the first review, and history does not decide. Settled by the two, not checked by the
+   review.
+3. What measures a catch before review (task 1's arms). Design choice. The plan: two tester arms
+   on one input with no fault named, a catch counted only by the arm's own break. The reviewer:
+   today's arm can keep a test by reading the code (`tests/unit/task/test_open.py:34-63` at
+   `ea2bc681e`) and never makes a break, and the rule's example hands the check's arm the
+   `left_files` fault. The ladder takes it (`stages/plan.md`, step 5).
+4. Which removals the rule reaches. Settled: repaired at the cause; every removed test, a "no
+   topic" reason too (`review-1.json:6907-6910`), and a weakened case (PR 420) outside the rule
+   and the gain. Settled by the two, not checked by the review.
+5. What proves the exact fault (the trial's validity). Design choice. The plan: a trial is valid
+   only when the removed test, run from its base file, fails on the break. The reviewer: PR
+   206's base file imports `lem.app.asking.event_text` and `lem.model.owner.pick`, gone at
+   `8d96745e9`, so that run fails on an import. The ladder takes it.
+6. Which tests qualify as kept. Settled: repaired at the cause; the named test at the tip after
+   the removal, in a changed file or a moved row too (PR 440). Settled by the two, not checked by
+   the review.
+7. Which agents run task 1, and where. Design choice. The plan: a preparing builder makes clones
+   in the task directory. The reviewer: `agents/lem-builder.md` rule 1 forbids that clone and
+   names `lem probe add`. The ladder takes it.
+8. Where the numbers come from. Design choice. The plan: `duration_ms` and `total_tokens` of each
+   arm's end. The reviewer: a tester seat from the settings starts through `lem seat run`
+   (`harness/claude-code.md`, "A seat from the settings"), whose reply holds text and
+   `session_id` only. The ladder takes it.
+9. How the table reaches the pull request. Settled: repaired at the cause; the plan's diff, the
+   decision's line in the body's fold of decisions, and `report.md`'s tests part in the details.
+   Settled by the two, not checked by the review.
+10. Where a rejected removal gets fixed. Design choice. The plan: `landing-findings.md` step 1
+    keeps a removal only after the trial. The reviewer: `skills/lem/prompts/landing.md:4-5`
+    allows the copy only for rule 2's break before a new test. The ladder takes it.
+11. How one file's line carries each result. Design choice. The plan: `Group.shown` shows a
+    rejected entry first, no code changes. The reviewer: in PR 345 two rejected entries of
+    `test_open.py` come before the missing record (`review-1.json:9745-9767`), so its reason is
+    hidden; step 7 holds moved rows too; `small.md` step 9 and `pr_checks.reasoned` are not in the
+    inventory. The ladder takes it.
+12. Which commit sets the boundary, and which rows. Settled: repaired (PR 428 at `2bcefd7f9`, after
+    PR 411 at `3848ebe9e`; PR 440 and PR 442), and refuted on its hold: criterion 1 and the chart
+    name two PR 345 removals, and the third row is above them. Settled by the two, not checked by
+    the review.
+13. Who owns the edit of `AGENTS.md`. Settled: repaired at the cause; the writer's documentation
+    task, only when a document becomes false. Settled by the two, not checked by the review.
+
+Mechanisms a repair added: the trial's validity run (question 5), over the decision that the check
+reuses rule 2's copy, which the reviewer called a layer over that decision; it closed as a design
+choice. The lead's start of the arms (question 7), at the cause: a builder starts no agent.
+
+Raised after the first turn: none. Refused additions: none.
+
+What changed, by question and by task: `## Rules and their places`, the rule's scope, trial and
+kept test and its places (questions 4, 5, 6, 10, 11, 13); task 1, three steps, its cases, its arms
+and its sources (questions 3, 7, 8, 12); task 2, the table's way to the pull request and the
+writer (questions 9, 13); the decisions "A gain" and the arms' seat (questions 2, 7).
+
 ## Decisions the plan takes
 
 - The first case is PR 345, not PR 378, on the record: `tests-cut-to-breaks-worth-catching`'s
