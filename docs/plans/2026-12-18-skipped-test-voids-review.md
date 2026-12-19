@@ -220,8 +220,8 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
    review's verdicts do not bind, and `review.renewal` owes it to an open pull request by the
    record, with no comparison of times; `review_cover.covers` gives a short read of a later run
    the cover of the review of the change under it; all as "How it holds" says.
-   `review.LATER_RUN` and the docstrings of `green_proof`, `review`, `review_cover` and
-   `RedTest`/`Proved` say both causes. Serves criteria 1, 2 and 4. Files:
+   `review.LATER_RUN` and the docstrings of `green_proof`, `review`, `review_cover`,
+   `review_brief.Brief` and `RedTest`/`Proved` say both causes. Serves criteria 1, 2 and 4. Files:
    `src/lem/model/landing/green_proof.py`, `src/lem/model/landing/review.py`,
    `src/lem/model/landing/review_cover.py`, `src/lem/records/red.py`, and
    `src/lem/app/landing/review_proof.py` only if the brief needs it.
@@ -255,3 +255,79 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
 - What a reader sees of a change before the kept end: the digest of the whole output makes the
   short read due, but the reader reads only the last `TAIL` bytes (`checks_red_words.TAIL`, a
   guess), as every review does today, so a skip printed only before them is not on its page.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`
+(status line: GPT 6.3 Astra high), one seat for the whole talk; the defender, Claude Code, Opus 5.5
+at high (status line). Two families. Six turns, nine questions; the say-back agreed with the
+criteria and the code, so there is no question 1. The turns are in `talk-turns.md` of the task's
+folder.
+
+The list, as the reviewer gave it:
+
+2. **The kept file can hold another run's bytes under the record.** Repaired in 847ae8c81: the
+   branch end's file is named by the digest, and the ends the record does not name are removed
+   after the record. Held at the cause twice: a rerun of the recorded skip opens the same file and
+   truncates it, and a full disk after the truncate leaves an empty file under the record (a full
+   disk happened on this machine, `docs/plans/2026-11-28-full-run-takes-each-level-workers.md`);
+   `prompts/review.md`, step 7, lets an empty file pass on the exits and the base output. The
+   defender's refutation: today's `End.write` truncates in the same way on every run, and the
+   repair does not widen it. **A design choice**: the plan's file named by its digest, written in
+   place, against a write that cannot leave an empty file under a record. The ladder decides it
+   (step 5 of `stages/plan.md`).
+3. **The 64 KB cut comes before the mask.** Repaired in 847ae8c81: the digest is of the whole
+   branch output, masked before the cut. Held at the cause twice: the reader still reads only the
+   kept end, so a skip printed before it can be cleared unseen. The defender's refutation: every
+   review reads that same kept end (`review_proof.told`, `checks_red_words.TAIL`), and criterion 1
+   holds by the whole digest. **A design choice**: the kept end as the reader's page, against a
+   reader who must see the changed line before it clears the test. The ladder decides it.
+4. **After a short read, the next clean carry leaves `STALE`.** Repaired in 847ae8c81:
+   `review_cover.covers` gives a short read of a later run the cover of the review of the change
+   under it. Closed, layer over `carry.newest`, which takes only reviews of the change (existing
+   code, `carry.py:newest`, `base_kept.py:marked`); the reviewer ran it on PR 309's record. Settled
+   by the two, not checked by the review.
+5. **`renewal` compares the proposal's time with a run's start.** Repaired in 847ae8c81: for
+   changed output, `renewal` is due by the record, with no comparison of times. Closed, at the
+   cause. Settled by the two, not checked by the review.
+6. **An open pull request shows the old green while the read is due.** Open: what a person sees
+   is not the two agents' to settle. The reviewer: `begin.again` keeps the proposal, and
+   `board/views/panel/verdict.py` reads its green until the next proposal. The defender:
+   `merge_step.allowed` refuses the merge while `phases.proposed_again` gives a round, as for a
+   failed run today. The ladder takes it.
+7. **A feature's review prompt sends the short read to the code.** Repaired in 847ae8c81: task 3
+   changes step 1 of `prompts/feature-review.md`. Closed, at the cause. Settled by the two, not
+   checked by the review.
+8. **`review.md` sets `shows` false at a skip at once, with no base read.** Refuted: criterion 2
+   limits what the reader may read, and its own example reason is the skip read from the branch
+   (`prompts/review.md`, lines 119 and 120). Closed. Settled by the two, not checked by the review.
+9. **What the mask counts as a time or a temporary folder.** Repaired in 847ae8c81 with a listed
+   mask. Held at the cause: "timeout 2 s" against "timeout 3 s", `/tmp/seed-41` against
+   `/tmp/seed-42`, and `/tmp/ran.log` against `/tmp/skipped.log` are masked, against criterion 3.
+   No refutation. **A design choice**: the plan's mask against a narrower one (only the elapsed
+   time of known runners; only folders the run made). The ladder decides it.
+10. **"Rules and their places" missed places.** Repaired in 847ae8c81: five rules, each with its
+    owner task, its one place and the places that follow it. Closed; `review_brief.Brief`'s
+    docstring added to task 2 at the close. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: the digest-named branch end and the removal of the ends the record
+does not name (question 2, at the cause by the reviewer's first word, then a design choice); the
+cover of a short read through the review of the change (question 4, a layer over `carry.newest`,
+cited existing code).
+
+Raised, not argued:
+
+- The owner's merge rows can ask the owner before the short read: on an open copy of PR 309 with
+  a settled merge read and one key no verdict binds, `phases.due` gave `start`, but
+  `model/owner/merging.py:proposed_wait` gave the owner's review and merge rows, and
+  `board/duties/merge_wakes.py:own_step` gave None.
+- `model/landing/record_step.py:reviewed` gave `propose` from `based.carried` with that key
+  unbound; `app/landing/next_record.py:stepped` uses that row in the preparation.
+
+No addition was refused as unpriced.
+
+What changed in the plan: "How it holds" (the whole digest and the mask's list, questions 3 and 9;
+the file of the reviewer's bytes, question 2; `renewal` by the record, question 5; the cover of a
+short read, question 4; `feature-review.md`, question 7), "Rules and their places" (question 10),
+the first decision (question 9), task 1 (questions 2, 3, 9), task 2 (questions 4, 5, 10), task 3
+(question 7), and "What it will not verify" (question 3).
