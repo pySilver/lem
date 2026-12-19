@@ -90,16 +90,12 @@ def scoped(record: Record, number: int, why: str) -> Record:
 def test_round_two_s_must_fix_gets_round_three_unless_out_of_scope_then_his_repair_stops() -> (
     None
 ):
-    """PR 431: rounds 1 and 2 left a must-fix, so round 3 is due at round 2's tip and at its
-    fix's commit (criterion 7). A round 2 its fix builder ended as out of scope goes on to him
-    not green, with that reason in the hold and the verdict (criterion 8). His Repair at the
-    merge call gets its round, and a third must-fix in a row stops (2026-12-14, 1 and 4)."""
+    """PR 431: a round 2 its fix builder ended as out of scope goes on to him not green, with
+    that reason in the hold and the verdict (criterion 8), checked first. Rounds 1 and 2 left a
+    must-fix inside what he approved, so round 3 is due at round 2's tip and at its fix's
+    commit (criterion 7). His Repair at the merge call gets its round, and a third must-fix in
+    a row stops (2026-12-14, 1 and 4)."""
     before = reviewed(attempt(1, 2), attempt(2, 1))
-    # inside what he approved: nothing goes on to him before round 3, before and after the fix
-    for tip in (TIP, OTHER):
-        found = review.holds(before, world(tip=tip))
-        assert isinstance(found, Due), (tip, found)
-        assert found.step == review.STEP
     ended = scoped(before, 2, OUT_OF_SCOPE)
     held = review.holds(ended, world())
     assert isinstance(held, Held), held
@@ -108,6 +104,11 @@ def test_round_two_s_must_fix_gets_round_three_unless_out_of_scope_then_his_repa
     (verdict,) = green_review.fixes(left, left.reviews[-1], worded=False)
     assert verdict.text is not None
     assert OUT_OF_SCOPE in verdict.text
+    # inside what he approved: nothing goes on to him before round 3, before and after the fix
+    for tip in (TIP, OTHER):
+        found = review.holds(before, world(tip=tip))
+        assert isinstance(found, Due), (tip, found)
+        assert found.step == review.STEP
     record = repaired(ended, repair(at(3)))
     found = review.holds(record, AT_REPAIR)
     assert isinstance(found, Due), found
