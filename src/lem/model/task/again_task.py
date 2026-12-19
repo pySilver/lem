@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 TAG = "lem/again/{0}"
 # The line of the old task's drop.
 LINE = "started again as {0}"
+# The reason of the new task's first decision: its proof shows his word.
+WHY = "the owner's word to start it again."
 
 
 def tag_of(slug: str) -> str:
@@ -43,10 +45,19 @@ def decided(old: Task, word: OwnerWord, now: Moment) -> Taken:
         at=now,
         what=f"start {old.slug} again",
         chose=f"the owner started {old.slug} again",
-        why=word.line(),
+        why=WHY,
         by="owner",
         proof=word,
     )
+
+
+def why_of(decision: Taken) -> str:
+    """The reason a decision's line shows: `WHY` for a start again whose reason a release before
+    stored as the local line of its proof, with his whole message; else its own."""
+    proof = decision.proof
+    if proof is not None and decision.why == proof.local_line():
+        return WHY
+    return decision.why
 
 
 def made(old: Task, new: tuple[str, str], word: OwnerWord, now: Moment) -> Task:

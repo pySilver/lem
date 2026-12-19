@@ -3,7 +3,8 @@
 It reads the record, stops the task's checks when they run, waits for the landing's step lock,
 and reads the record again under it. When the forge merged the task's pull request into its base
 meanwhile, the drop is refused and the task lands; else the task is `dropped`, and its pull
-request stays open for the owner.
+request stays open for the owner. A drop on the owner's answer at the review's stop
+(`Answered`) keeps that answer in the landing's record in the same write as the move.
 
 The drop of a feature, which drops each of its parts that has not ended first, each through
 `dropped`, is `drop_feature.py`'s.
@@ -11,12 +12,15 @@ The drop of a feature, which drops each of its parts that has not ended first, e
 
 import os
 import signal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
+
+from msgspec.structs import replace
 
 from lem.app.tasks import drop_pull, move_state, ports, release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.task import holds, table
+from lem.records.landing.record import Landing, StopAnswer
 from lem.store import places, steps, tasks
 
 DROPPED = "dropped"
@@ -27,6 +31,33 @@ if TYPE_CHECKING:
     from lem.app.wiring import Ports
     from lem.records.base import Moment
     from lem.records.record import Record
+
+
+class Answered(NamedTuple):
+    """A drop on the owner's answer at the review's stop: the journal's line, which shows only
+    the quote of his word, and his answer with his whole message, for the landing's record."""
+
+    line: str
+    answer: StopAnswer
+
+
+# Why a task is dropped: the journal's line, or a drop on his answer at the review's stop.
+type Said = str | Answered
+
+
+def line_of(said: Said) -> str:
+    """The journal's line of a drop."""
+    return said if isinstance(said, str) else said.line
+
+
+def kept(record: Record, said: Said) -> Record:
+    """The record with the owner's answer of `said` added to its landing's answers; as it is
+    for a drop with no answer."""
+    if isinstance(said, str):
+        return record
+    landing = record.landing or Landing()
+    answers = (*landing.answers, said.answer)
+    return replace(record, landing=replace(landing, answers=answers))
 
 
 def stop_checks(where: places.Workspace, slug: str) -> None:
@@ -68,9 +99,14 @@ def checked(record: Record) -> None:
 
 
 def locked(
-    where: places.Workspace, record: Record, line: str, given: Ports | None, now: Moment
+    where: places.Workspace,
+    record: Record,
+    line: Said,
+    given: Ports | None,
+    now: Moment,
 ) -> table.Moved:
-    """Drop a task that the caller read under its step lock."""
+    """Drop a task that the caller read under its step lock, with the line of `line` and the
+    owner's answer it carries, in one write."""
     checked(record)
     merged_refusal(given, where, record)
     slug = record.task.slug
@@ -79,7 +115,10 @@ def locked(
         where.state,
         slug,
         lambda before: move_state.noted(
-            holds.moved(before, status=DROPPED, line=line, now=now), worktree
+            holds.moved(
+                kept(before, line), status=DROPPED, line=line_of(line), now=now
+            ),
+            worktree,
         ),
         record.revision,
     )

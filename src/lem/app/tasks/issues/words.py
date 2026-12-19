@@ -2,6 +2,7 @@
 session, or the owner, can run a step a task still owes: what landed and its pull request, why
 the task was dropped, and the answer with where it is."""
 
+import re
 from typing import TYPE_CHECKING
 
 from lem.model.task.outcome import outcome_of
@@ -16,6 +17,9 @@ if TYPE_CHECKING:
 
 TASK_TEXT = "task.md"
 REPORT = "investigation.md"
+# The time of the owner's word in a line, as `owner_word.SHOWN` gives it, and the start of his
+# whole message after it, which a drop's line of Lem 0.4.35 holds (`OwnerWord.local_line`).
+LONG = re.compile(r' at \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC(?=: ")')
 
 
 def first_line(record: Record) -> str:
@@ -66,8 +70,12 @@ def landed(state: Path, record: Record) -> str:
 
 
 def dropped(record: Record) -> str:
-    """The drop's comment: why, in the line of the task's state."""
-    return f"Lem dropped its task for this issue: {first_line(record)}."
+    """The drop's comment: why, in the line of the task's state, cut after the time of the
+    owner's word where a release before wrote his whole message after it."""
+    line = first_line(record)
+    found = LONG.search(line)
+    said = line if found is None else line[: found.end()]
+    return f"Lem dropped its task for this issue: {said}."
 
 
 def answer_line(record: Record) -> str:

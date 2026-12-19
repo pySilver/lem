@@ -6,9 +6,9 @@ runs the command (`typed`), or his reply in the task's thread of the Inbox that 
 of the question Lem sent for the act (`reply`). His yes or his No to the criteria takes a third,
 his answer on Lem's page that `lem ask page` kept (`page`); no command writes such a word on a
 record, since the criteria's commands keep none. The record keeps the sentence quoted (for a
-reply, the option he picked), his whole message, so that a quote taken against its meaning is
-plain to see where he reads it, its moment, and where it came from. A typed word of a session
-that holds no task is his standing word.
+reply, the option he picked), his whole message, its moment, and where it came from. A typed
+word of a session that holds no task is his standing word. Text for the forge shows only the
+quote, the channel and the time (`line`); his whole message stays on his machine (`local_line`).
 
 Each record that carries it keeps it in a key with a default beside its old ones, which a record
 of the release before reads as None (the two-release rule of AGENTS.md).
@@ -43,7 +43,22 @@ class OwnerWord(Frozen, frozen=True, kw_only=True):
         return shown(self.at)
 
     def line(self) -> str:
-        """One plain line of who gave the word and how, with his whole message."""
+        """One plain line of who gave the word, how and when, with only the quote: the text
+        that Lem writes for the forge, which holds no other words of his message."""
+        if self.source == "page":
+            return f'the owner answered "{self.quote}" on Lem\'s page at {self.when()}'
+        if self.source == "reply":
+            return f'the owner replied "{self.quote}" in the Inbox at {self.when()}'
+        if self.standing:
+            return (
+                f"the owner's standing word, typed at {self.when()} ahead of this merge: "
+                f'"{self.quote}"'
+            )
+        return f'the owner typed "{self.quote}" at {self.when()}'
+
+    def local_line(self) -> str:
+        """The line of `line` with his whole message after it, for a text that stays on his
+        machine."""
         message = " ".join(self.message.split())
         if self.source == "page":
             return (

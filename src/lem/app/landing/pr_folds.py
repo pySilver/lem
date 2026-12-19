@@ -17,6 +17,7 @@ from msgspec.structs import replace
 
 from lem.app.landing import pr_decisions, pr_notes, pr_stories
 from lem.app.landing.pr_inputs import Block
+from lem.model.landing import same_answer
 from lem.model.landing.propose_notes import lines_of
 from lem.records.decisions import Breaker, Taken
 
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.propose_notes import Notes
+    from lem.records.decisions import Decision
     from lem.records.record import Record
 
 WITHOUT = "Decided without a person"
@@ -41,9 +43,9 @@ SUMMARY = ("<details><summary>", "</summary>")
 NOTED = "## Decisions"
 FROM_NOTES = "From the notes of the build:"
 
-# How a fold of the decisions tells one decision: its line alone (`lined`), or with its story
-# (`told`).
-type Teller = Callable[[Taken, OneLab], Lines]
+# How a fold of the decisions tells one decision, with what its proof shows
+# (`same_answer.proofs`): its line alone (`lined`), or with its story (`told`).
+type Teller = Callable[[Taken, OneLab, str | None], Lines]
 
 
 def opening(summary: str) -> str:
@@ -72,28 +74,36 @@ def fold(summary: str, lines: Lines) -> Block:
     return Block(lines=(opening(summary), "", *inside, "", CLOSE))
 
 
-def lined(decision: Taken, one_lab: OneLab) -> Lines:
-    """One decision's line, with no story: as the body of the pull request holds it."""
-    return (pr_decisions.line_of(decision, one_lab),)
+def lined(decision: Taken, one_lab: OneLab, shown: str | None = None) -> Lines:
+    """One decision's line, its proof as `shown` gives it, with no story: as the body of the
+    pull request holds it."""
+    return (pr_decisions.line_of(decision, one_lab, shown),)
 
 
-def told(decision: Taken, one_lab: OneLab) -> Lines:
-    """One decision's line, and its story folded after it where one is stored, with a blank
-    line after the story so a line after it is Markdown again."""
-    line = pr_decisions.line_of(decision, one_lab)
+def told(decision: Taken, one_lab: OneLab, shown: str | None = None) -> Lines:
+    """One decision's line, its proof as `shown` gives it, and its story folded after it where
+    one is stored, with a blank line after the story so a line after it is Markdown again."""
+    line = pr_decisions.line_of(decision, one_lab, shown)
     if decision.story is None and decision.chart is None:
         return (line,)
     return (line, *pr_stories.story_lines(decision), "")
 
 
+def told_all(decisions: tuple[Taken, ...], one_lab: OneLab, tell: Teller) -> Lines:
+    """The lines of one fold's decisions, each as `tell` gives it, each answer of the owner's
+    whole once (`same_answer.proofs`)."""
+    shown = same_answer.proofs(decisions)
+    return tuple(
+        line
+        for found, proof in zip(decisions, shown, strict=True)
+        for line in tell(found, one_lab, proof)
+    )
+
+
 def without(record: Record, one_lab: OneLab, noted: Lines, tell: Teller) -> Block:
     """The fold of each decision no person took, each as `tell` gives it, the record's then
     the notes' (`noted`), or its `none`."""
-    taken = tuple(
-        line
-        for found in pr_decisions.taken_for(record.task)
-        for line in tell(found, one_lab)
-    )
+    taken = told_all(pr_decisions.taken_for(record.task), one_lab, tell)
     notes = ("", FROM_NOTES, "", *noted) if noted else ()
     return fold(WITHOUT, (*(taken or (NONE,)), *notes))
 
@@ -130,12 +140,13 @@ def blocks(
         for found in task.decisions
         if isinstance(found, Breaker)
     )
-    his = tuple(
-        line
-        for found in task.decisions
-        if isinstance(found, Taken) and found.by == "owner"
-        for line in tell(found, one_lab)
-    )
-    both = (*stops, *his)
+    both = (*stops, *told_all(owners_of(task.decisions), one_lab, tell))
     owners = (fold(WITH, both),) if both else ()
     return (without(record, one_lab, noted, tell), *owners)
+
+
+def owners_of(decisions: tuple[Decision, ...]) -> tuple[Taken, ...]:
+    """Each decision of `decisions` that the owner took, in their order."""
+    return tuple(
+        found for found in decisions if isinstance(found, Taken) and found.by == "owner"
+    )

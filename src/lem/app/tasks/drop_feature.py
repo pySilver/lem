@@ -118,14 +118,19 @@ def feature_dropped(
 
 
 def locked(
-    where: places.Workspace, record: Record, line: str, given: Ports | None, now: Moment
+    where: places.Workspace,
+    record: Record,
+    line: drop.Said,
+    given: Ports | None,
+    now: Moment,
 ) -> table.Moved | Envelope:
-    """Drop the task under the step lock its caller holds, with its parts first."""
+    """Drop the task under the step lock its caller holds, with its parts first; the
+    owner's answer that `line` carries goes into the task's record in its drop alone."""
     drop.checked(record)
     found = parts_named(where, record.task)
     if not found:
         return drop.locked(where, record, line, given, now)
     drop.merged_refusal(given, where, record)
-    parts = parts_dropped(where, record.task.slug, found, line, given)
+    parts = parts_dropped(where, record.task.slug, found, drop.line_of(line), given)
     moved = drop.locked(where, record, line, given, now)
     return enveloped(where, record.task, moved, parts)

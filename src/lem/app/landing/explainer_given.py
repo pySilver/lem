@@ -99,19 +99,19 @@ def checks_of(record: Record) -> str:
 
 def his_lines(task: Task, one_lab: OneLab) -> tuple[str, ...]:
     """Each stop of the breaker, then each decision the owner took, each by its line in the
-    pull request with `one_lab`, as its fold "Decided with the owner" holds them
-    (`pr_folds.blocks`)."""
+    pull request with `one_lab`, each answer of his whole once, as its fold "Decided with the
+    owner" holds them (`pr_folds.blocks`)."""
     stops = tuple(
         pr_decisions.breaker_line(task, found)
         for found in task.decisions
         if isinstance(found, Breaker)
     )
     his = tuple(
-        pr_decisions.line_of(found, one_lab)
+        found
         for found in task.decisions
         if isinstance(found, Taken) and found.by == "owner"
     )
-    return (*stops, *his)
+    return (*stops, *pr_decisions.lines_of(his, one_lab))
 
 
 def text_of(record: Record, one_lab: OneLab, reasons: tuple[str, ...]) -> str:

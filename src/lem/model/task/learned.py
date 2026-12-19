@@ -123,7 +123,7 @@ def stopped(found: Found, word: OwnerWord) -> tuple[str, ...]:
     left = learned_reads.first_sentences(learned_reads.section_of(handoff, "Open"))
     failed = learned_reads.first_sentences(learned_reads.section_of(handoff, "Failed"))
     return (
-        f"- His word that started it again: {word.line()}",
+        f"- His word that started it again: {word.local_line()}",
         *breakers,
         *bulleted(left, "Open: "),
         *bulleted(failed, "Failed: "),
