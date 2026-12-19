@@ -11,7 +11,6 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 import click
-from msgspec.structs import replace
 
 from lem.app.owner import word
 
@@ -21,7 +20,6 @@ if TYPE_CHECKING:
 
     from lem.app.owner.word_page import Paged
     from lem.ports.plannotator_messages import Put
-    from lem.records.base import Moment
     from lem.records.owner_word import OwnerWord
 
 # The words of the two flags, as a command's callback gets them.
@@ -79,10 +77,3 @@ def hear_words(folder: Path, proof: Proof, put: Put | None) -> HearWords:
     given = word.Given(typed=typed, reply=reply, put=put)
     environ = os.environ
     return partial(word.heard_words, given=given, folder=folder, environ=environ)
-
-
-def since(hear: Hear, moment: Moment) -> Hear:
-    """`hear` for an act whose moment is `moment`: for his decision on no breaker that his reply
-    proves, the receipt of the ask the reply answers (`app/owner/asked_reply.py`), which the
-    app's act of the decision does not know."""
-    return lambda act: hear(replace(act, since=moment))

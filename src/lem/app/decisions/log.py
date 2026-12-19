@@ -19,6 +19,7 @@ from lem.kernel import clock
 from lem.model.decisions import chart, log
 
 if TYPE_CHECKING:
+    from lem.app.owner import asked_reply
     from lem.app.wiring import Ports
     from lem.records.decisions import Taken
     from lem.records.record import Record
@@ -31,13 +32,15 @@ class Given:
 
     chart: str | None = None
     hear: owner_word.Hear | None = None
+    answer: asked_reply.Reply | None = None
 
 
-def taking(
-    asked: log.Logged, hear: owner_word.Hear | None, record: Record
-) -> tuple[Change, Taken]:
+def taking(asked: log.Logged, given: Given, record: Record) -> tuple[Change, Taken]:
     """The decision `asked` for the record as it is; in the owner's name, with his word as
     `hear` checks it (`owner_word.heard`)."""
+    hear = given.hear
+    if given.answer is not None:
+        hear = partial(given.answer.proved, task=record.task, what=asked.what)
     if hear is not None:
         asked = owner_word.heard(asked, record, hear)
     now = clock.now()
@@ -79,6 +82,6 @@ def saved(
         asked = replace(
             asked, advisers=experts.here(ports.harness, here.workspace.checkout)
         )
-    making = partial(taking, asked, given.hear)
+    making = partial(taking, asked, given)
     record, taken = committed(here.workspace.state, slug, making)
     return taken, record

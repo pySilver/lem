@@ -111,24 +111,15 @@ def given_of(call: Call, folder: Path) -> logging.Given:
     if call.by != "owner":
         return logging.Given(chart=call.chart)
     proof = (call.typed, call.reply)
-    if call.reply is None:
+    if call.reply is None or call.typed is not None:
         return logging.Given(
             chart=call.chart, hear=owner_word.hear(folder, proof, None)
         )
     if call.breaker is not None:
         put = asked_for.breaker_put(places.workspace(folder).state, call.slug)
         return logging.Given(chart=call.chart, hear=owner_word.hear(folder, proof, put))
-    return logging.Given(chart=call.chart, hear=replied(call, folder, call.reply))
-
-
-def replied(call: Call, folder: Path, reply: str) -> owner_word.Hear:
-    """The check of his reply `reply` on a decision on no breaker: against the ask of the task
-    whose message in his Inbox the reply answers, since the Inbox took it; a `--typed` beside
-    it is refused as a second proof."""
-    replies = inbox.bound(folder, os.environ)
-    found = asked_reply.replied_of(folder, call.slug, reply, call.chose, replies)
-    hear = owner_word.hear(folder, (call.typed, reply), found.put)
-    return owner_word.since(hear, found.act.since)
+    answer = asked_reply.Reply(call.reply, inbox.bound(folder, os.environ))
+    return logging.Given(chart=call.chart, answer=answer)
 
 
 def fitted(given: Given) -> Given:

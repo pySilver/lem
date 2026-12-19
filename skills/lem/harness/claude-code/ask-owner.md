@@ -514,10 +514,7 @@ review's stop at round N, the blocked task, his order), and only while that thin
 1. Read `lem task show SLUG` before you act. When the task left that wait (his word at the Mac came
    first, the task is `parked`, a newer state block, another proposal than TIP), act on nothing:
    answer in the thread, as yourself, that the question no longer applies and what took effect.
-   When his Repair is refused `repair-older-offer`, his answer was for an older review of TIP
-   and nothing started: answer in the thread that it was, with the link of the question that
-   waits now (the message its `why` names, or else the question its `fix` points to), and wait
-   for his answer there.
+   On `repair-older-offer` for Merge or Repair, follow step 7 of `stages/land-owner.md`.
 2. Act as on his typed word, by the stage that waits for it, and log his decision with his words,
    `--by owner`: a breaker as "After it" in `stages/breaker.md` says, Help with the words of his
    note as his part of the talk. Each command takes `--reply ID`, the id of his reply, as the

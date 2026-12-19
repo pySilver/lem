@@ -1,65 +1,35 @@
-"""The ask of Lem's that the owner's Inbox reply answers, for his decision on no breaker.
+"""Bind a decision to one answer on one ask of the task.
 
-`lem decisions log --by owner --reply ID` with no `--breaker` names no question, so the reply
-names it: the ask of the task whose message in his Inbox holds a question block that the reply
-sent his answer on (state `sent`, `sent_reply_id` equal to it), as `word_reply.py` reads a
-block. The act's moment is that ask's receipt, the moment his Inbox took it, as the Inbox's own
-record of the ask's message gives it (`created_at`), the clock his reply's moment is read by
-too. The question Lem sent is its message, with no key, so that his pick on any block of it
-that the reply sent can be the decision's `--chose`. A whole sentence of the note on his answer
-counts as a pick here, as it proves the decision (`word_reply.note_of`, `Act.note_proves`).
-When the reply sent answers on the messages of two asks, the ask is the one whose answers pick
-`--chose`. The reply proves nothing when no ask of the task reached his Inbox, when it answers
-no ask's message (a reply to Lem's merge question, or one in another task's thread), or when
-two asks it answers both pick `--chose`.
+Use one read of the Inbox for the receipt, the author's reply and the choice. A reply
+can answer several asks. Only one may prove the decision. For the first settings, only
+the picks on their own block count. Other decisions can cite a sentence of a note too.
 """
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.app.criteria import where
+from msgspec.structs import replace
+
 from lem.app.owner import word_reply
-from lem.app.owner.asked import Asked
-from lem.app.owner.word import Act
 from lem.kernel.errors import Refusal
+from lem.model.decisions import first_settings
 from lem.model.owner.sentences import folded
 from lem.ports.plannotator_messages import Put
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
+    from lem.app.owner.word import Act
     from lem.ports.plannotator_messages import Replies
     from lem.ports.plannotator_threads import ThreadMessage
-    from lem.records.asks import Ask, Receipt
+    from lem.records.asks import Ask, Question, Receipt
+    from lem.records.owner_word import OwnerWord
     from lem.records.task import Task
 
-# An ask that reached the owner's Inbox, with its receipt.
+type Messages = dict[str, ThreadMessage]
 type Sent = tuple[Ask, Receipt]
 
 
-def sent_of(task: Task) -> tuple[Sent, ...]:
-    """Each ask of `task` that the owner's Inbox took, with its receipt."""
-    receipts = ((ask, ask.receipt) for ask in task.asks)
-    return tuple((ask, receipt) for ask, receipt in receipts if receipt is not None)
-
-
-def put_of(receipt: Receipt) -> Put:
-    """The ask's message in the owner's Inbox, with no key: every block of it."""
-    return Put(thread_id=receipt.thread_id, message_id=receipt.message_id)
-
-
-def picks(
-    receipt: Receipt, message: ThreadMessage | None, reply: str
-) -> tuple[str, ...]:
-    """What the reply `reply` picks or says on the blocks of the ask's message `message`, with
-    the whole sentences of the note on each answer, which prove a decision on no breaker as a
-    pick does (`Act.note_proves`); none when it sent no answer there."""
-    answers = word_reply.answers(put_of(receipt), message, reply)
-    picked = tuple(pick for answer in answers for pick in word_reply.picks_of(answer))
-    return (*picked, *word_reply.note_of(answers, proves=True))
-
-
 def refused(task: Task, reply: str, why: str) -> Refusal:
-    """The refusal of a reply that answers no ask of `task` Lem can bind it to."""
+    """The refusal of a reply that answers no unique ask of `task`."""
     return Refusal(
         "owner-word-reply",
         f"{why}, so the owner's reply {reply} proves no decision of his on {task.slug}",
@@ -69,72 +39,113 @@ def refused(task: Task, reply: str, why: str) -> Refusal:
     )
 
 
-def bound(
-    task: Task, reply: str, chose: str, messages: dict[str, ThreadMessage]
-) -> Sent:
-    """The ask of `task` whose message in `messages` the reply `reply` answers; of two, the one
-    whose answers pick `chose`."""
-    answered = [
-        (ask, receipt)
-        for ask, receipt in sent_of(task)
-        if picks(receipt, messages.get(receipt.message_id), reply)
-    ]
-    if len(answered) > 1:
-        wanted = folded(chose)
-        answered = [
-            (ask, receipt)
-            for ask, receipt in answered
-            if wanted
-            in {
-                folded(one)
-                for one in picks(receipt, messages.get(receipt.message_id), reply)
-            }
-        ]
-    if not answered:
-        raise refused(
-            task,
-            reply,
-            f"{reply} sends no answer on the message of an ask of {task.slug} in the owner's "
-            "Inbox: it answers another message, or one in another task's thread",
-        )
-    if len(answered) > 1:
-        listed = ", ".join(ask.id for ask, _ in answered)
-        raise refused(task, reply, f"{reply} picks {chose!r} on two asks, {listed}")
-    return answered[0]
-
-
-def messages_of(sent: tuple[Sent, ...], replies: Replies) -> dict[str, ThreadMessage]:
-    """Each message of the threads of the asks `sent`, by its id, read from `replies`."""
-    threads = sorted({receipt.thread_id for _, receipt in sent})
-    return {
-        message.id: message
-        for thread in threads
-        for message in replies.thread(thread).messages
-    }
-
-
-def replied(task: Task, reply: str, chose: str, replies: Replies) -> Asked:
-    """His decision `chose` on no breaker of `task` that his Inbox reply `reply` answers: the act
-    with the receipt of the ask it answers as its moment, and that ask's message as the
-    question Lem sent, read from the threads of the task's asks in `replies`."""
-    sent = sent_of(task)
-    if not sent:
-        raise refused(task, reply, f"no ask of {task.slug} reached the owner's Inbox")
-    messages = messages_of(sent, replies)
-    ask, receipt = bound(task, reply, chose, messages)
-    act = Act(
-        task=task.slug,
-        kind="question",
-        since=messages[receipt.message_id].created_at,
-        what=f"the owner's answer to the ask {ask.id} of {task.slug}",
-        pick=chose,
+def setting(
+    question: Question, put: Put, message: ThreadMessage, decision: Choice
+) -> tuple[Put, str] | None:
+    """Only the labels he selected on the group can prove a setting."""
+    if not question.key:
+        return None
+    block = replace(put, key=question.key)
+    sent = word_reply.answers(block, message, decision.reply)
+    if len(sent) != 1:
+        return None
+    quote = first_settings.quote(
+        question, sent[0].selected, decision.what, decision.chose
     )
-    return Asked(act=act, put=put_of(receipt))
+    return (block, quote) if quote else None
 
 
-def replied_of(
-    folder: Path, slug: str, reply: str, chose: str, replies: Replies
-) -> Asked:
-    """`replied` for the task `slug` of the workspace `folder` is in, as its record is now."""
-    task = where.acting_of(folder, slug).read().task
-    return replied(task, reply, chose, replies)
+@dataclass(frozen=True, slots=True)
+class Choice:
+    """The decision whose proof we want from the owner's Inbox reply."""
+
+    reply: str
+    what: str
+    chose: str
+
+    def proofs(
+        self, act: Act, sent: list[Sent], messages: dict[str, Messages]
+    ) -> list[OwnerWord]:
+        """One proof per matching ask. Two would leave the receipt ambiguous."""
+        answers = (
+            self.proof(act, ask, receipt, messages[receipt.thread_id])
+            for ask, receipt in sent
+        )
+        return [answer for answer in answers if answer is not None]
+
+    def picked(
+        self, ask: Ask, put: Put, message: ThreadMessage
+    ) -> tuple[Put, str] | None:
+        """A group never borrows a pick or a note from a different block."""
+        labeled = self.what in first_settings.LABELS
+        groups = [one for one in ask.questions if first_settings.group(one)]
+        if labeled and groups:
+            if len(groups) != 1:
+                return None
+            return setting(groups[0], put, message, self)
+        answers = word_reply.answers(put, message, self.reply)
+        picks = tuple(
+            pick for answer in answers for pick in word_reply.picks_of(answer)
+        )
+        words = (*picks, *word_reply.note_of(answers, proves=not labeled))
+        return (put, self.chose) if self.chose in map(folded, words) else None
+
+    def proof(
+        self, act: Act, ask: Ask, receipt: Receipt, thread: Messages
+    ) -> OwnerWord | None:
+        """Check his answer on this ask against its receipt and the author's own message."""
+        message = thread.get(receipt.message_id)
+        if message is None:
+            return None
+        put = Put(thread_id=receipt.thread_id, message_id=receipt.message_id)
+        pick = self.picked(ask, put, message)
+        if pick is None:
+            return None
+        block, quote = pick
+        return word_reply.word_of(
+            replace(act, since=message.created_at, pick=quote),
+            block,
+            word_reply.his_reply(act, self.reply, thread.get(self.reply)),
+            word_reply.answers(block, message, self.reply),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Reply:
+    """A reply on the task's asks to check on each try of the decision's write."""
+
+    reply: str
+    replies: Replies
+
+    def messages(self, sent: list[Sent]) -> dict[str, Messages]:
+        """Index the messages of each thread once, keeping the threads apart."""
+        threads = {receipt.thread_id for _, receipt in sent}
+        return {
+            thread: {one.id: one for one in self.replies.thread(thread).messages}
+            for thread in sorted(threads)
+        }
+
+    def proved(self, act: Act, *, task: Task, what: str) -> OwnerWord:
+        """The one ask of this task whose answer proves the decision."""
+        sent = [(ask, ask.receipt) for ask in task.asks if ask.receipt is not None]
+        if not sent:
+            raise refused(
+                task, self.reply, f"no ask of {task.slug} reached the owner's Inbox"
+            )
+        decision = Choice(
+            reply=self.reply, what=folded(what), chose=folded(act.pick or "")
+        )
+        found = decision.proofs(act, sent, self.messages(sent))
+        if not found:
+            raise refused(
+                task,
+                self.reply,
+                f"no answer on the task proves {act.pick!r} for {what}",
+            )
+        if len(found) > 1:
+            raise refused(
+                task,
+                self.reply,
+                f"two asks give the same choice {act.pick!r} for {what}",
+            )
+        return found[0]

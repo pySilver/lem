@@ -53,14 +53,14 @@
   </g>
 
   <rect x="42" y="120" width="72" height="44" rx="22" fill="#b4902e" fill-opacity=".12" stroke="#b4902e"/>
-  <text x="78" y="148" font-size="18" font-weight="650">Go?</text>
+  <text x="78" y="148" font-size="16" font-weight="650">Start?</text>
   <g fill="#f1efeb" stroke="#cac8c4">
     <rect x="151" y="128" width="26" height="28" rx="6"/>
     <rect x="20" y="198" width="116" height="28" rx="6"/>
   </g>
   <g font-weight="600">
     <text x="164" y="147">n</text>
-    <text x="78" y="217">y <tspan font-weight="400">or</tspan> careful</text>
+    <text x="78" y="217" font-size="13">here, y <tspan font-weight="400">or</tspan> careful</text>
   </g>
   <text x="258" y="137">Interview<tspan x="258" dy="20">if needed</tspan></text>
   <text x="258" y="207">Acceptance<tspan x="258" dy="20">criteria</tspan></text>

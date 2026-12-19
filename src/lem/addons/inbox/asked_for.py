@@ -26,11 +26,6 @@ if TYPE_CHECKING:
 type Asked = tuple[Put | None, str | None]
 
 
-def merge_put(state: Path, slug: str, tip: str) -> Put | None:
-    """Lem's merge question of the task `slug` at the tip `tip`."""
-    return put_of(state, slug, partial(merge_at, tip))
-
-
 def merge_asked(state: Path, slug: str, tip: str) -> Asked:
     """Lem's merge question of the task `slug` at the tip `tip`, and the identity of the merge
     agent's read it showed (`merges.identity`), from one entry of one read of the record, so

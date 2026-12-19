@@ -36,10 +36,13 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
    task that came from a ticket, the tracker then marks the ticket as started (its "start"),
    unless the ticket is there already.
 4. **Who builds.**
-   - *The fast track*: first its one line, here, the one place where every fast-track builder
-     starts (from "The request", from a queued task, from an investigation): each path asks it
-     once, before the move of step 3. Put it on record first, with the type and its reason of the
-     read before (`lem task show SLUG`):
+   - *The fast track*: check `lem decisions list SLUG` before any wait. His decision on
+     `whether the task is careful` answers this line, also from the fast line of the open or
+     the approval of a ticket (`stages/new.md`). In that case skip the question and both
+     logs. If a request hold still waits, lift it with the read below. The first line
+     already says when he chose the full review.
+     Otherwise, unless autonomous or already careful by his word (below), put the question
+     on record with the type and reason from `lem task show SLUG`:
 
      ```bash
      lem task read SLUG --type TYPE --why "WHY" --track small --then fast --wait request --question "I read this as one plain change, not careful: the fast track. Go? (y / n / careful)"
@@ -51,11 +54,8 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
 
      "I read this as one plain change, not careful: the fast track. Go? (y / n / careful)"
 
-     Ask nothing, and put nothing on record, when the record holds his answer already: a decision
-     of his on `whether the task is careful` in `lem decisions list SLUG` (his answer to this line
-     before, or to the approval line of "The fast track", step 1, in `stages/new.md`). With his
-     careful word on record before the line (`owner_careful` in `lem task show SLUG`, his "make it
-     careful" after the first line), ask nothing either: say in one line "SLUG: careful by your
+     When he said "make it careful" after the first line (`owner_careful` in
+     `lem task show SLUG`), ask nothing. Say in one line "SLUG: careful by your
      word. One agent, the full review, then your merge.", then the move of step 3, and start the
      builder. Each answer is logged as his; after "y" or "careful", the read again with no `--wait`
      lifts the hold (the read above without its last two options; say nothing of its `say`, said

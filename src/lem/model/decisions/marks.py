@@ -3,16 +3,14 @@ it: careful until its merge (his "make it careful", `Task.owner_careful`), which
 the project's full review, and that he reviews the task before its merge (`/lem hold-merge`,
 `Task.owner_review`), which makes the merge his.
 
-An agent writes a mark on his word, and the record keeps no proof of that word: a typed prompt
-is not kept. That is acceptable in one direction only, and each mark is in it: more review, or
-his merge, the safe side. So nothing clears a mark: no command, no flag, no decision; the merge
-ends the task.
+The decision keeps the proof. A later decision never clears a mark.
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.model.owner.sentences import folded
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
@@ -39,7 +37,8 @@ def marked(record: Record, taken: Taken, now: datetime) -> Record:
     task = record.task
     if taken.by != "owner":
         return record
-    if taken.what == CAREFUL and taken.chose.startswith("careful"):
+    careful = folded(taken.what) == CAREFUL
+    if careful and folded(taken.chose).startswith("careful"):
         task = replace(task, owner_careful=task.owner_careful or now)
     elif taken.what == REVIEW and taken.chose == REVIEWER:
         task = replace(task, owner_review=now)
