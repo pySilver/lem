@@ -4,14 +4,14 @@ A part of `landing.md`, which you read first: its rules hold for this job too.
 
 The brief gives the tip to propose, its round and base, the round's review or why there is none,
 the criteria, the request (`task.md`), the report, the notes of the pull request (`notes.md`), the
-lines Lem gives the page (`explainer-draft/TIP-lines.md`), and three paths of the task directory:
-the page, its Markdown version and its picture. Lem keeps the page in the task's folder and puts
-its picture on the pull request. When the owner's merge question went before for an older commit
-of the task, the brief's line `last look:` names his last look: that commit, its base, the copy of
-the page he got then, and the `git range-diff` command from it to the tip, or in its place the one
-line that says what changed cannot be shown. A brief of a pull request that Lem 0.4.26 opened names no picture, no
-lines and no last look: take its criteria, its decisions and what is open from the merge agent's
-review it names. That page has no verdict, no checks and no Today and After.
+lines Lem gives the page (`explainer-draft/TIP-lines.md`), and two paths of the task directory:
+the page and its Markdown version. Lem keeps the page in the task's folder, takes its picture when
+the session hands it in, and puts the picture on the pull request. When the owner's merge
+question went before for an older commit of the task, the brief's line `last look:` names his
+last look: that commit, its base, the copy of the page he got then, and the `git range-diff`
+command from it to the tip, or in its place the one line that says what changed cannot be shown.
+A brief of a pull request that Lem 0.4.26 opened names no lines and no last look: take its
+criteria, its decisions and what is open from the merge agent's review it names. That page has no verdict, no checks, no Today and After and no picture.
 
 On the fast track, the brief's paths may name the early page's draft, `early/RUN/draft/` in the
 task directory, made while the checks of the run that passed ran ("The early page", below). Start
@@ -63,16 +63,14 @@ It shows no code, but in its last fold.
    when a person sees the change (a new column of a page), from the task's `media/`, or else the
    line `No picture: REASON` (`prompts/writing.md`, "A screenshot"). A fix of a typo in the README
    gets neither.
-2. Write the page and its Markdown version to those paths and nowhere else: with the picture of
-   step 3, these are the writes of this job, and the only ones outside the worktree. Run no
+2. Write the page and its Markdown version to those paths and nowhere else: these are the writes
+   of this job, and the only ones outside the worktree. Take no picture of the page: Lem takes one
+   of its first screen, 1440 by 900, and that picture is public in a public repository, so the
+   first screen shows no secret and no absolute path. Run no
    `plannotator annotate`: the page goes to the owner with the pull request and his question, not
    as a review of its own. Commit nothing, change no other file, and leave the worktree as it was.
-3. When the brief names a picture, take one PNG of the page with `take-screenshot` at a desktop
-   size, from the page's file, to that path, with the browser that the row `browser` of `lem
-   doctor` names, `--use-mock-keychain` and a throwaway `--user-data-dir`. The picture is public in
-   a public repository: it shows no secret and no absolute path.
-4. When the skill is not there, the diff or the `git range-diff` does not read, or the page or its
-   picture cannot be made, write nothing and say why in one sentence. A brief whose line
+3. When the skill is not there, the diff or the `git range-diff` does not read, or the page
+   cannot be made, write nothing and say why in one sentence. A brief whose line
    `refused:` gives a refusal of your drafts names each line of the verdict, the checks or a
    decision that a draft left out: put it in, word for word.
 
@@ -93,7 +91,6 @@ and Lem named the parts the repair touched. Start from that page's Markdown vers
   of the task's change and the base, from the brief's `git range-diff`; then under each file the
   base's commits that touched it, by subject and short hash, from its `git log`.
 - Never copy "Check your read": the merge agent's read of the new commit puts its own.
-- Take a new picture (step 3).
 
 ## The early page
 
@@ -110,8 +107,7 @@ and a builder finishes the page from the draft after the review, as above.
    a screenshot of the product from the task's `media/` (or the line `No picture: REASON`) only
    where step 1 asks for them. Each other part of step 1 is its heading with nothing under it: the
    draft holds no verdict, no checks line, no proof of a criterion, no decision and nothing of what
-   is open, since only Lem's lines after the review give those. Take no picture of the page (step
-   3): it shows the verdict.
+   is open, since only Lem's lines after the review give those.
 3. Last, write `done` with the run's id and nothing else: Lem names the draft to the builder of
    the page only when `done` holds the id of the run that passed. A run that ended red leaves your
    draft unread, and nothing waits for it.

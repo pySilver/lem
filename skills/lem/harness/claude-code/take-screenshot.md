@@ -1,6 +1,8 @@
 # Claude Code: take-screenshot
 
-A part of `../claude-code.md`, read when an agent takes a picture of the product.
+A part of `../claude-code.md`, read when an agent takes a picture of the product. The picture of a
+pull request's explainer page is not an agent's: Lem takes it itself at `lem land explainer
+--made`, with the call below.
 
 ## take-screenshot
 
