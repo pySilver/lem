@@ -80,3 +80,30 @@ The refusal's words on 0.4.34 and 0.4.35 are those releases' own, and this chang
 ## Evidence
 
 Astra's replays on copies of real records (agent evidence, relayed by the maintainers on 2026-12-19): on copies of PR 422, 30 new field locations, 8 of them in the journal, all lost by 0.4.35's `tasks.create` and `tasks.applied`; on a copy of PR 309, a no-op `tasks.applied` of 0.4.35 on form 1 dropped `branch_digest` and `output_evidence`, and the next step became the explainer, a wrong step with no error; with form 2 the old code read and listed the task, refused the write with `record-form`, and left the read due. The contract case of task 1 replays the second case.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`, its pane's status line "GPT 6.3 Astra high". Another family than the defender's.
+- The defender: Claude Code, its pane's status line "Opus 5.5 high".
+
+Five turns, nine questions, no question 1: the reviewer's say-back agreed with the criteria and the code. The repairs are commit 7cbf7cb27.
+
+1. Question 2, the price of a new key's form against `BEFORE`, which is one release behind the newest between two releases. Repaired at the cause (the decision to price against `BEFORE`, the planner's choice, changed to the newest tag). Then held against the repair's own text: a key the may-drop list names has no entry in the table, so the newest tag's rule fails it, against criterion 5. A design choice: the rule as written, or the rule with the may-drop list's keys left out; the ladder of `stages/plan.md`, step 5, decides it (below).
+2. Question 3, where the protection starts for a record that already holds such a field. Repaired with a boundary: the first write of a release with this change. Then held: the plan's sentence that only keys of `main` are exposed is false, since a record that 0.4.35 wrote with `review_limited` in form 1 is lost by a 0.4.34 writer before that first write. A design choice: the first-write boundary, or a mark of each open record at the update; the ladder decides it (below).
+3. Question 4, the form through a repair. Settled: `app/tasks/repair_reads.py:same` compares the form, at the cause. Settled by the two, not checked by the review.
+4. Question 5, a form this release would price and then refuse. Repaired at the cause: `NEWEST` computed from the table, and `refusal` takes 1 to `NEWEST`. Then held: when the only entry of the highest form leaves the table, `NEWEST` goes down and a record kept at that form is refused. A design choice: `NEWEST` computed from the table, or `NEWEST` as its own value that never goes down; the ladder decides it (below).
+5. Question 6, the contract case once the newest tag knows form 2. Settled: the case checks refuse-or-keep on the newest tag, at the cause. Settled by the two, not checked by the review.
+6. Question 7, what removes a may-drop entry at the move of `BEFORE`. Settled: no staleness check, at the cause. Settled by the two, not checked by the review.
+7. Question 8, `create` and the forms it refuses. Settled by a refutation: no code of `src/lem` sets `schema` (`app/tasks/goes_on.py:carried_record`, `app/tasks/opening.py:131`, `app/tasks/again_new.py:129`, and `model/task/part_record.py:part_record` by the reviewer's read). Settled by the two, not checked by the review.
+8. Question 9, the retention's callers of `tasks.writable` and the repair case of form 2. Settled: named in `## Rules and their places`, owned by Task 1. Settled by the two, not checked by the review.
+9. Question 10, the proof of criterion 4 beyond a store write. Settled by a refutation: the form's only readers are `forms.refusal`, through `tasks.writable` and `repair_reads.shown_of`; the reason is in Task 1. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added, each at the cause by the reviewer's word: the contract case of the form's price on the newest tag (question 2, on the decision to price against `BEFORE`), the form in `repair_reads.same` (question 4, on the existing rule that a repair keeps the release and the revision), `NEWEST` computed from the table (question 5, on the forms taken by name), the refuse-or-keep check (question 6, on the unconditional refusal against `BEFORE`). No layer stayed.
+
+Raised, not argued: Task 1's contract case puts every protected value in one record; when only `review_limited` raised the form, the tag refuses that record even when `branch_digest` alone would be lost. Mechanism: the needed form is the highest of the record's keys. Place: Task 1, the record of the contract case.
+
+Refused as unpriced: a sweep that marks each record at the update (question 3), weighed by the defender, not priced.
+
+What changed in the plan: `## Rules and their places` (questions 2, 4, 5, 7, 8, 9), Task 1 (questions 4, 5, 6, 9, 10), Task 2 (questions 2, 7), Task 3 (question 2), `## Decisions of the plan` (questions 2, 3), `## What it will not verify` (questions 3, 6).
