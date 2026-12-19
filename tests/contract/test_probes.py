@@ -1,10 +1,9 @@
-"""A task's probe on real git in a throwaway repository (`docs/plans/2026-12-12-no-clone-in-a-
-task-folder.md`): `lem uninstall` removes no worktree of an open task, its probe kept
-(criterion 2); `lem probe remove` removes each probe of its task and nothing else, the task's own
-worktree and branch and another task's probe kept (criterion 3). And
-`docs/plans/2026-12-13-uninstall-keeps-worktrees-outside-lem.md`, criterion 4: `lem uninstall`
-with the answer `all` leaves the developer's own worktree outside `.lem/worktrees/`, on a disk
-that is not connected, registered and with its staged change.
+"""A task's probe on real git in a throwaway repository: `lem uninstall` removes no worktree of
+an open task, its probe kept; `lem probe remove` removes each probe of its task and nothing else,
+the task's own worktree and branch and another task's probe kept. And a cleanup of Lem's
+worktrees, `lem uninstall` with the answer `all` or the check of the criteria (`ready` of
+`checks_red_places`), leaves the developer's own worktree on a disk that is not connected
+registered and with its staged change; the check keeps his `SLUG.red-backup` too.
 
 Each probe a case removes is made by plain git, so that what fails before the change is the
 command, never the case's own setup.
@@ -18,7 +17,7 @@ import subprocess
 import sys
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import psutil
 import pytest
@@ -27,7 +26,7 @@ from msgspec.structs import replace
 from fakes.records import record
 from fakes.repo import git_env, run_git, write
 from lem.adapters.git_cli import GitCli
-from lem.app.landing import clean, frame
+from lem.app.landing import checks_red_places, clean, frame
 from lem.app.tasks import probes_gone, probes_looked, where
 from lem.cli import lazy
 from lem.cli.uninstall import repos
@@ -39,7 +38,7 @@ from unit.landing.worlds import MERGED, world
 from unit.task.spaces import made, workspace
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
 
     from lem.store import places
 
@@ -302,28 +301,84 @@ def test_a_probe_that_becomes_busy_during_removal_stays(
     assert second.resolve() not in standing(space)
 
 
-# Criterion 4 of the uninstall plan: the developer's own worktree on a disk that is not
-# connected keeps its entry and its index after `all`.
+# A cleanup of Lem's worktrees keeps the developer's own worktree on a disk that is not
+# connected, its entry and its index, and each other worktree of his that is not Lem's.
 
 
-def test_uninstall_all_keeps_a_worktree_outside_lem_whose_disk_is_away(
-    tmp_path: Path,
-) -> None:
-    space = committed(tmp_path)
+def his_worktree(space: places.Workspace, path: Path, branch: str) -> Path:
+    """A worktree of the developer's at `path` on a branch of his, with a change he staged."""
+    run_git(space.checkout, "worktree", "add", "--quiet", "-b", branch, str(path))
+    write(path, {STAGED: b"his change\n"})
+    run_git(path, "add", STAGED)
+    return path
+
+
+def ended_task(space: places.Workspace) -> tuple[Path, ...]:
+    """A dropped task with its worktree, which `lem uninstall` removes; no other of his."""
     made(space, ENDED, status="dropped", branch=f"fix/{ENDED}")
     ended = where.worktrees(space) / ENDED
     run_git(
         space.checkout, "worktree", "add", "--quiet", "-b", f"fix/{ENDED}", str(ended)
     )
-    disk = tmp_path / "Ext"
-    his = disk / "shop-feature"
-    run_git(space.checkout, "worktree", "add", "--quiet", "-b", "feat/his", str(his))
-    write(his, {STAGED: b"his change\n"})
-    run_git(his, "add", STAGED)
-    away = disk.rename(tmp_path / "Ext-not-connected")
+    return ()
+
+
+def uninstalled(space: places.Workspace) -> tuple[Path, ...]:
+    """`lem uninstall` with the answer `all`; it removes the dropped task's worktree."""
     git = GitCli(environ=git_env())
     repos.cleaned(git, repos.read(space.checkout, git), Report(), remove=True)
-    assert not ended.exists()
+    return (where.worktrees(space) / ENDED,)
+
+
+def red_backup(space: places.Workspace) -> tuple[Path, ...]:
+    """An open task, and a worktree of his under its check's prefix, `SLUG.red-backup`."""
+    made(space, GIFT)
+    backup = where.worktrees(space) / f"{GIFT}.red-backup"
+    return (his_worktree(space, backup, "feat/his-backup"),)
+
+
+def checked(space: places.Workspace) -> tuple[Path, ...]:
+    """The check of the criteria's cleanup, in and out of `ready` with no test run: inside,
+    its two worktrees are made as a run makes them, and both must be gone after."""
+    with checks_red_places.ready(space, GIFT) as both:
+        for path in both:
+            run_git(space.checkout, "worktree", "add", "--quiet", "--detach", str(path))
+    return both
+
+
+def staged_of(found: set[Path], path: Path) -> str:
+    """What is staged in the worktree `path`, or that git no longer registers it."""
+    if path.resolve() not in found:
+        return "not registered"
+    return run_git(path, "diff", "--cached", "--name-only")
+
+
+class Cleanup(NamedTuple):
+    """The worktrees of his beside Lem's that a cleanup must keep, made before the disk goes,
+    and the cleanup, which gives the worktrees of Lem's it must leave gone."""
+
+    beside: Callable[[places.Workspace], tuple[Path, ...]]
+    act: Callable[[places.Workspace], tuple[Path, ...]]
+
+
+@pytest.mark.parametrize(
+    "cleanup",
+    [
+        pytest.param(Cleanup(beside=ended_task, act=uninstalled), id="uninstall-all"),
+        pytest.param(Cleanup(beside=red_backup, act=checked), id="criteria-check"),
+    ],
+)
+def test_a_cleanup_keeps_his_worktrees_and_one_whose_disk_is_away(
+    tmp_path: Path, cleanup: Cleanup
+) -> None:
+    space = committed(tmp_path)
+    kept = cleanup.beside(space)
+    disk = tmp_path / "Ext"
+    his = his_worktree(space, disk / "shop-feature", "feat/his")
+    away = disk.rename(tmp_path / "Ext-not-connected")
+    gone = cleanup.act(space)
     away.rename(disk)
-    assert his.resolve() in standing(space)
-    assert run_git(his, "diff", "--cached", "--name-only") == STAGED
+    found = standing(space)
+    seen = {path.name: staged_of(found, path) for path in (his, *kept)}
+    left = [path.name for path in gone if path.exists() or path.resolve() in found]
+    assert (seen, left) == ({path.name: STAGED for path in (his, *kept)}, [])

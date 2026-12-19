@@ -3,10 +3,13 @@ beside the task's own, the lock that lets one check of a task run at a time, a s
 the base it is measured against, and the files it lays over the base (`criteria.remove`,
 `onto_of` and `cmd_red` on `main`).
 
-A worktree of the check is `SLUG.red-tip` or `SLUG.red-base` beside the task's worktree; a slug
-holds no dot, so `SLUG.red-*` is this task's alone. Each is removed before the run, whatever a
-dead run left, and after it, however it ended. The lock is the kernel's, so it goes with its
-process: whoever holds it knows that a worktree it finds is a dead run's.
+The worktrees of the check are `SLUG.red-tip` and `SLUG.red-base` beside the task's worktree,
+and no other: a worktree of the developer's under the same prefix stays. Each is removed before
+the run, whatever a dead run left, and after it, however it ended. The lock is the kernel's, so
+it goes with its process: whoever holds it knows that a worktree it finds is a dead run's.
+Each goes by its own `git worktree remove`, which drops its own entry. No `git worktree prune`
+runs: it acts on every worktree of the repository and drops the entry and the index of one on a
+volume that is not mounted (`adapters/git_cli_worktrees.py`).
 """
 
 import os
@@ -60,25 +63,39 @@ def laid(worktree: Path, tip: str, tests: Sequence[RedTest]) -> tuple[str, ...]:
 
 
 def removed(checkout: Path, found: Iterable[Path]) -> tuple[str, ...]:
-    """Remove each worktree of the check, a locked one too, and say each that stays. Twice
-    `--force`: a worktree with changes, and one that a command locked."""
+    """Remove each worktree of the check, a locked one too, and say each that stays. An entry
+    still listed once its folder is gone takes one more `remove`: git refuses a folder with no
+    `.git` file, and drops the entry of one that is gone."""
     gone = sorted(found)
     for doomed in gone:
         checks_git.raw(checkout, WORKTREE, "unlock", str(doomed))
-        checks_git.raw(checkout, WORKTREE, "remove", "--force", "--force", str(doomed))
+        dropped(checkout, doomed)
         shutil.rmtree(doomed, ignore_errors=True)
-    checks_git.raw(checkout, WORKTREE, "prune")
+    left = stays(checkout, gone)
+    for doomed in left:
+        dropped(checkout, doomed)
+    if left:
+        left = stays(checkout, left)
+    return tuple(checks_ended.stuck(path, checkout) for path in left)
+
+
+def dropped(checkout: Path, doomed: Path) -> None:
+    """`git worktree remove` of one worktree, which drops its own entry and no other. Twice
+    `--force`: a worktree with changes, and one that a command locked."""
+    checks_git.raw(checkout, WORKTREE, "remove", "--force", "--force", str(doomed))
+
+
+def stays(checkout: Path, gone: Sequence[Path]) -> list[Path]:
+    """Each of `gone` that git still lists or whose folder is still there; each of them when
+    git cannot list its worktrees."""
     ran = checks_git.raw(checkout, WORKTREE, "list", "--porcelain", "-z")
     if ran.returncode:
-        return tuple(checks_ended.stuck(path, checkout) for path in gone)
-    entries = ran.stdout
+        return list(gone)
     listed = {
-        os.fsdecode(entry).removeprefix("worktree ") for entry in entries.split(b"\0")
+        os.fsdecode(entry).removeprefix("worktree ")
+        for entry in ran.stdout.split(b"\0")
     }
-    listed.update(str(path) for path in gone if path.exists())
-    return tuple(
-        checks_ended.stuck(path, checkout) for path in gone if str(path) in listed
-    )
+    return [path for path in gone if str(path) in listed or path.exists()]
 
 
 @contextmanager
@@ -122,8 +139,7 @@ def ready(workspace: places.Workspace, slug: str) -> Generator[tuple[Path, Path]
                 "another check of this task's criteria runs now",
                 f"wait for it to end, then run lem criteria red {slug} again",
             )
-        old = {*found, *parent.glob(f"{slug}.red-*")}
-        stuck = removed(workspace.checkout, old)
+        stuck = removed(workspace.checkout, found)
         if stuck:
             raise errors.Refusal(
                 CODE, JOIN.join(stuck), f"lem criteria red {slug} runs it again"
