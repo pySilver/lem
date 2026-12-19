@@ -12,13 +12,18 @@ Size: full, because the record of the criteria's run, the binding of a review to
    3. The base moves, and Lem rebases the branch with no conflict and runs the checks again.
    4. On the new tip the test prints `OK (skipped=1)`.
    5. The old review does not count for criterion 2, and the pull request is not green until an agent has read the new output.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_proof.py` in `tests/unit/landing/green/test_proof.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_later_run_read.py` in `tests/unit/landing/test_later_run_read.py`
 2. When a test's output changed and the review leaves nothing else open, one agent reads only what the tests printed on the branch and on the base, not the code; when another review is due, that review reads the new output too. When the agent says that the new output still proves the criterion, the criterion counts again, with no review round and no question to the owner, and the pull request lists that read. When it says that it does not, the pull request is not green, and the reason names the criterion and the agent's why, for example "criterion 2: no proof, the test was skipped on the branch".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_printed.py` in `tests/unit/landing/green/test_printed.py`
 3. When a test's output differs from the output the review read only in the time the test took or the path of the run's temporary folder, for example `1 passed in 0.12s` and then `1 passed in 0.31s` after a clean rebase, the old review still counts and no new read runs; any other difference, such as `2 passed` in place of `1 passed`, a timestamp, a random seed or a port number, makes an agent read the new output before that criterion counts again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_printed.py` in `tests/unit/landing/green/test_printed.py`
 4. When you update Lem while a task waits to land, each review that counted for a criterion before the update still counts after it, and when you go back to the release before, each review counts there as that release judges it.
    1. Under Lem 0.4.35, the review of task T counts for criterion 2, and the pull request is green.
    2. You update Lem to the next release, and the pull request stays green.
    3. Lem rebases task T and runs the checks again. The review from before the update kept no record of the output it read, so the new output gets the one read of criterion 2.
    4. You go back to Lem 0.4.35. It still reads task T, and each review that the newer release recorded counts there as it would have counted under 0.4.35.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_proof.py` in `tests/unit/landing/green/test_proof.py`
 
 ## How it works
 
