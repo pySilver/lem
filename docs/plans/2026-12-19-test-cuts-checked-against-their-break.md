@@ -30,7 +30,7 @@ Size: full, because the task measures two paths on real cuts with fresh agents, 
    2. In a throwaway copy it deletes the `left_files` fallback of `published` in `src/lem/store/task_file.py`, the code that only the removed test reaches.
    3. The kept test passes on that break, so the removed test stays, or its line under `## The bar` names the break and the kept test that missed it, which the review judges and the pull request's list of removed tests shows.
    4. A removal whose reason is that its code is gone is tried the same way: the code is looked for at the tip, and a test whose code is still there stays.
-   - no test: a text for agents, whose test is a real task (`AGENTS.md`, "Checks"); it reaches the topic "the bar went lower", and the pull request names the task that shows it
+   - no test: the measurement did not give this criterion (decisions 15 and 17), so no text of Lem changes and nothing on the branch can break
 3. When the check catches no wrong removal that today's way lets reach the first review, Lem's texts stay as they are, and the pull request says so with the table of criterion 1 and why.
    - no test: no text and no code of Lem changes on this branch
 4. Only the steps for removing a test change: the tester's rule for a removed test, the review's check of each removed test, and the fix of a removal the review rejects; every other stage, prompt and agent text stays word for word.
