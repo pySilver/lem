@@ -80,6 +80,15 @@ flowchart TD
 - **No example in this task's files quotes the owner's real message.** The message of each case is invented (`new. Please also check the parking report.`); the pasted prompt of commit 55d802589 goes into no file, test, fixture or text of the branch, and a grep of `git log -p main..HEAD` for its words runs before each push.
 - **No ruling bullet.** No bullet of `docs/rulings/rulings.md` states the old rule; the ask names only the old plan's criterion as the place of the rule.
 
+## The bar
+
+- tests/unit/landing/test_owner_word_proof.py: 1 test removed,
+  `test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows`, which is now the
+  row `his standing word in a session of no task` of
+  `test_criterion_2_a_whole_sentence_he_typed_merges_and_shows_only_its_quote`, with each check it
+  made (the merge, the line marked standing, the record's proof and its time), so that the suite
+  stays at `BUDGET` with the new table test of `tests/unit/landing/test_public_proof.py`.
+
 ## What it will not verify
 
 - The text of merges and pull requests made before this change: the ask leaves them as they are.

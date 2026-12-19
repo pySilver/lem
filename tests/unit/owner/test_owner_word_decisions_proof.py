@@ -1,7 +1,7 @@
 """The proof of the owner's word on his decisions (`docs/plans/2026-12-11-owner-word-and-builder-
 reach-held-in-code.md`, task 3; criteria 7 and 8): his decision on breaker 1 ends the stop only
-with his words typed after it, and the decision keeps his whole message, which the pull
-request's list of decisions shows; his yes to the criteria counts only when Lem asked him and
+with his words typed after it, and the decision keeps his whole message, of which the squash
+commit's list of decisions shows only his quote and its time; his yes to the criteria counts only when Lem asked him and
 he typed it after the ask, and with no ask put it is refused whatever proof it gives, none too.
 Each case fails first on the code before the change, and not on the flags `--typed` and
 `--reply` that the change adds to commands that exist: criterion 7's and the reply's at the
@@ -99,7 +99,8 @@ def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_dec
     assert (taken.proof.source, taken.proof.message) == ("typed", message)
     assert message in made.raw()
     listed = merge_decided.block(task.decisions) or ""
-    assert message in listed, listed
+    assert taken.proof.when() in listed, listed
+    assert "I read the breaker." not in listed, listed
 
 
 @pytest.mark.parametrize(
