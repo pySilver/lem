@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.kernel.errors import Refusal
+from lem.kernel.files import link_target
 from lem.settings import described, places
 
 if TYPE_CHECKING:
@@ -54,11 +55,19 @@ def decoded(body: bytes | None, name: str) -> Tables:
 
 
 def read(path: Path, name: str) -> Tables:
-    """The tables of the file at `path`; none when it is not there."""
+    """The tables of the file at `path`; none when it is not there. A link to a missing file is
+    refused, never read as no file: the owner's own settings would be lost without a word."""
     try:
         body = path.read_bytes()
-    except FileNotFoundError:
-        return {}
+    except FileNotFoundError as error:
+        if not path.is_symlink():
+            return {}
+        gone = link_target(path)
+        raise Refusal(
+            TOML,
+            f"{name} is a link to {gone}, which is not there",
+            f"restore {gone}, or remove the link {name}",
+        ) from error
     except OSError as error:
         raise Refusal(
             TOML,
