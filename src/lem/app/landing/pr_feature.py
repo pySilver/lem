@@ -9,6 +9,7 @@ seven tasks and no parts, why it stays one pull request, from the decision the l
 from typing import TYPE_CHECKING
 
 from lem.app.tasks import parts
+from lem.model.landing import forge_reason
 from lem.model.landing.green_words import taken_by
 from lem.model.task.feature_parts import part_said
 from lem.model.task.split_word import split_decision
@@ -56,5 +57,5 @@ def not_split(task: Task, *, has_parts: bool) -> str:
     who = taken_by(decision)
     return (
         f'{lead}; {who} chose "{decision.chose}" (decision {decision.id}): '
-        f"{decision.why}"
+        f"{forge_reason.of(decision)}"
     )

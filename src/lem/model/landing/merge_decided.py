@@ -2,9 +2,9 @@
 base's history keeps them after the prune folds the task's record.
 
 A decision taken by a level of the ladder names what was asked, what was chosen, who chose it
-and why, and for one in the owner's name his word: its quote, channel and time, each answer
-once (`same_answer.py`); a criterion's change names the criterion and both texts; a stop at the
-circuit breaker names what stopped. A task with no decision adds no lines.
+and why (`forge_reason.py`), and for one in the owner's name his word: its quote, channel and
+time, each answer once (`same_answer.py`); a criterion's change names the criterion and both
+texts; a stop at the circuit breaker names what stopped. A task with no decision adds no lines.
 
 Beside them, one line names who gave the merge its word and how (`merged_by`): the owner's
 quoted sentence or reply and its time in UTC, marked as his standing word where he typed it in a
@@ -15,9 +15,8 @@ The pull request's text takes the same line after the merge (`app/landing/merge_
 import json
 from typing import TYPE_CHECKING
 
-from lem.model.landing import same_answer
+from lem.model.landing import forge_reason, same_answer
 from lem.model.landing.green_words import reason, taken_by
-from lem.model.task import again_task
 from lem.records.decisions import Breaker, CriterionChanged, Taken
 from lem.records.owner_word import shown
 
@@ -66,7 +65,7 @@ def line(decision: Decision, shown: str | None = None) -> str:
     """One decision of the record as a line of the commit's body, its proof as `shown` gives
     it (the short line of its proof by default, `same_answer.proofs` in a list)."""
     if isinstance(decision, Taken):
-        why = reason(again_task.why_of(decision))
+        why = reason(forge_reason.of(decision))
         who = (
             "the lead's unsettled pick"
             if decision.unsettled

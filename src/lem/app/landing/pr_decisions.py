@@ -8,10 +8,9 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_votes
 from lem.model.decisions import answered, experts
-from lem.model.landing import same_answer
+from lem.model.landing import forge_reason, same_answer
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
-from lem.model.task import again_task
 from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
@@ -61,10 +60,10 @@ def who(decision: Taken) -> str:
 
 
 def after(decision: Taken, one_lab: experts.OneLab, shown: str | None = None) -> str:
-    """What follows the option a decision took: by whom, why, each level's word, the
-    owner's own words, and his word for a decision in his name, as `shown` gives it (the
-    short line of its proof by default, `same_answer.proofs` in a list); for a pick by time,
-    how long its card waited and its event's document. `one_lab` is `branch.one_lab`."""
+    """What follows the option a decision took: by whom, why (`forge_reason.of`), each level's
+    word, and his word for a decision in his name, as `shown` gives it (the short line of its
+    proof by default, `same_answer.proofs` in a list); for a pick by time, how long its card
+    waited and its event's document. His `words` stay in the record. `one_lab`: `branch.one_lab`."""
     line = f", by {who(decision)}"
     if decision.unsettled:
         line = ", the lead's pick, which no level of the ladder settled"
@@ -76,13 +75,11 @@ def after(decision: Taken, one_lab: experts.OneLab, shown: str | None = None) ->
             f"{line}, the recommended option of a card that waited {waited} with no answer "
             f"of the owner; its event is {picked.document(decision)}, below"
         )
-    why = again_task.why_of(decision)
+    why = forge_reason.of(decision)
     line = f"{line}{pr_votes.said(decision, one_lab)}. {why}"
     levels = "; ".join(map(": ".join, decision.levels))
     if levels:
         line = f"{line} Each level: {levels}."
-    if decision.words and decision.words != decision.chose:
-        line = f'{line} The owner\'s words: "{decision.words}"'
     return line + same_answer.labeled(decision, shown)
 
 
