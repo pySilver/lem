@@ -96,8 +96,9 @@ class Inputs(Frozen, frozen=True, kw_only=True):
 
 class Brief(Frozen, frozen=True, kw_only=True):
     """The review due for this tip and round, with its floor, reasons and inputs. `later_run`
-    names the evidence a short read needs after a failed run. Keep `early` in the JSON even
-    when no fast track read counts (`review_early.py`).
+    names the run a short read reads: after a failed run, or when what a test printed is not
+    what the newest review read. Keep `early` in the JSON even when no fast track read counts
+    (`review_early.py`).
     """
 
     task: str

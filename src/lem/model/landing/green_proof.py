@@ -3,9 +3,11 @@ checks the exits (`checks_red.py`); the reviewer judges whether the base missed 
 only a helper, and whether the branch ran the case. Each test takes one verdict, none extra, on
 a resolution too; with none the proof is unknown and the request is not green.
 
-`evidence` binds each verdict to the criterion, the command, the files, the base's exit and
-whether the branch output was kept, never to the words. A failure on a covered tip cuts off
-every earlier verdict (`fenced`) until a review, or a short read (`review.later_run`), answers.
+`evidence` binds each verdict to the criterion, the command, the files, the base's exit,
+whether the branch output was kept and the masked digest of that output; `plain`, the key the
+release before reads, leaves the digest out. A failure on a covered tip cuts off every earlier
+verdict (`fenced`), and a test whose output changed finds none (`unbound`), until a review, or
+a short read (`review.later_run`), answers.
 
 `contract.mark` leaves tests out. `criteria_digest` keeps them, so a test edit alone gives the
 server's front run back to the session (`front_round.py`).
@@ -20,14 +22,16 @@ from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.model.landing import green_reason
 from lem.records.landing.record import Landing
+from lem.records.red import Proved
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterable, Mapping
 
-    from lem.model.landing.review_said import Said
+    from lem.model.landing.review_said import Judged, Said
     from lem.records.base import Moment
+    from lem.records.landing.review import Reviewed
     from lem.records.record import Record
-    from lem.records.red import Proved, RedTest
+    from lem.records.red import Red, RedTest
     from lem.records.task import Task
 
 # The characters of a digest that a refusal names, and the words of the refusal of an answer
@@ -60,12 +64,26 @@ def criteria_digest(task: Task) -> str:
 
 
 def evidence(test: RedTest) -> str:
-    """The digest of what binds the reviewer's verdict on one test's run: the criterion it
-    holds, its command, the files of its line, its exit on the base, and whether the run kept
-    what it printed on the branch."""
-    kept = test.branch_output is not None
-    read = (test.criterion, test.command, test.files, test.on_base, kept)
+    """The digest of what binds the reviewer's verdict on one test's run: the facts of `plain`
+    and the masked digest of what the test printed on the branch, so that a verdict on one
+    output does not count for another; `plain` for a run of the release before, with none."""
+    if test.branch_digest is None:
+        return plain(test)
+    read = (*facts_of(test), test.branch_digest)
     return files.digest(msgspec.json.encode(read))
+
+
+def plain(test: RedTest) -> str:
+    """The digest of a test's facts, bound to no output: the key of a verdict that the
+    release before computes and reads (`Proved.evidence`)."""
+    return files.digest(msgspec.json.encode(facts_of(test)))
+
+
+def facts_of(test: RedTest) -> tuple[object, ...]:
+    """The criterion a test holds, its command, the files of its line, its exit on the base,
+    and whether the run kept what it printed on the branch."""
+    kept = test.branch_output is not None
+    return (test.criterion, test.command, test.files, test.on_base, kept)
 
 
 def fenced(record: Record) -> Moment | None:
@@ -94,7 +112,45 @@ def verdicts(record: Record) -> dict[str, Proved]:
     ]
     if not answered:
         return {}
-    return {one.evidence: one for one in answered[-1].proof}
+    return keyed(answered[-1].proof)
+
+
+def keyed(proof: Iterable[Proved]) -> dict[str, Proved]:
+    """Each verdict by the evidence it binds: that of the output it read where it has one,
+    else the evidence with no output (`plain`), of a test whose run had no digest or of a
+    verdict written before the digest, which no test with a digest matches."""
+    return {one.output_evidence or one.evidence: one for one in proof}
+
+
+def unbound(red: Red, review: Reviewed) -> bool:
+    """Whether the review gave verdicts and the run, which holds, has a test whose evidence
+    none of them binds: what it printed is not what the review read."""
+    bound = keyed(review.proof)
+    if not red.ok or not bound:
+        return False
+    return any(evidence(one) not in bound for one in red.tests)
+
+
+def written(said: Said, record: Record) -> tuple[Proved, ...]:
+    """The verdicts of an answer to keep, each on the test whose evidence the brief gave it:
+    the key with no output in `evidence`, which the release before reads, and the key of the
+    output in `output_evidence` when that test's run has a digest; an answer on evidence the
+    run does not hold keeps that evidence alone."""
+    asked = {evidence(one): one for one in tests_of(record)}
+    pairs = ((one, asked.get(one.evidence)) for one in said.proof)
+    return tuple(proved(one, test) for one, test in pairs)
+
+
+def proved(judged: Judged, test: RedTest | None) -> Proved:
+    """One verdict to keep, given on `test`: by both keys when its run has a digest."""
+    if test is None or test.branch_digest is None:
+        return Proved(evidence=judged.evidence, shows=judged.shows, why=judged.why)
+    return Proved(
+        evidence=plain(test),
+        output_evidence=judged.evidence,
+        shows=judged.shows,
+        why=judged.why,
+    )
 
 
 def reason(test: RedTest, verdict: Mapping[str, Proved]) -> green_reason.Reason | None:

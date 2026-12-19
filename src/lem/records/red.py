@@ -7,9 +7,9 @@ from lem.records.base import Frozen, Moment, Sha, TaskPath
 class RedTest(Frozen, frozen=True, kw_only=True):
     """One test of one criterion, run on both sides: the exits, what went wrong, the files of
     the task's folder that keep the end of what it printed on each side (`base_output`,
-    `branch_output`), the digest of all it printed on the branch, masked (`branch_digest`), and
-    the file that keeps all of it when it passed there past the end (`branch_whole`). A run of
-    an older release lacks the keys it did not write; the release before reads past the new."""
+    `branch_output`), the masked digest of all it printed on the branch, which binds a verdict
+    (`branch_digest`), and the file of all of it when it passed there past the end
+    (`branch_whole`). An older run lacks the new keys; the release before reads past them."""
 
     criterion: int
     command: str
@@ -24,14 +24,16 @@ class RedTest(Frozen, frozen=True, kw_only=True):
 
 
 class Proved(Frozen, frozen=True, kw_only=True):
-    """The review's verdict on one test of a criterion, by the digest of that test's
-    criterion, command, files, exit on the base and whether its branch output was kept
-    (`evidence`, `green_proof.evidence`): whether the failure there shows that the behavior the
-    change adds is absent and the test ran on the branch (`shows`), and why."""
+    """The review's verdict on one test of a criterion, whether its failure on the base shows
+    that the change's behavior is absent and it ran on the branch (`shows`), and why. It is
+    keyed by the evidence with no output, which the release before reads (`evidence`), and,
+    for a test with a digest of its branch output, by the evidence that binds that output
+    (`output_evidence`), so that changed output gets a new read (`green_proof.evidence`)."""
 
     evidence: str
     shows: bool
     why: str
+    output_evidence: str | None = None
 
 
 class WithoutTest(Frozen, frozen=True, kw_only=True):
