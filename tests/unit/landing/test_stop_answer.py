@@ -20,7 +20,7 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.owner_turns import SAID, heard
 from fakes.ports import fake_ports
-from lem.app.landing import review_repair, stop_answer
+from lem.app.landing import owner_repair_end, review_repair, stop_answer
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     begin,
@@ -38,8 +38,11 @@ from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.work import Span
 from lem.store import steps, tasks
+from unit.landing.owner_repairs import NO_COMMIT, repair, repaired
+from unit.landing.owner_word import seen_as
 from unit.landing.test_review_stop import (
     SLUG,
+    WHY,
     at,
     attempt,
     held,
@@ -48,6 +51,8 @@ from unit.landing.test_review_stop import (
 from unit.landing.worlds import (
     BRANCH,
     OPENED,
+    OTHER,
+    PROPOSED,
     PULL,
     TIP,
     task,
@@ -89,13 +94,38 @@ def with_reviews(record: Record, *reviews: object) -> Record:
     )
 
 
+def merge_repaired(record: Record, *repairs: dict[str, object]) -> Record:
+    """`record` proposed at `OTHER`, with his repairs `repairs` of that tip at the merge call;
+    `record` as it is with none."""
+    if not repairs:
+        return record
+    landing = replace(
+        record.landing or Landing(), proposed=replace(PROPOSED, tip=OTHER)
+    )
+    return repaired(replace(record, landing=landing), *repairs)
+
+
 # ---- repair once more ----
 
 
+@pytest.mark.parametrize(
+    "earlier",
+    [
+        pytest.param((), id="no-merge-repair"),
+        pytest.param((repair(at(0), tip=OTHER, ended=at(1)),), id="merge-repair-ended"),
+        pytest.param((repair(at(0), tip=OTHER),), id="merge-repair-committed"),
+    ],
+)
 def test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    earlier: tuple[dict[str, object], ...],
 ) -> None:
-    where = stored(tmp_path, held(pr_242()))
+    """His Repair at the stop of round 3 starts its fix builder; when that builder commits
+    nothing, `lem land repair --none` ends that Repair alone, also beside an earlier Repair at
+    the merge call of the proposed tip (PR 422: its builder committed `OTHER`'s successor and
+    left it unended), and the stop's question goes back to him."""
+    where = stored(tmp_path, held(merge_repaired(pr_242(), *earlier)))
     said = stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     after = tasks.read(where.state, SLUG)
     landing = after.landing or Landing()
@@ -120,10 +150,29 @@ def test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix(
     # its fix builder ends with no commit: that ends his Repair, and the same answer starts
     # no second fix builder (decision 14 of `docs/plans/2026-12-18-repairs-carry-their-fix.md`)
     builder = Span(name="builder", job=review_repair.JOB, start=at(5), end=at(6))
-    ended = replace(after, task=replace(after.task, spans=(*after.task.spans, builder)))
+    ended = tasks.update(
+        where.state,
+        SLUG,
+        lambda one: replace(
+            one, task=replace(one.task, spans=(*one.task.spans, builder))
+        ),
+        after.revision,
+    )
     due = phases.due(ended, world())
-    assert due.step in {"wait", "stop"}, due
+    assert (due.step, f"lem land repair {SLUG} --none" in due.why) == ("wait", True), (
+        due
+    )
     assert review_repair.following(where.state, ended) is None
+    seen_as(monkeypatch, lambda *_, **__: world())
+    owner_repair_end.run(where.checkout, SLUG, NO_COMMIT)
+    gone = tasks.read(where.state, SLUG)
+    landing = gone.landing or Landing()
+    assert [(one.answer, one.ended and one.ended.why) for one in landing.answers] == [
+        ("repair", NO_COMMIT)
+    ]
+    assert landing.repairs == (ended.landing or Landing()).repairs
+    due = phases.due(gone, world())
+    assert (due.step, due.why.startswith(WHY)) == ("wait", True), due
 
 
 def test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_landing() -> (

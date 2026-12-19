@@ -1,5 +1,6 @@
 """`lem land repair SLUG --none REASON` at the review's stop: the end of the owner's Repair whose
-fix builder committed nothing (`model/landing/review_fix.py`).
+fix builder committed nothing (`model/landing/review_fix.py`), which `owner_repair_end.run` takes
+in a landing that prepares.
 
 It is taken beside the due step while a fix builder of his Repair started and the branch still
 holds the stopped change, and that step is the wait of `review_fix.holds`: a commit moves the
@@ -12,20 +13,14 @@ owner, and the same answer starts no second builder. It takes no proof of his wo
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import merge_step
 from lem.kernel.errors import Refusal
 from lem.model.landing import review_fix, stop_answer
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing, StopAnswer
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.app.landing.frame import Context
-    from lem.kernel.envelope import Envelope
-    from lem.model.landing.world import Due, Verb
-
-STEP: Verb = "repair"
+    from lem.model.landing.world import Due
 
 
 class Ended(Frozen, frozen=True, kw_only=True):
@@ -73,9 +68,3 @@ def said(outcome: object, _due: Due) -> str | None:
         f"the fix of the owner's Repair at review round {answer.round} made no commit: "
         f"{why}. The stop's question goes back to the owner with that reason."
     )
-
-
-def run(folder: Path, slug: str, why: str) -> Envelope:
-    """`lem land repair SLUG --none REASON` at the review's stop."""
-    hooks = merge_step.Hooks(admits=ending, said=said)
-    return merge_step.landed(folder, slug, STEP, partial(noned, why=why), hooks)
