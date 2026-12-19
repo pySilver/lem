@@ -4,6 +4,7 @@ a flag, a reason's kind and subject, a file of the record), never its words. A v
 output its test printed, and keeps the key the release before reads (criteria 1 and 4 of the
 task skipped-test-voids-review)."""
 
+from datetime import timedelta
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import Mock
 
@@ -24,8 +25,11 @@ from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.model.landing import checks_red, green, green_proof, review, review_due
 from lem.model.landing.review_said import Judged, Named, Said
+from lem.model.landing.world import Due, Held
 from lem.records.criterion import Criterion
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
+from lem.records.landing.start import Based
 from lem.records.red import Inputs, Red, RedTest
 from lem.store import places
 from unit.landing.proposals import TESTED, UNTESTED, full, with_landing
@@ -34,6 +38,7 @@ from unit.landing.worlds import BASE, MOMENT, TIP, world
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.model.landing.world import World
     from lem.records.record import Record
 
 # The test of criterion 1, the file its line names, and a file of the change it does not name.
@@ -225,11 +230,20 @@ AGAIN = replace(
     base_output="red/criterion-1.2-base.log",
     branch_output="red/criterion-1.2-branch.log",
 )
+
+
+def with_digest(test: RedTest, digest: str) -> RedTest:
+    """`test` with `digest` as the masked digest of its branch output, built from its keys as
+    a record is read, so that a release that reads past the key builds `test` itself."""
+    keys = {**msgspec.to_builtins(test), "branch_digest": digest}
+    return msgspec.convert(keys, RedTest)
+
+
 # Criterion 1's test in a run that records the masked digest of its branch output: `OK` as the
 # review read it, then `OK (skipped=1)` after a clean rebase (criterion 1 of the task
 # skipped-test-voids-review).
-READ = replace(ONE, branch_digest="d" * 64)
-SKIPPED = replace(ONE, branch_digest="e" * 64)
+READ = with_digest(ONE, "d" * 64)
+SKIPPED = with_digest(ONE, "e" * 64)
 
 
 def before_key(test: RedTest) -> str:
@@ -392,3 +406,86 @@ def test_proof_verdict(case: VerdictCase) -> None:
     found = green.found(with_landing(later, reviews=(made,)), (), world())
     unjudged = tuple(one.key.subject for one in found if one.key.kind == BASE_FAILURE)
     assert unjudged == case.unjudged
+
+
+# Criterion 2 of the task skipped-test-voids-review: the review of the change read `READ` on
+# `TIP`; a clean rebase carries it to `CARRIED`, where the test prints `SKIPPED`; after the short
+# read, a second clean rebase carries the change to `CARRIED_AGAIN`, where it prints the same.
+CARRIED, MOVED = "2" * 40, "a" * 40
+CARRIED_AGAIN, MOVED_AGAIN = "3" * 40, "f" * 40
+HOUR = timedelta(hours=1)
+SKIP_WHY = "the test was skipped on the branch"
+FACTS = review_due.Facts()
+
+
+def carried(record: Record, tip: str, base: str, hours: int) -> tuple[Record, World]:
+    """The record after a clean rebase onto `base` gave `tip`, which carried the review of the
+    change on `TIP`, with the checks and a run that printed `SKIPPED` there, `hours` after the
+    review; and the world of that tip."""
+    at = MOMENT + hours * HOUR
+    landing = record.landing or Landing()
+    assert landing.checked is not None
+    before = landing.based.tip if landing.based else TIP
+    moved = with_landing(
+        record,
+        based=Based(
+            tip=tip, base=base, before=before, carried=True, reviewed=TIP, at=at
+        ),
+        checked=replace(landing.checked, tip=tip, base=base),
+    )
+    inputs = Inputs(tip=tip, base=base)
+    red = Red(ok=True, at=at, digest="d1", inputs=inputs, tests=(SKIPPED,))
+    criteria = replace(moved.task.criteria, red=red)
+    made = replace(moved, task=replace(moved.task, criteria=criteria))
+    return made, world(tip=tip, base=base, local=tip, now=at)
+
+
+def short_read(*, shows: bool, why: str) -> Said:
+    """The short read's answer on `CARRIED`: one read with its verdict on `SKIPPED`."""
+    judged = Judged(evidence=green_proof.evidence(SKIPPED), shows=shows, why=why)
+    return Said(
+        attempt=2,
+        tip=CARRIED,
+        kind="read",
+        answered=("claude",),
+        lowered=(),
+        must=(),
+        proof=(judged,),
+        careful=False,
+        careful_why="the careful call of round 1 stands",
+    )
+
+
+@pytest.mark.parametrize(
+    ("shows", "why", "unjudged"),
+    [
+        pytest.param(True, "it ran", (), id="the-read-says-it-shows"),
+        pytest.param(False, SKIP_WHY, ("1",), id="the-read-says-it-was-skipped"),
+    ],
+)
+def test_new_output_gets_one_short_read(
+    why: str, unjudged: tuple[str, ...], *, shows: bool
+) -> None:
+    """The review of the change leaves nothing open, and after a clean rebase its test prints
+    new output: one short read is due, which counts no round. Its answer clears the criterion,
+    or gives the reason with the criterion and the reader's why; a second clean rebase with
+    the same output keeps the review held."""
+    first = VerdictCase((READ,), (yes(READ),), None)
+    round_one = review.decide(proven((READ,)), world(), attempt(first), FACTS)
+    assert isinstance(round_one, Reviewed), round_one
+    record, now = carried(with_landing(full(), reviews=(round_one,)), CARRIED, MOVED, 1)
+    assert review.holds(record, now) == Due(step="read", why=review.LATER_RUN)
+    assert review.floor_of(record, now, FACTS).kind == "read"
+    read_at = replace(now, now=MOMENT + 2 * HOUR)
+    read = review.decide(record, read_at, short_read(shows=shows, why=why), FACTS)
+    assert isinstance(read, Reviewed), read
+    after = with_landing(record, reviews=(round_one, read))
+    assert review_due.rounds(after.landing or Landing()) == (round_one,)
+    again, then = carried(after, CARRIED_AGAIN, MOVED_AGAIN, 3)
+    for step, seen in ((after, read_at), (again, then)):
+        assert isinstance(review.holds(step, seen), Held), review.holds(step, seen)
+        found = green.found(step, (), seen)
+        assert [one.key.subject for one in found] == list(unjudged)
+        assert all(
+            one.key.kind == BASE_FAILURE and why in (one.text or "") for one in found
+        )

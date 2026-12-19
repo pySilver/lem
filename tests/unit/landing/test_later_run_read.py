@@ -63,7 +63,6 @@ if TYPE_CHECKING:
 FAILED_AT = MOMENT + timedelta(hours=1)
 READ_AT = MOMENT + timedelta(hours=2)
 FACTS = review_due.Facts()
-SKIPPED = "the test was skipped on the branch"
 # The item Lem filed after round 1 (criterion 1 of
 # `docs/plans/2026-12-11-green-again-after-a-backlog-only-tip.md`), and the file of criterion 2
 # that is no item Lem filed.
@@ -95,23 +94,6 @@ def reviewed(*, failed: bool) -> Record:
 def reviews_of(record: Record) -> tuple[Reviewed, ...]:
     """The review attempts on record."""
     return (record.landing or Landing()).reviews
-
-
-def short_read(*, second: bool = True) -> Reviewed:
-    """The short read of the later run on `TIP`: it says that the test of criterion 2 ran,
-    or that it was skipped on the branch."""
-    return replace(
-        REVIEWED,
-        attempt=2,
-        of="resolution",
-        scope="resolution",
-        later_run=MOMENT,
-        proof=(
-            verdict(FIRST),
-            verdict(SECOND, shows=second, why="it ran" if second else SKIPPED),
-        ),
-        at=READ_AT,
-    )
 
 
 def said(**fields: object) -> Said:
@@ -242,18 +224,6 @@ def test_a_later_run_after_the_checks_ran_again_on_lem_s_items_waits_for_the_sho
     assert isinstance(read, Reviewed), read
     after = with_landing(record, reviews=(*reviews_of(record), read))
     assert green.reasons(after, (), seen) == ()
-
-
-def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it() -> (
-    None
-):
-    before = reviewed(failed=True)
-    record = with_landing(
-        before, reviews=(*reviews_of(before), short_read(second=False))
-    )
-    assert green.reasons(record, ()) == (
-        f"criterion 2: no proof, {SKIPPED} (`sh tests/line.sh`)",
-    )
 
 
 def with_failure(record: Record) -> Record:

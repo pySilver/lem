@@ -15,7 +15,7 @@ Size: full, because the record of the criteria's run, the binding of a review to
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_proof.py` in `tests/unit/landing/green/test_proof.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_later_run_read.py` in `tests/unit/landing/test_later_run_read.py`
 2. When a test's output changed and the review leaves nothing else open, one agent reads only what the tests printed on the branch and on the base, not the code; when another review is due, that review reads the new output too. When the agent says that the new output still proves the criterion, the criterion counts again, with no review round and no question to the owner, and the pull request lists that read. When it says that it does not, the pull request is not green, and the reason names the criterion and the agent's why, for example "criterion 2: no proof, the test was skipped on the branch".
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_printed.py` in `tests/unit/landing/green/test_printed.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_proof.py` in `tests/unit/landing/green/test_proof.py`
 3. When a test's output differs from the output the review read only in the time the test took or the path of the run's temporary folder, for example `1 passed in 0.12s` and then `1 passed in 0.31s` after a clean rebase, the old review still counts and no new read runs; any other difference, such as `2 passed` in place of `1 passed`, a timestamp, a random seed or a port number, makes an agent read the new output before that criterion counts again.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/green/test_printed.py` in `tests/unit/landing/green/test_printed.py`
 4. When you update Lem while a task waits to land, each review that counted for a criterion before the update still counts after it, and when you go back to the release before, each review counts there as that release judges it.
@@ -328,8 +328,8 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
 
 ## The bar
 
-- tests/unit/landing/test_later_run_read.py: 2 tests removed, each held by cases that stay, to
-  keep the suite at its budget of 1,181 (this task's tests add two functions).
+- tests/unit/landing/test_later_run_read.py: 3 tests removed, each held by cases that stay, to
+  keep the suite at its budget of 1,181 (this task's tests add three functions).
   `test_this_release_reads_a_review_and_criteria_of_the_release_before`: held by
   `test_release_pair[c084-a-rich-record-of-before-reads-and-a-write-keeps-each-key-path]`, whose
   record of the release before has reviews with no `later_run` and criteria with no `failed`,
@@ -339,6 +339,11 @@ Searched again in the talk (question 10) as `evidence(`, `.evidence`, `Proved(`,
   (a failed run, then a pass on the tip, leaves both criteria with no verdict) and by
   `test_proof_verdict[c019-one-verdict-for-each-test]` (with no failed run, a verdict for each
   test leaves none).
+  `test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it`: held by
+  `test_new_output_gets_one_short_read[the-read-says-it-was-skipped]` of
+  `tests/unit/landing/green/test_proof.py`, whose short read says no and whose reason names the
+  criterion and the reader's why (`green_proof.reason`, the same for both causes of the read), and
+  by `[items-after-the-review]`, whose short read after a failed run is the verdict that counts.
 
 ## Plan talk
 
