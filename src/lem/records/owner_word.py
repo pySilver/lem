@@ -57,8 +57,8 @@ class OwnerWord(Frozen, frozen=True, kw_only=True):
         return f'the owner typed "{self.quote}" at {self.when()}'
 
     def local_line(self) -> str:
-        """The line of `line` with his whole message after it, for a text that stays on his
-        machine."""
+        """One plain line of who gave the word, how and when, with his whole message: the text
+        that stays on his machine."""
         message = " ".join(self.message.split())
         if self.source == "page":
             return (
