@@ -54,8 +54,9 @@ MERGE_REPAIR = (
     "Repair — one builder makes the repair your note names, then one review round reads it; "
     "the tip does not merge"
 )
-# The Repair of a merge question whose call offers a fix (`MergeRead.offer`): his pick sends
-# that fix, and a note of his adds to it.
+# The Repair of a merge question whose call offers a fix and no `Check:` (`repair_offer.fix_of`):
+# his pick sends that fix, and a note of his adds to it. A fix beside a `Check:` gets
+# `MERGE_REPAIR`, since his bare Repair then asks what to repair.
 FIX_REPAIR = (
     "Repair — one builder makes the fix shown above, with your note when you write one, then "
     "one review round reads it; the tip does not merge"
@@ -104,13 +105,14 @@ def question(found: RowFacts, places: str = "") -> str:
 
 def choices_of(found: RowFacts) -> Lines:
     """The choices of the question of `found`; none for a question in words, as the question
-    of what to repair is (`merges.repairs`). The Repair of a call or a stop that offers a fix
-    sends it."""
+    of what to repair is (`merges.repairs`). The Repair of a stop that offers a fix sends it, as
+    does that of a call whose fix his Repair sends (`repair_offer.fix_of`: none beside a
+    `Check:`)."""
     if merges.repairs(found):
         return ()
     kind = stops.kind_of(found)
-    offer = call_offer(merges.review_of(found)) if kind == MERGE else None
-    if offer is not None and offer.fix:
+    read = merges.review_of(found) if kind == MERGE else None
+    if call_offer(read) is not None and repair_offer.fix_of(read):
         return ("Merge", FIX_REPAIR, "Not now")
     if kind == "stop" and stop_offer.fixes(review_hold.must(found)):
         return (STOP_FIX_REPAIR, FILED, STOP_DROP)

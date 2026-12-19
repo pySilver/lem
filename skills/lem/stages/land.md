@@ -649,7 +649,7 @@ worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
 failed: only when this builder could repeat an attempt, its line from Failed
-owner's repair: for the owner's repair at the merge, and for the fix of a review's findings after his Repair at the review's stop, the `why` of the `next` that starts the builder, word for word: the proposed fix apart from his note, his own words, or the line that he gave none; or, on a question that showed no fix, his words of what to repair
+owner's repair: for the owner's repair at the merge, and for the fix of a review's findings after his Repair at the review's stop, the `why` of the `next` that starts the builder, word for word: the proposed fix apart from his note, his own words, or the line that he gave none; or, on a question that showed no fix or a `Check:`, his words of what to repair
 mockup: for each job but the explainer page and the early page, when the line `The approved mockup:` of `directions.md` in the task directory names a version, that version's absolute path (`TASK_DIR/mockup-N.html`); else no such line
 request: for the explainer page only, `task.md` of the task directory, whose Today and After the page tells
 last look: for the explainer page only, when step 6 names it

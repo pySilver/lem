@@ -165,13 +165,17 @@ def moved_on(made: Shop) -> None:
     tasks.update(made.space.state, SLUG, change, record.revision)
 
 
+def merge_facts(record: Record) -> RowFacts:
+    """The facts of the Inbox's merge question of `record`, as the Inbox's look reads them."""
+    look = look_at(record)
+    row = next(row for row in merges.merge_rows(look) if row.kind == "merge")
+    return RowFacts(row=row, look=look, claude=None, now=row.since)
+
+
 def shown_digest(record: Record) -> str | None:
     """The identity of the merge agent's read that the Inbox's merge question of `record`
     shows, as the Inbox's look computes it (`inbox_merges.review_of`)."""
-    look = look_at(record)
-    row = next(row for row in merges.merge_rows(look) if row.kind == "merge")
-    facts = RowFacts(row=row, look=look, claude=None, now=row.since)
-    return inbox_merges.identity(inbox_merges.review_of(facts))
+    return inbox_merges.identity(inbox_merges.review_of(merge_facts(record)))
 
 
 def asked(
@@ -262,8 +266,8 @@ def two_must_fix(
 ) -> None:
     """A call after a round ended out of scope offers two must-fix, each with its own lines
     (review 1, must-fix 3): the offer keeps every line of a label, his Repair sends both
-    fixes to its one builder, and a `Check:` beside a fix recommends nothing and sends no
-    fix."""
+    fixes to its one builder, and a `Check:` beside a fix recommends nothing, sends no fix,
+    and offers the Repair of his note, not the one of the fix shown (review 2, must-fix 2)."""
     from lem.model.landing import merge_offer, repair_offer
 
     two = merge_offer.offer_of(TWO_FIXES)
@@ -279,6 +283,11 @@ def two_must_fix(
     assert mixed is not None
     assert (mixed.fix, mixed.check, mixed.recommended) == (FIX_C, FIX_A, None)
     assert repair_offer.fix_of(replace(CALL, offer=mixed)) is None
+    repairs = [
+        body.choices_of(merge_facts(opened(reads=(replace(CALL, offer=one),))))[1]
+        for one in (two, mixed)
+    ]
+    assert repairs == [body.FIX_REPAIR, body.MERGE_REPAIR]
     made = shop(tmp_path, monkeypatch, opened(reads=(replace(CALL, offer=two),)))
     in_session(made, monkeypatch, SLUG).typed(minutes(20), "repair")
     code, said = repair(capsys, made, "--tip", TIP, "--typed", "repair")

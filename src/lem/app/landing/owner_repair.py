@@ -159,7 +159,7 @@ def proposed_at(record: Record, tip: str) -> Moment:
 def begun(context: Context, tip: str, proofs: Proofs, moment: Moment) -> OwnerRepair:
     """Write his new repair of `tip`, with his word that `proofs` check against the moment Lem
     put his merge of it to him (`moment`), and the start of its builder's span when his word
-    gives what to repair or the question he answered showed a fix (`offered`)."""
+    gives what to repair or the question he answered showed a fix with no `Check:` (`offered`)."""
     record = context.record
     heard = proofs.merge(act_of(record.task.slug, tip, moment, pick=PICK))
     fix = owner_offer.offered(context, heard, proofs.shown)
