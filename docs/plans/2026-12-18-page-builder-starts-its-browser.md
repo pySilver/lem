@@ -203,6 +203,14 @@ flowchart TD
   test's empty home, the finder would find no Playwright cache, and on a Mac with Google
   Chrome it would start the developer's own browser in every case of `--made`.
 
+## The bar
+
+- tests/unit/landing/test_page_stands.py: 1 test removed,
+  `test_the_page_of_the_tip_proposed_before_stands_through_a_clean_rebase`, whose one check
+  (`page_stands.stands(facts()) == OLD`) moved as the row `a clean rebase` of the table of
+  `tests/unit/landing/test_page_stands_rebase.py`, the same rule's other rows; no check is lost.
+  The suite was at its budget of 1,181 functions, and the test of criteria 2 and 3 takes one.
+
 ## Not verified
 
 - The time a picture takes inside `--made` on other machines: one call on 2026-12-08 took 1.5 s

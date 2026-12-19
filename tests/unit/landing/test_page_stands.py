@@ -1,8 +1,9 @@
 """The page that stands through a clean rebase, and the page of Lem 0.4.31
 (`docs/plans/2026-12-12-page-stands-through-a-clean-rebase.md`, criteria 1 and 5).
 
-The rule's case gives criterion 1's clean rebase (`page_facts.STANDING`) and finds the page of
-the tip proposed before standing. The cases after it take the rule's answer as given: the step
+The rule's case of criterion 1's clean rebase (`page_facts.STANDING`), which finds the page of
+the tip proposed before standing, is a row of `test_page_stands_rebase.py`. These cases take the
+rule's answer as given: the step
 `explainer` copies the page that stands under the new tip and names no builder, and the picture
 comment of the proposal on record is edited in place for that copy, once, and no picture goes
 again (task 2 and task 3, criterion 1); a page of Lem 0.4.31 stands on its drafts, while Lem
@@ -56,10 +57,6 @@ if TYPE_CHECKING:
     from lem.app.landing.propose_picture import Picture
     from lem.kernel.envelope import Envelope
     from lem.store import places
-
-
-def test_the_page_of_the_tip_proposed_before_stands_through_a_clean_rebase() -> None:
-    assert page_stands.stands(facts()) == OLD
 
 
 # What gh appends to a comment when it uploads the picture, below Lem's own lines.
