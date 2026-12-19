@@ -1,6 +1,7 @@
 """The row of the GitHub CLI: found or not, signed in or not, and not older than the first release
 with `gh pr comment --attach`, which puts the picture of each pull request's explainer page on it
-(`adapters/forge_gh_comments.py`): an older gh fails here, not at each proposal.
+(`adapters/forge_gh_comments.py`): an older gh fails here, not at each proposal, and so does a gh
+that is not signed in, not at the first push.
 """
 
 import re
@@ -45,11 +46,28 @@ def gh_dated(row: Row) -> Row:
     )
 
 
+def gh_signed_out(row: Row) -> Row:
+    """`row` of a gh that holds no login, failed with `gh auth login` as its fix and no
+    Homebrew line, since that gh is installed; a gh too old keeps its own fix."""
+    detail = f"{row.detail}; not signed in: `{tool_words.GH_LOGIN}` signs it in"
+    if not row.found:
+        return msgspec.structs.replace(row, signed_in=False, detail=detail)
+    return msgspec.structs.replace(
+        row,
+        found=False,
+        signed_in=False,
+        detail=detail,
+        without_it=tool_words.GH_SIGNED_OUT,
+        line=tool_words.GH_LOGIN,
+        formula=None,
+    )
+
+
 def gh_row(look: Look) -> Row:
     """The GitHub CLI, whether it is signed in, and whether its release has
     `gh pr comment --attach`. Required, since every task lands through a GitHub pull request
-    with the picture of its explainer page; a login that is missing is said in the row's
-    detail, and a release that is too old fails the row."""
+    with the picture of its explainer page. A gh that holds no token, which `gh auth token`
+    reads with no network, or a release too old, fails the row."""
     row = tool_row(look, tool_words.GH)
     path = look.which(tool_words.GH.program)
     if path is None:
@@ -57,5 +75,7 @@ def gh_row(look: Look) -> Row:
     row = gh_dated(row)
     if look.succeeds((str(path), "auth", "status")):
         return msgspec.structs.replace(row, signed_in=True)
-    detail = f"{row.detail}; not signed in: `gh auth login` signs it in"
-    return msgspec.structs.replace(row, signed_in=False, detail=detail)
+    if look.succeeds((str(path), "auth", "token")):
+        detail = f"{row.detail}; {tool_words.GH_UNCONFIRMED}"
+        return msgspec.structs.replace(row, signed_in=False, detail=detail)
+    return gh_signed_out(row)
