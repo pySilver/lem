@@ -30,12 +30,41 @@ Other places that name a prune, read and left alone: `src/lem/app/main_build/cal
 ## Decisions of the plan
 
 - Criterion 1 gets a test: its break is silent (the cleanup reports success while another worktree loses its entry and index) and it reaches the careful topic of a removed worktree. The case runs `removed` on a throwaway repository with real git, since only git shows which entries stay: a registered worktree whose folder is moved away stands for the disk that is not mounted.
-- Criterion 2 gets no test of its own: a worktree of the check that stays registered is loud, since `removed` lists it as stuck and `lem criteria red` refuses with its line and the command to run again, in a run with tests and, after task 1, in a run with none, which enters `ready` too.
+- Criterion 2 gets no test of its own: a worktree of the check that stays registered is loud, since `removed` lists it as stuck and `lem criteria red` refuses with its line and the command to run again, in a run with tests and, after task 1, in a run with none, which enters `ready` too. The tester may let the case of criterion 1 also check that the check's own two entries are gone, at no extra case.
 - A run with no tests enters `ready` (task 1). It sits on the decision of the code today that such a run "needs no worktree and takes no place" (`red` in `src/lem/app/landing/checks_criteria.py`), and keeps it: the run still makes no worktree and takes no place, and only the removal of a dead run's leftovers, under the check's lock, reaches it. It prevents an entry of a check that a hard kill left (its `finally` never ran) from staying registered after a later check whose tests were all replaced by reasons for none, with no refusal; that input is rare (unmeasured estimate), but criterion 2 names a check that stopped partway. Without it, the entry stays until a later run with tests.
-- The check removes its two paths by name, not the prefix `SLUG.red-*` (task 1). Criterion 1 allows the prefix ("whose names start with `gift-note.red-`") and is met by the two names alone, which are all the check makes; the glob was the only reach of `ready` into a worktree it did not make. The tester may let the case of criterion 1 also check that the check's own two entries are gone, at no extra case.
+- The check removes its two paths by name, not the prefix `SLUG.red-*` (task 1). Criterion 1 allows the prefix ("whose names start with `gift-note.red-`") and is met by the two names alone, which are all the check makes; the glob was the only reach of `ready` into a worktree it did not make.
 - No documentation task: no guide or page of `docs/` names the prune of the check of the criteria.
 
 ## What it will not verify
 
 - A real disk that is not mounted: the case moves the worktree's folder away, which gives git the same missing folder.
 - Other versions of git than 2.55.0 for `git worktree remove` on a missing folder: on a version that refuses it, the entry stays and the check says so loudly (criterion 2), so no worktree of the developer's is at risk.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml` (this machine's choice); its status line showed "GPT 6.3 Astra high". It sat alone, with no stand-in. Another family than the defender's.
+- Defender: Claude Code, Opus 5.5 at high effort, as its status line showed.
+
+The say-back of the reviewer's first turn agreed with the approved criteria and with `removed` in `src/lem/app/landing/checks_red_places.py`, so there was no question 1. The talk had 6 turns, under its bound of 10. The turns are in `talk-turns.md` of the task directory.
+
+The list:
+
+2. **`ready` takes every `SLUG.red-*` folder as the check's own** (`ready` in `checks_red_places.py`): a developer's own branch checkout at `gift-note.red-backup` would be removed with its staged changes. The defender first refuted it with criterion 1's prefix; the reviewer held that the prefix does not prove the worktree is temporary. Settled by a repair at 95a66fa16: `ready` removes only its two paths by name, and the glob goes (the check has made no other name since 437efb2a0). Closed at the cause. Settled by the two, not checked by the review.
+3. **A run with no tests never enters `ready`** (`red` in `src/lem/app/landing/checks_criteria.py`): an entry a killed run left stays with no refusal, against criterion 2. Settled by a repair at 24f1431d2: `red` enters `ready` also with no tests and leaves it at once. The reviewer then asked which topic the retention breaks, to price the plan's "no test" line for criterion 2; the defender answered that none of `flow.topics` names a leftover of Lem's own, and the reviewer agreed: criterion 2 keeps no test of its own. Closed at the cause. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added:
+
+- `red` enters `ready` with no tests (question 3). It sits on the code's decision in `red` that a run with no test "needs no worktree and takes no place", which it keeps; the reviewer's word: at the cause.
+
+Raised, not argued:
+
+- The case of criterion 1, as "Decisions of the plan" writes it, calls `removed` directly, so it would still pass if `ready` kept the glob and removed `gift-note.red-backup` after the prune fix (`ready` in `checks_red_places.py`; the case's place in "Decisions of the plan").
+
+Refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Question 2, task 1: `ready` removes only `SLUG.red-tip` and `SLUG.red-base`, the module docstring names the two paths in place of the prefix, and a decision line says why.
+- Question 3, task 1: `red` enters `ready` also with no tests, its docstring says so, `src/lem/app/landing/checks_criteria.py` joins the task's files, and two decision lines say what it sits on and why criterion 2 still has no test.
