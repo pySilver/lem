@@ -1,10 +1,67 @@
 # Install
 
-Install the Lem app once. Then set up the plugin and the repository in agterm.
+Check what you need first. Then install the Lem app once, and set up the plugin and the repository
+in agterm.
+
+## What you need
+
+Check this list before you install Lem. Homebrew installs most of the programs.
+
+```bash
+brew install git gh
+brew install --cask umputun/apps/revmux umputun/apps/agterm google-chrome codex claude-code
+```
+
+After the install, run `lem doctor` in your repository. It checks each item below. Its Homebrew
+commands list only the programs you still need.
+
+### Required
+
+- A Mac. Lem and agterm run on macOS.
+- [agterm](https://agterm.com) and the agterm skill from its Help menu.
+- [Claude Code](https://code.claude.com/docs) 2.1.98 or newer for the default setup.
+  If you set all jobs to Codex, also the optional brainstorm, you do not need Claude Code.
+- Auto mode in each agent that you use. A permission prompt stops an agent.
+  In Claude Code, put `"defaultMode": "auto"` under `"permissions"` in `~/.claude/settings.json`.
+  In Codex, put `approvals_reviewer = "auto_review"` in `~/.codex/config.toml`.
+- [Git](https://git-scm.com) for branches and worktrees.
+- A repository with an `origin` on GitHub.
+  Each task goes to your base branch through a pull request.
+  To push a repository to GitHub, run `gh repo create` at its root.
+- [GitHub CLI](https://cli.github.com) 2.99.0 or newer.
+  Sign in with `gh auth login`.
+- [revmux](https://github.com/umputun/revmux) 0.5.0 or newer and its
+  [skill](https://github.com/umputun/revmux#agent-skills) for reviews.
+- [mailbox-chat and its skill](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup)
+  for messages between agents.
+- The [backlog skill](https://github.com/umputun/agterm/tree/master/cookbook/backlog-picker)
+  for work you keep for later.
+- [Plannotator](https://plannotator.ai) 0.29.27 or newer for plans and reviews.
+- [Plannotator Inbox](https://plannotator.ai/inbox/) for questions and replies.
+  [Set up Plannotator](#set-up-plannotator) turns it on. For task sessions in Claude Code,
+  install the `plannotator@plannotator` plugin from `backnotprop/plannotator`.
+  Turn it on before you start a task.
+- The [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
+  for explainer pages.
+- [Chrome](https://www.google.com/chrome/) or Chromium for the picture on each pull request.
+
+### Recommended
+
+- [Codex](https://github.com/openai/codex) for a second model family.
+- [Plannotator Inbox on your tailnet](https://plannotator.ai/inbox/) for
+  [replies from your phone](phone.md#answer-from-the-inbox).
+- [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui)
+  to mark up text in a pane.
+
+### Optional
+
+- [cronn](https://cronn.umputun.dev) to schedule [the night and the retro](night.md).
+- [`JEV_API_KEY`](settings.md#jev) for Jev. If you turn on the
+  [correction queue](night.md#the-correction-queue), it needs this key.
 
 ## Install
 
-Your repository needs an `origin` on GitHub. Use Homebrew for the app.
+Use Homebrew for the app.
 
 ```bash
 brew install pySilver/tap/lem
@@ -25,54 +82,7 @@ Lem’s two entries. Otherwise, commit your changes to that file yourself.
 ## Set up Codex
 
 Follow [the Codex steps](codex.md) for each job that runs on Codex.
-Then continue with [the required tools](#what-you-need).
-
-## What you need
-
-Run `lem doctor` in your repository. Its Homebrew commands list only the programs you still need.
-
-```bash
-brew install git gh
-brew install --cask umputun/apps/revmux umputun/apps/agterm google-chrome codex claude-code
-```
-
-Lem assumes auto mode in Claude Code and Codex. A permission prompt stops an agent.
-
-### Required
-
-- [agterm](https://agterm.com) and the agterm skill from its Help menu.
-- [Claude Code](https://code.claude.com/docs) 2.1.98 or newer for the default setup.
-  If you set all jobs to Codex, also the optional brainstorm, you do not need Claude Code.
-- [Git](https://git-scm.com) for branches and worktrees.
-- [GitHub CLI](https://cli.github.com) 2.99.0 or newer.
-  Sign in with `gh auth login`.
-- [revmux](https://github.com/umputun/revmux) 0.5.0 or newer and its
-  [skill](https://github.com/umputun/revmux#agent-skills) for reviews.
-- [mailbox-chat and its skill](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup)
-  for messages between agents.
-- The [backlog skill](https://github.com/umputun/agterm/tree/master/cookbook/backlog-picker)
-  for work you keep for later.
-- [Plannotator](https://plannotator.ai) 0.29.27 or newer for plans and reviews.
-- [Plannotator Inbox](https://plannotator.ai/inbox/) for questions and replies.
-  For task sessions in Claude Code, install the `plannotator@plannotator` plugin from
-  `backnotprop/plannotator`. Turn it on before you start a task.
-- The [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
-  for explainer pages.
-- [Chrome](https://www.google.com/chrome/) or Chromium for the picture on each pull request.
-
-### Recommended
-
-- [Codex](https://github.com/openai/codex) for a second model family.
-- [Plannotator Inbox on your tailnet](https://plannotator.ai/inbox/) for
-  [replies from your phone](phone.md#answer-from-the-inbox).
-- [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui)
-  to mark up text in a pane.
-
-### Optional
-
-- [cronn](https://cronn.umputun.dev) to schedule [the night and the retro](night.md).
-- [`JEV_API_KEY`](settings.md#jev) for Jev. If you turn on the
-  [correction queue](night.md#the-correction-queue), it needs this key.
+Then continue with [Set up Plannotator](#set-up-plannotator).
 
 ## Set up Plannotator
 
