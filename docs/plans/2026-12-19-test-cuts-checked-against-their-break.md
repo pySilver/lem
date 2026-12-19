@@ -36,7 +36,7 @@ Size: full, because the task measures two paths on real cuts with fresh agents, 
 4. Only the steps for removing a test change: the tester's rule for a removed test, the review's check of each removed test, and the fix of a removal the review rejects; every other stage, prompt and agent text stays word for word.
    - no test: the review reads the diff's files against this list, a loud check of the change's scope
 5. A record that this release writes is read by Lem 0.4.35, and one that 0.4.35 wrote is read by this release, where the change writes any record.
-   - no test: the change writes no record and changes no form of one: it changes texts for agents and a plan
+   - no test: the change writes no record and changes no form of one: it changes only its plan
 
 ## How it works
 
