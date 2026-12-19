@@ -56,78 +56,143 @@ flowchart TD
 
 Only when task 1's measurement gives criterion 2:
 
-- **A test that a task removes for a reason that names a break (the same break as a kept test,
-  or code that is gone) is tried against that break, by the agent that removes it, before the
-  first review; when no kept test fails on it, it stays, or its line under `## The bar` (on the
-  fast track, in the commit's message) names the break and the kept test that missed it.**
-  The search: `tests removed`, `same break`, `removed test` and `The bar` in `agents/`,
-  `skills/lem/` and `AGENTS.md`; one layer up, the readers of a `## The bar` line (the review's
-  step 7, the repair builder's brief of a lowered bar in `skills/lem/stages/land-repair.md`) and
-  the writer of a criterion's break (rule 2 of `agents/lem-tester.md`, "The break first", whose
-  copy and runs the check reuses).
-  - `agents/lem-tester.md`, rule 7 ("A case the change made useless goes"): the tester's step and
-    its line under `## The bar`. Task 2.
-  - `agents/lem-tester.md`, "Your report": the break of each removed test. Task 2.
-  - `skills/lem/prompts/review.md`, step 7 ("The bar and the proof"): the review reads the break of
-    each removed test as it reads a `caught by` line today. Task 2.
-  - `AGENTS.md`, "Checks", the paragraph on the break of a criterion: one sentence for a removed
-    test, when task 2's text makes it false. Task 2.
-  - `skills/lem/stages/land-repair.md`: changes only if the review's entry changes what the repair
-    builder reads; task 2 reads it and says.
+- **Each test a task removes is tried against its own break, by the agent that removes it, before
+  the first review: in a throwaway copy, a break that the removed test fails on, for each input or
+  assertion it has that the kept test it names does not; the removal stands only when that kept
+  test fails on each such break; else the test stays, or its line under `## The bar` (on the fast
+  track, in the commit's message) names each break and the kept test that missed it.**
+  Every reason counts, not only "the same break as" (question 4): a "no place" or "no topic"
+  reason gets the same trial, since the same-second cut of PR 345 had such a reason
+  (`tests-cut-to-breaks-worth-catching/reviews/review-1.json:6907-6910`), and its line then names
+  the break no kept test fails on, for the review to judge the "no place" claim. A reason that the
+  code is gone is tried by looking for that code at the tip (criterion 2, case 4). A weakened case
+  (an input replaced, an assertion taken out) is not a removal and stays outside the rule
+  (criteria 1 and 4; PR 420).
+  - *A trial is valid* only when the removed test, run in the copy from its file at the base,
+    fails on the break by an assertion on the result of the code it checks (rule 2's line of "A
+    catch": a failure of an import, a name, a fixture or a setup step is no failure). A break the
+    removed test passes on is no trial, and the agent makes another (question 5: deleting the
+    `return left_files(...)` of `published` in `src/lem/store/task_file.py` falls through to
+    `return True`, so that break breaks nothing; the break is a `left_files` that returns `False`).
+  - *A kept test* is the test the reason names, at the tip of the copy after the removal: it may
+    be in a file the branch changes and may be a row the branch adds or moves (question 6: PR
+    440 moved its check into a row of the changed `tests/unit/landing/test_page_stands_rebase.py`).
+    It is never the removed test itself. So the check reuses rule 2's copy and its runs, and not
+    its "catch" of a test whose file the branch does not change.
+  The search: `tests removed`, `same break`, `removed test`, `lowered bar` and `The bar` in
+  `agents/`, `skills/lem/` and `AGENTS.md`; one layer up, the readers of a `## The bar` line and
+  of the review's `bar` entries in `src/lem/` (`model/landing/bar.py`,
+  `app/landing/pr_removed_tests.py`, `app/landing/pr_checks.py`).
+  The places that change, all in task 2:
+  - `agents/lem-tester.md`, rule 7 ("A case the change made useless goes"): the trial and its line
+    under `## The bar`.
+  - `agents/lem-tester.md`, "Your report": each break tried for each removed test, the kept test's
+    result on it, and the removed test's.
+  - `skills/lem/prompts/small.md`, step 5 (lines 64-67, the fast track's removed test): the same
+    trial, its line in the commit's message.
+  - `skills/lem/prompts/review.md`, step 7 ("The bar and the proof"): the review reads the trial of
+    each removed test as it reads a `caught by` line today, and replays a break whose kept test is
+    said to fail.
+  - `skills/lem/prompts/landing-findings.md`, step 1 (lines 32-39): a removal the review did not
+    hold is kept only after the same trial, else the test comes back (question 10). The copy is
+    allowed there already (`skills/lem/prompts/landing.md`, line 4).
+  The places that keep their text, each with why:
+  - `agents/lem-builder.md`, rule 13: it points a builder that removes a test to rule 7, so the
+    rule reaches it through rule 7.
+  - `skills/lem/stages/land-repair.md`: it starts the job of `landing-findings.md` and keeps no
+    rule of its own for a removal.
+  - `skills/lem/stages/plan.md` step 1, `skills/lem/stages/build.md` "The report", `skills/lem/stages/land.md`
+    steps 4 and 6, `skills/lem/prompts/feature-review.md` step 4 and `skills/lem/prompts/review.md`
+    step 8: they carry or count the line of `## The bar` and the review's entries as they are, and
+    a feature's review reuses the judgment of a part whose tester already ran the trial.
+  - `src/lem/model/landing/bar.py:Group.shown` and `app/landing/pr_removed_tests.py:line_of`: the
+    pull request's line of a file shows one entry, its first not held first, so a removal whose
+    break no kept test fails on and that the review does not hold is the one shown; each other
+    entry not held is named by the review's must-fix of that file (`review.md` step 7). A removal
+    that the review holds is one the rules of a test give no place, and its line may hide behind
+    another; no code changes.
+  - `AGENTS.md`, "Checks": its paragraph on a criterion's break stays true for a new test. When
+    task 2's texts make a sentence of a document false, the writer's documentation task corrects
+    it (`stages/plan.md`, step 1), never a builder (question 13).
 
 ## Tasks
 
-1. **The measurement.** Serves criteria 1, 2 and 3. No tests: a measurement, no code. One builder
-   replays real cuts and writes the table of criterion 1 into `measurement.md` in the task
-   directory, with each source, and the summary table into this plan under `## The measurement`,
-   committed. The cases:
-   - PR 206 (`questions-on-plannotator/reviews/review-2.md:42-51`, merge review line 52; the cut
-     in `tests/unit/owner/test_pick.py`, merged at `acdc630c6`, restored by PR 207 at
-     `3804c34ba`);
-   - PR 345, the two cuts (`tests-cut-to-breaks-worth-catching/reviews/review-1.md:72-89`, the
-     missing record beside a session log and the plugin folder; `review-2.md:225-232,249-259`, the
-     same-second owner decision, on `main` at `dfb645fed`);
-   - PR 420 (`compatibility-tests-across-releases/reviews/review-2.md:11`, `review-3.md:1`), an
-     input replaced inside a test, kept apart from a removed test;
-   - the cuts of at least one task merged after PR 411 (`2bcefd7f9`), found by `tests removed`
-     under `## The bar` of its plan or in its review's `bar` entries;
-   - at least three cuts that the review held (for example three of the other pairs of PR 345's
-     round 1), so that the check's cost and its false alarms on a right cut show.
-   For each cut, two arms, each a fresh agent on today's seat (`lem seat show SLUG tester` and
-   `reviewer`), in a probe (`lem probe add SLUG --at COMMIT`) at the commit the first review read:
-   - *today's path*: the records of the real run (the round that found it, the repair rounds,
-     the owner's interventions, whether it reached `main` and what restored it), and a fresh
-     reading of the cut by today's review step 7 and the tester's rule 7, to see whether today's
-     texts catch it before or at the first review;
-   - *the check*: the proposed step, written once in `measurement.md` before any run, applied to
-     the cut: make the break the reason names in a throwaway copy, run the kept tests, and say
-     whether the cut stays.
-   Time is the agent's wall clock from start to reply, tokens are its usage as the harness gives
-   it, and every other number is a record's line. The builder removes each probe and copy it
-   made. It ends with the verdict of the decision below, in one line, with its numbers.
-2. **The texts, or none.** Serves criteria 2, 3, 4 and 5. No tests: a text for agents (criterion
-   2) or no change (criterion 3). The lead first logs the decision "whether the check is added"
-   from task 1's table. When it says add: one builder writes the rule of `## Rules and their
-   places` into each place there, in the voice of each file, at the length the rule needs, and
-   reads `skills/lem/stages/land-repair.md` for a repair that the new review entry changes. The
-   break's copy and its patch stay in the task directory, as rule 2's do, and never reach a
-   commit (the teammate persona's question in the second read). When
-   it says no: no builder starts, and the report and the pull request say why with the table.
+1. **The measurement.** Serves criteria 1, 2 and 3. No tests: a measurement, no code. It runs in
+   three steps, since a builder starts no agent of its own:
+   1. *One builder prepares the cases*: for each, a clone in the task directory, `git clone
+      --quiet WORKTREE TASK_DIR/cuts/NAME` and `git -C TASK_DIR/cuts/NAME checkout --quiet --detach
+      COMMIT`, COMMIT the tip the first review read (a clone, never a worktree or a probe, as rule
+      2's copy); the input of the arms (the test removed, its file, the reason line as the real
+      tester wrote it, and the task's criteria and plan at COMMIT), with no review, no finding and
+      no fault named; the check's text, written once in `measurement.md` before any run, which is
+      the rule above; and the two briefs. The cases, each its own row:
+      - PR 206 (`questions-on-plannotator/reviews/review-2.md:42-51`, merge review line 52; the cut
+        in `tests/unit/owner/test_pick.py`, merged at `acdc630c6`, restored by PR 207 at
+        `3804c34ba`);
+      - PR 345, three removals, each a row: the plugin folder and the missing record beside a
+        session log (`tests-cut-to-breaks-worth-catching/reviews/review-1.md:72-89`), and the
+        same-second owner decision (`review-2.md:225-232,249-259`; `review-1.json:6907-6910`; on
+        `main` at `dfb645fed`);
+      - PR 420 (`compatibility-tests-across-releases/reviews/review-2.md:11`, `review-3.md:1`), an
+        input replaced inside a test: a row of its own, outside the rule and outside the gain;
+      - the removals of at least one task merged after PR 428 (`2bcefd7f9`), the commit that gave
+        rule 7 and review step 7 most of today's text (`git blame` of `agents/lem-tester.md`
+        182-191 and `skills/lem/prompts/review.md` 285-305 names it and PR 411, `3848ebe9e`); such
+        a task is after PR 411 too, as criterion 1 asks: PR 440
+        (`page-builder-starts-its-browser`, `664885c3a`) and PR 442 (`skipped-test-voids-review`);
+      - at least three removals the review held (the held entries of PR 440 and PR 442, and of PR
+        345's round 1), so that the check's cost and its false alarms on a right removal show.
+   2. *The lead starts the arms*, two fresh agents for each case, each the tester agent
+      (`spawn-builder`, `lem-tester`, Opus at high, the seat `lem seat show SLUG tester` names),
+      with its brief, which names the clone by its absolute path:
+      - *today's arm*: rule 7 as the agent's standing rules hold it today, on the input: does the
+        removal stand, or does the test stay, with the line it would write;
+      - *the check's arm*: the same, and the check of `measurement.md`: it makes its own breaks in
+        its clone, from the code and the reason, and runs the removed test and the kept tests.
+      Time and tokens of an arm are the `duration_ms` and `total_tokens` of its end's notification,
+      which the lead writes into `TASK_DIR/cuts/NAME/arms.md` as it comes.
+   3. *One builder scores the arms and writes the table* of criterion 1 into `measurement.md`, with
+      each source, and the summary table into this plan under `## The measurement`, committed.
+      An arm catches a wrong removal only when its own decision keeps the test or names a lowered
+      bar, and a break it made itself is one the removed test fails on and the kept test does
+      not; the record's fault (the review's words) only checks that break after the arm ended,
+      and a catch that only the record's fault shows does not count. Today's repair rounds and
+      the owner's interventions are the real run's record lines. The check's are a projection:
+      a repair round goes only when each of its must-fixes is a removal the check's arm caught
+      (PR 345's round 1 had others, `review-1.md:68-71`, so it stays), and an intervention goes
+      only when it was about such a removal. The builder removes each clone and copy. It ends
+      with the verdict of the decision below, in one line, with its counts.
+2. **The texts, or none.** Serves criteria 1, 2, 3, 4 and 5. No tests: a text for agents
+   (criterion 2) or no change (criterion 3). The lead first logs the decision "whether the check is
+   added" from task 1's table, its `--why` the verdict line with its counts and the path of `##
+   The measurement` in this plan. When it says add: one builder writes the rule of `## Rules and
+   their places` into each place that changes, in the voice of each file, at the length the rule
+   needs; then the writer's documentation task, only when that text makes a document false. The
+   break's copy and its patch stay in the task directory, as rule 2's do, and never reach a commit
+   (the teammate persona's question in the second read). When it says no: no builder starts. Either
+   way the table reaches the pull request three ways: the plan's `## The measurement` in the diff,
+   the decision's line in the fold of decisions of the body (`app/landing/pr_text.py:framed`), and
+   the whole table in `report.md`'s part "the tests", which the notes carry under `## The tests`
+   (`stages/land.md`, step 6) into the details.
 
 ## Decisions the plan takes
 
 - The first case is PR 345, not PR 378, on the record: `tests-cut-to-breaks-worth-catching`'s
   `task.json` names PR 345, and PR 378 is another task's. Kept from the handoff of the shape.
-- "A gain" is a wrong cut that the check catches before the first review and that today's texts,
-  read by a fresh review, do not catch before or at that review, or one that the real run let
-  reach `main`. A cut that both catch in the same review round is no gain, whatever the round's
-  cost; the table still shows the rounds and tokens, and the lead weighs them in the decision of
-  task 2. Rests on the ask: "when the check buys nothing, add no instruction".
-- The check, when added, lives in the tester's rule 7 and reuses the copy of rule 2's "The break
-  first", so that a tester learns one way to break code. Rests on rule 2's text, which a tester
-  reads already.
-- The measurement's agents are Opus on the seats the settings name today. Rests on the owner's
-  ruling "Opus only" for builders, and on the ask's "with current models".
+- "A gain" is a wrong removal, inside the rule, that the check's arm catches and that today's arm
+  lets go to the first review as a removal with a reason, as criterion 2 says ("a wrong removal
+  that today's way lets reach that review"). Whether the first review then finds it does not
+  matter, and the real run's history does not decide (PR 206 reached `main` under older texts):
+  the two fresh arms on today's texts decide, and the records fill the table's rounds and
+  interventions. A removal both arms catch is no gain; a row outside the rule (PR 420) is none
+  either. Rests on criteria 2 and 3.
+- The check, when added, lives in the tester's rule 7 and reuses the copy and the runs of rule 2's
+  "The break first", so that a tester learns one way to break code; its trial and its kept test
+  are its own, as the rule above says. Rests on rule 2's text, which a tester reads already.
+- The arms are the tester agent, Opus at high, on the seat `lem seat show SLUG tester` names today
+  (`.lem/settings.local.toml`: `claude/opus:high`), both arms on the same seat, so that only the
+  check differs. The plan talk's reviewer seat is no arm's. Rests on the owner's ruling "Opus only"
+  for builders, and on the ask's "with current models".
 
 ## What it will not verify
 
