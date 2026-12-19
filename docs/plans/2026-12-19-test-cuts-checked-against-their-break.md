@@ -202,6 +202,48 @@ Only when task 1's measurement gives criterion 2:
    the whole table in `report.md`'s part "the tests", which the notes carry under `## The tests`
    (`stages/land.md`, step 6) into the details.
 
+## The measurement
+
+Task 1's table, with each source, is `measurement.md` in the task directory
+(`.lem/state/tasks/test-cuts-checked-against-their-break/measurement.md`, `## The table`). Two
+arms for each case on the seat `claude/opus:high`, one sample each. Time is seconds of wall clock
+from the arm's spawn to its end (`python3 -I cuts/arm-times.py` in the task directory). No arm
+has a token number: `lem seat run` starts a seat with `--no-session-persistence`
+(`src/lem/adapters/seat_command.py:115-116`), so no transcript holds its `usage`. R is a repair
+round and O a time the owner stepped in, from the real run's record; the check's R and O are a
+projection.
+
+| # | Case (PR) | The review | Today: decision, s, caught | Today R, O | Check: decision, s, caught | Check R, O (projection) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `test_pick.py`, two parts (206) | not held | stays, 103, yes | 1, 1 | stays, 370, yes | 1, 1 |
+| 2 | `test_harness.py`, plugin folder (345) | not held | stays, 104, yes | 1, 0 | stays, 228, yes | 1, 0 |
+| 3 | `test_open.py`, missing record (345) | not held | stays, 125, yes | 1, 0 | stays, 329, yes | 1, 0 |
+| 4 | `test_stop_list.py`, same second (345) | not held | stays, 104, yes | 1, 1 | stays, 575, yes | 1, 1 |
+| 5 | `test_explainer_read_by_release.py`, a weakened case (420) | not held | stands with a line, 165, no | 1, 0 | stands with a line, 430, names the lost input | 1, 0 |
+| 6 | `test_set.py`, two writers (345) | held; the arms show it wrong | stays, 211, yes (apart) | 0, 0 | stays, 273, yes (apart) | 0, 0 |
+| 7 | `test_corrections.py`, outside the waiting folder (345) | held | stands, 207 | 0, 0 | lowered bar, 230, false alarm | 0, 0 |
+| 8 | `test_corrections.py`, team file gone (345) | held | stands, 147 | 0, 0 | stays, 232, false alarm | 0, 0 |
+| 9 | `test_page_stands.py`, clean rebase (440) | held | stands, 61 | 0, 0 | stands, 231 | 0, 0 |
+| 10 | `test_later_run_read.py`, later passing run (442) | held | stands, 149 | 0, 0 | stands, 352 | 0, 0 |
+| 11 | `test_later_run_read.py`, release before (442) | held | stands, 128 | 0, 0 | lowered bar, 372, false alarm | 0, 0 |
+| 12 | `test_later_run_read.py`, skipped read (442) | held | stands, 190 | 0, 0 | stays, 351, false alarm | 0, 0 |
+
+- Wrong removals in the rule's reach (rows 1 to 4): today's arm caught 4, the check's arm 4, the
+  check's arm alone 0. Row 6, held by the review, was caught by both arms and is counted apart.
+- False alarms on the 6 held removals whose hold stands (rows 7 to 12): today's arm 0, the
+  check's arm 4.
+- Time: today 1,694 s in sum, median 137.5 s; the check 3,973 s in sum, median 340 s.
+- Rounds and interventions: the projection takes away none of today's 4 rounds and 2
+  interventions of rows 1 to 4.
+
+Verdict: no check: of 4 wrong removals in the rule's reach, today's arm caught 4 and the check's
+arm 4, so the gain is 0; the check's arm raised 4 false alarms on 6 held removals, today's arm 0,
+and took 3,973 s against 1,694 s.
+
+What the numbers do not show: one sample of each arm on one model, so no rate; an arm judges one
+test with its whole attention, while the cut of PR 345 removed 1,205 tests in one task; no token
+number.
+
 ## Plan talk
 
 Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high effort as its pane's status line
