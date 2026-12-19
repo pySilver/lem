@@ -121,8 +121,8 @@ def fault(
 ) -> str | None:
     """Why the browser `proc` that ended with `code` (None at `limit` seconds) left a process of
     its group, or made no picture in `folder`; None when it made one."""
-    if procs.signalled(proc, 0):
-        return "left a process that did not end after a kill"
+    if procs.group_present(proc):
+        return "left a process group that Lem could not stop"
     if code is None:
         return f"did not end within {limit:g} s"
     if code or not (folder / PICTURE).is_file():
