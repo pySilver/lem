@@ -2,19 +2,20 @@
 base's history keeps them after the prune folds the task's record.
 
 A decision taken by a level of the ladder names what was asked, what was chosen, who chose it
-and why, and for one in the owner's name his word as Lem kept it, his whole message too; a
-criterion's change names the criterion and both texts; a stop at the circuit breaker names what
-stopped. A task with no decision adds no lines.
+and why (`forge_reason.py`), and for one in the owner's name his word: its quote, channel and
+time, each answer once (`same_answer.py`); a criterion's change names the criterion and both
+texts; a stop at the circuit breaker names what stopped. A task with no decision adds no lines.
 
 Beside them, one line names who gave the merge its word and how (`merged_by`): the owner's
-quoted sentence or reply, his whole message and its time in UTC, marked as his standing word
-where he typed it in a session that holds no task, or the rule Lem merged by. The pull request's
-text takes the same line after the merge (`app/landing/merge_notes.py`).
+quoted sentence or reply and its time in UTC, marked as his standing word where he typed it in a
+session that holds no task, or the rule Lem merged by. His whole message stays in the record.
+The pull request's text takes the same line after the merge (`app/landing/merge_notes.py`).
 """
 
 import json
 from typing import TYPE_CHECKING
 
+from lem.model.landing import forge_reason, same_answer
 from lem.model.landing.green_words import reason, taken_by
 from lem.records.decisions import Breaker, CriterionChanged, Taken
 from lem.records.owner_word import shown
@@ -60,18 +61,18 @@ def changed(change: CriterionChanged) -> str:
     return f"- {named}: {texts_of(change)}. {reason(change.why)}."
 
 
-def line(decision: Decision) -> str:
-    """One decision of the record as a line of the commit's body."""
+def line(decision: Decision, shown: str | None = None) -> str:
+    """One decision of the record as a line of the commit's body, its proof as `shown` gives
+    it (the short line of its proof by default, `same_answer.proofs` in a list)."""
     if isinstance(decision, Taken):
-        why = reason(decision.why)
+        why = reason(forge_reason.of(decision))
         who = (
             "the lead's unsettled pick"
             if decision.unsettled
             else f"by {taken_by(decision)}"
         )
         said = f'- {decision.what}: "{decision.chose}", {who}. {why}.'
-        proof = decision.proof
-        return said if proof is None else f"{said} His word: {proof.line()}"
+        return said + same_answer.labeled(decision, shown)
     if isinstance(decision, Breaker):
         return f"- the build stopped at breaker {decision.id}: {reason(decision.what)}."
     return changed(decision)
@@ -81,7 +82,8 @@ def block(decisions: tuple[Decision, ...]) -> str | None:
     """The part of the commit's body that lists the decisions, or None when there are none."""
     if not decisions:
         return None
-    return "\n".join((HEADING, *map(line, decisions)))
+    shown = same_answer.proofs(decisions)
+    return "\n".join((HEADING, *map(line, decisions, shown, strict=True)))
 
 
 def merged_by(

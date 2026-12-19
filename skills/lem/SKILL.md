@@ -292,8 +292,8 @@ background and a wake-up from the board's server.
   with the note "One pull request" proves `--chose "one pull request"`. A sentence of his note
   proves no breaker's decision, no merge, and no `lem land answer` or `lem ask took`. His answer
   on Lem's page proves no decision: ask him to type it in the session. With no proof that holds, the refusal says what Lem searched: ask
-  him, and wait for his answer. Lem keeps his words, and the pull request shows them with their
-  time. Only the session runs a command in his name, and Lem refuses one from any agent the session
+  him, and wait for his answer. Lem keeps his whole message in the task's record, and the pull
+  request and its merge commit show only the quote, with its time. Only the session runs a command in his name, and Lem refuses one from any agent the session
   starts, a builder, a tester, a writer or any other, also with his words. What Lem does by its
   own rule takes no proof: `--by lem`, `--by merger`, `--standing`, `--alone`, `--small` and
   `--read`.

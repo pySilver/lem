@@ -6,8 +6,10 @@ each answer then takes the proof of the owner's word given after the stop, his t
 or his reply that picks that answer (`owner_proof.stop_heard`): with none, or one that does not
 hold, it is refused and nothing is written. The answer keeps his word (`StopAnswer.proof`), and
 a drop's line in the journal names it. Repair lifts the hold, and its `say` tells the session
-to start the fix of the open must-fix. Drop checks the round under the step lock and leaves the
-pull request open. Merge files each must-fix before it takes the approval (`stop_merge.py`).
+to start the fix of the open must-fix. Drop checks the round under the step lock, keeps the
+answer with his whole message in the landing's record, shows only his quote in the journal, and
+leaves the pull request open. Merge files each must-fix before it takes the approval
+(`stop_merge.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -23,11 +25,11 @@ from lem.app.landing import (
     stop_merge,
     stop_tip,
 )
-from lem.app.tasks import drop_feature, release, where
+from lem.app.tasks import drop, drop_feature, release, where
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
 from lem.model.landing import phases, review_run, stop_answer
-from lem.records.landing.record import Landing
+from lem.records.landing.record import Landing, StopAnswer
 from lem.store import places, steps, tasks
 
 if TYPE_CHECKING:
@@ -54,6 +56,7 @@ DROPPED = "{slug} is dropped on the owner's answer at round {round}: "
 OPEN_PULL = "its pull request {0} stays open for the owner to close."
 NO_PULL = "it has no pull request, and its branch keeps its commits."
 DROP_LINE = "the owner dropped it at the stop after review round {0}"
+DROP: StopWord = "drop"
 
 
 def checked(record: Record, number: int, answer: StopWord) -> None:
@@ -182,19 +185,28 @@ def dropped(
     checked(tasks.read(where.state, slug), number, "drop")
     now = clock.now()
     with steps.waited(where.state, slug, STEP, now):
-        record = tasks.read(where.state, slug)
-        line = drop_line(record, number, hear)
+        said = drop_said(tasks.read(where.state, slug), number, hear, now)
         record = release.checked(where.state, slug)
-        moved = drop_feature.locked(where, record, line, given, now)
+        moved = drop_feature.locked(where, record, said, given, now)
     if isinstance(moved, Envelope):
         return moved
     return enveloped(moved, dropped_said(record, number))
 
 
-def drop_line(record: Record, number: int, hear: owner_proof.StopHear) -> str:
-    """The journal's line of the owner's drop at the stop of round `number`, with his word for
-    it after the stop, as `hear` checks it; refused as `heard_checked` refuses."""
-    proof = heard_checked(record, number, "drop", hear)
+def drop_said(
+    record: Record, number: int, hear: owner_proof.StopHear, now: Moment
+) -> drop.Answered:
+    """The owner's drop at the stop of round `number` at `now`, with his word for it after
+    the stop, as `hear` checks it: the journal's line and the answer the landing keeps;
+    refused as `heard_checked` refuses."""
+    proof = heard_checked(record, number, DROP, hear)
+    answer = StopAnswer(round=number, answer=DROP, at=now, proof=proof)
+    return drop.Answered(line=drop_line(number, proof), answer=answer)
+
+
+def drop_line(number: int, proof: OwnerWord) -> str:
+    """The journal's line of the owner's drop at the stop of round `number`, with the short
+    line of his word for it, `proof`: the board and the comment on an issue show it."""
     return f"{DROP_LINE.format(number)}: {proof.line()}"
 
 

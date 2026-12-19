@@ -4,14 +4,16 @@ one whole sentence of a message he typed in the session (`--typed`), after the p
 proposed in a task's session, or any time before in a session that holds no task and that Lem's
 session-start hook marked as one with no task at its first start, which is then his standing
 word; or his reply in the task's Inbox thread that picks Merge on Lem's merge
-question (`--reply`). The merged pull request, its one commit and the task's record show his
-whole message, or his reply, and its time. Each case first imports the record of his word that
-the change adds (`lem.records.owner_word`), which it reads on the task's record: on the code
-before the change it fails there, and not on the flags `--typed` and `--reply` that the change
-adds to commands that exist."""
+question (`--reply`). The merged pull request and its one commit show his quoted sentence, or his
+pick, and its time, and the task's record his whole message. Each case first imports the record of
+his word that the change adds (`lem.records.owner_word`), which it reads on the task's record: on
+the code before the change it fails there, and not on the flags `--typed` and `--reply` that the
+change adds to commands that exist."""
 
 import json
 from typing import TYPE_CHECKING, Any
+
+import pytest
 
 from fakes.owner_turns import Session
 from fakes.plannotator import FakePlannotator
@@ -39,8 +41,6 @@ from unit.landing.worlds import TIP
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from lem.ports.place import Place
     from lem.records.owner_word import OwnerWord
@@ -90,29 +90,83 @@ def shown(made: Shop, *values: str) -> None:
         assert value in made.calls[0].body, (value, made.calls[0].body)
 
 
-def test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+def kept_local(made: Shop, sentence: str) -> None:
+    """`sentence` of his message is in the task's record, and in neither the merged pull
+    request's text nor the one commit's body."""
+    assert sentence in made.raw(), sentence
+    assert sentence not in made.pull().body, made.pull().body
+    assert sentence not in made.calls[0].body, made.calls[0].body
+
+
+# His standing word: the sentence of his message in a session of no task that his merge quotes.
+STANDING = "Monitor the board for merges and approve in my name."
+
+
+@pytest.mark.parametrize(
+    ("task", "typed", "quote", "hidden", "parts"),
+    [
+        pytest.param(
+            SLUG,
+            (
+                (20, "I read the diff. ok, merge it please"),
+                (25, "please don't merge it yet"),
+            ),
+            "ok, merge it please",
+            "I read the diff.",
+            ("merge it", "I read the diff. ok", "ok, merge it"),
+            id="in the task's session after the proposal",
+        ),
+        pytest.param(
+            None,
+            ((-75, f"You are in charge now. {STANDING}"),),
+            STANDING,
+            "You are in charge now.",
+            (),
+            id="his standing word in a session of no task",
+        ),
+    ],
+)
+def test_criterion_2_a_whole_sentence_he_typed_merges_and_shows_only_its_quote(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    task: str | None,
+    typed: tuple[tuple[int, str], ...],
+    quote: str,
+    hidden: str,
+    parts: tuple[str, ...],
 ) -> None:
+    """His sentence `quote` of the first message he `typed` (each turn its minute after the
+    proposal and its text) merges in the task's session after the proposal, or as his
+    standing word in a session of no task (`task` None); a part of a sentence (`parts`) does
+    not. The pull request and the one commit show the quote and its time, marked standing for
+    a standing word, and not `hidden`, which the task's record keeps."""
     from lem.records import owner_word
 
     made = shop(tmp_path, monkeypatch)
-    talk = in_session(made, monkeypatch, SLUG)
-    message = "I read the diff. ok, merge it please"
-    talk.typed(minutes(20), message)
-    talk.typed(minutes(25), "please don't merge it yet")
-    for part in ("merge it", "I read the diff. ok", "ok, merge it"):
+    talk = in_session(made, monkeypatch, task)
+    if task is None:
+        talk.marked(minutes(-80), "startup", None)
+    for when, words in typed:
+        talk.typed(minutes(when), words)
+    minute, message = typed[0]
+    for part in parts:
         refused(made, lem(capsys, made.checkout, *owner_merge("--typed", part)))
-    said = lem(capsys, made.checkout, *owner_merge("--typed", "ok, merge it please"))
+    said = lem(capsys, made.checkout, *owner_merge("--typed", quote))
     assert said["ok"] is True, said
-    shown(made, message, "10:20")
+    shown(made, f'"{quote}"', f"{minutes(minute):%H:%M}")
+    kept_local(made, hidden)
+    if task is None:
+        added = [line for line in made.pull().body.splitlines() if quote in line]
+        assert any("standing" in line.lower() for line in added), made.pull().body
     proof = proven(made)
     assert (proof.source, proof.quote, proof.message, proof.standing) == (
         "typed",
-        "ok, merge it please",
+        quote,
         message,
-        False,
+        task is None,
     )
-    assert owner_word.shown(proof.at) == owner_word.shown(minutes(20))
+    assert owner_word.shown(proof.at) == owner_word.shown(minutes(minute))
 
 
 def test_criterion_3_words_he_typed_before_the_proposal_do_not_count(
@@ -190,29 +244,6 @@ def test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_show
     proof = proven(made)
     assert (proof.source, proof.quote, proof.reply) == ("reply", "Merge", merge)
     assert owner_word.shown(proof.at) == owner_word.shown(minutes(30))
-
-
-def test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from lem.records import owner_word
-
-    made = shop(tmp_path, monkeypatch)
-    talk = in_session(made, monkeypatch, None)
-    talk.marked(minutes(-80), "startup", None)
-    message = (
-        "You are in charge now. Monitor the board for merges and approve in my name."
-    )
-    talk.typed(minutes(-75), message)
-    words = "Monitor the board for merges and approve in my name."
-    said = lem(capsys, made.checkout, *owner_merge("--typed", words))
-    assert said["ok"] is True, said
-    shown(made, message, "08:45")
-    added = [line for line in made.pull().body.splitlines() if message in line]
-    assert any("standing" in line.lower() for line in added), made.pull().body
-    proof = proven(made)
-    assert (proof.source, proof.message, proof.standing) == ("typed", message, True)
-    assert owner_word.shown(proof.at) == owner_word.shown(minutes(-75))
 
 
 def stopped_at(

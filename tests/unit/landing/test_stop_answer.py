@@ -64,7 +64,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
+    from lem.app.owner.word import Act
     from lem.records.base import Moment
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -251,10 +253,37 @@ def test_an_open_request_the_release_before_proposed_gets_a_new_round_after_repa
 
 # ---- drop ----
 
+# The other text of the owner's message with his drop: the task's record keeps it, and neither
+# the board's line of the task nor the comment on its issue shows it.
+HIDDEN = "Please also check the parking report."
+# The journal's line of a drop as a release before this one wrote it: his whole message after
+# the time of his word.
+OLD_DROP = (
+    f'the owner dropped it at the stop after review round 3: the owner typed "{SAID}" at '
+    f'2026-12-17 09:12 UTC: "{SAID}. {HIDDEN}"'
+)
 
+
+def told_to_drop(act: Act) -> OwnerWord:
+    """His typed word for the drop, `SAID`, from a message that goes on with `HIDDEN`."""
+    return replace(heard(act), message=f"{SAID}. {HIDDEN}")
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        pytest.param(False, id="a drop now"),
+        pytest.param(True, id="the line of a drop a release before wrote"),
+    ],
+)
 def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
-    tmp_path: Path,
+    tmp_path: Path, *, old: bool
 ) -> None:
+    """The drop's line on the board and the drop's comment on the issue quote his word and
+    show none of the rest of his message, which the landing's record keeps with the answer
+    `drop`; the comment cuts the line a release before wrote after the time of his word."""
+    from lem.app.tasks.issues import words
+
     reviews = (attempt(1, 11), attempt(2, 9), attempt(3, 2))
     record = held(task("open", **{**OPENED, "reviews": reviews}))
     where = stored(tmp_path, record)
@@ -270,7 +299,7 @@ def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
     git = ModelGit(checkout=where.checkout)
     forge = LocalForge(remote=git, pulls={PULL.number: shown})
     said = stop_answer.run(
-        where.checkout, SLUG, (3, "drop"), fake_ports(git, forge), hear=heard
+        where.checkout, SLUG, (3, "drop"), fake_ports(git, forge), hear=told_to_drop
     )
     after = tasks.read(where.state, SLUG)
     assert after.task.status == "dropped"
@@ -292,6 +321,22 @@ def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
     line = entry.line or ""
     assert line.startswith("the owner dropped it at the stop after review round 3: ")
     assert f'"{SAID}"' in line, line
+    if old:
+        after = replace(after, journal=(*after.journal, replace(entry, line=OLD_DROP)))
+        time = "2026-12-17 09:12 UTC"
+    else:
+        assert HIDDEN not in line, line
+        landing = after.landing or Landing()
+        (answered,) = [one for one in landing.answers if one.answer == "drop"]
+        assert answered.round == 3
+        assert answered.proof is not None
+        assert answered.proof.message == f"{SAID}. {HIDDEN}"
+        time = answered.proof.when()
+        assert time in line, line
+    comment = words.dropped(after)
+    assert HIDDEN not in comment, comment
+    assert f'"{SAID}"' in comment, comment
+    assert time in comment, comment
 
 
 # ---- what is refused ----

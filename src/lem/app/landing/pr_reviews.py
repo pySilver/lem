@@ -7,8 +7,9 @@ out.
 A round is named by its place across the task (`review_run.place`), never by
 `Reviewed.attempt`, which counts the attempts that no source answered too, so that no two lines
 name one round; such an attempt keeps its line with no round number. The round that read a
-repair of the owner's at the merge call (`read_repair`) says so, with the commit it read and his
-words.
+repair of the owner's at the merge call (`read_repair`) says so, with the commit it read and the
+short line of his word (`OwnerWord.line`), and the merge agent's fix his Repair sent: his note
+stays in the record for the repair's builder.
 """
 
 from types import MappingProxyType
@@ -36,8 +37,8 @@ QUIET = "; no answer from {0.name} ({0.why})"
 RAN = "  - ran {0.name}: {0.why}"
 LEFT = "  - left out {0.name}: {0.why}"
 # The round that read a repair of the owner's at the merge call: its number, the commit it read,
-# his words and what it found.
-REPAIRED = "Round {0} read the owner's repair at the merge (commit {1}){2}: {3}."
+# the short line of his word with the fix his Repair sent, and what it found.
+REPAIRED = "Round {0} read the owner's repair at the merge (commit {1}; {2}): {3}."
 
 
 def found(review: Reviewed) -> str:
@@ -94,8 +95,8 @@ def repair_before(review: Reviewed, landing: Landing) -> OwnerRepair | None:
 
 def repaired_line(review: Reviewed, landing: Landing, fixed: str) -> str | None:
     """The sentence of the round that read a repair of the owner's at the merge call: its
-    number, the commit it read, his words on one line and what it found; None for any other
-    review."""
+    number, the commit it read, the short line of his word and what it found; None for any
+    other review."""
     repair = read_repair(review, landing)
     if repair is None:
         return None
@@ -105,13 +106,13 @@ def repaired_line(review: Reviewed, landing: Landing, fixed: str) -> str | None:
 
 
 def quoted(repair: OwnerRepair) -> str:
-    """After a comma, the merge agent's fix his Repair sent, never his note, or his words of
-    what to repair on a repair with no fix, on one line and in quotes; nothing when the repair
-    has neither."""
-    if repair.fix is not None:
-        return f", the merge agent's fix '{pr_his_repairs.one_line(repair.fix)}'"
-    his = " ".join((repair.what or "").split())
-    return f", '{his}'" if his else ""
+    """The short line of the owner's word for the repair (its quote, channel and time, with
+    none of his note or his message), then after a comma the merge agent's fix his Repair
+    sent, on one line and in quotes, when it sent one."""
+    said = repair.proof.line()
+    if repair.fix is None:
+        return said
+    return f"{said}, the merge agent's fix '{pr_his_repairs.one_line(repair.fix)}'"
 
 
 def must_said(review: Reviewed, landing: Landing, fixed: str) -> str:

@@ -47,14 +47,14 @@ def criterion_lines(one: Criterion) -> str:
 
 def others(record: Record, left_out: Names = PLAN) -> tuple[str, ...]:
     """The line of each decision of the record that none of `left_out` took: by default each
-    one Lem did not take for the owner, his own too."""
+    one Lem did not take for the owner, his own too, each answer of his whole once."""
     one_lab = merge_picks.one_lab_of(record)
-    taken = (found for found in record.task.decisions if isinstance(found, Taken))
-    return tuple(
-        pr_decisions.line_of(found, one_lab)
-        for found in taken
-        if found.by not in left_out
+    taken = tuple(
+        found
+        for found in record.task.decisions
+        if isinstance(found, Taken) and found.by not in left_out
     )
+    return pr_decisions.lines_of(taken, one_lab)
 
 
 def part(heading: str, lines: tuple[str, ...], empty: str) -> str:

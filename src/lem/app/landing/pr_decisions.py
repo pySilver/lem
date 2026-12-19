@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_votes
 from lem.model.decisions import answered, experts
+from lem.model.landing import forge_reason, same_answer
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
 from lem.records.decisions import Breaker, Taken
@@ -58,11 +59,11 @@ def who(decision: Taken) -> str:
     return taken_by(decision)
 
 
-def after(decision: Taken, one_lab: experts.OneLab) -> str:
-    """What follows the option a decision took: by whom, why, each level's word, the
-    owner's own words, and his word as Lem kept it for a decision in his name, his whole
-    message too; for a pick by time, how long its card waited and its event's document.
-    `one_lab` is `branch.one_lab` as the proposal took it."""
+def after(decision: Taken, one_lab: experts.OneLab, shown: str | None = None) -> str:
+    """What follows the option a decision took: by whom, why (`forge_reason.of`), each level's
+    word, and his word for a decision in his name, as `shown` gives it (the short line of its
+    proof by default, `same_answer.proofs` in a list); for a pick by time, how long its card
+    waited and its event's document. His `words` stay in the record. `one_lab`: `branch.one_lab`."""
     line = f", by {who(decision)}"
     if decision.unsettled:
         line = ", the lead's pick, which no level of the ladder settled"
@@ -74,21 +75,28 @@ def after(decision: Taken, one_lab: experts.OneLab) -> str:
             f"{line}, the recommended option of a card that waited {waited} with no answer "
             f"of the owner; its event is {picked.document(decision)}, below"
         )
-    line = f"{line}{pr_votes.said(decision, one_lab)}. {decision.why}"
+    why = forge_reason.of(decision)
+    line = f"{line}{pr_votes.said(decision, one_lab)}. {why}"
     levels = "; ".join(map(": ".join, decision.levels))
     if levels:
         line = f"{line} Each level: {levels}."
-    if decision.words and decision.words != decision.chose:
-        line = f'{line} The owner\'s words: "{decision.words}"'
-    proof = decision.proof
-    if proof is not None:
-        line = f"{line} His word: {proof.line()}"
-    return line
+    return line + same_answer.labeled(decision, shown)
 
 
-def line_of(decision: Taken, one_lab: experts.OneLab) -> str:
-    """One decision's line: what it decided, the option it took, and what follows it."""
-    return f'- {decision.what}: "{decision.chose}"{after(decision, one_lab)}'
+def line_of(decision: Taken, one_lab: experts.OneLab, shown: str | None = None) -> str:
+    """One decision's line: what it decided, the option it took, and what follows it, with
+    `shown` for its proof (`after`)."""
+    return f'- {decision.what}: "{decision.chose}"{after(decision, one_lab, shown)}'
+
+
+def lines_of(decisions: tuple[Taken, ...], one_lab: experts.OneLab) -> tuple[str, ...]:
+    """The line of each decision of one list, in its order, each answer of the owner's whole
+    once (`same_answer.proofs`)."""
+    shown = same_answer.proofs(decisions)
+    return tuple(
+        line_of(found, one_lab, proof)
+        for found, proof in zip(decisions, shown, strict=True)
+    )
 
 
 def taken_for(task: Task) -> tuple[Taken, ...]:
@@ -104,4 +112,4 @@ def taken_for(task: Task) -> tuple[Taken, ...]:
 def taken_lines(task: Task, one_lab: experts.OneLab) -> tuple[str, ...]:
     """The line of each decision taken for the owner (`taken_for`), as the pull request writes
     it with `one_lab`, the `branch.one_lab` of the proposal."""
-    return tuple(line_of(found, one_lab) for found in taken_for(task))
+    return lines_of(taken_for(task), one_lab)

@@ -8,8 +8,8 @@ matches the question they read.
 `--by owner` needs his sentence or Inbox reply (`cli/owner_word.py`). His help settles the named
 breaker and must come after its stop. Otherwise his typed sentence can come at any time, or his
 pick or note can answer an ask in the task's thread. For `--task-session` only the session that
-holds the task counts. Lem keeps his whole message beside the choice for the pull request since
-it cannot tell whether his words mean that choice.
+holds the task counts. Lem keeps his whole message beside the choice in the task's record, since
+it cannot tell whether his words mean that choice; the pull request shows only the quote.
 """
 
 import os
