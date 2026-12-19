@@ -12,8 +12,11 @@ Size: full, because the picture moves from the page's builder into `lem land exp
    3. The session hands the page in.
    4. Lem keeps the page and its picture, and the landing goes on to its pull request, whose comment shows the picture.
    5. One page builder ran for that commit.
+   - no test: loud: a page with no picture stops the proposal (`explainer_row.unready`, "has no picture that reads"), and every case of `--made` of the unit level and of `tests/journeys/explaining.py` takes its picture through the new path; the one page builder of a commit is a stage file's behavior, whose test is a real task ("Not verified")
 2. The picture leaves nothing of the developer's changed: Lem starts the browser that `lem doctor` names in its row `browser` with no window and with a throwaway profile that it deletes afterwards, so the developer sees no keychain prompt, his own browser (open or not), its profile and his keychain do not change, and no browser process of the picture stays after it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_picture_at_made.py` in `tests/unit/landing/test_picture_at_made.py`
 3. When the browser is missing, does not start, or does not end within its time limit, Lem keeps no page and says what went wrong: the cause, the browser's own words when it ran, and `lem doctor`, whose row `browser` names the browser it found or the line to install one. The landing then takes today's path for a page that cannot be made: the page is tried once more, and a second failure stops the task with that reason; after the developer puts the browser right, his go on takes the landing on, since each pull request has its page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_picture_at_made.py` in `tests/unit/landing/test_picture_at_made.py`
 
 ## How it works
 
