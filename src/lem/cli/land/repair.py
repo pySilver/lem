@@ -65,11 +65,8 @@ def asked_of(
     if call.reply is None:
         return None, None, None
     state = places.workspace(folder).state
-    return (
-        asked_for.merge_put(state, call.slug, tip),
-        asked_for.repair_put(state, call.slug, tip),
-        asked_for.merge_shown(state, call.slug, tip),
-    )
+    merge, shown = asked_for.merge_asked(state, call.slug, tip)
+    return merge, asked_for.repair_put(state, call.slug, tip), shown
 
 
 def given(words: checks.Given) -> checks.Given:

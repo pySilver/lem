@@ -316,13 +316,32 @@ def bare_on_a_shown_fix(
     )
     moved_on(made)
     fake, entry, (older, newer) = asked(made, monkeypatch, "merge-a", "merge-b")
-    code, said = repair(
-        capsys, made, "--tip", TIP, "--reply", answered(fake, older, "Repair")
-    )
+    on_a = answered(fake, older, "Repair")
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", on_a)
     refusal = said.get("refusal")
     assert isinstance(refusal, dict), said
     assert (code, refusal.get("code")) == (1, OLDER), said
     assert newer.message_id in f"{refusal.get('why')} {refusal.get('fix')}", refusal
+    assert (repairs_of(made), builders(made.record())) == ((), [])
+    # the board replaces A's question by B's between two reads of its record: the command
+    # takes the question and the read it showed from one read, so his reply on A still
+    # starts nothing (review 1, should 6)
+    first = (made.record().landing or Landing()).reads[0]
+    sent_a = Sent(message_id=older.message_id, thread_id=older.thread_id)
+    wait_a = replace(
+        entry.wait, since=first.at, review_digest=inbox_merges.identity(first)
+    )
+    entry_a = replace(entry, wait=wait_a, key="lem-merge-a", sent=sent_a)
+    replaced = iter((InboxRecord(entries=(entry_a,)),))
+    real = store.read
+    monkeypatch.setattr(
+        store, "read", lambda state: next(replaced, None) or real(state)
+    )
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", on_a)
+    monkeypatch.setattr(store, "read", real)
+    refusal = said.get("refusal")
+    assert isinstance(refusal, dict), said
+    assert (code, refusal.get("code")) == (1, OLDER), said
     assert (repairs_of(made), builders(made.record())) == ((), [])
     # the task's session changes: the Inbox keeps B's question, and sends no new one
     door = Door(running=True, url="http://127.0.0.1:19080")
