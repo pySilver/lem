@@ -18,14 +18,17 @@ hold for this review too, with the differences below. The brief has one key more
   sync with no `remerge` is git's own merge, and holds nothing to read.
 - `criteria`: the criteria of the whole feature, by number and sentence.
 
-1. **Read the change**, in place of step 1 of `review.md`. Each part's review read that part's
-   diff, so the parts are not read again. Read whole: each commit of `commits`, by its `show`;
-   each file `remerge` names; and the whole diff of each careful part, by its `diff`. The diff
-   of `range` is the whole feature as it will merge: read it where a commit you read needs its
-   context, never to review a part again. Check that the commits you read hold the criteria of
-   `criteria`, and that each `remerge` keeps both sides: what the base brought, and what the
-   feature had. When `inputs.load` gives numbers, check the whole feature against them: parts
-   that each hold the load alone can fail it together, and that is a finding of this review.
+1. **Read the change**, in place of step 1 of `review.md`. A brief whose `later_run` is not null
+   is the short read of a later run of the criteria's tests: take it by its paragraph in step 1
+   of `review.md`, which reads that run's output and no diff, and leave out steps 1 to 3 here.
+   Each part's review read that part's diff, so the parts are not read again. Read whole: each
+   commit of `commits`, by its `show`; each file `remerge` names; and the whole diff of each
+   careful part, by its `diff`. The diff of `range` is the whole feature as it will merge: read
+   it where a commit you read needs its context, never to review a part again. Check that the
+   commits you read hold the criteria of `criteria`, and that each `remerge` keeps both sides:
+   what the base brought, and what the feature had. When `inputs.load` gives numbers, check the
+   whole feature against them: parts that each hold the load alone can fail it together, and
+   that is a finding of this review.
    `resolution` and `range_diff` of the brief are null for a feature: its base is
    taken in by a merge, and a resolution of it is a `remerge`.
 2. **The careful call**, as step 2 of `review.md` says, of what you read in step 1. A part that

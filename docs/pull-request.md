@@ -44,6 +44,9 @@ Read each reason before you [merge](merge.md#merge-it).
 - **Tests**. Check for weaker, skipped or removed tests. The details count them by file and say how many are removed tests.
   Check that each new test ran on the branch and failed on the old code.
   Review your project’s first checks too.
+  If a test prints other output than the review read, such as `OK (skipped=1)` for `OK`, an agent reads the new output.
+  Until then, the pull request can show “one read of new test output is due”. Wait for the new result before you merge.
+  A new test time or temporary folder is not other output.
 - **Review**. Look for an open must-fix or a review that got no answer.
   If you chose **Merge** at [the review’s stop](when-lem-needs-you.md#the-reviews-stop),
   each open must-fix goes to the backlog.

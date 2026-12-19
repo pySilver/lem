@@ -269,8 +269,9 @@ last run that passed.
      `lem land read SLUG --record reviews/review-N.json` (a relative path the working directory
      lacks is read in the task directory), which writes the review down. A brief whose `later_run`
      is not null is the short read of what a later run of the criteria's tests printed, after a
-     run on the same tip, or on the checked tip that it only adds items to, failed: you start the
-     same agent, which reads only that run's output, and the read uses up no round. The step
+     run on the same tip, or on the checked tip that it only adds items to, failed, or when a test
+     printed what the newest review did not read (times and temporary folders aside): you start
+     the same agent, which reads only that run's output, and the read uses up no round. The step
      refuses a record under the floor (`under-floor`), one with no careful call
      (`no-careful-call`), a careful call with less than the full set (`careful-not-full`; not in
      the short read), one whose `attempt` is not the number the brief gave (`attempt`; a record
