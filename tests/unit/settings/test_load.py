@@ -6,12 +6,14 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.repo import RealRepo, run_git
+from lem.kernel import folders
 from lem.kernel.errors import Refusal
 from lem.settings import landing, load
 from lem.settings.personal import OWN_LAND
 from unit.settings.given import committed, given, slug
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 DEFAULT = "Lem's default"
@@ -166,14 +168,70 @@ def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
     )
 
 
-@pytest.mark.parametrize("name", [LOCAL, TEAM], ids=("local", "team"))
-def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path, name: str) -> None:
-    setup = given(tmp_path)
-    (setup.checkout / name).write_bytes(b"[naps]\non = false # \xff\n")
+def not_utf8(path: Path, root: Path) -> str:
+    """The file at `path` made a text that is not UTF-8; what its refusal says."""
+    path.write_bytes(b"[naps]\non = false # \xff\n")
+    return "is not UTF-8"
+
+
+def linked_to_nothing(path: Path, root: Path) -> str:
+    """The file at `path` made a link into the owner's dotfiles, whose file is gone; that
+    missing file."""
+    gone = root / "dotfiles" / "lem" / path.name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.symlink_to(gone)
+    return str(gone)
+
+
+def chained_to_nothing(path: Path, root: Path) -> str:
+    """The file at `path` made a link to a link in the owner's dotfiles, whose own file is
+    gone; the missing file at the end of the chain, not the link in the middle."""
+    middle = root / "dotfiles" / "lem" / path.name
+    gone = root / "moved" / path.name
+    middle.parent.mkdir(parents=True)
+    middle.symlink_to(gone)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.symlink_to(middle)
+    return str(gone)
+
+
+# The file a case breaks, by the name a refusal gives it, and how; the merge reads the
+# developer's own two files again (`places.OWN`), so a row of one of them refuses there too.
+UNREAD_ROWS = (
+    pytest.param(LOCAL, not_utf8, id="local-not-utf8"),
+    pytest.param(TEAM, not_utf8, id="team-not-utf8"),
+    pytest.param(LOCAL, linked_to_nothing, id="local-link-to-nothing"),
+    pytest.param(HOME, linked_to_nothing, id="home-link-to-nothing"),
+    pytest.param(MACHINE, linked_to_nothing, id="machine-link-to-nothing"),
+    pytest.param(LOCAL, chained_to_nothing, id="local-chain-to-nothing"),
+)
+
+
+@pytest.mark.parametrize(("name", "broken"), UNREAD_ROWS)
+def test_a_file_that_does_not_read_is_refused_by_name_and_never_read_as_no_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    broken: Callable[[Path, Path], str],
+) -> None:
+    setup = given(tmp_path, team=f"{BASE}land = 'agent'\n")
+    folders.home_marked(setup.home)
+    in_home = name.removeprefix("~/config/lem/")
+    path = setup.home / in_home if in_home != name else setup.checkout / name
+    said = broken(path, tmp_path)
     with pytest.raises(Refusal) as caught:
         setup.loaded()
-    assert "is not UTF-8" in caught.value.why
+    assert caught.value.code == "settings-toml"
     assert caught.value.why.startswith(f"{name} ")
+    assert said in caught.value.why
+    if name in {LOCAL, HOME}:
+        committed(monkeypatch, {})
+        monkeypatch.setenv("HOME", setup.environ["HOME"])
+        monkeypatch.setenv("XDG_CONFIG_HOME", setup.environ["XDG_CONFIG_HOME"])
+        with pytest.raises(Refusal) as merged:
+            landing.landing_of(setup.checkout)
+        assert merged.value.code == "settings-toml"
+        assert said in merged.value.why
 
 
 @pytest.mark.parametrize(
