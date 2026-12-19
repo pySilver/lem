@@ -10,7 +10,6 @@ as it says (`kernel/stops.py`).
 """
 
 import signal
-import subprocess
 import tempfile
 from pathlib import Path
 from typing import IO, TYPE_CHECKING
@@ -19,6 +18,7 @@ from lem.adapters import browser_programs
 from lem.kernel import procs, stops
 
 if TYPE_CHECKING:
+    import subprocess
     from collections.abc import Mapping
 
 # The window and the scale of a picture, as on the pull request: a PNG of 2880 by 1800.
@@ -27,10 +27,6 @@ SCALE = "2"
 # The longest the browser takes, in seconds: a guess well above the 1.5 s of one page's file
 # on 2026-12-08 and the 3.9 s of the board's page on 2026-11-22 (take-screenshot.md).
 LIMIT = 30.0
-# The waits after the term and after the kill of the browser's group, in seconds (unmeasured
-# estimate).
-TERM_GRACE = 5.0
-KILL_GRACE = 5.0
 # The lines of the browser's own words that a failure keeps.
 LAST_WORDS = 5
 PREFIX = "lem-picture-"
@@ -94,7 +90,7 @@ def taken(
     left; `NoPictureError` for none, with the browser's last words."""
     with stops.trapped() as stop, (folder / LOG).open("wb") as out:
         proc = started(argv_of(program, page, folder), folder, environ, out, stop)
-        code = ended(proc, limit, stop)
+        code = stops.ended(proc, limit, stop)
     why = fault(proc, code, folder, limit)
     if why is not None:
         raise NoPictureError(f"the browser {program} {why}{last_words(folder / LOG)}")
@@ -129,34 +125,6 @@ def started(
     except OSError as error:
         stop.arm()
         raise NoPictureError(f"the browser {argv[0]} did not start: {error}") from error
-
-
-def ended(proc: subprocess.Popen[bytes], limit: float, stop: stops.Stop) -> int | None:
-    """The exit of `proc`, or None at `limit` seconds, once its whole group is stopped. A
-    signal of `stops.STOPS` stops the group and goes up as `InterruptedError`, one kept while
-    it started as soon as its group is known; one that cut the stop runs the stop again."""
-    try:
-        return waited(proc, limit, stop)
-    except InterruptedError:
-        stopped(proc)
-        raise
-
-
-def stopped(proc: subprocess.Popen[bytes]) -> None:
-    """Stop the whole group of `proc`; at once when it is gone already."""
-    procs.stop_group(proc, TERM_GRACE, KILL_GRACE, whole_group=True)
-
-
-def waited(proc: subprocess.Popen[bytes], limit: float, stop: stops.Stop) -> int | None:
-    """The exit of `proc`, or None at `limit` seconds; its group is stopped either way. `stop`
-    is armed first, so a signal kept while `proc` started goes up before the wait."""
-    stop.arm()
-    try:
-        return proc.wait(timeout=limit)
-    except subprocess.TimeoutExpired:
-        return None
-    finally:
-        stopped(proc)
 
 
 def last_words(log: Path) -> str:

@@ -15,11 +15,9 @@ minutes is a guess below that limit; no build was timed for it.
 
 import os
 import signal
-import subprocess
 from typing import IO, TYPE_CHECKING
 
-from lem.kernel import procs
-from lem.kernel.stops import Stop, trapped
+from lem.kernel import procs, stops
 from lem.model.landing.rebuild import Ran
 
 if TYPE_CHECKING:
@@ -30,41 +28,15 @@ LOG = "rebuild.log"
 SHELL = "/bin/sh"
 # The longest one command of a rebuild runs, in seconds (a guess, unmeasured).
 LIMIT = 300.0
-# The waits after the term and after the kill of a command stopped at its limit, in seconds
-# (unmeasured estimate).
-TERM_GRACE = 5.0
-KILL_GRACE = 5.0
-
-
-def stopped(proc: subprocess.Popen[bytes]) -> None:
-    """Stop the whole group of `proc`; at once when it is gone already."""
-    procs.stop_group(proc, TERM_GRACE, KILL_GRACE, whole_group=True)
-
-
-def waited(proc: subprocess.Popen[bytes], limit: float, stop: Stop) -> int | None:
-    """The exit of `proc`, or None at `limit` seconds; its group is stopped either way. `stop`
-    is armed first, so a signal kept while `proc` started goes up before the wait."""
-    stop.arm()
-    try:
-        return proc.wait(timeout=limit)
-    except subprocess.TimeoutExpired:
-        return None
-    finally:
-        stopped(proc)
 
 
 def ended(command: str, worktree: Path, out: IO[bytes], limit: float) -> int | None:
     """Run `command` by the shell in a group of its own, and give its exit, or None at `limit`
-    seconds, once no process of the group is left. A signal of `STOPS` stops the group and goes
-    up as `InterruptedError`, one that came while the command started as soon as its group is
-    known; one that cut the stop of the group runs the stop again, whole."""
-    with trapped() as stop:
+    seconds, once no process of the group is left (`stops.ended`). A signal of `stops.STOPS`
+    stops the group and goes up as `InterruptedError`."""
+    with stops.trapped() as stop:
         proc = procs.start_group([SHELL, "-c", command], worktree, os.environ, out)
-        try:
-            return waited(proc, limit, stop)
-        except InterruptedError:
-            stopped(proc)
-            raise
+        return stops.ended(proc, limit, stop)
 
 
 def ran(command: str, worktree: Path, log: Path, limit: float) -> Ran:

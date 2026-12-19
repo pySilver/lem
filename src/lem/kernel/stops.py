@@ -2,19 +2,27 @@
 an interrupt and a hangup. The group is in a session of its own, so none of them reaches it, and
 a caller that holds `trapped` stops the group before Lem ends as the signal says: a rebuild's
 command (`app/landing/rebuild_run.py`) and the browser of the explainer page's picture
-(`adapters/browser_picture.py`).
+(`adapters/browser_picture.py`). Both wait for their group with `ended`, which stops it whole in
+every end.
 """
 
 import contextlib
 import dataclasses
 import signal
+import subprocess
 from typing import TYPE_CHECKING
+
+from lem.kernel import procs
 
 if TYPE_CHECKING:
     from collections.abc import Generator
 
 # The signals that stop Lem during a process group's run.
 STOPS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+# The waits after the term and after the kill of a group's stop, in seconds (unmeasured
+# estimate).
+TERM_GRACE = 5.0
+KILL_GRACE = 5.0
 
 
 @dataclasses.dataclass(kw_only=True, slots=True)
@@ -56,3 +64,31 @@ def trapped() -> Generator[Stop]:
     finally:
         for sign, action in before.items():
             signal.signal(sign, action)
+
+
+def stopped(proc: subprocess.Popen[bytes]) -> None:
+    """Stop the whole group of `proc`; at once when it is gone already."""
+    procs.stop_group(proc, TERM_GRACE, KILL_GRACE, whole_group=True)
+
+
+def waited(proc: subprocess.Popen[bytes], limit: float, stop: Stop) -> int | None:
+    """The exit of `proc`, or None at `limit` seconds; its group is stopped either way. `stop`
+    is armed first, so a signal kept while `proc` started goes up before the wait."""
+    stop.arm()
+    try:
+        return proc.wait(timeout=limit)
+    except subprocess.TimeoutExpired:
+        return None
+    finally:
+        stopped(proc)
+
+
+def ended(proc: subprocess.Popen[bytes], limit: float, stop: Stop) -> int | None:
+    """The exit of `proc`, or None at `limit` seconds, once no process of its group is left. A
+    signal of `STOPS` stops the group and goes up as `InterruptedError`, one kept while `proc`
+    started as soon as its group is known; one that cut the stop runs the stop again, whole."""
+    try:
+        return waited(proc, limit, stop)
+    except InterruptedError:
+        stopped(proc)
+        raise
