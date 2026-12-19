@@ -49,7 +49,8 @@ RECORDS = Path(__file__).resolve().parent / "records"
 READ_NOW: tuple[tuple[str, str, str], ...] = ()
 # Each key path new since `BEFORE` that the release before may drop, with the reason: a write of
 # that release loses it with no refusal, since `store/forms.py:NEEDS` does not name it. An entry
-# covers the paths under it, and one whose path the snapshot holds covers nothing.
+# covers the paths under it; one whose path the snapshot holds, or whose reason is blank, covers
+# nothing.
 MAY_DROP: tuple[tuple[str, str], ...] = ()
 # A key path of a JSON value: its keys and its indexes.
 type KeyPath = tuple[str | int, ...]
@@ -234,8 +235,11 @@ def outermost(paths: list[str]) -> list[str]:
 
 
 def may_drop(held: Shape) -> tuple[str, ...]:
-    """Each path of `MAY_DROP` that the shape `held` does not hold: only those cover a path."""
-    return tuple(path for path, _ in MAY_DROP if path not in held)
+    """Each path of `MAY_DROP` with a reason that the shape `held` does not hold: only those
+    cover a path, so a blank reason lets no write of the release before drop a key."""
+    return tuple(
+        path for path, reason in MAY_DROP if reason.strip() and path not in held
+    )
 
 
 def row_c5_each_key_new_since_before_is_in_the_table_or_may_drop(
