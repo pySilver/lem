@@ -53,7 +53,7 @@ from unit.landing.owner_word import (
     shop,
 )
 from unit.landing.test_owner_word_proof import QUESTION, in_session, inbox_of, picked
-from unit.landing.worlds import BASE, PULL, READ, TIP, TREE
+from unit.landing.worlds import BASE, MOMENT, PULL, READ, TIP, TREE
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -153,12 +153,22 @@ def moved_on(made: Shop) -> None:
     tasks.update(made.space.state, SLUG, change, record.revision)
 
 
-def asked_twice(
-    made: Shop, monkeypatch: pytest.MonkeyPatch
-) -> tuple[FakePlannotator, Entry, Posted, Posted]:
-    """The owner's Inbox with Lem's merge question of review A, then of review B, in the
-    task's thread; the board's record of the Inbox keeps B's, sent in the session `claude-1`.
-    The owner's next message is at 10:46."""
+def shown_digest(record: Record) -> str | None:
+    """The identity of the merge agent's read that the Inbox's merge question of `record`
+    shows, as the Inbox's look computes it (`inbox_merges.review_of`)."""
+    look = look_at(record)
+    row = next(row for row in merges.merge_rows(look) if row.kind == "merge")
+    facts = RowFacts(row=row, look=look, claude=None, now=row.since)
+    return inbox_merges.identity(inbox_merges.review_of(facts))
+
+
+def asked(
+    made: Shop, monkeypatch: pytest.MonkeyPatch, *names: str
+) -> tuple[FakePlannotator, Entry, tuple[Posted, ...]]:
+    """The owner's Inbox with Lem's merge question of each of `names` in the task's thread, in
+    turn; the board's record of the Inbox keeps the last, sent in the session `claude-1` with
+    the identity of the read its look shows (`shown_digest`). The owner's next message is at
+    10:46."""
     fake = FakePlannotator(clock=minutes(1))
     adapter = wiring.adapter
 
@@ -166,28 +176,28 @@ def asked_twice(
         return fake if module == "lem.adapters.plannotator" else adapter(module, place)
 
     monkeypatch.setattr(wiring, "adapter", bound)
-    posted = [
+    posted = tuple(
         fake.send(Message(thread=SLUG, body=QUESTION, idempotency_key=f"lem-{name}"))
-        for name in ("merge-a", "merge-b")
-    ]
-    newer = (made.record().landing or Landing()).reads[-1]
+        for name in names
+    )
+    record = made.record()
     wait = Wait(
         key=f"merge:{SLUG}",
         task=SLUG,
         kind="merge",
-        since=newer.at,
+        since=(record.landing or Landing()).reads[-1].at,
         asks=True,
         session="claude-1",
         tip=TIP,
-        review_digest=inbox_merges.identity(newer),
+        review_digest=shown_digest(record),
     )
-    sent = Sent(message_id=posted[1].message_id, thread_id=posted[1].thread_id)
-    entry = Entry(wait=wait, key="lem-merge-b", sent=sent)
+    sent = Sent(message_id=posted[-1].message_id, thread_id=posted[-1].thread_id)
+    entry = Entry(wait=wait, key=f"lem-{names[-1]}", sent=sent)
     store.write(
         made.space.state, InboxRecord(), InboxRecord(entries=(entry,)), PROPOSED
     )
     fake.clock = minutes(45)
-    return fake, entry, posted[0], posted[1]
+    return fake, entry, posted
 
 
 def answered(fake: FakePlannotator, question: Posted, label: str) -> str:
@@ -279,6 +289,17 @@ def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     place = where_of(rows[0], look, lambda slug: f"{THREAD}{slug}")
     assert (f"{THREAD}{SLUG}" in place, PULL.url in place) == (True, False)
     assert where.where(Seen(record=made.record()), rows[0]) == where.REPAIRING
+    # a task he marked for his review, whose merge agent said merge: the question shows the
+    # read with Lem's reason why the merge is his, and his bare Repair on it asks what to
+    # repair, never refused as an answer to an older review (review 1, must-fix 1)
+    plain = opened(reads=(replace(READ, at=CALLED_AT),))
+    marked = replace(plain, task=replace(plain.task, owner_review=MOMENT))
+    made = shop(tmp_path / "marked", monkeypatch, marked)
+    fake, _, (question,) = asked(made, monkeypatch, "merge")
+    reply = answered(fake, question, "Repair")
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
+    assert code == 0, said
+    assert [(one.what, one.fix) for one in repairs_of(made)] == [(None, None)]
     bare_on_a_shown_fix(tmp_path / "offered", monkeypatch, capsys)
 
 
@@ -294,7 +315,7 @@ def bare_on_a_shown_fix(
         tmp_path, monkeypatch, opened(reads=(offered(FIX_A, 10), offered(FIX_B, 40)))
     )
     moved_on(made)
-    fake, entry, older, newer = asked_twice(made, monkeypatch)
+    fake, entry, (older, newer) = asked(made, monkeypatch, "merge-a", "merge-b")
     code, said = repair(
         capsys, made, "--tip", TIP, "--reply", answered(fake, older, "Repair")
     )
