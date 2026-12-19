@@ -41,8 +41,6 @@ if TYPE_CHECKING:
 type HearWords = Callable[[word.Act], word.Heard]
 
 STEP: Verb = "repair"
-# The standing text of the builder's job, by its place in the plugin.
-JOB = 'prompts/landing-gap.md, "The owner\'s repair at the merge"'
 # The option of the merge question that his repair carries out.
 PICK = "Repair"
 
@@ -205,16 +203,7 @@ def told(slug: str, outcome: object) -> Next | None:
         job=STEP,
         command=f"lem land next {slug}",
         paths=() if review is None else (review,),
-        why=(
-            f"a builder makes the owner's repair at the merge, as {JOB} says, "
-            f"{owner_offer.job_of(outcome.repair)}; it commits on the task's branch. Its span "
-            f"started with this step. When it replies with a commit, lem land next {slug} "
-            f"names the new round: run lem land start {slug} first, and only then lem task "
-            f'span {slug} builder end --job "{rules.BUILDER}", then the rest of the round: '
-            f"the checks, one review round and a fresh merge agent on the new tip. When it "
-            f'committed nothing, lem land repair {slug} --none "REASON" ends the repair and '
-            f"its span with the builder's reason, and the owner's merge of the tip is his again"
-        ),
+        why=owner_offer.job_of(outcome.repair),
     )
 
 
