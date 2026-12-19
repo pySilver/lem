@@ -11,12 +11,10 @@ The command's end runs as `lem land explainer SLUG --tip TIP --made` runs it
 the request from green given, as the landing's world would give them."""
 
 import html
-import io
 from typing import TYPE_CHECKING
 
 import pytest
 from msgspec.structs import replace
-from PIL import Image
 
 from lem.app.landing import (
     explainer_end,
@@ -83,16 +81,12 @@ def seen_of(
 
 
 def drafted(folder: Path, text: str) -> explainer_made.Drafts:
-    """The builder's drafts of the page of `TIP` with `text` copied in: the page, its Markdown
-    version and its picture."""
+    """The builder's drafts of the page of `TIP` with `text` copied in: the page and its
+    Markdown version."""
     drafts = explainer_made.drafts_of(folder, TIP)
     drafts.page.parent.mkdir(parents=True, exist_ok=True)
     drafts.page.write_text(PAGE.format(html.escape(text)), encoding="utf-8")
     drafts.markdown.write_text(f"# The merge page\n\n{text}", encoding="utf-8")
-    picture = io.BytesIO()
-    Image.new("RGB", (8, 4), "white").save(picture, "PNG")
-    assert drafts.picture is not None
-    drafts.picture.write_bytes(picture.getvalue())
     return drafts
 
 

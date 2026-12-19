@@ -1,18 +1,16 @@
 """The builder of a pull request's explainer page in a journey: what `lem land explainer SLUG`
-names it, its three drafts written where the command says (a page, its Markdown version and a
-small PNG picture of it), each with the lines Lem gives the page copied in, as `--made` keeps no
-page that leaves out a decision taken for the owner (`app/landing/explainer_held.py`), and the
-words of the `--made` command that keeps them (`app/landing/explainer_round.py`); or, after a
-clean rebase, the page of the tip proposed before that stands, which the command copied with no
-builder and no `--made` (`app/landing/explainer_stands.py`)."""
+names it, its two drafts written where the command says (a page and its Markdown version), each
+with the lines Lem gives the page copied in, as `--made` keeps no page that leaves out a decision
+taken for the owner (`app/landing/explainer_held.py`), and the words of the `--made` command that
+keeps them and takes the picture with the stand-in browser of `tests/conftest.py`
+(`app/landing/explainer_round.py`); or, after a clean rebase, the page of the tip proposed before
+that stands, which the command copied with no builder and no `--made`
+(`app/landing/explainer_stands.py`)."""
 
 import html
-import io
 import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
-
-from PIL import Image
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,13 +19,6 @@ PAGE = (
     "<!DOCTYPE html>\n<html><body><main>The change of the README</main></body></html>\n"
 )
 MARKDOWN = "# The change of the README\n\nOne word.\n"
-
-
-def png() -> bytes:
-    """A small PNG picture, as `take-screenshot` writes one."""
-    kept = io.BytesIO()
-    Image.new("RGB", (8, 4), "white").save(kept, "PNG")
-    return kept.getvalue()
 
 
 def drafted(envelope: dict[str, Any]) -> tuple[str, ...] | None:
@@ -44,7 +35,6 @@ def drafted(envelope: dict[str, Any]) -> tuple[str, ...] | None:
     Path(found["draft"]).parent.mkdir(parents=True, exist_ok=True)
     Path(found["draft"]).write_text(page, encoding="utf-8")
     Path(found["markdown"]).write_text(f"{MARKDOWN}\n{lines}", encoding="utf-8")
-    Path(found["picture"]).write_bytes(png())
     words = shlex.split(envelope["next"]["command"])
     assert words[:3] == ["lem", "land", "explainer"], words
     return tuple(words[4:])

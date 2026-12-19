@@ -23,7 +23,9 @@ from textwrap import indent
 from typing import TYPE_CHECKING
 
 import pytest
+from PIL import Image
 
+from lem.adapters import browser_programs
 from lem.kernel import fence
 from levels import COUNTS, FAILED_CASES, LEVELS, secret_name
 
@@ -49,6 +51,14 @@ CRASHED = "???"
 # that fails and prints its environment would put its value into a check's output.
 CLEARED_PREFIXES = ("LEM_", "AGTERM_", "JEV_", "OPENROUTER_", "GIT_", "PLANNOTATOR_")
 CLEARED_NAMES = ("PYTHONPATH", "CLAUDE_PLUGIN_ROOT", "CLAUDE_ENV_FILE")
+# The stand-in of the browser that takes the explainer page's picture (`stand_in_browser`).
+STAND_IN = """#!/bin/sh
+for word in "$@"; do
+  case "$word" in
+    --screenshot=*) /bin/cp {picture} "${{word#--screenshot=}}" ;;
+  esac
+done
+"""
 
 
 def isolate(config: pytest.Config, root: Path | None) -> None:
@@ -92,12 +102,29 @@ def isolate(config: pytest.Config, root: Path | None) -> None:
     patch.setattr(tempfile, "tempdir", str(root / "tmp"))
     patch.setattr(sys, "dont_write_bytecode", True)
     patch.setenv("LEM_SERVE", "off")
+    # No case starts the developer's own browser: `lem land explainer --made` and `lem doctor`
+    # find the stand-in first, in the Mac's folder of apps that `LEM_APPS` names.
+    patch.setenv(browser_programs.APPS_NAMED, str(stand_in_browser(root / "apps")))
     # No test reaches the workspace of the checkout it runs in: the store refuses a workspace
     # outside this root (lem.store.guard), and every test starts in a folder of no repository.
     patch.setenv(fence.TEST_ROOT, run_root or str(root))
     work = root / "work"
     work.mkdir()
     patch.chdir(work)
+
+
+def stand_in_browser(apps: Path) -> Path:
+    """`apps`, a folder of apps whose Google Chrome is a stand-in: a shell script that writes a
+    small PNG at the path of its `--screenshot=` word, and does nothing else."""
+    program = apps / browser_programs.CHROME
+    program.parent.mkdir(parents=True)
+    picture = apps / "picture.png"
+    Image.new("RGB", (8, 4), "white").save(picture, "PNG")
+    program.write_text(
+        STAND_IN.format(picture=shlex.quote(str(picture))), encoding="utf-8"
+    )
+    program.chmod(0o755)
+    return apps
 
 
 class Setup:
