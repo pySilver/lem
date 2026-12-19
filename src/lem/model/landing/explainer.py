@@ -65,7 +65,8 @@ def said(facts: Facts) -> Said:
 
 
 def ended(page: Page) -> Said:
-    """The page its builder made, or why it gave the page up."""
+    """The page its builder made, or why the page was given up: by its builder, or by Lem for
+    a picture it could not take."""
     if page.made:
         return Said(made=True)
     return Said(why=page.why or GIVEN_UP)

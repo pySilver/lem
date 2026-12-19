@@ -41,7 +41,7 @@ def ended(command: str, worktree: Path, out: IO[bytes], limit: float) -> int | N
 
 def ran(command: str, worktree: Path, log: Path, limit: float) -> Ran:
     """Run one command of a rebuild in `worktree`, its output and its end appended to `log`,
-    stopped at `limit` seconds; a signal of `STOPS` is noted in `log`, and then ends the
+    stopped at `limit` seconds; a signal of `stops.STOPS` is noted in `log`, and then ends the
     process as it would have without the command."""
     with log.open("ab") as out:
         out.write(f"$ {command}\n".encode())

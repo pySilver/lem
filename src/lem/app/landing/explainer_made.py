@@ -44,7 +44,8 @@ def drafts_of(folder: Path, tip: str) -> Drafts:
 def made(folder: Path, tip: str, drafts: Drafts, *, pictured: bool) -> Path:
     """Write the page of `tip` from `drafts`, whole, and with `pictured` the picture Lem takes of
     it, and give the page's path; refused for drafts it cannot take, and
-    `browser_picture.NoPictureError` for a picture not made, before any write."""
+    `browser_picture.NoPictureError` for a picture not made, before any write under
+    `explainer/`."""
     body = explainer_draft.folded(drafts.page, drafts.markdown)
     picture = taken(folder, tip, body) if pictured else None
     path = explainer_files.page_path(folder, tip)
