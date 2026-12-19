@@ -11,7 +11,9 @@ Size: full, because the change reaches a careful topic, a removed worktree in a 
    2. Before the pull request of the task `gift-note`, Lem runs the check of the criteria, which makes and then removes `gift-note.red-tip` and `gift-note.red-base`.
    3. `git worktree list` still names `/Volumes/Ext/shop-feature`.
    4. Bob mounts the disk, and his worktree is there as before, with his staged and uncommitted changes.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py` in `tests/contract/test_probes.py`
 2. After the check, `git worktree list` names neither `gift-note.red-tip` nor `gift-note.red-base`, also when an earlier check stopped partway and left one of them registered, whether or not its folder is still there.
+   - no test: loud: a worktree of the check that stays registered is listed as stuck, and lem criteria red refuses with its line and the command to run again
 
 ## Context
 
