@@ -105,12 +105,11 @@ def repaired_line(review: Reviewed, landing: Landing, fixed: str) -> str | None:
 
 
 def quoted(repair: OwnerRepair) -> str:
-    """After a comma, the merge agent's fix his Repair sent, with his note apart from it, or
-    his words of what to repair on a repair with no fix, on one line and in quotes; nothing
-    when the repair has neither."""
+    """After a comma, the merge agent's fix his Repair sent, never his note, or his words of
+    what to repair on a repair with no fix, on one line and in quotes; nothing when the repair
+    has neither."""
     if repair.fix is not None:
-        fix = pr_his_repairs.one_line(repair.fix)
-        return f", the merge agent's fix '{fix}'{pr_his_repairs.note_of(repair.note)}"
+        return f", the merge agent's fix '{pr_his_repairs.one_line(repair.fix)}'"
     his = " ".join((repair.what or "").split())
     return f", '{his}'" if his else ""
 

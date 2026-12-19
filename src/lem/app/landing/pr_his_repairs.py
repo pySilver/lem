@@ -1,7 +1,9 @@
 """The pull request's line of each Repair of the owner's on record: at the merge call
 (`Landing.repairs`, also one whose builder ended with no commit) and at the review's stop (the
 `repair` answers of `Landing.answers`). Each line says where and when he gave it, from the proof
-of his word, apart from the fix the agent proposed, and his note or his own words.
+of his word, and the fix the agent proposed, or with no fix the pick or sentence of his that Lem
+checked (`OwnerWord.quote`). His note and the rest of his message are no text for the forge: the
+record keeps them for the builder's brief.
 
 The Repairs part lists them before the repairs' lists of the commits (`pr_repair_lists.py`),
 and the merge puts them in the body it edits (`merge_notes.body_of`), so that a merge after a
@@ -52,9 +54,8 @@ def merge_line(repair: OwnerRepair) -> str:
     head = f"- The owner answered Repair at the merge call on commit {short}"
     if repair.fix is not None:
         said = f"the fix was the merge agent's: '{one_line(repair.fix)}'"
-        said = f"{said}{note_of(repair.note)}"
     elif repair.what is not None:
-        said = f"his words: '{one_line(repair.what)}'"
+        said = f"his words: '{one_line(repair.proof.quote)}'"
     else:
         said = "the question of what to repair waits for his words"
     return finished(head, repair, said)
@@ -63,8 +64,7 @@ def merge_line(repair: OwnerRepair) -> str:
 def stop_line(answer: StopAnswer) -> str:
     """The line of his Repair at the review's stop of its round."""
     head = f"- The owner answered Repair at the review's stop of round {answer.round}"
-    said = f"the fixes were the review's{note_of(answer.note)}"
-    return finished(head, answer, said)
+    return finished(head, answer, "the fixes were the review's")
 
 
 def finished(head: str, repair: OwnerRepair | StopAnswer, said: str) -> str:
@@ -72,11 +72,6 @@ def finished(head: str, repair: OwnerRepair | StopAnswer, said: str) -> str:
     and its end with no commit."""
     proof = proof_of(repair.proof)
     return f"{head} {proof}; {said}{end_of(repair)}."
-
-
-def note_of(note: str | None) -> str:
-    """His note after the agent's fix, as his own words; nothing for a bare pick."""
-    return "" if note is None else f"; his note: '{one_line(note)}'"
 
 
 def end_of(repair: OwnerRepair | StopAnswer) -> str:
