@@ -1,5 +1,5 @@
 {
-  "release": "0.4.34",
+  "release": "0.4.35",
   "shape": {
     "schema": {"required":false,"default":"1","type":["int"]},
     "release": {"required":true,"type":["str"]},
@@ -401,6 +401,12 @@
     "task.questions[].answer.at": {"required":true,"type":["datetime tz=True"]},
     "task.questions[].answer.decision": {"required":false,"default":"null","type":["int","none"]},
     "task.questions[].answer.came": {"required":false,"default":"null","type":["literal=\"inbox\"","literal=\"page\"","literal=\"typed\"","none"]},
+    "task.questions[].answer.context": {"required":false,"default":"null","type":["none","str"]},
+    "task.questions[].answer.other_notes": {"required":false,"default":"null","type":["none","struct"]},
+    "task.questions[].answer.other_notes.before": {"required":false,"default":"[]","type":["vartuple"]},
+    "task.questions[].answer.other_notes.before[]": {"type":["str"]},
+    "task.questions[].answer.other_notes.after": {"required":false,"default":"[]","type":["vartuple"]},
+    "task.questions[].answer.other_notes.after[]": {"type":["str"]},
     "task.questions[].took_effect": {"required":false,"default":"null","type":["none","str"]},
     "task.questions[].meanwhile": {"required":false,"default":"null","type":["none","str"]},
     "task.questions[].undo": {"required":false,"default":"null","type":["none","str"]},
@@ -1031,6 +1037,7 @@
     "landing.repairs[].ended": {"required":false,"default":"null","type":["none","struct"]},
     "landing.repairs[].ended.at": {"required":true,"type":["datetime tz=True"]},
     "landing.repairs[].ended.why": {"required":true,"type":["str"]},
+    "landing.review_limited": {"required":false,"default":"null","type":["datetime tz=True","none"]},
     "journal": {"required":false,"default":"[]","type":["vartuple"]},
     "journal[]": {"type":["struct<kind=careful-missed>","struct<kind=check-end>","struct<kind=check-wait>","struct<kind=criteria-run>","struct<kind=criteria>","struct<kind=decision>","struct<kind=land-again>","struct<kind=merge-read>","struct<kind=merge-wait>","struct<kind=merged>","struct<kind=not-green>","struct<kind=owner-act>","struct<kind=proposed>","struct<kind=refused>","struct<kind=review-round>","struct<kind=session-close>","struct<kind=session-open>","struct<kind=session-stopped>","struct<kind=session-wake>","struct<kind=session-worked>","struct<kind=span>","struct<kind=state>","struct<kind=summary>"]},
     "journal[]<kind=span>.at": {"required":true,"type":["datetime tz=True"]},
