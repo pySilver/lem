@@ -10,15 +10,19 @@ The write of a record (`tasks.writable`) and the repair of one that does not rea
 (`app/tasks/repair_reads.py`) refuse alike a form this Lem does not write, and a newer release.
 """
 
+import functools
 import re
 from types import MappingProxyType
-from typing import NamedTuple, cast
+from typing import TYPE_CHECKING, NamedTuple, cast
 
 import msgspec
 
 from lem.kernel import release
 from lem.kernel.errors import Refusal
 from lem.records.record import SCHEMA, Record
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 UPDATE = "the owner updates Lem, then runs the command again"
 # The highest form this release writes: at least each form of `NEEDS`, and never lower than the
@@ -134,8 +138,17 @@ def field_of(node: object, key: str) -> msgspec.structs.FieldInfo | None:
     """The field of the struct `node` that its JSON names `key`; None for no struct."""
     if not isinstance(node, msgspec.Struct):
         return None
-    named = (one for one in msgspec.structs.fields(node) if one.encode_name == key)
-    return next(named, None)
+    return fields_named(type(node)).get(key)
+
+
+@functools.cache
+def fields_named(
+    kind: type[msgspec.Struct],
+) -> Mapping[str, msgspec.structs.FieldInfo]:
+    """The fields of the struct type `kind` by the name its JSON gives each, read once a type:
+    a walk of every record asks the same few types for their fields inside the write lock."""
+    named = {one.encode_name: one for one in msgspec.structs.fields(kind)}
+    return MappingProxyType(named)
 
 
 def members(kept: object, step: Step) -> tuple[object, ...]:
