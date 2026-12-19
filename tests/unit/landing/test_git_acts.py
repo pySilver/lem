@@ -15,13 +15,11 @@ checkout or the owner's linked worktree on the base, and none otherwise.
 
 import dataclasses
 import html
-import io
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
 from msgspec.structs import replace
-from PIL import Image
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
@@ -82,13 +80,6 @@ INVARIANTS = [
 ]
 
 
-def png() -> bytes:
-    """A small PNG picture, as `take-screenshot` writes one."""
-    kept = io.BytesIO()
-    Image.new("RGB", (8, 4), "white").save(kept, "PNG")
-    return kept.getvalue()
-
-
 def seen_of(
     space: places.Workspace, *, skill: bool = True, tip: str = TIP, now: Moment = NOW
 ) -> explainer_round.Seen:
@@ -106,19 +97,17 @@ def seen_of(
 
 
 def drafted(
-    folder: Path, tip: str = TIP, picture: bytes = b"", lines: tuple[str, ...] = ()
+    folder: Path, tip: str = TIP, lines: tuple[str, ...] = ()
 ) -> explainer_made.Drafts:
-    """The builder's three drafts of the page of `tip`, where the command names them, each
+    """The builder's two drafts of the page of `tip`, where the command names them, each
     with `lines` copied in, the lines Lem gives the page that `--made` holds."""
     found = explainer_made.drafts_of(folder, tip)
-    assert found.picture is not None
     found.page.parent.mkdir(parents=True, exist_ok=True)
     shown = "".join(f"<p>{html.escape(line)}</p>" for line in lines)
     found.page.write_text(PAGE.format(shown), encoding="utf-8")
     found.markdown.write_text(
         MARKDOWN.format("".join(f"\n{line}\n" for line in lines)), encoding="utf-8"
     )
-    found.picture.write_bytes(picture or png())
     return found
 
 

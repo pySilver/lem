@@ -90,5 +90,8 @@ The details show Jev’s scores.
   and any criterion test the base broke.
 - **A conflict**. Open **The repair** on the explainer page to see what the fix kept from each side.
   The next merge question opens with **What changed since your last look**.
+- **No picture of the page**. Lem takes the picture with Chrome or Chromium. If it fails, Lem makes the page again.
+  A second failure stops the task with the cause. Run `lem doctor` and read its row `browser`.
+  Then type “go on” in the task’s session.
 - **Too long**. The limit is 65,536 characters. Shorten your text on GitHub if Lem names it.
   If Lem’s own lines exceed the limit, the task [waits for a release](when-lem-needs-you.md#other-waits) and resumes after the update.

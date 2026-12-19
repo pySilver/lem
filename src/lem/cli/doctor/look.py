@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import codex_inventory, codex_plugins
+from lem.adapters import browser_programs, codex_inventory, codex_plugins
 from lem.cli.doctor.peer_look import board_live
 from lem.kernel.errors import Refusal
 
@@ -34,10 +34,6 @@ RUN_WAIT = 10
 STATUS_WAIT = 2
 # Homebrew's prefixes, on Apple silicon and on Intel.
 BREWS = (Path("/opt/homebrew"), Path("/usr/local"))
-# The Mac's folder of apps, where a browser such as Google Chrome is installed; `LEM_APPS`, an
-# absolute path, names another, as a test's machine of its own does.
-APPS = Path("/Applications")
-APPS_NAMED = "LEM_APPS"
 LOOPBACK = "127.0.0.1"
 STATUS = "/api/v1/status"
 OK = 200
@@ -74,7 +70,7 @@ class Look:
     executable: Path = Path(sys.executable)
     prefix: Path = Path(sys.prefix)
     brews: tuple[Path, ...] = BREWS
-    apps: Path = APPS
+    apps: Path = browser_programs.APPS
     status: Callable[[int], bool] = field(default=answers)
     peer_live: Callable[[str, int], tuple[bool | None, str]] = field(default=board_live)
     hooks_of: Callable[[Path, Mapping[str, str]], codex_plugins.Discovered] = field(
@@ -137,7 +133,9 @@ class Look:
 
 def looked(environ: Mapping[str, str], folder: Path) -> Look:
     """The look of a call of `lem doctor` from `folder`."""
-    home = environ.get("HOME") or str(Path.home())
-    named = Path(environ.get(APPS_NAMED, ""))
-    apps = named if named.is_absolute() else APPS
-    return Look(environ=environ, home=Path(home), folder=folder, apps=apps)
+    return Look(
+        environ=environ,
+        home=browser_programs.home_of(environ),
+        folder=folder,
+        apps=browser_programs.apps_of(environ),
+    )

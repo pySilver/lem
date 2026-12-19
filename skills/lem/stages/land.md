@@ -381,8 +381,12 @@ last run that passed.
    conflict files, for the pull request's text. When its `why` names the owner's last look, add the
    line `last look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word
    for word. When it names a page to start from, add the line `old page:`, with the sentence that
-   starts "It starts from the page of", word for word. When the builder replies, run the `--made`
-   command, else `--missing "WHY"` with its reason. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
+   starts "It starts from the page of", word for word. The builder writes the page and its Markdown
+   version, and no picture. When it replies, run the `--made` command, else `--missing "WHY"` with
+   its reason. `--made` takes the page's picture with the browser of the row `browser` of `lem
+   doctor`; a picture it cannot take keeps no page and is a give-up that Lem writes, with its
+   cause. Say its line. After a first give-up the page is due again: run its `next` and start the
+   builder once more. A second give-up blocks the task: say its line and wait. A refusal `explainer-verdict`
    or `explainer-decisions` of `--made` names each line of the verdict, the checks or a decision
    that a draft leaves out: start the builder once more, with the line `refused:` and that
    refusal's why and fix; when its drafts are refused again, run `--missing` with the refusal's

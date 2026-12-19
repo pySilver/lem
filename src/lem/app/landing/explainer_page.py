@@ -4,8 +4,8 @@ the worktree tip and the round (`explainer_round.py`, `explainer_end.py`).
 On a pull request that is open (one that Lem 0.4.26 opened, before a page came with each
 proposal), use the newest read that calls the owner.
 Refuse another tip so a stale builder cannot write for a later one. `--made` folds the Markdown
-into the page and writes it whole before the end (`explainer_made.py`). This form takes no step
-lock and changes no task record.
+into the page and writes it whole before the end (`explainer_made.py`), with no picture: this
+form starts no browser. It takes no step lock and changes no task record.
 """
 
 from typing import TYPE_CHECKING
@@ -106,7 +106,7 @@ def ended(seen: Seen, given: Ended) -> Page:
     if read is None or read.tip != given.tip:
         raise explainer_said.not_newest(slug, given.tip, read)
     if given.drafts is not None:
-        explainer_made.made(seen.folder, given.tip, given.drafts)
+        explainer_made.made(seen.folder, given.tip, given.drafts, pictured=False)
     landing = seen.look.record.landing
     made = given.record(seen.now, landing.round if landing else None)
     explainer_files.written(seen.folder, made)

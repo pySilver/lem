@@ -42,7 +42,6 @@ from unit.landing.page_landing import (
     body_of,
     folder_of,
     opened,
-    png,
     seen_at,
 )
 from unit.landing.worlds import TIP
@@ -127,16 +126,14 @@ def test_a_clean_rebase_gets_a_new_page_when_the_old_one_would_read_otherwise(
 
 
 def drafted(folder: Path, tip: str, lines: tuple[str, ...]) -> explainer_made.Drafts:
-    """The builder's three drafts of the page of `tip`, each with `lines` copied in."""
+    """The builder's two drafts of the page of `tip`, each with `lines` copied in."""
     found = explainer_made.drafts_of(folder, tip)
-    assert found.picture is not None
     found.page.parent.mkdir(parents=True, exist_ok=True)
     shown = "".join(f"<p>{html.escape(line)}</p>" for line in lines)
     found.page.write_text(HTML.format(shown), encoding="utf-8")
     found.markdown.write_text(
         MARKDOWN.format("".join(f"\n{line}\n" for line in lines)), encoding="utf-8"
     )
-    found.picture.write_bytes(png())
     return found
 
 

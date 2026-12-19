@@ -1,6 +1,6 @@
-"""The block of a landing whose explainer page no builder makes: a second give-up for the same tip
-and round since the last block, or a skill that is not installed
-(`app/landing/explainer_end.py`).
+"""The block of a landing whose explainer page or its picture could not be made: a second give-up
+for the same tip and round since the last block, the builder's or Lem's for a picture it could not
+take, or a skill that is not installed (`app/landing/explainer_end.py`).
 
 The task goes back to `ready` with the `Blocked` hold, as after the stage's two repair builders
 (`repair_limit.py`): the owner's go on, `lem task move SLUG ready --line "go on"`, clears it, and
@@ -36,10 +36,11 @@ def spent(record: Record, page: Page) -> bool:
 
 
 def block_of(slug: str, tip: str, why: str, now: Moment) -> Blocked:
-    """The block of the task `slug` whose page of `tip` no builder makes, and why."""
+    """The block of the task `slug` whose page of `tip`, or its picture, could not be made, and
+    why."""
     command = f'lem task move {slug} {READY} --line "go on"'
     return Blocked(
-        why=f"no builder made the explainer page of {tip}: {why}",
+        why=f"the explainer page of {tip} or its picture could not be made: {why}",
         fix=(
             "run lem doctor, which names the install line of a missing tool (the skill "
             "plannotator-visual-explainer, a browser); then, on the owner's go on, "

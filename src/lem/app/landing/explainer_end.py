@@ -1,17 +1,21 @@
 """Finish the builder's proposal page only for the worktree tip and the landing's round. Before
 `--made` writes, check the drafts (`explainer_held.py`) and ask again why the old page did not
-stand. Write the page, picture, lines and notes before the end so a partial write never
-satisfies the row.
+stand. Lem takes the page's picture itself (`explainer_made.py`). Write the page, picture, lines
+and notes before the end so a partial write never satisfies the row.
 
 Keep the owner's last look, the cause of a fresh page and any repair brief for this tip and
-round (`explainer_repaired.marked`). The first `--missing` leaves the page due. A second since
-the last block for this tip and round, or a missing skill, blocks with the reason
+round (`explainer_repaired.marked`). A picture Lem could not take is a give-up that Lem writes,
+with its cause, counted as a `--missing` is: the first leaves the page due. A second since the
+last block for this tip and round, or a missing skill, blocks with the reason
 (`model/landing/explainer_block.py`).
 """
 
 from functools import cache, partial
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
+from lem.adapters.browser_picture import NoPictureError
 from lem.app.landing import (
     explainer_files,
     explainer_given,
@@ -42,7 +46,7 @@ def pinned(
     seen: explainer_round.Seen, given: Ended, given_round: int | None
 ) -> Refusal | None:
     """Why the end of `given` in the round `given_round` is not of the tip and the round the page
-    is owed for, or why a page made comes with no picture."""
+    is owed for."""
     slug, now_round = seen.record.task.slug, explainer_round.landing_round(seen)
     fix = (
         f"lem land explainer {slug} names the page owed now, with its tip and its round"
@@ -54,11 +58,6 @@ def pinned(
         why = f"round {given_round} is not the landing's round of {slug}, {now_round}"
         return Refusal(
             CODE, f"{why}: a page of another round goes with no proposal", fix
-        )
-    if given.drafts is not None and given.drafts.picture is None:
-        why = "the page of a proposal needs its picture"
-        return Refusal(
-            CODE, why, "add --picture PNG, the builder's picture of the page"
         )
     return None
 
@@ -72,7 +71,7 @@ def again(record: Record, before: Page | None, made: Page) -> bool:
 
 
 def blocked(seen: explainer_round.Seen, made: Page) -> None:
-    """Hold the task blocked with the builder's why."""
+    """Hold the task blocked with the why of the give-up `made`."""
     record = seen.record
     change = partial(
         explainer_block.blocked,
@@ -132,15 +131,19 @@ def recorded(
     stands: explainer_round.Stands,
 ) -> Page:
     """The end of `given` to write: for a page made, why the page proposed before did not stand
-    after a clean rebase, as `stands` says before any write, then the page and its picture whole
-    and the lines and the notes it was made from (`explainer_kept.py`), each before the end that
-    says made, with the old page its builder started from and what it made again
-    (`explainer_repaired.marked`); for a give-up, the end alone."""
+    after a clean rebase, as `stands` says before any write, then the page and the picture Lem
+    takes whole and the lines and the notes it was made from (`explainer_kept.py`), each before
+    the end that says made, with the old page its builder started from and what it made again
+    (`explainer_repaired.marked`); for a give-up, and a picture Lem could not take, the end."""
     landing_round = explainer_round.landing_round(seen)
     if given.drafts is None:
         return given.record(seen.now, landing_round, opened(seen))
     cause = fresh(stands(partial(lines_now, seen, not_green)))
-    explainer_made.made(seen.folder, given.tip, given.drafts)
+    try:
+        explainer_made.made(seen.folder, given.tip, given.drafts, pictured=True)
+    except NoPictureError as error:
+        unmade = replace(given, drafts=None, why=explainer_made.unmade_why(error))
+        return unmade.record(seen.now, landing_round, opened(seen))
     kept_at_made(seen.folder, given.tip, landing_round)
     made = given.record(seen.now, landing_round, opened(seen), cause)
     return explainer_repaired.marked(seen.folder, made, landing_round)

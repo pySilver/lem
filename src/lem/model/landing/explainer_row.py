@@ -9,7 +9,7 @@ the page and the picture never tell the verdict of an earlier round. A page of L
 no round, so its pull request takes a new page at its next proposal. A new tip after a clean
 rebase may take the page of the tip proposed before with no builder (`page_stands.py`): the step
 copies it under the new tip with a record that says made in the landing's round, so the row
-holds for it as for a builder's page. The row reads no block: a builder that gave the page up
+holds for it as for a builder's page. The row reads no block: a page or a picture given up
 twice, or a skill that is not installed, holds the task `blocked` (`explainer_block.py`), and
 the session stops under it as under any block.
 """
@@ -47,7 +47,8 @@ def holds(record: Record, world: World) -> Held | Due:
         step=STEP,
         why=(
             f"the explainer page and its picture of this tip are not made in round "
-            f"{landing_round}: a builder makes them before the proposal"
+            f"{landing_round}: a builder makes the page and Lem takes its picture before the "
+            "proposal"
         ),
     )
 

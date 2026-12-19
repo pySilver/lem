@@ -1,16 +1,17 @@
 """`lem land explainer SLUG` while the landing prepares: the page and the picture owed for the
-proposal of the world's tip in the landing's round (`model/landing/explainer_row.py`), and the
-builder that makes them. Before it names the builder, and after it writes the lines, it asks
-whether the page and the picture of the tip proposed before stand for the tip now, after a
-clean rebase (`explainer_stands.py`, `model/landing/page_stands.py`): when they do, it copies
-them under the tip as a page made in the landing's round, names no builder and says for which
-tip the page was made (`explainer_kept.py`, `explainer_told.stood_envelope`). When none stands,
-it asks whether the builder starts from the page of the tip proposed before after a builder's
-repair of a conflict (`explainer_repaired.py`, `model/landing/page_kept.py`): when it does, the
-builder's brief names that page's Markdown version, the parts to make again, the conflict files
-and the two git commands that show the repair; else the builder makes the whole page. With the
-skill not where Claude Code reads it and no page that stands, no builder can make the page: it
-names the `--missing` end, which holds the task blocked at once (`explainer_end.py`).
+proposal of the world's tip in the landing's round (`model/landing/explainer_row.py`), the builder
+that makes the page, and the `--made` that keeps it, which takes its picture. Before it names the
+builder, and after it writes the lines, it asks whether the page and the picture of the tip proposed
+before stand for the tip now, after a clean rebase (`explainer_stands.py`,
+`model/landing/page_stands.py`): when they do, it copies them under the tip as a page made in the
+landing's round, names no builder and says for which tip the page was made (`explainer_kept.py`,
+`explainer_told.stood_envelope`). When none stands, it asks whether the builder starts from the page
+of the tip proposed before after a builder's repair of a conflict (`explainer_repaired.py`,
+`model/landing/page_kept.py`): when it does, the builder's brief names that page's Markdown version,
+the parts to make again, the conflict files and the two git commands that show the repair; else the
+builder makes the whole page. With the skill not where Claude Code reads it and no page that stands,
+no builder can make the page: it names the `--missing` end, which holds the task blocked at once
+(`explainer_end.py`).
 """
 
 from pathlib import Path
@@ -135,7 +136,6 @@ def told(seen: Seen) -> explainer_said.Owed:
             page=str(explainer_files.page_path(seen.folder, tip)),
             draft=str(drafts.page),
             markdown=str(drafts.markdown),
-            picture=str(drafts.picture),
             since=seen.since,
             lines=None
             if left is None

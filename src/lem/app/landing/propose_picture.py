@@ -98,9 +98,9 @@ def refusal(slug: str, why: str) -> Refusal:
     return Refusal(
         CODE,
         f"{why}: no pull request goes without its explainer page and its picture",
-        f"lem land next {slug} names the builder of the page; when the builder said that "
-        "the skill plannotator-visual-explainer or a browser is missing, lem doctor "
-        "names its install line",
+        f"lem land next {slug} names the builder of the page; when the page or its picture "
+        "could not be made for a missing skill plannotator-visual-explainer or browser, lem "
+        "doctor names its install line",
     )
 
 

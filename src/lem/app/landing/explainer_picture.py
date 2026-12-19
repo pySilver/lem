@@ -6,7 +6,7 @@ The picture counts only when it reads as a whole PNG: Pillow's `Image.open` read
 over Pillow's bound of pixels `DecompressionBombError`.
 """
 
-from typing import TYPE_CHECKING
+from typing import IO, TYPE_CHECKING
 
 from PIL import Image
 
@@ -24,8 +24,8 @@ def picture_path(folder: Path, tip: str) -> Path:
     return folder / explainer_files.named(tip, explainer.PICTURE)
 
 
-def picture_reads(path: Path) -> bool:
-    """Whether the file at `path` reads as a whole PNG picture."""
+def picture_reads(path: Path | IO[bytes]) -> bool:
+    """Whether the file at `path`, or the bytes it reads, read as a whole PNG picture."""
     try:
         with Image.open(path) as image:
             kind = image.format
