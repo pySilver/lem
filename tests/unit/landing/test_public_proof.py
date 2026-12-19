@@ -2,13 +2,14 @@
 "Decided with the owner" of the pull request's body and of its details, the squash commit's
 body, the merge page that the pull request links, and the plan's message of a task that went
 alone. A decision in his name shows only the sentence he typed or the option he picked, with its
-channel and its time, and none of the other text of his message, which stays in the record. One
-answer shows its proof once in a list, and a later decision it proves names the first decision
-it proved; each decision keeps its own line.
+channel and its time, and none of the other text of his message, which stays in the record: no
+line of his `words`, and no reason that holds his message beyond the quote, while a reason of the
+session's own shows. One answer shows its proof once in a list, and a later decision it proves
+names the first decision it proved; each decision keeps its own line.
 
-Every message here holds the sentence `HIDDEN`, which no list may show. A line is found by the
-option its decision took, and checked by the values it must carry (the quote, the time, the name
-of the first decision), never by its words."""
+Every message here holds the sentence `HIDDEN`, and no list may show its part `PART`. A line is
+found by the option its decision took, and checked by the values it must carry (the quote, the
+time, the name of the first decision, a reason of the session's own), never by its words."""
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -31,10 +32,15 @@ if TYPE_CHECKING:
 
 # The other text of every message of his: no list of decisions shows it.
 HIDDEN = "Please also check the parking report."
+# A part of `HIDDEN` that is no whole sentence of his message.
+PART = "please also check"
+# A reason of the session's own, as a stage file gives it: it holds no word of his message.
+OWN = "his answer to the line of the open"
 ONE_LAB = "agent"
 CAREFUL = "whether the task is careful"
 MARK = "the careful mark of the task"
 MERGES = "who merges the task"
+SHAPE = "where the task's shape runs"
 
 
 def at(day: int, hour: int, minute: int) -> datetime:
@@ -80,9 +86,9 @@ TIMES = {
 }
 
 
-def his(number: int, what: str, chose: str, proof: OwnerWord) -> Taken:
-    """A decision in the owner's name, proved by `proof`."""
-    return taken(number, what, chose, "owner", proof=proof)
+def his(number: int, what: str, chose: str, proof: OwnerWord, **more: object) -> Taken:
+    """A decision in the owner's name, proved by `proof`, with the other fields `more`."""
+    return taken(number, what, chose, "owner", proof=proof, **more)
 
 
 def started_again() -> Taken:
@@ -148,7 +154,7 @@ def only_line(lines: list[str], decision: Taken) -> str:
     ("decisions", "backs"),
     [
         pytest.param(
-            lambda: (his(1, "where the task's shape runs", "in its session", TYPED),),
+            lambda: (his(1, SHAPE, "in its session", TYPED),),
             (None,),
             id="a sentence he typed",
         ),
@@ -200,6 +206,23 @@ def only_line(lines: list[str], decision: Taken) -> str:
             (None, None, None),
             id="the first name on a line of another proof",
         ),
+        pytest.param(
+            lambda: (
+                his(1, SHAPE, "in its session", TYPED, words=TYPED.message, why=OWN),
+            ),
+            (None,),
+            id="his words and a reason of the session's own",
+        ),
+        pytest.param(
+            lambda: (his(1, SHAPE, "in its session", TYPED, why=TYPED.message),),
+            (None,),
+            id="his message as his reason",
+        ),
+        pytest.param(
+            lambda: (his(1, SHAPE, "in its session", TYPED, why=PART),),
+            (None,),
+            id="a part of his message as his reason",
+        ),
     ],
 )
 def test_a_list_shows_his_quote_alone_and_one_answer_once(
@@ -207,9 +230,10 @@ def test_a_list_shows_his_quote_alone_and_one_answer_once(
     decisions: Callable[[], tuple[Taken, ...]],
     backs: tuple[str | None, ...],
 ) -> None:
-    """Each decision keeps its line. A line with no back reference (None in `backs`) shows its
-    proof's quote and time once; one with a name in `backs` names that first decision in quotes
-    and shows no time of its proof. No line shows `HIDDEN`."""
+    """Each decision keeps its line, and its reason when that holds no `PART`. A line with no
+    back reference (None in `backs`) shows its proof's quote and time once; one with a name in
+    `backs` names that first decision in quotes and shows no time of its proof. No line shows
+    `PART`."""
     made = decisions()
     lines = listed(full(decisions=made))
     for decision, back in zip(made, backs, strict=True):
@@ -217,10 +241,12 @@ def test_a_list_shows_his_quote_alone_and_one_answer_once(
         proof = decision.proof
         assert proof is not None
         time = TIMES[proof]
+        if PART not in decision.why.casefold():
+            assert decision.why.rstrip(".") in line, line
         if back is None:
             assert f'"{proof.quote}"' in line, line
             assert line.count(time) == 1, line
         else:
             assert f'"{back}"' in line, line
             assert time not in line, line
-    assert not [line for line in lines if HIDDEN in line], lines
+    assert not [line for line in lines if PART in line.casefold()], lines
