@@ -147,8 +147,11 @@ def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
 
 def matches(saved: Wait, wait: Wait) -> bool:
     """A session change alone does not replace a review stop question, a merge question or its
-    pending send, so his reply on the one he saw still proves his word (`asked_for.put_of`)."""
-    if saved.stop_round is not None or saved.kind == "merge":
+    pending send, so his reply on the one he saw still proves his word (`asked_for.put_of`).
+    A merge wait saved with no session went as a note with no choices, and a new session
+    replaces it with the question."""
+    merge_asked = saved.kind == "merge" and saved.session is not None
+    if saved.stop_round is not None or merge_asked:
         wait = replace(wait, session=saved.session)
     return saved == wait
 

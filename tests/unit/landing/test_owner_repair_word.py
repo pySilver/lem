@@ -348,6 +348,11 @@ def bare_on_a_shown_fix(
     waits = (replace(entry.wait, session="claude-2"),)
     kept = rules.decide(InboxLook(now=minutes(45), door=door, waits=waits), (entry,))
     assert (kept.withdraw, kept.send) == ((), ())
+    # a note sent while no session ran asks nothing: when a session runs again, the question
+    # with its choices takes its place (review 1, must-fix 2)
+    noted = replace(entry, wait=replace(entry.wait, session=None))
+    sent = rules.decide(InboxLook(now=minutes(45), door=door, waits=waits), (noted,))
+    assert (sent.forget, sent.send) == ((noted,), waits)
     reply = answered(fake, newer, "Repair")
     code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
     assert code == 0, said
