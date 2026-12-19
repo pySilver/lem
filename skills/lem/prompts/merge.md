@@ -190,9 +190,9 @@ whether his merge may go through on this base.
   wrong".
 - **Call** when `scope_end` is not null: the request is not green, and only the owner can let
   that fix go ahead. Your verdict's sentence names the round and `scope_end.why`. The offer's lines
-  (below) give each open must-fix of that round: its `Failure:` and `Risk:`, and the fix its review
-  proposed as `Fix:`, or as `Check:` when that fix changes a criterion he approved. Write no
-  `Recommended: Repair.` for a fix that `scope_end.why` names.
+  (below) give each open must-fix of that round, in the form for several must-fix: its `Failure:`
+  and `Risk:`, and the fix its review proposed as `Fix:`, or as `Check:` when that fix changes a
+  criterion he approved. Write no `Recommended: Repair.` for a fix that `scope_end.why` names.
 - A careful change is no reason to call by itself: it got the project's full review. Merge it when
   you find it right, and call only for a reason below, as for any other change.
 - **Call** when you found something a person must see before it lands: a defect the review missed,
@@ -271,7 +271,14 @@ line of its own that starts with its label, right after the verdict line, the ba
   keeps every criterion he approved, brings no new risk that needs his word, and takes no step
   that cannot be undone. Leave the line out after `Check:`, or after a fix that does not.
 
+A call about several must-fix (a round that ended out of scope) writes each label once, with
+the part of each must-fix in turn, numbered ("Fix: 1. remove the 14 references; 2. add the plan
+files of 2026-11 to the check."), and writes `Fix:` for the must-fix a builder can make and
+`Check:` for the ones only he can judge. One `Recommended: Repair.` line covers the whole call,
+and only when none of them is a `Check:`.
+
 His merge question shows these lines, and his Repair sends your `Fix:` to the builder as it is.
+With a `Check:` beside it, his Repair asks him what to repair.
 A call with nothing to repair or check (the merge is his for another reason, and you found
 nothing wrong) writes none of them, and so does a gap, whose `Gap:` line is the builder's work.
 

@@ -63,7 +63,7 @@ When the merge is yours, you can ask for a repair of the commit in the merge que
 A call can show what failed, the risk, a fix and a recommendation.
 If only you can judge the problem, such as how a page looks, the call shows **Check:** in place of a fix.
 
-- In the Inbox, answer **Repair**. If the question shows a fix, a note is optional.
+- In the Inbox, answer **Repair**. If the question shows a fix and no **Check:**, a note is optional.
 - In the task’s session, type “repair”, or a full sentence such as “repair it: the map shows two copies of the legend.”
 
 The builder gets the fix with your note, or only your words. Lem ignores earlier requests and comments on the pull request.

@@ -69,8 +69,9 @@ class MergeDispatch(Frozen, frozen=True, kw_only=True):
 
 class MergeOffer(Frozen, frozen=True, kw_only=True):
     """What the merge agent offers the owner with a call: what failed, the risk, the fix a
-    builder can make or what only he can check (never both), and `Repair` with its reason when
-    it recommends that fix (`model/landing/merge_offer.py`)."""
+    builder can make and what only he can check, each for every must-fix of the call on one
+    line, and `Repair` with its reason when it recommends the fix
+    (`model/landing/merge_offer.py`)."""
 
     failure: str | None = None
     risk: str | None = None

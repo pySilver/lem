@@ -42,7 +42,7 @@ of `stages/land.md`.
   only in this task's session. When his question showed the merge agent's fix, his Repair sends
   that fix, which the command takes from the read his question showed; his note, or his typed
   message past the bare word "repair", adds to it as his own words. On a question that showed no
-  fix (`Check:`, or no fix named), what to repair is his own words, which the proof gives. The
+  fix or a `Check:`, what to repair is his own words, which the proof gives. The
   command takes no words of yours. Lem refuses a word from before the call, and nothing starts:
   say so in one line and wait for his word. A reply on a question of a review that no longer
   counts is refused `repair-older-offer`, and nothing starts: tell him in his thread that his

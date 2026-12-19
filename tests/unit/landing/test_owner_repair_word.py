@@ -83,6 +83,18 @@ THREAD = "http://board.test/inbox/"
 # moved, in its review B of the same tip (criteria 1 and 5 of the plan of 2026-12-18).
 FIX_A = "remove the 14 references to surfaces.md"
 FIX_B = "remove the 14 references; check the other plan files by their short names"
+# The second fix of a call about two must-fix, and the merge agent's review of that call, with
+# the lines of each must-fix in turn (review 1, must-fix 3).
+FIX_C = "add the plan files of 2026-11 to the check of short names"
+TWO_FIXES = f"""Verdict: call. Round 2 ended out of scope: the fix of must-fix 2 adds a new risk.
+Failure: criterion 2 fails: 14 comments still name surfaces.md.
+Risk: the docstrings point to files that no longer exist.
+Fix: {FIX_A}
+Failure: criterion 4 fails: the plan files of 2026-11 are not checked.
+Risk: a short name of a plan of 2026-11 stays wrong.
+Fix: {FIX_C}
+Recommended: Repair. Both fixes change only comments, inside the approved criteria.
+"""
 # The refusal of a Repair on the question of a review that no longer counts (criterion 5.3).
 OLDER = "repair-older-offer"
 
@@ -242,6 +254,37 @@ def test_criterion_1_his_repair_typed_after_the_merge_call_starts_one_builder(
     told = json.dumps(said.get("next"))
     assert FIX_A in told, said
     assert MESSAGE in told, said
+    two_must_fix(tmp_path / "two", monkeypatch, capsys)
+
+
+def two_must_fix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A call after a round ended out of scope offers two must-fix, each with its own lines
+    (review 1, must-fix 3): the offer keeps every line of a label, his Repair sends both
+    fixes to its one builder, and a `Check:` beside a fix recommends nothing and sends no
+    fix."""
+    from lem.model.landing import merge_offer, repair_offer
+
+    two = merge_offer.offer_of(TWO_FIXES)
+    assert two is not None
+    assert (two.fix, two.check, two.recommended) == (
+        f"{FIX_A}; {FIX_C}",
+        None,
+        "Repair",
+    )
+    assert two.failure is not None
+    assert "criterion 4" in two.failure
+    mixed = merge_offer.offer_of(TWO_FIXES.replace("Fix: ", "Check: ", 1))
+    assert mixed is not None
+    assert (mixed.fix, mixed.check, mixed.recommended) == (FIX_C, FIX_A, None)
+    assert repair_offer.fix_of(replace(CALL, offer=mixed)) is None
+    made = shop(tmp_path, monkeypatch, opened(reads=(replace(CALL, offer=two),)))
+    in_session(made, monkeypatch, SLUG).typed(minutes(20), "repair")
+    code, said = repair(capsys, made, "--tip", TIP, "--typed", "repair")
+    assert code == 0, said
+    told = json.dumps(said.get("next"))
+    assert (FIX_A in told, FIX_C in told) == (True, True), said
 
 
 def test_criterion_2_a_word_from_before_the_merge_call_starts_nothing(

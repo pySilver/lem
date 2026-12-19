@@ -2,11 +2,12 @@
 
 After the verdict line, the `Base:` line of a moved base and the `Gap:` line of a gap, a call
 writes `Failure:`, `Risk:`, `Fix:` or `Check:`, and `Recommended: Repair.` with its reason, each
-on a line of its own label. The first line of each label below the verdict counts, wherever it
-stands, so that the lines `merge_said` and `merge_gap` read by place keep theirs. A `Check:`
-names what only the owner can judge, so it takes the place of a fix the same reply gives, and a
-Repair is recommended only beside a fix. A call with neither a fix nor a check offers nothing,
-and its question stays as it was.
+on a line of its own label. Every line of a label below the verdict counts, wherever it stands,
+joined in its order, so that a call about several must-fix loses none of them and the lines
+`merge_said` and `merge_gap` read by place keep theirs; `Recommended:` takes its first line. A
+`Check:` names what only the owner can judge: the offer keeps it beside the fixes, and a Repair
+is recommended only with no check. A call with neither a fix nor a check offers nothing, and its
+question stays as it was.
 """
 
 import re
@@ -24,14 +25,15 @@ def offer_of(reply: str) -> MergeOffer | None:
     if merge_said.verdict_of(reply) != "call":
         return None
     said = labeled(merge_said.lines_of(reply)[1:])
-    check = said.get("check")
-    fix = None if check else said.get("fix")
+    check = joined(said, "check")
+    fix = joined(said, "fix")
     if fix is None and check is None:
         return None
-    found = REPAIR.match(said.get("recommended") or "") if fix else None
+    first = said.get("recommended", [""])[0]
+    found = REPAIR.match(first) if fix and check is None else None
     return MergeOffer(
-        failure=said.get("failure"),
-        risk=said.get("risk"),
+        failure=joined(said, "failure"),
+        risk=joined(said, "risk"),
         fix=fix,
         check=check,
         recommended="Repair" if found else None,
@@ -39,16 +41,20 @@ def offer_of(reply: str) -> MergeOffer | None:
     )
 
 
-def labeled(lines: list[str]) -> dict[str, str]:
-    """The sentence of the first line of each label among `lines`, by the label in small
-    letters; a label with no sentence is left out."""
-    said: dict[str, str] = {}
+def labeled(lines: list[str]) -> dict[str, list[str]]:
+    """The sentences of each label among `lines`, in their order, by the label in small
+    letters; a line of a label with no sentence is left out."""
+    said: dict[str, list[str]] = {}
     for found in filter(None, map(LABEL.match, lines)):
-        label = found.group(1).lower()
         sentence = clean(found.group(2))
         if sentence:
-            said.setdefault(label, sentence)
+            said.setdefault(found.group(1).lower(), []).append(sentence)
     return said
+
+
+def joined(said: dict[str, list[str]], label: str) -> str | None:
+    """The sentences of `label` in `said` on one line, in their order; None with none."""
+    return "; ".join(said[label]) if label in said else None
 
 
 def clean(text: str) -> str | None:
