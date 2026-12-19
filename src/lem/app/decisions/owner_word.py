@@ -8,7 +8,7 @@ since a decision would lift the hold (`model/task/again_words.py`).
 Outside a breaker a typed message may precede the open (`ANY_TIME`). A reply proves a pick or a
 whole sentence of a note on a task ask. Bind it to that receipt (`app/owner/asked_reply.py`).
 Lem does not read whether a sentence he typed means `--chose`: the decision keeps his whole
-message beside it (`Taken.proof`), and the pull request's list of decisions shows both.
+message beside it in the task's record (`Taken.proof`); the pull request shows only the quote.
 """
 
 import shlex
