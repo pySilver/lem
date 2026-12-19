@@ -77,6 +77,10 @@ The refusal's words on 0.4.34 and 0.4.35 are those releases' own, and this chang
 - The events and the state files beside the task's record: out of scope.
 - What a release out today shows when it reads a record of form 2: it reads it as it reads it today, with no word about the fields it cannot show (the teammate persona's point on criterion 2; decision 6 keeps criterion 2 as written, since a released program cannot change). A later release could say so when it reads a form above the newest it knows. Should 8 of PR 437's review (0.4.35 reads an ended Repair at the stop as active) is a read of that release, which this change cannot change; it can only keep 0.4.35 from writing on that read.
 
+## The bar
+
+- tests/unit/task/test_unread_record.py: 1 test removed, `test_the_release_before_reads_a_repairs_block_as_one_with_no_seat`: the release before, 0.4.34, knows the repair's mark itself (`records/before-shape.json` holds `task.hold<kind=blocked>.repaired`, default `false`), so no release out today reads past it, and C085 of `tests/unit/store/test_release_pair.py` holds that key and its default; its place in the budget goes to `tests/contract/test_form_by_release.py`.
+
 ## Evidence
 
 Astra's replays on copies of real records (agent evidence, relayed by the maintainers on 2026-12-19): on copies of PR 422, 30 new field locations, 8 of them in the journal, all lost by 0.4.35's `tasks.create` and `tasks.applied`; on a copy of PR 309, a no-op `tasks.applied` of 0.4.35 on form 1 dropped `branch_digest` and `output_evidence`, and the next step became the explainer, a wrong step with no error; with form 2 the old code read and listed the task, refused the write with `record-form`, and left the read due. The contract case of task 1 replays the second case.

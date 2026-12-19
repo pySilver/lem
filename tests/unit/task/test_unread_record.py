@@ -17,7 +17,6 @@ from lem.kernel.errors import Refusal
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look
 from lem.model.task import repairs
-from lem.records.base import Slug
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
 from lem.records.decisions import Taken
@@ -200,20 +199,33 @@ def test_a_file_that_does_not_read_and_a_record_that_reads_are_refused(
 
 
 @pytest.mark.parametrize(
-    ("schema", "began", "code"),
-    [(2, BEGAN, "record-form"), (1, "9.0.0", "newer-release")],
+    ("schema", "began", "form", "code"),
+    [
+        pytest.param(3, BEGAN, None, "record-form", id="form-3"),
+        pytest.param(0, BEGAN, None, "record-form", id="form-0"),
+        pytest.param(1, "9.0.0", None, "newer-release", id="newer-release"),
+        pytest.param(2, BEGAN, {"to": 1}, "repair-other", id="form-2-repaired-as-1"),
+        pytest.param(2, BEGAN, {"to": 3}, "repair-other", id="form-2-repaired-as-3"),
+        pytest.param(
+            2, BEGAN, {"remove": True}, "repair-other", id="form-2-repaired-with-none"
+        ),
+    ],
 )
 def test_an_old_body_of_a_newer_form_or_release_is_refused(
-    tmp_path: Path, schema: int, began: str, code: str
+    tmp_path: Path, schema: int, began: str, form: Json | None, code: str
 ) -> None:
-    """This Lem would write short a record of a newer form or release: the owner updates."""
+    """This Lem would write short a record of a form it does not write or of a newer release:
+    the owner updates. A repair keeps the old body's form: one that changes it is refused."""
     where = workspace(tmp_path / "shop")
     body = stored(where)
     body["landing"]["pushed"] = SHORT
     body["schema"], body["release"] = schema, began
     old = written(where, body)
-    given = repair.Given(path=repair_file(where, release=began), why=WHY)
-    assert refused_code(where, given) == code
+    changes = [{"at": "/landing/pushed", "to": FULL}]
+    if form is not None:
+        changes.append({"at": "/schema", **form})
+    asked = repair_file(where, release=began, changes=changes)
+    assert refused_code(where, repair.Given(path=asked, why=WHY)) == code
     assert path_of(where).read_bytes() == old
 
 
@@ -319,24 +331,3 @@ def test_the_repairs_block_refuses_every_move_but_a_drop_until_his_go_on(
     assert refusal(again)["code"] == "no-repair-block"
     moved = lem("task", "move", SLUG, "ready", "--line", "go", cwd=where.checkout)
     assert result(moved)["status"] == "ready"
-
-
-class BlockedBefore(msgspec.Struct, tag="blocked", tag_field="kind", kw_only=True):
-    """`Blocked` as the release before reads it: no mark of a repair."""
-
-    why: str
-    fix: str
-    after: Slug | None = None
-    seat: str | None = None
-
-
-def test_the_release_before_reads_a_repairs_block_as_one_with_no_seat() -> None:
-    """The mark is one new key beside the old ones: the release before reads past it, and
-    this release reads a block of the old form with no mark."""
-    marked = Blocked(why=LOST, fix=repairs.FIX, since=MOMENT, repaired=True)
-    before = msgspec.json.decode(msgspec.json.encode(marked), type=BlockedBefore)
-    assert (before.why, before.fix, before.seat) == (LOST, repairs.FIX, None)
-    old = (
-        b'{"kind": "blocked", "why": "a", "fix": "b", "since": "2026-11-25T10:00:00Z"}'
-    )
-    assert msgspec.json.decode(old, type=Blocked).repaired is False
