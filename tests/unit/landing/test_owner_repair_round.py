@@ -19,6 +19,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.model.landing import (
+    green_reason,
     green_review,
     review,
     review_cover,
@@ -129,6 +130,15 @@ def test_round_two_s_must_fix_gets_round_three_unless_out_of_scope_then_his_repa
     before = reviewed(attempt(1, 2), attempt(2, 1))
     ended = before if why is None else scoped(before, 2, why)
     check(ended)
+    # A proposal from the previous release has one must-fix after two rounds.
+    # The same review keeps that key until its fix needs a change of scope.
+    left = landing_of(ended)
+    last = left.reviews[-1]
+    previous = green_reason.made(
+        "must-fix", None, green_review.identity(last), facts=(1, True)
+    )
+    (current,) = green_review.fixes(left, last, worded=False)
+    assert (current.key == previous.key) is (why is None)
     record = repaired(ended, repair(at(3)))
     found = review.holds(record, AT_REPAIR)
     assert isinstance(found, Due), found

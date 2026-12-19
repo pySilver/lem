@@ -10,7 +10,13 @@ the words on the first. With no world the coverage keys come from the proposal
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import front_stop, green_reason, review_due, stop_merged
+from lem.model.landing import (
+    front_stop,
+    green_reason,
+    review_due,
+    scope_end,
+    stop_merged,
+)
 from lem.model.landing.review import STALE, must_fix, newest, unmet
 from lem.records.landing.record import Landing
 
@@ -62,8 +68,20 @@ def fixes(
         text = f"{used}: the last one left {count} must-fix"
     text = stop_merged.words(landing, last) or text
     words = None if worded else text
-    facts = (count, used is not None)
+    facts = fix_facts(landing, last, stop)
     return (green_reason.made("must-fix", words, identity(last), facts=facts),)
+
+
+def fix_facts(
+    landing: Landing, last: Reviewed, stop: Moment | None
+) -> tuple[object, ...]:
+    """Keep the count and round flag of an earlier approval even when another round is
+    now due. A fix that needs a change of scope gives a new reason of its own."""
+    end = scope_end.of(landing, last)
+    if end is not None:
+        return must_fix(last), end.round, end.why
+    rounds = review_due.counted(landing, stop)
+    return must_fix(last), len(rounds) >= review_due.ROUNDS
 
 
 def identity(review: Reviewed) -> str:
