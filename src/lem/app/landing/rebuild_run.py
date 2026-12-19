@@ -13,18 +13,17 @@ progress until the agent's own limit on a shell call cut it (ten minutes in Clau
 minutes is a guess below that limit; no build was timed for it.
 """
 
-import contextlib
-import dataclasses
 import os
 import signal
 import subprocess
 from typing import IO, TYPE_CHECKING
 
 from lem.kernel import procs
+from lem.kernel.stops import Stop, trapped
 from lem.model.landing.rebuild import Ran
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterable
+    from collections.abc import Iterable
     from pathlib import Path
 
 LOG = "rebuild.log"
@@ -35,49 +34,6 @@ LIMIT = 300.0
 # (unmeasured estimate).
 TERM_GRACE = 5.0
 KILL_GRACE = 5.0
-# The signals that stop `lem land base` during a command.
-STOPS = (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
-
-
-@dataclasses.dataclass(kw_only=True, slots=True)
-class Stop:
-    """The first signal of `STOPS`, which goes up as `InterruptedError` once the command's group
-    is known (`arm`): a signal that came while the command started, before `procs.start_group`
-    gave its process back, is kept until then, since a raise there would leave the group
-    running with no one to stop it. A later signal changes nothing."""
-
-    armed: bool = False
-    number: int | None = None
-
-    def __call__(self, number: int, _frame: object) -> None:
-        """Keep the first signal, and raise it at once when armed."""
-        if self.number is not None:
-            return
-        self.number = number
-        if self.armed:
-            raise InterruptedError(number)
-
-    def arm(self) -> None:
-        """Raise each first signal from here on, and one kept already at once."""
-        self.armed = True
-        if self.number is not None:
-            raise InterruptedError(self.number)
-
-
-@contextlib.contextmanager
-def trapped() -> Generator[Stop]:
-    """While held, the signals of `STOPS` that the process does not ignore go to the `Stop` it
-    gives; after, each is as before."""
-    stop = Stop()
-    before = {sign: signal.getsignal(sign) for sign in STOPS}
-    for sign, action in before.items():
-        if action != signal.SIG_IGN:
-            signal.signal(sign, stop)
-    try:
-        yield stop
-    finally:
-        for sign, action in before.items():
-            signal.signal(sign, action)
 
 
 def stopped(proc: subprocess.Popen[bytes]) -> None:

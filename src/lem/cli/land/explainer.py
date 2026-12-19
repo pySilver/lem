@@ -1,14 +1,16 @@
 """`lem land explainer`: the explainer page of a pull request.
 
     lem land explainer SLUG
-    lem land explainer SLUG --tip TIP --round N --made --page HTML --markdown MD --picture PNG
+    lem land explainer SLUG --tip TIP --round N --made --page HTML --markdown MD
     lem land explainer SLUG --tip TIP --round N --missing WHY
 
 The task's session runs it when `lem land next` names the step `explainer`, before the proposal
-(step 6 of `skills/lem/stages/land.md`), and again when the builder it names ends; on a pull
-request that Lem 0.4.26 opened, once the read that calls the owner is on record (step 7 of
-`skills/lem/stages/land-owner.md`), with no `--round` and no `--picture`
-(`app/landing/explainer_run.py`).
+(step 6 of `skills/lem/stages/land.md`), and again when the builder it names ends; `--made` of a
+proposal's page takes the page's picture itself. On a pull request that Lem 0.4.26 opened, it
+runs once the read that calls the owner is on record (step 7 of
+`skills/lem/stages/land-owner.md`), with no `--round`, and takes no picture
+(`app/landing/explainer_run.py`). `--picture` is no longer read: a line an older session copied
+still runs.
 """
 
 from pathlib import Path
@@ -25,7 +27,7 @@ if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
 
 CODE = "explainer-end"
-ONE_END = "--made --page HTML --markdown MD [--picture PNG], or --missing WHY"
+ONE_END = "--made --page HTML --markdown MD, or --missing WHY"
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -67,7 +69,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     def drafts(self) -> explainer_made.Drafts | None:
         """The builder's two drafts of a page made, or None for a page given up; refused for a
         page made that names no page or no Markdown version, and for drafts beside a page
-        given up."""
+        given up. A `--picture` is no draft: Lem takes the picture itself."""
         named = (self.page, self.markdown, self.picture) != (None, None, None)
         if not self.made:
             if named:
@@ -83,11 +85,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
                 "--made needs the page and its Markdown version",
                 "add --page HTML --markdown MD, the builder's two drafts",
             )
-        picture = None if self.picture is None else Path(self.picture).resolve()
         return explainer_made.Drafts(
-            page=Path(self.page).resolve(),
-            markdown=Path(self.markdown).resolve(),
-            picture=picture,
+            page=Path(self.page).resolve(), markdown=Path(self.markdown).resolve()
         )
 
 
@@ -113,7 +112,10 @@ COMMAND = click.Command(
         ),
         click.Option(
             ["--picture"],
-            help="with --made: the PNG picture of the page, for the pull request",
+            help=(
+                "no longer read: Lem takes the picture of the page at --made; an older "
+                "line that names it still runs"
+            ),
         ),
         click.Option(
             ["--round"],

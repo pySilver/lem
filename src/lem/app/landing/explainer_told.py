@@ -1,9 +1,10 @@
 """What `lem land explainer` says while the landing prepares (`explainer_round.py`,
-`explainer_end.py`): the builder of the proposal's page and picture with the commands that write
-its end, and after a builder's repair of a conflict the old page it starts from with the parts it
-makes again (`explainer_repaired.py`), the end that blocks when no builder can make the page, the
-page of the tip proposed before that stands for the tip with no builder, and what comes after an
-end on record: the proposal, the builder once more after a first give-up, or the block."""
+`explainer_end.py`): the builder of the proposal's page with the commands that write its end, the
+`--made` of which takes the page's picture, and after a builder's repair of a conflict the old page
+it starts from with the parts it makes again (`explainer_repaired.py`), the end that blocks when no
+builder can make the page, the page of the tip proposed before that stands for the tip with no
+builder, and what comes after an end on record: the proposal, the builder once more after a first
+give-up, or the block."""
 
 from typing import TYPE_CHECKING
 
@@ -72,17 +73,16 @@ def kept_told(said: Owed) -> str:
         f" It starts from the page of {said.kept}, whose Markdown version is {said.kept_page}, "
         f"as {REPAIRED} says: it makes again only {remake}; it copies each other "
         'part word for word, but never its "Check your read"; it writes "The repair" on '
-        f"{conflict}{beyond} from `{said.range_diff}` and `{said.base_log}`; and it "
-        "takes a new picture."
+        f"{conflict}{beyond} from `{said.range_diff}` and `{said.base_log}`."
     )
 
 
 def round_builder(said: Owed) -> Next:
-    """The builder that makes the page and the picture of the proposal of the tip, with the
-    commands that write its end."""
+    """The builder that makes the page of the proposal of the tip, with the commands that write
+    its end; the `--made` of which takes the page's picture."""
     made = (
         f"{pinned_of(said)} --made --page {quoted(said.draft)} "
-        f"--markdown {quoted(said.markdown)} --picture {quoted(said.picture)}"
+        f"--markdown {quoted(said.markdown)}"
     )
     missing = f'{pinned_of(said)} --missing "WHY"'
     last = said.since
@@ -90,7 +90,6 @@ def round_builder(said: Owed) -> Next:
     paths = (
         said.draft,
         said.markdown,
-        said.picture,
         said.review,
         said.criteria,
         said.report,
@@ -111,12 +110,13 @@ def round_builder(said: Owed) -> Next:
             f"({review_of(said)}), the criteria, the report, the notes and the lines Lem "
             f"gives the page ({said.lines}), whose verdict, checks line and decisions "
             "taken for the owner both drafts hold word for word; it writes the "
-            f"page to {said.draft}, its Markdown version to {said.markdown} and its picture "
-            f"to {said.picture} only.{kept_told(said)}{early_told(said)}{since_told} When it "
-            f"replies that they are there, run {made}, which keeps the page whole at "
-            f"{said.page} with its picture beside it; when it gives up or ends with no page, "
-            f"run {missing} with its reason: the first give-up leaves the page due, and the "
-            "second holds the task blocked with that reason"
+            f"page to {said.draft} and its Markdown version to {said.markdown} only, and "
+            f"takes no picture.{kept_told(said)}{early_told(said)}{since_told} When it "
+            f"replies that they are there, run {made}, which takes the page's picture and "
+            f"keeps the page whole at {said.page} with its picture beside it; when it gives up "
+            f"or ends with no page, run {missing} with its reason. A picture that --made "
+            "cannot take is a give-up too, which Lem writes: the first give-up leaves the "
+            "page due, and the second holds the task blocked with that reason"
         ),
     )
 
@@ -176,8 +176,8 @@ def after(slug: str, page: Page, record: Record) -> Next:
         act="run",
         command=f"lem land explainer {slug}",
         why=(
-            f"the builder gave the page up ({page.why}): start the builder once more; a "
-            "second give-up for this tip and round holds the task blocked"
+            f"the page or its picture could not be made ({page.why}): start the builder "
+            "once more; a second give-up for this tip and round holds the task blocked"
         ),
     )
 
