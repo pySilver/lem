@@ -2,6 +2,8 @@
 
 careful: yes, because it changes who may merge in the owner's name and record his decisions (topics 2, 7 and 9: a merge or a decision that is his, taken without him) and adds a hook that refuses acts of a builder or a lead (topic 13), in every task session of every project.
 
+> **Changed by the owner on 2026-12-18**: a pull request and a merge commit show only his quoted words, where he gave them and when, and his whole message stays in Lem's record on his own machine (`docs/plans/2026-12-18-public-proof-quote-only.md`). Criteria 2, 4 and 5 say what holds now; tasks 2 and 3 and the plan talk tell the build before that word.
+
 ## Acceptance criteria
 
 Size: full, because it changes the merge, the owner's decisions and his approval of the criteria, and adds a hook to the plugin.
@@ -13,14 +15,14 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    4. The pull request stays open, no approval of his is kept, and the merge waits for him as before.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_refused.py::test_criterion_1_his_merge_with_no_proof_of_his_word_merges_nothing` in `tests/unit/landing/test_owner_word_refused.py` `tests/unit/landing/owner_word.py`
    - test: `.venv/bin/python -I -B tests --level model tests/model/test_merge.py::test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word` in `tests/model/test_merge.py`
-2. One whole sentence that the owner typed in the session proves a merge in his name, and the merged pull request shows his whole message.
+2. One whole sentence that the owner typed in the session proves a merge in his name, and the merged pull request and the merge commit show only that sentence, where he gave it and when; his whole message stays in Lem's record on his own machine.
    1. The pull request of gift-note-in-export was proposed at 10:00.
-   2. At 10:20 the owner types "ok, merge it please" in the task's session.
+   2. At 10:20 the owner types "I read the diff. ok, merge it please" in the task's session.
    3. The session runs `lem land merge gift-note-in-export --by owner --tip 4f2a91c --typed "ok, merge it please"`.
-   4. Lem merges it; the task's record, the merged pull request's text and the merge commit say that the owner typed "ok, merge it please" at 10:20.
+   4. Lem merges it; the merged pull request's text and the merge commit say that the owner typed "ok, merge it please" at 10:20, and the words "I read the diff" are in neither; the task's record keeps his whole message.
    5. A part of a sentence does not count: `--typed "merge it"` from "ok, merge it please", or from "please don't merge it yet", is refused.
-   6. Lem does not read what a sentence means, so the quote and his whole message show on the pull request, where a wrong quote is plain to see.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
+   6. Lem does not read what a sentence means: the quote shows on the pull request, and his whole message beside it stays in the task's record, where a quote taken against its meaning can be checked.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_merges_and_shows_only_its_quote[in the task's session after the proposal]"` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 3. In a task's session, a merge in the owner's name needs words from a message he typed after the pull request was proposed; a word he gave before it does not count.
    1. The owner opened gift-note-in-export at 9:00 with "merge it when it is green".
    2. The owner typed "yes" at 9:40, to a question about the criteria.
@@ -29,17 +31,17 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    5. Lem refuses both: the why says that no message of his after 10:00 holds those words, and nothing is merged.
    6. The merge waits for his word as in criterion 1, and the question to him says that his earlier word came before the pull request; it costs him one more answer.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_3_words_he_typed_before_the_proposal_do_not_count` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
-4. The owner's reply to Lem's merge question in the task's Inbox thread proves a merge in his name only when it picks Merge, and the merged pull request shows his reply and its time; a reply that picks another option, an agent's message, or a reply in another thread does not.
+4. The owner's reply to Lem's merge question in the task's Inbox thread proves a merge in his name only when it picks Merge, and the merged pull request shows his pick and its time, and no other text of his reply; a reply that picks another option, an agent's message, or a reply in another thread does not.
    1. Lem asked the owner in the thread of gift-note-in-export whether to merge it.
    2. He replied "Merge" from his phone at 10:30, as message msg_01.
    3. The session runs the merge with `--reply msg_01`; Lem merges it, and the pull request says that the owner replied "Merge" at 10:30.
    4. The same command with the id of his reply "Wait", of an agent's message in that thread, or of his reply in the thread of another task, is refused.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_shows` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/plannotator.py` `tests/fakes/owner_turns.py`
-5. In a session that holds no task, which is where the owner gives standing orders, a standing word that he typed there proves each later merge in his name from that session until it ends, and each merge shows that word as a standing word.
+5. In a session that holds no task, which is where the owner gives standing orders, a standing word that he typed there proves each later merge in his name from that session until it ends, and each merge shows only the quoted sentence of that word, marked as a standing word, with its time.
    1. At 22:45 the owner types in the maintaining session "You are in charge now. Monitor the board for merges and approve in my name."
    2. At 23:35 that session runs `lem land merge suite-settings-source --by owner --tip 50040a6 --typed "Monitor the board for merges and approve in my name"`.
-   3. Lem merges it; the record, the merged pull request's text and the merge commit show his whole message of 22:45 as the standing word it merged on.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
+   3. Lem merges it; the merged pull request's text and the merge commit show "Monitor the board for merges and approve in my name." as the standing word it merged on, typed at 22:45, and the sentence "You are in charge now." is in neither; the record keeps his whole message of 22:45.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_merges_and_shows_only_its_quote[his standing word in a session of no task]"` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 6. When the review stops a pull request and asks the owner, his "merge anyway" counts only when he typed it or replied with it after the stop.
    1. The review's stop of gift-note-in-export waits for the owner's answer.
    2. `lem land answer gift-note-in-export --round 3 merge` with no proof, or with words he typed before the stop, is refused, and nothing is merged.
