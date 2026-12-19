@@ -17,7 +17,8 @@ commands list only the programs you still need.
 
 ### Required
 
-- A Mac. Lem and agterm run on macOS.
+- A Mac with Apple silicon. Lem and agterm run on macOS, and Homebrew installs Lem only on
+  Apple silicon.
 - [agterm](https://agterm.com) and the agterm skill from its Help menu.
 - [Claude Code](https://code.claude.com/docs) 2.1.98 or newer for the default setup.
   If you set all jobs to Codex, also the optional brainstorm, you do not need Claude Code.
