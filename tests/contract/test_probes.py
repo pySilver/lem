@@ -12,7 +12,6 @@ command, never the case's own setup.
 import json
 import os
 import select
-import shutil
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -172,11 +171,23 @@ os.write(1, b'R')
 if os.read(0, 1):
     target = sys.argv[1]
     if os.path.isfile(target):
-        os.execl(target, target, '-I', '-B', '-S', '-c',
-                 "import os; os.write(1, b'E'); os.read(0, 1)")
+        os.execl(target, target)
     os.chdir(target)
     os.write(1, b'E')
     os.read(0, 1)
+"""
+
+# The new program: it signals entry, then waits for EOF. Built in place, it runs as itself, where
+# a copy of Python may be a launcher (a framework build starts Python.app by exec) or need files
+# beside it (uv's libpython, the bundle of python.org's Python.app).
+WORKER = b"""
+#include <unistd.h>
+
+int main(void) {
+    char byte;
+    write(1, "E", 1);
+    return read(0, &byte, 1) < 0;
+}
 """
 
 
@@ -187,11 +198,10 @@ def enters_during_removal(
     """Start outside the probes, then enter the second before the first removal returns."""
     target = second
     if entry == "exe":
-        # uv's Python loads libpython relative to its executable on macOS.
-        target = second / "bin" / "worker"
-        target.parent.mkdir()
-        (second / "lib").symlink_to(Path(sys.base_prefix) / "lib")
-        shutil.copy(sys.executable, target)
+        target = second / "worker"
+        subprocess.run(
+            ["cc", "-x", "c", "-o", str(target), "-"], input=WORKER, check=True
+        )
     command = [sys.executable, "-I", "-B", "-c", CHILD, str(target)]
     remove = probes_gone.by_git
     with subprocess.Popen(
