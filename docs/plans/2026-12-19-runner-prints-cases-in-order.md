@@ -11,11 +11,14 @@ Size: full, because a request someone else wrote goes to a lead; the change is o
    2. In the first run `test_c` finishes first; in the second run `test_a` finishes first.
    3. Both runs print `ok   unit.test_order.test_a`, then `test_b`, then `test_c`.
    4. Lem finds the two outputs the same, so no short review starts and the pull request does not go back to not green.
+   - no test: a fix of a loud bug that reaches no topic: lines in another order changed the digest, so the pull request went not green for one more short review, never green (the ruling "A test only for a break worth catching"); the builder's two runs of 186 cases on four workers gave one digest, in its report
 2. A skipped, failed or unfinished test still prints its own line: a skip with its reason and a failure at its place in the order, and a test that was found with no result as a `no result:` line after the results.
    1. A second run has the same three tests, and `test_b` is skipped with the reason "no network".
    2. Its output says `SKIP unit.test_order.test_b: no network` between the lines of `test_a` and `test_c`, so Lem finds the output changed and starts a short review, and the pull request is not green until that review ends.
    3. When a worker dies on `test_c`, the output says `FAIL unit.test_order.test_c: ...`, and a test found with no result gets its `no result:` line; either one fails the run, and the pull request is not green until the test is repaired.
+   - no test: loud: a lost `FAIL` line leaves the exit status red, and a lost `SKIP` or `no result:` line still changes the counts of the last line (`add_up` fails a run whose counts miss the collected), so the digest changes and a review starts; the builder's runs with a skip and with a dead worker printed each line at its place, in its report
 3. Lem still compares the test output of every project line by line, Lem's own repository too, in the order its test runner printed it: two runs whose lines differ only in order count as changed, and the pull request is not green until one more short review ends, as today.
+   - no test: the change keeps behavior; it changes no line of `src/`, and `checks_red_mask.digest` hashes the lines in the order given
 
 ## How it works
 
