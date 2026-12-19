@@ -136,6 +136,20 @@ def claude_reach(access: Access) -> list[str]:
     ]
 
 
+def claude_settings(access: Access) -> tuple[str, ...]:
+    """The words of `claude_reach(access)` that choose the settings, and so the login, a Claude
+    seat loads: `--restricted` leaves out the user's settings, and a `--settings` with its value
+    takes the place of the one a wrapper of `claude` passes."""
+    words = claude_reach(access)
+    kept: list[str] = []
+    for at, word in enumerate(words):
+        if word == "--restricted":
+            kept.append(word)
+        elif word == "--settings":
+            kept.extend(words[at : at + 2])
+    return tuple(kept)
+
+
 def claude_reader(access: Access) -> list[str]:
     """Give a reader file tools and `--add-dir` for each extra folder. For a shell, bar writes
     there, in `shell` and in both git folders. The sandbox would otherwise let a reader move a

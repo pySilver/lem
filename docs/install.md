@@ -133,3 +133,6 @@ If your tests need a database or a local `.env` file, put the setup commands in
 - **The Inbox thread does not open over the session.** Check `lem doctor` for a warning about
   `urlHost`. If it warns, remove `urlHost` from the Plannotator settings. Run `plannotator inbox restart`.
 - **Plannotator is too old.** Run `plannotator update`.
+- **A row `Claude login of ...` is red.** Your Claude Code login comes from an `apiKeyHelper`.
+  Lem starts that role with flags that do not read the settings file of the helper.
+  Put the gateway settings in the managed settings, or in one settings file with Lem’s sandbox.

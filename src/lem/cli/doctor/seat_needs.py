@@ -69,14 +69,17 @@ CODEX = "codex"
 
 class Needs(msgspec.Struct, frozen=True, kw_only=True):
     """The agent of each job that counts, the jobs whose stand-in can start on this machine,
-    the agents of the experts and the fallback, the jobs whose seat is Lem's default, and the
-    agent of the fallback, None when it is off."""
+    the agents of the experts and the fallback, the jobs whose seat is Lem's default, the
+    agent of the fallback, None when it is off, the agents of the experts alone, and the jobs
+    whose seat the fallback may take, on whatever machine."""
 
     agents: dict[str, str]
     covered: frozenset[str] = frozenset()
     optional: frozenset[str] = frozenset()
     defaults: frozenset[str] = frozenset()
     fallback: str | None = None
+    experts: frozenset[str] = frozenset()
+    stand_ins: frozenset[str] = frozenset()
 
     @property
     def session(self) -> str:
@@ -148,6 +151,13 @@ def needs_of(look: Look, loaded: Loaded) -> Needs:
             job for job in counted if loaded.sources[f"seats.{job}"] == DEFAULT
         ),
         fallback=fallback.agent,
+        experts=frozenset(split(seat).agent for seat in given.experts),
+        stand_ins=frozenset(
+            job
+            for job in counted
+            if job != SESSION
+            and seats.standing_in(job, getattr(given, job), fallback) is not None
+        ),
     )
 
 
