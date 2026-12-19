@@ -11,10 +11,10 @@ The `autonomous` label and the notice above the result mean the merge is yours.
 - **Checks**. Check the commit and the latest result. A refusal gives the reason.
   A failure names the command and exit code. Expand the section to read the command’s full last line.
 - **Review rounds**. Lem numbers the rounds across the task, for example “round 2.”
-  An attempt without a reply has no round number. The review of your [repair at the merge](merge.md#repair-it) shows the commit and the merge agent’s fix, or your words.
+  An attempt without a reply has no round number. The review of your [repair at the merge](merge.md#repair-it) shows the commit, your answer, its time and the merge agent’s fix if your answer sent one.
   The results include that round and the latest review. Here is an illustration.
 
-    > Round 3 read the owner’s repair at the merge (commit e4f5a6b12), ‘the map shows two copies of the legend’: no must-fix.
+    > Round 3 read the owner’s repair at the merge (commit e4f5a6b12; the owner replied “Repair” in the Inbox at 2026-12-14 10:40 UTC): no must-fix.
 
 - **Repairs**. Each **Repair** has a line with where and when you chose it.
   At the merge, the line gives the agent’s fix, your answer or a request for more detail.

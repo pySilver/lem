@@ -55,7 +55,8 @@ This includes sessions that started before Lem recorded marks.
 A task’s session still belongs to that task after Lem deletes its records at
 [`state.keep_days`](settings.md#state). Your words there apply only to that task.
 
-The merged pull request shows your words and the time.
+The merged pull request and its commit show only the sentence or option that you gave, and the time.
+Lem keeps all of your message only in the task record on your computer.
 
 ## Repair it
 
