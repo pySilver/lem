@@ -129,7 +129,17 @@ def kept(checkout: Path, found: tuple[Path, Path], slug: str) -> Generator[None]
 @contextmanager
 def ready(workspace: places.Workspace, slug: str) -> Generator[tuple[Path, Path]]:
     """Hold the task's check lock, remove what a dead run left, and give the two worktrees'
-    places, the branch's first, which `kept` removes after the run."""
+    places, the branch's first, which `kept` removes after the run, before the lock goes."""
+    with locked(workspace, slug) as found, kept(workspace.checkout, found, slug):
+        yield found
+
+
+@contextmanager
+def locked(workspace: places.Workspace, slug: str) -> Generator[tuple[Path, Path]]:
+    """Hold the task's check lock, remove what a dead run left, and give the two worktrees'
+    places, the branch's first: a run holds it over its tests, the removal of its worktrees
+    (`kept`), its files, its record and their prune, so that no other run of the task
+    removes or writes any of them meanwhile."""
     parent = where.worktree(workspace, slug).parent
     found = (parent / f"{slug}.red-tip", parent / f"{slug}.red-base")
     with locks.tried(places.task_folder(workspace.state, slug) / LOCK) as stream:
@@ -144,8 +154,7 @@ def ready(workspace: places.Workspace, slug: str) -> Generator[tuple[Path, Path]
             raise errors.Refusal(
                 CODE, JOIN.join(stuck), f"lem criteria red {slug} runs it again"
             )
-        with kept(workspace.checkout, found, slug):
-            yield found
+        yield found
 
 
 @contextmanager

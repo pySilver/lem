@@ -42,7 +42,7 @@ GRACE = 3.0
 SERIAL_GRACE = 7.0
 SHELL = "/bin/sh"
 BRANCH = checks_red_words.BRANCH
-BASE = "base"
+BASE = checks_red_words.BASE
 CODE = "criteria"
 # The tests and the setup runs of a run.
 type Tests = tuple[RedTest, ...]
@@ -191,6 +191,23 @@ class Side(msgspec.Struct, frozen=True, kw_only=True):
         """The end of what each test printed on this side, in their order."""
         return tuple(end for _, end in self.ran)
 
+    def outputs(self, kept: tuple[Path, ...]) -> tuple[Path, ...]:
+        """For each test, the file that keeps all it printed when it failed on this side,
+        else its entry of `kept`, the stem it is named beside."""
+        return tuple(
+            stem if end.kept is None else Path(end.kept.name)
+            for end, stem in zip(self.ends, kept, strict=True)
+        )
+
+    def keep(self) -> None:
+        """Write the file of each test that failed on this side with all it printed, as its
+        refusal names it, unless that file is there (`checks_red_words.End.written`)."""
+        failed = (end.kept for end in self.ends if end.kept is not None)
+        for whole in failed:
+            kept = Path(whole.name)
+            if not kept.exists():
+                whole.make(kept)
+
     def heard(self, tests: Tests) -> Tests:
         """Each test with the file that keeps the end of what it printed on this side."""
         return tuple(
@@ -218,20 +235,24 @@ class Heard(msgspec.Struct, frozen=True, kw_only=True):
     setups: Setups
     ends: Ends
 
-    def write(self, folder: Path) -> None:
-        """Write each end into its file of the task's `folder`, in the place of an earlier
-        run's: once the run ended and its worktrees were removed, just before its record
-        (`checks_criteria.red`)."""
+    def written(self, folder: Path) -> Generator[Path]:
+        """Write each end into its file of the task's `folder`, never over a file that is
+        there, once the run ended and its worktrees were removed, before its record
+        (`checks_criteria.red`); give each file made new as soon as it is."""
         for end in self.ends:
-            end.write(folder)
+            yield from end.written(folder)
+
+    def write(self, folder: Path) -> tuple[Path, ...]:
+        """Write each end (`written`), and give the files made new."""
+        return tuple(self.written(folder))
 
 
 class Run(msgspec.Struct, frozen=True, kw_only=True):
     """What one run needs: the main checkout, the task's folder, its five inputs, each test as
     its outcome will name it, the criteria without one, their digest, the files laid over the
-    base, the files the branch changed, for each test the file that keeps what it printed
-    when it fails on the branch (`checks_red_words.kept_files`), and the moment the run's limit
-    ends (`time.monotonic`, `placed`), None for no limit."""
+    base, the files the branch changed, for each test the file beside which it keeps what it
+    printed when it fails on the branch (`checks_red_words.kept_files`), and the moment the
+    run's limit ends (`time.monotonic`, `placed`), None for no limit."""
 
     checkout: Path
     folder: Path
@@ -283,21 +304,17 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
     ) -> tuple[int, checks_red_words.End]:
         """Run the test at `index` on one side of the run's `places`, and give its exit and the
         end of what it printed, in memory, named by the test's place among its criterion's
-        tests (`checks_red_words.place_of`) and, on the branch, by the digest of all it printed
-        there, masked with both places. What it printed on the branch is kept whole in its
-        file at once when it fails there, since its refusal names that file."""
+        tests (`checks_red_words.place_of`) and by a digest: on the branch of all it printed
+        there, masked with both places, on the base of the end's bytes. When it fails on the
+        branch, all it printed there is kept in memory too, for the file its refusal names."""
         test = self.tests[index]
         place = checks_red_words.place_of(self.tests, index)
         with checks_red_words.printed() as output:
             code = self.test(test.command, where_of(side, places), output)
             if side != BRANCH:
-                ended = checks_red_words.tail(test, place, side)
-                return code, checks_red_words.End.of(ended, output)
-            if code:
-                checks_red_words.whole(self.kept[index], output)
-            return code, checks_red_words.End.branch(
-                test, place, output, places, passed=not code
-            )
+                return code, checks_red_words.End.base(test, place, output)
+            kept = self.kept[index] if code else None
+            return code, checks_red_words.End.branch(test, place, output, places, kept)
 
     def setup(self, side: str, place: Path, setups: list[SetupRun]) -> None:
         """Run each command of `checks.setup` in a fresh worktree; one that fails is refused, as
@@ -347,7 +364,7 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
             red.heard(green.heard(self.tests)),
             green.codes,
             red.codes,
-            self.kept,
+            green.outputs(self.kept),
             strict=True,
         )
         return Heard(

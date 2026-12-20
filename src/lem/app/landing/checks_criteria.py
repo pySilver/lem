@@ -13,6 +13,7 @@ with its status kept, before the refusal goes on (`waits_for.stepped`):
 the builder's `lem criteria red`, the polish pass and the landing's checks all run it here.
 """
 
+from contextlib import ExitStack
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -167,13 +168,17 @@ def with_red(record: Record, *, made: Red, ran: Record, now: Moment) -> Record:
 def tested(
     workspace: places.Workspace,
     run: checks_red_run.Run,
+    both: tuple[Path, Path],
     slug: str,
     gate: checks_gate.Gate | None,
 ) -> checks_red_run.Heard:
-    """Run the tests of `run` on both sides under the task's check lock and, with `gate`, in a
-    place of the test runs and within the time limit of a test run (`checks_red_run.placed`)."""
+    """Run the tests of `run` on both sides in the worktrees `both`, removed after them
+    however they end, and, with `gate`, in a place of the test runs and within the time limit
+    of a test run (`checks_red_run.placed`); the caller holds the task's check lock."""
+    if not run.tests:
+        return checks_red_run.Heard(tests=(), setups=(), ends=())
     with (
-        checks_red_places.ready(workspace, slug) as both,
+        checks_red_places.kept(workspace.checkout, both, slug),
         checks_red_run.placed(gate) as ends,
     ):
         return msgspec.structs.replace(run, ends=ends).outcomes(both)
@@ -185,31 +190,47 @@ def red(
     now: Moment,
     gate: checks_gate.Gate | None = None,
 ) -> Red:
-    """Run the criteria check under the task's check lock, which first removes what a dead run
-    left, and write it on the task's record. A run with no test makes no worktree and takes no
-    place; only the gate of `lem criteria red` gives one with tests a place and a time limit
-    (`checks_red_run.placed`). What each test printed is written after the worktrees go, just
-    before the record, so a stopped run writes none."""
+    """Run the criteria check and write it on the task's record, all under the task's check
+    lock, which first removes what a dead run left: the tests, the removal of their worktrees,
+    then `recorded`. A run with no test makes no worktree and takes no place; only the gate of
+    `lem criteria red` gives one with tests a place and a time limit (`checks_red_run.placed`).
+    A stopped run writes no file."""
     slug = record.task.slug
     run = prepared(workspace, record)
-    if run.tests:
+    with checks_red_places.locked(workspace, slug) as both:
         try:
-            heard = tested(workspace, run, slug, gate)
+            heard = tested(workspace, run, both, slug, gate)
         except checks_red_run.GitFailed as failure:
             raise held(workspace, slug, failure) from None
-        heard.write(run.folder)
         made = run.red(now, heard.tests, heard.setups)
-    else:
-        with checks_red_places.ready(workspace, slug):
-            made = run.red(now, (), ())
-    tasks.applied(
-        workspace.state,
-        slug,
-        lambda before: with_red(before, made=made, ran=record, now=clock.now()),
-    )
-    if run.tests:
-        checks_red_words.pruned(run.folder, made.tests)
+        recorded(workspace, record, heard, made)
     return made
+
+
+def recorded(
+    workspace: places.Workspace,
+    record: Record,
+    heard: checks_red_run.Heard,
+    made: Red,
+) -> None:
+    """Write the files of `heard`, then `made` on the task's record as a pure change, then
+    prune the files of `red/` it does not name. When a write or the record fails, a refusal
+    (`record-form`, `newer-release`, `contract-moved`) too, each file this run made new goes,
+    and no other, so the output on record stays the recorded run's."""
+    slug = record.task.slug
+    folder = places.task_folder(workspace.state, slug)
+    new: list[Path] = []
+    with ExitStack() as undo:
+        undo.callback(checks_red_words.undone, new)
+        # `extend` appends each file as it is made: a write that fails leaves those before it.
+        new.extend(heard.written(folder))
+        tasks.applied(
+            workspace.state,
+            slug,
+            lambda before: with_red(before, made=made, ran=record, now=clock.now()),
+        )
+        undo.pop_all()
+    checks_red_words.pruned(folder, made.tests)
 
 
 def held(
@@ -243,6 +264,7 @@ def again(
     run = again_run(workspace, record, tests, reference)
     with checks_red_places.ready(workspace, record.task.slug) as both:
         side = run.side(checks_red_run.BRANCH, both, [])
+        side.keep()
     return tuple(
         RedTest(
             criterion=test.criterion,
