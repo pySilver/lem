@@ -12,8 +12,8 @@ if TYPE_CHECKING:
 FIRST_WORDS = 8
 # A moment's text to its minute.
 MINUTE = 16
-# The quotation marks a shell takes away or reads as a command: straight and curly double and
-# single quotes, guillemets and backticks.
+# The quotation marks a loose lookup leaves out: straight double and single quotes and backticks,
+# which a shell takes away or reads as a command, and curly quotes and guillemets beside them.
 QUOTES = str.maketrans("", "", "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u2039\u203a")
 
 
