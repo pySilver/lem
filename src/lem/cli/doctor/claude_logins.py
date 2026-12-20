@@ -6,9 +6,10 @@ role with may leave that file out (`claude_roles`). When the plain `claude auth 
 says it is logged in, the check asks the status again, once for each distinct set of a role's
 flags in use, and keeps only its exit, `loggedIn` and `apiKeySource`, the last as one of the
 labels Claude Code prints. A lost login (exit 1, loggedIn false) fails a required role; a login
-from another source is a row apart; any other answer proves neither. A plain status that is not
-logged in asks nothing more, and one that does not read is one row that proves nothing. Lem
-copies no value of the owner's settings into a seat's: a helper is any command.
+from another source is a row apart; any other answer, or a `loggedIn` that is no bool, proves
+neither. A plain status that is not logged in asks nothing more, and one that does not read is
+one row that proves nothing. Lem copies no value of the owner's settings into a seat's: a helper
+is any command.
 """
 
 from typing import TYPE_CHECKING
@@ -93,12 +94,12 @@ def label_of(source: object) -> str:
 
 def read(code: int, said: object) -> Status:
     """The status of an answer that decoded: logged in at exit 0 with loggedIn true, lost at
-    exit 1 with loggedIn false, not known for any other pair."""
+    exit 1 with loggedIn false, not known for any other pair or a loggedIn that is no bool."""
     fields = said if isinstance(said, dict) else {}
     given = fields.get("loggedIn")
     logged_in = None
-    if (code, given) in {(0, True), (1, False)}:
-        logged_in = given is True
+    if isinstance(given, bool) and code == int(not given):
+        logged_in = given
     return Status(
         code=code, logged_in=logged_in, source=label_of(fields.get("apiKeySource"))
     )

@@ -32,25 +32,29 @@ OPENAI = "openai"
 CONFIG = "config.toml"
 
 
-def provider_of(path: Path) -> str:
+def provider_of(path: Path) -> str | None:
     """The model provider a configuration file of Codex names, at its top or in its active
-    profile; OpenAI's when it names none, or does not read."""
+    profile; OpenAI's when it names none, or does not read; None when the profile's name or the
+    provider is no string, which proves no provider."""
     try:
         config = tomllib.loads(path.read_text(encoding="utf-8"))
     except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
         return OPENAI
+    name = config.get("profile")
+    if name is not None and not isinstance(name, str):
+        return None
     profiles = config.get("profiles")
-    profile = (
-        profiles.get(config.get("profile")) if isinstance(profiles, dict) else None
-    )
+    profile = profiles.get(name) if name and isinstance(profiles, dict) else None
     named = profile.get("model_provider") if isinstance(profile, dict) else None
-    named = named or config.get("model_provider")
-    return named if isinstance(named, str) else OPENAI
+    named = config.get("model_provider") if named is None else named
+    if named is None:
+        return OPENAI
+    return named if isinstance(named, str) else None
 
 
 def own_provider(look: Look) -> bool:
     """Whether the user's or this folder's configuration of Codex names a model provider other
-    than OpenAI's."""
+    than OpenAI's, or holds one that is no name."""
     files = (codex_home(look) / CONFIG, look.folder / ".codex" / CONFIG)
     return any(provider_of(path) != OPENAI for path in files)
 
