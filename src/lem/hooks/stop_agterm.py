@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 # The asynchronous rechecks and the limit of one agtermctl call, in seconds, from main.
 RECHECKS = (0.5, 1.5, 3, 6)
 CALL_LIMIT = 2
-# The mark of a session whose page waits for the owner.
+# The mark of a session whose page or line waits for the owner.
 ASKING = "blocked"
 # The marks the other Stop hooks set, which a line's mark replaces, and the mark of the owner's
 # visit, which ends the line's rechecks.
