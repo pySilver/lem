@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from lem.hooks import agterm_process, page_mark, stop_line
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
     from pathlib import Path
 
 # The asynchronous rechecks and the limit of one agtermctl call, in seconds, from main.
@@ -93,11 +93,17 @@ def restore_open(environ: Mapping[str, str], session: str) -> None:
         recheck_line(terminal, owner)
 
 
-def recheck(terminal: Terminal, marker: Path) -> None:
-    """Restore the mark while the page's process runs, and stop at its end."""
+def paced() -> Iterator[float]:
+    """Wait until each offset of `RECHECKS` from the first step, then yield it."""
     started = monotonic()
     for offset in RECHECKS:
         sleep(max(0, started + offset - monotonic()))
+        yield offset
+
+
+def recheck(terminal: Terminal, marker: Path) -> None:
+    """Restore the mark while the page's process runs, and stop at its end."""
+    for _ in paced():
         if not page_mark.running(marker):
             return
         if terminal.status() != ASKING:
@@ -107,9 +113,7 @@ def recheck(terminal: Terminal, marker: Path) -> None:
 def recheck_line(terminal: Terminal, owner: stop_line.Owner) -> None:
     """Restore the mark over `active` or `completed` while the line waits; stop at its end and
     at an `idle` mark."""
-    started = monotonic()
-    for offset in RECHECKS:
-        sleep(max(0, started + offset - monotonic()))
+    for _ in paced():
         if not owner.waits():
             return
         status = terminal.status()
