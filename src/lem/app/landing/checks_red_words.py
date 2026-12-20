@@ -177,13 +177,10 @@ def failed_of(kept: Path, output: IO[bytes]) -> End:
     return End(name=str(beside), words=words)
 
 
-def tail(test: RedTest, place: int, side: str, digest: str | None = None) -> TaskPath:
+def tail(test: RedTest, place: int, side: str, digest: str) -> TaskPath:
     """The name in the task's folder of the file that keeps the end of what `test` printed on
     `side`, by its criterion, its `place` among that criterion's tests and the start of the
-    `digest` of the end's own bytes:
-    `red/criterion-2.1-branch-0123456789ab.log`; with none, `red/criterion-2.1-branch.log`."""
-    if digest is None:
-        return named(test, place, side)
+    `digest` of the end's own bytes: `red/criterion-2.1-branch-0123456789ab.log`."""
     short = digest[:SHORT]
     return named(test, place, f"{side}-{short}")
 
