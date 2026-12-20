@@ -28,7 +28,7 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    and expected result. If a test on the base already detects it, keep that command and
    the break in `TASK_DIR/breaks/`. Add a test only for a silent break of a topic or of
    compatibility, or the one journey of a main path. A topic takes the task off this track.
-   A change that keeps behavior gets `- no test: the change keeps behavior; the suite holds it`.
+   A rename or refactor follows the same rule. Name what stays the same and how you checked it.
    Give the reason for every other `- no test:` line, including what makes a loud error visible.
    Delete an investigator's test that serves no criterion in its own commit (rule 10).
 

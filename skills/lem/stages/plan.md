@@ -55,10 +55,9 @@ met his order: go on.
    - `## Acceptance criteria`, in the form `lem criteria show --help` shows.
      First run `lem criteria approved SLUG`. When the owner approved criteria at his interview,
      they are your criteria: copy the section word for word, numbered the same, and add only the
-     test lines under each, at the end of the build. A criterion whose change keeps behavior (a
-     rename, a version bump, a refactor) gets no test by that rule 2: its line is
-     `- no test: the change keeps behavior; the suite holds it`, and the checks before the pull
-     request run the whole suite, which proves it. Its builder, as every builder, runs only the
+     test lines under each, at the end of the build. For a refactor, name the behavior to keep.
+     Apply rule 2 to the change. A break of the new code needs that code first, so mark that
+     check "tests after". Its builder, as every builder, runs only the
      tests of the files it changes and of their direct callers. You may break a criterion's text
      into other lines; you may not change a word of it. The plan follows the task's
      `directions.md` too, when the task directory has one. When its line `The approved mockup:`

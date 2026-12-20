@@ -98,28 +98,27 @@ tracker `claude-code/tracker.md`. Codex loads no `.claude/rules/`: before you ch
 
 ## spawn-builder
 
-Every worker starts with `lem seat run`, with `run-in-background`:
+Start each worker with `run-in-background`:
 
 ```bash
 lem seat run SLUG ROLE --brief FILE --report REPORT
 ```
 
-`ROLE` is `builder`, `tester` or `writer`, `investigator` (a builder in the task's worktree,
-which `stages/investigate.md` makes before it starts), or `scout` (a builder that reads, in the
-main checkout, before the task has a worktree). Write the brief in the task directory; `REPORT`
-is the report file the stage names. Lem puts the role's standing rules before the brief
-(`agents/lem-ROLE.md`, or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's
-default) and starts the seat `lem seat show SLUG ROLE` prints, both the builder's for a scout or
-investigator:
+For a tester with a probe in its brief, add `--probe NAME`.
 
-- a Codex worker runs `codex exec` in the task's worktree with a write profile on the command
-  line: the worktree, its own git folders and the task directory. It commits there by itself.
-- a Claude worker runs `claude -p` in the worktree with the developer's `CLAUDE.md`, skills,
+`ROLE` is `builder`, `tester`, `writer`, `investigator` (in the worktree `stages/investigate.md`
+makes) or `scout` (reads the main checkout before that). Write the brief in the task directory.
+Use the stage's report path. Lem starts the seat from `lem seat show SLUG ROLE`. It puts
+`agents/lem-ROLE.md` before the brief, or the project's `.claude/agents/lem-ROLE.md` on
+Lem's default seat. Scouts and investigators use the builder's rules and seat.
+
+- `codex exec` writes in the task's worktree, its git folders, the task directory and the
+  tester's named probe. It commits in the task's worktree.
+- `claude -p` runs in the worktree with the developer's `CLAUDE.md`, skills,
   plugins and hooks.
 
-The command prints the worker's last text as its reply, and writes the reply into `REPORT` unless
-the worker wrote it in its run. Check the worker's commit in the task's worktree. Give a worker
-only its own step.
+Lem prints the last reply and writes it to `REPORT` unless the worker did. Check its commit
+in the task's worktree. Give each worker only its step.
 
 **The landing's review agent** is no worker of `lem seat run`. It runs the review tool, and a
 worker cannot: its write profile turns the network off, and its `codex exec` turns plugins off. It

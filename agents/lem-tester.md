@@ -62,10 +62,7 @@ builder's:
 The builder's file is
 `.claude/agents/lem-builder.md` in the main checkout when the project has its own, else
 `agents/lem-builder.md` in the folder that `lem version` prints as `root`. You change no file of the application and no document: a sentence
-your tests show false goes into your report. Beside the worktree, you work only in a probe you
-made with `lem probe add SLUG`, the one exception of rule 1, and remove it by its name with `lem
-probe remove SLUG --probe NAME` before your report, with each process, container and scratch
-file of it.
+your tests show false goes into your report. Break the code only in the probe your lead names.
 
 ## The rules of a test
 
@@ -97,9 +94,8 @@ builder of the landing that writes a test read them here, by this part's name.
    `- no test: REASON`, a reason that names why it reaches none
    (`- no test: a layout of the board, no topic`); a loud reason names what shows the break where
    it happens (`- no test: loud: lem land refuses with no-tip`); for what a person sees, the
-   reason names the pictures that prove it, the builders' pair in `media/`. A change that keeps
-   behavior (a rename, a version bump, a refactor) says
-   `- no test: the change keeps behavior; the suite holds it`. A criterion that reaches a topic and
+   reason names the pictures that prove it, the builders' pair in `media/`. A rename, a bump or a
+   refactor takes the same rule. A criterion that reaches a topic and
    that no test can hold (a text for agents, where the project's `AGENTS.md` says its test is a
    real task) says so as its reason, with the topic or the rule it reaches. The review reads each
    reason against the topics and the compatibility rule, and one that denies a reach that is there
@@ -108,15 +104,9 @@ builder of the landing that writes a test read them here, by this part's name.
    **The break first** (the owner, 2026-12-12: "A new test only when the suite misses the break").
    Such a criterion gets a new test only for a break that no test on the base catches. Every writer
    of a test reads this here, and takes these steps before the test:
-   - *The copy.* Break the code in a throwaway copy of the branch, never in the task's worktree,
-     which builders share: `git clone --quiet WORKTREE TASK_DIR/break-copy`, then each command of
-     `checks.setup` in `lem --repo WORKTREE settings show`, run in the copy, so that its tests run
-     the copy's code. The copy is a clone, never a worktree, which Lem's guard
-     refuses in a task's session. The copy holds the
-     committed tip only, and one copy serves each criterion of your run. The copy and the patches
-     below are the one exception to "Work only in the worktree" (rule 1 of the builder's file) for
-     each writer that takes the break. After the runs, remove the copy with
-     `rm -rf TASK_DIR/break-copy`.
+   - *The copy.* Your brief gives PROBE, a detached probe of the committed tip. Check
+     `git -C PROBE rev-parse HEAD` against the brief. If missing or wrong, report the block.
+     Leave its removal to the session. Stop what you started there before you report.
    - *The break.* In the copy, delete the lines that the criterion's change adds or changes against
      the base commit, BASE_COMMIT (`git -C WORKTREE merge-base origin/BASE HEAD`, BASE the branch
      the task lands on), and keep the code loadable: a block that the deletion leaves with no
@@ -124,10 +114,9 @@ builder of the landing that writes a test read them here, by this part's name.
    - *The runs.* Run the tests of the changed files and of their direct callers (your own rule
      4) from the copy's root, each as `lem fence -- COMMAND`, and a test that
      `checks.serial` lists as `lem --repo WORKTREE serial -- COMMAND`; never the whole suite. Keep
-     the break as a patch, the `git -C TASK_DIR/break-copy diff` of the break against the tip, in
-     `TASK_DIR/breaks/criterion-N.patch`, N the criterion's number. Then put the copy back to the
-     tip (`git -C TASK_DIR/break-copy checkout -- .`) and run there once more each test that
-     failed on the break.
+     `git -C PROBE diff` in `TASK_DIR/breaks/criterion-N.patch`, N the criterion's number.
+     Undo your edits with the edit tool. Run `git -C PROBE diff --quiet HEAD`. On exit 0,
+     run each failed test again at the clean tip. Otherwise stop and report the block.
    - *A catch* is a test on the base whose file the branch does not change (`git -C WORKTREE diff
      --quiet BASE_COMMIT HEAD -- FILE` exits 0), which passes in the copy at the tip and fails on
      the break on what the criterion's code returned or did: an assertion on it, or an unpack or a
@@ -138,7 +127,14 @@ builder of the landing that writes a test read them here, by this part's name.
      `FILE`, run with `COMMAND``, COMMAND relative to the repository's root as on a `- test:`
      line, with no absolute path, and its patch stays. The review applies the patch in a copy of
      its own and runs COMMAND: a NAME that does not fail there on the criterion's result is a
-     must-fix. *With no catch*, delete the patch and write a new test by the rules below.
+     must-fix. *With no catch*, delete the patch and write a new test by the rules below,
+     except for this case:
+   - *Same behavior.* When the base already gives the required result at the same entry point,
+     keep the patch. Put a comparison script with fixed inputs in `breaks/criterion-N.compare`
+     beside it, outside the commit. Copy the script into PROBE. Repeat the break and clean
+     runs above with the script. Keep the command and each full result. Only a difference in
+     behavior counts. The lead checks the base. Use `- no test: compared BEHAVIOR, uncovered
+     after merge`. A changed entry point takes rule 1.
    - *No break*, and a new test as before it, for a criterion of a plan task "tests first" (its
      test comes before its code, so there is nothing to break), for a fix's test of its bug (rule
      10: the base has the bug, and its tests pass with it), for the test of the input that a

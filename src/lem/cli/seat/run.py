@@ -27,6 +27,7 @@ from lem.adapters.seat_command import Access
 from lem.app.sessions import here, seating, seats
 from lem.cli import place
 from lem.cli.words import choice
+from lem.hooks import probe
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.store import places
@@ -64,6 +65,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     role: Role
     brief: str
     report: str | None = None
+    probe: str | None = None
 
 
 def seat_role(role: Role) -> seating.Role:
@@ -142,11 +144,26 @@ def shape_of(role: Role) -> Shape:
     return "worker" if role in WORKERS else "reader"
 
 
+def probe_of(call: Call, tree: Path) -> str | None:
+    """Only a tester may take one probe of its task, prepared by the lead."""
+    if call.probe is None:
+        return None
+    folder = probe.detached(str(tree), call.probe)
+    if call.role != "tester" or folder is None:
+        raise Refusal(
+            "seat-probe",
+            f"only the tester can use a detached probe of {call.slug}",
+            f"give the tester the name from lem probe add {call.slug}",
+        )
+    return folder
+
+
 def access_of(call: Call, tree: Path, task: Path) -> Access:
     """A worker's reach in the task's worktree, with the folders of its branch's ref made. A
     reader's read of the main checkout and of Lem's root (`read_of`); for a merge agent, a shell
     in the worktree too, which it reads and does not write, nor the worktree's git folders nor
     the folders it reads."""
+    folder = probe_of(call, tree)
     shape = shape_of(call.role)
     if shape == "shell":
         return Access(
@@ -157,7 +174,8 @@ def access_of(call: Call, tree: Path, task: Path) -> Access:
     if shape == "reader":
         return Access(read=read_of(task))
     reach = seat_profile.reach_of(tree, task, os.environ)
-    return Access(reach=seat_profile.prepared(reach))
+    worker = msgspec.structs.replace(reach, probe=folder)
+    return Access(reach=seat_profile.prepared(worker))
 
 
 def read_of(task: Path) -> tuple[str, str]:
@@ -235,6 +253,7 @@ COMMAND = click.Command(
         click.Argument(["role"], type=choice(Role)),
         click.Option(["--brief"], required=True),
         click.Option(["--report"]),
+        click.Option(["--probe"], help="Let the tester edit this task's named probe."),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(

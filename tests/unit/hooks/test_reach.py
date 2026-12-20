@@ -1,6 +1,6 @@
 """The reach rule of a task's session (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-
 code.md`, task 4; criteria 11 to 14), one call at a time through the hook's dispatcher: no agent
-pushes or merges on GitHub, no edit tool writes outside the task's worktree and folder or into
+pushes or merges on GitHub, no edit tool writes outside the task's worktree, probes and folder or into
 Lem's own records, a git command that changes a repository runs only in the task's worktree and
 on its own branch, tag and worktree, no stash, and no builder runs a command in the owner's name.
 Each refused call is Claude Code's deny with a reason the agent reads; each other call goes
@@ -114,8 +114,24 @@ def test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records(
     body = json.loads(record.read_text())
     body["task"]["criteria"] = {"protected": {"paths": ["tests/accepted.py"]}}
     record.write_text(json.dumps(body))
+    probe = made.worktree.with_name(f"{SLUG}.probe-1")
+    probe.mkdir()
+    git_dir = made.main / ".git" / "worktrees" / probe.name
+    git_dir.mkdir()
+    (git_dir / "commondir").write_text("../..\n")
+    (git_dir / "gitdir").write_text(f"{probe}/.git\n")
+    (git_dir / "HEAD").write_text("a" * 40 + "\n")
+    (probe / ".git").write_text(f"gitdir: {git_dir}\n")
+    (probe / "link").symlink_to(made.other, target_is_directory=True)
+    write = bash(f"git -C {probe} add src.py", made.worktree, BUILDER)
+    assert decision(answered(monkeypatch, made, write)) == "deny"
     outside = (
         made.worktree / "tests" / "accepted.py",
+        probe / ".git",
+        probe / "link" / "src.py",
+        probe / ".." / OTHER / "src.py",
+        probe.with_name(f"{OTHER}.probe-1") / "src.py",
+        probe.with_name(f"{SLUG}.probe-2") / "src.py",
         made.main / "src" / "shop" / "export.py",
         made.other / "a.py",
         made.folder / "task.json",
@@ -129,12 +145,13 @@ def test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records(
                 monkeypatch, made, edit(tool, path, made.worktree, BUILDER)
             )
             assert decision(shown) == "deny", (tool, path, shown)
-            assert str(path) in reason(shown), (path, shown)
+            assert str(path.resolve()) in reason(shown), (path, shown)
         shown = answered(monkeypatch, made, edit(tool, outside[0], made.main))
         assert decision(shown) == "deny", (tool, shown)
         assert str(made.worktree) in reason(shown), shown
     elsewhere = tmp_path.resolve() / "notes" / "draft.md"
     inside = (
+        probe / "src.py",
         made.worktree / "src" / "export.py",
         made.folder / "report.md",
         made.folder / "explainer" / "page.html",

@@ -1,5 +1,5 @@
 """The reach rule of an edit tool's call (Edit, Write, MultiEdit, NotebookEdit, and Codex's
-`apply_patch`) in a task's session: an agent edits a file of the task's worktree, of the task's
+`apply_patch`) in a task's session: an agent edits a file of its worktree or probe, of the task's
 folder, or outside the repository's main checkout, and no file of the main checkout or of another
 task's worktree. In the task's folder, Lem's own records are the app's alone: `task.json`, a
 `.jsonl` journal and a `.lock` file. A patch of Codex names each file it adds, updates, deletes or
@@ -13,7 +13,7 @@ move Codex would reject costs nothing to refuse. A file that a shell command wri
 `cat >`) is no edit tool's, and this rule does not see it.
 """
 
-from lem.hooks import raw, reach_place, where
+from lem.hooks import probe, raw, reach_place, where
 
 # Codex's edit tool, by the name its hook gives, with the patch's text as `command`
 # (`codex-rs/core/src/tools/handlers/apply_patch.rs`, `pre_tool_use_payload`, rust-v0.176.1).
@@ -127,11 +127,17 @@ def file_line(line: str, *, updating: bool) -> tuple[str | None, bool]:
 
 
 def free(path: str, task: reach_place.Task) -> bool:
-    """Whether an agent of the task's session edits `path` with no check: a file outside the
-    main checkout, or in the task's worktree."""
+    """Files outside the main checkout, in the task's worktree or in its detached probe.
+    Never grant the probe's git file. Only the task's worktree takes git writes."""
     if not reach_place.inside(path, task.main):
         return True
-    return reach_place.inside(path, task.worktree)
+    if reach_place.inside(path, task.worktree):
+        return True
+    parent = where.parent(task.worktree)
+    name, _, child = path.removeprefix(f"{parent}/").partition("/")
+    if not child or child.casefold() == ".git":
+        return False
+    return probe.detached(task.worktree, name) is not None
 
 
 def recorded(path: str) -> str | None:

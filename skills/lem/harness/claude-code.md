@@ -100,18 +100,22 @@ directory and run, with `run-in-background`:
 lem seat run SLUG ROLE --brief FILE --report REPORT
 ```
 
+For a tester with a probe in its brief, add `--probe NAME`. The tester can also edit
+that probe. The lead removes it.
+
 `ROLE` is `builder`, `tester`, `writer`, `investigator` (in the task's worktree) or `scout` (it
 reads in the main checkout, before the task has a worktree), and `REPORT` the report file the
 stage names. Lem starts the seat's agent, model and effort with the role's standing rules before
-the brief: a Codex worker writes only in the task's worktree, its git folders and the task
-directory, and commits there by itself; a Claude worker keeps the developer's `CLAUDE.md`,
+the brief: a Codex worker writes in the task's worktree, its git folders, the task
+directory and the tester's named probe. It commits in the task's worktree.
+A Claude worker keeps the developer's `CLAUDE.md`,
 skills, plugins and hooks. It prints the agent's last text as the reply, and writes the reply
 into `REPORT` unless the agent wrote that file in its run. A persona of a lead's read of its
 criteria stays on the `Agent` tool (`lem-panel`). So does the landing's review agent of `stages/land.md`, which is no
 worker of a seat: it starts as above, with `lem-builder` (else `lem:lem-builder`), whatever `lem
 seat show SLUG builder` prints, because it runs the review tool, which a worker of `lem seat run`
 cannot: a Codex worker has no network and no plugins, and a Claude worker's shell runs in a
-sandbox that writes only the worktree, its git folder and the task directory.
+sandbox that writes the worktree, its git folder, the task directory and any named tester probe.
 
 **A worker's seat that failed.** When `lem seat run` exits 1 with `seat-run` and its `why`
 holds an error of `claude-code/second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`,

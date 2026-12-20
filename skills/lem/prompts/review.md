@@ -330,6 +330,16 @@ verdict and replay too; only step 7's proof is yours:
    an observation no evidence here can settle (the view needs a login this machine lacks) is
    named on that line as one.
 
+   A refactor alone proves nothing about coverage. For `- no test: compared BEHAVIOR,
+   uncovered after merge`, verify the base already has that behavior and no base test
+   caught the break. Read the script and fixed inputs in `breaks/criterion-N.compare`
+   beside the patch. Copy that script into the copy below. Run it from that root on the
+   merge base, TIP and TIP with the patch. Use the same setup and test gate for each.
+   Restore TIP before the next check. Compare the full result of the same entry point
+   for each input. The first two runs must agree. The break must change a result.
+   No skip, missing name, setup or import error proves a difference. Missing evidence
+   or a false comparison is a must-fix. Give the command and results in `review-N.md`.
+
    A line `- no test: caught by NAME in `FILE`, run with `COMMAND`` says that NAME, a test on the
    base, fails when the criterion's code is broken, by rule 2 of "The rules of a test" in the
    tester's file; the break is kept as `breaks/criterion-N.patch` in the task directory, N the

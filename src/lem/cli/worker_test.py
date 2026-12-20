@@ -14,6 +14,7 @@ import click
 
 from lem.adapters import seat_profile, test_sandbox
 from lem.app.tasks import probes_gone
+from lem.hooks import probe
 from lem.kernel.errors import Refusal
 from lem.store import places
 
@@ -31,12 +32,10 @@ def test_root(workspace: places.Workspace, slug: str) -> Path:
     """Only the task's own tree, a probe of it or the tester's break copy."""
     task = places.task_folder(workspace.state, slug)
     root = places.top_of(Path.cwd())
-    parent = probes_gone.folder(workspace)
-    if root == task / "break-copy":
+    tree = probes_gone.folder(workspace) / slug
+    if root in {tree, task / "break-copy"}:
         return root
-    if root.parent == parent and (
-        root.name == slug or probes_gone.number(slug, root.name) is not None
-    ):
+    if probe.detached(str(tree), root.name) == str(root):
         return root
     raise Refusal(
         "worker-folder",
