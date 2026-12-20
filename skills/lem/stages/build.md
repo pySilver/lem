@@ -30,11 +30,10 @@ when it is the one journey of a main path; a bug's fix, only when its bug was si
 a topic or that rule; and each other one's line is `- no test: REASON` (rule 2 of "The rules of a
 test"); and such a criterion gets a new test only
 for a break that no test on the base catches: in run 2 (run 1 has no code to break), the tester
-breaks its code first in a throwaway copy of the branch's commit, `TASK_DIR/break-copy`, removed
-after its runs, and a test on the base that fails on the break makes its line
+breaks the code first in a probe of the branch's commit. A test on the base that fails on
+the break makes its line
 `- no test: caught by NAME in `FILE`, run with `COMMAND``, with the break kept in
-`TASK_DIR/breaks/`. The brief names that command and the copy's path, with `TASK_DIR` written out,
-and copies no topic.
+`TASK_DIR/breaks/`. Write out `TASK_DIR` in the brief.
 
 Give every builder, tester and writer these instructions in its brief, the repair run too, even
 when the project supplies the agent's rules:
@@ -111,12 +110,11 @@ into Settled alone. A draft marked `Unfinished` is no result: take the missing r
      what a person sees or builds a flow, `SKILL_DIR/prompts/writing.md` for the picture and the
      chart its report carries;
    - the tests it runs: those of the files it changes and of their direct callers, and never the
-     whole suite, also not for a change that keeps behavior. The whole suite runs one time, in the
-     checks before the pull request (`stages/land.md`, step 4), and it is the proof for such a
-     change. The owner: "what worked for us is to run only subset of tests during plan execution,
+     whole suite, also not for a change that keeps behavior. The owner: "what worked for us
+     is to run only subset of tests during plan execution,
      not the whole suite that takes ages. whole test suite run at the very late stage"
      (2026-11-17);
-   - a second copy of the repository only through `lem probe add SLUG`, `SLUG` written out, and
+   - a second copy you make only through `lem probe add SLUG`, `SLUG` written out, and
      removed by its name with `lem probe remove SLUG --probe NAME` before the report, with each
      process, container and scratch file of it;
    - when the settings' `checks.serial` names commands (`lem settings show`), those commands, and
@@ -142,6 +140,16 @@ into Settled alone. A draft marked `Unfinished` is no result: take the missing r
    - The tester's run 2, when a code task is "tests after" or a builder's report names a `disputed
      test`. Its brief adds `run 2, tests after`, those tasks and their criteria, each builder's
      report by path, and its report file, `reports/tests-after.md`. Its span is run 1's.
+     For a break under rule 2, take the committed tip of the task's worktree and run
+     `lem probe add SLUG --at TIP` before the tester starts. Lem runs the project's setup
+     there. Give the tester the returned `name`, `path` and `commit` as its probe. Use one
+     probe for the run. Remove it with `lem probe remove SLUG --probe NAME` when the tester
+     returns, fails or stops. On a setup refusal remove the probe the refusal names.
+     Follow the session's probe rule on a refusal of removal.
+     For each `compared` line, read the comparison script and its inputs. Copy that script
+     into a probe at the merge base. Run it with the same inputs and test gate. Remove the
+     probe by name too. Report the full results.
+     The base and tip must agree on every input. A difference goes back to the builder.
    - The writer, when the plan has a documentation task. Its brief adds each builder's report by
      path, and its report file, that task's `reports/NN-<task>.md`. Its span is run 1's, with
      `--job "the docs"`. When the documentation task is the plan's only task, the writer starts at
@@ -230,8 +238,7 @@ relative to the repository's root, never a path inside the worktree.
 - **the criteria**: each criterion of the plan with the tests that hold it. Before the report, write
   under each criterion in the plan its tests, as the tester's reports give each line (`- test:
   ...`, or `- no test: REASON` for a criterion that rule 2 of "The rules of a test" gives no
-  test, and `- no test: the change keeps behavior; the suite holds it` for a rename, a bump or a
-  refactor). A criterion that no tester's report names (a plan whose only task is the
+  test). A criterion that no tester's report names (a plan whose only task is the
   documentation task starts no tester) gets its line from you by the same rule, and that line is
   always `- no test: REASON`. For a fix's test, log `lem decisions log SLUG --by lead --what "the
   fix's test" --chose "a silent break of TOPIC" --why "WHAT SHOWED NO ERROR"` (or of the

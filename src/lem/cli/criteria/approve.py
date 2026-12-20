@@ -81,7 +81,9 @@ def heard(folder: Path, call: Call, approving: approve.Asked) -> approve.Asked:
     that no longer waits writes nothing and takes no proof: its receipt is printed again."""
     if owner_asked.receipt_only(folder, call.slug, call.question):
         return approving
-    found = owner_asked.criteria_of(folder, call.slug, approves=True)
+    found = owner_asked.criteria_of(
+        folder, call.slug, approves=True, on_page=on_page(call)
+    )
     page = found.paged(None) if on_page(call) else None
     hear = owner_word.hear(folder, (call.typed, call.reply), found.put, page)
     hear(found.act)

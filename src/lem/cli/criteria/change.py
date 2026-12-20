@@ -73,6 +73,11 @@ def heard(folder: Path, call: Call, words: str, bound: Plannotator) -> typed.Not
     page`, the note `words` as a sentence of a note he wrote on Lem's page; else the note
     `words` as a sentence he typed."""
     task = where.acting_of(folder, call.slug).read().task
+    if call.source == PAGE and call.reply is None:
+        found = owner_asked.criteria(task, approves=False, on_page=True)
+        page = found.paged(words)
+        owner_word.hear(folder, (None, None), found.put, page)(found.act)
+        return typed.Note(quote=words)
     found = owner_asked.criteria(task, approves=False)
     if call.reply is not None:
         reply, _, thread = word_reply.read(
@@ -85,10 +90,6 @@ def heard(folder: Path, call: Call, words: str, bound: Plannotator) -> typed.Not
                 task, owner_asked.newest(task), thread, call.reply
             ),
         )
-    if call.source == PAGE:
-        page = found.paged(words)
-        owner_word.hear(folder, (None, None), found.put, page)(found.act)
-        return typed.Note(quote=words)
     return typed_note(folder, found, words)
 
 

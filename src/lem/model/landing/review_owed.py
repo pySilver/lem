@@ -1,63 +1,56 @@
-"""Whether an open pull request's green waits for the short read of changed output on its own
-commits, so that nothing shows it green meanwhile: the line Lem writes into its text, the
-board's panel and the wait of its merge.
+"""What the review of a green proposal covered, from the record alone.
 
-The landing asks the one rule of when the read is due, with the world (`owed`:
-`review.changed`). The board reads no git, and so no world: it asks the record alone (`seen`,
-and `shows_green` for a view that says green or not green), as `record_step.py` reads the rows
-of `phases`. Two silent reads end the reads (`review.renewal`), never the not green. A green
-proposal stands in for a review that left its tip nothing else open, and the review the
-proposal stood on for the one the read binds. A clean rebase, whose run is on another tip, and a
-failed run are no part of it.
+A failed run cuts off earlier verdicts even when a later pass prints the same output.
+Two unanswered attempts end the wait for a read, but cannot restore green. Until the
+next proposal the board uses the answer the current proposal saw.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_proof, review
+from lem.model.landing import review, review_cover
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.records.landing.propose import Proposed
-    from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
-# The reason that takes the place of the green, on the board and in the pull request's text.
-REASON = "one read of new test output is due"
+REASON = "the review does not cover the latest test run"
+STOPPED = "two review attempts got no answer. Check the merge review before you merge."
 
 
 def owed(record: Record, world: World) -> bool:
-    """Whether the green proposal of the tip of `world` owes the short read of what a run on
-    that tip printed (`review.changed`), also after two silent reads."""
+    """Whether the landing must remove green from the text of this tip's pull request."""
     proposed = green_of(record)
     if proposed is None or proposed.tip != world.tip:
         return False
-    return review.changed(record, world) is not None
+    return review.later_run(record, world) is not None
 
 
 def seen(record: Record) -> bool:
-    """Whether the record alone shows the read owed: the run on record is on the tip of the
-    green proposal, and no verdict of the newest answered review at or before that proposal
-    binds what a test of it printed (`green_proof.unbound`), also after two silent reads."""
-    proposed, red = green_of(record), record.task.criteria.red
-    if proposed is None or red is None or red.inputs.tip != proposed.tip:
+    """Whether the proposal's own test run has lost the proof its green stood on."""
+    proposed = green_of(record)
+    if proposed is None:
         return False
-    stood = stood_on(record.landing or Landing(), proposed)
-    return stood is not None and green_proof.unbound(red, stood)
+    last = review.answered(record.landing or Landing(), proposed)
+    return (
+        last is not None and review.unread_run(record, proposed.tip, last) is not None
+    )
+
+
+def reason(record: Record) -> str:
+    """What to do when a later run lacks a verdict, even after the last attempt."""
+    if review_cover.later_held(record.landing or Landing()):
+        return STOPPED
+    if not review.renewal(record):
+        return "wait for Lem to update the pull request with the review"
+    return f"{REASON}. Wait for Lem to review it."
 
 
 def shows_green(record: Record) -> bool:
     """Whether the board shows the proposal on record green: it said green, and its own
     commits owe no read (`seen`)."""
     return green_of(record) is not None and not seen(record)
-
-
-def stood_on(landing: Landing, proposed: Proposed) -> Reviewed | None:
-    """The newest answered review at or before the proposal `proposed`: the review its green
-    stood on, also after a short read that a round made since; None with none."""
-    answered = (one for one in landing.reviews if one.answered)
-    stood = [one for one in answered if one.at <= proposed.at]
-    return stood[-1] if stood else None
 
 
 def green_of(record: Record) -> Proposed | None:

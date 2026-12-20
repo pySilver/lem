@@ -14,7 +14,7 @@ from msgspec.structs import replace
 
 from fakes.repo import RealRepo, run_git
 from lem.app.criteria import approve, persona
-from lem.app.tasks import building, split, worktree
+from lem.app.tasks import building, listing, split, worktree
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
@@ -165,6 +165,9 @@ def test_a_flat_approval_split_by_the_lead_makes_two_parts_with_his_approval(
 ) -> None:
     where = feature(tmp_path)
     before = read(where, FEATURE).task.criteria.approvals
+    handoff = places.task_folder(where.state, FEATURE) / "handoff.md"
+    limit = "- Review limits: codex-only with full coverage."
+    handoff.write_text(f"## Constraints\n{limit}\n\n## Next step\nSplit the feature.")
     done = split.split(where.checkout, FEATURE, grouped_file(where))
     assert [(one.slug, one.status, one.after) for one in done.parts] == [
         ("search-box", "shaping", ()),
@@ -181,6 +184,19 @@ def test_a_flat_approval_split_by_the_lead_makes_two_parts_with_his_approval(
         [copy] = kept.approvals
         assert (copy.by, copy.at) == ("owner", his.at)
         assert [one.text for one in copy.criteria] == texts
+        current = listing.shown(where.checkout, slug).feature_constraints
+        assert current and current.text == limit
+
+    # The feature can change its limits after the part opened or while it waits.
+    handoff.write_text("## Constraints\nnone\n")
+    current = listing.shown(where.checkout, "search-box").feature_constraints
+    assert current and current.text == "none"
+    handoff.write_text(f"## Settled\n~~~\n## Constraints\n{limit}\n~~~\n")
+    older = listing.shown(where.checkout, "saved-filters").feature_constraints
+    assert older and older.unavailable
+    handoff.unlink()
+    absent = listing.shown(where.checkout, "saved-filters").feature_constraints
+    assert absent and absent.unavailable and absent != older
 
 
 # Criterion 7: a word changed is refused, and names its criterion

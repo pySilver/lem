@@ -20,7 +20,7 @@ from lem.app.criteria import where
 from lem.app.owner.word import Act
 from lem.app.owner.word_page import Paged
 from lem.kernel.errors import Refusal
-from lem.model.asks import criteria_asks, moved_criteria, place
+from lem.model.asks import criteria_asks, made, moved, moved_criteria, place
 from lem.model.criteria import answered
 from lem.ports.plannotator_messages import Put
 from lem.records.ask_steps import Page, PageWords
@@ -69,7 +69,7 @@ def answered_page(ask: Ask) -> Page | None:
     (`Page.said`); None when no page did."""
     kept = [
         page
-        for page in ask.pages
+        for page in reversed(ask.pages)
         if page.said is not None and page.ended_at is not None
     ]
     return max(kept, key=lambda one: one.ended_at or one.opened, default=None)
@@ -85,9 +85,10 @@ def put_of(ask: Ask, question: Question | None) -> Put | None:
     return Put(thread_id=receipt.thread_id, message_id=receipt.message_id, key=key)
 
 
-def newest(task: Task) -> Ask:
-    """The newest ask bound to the criteria's wait that stands and that reached the owner;
-    refused when the criteria wait for nothing, or when no such ask reached him."""
+def current(task: Task) -> Ask | None:
+    """A move withdraws the original question even if its replacement has the same
+    timestamp. Keep the answered question too: a retry of the owner's No needs it to
+    give the original answer back."""
     wait = criteria_asks.standing(task)
     reached = [
         ask
@@ -95,16 +96,59 @@ def newest(task: Task) -> Ask:
         if ask.criteria is not None
         and ask.criteria.question == wait
         and moment_of(ask) is not None
+        and any(
+            one.state != "withdrawn"
+            for one in moved_criteria.criteria_view(task, ask).questions
+        )
     ]
-    if not reached:
+    return max(
+        reversed(reached), key=lambda one: moment_of(one) or one.asked, default=None
+    )
+
+
+def newest(task: Task) -> Ask:
+    """The current ask, required to take a word in the owner's name."""
+    ask = current(task)
+    if ask is None:
         raise unasked(task)
-    return max(reached, key=lambda one: one.asked)
+    return ask
 
 
-def criteria(task: Task, *, approves: bool) -> Asked:
+def page_source(task: Task, ask: Ask) -> Ask:
+    """A move can follow a correction before the session records it. Use the
+    original page and its time only for the exact question and text it carried."""
+    if not ask.moved_from or ask.criteria is None:
+        return ask
+    sources = set(map(moved.ask_of, ask.moved_from))
+    return next(
+        (
+            one
+            for one in reversed(task.asks)
+            if one.id in sources and one.criteria == ask.criteria
+        ),
+        ask,
+    )
+
+
+def correction(task: Task, ask: Ask) -> Page | None:
+    """The pending page note on this question, even when it moved after the note."""
+    if ask.criteria is None or not made.waiting(ask):
+        return None
+    page = answered_page(page_source(task, ask))
+    if page is None or page.said is None or not page.said.notes:
+        return None
+    latest = current(task)
+    if latest is None or latest.id != ask.id:
+        return None
+    return page if made.waiting(moved_criteria.criteria_view(task, latest)) else None
+
+
+def criteria(task: Task, *, approves: bool, on_page: bool = False) -> Asked:
     """His yes (`approves`) or his No to the criteria of `task`, as the newest ask bound to the
     wait that stands put it to him (`newest`)."""
     ask = newest(task)
+    if on_page:
+        ask = page_source(task, ask)
     numbers = moved_criteria.criteria_numbers(task, ask)
     asked_of = next((one for one in ask.questions if one.number in numbers), None)
     said = "yes" if approves else "No"
@@ -124,10 +168,12 @@ def criteria(task: Task, *, approves: bool) -> Asked:
     )
 
 
-def criteria_of(folder: Path, slug: str, *, approves: bool) -> Asked:
+def criteria_of(
+    folder: Path, slug: str, *, approves: bool, on_page: bool = False
+) -> Asked:
     """`criteria` for the task `slug` of the workspace `folder` is in, as its record is now."""
     task = where.acting_of(folder, slug).read().task
-    return criteria(task, approves=approves)
+    return criteria(task, approves=approves, on_page=on_page)
 
 
 def receipt_only(folder: Path, slug: str, question: str | None) -> bool:

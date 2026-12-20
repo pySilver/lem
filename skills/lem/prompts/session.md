@@ -61,7 +61,9 @@ other words after the hand-over are his own work, and this session does it as an
 5. **The questions to the owner**: `lem ask show SLUG` (`ask-owner`). It sends each question of
    his Inbox that a session before you wrote and did not send, and lists each reply of his in the
    task's Inbox thread that no session took yet, the waits that no question carries, and each old
-   note of the release before that holds his words. A line or the criteria of a talk wait in this
+   note of the release before that holds his words. If an ask has `page_answer`, read its notes
+   and pick first. Take them as the criteria page's answer with `--source page`, the ask's
+   `criteria.question` and `criteria.shown`. A line or the criteria of a talk wait in this
    session, and you ask them here again, unless a move took them to his Inbox: then its moved ask
    comes with its line ("While the owner is needed"). A talk's page waits in his Inbox: show its
    thread again with `lem ask page`. Before anything else with a question, take his words

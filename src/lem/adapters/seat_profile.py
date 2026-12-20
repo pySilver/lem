@@ -1,7 +1,7 @@
 """The write profile of a Codex worker that `lem seat run` starts: read on the whole machine;
 write on the task's worktree, its own folder under the common git folder, the common `objects`,
 the branch's own ref with its lock and its reflog, `packed-refs` with its lock, the task's
-folder and the worker's private temporary folder; no network. Pass it by `-c` alone. A
+folder, the tester's named probe and private temporary files. No network. A
 two-worktree probe allowed commits here and refused writes to the main checkout and other
 branch (codex-cli 0.176.0 and git 2.55.0, 2026-12-11).
 
@@ -57,12 +57,18 @@ class Reach(Frozen, frozen=True, kw_only=True):
     common: str
     ref: str
     task: str
+    probe: str | None = None
+
+    def extra(self) -> tuple[str, ...]:
+        """The writable folders beside the worktree that both agents need."""
+        return (self.task, self.probe) if self.probe else (self.task,)
 
     def writable(self) -> tuple[str, ...]:
         """Each path the profile grants a write to."""
         common = Path(self.common)
         under = (common / name.format(ref=self.ref) for name in COMMON)
-        return (self.worktree, self.git_dir, self.task, *map(str, under))
+        folders = (self.worktree, self.git_dir, *self.extra())
+        return (*folders, *map(str, under))
 
 
 def reach_of(tree: Path, task: Path, environ: Mapping[str, str]) -> Reach:

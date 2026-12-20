@@ -215,6 +215,7 @@ last run that passed.
    anything is proposed; a must-fix that third round leaves is the review's stop when it is the
    third in a row, and else goes on as two rounds used do.
 
+   For a part, check `feature_constraints` in `lem task show SLUG` before the read.
    Run `lem land read SLUG --draft` on the fast track and `lem land read SLUG` elsewhere.
    Add `--limited` on the first read when the task limits the review. Lem keeps that limit.
    The draft starts the remote checks. Leave it to Lem to make the proposal ready.

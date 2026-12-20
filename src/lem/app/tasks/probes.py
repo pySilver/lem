@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from lem.adapters.git_cli_shell import Shell, last_words
 from lem.app.tasks import bases, ports, probes_gone, release, where
 from lem.app.tasks.setup import LOG, Commands, Ran, failed, ran_all
+from lem.hooks import probe
 from lem.kernel.errors import Refusal
 from lem.model.landing.invariants import ENDED
 from lem.records.base import Frozen
@@ -102,7 +103,7 @@ def claimed(parent: Path, slug: str) -> Path:
     stands, and the next when another add took that one first."""
     found = probes_gone.standing(parent, slug)
     last = found[-1].name if found else ""
-    highest = probes_gone.number(slug, last) or 0
+    highest = probe.number(slug, last) or 0
     numbers = itertools.count(highest + 1)
     names = (parent / probes_gone.named(slug, at) for at in numbers)
     return next(path for path in names if made(path))

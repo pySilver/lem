@@ -28,14 +28,18 @@ OPEN = "open"
 
 
 def sent_in(thread: Thread, ask: Ask, question: Question) -> ThreadQuestion | None:
-    """The Inbox's record of `question` of `ask` in the ask's message as `thread` holds it,
-    when the owner sent an answer to it; None when he sent none, or the thread no longer holds
-    the message."""
+    """The sent answer that takes priority over typed words. A skip leaves the
+    question open even after the session takes the reply."""
     if ask.receipt is None:
         return None
     shown = {one.id: one for one in thread.messages}
     message = shown.get(ask.receipt.message_id)
-    return None if message is None else inbox_read.sent(message, question)
+    if message is None:
+        return None
+    found = inbox_read.sent(message, question)
+    if found is None or found.answer is None or found.answer.skipped:
+        return None
+    return found
 
 
 def refusal(slug: str, key: str, found: ThreadQuestion) -> Refusal:

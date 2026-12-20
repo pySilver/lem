@@ -120,8 +120,8 @@ def claude(seat: Seat, access: Access) -> list[str]:
 def claude_reach(access: Access) -> list[str]:
     """Give a reader no tool that writes (`claude_reader`). Keep a worker's default tools and
     settings so its skills, hooks and the owner's rules apply. Its sandbox writes the worktree,
-    shared git folder and task folder from `--add-dir` (Claude Code sandboxing docs, read
-    2026-12-11).
+    shared git folder and the extra folders named by `--add-dir` (Claude Code sandboxing
+    docs, read 2026-12-11).
     """
     if access.reach is None:
         return ["--restricted", *CLAUDE_COMMON, *claude_reader(access)]
@@ -131,8 +131,7 @@ def claude_reach(access: Access) -> list[str]:
         "auto",
         "--settings",
         CLAUDE_SANDBOX,
-        "--add-dir",
-        access.reach.task,
+        *(word for folder in access.reach.extra() for word in ("--add-dir", folder)),
         *claude_checkouts.brief_reads(access.reach.common),
     ]
 

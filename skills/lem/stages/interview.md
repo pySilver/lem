@@ -87,6 +87,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    measured. The `Why:` line names what the request sets, or his "plan only", or for "Build" that
    the request sets no design and did not ask for the plan only.
 
+   On `settings-asked`, use the ask Lem names. `lem ask show SLUG` retries its send or
+   lists his reply. Put any new questions on their own.
+
    Log each answer at once, before the next question. Use the same `--reply ID` for the
    group. Give each effective label in lower case as `--chose`, including a choice he kept.
    In the example, "Careful" alone gives "careful", "build" and "interview". Lem checks the

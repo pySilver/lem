@@ -29,6 +29,17 @@ criteria of a complete request (`stages/plan.md`, step 1), or from his words "as
 makes ("The lead's split"). A feature has no fast track: `lem task split` refuses criteria of
 `Size: small`.
 
+## The limits of a part
+
+Before each seat starts, read `feature_constraints` in `lem task show PART`. Its `text`
+gives the feature's current limits, even for a part that opened before they changed. Apply
+those that cover this part. A later word of the owner for the part takes precedence. Keep
+only the part's own limits in its handoff.
+
+On `unavailable`, read the part's directions and record for limits. An older handoff can
+lack Constraints. If Lem could not read the file, report the block and retry the read
+before you use the seat.
+
 ## The ask
 
 `/lem new as a feature: <ask>`, an ask that says "in parts", or any ask that the interview reads

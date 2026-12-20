@@ -46,8 +46,9 @@ For every builder, unless its job above says otherwise:
    Your shell starts in the main checkout: each `git` is `git -C WORKTREE`, and a command of the
    project runs from the worktree. Never touch the checkout the worktree came from, another
    worktree or another branch.
-   The one exception is a probe you made: when your work needs a second copy of the repository,
-   make it with `lem probe add SLUG [--at COMMIT]`, never as a clone or a copy in the task
+   The one exception is a probe. A tester uses the one in its brief and leaves its removal to
+   the lead. When you need another copy, make it with
+   `lem probe add SLUG [--at COMMIT]`, never as a clone or a copy in the task
    directory or in `/tmp`, and keep each output a later step needs in the task directory. Before
    you report, stop each process or container you started in it the way you started it, remove
    each scratch file of it, and remove it by the `name` it printed, `lem probe remove SLUG

@@ -41,6 +41,8 @@ of `stages/land.md`.
   question will come to this thread. Wait for his answer there.
 - *His Repair at the merge call*: his pick of Repair on the merge question in the task's thread, or
   a sentence he types here after the call ("repair it: the map shows two copies of the legend").
+  Take it also after GitHub refused this tip or while its checks hold his merge. A call
+  with no answer from GitHub needs its result first.
   Run `lem land repair SLUG --tip TIP --reply ID`, or `--typed "SENTENCE"` with one whole sentence
   of his message, TIP the proposed tip that `lem land next SLUG` names. His typed word counts
   only in this task's session. When his question showed the merge agent's fix, his Repair sends

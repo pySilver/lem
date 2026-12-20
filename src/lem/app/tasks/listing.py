@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app import task_reads
-from lem.app.sessions import seats_again
+from lem.app.sessions import handoff, seats_again
 from lem.app.tasks import alone_read, first_line, shown_answer
 from lem.model.asks import place_kept
 from lem.model.task import claim, feature_parts, ticket_owner, tickets
@@ -91,6 +91,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     # The seats whose error waits for the owner's go on, also under another hold of his, which
     # `seats.with_failure` keeps in place of the block: `lem task show` alone.
     seat_blocks: tuple[str, ...] = ()
+    # A part reads the feature's current limits on show. A split can predate a change.
+    feature_constraints: handoff.Constraints | None = None
     # Printed null too: the session compares the folder of a note on the attached copy of
     # `criteria.md` with it (`shown_answer.asked`).
     criteria_question: str | None
@@ -192,6 +194,10 @@ def shown(folder: Path, slug: str) -> Row:
     where = places.workspace(folder)
     record = tasks.read(where.state, slug)
     line = first_line.said(where, record, named=True)
+    feature = record.task.part_of
+    limits = None
+    if feature:
+        limits = handoff.constraints(places.task_folder(where.state, feature), feature)
     return replace(
         row(
             record,
@@ -200,6 +206,7 @@ def shown(folder: Path, slug: str) -> Row:
             place_kept.held_at(record.task),
         ),
         first_line=line,
+        feature_constraints=limits,
         state_line=state_line(record),
         seat_blocks=tuple(sorted(seats_again.waiting_seats(record))),
         shape=record.task.shape,

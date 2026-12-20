@@ -32,6 +32,10 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask, CriteriaWait, Source
 
 SAID_NO = "no"
+BEFORE_YES = (
+    "Tell the owner once that his page note came first. "
+    "Explain how it affects his later Yes in the Inbox. "
+)
 READ = (
     "the owner {said}; read the owner's notes on this question across the session, pages "
     "and Inbox before deciding what changes. Say in the thread how you read each note: "
@@ -181,7 +185,14 @@ def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaToo
     )
 
 
-def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took:
+def took(
+    where: Where,
+    ask: Ask,
+    read: criteria_read.Read,
+    came: Source,
+    *,
+    before_yes: bool = False,
+) -> Took:
     """Take his answer `read` to the criteria's ask, which came from `came`, with each Inbox
     reply that carries a note of his."""
     pick, notes, approved = read
@@ -191,6 +202,8 @@ def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took
         approved=approved,
     )
     said = acted(where, ask, answer, came)
+    if before_yes:
+        said = replace(said, say=BEFORE_YES + said.say)
     return Took(
         task=where.slug,
         notes=notes,

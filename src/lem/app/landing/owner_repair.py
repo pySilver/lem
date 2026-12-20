@@ -21,7 +21,7 @@ from lem.app.landing.mergeread import REVIEW
 from lem.app.owner import word
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
-from lem.model.landing import counted_read, merge, mergeread
+from lem.model.landing import counted_read, merge, merge_evidence, mergeread
 from lem.model.landing import owner_repair as rules
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -108,20 +108,40 @@ def review_of(context: Context) -> str | None:
     return str(context.folder / (read.review or REVIEW))
 
 
-def his_merge(context: Context, due: Due) -> bool:
-    """Whether his repair is taken beside the due step `due`: while his repair of the
-    proposed tip waits for his words, `due` is its wait; with no repair of it that runs, his
-    merge of the proposed tip is his (`merge.lined`), and `due` is that merge or the wait
-    behind the front of the merge line.
-    """
+def current(context: Context, landing: Landing) -> bool:
+    """A refusal can outlive a push or a change of target. Check the proposal again.
+    A call with no answer needs reconciliation before a builder can start."""
     record, world = context.record, context.world
-    found = rules.running(record.landing or Landing())
+    proposed, pull = landing.proposed, world.pull
+    if landing.intent or not proposed or not pull:
+        return False
+    if pull.behind or pull.merge_status in {"BEHIND", "DIRTY"}:
+        return False
+    return not (
+        merge_evidence.changed_tip(record, proposed, world.tip)
+        or merge_evidence.forge_side(record, world, proposed)
+    )
+
+
+def his_merge(context: Context, due: Due) -> bool:
+    """A refusal can give the owner the merge even when the reader said merge.
+    A wait for GitHub or another task keeps the merge with whoever had it."""
+    record, world = context.record, context.world
+    landing = record.landing or Landing()
+    found = rules.running(landing)
     if found is not None:
         return found.what is None and due == rules.session_step(record)
+    if not current(context, landing):
+        return False
+    if due.step == merge.STEP:
+        return due.by == merge.OWNER
     lined = merge.lined(record, world)
     if lined.step != merge.STEP or lined.by != merge.OWNER:
         return False
-    return due in {lined, merge.front_wait(record, world)}
+    return (
+        due == merge.front_wait(record, world)
+        or merge_evidence.checks_wait(world, due) is not None
+    )
 
 
 def repaired(context: Context, *, tip: str, proofs: Proofs) -> Repaired:

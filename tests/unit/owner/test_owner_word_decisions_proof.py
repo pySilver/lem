@@ -345,6 +345,35 @@ def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision
     assert answer is not None
     assert answer.words == "Yes"
 
+    # A reply outside the group can hold both labels. A restart cannot
+    # use the second one to log the opposite setting on the same reply.
+    separate = shaped(tmp_path / "separate", monkeypatch)
+    text = FIRST.replace(KEEP, "Not careful")
+    receipt = inbox_asked(separate, SLUG, text)
+    launched(separate)
+    picks = ThreadAnswer(selected=("Careful", "Not careful"))
+    both = separate.inbox.owner_answers(
+        receipt.thread_id, {f"{receipt.message_id}/q-1": picks}, "Both"
+    )
+    args = (
+        "decisions",
+        "log",
+        SLUG,
+        "--by",
+        "owner",
+        "--what",
+        SETTINGS[0],
+        "--reply",
+        both,
+        "--why",
+        "his reply",
+        "--chose",
+    )
+    assert separate.run(capsys, *args, "Careful")["ok"]
+    conflict = separate.run(capsys, *args, "Not careful")
+    assert conflict["refusal"]["code"] == "owner-word-ambiguous"
+    assert len(separate.record().task.decisions) == 1
+
 
 def first_answer(
     made: Shaped,
@@ -402,6 +431,10 @@ def first_answer(
         decision = made.record().task.decisions[-1]
         assert isinstance(decision, Taken) and decision.proof is not None
         assert decision.proof.quote == (change if change in selected else selected[0])
+        before = made.record()
+        retry = made.run(capsys, *log, "--what", what, "--chose", chose.upper())
+        assert retry["ok"] and made.record() == before, retry
+        assert retry["result"]["id"] == decision.id
     task = made.record().task
     careful = marked or "careful" in map(str.lower, expected)
     assert bool(task.owner_careful) == careful

@@ -17,12 +17,9 @@ import pytest
 from fakes.command import lem
 from fakes.repo import RealRepo, git_env, run_git
 from lem.adapters import seat_profile
+from lem.cli.seat import run as seat_cli
+from lem.kernel.errors import Refusal
 from lem.store import places
-
-needs_codex = pytest.mark.skipif(
-    shutil.which("codex") is None,
-    reason="no codex on PATH: npm install -g @openai/codex",
-)
 
 
 def repository(tmp_path: Path) -> tuple[RealRepo, Path, Path, seat_profile.Reach]:
@@ -68,11 +65,42 @@ def sandboxed(reach: seat_profile.Reach, cwd: Path, *argv: str) -> int:
     return ran.returncode
 
 
-@needs_codex
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param("one.probe-1", id="own"),
+        pytest.param("two.probe-1", id="other-task"),
+        pytest.param("one.probe-2", id="symlink"),
+        pytest.param("one.probe-3", id="plain-folder"),
+        pytest.param("one.probe-4", id="on-branch"),
+        pytest.param("one.probe-1/../two", id="parent"),
+    ],
+)
 def test_a_codex_worker_commits_in_its_worktree_and_writes_nothing_of_the_checkout(
     tmp_path: Path,
+    name: str,
 ) -> None:
     repo, tree, other, reach = repository(tmp_path)
+    probe = tree.parent / "one.probe-1"
+    run_git(tree, "worktree", "add", "--detach", str(probe))
+    run_git(tree, "worktree", "add", "--detach", str(tree.parent / "two.probe-1"))
+    (tree.parent / "one.probe-2").symlink_to(other, target_is_directory=True)
+    (tree.parent / "one.probe-3").mkdir()
+    run_git(tree, "worktree", "add", "-b", "third", str(tree.parent / "one.probe-4"))
+    call = seat_cli.Call(slug="one", role="tester", brief="test", probe=name)
+    if name != probe.name:
+        with pytest.raises(Refusal, match="probe"):
+            seat_cli.access_of(call, tree, Path(reach.task))
+        return
+    access = seat_cli.access_of(call, tree, Path(reach.task))
+    assert access.reach
+    if not shutil.which("codex"):
+        pytest.skip("this case uses the Codex sandbox")
+    assert sandboxed(access.reach, tree, "touch", str(probe / "src.py")) == 0
+    assert sandboxed(access.reach, tree, "git", "-C", str(probe), "add", "src.py") != 0
+    for folder in (repo.checkout, other, tree.parent / "two.probe-1"):
+        assert sandboxed(access.reach, tree, "touch", str(folder / "src.py")) != 0
+    assert sandboxed(reach, tree, "touch", str(probe / "src.py")) != 0
     (tree / "README.md").write_text("changed\n")
     assert sandboxed(reach, tree, "git", "commit", "-q", "-am", "worker") == 0
     assert run_git(tree, "log", "-1", "--format=%s", "feat/one") == "worker"

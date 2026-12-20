@@ -16,7 +16,6 @@ the other session's.
 """
 
 import os
-import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -24,6 +23,7 @@ from lem.adapters.git_cli_shell import Shell, last_words
 from lem.app.sessions import guarded
 from lem.app.tasks import probes_looked
 from lem.app.tasks.where import WORKTREES
+from lem.hooks.probe import number
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 from lem.store import places
@@ -63,13 +63,6 @@ class Stays(Frozen, frozen=True, kw_only=True):
 def named(slug: str, at: int) -> str:
     """The name of the probe number `at` of `slug`."""
     return f"{slug}.probe-{at}"
-
-
-def number(slug: str, name: str) -> int | None:
-    """The N of a probe's name `SLUG.probe-N`, N from 1; None for a name that is no probe of
-    `slug`."""
-    found = re.fullmatch(rf"{re.escape(slug)}\.probe-([1-9][0-9]*)", name)
-    return None if found is None else int(found.group(1))
 
 
 def folder(workspace: places.Workspace) -> Path:

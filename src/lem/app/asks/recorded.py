@@ -17,7 +17,14 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.asks import checked, explained, explainer_checks, placing, stored
+from lem.app.asks import (
+    checked,
+    explained,
+    explainer_checks,
+    placing,
+    setting_group,
+    stored,
+)
 from lem.app.decisions.writing import committed
 from lem.app.tasks import release
 from lem.kernel import clock, locks
@@ -28,6 +35,7 @@ from lem.store import places
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.ports.plannotator_messages import Replies
     from lem.records.asks import Ask
     from lem.records.record import Record
 
@@ -68,7 +76,9 @@ def stored_of(task: tuple[Record, Path], asked: Asked, ask: Ask, text: str) -> s
     return stored.stored(shown, asked.path, folder, ask)
 
 
-def written(state: Path, slug: str, asked: Asked, text: str) -> placing.Placed:
+def written(
+    state: Path, slug: str, asked: Asked, text: str, inbox: Replies
+) -> placing.Placed:
     """The ask on record with its stored file, its digest, its idempotency key and its place,
     before any send. A part of the ask over its words, counted on the text as it is stored, is
     refused before any write; a write that refuses it for its explainer leaves no stored
@@ -77,6 +87,7 @@ def written(state: Path, slug: str, asked: Asked, text: str) -> placing.Placed:
     with locks.held(folder / LOCK):
         record = release.checked(state, slug)
         ask = ask_of(record, asked, text)
+        setting_group.checked(record.task, ask, inbox)
         digest = stored_of((record, folder), asked, ask, text)
         ask = made.bound(ask, digest, replaces=asked.replaces, criteria=None)
         make = partial(
