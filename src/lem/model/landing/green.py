@@ -9,7 +9,8 @@ a review with at least one source left no must-fix; no criterion changed during 
 by the owner's help on a breaker whose Yes or No is on record, and by a change and the change
 back of his No; nothing of the owner's was decided without him by the dialectic, by experts
 that did not settle it by `branch.one_lab` or by no level, and no criteria were approved
-without him; the checks were the main checkout's own; no read of the criteria went unanswered
+without him outside a permitted link correction; the checks were the main checkout's own;
+no read of the criteria went unanswered
 twice; a task on the fast track is not careful.
 """
 
@@ -167,7 +168,10 @@ def found(
     made += green_checks.dropped(record)
     made += changed(record)
     lab = one_lab or green_owner.one_lab(landing.proposed)
-    return made + green_owner.approval(task) + green_owner.decisions(task, lab)
+    approval = green_owner.approval(task)
+    if not careful and green_owner.proven_link(landing, world):
+        approval = ()
+    return made + approval + green_owner.decisions(task, lab)
 
 
 def reasons(

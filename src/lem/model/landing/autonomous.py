@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from lem.model.landing.world import PullSeen
     from lem.records.task import Task
 
+LINK = "Autonomous: Lem verified the case of one link under the project's rule."
 LINE = "Autonomous: it ran without the owner from its start; the merge is the owner's."
 # The line of the owner's merge mark in the pull request: by his word, or, for a task that ran
 # without him from its start, the mark `lem land propose` wrote (`model/task/merge_mark.py`).
@@ -38,7 +39,7 @@ class Label(Frozen, frozen=True, kw_only=True):
 LABEL = Label(
     name="autonomous",
     color="5319e7",
-    description="Lem ran this task without the owner; the owner reviews it before the merge.",
+    description="Lem ran this task without the owner. See the merge rule on the pull request.",
 )
 
 

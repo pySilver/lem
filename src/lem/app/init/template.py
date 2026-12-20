@@ -30,10 +30,8 @@ rulings = "docs/rulings.md"
 [branch]
 # The branch a task starts from and lands on.
 $base
-# Who merges a task's pull request. A fresh merge agent reads each proposed task and writes its
-# review either way. "agent": it merges a green request that it finds right, a careful one too
-# after the project's full review, and calls the owner for every other one. "owner": it never
-# merges, and the owner merges each one after its review.
+# "agent": Lem can merge a green request after an independent review and the checks.
+# "owner": the owner merges every request.
 # Lem pushes each task's branch and opens its pull request on GitHub without asking: these
 # settings are the owner's word for exactly that.
 land = "agent"
@@ -43,6 +41,9 @@ land = "agent"
 # green and says that one lab settled it. "owner": it is not green, and the owner merges it.
 # land = "owner" makes each merge the owner's anyway.
 # one_lab = "agent"
+# Allow an autonomous fast task to correct the case of one link between pages in docs/.
+# The target must be unique. The owner can still reserve the merge.
+# fix_link_case = false
 # What lands: "squash" lands one commit for the whole task, "keep" lands the branch's commits.
 history = "squash"
 # Branches nothing lands on and nothing is pushed to through Lem, whoever asks.

@@ -5,8 +5,9 @@ If the [merge agent](merge.md#the-merge-review) calls you, read its review even 
 
 ## What it says
 
-**Green** means nothing blocks the merge. For **not green**, Lem lists each reason.
-The `autonomous` label and the notice above the result mean the merge is yours.
+**Green** means the change passed Lem’s checks and review. GitHub can still require checks or approvals.
+For **not green**, Lem lists each reason.
+The `autonomous` label means the task ran without you. The first line tells you if the [link rule](merge.md#one-link-correction) applies.
 
 - **Checks**. Check the commit and the latest result. A refusal gives the reason.
   A failure names the command and exit code. Expand the section to read the command’s full last line.

@@ -17,7 +17,9 @@ from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
     from lem.model.decisions.experts import OneLab
+    from lem.model.landing.world import World
     from lem.records.landing.propose import Proposed
+    from lem.records.landing.record import Landing
     from lem.records.task import Task
 
 UNSETTLED = "the lead's pick, which no level of the ladder settled"
@@ -78,3 +80,14 @@ def one_lab(proposed: Proposed | None) -> OneLab:
     or before, which names none."""
     taken = proposed.one_lab if proposed else None
     return taken or "owner"
+
+
+def proven_link(landing: Landing, world: World | None) -> bool:
+    """A view can show saved proof. A live decision needs fresh proof of the same base."""
+    proposal = landing.proposed
+    if world is None:
+        return bool(proposal and proposal.link_case)
+    checked = landing.checked
+    if not world.link_case or not checked:
+        return False
+    return checked.base == world.base and checked.tip == world.tip

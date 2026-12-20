@@ -67,7 +67,7 @@ def authority(
     found = (
         (owner_repair.running(landing) is not None, owner_repair.HELD),
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
-        (merge_careful.runs_without(record), WITHOUT),
+        (merge_careful.runs_without(record, world), WITHOUT),
         (record.task.owner_review is not None, REVIEWS),
         (landing.proposed is None or not_green(record, world), NOT_GREEN),
         (merge_asked.contract_moved(record), MOVED),

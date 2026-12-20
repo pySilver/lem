@@ -79,6 +79,9 @@ def due(record: Record, world: World) -> Due:
     found = lined(record, world)
     if found.step != STEP:
         return found
+    blocked = merge_evidence.pending(world)
+    if blocked:
+        return Due(step="wait", why=f"{blocked.why}. {blocked.fix}")
     return front_wait(record, world) or found
 
 

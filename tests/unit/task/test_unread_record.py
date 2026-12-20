@@ -23,7 +23,7 @@ from lem.records.decisions import Taken
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing
 from lem.records.record import Record
-from lem.store import places, tasks
+from lem.store import forms, places, tasks
 from unit.task.spaces import read, refusal, result, rows, workspace
 
 if TYPE_CHECKING:
@@ -201,7 +201,7 @@ def test_a_file_that_does_not_read_and_a_record_that_reads_are_refused(
 @pytest.mark.parametrize(
     ("schema", "began", "form", "code"),
     [
-        pytest.param(3, BEGAN, None, "record-form", id="form-3"),
+        pytest.param(forms.NEWEST + 1, BEGAN, None, "record-form", id="future-form"),
         pytest.param(0, BEGAN, None, "record-form", id="form-0"),
         pytest.param(1, "9.0.0", None, "newer-release", id="newer-release"),
         pytest.param(2, BEGAN, {"to": 1}, "repair-other", id="form-2-repaired-as-1"),

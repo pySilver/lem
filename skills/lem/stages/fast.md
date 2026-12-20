@@ -64,8 +64,9 @@ builder (`prompts/session.md`, "A queued task").
      record, and never a skip; a criterion they flag is settled as "Without him" of that file says,
      and a pick that changes its text takes the read again. Then `lem criteria approve SLUG --file
      TASK_DIR/criteria.md --alone`, never `--small`, and its builder starts with no wait. `--alone`
-     refuses criteria that the newest read did not read (`not-read`). Its pull request is not
-     green, and its merge is his.
+     refuses criteria that the newest read did not read (`not-read`). The merge is his
+     unless the project permits a link correction and Lem proves it. Use the proposal's
+     actual result. Never infer permission from the size of the change.
 2. **The brief**, `brief.md` in the task directory, with this and nothing more:
 
    ```

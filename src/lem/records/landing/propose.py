@@ -38,6 +38,7 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     base: Sha
     contract: str | None = None
     green: bool
+    link_case: bool = False
     reasons: tuple[str, ...] = ()
     careful: bool = False
     owner_careful: bool = False

@@ -49,14 +49,28 @@ HEADS = ("for-each-ref", "--format=%(objectname) %(refname:lstrip=2)", "refs/hea
 BODIES = ("log", "--reverse", "--format=%x00%H%x00%B")
 
 
+DOCS = ("ls-tree", "-r", "-z")
+END = "--"
+
+
 class Patches(Shell):
     """The commits a rebase leaves out because the base holds their patch, and the commits of a
     tip after an earlier one, each a `git log` of the two sides by their patch; and the message
     of each commit of a range."""
 
+    def doc_modes(self, where: Path, rev: str) -> dict[str, str]:
+        """Every docs path in the tree with its Git mode, even on a case-insensitive disk."""
+        rows = self.output(where, *DOCS, rev, END, "docs")
+        modes: dict[str, str] = {}
+        for row in rows.split(b"\0"):
+            if row:
+                fields, name = row.split(b"\t", 1)
+                modes[os.fsdecode(name)] = fields.split()[0].decode()
+        return modes
+
     def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]:
         span = f"{since}..{until}"
-        return messages_of(self.said(where, *BODIES, span, "--"))
+        return messages_of(self.said(where, *BODIES, span, END))
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
         marks = ("log", "--cherry-mark", "--right-only", "--no-merges", "--reverse")
@@ -68,7 +82,7 @@ class Patches(Shell):
     ) -> tuple[Commit, ...]:
         picked = ("log", "--cherry-pick", "--right-only", "--no-merges", "--reverse")
         span = (f"{earlier}...{tip}", f"^{base}")
-        found = self.output(where, *picked, PLAIN, *span, "--").decode()
+        found = self.output(where, *picked, PLAIN, *span, END).decode()
         return tuple(commit_of(line) for line in found.split("\n") if line)
 
 
@@ -90,7 +104,7 @@ class Changes(Patches):
     def changed_lines(
         self, where: Path, since: str, until: str, path: str
     ) -> tuple[Lines, ...]:
-        named = (*BARE_DIFF, since, until, "--", f":(literal){path}")
+        named = (*BARE_DIFF, since, until, END, f":(literal){path}")
         found = self.output(where, *named).split(b"\n")
         return tuple(hunk_of(match) for match in map(HUNK.match, found) if match)
 

@@ -99,6 +99,10 @@ Lem runs [your checks](settings.md#checks). A criterion gets a new test only if 
 A bug fix follows the same rule. A main path that people use each day gets one end-to-end test.
 If your tests already detect the defect, Lem uses them. Each criterion without a test explains why.
 
+For a small fix, Lem can open a draft pull request after the local checks.
+GitHub can then run its checks while an independent reviewer reads the draft.
+If the review covers the final change and its tests, Lem can use it for the merge.
+
 An agent who did not build the change checks the evidence. The reviewer marks each finding as
 a **must-fix**, a **should** or a **nit**. Only a must-fix blocks the merge. A builder finds the rule it breaks
 and fixes every violation. The next review checks each place.
@@ -111,7 +115,7 @@ For a **should** that [qualifies for a backlog item](pull-request.md#what-lem-sa
 You see the item, the branch commit with the fix or your reason to defer it.
 
 The [pull request](pull-request.md) lists the decisions Lem made for you.
-**Green** means nothing blocks the merge. The review can still have findings.
+**Green** means the change passed Lem’s checks and review. GitHub can still require checks or approvals.
 
 ## A bug or a question
 

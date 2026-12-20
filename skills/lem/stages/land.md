@@ -489,16 +489,11 @@ last run that passed.
      with the merge agent's fix when his question showed one, and one review round of the
      repair, with no question to him about them.
 
-   A first line with no verdict is refused: start the agent once more on the same brief, after the
-   seat check of `ask-merger`, which takes a fresh dispatch when the merger's seat changed. On a
-   moved base, so is a second line with no call on the move, or a call with no sentence of why. On a base
-   that did not move, a second answer of that brief with no verdict is recorded as a read that calls
-   the owner, with no verdict whatever a lower line of it says, and a `why` that names the verdict
-   of that line, if any: "Waits for you" shows "Read the merge review", you start no merge agent
-   again for that tip and base, and its `next` says what follows, as for a read whose verdict is
-   `call`. A merge agent that ends with no answer is written down with `--no-answer` (`ask-merger`)
-   and counts as such an answer: its second end of one brief is recorded the same way, on a base
-   that did not move with a `why` that says its last try ended with no answer.
+   Record a missing answer with `--no-answer` (`ask-merger`). If Lem refuses the evidence,
+   check the seat and try the same brief once more. A change of seat takes a fresh dispatch.
+   With two unusable answers Lem calls the owner, or asks for another round on a moved base.
+   Follow `next`. When GitHub holds a merge, report the reason and wait for the checks
+   or the review. Do not retry a merge to check its status.
 8. **The merge.** One route for every merge: `lem land merge` merges the pull request through
    GitHub, at the commit that was proposed. It takes `--tip`: the board's server gives the commit
    the merge agent's review read, and the owner's merge gives the commit his Inbox question named,

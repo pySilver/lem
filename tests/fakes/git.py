@@ -679,6 +679,15 @@ class ModelGit:
             if any(path == name or path.startswith(f"{name}/") for name in self.ignored)
         }
 
+    def doc_modes(self, where: Path, rev: str) -> dict[str, str]:
+        sha = self.resolve(where, rev)
+        assert sha is not None
+        return {
+            name: "100644"
+            for name in self.objects[sha].tree
+            if name.startswith("docs/")
+        }
+
     def show(self, where: Path, rev: str, path: str) -> bytes | None:
         sha = self.resolve(where, rev)
         return None if sha is None else self.objects[sha].tree.get(path)

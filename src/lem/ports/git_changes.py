@@ -61,6 +61,7 @@ class GitMessages(Protocol):
     read each repair's list of places in them.
     """
 
+    def doc_modes(self, where: Path, rev: str) -> dict[str, str]: ...
     def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]: ...
 
 

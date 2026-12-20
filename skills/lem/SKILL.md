@@ -23,11 +23,8 @@ interview while a scout reads the code around his ask, which ends with the crite
 personas read and agents grill against the code before he does and that he approves, so that they
 are the contract in plain language, each with a test where it could break silently what must never
 go wrong or a compatibility rule, or is the one journey of a main path, else a line of why it
-needs none; a stop; and the merge, which is his only
-when a fresh merge agent, which reads every proposed task, calls him with its review: for a
-request that is not green, for what it found, for a task he said he reviews ("I review this one")
-or an autonomous one (opened with `--auto`, or a night's), or in every task where the settings say
-`branch.land = "owner"`.
+needs none; a stop; and a merge that needs his review. A fresh reader supplies the evidence.
+Lem applies the project's rules and honors his "I review this one" and `branch.land = "owner"`.
 Each question has one place, which the moment decides: the shape, while the task runs with him,
 a line or the criteria in the task's session, until he is away from the Mac, when Lem's board
 server moves them once to the task's thread in his Inbox and nothing moves back, and a page of
@@ -229,8 +226,9 @@ background and a wake-up from the board's server.
   at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an autonomous
   task, and no later word changes the way a task runs (`stages/correct.md`, "A word to go alone").
   An autonomous task decides its questions from the project's settings and notes, and logs them
-  with `lem decisions log SLUG --by lem`. It sends none of those questions (`ask-owner`). It is his
-  to merge, also when its pull request is green: the merge agent writes its review and calls him.
+  with `lem decisions log SLUG --by lem`. It sends none of those questions (`ask-owner`).
+  Its merge is his unless the proposal verifies the project's one link correction
+  (`branch.fix_link_case`). A night's merge is his.
   Every other decision for the owner is the session's: decide from the code, the settings and the
   rulings, log it and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.

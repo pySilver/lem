@@ -25,6 +25,7 @@ from lem.app.landing import (
     review_item,
     trim_carry,
 )
+from lem.app.landing.link_case import proved
 from lem.app.landing.review_repair import gathered as repair_seen
 from lem.app.tasks import bases, parts, where
 from lem.model.landing import destination
@@ -52,6 +53,7 @@ def rules(workspace: Workspace) -> facts.Rules:
         land=found.land,
         own_land=found.own_land,
         one_lab=team.branch.one_lab,
+        fix_link_case=team.branch.fix_link_case,
         history=team.branch.history,
         protected=team.branch.protected,
         commands=team.checks.commands,
@@ -67,7 +69,11 @@ def land_now(workspace: Workspace, world: facts.World) -> facts.World:
     (`merge_now.decided`). A line written after this read counts from the next merge."""
     found = landing_of(workspace.checkout)
     rules = replace(world.rules, land=found.land, own_land=found.own_land)
-    return replace(world, rules=rules)
+    return replace(
+        world,
+        rules=rules,
+        link_case=world.link_case and found.team.branch.fix_link_case,
+    )
 
 
 def based(ports: Ports, workspace: Workspace, record: Record) -> facts.Rules:
@@ -158,4 +164,6 @@ def gather(
     world = front_seen.gathered(workspace.state, record, world)
     world = explainer_world.gathered(workspace.state, record.task.slug, world)
     found = parts.seen(ports.forge, workspace.state, record, world)
-    return world if found is None else replace(world, feature=found)
+    if found is not None:
+        return replace(world, feature=found)
+    return replace(world, link_case=proved(ports.git, path, record, world))

@@ -60,7 +60,9 @@ def pushed(context: Context, *, push: bool) -> Record:
     forge; a commit that is not the checked tip is recorded, and refused."""
     record, world = context.record, context.world
     made = sent(context, lease(record, world)) if push else world.tip
-    record = context.write(record, partial(recorded, made=made, now=world.now))
+    record = context.write(
+        record, partial(recorded, made=made, now=world.now, link_case=world.link_case)
+    )
     slug = record.task.slug
     if made != world.tip:
         raise Refusal(
@@ -71,11 +73,14 @@ def pushed(context: Context, *, push: bool) -> Record:
     return record
 
 
-def recorded(record: Record, *, made: str | None, now: datetime) -> Record:
+def recorded(
+    record: Record, *, made: str | None, now: datetime, link_case: bool = False
+) -> Record:
     """The record with the push of `made`, Lem's last push, among the heads no proposal the
-    forge confirmed holds yet, and the owner's merge mark of a task that runs without him and
-    has none, written at `now`."""
-    record = merge_mark.autonomous(record, now)
+    forge confirmed holds yet. Reserve an autonomous merge for the owner unless
+    the project authorized the verified link correction."""
+    if not link_case:
+        record = merge_mark.autonomous(record, now)
     landing = record.landing
     before = landing.unconfirmed if landing else ()
     if made is not None and made not in before:

@@ -173,6 +173,22 @@ def test_merge_authority_with_no_reason_the_merge_agent_merges(
         return
     assert merge.authority(record, world) is None
     assert isinstance(merge.decide(record, world, BY_MERGER, TREE), merge_call.Merging)
+    assert world.pull
+    for status in ("BLOCKED", "UNKNOWN", "UNSTABLE"):
+        held = replace(world, pull=replace(world.pull, merge_status=status))
+        assert merge.due(record, held).step == "wait"
+        assert (
+            refused(merge.decide(record, held, BY_MERGER, TREE)).code == "github-checks"
+        )
+    moved = replace(world, pull=replace(world.pull, base_oid="a" * 40))
+    assert refused(merge.decide(record, moved, BY_MERGER, TREE)).code == "base-moved"
+    proof = replace(world, link_case=True)
+    assert refused(merge.decide(record, proof, BY_MERGER, TREE)).code == "github-checks"
+    clean = replace(world.pull, merge_status="CLEAN", base_oid=world.base)
+    assert isinstance(
+        merge.decide(record, replace(proof, pull=clean), BY_MERGER, TREE),
+        merge_call.Merging,
+    )
 
 
 @pytest.mark.parametrize("asked", [BY_MERGER, BY_OWNER], ids=["merger", "owner"])

@@ -36,11 +36,17 @@ def own_land(world: World | None, known: Known) -> bool:
     return world.rules.own_land if world else known.own_land
 
 
-def runs_without(record: Record) -> bool:
-    """Whether the task runs without the owner (`way.autonomous`), which makes its merge his
-    whether or not his merge mark is on record yet: a night's task of Lem 0.4.26 proposed
-    before the update has none until its next proposal."""
-    return way.autonomous(record.task)
+def runs_without(record: Record, world: World | None = None) -> bool:
+    """Autonomous work requires the owner, except a verified link correction.
+    The board can display saved proof. The merge needs fresh proof of the same change."""
+    proposal = record.landing.proposed if record.landing else None
+    if not proposal or not proposal.link_case or careful(record):
+        return way.autonomous(record.task)
+    if world is None:
+        return False
+    return (
+        not world.link_case or proposal.tip != world.tip or proposal.base != world.base
+    )
 
 
 def careful(record: Record) -> bool:

@@ -63,7 +63,8 @@ def written(
     the texts say his merge."""
     proposal, facts, record = decided(context, title, notes)
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
-    record = merge_mark.autonomous(record, context.world.now)
+    if not proposal.proposed.link_case:
+        record = merge_mark.autonomous(record, context.world.now)
     texts = texts_of(context, record, (proposal, facts))
     return proposal, texts, with_record(context, record=record)
 
@@ -81,7 +82,9 @@ def decided(
         events=pr_events.texts(context.folder, context.record),
         approved_onto=propose_onto.seen(context),
     )
-    record = merge_mark.autonomous(context.record, context.world.now)
+    record = context.record
+    if not context.world.link_case:
+        record = merge_mark.autonomous(record, context.world.now)
     proposal = propose.decide(record, context.world, facts, title)
     if isinstance(proposal, Refusal):
         raise proposal

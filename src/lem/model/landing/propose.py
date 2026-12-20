@@ -153,6 +153,7 @@ def made(record: Record, world: World, careful: tuple[str, ...]) -> Proposed:
         tip=tip,
         base=checked.base if checked else world.base,
         green=not reasons,
+        link_case=world.link_case and not reasons and not careful,
         reasons=reasons,
         careful=bool(careful),
         owner_careful=record.task.owner_careful is not None,

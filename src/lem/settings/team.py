@@ -75,6 +75,12 @@ class Branch(Table, frozen=True, kw_only=True):
             )
         ),
     ] = AGENT
+    fix_link_case: Annotated[
+        bool,
+        msgspec.Meta(
+            description="branch.fix_link_case: allow a verified change of case in one docs link"
+        ),
+    ] = False
     history: Annotated[
         History, msgspec.Meta(description='branch.history: "squash" or "keep"')
     ] = "squash"

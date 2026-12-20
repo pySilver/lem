@@ -78,6 +78,7 @@ class GhPull(msgspec.Struct, frozen=True, rename="camel"):
     head_ref_name: str
     base_ref_name: str
     is_draft: bool = False
+    base_ref_oid: str | None = None
     author: Login | None = None
     mergeable: Literal["MERGEABLE", "CONFLICTING", "UNKNOWN"] = "UNKNOWN"
     merge_commit: forge_gh_queue.Oid | None = None
@@ -216,6 +217,8 @@ class Gh:
             body=found.body,
             state=STATES[found.state],
             draft=found.is_draft,
+            base_oid=found.base_ref_oid,
+            merge_status=found.merge_state_status,
             author=found.author.login if found.author else None,
             head=found.head_ref_oid,
             head_ref=found.head_ref_name,

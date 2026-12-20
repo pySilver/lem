@@ -48,6 +48,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             test "$(git rev-parse HEAD^1)" = "$BASE_REV"
             test "$(git rev-parse HEAD^2)" = "$HEAD_REV"
+            git update-ref "refs/remotes/origin/$GITHUB_BASE_REF" "$BASE_REV"
           fi
           git worktree add --detach "$WORKTREE" "$TEST_REV"
           git checkout --detach "$BASE_REV"
@@ -64,7 +65,7 @@ jobs:
         working-directory: ${{ env.WORKTREE }}
         run: .venv/bin/playwright install --only-shell chromium
       - name: Codex sandbox
-        run: npm install --global @openai/codex@0.178.0
+        run: npm install --global @openai/codex@0.179.0
       - name: Plannotator
         run: |
           curl -fsSL -o "$RUNNER_TEMP/plannotator-install.sh" https://plannotator.ai/install.sh

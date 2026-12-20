@@ -74,6 +74,31 @@ def careful_refusal(record: Record) -> Refusal | None:
     )
 
 
+def pending(world: World) -> Refusal | None:
+    """Wait for GitHub. A link correction needs a clean result on this exact base."""
+    pull = world.pull
+    if not pull or pull.state != "open":
+        return None
+    status = pull.merge_status
+    if pull.base_oid and pull.base_oid != world.base:
+        return Refusal(
+            "base-moved", "GitHub has a newer base", "refresh the task from origin"
+        )
+    if pull.draft:
+        return Refusal(
+            "draft", "the pull request is a draft", "finish the proposal first"
+        )
+    if status in {"BLOCKED", "UNKNOWN", "UNSTABLE"} or (
+        world.link_case and (status != "CLEAN" or not pull.base_oid)
+    ):
+        return Refusal(
+            "github-checks",
+            f"GitHub reports {status} for {pull.url}",
+            "check the required jobs and unresolved reviews on GitHub",
+        )
+    return None
+
+
 def forge_side(record: Record, world: World, proposed: Proposed) -> Refusal | None:
     """Why the pull request is not the one proposed: not the one on record, not open,
     retargeted before the merge, or at another head."""
@@ -101,7 +126,7 @@ def forge_side(record: Record, world: World, proposed: Proposed) -> Refusal | No
             f"the pull request's head is {pull.head}, not the proposed {proposed.tip}",
             f"lem land next {slug} names the new round",
         )
-    return None
+    return pending(world)
 
 
 def covered(record: Record, world: World, tip: str) -> Refusal | None:

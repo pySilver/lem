@@ -13,9 +13,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Lem is for experienced developers, and every change is measured against that.** Its user is a
   senior developer with little attention to give, never a business reader: "Lem should not make
   simple things complicated". (2026-11-16)
-- **For each agent or instruction Lem requires, ask what failure it prevents with the models
-  in use today.** Compare real tasks with and without it. Measure elapsed time, tokens, defects,
-  repair rounds and how often the owner has to step in. (2026-12-17)
+- **For each agent or instruction Lem requires, name the failure it prevents with the models
+  in use today.** Follow the Claude Code best practices of December 16 unless a concrete case
+  argues against them. A comparison of time or tokens can wait. (2026-12-20)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
 - **One Lem for one repository; across the repositories of the Mac, only the scan, the wait for
@@ -173,9 +173,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Each task of a plan gets a fresh builder.** No threshold decides it. (2026-11-14)
 - **On the standard track a tester, `lem-tester`, writes the tests, and a builder writes code
   only.** "Standard track only": the fast track's one builder writes its test by the tester's rules.
-  The plan marks each code task "tests first" or "tests after", with its reason. The tester starts
+  Agree on the acceptance cases first. Protect their tests before the code. The owner reads
+  them on the first setup task he chooses. Other tests may follow the code. The tester starts
   at most twice a task; in the build a refused test gets "one more run to repair it, then the stop".
-  (2026-12-08, 2026-12-10)
+  (2026-12-08, 2026-12-10, 2026-12-20)
 - **"A test only for a break worth catching": in every project, a criterion gets a test only when
   its change could break silently one of the project's topics or a compatibility rule its
   `AGENTS.md` names (in Lem, the two-release rule), or when it is the one journey of a main path; a
@@ -208,10 +209,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   level runs on `main` each night, on his Mac, and he gets its last line.** So the night finds a
   break of the journeys and the browser cases between two releases, and a red night names the
   commits since the last green one. (2026-11-30, 2026-12-08)
-- **GitHub runs the landing level on each pull request of Lem's repository as a measure and blocks
-  nothing, no workflow subscribes to GitHub's `push` event, and the Mac's run stays the check of a
-  landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push
-  to an open pull request starts it as an event of the pull request. (2026-11-17, 2026-12-01)
+- **Require the portable checks and the full run on each pull request of Lem's repository.**
+  Test the combined revision. Keep the local landing and the nightly run. A pull request starts
+  the jobs. Enable protection after a release through a version pull request. (2026-12-20)
 - **Each line of `tests/unit/texts/word_limits.toml` is a soft limit: the test fails a text for its
   length only past two times its line, and the texts for agents together only past two times their
   `total`.**
@@ -282,18 +282,15 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A test run that an agent starts gets a time limit of 30 minutes, "as a test level", then it
   ends, counts as failed and frees its place.** Lem stops each process the run started; a run
   inside Lem's own checks has no limit of its own. (2026-12-10)
-- **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
-  one that is not green calls him, unless his Merge at the review's stop approved each of its
-  reasons, and a careful topic alone does not.**
-  A careful change keeps the full review and calls him only for his eye, a criterion to change or a
-  change he never asked for; a builder closes a gap; he reads what merged. `seats.merger` comes
-  from the repository, else `~/.config/lem/settings.toml`. (2026-11-20, 2026-11-30, 2026-12-01,
-  2026-12-10)
+- **A fresh reader reports evidence for each criterion and Lem's rules decide who merges.**
+  One complete review of a fast draft can serve for the same change. A careful topic needs
+  the full review. A builder can close one clear gap. Missing proof, a change of scope or a
+  decision only the owner can make calls him. (2026-12-20)
 - **`branch.land` stays the switch: `"owner"` in the project's file or in a developer's own makes
   each merge his, and his word "I review this one" makes one task's merge his.** (2026-12-01)
-- **An autonomous task is never merged by an agent: he reviews its pull request.** His one
-  exception is his "Merge with the findings filed" at the review's stop, which merges it in his
-  name, as the merge agent's bullet above says. (2026-12-01, 2026-12-03, 2026-12-07, 2026-12-10)
+- **The owner merges autonomous work unless the project already permits a correction that Lem
+  can prove independently.** Night tasks still wait for him. His "Merge with the findings filed"
+  at the review's stop can authorize a merge in his name for the reasons he saw. (2026-12-20)
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)
@@ -511,11 +508,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   says "not green: you did not approve the criteria", which he approved: "Yes this is what I want".
   The night of Lem's own repository makes no branch and writes proposals. (2026-11-17, 2026-11-18
   and 2026-11-23)
-- **Lem is released nightly and by hand with `scripts/release.py`: the night of Lem's own
-  repository releases after a green full run on `main`, and that release is the one push a night
-  makes.** "we can release
-  nightly and by hand. If nightly turns out to be unstable we will revert the process to manual".
-  (2026-12-13)
+- **Lem releases nightly and by hand through a version pull request from `scripts/release.py`.**
+  Only the release may publish at night. It needs a green full run on `main` and the checks
+  of the version pull request. Tag the verified merge. (2026-12-13, 2026-12-20)
 - **The correction queue's switch is the machine's alone, `collect` under `[corrections]` of
   `~/.config/lem/machine.toml`, and the hook works only on its yes.** It holds in every repository
   on that machine, and a repository's file may not hold it: "Looks like this settings `corrections`
