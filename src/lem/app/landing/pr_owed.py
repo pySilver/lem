@@ -33,7 +33,7 @@ def told(context: frame.Context) -> None:
         return
     body = owed_text(pull.body)
     if body is not None:
-        publication.check("pull request", body)
+        publication.check_edit(pull.body, body)
         context.ports.forge.update_pull(pull.number, None, body)
 
 

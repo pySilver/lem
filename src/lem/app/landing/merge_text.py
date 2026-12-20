@@ -70,7 +70,7 @@ def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record
     edit due.
     """
     pull, body = edit
-    publication.check("pull request", body)
+    publication.check_edit(pull.body, body)
     named = named_of(record, body)
     files.publish(context.folder / named, body.encode())
     waits = context.write(record, partial(waiting, text=named))

@@ -3,6 +3,7 @@ on the remote. Report only the location and kind of a match, never its value.
 """
 
 import re
+from collections import Counter
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
@@ -12,13 +13,34 @@ if TYPE_CHECKING:
 
     from lem.ports.git import Git
 
-PRIVATE = re.compile(
-    r"/(?:Users|home)/[a-zA-Z0-9._-]+/(?:Projects|Desktop|Documents|Downloads|Library|\.ssh)/"
-    r"|(?:\.claude/projects/|\.codex/sessions/)[\w.-]+/"
-    r"|-----BEGIN (?:OPENSSH |RSA |EC |DSA |ENCRYPTED )?PRIVATE KEY-----"
+KEY = r"-----BEGIN (?:OPENSSH |RSA |EC |DSA |ENCRYPTED )?PRIVATE KEY-----"
+QUOTED = re.compile(
+    r"(?:/(?:Users|home)/[a-zA-Z0-9._-]+/"
+    r"(?:Projects|Desktop|Documents|Downloads|Library|agent-routines|"
+    r"\.ssh|\.config|\.claude|\.codex)/"
+    r"|(?:\.claude/projects/|\.codex/sessions/)[\w.-]+/)[^\s\"'<>]*"
+    rf"|{KEY}(?s:.*?)-----END [^-]*PRIVATE KEY-----"
     r"|\b(?:gh[pousr]_|github_pat_|sk-(?:ant-|proj-)?)[\w-]{30,}"
     r"|https?://[^/\s:]+:[^/\s@]+@"
 )
+# A lone header gives no safe end for an omission. Refuse it at the final check.
+PRIVATE = re.compile(f"{KEY}|{QUOTED.pattern}")
+
+
+def masked(text: str) -> str:
+    """Mark omissions in a public rendering. The task keeps the original proof."""
+    return QUOTED.sub("[private text omitted]", text)
+
+
+def check_edit(before: str, after: str) -> None:
+    """Leave existing lines on the forge alone. Check each extra copy as a new line."""
+    held = Counter(before.replace("\r\n", "\n").split("\n"))
+    rows = after.replace("\r\n", "\n").split("\n")
+    for index, line in enumerate(rows):
+        if held[line]:
+            held[line] -= 1
+            rows[index] = ""
+    check("pull request edit", "\n".join(rows))
 
 
 def check(location: str, text: str) -> None:
@@ -29,8 +51,8 @@ def check(location: str, text: str) -> None:
         raise Refusal(
             "private-text",
             f"{location}, line {line}, has a private path or a possible credential",
-            "remove it from the public text and each outgoing commit that holds it, "
-            "then run the checks on the corrected branch",
+            "remove it from the public text and each outgoing commit that holds it. "
+            "For an example, use a path such as /tmp/example. Run the checks again",
         )
 
 
