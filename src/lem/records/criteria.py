@@ -8,7 +8,7 @@ what was parsed from it, the approvals, the reads and the change that waits.
 from typing import Literal
 
 from lem.records.approvals import Approval, PersonaRead, Rewrite, Size
-from lem.records.base import Frozen, Moment
+from lem.records.base import Frozen, Moment, Sha
 from lem.records.criterion import Criterion
 from lem.records.grilling import Grilling
 from lem.records.red import Failed, Red
@@ -44,6 +44,15 @@ class Waited(Frozen, frozen=True, kw_only=True):
     ended_by: int | None = None
 
 
+class Protected(Frozen, frozen=True, kw_only=True):
+    """The committed tests selected for an approval, independent of later plan edits."""
+
+    tip: Sha
+    approval: int
+    paths: tuple[str, ...]
+    selection: str
+
+
 class Criteria(Frozen, frozen=True, kw_only=True):
     """The parsed criteria with their reads, changes and approvals. The owner's approval tells
     which skip counts. Keep both the newest proof on branch and base and the newest run that
@@ -63,6 +72,7 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     skip_approval: int | None = None
     change: Change | None = None
     changed: tuple[Moment, ...] = ()
+    protected: Protected | None = None
     red: Red | None = None
     failed: Failed | None = None
     grilling: Grilling | None = None

@@ -11,7 +11,7 @@ records nothing, whatever seat the settings name by then.
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import dispatch_said
+from lem.model.landing import dispatch_said, merge_findings
 from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.propose import MergeDispatch
 from lem.records.landing.record import Landing
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # A brief by the first twelve characters of its tip and base, its round and its dispatch.
-BRIEF = "merge-brief-{0:.12}-{1:.12}-{2}-{3}.md"
+BRIEF = f"{merge_findings.PREFIX}{{0:.12}}-{{1:.12}}-{{2}}-{{3}}.md"
 
 
 class Pinned(Frozen, frozen=True, kw_only=True):

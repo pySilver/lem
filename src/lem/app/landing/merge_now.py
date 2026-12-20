@@ -6,6 +6,7 @@ counts for this merge, and a line written after that last read counts from the n
 
 from typing import TYPE_CHECKING
 
+from lem.app.criteria import protected
 from lem.app.landing import merge_world
 from lem.app.landing.world import land_now
 from lem.model.landing import merge
@@ -23,6 +24,12 @@ if TYPE_CHECKING:
 def decided(context: Context, record: Record, asked: Asked) -> Refusal | Merging:
     """The merge to call for `asked`, or why not (`merge.decide`), on the world gathered, the
     tree of the checks' base, and who merges now (`world.land_now`), read after that tree."""
+    protected.checked(
+        context.ports.git,
+        context.workspace.checkout,
+        record.task.criteria,
+        context.world.tip,
+    )
     tree = merge_world.checks_tree(context)
     now = land_now(context.workspace, context.world)
     return merge.decide(record, now, asked, tree)

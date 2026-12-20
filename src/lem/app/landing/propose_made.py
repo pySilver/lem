@@ -58,7 +58,13 @@ def opened(
         owner_merge=made.owner_merge,
     )
     changed = changes.landing(
-        record, proposed=made, pull=pull, phase="open", refused=None, unconfirmed=()
+        record,
+        proposed=made,
+        pull=pull,
+        phase="open",
+        draft=None,
+        refused=None,
+        unconfirmed=(),
     )
     changed = carried(changed, approval, read)
     changed = changes.noted(changed, proposal)

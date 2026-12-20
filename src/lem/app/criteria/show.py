@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.criteria import activity, texts, where
+from lem.app.criteria import activity, protected, texts, where
 from lem.app.decisions.writing import Change, committed, written
 from lem.kernel.errors import Refusal
 from lem.model.criteria import load_part, plan, standing
@@ -25,6 +25,7 @@ from lem.settings.load import settings_of
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.criteria import Criteria
     from lem.records.record import Record
 
 
@@ -82,10 +83,26 @@ def kept(record: Record, *, seen: standing.Shown) -> Record:
     return replace(record, task=replace(task, criteria=criteria))
 
 
-def keeping(here: where.Here, record: Record) -> tuple[Change, standing.Shown]:
+def with_criteria(record: Record, *, criteria: Criteria) -> Record:
+    """Apply the selection that the checks verified under the record lock."""
+    return replace(record, task=replace(record.task, criteria=criteria))
+
+
+def keeping(
+    here: where.Here, record: Record, *, protect: bool = False
+) -> tuple[Change, standing.Shown]:
     """The write of the criteria as they stand for `record`, and what it shows."""
     seen = shown_of(here, record)
-    changed = partial(kept, seen=seen)
+    criteria = kept(record, seen=seen).task.criteria
+    if protect:
+        criteria = replace(criteria, protected=protected.taken(here, criteria))
+    elif criteria.protected and criteria.protected.selection != protected.selection(
+        criteria.criteria
+    ):
+        raise Refusal(
+            "test-selection", "the agreed test commands or files changed", protected.FIX
+        )
+    changed = partial(with_criteria, criteria=criteria)
     return partial(activity.recorded, kept=changed, seen=seen), seen
 
 
@@ -102,7 +119,7 @@ def taken(here: where.Here, record: Record) -> Record:
     return saved
 
 
-def recorded(folder: Path, slug: str) -> standing.Shown:
+def recorded(folder: Path, slug: str, *, protect: bool = False) -> standing.Shown:
     """`lem criteria record SLUG`: the criteria as they stand, kept in the record."""
     here = where.acting_of(folder, slug)
-    return written(here.workspace.state, slug, partial(keeping, here))
+    return written(here.workspace.state, slug, partial(keeping, here, protect=protect))

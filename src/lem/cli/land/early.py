@@ -1,4 +1,4 @@
-"""`lem land early`: the briefs of a fast task's early read and of the draft of its page, while
+"""`lem land early`: the draft of a fast task's page, while
 its checks run.
 
     lem land early SLUG
@@ -26,7 +26,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Publish the briefs of the early read and of the draft of the page."""
+    """Publish the brief for the page."""
     return early.run(place.folder(), call.slug)
 
 
@@ -34,8 +34,5 @@ COMMAND = click.Command(
     "early",
     params=[click.Argument(["slug"])],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help=(
-        "The briefs of a fast task's early read and of the draft of its page, while its "
-        "checks run."
-    ),
+    help=("Draft the page of a fast task while its checks run."),
 )

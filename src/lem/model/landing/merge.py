@@ -103,7 +103,9 @@ def lined(record: Record, world: World) -> Due:
         return repairing
     why = authority(record, world)
     if why is None:
-        return Due(step=STEP, why="the merge agent's read says merge", by="merger")
+        return Due(
+            step=STEP, why="the review and the checks meet the merge rules", by="merger"
+        )
     if merge_approval.stands(record, world).standing is not None:
         slug = record.task.slug
         return Due(

@@ -62,13 +62,13 @@ def called(landing: Landing, *, careful: bool) -> MergeRead | None:
 
 
 def calls(landing: Landing, read: MergeRead, *, careful: bool) -> bool:
-    """A settled read calls the owner unless it says merge or asks another round. A gap on a change
-    already careful at the read goes first to the session (`merge_gap.due`). After the gap
+    """A settled read calls the owner unless it says merge or asks another round. A gap eligible
+    for its own round goes first to the session (`merge_gap.due`). After the gap
     round, or before the change was careful, it calls him.
     """
     if read.base_call == ROUND or read.verdict == "merge":
         return False
-    then = careful or read.owner_careful
+    then = merge_gap.eligible(read, careful=careful or read.owner_careful)
     return not then or merge_gap.due(landing, read) is None
 
 

@@ -9,6 +9,7 @@ the list of every reason the pull request is not green at that stop
 (`model/landing/stop_list.py`).
 """
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
@@ -115,26 +116,44 @@ def missed(record: Record, review: Reviewed) -> Record:
     return changes.noted(record, entry)
 
 
+@dataclass(frozen=True, kw_only=True)
+class Source:
+    """An early answer starts its own span. Only a draft review can carry evidence."""
+
+    automatic: bool = False
+    verified: str | None = None
+
+
+DIRECT = Source()
+
+
 def recorded(
     record: Record,
     *,
     review: Reviewed,
     world: World,
     edits: Edits,
-    automatic: bool = False,
+    source: Source = DIRECT,
 ) -> Record:
     """The record with the review attempt and everything it says, and the stop's hold when
     the attempt makes the stop, with the list of reasons the pull request is not green then,
     which the look `world` and the change's edits of Lem's settings `edits` give."""
-    if automatic:
+    if source.automatic:
         record = started(record, attempt=review.attempt, now=review.at)
     landing = record.landing or Landing()
     resolution = landing.resolution
-    read = review.of == "resolution" and review.later_run is None
-    if read and resolution is not None and review.answered:
+    if (
+        resolution
+        and review.of == "resolution"
+        and review.later_run is None
+        and review.answered
+    ):
         resolution = replace(resolution, read=review.attempt)
+    draft = landing.draft
+    if draft and draft.tip == review.tip:
+        draft = replace(draft, review=review.review, evidence=source.verified)
     added = changes.landing(
-        record, reviews=(*landing.reviews, review), resolution=resolution
+        record, reviews=(*landing.reviews, review), resolution=resolution, draft=draft
     )
     added = changes.noted(added, ReviewRound(at=review.at, review=review))
     added = ended(added, attempt=review.attempt, now=review.at)

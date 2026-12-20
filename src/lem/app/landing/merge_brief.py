@@ -36,16 +36,9 @@ STANDING = ROOT / "skills" / "lem" / "prompts" / "merge.md"
 # The first line of every brief: the standing text by its absolute path, so that a reader with
 # no shell, or with a sandbox that does not reach Lem's home, runs no `lem` command for it.
 FOLLOW = (
-    f"Read `{STANDING}` and follow it; Lem's root, which holds each file of Lem that it names, "
-    f"is `{ROOT}`. When you cannot read it, stop and say so. Your reply is the review, in the "
-    "form that file gives, and nothing else: its first line `Verdict: merge.` or `Verdict: "
-    "call.` with one sentence of why, on a moved base its second line `Base: safe.` or `Base: "
-    "another round.` with one sentence of why, and for a gap a builder can close `Verdict: "
-    "call.` alone on the first line and `Gap:` with one sentence on the line after the "
-    "verdict, or after the base line; for a call that found something to repair or check, "
-    "right after those lines, `Failure:`, `Risk:`, `Fix:` or `Check:`, and after a `Fix:` "
-    "inside what the owner approved `Recommended: Repair.` with one sentence of why, each on "
-    "a line of its own; then the results in five lines at most, and the explainer page's path."
+    f"Read `{STANDING}`. Lem's root is `{ROOT}`. Report the evidence for each criterion "
+    "in order. Start each line with Verified:, Defect:, Owner: or Unknown:. "
+    "Give the base assessment next when the base moved. Leave the merge to Lem."
 )
 BODY = (
     "{0}\n\nThe facts of this task, as `lem land merge-review` gave them:\n\n"

@@ -41,6 +41,7 @@ class Pull(Frozen, frozen=True, kw_only=True):
     merge_commit: Sha | None = None
     merged_head: Sha | None = None
     base_parent: Sha | None = None
+    draft: bool = False
     behind: bool = False
     labels: tuple[str, ...] = ()
 

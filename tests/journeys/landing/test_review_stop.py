@@ -162,7 +162,7 @@ def test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_ite
     assert [one["path"] for one in accepted] == list(ITEMS)
     # the read says merge: the board's server merges it in his name
     reply = world.written(
-        "reply.md", "Verdict: merge. The two must-fix are the items he accepted.\n"
+        "reply.md", "Verified: 1. README.md:1 The owner accepted both open items.\n"
     )
     pinned = ("--tip", told["tip"], "--base", told["base"])
     words = ("--file", reply, *pinned, "--dispatch", str(told["dispatch"]))

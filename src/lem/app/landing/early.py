@@ -1,13 +1,12 @@
-"""`lem land early SLUG`: the briefs of the early read of a fast task's change and of the draft of
+"""`lem land early SLUG`: the draft of
 its page, which the session runs on the line `lem: SLUG early` that the checks' step tells it
 (`checks_early.py`), while that run of the checks holds the task's step lock.
 
 It waits for nothing and takes no lock: it reads the lock's file, as `lem land checks --status`
 does, and publishes both briefs only while the checks' step holds it with its run id
 (`model/landing/early.py`). It writes no landing step, marks no span and uses up no attempt of the
-review: the session marks each early agent's span as it starts it, and the review after a pass
-takes the early read only of the run that passed. The world is read with no fetch, so the base it
-names is the one the checks fetched at their start.
+review. Keep both paths for sessions started before the draft PR change. A new session starts
+only the page. The base is the one the checks fetched at their start.
 """
 
 from typing import TYPE_CHECKING
@@ -21,7 +20,7 @@ from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
 from lem.model.landing import early, phases
-from lem.model.task.span_forms import EARLY_PAGE_JOB, EARLY_READ_JOB
+from lem.model.task.span_forms import EARLY_PAGE_JOB
 from lem.records.base import Frozen
 from lem.store import places, steps
 
@@ -30,8 +29,6 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-# The prompts the two agents follow.
-READ_PROMPT = "prompts/review.md"
 PAGE_PROMPT = "prompts/landing-explainer.md"
 # The characters of a commit or a run id in a line.
 SHORT = 9
@@ -103,28 +100,21 @@ def run_of(state: Path, record: Record) -> str:
 
 
 def answered(made: Published) -> Envelope:
-    """The envelope of the published briefs, whose next starts both agents."""
-    slug, answer = made.task, early.ANSWER.format(made.run)
+    """Start only the page. Older sessions can still find the early read path."""
     run = made.run[:SHORT]
     tip = made.tip[:SHORT]
     following = Next(
         act="spawn",
-        job=f"{EARLY_READ_JOB}, {EARLY_PAGE_JOB}",
-        paths=(made.read, made.page),
+        job=EARLY_PAGE_JOB,
+        paths=(made.page,),
         why=(
-            f"two agents start now, each marked as a builder of the landing: {EARLY_READ_JOB} "
-            f"reads the change as {READ_PROMPT} says for an early read, with the brief "
-            f"{made.read}, and writes {answer} in the task's folder; {EARLY_PAGE_JOB} drafts "
-            f"the page as {PAGE_PROMPT} says, with the brief {made.page}, and writes `done` "
-            "with the run id last; nothing waits for them, and the checks go on"
+            f"draft the page as {PAGE_PROMPT} says, with the brief {made.page}. "
+            "Write the run id to done last. The checks go on."
         ),
     )
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(made)),
-        say=(
-            f"the early read and the draft of the page of {slug} start with run {run} "
-            f"of the checks, on {tip}"
-        ),
+        say=f"the page of {made.task} starts with run {run} of the checks, on {tip}",
         following=following,
     )

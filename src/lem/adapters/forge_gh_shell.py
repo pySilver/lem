@@ -43,7 +43,7 @@ NO_LOGIN = re.compile(
 # 2026-11-25).
 TIMEOUT = 120
 FIELDS = (
-    "number,url,title,body,state,author,headRefOid,headRefName,baseRefName,mergeable,"
+    "number,url,title,body,state,isDraft,author,headRefOid,headRefName,baseRefName,mergeable,"
     "mergeCommit,autoMergeRequest,labels"
 )
 STATES: Mapping[str, PullState] = MappingProxyType(
@@ -77,6 +77,7 @@ class GhPull(msgspec.Struct, frozen=True, rename="camel"):
     head_ref_oid: str
     head_ref_name: str
     base_ref_name: str
+    is_draft: bool = False
     author: Login | None = None
     mergeable: Literal["MERGEABLE", "CONFLICTING", "UNKNOWN"] = "UNKNOWN"
     merge_commit: forge_gh_queue.Oid | None = None
@@ -214,6 +215,7 @@ class Gh:
             title=found.title,
             body=found.body,
             state=STATES[found.state],
+            draft=found.is_draft,
             author=found.author.login if found.author else None,
             head=found.head_ref_oid,
             head_ref=found.head_ref_name,

@@ -49,6 +49,11 @@ def refusal(found: raw.Event, task: reach_place.Task) -> str | None:
 
 def path_refusal(path: str, task: reach_place.Task) -> str | None:
     """Why an edit of the file `path` is refused; None when it goes through."""
+    if protected(path, task):
+        return (
+            f"Lem refused this edit of {path}: the task protects this acceptance test. "
+            "Report the dispute to its author."
+        )
     if free(path, task):
         return None
     if reach_place.inside(path, task.folder):
@@ -58,6 +63,25 @@ def path_refusal(path: str, task: reach_place.Task) -> str | None:
         f"the task's worktree, {task.worktree}, of the task's folder, {task.folder}, or "
         "outside the repository, and no file of the main checkout or of another task's "
         "worktree. Make the change in the task's worktree."
+    )
+
+
+def protected(path: str, task: reach_place.Task) -> bool:
+    """Check the task's selected test paths. Git also checks the commit before publication."""
+    import json
+
+    if not reach_place.inside(path, task.worktree):
+        return False
+    record = f"{task.folder}/{reach_place.RECORD}"
+    try:
+        found = json.loads(raw.read_bytes(record))
+    except OSError, ValueError:
+        return False
+    criteria = found.get("task", {}).get("criteria", {})
+    saved = criteria.get("protected") or {}
+    return any(
+        reach_place.inside(path, where.resolved(task.worktree, name))
+        for name in saved.get("paths", ())
     )
 
 

@@ -1,4 +1,7 @@
-Review one task's change before Lem proposes it to the owner. Change nothing in the
+Review the task against the owner's request and the rules on the base. Keep all required fixes.
+Limit minor comments to five. On a repair, read the delta, open findings and affected callers.
+Read the whole change again if its scope, base or proof changed.
+Change nothing in the
 worktree, commit nothing and leave the task's record alone. Replay only in the throwaway
 copy of step 7 or the early read's clone.
 `SKILL_DIR` is the directory above this file's.
@@ -8,6 +11,13 @@ limits only from its `Review limits:` line, when present. They bind step 3. Your
 stays yours. The brief of `lem land read` (`reviews/read-N-DIGEST.json`) gives the `floor` and
 `floor_why`, the facts of the change, earlier reviews (`reads`), your `inputs`, the path
 `record` and `attempt`, the number N of both files.
+
+**A draft pull request.** When `draft` gives a URL, inspect the pull request there. Match
+the head to `tip` and the base to the brief. Check the rendered change, every criterion and
+any proof left to the landing. When you can verify all of it, add two keys to step 8's record.
+Set `draft` to that URL. In `verified`, give one line per criterion, in order, as in
+`Verified: 1. report.css:16 The date stays on one line.` Use the actual file, line and result.
+Leave both keys out when anything is in doubt. Report every finding as usual.
 
 In `inputs`:
 

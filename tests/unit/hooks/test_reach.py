@@ -110,7 +110,12 @@ def test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     made = session(tmp_path, monkeypatch)
+    record = made.folder / "task.json"
+    body = json.loads(record.read_text())
+    body["task"]["criteria"] = {"protected": {"paths": ["tests/accepted.py"]}}
+    record.write_text(json.dumps(body))
     outside = (
+        made.worktree / "tests" / "accepted.py",
         made.main / "src" / "shop" / "export.py",
         made.other / "a.py",
         made.folder / "task.json",

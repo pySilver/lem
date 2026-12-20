@@ -66,6 +66,7 @@ def seen(pull: Pull) -> facts.PullSeen:
         body=pull.body,
         author=pull.author,
         state=pull.state,
+        draft=pull.draft,
         head=pull.head,
         base=pull.base,
         queued=pull.queued,

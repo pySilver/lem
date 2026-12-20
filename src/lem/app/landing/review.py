@@ -27,6 +27,7 @@ from lem.app.landing import (
     review_facts,
     review_stop,
 )
+from lem.app.landing.fast_pull import opened as draft_opened
 from lem.app.landing.step import held
 from lem.app.landing.step_reply import finished
 from lem.kernel.envelope import Envelope, Next
@@ -46,6 +47,15 @@ if TYPE_CHECKING:
     from lem.model.landing.careful import Edits
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
+
+
+class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """The words of lem land read."""
+
+    slug: str
+    record: str | None = None
+    limited: bool = False
+    draft: bool = False
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -96,7 +106,7 @@ def briefed(context: frame.Context) -> Briefed | Reviewed:
     brief = review_brief.made(
         context, found, facts, team_of(context.workspace.checkout).flow.topics
     )
-    pair = review_early.taken(context, brief, facts)
+    pair = None if brief.draft else review_early.taken(context, brief, facts)
     if pair is not None:
         if not brief.inputs.proof and not bound(context.record):
             return recorded(context, pair.answer, found, facts, report=pair.marked())
@@ -147,25 +157,31 @@ def recorded(
     attempt = msgspec.structs.replace(
         attempt, review=review_answer.published(context.folder, body)
     )
-    kept(context, attempt, found.edits, automatic=report is not None)
+    draft = (context.record.landing or Landing()).draft
+    verified = read.verified if draft and read.draft == draft.url else None
+    kept(context, attempt, found.edits, automatic=report is not None, verified=verified)
     return attempt
 
 
 def kept(
-    context: frame.Context, attempt: Reviewed, edits: Edits, *, automatic: bool
+    context: frame.Context,
+    attempt: Reviewed,
+    edits: Edits,
+    *,
+    automatic: bool,
+    verified: str | None,
 ) -> None:
     """Write the record of `attempt`, with the change's settings `edits`, and the diff of the
     stop's round when that write put the stop's hold (`review_stop.diffed`)."""
-    written = context.write(
-        context.record,
-        partial(
-            review_changes.recorded,
-            review=attempt,
-            world=context.world,
-            edits=edits,
-            automatic=automatic,
-        ),
+
+    change = partial(
+        review_changes.recorded,
+        review=attempt,
+        world=context.world,
+        edits=edits,
+        source=review_changes.Source(automatic=automatic, verified=verified),
     )
+    written = context.write(context.record, change)
     review_stop.diffed(context, written)
 
 
@@ -188,23 +204,22 @@ def answering(slug: str, envelope: Envelope, found: Briefed) -> Envelope:
     return msgspec.structs.replace(envelope, following=following)
 
 
-def run(
-    folder: Path,
-    slug: str,
-    path: str | None,
-    link: str | None = None,
-    *,
-    limited: bool = False,
-) -> Envelope:
+def run(folder: Path, call: Call, link: str | None = None) -> Envelope:
     """`lem land read SLUG [--record FILE] [--limited]`, with the board's address `link` of
     the task's thread for the line of a stop. `limited` is kept for each later read of the
     task (`limits`), and it changes only a brief: a record is decided the same way with it or
     without it."""
-    with held(folder, slug, "read") as opened:
-        context = limits(opened, limited=limited)
-        made = briefed(context) if path is None else taken(context, path=path)
+    with held(folder, call.slug, "read") as opened:
+        context = limits(opened, limited=call.limited)
+        if call.draft and call.record is None:
+            context = draft_opened(context)
+        made = (
+            briefed(context)
+            if call.record is None
+            else taken(context, path=call.record)
+        )
         envelope = finished(context, "read", made)
     if isinstance(made, Briefed):
-        return answering(slug, envelope, made)
-    said = review_stop.said(folder, slug, made.at, link)
+        return answering(call.slug, envelope, made)
+    said = review_stop.said(folder, call.slug, made.at, link)
     return envelope if said is None else msgspec.structs.replace(envelope, say=said)

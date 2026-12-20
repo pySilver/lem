@@ -76,6 +76,9 @@ builder (`prompts/session.md`, "A queued task").
    task directory: the task directory's absolute path
    ```
 
+   On the first setup task the owner chooses, show him the builder's tests, the input
+   and the failure on the base. Use `ask-owner` before the fix. Record his actual answer.
+   A complete request on the no-touch path and a task that runs without him skip that stop.
    When the builder could repeat a failure, add its line from Failed before the start.
    For a ticket or an item somebody else wrote, add `request by: someone else`, as step 4 of "The
    request" (`stages/request.md`) says. For a task whose record holds an item of `docs/backlog/`

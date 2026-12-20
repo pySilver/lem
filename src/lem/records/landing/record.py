@@ -96,6 +96,17 @@ class ScopeEnd(Frozen, frozen=True, kw_only=True):
     at: Moment
 
 
+class Draft(Frozen, frozen=True, kw_only=True):
+    """The fast review's pull request. Only its exact tip and base can take the review."""
+
+    number: int
+    url: str
+    tip: Sha
+    base: Sha
+    review: str | None = None
+    evidence: str | None = None
+
+
 class Landing(Frozen, frozen=True, kw_only=True):
     """Keep unconfirmed heads so a retry knows where the rebase began. Match replies to dispatches
     across rounds. A start over clears `first_approval`, the place kept through conflict repair,
@@ -108,6 +119,7 @@ class Landing(Frozen, frozen=True, kw_only=True):
     phase: Phase = "preparing"
     pull: Pull | None = None
     pushed: Sha | None = None
+    draft: Draft | None = None
     unconfirmed: tuple[Sha, ...] = ()
     taken: Sha | None = None
     started: Started | None = None

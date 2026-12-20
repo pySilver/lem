@@ -15,6 +15,7 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     green_proof,
+    merge_findings,
     merge_gap,
     merge_offer,
     merge_said,
@@ -161,6 +162,8 @@ def decide(
             "of the checks, and no passed run of a later round answers that yet",
             f"lem land next {slug} names the new round",
         )
+    if reply and briefed.brief and briefed.brief.startswith(merge_findings.PREFIX):
+        reply = merge_findings.report(record, reply, moved=briefed.moved)
     read = made(landing, briefed, reply, now)
     return replace(
         read,

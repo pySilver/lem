@@ -149,6 +149,7 @@ class LocalForge:
             url=self.url(number),
             title=title,
             state="open",
+            draft=False,
             author=self.login,
             head=sha,
             head_ref=head,
@@ -160,6 +161,15 @@ class LocalForge:
         self.pulls[number] = pull
         self.bodies[number] = body
         return pull
+
+    def draft_pull(self, head: str, base: str, title: str, body: str) -> Pull:
+        made = self.open_pull(head, base, title, body)
+        self.pulls[made.number] = replace(made, draft=True)
+        return self.pull(made.number)
+
+    def ready_pull(self, number: int) -> Pull:
+        self.pulls[number] = replace(self.pulls[number], draft=False)
+        return self.pull(number)
 
     def update_pull(
         self,

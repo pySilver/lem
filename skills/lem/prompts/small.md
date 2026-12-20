@@ -22,27 +22,20 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    `media/NAME-after.png`). When you cannot take one (the product does not start here, the view
    needs a login this machine does not have), keep the reason in one line for your reply. A change
    that shows nothing on a screen takes no picture.
-3. **Hold the criterion** by "The rules of a test" in the tester's file:
-   `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
-   `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Read them there.
-   Their rule 2 in one line, which outranks a project's own tester file where it asks for more
-   tests: the criterion gets a test only when its change could break silently something a topic
-   of `flow.topics` in `lem --repo WORKTREE settings show` names, or a compatibility rule the
-   project's `AGENTS.md` names, or it is the one journey of a main path; a fix, only when its bug
-   was silent and reaches a topic or that rule; otherwise its line is `- no test: REASON`, why it
-   reaches none, and a loud reason names what shows the break. An investigator's test with no
-   criterion to hold you delete in a commit of its own (rule 10 there), which lowers no bar. A
-   change that keeps behavior (a rename, a version bump, a refactor) says `- no test: the change
-   keeps behavior; the suite holds it`. Rule 2's break first, in one line: a criterion that gets
-   a test gets a new one only for a break that no test on the base catches, so after the change's
-   commit (step 6) and before its line (step 8), break the change's lines in a throwaway copy of
-   the tip, `TASK_DIR/break-copy`, and run the tests of your files and their callers there, as
-   rule 2 says; a test on the base that fails on the break makes the line `- no test: caught by
-   NAME in `FILE`, run with `COMMAND``, with the patch kept in `TASK_DIR/breaks/`, and no test,
-   and with no catch the new test is a commit of its own after the change's, once step 4's whole
-   check passed on it again. The landing runs the checks the project's settings name, one time
-   before the pull request, and what those leave out, the project's later runs catch. The
-   landing's run is the proof, and you do not run it whole: step 4 says what you run.
+3. **Prove the criterion before the edit.** Use rule 2 of "The rules of a test" in
+   `.claude/agents/lem-tester.md` of the main checkout, else `agents/lem-tester.md` under
+   the root of `lem version`. Start with the concrete failure on the base. Keep its input
+   and expected result. If a test on the base already detects it, keep that command and
+   the break in `TASK_DIR/breaks/`. Add a test only for a silent break of a topic or of
+   compatibility, or the one journey of a main path. A topic takes the task off this track.
+   A change that keeps behavior gets `- no test: the change keeps behavior; the suite holds it`.
+   Give the reason for every other `- no test:` line, including what makes a loud error visible.
+   Delete an investigator's test that serves no criterion in its own commit (rule 10).
+
+   Commit an eligible test first. Check that the failure comes from the missing behavior.
+   On the first owner-led setup task, give the session the cases and their output for the
+   owner's review before a product edit. A task that runs without him keeps the source
+   of its cases and proceeds. Record the test and protect it as in step 8 before the fix.
 4. **Check what you changed**, after your last edit: the test files you changed or added, the
    test files of the direct callers of the code you changed, and the formatter, linter and type
    checker the project's `AGENTS.md` names. Run no whole test folder or level unless the
@@ -106,7 +99,9 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    `COMMAND` in `FILE``, each file of the test in its own backticks, or the `- no test:` line of
    step 3. Never name a file that carries your change: the landing lays each named file over the
    base commit, so that file carries the change there, and the test can pass on the base too. Then
-   `lem --repo WORKTREE criteria record SLUG`, which refuses a line of another form. The landing
+   run `lem --repo WORKTREE criteria record SLUG --protect` for a test line. For a
+   `no test` line use `lem --repo WORKTREE criteria record SLUG`. Keep the selected files
+   and command through repairs. Report a dispute before any edit of a protected file. The landing
    runs the test on the branch and on the base, once.
 9. **Your reply is the report**, in eight lines at most, one for each of these. Before it, run
    `lem --repo WORKTREE task overlaps SLUG PATH ...` again, on the files your commits changed:

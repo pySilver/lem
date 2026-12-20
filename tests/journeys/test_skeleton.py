@@ -449,7 +449,7 @@ def brief(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
 def reply(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """The merge agent's reply to the brief, with its tip, base and dispatch."""
     said = world.written(
-        "reply.md", "Verdict: merge\n\nOne word; the checks and the read hold.\n"
+        "reply.md", "Verified: 1. README.md:1 One word matches the request.\n"
     )
     pinned = ("--tip", world.told["tip"], "--base", world.told["base"])
     words = ("--file", said, *pinned, "--dispatch", world.told["dispatch"])

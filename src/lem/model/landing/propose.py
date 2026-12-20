@@ -26,6 +26,7 @@ from lem.model.landing import (
     propose_notes,
 )
 from lem.model.landing.explainer_row import holds as page_holds
+from lem.model.landing.fast_review import covered
 from lem.model.landing.propose_facts import small
 from lem.model.landing.world import Due, Held, PullSeen, World
 from lem.records.base import Frozen
@@ -187,7 +188,7 @@ def decide(
         push=world.remote != world.tip,
         adopt=adopt,
         proposed=proposed,
-        read=read,
+        read=read or covered(record, world, proposed, adopt),
         careful=careful,
         notes=notes,
         approval=proposal_carry.approval(

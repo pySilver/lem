@@ -104,10 +104,18 @@ def built(
     )
     commit(
         world,
-        TITLE,
-        {"report.css": NOWRAP.encode(), TEST: script.encode()},
+        "test(report): check the date column",
+        {TEST: script.encode()},
     )
     criteria.write_text(f"{text}   - test: `sh {TEST}` in `{TEST}`\n")
+    call(capsys, world, "criteria", "record", "--protect")
+    accepted = world.record()["task"]["criteria"]["protected"]
+    assert accepted["paths"] == [TEST]
+    commit(world, "test: replace the proof with a skip", {TEST: b"exit 0\\n"})
+    refused = lem(capsys, world.checkout, "criteria", "record", SLUG, "--protect")
+    assert refused["refusal"]["code"] == "test-changed"
+    commit(world, "test: restore the proof", {TEST: script.encode()})
+    commit(world, TITLE, {"report.css": NOWRAP.encode()})
     call(capsys, world, "criteria", "record")
     if with_item:
         commit(
@@ -217,7 +225,10 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
     assert red["run_without"] == ([ITEM, "report.css"] if with_item else ["report.css"])
 
     for _ in range(2):
-        read = review_brief(capsys, world)["result"]
+        read = review_brief(capsys, world, "--draft")["result"]
+        assert len(world.forge.pulls) == 1
+        assert world.forge.pulls[1].draft is True
+        assert read["brief"]["draft"] == world.forge.url(1)
         assert (read["attempt"], read["floor"], read["tip"]) == (
             1,
             "read",
@@ -230,7 +241,13 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
             if mark["kind"] == "span"
             and (mark["name"], mark["edge"]) == ("review", "start")
         ] == ["attempt 1"]
-    assert recorded(capsys, world)["ok"] is True
+    evidence = (
+        None if with_item else "Verified: 1. report.css:1 The date stays on one line."
+    )
+    assert (
+        recorded(capsys, world, draft=world.forge.url(1), verified=evidence)["ok"]
+        is True
+    )
     assert span_marks(world) == [
         ("checks", "start"),
         ("checks", "end"),
@@ -248,8 +265,13 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
     assert pull["url"] == world.forge.url(pull["number"])
     assert_told_the_text(world, pull["number"], with_item=with_item)
 
-    assert merge_brief(capsys, world)["ok"] is True
-    assert reply(capsys, world)["ok"] is True
+    assert world.forge.pulls[1].draft is False
+    if with_item:
+        assert merge_brief(capsys, world)["ok"] is True
+        assert reply(capsys, world)["ok"] is True
+    else:
+        assert call(capsys, world, "land", "next")["step"] == "merge"
+        assert world.record()["landing"]["reads"][0]["why"] == evidence
     call(capsys, world, "land", "merge", "--by", "merger", "--message", TITLE)
     call(capsys, world, "land", "merged")
     assert world.record()["task"]["status"] == "landed"

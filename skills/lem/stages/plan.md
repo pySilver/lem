@@ -102,9 +102,8 @@ met his order: go on.
      heading to `lem task planned` (below): a plan of more than three is large, gets a plan talk
      before any code (step 4) and a review round at the least, and a count under one is refused
      there. Mark each code task
-     "tests first" or "tests after", with its reason in one line: tests first when its criteria's
-     tests can be written before its code and a red test tells its builder what to make, tests
-     after when the code's shape decides where its tests belong. The tester starts by these
+     "tests first" for an acceptance case. Reserve "tests after" for checks outside the
+     agreed set that need the code's shape. Give the reason in one line. The tester starts by these
      marks, at most twice whatever the count of tasks, and once more for the repair run of a test
      the check of the criteria refuses (`stages/build-repair.md`);
    - the documentation task, last, when the change makes a document false: a guide, the README,

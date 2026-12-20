@@ -28,7 +28,7 @@ from lem.app.landing.world import gather, rules
 from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
-from lem.model.landing import checks, feature, merge, merge_call, merge_gap
+from lem.model.landing import checks, feature, merge, merge_call, merge_gap, mergeread
 from lem.model.landing.feature_seen import Feature, Targeting
 from lem.model.landing.world import Rules
 from lem.records.landing.propose import GapRound
@@ -127,8 +127,50 @@ def test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words(
     assert (found.code, words in found.why) == ("merger-rule", True)
 
 
-def test_merge_authority_with_no_reason_the_merge_agent_merges() -> None:
-    record, world = opened(), facing()
+@pytest.mark.parametrize(
+    ("reply", "step"),
+    [
+        ("Verified: 1. login.py:42 A fresh user can sign in.", "merge"),
+        ("Defect: 1. login.py:42 A new user cannot sign in.", "gap"),
+        ("Owner: 1. login.py:42 A new account needs a decision.", "owner"),
+        ("Unknown: 1. login.py:42 The provider is unavailable.", "owner"),
+        ("Verified: 1. login.py:42 Sign-in works.\nCheck: No data loss.", "owner"),
+        ("Verified: 2. login.py:42 Other criterion.", "merge-review"),
+        ("Verdict: merge.", "merge-review"),
+        ("Verified: 1. No location.", "merge-review"),
+        (None, "merge-review"),
+    ],
+)
+def test_merge_authority_with_no_reason_the_merge_agent_merges(
+    reply: str | None, step: str
+) -> None:
+    record, world = opened(reads=()), facing()
+    brief = mergeread.Briefed(
+        tip=TIP,
+        base=world.base,
+        base_tree=world.base_tree,
+        moved=False,
+        brief="merge-brief-evidence-one.md",
+        by="claude/opus:high",
+    )
+    read = mergeread.decide(record, brief, reply, MOMENT)
+    assert not isinstance(read, Refusal)
+    if step == "merge-review":
+        assert not mergeread.settled(read)
+        return
+    record = opened(reads=(read,))
+    due = merge.lined(record, world)
+    if step == "owner":
+        assert due.by == "owner"
+        return
+    assert due.step == step
+    if step == "gap":
+        assert merge.lined(worded(record, owner_review=MOMENT), world).by == "owner"
+        spent = opened(
+            reads=(read,), gap_round=GapRound(tip=TIP, gap="case", at=MOMENT)
+        )
+        assert merge.lined(spent, world).by == "owner"
+        return
     assert merge.authority(record, world) is None
     assert isinstance(merge.decide(record, world, BY_MERGER, TREE), merge_call.Merging)
 
