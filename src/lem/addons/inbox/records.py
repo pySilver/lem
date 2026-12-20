@@ -33,11 +33,11 @@ class Wait(Frozen, frozen=True, kw_only=True):
 
 
 class Entry(Frozen, frozen=True, kw_only=True):
-    """A sent or pending note, with its stable idempotency key and the replies of his that a wake
-    gave to a live session (`woke_to`). Two keys sit beside the old ones (the two-release rule):
-    `kept`, a note of the release before that the look keeps until a session of the task read it,
-    and `held`, the look's wait on which his unsent pick keeps the question (`unsent.py`,
-    `rules.action`), while the entry keeps its own wait, which his reply wakes (`replies.gone`)."""
+    """A sent or pending note, with its stable key, the replies of his that a wake gave to a live
+    session (`woke_to`, the newest wake's). Keys beside the old ones (the two-release rule): each
+    session a wake reached for those replies (`woke_sessions`); `kept`, a note of the release
+    before kept until a session of the task read it; `held`, the wait on which his unsent pick
+    keeps the question (`unsent.py`), while its own wait gets his reply's wake (`replies.gone`)."""
 
     wait: Wait
     key: str
@@ -47,6 +47,7 @@ class Entry(Frozen, frozen=True, kw_only=True):
     woke_to: str | None = None
     kept: bool = False
     held: Wait | None = None
+    woke_sessions: tuple[str, ...] = ()
 
 
 class Taken(Frozen, frozen=True, kw_only=True):

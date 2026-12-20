@@ -78,7 +78,12 @@ class Delivery:
             return
         old = self.carried.get(wait.key)
         if old is not None:
-            entry = msgspec.structs.replace(entry, woke=old.woke, woke_to=old.woke_to)
+            entry = msgspec.structs.replace(
+                entry,
+                woke=old.woke,
+                woke_to=old.woke_to,
+                woke_sessions=old.woke_sessions,
+            )
         self.update(entry, entry)
         effects.attempt(self.problem, self.send, entry)
 
