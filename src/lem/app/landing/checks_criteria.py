@@ -215,8 +215,8 @@ def recorded(
     """Write the files of `heard`, then `made` on the task's record as a pure change, then
     prune the files of `red/` it does not name. A refusal, which comes before the record's
     write (`record-form`, `newer-release`, `contract-moved`, `ended`), removes each file this
-    run made new and no other; any other end keeps them, as they name no record or the record
-    that names them, and the next run whose record goes through prunes them."""
+    run made new and no other; any other end keeps them, as no record names them or the one
+    just written does, and the next run whose record goes through prunes those it does not."""
     slug = record.task.slug
     folder = places.task_folder(workspace.state, slug)
     new: list[Path] = []

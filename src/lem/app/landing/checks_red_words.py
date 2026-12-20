@@ -103,7 +103,7 @@ class End(msgspec.Struct, frozen=True, kw_only=True):
     def written(self, folder: Path) -> Generator[Path]:
         """Write the end, and all of it when it is kept, each whole or not at all into its
         file of the task's `folder`, never over a file that is there, which holds the same
-        bytes (`tail`); give each file made new as soon as it is."""
+        bytes (`tail`, `whole_of`, `failed_of`); give each file made new as soon as it is."""
         ends = (end for end in (self, self.whole, self.kept) if end is not None)
         for end in ends:
             target = folder / end.name

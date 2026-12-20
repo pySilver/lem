@@ -238,7 +238,7 @@ class Heard(msgspec.Struct, frozen=True, kw_only=True):
     def written(self, folder: Path) -> Generator[Path]:
         """Write each end into its file of the task's `folder`, never over a file that is
         there, once the run ended and its worktrees were removed, before its record
-        (`checks_criteria.red`); give each file made new as soon as it is."""
+        (`checks_criteria.recorded`); give each file made new as soon as it is."""
         for end in self.ends:
             yield from end.written(folder)
 
