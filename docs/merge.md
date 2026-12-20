@@ -74,6 +74,10 @@ Lem keeps all of your message only in the task record on your computer.
 
 When the merge is yours, you can ask for a repair of the commit in the merge question.
 A call can show what failed, the risk, a fix and a recommendation.
+In the **Failure:**, **Risk:** and **Fix:** lines, each problem starts with its criterion, or with “Outside the criteria.”
+**Failure:** gives the shortest case that breaks the criterion, who ran it and the result, or that the merge agent only read the code.
+**Fix:** names the places to change and the check to run again.
+If the question shows no **Failure:**, read the case in its reason or in the merge review that it names.
 If only you can judge the problem, such as how a page looks, the call shows **Check:** in place of a fix.
 
 - In the Inbox, answer **Repair**. If the question shows a fix and no **Check:**, a note is optional.
