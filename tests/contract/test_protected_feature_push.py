@@ -81,8 +81,23 @@ def refusal_of(push: Callable[[], object]) -> Refusal | None:
     return None
 
 
-@pytest.mark.parametrize("row", PUSHES)
-@pytest.mark.parametrize("cause", ["protected", "commit", "text"])
+CASES = [
+    pytest.param(push, cause, id=f"{push}-{cause}")
+    for push in PUSHES
+    for cause in ("protected", "commit", "text")
+]
+
+
+@pytest.mark.parametrize(
+    ("row", "cause"),
+    [
+        *CASES,
+        pytest.param("landing", "return", id="after-carriage-return"),
+        pytest.param("landing", "binary", id="after-nul"),
+        pytest.param("landing", "wide", id="utf-16"),
+        pytest.param("landing", "attribute", id="git-hides-the-diff"),
+    ],
+)
 def test_a_protected_branch_receives_no_push(
     tmp_path: Path, row: str, cause: str
 ) -> None:
@@ -97,7 +112,17 @@ def test_a_protected_branch_receives_no_push(
     before = repo.head_of(BRANCH)
     private = ".claude/" + "projects/local-example/thread.jsonl"
     note = tree / "note"
-    note.write_text(private if cause == "text" else "public")
+    bodies = {
+        "text": private.encode(),
+        "return": f"progress\r{private}".encode(),
+        "binary": b"\0" + private.encode(),
+        "wide": private.encode("utf-16"),
+        "attribute": private.encode(),
+    }
+    if cause == "attribute":
+        (tree / ".gitattributes").write_text("note -diff\n")
+        run_git(tree, "add", ".gitattributes")
+    note.write_bytes(bodies.get(cause, b"public"))
     run_git(tree, "add", "note")
     run_git(tree, "commit", "-qm", private if cause == "commit" else "the notes")
     run_git(tree, "rm", "note")

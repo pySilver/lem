@@ -39,17 +39,9 @@ def history(git: Git, where: Path, base: str, tip: str) -> None:
     for message in git.bodies(where, base, tip):
         check(f"message of {message.sha}", message.body)
     for commit in git.commits(where, base, tip):
-        if not commit.parents:
-            raise Refusal(
-                "unrelated-history",
-                "the branch includes a second root with no checked parent",
-                "put the change on a branch of the project's base",
-            )
-        parent = commit.parents[0]
-        check(
-            f"paths of {commit.sha}",
-            "\n".join(git.changed_paths(where, parent, commit.sha)),
-        )
-        patch = git.patch(where, parent, commit.sha)
-        added = (line if line.startswith("+") else "" for line in patch.splitlines())
-        check(f"patch of {commit.sha}", "\n".join(added))
+        added = git.additions(where, commit)
+        location = f"additions of {commit.sha}"
+        check(location, added)
+        if "\0" in added:
+            # ASCII paths can be interleaved with zero bytes in UTF-16 or UTF-32.
+            check(location, added.replace("\0", ""))

@@ -56,12 +56,12 @@ class GitPatches(Protocol):
 
 
 class GitMessages(Protocol):
-    """The message of each commit of a range, oldest first, the subject and the body as written
-    (`git log --reverse --format=%B SINCE..UNTIL`): the review's inputs and the pull request
-    read each repair's list of places in them.
+    """The messages of a range, oldest first, and the paths and lines a commit adds
+    relative to all its parents, including lines in files git treats as binary.
     """
 
     def doc_modes(self, where: Path, rev: str) -> dict[str, str]: ...
+    def additions(self, where: Path, commit: Commit) -> str: ...
     def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]: ...
 
 

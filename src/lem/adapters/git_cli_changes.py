@@ -27,12 +27,15 @@ if TYPE_CHECKING:
 HUNK = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@(?: (.*))?$")
 # A diff of the files' own text: no color, no external diff and no text conversion, which would
 # show and number another text than the file's.
-PATCH = ("diff", "--no-color", "--no-ext-diff", "--no-textconv")
+PLAIN_TEXT = ("--no-color", "--no-ext-diff", "--no-textconv")
+PATCH = ("diff", *PLAIN_TEXT)
+NUL = "-z"
+DECODE_ERRORS = "replace"
 # A diff whose lines are the file's own, with no context and no rename folded.
 BARE_DIFF = (*PATCH, "-U0", "--no-renames")
 
 # The rows of a range's deleted and moved paths, a move paired by git's rename detection.
-GONE = ("diff", "--name-status", "-M", "--diff-filter=DR", "-z")
+GONE = ("diff", "--name-status", "-M", "--diff-filter=DR", NUL)
 # The status of a moved path in such a row (`R100`, `R087`): two paths follow it, not one.
 MOVED = b"R"
 
@@ -48,8 +51,12 @@ HEADS = ("for-each-ref", "--format=%(objectname) %(refname:lstrip=2)", "refs/hea
 # keeps no NUL in a message, so the NULs part the commits.
 BODIES = ("log", "--reverse", "--format=%x00%H%x00%B")
 
+# A combined diff has one column per parent. It leaves out a path inherited
+# unchanged from any parent. A root commit adds its whole tree.
+OUTGOING = ("diff-tree", "-r", "-c", "--root", "--no-commit-id", "--no-renames")
+ADDITIONS = (*OUTGOING, "-p", "-U0", "--text", *PLAIN_TEXT)
 
-DOCS = ("ls-tree", "-r", "-z")
+DOCS = ("ls-tree", "-r", NUL)
 END = "--"
 
 
@@ -67,6 +74,15 @@ class Patches(Shell):
                 fields, name = row.split(b"\t", 1)
                 modes[os.fsdecode(name)] = fields.split()[0].decode()
         return modes
+
+    def additions(self, where: Path, commit: Commit) -> str:
+        """Return each line new to every parent. Only LF ends a line in a git patch."""
+        named = (*OUTGOING, "--name-only", "--diff-filter=d", NUL)
+        paths = listed_paths(self, where, *named, commit.sha)
+        rows = self.output(where, *ADDITIONS, commit.sha, END).split(b"\n")
+        prefix = b"+" * max(1, len(commit.parents))
+        added = b"\n".join(row for row in rows if row.startswith(prefix))
+        return "\n".join((*paths, added.decode(errors=DECODE_ERRORS)))
 
     def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]:
         span = f"{since}..{until}"
@@ -92,7 +108,7 @@ class Changes(Patches):
     (`Patches`)."""
 
     def changed_paths(self, where: Path, since: str, until: str) -> tuple[str, ...]:
-        named = ("diff", "--name-only", "--no-renames", "-z", since, until)
+        named = ("diff", "--name-only", "--no-renames", NUL, since, until)
         return listed_paths(self, where, *named)
 
     def gone(self, where: Path, since: str, until: str) -> tuple[Gone, ...]:
@@ -109,11 +125,11 @@ class Changes(Patches):
         return tuple(hunk_of(match) for match in map(HUNK.match, found) if match)
 
     def patch(self, where: Path, since: str, until: str) -> str:
-        return self.output(where, *PATCH, since, until).decode(errors="replace")
+        return self.output(where, *PATCH, since, until).decode(errors=DECODE_ERRORS)
 
     def remerge(self, where: Path, commit: str) -> str:
         shown = ("show", "--remerge-diff", "--format=", "--no-color", "--no-ext-diff")
-        return self.output(where, *shown, commit).decode(errors="replace")
+        return self.output(where, *shown, commit).decode(errors=DECODE_ERRORS)
 
     def merge_head(self, where: Path) -> str | None:
         return self.commit_at(where, "MERGE_HEAD")

@@ -576,6 +576,18 @@ class ModelGit:
             file_diff(path, before.get(path), after.get(path)) for path in changed
         )
 
+    def additions(self, where: Path, commit: Commit) -> str:
+        """A merge inherits the lines already in either parent at that path."""
+        parents = [self.objects[sha].tree for sha in commit.parents]
+        added: list[bytes] = []
+        for path, body in self.objects[commit.sha].tree.items():
+            if any(parent.get(path) == body for parent in parents):
+                continue
+            added.append(path.encode())
+            old = {row for tree in parents for row in tree.get(path, b"").split(b"\n")}
+            added.extend(row for row in body.split(b"\n") if row not in old)
+        return b"\n".join(added).decode(errors="replace")
+
     def bodies(self, where: Path, since: str, until: str) -> tuple[Message, ...]:
         found = self.commits_of(self.must(where, since), self.must(where, until))
         return tuple(
