@@ -28,6 +28,7 @@ Size: full, because the change touches three places of Lem, one of them the read
    3. An expert answers `pick: Cover: one test`: the record holds the same pick.
    4. An expert answers `pick: 2. Cover: one test`, or `pick: 3. Cover: one more test`: `lem experts record` refuses it with `expert-pick`, and the record holds no answer of that expert.
    5. When an option is itself the words `1. Keep: the old line`, a pick of those words is that option, taken word for word before any number is read.
+   - no test: loud: the bug was a refusal, `lem experts record` refused the pick with `expert-pick`, and a fix gets a test only when its bug was silent (`docs/rulings/rulings.md`, "A test only for a break worth catching"); the builder's run of `record.parsed` on each case is in its report
 3. The comment at the top of `src/lem/app/tasks/issues/facts.py` still says what the file does and why, but it no longer mentions `core`, which was the name of a build step in an old plan, and nothing else in that file changes.
    - no test: a docstring; the review reads the diff of the file
 4. The branch deletes the three backlog files that described these three defects, each named: `docs/backlog/a-kept-finding-the-owner-deleted-comes-back-as-work-that-landed.md`, `docs/backlog/lem-experts-record-refuses-a-pick-copied-with-the-number-the-brief-gives-it.md` and `docs/backlog/src-lem-app-tasks-issues-facts-py-still-names-the-old-plan-s-build-step-core.md`, and no other file of `docs/backlog/`.
@@ -61,11 +62,11 @@ flowchart TD
    skipped when the pick equals any option with its surrounding whitespace trimmed: `PICK` trims
    a pick's trailing whitespace and `ask.inputs` keeps an option's, so with the options
    `("Keep", "1. Keep ")` the pick `1. Keep` is the second option copied word for word, never the
-   numbered line of `Keep`, and it stays refused as today. Tests first: the tester adds the cases
-   of criterion 2 as rows of one table test in `tests/unit/addons/outside/test_experts.py`, with
-   a row for those options and that pick (refused with `expert-pick`), and a red row tells the
-   builder what to make. The numbered form is read from what `brief.options` prints, one place,
-   so the two cannot part.
+   numbered line of `Keep`, and it stays refused as today. The numbered form is read from what
+   `brief.options` prints, one place, so the two cannot part. No test (criterion 2's line: the
+   bug was loud), so no mark of the tests: the builder runs `record.parsed` on cases 2 to 5 of
+   criterion 2 and on those options with that pick, and puts each result in its report. This
+   reverses decision 9 (a table test for criterion 2); the lead logs the change.
 3. The docstring of `src/lem/app/tasks/issues/facts.py` drops `core` (criterion 3: "they go into
    the port when it takes them."), and the three backlog items leave `docs/backlog/` (criterion
    4), after tasks 1 and 2. No test, so no mark of the tests.
