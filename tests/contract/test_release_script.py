@@ -90,15 +90,20 @@ printf 'archive of %s\\n' "$4" > "$3"
 """,
 }
 # The simulated GitHub: its pull requests in `$STUB_GITHUB`, its repository the bare origin
-# `$STUB_ORIGIN`, which it changes as GitHub does, with no hook. On a `main` that
-# `$STUB_PROTECTED` protects, the required check is not reported for the first `$STUB_LATE`
-# reads of the state after the first, which is always `UNKNOWN`, then says `$STUB_CHECKS`
-# (`pass` or `fail`). `$STUB_MOVE` lands a docs commit on `main` at the first `view` of the state
+# `$STUB_ORIGIN`, which it changes as GitHub does, with no hook. Each job of `$STUB_JOBS`
+# (`NAME=CONCLUSION,...`) is not reported for the first `$STUB_LATE` reads of its check runs
+# but the last of them, where it is `in_progress`, then ends as its conclusion says; the job
+# `$STUB_MISSING` never runs. Each read also gives a run of the job on an older head, a run of
+# another app, and an older run of GitHub Actions, all failed, which the script must skip. The
+# first `$STUB_API_FAIL` reads fail. A `main` that `$STUB_PROTECTED` protects is `BLOCKED` until
+# the jobs pass, `BEHIND` once it moved, and refuses the merge before; the first read of the
+# merge state is always `UNKNOWN`. `$STUB_MOVE` lands a docs commit on `main` at the first `view` of the state
 # or just before the `merge`; `$STUB_STOP` sends the script SIGTERM at that first `view`;
 # `$STUB_MERGE` is `ok`, `lost` (merged, and the answer lost), `refuse`, or `tree` (a squash
 # that adds a file).
 GITHUB = r"""
 import json, os, signal, subprocess, sys, tempfile
+from urllib.parse import parse_qs, urlsplit
 from pathlib import Path
 
 args = sys.argv[1:]
@@ -145,11 +150,38 @@ def pull():
 
 
 PROTECTED = bool(os.environ.get("STUB_PROTECTED"))
-CHECKS = os.environ.get("STUB_CHECKS", "pass")
+LATE = int(os.environ.get("STUB_LATE") or 0)
+JOBS = dict(pair.split("=") for pair in os.environ["STUB_JOBS"].split(","))
+MISSING = os.environ.get("STUB_MISSING", "")
 
 
-def reported(chosen):
-    return chosen.get("views", 0) > 1 + int(os.environ.get("STUB_LATE") or 0)
+def check_runs(chosen, name):
+    reads = chosen.setdefault("reads", {})
+    reads[name] = reads.get(name, 0) + 1
+    sha = chosen["headRefOid"]
+    actions, other = {"slug": "github-actions"}, {"slug": "someone-else"}
+    runs = [
+        {"id": 1, "name": name, "head_sha": chosen["baseRefOid"], "status": "completed",
+         "conclusion": "failure", "app": actions},
+        {"id": 2, "name": name, "head_sha": sha, "status": "completed",
+         "conclusion": "success" if name == MISSING else "failure", "app": other},
+    ]
+    if name == MISSING or reads[name] < LATE:
+        return runs
+    if reads[name] == LATE:
+        return [*runs, {"id": 9, "name": name, "head_sha": sha, "status": "in_progress",
+                        "conclusion": None, "app": actions}]
+    return [*runs,
+            {"id": 3, "name": name, "head_sha": sha, "status": "completed",
+             "conclusion": "failure", "app": actions},
+            {"id": 10 + reads[name], "name": name, "head_sha": sha, "status": "completed",
+             "conclusion": JOBS[name], "app": actions}]
+
+
+def passed(chosen):
+    reads = chosen.get("reads", {})
+    return all(reads.get(name, 0) > LATE and JOBS[name] == "success" and name != MISSING
+               for name in JOBS)
 
 
 def merge_state(chosen):
@@ -159,7 +191,7 @@ def merge_state(chosen):
         return "CLEAN"
     if git("rev-parse", "refs/heads/main") != chosen["baseRefOid"]:
         return "BEHIND"
-    return "CLEAN" if reported(chosen) and CHECKS == "pass" else "BLOCKED"
+    return "CLEAN" if passed(chosen) else "BLOCKED"
 
 
 def done(out="", err="", code=0):
@@ -171,7 +203,7 @@ def done(out="", err="", code=0):
 
 def merge(chosen):
     behaviour = os.environ.get("STUB_MERGE", "ok")
-    if behaviour == "refuse" or PROTECTED and not (reported(chosen) and CHECKS == "pass"):
+    if behaviour == "refuse" or PROTECTED and not passed(chosen):
         done(err="the base branch policy prohibits the merge\n", code=1)
     moved("merge")
     head = git("rev-parse", "refs/heads/" + chosen["headRefName"])
@@ -208,12 +240,18 @@ elif command == "pr create":
                   "mergeCommit": None, "isCrossRepository": False, "views": 0,
                   "baseRefOid": git("rev-parse", "refs/heads/main")})
     done(f"https://github.com/pySilver/lem/pull/{number}\n")
-elif command == "pr checks":
-    if PROTECTED and reported(pull()) and CHECKS == "pass":
-        done("All checks were successful\n")
-    if PROTECTED and reported(pull()):
-        done("the gates\tfail\n", code=1)
-    done(err=f"no required checks reported on the '{pull()['headRefName']}' branch\n", code=1)
+elif command[:3] == "api":
+    counted = STATE.parent / "api-calls"
+    count = int(counted.read_text()) + 1 if counted.exists() else 1
+    counted.write_text(str(count))
+    if count <= int(os.environ.get("STUB_API_FAIL") or 0):
+        done(err="HTTP 502: Bad Gateway\n", code=1)
+    split = urlsplit(args[1])
+    sha = split.path.split("/")[-2]
+    name = parse_qs(split.query)["check_name"][0]
+    chosen = next(p for p in pulls if p.get("headRefOid") == sha)
+    runs = check_runs(chosen, name)
+    done(json.dumps({"total_count": len(runs), "check_runs": runs}))
 elif command == "pr merge":
     merge(pull())
 elif command == "pr view" and "mergeStateStatus" in flag("--json"):
@@ -368,16 +406,21 @@ NO_EDIT = Edit()
 
 @dataclass(frozen=True)
 class GitHub:
-    """What the simulated GitHub does: whether `main` is protected, how many reads of the
-    state its required check comes after and what it says, when a docs commit lands on `main`,
-    how its merge goes, and whether it stops the script."""
+    """What the simulated GitHub does: whether `main` is protected, how many reads of its check
+    runs each job comes after and how it ends, a job that never runs, how many reads fail,
+    when a docs commit lands on `main`, how its merge goes, whether it stops the script, and
+    the script's `--checks-limit`."""
 
     protected: bool = False
     late: int = 0
-    checks: str = "pass"
+    portable: str = "success"
+    full: str = "success"
+    missing: str = ""
+    api_fail: int = 0
     move: str = ""
     merge: str = "ok"
     stop: bool = False
+    limit: str = ""
 
 
 AS_TODAY = GitHub()
@@ -403,7 +446,9 @@ def released(
         "STUB_PROTECTED": "1" if github.protected else "",
         "STUB_LATE": str(github.late),
         "STUB_STOP": "1" if github.stop else "",
-        "STUB_CHECKS": github.checks,
+        "STUB_JOBS": f"portable={github.portable},full={github.full}",
+        "STUB_MISSING": github.missing,
+        "STUB_API_FAIL": str(github.api_fail),
         "STUB_MOVE": github.move,
         "STUB_MERGE": github.merge,
         "STUB_RED": red,
@@ -413,7 +458,11 @@ def released(
         "STUB_EDIT_TEXT": edit.text.decode(),
     }
     return subprocess.run(
-        [sys.executable, "-I", "-B", "scripts/release.py", "--every", "0", *args],
+        [
+            *(sys.executable, "-I", "-B", "scripts/release.py", "--every", "0"),
+            *(("--checks-limit", github.limit) if github.limit else ()),
+            *args,
+        ],
         cwd=world.checkout,
         capture_output=True,
         text=True,
@@ -509,7 +558,7 @@ def published(world: World) -> list[list[str]]:
         call.split(" ", 3)[:3]
         for call in calls(world)
         if call.startswith(("gh", "lem", "curl"))
-        and not call.startswith(("gh pr view", "gh pr checks"))
+        and not call.startswith(("gh pr view", "gh api"))
     ]
 
 
@@ -518,11 +567,32 @@ def nothing_before(_world: World) -> str:
     return ""
 
 
+def on_a_branch(world: World, subject: str, files: Mapping[str, bytes]) -> str:
+    """A commit on the checkout's `HEAD`, pushed from a clone of its own as `release/v0.4.33`
+    alone; its commit."""
+    clone = world.seed.parent / "branch-clone"
+    run_git(world.seed.parent, "clone", "--quiet", str(world.origin), str(clone))
+    commit(clone, subject, files)
+    run_git(clone, "push", "--quiet", "origin", f"HEAD:refs/heads/{BRANCH}")
+    return run_git(clone, "rev-parse", "HEAD")
+
+
 def stale_branch(world: World) -> str:
-    """A `release/v0.4.33` that an earlier run pushed before it was killed, with no pull
-    request."""
-    run_git(world.checkout, "push", "--quiet", "origin", f"HEAD~1:refs/heads/{BRANCH}")
+    """A `release/v0.4.33` that an earlier run pushed before it was stopped, with no pull
+    request: the release commit of the script, the manifests at the version."""
+    on_a_branch(world, SUBJECT, manifests(NUMBER))
     return f"deleted {BRANCH} at "
+
+
+def foreign_branch(world: World) -> str:
+    """A `release/v0.4.33` on origin that somebody else made, with no pull request."""
+    on_a_branch(world, "wip: my own release notes", {"work/notes.txt": b"mine\n"})
+    return BRANCH
+
+
+def api_fails_twice(_world: World) -> str:
+    """Nothing before; the simulated GitHub fails the first two reads of the check runs."""
+    return ""
 
 
 def fork_pull(world: World) -> str:
@@ -575,6 +645,13 @@ def fork_pull(world: World) -> str:
             fork_pull,
             id="a fork's open pull request with the same branch name",
         ),
+        pytest.param(
+            "main",
+            False,
+            GitHub(api_fail=2),
+            api_fails_twice,
+            id="the first two reads of the check runs fail",
+        ),
     ],
 )
 def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
@@ -596,8 +673,9 @@ def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
     [pull] = [pull for pull in pulls(world) if not pull["isCrossRepository"]]
     forks = [pull["state"] for pull in pulls(world) if pull["isCrossRepository"]]
     assert forks == (["OPEN"] if before is fork_pull else [])
-    asked = [call for call in calls(world) if call.startswith("gh pr checks")]
-    assert len(asked) == (github.late if github.protected else 0)
+    asked = [call for call in calls(world) if call.startswith("gh api")]
+    assert {call.split("/")[4] for call in asked} == {pull["headRefOid"]}
+    assert len(asked) >= 2 * (github.late + 1) + github.api_fail
     assert (pull["state"], pull["headRefName"], pull["title"]) == (
         "MERGED",
         BRANCH,
@@ -668,10 +746,31 @@ def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
         ),
         pytest.param(
             "",
-            GitHub(protected=True, late=1, checks="fail"),
+            GitHub(protected=True, late=1, full="failure"),
             "the checks",
             True,
-            id="a required check fails on a protected main",
+            id="the job full fails on a protected main",
+        ),
+        pytest.param(
+            "",
+            GitHub(portable="skipped"),
+            "the checks",
+            True,
+            id="the job portable is skipped",
+        ),
+        pytest.param(
+            "",
+            GitHub(missing="full", limit="0"),
+            "the checks",
+            True,
+            id="only another app's job full passes, and the limit comes",
+        ),
+        pytest.param(
+            "",
+            GitHub(api_fail=99, limit="0"),
+            "the checks",
+            True,
+            id="each read of the check runs fails until the limit",
         ),
         pytest.param(
             "",
@@ -879,6 +978,7 @@ def untracked(_world: World) -> str:
         pytest.param(behind, id="behind origin"),
         pytest.param(ahead, id="ahead of origin"),
         pytest.param(open_pull, id="a version pull request still open"),
+        pytest.param(foreign_branch, id="a release branch that is not the script's"),
         pytest.param(untracked, id="an untracked file only"),
     ],
 )
@@ -899,13 +999,50 @@ def test_the_script_refuses_a_checkout_that_is_not_main_clean_at_origin_and_chan
     assert kept(world) == before
 
 
-def test_full_run_green_of_another_commit_than_head_is_refused(tmp_path: Path) -> None:
-    world = made(tmp_path, SUBJECTS)
+def another_commit(world: World) -> tuple[str, ...]:
+    """`--full-run-green` of the commit before `HEAD`."""
     other = run_git(world.checkout, "rev-parse", "--short=8", "HEAD~1")
+    return ("--full-run-green", other)
+
+
+@pytest.mark.parametrize(
+    ("given", "code", "said"),
+    [
+        pytest.param(
+            another_commit,
+            1,
+            "is not HEAD",
+            id="--full-run-green of another commit than HEAD",
+        ),
+        pytest.param(
+            lambda _world: ("--every", "-1"),
+            2,
+            "argument --every",
+            id="--every -1",
+        ),
+        pytest.param(
+            lambda _world: ("--every", "nan"),
+            2,
+            "argument --every",
+            id="--every nan",
+        ),
+        pytest.param(
+            lambda _world: ("--checks-limit", "inf"),
+            2,
+            "argument --checks-limit",
+            id="--checks-limit inf",
+        ),
+    ],
+)
+def test_an_option_the_script_cannot_use_is_refused_and_changes_nothing(
+    tmp_path: Path, given: Callable[[World], tuple[str, ...]], code: int, said: str
+) -> None:
+    world = made(tmp_path, SUBJECTS)
+    args = given(world)
     before = kept(world)
-    refused = released(world, "--full-run-green", other)
-    assert refused.returncode == 1, refused.stdout
-    assert f"refused: {other} is not HEAD" in refused.stdout
+    refused = released(world, *args)
+    assert refused.returncode == code, refused.stdout
+    assert said in refused.stdout + refused.stderr
     assert calls(world) == []
     assert kept(world) == before
 
@@ -987,13 +1124,11 @@ def merged_with_no_tag(world: World) -> str:
     return merge
 
 
-def merged_unversioned(world: World) -> str:
-    """A merged pull request for the version whose commit leaves each manifest at the release
-    before, with the right base and tree; the merge commit."""
+def merged_by_hand(world: World, files: Mapping[str, bytes]) -> str:
+    """A merged pull request for the version, with the right base and tree, whose commit
+    changes FILES; the merge commit."""
     start = run_git(world.checkout, "rev-parse", "HEAD")
-    merge = landed(
-        world, SUBJECT, {"README.md": b"Lem, released\n"}, "refs/pull/1/head"
-    )
+    merge = landed(world, SUBJECT, files, "refs/pull/1/head")
     merged = {
         "number": 1,
         "state": "MERGED",
@@ -1007,6 +1142,16 @@ def merged_unversioned(world: World) -> str:
     )
     on_origins_main(world)
     return merge
+
+
+def merged_unversioned(world: World) -> str:
+    """A merge whose commit leaves each manifest at the release before."""
+    return merged_by_hand(world, {MOVED[0]: b'BEFORE = "0.4.32"\n'})
+
+
+def merged_beyond_the_release(world: World) -> str:
+    """A merge whose commit says the version and also changes `README.md`."""
+    return merged_by_hand(world, {**manifests(NUMBER), "README.md": b"Lem, released\n"})
 
 
 @pytest.mark.parametrize(
@@ -1023,6 +1168,12 @@ def merged_unversioned(world: World) -> str:
             1,
             f"{MANIFESTS[0]} does not say {NUMBER} in each field",
             id="the merge's manifests do not say the version",
+        ),
+        pytest.param(
+            merged_beyond_the_release,
+            1,
+            "its changes reach README.md",
+            id="the merge changes a file that a release does not write",
         ),
     ],
 )
