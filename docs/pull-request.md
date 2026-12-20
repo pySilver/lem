@@ -1,7 +1,7 @@
 # The pull request
 
 Read the first lines on GitHub for the result and what to do next.
-If the [merge agent](merge.md#the-merge-review) calls you, read its review even on a green pull request.
+If Lem calls you, read the [merge review](merge.md#the-merge-review) even on a green pull request.
 
 ## What it says
 

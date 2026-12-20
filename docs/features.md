@@ -40,8 +40,8 @@ Approve the new part’s own criteria.
 
 ## What Lem does
 
-Each part gets its own checks and review. The [merge agent](merge.md#the-merge-review)
-merges the part or calls you. In an autonomous feature, you merge each part.
+Each part gets its own checks and [review](merge.md#the-merge-review).
+Lem applies your merge rules to each part. In an autonomous feature, you merge each part.
 
 Lem merges new commits of the base into the feature branch and runs the checks again.
 A GitHub workflow that selects only `main` skips the parts. Add `'feature/**'` to its
