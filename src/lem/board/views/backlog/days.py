@@ -2,27 +2,23 @@
 `main`)."""
 
 import re
-from datetime import UTC, date, datetime, time
+from datetime import date
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from datetime import tzinfo
+    from datetime import datetime, tzinfo
 
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
-SECONDS_A_DAY = 86400
-# An item's day counts from its noon, which is that day on any clock from UTC-11 to UTC+11.
-NOON = time.fromisoformat("12:00")
 
 
 def days_old(added: str | None, now: datetime, zone: tzinfo) -> int | None:
-    """How many days before `now` the item was added, from the noon of its day in the
-    board's zone; None for no day."""
+    """How many whole days lie between the item's day and the day of `now` in the board's
+    zone, 0 for a day not past yet; None for no day. Dates, not hours, so that a change of
+    the zone's offset between the two days moves no count."""
     day = day_of(added)
     if day is None:
         return None
-    noon = datetime.combine(day, NOON, zone)
-    seconds = (now - noon.astimezone(UTC)).total_seconds()
-    return max(0, round(seconds / SECONDS_A_DAY))
+    return max(0, (now.astimezone(zone).date() - day).days)
 
 
 def day_of(added: str | None) -> date | None:
