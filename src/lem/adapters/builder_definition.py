@@ -1,9 +1,11 @@
 """A project's default Claude workers keep their instructions, model and effort.
 
-`lem seat run` starts a default Claude worker itself only for a Codex lead, and refuses an agent
-file with a field it cannot apply (`selection`). `lem seat show` names the model and the effort
-of the agent file Claude Code's Agent tool starts for a default worker (`definition`, `named`),
-and refuses nothing there, since that tool takes every field of the file.
+`lem seat run` starts a default Claude worker itself only for a Codex lead, on the default seat
+with the model and the effort the project's file names, and refuses a file with a field it
+cannot apply (`selection`); a Codex lead's `lem seat show` gives that same seat. A Claude Code
+lead's `lem seat show` names the model and the effort of the agent file its Agent tool starts
+for a default worker (`definition`, `named`), and refuses nothing there, since that tool takes
+every field of the file.
 """
 
 from pathlib import Path
