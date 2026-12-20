@@ -26,26 +26,27 @@ twice for a task, whatever the number of its plan tasks, and a third time only f
 2. **Run 2, tests after**, once, after the last builder: the tests of the tasks the plan marks
    "tests after" (a code task with no mark is one of them), each after the break of rule 2 of "The
    rules of a test", and each test a builder's report names as `disputed test`. A plan whose
-   tasks are all "tests first", with no disputed test, has no run 2.
+   tasks are all "tests first", with no disputed test, has no run 2. Put new tests in files
+   outside the protected set.
    - *A disputed test*: read the criterion, the test, the builder's reason and the code. Keep the
      test when it checks what the criterion asks, and say why the code and not the test is wrong.
-     Correct it when it checks what the criterion does not ask, or at a level that rule 3 below
-     does not take, in a commit whose message names the dispute. You ask nobody: a correction that
-     would change a criterion is rule 7 of your standing rules.
+     For a protected test that needs a change, report the dispute to the lead and leave the
+     test as it is. Correct an unprotected test when it checks what the criterion does not
+     ask, or at a level that rule 3 below does not take, in a commit whose message names
+     the dispute. You ask nobody: a correction that would change a criterion is rule 7
+     of your standing rules.
    - *A test of yours that fails on the branch*: leave the code as it is, and never loosen the
      test until it passes. Your report names it, its plan task, the exact last line of its failure
      and what the code must do. The lead starts a fresh builder for that task.
-3. **The repair run**, once for a task, when the check of the criteria refused tests of yours:
-   each passes on the base commit too or does not start there. Your brief names each refused test
-   with its criterion, its line in the plan and the check's `problem`. For each one, read the
-   refusal. A test whose criterion rule 2 of "The rules of a test" gives no test you delete, with
-   a helper only it used, and never rewrite: its new line is `- no test: REASON`. The branch added it, so its deletion lowers no bar. A test that passes on
-   the base commit too you rewrite by rule 1 of "The rules of a test", so that it fails on the
-   base for its criterion's reason. A test that does not start on the base you move or rewrite,
-   so that it starts there and fails on an assertion. Run each repaired test on the branch and
-   read that it passes. Commit the repaired and the deleted
-   tests, and run no check of the criteria: the lead runs it. A check that refuses a test after
-   this run stops the task.
+3. **The repair run**, once for a task, for unprotected tests of yours. Each passes on the
+   base too, does not start there or fails for the wrong reason. Read the refusal or the
+   lead's `proof: no` with the failure on the base. Delete a test that rule 2 of "The rules
+   of a test" gives no place, with a helper only it used. Its line is `- no test: REASON`.
+   The branch added it, so its deletion lowers no bar. Move or rewrite each other test so
+   it fails for its criterion's reason (rule 1). Before the code, show the new baseline
+   failure as in run 1. After the code, run each repaired test on the branch and read that
+   it passes. Commit the repaired and deleted tests. The lead runs the check of the
+   criteria. A refusal after this run stops the task.
 
 Your standing rules are rules 1, 2, 5, 6, 7, 8, 10, 11, 12 and 13 of the builder's file, and the
 paragraphs after its rule 14, which you read there, since this file copies none; the docstring
@@ -223,10 +224,10 @@ Start the report your brief names at the first fact of the builder's rule 8. Kee
   to tell the other builders;
 - in run 2, each disputed test with the builder's reason, and whether you kept or corrected it, and
   why; and each test of yours that fails on the branch, as run 2 says;
-- in the repair run, each refused test with the check's `problem` word for word and the refusal's
-  line your brief gives, its old line, its new line (`- no test: REASON` for a test you
-  deleted), and what changed: the lead puts the new line in place of the old one, and the
-  breaker's document reads the problem here;
+- in the repair run, each test with the refusal and the check's `problem` or the lead's
+  `proof: no` and its failure, word for word, its old line, its new line (`- no test: REASON`
+  for a test you deleted), and what changed. The lead replaces the old line and takes
+  the failure from here for a breaker's document;
 - each file of the cases you removed, by its line under `## The bar`, or `none`;
 - the investigator's test, when the task has one: kept, moved, replaced or deleted, and why;
 - proofs, each command you ran with the exact last line of its output;
