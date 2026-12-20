@@ -64,8 +64,9 @@ builder (`prompts/session.md`, "A queued task").
      record, and never a skip; a criterion they flag that the ladder has not settled yet is settled
      as "Without him" of that file says, and a pick that changes its text takes the read again,
      with its record. When that newer read flags the criterion again, the ladder already settled
-     it (its decision `criterion N` is in `lem decisions list SLUG`): its pick stands and no second
-     ladder runs, as step 4 there says. The read's flags stay in its read file and its record; log
+     it (its decision on criterion N, by the dialectic or the experts, is in `lem decisions list
+     SLUG`): its pick stands and no second ladder runs, as step 4 there says. The read's flags
+     stay in its read file and its record; log
      one decision of Lem's, `lem decisions log SLUG --by lem --what "criterion N, flagged again"
      --chose "the ladder's pick stands" --why "WHY"`, which the pull request lists. Then
      `lem criteria approve SLUG --file TASK_DIR/criteria.md --alone`, never `--small`, and its
