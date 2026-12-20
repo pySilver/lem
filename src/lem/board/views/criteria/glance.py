@@ -1,10 +1,10 @@
 """The overview that opens the tab Criteria and decisions. Its verdict is what waits for the
-owner first: a breaker, a changed criterion or the criteria for his yes; with none, who approved
-and how many changed since, by whom. The decisions count as the pull request counts them
-(`app/landing/pr_decisions.py`).
+owner first: a breaker, his Yes or No on a changed criterion, Lem's question after his No, or the
+criteria for his yes; with none, who approved and how many changed since, by whom. The decisions
+count as the pull request counts them (`app/landing/pr_decisions.py`).
 
-The waiting breaker, each change he did not take over and each important decision with its
-reason stay in view (`flags.py`). The read, the approval and the changes fold under them. The
+The waiting breaker, each change that green counts and each important decision with its reason
+stay in view (`flags.py`). The read, the approval and the changes fold under them. The
 decisions stay on their own card, so a `dec-N` link still opens its row.
 
 A summarized journal shows only the approval, the later changes and their flags (`kept_of`): the
@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from lem.board.inputs.text import Icon, Look
     from lem.board.views.world import Seen, World
     from lem.records.approvals import Approval
+    from lem.records.task import Task
 
 ID = "crit-glance"
 # Who approved the criteria, as the verdict says it, by the approval's `by`: the words before and
@@ -62,6 +63,10 @@ PAGE: Icon = "file-lines"
 LIST: Icon = "list-check"
 TOOK = "Your answer on the criteria is on record: the task’s session takes it"
 FOLD = "What happened to the criteria"
+# Lem's question after the owner's No on a change, by the number of the change back.
+FOLLOWS = (
+    "Lem’s question waits for you: what criterion {0} should say instead, after your No"
+)
 # The steps that need no fact of the record.
 WAITS = Step(label="Criteria", sub="wait for your yes", look=YOU, icon=PAGE)
 UNAPPROVED = Step(label="Criteria", sub="not approved yet", icon=PAGE)
@@ -89,7 +94,7 @@ def glance_of(
 def kept_of(world: World, seen: Seen, reads: tuple[Row, ...]) -> Glance | None:
     """The overview of the tab of a task whose journal became one summary: who approved the
     criteria and how many changed after, the strip of the criteria and their changes, each
-    change the owner did not take over, and the fold of the approval and the changes, `reads`,
+    change that green counts, and the fold of the approval and the changes, `reads`,
     which its record kept; None with no approval on record. Its read, its decisions and its
     breakers went with the events, so this overview names none of them."""
     if not seen.record.task.criteria.approvals:
@@ -116,14 +121,13 @@ def fold_of(reads: tuple[Row, ...]) -> Fold | None:
 
 def waits_of(seen: Seen, approve: Approve | None) -> tuple[Look, Icon, str] | None:
     """The verdict of a decision that waits for the owner: the breaker that holds the task,
-    his Yes or No on a changed criterion, or the criteria's wait for his yes; None with
-    none."""
+    his answer on a changed criterion (`answer_waits`), or the criteria's wait for his yes;
+    None with none."""
     breaker = waiting(seen)
     if breaker is not None:
         return YOU, WARN, f"Breaker {breaker.id} waits for you: {breaker.what}"
-    change = answer_waits(seen)
-    if change is not None:
-        said = f"Your Yes or No on criterion {change.criterion} waits: it changed {whom(change)}"
+    said = answer_waits(seen)
+    if said is not None:
         return YOU, WARN, said
     if approve is None:
         return None
@@ -132,12 +136,34 @@ def waits_of(seen: Seen, approve: Approve | None) -> tuple[Look, Icon, str] | No
     return YOU, PAGE, approve.head
 
 
-def answer_waits(seen: Seen) -> CriterionChanged | None:
-    """The first change of a criterion whose ask of the owner's Yes or No still waits
-    (`change_answer.waits`), the one wait that green counts for it; None with none."""
+def answer_waits(seen: Seen) -> str | None:
+    """The owner's first answer that waits on a changed criterion, in the verdict's words: his
+    Yes or No on a change (`change_answer.waits`), or, on a change his No put back
+    (`change_answer.backs_of`), Lem's question of what it should say, by the number of the
+    change back; None with none."""
     task = seen.record.task
+    backs = change_answer.backs_of(task)
+    change = first_wait(task, frozenset(back.id for back in backs.values()))
+    if change is None:
+        return None
+    back = backs.get(change.id)
+    if back is None:
+        return f"Your Yes or No on criterion {change.criterion} waits: it changed {whom(change)}"
+    return FOLLOWS.format(back.criterion)
+
+
+def first_wait(task: Task, backs: frozenset[int]) -> CriterionChanged | None:
+    """The first change of a criterion with an open ask of the owner's (`change_answer.waits`),
+    each change back of `backs` left out; None with none."""
     changes = (one for one in task.decisions if isinstance(one, CriterionChanged))
-    return next((one for one in changes if change_answer.waits(task, one)), None)
+    return next(
+        (
+            one
+            for one in changes
+            if one.id not in backs and change_answer.waits(task, one)
+        ),
+        None,
+    )
 
 
 def approved_of(seen: Seen) -> tuple[Look, Icon, str]:
