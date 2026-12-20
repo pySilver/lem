@@ -67,13 +67,14 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   site at the phone widths 375, 390 and 430, at a tablet's width and at a desktop's.
 - **A maintainer's session with nobody at the terminal reads `docs/free-hour.md` first.** It changes
   no file that git tracks, makes no branch and no worktree, and never pushes; a task's own session
-  is not one. Nor is the night's release ("A release"), a script with no session: its push of
-  `main` and the tag, with the push of the tap's formula, the GitHub release and the start of the
-  site's build that come with it, is the one push a night makes. The scheduled `/lem night` of
-  this repository takes its free hour as a search only, writes what it finds as proposals into the
-  night's file of the day (`skills/lem/stages/night.md`), and opens no task here: asked on
-  2026-11-21 whether a night here may open pull requests, the owner answered "A3 no". The
-  scheduled `/lem retro` of this repository takes no free hour: it is a retro only.
+  is not one. Nor is the night's release ("A release"), a script with no session: its version
+  branch, the merge of its pull request and its tag, with the push of the tap's formula, the GitHub
+  release and the start of the site's build that come with it, are the one push a night makes.
+  The scheduled `/lem night` of this repository takes its free hour as a search only, writes what
+  it finds as proposals into the night's file of the day (`skills/lem/stages/night.md`), and opens
+  no task here: asked on 2026-11-21 whether a night here may open pull requests, the owner
+  answered "A3 no". The scheduled `/lem retro` of this repository takes no free hour: it is a
+  retro only.
 - **A change of the form of a record, an event or a state takes two releases.** It reads the form
   of the release before and writes one that the release before still reads: a new key goes beside
   the old one, and no key the old reader reads is renamed or removed; the next release may drop
@@ -105,8 +106,9 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 
 A release is one commit on `main` and its tag, made nightly and by hand with one command,
 `.venv/bin/python -I -B scripts/release.py`: by hand on the owner's word, and at night by the
-night's job once its full run on `main` is green. No merge makes one, and a merge writes no
-version, no tag and no marketplace entry. In the release, `version` in
+night's job once its full run on `main` is green. The commit comes to `main` as the squash merge
+of a version pull request that the script opens and merges, never as a push of `main`; no other
+merge writes a version, a tag or a marketplace entry. In the release, `version` in
 `.claude-plugin/plugin.json`, in the `lem` entry of `.claude-plugin/marketplace.json` and in
 `.codex-plugin/plugin.json` is `NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is
 the HTTPS clone URL, so an update needs no SSH key for GitHub. The Codex marketplace,
@@ -118,11 +120,26 @@ The script works in the checkout that holds it, with that checkout's `.venv`. It
 `git fetch origin main --tags`; else it says why and the fix, and changes nothing. An untracked
 file does not stop it. The last release is the greatest `vX.Y.Z` that origin holds, `PREVIOUS` is
 its number and `NUMBER` the next patch number; a local tag `vNUMBER` that origin does not hold
-stops the start too. When every commit since `vPREVIOUS` is a release commit, whose whole subject
-is `chore(release): Lem NUMBER` with NUMBER of three numbers, or there is none, it prints
+stops the start too. Then it asks GitHub for the pull requests of the branch
+`release/vNUMBER`, and a fork's pull request of the same branch name does not count. One that is
+still open stops the start, with `gh pr close` as the fix. One that GitHub merged is a release
+that a red after its merge left with no tag: the script takes it up at the proof of step 4 and
+goes on from there, with no new pull request, also when a docs merge came to `main` after it.
+Before the tag it reads the two jobs of step 3 once on the pull request's head: a job that ended
+in another way than `success` is red, and one not reported yet or still running is red with `run
+the script again after the checks of #N pass`. Both tag nothing, keep the merge and move nothing
+back.
+When every commit since `vPREVIOUS` is a release commit, whose whole subject is
+`chore(release): Lem NUMBER` with NUMBER of three numbers, or there is none, it prints
 `no release: no new commit since vPREVIOUS`, runs no step and exits 0; any other commit counts, a
-`docs` one too, and a `chore(release)` one with other words. Then it takes each step in this
-order, prints each step's line as it ends, and stops at the first red one:
+`docs` one too, and a `chore(release)` one with other words. A `release/vNUMBER` on origin with
+no such pull request, which a stopped run left, the script then deletes with a lease on its commit,
+and says so in one line, but only when that commit is one of its own: its subject is
+`chore(release): Lem NUMBER`, it changes only the files that a release writes (the three files of
+the version and the four of `move_before.py`, `RELEASED` in the script), and its parent is on
+origin's `main`. Any other branch of that name stops the start, and the fix names it. Then it
+takes each step in this order, prints each step's line as it ends, and stops at the first red
+one:
 
 1. The full run, `.venv/bin/python -I -B tests --level full` on `main`. A landing runs the fast
    levels and the task's own case files of journeys and browser. This run and the night's run
@@ -145,46 +162,86 @@ order, prints each step's line as it ends, and stops at the first red one:
    landing nor a full run runs this level. Before the version, and again before
    `move_before.py`, a change in a tracked file that the script did not write is red: an edit
    made during the run stays as it is, in no commit.
-3. The commit `chore(release): Lem NUMBER` of the files the script wrote, the tag `vNUMBER`, the
-   changelog, and the push of `main` and the tag in one,
-   `git push --atomic origin COMMIT:refs/heads/main refs/tags/vNUMBER`, `COMMIT` the release's.
-   `HEAD` has to stay `main` at the commit the script started on, then at the release commit, or
-   the run is red at `main moved during the release`. The changelog, the body of the GitHub
-   release, is `lem-release-vNUMBER-notes.md` in the system's temporary folder: each commit
-   subject since `vPREVIOUS` once, as `git log` prints it, under a heading for its type (`feat`,
-   `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, each other type by name, then `other`), and
-   no release commit.
-4. `lem use main`, when `lem use` says that this Mac runs `main`; it skips the step when `lem use`
+3. The commit `chore(release): Lem NUMBER` of the files the script wrote, on a detached `HEAD`, so
+   that the checkout's `main` stays at `START`, the commit the script started on. Until then `HEAD`
+   has to stay `main` at `START`, or the run is red at `main moved during the release`. Then the
+   changelog, the push of the branch alone, `git push origin COMMIT:refs/heads/release/vNUMBER`,
+   `COMMIT` the release's, and the pull request into `main`, titled `chore(release): Lem NUMBER`,
+   whose body names the start in a line `tested-base: START`. Then the script waits, for at most 30
+   minutes (`--checks-limit SECONDS`), a guess at a run on GitHub's macOS runner, and reads again
+   every 30 seconds (`--every SECONDS`; a value that is not a finite number of 0 or more is refused
+   at the start). It merges only when the jobs `Lem / portable` and `Lem / full` passed on `COMMIT`
+   and GitHub's `mergeStateStatus` of the pull request is `CLEAN`, `UNSTABLE` or `HAS_HOOKS`; this
+   holds while `main` is unprotected too. The jobs are read with `gh api
+   repos/pySilver/lem/commits/COMMIT/check-runs?check_name=NAME`, `NAME` URL-encoded: the name of a
+   check run is the `name:` value of its job in the workflow, which here holds the slash. Only a run
+   of GitHub Actions on `COMMIT` counts, its newest one. A job that is not reported yet, queued or running waits; any conclusion
+   but `success`, `skipped` and `neutral` too, is red at once. A read that fails waits, and its
+   error shows at the limit. `UNKNOWN` and `BLOCKED` wait, `BEHIND` and `DIRTY` are red at `main
+   moved during the release`, and `DRAFT` and the end of the wait are red. Before the merge,
+   origin's `main` has to be `START` still, or the run is red at `main moved during the release`,
+   and the next run starts from the new `main`. The merge is `gh pr merge N --squash
+   --match-head-commit COMMIT --subject "chore(release): Lem NUMBER"` with `--delete-branch`, and
+   the script reads what GitHub did with `gh pr view`, whatever the merge answered. The changelog,
+   the body of the GitHub release, is `lem-release-vNUMBER-notes.md` in the system's temporary
+   folder: each commit subject since `vPREVIOUS` once, as `git log` prints it, under a heading for
+   its type (`feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, each other type by name,
+   then `other`), and no release commit.
+4. The proof and the tag. The merge commit is on origin's `main` as the script fetches it, a
+   later merge on top too, and the pull request's base is `main` when `gh` names one. It has
+   `START` as its first parent, the tree of the release commit, the release's subject, `NUMBER`
+   in the three files, and against its parent it changes only the files that a release writes.
+   The pull request's head has one parent, `START`. Else the run is red at `the proof` and tags
+   nothing. Then the script pushes the tag alone,
+   `git push origin MERGE:refs/tags/vNUMBER`, `MERGE` the merge commit, and moves the checkout's
+   `main` to it with `git merge --ff-only`. A tag `vNUMBER` that origin holds on another commit is
+   red.
+5. `lem use main`, when `lem use` says that this Mac runs `main`; it skips the step when `lem use`
    says `release`. A push moves no build of `main`, and a merge of Lem or `lem use main` does.
-5. The formula of `pySilver/homebrew-tap`, in a temporary clone of the tap: it takes the tag
+6. The formula of `pySilver/homebrew-tap`, in a temporary clone of the tap: it takes the tag
    `vNUMBER` in its `url`, its `version`, the `sha256` of the tag's archive as GitHub serves it,
-   and the release's commit in its `build-commit` line and in its test, and the script commits it
+   and the merge commit in its `build-commit` line and in its test, and the script commits it
    as `lem NUMBER` and pushes the tap's `main`. The formula builds with uv from the release's
    `uv.lock`, and an install of it says `NUMBER` and that commit in `lem version`. On a Mac that
    runs `main`, `lem version` answers from the build, and
    `/opt/homebrew/opt/lem/libexec/bin/python -I -m lem version` from the installed app.
-6. The GitHub release `vNUMBER` of `pySilver/lem`, titled `Lem NUMBER`, with the changelog as its
+7. The GitHub release `vNUMBER` of `pySilver/lem`, titled `Lem NUMBER`, with the changelog as its
    body.
-7. The site: `gh workflow run pages.yml --repo pySilver/lem --ref main`, which nothing else
+8. The site: `gh workflow run pages.yml --repo pySilver/lem --ref main`, which nothing else
    starts.
 
 Its last line names the release, the steps it took, the places that say `NUMBER`, and what is
 still owed: the look at a page that the release changed on the published site. A release by hand
 takes that look in the session that ran the script; the night's release leaves it to the owner.
 
-A red step before the push, or a push that origin refuses, prints `red at: NAME` with the last
-lines of the step, and the script exits 1. It moves back what it made, and only that: a file it
-wrote while the file still holds the script's bytes, `main` while `HEAD` is `main` at the release
-commit, the local tag while it names that commit, then `uv sync --locked` again, so that the
-`.venv` says `PREVIOUS`. It never pushes to undo, and it touches no untracked file. A push that
-exits non-zero is read back with `git ls-remote`: origin with both refs at the release commit is a
-push that went through, and origin with one of them, or one that cannot be read, is red at
-`the push; origin's state is unknown`, with nothing moved back.
+A red step before the merge prints `red at: NAME` with the last lines of the step, and the script
+exits 1. It moves back what it made, and only that: it closes its pull request, deletes its branch
+on origin while the branch names the release commit, puts `HEAD` back on `main` from the release
+commit, puts back a file it wrote while the file still holds the script's bytes, then runs
+`uv sync --locked` again, so that the `.venv` says `PREVIOUS`. It never touches `main` on origin,
+and it touches no untracked file. A push or a merge whose answer is lost is read back: the branch
+with `git ls-remote`, the merge with `gh pr view`. A pull request that GitHub merged goes on to
+step 4, an open one is red and moved back, and one that cannot be read is red at
+`the merge; GitHub's state is unknown`, with nothing moved back; so is a merged one whose merge
+commit cannot be read. A fault of a step that is no red of its own (an error of the operating
+system or of Python) is a red of that step. A stop signal, SIGINT or SIGTERM, is a red like any
+other: before the merge the script ends its child, moves back what it made, and ignores a second
+signal from the first line of the red on; after the merge it names what is owed. SIGKILL cannot be caught, so a caller with a time
+limit, as the night's job is, gives the script at least 40 minutes when it passes
+`--full-run-green`: the 30 minutes of the wait, the release level (the six fast levels have
+5 minutes of budgets in `tests/levels.py`, and its own checks and `uv build` are unmeasured), and
+the push and publish steps (unmeasured). A caller that runs the full level in the script adds its
+time.
 
-A red step after the push undoes nothing, since the release is out: the script prints
-`Lem NUMBER is pushed; red at: NAME`, the last lines of the step, each step that did not run with
-its command, and the version the tap's formula still says against the tag's, and exits 1. The owner
-takes those steps by hand: a second run finds no new commit since `vNUMBER` and makes no release.
+A red step after the merge undoes nothing, since the release is on `main`: the script prints
+`Lem NUMBER is merged in #N; red at: NAME` and the last lines of the step, and exits 1. From the
+merge to the push of the tag, `main` holds a `marketplace.json` whose `ref` is `vNUMBER`, a tag
+that origin does not hold yet; a red there leaves it so until the next run tags the merge. A red at
+the proof tags nothing, and each next run stops at the same proof until the owner looks at the pull
+request. A red before the tag is on origin asks only for the next run, which takes the release up
+at the proof. After the tag, the script prints each step that did not run with its command, and
+the version the tap's formula still says against the tag's. The owner takes those steps by hand:
+a second run finds no new commit since `vNUMBER` and makes no release.
 
 A red full run stops the release. A case that failed is a defect: the session finds the merge that
 broke the level, a task repairs it, and the full run on `main` goes again after that task lands. A

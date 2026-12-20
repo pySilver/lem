@@ -1,69 +1,27 @@
 """Make a release of Lem in one command: `.venv/bin/python -I -B scripts/release.py`.
 
 It takes the steps of "A release" in AGENTS.md in their order, each one named entry of
-`BEFORE_PUSH` or `AFTER_PUSH`: the full run on `main`, the version, `uv sync --locked`,
-`move_before.py`, the release level, the commit, the tag and the push, then the steps that
-publish the release. Each step's line is printed with a flush as it ends, as `tests/__main__.py`
-flushes each level's line, so a caller that stops the script at its time limit has the lines of
-the steps so far. The first red stops the run: it prints `red at: NAME` and the last lines of that
-step's output, and exits 1.
+`BEFORE_MERGE` or `AFTER_MERGE`, and prints each step's line with a flush as it ends, so a caller
+that stops the script at its time limit has the lines of the steps so far. The release reaches
+`main` through a version pull request, never by a push of `main`: the script pushes only the
+branch `release/vNUMBER` and, after GitHub's merge, the tag on the merge commit.
 
-The start changes nothing but origin's refs in the checkout (`git fetch origin main --tags`). It
-refuses, with the reason and the fix, a checkout that is not on `main`, has a change in a tracked
-file (staged or not; an untracked file does not count), or is not at `origin/main`, ahead or
-behind; a `--full-run-green` commit that is not `HEAD`; and a local tag of the next number that
-origin does not hold. The last release is origin's: the greatest `vX.Y.Z` that
-`git ls-remote --tags origin` lists. With no commit since it but release commits, each one whose
-whole subject is `chore(release): Lem NUMBER` (`RELEASE_SUBJECT`), the script says `no release:
-no new commit since vPREVIOUS`, runs no step and exits 0. Any other subject counts as new work and
-goes into the changelog, a `chore(release)` one with other words too.
-
-The commit that passed the full run is the commit that is released: after the full run, before
-the commit and before the push, `HEAD` must be the branch `main` at the commit the script started
-on (then at the release commit on it), or the run is red at `main moved during the release`.
-After the full run, before the version is written, and again before `move_before.py`, a change in
-a tracked file the script did not write is red: an edit made during the run stays as it is, and
-goes into no release commit. The push names the release commit, not the branch's tip. A push
-that exits non-zero is read back with `git ls-remote`: origin holding both refs at the release
-commit means the push went through; origin holding neither means it refused, and the restore
-runs; anything else, or a read-back that fails too, restores nothing and says that origin's state
-is unknown.
-
-A red before the push, or a push that origin refused, moves back only what the script made: a
-file it wrote goes back to its bytes before the script only while it still holds the bytes the
-script wrote (one changed since is named and left); `main` goes back to the start commit only
-while `HEAD` is `main` at the release commit (else the red names `HEAD`, resets nothing and keeps
-the files the commit holds); the local tag goes only while it names the release commit; and
-`uv sync --locked` runs again once a file is back, so the `.venv` says the old version. It never
-pushes to undo and never touches an untracked file. One window stays: an edit of
-`tests/unit/store/before.py` saved while `move_before.py` waits for its child is lost by
-`move_before.py` itself, as in a release by hand.
-
-The changelog, the body of the GitHub release, is written before the push, to
-`lem-release-vNUMBER-notes.md` in the system's temporary folder: a red before the push removes
-it, a red after the push keeps it, so the owed `gh release create` names a file that is there,
-and a green release removes it.
-
-After the push come the steps that publish the release: `lem use main` when `lem use` says that
-this Mac runs `main`; the tap's formula, edited in a temporary clone of `pySilver/homebrew-tap`
-to the tag's archive, its `sha256` as GitHub serves it and the release commit, committed and
-pushed; the GitHub release; and the start of the site's build. A red there undoes nothing: the
-release is out. It prints `Lem NUMBER is pushed; red at: NAME`, each step still owed with its
-command, and the tag's version against the one the tap's formula still says, as the script read
-it in its clone (`not read` before the clone, and `unknown` when the tap's push and its read-back
-both fail). The last line of a green release names the release, the steps it took, the places
-that say the new version, and the look at the published site that is still owed.
+A red before the merge prints `red at: NAME`, moves back only what the script made (its files,
+its pull request and its branch on origin, `HEAD` back on `main`) and exits 1. A red after the
+merge undoes nothing and prints what is owed. A merge with no tag is taken up by the next run
+(`resumed`), after the same proof of the merge commit.
 
 Each command runs in the checkout that holds this file, with its own `.venv/bin/python` and the
-`git`, `uv`, `gh`, `lem`, `curl` and `shasum` of `PATH`, and with no variable that would aim git,
-gh or uv at another repository or environment. It imports nothing of `lem`, and nothing outside
-the standard library.
+tools of `PATH`, with no variable that would aim git, gh or uv elsewhere. It imports nothing of
+`lem`, and nothing outside the standard library.
 """
 
 import argparse
 import json
+import math
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -71,6 +29,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -106,6 +65,10 @@ MOVED = (
     "tests/unit/store/records/before-leaving.json",
     "tests/unit/store/records/before-shape.json",
 )
+# Each file a release commit may change: `version` writes the manifests and `move_before` the
+# four files above, and `commit` takes only what those two wrote. A branch or a merge that
+# changes any other file is no release of this script's.
+RELEASED = frozenset((*MANIFESTS, *MOVED))
 VERSION = re.compile(r'("version"\s*:\s*")[^"\n]*(")')
 REF = re.compile(r'("ref"\s*:\s*"v)[^"\n]*(")')
 TAG = re.compile(r"refs/tags/v([0-9]+)\.([0-9]+)\.([0-9]+)")
@@ -113,6 +76,27 @@ PEELED = "^{}"
 MAIN = "refs/heads/main"
 # The whole subject of a release commit, NUMBER of three numbers; any other subject is new work.
 RELEASE_SUBJECT = re.compile(r"chore\(release\): Lem [0-9]+\.[0-9]+\.[0-9]+")
+# The line of the pull request's body that names the commit of `main` the script tested.
+TESTED_BASE = re.compile(r"^tested-base: ([0-9a-f]{40})$", re.MULTILINE)
+# The jobs of GitHub Actions that must pass on the pull request's head before the merge, and
+# on a merged one's head before its tag, by the `name` of their check runs: the `name:` value
+# of each job in the workflows `CI` and `Full checks`, which holds the slash. A run counts only
+# when its app is `ACTIONS` and its `head_sha` is the release commit; the newest such run of a
+# name decides. Any conclusion but `success` is red.
+JOBS = ("Lem / portable", "Lem / full")
+ACTIONS = "github-actions"
+# GitHub's `mergeStateStatus` of a pull request that the merge may take, and of one that the
+# script waits for; any other (`BEHIND`, `DIRTY`, `DRAFT`) is red.
+READY = frozenset(("CLEAN", "UNSTABLE", "HAS_HOOKS"))
+WAITING = frozenset(("UNKNOWN", "BLOCKED"))
+PULL_URL = re.compile(r"/pull/([0-9]+)\s*$")
+# How long the script waits for `JOBS` to pass and GitHub to call the pull request mergeable: a
+# guess at a run of the jobs on GitHub's macOS runner, kept under the 45 minutes in which the
+# night's job lets the whole script run (its RELEASE_LIMIT, read 2026-12-20), so that the
+# script's own red, which closes the pull request, comes before the job kills it. The script
+# reads again every `--every` seconds; `--checks-limit` and `--every 0` are for the tests.
+CHECKS_LIMIT = 30 * 60
+EVERY = 30.0
 # How many of a red step's last lines the red shows.
 TAIL = 20
 LEM_REPO = "pySilver/lem"
@@ -125,7 +109,7 @@ OTHER = "other"
 TYPED = re.compile(r"([A-Za-z][A-Za-z0-9-]*)(\([^)]*\))?!?: ")
 # The fields of the tap's formula that a release changes, each held once: the archive's `url`,
 # the `version`, the archive's `sha256` (two spaces in, so not the `uv` resource's), and the
-# release commit in the `build-commit` line and in the test.
+# released commit in the `build-commit` line and in the test.
 FORMULA_FIELDS = {
     "url": re.compile(
         r'^(  url "https://github\.com/pySilver/lem/archive/refs/tags/v)[^"\n]+(\.tar\.gz")$',
@@ -164,6 +148,35 @@ class Red(Exception):
         self.restore = restore
 
 
+class Stopped(Red):
+    """A stop signal (SIGINT, SIGTERM) during the steps: a red like any other, so that the
+    restore runs before the merge, and the owed steps are named after it."""
+
+
+STOPS = (signal.SIGINT, signal.SIGTERM)
+# Each fault a step may meet that is not a red of its own: it becomes a red of the step, so the
+# restore runs before the merge and the owed steps are named after it.
+FAULTS = (
+    ArithmeticError,
+    AttributeError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
+
+
+def stopping(number: int, _frame: object) -> None:
+    """Raise `Stopped` at the first stop signal; a later one is ignored, so that the restore
+    or the lines of what is owed come to their end. `subprocess.run` kills its child."""
+    for each in STOPS:
+        signal.signal(each, signal.SIG_IGN)
+    name = signal.Signals(number).name
+    raise Stopped([f"the script got {name}"], f"stopped by {name}")
+
+
 @dataclass(frozen=True)
 class Ran:
     """What a command ended with."""
@@ -190,16 +203,35 @@ class Release:
     # Each file the script wrote, with its bytes before the script and the bytes it wrote.
     written: dict[str, tuple[bytes, bytes]] = field(default_factory=dict)
     commit: str = ""
-    tagged: bool = False
     noted: bool = False
-    # After the push: the archive's `sha256` once computed, and what the tap's formula says.
+    # The branch on origin, the pull request and GitHub's merge commit, once each exists.
+    pushed: bool = False
+    pull: str = ""
+    merge: str = ""
+    # The branch the pull request merged into, as GitHub names it; empty when gh gave none.
+    base: str = ""
+    # After the merge: the archive's `sha256` once computed, and what the tap's formula says.
     sha256: str = ""
     tap_says: str = "not read"
+    # How many seconds the script waits between two reads of the pull request's state, and
+    # how long it waits in all.
+    every: float = EVERY
+    limit: float = CHECKS_LIMIT
 
     @property
     def tag(self) -> str:
         """The release's tag."""
         return f"v{self.number}"
+
+    @property
+    def branch(self) -> str:
+        """The branch of the version pull request."""
+        return f"release/{self.tag}"
+
+    @property
+    def subject(self) -> str:
+        """The subject of the release commit, of the pull request and of its merge."""
+        return f"chore(release): Lem {self.number}"
 
     @property
     def notes(self) -> Path:
@@ -215,7 +247,7 @@ class Release:
 @dataclass(frozen=True)
 class Step:
     """One named step: what it does, returning a note for its line, or raising `Red`; after the
-    push, also what the owner runs in its place when it did not run."""
+    merge, also what the owner does in its place when it did not run."""
 
     name: str
     act: Callable[[Release], str]
@@ -289,6 +321,27 @@ def on_main(commit: str) -> None:
             [f"HEAD is {where} at {head}; the release took main at {commit}"],
             "main moved during the release",
         )
+
+
+def on_origin(ref: str) -> Ran:
+    """`git ls-remote origin REF`; its output is the ref's commit, or empty when origin has
+    no such ref."""
+    read = git("ls-remote", "origin", ref)
+    if read.code:
+        return read
+    return Ran(0, read.out.split("\t", 1)[0].strip(), "")
+
+
+def gh_json(*args: str) -> tuple[Ran, object]:
+    """`gh ARGS` with `--json`, and what its output decodes to; None when it failed or its
+    output is no JSON."""
+    ran = apart("gh", *args)
+    if ran.code:
+        return ran, None
+    try:
+        return ran, json.loads(ran.out)
+    except ValueError:
+        return ran, None
 
 
 # ---- The start: it refuses, or says there is no release, or gives the release. ----
@@ -390,6 +443,131 @@ def last_release() -> tuple[str, str]:
     return ".".join(str(part) for part in greatest), found[greatest]
 
 
+def own_pulls(release: Release, state: str) -> list[dict[str, object]] | None:
+    """The pull requests of `release/vNUMBER` in STATE whose branch is Lem's own, not a fork's
+    of the same name; None when gh gives no list."""
+    _, pulls = gh_json(
+        *("pr", "list", "--repo", LEM_REPO, "--head", release.branch, "--state", state),
+        *(
+            "--json",
+            "number,state,mergeCommit,headRefOid,baseRefName,body,isCrossRepository",
+        ),
+    )
+    if not isinstance(pulls, list):
+        return None
+    return [
+        pull
+        for pull in pulls
+        if isinstance(pull, dict) and pull.get("isCrossRepository") is False
+    ]
+
+
+def resumed(release: Release) -> bool:
+    """Whether GitHub merged the release's pull request, which the next steps then take up;
+    `Refused` at two merges, or at one still open from an earlier run."""
+    pulls = own_pulls(release, "all")
+    if pulls is None:
+        raise Refused(
+            f"gh pr list --head {release.branch} gave no list",
+            "put right what gh names (gh auth status), then run the script again",
+        )
+    by_state: dict[str, list[dict[str, object]]] = {}
+    for pull in pulls:
+        by_state.setdefault(str(pull.get("state")), []).append(pull)
+    merged, opened = by_state.get("MERGED", []), by_state.get("OPEN", [])
+    if len(merged) > 1:
+        raise Refused(
+            f"{len(merged)} merged pull requests for {release.branch}",
+            "tag the right merge by hand (git push origin COMMIT:refs/tags/"
+            f"{release.tag}), then run the script again",
+        )
+    if merged:
+        from_pull(release, merged[0])
+        return True
+    if opened:
+        number = opened[0].get("number")
+        raise Refused(
+            f"#{number} for {release.branch} is open, from an earlier run",
+            f"gh pr close {number} --repo {LEM_REPO} --delete-branch, then run the "
+            "script again",
+        )
+    return False
+
+
+def swept(release: Release) -> str:
+    """A `release/vNUMBER` on origin with no pull request open or merged: deleted, with a lease
+    on its commit, when it is a release commit of this script's (`foreign` finds none);
+    `Refused`, naming it, when it is not. What was done, or nothing."""
+    ref = f"refs/heads/{release.branch}"
+    held = on_origin(ref)
+    if held.code:
+        raise Refused(
+            f"git ls-remote origin {ref} failed: " + " ".join(held.lines),
+            "put right what git names, then run the script again",
+        )
+    if not held.out:
+        return ""
+    why = foreign(release, ref, held.out)
+    if why:
+        raise Refused(
+            f"origin holds {release.branch} at {held.out}, with no pull request open or "
+            f"merged, and it is no release commit of the script: {why}",
+            f"look at {release.branch}, then delete it (git push origin --delete "
+            f"{release.branch}) or give it another name, and run the script again",
+        )
+    gone = git("push", f"--force-with-lease={ref}:{held.out}", "origin", f":{ref}")
+    if gone.code:
+        raise Refused(
+            f"{release.branch} at {held.out} on origin, and its delete failed: "
+            + " ".join(gone.lines),
+            f"git push origin --delete {release.branch}, then run the script again",
+        )
+    return (
+        f"deleted {release.branch} at {held.out[:12]} on origin: an earlier run left it"
+    )
+
+
+def foreign(release: Release, ref: str, sha: str) -> str:
+    """Why the commit SHA of REF is no release commit of the script, or nothing: its subject
+    is the release's, it changes only `RELEASED`, and its parent is on origin's `main`."""
+    if (
+        git("fetch", "--quiet", "origin", ref).code
+        or said("rev-parse", "FETCH_HEAD") != sha
+    ):
+        return "its commit could not be fetched"
+    subject = said("log", "-1", "--format=%s", sha)
+    if subject != release.subject:
+        return f"its subject is {subject!r}"
+    beyond = outside_release(f"{sha}^1", sha)
+    if beyond:
+        return "it changes " + ", ".join(beyond[:5])
+    if git("merge-base", "--is-ancestor", f"{sha}^1", "origin/main").code:
+        return "its parent is not on origin's main"
+    return ""
+
+
+def outside_release(base: str, commit: str) -> list[str]:
+    """Each file that COMMIT changes against BASE and a release does not write; a line that
+    says so when git cannot tell."""
+    diff = git("diff", "--name-only", "--no-renames", base, commit)
+    if diff.code:
+        return [f"(git diff {base} {commit} failed)"]
+    return sorted(set(diff.out.split()) - RELEASED)
+
+
+def from_pull(release: Release, pull: dict[str, object]) -> None:
+    """The release as its merged pull request left it: the number, the head, the merge
+    commit and the base the script tested, which the proof then checks."""
+    merge = pull.get("mergeCommit")
+    body = str(pull.get("body") or "")
+    tested = TESTED_BASE.search(body)
+    release.pull = str(pull.get("number"))
+    release.commit = str(pull.get("headRefOid") or "")
+    release.merge = str(merge.get("oid") or "") if isinstance(merge, dict) else ""
+    release.start = tested[1] if tested else ""
+    release.base = str(pull.get("baseRefName") or "")
+
+
 def new_commits(release: Release) -> int:
     """How many commits since the last release are not a release commit."""
     log = git("log", "--format=%s", f"{release.previous_commit}..HEAD")
@@ -403,7 +581,7 @@ def new_commits(release: Release) -> int:
     )
 
 
-# ---- The steps up to the push, each undone by `restored` at a red. ----
+# ---- The steps up to the merge, each undone by `restored` at a red. ----
 
 
 def full_run(release: Release) -> str:
@@ -499,7 +677,7 @@ def release_level(_release: Release) -> str:
 
 def commit(release: Release) -> str:
     """`chore(release): Lem NUMBER` of the files the script wrote, as the release level read
-    them."""
+    them, on a detached `HEAD`: `main` stays at the start until GitHub merges the release."""
     on_main(release.start)
     changed = [
         name
@@ -513,24 +691,10 @@ def commit(release: Release) -> str:
                 for name in changed
             ],
         )
-    ran = git(
-        "commit",
-        "-m",
-        f"chore(release): Lem {release.number}",
-        "--",
-        *release.written,
-    )
-    passed(ran)
+    passed(git("switch", "--quiet", "--detach"))
+    passed(git("commit", "-m", release.subject, "--", *release.written))
     release.commit = said("rev-parse", "HEAD")
     return release.commit[:12]
-
-
-def tag(release: Release) -> str:
-    """The tag `vNUMBER` on the release commit."""
-    on_main(release.commit)
-    passed(git("tag", release.tag, release.commit))
-    release.tagged = True
-    return release.tag
 
 
 def changelog(subjects: list[str]) -> str:
@@ -554,74 +718,333 @@ def changelog(subjects: list[str]) -> str:
 
 
 def notes(release: Release) -> str:
-    """The changelog of the commits since the last release, written before the push, so an
+    """The changelog of the commits since the last release, written before the merge, so an
     owed `gh release create` after a red names a file that is there."""
-    log = git("log", "--format=%s", f"{release.previous_commit}..{release.commit}")
+    log = git(
+        "log",
+        "--format=%s",
+        f"{release.previous_commit}..{release.merge or release.commit}",
+    )
     passed(log)
     release.notes.write_text(changelog(log.out.splitlines()))
     release.noted = True
     return str(release.notes)
 
 
-def push(release: Release) -> str:
-    """`git push --atomic origin main vNUMBER`, with `main` named by the release commit; a
-    push that exits non-zero is read back from origin."""
-    on_main(release.commit)
-    ran = git(
-        "push",
-        "--atomic",
-        "origin",
-        f"{release.commit}:{MAIN}",
-        f"refs/tags/{release.tag}",
+def branch(release: Release) -> str:
+    """The release commit pushed as `release/vNUMBER`, the one ref the script pushes before
+    the merge; a push that exits non-zero is read back from origin."""
+    ref = f"refs/heads/{release.branch}"
+    ran = git("push", "origin", f"{release.commit}:{ref}")
+    if ran.code:
+        held = on_origin(ref)
+        if held.code or held.out != release.commit:
+            raise Red([f"exit {ran.code}", *ran.lines, *held.lines])
+    release.pushed = True
+    return f"{release.branch} at {release.commit[:12]} on origin"
+
+
+def pull_request(release: Release) -> str:
+    """The version pull request into `main`, its body naming the base the script tested; an
+    answer that is lost is read back from GitHub."""
+    body = (
+        f"The release Lem {release.number}, made by scripts/release.py.\n\n"
+        f"tested-base: {release.start}\n"
     )
-    if not ran.code:
-        return f"main and {release.tag} at {release.commit[:12]} on origin"
-    look = f"git ls-remote origin {MAIN} refs/tags/{release.tag}"
-    read = git("ls-remote", "origin", MAIN, f"refs/tags/{release.tag}")
-    unknown = "the push; origin's state is unknown"
-    if read.code:
-        raise Red(
-            [*ran.lines, *read.lines, f"look at origin's two refs: {look}"],
-            unknown,
-            restore=False,
-        )
-    refs = {
-        ref: sha
-        for sha, _, ref in (line.partition("\t") for line in read.out.splitlines())
-    }
-    held = [
-        refs.get(ref) == release.commit for ref in (MAIN, f"refs/tags/{release.tag}")
+    ran = apart(
+        *("gh", "pr", "create", "--repo", LEM_REPO, "--base", "main"),
+        *("--head", release.branch, "--title", release.subject, "--body", body),
+    )
+    made = PULL_URL.search(ran.out) if not ran.code else None
+    if made:
+        release.pull = made[1]
+        return f"#{release.pull}"
+    pulls = own_pulls(release, "open")
+    if pulls is not None and len(pulls) == 1:
+        release.pull = str(pulls[0].get("number"))
+        return f"#{release.pull}; gh's answer was lost"
+    raise Red([f"exit {ran.code}", *ran.lines])
+
+
+def checks(release: Release) -> str:
+    """Wait, up to `release.limit`, until each job of `JOBS` passed on the release commit and
+    GitHub calls the pull request mergeable, read every `release.every` seconds. A job that
+    ends in any other way than success is red at once, and so are a `main` that moved, a
+    conflict and a draft; a read that fails waits, and its error shows at the limit."""
+    deadline = time.monotonic() + release.limit
+    while True:
+        said = {name: job(release, name) for name in JOBS}
+        ended = [
+            f"{name}: {word}" for name, word in said.items() if word.startswith("red")
+        ]
+        if ended:
+            raise Red([f"a job of #{release.pull} on {release.commit[:12]}:", *ended])
+        state, merge_said = merge_state(release)
+        if all(word == "success" for word in said.values()) and state in READY:
+            return f"{', '.join(JOBS)} passed; GitHub says {merge_said}"
+        if time.monotonic() >= deadline:
+            raise Red(
+                [
+                    f"#{release.pull} is not ready after {release.limit:.0f} s:",
+                    *(f"{name}: {word}" for name, word in said.items()),
+                    merge_said,
+                ],
+            )
+        time.sleep(release.every)
+
+
+def job(release: Release, name: str) -> str:
+    """What the newest run of the job NAME of GitHub Actions on the release commit says:
+    `success`, `red: CONCLUSION`, `waiting: STATUS`, or `unread: ERROR`."""
+    path = f"repos/{LEM_REPO}/commits/{release.commit}/check-runs"
+    ran, body = gh_json(
+        "api", f"{path}?check_name={quote(name, safe='')}&filter=latest&per_page=100"
+    )
+    if not isinstance(body, dict) or not isinstance(body.get("check_runs"), list):
+        return "unread: " + (" ".join(ran.lines) or "no list of check runs")
+    runs = [
+        run
+        for run in body["check_runs"]
+        if isinstance(run, dict)
+        and run.get("name") == name
+        and run.get("head_sha") == release.commit
+        and isinstance(run.get("app"), dict)
+        and run["app"].get("slug") == ACTIONS
     ]
-    if all(held):
-        return f"origin's answer was lost; {look} names {release.commit[:12]} twice"
-    if any(held):
+    if not runs:
+        return "waiting: not reported"
+    newest = max(runs, key=lambda run: int(run.get("id") or 0))
+    if newest.get("status") != "completed":
+        return f"waiting: {newest.get('status')}"
+    conclusion = newest.get("conclusion")
+    return "success" if conclusion == "success" else f"red: {conclusion}"
+
+
+def jobs_passed(release: Release) -> str:
+    """Each job of `JOBS` passed on the head of the merged pull request, read once: red, with
+    no tag, when one ended in another way, and when one is absent or still runs."""
+    said = {name: job(release, name) for name in JOBS}
+    lines = [f"{name}: {word}" for name, word in said.items()]
+    if any(word.startswith("red") for word in said.values()):
+        raise Red([f"a job of #{release.pull} on {release.commit[:12]}:", *lines])
+    if not all(word == "success" for word in said.values()):
+        raise Red(
+            [*lines, f"run the script again after the checks of #{release.pull} pass"]
+        )
+    return f"{', '.join(JOBS)} passed on {release.commit[:12]}"
+
+
+def merge_state(release: Release) -> tuple[str | None, str]:
+    """GitHub's `mergeStateStatus` of the pull request and a line for it; None when unread.
+    `BEHIND` and `DIRTY` are red at `main moved during the release`, and any state but those
+    and the ones of `READY` and `WAITING` is red."""
+    read, pull = gh_json(
+        *("pr", "view", release.pull, "--repo", LEM_REPO),
+        *("--json", "mergeStateStatus,mergeable"),
+    )
+    if not isinstance(pull, dict):
+        return None, "mergeStateStatus unread: " + " ".join(read.lines)
+    state = pull.get("mergeStateStatus")
+    said = f"mergeStateStatus {state}, mergeable {pull.get('mergeable')}"
+    if state in {"BEHIND", "DIRTY"}:
+        raise Red([f"#{release.pull}: {said}"], "main moved during the release")
+    if state not in READY | WAITING:
+        raise Red([f"#{release.pull}: {said}"])
+    return state, said
+
+
+def squash(release: Release) -> str:
+    """GitHub's squash merge of the pull request at the head the checks read, once origin's
+    `main` is still the tested base; the outcome is read back from GitHub, whatever
+    `gh pr merge` says."""
+    main = on_origin(MAIN)
+    if main.code or main.out != release.start:
+        raise Red(
+            [
+                *(main.lines if main.code else []),
+                f"origin's main is {main.out or 'unread'}, not {release.start}",
+            ],
+            "main moved during the release",
+        )
+    ran = command(
+        *("gh", "pr", "merge", release.pull, "--repo", LEM_REPO, "--squash"),
+        *("--match-head-commit", release.commit, "--subject", release.subject),
+        *("--body", "", "--delete-branch"),
+    )
+    read, pull = gh_json(
+        *("pr", "view", release.pull, "--repo", LEM_REPO),
+        *("--json", "state,mergeCommit,baseRefName"),
+    )
+    if not isinstance(pull, dict):
+        look = f"gh pr view {release.pull} --repo {LEM_REPO}"
         raise Red(
             [
                 *ran.lines,
-                f"origin holds one of the two refs at the release commit: {look}",
+                *read.lines,
+                (
+                    f"look at #{release.pull} ({look}): when it is merged, the next run takes "
+                    "the release up; when it is open, close it and delete its branch"
+                ),
             ],
-            unknown,
+            "the merge; GitHub's state is unknown",
             restore=False,
         )
-    raise Red(
-        [*ran.lines, "origin holds neither main nor the tag at the release commit"]
-    )
+    if pull.get("state") != "MERGED":
+        raise Red([f"#{release.pull} is {pull.get('state')}", *ran.lines])
+    merge = pull.get("mergeCommit")
+    release.merge = str(merge.get("oid") or "") if isinstance(merge, dict) else ""
+    release.base = str(pull.get("baseRefName") or "")
+    if not release.merge:
+        raise Red(
+            [f"#{release.pull} is merged with no merge commit read"], restore=False
+        )
+    lost = "; gh's answer was lost" if ran.code else ""
+    return f"#{release.pull} merged as {release.merge[:12]}{lost}"
 
 
-BEFORE_PUSH = (
+BEFORE_MERGE = (
     Step("the full run", full_run),
     Step("the version", version),
     Step("uv sync", sync),
     Step("move_before", move_before),
     Step("the release level", release_level),
     Step("the commit", commit),
-    Step("the tag", tag),
     Step("the changelog", notes),
-    Step("the push", push),
+    Step("the branch", branch),
+    Step("the pull request", pull_request),
+    Step("the checks", checks),
+    Step("the merge", squash),
 )
 
 
-# ---- The steps after the push. A red here undoes nothing: the release is out. ----
+# ---- The steps after the merge. A red here undoes nothing: the release is on main. ----
+
+
+def proof(release: Release) -> str:
+    """Red, naming each difference, unless the merge commit is the release the script tested:
+    on origin's `main`, the tested base as its first parent and as the one parent of the head,
+    the tree of the checked head, the release's subject and NUMBER in each manifest."""
+    passed(git("fetch", "--quiet", "origin", "main"))
+    main = said("rev-parse", "FETCH_HEAD")
+    passed(git("fetch", "--quiet", "origin", f"refs/pull/{release.pull}/head"))
+    fetched = said("rev-parse", "FETCH_HEAD")
+    merge = release.merge
+    differs = [
+        f"{what} is {found or 'unread'}, not {wanted or 'named'}"
+        for what, found, wanted in (
+            ("the pull request's head", fetched, release.commit),
+            ("the parent of that head", parents_of(fetched), release.start),
+            ("its first parent", said("rev-parse", f"{merge}^1"), release.start),
+            (
+                "its tree",
+                said("rev-parse", f"{merge}^{{tree}}"),
+                tree_of(release.commit),
+            ),
+            ("its subject", said("log", "-1", "--format=%s", merge), release.subject),
+        )
+        if not found or found != wanted
+    ]
+    differs.extend(off_main(release, main))
+    differs.extend(unversioned(release))
+    beyond = outside_release(f"{merge}^1", merge) if merge else []
+    if beyond:
+        differs.append("its changes reach " + ", ".join(beyond[:5]))
+    if differs:
+        raise Red(
+            [f"the merge commit {merge or '(none)'} of #{release.pull}:", *differs]
+        )
+    return f"{merge[:12]} is the release that the script tested on {release.start[:12]}"
+
+
+def parents_of(commit: str) -> str:
+    """The parents of COMMIT, one space between two, or nothing when there is no such
+    commit."""
+    line = said("rev-list", "--parents", "-n", "1", commit) if commit else ""
+    return " ".join(line.split()[1:])
+
+
+def off_main(release: Release, main: str) -> list[str]:
+    """Why the merge commit is not on origin's `main` at MAIN, which a later merge may have
+    moved: a pull request whose base GitHub names another branch, or a merge that `main`
+    does not hold."""
+    wrong = (
+        [f"its base is {release.base}, not main"]
+        if release.base not in {"", "main"}
+        else []
+    )
+    held = (
+        main
+        and release.merge
+        and not git("merge-base", "--is-ancestor", release.merge, main).code
+    )
+    if not held:
+        wrong.append(f"origin's main {main[:12] or '(unread)'} does not hold it")
+    return wrong
+
+
+def tree_of(commit: str) -> str:
+    """The tree of COMMIT, or nothing when there is no such commit."""
+    return said("rev-parse", f"{commit}^{{tree}}") if commit else ""
+
+
+def unversioned(release: Release) -> list[str]:
+    """Each manifest of the merge commit that does not say NUMBER in each of its fields."""
+    wrong: list[str] = []
+    for name, (versions, refs) in MANIFESTS.items():
+        text = said("show", f"{release.merge}:{name}")
+        held = (
+            sum(
+                found[0].endswith(f'"{release.number}"')
+                for found in VERSION.finditer(text)
+            ),
+            sum(
+                found[0].endswith(f'v{release.number}"') for found in REF.finditer(text)
+            ),
+        )
+        if held != (versions, refs) or not text:
+            wrong.append(f"{name} does not say {release.number} in each field")
+    return wrong
+
+
+def tag(release: Release) -> str:
+    """The tag `vNUMBER` on the merge commit, pushed by its commit, so no local tag is left
+    at a red; a push that exits non-zero is read back, and a tag on another commit is red."""
+    ref = f"refs/tags/{release.tag}"
+    ran = git("push", "origin", f"{release.merge}:{ref}")
+    note = f"{release.tag} at {release.merge[:12]} on origin"
+    if ran.code:
+        held = on_origin(ref)
+        if held.code or held.out != release.merge:
+            where = held.out or "nothing" if not held.code else "unread"
+            raise Red(
+                [
+                    *ran.lines,
+                    *(held.lines if held.code else []),
+                    f"origin's {release.tag} names {where}",
+                ]
+            )
+        note += "; origin's answer was lost"
+    return note
+
+
+def local_main(release: Release) -> str:
+    """`main` of the checkout at the merge: from the detached release commit, a switch to
+    `main` and a fast-forward; a `main` that holds the merge already stays."""
+    branch = said("symbolic-ref", "-q", "HEAD")
+    head = said("rev-parse", "HEAD")
+    if (
+        branch == MAIN
+        and not git("merge-base", "--is-ancestor", release.merge, head).code
+    ):
+        return "main holds the merge already"
+    if branch or head != release.commit:
+        where = branch.removeprefix("refs/heads/") or "a detached HEAD"
+        raise Red(
+            [f"HEAD is {where} at {head}, not the release commit {release.commit}"]
+        )
+    passed(git("switch", "--quiet", "main"))
+    passed(git("merge", "--quiet", "--ff-only", release.merge))
+    return f"main at {release.merge[:12]}"
 
 
 def lem_use(_release: Release) -> str:
@@ -651,7 +1074,7 @@ def formula_version(text: str) -> str:
 
 def formula_edited(text: str, number: str, sha256: str, commit: str) -> str:
     """The tap's formula taking the release: the tag's archive in `url`, `version`, the
-    archive's `sha256`, and the release commit in the `build-commit` line and in the test;
+    archive's `sha256`, and the released commit in the `build-commit` line and in the test;
     `ValueError`, naming each field, when a field is not held exactly once."""
     values = {
         "url": number,
@@ -673,7 +1096,7 @@ def formula_edited(text: str, number: str, sha256: str, commit: str) -> str:
 
 
 def archive_sha256(release: Release, into: Path) -> str:
-    """The `sha256` of the tag's archive as GitHub serves it after the push."""
+    """The `sha256` of the tag's archive as GitHub serves it after the tag's push."""
     passed(command("curl", "-fsSL", "-o", str(into), release.archive))
     summed = command("shasum", "-a", "256", str(into))
     passed(summed)
@@ -695,9 +1118,7 @@ def tap(release: Release) -> str:
         try:
             release.tap_says = formula_version(text)
             release.sha256 = archive_sha256(release, Path(place) / "archive.tar.gz")
-            edited = formula_edited(
-                text, release.number, release.sha256, release.commit
-            )
+            edited = formula_edited(text, release.number, release.sha256, release.merge)
         except ValueError as error:
             raise Red([str(error)]) from error
         formula.write_text(edited)
@@ -738,7 +1159,7 @@ def tap_owed(release: Release) -> str:
     )
     return (
         f"edit {FORMULA} of {TAP_REPO}: url {release.archive}, version "
-        f'"{release.number}", sha256 {digest}, the commit {release.commit} in the '
+        f'"{release.number}", sha256 {digest}, the commit {release.merge} in the '
         f"build-commit line and in the test; commit lem {release.number} and push the "
         "tap's main"
     )
@@ -785,7 +1206,22 @@ def shell_line(words: tuple[str, ...]) -> str:
 
 # The look at a page the release changed on the published site, which no script can take.
 LOOK = "the look at a page the release changed on the published site"
-AFTER_PUSH = (
+PROOF = Step(
+    "the proof",
+    proof,
+    lambda release: (
+        f"nothing is tagged, and each run stops at this proof until the owner looks at "
+        f"#{release.pull} and puts right what differs"
+    ),
+)
+AFTER_MERGE = (
+    PROOF,
+    Step("the tag", tag),
+    Step(
+        "main",
+        local_main,
+        lambda release: f"git switch main, then git merge --ff-only {release.merge}",
+    ),
     Step(
         "lem use main",
         lem_use,
@@ -798,6 +1234,22 @@ AFTER_PUSH = (
         lambda release: shell_line(release_command(release)),
     ),
     Step("the site", site, lambda _: shell_line(SITE)),
+)
+# A merge with no tag, taken up by the next run: the proof, the jobs on the merged head (a
+# person may have merged before they ended), the changelog that the run which merged may have
+# left in no file, then the steps from the tag on.
+RESUMED = (
+    PROOF,
+    Step(
+        "the jobs",
+        jobs_passed,
+        lambda release: (
+            f"nothing is tagged; a next run tags the merge of #{release.pull} only once "
+            f"{' and '.join(JOBS)} passed on its head {release.commit[:12]}"
+        ),
+    ),
+    Step("the changelog", notes),
+    *AFTER_MERGE[1:],
 )
 
 
@@ -814,8 +1266,8 @@ def ran_steps(steps: tuple[Step, ...], release: Release, taken: list[str]) -> No
         except Red as red:
             red.name = red.name or step.name
             raise
-        except OSError as error:
-            raise Red([str(error)], step.name) from error
+        except FAULTS as error:
+            raise Red([f"{type(error).__name__}: {error}"], step.name) from error
         seconds = round(time.monotonic() - began)
         print(
             f"{step.name}: green in {seconds} s{f'; {note}' if note else ''}",
@@ -834,14 +1286,20 @@ def shown(red: Red, head: str = "") -> None:
 
 
 def restored(release: Release) -> list[str]:
-    """Move back what the script made before the push, and only that; what it did."""
+    """Move back what the script made before the merge, and only that; what it did. It never
+    touches `main` on origin."""
     lines: list[str] = []
-    files = True
-    if release.commit:
-        files = reset_main(release, lines)
-    if release.tagged:
-        drop_tag(release, lines)
-    if files and put_back(release, lines):
+    if release.pull:
+        closed = command("gh", "pr", "close", release.pull, "--repo", LEM_REPO)
+        lines.append(
+            f"#{release.pull} closed"
+            if not closed.code
+            else f"#{release.pull} not closed: {' '.join(closed.lines)}"
+        )
+    if release.pushed:
+        lines.append(branch_deleted(release))
+    files, switched = back_on_main(release, lines)
+    if files and (put_back(release, lines) or switched):
         synced = command("uv", "sync", "--locked")
         if synced.code:
             lines.extend(
@@ -861,42 +1319,37 @@ def restored(release: Release) -> list[str]:
     return lines
 
 
-def reset_main(release: Release, lines: list[str]) -> bool:
-    """`main` back at the start commit, only while `HEAD` is `main` at the release commit;
-    whether the files may go back too."""
-    if (
-        said("symbolic-ref", "-q", "HEAD") != MAIN
-        or said("rev-parse", "HEAD") != release.commit
-    ):
-        head = said("rev-parse", "HEAD")
-        lines.append(
-            f"main not reset: HEAD is {head}, not main at the release commit "
-            f"{release.commit}; the files keep what that commit holds",
-        )
-        return False
-    moved = git("update-ref", MAIN, release.start, release.commit)
-    if moved.code:
-        lines.append(f"main not reset: {' '.join(moved.lines)}")
-        return False
-    git("reset", "-q", "--", *release.written)
-    lines.append(f"main back at {release.start}")
-    return True
+def branch_deleted(release: Release) -> str:
+    """The branch on origin deleted, only while it names the release commit."""
+    ref = f"refs/heads/{release.branch}"
+    gone = git(
+        "push", f"--force-with-lease={ref}:{release.commit}", "origin", f":{ref}"
+    )
+    if gone.code:
+        return f"{release.branch} left on origin: {' '.join(gone.lines)}"
+    return f"{release.branch} deleted on origin"
 
 
-def drop_tag(release: Release, lines: list[str]) -> None:
-    """The local tag removed, only while it names the release commit."""
-    named = said(
-        "rev-parse", "--verify", "--quiet", f"refs/tags/{release.tag}^{{commit}}"
-    )
-    if named != release.commit:
-        lines.append(f"tag {release.tag} left: it names {named or 'nothing'}")
-        return
-    dropped = git("tag", "-d", release.tag)
-    lines.append(
-        f"tag {release.tag} removed"
-        if not dropped.code
-        else f"tag {release.tag} not removed: {' '.join(dropped.lines)}",
-    )
+def back_on_main(release: Release, lines: list[str]) -> tuple[bool, bool]:
+    """`HEAD` back on `main` from the release commit, or from the start when the commit
+    failed; whether the files may go back, and whether the switch put them back."""
+    branch = said("symbolic-ref", "-q", "HEAD")
+    head = said("rev-parse", "HEAD")
+    if branch or head not in {release.start, release.commit} - {""}:
+        if release.commit and (branch, head) != (MAIN, release.start):
+            where = branch.removeprefix("refs/heads/") or "a detached HEAD"
+            lines.append(
+                f"HEAD left as it is: {where} at {head}, not the release commit "
+                f"{release.commit}; the files keep what that commit holds"
+            )
+            return False, False
+        return True, False
+    switched = git("switch", "--quiet", "main")
+    if switched.code:
+        lines.append(f"HEAD not back on main: {' '.join(switched.lines)}")
+        return False, False
+    lines.append(f"HEAD back on main at {release.start}")
+    return True, head == release.commit
 
 
 def put_back(release: Release, lines: list[str]) -> bool:
@@ -914,12 +1367,39 @@ def put_back(release: Release, lines: list[str]) -> bool:
     return back
 
 
+def seconds(text: str) -> float:
+    """A count of seconds: a finite number, 0 or more."""
+    try:
+        value = float(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from error
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a finite number, 0 or more")
+    return value
+
+
 def parsed(argv: list[str] | None) -> argparse.Namespace:
     """The options."""
     parser = argparse.ArgumentParser(
         prog=".venv/bin/python -I -B scripts/release.py",
         description='Make a release of Lem: the steps of "A release" in AGENTS.md, in their '
         "order, stopped at the first red step.",
+    )
+    parser.add_argument(
+        "--every",
+        metavar="SECONDS",
+        type=seconds,
+        default=EVERY,
+        help="how many seconds to wait between two reads of the pull request's state "
+        "(0 is for the tests)",
+    )
+    parser.add_argument(
+        "--checks-limit",
+        metavar="SECONDS",
+        type=seconds,
+        default=CHECKS_LIMIT,
+        help="how many seconds to wait in all for the jobs and the merge state (a short "
+        "one is for the tests)",
     )
     parser.add_argument(
         "--full-run-green",
@@ -936,28 +1416,71 @@ def main(argv: list[str] | None = None) -> int:
     options = parsed(argv)
     try:
         release = started(options.full_run_green)
-        if not new_commits(release):
+        release.every = options.every
+        release.limit = options.checks_limit
+        again = resumed(release)
+        if not again and not new_commits(release):
             print(f"no release: no new commit since v{release.previous}", flush=True)
             return 0
+        left = "" if again else swept(release)
     except Refused as refused:
         print(f"refused: {refused.why}\nfix: {refused.fix}", flush=True)
         return 1
-    print(f"Lem {release.number}: the release after v{release.previous}", flush=True)
+    if left:
+        print(left, flush=True)
+    for each in STOPS:
+        signal.signal(each, stopping)
     taken: list[str] = []
+    if again:
+        print(
+            f"Lem {release.number}: #{release.pull} merged it with no tag {release.tag}; "
+            "the run takes it up there",
+            flush=True,
+        )
+        return published(release, RESUMED, taken)
+    print(f"Lem {release.number}: the release after v{release.previous}", flush=True)
     try:
-        ran_steps(BEFORE_PUSH, release, taken)
+        ran_steps(BEFORE_MERGE, release, taken)
     except Red as red:
-        shown(red)
-        if red.restore:
-            for line in restored(release):
-                print(line, flush=True)
+        stopped_before_merge(release, red)
         return 1
-    pushed = len(taken)
+    return published(release, AFTER_MERGE, taken)
+
+
+def stopped_before_merge(release: Release, red: Red) -> None:
+    """A red before the merge: its lines and the restore; a stop that came after GitHub
+    merged takes the lines of a red after the merge instead. A stop signal is ignored from
+    here on, so that a second one cannot cut the restore short."""
+    for each in STOPS:
+        signal.signal(each, signal.SIG_IGN)
+    if isinstance(red, Stopped) and merged_on_github(release):
+        shown(red, f"Lem {release.number} is merged in #{release.pull}; ")
+        print(f"  {said_owed(AFTER_MERGE[1], release)}", flush=True)
+        return
+    shown(red)
+    if red.restore:
+        for line in restored(release):
+            print(line, flush=True)
+
+
+def merged_on_github(release: Release) -> bool:
+    """Whether GitHub merged the pull request, for a stop that came during the merge."""
+    if not release.pull:
+        return False
+    _, pull = gh_json("pr", "view", release.pull, "--repo", LEM_REPO, "--json", "state")
+    return isinstance(pull, dict) and pull.get("state") == "MERGED"
+
+
+def published(release: Release, steps: tuple[Step, ...], taken: list[str]) -> int:
+    """The steps after the merge; at a red, what is owed, and 1."""
+    before = len(taken)
     try:
-        ran_steps(AFTER_PUSH, release, taken)
+        ran_steps(steps, release, taken)
     except Red as red:
-        shown(red, f"Lem {release.number} is pushed; ")
-        for line in owed(release, AFTER_PUSH[len(taken) - pushed :]):
+        for each in STOPS:
+            signal.signal(each, signal.SIG_IGN)
+        shown(red, f"Lem {release.number} is merged in #{release.pull}; ")
+        for line in owed(release, steps[len(taken) - before :]):
             print(line, flush=True)
         return 1
     print(
@@ -971,11 +1494,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def owed(release: Release, left: tuple[Step, ...]) -> list[str]:
-    """After a red after the push: each step that did not run with what the owner runs, and
-    the tag's version against the one the tap's formula says."""
+    """After a red after the merge: each step that did not run with what the owner does, and
+    the tag's version against the one the tap's formula says. Before the tag is on origin,
+    one line: the proof's, or the next run that takes the release up."""
+    if left[0] is PROOF or any(step.name == "the tag" for step in left):
+        return [f"  {said_owed(left[0], release)}"]
     lines = [
-        "the release is out; the owner finishes it by hand, with each step that did not run:",
-        *(f"  {step.name}: {step.owed(release)}" for step in left if step.owed),
+        "the release is on main; the owner finishes it, with each step that did not run:",
+        *(f"  {step.name}: {said_owed(step, release)}" for step in left),
         f"  {LOOK}",
         (
             f"the tag {release.tag} says {release.number}; the tap's formula says "
@@ -985,6 +1511,17 @@ def owed(release: Release, left: tuple[Step, ...]) -> list[str]:
     if release.noted:
         lines.append(f"the changelog stays in {release.notes}")
     return lines
+
+
+def said_owed(step: Step, release: Release) -> str:
+    """What the owner does in place of STEP, or the next run when the step is before the tag."""
+    if step.owed:
+        return step.owed(release)
+    return (
+        "git switch main, git pull --ff-only origin main, then run the script again: it "
+        f"finds #{release.pull} merged with no tag {release.tag} and takes the release up "
+        "from there"
+    )
 
 
 if __name__ == "__main__":
