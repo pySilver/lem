@@ -387,8 +387,10 @@ through Codex (`seats.experts`; "change experts SEAT SEAT"), with a word when th
 found no usable Codex: then one expert answers alone and its pick settles a decision the experts
 take, green with a line that one lab settled it unless `branch.one_lab` is `owner`, and the
 panel's second family does not answer. When Codex is installed and its `codex login` row says it
-is not signed in, that word says so: Lem wrote Claude in the reviewer's seat and one Claude expert
-because Codex is not signed in. Name the line that signs it in, `codex login`, and how to switch
+is not signed in, that word says so, with the reviewer and the experts as `lem settings show`
+gives them now (`seats.reviewer` and `seats.experts`, each with its file in `from`), never the
+seats you expect the command to have written: a seat that either file named stays as it was.
+Name the line that signs it in, `codex login`, and how to switch
 Codex on after it: "change reviewer SEAT" and "change experts SEAT SEAT" with the Codex seats that
 `lem init --codex yes` writes, or later the same two keys under `[seats]` of `.lem/settings.toml`.
 A seat the owner set himself that names Codex stays: say that it needs `codex login` before its

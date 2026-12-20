@@ -159,10 +159,16 @@ def reviewer_of(codex: str) -> str:
     return next(seat for answer, seat in REVIEWERS if answer == codex)
 
 
+def experts_of(codex: str) -> tuple[str, ...]:
+    """The experts' seats on a machine with Codex (`yes`), or the Claude one alone without."""
+    return tuple(
+        seat for seat in EXPERTS if codex == "yes" or seat.startswith("claude")
+    )
+
+
 def written(base: str | None, codex: str) -> str:
     """The text for the base branch `base`, on a machine with Codex (`yes`) or without."""
-    experts = (seat for seat in EXPERTS if codex == "yes" or seat.startswith("claude"))
-    listed = ", ".join(map(quoted_of, experts))
+    listed = ", ".join(map(quoted_of, experts_of(codex)))
     reviewer = reviewer_of(codex)
     base_line = "" if base is None else f"base = {quoted_of(base)}"
     return TEMPLATE.substitute(base=base_line, reviewer=reviewer, experts=listed)

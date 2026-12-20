@@ -250,7 +250,12 @@ def test_an_import_keeps_the_owners_newer_choice_and_the_old_file_until_the_new_
             initialized_in(checkout, "release")
     assert (team.read_bytes(), old.read_bytes()) == before
     made = initialized_in(checkout, "release")
-    assert team.read_text() == "# Mine\n[branch]\nbase = 'trunk'\nland = \"owner\"\n"
+    # With no usable Codex, the import seats Claude where neither file names a seat.
+    seats = '[seats]\nreviewer = "claude/opus:high"\nexperts = ["claude/fable:high"]\n'
+    assert (
+        team.read_text()
+        == f"# Mine\n[branch]\nbase = 'trunk'\nland = \"owner\"\n\n{seats}"
+    )
     assert not old.exists()
     assert made.base == "trunk"
     assert made.migration is not None

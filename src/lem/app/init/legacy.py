@@ -112,4 +112,15 @@ def migrated(
     for table, given in old_tables(old).items():
         outcomes.extend(carry(doc, table, given, keep))
     default_base(doc, path.parent.parent)
+    without_codex(doc, codex)
     return tomlkit.dumps(doc), Migration.counted(outcomes)
+
+
+def without_codex(doc: TOMLDocument, codex: str) -> None:
+    """On a machine with no usable Codex (`no`), the reviewer and the experts that a fresh init
+    writes, where neither file names them; else Lem's default would seat Codex."""
+    if codex != "no":
+        return
+    seats = doc.setdefault("seats", tomlkit.table())
+    seats.setdefault("reviewer", template.reviewer_of(codex))
+    seats.setdefault("experts", list(template.experts_of(codex)))
