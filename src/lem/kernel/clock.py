@@ -50,8 +50,8 @@ def zone() -> tzinfo:
 
 
 def _linked() -> str:
-    """The zone key in the path `/etc/localtime` links to, or the file's own path when it is no
-    link or names no folder `zoneinfo`."""
+    """The zone key in the path `/etc/localtime` links to; the file's own path when it is no
+    link, and the whole path it links to when that names no folder `zoneinfo`."""
     try:
         target = str(LOCALTIME.readlink())
     except OSError:
