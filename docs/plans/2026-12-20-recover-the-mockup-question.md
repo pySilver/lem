@@ -73,3 +73,34 @@ Search: `unanswered`, `closed_fault`, "no answer on the card"; `mockup-waits`, `
 ## What it will not verify
 
 - The real Plannotator Inbox: the ask forbids a question to the owner, so the runs use the fake Inbox of the test levels.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra, high (its pane's status line); the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`, this machine's choice; not the same family as the defender;
+- the defender: Claude Code, Opus 5.5, high (its pane's status line).
+
+The reviewer's say-back agreed with the criteria and with the code (`took_version.closed_fault`, `stages/mockup.md` step 1): no question 1. Five turns, six questions, all repaired once in b3cbf5f70.
+
+The questions, as the reviewer numbered them:
+
+2. **Which fact survives the withdrawal and names its cause?** Settled: no fact on the base does (the reason lives only in the `Due` that `due.ran` clears; `Question.withdrawn` is a time; `late` with `handled` matches an explainer's request), so the repair adds `Ask.put_again`, in `NEEDS` at form 3 (0.4.37 writes form 2). Settled by the two, not checked by the review.
+3. **How does the card with the note line pass the word limit?** Settled: the step 3 example with the line added had 125 words and `checked.within` refused it (120 at most, `words_read.QUESTION`); the line now replaces "Pick one answer.", and the example passes at 118. Settled by the two, not checked by the review.
+4. **What requires a fresh Inbox read on every show?** A design choice. The plan's position after its repair: keep the exclusion of a record of the release before inside the window, since it needs a new write in `show` for a rare record, and the base has the same wait (`show.show` already reads the thread, `replies.unhandled`). The reviewer's position: the window is not one turn, since a dead session reopens after any upgrade (`skills/lem/prompts/session.md`, `dead`), and a take can redo the write (`inbox_thread.read` returns every sent ask, `took_version.step_of` reads the sent pick again). The defender's last answer cited `took_inbox.took` with no reply id; the command refuses that call (`src/lem/cli/ask/took.py` `run`, `page_refused`), so the reviewer's route needs new code too. Plan step 5 takes it.
+5. **Which wrong result proves criterion 3 on its own?** A design choice. The plan's position: tests first, criteria 1 to 3 in one sequence. The reviewer's position: on the base that sequence fails before criterion 3's check, and with the base's explicit close and put the base already shows one card, so criterion 3 has no check of its own that fails on the base (`agents/lem-tester.md`, rules 1 and 2). Plan step 5 takes it.
+6. **Which places keep each rule?** A design choice. The plan's position: the places of `## Rules and their places` after its repair. The reviewer's position: the second rule's place is `show.show`, which alone sees `record.task.asks`, not `listed`, and the note rule lacks `took_version.closed_fault`, `show.listed`, `show.show`, `recorded.stored_of`, `checked.within` and `words_read.QUESTION` (`stages/plan.md`, step 1). Plan step 5 takes it.
+7. **What checks the rest of criterion 4?** A design choice. The plan's position: a tests-first table of each pick with and without a note. The reviewer's position: on the base the table passes, so it proves no wrong result (rule 1), and `FEEDBACK` in each reply of the existing test counts as a note (`mockup_end.answer`). Plan step 5 takes it.
+
+The mechanism a repair added: `Ask.put_again` (question 2), closed by the reviewer as a layer over decision 1, the take's withdrawal, whose cite is existing code (`took_version.unanswered`, `close.closing`).
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by question and by task (task 1, the one task):
+
+- 2: the decision on a new key, the take's mark, `src/lem/records/asks.py` and `src/lem/store/forms.py` in task 1's files.
+- 3: the note line of `stages/mockup.md` step 3, and the retry on `ask-words`.
+- 4: the premise of the decision on the record of the release before.
+- 5: task 1 tests first, and the rewrite of the old take test.
+- 6: `## Rules and their places`.
+- 7: criterion 4 as a table of each pick.
