@@ -26,7 +26,8 @@ His word counts only after Lem put the start again to him:
   and it puts the question in its one place: a line here while the task is in a talk he is in,
   else a question in the task's thread of his Inbox with the one choice Start again, where his
   words typed here answer too. Say its `say`, and wait. His answer after it is the proof: `--typed`
-  with the sentence he typed here, or `--reply` with the id of his pick in the Inbox. His "start it
+  with the sentence he typed here, or `--reply` with the id of his pick in the Inbox, which `lem ask
+  show SLUG` lists under `again`. His "start it
   again" before the ask proves nothing, so the ask costs him one answer, and that answer proves it.
 
 A typed proof is one of the start again's own sentences, one whole sentence as he typed it: "start
@@ -37,7 +38,9 @@ ask, in any case. A sentence with a `?` among the marks at its end, a "no", and 
 Typed in another session, with the task named, that session runs only the ask. With a breaker that
 waits, say in one line that he answers Start again on the breaker's question, in his Inbox or
 typed in the task's session; with none, run `lem task again SLUG --ask` there and say its `say`.
-The task's session takes his answer.
+Its question goes as the task's own session while an agent runs in it, else as no session, never
+as the session that asks. The task's session takes his answer, and the session that asked takes no
+step on it.
 
 Before the run with his proof, no agent of this session works in the task's worktree: wait for
 each builder, tester or writer that runs to stop (its reply wakes you). The command stops the
@@ -61,6 +64,9 @@ Say its `why` in one line, with its `fix`.
   run its `fix`, `lem land merged SLUG`, which lands it.
 - **Under way** (`again-under-way`, from `--ask`): his word is in `again.json` already. Run its
   `fix`, `lem task again SLUG`, which finishes the start again.
+- **A newer question replaced it** (`again-older-ask`, from `--reply`): his pick answers an older
+  question of the start again. Say its line here and in the task's thread, as its `fix` says, and
+  wait for his answer to the newest question.
 - **The rest** (a feature whose parts have not ended, named one by one; a branch that is the base
   or protected; a worktree in use; a probe of the task that stands; a tag of that name at another
   commit; a branch of the new task's name, here or on origin, that is not Lem's): say its line and
