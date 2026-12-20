@@ -18,6 +18,7 @@ tools of `PATH`, with no variable that would aim git, gh or uv elsewhere. It imp
 
 import argparse
 import json
+import math
 import os
 import re
 import signal
@@ -28,6 +29,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
+from urllib.parse import quote
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -63,6 +65,10 @@ MOVED = (
     "tests/unit/store/records/before-leaving.json",
     "tests/unit/store/records/before-shape.json",
 )
+# Each file a release commit may change: `version` writes the manifests and `move_before` the
+# four files above, and `commit` takes only what those two wrote. A branch or a merge that
+# changes any other file is no release of this script's.
+RELEASED = frozenset((*MANIFESTS, *MOVED))
 VERSION = re.compile(r'("version"\s*:\s*")[^"\n]*(")')
 REF = re.compile(r'("ref"\s*:\s*"v)[^"\n]*(")')
 TAG = re.compile(r"refs/tags/v([0-9]+)\.([0-9]+)\.([0-9]+)")
@@ -72,20 +78,24 @@ MAIN = "refs/heads/main"
 RELEASE_SUBJECT = re.compile(r"chore\(release\): Lem [0-9]+\.[0-9]+\.[0-9]+")
 # The line of the pull request's body that names the commit of `main` the script tested.
 TESTED_BASE = re.compile(r"^tested-base: ([0-9a-f]{40})$", re.MULTILINE)
-# What `gh pr checks` says when the pull request has no check, or none that `main` requires.
-NO_CHECKS = re.compile(r"no (required )?checks reported on the '")
+# The jobs of GitHub Actions that must pass on the pull request's head before the merge, by the
+# `name` of their check runs, which is the job's name alone: GitHub shows them as
+# "Lem / portable" and "Lem / full", WORKFLOW / JOB. A run counts only when its app is
+# `ACTIONS` and its `head_sha` is the release commit; the newest such run of a name decides.
+JOBS = ("portable", "full")
+ACTIONS = "github-actions"
+# A check run's `status` before it is `completed`; any conclusion but `success` is red.
+RUNNING = frozenset(("queued", "in_progress", "waiting", "requested", "pending"))
 # GitHub's `mergeStateStatus` of a pull request that the merge may take, and of one that the
 # script waits for; any other (`BEHIND`, `DIRTY`, `DRAFT`) is red.
 READY = frozenset(("CLEAN", "UNSTABLE", "HAS_HOOKS"))
 WAITING = frozenset(("UNKNOWN", "BLOCKED"))
-# The exit of `gh pr checks` while a check still runs.
-PENDING = 8
 PULL_URL = re.compile(r"/pull/([0-9]+)\s*$")
-# How long the script waits for GitHub to call the pull request mergeable: a guess at a run of
-# its required checks on GitHub's macOS runner, kept under the 45 minutes in which the night's
-# job lets the whole script run (its RELEASE_LIMIT, read 2026-12-20), so that the script's own
-# red, which closes the pull request, comes before the job kills it. The script asks again every
-# `--every` seconds, 30 unless the caller says otherwise.
+# How long the script waits for `JOBS` to pass and GitHub to call the pull request mergeable: a
+# guess at a run of the jobs on GitHub's macOS runner, kept under the 45 minutes in which the
+# night's job lets the whole script run (its RELEASE_LIMIT, read 2026-12-20), so that the
+# script's own red, which closes the pull request, comes before the job kills it. The script
+# reads again every `--every` seconds; `--checks-limit` and `--every 0` are for the tests.
 CHECKS_LIMIT = 30 * 60
 EVERY = 30.0
 # How many of a red step's last lines the red shows.
@@ -145,6 +155,18 @@ class Stopped(Red):
 
 
 STOPS = (signal.SIGINT, signal.SIGTERM)
+# Each fault a step may meet that is not a red of its own: it becomes a red of the step, so the
+# restore runs before the merge and the owed steps are named after it.
+FAULTS = (
+    ArithmeticError,
+    AttributeError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+    subprocess.SubprocessError,
+)
 
 
 def stopping(number: int, _frame: object) -> None:
@@ -190,8 +212,10 @@ class Release:
     # After the merge: the archive's `sha256` once computed, and what the tap's formula says.
     sha256: str = ""
     tap_says: str = "not read"
-    # How many seconds the script waits between two reads of the pull request's state.
+    # How many seconds the script waits between two reads of the pull request's state, and
+    # how long it waits in all.
     every: float = EVERY
+    limit: float = CHECKS_LIMIT
 
     @property
     def tag(self) -> str:
@@ -467,8 +491,9 @@ def resumed(release: Release) -> bool:
 
 
 def swept(release: Release) -> str:
-    """A `release/vNUMBER` that an earlier run left on origin with no pull request open or
-    merged, deleted while it names the commit read; what was done, or nothing."""
+    """A `release/vNUMBER` on origin with no pull request open or merged: deleted, with a lease
+    on its commit, when it is a release commit of this script's (`foreign` finds none);
+    `Refused`, naming it, when it is not. What was done, or nothing."""
     ref = f"refs/heads/{release.branch}"
     held = on_origin(ref)
     if held.code:
@@ -478,16 +503,52 @@ def swept(release: Release) -> str:
         )
     if not held.out:
         return ""
+    why = foreign(release, ref, held.out)
+    if why:
+        raise Refused(
+            f"origin holds {release.branch} at {held.out}, with no pull request open or "
+            f"merged, and it is no release commit of the script: {why}",
+            f"look at {release.branch}, then delete it (git push origin --delete "
+            f"{release.branch}) or give it another name, and run the script again",
+        )
     gone = git("push", f"--force-with-lease={ref}:{held.out}", "origin", f":{ref}")
     if gone.code:
         raise Refused(
-            f"{release.branch} at {held.out} on origin, with no pull request open or "
-            "merged, and its delete failed: " + " ".join(gone.lines),
+            f"{release.branch} at {held.out} on origin, and its delete failed: "
+            + " ".join(gone.lines),
             f"git push origin --delete {release.branch}, then run the script again",
         )
     return (
         f"deleted {release.branch} at {held.out[:12]} on origin: an earlier run left it"
     )
+
+
+def foreign(release: Release, ref: str, sha: str) -> str:
+    """Why the commit SHA of REF is no release commit of the script, or nothing: its subject
+    is the release's, it changes only `RELEASED`, and its parent is on origin's `main`."""
+    if (
+        git("fetch", "--quiet", "origin", ref).code
+        or said("rev-parse", "FETCH_HEAD") != sha
+    ):
+        return "its commit could not be fetched"
+    subject = said("log", "-1", "--format=%s", sha)
+    if subject != release.subject:
+        return f"its subject is {subject!r}"
+    beyond = outside_release(f"{sha}^1", sha)
+    if beyond:
+        return "it changes " + ", ".join(beyond[:5])
+    if git("merge-base", "--is-ancestor", f"{sha}^1", "origin/main").code:
+        return "its parent is not on origin's main"
+    return ""
+
+
+def outside_release(base: str, commit: str) -> list[str]:
+    """Each file that COMMIT changes against BASE and a release does not write; a line that
+    says so when git cannot tell."""
+    diff = git("diff", "--name-only", "--no-renames", base, commit)
+    if diff.code:
+        return [f"(git diff {base} {commit} failed)"]
+    return sorted(set(diff.out.split()) - RELEASED)
 
 
 def from_pull(release: Release, pull: dict[str, object]) -> None:
@@ -701,46 +762,76 @@ def pull_request(release: Release) -> str:
 
 
 def checks(release: Release) -> str:
-    """Wait, up to `CHECKS_LIMIT`, until GitHub calls the pull request mergeable: its
-    `mergeStateStatus` read every `release.every` seconds. A required check that failed, a
-    `main` that moved, a conflict or a draft is red at once; a check not yet reported waits."""
-    deadline = time.monotonic() + CHECKS_LIMIT
+    """Wait, up to `release.limit`, until each job of `JOBS` passed on the release commit and
+    GitHub calls the pull request mergeable, read every `release.every` seconds. A job that
+    ends in any other way than success is red at once, and so are a `main` that moved, a
+    conflict and a draft; a read that fails waits, and its error shows at the limit."""
+    deadline = time.monotonic() + release.limit
     while True:
-        read, pull = gh_json(
-            *("pr", "view", release.pull, "--repo", LEM_REPO),
-            *("--json", "mergeStateStatus,mergeable"),
-        )
-        state = pull.get("mergeStateStatus") if isinstance(pull, dict) else None
-        said = (
-            f"mergeStateStatus {state}, mergeable {pull.get('mergeable')}"
-            if isinstance(pull, dict)
-            else "unread: " + " ".join(read.lines)
-        )
-        if state in READY:
-            return f"GitHub says {said}"
-        if state in {"BEHIND", "DIRTY"}:
-            raise Red([f"#{release.pull}: {said}"], "main moved during the release")
-        if state is not None and state not in WAITING:
-            raise Red([f"#{release.pull}: {said}"])
-        if state == "BLOCKED":
-            failed(release)
+        said = {name: job(release, name) for name in JOBS}
+        ended = [
+            f"{name}: {word}" for name, word in said.items() if word.startswith("red")
+        ]
+        if ended:
+            raise Red([f"a job of #{release.pull} on {release.commit[:12]}:", *ended])
+        state, merge_said = merge_state(release)
+        if all(word == "success" for word in said.values()) and state in READY:
+            return f"{', '.join(JOBS)} passed; GitHub says {merge_said}"
         if time.monotonic() >= deadline:
-            minutes = CHECKS_LIMIT // 60
             raise Red(
-                [f"#{release.pull} is not mergeable after {minutes} minutes: {said}"]
+                [
+                    f"#{release.pull} is not ready after {release.limit:.0f} s:",
+                    *(f"{name}: {word}" for name, word in said.items()),
+                    merge_said,
+                ],
             )
         time.sleep(release.every)
 
 
-def failed(release: Release) -> None:
-    """Red with its lines when a required check of the pull request failed; nothing while
-    each is green, still running or not yet reported."""
-    ran = command("gh", "pr", "checks", release.pull, "--repo", LEM_REPO, "--required")
-    if ran.code in {0, PENDING} or NO_CHECKS.search(ran.out):
-        return
-    raise Red(
-        [f"a required check of #{release.pull} failed, exit {ran.code}", *ran.lines]
+def job(release: Release, name: str) -> str:
+    """What the newest run of the job NAME of GitHub Actions on the release commit says:
+    `success`, `red: CONCLUSION`, `waiting: STATUS`, or `unread: ERROR`."""
+    path = f"repos/{LEM_REPO}/commits/{release.commit}/check-runs"
+    ran, body = gh_json(
+        "api", f"{path}?check_name={quote(name, safe='')}&filter=latest&per_page=100"
     )
+    if not isinstance(body, dict) or not isinstance(body.get("check_runs"), list):
+        return "unread: " + (" ".join(ran.lines) or "no list of check runs")
+    runs = [
+        run
+        for run in body["check_runs"]
+        if isinstance(run, dict)
+        and run.get("name") == name
+        and run.get("head_sha") == release.commit
+        and isinstance(run.get("app"), dict)
+        and run["app"].get("slug") == ACTIONS
+    ]
+    if not runs:
+        return "waiting: not reported"
+    newest = max(runs, key=lambda run: int(run.get("id") or 0))
+    if newest.get("status") != "completed":
+        return f"waiting: {newest.get('status')}"
+    conclusion = newest.get("conclusion")
+    return "success" if conclusion == "success" else f"red: {conclusion}"
+
+
+def merge_state(release: Release) -> tuple[str | None, str]:
+    """GitHub's `mergeStateStatus` of the pull request and a line for it; None when unread.
+    `BEHIND` and `DIRTY` are red at `main moved during the release`, and any state but those
+    and the ones of `READY` and `WAITING` is red."""
+    read, pull = gh_json(
+        *("pr", "view", release.pull, "--repo", LEM_REPO),
+        *("--json", "mergeStateStatus,mergeable"),
+    )
+    if not isinstance(pull, dict):
+        return None, "mergeStateStatus unread: " + " ".join(read.lines)
+    state = pull.get("mergeStateStatus")
+    said = f"mergeStateStatus {state}, mergeable {pull.get('mergeable')}"
+    if state in {"BEHIND", "DIRTY"}:
+        raise Red([f"#{release.pull}: {said}"], "main moved during the release")
+    if state not in READY | WAITING:
+        raise Red([f"#{release.pull}: {said}"])
+    return state, said
 
 
 def squash(release: Release) -> str:
@@ -831,6 +922,9 @@ def proof(release: Release) -> str:
         if not found or found != wanted
     ]
     differs.extend(unversioned(release))
+    beyond = outside_release(f"{merge}^1", merge) if merge else []
+    if beyond:
+        differs.append("its changes reach " + ", ".join(beyond[:5]))
     if differs:
         raise Red(
             [f"the merge commit {merge or '(none)'} of #{release.pull}:", *differs]
@@ -1109,8 +1203,8 @@ def ran_steps(steps: tuple[Step, ...], release: Release, taken: list[str]) -> No
         except Red as red:
             red.name = red.name or step.name
             raise
-        except OSError as error:
-            raise Red([str(error)], step.name) from error
+        except FAULTS as error:
+            raise Red([f"{type(error).__name__}: {error}"], step.name) from error
         seconds = round(time.monotonic() - began)
         print(
             f"{step.name}: green in {seconds} s{f'; {note}' if note else ''}",
@@ -1210,6 +1304,17 @@ def put_back(release: Release, lines: list[str]) -> bool:
     return back
 
 
+def seconds(text: str) -> float:
+    """A count of seconds: a finite number, 0 or more."""
+    try:
+        value = float(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from error
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a finite number, 0 or more")
+    return value
+
+
 def parsed(argv: list[str] | None) -> argparse.Namespace:
     """The options."""
     parser = argparse.ArgumentParser(
@@ -1220,9 +1325,18 @@ def parsed(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--every",
         metavar="SECONDS",
-        type=float,
+        type=seconds,
         default=EVERY,
-        help="how many seconds to wait between two reads of the pull request's state",
+        help="how many seconds to wait between two reads of the pull request's state "
+        "(0 is for the tests)",
+    )
+    parser.add_argument(
+        "--checks-limit",
+        metavar="SECONDS",
+        type=seconds,
+        default=CHECKS_LIMIT,
+        help="how many seconds to wait in all for the jobs and the merge state (a short "
+        "one is for the tests)",
     )
     parser.add_argument(
         "--full-run-green",
@@ -1240,6 +1354,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         release = started(options.full_run_green)
         release.every = options.every
+        release.limit = options.checks_limit
         again = resumed(release)
         if not again and not new_commits(release):
             print(f"no release: no new commit since v{release.previous}", flush=True)
@@ -1271,15 +1386,16 @@ def main(argv: list[str] | None = None) -> int:
 
 def stopped_before_merge(release: Release, red: Red) -> None:
     """A red before the merge: its lines and the restore; a stop that came after GitHub
-    merged takes the lines of a red after the merge instead."""
+    merged takes the lines of a red after the merge instead. A stop signal is ignored from
+    here on, so that a second one cannot cut the restore short."""
+    for each in STOPS:
+        signal.signal(each, signal.SIG_IGN)
     if isinstance(red, Stopped) and merged_on_github(release):
         shown(red, f"Lem {release.number} is merged in #{release.pull}; ")
         print(f"  {said_owed(AFTER_MERGE[1], release)}", flush=True)
         return
     shown(red)
     if red.restore:
-        for each in STOPS:
-            signal.signal(each, signal.SIG_IGN)
         for line in restored(release):
             print(line, flush=True)
 
@@ -1298,6 +1414,8 @@ def published(release: Release, steps: tuple[Step, ...], taken: list[str]) -> in
     try:
         ran_steps(steps, release, taken)
     except Red as red:
+        for each in STOPS:
+            signal.signal(each, signal.SIG_IGN)
         shown(red, f"Lem {release.number} is merged in #{release.pull}; ")
         for line in owed(release, steps[len(taken) - before :]):
             print(line, flush=True)
