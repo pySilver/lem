@@ -63,8 +63,9 @@ flowchart TD
   up their callers (`server.run`, `ensure.held`, `ensure.managed`, `ensure.rebound`,
   `doorway.opened`, `door_setting.confirmed`, `cli/uninstall/computer.py`). The places:
   - `opening.door_of` (task 1): a refusal of this check gives no door at the start;
-  - `ensure.kept`, through `held`, `managed` and `rebound` (task 1): the check decides whether a
-    server with no door stays;
+  - `ensure.held` (task 1): it runs the check once, before any connection to a server opens,
+    only when the settings want a door, and passes its result through `managed` and `rebound` to
+    `kept`, where it decides whether a server with no door stays (decision 9);
   - `doorway.opened` (task 2): it calls the same check in place of its own two lines, with no
     change of what it refuses;
   - `door_setting.confirmed` (task 2): a start that the check let through in `doorway.opened` and
@@ -101,8 +102,12 @@ flowchart TD
      one exception, the second rule above: a found server with `door` None, while `door` is not
      None and the check of the first rule refuses, does not count as a difference. Every other
      difference counts as today: a door the settings close (`lem serve door off`, which
-     `doorway.closed` makes through this replacement) and a door on another port. `kept` has three
-     callers in that file (`rebound`, `held`, `managed`), and each gets what the check needs.
+     `doorway.closed` makes through this replacement) and a door on another port. The check runs
+     once, in `held`, before any connection to a server opens, and only when the settings want a
+     door; its result goes through `managed` and `rebound` to `kept` (decision 9). It never runs
+     inside `kept`: `managed` and `rebound` stop a server on the connection they read it on, and
+     uvicorn closes that connection after 5 s idle (`uvicorn/config.py:234`), so a slow `tailscale
+     status` there would break the stop.
    - The refusal's fix text that says `STILL_LOCAL` stays: it is now true at a start too.
    - The builder's check, a script in the task directory, run with its working folder in a
      disposable folder outside any repository: `ensure.managed` puts the repository of the folder
@@ -151,12 +156,14 @@ flowchart TD
 - A server with no door is kept by `lem serve ensure` while the door cannot open, and replaced
   once it can. The other way, no change to `ensure`, would replace the server at each `lem serve
   ensure` while Tailscale is stopped: on 2026-12-17 the SessionStart hook ran three of them in
-  four seconds (`serve.log`, the backlog item's source), so that day would have had three
-  replacements. That each replacement cuts the board's open streams is reasoning from a stopped
-  process, not measured. The check costs one call of `tailscale status` in `ensure`, only while a
-  server runs with no door that the settings want; it waits at most `tailscale.WAIT` (20 s), the
-  wait of the start and of `lem serve door on`, so that the three never disagree on a slow CLI.
-  With Tailscale stopped the CLI answers at once (unmeasured estimate).
+  four seconds, after the server before had ended (`serve.log`: its `Served` record, then the
+  calls at 15:11:05, :07 and :09Z), so that day would have had a start and two replacements
+  (decision 10). That each replacement cuts the board's open streams is reasoning from a stopped
+  process, not measured. The check costs one call of `tailscale status` at each `lem serve
+  ensure` while the settings want a door, run before any connection opens; it waits at most
+  `tailscale.WAIT` (20 s), the wait of the start and of `lem serve door on`, so that the three
+  never disagree on a slow CLI (decision 9). With Tailscale stopped the CLI answers at once
+  (unmeasured estimate).
 - A refusal of Tailscale gives no door at the start; a refusal of a port does not, and neither
   does a refusal of the door's entry in `tailscale serve`. The ports are the limits of this home
   of Lem (`machine.guarded`, `serve_ports`), Funnel and another entry on the door's port are the
@@ -199,7 +206,9 @@ The list, as the reviewer gave it:
    connection, which uvicorn closes after its keep-alive of 5 s (`uvicorn/config.py:234`; the
    reviewer reproduced `stop-refused` with a status delayed 6 s on a socket pair); and a recorded
    `::1` listener is checked twice (`addresses.alternate`, `held`, `rebound`; untested). A design
-   choice; the ladder's decision is under "Decisions after the talk".
+   choice between the shared check inside `kept` and the short wait of `ensure`; the ladder's
+   gate (decision 9, checkable) took a third way: the check runs once in `held`, before any
+   connection opens. Task 1 and the rules part say so.
 7. No `## Rules and their places` for a rule two tasks share. Settled, repaired in b93b7c9e7: the
    part names two rules and their places, `door_setting.confirmed` among them. Settled by the
    two, not checked by the review.
@@ -213,7 +222,9 @@ The list, as the reviewer gave it:
 11. "Three restarts" rests on three ensures whose first may have found no server. Repaired in
     b93b7c9e7, then held: with no server at the first call, `ensure.managed` starts one with no
     stop (`src/lem/board/ensure.py:165`), and the item leaves pid 4821's state unknown. A design
-    choice; the ladder's decision is under "Decisions after the talk".
+    choice; the ladder's gate (decision 10, checkable) read `serve.log`: pid 4821's `Served`
+    record, which `server.run` prints when a server ends, comes before the first call, so that day
+    counts a start and two replacements. The first decision says so.
 
 Mechanisms the repairs added, with the decision each sits on and the reviewer's word: the
 exception of `ensure.kept` (question 5) sits on the first decision ("A server with no door is
