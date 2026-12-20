@@ -47,6 +47,7 @@ from lem.records.red import Inputs, Proved, Red, RedTest
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.landing.worlds import (
+    APPROVED,
     BASE,
     CHECKED,
     CRITERION,
@@ -437,19 +438,23 @@ def test_a_commit_of_one_machine_s_own_settings_is_careful_and_says_how() -> Non
 
 
 @pytest.mark.parametrize(
-    "changed",
+    ("changed", "load"),
     [
-        pytest.param(None, id="commit"),
-        pytest.param(replace(CRITERION, text="Login works offline."), id="sentence"),
-        pytest.param(replace(CRITERION, no_test="a manual check"), id="reason"),
-        pytest.param(replace(CRITERION, chart="flowchart LR\nA-->B"), id="chart"),
+        pytest.param(None, None, id="commit"),
+        pytest.param(
+            replace(CRITERION, text="Login works offline."), None, id="sentence"
+        ),
+        pytest.param(replace(CRITERION, no_test="a manual check"), None, id="reason"),
+        pytest.param(replace(CRITERION, chart="flowchart LR\nA-->B"), None, id="chart"),
+        pytest.param(CRITERION, "100 logins per second.", id="load"),
     ],
 )
 def test_the_review_covers_its_tip_and_the_commit_file_made_after_it(
     changed: Criterion | None,
+    load: str | None,
 ) -> None:
     if changed:
-        assert_criteria_coverage(changed)
+        assert_criteria_coverage(changed, load)
         return
     record = task(**PREPARED)
     assert review.holds(record, world()).why.startswith("the newest review covers")
@@ -470,7 +475,7 @@ def test_the_review_covers_its_tip_and_the_commit_file_made_after_it(
     assert due_of(review.holds(stale, proved)) == "read"
 
 
-def assert_criteria_coverage(changed: Criterion) -> None:
+def assert_criteria_coverage(changed: Criterion, load: str | None) -> None:
     """A later approval can change the criterion without a new commit."""
     pull = replace(SEEN, draft=True)
     draft = Draft(number=pull.number, url=pull.url, tip=TIP, base=BASE)
@@ -489,7 +494,8 @@ def assert_criteria_coverage(changed: Criterion) -> None:
     )
     saved = fast_review.covered(reviewed, world(), PROPOSED, pull)
     assert saved and saved.criteria_digest == green_proof.criteria_digest(before.task)
-    edited = replace(reviewed.task.criteria, criteria=(changed,))
+    approval = replace(APPROVED, load=load)
+    edited = replace(reviewed.task.criteria, criteria=(changed,), approvals=(approval,))
     current = replace(reviewed, task=replace(reviewed.task, criteria=edited))
     assert fast_review.covered(current, world(), PROPOSED, pull) is None
 

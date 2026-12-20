@@ -20,6 +20,7 @@ import msgspec
 
 from lem.kernel import files
 from lem.kernel.errors import Refusal
+from lem.model.criteria import load_part
 from lem.model.landing import green_reason
 from lem.records.landing.record import Landing
 from lem.records.red import Proved
@@ -58,9 +59,13 @@ UNJUDGED = (
 
 
 def criteria_digest(task: Task) -> str:
-    """The digest of the task's criteria with their tests: each criterion's number, sentence,
-    case, chart, part, and its tests (command and files) or why it has none."""
-    return files.digest(msgspec.json.encode(task.criteria.criteria))
+    """The reviewer checks the approved load as a criterion. Keep the digest of
+    the criteria and tests alone when the task has no load to meet."""
+    criteria = task.criteria.criteria
+    load = load_part.approved(task)
+    if load_part.numbers(load):
+        return files.digest(msgspec.json.encode((criteria, load)))
+    return files.digest(msgspec.json.encode(criteria))
 
 
 def evidence(test: RedTest) -> str:
