@@ -113,8 +113,13 @@ the same board on his phone at the address `lem board --no-open` prints as `tail
 
 `/lem serve` and its words run one `lem serve` command each (the table in `commands.md`), and you say what its JSON says in one line: the board's address
 (`url`), and the phone's (`tailscale`) when the door is open. `lem serve door on` refuses with the step that is missing (Tailscale not installed,
-not signed in, HTTPS off in the admin console): say that step as it is, and nothing else. The door
-stays open across restarts, since the machine's settings keep it. A command the owner types in a
+not signed in, HTTPS off in the admin console): say that step as it is, and nothing else. The
+door's setting stays on across restarts, since the machine's settings keep it. A server that starts
+while Tailscale cannot open the door (no CLI, not connected, a tagged Mac, no HTTPS certificates)
+serves this Mac alone and writes why into `serve.log` of Lem's home folder, once; each `lem serve
+ensure` keeps it while the door stays shut, and once Tailscale is connected, the next `lem serve
+ensure` (a session's start) or `lem serve door on` replaces it with a server that opens the door.
+A command the owner types in a
 terminal with no agent (a remote login) is the app's `lem` by the path an update keeps: the `board
 server` row of `lem doctor` gives that line for this computer.
 

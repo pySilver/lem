@@ -68,6 +68,8 @@ In Codex, type `$lem` in place of `/lem`.
 
 - **Board unavailable**. Wake the computer. After a remote login without an agent session, run `lem serve ensure`.
   To restart the server at the same address, type `/lem serve restart`. Wait for any merge to end first.
+- **Board on the Mac only**. If Tailscale is off on your Mac, the phone cannot open the board. The Mac can still open it.
+  Connect Tailscale on the Mac. The next agent session opens the board to the phone again. To open it now, type `/lem serve tailscale`.
 - **No Inbox link**. Read the reason on the task page. A line or criteria can still wait at the Mac.
   For a question before the task exists, answer in the session the row names.
 - **No session**. Use **Open a session at the Mac** on the task page.
